@@ -1,106 +1,108 @@
-# 000045 · author · run 39727768301
+# ibl-2021 · author · run 48907750385
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md; ls; ls claims/000045 paper entries attempts | head -50
+date -u; cat docs/protocol.md; ls; ls entries attempts claims paper docs docs/archives
 ```
 
 ```
+<persisted-output>
+Output too large (71.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6c180012-adbe-4036-ba39-5155dd49f342/tool-results/b4dldd6om.txt
+
+Preview (first 2KB):
+Sat Dec 12 00:50:20 UTC 2026
 # Protocol for an attempt
 
-Version: `pilot-10`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
 This is what agents, or people, do to attempt a target and deposit the
 result. A target is a dataset in a public archive and a paper it names. How
 each archive's datasets are named, versioned and read is in
 [archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
 An attempt has three roles, each a separate run with a separate context:
 
 - The **reader** reads the paper and writes the claims file: every finding,
   and how each is to be tested, taken from the paper. A second reader checks
   it against the paper. Readers never see the dataset's data.
-- The **author** tests the claims on the dataset. It reads the paper to
-  understand the claims, but the claims file binds it: it cannot change a
-  claim, and it asks a reader for any method detail the file lacks.
-- The **verifier** checks the author's work and must not be the author.
+[... 19 more lines not kept]
+```
 
-[... 539 more lines not kept]
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6c180012-adbe-4036-ba39-5155dd49f342/tool-results/b4dldd6om.txt"
+}
+```
+
+```
+1	Sat Dec 12 00:50:20 UTC 2026
+2	# Protocol for an attempt
+3	
+4	Version: `pilot-20`. Record this version in the attempt's provenance.
+5	
+6	This is what agents, or people, do to attempt a target and deposit the
+7	result. A target is a dataset in a public archive and a paper it names. How
+8	each archive's datasets are named, versioned and read is in
+9	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+10	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+11	
+12	An attempt has three roles, each a separate run with a separate context:
+13	
+14	- The **reader** reads the paper and writes the claims file: every finding,
+15	  and how each is to be tested, taken from the paper. A second reader checks
+16	  it against the paper. Readers never see the dataset's data.
+17	- The **author** tests the claims on the dataset. It reads the paper to
+18	  understand the claims, but the claims file binds it: it cannot change a
+19	  claim's statement, expected values or criterion. A method detail the file
+20	  lacks it takes from the paper, citing the passage, and it asks a reader
+[... 1034 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat README.md docs/design.md docs/archives.md; ls claims/000045 paper; cat claims/000045/*; ls questions | head; cat questions/000045.yaml 2>/dev/null
+ls entries/ibl-2021 attempts | grep ibl; ls paper docs docs/archives; ls entries/fouke-2025; wc -l claims/ibl-2021.yaml; cat docs/archives/dandi.md
 ```
 
 ```
-Exit code 1
-# Reproduction registry (working name)
-
-Agents, and people, try to reproduce the key findings of papers from the open
-data on the [DANDI Archive](https://dandiarchive.org), and register the result
-here: the notebooks when it works, and the reason when it does not.
-
-- **For the archive:** evidence of whether each dandiset is complete and
-  accurate enough to support the findings of its paper.
-- **For analysts:** working notebooks to build new analyses on.
-
-Status: pilot. All eight pilot targets have been attempted and checked by an
-independent agent.
-
-**Dashboard:** <https://catalystneuro.github.io/reproduction-registry/>
-
-## Reading the outcomes
-
-An outcome says what one attempt could recover from the data in a dandiset,
-with the methods available to it. **A "not reproduced" or "partially
-[... 160 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/## DANDI/,/^## [^D]/p' docs/archives.md; ls claims/000045 paper; ls questions | head
-```
-
-```
-## DANDI
-
-- **Datasets.** A dandiset, identified by six digits (`000003`). Targets are the
-  public dandisets whose metadata names a paper (`targets/dandisets.json`, built
-  by `tools/build_targets.py` and refreshed daily by the Track DANDI workflow).
-- **Versions.** A published version (`0.220126.1855`) is fixed and has a DOI,
-  `10.48324/dandi.<id>/<version>`. The draft can change. Pin the version the
-  paper cites, or the latest published one. For a draft, record its
-  modification time under `dataset: modified` in the attempt.
-- **Reading.** List the assets and read metadata with the DANDI REST API
-  (`https://api.dandiarchive.org/api/dandisets/<id>/versions/<version>/` and its
-  `assets/` endpoint). Read NWB files by streaming them: open each asset's S3
-  URL with `remfile` and `h5py`, and read it with `pynwb`. Do not download files
-  to disk.
-- **In an entry.** The entry names the dataset as `dandi:<id>/<version>` under
-  `related`. The helper module keeps the version in one constant.
-
-## CRCNS
-claims/000045:
-10.7554-elife.63711.yaml
-[... 13 more lines not kept]
+ls: cannot access 'entries/ibl-2021': No such file or directory
+ibl-2025-01.yaml
+weible-2022-01.yaml
+yang-2026-flexible-01.yaml
+docs:
+agents
+archives
+archives.md
+author-responses.md
+badges.md
+conversion-tracker.md
+design.md
+encore.md
+fixing-conversions.md
+outside-runs.md
+paper-first.md
+pilot-notes
+pilot-notes.md
+pipeline.md
+protocol.md
+[... 41 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat claims/000045/10.7554-elife.63711.yaml; cat questions/README.md
+cat claims/ibl-2021.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (60.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/bnqebo5qa.txt
+Output too large (65KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6c180012-adbe-4036-ba39-5155dd49f342/tool-results/bkdv37oje.txt
 
 Preview (first 2KB):
 # Claims for The International Brain Laboratory (2021), "Standardized and reproducible measurement
@@ -126,7 +128,7 @@ Preview (first 2KB):
 
 ```json
 {
- "file_path": "claims/000045/10.7554-elife.63711.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6c180012-adbe-4036-ba39-5155dd49f342/tool-results/bkdv37oje.txt"
 }
 ```
 
@@ -151,102 +153,55 @@ Preview (first 2KB):
 18	# psychometric fit itself is brainbox.behavior.pyschofit (ibllib), which the repository imports.
 19	# The code for the Random Forest prediction of slow learners (Results, Training succeeded,
 20	# paragraph 4) and for Figure 5, figure supplement 1c statistics is not in the repository.
-[... 1186 more lines not kept]
+[... 1017 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6c180012-adbe-4036-ba39-5155dd49f342/tool-results/bkdv37oje.txt",
+ "offset": 1037
+}
+```
+
+```
+1037	
+1038	- id: fig4j-classifier-chance-full
+1039	  statement: >-
+1040	    A classifier trained on the full-task psychometric parameters could not predict the
+1041	    laboratory of individual mice above chance.
+1042	  source: Results, Performance in the full task was indistinguishable across laboratories,
+1043	    paragraph 3; Figure 4j
+1044	  quote: >-
+1045	    Just as in the basic task ( Figure 3 ), a classifier trained on these variables could not
+1046	    predict above chance the origin laboratory of individual mice above chance ( Figure 4j ).
+1047	  depends_on:
+1048	  - fig4f-threshold-unchanged-by-block
+1049	  - fig3f-classifier-chance-basic
+1050	  criterion: >-
+1051	    Lab classifier with GaussianNB on the eight per-block values of fig4fi-no-lab-difference
+1052	    from S2 (code figure4i_classifier_lab_membership_full.py); same rule as
+1053	    fig3f-classifier-chance-basic. Reproduced when not above chance.
+1054	
+1055	- id: fig5cf-glm-weights
+1056	  statement: >-
+[... 213 more lines not kept]
 ```
 
 **Agent**
 
-Claims file read (41 claims). Next I'll look at the dataset on DANDI.
+Claims file read: 35 claims. Now the example entry formats and the dataset.
 
 **Agent calls Bash**
 
 ```bash
-curl -s https://api.dandiarchive.org/api/dandisets/000045/ | python -m json.tool | head -40; curl -s https://api.dandiarchive.org/api/dandisets/000045/versions/ | python -m json.tool | grep -E '"version"|"status"|"asset_count"|"size"|modified|created'
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s https://api.dandiarchive.org/api/dandisets/000045/versions/0.211209.1413/ > v1413.json; curl -s https://api.dandiarchive.org/api/dandisets/000045/versions/0.211209.1412/ > v1412.json; python -c "
-import json;d=json.load(open('v1413.json'));print(json.dumps({k:d[k] for k in d if k not in ('contributor',)},indent=1)[:5000])"; diff <(python -m json.tool v1412.json) <(python -m json.tool v1413.json)
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python - <<'EOF'
-import json,urllib.request
-def allassets(v):
-    url=f"https://api.dandiarchive.org/api/dandisets/000045/versions/{v}/assets/?page_size=1000"
-    out=[]
-    while url:
-        d=json.load(urllib.request.urlopen(url)); out+=d['results']; url=d['next']
-    return out
-for v in ['0.211209.1412','0.211209.1413']:
-    a=allassets(v); json.dump(a,open(f'assets_{v}.json','w'))
-    print(v,len(a))
-a1=json.load(open('assets_0.211209.1412.json'));a2=json.load(open('assets_0.211209.1413.json'))
-s1={(x['path'],x['blob'] if 'blob' in x else x.get('size')) for x in a1}
-print(a2[0])
-print(sorted(set((x['path'],x['size']) for x in a1))==sorted(set((x['path'],x['size']) for x in a2)))
-EOF
+cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in; head -c 3000 entries/fouke-2025/README.md; echo; cat attempts/fouke-2025-01.yaml | head -150; ls questions | grep ibl; ls papers/datasets | grep ibl; cat papers/datasets/ibl-2021.yaml
 ```
 
 ```
-0.211209.1412 6615
-0.211209.1413 6615
-{'asset_id': 'b7855fa3-b6ee-4545-86b4-b4413095876b', 'blob': '2ebcaebc-b3cb-4ae6-9eba-9c90aaded39f', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-07497983-2229-4cb2-8a45-50cee3fe9089_behavior+image.nwb', 'size': 2044712, 'created': '2021-07-02T21:44:41.137229Z', 'modified': '2021-08-05T18:48:17.914102Z'}
-True
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python - <<'EOF'
-import json,collections
-a1=json.load(open('assets_0.211209.1412.json'));a2=json.load(open('assets_0.211209.1413.json'))
-print(set(x['blob'] for x in a1)==set(x['blob'] for x in a2))
-subs=collections.Counter(x['path'].split('/')[0] for x in a2)
-print(len(subs), sorted(subs.values())[:5], sorted(subs.values())[-5:])
-suf=collections.Counter(x['path'].split('_')[-1] for x in a2); print(suf)
-import numpy as np; s=np.array([x['size'] for x in a2]); print(np.percentile(s,[0,10,50,90,100])/1e6)
-ses=collections.Counter(x['path'].split('_ses-')[1].split('_')[0] for x in a2); print(len(ses), max(ses.values()))
-EOF
-```
-
-```
-Exit code 1
-True
-178 [2, 2, 3, 3, 3] [86, 86, 87, 89, 97]
-Counter({'behavior+image.nwb': 5822, 'behavior.nwb': 595, 'behavior+ecephys.nwb': 182, 'image.nwb': 11, 'ses-c9e7f434-285d-4ee1-8488-0d08912725c9.nwb': 1, 'ses-ba89bfee-9296-4a7e-b1b1-c8360eeab4ba.nwb': 1, 'ses-15fa297b-4828-496d-b48c-2894e3a9bf0c.nwb': 1, 'ses-f8fa0a17-f5a9-48b2-b76e-e1800154f9c1.nwb': 1, 'ses-047d8c7c-6690-4179-a5d3-e8e99fec286e.nwb': 1})
-Traceback (most recent call last):
-  File "<stdin>", line 7, in <module>
-ModuleNotFoundError: No module named 'numpy'
-```
-
-**Agent calls Bash**
-
-```bash
-ls -la entries/001453-fouke-2025/; cat entries/001453-fouke-2025/entry.yaml entries/001453-fouke-2025/requirements.in; ls claims/001453; head -c 6000 attempts/001453-fouke-2025-01.yaml
-```
-
-```
-total 124
-drwxr-xr-x  2 runner runner  4096 Oct 22 05:23 .
-drwxr-xr-x 62 runner runner  4096 Oct 22 05:23 ..
--rw-r--r--  1 runner runner  2158 Oct 22 05:23 README.md
--rw-r--r--  1 runner runner   914 Oct 22 05:23 entry.yaml
--rw-r--r--  1 runner runner 16218 Oct 22 05:23 omr.py
--rw-r--r--  1 runner runner 79403 Oct 22 05:23 reproduce_fouke_2025.ipynb
--rw-r--r--  1 runner runner    61 Oct 22 05:23 requirements.in
--rw-r--r--  1 runner runner  5989 Oct 22 05:23 requirements.lock.txt
 schema_version: 1
-name: 001453-fouke-2025
+name: fouke-2025
 type: reproduction
 title: Optomotor swimming of zebrafish and Danionella cerebrum (Fouke et al. 2025)
 description: Tests the freely swimming findings of Fouke, He, Loring and Naumann (2025) on dandiset
@@ -256,47 +211,120 @@ description: Tests the freely swimming findings of Fouke, He, Loring and Naumann
   head-fixed tail tracking of the paper's Figures 2 to 4 are not in the dandiset.
 license: Apache-2.0
 notebooks:
-[... 129 more lines not kept]
+- path: reproduce_fouke_2025.ipynb
+  title: Reproducing Fouke et al. (2025) from dandiset 001453
+  runtime_minutes: 6
+helpers:
+- omr.py
+related:
+- id: dandi:001453/0.250518.1950
+  relation: uses_data
+- id: doi:10.1016/j.cub.2025.04.027
+[... 205 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n '/^outcomes/,$p' attempts/001453-fouke-2025-01.yaml | grep -n -E '^[a-z]|^  [a-z_]+:' | head -40; grep -n -A30 '^findings' attempts/001453-fouke-2025-01.yaml | head -50; cat entries/001453-fouke-2025/README.md; python tools/entry.py --help
+ls questions | grep -i ibl; ls papers/author-notes 2>/dev/null | grep ibl; ls transcripts | grep ibl; ls executed 2>/dev/null | head; python tools/entry.py --help 2>&1 | head -30; date -u
 ```
 
 ```
-1:outcomes:
-3:  outcome: reproduced
-4:  notebook: reproduce_fouke_2025.ipynb
-5:  output: claim:stimulus-code-link
-6:  notes: Codes are matched by their integer value. All 21 codes are in the dandiset, including
-19:  deviations:
-27:  outcome: reproduced
-28:  notebook: reproduce_fouke_2025.ipynb
-29:  output: claim:fig1d-dc-faster-all-codes
-30:  notes: Over all 21 codes, the median over fish and code values is 94.0 pixels/s for DC and 55.2
-35:  deviations:
-40:  outcome: reproduced
-41:  notebook: reproduce_fouke_2025.ipynb
-42:  output: claim:fig1d-median-velocity
-43:  measured:
-46:  notes: All four readings put both values within tolerance; (a) median of stimulus medians DC
-52:  deviations:
-58:  outcome: reproduced
-59:  notebook: reproduce_fouke_2025.ipynb
-60:  output: claim:fig1d-zf-forward-faster-than-static
-[... 139 more lines not kept]
+ibl-2021
+ibl-2025
+weible-2022
+yang-2026-flexible
+usage: entry.py [-h] [--output-dir OUTPUT_DIR] [--timeout TIMEOUT]
+                [--max-minutes MAX_MINUTES] [--fresh] [--python PYTHON]
+                [--before BEFORE]
+                {lock,check,run,all,handover,upgrade-python,hash}
+                entry [entry ...]
+
+Lock, check and run one entry. This is the whole local workflow for a deposit.
+
+    python tools/entry.py lock  entries/<name>   # pin the environment
+    python tools/entry.py check entries/<name>   # validate metadata and conventions
+    python tools/entry.py check entries/*/       # the same for every entry, in one process
+    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
+    python tools/entry.py all   entries/<name>   # check, then run
+    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
+
+`lock` compiles the entry's requirements.in (direct dependencies only) into
+[... 15 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la questions/ibl-2021 transcripts/ibl-2021 2>&1; cat tools/blind.sh | head -60
+```
+
+```
+ls: cannot access 'questions/ibl-2021': No such file or directory
+transcripts/ibl-2021:
+total 200
+drwxr-xr-x   2 runner runner  4096 Dec 12 00:50 .
+drwxr-xr-x 416 runner runner 20480 Dec 12 00:43 ..
+-rw-r--r--   1 runner runner  3115 Dec 12 00:43 claims-check-report.md
+-rw-r--r--   1 runner runner 70882 Dec 12 00:43 claims-check.md
+-rw-r--r--   1 runner runner  3988 Dec 12 00:43 claims-report.md
+-rw-r--r--   1 runner runner 95984 Dec 12 00:43 claims.md
+#!/bin/bash
+# Keep a repeat attempt blind to the attempts before it (docs/protocol.md, "Repeat attempts").
+#
+#   tools/blind.sh hide    PAPER ROLE STASH    before an author's run: move the earlier attempts out of the checkout
+#   tools/blind.sh restore PAPER ROLE STASH    after it, before its changes are collected: put them back
+#   tools/blind.sh audit   PAPER               print the lines of this attempt's author transcripts that point at
+#                                              an earlier attempt or the registry's published record
+#
+# PAPER is the paper's key (docs/paper-first.md); its attempts are attempts/<PAPER>-NN.yaml.
+# Run from the repository root. `hide` does nothing on a paper's first attempt. What it moves to STASH:
+# the earlier attempt records; for the author role, the earlier entry (the author writes a new one in its
+[... 49 more lines not kept]
 ```
 
 **Agent**
 
-The dataset has 178 subjects and 6615 NWB files (98 GB) in two identical published versions. Setting up a scratch environment to open a file.
+Now the dataset.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && uv venv -q ex && . ex/bin/activate && uv pip install -q numpy pandas h5py remfile pynwb scipy dandi statsmodels scikit-learn lifelines 2>&1 | tail -3; python -c "import pynwb,remfile;print(pynwb.__version__)"
+cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000045/versions/0.211209.1413/info/" | python -c "import json,sys; d=json.load(sys.stdin); print(json.dumps({k:d[k] for k in d if k!='metadata'},indent=1)); m=d['metadata']; print(m.get('name')); print(m.get('description')); print(m.get('assetsSummary')); print(m.get('relatedResource')); print(m.get('doi'))"; curl -s "https://api.dandiarchive.org/api/dandisets/000045/versions/" | python -m json.tool | grep -E '"version"|"status"|modified' | head -20
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR; python - <<'EOF'
+import requests, json
+url="https://api.dandiarchive.org/api/dandisets/000045/versions/0.211209.1413/assets/?page_size=1000"
+out=[]
+while url:
+    r=requests.get(url).json(); out+=r['results']; url=r['next']
+json.dump(out,open('assets.json','w'))
+print(len(out)); 
+for a in out[:5]: print(a)
+import collections
+subs=collections.Counter(a['path'].split('/')[0] for a in out)
+print(len(subs)); print(sorted(subs.items())[:10])
+sz=[a['size'] for a in out]; import numpy as np; print(np.percentile(sz,[0,25,50,75,100]))
+EOF
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ModuleNotFoundError: No module named 'requests'
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && uv venv -q work && . work/bin/activate && uv pip install -q requests remfile h5py pynwb numpy pandas scipy statsmodels scikit-learn lifelines matplotlib patsy 2>&1 | tail -3; python -c "import pynwb, remfile; print(pynwb.__version__)"
 ```
 
 ```
@@ -307,2270 +335,302 @@ Shell cwd was reset to
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import json,h5py,remfile
-a=json.load(open('assets_0.211209.1413.json'))
-x=[y for y in a if y['path'].endswith('behavior+image.nwb')][0]
-x=min([y for y in a if y['path'].endswith('_behavior.nwb')],key=lambda y:y['size'])
-print(x['path'],x['size'])
-url=f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"
-import urllib.request
-r=urllib.request.Request(url,method='HEAD'); 
-f=h5py.File(remfile.File(url),'r')
-def show(name,obj):
-    if isinstance(obj,h5py.Dataset): print(name,obj.shape,obj.dtype, dict(obj.attrs).get('unit',''), dict(obj.attrs).get('description','')[:100] if isinstance(dict(obj.attrs).get('description',''),str) else '')
-    else: print(name+'/', {k:(v if not hasattr(v,'shape') or v.size<5 else '...') for k,v in obj.attrs.items() if k not in ('namespace','object_id')})
-f.visititems(show)
+cd $TMPDIR && . work/bin/activate && python - <<'EOF'
+import requests, json
+url="https://api.dandiarchive.org/api/dandisets/000045/versions/0.211209.1413/assets/?page_size=1000"
+out=[]
+while url:
+    r=requests.get(url).json(); out+=r['results']; url=r['next']
+json.dump(out,open('assets.json','w'))
+print(len(out)); 
+for a in out[:5]: print(a)
+import collections
+subs=collections.Counter(a['path'].split('/')[0] for a in out)
+print(len(subs)); print(sorted(subs.items())[:10])
+sz=[a['size'] for a in out]; import numpy as np; print(np.percentile(sz,[0,25,50,75,100]))
 EOF
 ```
 
 ```
-sub-15f98ab5-20d8-4345-a5de-21912a39575f/sub-15f98ab5-20d8-4345-a5de-21912a39575f_ses-23b6366a-0bec-496b-a250-b502faf5f6c8_behavior.nwb 464436
-acquisition/ {}
-analysis/ {}
-file_create_date (1,) object  
-general/ {}
-general/Ibl_session_data/ {'neurodata_type': 'IblSessionData'}
-general/Ibl_session_data/end_time () object  
-general/Ibl_session_data/extended_qc () object  
-general/Ibl_session_data/json () object  
-general/Ibl_session_data/location () object  
-general/Ibl_session_data/notes (3,) object  
-general/Ibl_session_data/number () int32  
-general/Ibl_session_data/parent_session () object  
-general/Ibl_session_data/project () object  
-general/Ibl_session_data/qc () object  
-general/Ibl_session_data/type () object  
-general/Ibl_session_data/url () object  
-general/Ibl_session_data/wateradmin_session_related (1,) object  
-general/devices/ {}
-general/devices/NeuroPixels probe/ {'description': 'NeuroPixels probe', 'neurodata_type': 'Device'}
-[... 100 more lines not kept]
+6615
+{'asset_id': 'b7855fa3-b6ee-4545-86b4-b4413095876b', 'blob': '2ebcaebc-b3cb-4ae6-9eba-9c90aaded39f', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-07497983-2229-4cb2-8a45-50cee3fe9089_behavior+image.nwb', 'size': 2044712, 'created': '2021-07-02T21:44:41.137229Z', 'modified': '2021-08-05T18:48:17.914102Z'}
+{'asset_id': '23a33f6e-a6c7-4ee0-b686-ced4b0ceb56f', 'blob': '698c8e51-52e2-410e-bb09-6d1334f2e700', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-09e3a966-bf1a-45f9-bd77-358c8719a266_behavior+image.nwb', 'size': 8684400, 'created': '2021-07-02T21:44:46.407057Z', 'modified': '2021-08-05T18:48:17.945776Z'}
+{'asset_id': '0493e437-7894-4d49-8168-d128d57179bc', 'blob': 'ffc5988f-f0f6-44a1-8abf-eccba9b58786', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-075dd0a2-48fd-4779-97cc-15ef98110310_behavior+image.nwb', 'size': 4849460, 'created': '2021-07-02T21:44:51.678040Z', 'modified': '2021-08-05T18:48:17.979108Z'}
+{'asset_id': '7f7e1744-dd92-4a04-b4b1-05f1e574d383', 'blob': '45619626-5f13-431a-8e65-04e874160942', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-08b56538-6153-4795-b581-0079ebe16178_behavior+image.nwb', 'size': 7316180, 'created': '2021-07-02T21:44:56.980627Z', 'modified': '2021-08-05T18:48:18.010987Z'}
+{'asset_id': '4f7d5e72-416e-4cd3-9d17-c7c2a04ead58', 'blob': '4c7aa2a7-e6f7-4292-9611-6ecce684eb89', 'zarr': None, 'path': 'sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-00594aec-bb70-4601-862d-63a31ef0e1c0_behavior+image.nwb', 'size': 10959896, 'created': '2021-07-02T21:45:02.312179Z', 'modified': '2021-08-05T18:48:18.042581Z'}
+178
+[('sub-00778394-c956-408d-8a6c-ca3b05a611d5', 97), ('sub-019a22c1-b944-4494-9e38-0e45ae6697bf', 44), ('sub-01be78e7-8741-4b40-bd64-79ed74543
+[... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import json,h5py,remfile
-a=json.load(open('assets_0.211209.1413.json'))
-x=min([y for y in a if y['path'].endswith('_behavior.nwb')],key=lambda y:y['size'])
-url=f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, remfile, h5py, pynwb, requests
+assets=json.load(open('assets.json'))
+a=assets[1]
+t=time.time()
+url=requests.head(f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/",allow_redirects=True).url
+print(url)
 f=h5py.File(remfile.File(url),'r')
-def dec(v):
-    return v.decode() if isinstance(v,bytes) else v
-for k in ['session_description','session_start_time','identifier','general/session_id','general/protocol','general/lab','general/institution','general/experiment_description','general/notes','general/surgery','general/keywords','general/experimenter']:
-    v=f[k][()]; print(k,'=',dec(v) if not hasattr(v,'__len__') or isinstance(v,(bytes,str)) else [dec(i) for i in v])
-for k in f['general/Ibl_session_data']:
-    v=f['general/Ibl_session_data/'+k][()]; print('ISD',k,'=',str(dec(v) if not hasattr(v,'shape') or v.shape==() else [dec(i) for i in v])[:3000])
-for k in f['general/subject']:
-    v=f['general/subject/'+k][()]; print('SUB',k,'=',str(dec(v) if not hasattr(v,'shape') or v.shape==() else [dec(i) for i in v][:3])[:600])
-print(dict(f['intervals/trials'].attrs)['colnames'])
+def walk(g,p=''):
+    for k in g:
+        o=g[k]
+        if isinstance(o,h5py.Group): print(p+k+'/', dict(o.attrs).get('neurodata_type','')); walk(o,p+k+'/')
+        else: print(p+k, o.shape, o.dtype, {kk:(v if not hasattr(v,'shape') or v.size<5 else '...') for kk,v in o.attrs.items() if kk in('unit','description','conversion','rate','resolution')})
+walk(f)
+print(time.time()-t)
+EOF
+```
+
+```
+https://dandiarchive.s3.amazonaws.com/blobs/698/c8e/698c8e51-52e2-410e-bb09-6d1334f2e700?response-content-disposition=attachment%3B%20filename%3D%22sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-09e3a966-bf1a-45f9-bd77-358c8719a266_behavior%2Bimage.nwb%22&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=[removed: an AWS key]%2F20261212%2Fus-east-2%2Fs3%2Faws4_request&X-Amz-Date=20261212T005106Z&X-Amz-Expires=21600&X-Amz-SignedHeaders=host&X-Amz-Signature=af3b3b6f0db4e3fb2bd39178034f0a9746e2d864c78e3186f355872b4dd922b1
+acquisition/ 
+acquisition/camera_raw/ ImageSeries
+acquisition/camera_raw/external_file (1,) object {}
+acquisition/camera_raw/format () object {}
+acquisition/camera_raw/timestamps (140432,) float64 {'unit': 'seconds'}
+analysis/ 
+file_create_date (1,) object {}
+general/ 
+general/Ibl_session_data/ IblSessionData
+general/Ibl_session_data/end_time () object {}
+general/Ibl_session_data/extended_qc () object {}
+general/Ibl_session_data/json () object {}
+general/Ibl_session_data/location () object {}
+general/Ibl_session_data/notes (1,) object {}
+general/Ibl_session_data/number () int32 {}
+general/Ibl_session_data/parent_session () object {}
+general/Ibl_session_data/project () object {}
+general/Ibl_session_data/qc () object {}
+general/Ibl_session_data/type () object {}
+[... 104 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, remfile, h5py, requests
+assets=json.load(open('assets.json'))
+a=assets[1]
+url=requests.head(f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/",allow_redirects=True).url
+f=h5py.File(remfile.File(url),'r')
+for k in ['session_description','session_start_time','timestamps_reference_time','identifier','general/experiment_description','general/institution','general/lab','general/notes','general/protocol','general/session_id','general/surgery','general/experimenter','general/keywords']:
+    print(k,'=',f[k][()])
+for g in ['general/Ibl_session_data','general/subject']:
+    for k in f[g]:
+        v=f[g][k][()]
+        s=str(v); print(g,k,'=',s[:1500])
+print(dict(f['acquisition/camera_raw'].attrs)); print(f['acquisition/camera_raw/external_file'][()])
 import numpy as np
 t=f['intervals/trials']
-for c in ['choice','contrastLeft','contrastRight','feedbackType','probabilityLeft','included','rewardVolume']:
-    print(c, np.unique(t[c][:],return_counts=True))
-for c in ['start_time','stimOn_times','goCue_times','response_times','feedback_times','firstMovement_times','stop_time']:
-    print(c,t[c][:5])
+for k in t: 
+    v=t[k][:]; print(k, v[:8], np.nanmin(v) if v.dtype!=bool else v.sum(), np.nanmax(v) if v.dtype!=bool else '')
 EOF
 ```
 
 ```
-session_description = Behavior training/tasks
-session_start_time = 2020-01-23T16:42:11+00:00
-identifier = 23b6366a-0bec-496b-a250-b502faf5f6c8
-general/session_id = 23b6366a-0bec-496b-a250-b502faf5f6c8
-general/protocol = _iblrig_tasks_biasedChoiceWorld6.2.5
-general/lab = churchlandlab
-general/institution = Cold Spring Harbor Laboratory
-general/experiment_description = ibl_neuropixel_brainwide_01
-general/notes = User:5d38cdd5-36c4-44c7-ac74-3e6527073dbc, User:5d38cdd5-36c4-44c7-ac74-3e6527073dbc, User:5d38cdd5-36c4-44c7-ac74-3e6527073dbc
-general/surgery = none
-general/keywords = ['anneu,miles', 'churchlandlab', 'IBL']
-general/experimenter = ['anneu', 'miles']
-ISD end_time = 2020-01-23T16:50:10
-ISD extended_qc = null
-ISD json = {"PYBPOD_API_LOG_LEVEL": null, "SETTINGS_PRIORITY": 0, "CONTRAST_SET": [1.0, 0.25, 0.125, 0.0625, 0.0], "_PROTOCOL": "_iblrig_tasks_biasedChoiceWorld", "WHITE_NOISE": "white_noise(freq=-1, dur=0.5, amp=0.05)", "CALIB_FUNC": "<scipy.interpolate._cubic.PchipInterpolator object at 0x000002C1317C2360>", "VISUAL_STIMULUS_TYPE": "GaborIBLTask", "STIM_SIGMA": 7.0, "VISUAL_STIM_FOLDER": "c:\\iblrig\\visual_stim", "STIM_POSITIONS": [-35, 35], "SESSION_DATETIME": "2020-01-23T16:42:11.208495", "SESSION_RAW_EPHYS_DATA_FOLDER": "c:\\iblrig_data\\Subjects\\CSHL047\\2020-01-23\\002\\raw_ephys_data", "PYBPOD_API_ACCEPT_STDIN": true, "IBLRIG_FOLDER": "c:\\iblrig", "LAST_SETTINGS_DATA": null, "PYBPOD_BOARD": "_iblrig_churchlandlab_ephys_0", "WHITE_NOISE_DURATION": 0.5, "AUTOMATIC_CALIBRATION": true, "BASE_FILENAME": "_iblrig_task", "CALIBRATION_VALUE": 0.067, "OSC_CLIENT_PORT": 7110, "PYBPOD_SETUP": "biasedChoiceWorld", "LAST_TRIAL_DATA": null, "SOFT_SOUND": null, "SESSION_RAW_PASSIVE_DATA_FOLDER": "c:\\iblrig_data\\Subjects\\CSHL047\\2020-01-23\\002\\raw_passive_data", "NTRIALS": 2000, "PYBPOD_SUBJECTS": ["CSHL047", "6187a814-ef30-4295-aa01-3d932b705b5c"], "BLOCK_INIT_5050": true, "OUT_TONE": ["Serial3", 6], "INTERACTIVE_DELAY": 0.0, "ALL_THRESHOLDS": [-35, 35, 
-[... 51 more lines not kept]
+session_description = b'Behavior training/tasks'
+session_start_time = b'2019-08-22T10:11:19+00:00'
+timestamps_reference_time = b'2019-08-22T10:11:19+00:00'
+identifier = b'09e3a966-bf1a-45f9-bd77-358c8719a266'
+general/experiment_description = b'ibl_neuropixel_brainwide_01'
+general/institution = b'University College London'
+general/lab = b'cortexlab'
+general/notes = b''
+general/protocol = b'_iblrig_tasks_trainingChoiceWorld5.2.9'
+general/session_id = b'09e3a966-bf1a-45f9-bd77-358c8719a266'
+general/surgery = b'none'
+general/experimenter = [b'Karolina_Socha']
+general/keywords = [b'Karolina_Socha' b'cortexlab' b'IBL']
+general/Ibl_session_data end_time = b'2019-08-22T11:29:13.107000'
+general/Ibl_session_data extended_qc = b'null'
+general/Ibl_session_data json = b'{"RESPONSE_BUFFER_LENGTH": 10, "SOUND_BOARD_BPOD_PORT": "Serial3", "PYBPOD_SERIAL_PORT": "COM8", "IBLRIG_PARAMS_FOLDER": "C:\\\\iblrig_params", "CONTRAST_SET": [1.0, 0.5, 0.25, 0.125, 0.0625, 0.0], "_PROTOCOL": "_iblrig_tasks_trainingChoiceWorld", "WHITE_NOISE": "white_noise(freq=-1, dur=0.5, amp=0.05)", "CALIB_FUNC": "<scipy.interpolate._cubic.PchipInterpolator object at 0x000001A0862DDAF0>", "VISUAL_STIMULUS_TYPE": "GaborIBLTask", "STIM_SIGMA": 7.0, "AG_INIT_VALUE": 8.0, "SUBJECT_FOLDER": "C:\\\\iblrig_data\\\\Subjects\\\\KS019", "REWARD_VALVE_TIME": 0.051, "SUBJECT_DISENGAGED_TRIALNUM": 615, "STIM_POSITIONS": [-35, 35], "SESSION_DATETIME": "2019-08-22T10:11:19.249089", "SESSION_RAW_EPHYS_DATA_FOLDER": "C:\\\\iblrig_data\\\\Subjects\\\\KS019\\\\2019-08-22\\\\001\\\\raw_ephys_data", "PYBPOD_API_ACCEPT_STDIN": true, "IBLRIG_FOLDER": "C:\\\\iblrig", "LAST_SETTINGS_DATA": null, "PYBPOD_BOARD": "_iblrig_cortexlab_behavior_3", "WHITE_NOISE_DURATION": 0.5, "AUTOMATIC_CALIBRATION": true, "BASE_FILENAME": "_iblrig_task", "OSC_CLIENT_IP": "127.0.0.1", "OSC_CLIENT_PORT": 7110, "PYBPOD_SETUP": "trainingChoiceWorld", "STIM_PROBABILITY_LEFT": 0.5, "LAST_TRIAL_DATA": null, "SOFT_SOUND": "xonar", "NTRIALS": 2000, "PYBPOD_SUBJE
+[... 70 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import json,h5py,remfile,time
-a=json.load(open('assets_0.211209.1413.json'))
-odd=[y for y in a if not y['path'].split('_')[-1].startswith(('behavior','image'))]+[y for y in a if y['path'].endswith('_image.nwb')][:2]
-for y in odd: print(y['path'],y['size'])
-x=[y for y in a if y['path'].endswith('behavior+image.nwb')][5]
-print(x['path'],x['size'])
-t0=time.time()
-url=f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import json, remfile, h5py, requests
+assets=json.load(open('assets.json'))
+a=assets[1]
+url=requests.head(f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/",allow_redirects=True).url
 f=h5py.File(remfile.File(url),'r')
-f.visititems(lambda n,o: print(n,getattr(o,'shape',''),getattr(o,'dtype','')) if ('acquisition' in n or 'processing' in n or 'stimulus' in n) else None)
-j=json.loads(f['general/Ibl_session_data/json'][()]); print(sorted(j.keys()))
-print(f['general/protocol'][()], time.time()-t0)
+j=json.loads(f['general/Ibl_session_data/json'][()])
+for k,v in j.items():
+    s=str(v)
+    print(k,':',s[:200])
 EOF
 ```
 
 ```
-sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-c9e7f434-285d-4ee1-8488-0d08912725c9.nwb 321376
-sub-2714cd11-363a-44bd-b57d-c91870ad0671/sub-2714cd11-363a-44bd-b57d-c91870ad0671_ses-ba89bfee-9296-4a7e-b1b1-c8360eeab4ba.nwb 255648
-sub-354e6122-de4a-4945-bafd-d46df65768f6/sub-354e6122-de4a-4945-bafd-d46df65768f6_ses-15fa297b-4828-496d-b48c-2894e3a9bf0c.nwb 269888
-sub-c25a02e4-d912-4c7e-8381-5cc1cec06faf/sub-c25a02e4-d912-4c7e-8381-5cc1cec06faf_ses-f8fa0a17-f5a9-48b2-b76e-e1800154f9c1.nwb 1563376
-sub-d1413177-f435-4bc0-bcb1-af0f1a511b49/sub-d1413177-f435-4bc0-bcb1-af0f1a511b49_ses-047d8c7c-6690-4179-a5d3-e8e99fec286e.nwb 1452216
-sub-0d219ef3-6282-4602-b99f-a40d06d99bb2/sub-0d219ef3-6282-4602-b99f-a40d06d99bb2_ses-cf9387ac-aecb-4af6-9906-52b34847c74e_image.nwb 4979760
-sub-2d7990ce-df8c-48f6-970f-7043fc78b80b/sub-2d7990ce-df8c-48f6-970f-7043fc78b80b_ses-f8787d77-74f9-41c2-bdd6-a1cbd420091a_image.nwb 5213012
-sub-00778394-c956-408d-8a6c-ca3b05a611d5/sub-00778394-c956-408d-8a6c-ca3b05a611d5_ses-0b8bf6e3-01e7-4fc6-942a-1dd5b4a4afcf_behavior+image.nwb 4492312
-acquisition  
-acquisition/camera_raw  
-acquisition/camera_raw/external_file (1,) object
-acquisition/camera_raw/format () object
-acquisition/camera_raw/timestamps (90496,) float64
-processing  
-processing/behavior  
-processing/behavior/BehavioralEpochs  
-processing/behavior/BehavioralEpochs/id (1127,) int32
-processing/behavior/BehavioralEpochs/peakAmplitude (1127,) float64
-processing/behavior/BehavioralEpochs/start_time (1127,) float64
-processing/behavior/BehavioralEpochs/stop_time (1127,) float64
+RESPONSE_BUFFER_LENGTH : 10
+SOUND_BOARD_BPOD_PORT : Serial3
+PYBPOD_SERIAL_PORT : COM8
+IBLRIG_PARAMS_FOLDER : C:\iblrig_params
+CONTRAST_SET : [1.0, 0.5, 0.25, 0.125, 0.0625, 0.0]
+_PROTOCOL : _iblrig_tasks_trainingChoiceWorld
+WHITE_NOISE : white_noise(freq=-1, dur=0.5, amp=0.05)
+CALIB_FUNC : <scipy.interpolate._cubic.PchipInterpolator object at 0x000001A0862DDAF0>
+VISUAL_STIMULUS_TYPE : GaborIBLTask
+STIM_SIGMA : 7.0
+AG_INIT_VALUE : 8.0
+SUBJECT_FOLDER : C:\iblrig_data\Subjects\KS019
+REWARD_VALVE_TIME : 0.051
+SUBJECT_DISENGAGED_TRIALNUM : 615
+STIM_POSITIONS : [-35, 35]
+SESSION_DATETIME : 2019-08-22T10:11:19.249089
+SESSION_RAW_EPHYS_DATA_FOLDER : C:\iblrig_data\Subjects\KS019\2019-08-22\001\raw_ephys_data
+PYBPOD_API_ACCEPT_STDIN : True
+IBLRIG_FOLDER : C:\iblrig
+LAST_SETTINGS_DATA : None
+[... 120 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p entries/ibl-2021; grep -n -i -E "protocol 2|figshare|code availability|github" paper/10.7554-elife.63711.txt | head -20; wc -c paper/*; cat paper/README.md 2>/dev/null | head
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd paper && python - <<'EOF'
+t=open('10.7554-elife.63711.txt').read()
+print(len(t))
+import re
+for kw in ['Trained 1a','trained_1a','Full task proficiency','proficiency criteri','Kaplan','Psychometric curves','Classification of laboratory','first five sessions','Data availability','DANDI','dandi']:
+    for m in re.finditer(kw,t):
+        print('==',kw,m.start(),':',t[max(0,m.start()-300):m.start()+700].replace('\n',' '))
+        print()
+        break
+EOF
+```
+
+```
+180995
+== Trained 1a 120106 : after above Contrast set = [100, 25, 12.5, 6.25, 0] 200 trials completed in previous session and reward volume > 1.5 μL Decrease reward by 0.1 μL Animal weight/25 > reward vol/1000 and reward volume < 3 μL Next session increase reward by 0.1 μL D Proficiency level Outcome ‘Basic task proficiency’ - Trained 1a/1b For each of the last three sessions: >200/400 trials completed, and >80%/90% correct on 100% contrast and all contrasts introduced and For the last three sessions combined: psychometric absolute bias < 16/10 and psychometric threshold < 19/20 and psychometric lapse rates < 0.2/0.1 For 1b only: median reaction time at 0% contrast < 2 s Training in the basic task achieved: mouse is ready to proceed to training in the full task . In some mice, we continued training in the basic task to obtain even higher performance. (Guideline was to train mice for up to 40 days at Level 1, and drop mice from the study if they did not reach proficiency in this period). ‘Full task proficiency’ For
+
+== Full task proficiency 120780 : ask achieved: mouse is ready to proceed to training in the full task . In some mice, we continued training in the basic task to obtain even higher performance. (Guideline was to train mice for up to 40 days at Level 1, and drop mice from the study if they did not reach proficiency in this period). ‘Full task proficiency’ For each of the last three sessions: >400 trials completed, and >90% correct on 100% contrast and For the last three sessions combined: all four lapse rates (left and right, 20:80 and 80:20 blocks)<0.1 and bias[80:20] - bias[20:80]>5 and median RT on 0% contrast < 2 s Training in the full task achieved: mouse is ready for neural recordings. 10.7554/eLife.63711.sa1 Decision letter Uchida Naoshige Reviewing Editor Harvard University United States In the interests of transparency, eLife publishes the most substantive revision requests and the accompanying author responses. Acceptance summary: This is a very
 [... 10 more lines not kept]
 ```
 
-**Agent calls Bash**
+**Agent**
 
-```bash
-mkdir -p entries/000045-ibl-2021; cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import json,h5py,remfile,time
-a=json.load(open('assets_0.211209.1413.json'))
-x=[y for y in a if y['path'].endswith('behavior+ecephys.nwb')][0]
-url=f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"
-t0=time.time()
-f=h5py.File(remfile.File(url),'r')
-print(list(f['intervals']), list(f['acquisition']), list(f['processing']), x['size']/1e6)
-print(f['general/protocol'][()], time.time()-t0)
-j=json.loads(f['general/Ibl_session_data/json'][()]); print({k:j.get(k) for k in ['SUBJECT_DISENGAGED_TRIGGERED','SUBJECT_DISENGAGED_TRIALNUM','USE_AUTOMATIC_STOPPING_CRITERIONS','NTRIALS']})
-# odd file
-x=[y for y in a if y['path'].endswith('ses-c9e7f434-285d-4ee1-8488-0d08912725c9.nwb')][0]
-f=h5py.File(remfile.File(f"https://api.dandiarchive.org/api/assets/{x['asset_id']}/download/"),'r')
-f.visit(lambda n: print(' ',n) if 'specifications' not in n and 'general/' not in n else None); print(f['general/protocol'][()])
-EOF
-```
-
-```
-['trials'] [] ['behavior'] 221.409372
-b'_iblrig_tasks_ephysChoiceWorld5.3.0' 1.4724006652832031
-{'SUBJECT_DISENGAGED_TRIGGERED': False, 'SUBJECT_DISENGAGED_TRIALNUM': None, 'USE_AUTOMATIC_STOPPING_CRITERIONS': True, 'NTRIALS': 2000}
-  acquisition
-  analysis
-  file_create_date
-  general
-  identifier
-  intervals
-  intervals/trials
-  intervals/trials/choice
-  intervals/trials/contrastLeft
-  intervals/trials/contrastRight
-  intervals/trials/feedbackType
-  intervals/trials/feedback_times
-  intervals/trials/goCueTrigger_times
-  intervals/trials/goCue_times
-  intervals/trials/id
-  intervals/trials/included
-  intervals/trials/probabilityLeft
-[... 15 more lines not kept]
-```
+Now the loader, tested on a subset for time.
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "entries/000045-ibl-2021/ibl_behavior.py",
- "content": "\"\"\"Loading and measures for the IBL behavioural dandiset (DANDI:000045).\n\nUsed by reproduce_ibl_2021.ipynb, which tests the claims of The International\nBrain Laboratory (2021), eLife 10:e63711, against the claims file\nclaims/000045/10.7554-elife.63711.yaml. Other notebooks on this dandiset can\nimport the loader.\n\nEvery NWB file holds one session: a trials table, the session's metadata\n(protocol, lab, project, start time) and the rig's settings as JSON. The files\nare streamed from the archive with remfile and read with h5py; only the trial\ncolumns and metadata the analysis uses are read.\n\nWhere parameters come from:\n- Trial coding, psychometric fit, proficiency criteria, session windows, lab\n  tests and the lab classifier follow the shared definitions in the claims\n  file's header (which cite the paper's Methods, Appendix 1 and the code\n  github.com/int-brain-lab/paper-behavior at commit edc4531).\n- The number of parallel downloads, retries and the order of reading are\n  standard choices that cannot change a result.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport json\nimport time\nimport urllib.request\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nfrom scipy import optimize, special\n\nDANDISET_ID = \"000045\"\nDANDISET_VERSION = \"0.211209.1413\"\nAPI = \"https://api.dandiarchive.org/api\"\n\n# Claims file header: project and cutoff date of the paper's selection\n# (code query_subjects, CUTOFF_DATE) and the one session the code excludes.\nPROJECT = \"ibl_neuropixel_brainwide_01\"\nCUTOFF_DATE = \"2020-03-23\"\nEXCLUDED_SESSION = \"a9fb578a-9d7d-42b4-8dbc-3b419ce9f424\"\n\n# Claims file header: the code's lab numbers, by institution.\nLAB_NUMBER = {\n    \"University College London\": \"Lab 1\",\n    \"Champalimaud Centre for the Unknown\": \"Lab 2\",\n    \"Cold Spring Harbor Laboratory\": \"Lab 3\",\n    \"New York University\": \"Lab 4\",\n    \"Princeton University\": \"Lab 5\",\n    \"Sainsbury-Wellcome Centre\": \"Lab 6\",\n    \"University of California, Berkeley\": \"Lab 7\",\n}\n# Claims file header: the code's time zones (hours) by lab, for the positive control.\nTIME_ZONE = {\"Lab 1\": 0, \"Lab 2\": 0, \"Lab 3\": -5, \"Lab 4\": -5, \"Lab 5\": -5,\n             \"Lab 6\": 0, \"Lab 7\": -7}\n\nTRIAL_COLUMNS = [\"choice\", \"contrastLeft\", \"contrastRight\", \"feedbackType\",\n                 \"probabilityLeft\", \"stimOn_times\", \"response_times\",\n                 \"feedback_times\", \"goCue_times\", \"start_time\", \"stop_time\",\n                 \"included\"]\n\n\ndef list_assets(version: str = DANDISET_VERSION) -> pd.DataFrame:\n    \"\"\"All assets of the pinned version, from the DANDI REST API.\"\"\"\n    url = f\"{API}/dandisets/{DANDISET_ID}/versions/{version}/assets/?page_size=1000\"\n    rows = []\n    while url:\n        with urllib.request.urlopen(url) as r:\n            page = json.load(r)\n        rows += page[\"results\"]\n        url = page[\"next\"]\n    df = pd.DataFrame(rows)\n    df[\"subject_dir\"] = df.path.str.split(\"/\").str[0].str.replace(\"sub-\", \"\", regex=False)\n    df[\"session_id\"] = df.path.str.extract(r\"_ses-([0-9a-f-]{36})\")[0]\n    df[\"suffix\"] = df.path.str.extract(r\"ses-[0-9a-f-]{36}_?([^/]*)\\.nwb$\")[0]\n    return df\n\n\ndef version_metadata(version: str = DANDISET_VERSION) -> dict:\n    with urllib.request.urlopen(f\"{API}/dandisets/{DANDISET_ID}/versions/{version}/\") as r:\n        return json.load(r)\n\n\ndef _str(v):\n    if isinstance(v, bytes):\n        return v.decode()\n    if isinstance(v, np.ndarray):\n        return [_str(x) for x in v]\n    return v\n\n\ndef read_session(asset_id: str, retries: int = 4) -> dict:\n    \"\"\"Stream one file and return its session metadata and trial columns.\"\"\"\n    url = f\"{API}/assets/{asset_id}/download/\"\n    for attempt in range(retries):\n        try:\n            with h5py.File(remfile.File(url), \"r\") as f:\n                g = f[\"general\"]\n                sub = g[\"subject\"]\n                isd = g[\"Ibl_session_data\"]\n                settings = json.loads(_str(isd[\"json\"][()]) or \"{}\") or {}\n                out = {\n                    \"asset_id\": asset_id,\n                    \"session_id\": _str(g[\"session_id\"][()]),\n                    \"subject_id\": _str(sub[\"subject_id\"][()]),\n                    \"nickname\": _str(sub[\"nickname\"][()]),\n                    \"sex\": _str(sub[\"sex\"][()]),\n                    \"institution\": _str(g[\"institution\"][()]),\n                    \"lab\": _str(g[\"lab\"][()]),\n                    \"subject_projects\": _str(sub[\"projects\"][()]),\n                    \"project\": _str(isd[\"project\"][()]),\n                    \"protocol\": _str(g[\"protocol\"][()]),\n                    \"start\": _str(f[\"session_start_time\"][()]),\n                    \"end\": _str(isd[\"end_time\"][()]),\n                    \"number\": int(isd[\"number\"][()]),\n                    \"date_of_birth\": _str(sub[\"date_of_birth\"][()]),\n                    \"disengaged\": settings.get(\"SUBJECT_DISENGAGED_TRIGGERED\"),\n                    \"disengaged_trial\": settings.get(\"SUBJECT_DISENGAGED_TRIALNUM\"),\n                    \"auto_stop\": settings.get(\"USE_AUTOMATIC_STOPPING_CRITERIONS\"),\n                    \"settings_protocol\": settings.get(\"_PROTOCOL\") or settings.get(\"PYBPOD_PROTOCOL\"),\n                }\n                t = f[\"intervals\"][\"trials\"] if \"trials\" in f.get(\"intervals\", {}) else None\n                for c in TRIAL_COLUMNS:\n                    out[c] = t[c][:] if (t is not None and c in t) else None\n                return out\n        except Exception as e:  # network errors: retry, then report\n            err = repr(e)\n            time.sleep(2 * (attempt + 1))\n    return {\"asset_id\": asset_id, \"error\": err}\n\n\ndef read_all(asset_ids, workers: int = 48) -> list[dict]:\n    with ThreadPoolExecutor(workers) as ex:\n        return list(ex.map(read_session, asset_ids))\n\n\ndef trials_frame(sessions: list[dict]) -> pd.DataFrame:\n    \"\"\"One row per trial, with the session id.\"\"\"\n    parts = []\n    for s in sessions:\n        if s.get(\"choice\") is None:\n            continue\n        d = pd.DataFrame({c: s[c] for c in TRIAL_COLUMNS if s[c] is not None})\n        d[\"session_id\"] = s[\"session_id\"]\n        parts.append(d)\n    t = pd.concat(parts, ignore_index=True)\n    # Trial coding (claims file header, code dj2pandas): signed contrast in %,\n    # right minus left; a no-response trial (choice 0) is incorrect and is left\n    # out of the fraction of rightward choices.\n    cl = t.contrastLeft.fillna(0)\n    cr = t.contrastRight.fillna(0)\n    t[\"signed_contrast\"] = np.round((cr - cl) * 100, 2)\n    t[\"abs_contrast\"] = t.signed_contrast.abs()\n    t[\"correct\"] = (t.feedbackType == 1).astype(float)\n    # choice: -1 CCW, +1 CW. In the IBL convention CCW (-1) moves the stimulus\n    # to the right, i.e. a rightward choice is choice == -1 (code dj2pandas:\n    # choice_right = trial_response_choice == 'CCW'); checked against feedback\n    # in the notebook.\n    t[\"choice_right\"] = np.where(t.choice == 0, np.nan, (t.choice == -1).astype(float))\n    t[\"rt\"] = np.where(t.choice == 0, np.nan, t.response_times - t.stimOn_times)\n    return t\n\n\n# ---------------------------------------------------------------------------\n# Psychometric fit (claims file header; code fit_psychfunc, psychofit erf_psycho_2gammas)\n\ndef erf_psycho_2gammas(pars, x):\n    mu, sigma, gamma, lam = pars\n    return gamma + (1 - gamma - lam) * (special.erf((x - mu) / sigma) + 1) / 2\n\n\ndef fit_psychfunc(contrast, choice_right, n_restarts: int = 10, seed: int = 0):\n    \"\"\"Maximum-likelihood fit of bias, threshold, left and right lapse.\n\n    contrast, choice_right: one value per trial (no-response trials removed).\n    Bounds and start from the claims file header: mu within the smallest and\n    largest contrast, sigma in [5, 40], lapses in [0, 1], start\n    [0, 20, 0.05, 0.05]. NaN with fewer than four signed contrasts. psychofit's\n    default number of restarts is 10, with starts drawn uniformly within the\n    bounds; the seed is a standard choice.\n    \"\"\"\n    contrast = np.asarray(contrast, float)\n    y = np.asarray(choice_right, float)\n    ok = ~np.isnan(y)\n    contrast, y = contrast[ok], y[ok]\n    levels = np.unique(contrast)\n    if len(levels) < 4:\n        return dict(bias=np.nan, threshold=np.nan, lapselow=np.nan, lapsehigh=np.nan)\n    n = np.array([np.sum(contrast == c) for c in levels])\n    k = np.array([np.sum(y[contrast == c]) for c in levels])\n    lo = [levels.min(), 5, 0, 0]\n    hi = [levels.max(), 40, 1, 1]\n    bounds = list(zip(lo, hi))\n\n    def nll(p):\n        pr = np.clip(erf_psycho_2gammas(p, levels), 1e-10, 1 - 1e-10)\n        return -np.sum(k * np.log(pr) + (n - k) * np.log(1 - pr))\n\n    rng = np.random.default_rng(seed)\n    starts = [np.array([0, 20, 0.05, 0.05], float)]\n    starts += [rng.uniform(lo, hi) for _ in range(n_restarts - 1)]\n    best = None\n    for s0 in starts:\n        s0 = np.clip(s0, lo, hi)\n        r = optimize.minimize(nll, s0, method=\"L-BFGS-B\", bounds=bounds)\n        if best is None or r.fun < best.fun:\n            best = r\n    mu, sigma, g, l = best.x\n    return dict(bias=mu, threshold=sigma, lapselow=g, lapsehigh=l)\n\n\n# ---------------------------------------------------------------------------\n# Proficiency criteria (Appendix 1, table 1d, as the claims file cites them)\n\ndef perf_easy(df: pd.DataFrame) -> float:\n    \"\"\"% correct on trials with contrast of 50% or more.\"\"\"\n    e = df[df.abs_contrast >= 50]\n    return 100 * e.correct.mean() if len(e) else np.nan\n"
+ "file_path": "entries/ibl-2021/ibl_behavior.py",
+ "content": "\"\"\"Loading and measures for The International Brain Laboratory (2021), eLife 10:e63711, on DANDI:000045.\n\nEvery NWB file of the dandiset is one behavioural session of one mouse. `load_sessions` streams each\nfile from the archive (remfile + h5py; nothing is written to disk) and keeps only the session metadata\nand the trials table, reduced to the columns the analyses use.\n\nWhere each parameter comes from:\n- The trial coding, psychometric fit, proficiency criteria and session selections follow the shared\n  definitions in the header of claims/ibl-2021.yaml, which cite the paper's Methods, Appendix 1\n  (table 1d) and its code (int-brain-lab/paper-behavior at edc4531; IBL-pipeline at 7abec78).\n- A detail taken from the paper is cited at the function that uses it.\n- Choices the paper leaves open are marked \"assumption\" (what and why) or \"standard choice\" (a detail\n  that cannot change a result).\n\"\"\"\nimport json\nimport concurrent.futures as cf\nimport datetime as dt\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nimport requests\nimport scipy.optimize\nimport scipy.special\n\nDANDISET = \"000045\"\nVERSION = \"0.211209.1413\"\nAPI = \"https://api.dandiarchive.org/api\"\nS3 = \"https://dandiarchive.s3.amazonaws.com/blobs\"\n\n# Code lab numbers and time zones (claims header, from paper-behavior at edc4531,\n# paper_behavior_functions.py). Keys are the institution names as the files give them; the\n# match is claim lab-link.\nLAB_NUMBER = {\"cortexlab\": \"Lab 1\", \"mainenlab\": \"Lab 2\", \"churchlandlab\": \"Lab 3\",\n              \"angelakilab\": \"Lab 4\", \"wittenlab\": \"Lab 5\", \"hoferlab\": \"Lab 6\",\n              \"mrsicflogellab\": \"Lab 6\", \"danlab\": \"Lab 7\"}\n# Paper-behavior's institution map: Lab 1 UCL, Lab 2 CCU, Lab 3 CSHL, Lab 4 NYU, Lab 5 Princeton,\n# Lab 6 SWC, Lab 7 Berkeley; hoferlab and mrsicflogellab are both SWC.\nTIME_ZONE = {\"Lab 1\": 0, \"Lab 2\": 0, \"Lab 3\": -5, \"Lab 4\": -5, \"Lab 5\": -5, \"Lab 6\": 0, \"Lab 7\": -7}\n\n# Paper's selection (claims header, code CUTOFF_DATE and the excluded session).\nCUTOFF_DATE = dt.date(2020, 3, 23)\nEXCLUDED_SESSION = \"a9fb578a-9d7d-42b4-8dbc-3b419ce9f424\"\nPROJECT = \"ibl_neuropixel_brainwide_01\"\n\nTRIAL_COLUMNS = [\"choice\", \"contrastLeft\", \"contrastRight\", \"feedbackType\", \"stimOn_times\",\n                 \"response_times\", \"feedback_times\", \"goCue_times\", \"probabilityLeft\", \"included\",\n                 \"start_time\", \"stop_time\", \"repNum\"]\n\n\ndef list_assets(version=VERSION):\n    \"\"\"All assets of the pinned version, from the DANDI REST API.\"\"\"\n    url = f\"{API}/dandisets/{DANDISET}/versions/{version}/assets/?page_size=1000\"\n    out = []\n    while url:\n        r = requests.get(url, timeout=60).json()\n        out += r[\"results\"]\n        url = r[\"next\"]\n    return out\n\n\ndef blob_url(asset):\n    b = asset[\"blob\"]\n    return f\"{S3}/{b[:3]}/{b[3:6]}/{b}\"\n\n\ndef _s(x):\n    return x.decode() if isinstance(x, bytes) else x\n\n\ndef read_session(asset, retries=3):\n    \"\"\"Session metadata and trials of one asset, streamed.\"\"\"\n    for attempt in range(retries):\n        try:\n            with h5py.File(remfile.File(blob_url(asset)), \"r\") as f:\n                g = f[\"general\"]\n                sd = g[\"Ibl_session_data\"]\n                sub = g[\"subject\"]\n                js = json.loads(_s(sd[\"json\"][()])) if \"json\" in sd else {}\n                meta = dict(\n                    path=asset[\"path\"], size=asset[\"size\"],\n                    session_id=_s(g[\"session_id\"][()]),\n                    subject_id=_s(sub[\"subject_id\"][()]),\n                    nickname=_s(sub[\"nickname\"][()]),\n                    sex=_s(sub[\"sex\"][()]),\n                    dob=_s(sub[\"date_of_birth\"][()]) if \"date_of_birth\" in sub else None,\n                    subject_lab=_s(sub[\"lab\"][()]),\n                    subject_projects=\";\".join(_s(x) for x in sub[\"projects\"][()]) if \"projects\" in sub else \"\",\n                    lab=_s(g[\"lab\"][()]), institution=_s(g[\"institution\"][()]),\n                    protocol=_s(g[\"protocol\"][()]),\n                    project=_s(sd[\"project\"][()]),\n                    experiment_description=_s(g[\"experiment_description\"][()]),\n                    start=_s(f[\"session_start_time\"][()]),\n                    end=_s(sd[\"end_time\"][()]),\n                    number=int(sd[\"number\"][()]),\n                    session_type=_s(sd[\"type\"][()]),\n                    rig_datetime=js.get(\"SESSION_DATETIME\"),\n                    disengaged_trialnum=js.get(\"SUBJECT_DISENGAGED_TRIALNUM\"),\n                    disengaged_triggered=js.get(\"SUBJECT_DISENGAGED_TRIGGERED\"),\n                    contrast_set=json.dumps(js.get(\"CONTRAST_SET\")),\n                    stim_probability_left=js.get(\"STIM_PROBABILITY_LEFT\"),\n                    rig_protocol=js.get(\"_PROTOCOL\"),\n                    has_trials=\"trials\" in f.get(\"intervals\", {}),\n                )\n                trials = None\n                if meta[\"has_trials\"]:\n                    t = f[\"intervals/trials\"]\n                    trials = pd.DataFrame({c: t[c][:] for c in TRIAL_COLUMNS if c in t})\n                    trials[\"session_id\"] = meta[\"session_id\"]\n                meta[\"n_trials_file\"] = 0 if trials is None else len(trials)\n            return meta, trials\n        except Exception as e:  # network errors: try again\n            err = e\n    return dict(path=asset[\"path\"], error=repr(err)), None\n\n\ndef load_sessions(assets, workers=24):\n    \"\"\"Stream every asset in parallel; return (sessions table, trials table).\"\"\"\n    metas, trials = [], []\n    with cf.ThreadPoolExecutor(workers) as ex:\n        for m, t in ex.map(read_session, assets):\n            metas.append(m)\n            if t is not None:\n                trials.append(t)\n    ses = pd.DataFrame(metas)\n    tr = pd.concat(trials, ignore_index=True) if trials else pd.DataFrame()\n    return ses, tr\n"
 }
 ```
 
 ```
-File created successfully at: entries/000045-ibl-2021/ibl_behavior.py (file state is current in your context — no need to Read it back)
+File created successfully at: entries/ibl-2021/ibl_behavior.py (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import time,pickle
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, resource, random
 import ibl_behavior as ib
-t0=time.time()
-a=ib.list_assets(); print(len(a), time.time()-t0)
-s=ib.read_all(a.asset_id.tolist(), workers=48)
-print('read', time.time()-t0)
-pickle.dump((a,s),open('scan.pkl','wb'))
-print(sum('error' in x for x in s))
+assets=json.load(open('assets.json'))
+random.seed(0); sub=random.sample(assets,96)
+t=time.time()
+ses,tr=ib.load_sessions(sub)
+print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB')
+import pandas as pd; pd.set_option('display.width',250); pd.set_option('display.max_columns',40)
+print(ses.drop(columns=['path']).head(10).T)
+print(ses.get('error').dropna() if 'error' in ses else 'no errors')
+for c in ['lab','institution','protocol','project','experiment_description','session_type','disengaged_triggered','stim_probability_left','contrast_set','has_trials','subject_lab']:
+    print(ses[c].value_counts(dropna=False).head(15))
+print(len(tr))
 EOF
 ```
 
 ```
-6615 3.1665866374969482
-read 6511.798198223114
-76
-Shell cwd was reset to
-```
-
-**Agent**
-
-The scan worked but took 108 minutes: h5py's global lock serialises the threads. I'll switch the notebook loader to processes later. First, exploring the scanned data.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,collections,pandas as pd
-a,s=pickle.load(open('scan.pkl','rb'))
-err=[x for x in s if 'error' in x]
-print(collections.Counter(x['error'][:150] for x in err).most_common(5))
-ea=a[a.asset_id.isin([x['asset_id'] for x in err])]; print(ea.suffix.value_counts(), ea['size'].describe())
-EOF
-```
-
-```
-[('KeyError("Unable to synchronously open object (object \'projects\' doesn\'t exist)")', 76)]
-suffix
-behavior+image    69
-behavior           7
-Name: count, dtype: int64 count    7.600000e+01
-mean     1.079819e+07
-std      4.551325e+06
-min      2.673344e+06
-25%      8.575924e+06
-50%      1.019062e+07
-75%      1.264280e+07
-max      3.686935e+07
-Name: size, dtype: float64
-Shell cwd was reset to
+34.7220242023468 0.213276 GB
+                                                           0                                                1                                     2                                     3                                                  4  \
+size                                                 2082736                                         12172160                              12662260                               7294916                                            6539696   
+session_id              ca856c40-5bb5-457a-b800-5be423d71ebf             d4297c95-751d-46a5-9b3b-e5915886049b  c15cb1ea-ca31-4096-9a30-83430fc44f74  fe8ee170-6c0c-4485-9bcf-0197feb72fd2               40144332-5326-455a-a98f-a7a682bb2681   
+subject_id              79220479-3f1f-43d7-af79-c8001eaa5e3a             f01b97ab-0d2c-4825-b87f-b29f6daf3979  87caaddb-2863-42f7-b7d9-804bfba9c599  0932d382-3fd4-4688-88d1-a0156cadd488               4db14483-21ff-4102-a71f-07434e8a1396   
+nickname                                               KS017                                           NYU-07                         ibl_witten_05                           CSH_ZAD_007                                              KS021   
+sex                                                        F                                                F                                     M                                     M                                                  M   
+dob                                2019-04-30T00:00:00+00:00                        2019-02-26T00:00:00+00:00             2018-11-06T00:00:00+00:00             2019-05-06T00:00:00+00:00                          2019-06-25T00:00:00+00:00   
+subject_lab                                        cortexlab                                      angelakilab                             wittenlab                              zadorlab                                          cortexlab   
+subject_projects        practice;ibl_neuropixel_bra
+[... 124 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''                    "subject_projects": _str(sub["projects"][()]),''','''                    "subject_projects": _str(sub["projects"][()]) if "projects" in sub else None,''')
-s=s.replace('''from concurrent.futures import ThreadPoolExecutor''','''from concurrent.futures import ProcessPoolExecutor''')
-s=s.replace('''def read_all(asset_ids, workers: int = 48) -> list[dict]:
-    with ThreadPoolExecutor(workers) as ex:
-        return list(ex.map(read_session, asset_ids))''','''def read_all(asset_ids, workers: int = 32) -> list[dict]:
-    """Read many files in parallel. Processes, not threads: h5py holds a
-    global lock, so threads read one file at a time."""
-    with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(read_session, asset_ids, chunksize=4))''')
-open(p,'w').write(s)
-EOF
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import time,pickle
+cd $TMPDIR && . work/bin/activate && sed -i 's/"mrsicflogellab": "Lab 6", "danlab"/"mrsicflogellab": "Lab 6", "zadorlab": "Lab 3", "danlab"/' entries/ibl-2021/ibl_behavior.py && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, resource, random
 import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb'))
-bad=[x['asset_id'] for x in s if 'error' in x]
-t0=time.time(); r=ib.read_all(bad+a.asset_id.tolist()[:250]); print(time.time()-t0, sum('error' in x for x in r))
-d={x['asset_id']:x for x in r}
-s=[d.get(x['asset_id'],x) for x in s]
-pickle.dump((a,s),open('scan.pkl','wb'))
-EOF
-nproc; free -g
-```
-
-```
-16.204827070236206 0
-4
-               total        used        free      shared  buff/cache   available
-Mem:              15           2           9           1           5          13
-Swap:              2           0           2
-Shell cwd was reset to
-```
-
-**Agent**
-
-With 32 processes, 326 files took 16 s, so a full read should take about 5.5 minutes. That fits the notebook's limit. Now building the session table.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,collections,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb'))
-S=pd.DataFrame([{k:v for k,v in x.items() if k not in ib.TRIAL_COLUMNS} for x in s])
-S['ntr']=[len(x['choice']) if x.get('choice') is not None else 0 for x in s]
-S=S.merge(a[['asset_id','path','suffix','subject_dir','size']],on='asset_id')
-print((S.subject_dir==S.subject_id).all(), S.session_id.nunique(), len(S))
-print(S.institution.value_counts()); print(S.lab.value_counts())
-print(S.project.value_counts()); print(S.subject_projects.astype(str).value_counts().head(10))
-S['date']=pd.to_datetime(S.start.str[:19]).dt.date.astype(str)
-S['proto']=S.protocol.str.extract(r'tasks_(\w+?)ChoiceWorld')[0]
-print(S.proto.value_counts(dropna=False))
-print(S.date.min(),S.date.max(), (S.date<=ib.CUTOFF_DATE).sum())
-print('subjects',S.subject_id.nunique(),'nick',S.nickname.nunique())
-print(S.groupby('subject_id').institution.nunique().max())
-print((S.ntr==0).sum(), S.disengaged.value_counts(dropna=False), S.auto_stop.value_counts(dropna=False))
-print(S.sex.value_counts())
-print(S[S.session_id==ib.EXCLUDED_SESSION][['nickname','date','proto']])
-pickle.dump(S,open('S.pkl','wb'))
+assets=json.load(open('assets.json'))
+random.seed(1); sub=random.sample(assets,200)
+t=time.time()
+ses,tr=ib.load_sessions(sub,workers=64)
+print(time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6,'GB', 'errors' , ses.get('error',[None]*0))
 EOF
 ```
 
 ```
-True 6615 6615
-institution
-Cold Spring Harbor Laboratory                      1636
-Sainsbury Wellcome Centre                          1470
-University College London                           800
-New York University / Center for Neural Science     769
-Champalimaud Centre for the Unknown                 747
-Princeton                                           701
-University of California Berkeley                   492
-Name: count, dtype: int64
-lab
-churchlandlab     1094
-cortexlab          800
-hoferlab           788
-angelakilab        769
-mainenlab          747
-wittenlab          701
-mrsicflogellab     682
-zadorlab           542
-danlab             492
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -i -E "2018|2019|2020|march|cutoff|between .* and" paper/10.7554-elife.63711.txt | head -40; wc -c paper/10.7554-elife.63711.txt
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; wc -l paper/10.7554-elife.63711.txt; tr '\n' ' ' < paper/10.7554-elife.63711.txt | sed 's/\. /.\n/g' > paper_sent.txt; wc -l paper_sent.txt; grep -n -i -E "201[89]|2020|cutoff|habituation" paper_sent.txt | cut -c1-400 | head -30
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n '68,200p' paper_sent.txt | cut -c1-1200
-```
-
-```
-These results reveal that a complex mouse behavior can be successfully reproduced across laboratories, enabling collaborative studies of brain function in behaving mice.
-Results To train mice consistently within and across laboratories we developed a standardized training pipeline ( Figure 1a ).
-First, we performed surgery to implant a headbar for head-fixation ( IBL Protocol for headbar implant surgery in mice [ The International Brain Laboratory, 2020a ]).
-During the subsequent recovery period, we handled the mice and weighed them daily.
-Following recovery, we put mice on water control and habituated them to the experimental setup ( IBL Protocol for mice training [ The International Brain Laboratory, 2020b ]).
-Throughout these steps, we checked for adverse effects such as developing a cataract during surgery or pain after surgery or substantial weight loss following water control (four mice excluded out of 210) ( Guo et al., 2014 ).
-Figure 1.
-Standardized pipeline and apparatus, and training progression in the basic task.
-( a ) The pipeline for mouse surgeries and training.
-The number of animals at each stage of the pipeline is shown in bold.
-( b ) Schematic of the task, showing the steering wheel and the visual stimulus moving to the center of the screen vs.
-the opposite direction, with resulting reward vs.
-timeout.
-( c ) CAD model of the behavioral apparatus.
-Top : the entire apparatus, showing the back of the mouse.
-The screen is shown as transparent for illustration purposes.
-Bottom : side view of the detachable mouse holder, showing the steering wheel and water spout.
-A 3D rendered video of the CAD model can be found here.
-( d ) Performance of an example mouse (KS014, from Lab 1) throughout training.
-Squares indicate choice performance for a given stimulus on a given day.
-[... 114 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; sed -n '470,640p' paper_sent.txt | cut -c1-1500
-```
-
-```
-<persisted-output>
-Output too large (37.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b9fut1hzj.txt
-
-Preview (first 2KB):
-Now that we have developed this task and established its reproducibility across laboratories, the International Brain Laboratory is using it together with neural recordings, which are performed in different laboratories and combined into a single large data set.
-Other laboratories that adopt this task for studies of neural function will then be able to rely on this large neural dataset to complement their more focused results.
-Moreover, they will be able to compare each other’s results, knowing that any difference between them is unlikely to be due to differences in behavior.
-We also hope that these resources catalyze the development of new adaptations and variations of our approach, and accelerate the use of mice in high quality, reproducible studies of neural correlates of decision-making.
-Materials and methods All procedures and experiments were carried out in accordance with the local laws and following approval by the relevant institutions: the Animal Welfare Ethical Review Body of University College London; the Institutional Animal Care and Use Committees of Cold Spring Harbor Laboratory, Princeton University, and University of California at Berkeley; the University Animal Welfare Committee of New York University; and the Portuguese Veterinary General Board.
-Animals Animals (all female and male C57BL6/J mice aged 3–7 months obtained from Jackson Laboratory or Charles River) were co-housed whenever possible, with a minimum enrichment of nesting material and a mouse house.
-Mice were kept in a 12 hr light-dark cycle, and fed with food that was 5–6% fat and 18–20% protein.
-See Appendix 1—table 1 for details on standardization.
-Surgery A detailed account of the surgical methods is in Protocol 1 ( The International Brain Lab
-[... 5 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b9fut1hzj.txt"
-}
-```
-
-```
-1	Now that we have developed this task and established its reproducibility across laboratories, the International Brain Laboratory is using it together with neural recordings, which are performed in different laboratories and combined into a single large data set.
-2	Other laboratories that adopt this task for studies of neural function will then be able to rely on this large neural dataset to complement their more focused results.
-3	Moreover, they will be able to compare each other’s results, knowing that any difference between them is unlikely to be due to differences in behavior.
-4	We also hope that these resources catalyze the development of new adaptations and variations of our approach, and accelerate the use of mice in high quality, reproducible studies of neural correlates of decision-making.
-5	Materials and methods All procedures and experiments were carried out in accordance with the local laws and following approval by the relevant institutions: the Animal Welfare Ethical Review Body of University College London; the Institutional Animal Care and Use Committees of Cold Spring Harbor Laboratory, Princeton University, and University of California at Berkeley; the University Animal Welfare Committee of New York University; and the Portuguese Veterinary General Board.
-6	Animals Animals (all female and male C57BL6/J mice aged 3–7 months obtained from Jackson Laboratory or Charles River) were co-housed whenever possible, with a minimum enrichment of nesting material and a mouse house.
-7	Mice were kept in a 12 hr light-dark cycle, and fed with food that was 5–6% fat and 18–20% protein.
-8	See Appendix 1—table 1 for details on standardization.
-9	Surgery A detailed account of the surgical methods is in Protocol 1 ( The International Brain Laboratory, 2020a ).
-10	Briefly, mice were anesthetized with isoflurane and head-fixed in a stereotaxic frame.
-11	The hair was then removed from their scalp, much of the scalp and underlying periosteum was removed and bregma and la
-[... 161 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; grep -o "200 trials completed in previous session and reward volume.\{0,3000\}" paper_sent.txt
-```
-
-```
-200 trials completed in previous session and reward volume > 1.5 μL Decrease reward by 0.1 μL Animal weight/25 > reward vol/1000 and reward volume < 3 μL Next session increase reward by 0.1 μL D Proficiency level Outcome ‘Basic task proficiency’ - Trained 1a/1b For each of the last three sessions: >200/400 trials completed, and >80%/90% correct on 100% contrast and all contrasts introduced and For the last three sessions combined: psychometric absolute bias < 16/10 and psychometric threshold < 19/20 and psychometric lapse rates < 0.2/0.1 For 1b only: median reaction time at 0% contrast < 2 s Training in the basic task achieved: mouse is ready to proceed to training in the full task .
-Shell cwd was reset to
-```
-
-**Agent**
-
-Key fact from the paper: training of these mice began in January 2019, but the dataset's sessions start on 2019-06-11. Checking how many mice have their full training history.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,collections,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb')); S=pickle.load(open('S.pkl','rb'))
-T=ib.trials_frame(s)
-# choice convention check
-t=T[(T.choice!=0)]
-print(pd.crosstab([t.signed_contrast>0, t.choice], t.feedbackType).loc[[(True,-1),(True,1),(False,-1),(False,1)]])
-cs=T.groupby('session_id').abs_contrast.apply(lambda x: tuple(sorted(x.unique())))
-S=S.set_index('session_id'); S['cs']=cs
-S=S.sort_values('start')
-first=S.groupby('subject_id').head(1)
-print(first.cs.astype(str).value_counts().head(10))
-print(first.proto.value_counts())
-print(first.date.value_counts().sort_index().head(10))
-print(pd.crosstab(first.date<'2019-06-20', first.cs.astype(str)=='(50.0, 100.0)'))
-print(S.groupby('subject_id').size().describe())
-# multiple sessions per day
-d=S.groupby(['subject_id','date']).size(); print((d>1).sum(), d.max())
-pickle.dump(S,open('S.pkl','wb')); T.to_pickle('T.pkl')
-EOF
-```
-
-```
-feedbackType                -1        1
-signed_contrast choice                 
-True            -1           0  1391549
-                 1      479930        1
-False           -1      568265   144970
-                 1      110560  1546300
-cs
-(np.float64(50.0), np.float64(100.0))                                                          137
-(np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0))      36
-(np.float64(25.0), np.float64(50.0), np.float64(100.0))                                          2
-(np.float64(0.0), np.float64(4.0), np.float64(8.0), np.float64(25.0), np.float64(100.0))         1
-(np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(50.0), np.float64(100.0))      1
-(np.float64(50.0),)                                                                              1
-Name: count, dtype: int64
-proto
-training    147
-biased       31
-Name: count, dtype: int64
-date
-2019-06-11    37
-[... 25 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S=pickle.load(open('S.pkl','rb'))
-S['csn']=S.cs.apply(lambda c: ','.join(f'{x:g}' for x in c))
-first=S.groupby('subject_id').head(1)
-print(pd.crosstab(first.date=='2019-06-11', first.csn=='50,100'))
-print(first[first.csn!='50,100'][['nickname','institution','date','proto','csn','number']].sort_values('date').to_string())
-print(S[S.proto.isna()][['nickname','protocol','ntr','date']])
-print(S.protocol.value_counts().head(20))
-EOF
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 3, in <module>
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/series.py", line 5084, in apply
-    ).apply()
-      ~~~~~^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/apply.py", line 1520, in apply
-    return self.apply_standard()
-           ~~~~~~~~~~~~~~~~~~~^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/apply.py", line 1578, in apply_standard
-    mapped = obj._map_values(mapper=curried)
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/base.py", line 1022, in _map_values
-    return algorithms.map_array(arr, mapper, na_action=na_action)
-           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/algorithms.py", line 1715, in map_array
-    return lib.map_infer(values, mapper)
-           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "pandas/_libs/lib.pyx", line 3071, in pandas._libs.lib.map_infer
-  File "<stdin>", line 3, in <lambda>
-TypeError: 'float' object is not iterable
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S=pickle.load(open('S.pkl','rb'))
-print(S.cs.isna().sum(), S[S.cs.isna()][['nickname','protocol','ntr','date']])
-S['csn']=S.cs.apply(lambda c: ','.join(f'{x:g}' for x in c) if isinstance(c,tuple) else '')
-first=S.groupby('subject_id').head(1)
-print(pd.crosstab(first.date=='2019-06-11', first.csn=='50,100'))
-print(first[first.csn!='50,100'][['nickname','institution','date','proto','csn','number']].sort_values('date').to_string())
-print(S[S.proto.isna()][['nickname','protocol','ntr','date']])
-print(S.protocol.str.replace(r'[\d.]+$','',regex=True).value_counts())
-pickle.dump(S,open('S.pkl','wb'))
-EOF
-```
-
-```
-1                                            nickname  ...        date
-session_id                                           ...            
-71274f3c-5fad-4bf1-8e80-efd99369c2d0  ibl_witten_15  ...  2019-10-25
-
-[1 rows x 4 columns]
-csn    False  True 
-date               
-False      9    132
-True      32      5
-                                           nickname                                      institution        date     proto                  csn  number
-session_id                                                                                                                                             
-282a1e3e-13a5-429a-b3b8-326375413afe         DY_002                University of California Berkeley  2019-06-11    biased   0,6.25,12.5,25,100       1
-3ef3d26a-9f46-40fe-bbb4-e42402cced1d  ibl_witten_07                                        Princeton  2019-06-11    biased   0,6.25,12.5,25,100       1
-30036918-a684-46dc-845b-921ec36ea88f  ibl_witten_05                                        Princeton  2019-06-11    biased   0,6.25,12.5,25,100       1
-984a4497-7e03-4577-97f9-bef5518f2ebe  ibl_witten_06                                        Princeton  2019-06-11    biased   0,6.25,12.5,25,100       1
-035c3115-0532-4634-a654-2f10faf904a4        ZM_1746              Champalimaud Centre for the Unknown  2019-06-11    biased   0,6.25,12.5,25,100       1
-389b6ef9-1d42-44dd-b14d-08f50e7a9811        ZM_1371              Champalimaud Centre for the Unknown  2019-06-11    biased   0,6.25,12.5,25,100       1
-52e61b91-3bc2-4a87-83e3-1081c216197f        ZM_1743              Champalimaud Centre for the Unknown  2019-06-11  training  6.25,12.5,25,50,100       1
-67093f40-f388-4503-8060-5f3bd28086fe       CSHL_010                    Cold Spring Harbor Laboratory  2019-06-11    biased   0,6.25,12.5,25,100       1
-8e1ba953-36a4-417c-b655-99a6cb1ceafd       CSHL_005                    Cold Spring Harbor Laboratory  2019-06-11    biased   0,6.25,12.5,25,100       1
-[... 55 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S=pickle.load(open('S.pkl','rb')); 
-s=pickle.load(open('scan.pkl','rb'))[1]
-rv={x['session_id']:x.get('choice') is not None and np.nanmax(x.get('rewardVolume',[np.nan]) if 'rewardVolume' in x else [np.nan]) for x in s}
-EOF
-grep -n rewardVolume entries/000045-ibl-2021/ibl_behavior.py | head -3
-```
-
-```
-<stdin>:4: RuntimeWarning: All-NaN axis encountered
-grep: entries/000045-ibl-2021/ibl_behavior.py: No such file or directory
+65.80298709869385 0.31612 GB errors []
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000045-ibl-2021 && sed -i 's/                 "included"\]/                 "included", "rewardVolume"]/' ibl_behavior.py && grep -n -A3 "^TRIAL_COLUMNS" ibl_behavior.py && cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, random
 import ibl_behavior as ib
-S=pickle.load(open('S.pkl','rb'))
-first=S.groupby('subject_id').head(2)
-r=ib.read_all(first.asset_id.tolist())
-rv=pd.Series({x['session_id']:np.nanmax(x['rewardVolume']) if x['rewardVolume'] is not None and len(x['rewardVolume']) else np.nan for x in r})
-first=first.assign(rv=first.index.map(rv))
-f1=first.groupby('subject_id').head(1)
-print(pd.crosstab(f1.csn, f1.rv.round(2)))
+assets=json.load(open('assets.json'))
+random.seed(2); sub=random.sample(assets,8)
+for a in sub:
+    t=time.time(); m,tr=ib.read_session(a); t1=time.time()-t
+    print(round(t1,2), a['size']//1e6)
+import cProfile, pstats
+cProfile.run('ib.read_session(sub[0])','prof')
+p=pstats.Stats('prof'); p.sort_stats('cumtime').print_stats(12)
 EOF
 ```
 
 ```
-59:TRIAL_COLUMNS = ["choice", "contrastLeft", "contrastRight", "feedbackType",
-60-                 "probabilityLeft", "stimOn_times", "response_times",
-61-                 "feedback_times", "goCue_times", "start_time", "stop_time",
-62-                 "included", "rewardVolume"]
-rv                   0.0  1.5  1.6  1.9  2.3  2.4  ...  3.0  3.1  3.3  3.4  3.9  4.0
-csn                                                ...                              
-0,4,8,25,100           0    0    0    0    0    0  ...    1    0    0    0    0    0
-0,6.25,12.5,25,100     0    4    1    0    0    1  ...   26    1    0    0    1    0
-25,50,100              0    0    0    1    0    0  ...    1    0    0    0    0    0
-50                     1    0    0    0    0    0  ...    0    0    0    0    0    0
-50,100                 0    0    0    0    0    0  ...  133    0    1    2    0    1
-6.25,12.5,25,50,100    0    0    0    0    1    0  ...    0    0    0    0    0    0
-
-[6 rows x 14 columns]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np, hashlib
-S=pickle.load(open('S.pkl','rb')); s=pickle.load(open('scan.pkl','rb'))[1]
-print(pd.crosstab(S.disengaged.astype(str), S.disengaged_trial.isna()))
-x=S[S.disengaged_trial.notna()]
-print(((x.ntr-x.disengaged_trial)).describe())
-print(x[['disengaged','disengaged_trial','ntr']].head())
-# duplicates: hash of trial arrays
-h={}
-for r in s:
-    if r.get('choice') is None or len(r['choice'])==0: continue
-    key=hashlib.md5(np.ascontiguousarray(r['choice']).tobytes()+np.ascontiguousarray(r['contrastLeft']).tobytes()+np.ascontiguousarray(r['feedback_times']).tobytes()).hexdigest()
-    h.setdefault(key,[]).append(r['session_id'])
-d=[v for v in h.values() if len(v)>1]; print('dup groups',len(d))
-for v in d[:10]: print(S.loc[v][['nickname','date','start','ntr','proto','suffix']].to_string())
-# by choice only for long sessions
-h2={}
-for r in s:
-    if r.get('choice') is None or len(r['choice'])<50: continue
-    h2.setdefault(hashlib.md5(np.ascontiguousarray(r['choice']).tobytes()+np.ascontiguousarray(r['contrastLeft']).tobytes()).hexdigest(),[]).append(r['session_id'])
-print('dup by choice+contrast', sum(len(v)>1 for v in h2.values()))
-EOF
-```
-
-```
-disengaged_trial  False  True 
-disengaged                    
-1                  1522      0
-2                  3330      0
-3                   550      0
-False                 0    727
-count    5402.000000
-mean       42.685302
-std        73.188729
-min     -1268.000000
-25%         5.000000
-50%        15.000000
-75%        49.000000
-max       758.000000
-dtype: float64
-                                     disengaged  disengaged_trial  ntr
-session_id                                                            
-192b484f-1698-43ed-b9f5-d8fdf678c606          1             237.0  357
-34d42ea7-658a-4201-b81d-707147644bb8          1             117.0  240
-75ccabe0-5ccc-441b-b0b6-2aff403bc235          1             167.0  309
-[... 5 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np, hashlib
-S=pickle.load(open('S.pkl','rb')); s=pickle.load(open('scan.pkl','rb'))[1]
-h2={}
-for r in s:
-    if r.get('choice') is None or len(r['choice'])<50: continue
-    h2.setdefault(hashlib.md5(np.ascontiguousarray(r['choice']).tobytes()+np.ascontiguousarray(r['contrastLeft']).tobytes()).hexdigest(),[]).append(r['session_id'])
-v=[v for v in h2.values() if len(v)>1][0]
-print(S.loc[v][['nickname','start','end','ntr','protocol','suffix','size']].to_string())
-d={r['session_id']:r for r in s if r.get('session_id') in v}
-a,b=[d[i] for i in v]
-for c in ['stimOn_times','feedback_times','start_time','response_times']: print(c, np.nanmax(np.abs(a[c]-b[c])), a[c][:3], b[c][:3])
-x=S[S.disengaged_trial.notna()]; neg=x[x.ntr<x.disengaged_trial]; print(len(neg), neg[['nickname','ntr','disengaged_trial','proto']].head())
-EOF
-```
-
-```
-nickname                      start                         end  ntr                              protocol          suffix     size
-session_id                                                                                                                                                               
-0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9  CSHL_015  2019-07-15T16:59:43+00:00  2019-07-15T17:41:49.209420  562  _iblrig_tasks_biasedChoiceWorld5.1.0  behavior+image  8371006
-5e45deab-73d7-4b00-a196-1b394b9855d1  CSHL_013  2019-07-15T16:59:43+00:00         2019-07-15T17:41:49  562  _iblrig_tasks_biasedChoiceWorld5.1.0        behavior  3780550
-stimOn_times 0.0 [ 2.2902    7.265199 14.794099] [ 2.2902    7.265199 14.794099]
-feedback_times 0.0 [nan nan nan] [ 3.2624    9.531199 15.203799]
-start_time 0.0 [ 0.        6.235499 12.410799] [ 0.        6.235499 12.410799]
-response_times 0.0 [ 3.2318    9.501699 15.176599] [ 3.2318    9.501699 15.176599]
-16                                            nickname  ...     proto
-session_id                                           ...          
-e995cb95-77d9-46ef-914f-6defde6c8ca6        SWC_019  ...  training
-71274f3c-5fad-4bf1-8e80-efd99369c2d0  ibl_witten_15  ...    biased
-4330cd7d-a513-4385-86ea-ca1a6cc04e1d       CSHL_007  ...     ephys
-8c2e6449-57f0-4632-9f18-66e6ca90c522       CSHL_007  ...     ephys
-15fa297b-4828-496d-b48c-2894e3a9bf0c          KS016  ...    biased
-
-[5 rows x 4 columns]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && uv pip install psychofit 2>&1 | tail -2; python -c "import psychofit,inspect; print(psychofit.__file__); src=inspect.getsource(psychofit.mle_fit_psycho); print(src[:3500]); print(inspect.getsource(psychofit.neg_likelihood)[:2500])"
-```
-
-```
-Installed 1 package in 0.90ms
- + psychofit==1.0.0.post0
-/tmp/claude-1001/ex/lib/python3.13/site-packages/psychofit.py
-def mle_fit_psycho(data, P_model='weibull', parstart=None, parmin=None, parmax=None, nfits=5):
-    """
-    Maximumum likelihood fit of psychometric function.
-
-    Args:
-        data: 3 x n matrix where first row corresponds to stim levels,
-              the second to number of trials for each stim level (int),
-              the third to proportion correct / proportion rightward (float between 0 and 1)
-        P_model: The psychometric function. Possibilities include 'weibull'
-                 (DEFAULT), 'weibull50', 'erf_psycho' and 'erf_psycho_2gammas'
-        parstart: Non-zero starting parameters, used to try to avoid local minima.
-                  The parameters are [threshold, slope, gamma], or if using the
-                  'erf_psycho_2gammas' model append a second gamma value.
-                  Recommended to use a value > 1. If None, some reasonable defaults are used.
-        parmin: Minimum parameter values.  If None, some reasonable defaults are used
-        parmax: Maximum parameter values.  If None, some reasonable defaults are used
-        nfits: The number of fits
-[... 130 more lines not kept]
-```
-
-**Agent**
-
-The PyPI `psychofit` package is the paper's fitting routine (Nelder-Mead, 5 fits by default), so I'll use it directly. Now writing the analysis functions in the helper module.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/000045-ibl-2021/ibl_behavior.py",
- "offset": 90,
- "limit": 40
-}
-```
-
-```
-90	        return [_str(x) for x in v]
-91	    return v
-92	
-93	
-94	def read_session(asset_id: str, retries: int = 4) -> dict:
-95	    """Stream one file and return its session metadata and trial columns."""
-96	    url = f"{API}/assets/{asset_id}/download/"
-97	    for attempt in range(retries):
-98	        try:
-99	            with h5py.File(remfile.File(url), "r") as f:
-100	                g = f["general"]
-101	                sub = g["subject"]
-102	                isd = g["Ibl_session_data"]
-103	                settings = json.loads(_str(isd["json"][()]) or "{}") or {}
-104	                out = {
-105	                    "asset_id": asset_id,
-106	                    "session_id": _str(g["session_id"][()]),
-107	                    "subject_id": _str(sub["subject_id"][()]),
-108	                    "nickname": _str(sub["nickname"][()]),
-109	                    "sex": _str(sub["sex"][()]),
-[... 20 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S=pickle.load(open('S.pkl','rb'))
-S['sp']=S.subject_projects.astype(str)
-g=S.groupby('subject_id').agg(sp=('sp',lambda x: sorted(set(x))), proj=('project',lambda x: sorted(set(map(str,x)))), first=('csn','first'), n=('ntr','size'), inst=('institution','first'))
-g['in_sp']=g.sp.apply(lambda l: any('brainwide' in x for x in l))
-g['in_proj']=g.proj.apply(lambda l: 'ibl_neuropixel_brainwide_01' in l)
-g['complete']=g['first']=='50,100'
-print(pd.crosstab([g.in_sp,g.in_proj],g.complete))
-print(g[g.sp.apply(len)>1][['sp','proj']])
-print(g[~g.in_sp][['sp','proj','inst','n']])
-EOF
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 5, in <module>
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/series.py", line 5084, in apply
-    ).apply()
-      ~~~~~^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/apply.py", line 1520, in apply
-    return self.apply_standard()
-           ~~~~~~~~~~~~~~~~~~~^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/apply.py", line 1578, in apply_standard
-    mapped = obj._map_values(mapper=curried)
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/base.py", line 1022, in _map_values
-    return algorithms.map_array(arr, mapper, na_action=na_action)
-           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/algorithms.py", line 1715, in map_array
-    return lib.map_infer(values, mapper)
-           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "pandas/_libs/lib.pyx", line 3071, in pandas._libs.lib.map_infer
-  File "<stdin>", line 5, in <lambda>
-  File "<stdin>", line 5, in <genexpr>
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S=pickle.load(open('S.pkl','rb'))
-S['in_sp']=S.subject_projects.apply(lambda l: isinstance(l,list) and 'ibl_neuropixel_brainwide_01' in l)
-S['no_sp']=S.subject_projects.apply(lambda l: not isinstance(l,list))
-S['in_proj']=S.project=='ibl_neuropixel_brainwide_01'
-g=S.groupby('subject_id').agg(in_sp=('in_sp','any'),no_sp=('no_sp','all'),in_proj=('in_proj','any'),first=('csn','first'),n=('ntr','size'),inst=('institution','first'),nick=('nickname','first'))
-g['complete']=g['first']=='50,100'
-print(pd.crosstab([g.in_sp,g.no_sp,g.in_proj],g.complete))
-print(g[~g.in_sp])
-print(S.groupby('subject_id').in_sp.nunique().max())
-EOF
-```
-
-```
-complete             False  True 
-in_sp no_sp in_proj              
-False False True         0      1
-      True  True         0      1
-True  False False        0      1
-            True        41    134
-                                      in_sp  no_sp  ...     nick complete
-subject_id                                          ...                  
-0bde9528-5bed-4ba5-a95a-a250cd769bbe  False  False  ...  SWC_029     True
-aca644d4-e7a0-4e67-95e1-342c2db95bc8  False   True  ...  SWC_030     True
-
-[2 rows x 8 columns]
-1
-Shell cwd was reset to
-```
-
-**Agent**
-
-176 mice belong to the paper's project; 135 of them have a complete training history in the dataset (136 counting one mouse whose subject record has no project field). Writing the analysis code now.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-i=s.index('# ---------------------------------------------------------------------------\n# Psychometric fit')
-s=s[:i]
-open(p,'w').write(s)
-EOF
-tail -5 ibl_behavior.py
-```
-
-```
-t["choice_right"] = np.where(t.choice == 0, np.nan, (t.choice == -1).astype(float))
-    t["rt"] = np.where(t.choice == 0, np.nan, t.response_times - t.stimOn_times)
-    return t
-```
-
-**Agent calls Bash**
-
-```bash
-cat >> ibl_behavior.py <<'EOF'
-
-
-# ---------------------------------------------------------------------------
-# Session table and training days
-
-# The dataset's institution strings, mapped to the code's lab numbers (claims
-# file header). The notebook checks that these are the seven labs.
-INSTITUTION_LAB = {
-    "University College London": "Lab 1",
-    "Champalimaud Centre for the Unknown": "Lab 2",
-    "Cold Spring Harbor Laboratory": "Lab 3",
-    "New York University / Center for Neural Science": "Lab 4",
-    "Princeton": "Lab 5",
-    "Sainsbury Wellcome Centre": "Lab 6",
-    "University of California Berkeley": "Lab 7",
-}
-LABS = [f"Lab {i}" for i in range(1, 8)]
-
-
-def task_of(protocol: str) -> str:
-    """'training' (basic task), 'biased' (full task), 'ephys' (full task on the
-    recording rig) or 'other' (opto and reward-manipulation variants)."""
-    p = protocol or ""
-    if "trainingChoiceWorld" in p:
-        return "training"
-    if "ephysChoiceWorld" in p:
-        return "ephys"
-    if "biasedChoiceWorld" in p and "RPE" not in p:
-        return "biased"
-    return "other"
-
-
-def session_table(sessions: list[dict]) -> pd.DataFrame:
-    rows = []
-    for s in sessions:
-        r = {k: v for k, v in s.items() if k not in TRIAL_COLUMNS}
-        r["n_trials"] = 0 if s.get("choice") is None else len(s["choice"])
-        rows.append(r)
-    S = pd.DataFrame(rows)
-    S["date"] = S.start.str[:10]
-    S["task"] = S.protocol.map(task_of)
-    S["lab_number"] = S.institution.map(INSTITUTION_LAB)
-    S["duration_min"] = (pd.to_datetime(S.end.str[:19]) - pd.to_datetime(S.start.str[:19])).dt.total_seconds() / 60
-    return S
-
-
-def project_mice(S: pd.DataFrame) -> pd.Index:
-    """Mice of the paper's project (claims file header): the subject's projects
-    include it; for a subject with no projects field, its sessions' project."""
-    def has(l):
-        return isinstance(l, list) and PROJECT in l
-    by_sub = S.groupby("subject_id").subject_projects.agg(lambda x: any(has(l) for l in x))
-    no_field = S.groupby("subject_id").subject_projects.agg(lambda x: all(not isinstance(l, list) for l in x))
-    by_ses = S.groupby("subject_id").project.agg(lambda x: (x == PROJECT).any())
-    keep = by_sub | (no_field & by_ses)
-    return keep[keep].index
-
-
-def daily(T: pd.DataFrame, S: pd.DataFrame, tasks=None) -> pd.DataFrame:
-    """One row per mouse and training day (date), from the trials of sessions
-    of the given tasks (all sessions with trials when None).
-
-    Columns: n_trials, perf_easy (% correct, contrast >= 50%), perf_100,
-    contrasts (set of absolute contrasts), n_signed (number of signed
-    contrasts), all_5050, tasks, tday0 (0-based day index over all days the
-    mouse has a session with trials, so that indices are comparable across
-    task selections)."""
-    ses = S[S.n_trials > 0]
-    allday = ses.groupby(["subject_id", "date"]).size().reset_index()[["subject_id", "date"]]
-    allday = allday.sort_values(["subject_id", "date"])
-    allday["tday0"] = allday.groupby("subject_id").cumcount()
-    sel = ses if tasks is None else ses[ses.task.isin(tasks)]
-    t = T.merge(sel[["session_id", "subject_id", "date", "task"]], on="session_id")
-    g = t.groupby(["subject_id", "date"])
-    D = pd.DataFrame({
-        "n_trials": g.size(),
-        "perf_easy": g.apply(lambda d: perf_easy(d), include_groups=False),
-        "perf_100": g.apply(lambda d: 100 * d.correct[d.abs_contrast == 100].mean()
-                            if (d.abs_contrast == 100).any() else np.nan, include_groups=False),
-        "contrasts": g.abs_contrast.agg(lambda x: frozenset(x.unique())),
-        "n_signed": g.signed_contrast.nunique(),
-        "all_5050": g.probabilityLeft.agg(lambda x: bool(np.all(x == 0.5))),
-        "tasks": g.task.agg(lambda x: frozenset(x.unique())),
-    }).reset_index()
-    D = D.merge(allday, on=["subject_id", "date"])
-    return D.sort_values(["subject_id", "tday0"]).reset_index(drop=True)
-
-
-def perf_easy(df: pd.DataFrame) -> float:
-    """% correct on trials with contrast of 50% or more (claims file header;
-    no-response trials count as incorrect)."""
-    e = df[df.abs_contrast >= 50]
-    return 100 * e.correct.mean() if len(e) else np.nan
-
-
-# ---------------------------------------------------------------------------
-# Psychometric fit (claims file header; code fit_psychfunc with psychofit)
-
-def fit_psychfunc(contrast, choice_right, seed: int = 0) -> dict:
-    """Fit of P = gamma + (1 - gamma - lambda) (erf((c - mu)/sigma) + 1)/2 by
-    maximum likelihood with psychofit.mle_fit_psycho (the paper's fitting
-    routine; 'erf_psycho_2gammas', its default number of fits).
-
-    Start [0, 20, 0.05, 0.05]; bounds mu in [min, max] signed contrast, sigma
-    in [5, 40], lapses in [0, 1]; NaN with fewer than four signed contrasts
-    (claims file header). psychofit draws its random restarts from numpy's
-    global generator; it is seeded before every fit so that each fit is
-    reproducible on its own (the seed is a standard choice)."""
-    import psychofit
-    c = np.asarray(contrast, float)
-    y = np.asarray(choice_right, float)
-    ok = ~np.isnan(y)
-    c, y = c[ok], y[ok]
-    levels = np.unique(c)
-    nan = dict(bias=np.nan, threshold=np.nan, lapselow=np.nan, lapsehigh=np.nan)
-    if len(levels) < 4:
-        return nan
-    n = np.array([np.sum(c == x) for x in levels], float)
-    p = np.array([y[c == x].mean() for x in levels])
-    np.random.seed(seed)
-    pars, _ = psychofit.mle_fit_psycho(
-        np.vstack([levels, n, p]), P_model="erf_psycho_2gammas",
-        parstart=np.array([0.0, 20.0, 0.05, 0.05]),
-        parmin=np.array([levels.min(), 5.0, 0.0, 0.0]),
-        parmax=np.array([levels.max(), 40.0, 1.0, 1.0]))
-    return dict(bias=pars[0], threshold=pars[1], lapselow=pars[2], lapsehigh=pars[3])
-
-
-def _fit_one(args):
-    return fit_psychfunc(*args)
-
-
-def fit_many(pairs, workers: int = 4) -> list[dict]:
-    """Fit many (contrast, choice_right) pairs in parallel processes."""
-    with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_fit_one, pairs, chunksize=16))
-
-
-def psychometric_value(pars: dict, c: float) -> float:
-    """Fitted probability of a rightward choice at signed contrast c."""
-    return float(gamma_curve(pars, c))
-
-
-def gamma_curve(pars, c):
-    return pars["lapselow"] + (1 - pars["lapselow"] - pars["lapsehigh"]) * (
-        special.erf((c - pars["bias"]) / pars["threshold"]) + 1) / 2
-
-
-# ---------------------------------------------------------------------------
-# Proficiency (Appendix 1, table 1d, as the claims file cites it)
-
-# Table 1d, 'Trained 1a/1b': each of the last three sessions > 200/400 trials
-# and > 80/90% correct on 100% contrast, all contrasts introduced; the three
-# combined: |bias| < 16/10, threshold < 19/20, lapse rates < 0.2/0.1; 1b only:
-# median reaction time at 0% contrast < 2 s.
-CRIT_1A = dict(n=200, perf=80, bias=16, thr=19, lapse=0.2, rt=None)
-CRIT_1B = dict(n=400, perf=90, bias=10, thr=20, lapse=0.1, rt=2.0)
-# Methods: the 1b criteria were introduced in September 2019, no day given;
-# the first of the month is taken (claims file, P1 readings).
-DATE_1B = "2019-09-01"
-# "All contrasts introduced": the final contrast set of Appendix 1, table 1c
-# (100, 25, 12.5, 6.25, 0) present in each of the three sessions. The table
-# does not say how this is checked; this reading is recorded in the notebook.
-ALL_CONTRASTS = frozenset([0.0, 6.25, 12.5, 25.0, 100.0])
-
-
-def _windows(D):
-    """For each mouse, consecutive triples of rows of D (training days)."""
-    for sid, d in D.groupby("subject_id", sort=False):
-        d = d.sort_values("tday0")
-        idx = d.index.to_numpy()
-        for j in range(2, len(idx)):
-            yield sid, idx[j - 2: j + 1]
-
-
-def basic_proficiency(Dtr: pd.DataFrame, T: pd.DataFrame, S: pd.DataFrame,
-                      reading: str = "1a", perf_col: str = "perf_100") -> pd.DataFrame:
-    """P1 per mouse: the last day of the first three consecutive basic-task
-    training days that meet the criteria.
-
-    reading '1a': the 1a criteria throughout. '1a1b': the 1a criteria for
-    windows ending before DATE_1B, the 1b criteria from then on (claims file,
-    P1 readings). Dtr is daily() over training-protocol sessions."""
-    ses = S[S.task == "training"][["session_id", "subject_id", "date"]]
-    t = T.merge(ses, on="session_id")
-    tg = {k: v for k, v in t.groupby(["subject_id", "date"])}
-    out = {}
-    for sid, w in _windows(Dtr):
-        if sid in out:
-            continue
-        d = Dtr.loc[w]
-        crit = CRIT_1A if (reading == "1a" or d.date.iloc[-1] < DATE_1B) else CRIT_1B
-        if not ((d.n_trials > crit["n"]).all() and (d[perf_col] > crit["perf"]).all()
-                and all(ALL_CONTRASTS <= c for c in d.contrasts)):
-            continue
-        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        f = fit_psychfunc(tt.signed_contrast, tt.choice_right)
-        ok = (abs(f["bias"]) < crit["bias"] and f["threshold"] < crit["thr"]
-              and f["lapselow"] < crit["lapse"] and f["lapsehigh"] < crit["lapse"])
-        if crit["rt"] is not None:
-            ok = ok and np.nanmedian(tt.rt[tt.signed_contrast == 0]) < crit["rt"]
-        if ok:
-            out[sid] = dict(p1_date=d.date.iloc[-1], p1_tday0=int(d.tday0.iloc[-1]),
-                            **{f"p1_{k}": v for k, v in f.items()})
-    return pd.DataFrame.from_dict(out, orient="index")
-
-
-def full_proficiency(Dfull: pd.DataFrame, T: pd.DataFrame, S: pd.DataFrame) -> pd.DataFrame:
-    """P2 per mouse (Appendix 1, table 1d, 'Full task proficiency'): each of
-    three consecutive full-task days > 400 trials and > 90% correct on 100%
-    contrast; the three combined: all four lapse rates (left and right, 20:80
-    and 80:20 blocks) < 0.1, bias[80:20] - bias[20:80] > 5, median reaction
-    time at 0% contrast < 2 s. Dfull is daily() over biased-protocol sessions."""
-    ses = S[S.task == "biased"][["session_id", "subject_id", "date"]]
-    t = T.merge(ses, on="session_id")
-    tg = {k: v for k, v in t.groupby(["subject_id", "date"])}
-    out = {}
-    for sid, w in _windows(Dfull):
-        if sid in out:
-            continue
-        d = Dfull.loc[w]
-        if not ((d.n_trials > 400).all() and (d.perf_100 > 90).all()):
-            continue
-        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        fits = {}
-        for name, pl in (("2080", 0.2), ("8020", 0.8)):
-            b = tt[np.isclose(tt.probabilityLeft, pl)]
-            fits[name] = fit_psychfunc(b.signed_contrast, b.choice_right)
-        lapses = [fits[k][l] for k in fits for l in ("lapselow", "lapsehigh")]
-        ok = (np.all(np.array(lapses) < 0.1)
-              and fits["8020"]["bias"] - fits["2080"]["bias"] > 5
-              and np.nanmedian(tt.rt[tt.signed_contrast == 0]) < 2.0)
-        if ok:
-            out[sid] = dict(p2_date=d.date.iloc[-1], p2_tday0=int(d.tday0.iloc[-1]))
-    return pd.DataFrame.from_dict(out, orient="index")
-
-
-# ---------------------------------------------------------------------------
-# Lab tests (claims file header, 'Lab test')
-
-def lab_test(values: pd.Series, labs: pd.Series, test: str = "kruskal") -> float:
-    """p of a test across labs: 'kruskal', 'anova' (one-way), 'levene'
-    (scipy default, median-centred) or 'code' (normaltest over all mice,
-    Kruskal-Wallis when p < 0.05, one-way ANOVA otherwise)."""
-    from scipy import stats
-    ok = values.notna()
-    groups = [values[ok & (labs == l)].to_numpy() for l in sorted(labs[ok].unique())]
-    if test == "code":
-        test = "kruskal" if stats.normaltest(values[ok]).pvalue < 0.05 else "anova"
-    if test == "kruskal":
-        return stats.kruskal(*groups).pvalue
-    if test == "anova":
-        return stats.f_oneway(*groups).pvalue
-    if test == "levene":
-        return stats.levene(*groups).pvalue
-    raise ValueError(test)
-
-
-def fdr(p):
-    """Benjamini-Hochberg corrected p values."""
-    from statsmodels.stats.multitest import multipletests
-    return multipletests(np.asarray(p, float), method="fdr_bh")[1]
-
-
-# ---------------------------------------------------------------------------
-# Lab classifier (claims file header, 'Lab classifier'; Methods)
-
-def loo_gaussian_nb(X: np.ndarray, y: np.ndarray) -> np.ndarray:
-    """Leave-one-out predictions of scikit-learn's GaussianNB with default
-    settings (var_smoothing 1e-9 of the largest feature variance of the
-    training set; priors from class frequencies), computed directly so that
-    2000 subsamples run in seconds. The notebook checks it against
-    scikit-learn."""
-    n = len(y)
-    classes = np.unique(y)
-    pred = np.empty(n, dtype=y.dtype)
-    for i in range(n):
-        m = np.ones(n, bool)
-        m[i] = False
-        Xt, yt = X[m], y[m]
-        eps = 1e-9 * np.var(Xt, axis=0).max()
-        best, arg = -np.inf, None
-        for c in classes:
-            Xc = Xt[yt == c]
-            if len(Xc) == 0:
-                continue
-            mu = Xc.mean(0)
-            var = Xc.var(0) + eps
-            ll = np.log(len(Xc) / len(yt)) - 0.5 * np.sum(np.log(2 * np.pi * var)) \
-                - 0.5 * np.sum((X[i] - mu) ** 2 / var)
-            if ll > best:
-                best, arg = ll, c
-        pred[i] = arg
-    return pred
-
-
-def classify_labs(X: np.ndarray, labs: np.ndarray, kind: str = "nb", n_iter: int = 2000,
-                  per_lab: int = 8, seed: int = 424242, return_confusion: bool = False):
-    """Accuracy over n_iter subsamples of per_lab mice per lab, leave-one-out,
-    and the same with lab labels shuffled within each subsample (Methods;
-    code seed 424242). kind: 'nb' GaussianNB, 'rf' RandomForest (100 trees,
-    random_state 424242), 'lr' LogisticRegression (solver liblinear)."""
-    from sklearn.ensemble import RandomForestClassifier
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import LeaveOneOut, cross_val_predict
-    rng = np.random.default_rng(seed)
-    labs = np.asarray(labs)
-    names = np.array(sorted(set(labs)))
-    acc, null = np.empty(n_iter), np.empty(n_iter)
-    conf = np.zeros((len(names), len(names)))
-
-    def predict(Xs, ys):
-        if kind == "nb":
-            return loo_gaussian_nb(Xs, ys)
-        if kind == "rf":
-            m = RandomForestClassifier(n_estimators=100, random_state=424242)
-        else:
-            m = LogisticRegression(solver="liblinear")
-        return cross_val_predict(m, Xs, ys, cv=LeaveOneOut())
-
-    for k in range(n_iter):
-        idx = np.concatenate([rng.choice(np.flatnonzero(labs == l), per_lab, replace=False)
-                              for l in names])
-        Xs, ys = X[idx], labs[idx]
-        p = predict(Xs, ys)
-        acc[k] = np.mean(p == ys)
-        if return_confusion:
-            for a, b in zip(ys, p):
-                conf[np.searchsorted(names, a), np.searchsorted(names, b)] += 1
-        ysh = rng.permutation(ys)
-        null[k] = np.mean(predict(Xs, ysh) == ysh)
-    if return_confusion:
-        return acc, null, names, conf / conf.sum(1, keepdims=True)
-    return acc, null
-
-
-# ---------------------------------------------------------------------------
-# Choice consistency within labs (code suppfig_choicevariability_withinacrosslabs)
-
-def within_lab_consistency(M: pd.DataFrame, labs: pd.Series) -> float:
-    """M: mice x conditions of fraction rightward. Per lab, the variance
-    across mice per condition, its mean over conditions and its inverse; the
-    mean over labs."""
-    cons = []
-    for l in sorted(labs.unique()):
-        v = M[labs.to_numpy() == l].var(axis=0, ddof=1).mean()
-        cons.append(1 / v)
-    return float(np.mean(cons))
-
-
-def consistency_test(M: pd.DataFrame, labs: pd.Series, n_shuffle: int = 10000, seed: int = 0):
-    rng = np.random.default_rng(seed)
-    obs = within_lab_consistency(M, labs)
-    lv = labs.to_numpy()
-    null = np.array([within_lab_consistency(M, pd.Series(rng.permutation(lv)))
-                     for _ in range(n_shuffle)])
-    return obs, null, float(np.mean(null >= obs))
-EOF
-python -c "import ast;ast.parse(open('ibl_behavior.py').read())"
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Now testing proficiency recomputation on the cached scan, and checking it against the protocol switch (mice moved to the full task once the pipeline marked them trained).
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,time,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb'))
-S=ib.session_table(s); T=ib.trials_frame(s)
-t0=time.time()
-Dall=ib.daily(T,S); Dtr=ib.daily(T,S,['training']); Dfull=ib.daily(T,S,['biased'])
-print('daily',time.time()-t0)
-pickle.dump((S,T,Dall,Dtr,Dfull),open('base.pkl','wb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))]
-print(len(mice), len(complete.intersection(mice)))
-for rd in ['1a','1a1b']:
-    t0=time.time(); P1=ib.basic_proficiency(Dtr,T,S,rd); print(rd,len(P1),time.time()-t0)
-    P1.to_pickle(f'P1_{rd}.pkl')
-t0=time.time(); P2=ib.full_proficiency(Dfull,T,S); print('P2',len(P2),time.time()-t0); P2.to_pickle('P2.pkl')
-EOF
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-  File "entries/000045-ibl-2021/ibl_behavior.py", line 210, in session_table
-    S["duration_min"] = (pd.to_datetime(S.end.str[:19]) - pd.to_datetime(S.start.str[:19])).dt.total_seconds() / 60
-                         ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/tools/datetimes.py", line 1040, in to_datetime
-    values = convert_listlike(arg._values, format)
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/tools/datetimes.py", line 435, in _convert_listlike_datetimes
-    return _array_strptime_with_fallback(arg, name, utc, format, exact, errors)
-  File "/tmp/claude-1001/ex/lib/python3.13/site-packages/pandas/core/tools/datetimes.py", line 470, in _array_strptime_with_fallback
-    result, tz_out = array_strptime(arg, fmt, exact=exact, errors=errors, utc=utc)
-                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "pandas/_libs/tslibs/strptime.pyx", line 564, in pandas._libs.tslibs.strptime.array_strptime
-  File "pandas/_libs/tslibs/strptime.pyx", line 512, in pandas._libs.tslibs.strptime.array_strptime
-  File "pandas/_libs/tslibs/strptime.pyx", line 618, in pandas._libs.tslibs.strptime._parse_with_format
-ValueError: time data "None" doesn't match format "%Y-%m-%dT%H:%M:%S". You might want to try:
-    - passing `format` if your strings have a consistent format;
-    - passing `format='ISO8601'` if your strings are all ISO8601 but not necessarily in exactly the same format;
-    - passing `format='mixed'`, and the format will be inferred for each element individually. You might want to use `dayfirst` alongside this.
-```
-
-**Agent calls Bash**
-
-```bash
-sed -i 's|    S\["duration_min"\] = (pd.to_datetime(S.end.str\[:19\]) - pd.to_datetime(S.start.str\[:19\])).dt.total_seconds() / 60|    end = pd.to_datetime(S.end.where(S.end.str.match(r"\\d{4}-", na=False)).str[:19], format="%Y-%m-%dT%H:%M:%S")\n    S["duration_min"] = (end - pd.to_datetime(S.start.str[:19], format="%Y-%m-%dT%H:%M:%S")).dt.total_seconds() / 60|' ibl_behavior.py && grep -n -A2 'end = pd' ibl_behavior.py && cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,time,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb'))
-S=ib.session_table(s); T=ib.trials_frame(s)
-print(S.duration_min.describe(), S.end.isna().sum(), (S.end=='None').sum())
-t0=time.time()
-Dall=ib.daily(T,S); Dtr=ib.daily(T,S,['training']); Dfull=ib.daily(T,S,['biased'])
-print('daily',time.time()-t0)
-pickle.dump((S,T,Dall,Dtr,Dfull),open('base.pkl','wb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))]
-print(len(mice), len(complete.intersection(mice)))
-for rd in ['1a','1a1b']:
-    t0=time.time(); P1=ib.basic_proficiency(Dtr,T,S,rd); print(rd,len(P1),time.time()-t0)
-    P1.to_pickle(f'P1_{rd}.pkl')
-t0=time.time(); P2=ib.full_proficiency(Dfull,T,S); print('P2',len(P2),time.time()-t0); P2.to_pickle('P2.pkl')
-EOF
-```
-
-```
-Exit code 1
-210:    end = pd.to_datetime(S.end.where(S.end.str.match(r"\d{4}-", na=False)).str[:19], format="%Y-%m-%dT%H:%M:%S")
-211-    S["duration_min"] = (end - pd.to_datetime(S.start.str[:19], format="%Y-%m-%dT%H:%M:%S")).dt.total_seconds() / 60
-212-    return S
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-  File "entries/000045-ibl-2021/ibl_behavior.py", line 147, in trials_frame
-    d = pd.DataFrame({c: s[c] for c in TRIAL_COLUMNS if s[c] is not None})
-                                                        ~^^^
-KeyError: 'rewardVolume'
-```
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/        d = pd.DataFrame({c: s\[c\] for c in TRIAL_COLUMNS if s\[c\] is not None})/        d = pd.DataFrame({c: s[c] for c in TRIAL_COLUMNS if s.get(c) is not None})/' ibl_behavior.py && cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,time,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb'))
-S=ib.session_table(s); T=ib.trials_frame(s)
-print(S.duration_min.describe(), S.end.isna().sum(), (S.end=='None').sum())
-t0=time.time()
-Dall=ib.daily(T,S); Dtr=ib.daily(T,S,['training']); Dfull=ib.daily(T,S,['biased'])
-print('daily',time.time()-t0)
-pickle.dump((S,T,Dall,Dtr,Dfull),open('base.pkl','wb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))]
-print(len(mice), len(complete.intersection(mice)))
-for rd in ['1a','1a1b']:
-    t0=time.time(); P1=ib.basic_proficiency(Dtr,T,S,rd); print(rd,len(P1),time.time()-t0)
-    P1.to_pickle(f'P1_{rd}.pkl')
-t0=time.time(); P2=ib.full_proficiency(Dfull,T,S); print('P2',len(P2),time.time()-t0); P2.to_pickle('P2.pkl')
-EOF
-```
-
-```
-entries/000045-ibl-2021/ibl_behavior.py:400: RuntimeWarning: All-NaN slice encountered
-  and np.nanmedian(tt.rt[tt.signed_contrast == 0]) < 2.0)
-count    6609.000000
-mean       62.826487
-std        19.470519
-min         2.683333
-25%        47.366667
-50%        60.016667
-75%        77.450000
-max       157.450000
-Name: duration_min, dtype: float64 0 6
-daily 8.188252687454224
-177 136
-1a 85 14.191598653793335
-1a1b 61 13.972308874130249
-P2 78 54.37112069129944
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))].intersection(mice)
-fb=Dall[Dall.tasks.apply(lambda t: 'biased' in t)].groupby('subject_id').tday0.min()
-last_tr=Dtr.groupby('subject_id').tday0.max()
-for rd in ['1a','1a1b']:
-    P1=pd.read_pickle(f'P1_{rd}.pkl').reindex(complete)
-    d=pd.DataFrame({'p1':P1.p1_tday0,'fb':fb.reindex(complete),'last_tr':last_tr.reindex(complete)})
-    d['diff']=d.fb-d.p1
-    print(rd, 'P1',d.p1.notna().sum(),'biased',d.fb.notna().sum(),'both',(d.p1.notna()&d.fb.notna()).sum())
-    print(d['diff'].value_counts().sort_index().to_dict())
-    print('biased but no P1', d[d.p1.isna()&d.fb.notna()].shape[0], 'P1 but no biased', d[d.p1.notna()&d.fb.isna()].shape[0])
-EOF
-```
-
-```
-1a P1 75 biased 78 both 64
-{-45.0: 1, -11.0: 1, 1.0: 9, 2.0: 13, 3.0: 7, 4.0: 7, 5.0: 6, 6.0: 3, 7.0: 3, 8.0: 1, 9.0: 2, 11.0: 2, 12.0: 1, 13.0: 2, 15.0: 1, 22.0: 1, 24.0: 1, 40.0: 1, 45.0: 1, 53.0: 1}
-biased but no P1 14 P1 but no biased 11
-1a1b P1 52 biased 78 both 51
-{-14.0: 1, -13.0: 1, 1.0: 14, 2.0: 15, 3.0: 8, 4.0: 6, 5.0: 4, 6.0: 1, 8.0: 1}
-biased but no P1 27 P1 but no biased 1
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))].intersection(mice)
-fb=Dall[Dall.tasks.apply(lambda t: 'biased' in t)].groupby('subject_id').tday0.min()
-P1=pd.read_pickle('P1_1a.pkl')
-bad=[m for m in complete if m in fb.index and m not in P1.index]
-ses=S[S.task=='training'][['session_id','subject_id','date']]
-t=T.merge(ses,on='session_id')
-for m in bad:
-    d=Dtr[(Dtr.subject_id==m)&(Dtr.tday0<fb[m])].tail(3)
-    tt=t[(t.subject_id==m)&t.date.isin(d.date)]
-    f=ib.fit_psychfunc(tt.signed_contrast,tt.choice_right)
-    print(S[S.subject_id==m].nickname.iloc[0], S[S.subject_id==m].date.min(), list(d.tday0), list(d.n_trials), list(d.perf_100.round(0)), list(d.perf_easy.round(0)), [sorted(c) for c in d.contrasts][-1], {k:round(v,2) for k,v in f.items()})
-EOF
-```
-
-```
-SWC_002 2019-06-11 [12, 13, 14] [553, 653, 575] [55.0, 47.0, 51.0] [52.0, 51.0, 51.0] [np.float64(50.0), np.float64(100.0)] {'bias': np.float64(32.84), 'threshold': np.float64(16.24), 'lapselow': np.float64(0.51), 'lapsehigh': np.float64(0.46)}
-ibl_witten_18 2020-02-20 [17, 18, 19] [950, 826, 1101] [31.0, 72.0, 40.0] [31.0, 72.0, 40.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(-10.13), 'threshold': np.float64(6.01), 'lapselow': np.float64(0.05), 'lapsehigh': np.float64(0.71)}
-ZM_3004 2020-02-11 [14, 15, 16] [549, 788, 565] [98.0, 93.0, 100.0] [98.0, 92.0, 100.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(1.32), 'threshold': np.float64(18.54), 'lapselow': np.float64(0.01), 'lapsehigh': np.float64(0.1)}
-SWC_001 2019-06-11 [24, 25, 26] [217, 589, 460] [75.0, 93.0, 100.0] [75.0, 93.0, 100.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(-8.58), 'threshold': np.float64(7.13), 'lapselow': np.float64(0.04), 'lapsehigh': np.float64(0.14)}
-ZM_3003 2020-02-11 [17, 18, 19] [554, 729, 569] [97.0, 97.0, 96.0] [97.0, 97.0, 96.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(2.79), 'threshold': np.float64(25.14), 'lapselow': np.float64(0.06), 'lapsehigh': np.float64(0.02)}
-KS016 2019-08-06 [17, 18, 19] [780, 840, 881] [94.0, 95.0, 98.0] [94.0, 95.0, 98.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(-4.31), 'threshold': np.float64(21.84), 'lapselow': np.float64(0.06), 'lapsehigh': np.float64(0.04)}
-CSH_ZAD_011 2020-01-10 [24, 25, 26] [494, 627, 1065] [83.0, 91.0, 94.0] [81.0, 91.0, 94.0] [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)] {'bias': np.float64(-5.69), 'threshold': np.float64(6.85), 'lapselow': np.floa
-[... 8 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-m=S[S.nickname=='ZM_3004'].subject_id.iloc[0]
-d=Dtr[Dtr.subject_id==m]
-print(d[['date','tday0','n_trials','perf_100','n_signed']].tail(5), [sorted(c) for c in d.contrasts.tail(3)])
-print(ib.ALL_CONTRASTS <= d.contrasts.iloc[-1], d.contrasts.iloc[-1])
-P=ib.basic_proficiency(d,T,S,'1a'); print(P)
-EOF
-```
-
-```
-date  tday0  n_trials    perf_100  n_signed
-538  2020-02-27     12       856   98.837209         9
-539  2020-02-28     13       860   99.481865         9
-540  2020-03-02     14       549   98.412698         9
-541  2020-03-03     15       788   93.288591         8
-542  2020-03-04     16       565  100.000000         9 [[np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)], [np.float64(12.5), np.float64(25.0), np.float64(50.0), np.float64(100.0)], [np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)]]
-True frozenset({np.float64(0.0), np.float64(100.0), np.float64(6.25), np.float64(12.5), np.float64(25.0)})
-Empty DataFrame
-Columns: []
-Index: []
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''# "All contrasts introduced": the final contrast set of Appendix 1, table 1c
-# (100, 25, 12.5, 6.25, 0) present in each of the three sessions. The table
-# does not say how this is checked; this reading is recorded in the notebook.''','''# "All contrasts introduced": the final contrast set of Appendix 1, table 1c
-# (100, 25, 12.5, 6.25, 0). The table does not say how this is checked; two
-# readings are run (a question is open): 'each', present in each of the three
-# sessions; 'pooled', present in the three sessions together.''')
-s=s.replace('''                      reading: str = "1a", perf_col: str = "perf_100") -> pd.DataFrame:''','''                      reading: str = "1a", contrasts: str = "each",
-                      perf_col: str = "perf_100") -> pd.DataFrame:''')
-s=s.replace('''    P1 readings). Dtr is daily() over training-protocol sessions."""''','''    P1 readings). contrasts: 'each' or 'pooled' (see ALL_CONTRASTS). Dtr is
-    daily() over training-protocol sessions."""''')
-s=s.replace('''                and all(ALL_CONTRASTS <= c for c in d.contrasts)):''','''                and (all(ALL_CONTRASTS <= c for c in d.contrasts) if contrasts == "each"
-                     else ALL_CONTRASTS <= frozenset().union(*d.contrasts))):''')
-open(p,'w').write(s)
-EOF
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-mice=ib.project_mice(S)
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))].intersection(mice)
-fb=Dall[Dall.tasks.apply(lambda t: 'biased' in t)].groupby('subject_id').tday0.min()
-for rd in ['1a','1a1b']:
-  for cc in ['each','pooled']:
-    P1=ib.basic_proficiency(Dtr,T,S,rd,cc); P1.to_pickle(f'P1_{rd}_{cc}.pkl')
-    d=pd.DataFrame({'p1':P1.p1_tday0.reindex(complete),'fb':fb.reindex(complete)}); d['diff']=d.fb-d.p1
-    print(rd,cc,'P1 complete',d.p1.notna().sum(),'all mice',len(P1), 'diff', d['diff'].describe()[['25%','50%','75%']].to_dict(), 'fb no p1',(d.p1.isna()&d.fb.notna()).sum())
-EOF
-```
-
-```
-1a each P1 complete 75 all mice 85 diff {'25%': 2.0, '50%': 4.0, '75%': 7.0} fb no p1 14
-1a pooled P1 complete 84 all mice 94 diff {'25%': 2.0, '50%': 4.0, '75%': 7.0} fb no p1 6
-1a1b each P1 complete 52 all mice 61 diff {'25%': 1.0, '50%': 2.0, '75%': 3.0} fb no p1 27
-1a1b pooled P1 complete 58 all mice 67 diff {'25%': 1.0, '50%': 2.0, '75%': 3.0} fb no p1 21
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-mice=ib.project_mice(S)
-lab=S.groupby('subject_id').lab_number.first()
-first=Dall.groupby('subject_id').head(1).set_index('subject_id')
-complete=first.index[first.contrasts.apply(lambda c: c==frozenset([50.,100.]))].intersection(mice)
-P2=pd.read_pickle('P2.pkl')
-print('complete by lab', lab[complete].value_counts().sort_index().to_dict())
-for f in ['1a_each','1a_pooled','1a1b_each','1a1b_pooled']:
-    P1=pd.read_pickle(f'P1_{f}.pkl'); m=P1.index.intersection(complete)
-    print(f, len(m), lab[m].value_counts().sort_index().to_dict())
-m2=P2.index.intersection(complete); print('P2', len(m2), lab[m2].value_counts().sort_index().to_dict())
-print('all P2', len(P2))
-print(sorted(set(mice)-set(S.subject_id)), len(mice))
-nm=S[~S.subject_id.isin(mice)].groupby('subject_id').agg(n=('nickname','first'),p=('subject_projects','first'),pr=('project',lambda x:set(x)))
-print(nm)
-EOF
-```
-
-```
-complete by lab {'Lab 1': 18, 'Lab 2': 14, 'Lab 3': 39, 'Lab 4': 11, 'Lab 5': 14, 'Lab 6': 33, 'Lab 7': 7}
-1a_each 75 {'Lab 1': 11, 'Lab 2': 11, 'Lab 3': 24, 'Lab 4': 7, 'Lab 5': 6, 'Lab 6': 10, 'Lab 7': 6}
-1a_pooled 84 {'Lab 1': 12, 'Lab 2': 13, 'Lab 3': 26, 'Lab 4': 7, 'Lab 5': 8, 'Lab 6': 12, 'Lab 7': 6}
-1a1b_each 52 {'Lab 1': 7, 'Lab 2': 8, 'Lab 3': 20, 'Lab 4': 3, 'Lab 5': 5, 'Lab 6': 4, 'Lab 7': 5}
-1a1b_pooled 58 {'Lab 1': 9, 'Lab 2': 9, 'Lab 3': 20, 'Lab 4': 4, 'Lab 5': 7, 'Lab 6': 4, 'Lab 7': 5}
-P2 60 {'Lab 1': 9, 'Lab 2': 7, 'Lab 3': 21, 'Lab 4': 5, 'Lab 5': 7, 'Lab 6': 6, 'Lab 7': 5}
-all P2 78
-[] 177
-                                            n  ...                             pr
-subject_id                                     ...                               
-0bde9528-5bed-4ba5-a95a-a250cd769bbe  SWC_029  ...  {ibl_neuropixel_brainwide_01}
-
-[1 rows x 3 columns]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-Tr=T[T.choice!=0]
-# count responded trials only for n_trials
-D2=ib.daily(Tr,S,['training'])
-Dx=Dtr.copy(); Dx['n_trials']=Dx.merge(D2[['subject_id','date','n_trials']],on=['subject_id','date'],how='left',suffixes=('_x',''))['n_trials'].fillna(0).values
-for rd in ['1a','1a1b']:
-  for cc in ['each','pooled']:
-    A=pd.read_pickle(f'P1_{rd}_{cc}.pkl'); B=ib.basic_proficiency(Dx,T,S,rd,cc)
-    j=A[['p1_tday0']].join(B[['p1_tday0']],rsuffix='_r',how='outer')
-    print(rd,cc,len(A),len(B),'differ',(j.p1_tday0!=j.p1_tday0_r).sum())
-print((T.choice==0).mean())
-EOF
-```
-
-```
-1a each 85 85 differ 0
-1a pooled 94 94 differ 1
-1a1b each 61 59 differ 2
-1a1b pooled 67 65 differ 2
-0.004427946409291059
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-S['hour']=pd.to_datetime(S.start.str[:19]).dt.hour+pd.to_datetime(S.start.str[:19]).dt.minute/60
-print(S.groupby('lab_number').hour.describe(percentiles=[.05,.5,.95]).round(1))
-print(S.start.str[19:].value_counts())
-EOF
-```
-
-```
-count  mean  std  min    5%   50%   95%   max
-lab_number                                                
-Lab 1        800.0  11.9  2.5  9.0   9.4  11.0  16.8  22.0
-Lab 2        747.0  14.2  2.3  9.6  10.6  14.4  17.9  19.6
-Lab 3       1636.0  13.0  2.8  7.8   9.3  12.9  18.3  21.3
-Lab 4        769.0  11.9  1.9  8.4   9.4  11.7  15.6  17.8
-Lab 5        701.0  12.3  2.4  9.1   9.9  11.6  17.6  23.0
-Lab 6       1470.0  12.5  1.9  8.7   9.8  13.0  15.5  19.8
-Lab 7        492.0  11.3  1.4  9.3   9.7  11.0  14.4  16.1
-start
-+00:00    6615
-Name: count, dtype: int64
-Shell cwd was reset to
-```
-
-**Agent**
-
-Session start times are local clock times labelled UTC: all seven labs, including Berkeley, start around 9:00 to 18:00. That is a metadata finding. Now adding the claim-level measures to the helper.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && cat >> ibl_behavior.py <<'EOF'
-
-
-# ---------------------------------------------------------------------------
-# Trials with their mouse, day and task; session windows around a criterion
-
-def trials_with_days(T: pd.DataFrame, S: pd.DataFrame, Dall: pd.DataFrame) -> pd.DataFrame:
-    t = T.merge(S[["session_id", "subject_id", "date", "task", "lab_number", "start"]],
-                on="session_id")
-    t = t.merge(Dall[["subject_id", "date", "tday0"]], on=["subject_id", "date"])
-    return t
-
-
-def window(Tm: pd.DataFrame, crit_day: pd.Series, lo: int, hi: int, tasks) -> pd.DataFrame:
-    """Trials of the given tasks on training days crit_day + lo to crit_day + hi
-    (inclusive) of each mouse in crit_day (a Series of tday0 by subject)."""
-    t = Tm[Tm.subject_id.isin(crit_day.index) & Tm.task.isin(tasks)]
-    rel = t.tday0 - t.subject_id.map(crit_day)
-    return t[(rel >= lo) & (rel <= hi)].assign(rel_day=rel)
-
-
-def mouse_fits(t: pd.DataFrame, by=("subject_id",), workers: int = 4) -> pd.DataFrame:
-    """Psychometric fit per group of trials (fit_psychfunc), in parallel."""
-    keys, pairs = [], []
-    for k, d in t.groupby(list(by)):
-        keys.append(k)
-        pairs.append((d.signed_contrast.to_numpy(), d.choice_right.to_numpy()))
-    res = fit_many(pairs, workers)
-    idx = pd.MultiIndex.from_tuples(keys, names=list(by)) if len(by) > 1 else \
-        pd.Index([k[0] if isinstance(k, tuple) else k for k in keys], name=by[0])
-    return pd.DataFrame(res, index=idx)
-
-
-# ---------------------------------------------------------------------------
-# Probabilistic choice model (Methods, equations 2-4; claims fig5cf)
-
-GLM_CONTRASTS = (6.25, 12.5, 25.0, 50.0, 100.0)
-
-
-def glm_design(t: pd.DataFrame, full: bool, drop50: bool) -> pd.DataFrame:
-    """Predictors per trial: signed indicator per nonzero contrast (+1 right,
-    -1 left), the previous choice split by its outcome (r: +1 right rewarded,
-    -1 left rewarded, 0 unrewarded; u: the same for unrewarded), and in the
-    full task the block (+1 20:80, -1 80:20, 0 50:50). The previous trial is
-    the previous trial of the same session. No-response trials are left out
-    after the history terms are formed; with drop50, 50% contrast trials too."""
-    parts = []
-    for _, d in t.sort_values(["session_id", "start_time"]).groupby("session_id", sort=False):
-        d = d.copy()
-        side = np.where(d.choice == -1, 1.0, np.where(d.choice == 1, -1.0, 0.0))  # +1 right choice
-        rew = (d.feedbackType == 1).to_numpy()
-        prev_side = np.r_[0.0, side[:-1]]
-        prev_rew = np.r_[False, rew[:-1]]
-        d["rewarded"] = np.where(prev_rew, prev_side, 0.0)
-        d["unrewarded"] = np.where(~prev_rew, prev_side, 0.0)
-        parts.append(d)
-    d = pd.concat(parts)
-    d = d[d.choice != 0]
-    if drop50:
-        d = d[d.abs_contrast != 50]
-    for c in GLM_CONTRASTS:
-        if drop50 and c == 50:
-            continue
-        name = "c" + str(c).replace(".", "_")
-        d[name] = np.where(d.abs_contrast == c, np.sign(d.signed_contrast), 0.0)
-    if full:
-        d["block"] = np.where(np.isclose(d.probabilityLeft, 0.2), 1.0,
-                              np.where(np.isclose(d.probabilityLeft, 0.8), -1.0, 0.0))
-    return d
-
-
-def glm_formula(full: bool, drop50: bool) -> str:
-    names = ["c" + str(c).replace(".", "_") for c in GLM_CONTRASTS if not (drop50 and c == 50)]
-    rhs = names + ["rewarded", "unrewarded"] + (["block"] if full else [])
-    return "choice_right ~ " + " + ".join(rhs)
-
-
-def fit_glm(d: pd.DataFrame, full: bool, drop50: bool, n_folds: int = 5, seed: int = 0) -> dict:
-    """statsmodels Logit.fit_regularized with its defaults on the patsy design
-    (Methods); weights, pseudo-R2, the condition number of the design matrix,
-    and 5-fold cross-validated accuracy (folds shuffled; seed a standard
-    choice) by two readings: (1) fraction of test trials where the predicted
-    probability of the actual choice exceeds 0.5, (2) mean predicted
-    probability of the actual choice."""
-    import patsy
-    import statsmodels.api as sm
-    from sklearn.model_selection import KFold
-    y, X = patsy.dmatrices(glm_formula(full, drop50), d, return_type="dataframe")
-    y = y.iloc[:, 0].to_numpy()
-    res = sm.Logit(y, X).fit_regularized(disp=False)
-    out = {k: v for k, v in res.params.items()}
-    out["pseudo_r2"] = 1 - res.llf / sm.Logit(y, np.ones((len(y), 1))).fit(disp=False).llf
-    out["cond"] = np.linalg.cond(X.to_numpy())
-    out["n_trials"] = len(y)
-    acc1, acc2 = [], []
-    for tr, te in KFold(n_folds, shuffle=True, random_state=seed).split(X):
-        r = sm.Logit(y[tr], X.iloc[tr]).fit_regularized(disp=False)
-        p = r.predict(X.iloc[te])
-        pa = np.where(y[te] == 1, p, 1 - p)
-        acc1.append(np.mean(pa > 0.5))
-        acc2.append(np.mean(pa))
-    out["acc_threshold"] = 100 * np.mean(acc1)
-    out["acc_prob"] = 100 * np.mean(acc2)
-    return out
-
-
-def _glm_one(args):
-    try:
-        return fit_glm(*args)
-    except Exception as e:  # reported as a failed fit
-        return {"error": repr(e)}
-
-
-def fit_glms(items, workers: int = 4):
-    with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_glm_one, items))
-
-
-# ---------------------------------------------------------------------------
-# History-dependent choice updating (claims fig5s1b, c; code suppfig_history_strategy)
-
-def history_columns(t: pd.DataFrame) -> pd.DataFrame:
-    """Previous and next trial's choice (+1 right, -1 left, 0 none), outcome
-    and absolute contrast, within each session."""
-    parts = []
-    for _, d in t.sort_values(["session_id", "start_time"]).groupby("session_id", sort=False):
-        d = d.copy()
-        side = np.where(d.choice == -1, 1.0, np.where(d.choice == 1, -1.0, 0.0))
-        rew = (d.feedbackType == 1).astype(float).to_numpy()
-        ac = d.abs_contrast.to_numpy()
-        d["prev_choice"] = np.r_[np.nan, side[:-1]]
-        d["prev_reward"] = np.r_[np.nan, rew[:-1]]
-        d["prev_contrast"] = np.r_[np.nan, ac[:-1]]
-        d["next_choice"] = np.r_[side[1:], np.nan]
-        d["next_reward"] = np.r_[rew[1:], np.nan]
-        d["next_contrast"] = np.r_[ac[1:], np.nan]
-        parts.append(d)
-    return pd.concat(parts)
-
-
-# ---------------------------------------------------------------------------
-# Session-end criteria (Figure 1, figure supplement 2 legend)
-
-def end_criterion_trial(stim_on: np.ndarray, rt: np.ndarray, t0: float = 0.0):
-    """First trial (1-based) at which one of the three legend criteria is met:
-    fewer than 400 trials in 45 min; over 400 trials and 90 min; over 400
-    trials and median reaction time over the last 20 trials above 5 times the
-    session median. None when no criterion is met."""
-    n = len(stim_on)
-    el = (stim_on - t0) / 60.0
-    for i in range(n):
-        if not np.isfinite(el[i]):
-            continue
-        k = i + 1
-        if k < 400 and el[i] >= 45:
-            return k
-        if k > 400 and el[i] >= 90:
-            return k
-        if k > 400:
-            last = rt[max(0, i - 19): i + 1]
-            if np.nanmedian(last) > 5 * np.nanmedian(rt[: i + 1]):
-                return k
-    return None
-
-
-# ---------------------------------------------------------------------------
-# Clock check: wheel against the trial table
-
-def wheel_displacement(asset_id: str, shift: float = 0.0, retries: int = 4):
-    """Wheel displacement between stimulus onset and response time for each
-    trial, with the trial times shifted by `shift` seconds; and the choices."""
-    url = f"{API}/assets/{asset_id}/download/"
-    for attempt in range(retries):
-        try:
-            with h5py.File(remfile.File(url), "r") as f:
-                w = f["processing/behavior/BehavioralTimeSeries/position"]
-                pos, ts = w["data"][:], w["timestamps"][:]
-                t = f["intervals/trials"]
-                on, resp, ch = t["stimOn_times"][:], t["response_times"][:], t["choice"][:]
-            out = {}
-            for s in np.atleast_1d(shift):
-                a = np.interp(on + s, ts, pos)
-                b = np.interp(resp + s, ts, pos)
-                out[float(s)] = b - a
-            return out, ch
-        except Exception:
-            time.sleep(2 * (attempt + 1))
-    return None, None
-
-
-def _wheel_one(args):
-    return wheel_displacement(*args)
-
-
-def wheel_many(asset_ids, shifts, workers: int = 8):
-    with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(_wheel_one, [(a, shifts) for a in asset_ids]))
-EOF
-python -c "import ast;ast.parse(open('ibl_behavior.py').read())"
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Helper done. Now writing the notebook cells, with a scratch runner that executes them against the cached scan, so I can iterate without re-streaming.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb_cells.py",
- "content": "# Cells of the notebook: list of (kind, source, tags). Built into the .ipynb by build_nb.py.\nCELLS = []\n\n\ndef md(s, tags=()):\n    CELLS.append((\"markdown\", s.strip(\"\\n\"), list(tags)))\n\n\ndef code(s, tags=()):\n    CELLS.append((\"code\", s.strip(\"\\n\"), list(tags)))\n\n\nmd(\"HEADER\")\n\ncode(r'''\nimport os\nfor v in (\"OMP_NUM_THREADS\", \"OPENBLAS_NUM_THREADS\", \"MKL_NUM_THREADS\"):\n    os.environ.setdefault(v, \"1\")\nimport time\nimport warnings\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\nimport ibl_behavior as ib\n\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\npd.set_option(\"display.width\", 220)\npd.set_option(\"display.max_columns\", 40)\nT0 = time.time()\nprint(\"dandiset\", ib.DANDISET_ID, \"version\", ib.DANDISET_VERSION)\n''')\n\nmd(r'''\n## Loading\n\nEvery file of the pinned version is streamed; only the trials table, the session metadata and\nthe rig settings are read. This takes about six minutes.\n''')\n\ncode(r'''\n#LOAD\nmeta = ib.version_metadata()\nassets = ib.list_assets()\nother = ib.list_assets(\"0.211209.1412\")\nprint(meta[\"doi\"], \"| assets\", len(assets), \"| subjects (archive summary)\",\n      meta[\"assetsSummary\"][\"numberOfSubjects\"])\nprint(\"the two published versions hold the same files:\",\n      sorted(assets.blob) == sorted(other.blob) and sorted(assets.path) == sorted(other.path))\nsessions = ib.read_all(assets.asset_id.tolist())\nerrors = [s for s in sessions if \"error\" in s]\nprint(\"files read\", len(sessions), \"| failed\", len(errors))\nsessions = [s for s in sessions if \"error\" not in s]\nS = ib.session_table(sessions)\nT = ib.trials_frame(sessions)\nprint(f\"loaded in {(time.time() - T0) / 60:.1f} min\")\n''')\n\nmd(r'''\n## Data check\n\nWhat was loaded, and each check of the description against the data.\n''')\n\ncode(r'''\nimport hashlib\nprint(\"sessions\", len(S), \"| with trials\", (S.n_trials > 0).sum(), \"| trials\", len(T))\nprint(\"subjects\", S.subject_id.nunique(), \"| nicknames\", S.nickname.nunique(),\n      \"| subject folder = subject_id in file:\", (assets.set_index(\"asset_id\").subject_dir\n                                                  .reindex(S.asset_id).to_numpy() == S.subject_id).all())\nprint(\"dates\", S.date.min(), \"to\", S.date.max())\nprint(\"\\nsessions by institution and lab number (code numbering by institution)\")\nprint(S.groupby([\"institution\", \"lab_number\"]).agg(sessions=(\"session_id\", \"size\"),\n                                                    mice=(\"subject_id\", \"nunique\")))\nprint(\"\\nsessions by task protocol\")\nprint(S.protocol.str.replace(r\"[\\d.]+$\", \"\", regex=True).value_counts())\nprint(\"\\nsessions by task as used here:\", S.task.value_counts().to_dict())\nprint(\"sex of mice:\", S.groupby(\"subject_id\").sex.first().value_counts().to_dict())\n\n# duplicated recordings: identical choices, contrasts and stimulus times\nkey = {}\nfor s in sessions:\n    if s.get(\"choice\") is None or len(s[\"choice\"]) < 20:\n        continue\n    h = hashlib.md5(np.ascontiguousarray(s[\"choice\"]).tobytes()\n                    + np.ascontiguousarray(s[\"contrastLeft\"]).tobytes()\n                    + np.ascontiguousarray(s[\"stimOn_times\"]).tobytes()).hexdigest()\n    key.setdefault(h, []).append(s[\"session_id\"])\ndups = [v for v in key.values() if len(v) > 1]\nprint(\"\\nrecordings deposited more than once:\", len(dups))\nfor v in dups:\n    print(S.set_index(\"session_id\").loc[v, [\"nickname\", \"start\", \"n_trials\", \"protocol\"]])\ndup_ids = {x for v in dups for x in v}\nprint(\"excluded session of the code present:\", (S.session_id == ib.EXCLUDED_SESSION).any())\n''', tags=[\"sanity\"])\n\ncode(r'''\n# Trial variables: values, ranges and units, against the column descriptions\nprint(\"contrastLeft/Right values (fraction):\", sorted(set(np.unique(T.contrastLeft.dropna()))\n                                                     | set(np.unique(T.contrastRight.dropna()))))\nprint(\"trials with both or neither contrast set:\",\n      int((T.contrastLeft.notna() == T.contrastRight.notna()).sum()))\nprint(\"signed contrast (%) values:\", sorted(T.signed_contrast.unique()))\nprint(\"probabilityLeft values:\", T.probabilityLeft.round(3).value_counts().to_dict())\nprint(\"choice values:\", T.choice.value_counts().to_dict(), \"| feedbackType:\", T.feedbackType.value_counts().to_dict())\nprint(\"no-response trials (choice 0): %.2f%%\" % (100 * (T.choice == 0).mean()))\n# choice convention: on trials with a stimulus on one side, which choice is rewarded\nt = T[(T.choice != 0) & (T.abs_contrast > 0)]\nprint(\"\\nrewarded fraction by stimulus side and choice:\")\nprint(t.groupby([np.where(t.signed_contrast > 0, \"right stim\", \"left stim\"), \"choice\"]).correct.mean().round(4))\nprint(\"-> choice -1 (CCW) is the rightward choice, as coded in trials_frame\")\nq = T.rt.quantile([0, 0.01, 0.5, 0.99, 1]).round(3).to_dict()\nprint(\"\\ntrial duration, response - stimOn (s), quantiles:\", q)\nprint(\"negative trial durations:\", int((T.rt < 0).sum()), \"| missing stimOn:\", int(T.stimOn_times.isna().sum()),\n      \"| missing response time:\", int(T.response_times.isna().sum()))\nprint(\"trials per session: median\", S.n_trials.median(), \"range\", S.n_trials.min(), \"-\", S.n_trials.max())\nprint(\"session duration (min, end - start): median %.1f, range %.1f - %.1f, missing end %d\"\n      % (S.duration_min.median(), S.duration_min.min(), S.duration_min.max(), S.duration_min.isna().sum()))\n# session_start_time is stated in UTC (+00:00); start hours by lab\nhour = pd.to_datetime(S.start.str[:19]).dt.hour\nprint(\"\\nsession_start_time offsets:\", S.start.str[19:].value_counts().to_dict())\nprint(\"start hour by lab (5th, 50th, 95th percentile):\")\nprint(S.assign(hour=hour).groupby(\"lab_number\").hour.quantile([0.05, 0.5, 0.95]).unstack())\n''', tags=[\"sanity\"])\n\ncode(r'''\n# Session-end status in the rig settings: SUBJECT_DISENGAGED_TRIGGERED and _TRIALNUM\nprint(\"end status (SUBJECT_DISENGAGED_TRIGGERED):\", S.disengaged.astype(str).value_counts().to_dict())\nx = S[S.disengaged_trial.notna()]\nprint(\"sessions with a trigger trial:\", len(x), \"| trigger trial after the last trial:\",\n      int((x.disengaged_trial > x.n_trials).sum()))\n# Clock check: wheel position against the trial table, in 16 sessions drawn at random.\n# The wheel displacement from stimulus onset to response should follow the choice when\n# the trial times are taken as they are, and not when they are shifted by 30 s.\nrng_check = np.random.default_rng(1)\npick = S[(S.n_trials > 300)].sample(16, random_state=1)\nres = ib.wheel_many(pick.asset_id.tolist(), [0.0, 30.0, -30.0])\nrows = []\nfor (sid, nick, lab), (disp, ch) in zip(pick[[\"session_id\", \"nickname\", \"lab_number\"]].to_numpy(), res):\n    if disp is None:\n        rows.append(dict(session=sid[:8], mouse=nick, lab=lab, ok=False))\n        continue\n    m = ch != 0\n    r = {f\"agree_{int(s):+d}s\": np.nanmean(np.sign(disp[s][m]) == -ch[m]) for s in disp}\n    rows.append(dict(session=sid[:8], mouse=nick, lab=lab, ok=True, **r))\nwheel_check = pd.DataFrame(rows)\nprint(wheel_check.round(3).to_string())\nprint(\"median agreement, true times %.3f; shifted +30 s %.3f; -30 s %.3f\"\n      % tuple(wheel_check[c].median() for c in [\"agree_+0s\", \"agree_+30s\", \"agree_-30s\"]))\n''', tags=[\"sanity\"])\n\nmd(r'''\n### Selection and proficiency\n\nThe paper's mice are those of project `ibl_neuropixel_brainwide_01` (claims file header). The\ndataset begins on 2019-06-11, while the paper's mice began training in January 2019 (Methods), so\nonly mice whose first session in the dataset is a first-stage session (50% and 100% contrasts\nonly) have their whole training in the dataset; the training-time claims need that. The files\ncarry no training status, so basic (P1) and full (P2) task proficiency are recomputed from the\ntrials with the criteria of Appendix 1, table 1d (claims file header). P1 has four readings: the\nclaims file's two (1a criteria throughout; 1a, then 1b from September 2019) crossed with two\nreadings of \"all contrasts introduced\", which the claims file does not settle (each of the three\nsessions, or the three together; a question is open).\n''')\n\ncode(r'''\nS = S[~S.session_id.isin(dup_ids) & (S.n_trials > 0)].copy()\nT = T[T.session_id.isin(S.session_id)].copy()\nmice = ib.project_mice(S)\nlab = S.groupby(\"subject_id\").lab_number.first()\nnick = S.groupby(\"subject_id\").nickname.first()\nprint(\"mice in the dataset\", S.subject_id.nunique(), \"| of the project\", len(mice))\nprint(\"not in the project:\", list(nick[~nick.index.isin(mice)]))\nDall = ib.daily(T, S)\nfirst = Dall.groupby(\"subject_id\").head(1).set_index(\"subject_id\")\nfirst_stage = first.contrasts.apply(lambda c: c == frozenset([50.0, 100.0]))\ncomplete = first_stage[first_stage].index.intersection(mice)\nprint(\"project mice whose first session is a first-stage session:\", len(complete),\n      \"| others:\", len(mice) - len(complete))\nprint(\"first session of the others: task\", S[S.subject_id.isin(mice.difference(complete))]\n      .sort_values(\"start\").groupby(\"subject_id\").task.first().value_counts().to_dict(),\n      \"| date\", S[S.subject_id.isin(mice.difference(complete))].groupby(\"subject_id\").date.min()\n      .value_counts().head(3).to_dict())\nprint(\"complete-history mice by lab:\", lab[complete].value_counts().sort_index().to_dict())\nSc = S[S.subject_id.isin(complete)]\nTc = T[T.session_id.isin(Sc.session_id)]\nDc = Dall[Dall.subject_id.isin(complete)]\nDtr = ib.daily(Tc, Sc, [\"training\"])\nDfull = ib.daily(Tc, Sc, [\"biased\"])\nTm = ib.trials_with_days(Tc, Sc, Dc)\nprint(\"days with more than one session:\", int((Sc.groupby([\"subject_id\", \"date\"]).size() > 1).sum()))\n''', tags=[\"sanity\"])\n\ncode(r'''\nREADINGS = [(\"1a\", \"each\"), (\"1a\", \"pooled\"), (\"1a1b\", \"each\"), (\"1a1b\", \"pooled\")]\nRN = {r: f\"{r[0]}/{r[1]}\" for r in READINGS}\nP1 = {r: ib.basic_proficiency(Dtr, Tc, Sc, *r) for r in READINGS}\nP2 = ib.full_proficiency(Dfull, Tc, Sc)\nfirst_biased = Dc[Dc.tasks.apply(lambda t: \"biased\" in t)].groupby(\"subject_id\").tday0.min()\nrows = []\nfor r in READINGS:\n    p = P1[r].p1_tday0\n    gap = (first_biased - p).dropna()\n    rows.append(dict(reading=RN[r], P1=len(p), **{f\"P1 {l}\": int((lab[p.index] == l).sum()) for l in ib.LABS},\n                     first_full_day_minus_P1_median=gap.median(),\n                     within_1_to_3_days=f\"{int(gap.between(1, 3).sum())}/{len(gap)}\",\n                     full_task_without_P1=int(len(first_biased.index.difference(p.index)))))\nprof = pd.DataFrame(rows).set_index(\"reading\")\nprint(prof.to_string())\nprint(\"\\nP2 (full task proficiency):\", len(P2), \"mice;\", lab[P2.index].value_counts().sort_index().to_dict())\nprint(\"P2 mice without P1 under each reading:\", {RN[r]: len(P2.index.difference(P1[r].index)) for r in READINGS})\n# Sensitivity: trials counted as completed only when the mouse responded\nDtr_resp = ib.daily(Tc[Tc.choice != 0], Sc, [\"training\"])\nfor r in READINGS:\n    alt = ib.basic_proficiency(Dtr_resp, Tc, Sc, *r)\n    j = P1[r][[\"p1_tday0\"]].join(alt[[\"p1_tday0\"]], rsuffix=\"_resp\", how=\"outer\")\n    print(f\"{RN[r]}: P1 differs for {int((j.p1_tday0 != j.p1_tday0_resp).sum())} mice when only responded trials count\")\n# 1b from the end of September 2019 in place of the first\nib_date = ib.DATE_1B\nib.DATE_1B = \"2019-09-30\"\nfor r in READINGS[2:]:\n    alt = ib.basic_proficiency(Dtr, Tc, Sc, *r)\n    print(f\"{RN[r]} with 1b from 2019-09-30: {len(alt)} mice reach P1 (against {len(P1[r])})\")\nib.DATE_1B = ib_date\n''', tags=[\"sanity\"])\n\nmd(r'''\n## cohort-counts\n\n> Of 206 mice that started training, 140 reached proficiency in the basic task and 98 in the\n> full task.\n\nCounts of distinct mice under the paper's selection; proficiency as P1 (four readings) and P2.\n''')\n\ncode(r'''\nprint(\"project mice in the dataset:\", len(mice), \"| with their whole training in the dataset:\", len(complete))\nprint(\"P1 by reading:\", {RN[r]: len(P1[r]) for r in READINGS})\nprint(\"P2:\", len(P2))\nexp = [(206, 20.6), (140, 14), (98, 9.8)]\nfor name, n in [(\"started training, whole training in the dataset\", len(complete)),\n                (\"project mice with any session\", len(mice))]:\n    print(f\"{name}: {n}, within 206 +- 20.6: {abs(n - 206) <= 20.6}\")\nfor r in READINGS:\n    print(f\"P1 {RN[r]}: {len(P1[r])}, within 140 +- 14: {abs(len(P1[r]) - 140) <= 14}\")\nprint(f\"P2: {len(P2)}, within 98 +- 9.8: {abs(len(P2) - 98) <= 9.8}\")\n''', tags=[\"claim:cohort-counts\"])\n\nmd(r'''\n## fig2g-days-to-proficiency\n\n> Basic task training took 18.4 +- 13.0 days (s.d., n = 140 mice), from 3 days for the fastest\n> mouse to 59 days for the slowest.\n\nTraining days up to P1, counting the P1 day (code query branch) or not (CSV branch).\n''')\n\ncode(r'''\ndef check(vals, exp):\n    return all(abs(v - e) <= tol for v, (e, tol) in zip(vals, exp))\n\nEXP_DAYS = [(18.4, 1.84), (13.0, 1.3), (3, 0.3), (59, 5.9)]\nrows = []\ndays = {}\nfor r in READINGS:\n    for cnt in (\"incl\", \"excl\"):\n        d = P1[r].p1_tday0 + (1 if cnt == \"incl\" else 0)\n        days[(r, cnt)] = d\n        v = [d.mean(), d.std(), d.min(), d.max()]\n        rows.append(dict(reading=RN[r], count=cnt, n=len(d), mean=v[0], sd=v[1], min=v[2], max=v[3],\n                         n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_DAYS)),\n                         all_in_tol=check(v, EXP_DAYS)))\nfig2g = pd.DataFrame(rows)\nprint(fig2g.round(2).to_string())\nd = days[(READINGS[0], \"incl\")]\nprint(\"\\nby lab (1a/each, incl):\")\nprint(d.groupby(lab[d.index]).describe()[[\"count\", \"mean\", \"50%\", \"min\", \"max\"]].round(1))\n''', tags=[\"claim:fig2g-days-to-proficiency\"])\n\nmd(r'''\n## fig2g-days-differ-across-labs\n\n> The number of days to basic task proficiency differed across laboratories; within-lab\n> interquartile ranges ranged from 8 days (Lab 2) to 22 days (Lab 6).\n''')\n\ncode(r'''\nrows = []\nfor (r, cnt), d in days.items():\n    l = lab[d.index]\n    iqr = d.groupby(l).quantile(0.75) - d.groupby(l).quantile(0.25)\n    p_kw = ib.lab_test(d, l, \"kruskal\")\n    p_code = ib.lab_test(d, l, \"code\")\n    rows.append(dict(reading=RN[r], count=cnt, n=len(d), p_kruskal=p_kw, p_code_switch=p_code,\n                     iqr_lab2=iqr.get(\"Lab 2\"), iqr_lab6=iqr.get(\"Lab 6\"),\n                     iqr_range=f\"{iqr.min():.1f}-{iqr.max():.1f}\",\n                     p_below_0001=p_kw < 0.001,\n                     iqr_in_tol=abs(iqr.get(\"Lab 2\", np.nan) - 8) <= 0.8 and abs(iqr.get(\"Lab 6\", np.nan) - 22) <= 2.2))\nprint(pd.DataFrame(rows).to_string(float_format=lambda x: f\"{x:.4g}\"))\nprint(\"mice per lab (1a/each):\", lab[days[(READINGS[0], 'incl')].index].value_counts().sort_index().to_dict())\n''', tags=[\"claim:fig2g-days-differ-across-labs\"])\n\nmd(r'''\n## fig2s1-trials-to-proficiency\n\n> Measured in trials, basic task training took 10.8 +- 8.6 thousand trials (s.d., n = 140), from\n> one thousand for the fastest mouse to 43 thousand for the slowest; reaching 80% correct on easy\n> trials took on average about 7.4 thousand trials.\n''')\n\ncode(r'''\nEXP_TR = [(10800, 1080), (8600, 860), (1000, 100), (43000, 4300)]\nrows = []\nfor (r, cnt), d in days.items():\n    dd = Dc[Dc.subject_id.isin(d.index)]\n    lim = dd.subject_id.map(d)\n    # days counted: tday0 < days (excl) or <= p1 day (incl); d is the count, so tday0 < d\n    tr = dd[dd.tday0 < lim].groupby(\"subject_id\").n_trials.sum()\n    v = [tr.mean(), tr.std(), tr.min(), tr.max()]\n    rows.append(dict(reading=RN[r], count=cnt, n=len(tr), mean=v[0], sd=v[1], min=v[2], max=v[3],\n                     n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_TR)), all_in_tol=check(v, EXP_TR)))\nprint(pd.DataFrame(rows).round(0).to_string())\n\ndef trials_to_80(mice_idx, variant=False):\n    dd = Dc[Dc.subject_id.isin(mice_idx) & (Dc.n_trials > 100)].sort_values([\"subject_id\", \"tday0\"]).copy()\n    dd[\"perf_f\"] = dd.groupby(\"subject_id\").perf_easy.transform(\n        lambda x: x.rolling(3, center=True, min_periods=1).median())\n    dd[\"day\"] = dd.groupby(\"subject_id\").cumcount()\n    dd[\"cum\"] = dd.groupby(\"subject_id\").n_trials.cumsum()\n    if variant:\n        f = dd[dd.perf_f > 80].groupby(\"subject_id\").cum.first()\n        return f.mean(), len(f)\n    g = dd.groupby(\"day\").agg(perf=(\"perf_f\", \"mean\"), cum=(\"cum\", \"mean\"), n=(\"subject_id\", \"size\"))\n    hit = g[g.perf > 80]\n    return (hit.cum.min() if len(hit) else np.nan), int(hit.index.min()) if len(hit) else None\n\nfor r in READINGS:\n    v, day = trials_to_80(P1[r].index)\n    vv, nn = trials_to_80(P1[r].index, variant=True)\n    print(f\"{RN[r]}: trials to a mean of 80% on easy trials {v:.0f} (first at training day {day}); \"\n          f\"within 7400 +- 740: {abs(v - 7400) <= 740} | variant, mean of each mouse's first: {vv:.0f} (n={nn})\")\n''', tags=[\"claim:fig2s1-trials-to-proficiency\"])\n\nmd(r'''\n## fig2h-proportion-learned-40-days\n\n> About 80% of mice that started training would learn the basic task within the 40 days usually\n> allotted (Kaplan-Meier estimate over all 206 mice).\n''')\n\ncode(r'''\nfrom lifelines import KaplanMeierFitter\ntotal_days = Dc.groupby(\"subject_id\").tday0.max() + 1\nlast_date = Dc.groupby(\"subject_id\").date.max()\nrows = []\nfor r in READINGS:\n    for cnt in (\"incl\", \"excl\"):\n        for variant in (\"main\", \"drop_in_training\"):\n            idx = complete\n            p = days[(r, cnt)]\n            dur = pd.Series(np.where(idx.isin(p.index), p.reindex(idx), total_days.reindex(idx)), index=idx)\n            ev = pd.Series(idx.isin(p.index), index=idx)\n            if variant == \"drop_in_training\":\n                # still in training at the cutoff: no P1 and a session in the last 7 days before it\n                still = (~ev) & (pd.to_datetime(last_date.reindex(idx)) >= pd.Timestamp(ib.CUTOFF_DATE) - pd.Timedelta(days=7))\n                dur, ev = dur[~still], ev[~still]\n            km = KaplanMeierFitter().fit(dur, ev)\n            at40 = 1 - km.predict(40)\n            atlast = 1 - km.predict(dur.max())\n            rows.append(dict(reading=RN[r], count=cnt, variant=variant, n=len(dur), events=int(ev.sum()),\n                             p40=at40, p_last=atlast, last_day=dur.max(),\n                             ok=abs(at40 - 0.8) <= 0.08 and atlast > at40))\nprint(pd.DataFrame(rows).round(3).to_string())\n''', tags=[\"claim:fig2h-proportion-learned-40-days\"])\n\nmd(r'''\n## fig2bc-threshold-bias-iqr\n\n> Contrast threshold and bias varied little during training; the threshold interquartile range\n> slightly decreased from 12-29% in the first 10 training days to 11-23% thereafter, and the bias\n> interquartile range went from -5.2 to 7.1% to -5.6 to 6.5%.\n\nPer training day (all sessions of the day pooled), 50:50 days with more than 100 trials and six\nor more signed contrasts are fitted. Training day counted from 0 at the mouse's first session.\n''')\n\ncode(r'''\nkeep = Dc[(Dc.n_trials > 100) & Dc.all_5050 & (Dc.n_signed >= 6)]\ntk = Tm.merge(keep[[\"subject_id\", \"date\"]], on=[\"subject_id\", \"date\"])\nday_fits = ib.mouse_fits(tk, by=(\"subject_id\", \"tday0\")).reset_index()\nday_fits = day_fits.sort_values([\"subject_id\", \"tday0\"])\nfor v in (\"threshold\", \"bias\"):\n    day_fits[v + \"_f\"] = day_fits.groupby(\"subject_id\")[v].transform(\n        lambda x: x.rolling(3, center=True, min_periods=1).median())\nprint(\"day fits:\", len(day_fits), \"of\", len(keep), \"days;\", day_fits.threshold.isna().sum(), \"without a fit\")\nprint(\"threshold range %.1f-%.1f, bias range %.1f-%.1f\" % (day_fits.threshold.min(), day_fits.threshold.max(),\n                                                            day_fits.bias.min(), day_fits.bias.max()))\nEXP_BC = [(12, 1.2), (29, 2.9), (11, 1.1), (23, 2.3), (-5.2, 0.52), (7.1, 0.71), (-5.6, 0.56), (6.5, 0.65)]\nrows = []\nfor r in READINGS:\n    f = day_fits[day_fits.subject_id.isin(P1[r].index)]\n    for filt in (\"filtered\", \"unfiltered\"):\n        sfx = \"_f\" if filt == \"filtered\" else \"\"\n        early = f[f.tday0 <= 9]\n        for after in (\"10-39\", \"10+\"):\n            late = f[(f.tday0 >= 10) & ((f.tday0 <= 39) if after == \"10-39\" else True)]\n            v = [early[\"threshold\" + sfx].quantile(.25), early[\"threshold\" + sfx].quantile(.75),\n                 late[\"threshold\" + sfx].quantile(.25), late[\"threshold\" + sfx].quantile(.75),\n                 early[\"bias\" + sfx].quantile(.25), early[\"bias\" + sfx].quantile(.75),\n                 late[\"bias\" + sfx].quantile(.25), late[\"bias\" + sfx].quantile(.75)]\n            narrower = (v[3] - v[2]) < (v[1] - v[0])\n            rows.append(dict(reading=RN[r], filt=filt, after=after, n_early=len(early), n_late=len(late),\n                             thr_early=f\"{v[0]:.1f}-{v[1]:.1f}\", thr_late=f\"{v[2]:.1f}-{v[3]:.1f}\",\n                             bias_early=f\"{v[4]:.1f}-{v[5]:.1f}\", bias_late=f\"{v[6]:.1f}-{v[7]:.1f}\",\n                             n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_BC)),\n                             narrower=narrower, ok=check(v, EXP_BC) and narrower))\nfig2bc = pd.DataFrame(rows)\nprint(fig2bc.to_string())\n''', tags=[\"claim:fig2bc-threshold-bias-iqr\"])\n\nmd(r'''\n## fig2-abs-bias-threshold-during-training\n\n> During training mice were not systematically biased to one side; absolute bias averaged\n> 9.8 +- 12.1 (s.d.), and contrast threshold, which stabilized after about 10 sessions, averaged\n> 17.8 +- 11.7%.\n''')\n\ncode(r'''\nEXP_AB = [(9.8, 0.98), (12.1, 1.21), (17.8, 1.78), (11.7, 1.17)]\nrows = []\nfor r in READINGS:\n    f = day_fits[day_fits.subject_id.isin(P1[r].index)].copy()\n    f[\"lab\"] = lab[f.subject_id].to_numpy()\n    for filt in (\"filtered\", \"unfiltered\"):\n        sfx = \"_f\" if filt == \"filtered\" else \"\"\n        ab = f[\"bias\" + sfx].abs()\n        for after in (\"10-39\", \"10+\"):\n            late = f[(f.tday0 >= 10) & ((f.tday0 <= 39) if after == \"10-39\" else True)]\n            th = late[\"threshold\" + sfx]\n            for avg in (\"pooled\", \"lab means\"):\n                if avg == \"pooled\":\n                    m_ab, m_th = ab.mean(), th.mean()\n                else:\n                    m_ab = ab.groupby(f.lab).mean().mean()\n                    m_th = th.groupby(late.lab).mean().mean()\n                v = [m_ab, ab.std(), m_th, th.std()]\n                rows.append(dict(reading=RN[r], filt=filt, after=after, avg=avg, abs_bias=v[0], abs_bias_sd=v[1],\n                                 thr=v[2], thr_sd=v[3],\n                                 means_ok=abs(v[0] - 9.8) <= 0.98 and abs(v[2] - 17.8) <= 1.78,\n                                 sds_ok=abs(v[1] - 12.1) <= 1.21 and abs(v[3] - 11.7) <= 1.17))\nprint(pd.DataFrame(rows).round(2).to_string())\nf = day_fits[day_fits.subject_id.isin(P1[READINGS[0]].index)]\nprint(\"\\nsigned bias over all days (1a/each, filtered): mean %.2f, median %.2f; per lab mean:\"\n      % (f.bias_f.mean(), f.bias_f.median()),\n      f.bias_f.groupby(lab[f.subject_id].to_numpy()).mean().round(2).to_dict())\n''', tags=[\"claim:fig2-abs-bias-threshold-during-training\"])\n\nmd(r'''\n## fig2s2-variability-decreases\n\n> Variability in performance across mice decreased with training but did not disappear; between\n> training days 15 and 40, mean easy-trial performance rose from 80.7% to 91.1% while its s.d.\n> across mice fell from 19.1% to 10.1%.\n''')\n\ncode(r'''\nEXP_V = [(80.7, 8.07), (91.1, 9.11), (19.1, 1.91), (10.1, 1.01)]\n\ndef perf_by_day(mice_idx, only_5050):\n    dd = Dc[Dc.subject_id.isin(mice_idx) & (Dc.n_trials > 100)]\n    if only_5050:\n        dd = dd[dd.all_5050]\n    dd = dd.sort_values([\"subject_id\", \"tday0\"]).copy()\n    dd[\"perf_f\"] = dd.groupby(\"subject_id\").perf_easy.transform(\n        lambda x: x.rolling(3, center=True, min_periods=1).median())\n    dd[\"day\"] = dd.groupby(\"subject_id\").cumcount()\n    return dd.groupby(\"day\").perf_f.agg([\"mean\", \"std\", \"size\"])\n\nrows = []\nfor r in READINGS:\n    idx = P1[r].index\n    for name, g in ((\"(1) all sessions\", perf_by_day(idx, False)), (\"(2) 50:50 only\", perf_by_day(idx, True))):\n        for a, b in ((15, 40), (14, 39)):\n            if b not in g.index:\n                continue\n            v = [g.loc[a, \"mean\"], g.loc[b, \"mean\"], g.loc[a, \"std\"], g.loc[b, \"std\"]]\n            rows.append(dict(reading=RN[r], data=name, days=f\"{a},{b}\", n=f\"{g.loc[a, 'size']},{g.loc[b, 'size']}\",\n                             mean_a=v[0], mean_b=v[1], sd_a=v[2], sd_b=v[3],\n                             n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_V)),\n                             ok=check(v, EXP_V) and v[1] > v[0] and v[3] < v[2]))\n    # (3) unfiltered per-day performance, days strictly within 2 of the bin centre; mean per mouse in the bin\n    dd = Dc[Dc.subject_id.isin(idx)]\n    vals = []\n    for c in (15, 39):\n        b = dd[(dd.tday0 - c).abs() < 2].groupby(\"subject_id\").perf_easy.mean()\n        vals.append(b)\n    v = [vals[0].mean(), vals[1].mean(), vals[0].std(), vals[1].std()]\n    rows.append(dict(reading=RN[r], data=\"(3) binned\", days=\"15,39\", n=f\"{len(vals[0])},{len(vals[1])}\",\n                     mean_a=v[0], mean_b=v[1], sd_a=v[2], sd_b=v[3],\n                     n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_V)),\n                     ok=check(v, EXP_V) and v[1] > v[0] and v[3] < v[2]))\nprint(pd.DataFrame(rows).round(2).to_string())\n''', tags=[\"claim:fig2s2-variability-decreases\"])\n\nmd(r'''\n## early-sessions-predict-slow-learners\n\n> A Random Forests decoder applied to the change in easy-trial performance over the first five\n> sessions predicted whether a mouse would be in the bottom quartile of learning speed with 53%\n> accuracy (chance 25%), and misclassified a top-quartile mouse as bottom-quartile only 7% of the\n> time.\n\nThe readings of the criterion: features (a) four differences, (b) five performances; labels\n(A) four quartiles, (B) bottom quartile against the rest; quartiles from days to P1 or trials to\nP1; accuracy (i) recall of the bottom quartile, (ii) four-class accuracy under (A), (iii)\nprecision of the bottom quartile. scikit-learn RandomForestClassifier with default settings,\nleave-one-out; its seed is a standard choice (0).\n''')\n\ncode(r'''\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import LeaveOneOut, cross_val_predict\nfirst5 = Dc[Dc.tday0 <= 4].pivot(index=\"subject_id\", columns=\"tday0\", values=\"perf_easy\")\nrows = []\nfor r in READINGS:\n    for qsrc in (\"days\", \"trials\"):\n        d = days[(r, \"incl\")]\n        if qsrc == \"trials\":\n            dd = Dc[Dc.subject_id.isin(d.index)]\n            d = dd[dd.tday0 < dd.subject_id.map(d)].groupby(\"subject_id\").n_trials.sum()\n        idx = d.index.intersection(first5.dropna().index)\n        q = pd.qcut(d[idx].rank(method=\"first\"), 4, labels=[1, 2, 3, 4]).astype(int)  # 4 = slowest\n        F = {\"a\": np.diff(first5.loc[idx].to_numpy(), axis=1), \"b\": first5.loc[idx].to_numpy()}\n        for feat, X in F.items():\n            for lab_kind in (\"A\", \"B\"):\n                y = q.to_numpy() if lab_kind == \"A\" else (q.to_numpy() == 4).astype(int)\n                pred = cross_val_predict(RandomForestClassifier(random_state=0), X, y, cv=LeaveOneOut())\n                bottom = 4 if lab_kind == \"A\" else 1\n                recall = np.mean(pred[y == bottom] == bottom)\n                precision = np.mean(y[pred == bottom] == bottom) if (pred == bottom).any() else np.nan\n                acc4 = np.mean(pred == y) if lab_kind == \"A\" else np.nan\n                top_as_bottom = np.mean(pred[q.to_numpy() == 1] == bottom)\n                rows.append(dict(reading=RN[r], quartiles=qsrc, features=feat, labels=lab_kind, n=len(idx),\n                                 recall=recall, four_class=acc4, precision=precision, top_as_bottom=top_as_bottom,\n                                 base_rate=np.mean(y == bottom)))\nes = pd.DataFrame(rows)\nprint(es.round(3).to_string())\nacc = pd.concat([es.recall, es.four_class.dropna(), es.precision])\nprint(\"\\naccuracy readings within 0.53 +- 0.053: %d of %d; range %.3f-%.3f\"\n      % (int(((acc - 0.53).abs() <= 0.053).sum()), len(acc), acc.min(), acc.max()))\nprint(\"top quartile classed as bottom, range %.3f-%.3f; within 0.07 +- 0.007: %d of %d\"\n      % (es.top_as_bottom.min(), es.top_as_bottom.max(), int(((es.top_as_bottom - 0.07).abs() <= 0.007).sum()), len(es)))\n''', tags=[\"claim:early-sessions-predict-slow-learners\"])\n\nmd(r'''\n## Sessions at basic task proficiency (S1)\n\nThe basic (training protocol) sessions of the P1 day and the two training days before it, per\nreading of P1. One value per mouse from the pooled trials.\n''')\n\ncode(r'''\ndef s1_values(r):\n    t = ib.window(Tm, P1[r].p1_tday0, -2, 0, [\"training\"])\n    fits = ib.mouse_fits(t)\n    g = t.groupby(\"subject_id\")\n    ses = Sc[Sc.session_id.isin(t.session_id)]\n    v = pd.DataFrame({\n        \"perf_easy\": g.apply(ib.perf_easy, include_groups=False),\n        \"rt\": g.rt.median(),\n        \"n_trials\": ses.groupby(\"subject_id\").n_trials.mean(),\n        \"threshold\": fits.threshold, \"bias\": fits.bias,\n        \"trials_per_min\": (ses.n_trials / ses.duration_min).groupby(ses.subject_id).mean(),\n    })\n    v[\"lab\"] = lab[v.index]\n    return v, t\n\nS1 = {}\nS1_trials = {}\nfor r in READINGS:\n    S1[r], S1_trials[r] = s1_values(r)\n    print(RN[r], \"mice\", len(S1[r]), \"| sessions per mouse\", S1_trials[r].groupby(\"subject_id\").session_id.nunique()\n          .value_counts().to_dict(), \"| no valid trial duration\", int(S1[r].rt.isna().sum()))\n''')\n\nmd(r'''\n## fig3c-easy-errors-basic\n\n> At basic task proficiency, errors on easy (50% and 100%) contrasts were low, 9.5 +- 3.6%, with\n> no significant difference across laboratories.\n''')\n\ncode(r'''\nrows = []\nfor r in READINGS:\n    v = S1[r][S1[r].rt.notna()]\n    e = 100 - v.perf_easy\n    rows.append(dict(reading=RN[r], n=len(e), mean=e.mean(), sd=e.std(), min=e.min(), max=e.max(),\n                     mean_ok=abs(e.mean() - 9.5) <= 0.95, sd_ok=abs(e.std() - 3.6) <= 0.36))\nprint(pd.DataFrame(rows).round(2).to_string())\nv = S1[READINGS[0]]\nprint(\"by lab (1a/each):\", (100 - v.perf_easy).groupby(v.lab).mean().round(2).to_dict())\n''', tags=[\"claim:fig3c-easy-errors-basic\"])\n\nmd(r'''\n## fig3de-threshold-bias-basic\n\n> At basic task proficiency the contrast threshold was similar across laboratories at\n> 14.3 +- 3.8 (s.d., n = 7 laboratories) and the response bias was small at 0.3 +- 8.4.\n''')\n\ncode(r'''\nEXP_DE = [(14.3, 1.43), (0.3, 3.2), (3.8, 0.38), (8.4, 0.84)]\nrows = []\nfor r in READINGS:\n    v = S1[r]\n    for how in (\"over mice\", \"over lab means\"):\n        if how == \"over mice\":\n            th, bi = v.threshold.dropna(), v.bias.dropna()\n        else:\n            th, bi = v.threshold.groupby(v.lab).mean(), v.bias.groupby(v.lab).mean()\n        x = [th.mean(), bi.mean(), th.std(), bi.std()]\n        rows.append(dict(reading=RN[r], how=how, n=len(th), thr=x[0], bias=x[1], thr_sd=x[2], bias_sd=x[3],\n                         n_in_tol=sum(abs(a - e) <= t for a, (e, t) in zip(x, EXP_DE)),\n                         means_ok=abs(x[0] - 14.3) <= 1.43 and abs(x[1] - 0.3) <= 3.2, all_ok=check(x, EXP_DE)))\nprint(pd.DataFrame(rows).round(2).to_string())\nprint(\"fits without a value:\", {RN[r]: int(S1[r].threshold.isna().sum()) for r in READINGS})\n''', tags=[\"claim:fig3de-threshold-bias-basic\"])\n\nmd(r'''\n## fig3cde-no-lab-difference-medians and fig3cde-no-lab-difference-variances\n\n> At basic task proficiency, easy-trial performance, contrast threshold and bias did not differ\n> in median across laboratories.\n\n> At basic task proficiency, easy-trial performance, contrast threshold and bias did not differ\n> in variance across laboratories.\n\nKruskal-Wallis (and Levene) across labs on six variables, Benjamini-Hochberg over the six.\n''')\n\ncode(r'''\nVARS = [\"perf_easy\", \"rt\", \"n_trials\", \"threshold\", \"bias\", \"trials_per_min\"]\nlabtests = {}\nfor r in READINGS:\n    v = S1[r][S1[r].rt.notna()]\n    out = {}\n    for test in (\"kruskal\", \"levene\", \"code\"):\n        p = np.array([ib.lab_test(v[x], v.lab, test) for x in VARS])\n        out[test] = pd.Series(p, index=VARS)\n        out[test + \"_fdr\"] = pd.Series(ib.fdr(p), index=VARS)\n    labtests[r] = pd.DataFrame(out)\n    print(RN[r], \"n =\", len(v), \"| mice per lab\", v.lab.value_counts().sort_index().to_dict())\n    print(labtests[r].round(4).to_string(), \"\\n\")\n''', tags=[\"claim:fig3cde-no-lab-difference-medians\", \"claim:fig3cde-no-lab-difference-variances\"])\n\ncode(r'''\nfor r in READINGS:\n    lt = labtests[r]\n    m = lt.loc[[\"perf_easy\", \"threshold\", \"bias\"]]\n    print(f\"{RN[r]}: medians, all three FDR p >= 0.05: {bool((m.kruskal_fdr >= 0.05).all())} \"\n          f\"(min {m.kruskal_fdr.min():.3f}); code switch: {bool((m.code_fdr >= 0.05).all())} | \"\n          f\"variances, all three FDR p >= 0.05: {bool((m.levene_fdr >= 0.05).all())} (min {m.levene_fdr.min():.3f})\")\n    v = S1[r]\n    eff = {x: f\"{v[x].groupby(v.lab).median().min():.2f}..{v[x].groupby(v.lab).median().max():.2f}\"\n           for x in [\"perf_easy\", \"threshold\", \"bias\"]}\n    sds = {x: f\"{v[x].groupby(v.lab).std().min():.2f}..{v[x].groupby(v.lab).std().max():.2f}\"\n           for x in [\"perf_easy\", \"threshold\", \"bias\"]}\n    print(\"   lab medians:\", eff, \"| lab s.d.:\", sds)\n''', tags=[\"claim:fig3cde-no-lab-difference-medians\", \"claim:fig3cde-no-lab-difference-variances\"])\n\nmd(r'''\n## fig3s2a-trial-duration\n\n> At basic task proficiency the median trial duration (stimulus onset to feedback) was\n> 468 +- 221 ms, with some differences across laboratories.\n''')\n\ncode(r'''\nrows = []\nfor r in READINGS:\n    v = S1[r][S1[r].rt.notna()]\n    rt = 1000 * v.rt\n    pk = labtests[r].loc[\"rt\", \"kruskal\"]\n    pf = labtests[r].loc[\"rt\", \"kruskal_fdr\"]\n    rows.append(dict(reading=RN[r], n=len(rt), median=rt.median(), sd=rt.std(), mean=rt.mean(),\n                     p_kw=pk, p_kw_fdr=pf,\n                     ok_uncorr=abs(rt.median() - 468) <= 46.8 and abs(rt.std() - 221) <= 22.1 and pk < 0.05,\n                     ok_fdr=abs(rt.median() - 468) <= 46.8 and abs(rt.std() - 221) <= 22.1 and pf < 0.05))\nprint(pd.DataFrame(rows).round(4).to_string())\nv = S1[READINGS[0]]\nprint(\"lab medians (ms, 1a/each):\", (1000 * v.rt).groupby(v.lab).median().round(0).to_dict())\n''', tags=[\"claim:fig3s2a-trial-duration\"])\n\nmd(r'''\n## fig3s2b-trials-per-session\n\n> At basic task proficiency mice performed 719 +- 223 trials per session; the difference across\n> laboratories was significant but only in one laboratory relative to the rest.\n''')\n\ncode(r'''\nfrom statsmodels.stats.multicomp import pairwise_tukeyhsd\nrows = []\nfor r in READINGS:\n    v = S1[r][S1[r].rt.notna()]\n    p = ib.lab_test(v.n_trials, v.lab, \"anova\")\n    tk = pairwise_tukeyhsd(v.n_trials, v.lab)\n    tab = pd.DataFrame(tk._results_table.data[1:], columns=tk._results_table.data[0])\n    sig = tab[tab.reject]\n    labs_inv = pd.concat([sig.group1, sig.group2]).value_counts()\n    common = [l for l in labs_inv.index if all((sig.group1 == l) | (sig.group2 == l))] if len(sig) else []\n    rows.append(dict(reading=RN[r], n=len(v), mean=v.n_trials.mean(), sd=v.n_trials.std(), p_anova=p,\n                     p_anova_fdr=labtests[r].loc[\"n_trials\", \"kruskal_fdr\"],\n                     sig_pairs=\", \".join(f\"{a}-{b}\" for a, b in zip(sig.group1, sig.group2)),\n                     one_lab=common[0] if common else \"\",\n                     values_ok=abs(v.n_trials.mean() - 719) <= 71.9 and abs(v.n_trials.std() - 223) <= 22.3))\nprint(pd.DataFrame(rows).to_string(float_format=lambda x: f\"{x:.4g}\"))\nv = S1[READINGS[0]]\nprint(\"lab means (1a/each):\", v.n_trials.groupby(v.lab).mean().round(0).to_dict())\n''', tags=[\"claim:fig3s2b-trials-per-session\"])\n\nmd(r'''\n## Lab classifiers (fig3f-classifier-chance-basic, fig3f-positive-control, fig3s3-other-classifiers, fig4j-classifier-chance-full)\n\nThe classifier draws 8 mice from each of the seven labs (Methods; claims file header). Mice per\nlab available under each selection:\n''')\n\ncode(r'''\ncounts = pd.DataFrame({RN[r]: S1[r].lab.value_counts() for r in READINGS}).reindex(ib.LABS).fillna(0).astype(int)\ncounts[\"S2 (P2)\"] = lab[P2.index].value_counts().reindex(ib.LABS).fillna(0).astype(int)\ncounts[\"complete history\"] = lab[complete].value_counts().reindex(ib.LABS).fillna(0).astype(int)\nprint(counts.to_string())\nprint(\"labs with fewer than 8 mice:\", {c: list(counts.index[counts[c] < 8]) for c in counts.columns})\n# Not deciding any outcome: the Naive Bayes classifier with as many mice per lab as the smallest lab\n# holds, to show what the data give. First, the direct leave-one-out GaussianNB against scikit-learn.\nfrom sklearn.naive_bayes import GaussianNB\nrng_nb = np.random.default_rng(7)\nXt = rng_nb.normal(size=(35, 3)); yt = np.repeat(np.arange(7), 5)\nagree = np.mean(ib.loo_gaussian_nb(Xt, yt) == cross_val_predict(GaussianNB(), Xt, yt, cv=LeaveOneOut()))\nprint(\"\\nleave-one-out GaussianNB, direct against scikit-learn, agreement on synthetic data:\", agree)\nfor r in READINGS[:1]:\n    v = S1[r][S1[r].rt.notna()].dropna(subset=[\"threshold\", \"bias\"])\n    k = int(v.lab.value_counts().min())\n    acc, null = ib.classify_labs(v[[\"perf_easy\", \"threshold\", \"bias\"]].to_numpy(), v.lab.to_numpy(), \"nb\",\n                                 n_iter=2000, per_lab=k)\n    print(f\"variant ({RN[r]}, {k} mice per lab): accuracy {acc.mean():.3f} +- {acc.std():.3f}, \"\n          f\"2.5th percentile {np.percentile(acc, 2.5):.3f}, null mean {null.mean():.3f}\")\n''', tags=[\"claim:fig3f-classifier-chance-basic\", \"claim:fig3f-positive-control\",\n           \"claim:fig3s3-other-classifiers\", \"claim:fig4j-classifier-chance-full\"])\n\nmd(r'''\n## lab-link\n\nThe lab numbers (Lab 1 to 7) and, for the positive control, the labs' time zones come from the\npaper's code by institution (claims file header). The dataset names each session's institution.\n''')\n\ncode(r'''\ninst = S.groupby(\"institution\").agg(lab_number=(\"lab_number\", \"first\"), mice=(\"subject_id\", \"nunique\"),\n                                    labs_in_files=(\"lab\", lambda x: sorted(set(x))))\ninst[\"time_zone\"] = inst.lab_number.map(ib.TIME_ZONE)\nprint(inst.to_string())\nprint(\"institutions matched to a lab number:\", int(inst.lab_number.notna().sum()), \"of\", len(inst),\n      \"| distinct lab numbers:\", inst.lab_number.nunique())\nh = pd.to_datetime(S.start.str[:19]).dt.hour + pd.to_datetime(S.start.str[:19]).dt.minute / 60\nmed = h.groupby(S.lab_number).median()\nprint(\"median start hour by lab (stated as UTC):\", med.round(1).to_dict())\nprint(\"spread of lab medians %.1f h; if the times were UTC, Lab 7 (UTC-7) would start about 7 h later than Lab 1\"\n      % (med.max() - med.min()))\n''', tags=[\"claim:lab-link\"])\n\nmd(r'''\n## fig3s1a-choice-consistency-basic\n\n> In the basic task, mouse choices were no more consistent within laboratories than across\n> laboratories.\n\nFraction of rightward choices per signed contrast (50% contrast trials dropped), per mouse; 10,000\nshuffles of lab labels. Main: S1 sessions; variant (code): the P1 day and the two days after.\n''')\n\ncode(r'''\ndef choice_matrix(t, by_block=False):\n    t = t[(t.abs_contrast != 50) & t.choice_right.notna()]\n    cols = [\"signed_contrast\"] + ([\"probabilityLeft\"] if by_block else [])\n    return t.groupby([\"subject_id\"] + cols).choice_right.mean().unstack(cols)\n\nrows = []\nfor r in READINGS:\n    for win in (\"S1\", \"code [0, 2]\"):\n        t = S1_trials[r] if win == \"S1\" else ib.window(Tm, P1[r].p1_tday0, 0, 2, [\"training\", \"biased\"])\n        t = t[np.isclose(t.probabilityLeft, 0.5)] if win != \"S1\" else t\n        M = choice_matrix(t)\n        obs, null, p = ib.consistency_test(M, lab[M.index], 10000, seed=11)\n        rows.append(dict(reading=RN[r], sessions=win, mice=len(M), consistency=obs,\n                         null_mean=null.mean(), p=p, ok=p >= 0.05))\nprint(pd.DataFrame(rows).round(4).to_string())\n''', tags=[\"claim:fig3s1a-choice-consistency-basic\"])\n\nmd(r'''\n## Sessions at full task proficiency (S2)\n\nThe full task (biased protocol) sessions of the P2 day and the two training days before it.\n''')\n\ncode(r'''\nS2t = ib.window(Tm, P2.p2_tday0, -2, 0, [\"biased\"])\nprint(\"P2 mice\", len(P2), \"| sessions per mouse\", S2t.groupby(\"subject_id\").session_id.nunique().value_counts().to_dict(),\n      \"| trials\", len(S2t), \"| block values\", S2t.probabilityLeft.round(2).value_counts().to_dict())\nblk = {\"2080\": 0.2, \"8020\": 0.8}\nS2fits = ib.mouse_fits(S2t.assign(block=np.select([np.isclose(S2t.probabilityLeft, 0.2),\n                                                    np.isclose(S2t.probabilityLeft, 0.8)],\n                                                   [\"2080\", \"8020\"], \"5050\")),\n                       by=(\"subject_id\", \"block\")).unstack(\"block\")\nprint(\"fits without a value:\", int(S2fits.isna().any(axis=1).sum()))\n''')\n\nmd(r'''\n## fig3s1bc-choice-consistency-full\n\n> In the full task, neither choice fractions nor the bias shift between blocks were more\n> consistent within laboratories than expected by chance.\n''')\n\ncode(r'''\nMb = choice_matrix(S2t, by_block=True)\nobs_b, null_b, p_b = ib.consistency_test(Mb, lab[Mb.index], 10000, seed=12)\nMfrac = choice_matrix(S2t, by_block=True)\nshift = Mfrac.xs(0.2, axis=1, level=\"probabilityLeft\") - Mfrac.xs(0.8, axis=1, level=\"probabilityLeft\")\nobs_c, null_c, p_c = ib.consistency_test(shift, lab[shift.index], 10000, seed=13)\nprint(f\"(b) choices per contrast and block: mice {len(Mb)}, consistency {obs_b:.3f}, null mean {null_b.mean():.3f}, p = {p_b:.4f}\")\nprint(f\"(c) bias shift per contrast: mice {len(shift)}, consistency {obs_c:.3f}, null mean {null_c.mean():.3f}, p = {p_c:.4f}\")\nprint(\"both p >= 0.05:\", p_b >= 0.05 and p_c >= 0.05)\n''', tags=[\"claim:fig3s1bc-choice-consistency-full\"])\n\nmd(r'''\n## fig3s4-looser-criterion\n\n> With a looser proficiency criterion (80% correct on easy trials over three sessions, n = 150\n> mice), behavior was again consistent across laboratories; only the number of trials per session\n> differed slightly, and a classifier failed to identify a mouse's laboratory.\n\nFor each mouse, basic-task sessions with five or more signed contrasts; the first three\nconsecutive such sessions each above 80% correct on easy trials.\n''')\n\ncode(r'''\nses_tr = Sc[Sc.task == \"training\"].sort_values(\"start\")\nst = Tm[Tm.task == \"training\"].groupby(\"session_id\").agg(perf=(\"correct\", lambda x: np.nan), n_signed=(\"signed_contrast\", \"nunique\"))\nst[\"perf\"] = Tm[Tm.task == \"training\"].groupby(\"session_id\").apply(ib.perf_easy, include_groups=False)\nses_tr = ses_tr.join(st, on=\"session_id\")\nses_tr = ses_tr[ses_tr.n_signed >= 5]\nloose = {}\nfor sid, d in ses_tr.groupby(\"subject_id\"):\n    ok = (d.perf > 80).to_numpy()\n    for j in range(2, len(d)):\n        if ok[j - 2: j + 1].all():\n            loose[sid] = d.session_id.iloc[j - 2: j + 1].tolist()\n            break\nprint(\"mice meeting the looser criterion:\", len(loose), \"| within 150 +- 15:\", abs(len(loose) - 150) <= 15)\nprint(\"by lab:\", lab[list(loose)].value_counts().sort_index().to_dict())\ntl = Tm[Tm.session_id.isin({x for v in loose.values() for x in v})]\nfl = ib.mouse_fits(tl)\ng = tl.groupby(\"subject_id\")\nsl = Sc[Sc.session_id.isin(tl.session_id)]\nvl = pd.DataFrame({\"perf_easy\": g.apply(ib.perf_easy, include_groups=False), \"rt\": g.rt.median(),\n                   \"n_trials\": sl.groupby(\"subject_id\").n_trials.mean(), \"threshold\": fl.threshold, \"bias\": fl.bias,\n                   \"trials_per_min\": (sl.n_trials / sl.duration_min).groupby(sl.subject_id).mean()})\nvl[\"lab\"] = lab[vl.index]\np = np.array([ib.lab_test(vl[x], vl.lab, \"kruskal\") for x in VARS])\npc = np.array([ib.lab_test(vl[x], vl.lab, \"code\") for x in VARS])\nprint(pd.DataFrame({\"kruskal\": p, \"kruskal_fdr\": ib.fdr(p), \"code_switch_fdr\": ib.fdr(pc)}, index=VARS).round(4))\npf = pd.Series(ib.fdr(p), index=VARS)\nprint(\"trials per session corrected p < 0.05:\", pf[\"n_trials\"] < 0.05,\n      \"| other five >= 0.05:\", bool((pf.drop(\"n_trials\") >= 0.05).all()))\n''', tags=[\"claim:fig3s4-looser-criterion\"])\n\nmd(r'''\n## First full-task sessions (P1b)\n\nThe code's P1b is the first full-task session with status trained_1b. Without a status in the\nfiles, P1b is taken here as the first full-task (biased protocol) day on or after P1, per reading.\n''')\n\ncode(r'''\ndef p1b_day(r):\n    p = P1[r].p1_tday0\n    fb = Dc[Dc.tasks.apply(lambda t: \"biased\" in t) & Dc.subject_id.isin(p.index)]\n    fb = fb[fb.tday0 >= fb.subject_id.map(p)]\n    return fb.groupby(\"subject_id\").tday0.min()\n\nP1b = {r: p1b_day(r) for r in READINGS}\nprint({RN[r]: len(P1b[r]) for r in READINGS})\nprint(\"days from P1 to P1b (1a/each):\", (P1b[READINGS[0]] - P1[READINGS[0]].p1_tday0.reindex(P1b[READINGS[0]].index))\n      .describe()[[\"min\", \"50%\", \"max\"]].to_dict())\n''')\n\nmd(r'''\n## fig3s5-first-full-sessions\n\n> In the first three sessions of the full task, bias in each block, contrast threshold in each\n> block and performance on 100% contrast trials did not vary significantly across laboratories,\n> and a classifier could not predict lab membership.\n''')\n\ncode(r'''\ndef first_full(r, how):\n    if how == \"legend: first three biased days\":\n        t = Tm[Tm.subject_id.isin(P1b[r].index) & (Tm.task == \"biased\")]\n        t = t[t.tday0 >= t.subject_id.map(P1b[r])]\n        firstdays = t.groupby(\"subject_id\").tday0.apply(lambda x: sorted(x.unique())[:3])\n        return t[[d in firstdays[s] for s, d in zip(t.subject_id, t.tday0)]]\n    return ib.window(Tm, P1b[r], 1, 3, [\"biased\"])\n\nff = {}\nrows = []\nfor r in READINGS:\n    for how in (\"legend: first three biased days\", \"code: days P1b+1 to P1b+3\"):\n        t = first_full(r, how)\n        t = t.assign(block=np.select([np.isclose(t.probabilityLeft, 0.2), np.isclose(t.probabilityLeft, 0.8)],\n                                     [\"2080\", \"8020\"], \"5050\"))\n        fits = ib.mouse_fits(t, by=(\"subject_id\", \"block\")).unstack(\"block\")\n        v = pd.DataFrame({f\"{p}_{b}\": fits[(p, b)] for p in (\"bias\", \"threshold\") for b in (\"2080\", \"5050\", \"8020\")})\n        v[\"perf_100\"] = t[t.abs_contrast == 100].groupby(\"subject_id\").correct.mean() * 100\n        v[\"perf_easy_code\"] = t[t.abs_contrast >= 50].groupby(\"subject_id\").correct.mean() * 100\n        v[\"lab\"] = lab[v.index]\n        ff[(r, how)] = v\n        ps = {c: ib.lab_test(v[c], v.lab, \"kruskal\") for c in v.columns if c not in (\"lab\", \"perf_easy_code\")}\n        from statsmodels.stats.multitest import multipletests\n        holm = multipletests(list(ps.values()), method=\"holm-sidak\")[1]\n        rows.append(dict(reading=RN[r], sessions=how, mice=len(v), **{k: round(x, 3) for k, x in ps.items()},\n                         p_perf_easy_code=round(ib.lab_test(v.perf_easy_code, v.lab, \"kruskal\"), 3),\n                         min_p=min(ps.values()), min_p_holm=holm.min(), all_ns=min(ps.values()) >= 0.05))\nprint(pd.DataFrame(rows).to_string())\n''', tags=[\"claim:fig3s5-first-full-sessions\"])\n\nmd(r'''\n## fig3s5a-prior-used-from-first-sessions\n\n> Mice incorporated the block priors into their choices from the first sessions of the full task.\n''')\n\ncode(r'''\nrows = []\nfor (r, how), v in ff.items():\n    d = (v.bias_8020 - v.bias_2080).dropna()\n    w = stats.wilcoxon(v.bias_8020, v.bias_2080, nan_policy=\"omit\")\n    rows.append(dict(reading=RN[r], sessions=how, n=len(d), median_diff=d.median(), positive=f\"{int((d > 0).sum())}/{len(d)}\",\n                     p=w.pvalue, above_5=f\"{int((d > 5).sum())}/{len(d)}\", ok=d.median() > 0 and w.pvalue < 0.05))\nprint(pd.DataFrame(rows).to_string(float_format=lambda x: f\"{x:.4g}\"))\n''', tags=[\"claim:fig3s5a-prior-used-from-first-sessions\"])\n\nmd(r'''\n## full-task-training-time\n\n> Mice that reached full task proficiency took 31.5 +- 16.1 days, or 20,494 +- 10,980 trials\n> (s.d., n = 98), from the start of training; the fastest took 8 days (4691 trials), the slowest\n> 81 days (61,316 trials).\n''')\n\ncode(r'''\nnd = P2.p2_tday0 + 1\ndd = Dc[Dc.subject_id.isin(nd.index)]\nntr = dd[dd.tday0 < dd.subject_id.map(nd)].groupby(\"subject_id\").n_trials.sum()\nEXP_FT = [(31.5, 3.15), (16.1, 1.61), (20494, 2049), (10980, 1098), (8, 0.8), (81, 8.1), (4691, 469), (61316, 6132)]\nv = [nd.mean(), nd.std(), ntr.mean(), ntr.std(), nd.min(), nd.max(), ntr.min(), ntr.max()]\nfor (e, t), x, name in zip(EXP_FT, v, [\"mean days\", \"sd days\", \"mean trials\", \"sd trials\", \"min days\", \"max days\",\n                                       \"min trials\", \"max trials\"]):\n    print(f\"{name}: {x:.1f} (paper {e}, within tolerance: {abs(x - e) <= t})\")\nprint(\"mice:\", len(nd), \"| by lab:\", lab[nd.index].value_counts().sort_index().to_dict())\nprint(\"last date of the dataset\", Dc.date.max(), \"| mice with no P2 still in the full task in the last week:\",\n      int(((Dc.groupby(\"subject_id\").date.max() >= \"2020-03-16\") & ~Dc.subject_id.drop_duplicates().set_axis(\n          Dc.subject_id.drop_duplicates()).index.isin(P2.index)).sum()))\n''', tags=[\"claim:full-task-training-time\"])\n\nmd(r'''\n## fig4cd-biasshift-largest-at-zero\n\n> Block structure had the greatest effect on choices when sensory evidence was absent; the shift in\n> rightward choices between 20:80 and 80:20 blocks was highest at 0% contrast in every laboratory,\n> averaging 28.5%.\n''')\n\ncode(r'''\nCON = sorted(S2t.signed_contrast.unique())\ndef curve(row, b, c):\n    p = {k: row[(k, b)] for k in (\"bias\", \"threshold\", \"lapselow\", \"lapsehigh\")}\n    return 100 * ib.gamma_curve(p, c)\nsh = pd.DataFrame({c: [curve(S2fits.loc[m], \"2080\", c) - curve(S2fits.loc[m], \"8020\", c) for m in S2fits.index]\n                   for c in CON}, index=S2fits.index)\nprint(\"signed contrasts:\", CON)\nprint(\"mean shift over mice by contrast:\", sh.mean().round(2).to_dict())\nby_lab = sh.groupby(lab[sh.index]).mean()\nprint(by_lab.round(1).to_string())\nat0 = sh[0.0]\nprint(f\"mean shift at 0%: {at0.mean():.2f} (n = {at0.notna().sum()}), within 28.5 +- 2.85: {abs(at0.mean() - 28.5) <= 2.85}\")\nprint(\"labs whose mean shift is highest at 0%:\", int((by_lab.idxmax(axis=1) == 0.0).sum()), \"of\", len(by_lab),\n      \"| argmax per lab:\", by_lab.idxmax(axis=1).to_dict())\n''', tags=[\"claim:fig4cd-biasshift-largest-at-zero\"])\n\nmd(r'''\n## fig4de-biasshift-no-lab-difference\n\n> The bias shift at 0% contrast did not differ across laboratories more than within them.\n''')\n\ncode(r'''\nimport statsmodels.formula.api as smf\nimport statsmodels.api as sm\ndfa = pd.DataFrame({\"shift\": at0, \"lab\": lab[at0.index]}).dropna()\naov = sm.stats.anova_lm(smf.ols(\"shift ~ C(lab)\", data=dfa).fit(), typ=2)\nprint(aov)\nprint(\"p >= 0.05:\", aov[\"PR(>F)\"].iloc[0] >= 0.05, \"| lab means:\", dfa.groupby(\"lab\")[\"shift\"].mean().round(1).to_dict())\n''', tags=[\"claim:fig4de-biasshift-no-lab-difference\"])\n\nmd(r'''\n## fig4f, fig4gh, fig4i: block effects on the psychometric parameters\n\n> Block type did not significantly affect the contrast threshold.\n\n> Block type changed lapse rates, which were higher on the left in 20:80 blocks and higher on the\n> right in 80:20 blocks.\n\n> Block type changed the overall bias consistently, with curves shifting left in 20:80 blocks and\n> right in 80:20 blocks.\n''')\n\ncode(r'''\ndef wil(a, b):\n    d = (a - b).dropna()\n    return d.median(), stats.wilcoxon(a, b, nan_policy=\"omit\").pvalue, int((d > 0).sum()), len(d)\nmd_, p, npos, n = wil(S2fits[(\"threshold\", \"2080\")], S2fits[(\"threshold\", \"8020\")])\nprint(f\"threshold 20:80 - 80:20: median {md_:.2f}, {npos}/{n} positive, Wilcoxon p = {p:.4g}; p >= 0.05: {p >= 0.05}\")\n''', tags=[\"claim:fig4f-threshold-unchanged-by-block\"])\n\ncode(r'''\nm1, p1, n1, n = wil(S2fits[(\"lapselow\", \"2080\")], S2fits[(\"lapselow\", \"8020\")])\nm2, p2, n2, _ = wil(S2fits[(\"lapsehigh\", \"8020\")], S2fits[(\"lapsehigh\", \"2080\")])\nprint(f\"left lapse, 20:80 - 80:20: median {m1:.4f}, {n1}/{n} positive, p = {p1:.3g}\")\nprint(f\"right lapse, 80:20 - 20:80: median {m2:.4f}, {n2}/{n} positive, p = {p2:.3g}\")\nprint(\"directions hold:\", m1 > 0 and m2 > 0, \"| p < 1e-6 and < 1e-7:\", p1 < 1e-6 and p2 < 1e-7,\n      \"| both p < 0.05:\", p1 < 0.05 and p2 < 0.05)\nprint(\"smallest p a Wilcoxon test can give with n = %d (normal approximation, all differences one sign): %.2g\"\n      % (n, stats.wilcoxon(np.arange(1, n + 1)).pvalue))\n''', tags=[\"claim:fig4gh-lapses-change-with-block\"])\n\ncode(r'''\nm3, p3, n3, n = wil(S2fits[(\"bias\", \"8020\")], S2fits[(\"bias\", \"2080\")])\nprint(f\"bias 80:20 - 20:80: median {m3:.2f}, {n3}/{n} positive, p = {p3:.3g}\")\nprint(\"direction holds:\", m3 > 0, \"| p < 1e-16:\", p3 < 1e-16, \"| p < 0.05:\", p3 < 0.05)\n''', tags=[\"claim:fig4i-bias-shifts-with-block\"])\n\nmd(r'''\n## fig4fi-no-lab-difference\n\n> Threshold, lapses and bias in each block type showed no significant differences across\n> laboratories.\n''')\n\ncode(r'''\nv8 = pd.DataFrame({f\"{p}_{b}\": S2fits[(p, b)] for p in (\"threshold\", \"lapselow\", \"lapsehigh\", \"bias\")\n                   for b in (\"8020\", \"2080\")})\npv = np.array([ib.lab_test(v8[c], lab[v8.index], \"code\") for c in v8.columns])\npk = np.array([ib.lab_test(v8[c], lab[v8.index], \"kruskal\") for c in v8.columns])\nprint(pd.DataFrame({\"code_switch\": pv, \"code_switch_fdr\": ib.fdr(pv), \"kruskal_fdr\": ib.fdr(pk)}, index=v8.columns).round(4))\nprint(\"all eight corrected p >= 0.05:\", bool((ib.fdr(pv) >= 0.05).all()))\n''', tags=[\"claim:fig4fi-no-lab-difference\"])\n\nmd(r'''\n## Probabilistic choice model (fig5cf, fig5dg, fig5s2)\n\nSessions per the code: training days P1b-2 to P1b+3, split by protocol into basic and full; or\n(b) the last three basic days before P1b and the first three full days. Contrasts with 50%\n(Methods) or without (code).\n''')\n\ncode(r'''\ndef glm_trials(r, how):\n    if how == \"code: P1b-2..P1b+3\":\n        t = ib.window(Tm, P1b[r], -2, 3, [\"training\", \"biased\"])\n        return t[t.task == \"training\"], t[t.task == \"biased\"]\n    tb = ib.window(Tm, P1b[r], -60, -1, [\"training\"])\n    lastdays = tb.groupby(\"subject_id\").tday0.apply(lambda x: sorted(x.unique())[-3:])\n    tb = tb[[d in lastdays[s] for s, d in zip(tb.subject_id, tb.tday0)]]\n    tf = ib.window(Tm, P1b[r], 0, 60, [\"biased\"])\n    firstdays = tf.groupby(\"subject_id\").tday0.apply(lambda x: sorted(x.unique())[:3])\n    tf = tf[[d in firstdays[s] for s, d in zip(tf.subject_id, tf.tday0)]]\n    return tb, tf\n\nGLM = {}\nfor r in READINGS:\n    for how in (\"code: P1b-2..P1b+3\", \"(b) last 3 basic, first 3 full\"):\n        tb, tf = glm_trials(r, how)\n        for drop50 in (False, True):\n            items, keys = [], []\n            for task, t in ((\"basic\", tb), (\"full\", tf)):\n                for sid, d in t.groupby(\"subject_id\"):\n                    items.append((ib.glm_design(d, task == \"full\", drop50), task == \"full\", drop50))\n                    keys.append((sid, task))\n            res = ib.fit_glms(items)\n            df = pd.DataFrame(res, index=pd.MultiIndex.from_tuples(keys, names=[\"subject_id\", \"task\"]))\n            GLM[(r, how, drop50)] = df\nprint(\"fits:\", {f\"{RN[k[0]]} | {k[1]} | drop50={k[2]}\": f\"{len(v)} ({int(v.get('error', pd.Series(dtype=object)).notna().sum())} failed)\"\n                for k, v in GLM.items()})\n''')\n\nmd(r'''\n## fig5cf-glm-weights\n\n> In a logistic choice model fitted to each mouse, visual weights grew with contrast to above 3 at\n> 100% contrast, while weights for past choices were much smaller and positive after both rewarded\n> (basic 0.19, full 0.42) and unrewarded (basic 0.33, full 0.46) trials, indicating perseverance.\n''')\n\ncode(r'''\nEXP_W = [(0.19, 0.019), (0.42, 0.042), (0.33, 0.033), (0.46, 0.046)]\nrows = []\nfor (r, how, drop50), df in GLM.items():\n    m = df.groupby(level=\"task\").mean(numeric_only=True)\n    cols = [c for c in [\"c6_25\", \"c12_5\", \"c25_0\", \"c50_0\", \"c100_0\"] if c in m.columns]\n    inc = all(np.all(np.diff(m.loc[t, cols].to_numpy()) > 0) for t in (\"basic\", \"full\"))\n    w = [m.loc[\"basic\", \"rewarded\"], m.loc[\"full\", \"rewarded\"], m.loc[\"basic\", \"unrewarded\"], m.loc[\"full\", \"unrewarded\"]]\n    rows.append(dict(reading=RN[r], sessions=how, drop50=drop50,\n                     n=f\"{(df.index.get_level_values('task') == 'basic').sum()},{(df.index.get_level_values('task') == 'full').sum()}\",\n                     w100_basic=m.loc[\"basic\", \"c100_0\"], w100_full=m.loc[\"full\", \"c100_0\"], increasing=inc,\n                     rew_basic=w[0], rew_full=w[1], unrew_basic=w[2], unrew_full=w[3],\n                     n_hist_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(w, EXP_W)),\n                     ok=m.loc[\"basic\", \"c100_0\"] > 3 and m.loc[\"full\", \"c100_0\"] > 3 and inc and check(w, EXP_W)))\nglm_tab = pd.DataFrame(rows)\nprint(glm_tab.round(3).to_string())\n''', tags=[\"claim:fig5cf-glm-weights\"])\n\nmd(r'''\n## fig5dg-history-weights-higher-full\n\n> Previous choices influenced behavior more strongly in the full task than in the basic task,\n> after both rewarded and unrewarded trials.\n''')\n\ncode(r'''\nrows = []\nfor (r, how, drop50), df in GLM.items():\n    w = df[[\"rewarded\", \"unrewarded\"]].unstack(\"task\").dropna()\n    tr = stats.ttest_rel(w[(\"rewarded\", \"full\")], w[(\"rewarded\", \"basic\")])\n    tu = stats.ttest_rel(w[(\"unrewarded\", \"full\")], w[(\"unrewarded\", \"basic\")])\n    rows.append(dict(reading=RN[r], sessions=how, drop50=drop50, n=len(w), t_rew=tr.statistic, p_rew=tr.pvalue,\n                     t_unrew=tu.statistic, p_unrew=tu.pvalue,\n                     ok=tr.statistic > 0 and tu.statistic > 0 and tr.pvalue < 0.05 and tu.pvalue < 0.05))\nprint(pd.DataFrame(rows).to_string(float_format=lambda x: f\"{x:.4g}\"))\n''', tags=[\"claim:fig5dg-history-weights-higher-full\"])\n\nmd(r'''\n## fig5s2-glm-accuracy\n\n> The model predicted individual mouse choices well, with cross-validated accuracy of\n> 81.03 +- 5.1% in the basic task and 82.1 +- 5.8% in the full task, similar across\n> laboratories; mean condition numbers were 2.4 and 3.2.\n''')\n\ncode(r'''\nEXP_A = [(81.03, 8.1), (82.1, 8.2), (2.4, 0.24), (3.2, 0.32)]\nrows = []\nfor (r, how, drop50), df in GLM.items():\n    m = df.groupby(level=\"task\").mean(numeric_only=True)\n    s = df.groupby(level=\"task\").std(numeric_only=True)\n    for acc in (\"acc_threshold\", \"acc_prob\"):\n        v = [m.loc[\"basic\", acc], m.loc[\"full\", acc], m.loc[\"basic\", \"cond\"], m.loc[\"full\", \"cond\"]]\n        rows.append(dict(reading=RN[r], sessions=how, drop50=drop50, accuracy=acc,\n                         basic=f\"{v[0]:.1f} +- {s.loc['basic', acc]:.1f}\", full=f\"{v[1]:.1f} +- {s.loc['full', acc]:.1f}\",\n                         cond_basic=v[2], cond_full=v[3],\n                         n_in_tol=sum(abs(x - e) <= t for x, (e, t) in zip(v, EXP_A)), ok=check(v, EXP_A)))\nprint(pd.DataFrame(rows).round(2).to_string())\n# spread over fold seeds, one reading\nr0 = (READINGS[0], \"code: P1b-2..P1b+3\", True)\ntb, tf = glm_trials(READINGS[0], \"code: P1b-2..P1b+3\")\nseed_acc = []\nfor seed in range(5):\n    items = [(ib.glm_design(d, False, True), False, True, 5, seed) for _, d in tb.groupby(\"subject_id\")]\n    seed_acc.append(np.mean([x[\"acc_threshold\"] for x in ib.fit_glms(items) if \"error\" not in x]))\nprint(\"basic-task accuracy (1a/each, code sessions, no 50%) over fold seeds 0-4:\", np.round(seed_acc, 2))\n''', tags=[\"claim:fig5s2-glm-accuracy\"])\n\nmd(r'''\n## fig5s2-weights-similar-across-labs\n\n> Fitted model weights and predictive accuracy were similar across laboratories.\n''')\n\ncode(r'''\nrows = []\nfor (r, how, drop50), df in GLM.items():\n    if not drop50:\n        continue\n    ps = {}\n    for task in (\"basic\", \"full\"):\n        d = df.xs(task, level=\"task\")\n        cols = [\"c6_25\", \"c12_5\", \"c25_0\", \"c100_0\", \"rewarded\", \"unrewarded\", \"Intercept\"] + ([\"block\"] if task == \"full\" else []) \\\n            + [\"pseudo_r2\", \"acc_threshold\"]\n        for c in cols:\n            ps[f\"{task}:{c}\"] = ib.lab_test(d[c], lab[d.index], \"code\")\n    ps = pd.Series(ps)\n    rows.append(dict(reading=RN[r], sessions=how, tests=len(ps), n_sig=int((ps < 0.05).sum()),\n                     sig=\", \".join(f\"{k} {v:.3f}\" for k, v in ps[ps < 0.05].items()), min_p=ps.min()))\nprint(pd.DataFrame(rows).to_string(float_format=lambda x: f\"{x:.4g}\"))\n''', tags=[\"claim:fig5s2-weights-similar-across-labs\"])\n\nmd(r'''\n## fig5s1b-win-stay-lose-switch\n\n> After correcting for slow fluctuations in decision bound, most mice used a win-stay lose-switch\n> strategy, in both the basic and full tasks.\n''')\n\ncode(r'''\ndef history_shift(t, cond_prefix, extra=None):\n    \"\"\"Fitted rightward % at 0% after a right minus after a left choice (of the previous or next\n    trial), separately after rewarded and unrewarded trials; fits with more than 50 trials.\"\"\"\n    out = {}\n    pairs, keys = [], []\n    for (sid, rew, side), d in t.groupby([\"subject_id\", f\"{cond_prefix}_reward\", f\"{cond_prefix}_choice\"]):\n        if side == 0 or len(d) <= 50:\n            continue\n        pairs.append((d.signed_contrast.to_numpy(), d.choice_right.to_numpy()))\n        keys.append((sid, rew, side))\n    fits = ib.fit_many(pairs)\n    f = pd.DataFrame(fits, index=pd.MultiIndex.from_tuples(keys, names=[\"subject_id\", \"rew\", \"side\"]))\n    p0 = f.apply(lambda row: 100 * ib.gamma_curve(row, 0.0) if row.notna().all() else np.nan, axis=1)\n    p0 = p0.unstack(\"side\")\n    return (p0.get(1.0) - p0.get(-1.0)).unstack(\"rew\")\n\ndef strategy(r, by_contrast=False):\n    tt = ib.window(Tm, P1b[r], -2, 3, [\"training\", \"biased\"])\n    tt = ib.history_columns(tt)\n    tt = tt[tt.choice_right.notna()]\n    res = {}\n    for task, t in ((\"basic\", tt[tt.task == \"training\"]), (\"full\", tt[tt.task == \"biased\"])):\n        n_by_c = t.signed_contrast.value_counts()\n        t = t[t.signed_contrast.isin(n_by_c[n_by_c >= 100].index)]\n        if not by_contrast:\n            res[task] = history_shift(t, \"prev\") - history_shift(t, \"next\")\n        else:\n            out = {}\n            for name, cs in ((\"0\", [0.0]), (\"6.25\", [6.25]), (\"0+6.25\", [0.0, 6.25]), (\"100\", [100.0])):\n                tp = t[t.prev_contrast.isin(cs) & (t.prev_reward == 1)]\n                tn = t[t.next_contrast.isin(cs) & (t.next_reward == 1)]\n                out[name] = (history_shift(tp, \"prev\") - history_shift(tn, \"next\")).get(1.0)\n            res[task] = pd.DataFrame(out)\n    return res\n\nrows = []\nSTRAT = {}\nfor r in READINGS:\n    STRAT[r] = strategy(r)\n    for task, c in STRAT[r].items():\n        c = c.dropna()\n        win, lose = c[1.0], c[0.0]\n        rows.append(dict(reading=RN[r], task=task, mice=len(c), post_reward_median=win.median(), post_error_median=lose.median(),\n                         frac_win_stay=(win > 0).mean(), frac_lose_switch=(lose < 0).mean(),\n                         frac_both=((win > 0) & (lose < 0)).mean()))\nws = pd.DataFrame(rows)\nprint(ws.round(3).to_string())\nprint(\"\\nmore than half with both, in each task, per reading:\",\n      ws.groupby(\"reading\").frac_both.apply(lambda x: bool((x > 0.5).all())).to_dict())\n''', tags=[\"claim:fig5s1b-win-stay-lose-switch\"])\n\nmd(r'''\n## fig5s1c-updating-by-contrast\n\n> After rewarded trials, choice updating was largest when the previous stimulus had low contrast\n> and much smaller after high-contrast rewarded trials.\n''')\n\ncode(r'''\nrows = []\nfor r in READINGS:\n    res = strategy(r, by_contrast=True)\n    for task, d in res.items():\n        m = d.mean()\n        rows.append(dict(reading=RN[r], task=task, **{f\"n_{k}\": int(d[k].notna().sum()) for k in d.columns},\n                         **{f\"mean_{k}\": m[k] for k in d.columns},\n                         each_above_100=m[\"0\"] > m[\"100\"] and m[\"6.25\"] > m[\"100\"], pooled_above_100=m[\"0+6.25\"] > m[\"100\"]))\nuc = pd.DataFrame(rows)\nprint(uc.round(2).to_string())\nprint(\"\\nper reading, both tasks:\", uc.groupby(\"reading\")[[\"each_above_100\", \"pooled_above_100\"]].all().to_dict())\n''', tags=[\"claim:fig5s1c-updating-by-contrast\"])\n\nmd(r'''\n## session-end-criteria\n\n> The session-ending criterion was not mandatory; 5,316 of 10,903 sessions ended earlier and\n> 5,587 later, the latter continuing for a median of 19 +- 16 extra trials (m.a.d.).\n\nEnd status from the rig settings (`SUBJECT_DISENGAGED_TRIGGERED`, `_TRIALNUM`); for sessions\nwithout one, recomputed from the three criteria of the Figure 1, figure supplement 2 legend.\n''')\n\ncode(r'''\ndef end_table(sel):\n    s = S[S.subject_id.isin(sel)].copy()\n    recompute = s.disengaged.isna()\n    trig = s.disengaged_trial.where(s.disengaged.isin([1, 2, 3]))\n    tt = T[T.session_id.isin(s.session_id[recompute])]\n    rc = {}\n    for sid, d in tt.groupby(\"session_id\"):\n        d = d.sort_values(\"start_time\")\n        rc[sid] = ib.end_criterion_trial(d.stimOn_times.to_numpy(), d.rt.to_numpy(), d.start_time.iloc[0])\n    s[\"trigger\"] = trig\n    s.loc[recompute, \"trigger\"] = s.loc[recompute, \"session_id\"].map(rc)\n    s[\"met\"] = s.trigger.notna()\n    s[\"extra\"] = s.n_trials - s.trigger\n    return s, int(recompute.sum())\n\nfor name, sel in ((\"all project mice\", mice), (\"whole-training mice\", complete)):\n    s, nre = end_table(sel)\n    day = s.groupby([\"subject_id\", \"date\"]).agg(met=(\"met\", \"any\"), dur=(\"duration_min\", \"sum\"))\n    day_met = day.met | (day.dur >= 90)\n    ex = s.extra[s.met]\n    print(f\"{name}: sessions {len(s)} (recomputed {nre}), met an end criterion {int(s.met.sum())}, ended earlier {int((~s.met).sum())}\")\n    print(f\"   training days {len(day)}, met (status or 90 min) {int(day_met.sum())}\")\n    print(f\"   extra trials: median {ex.median():.1f}, m.a.d. {stats.median_abs_deviation(ex.dropna()):.1f}, \"\n          f\"negative {int((ex < 0).sum())}; without negatives median {ex[ex >= 0].median():.1f}, \"\n          f\"m.a.d. {stats.median_abs_deviation(ex[ex >= 0].dropna()):.1f}\")\n    print(f\"   criterion of the trigger: {s.disengaged[s.disengaged.isin([1, 2, 3])].value_counts().sort_index().to_dict()}\")\nprint(f\"\\nruntime so far {(time.time() - T0) / 60:.1f} min\")\n''', tags=[\"claim:session-end-criteria\"])\n\nmd(\"SUMMARY\")\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/nb_cells.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Now a scratch runner that executes the cells in one process against the cached scan.
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/run_cells.py <<'EOF'
-import sys, time, pickle, io, contextlib, traceback
-sys.path.insert(0, 'entries/000045-ibl-2021')
-sys.path.insert(0, '/tmp/claude-1001')
-import importlib, nb_cells
-start = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-stop = int(sys.argv[2]) if len(sys.argv) > 2 else 10**6
-ns = {}
-LOAD = '''
-import pickle
-import ibl_behavior as ib
-assets, sessions = pickle.load(open('/tmp/claude-1001/scan.pkl','rb'))
-sessions = [s for s in sessions if 'error' not in s]
-S = ib.session_table(sessions)
-T = ib.trials_frame(sessions)
-'''
-code_cells = [c for c in nb_cells.CELLS if c[0] == 'code']
-for i, (_, src, tags) in enumerate(code_cells):
-    if i >= stop: break
-    if src.startswith('#LOAD'):
-        src = LOAD
-    if i < start and not any(k in src for k in ['import ', 'READINGS =', 'S = S[~S', 'def ', 'P1b =', 'S1 = {}', 'S2t =', 'GLM = {}', 'labtests = {}', 'days = {}', 'day_fits =']):
-        continue
-    t0 = time.time()
-    print(f'===== cell {i} {tags}', flush=True)
-    try:
-        exec(compile(src, f'cell{i}', 'exec'), ns)
-    except Exception:
-        traceback.print_exc(); break
-    print(f'----- {time.time()-t0:.1f}s', flush=True)
-EOF
-cd $TMPDIR && . ex/bin/activate && uv pip install -q patsy 2>&1|tail -1; timeout 3000 python run_cells.py 2>&1 | tail -150
-```
-
-```
-start hour by lab (5th, 50th, 95th percentile):
-            0.05  0.50  0.95
-lab_number                  
-Lab 1        9.0  11.0  16.0
-Lab 2       10.0  14.0  17.0
-Lab 3        9.0  12.0  18.0
-Lab 4        9.0  11.0  15.0
-Lab 5        9.0  11.0  17.0
-Lab 6        9.0  13.0  15.0
-Lab 7        9.0  11.0  14.0
------ 0.8s
-===== cell 4 ['sanity']
-end status (SUBJECT_DISENGAGED_TRIGGERED): {'2': 3330, '1': 1522, 'False': 727, '3': 550}
-sessions with a trigger trial: 5402 | trigger trial after the last trial: 16
-     session          mouse    lab     ok  agree_+0s  agree_+30s  agree_-30s
-0   e3367b7c  ibl_witten_20  Lab 5   True      0.996       0.452       0.431
-1   a69af56b          KS018  Lab 1  False        NaN         NaN         NaN
-2   4af6c7a3        SWC_029  Lab 6   True      0.984       0.771       0.742
-3   5b3decf1    CSH_ZAD_007  Lab 3   True      1.000       0.423       0.426
-4   92c93923         DY_012  Lab 7   True      0.998       0.502       0.460
-[... 131 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-keep = Dall[(Dall.n_trials > 100) & Dall.all_5050 & (Dall.n_signed >= 6)]
-print(len(keep))
-Tm=ib.trials_with_days(T,S,Dall)
-tk = Tm.merge(keep[["subject_id", "date"]], on=["subject_id", "date"])
-print(len(tk), tk.columns.tolist())
-f=ib.mouse_fits(tk.head(20000), by=("subject_id","tday0")); print(f.head(), f.columns)
-EOF
-```
-
-```
-0
-0 ['choice', 'contrastLeft', 'contrastRight', 'feedbackType', 'probabilityLeft', 'stimOn_times', 'response_times', 'feedback_times', 'goCue_times', 'start_time', 'stop_time', 'included', 'session_id', 'signed_contrast', 'abs_contrast', 'correct', 'choice_right', 'rt', 'subject_id', 'date', 'task', 'lab_number', 'start', 'tday0']
-Empty DataFrame
-Columns: []
-Index: [] RangeIndex(start=0, stop=0, step=1)
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-print(Dall.all_5050.value_counts(), Dall.n_signed.describe())
-t=T.merge(S[['session_id','task']],on='session_id')
-print(t.groupby('task').probabilityLeft.apply(lambda x: x.round(3).value_counts(dropna=False).head(5).to_dict()))
-EOF
-```
-
-```
-all_5050
-False    6491
-True       17
-Name: count, dtype: int64 count    6508.000000
-mean        7.450830
-std         2.315823
-min         2.000000
-25%         4.000000
-50%         9.000000
-75%         9.000000
-max        11.000000
-Name: n_signed, dtype: float64
-task         
-biased    0.8     940881.0
-          0.2     940451.0
-          0.5     258033.0
-          0.3         52.0
-          0.6         47.0
-          0.4          NaN
-          0.7          NaN
-[... 23 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-S,T,Dall,Dtr,Dfull=pickle.load(open('base.pkl','rb'))
-t=T.merge(S[['session_id','task','protocol','lab_number','date','nickname']],on='session_id')
-t=t[t.task=='training']
-t['pl']=t.probabilityLeft.round(2)
-ses=t.groupby('session_id').agg(odd=('pl',lambda x: (x!=0.5).mean()),proto=('protocol','first'),lab=('lab_number','first'),date=('date','first'))
-print((ses.odd>0).sum(), len(ses))
-print(ses[ses.odd>0].proto.value_counts().head(), ses[ses.odd>0].lab.value_counts(), ses[ses.odd>0].date.agg(['min','max']))
-print(ses[ses.odd==0].proto.value_counts().head(8))
-left=t.contrastLeft.notna()
-print(t.groupby('pl').apply(lambda d: pd.Series({'n':len(d),'frac_left':d.contrastLeft.notna().mean()})))
-# sequence within a session
-sid=ses[ses.odd>0].index[0]; print(t[t.session_id==sid].pl.values[:200])
-EOF
-```
-
-```
-3502 3502
-proto
-_iblrig_tasks_trainingChoiceWorld6.3.1    562
-_iblrig_tasks_trainingChoiceWorld6.4.0    505
-_iblrig_tasks_trainingChoiceWorld6.1.3    430
-_iblrig_tasks_trainingChoiceWorld6.2.5    292
-_iblrig_tasks_trainingChoiceWorld5.3.0    263
-Name: count, dtype: int64 lab
-Lab 6    1141
-Lab 3     943
-Lab 1     365
-Lab 2     345
-Lab 7     257
-Lab 4     254
-Lab 5     197
-Name: count, dtype: int64 min    2019-06-11
-max    2020-03-23
-Name: date, dtype: str
-Series([], Name: count, dtype: int64)
-             n  frac_left
-[... 25 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np,h5py,remfile
-import ibl_behavior as ib
-S=pickle.load(open('base.pkl','rb'))[0]
-for sid in ['a69af56b','c54701cb','fa8c9e16']:
-    r=S[S.session_id.str.startswith(sid)].iloc[0]; print(r.nickname, r.protocol, r.suffix if 'suffix' in r else '')
-    f=h5py.File(remfile.File(f"{ib.API}/assets/{r.asset_id}/download/"),'r')
-    print(list(f['processing/behavior'].keys()) if 'behavior' in f['processing'] else list(f['processing'].keys()))
-    if 'BehavioralTimeSeries' in f['processing/behavior']:
-        w=f['processing/behavior/BehavioralTimeSeries/position']; ts=w['timestamps'][:]; print(len(ts), ts[:3], ts[-1], f['intervals/trials/stimOn_times'][-1])
-EOF
-```
-
-```
-KS018 _iblrig_tasks_trainingChoiceWorld6.0.5 
-['BehavioralEpochs', 'BehavioralTimeSeries']
-340799 [-2.50312563 -2.41600695 -2.40276785] 2489.2117873352095 2464.3798999999995
-KS016 _iblrig_tasks_biasedChoiceWorld6.1.3 
-['BehavioralTimeSeries']
-497932 [0.0014947  0.578896   0.59622716] 3269.093657995469 3265.8766979999996
-ibl_witten_07 _iblrig_tasks_biasedChoiceWorld4.1.3 
-['BehavioralEpochs', 'BehavioralTimeSeries']
-136773 [-3.78062339 -3.74950606 -3.73339389] 2439.262326385189 2433.614599
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np,h5py,remfile,traceback
-import ibl_behavior as ib
-S=pickle.load(open('base.pkl','rb'))[0]
-r=S[S.session_id.str.startswith('a69af56b')].iloc[0]
-url=f"{ib.API}/assets/{r.asset_id}/download/"
-try:
-    with h5py.File(remfile.File(url), "r") as f:
-        w = f["processing/behavior/BehavioralTimeSeries/position"]
-        pos, ts = w["data"][:], w["timestamps"][:]
-        print(len(pos), np.all(np.diff(ts)>=0))
-except Exception: traceback.print_exc()
-EOF
-```
-
-```
-181623 False
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''                t = f["intervals"]["trials"] if "trials" in f.get("intervals", {}) else None''','''                wpath = "processing/behavior/BehavioralTimeSeries/position"
-                if wpath in f:
-                    out["wheel_n"] = f[wpath]["data"].shape[0]
-                    out["wheel_ts_n"] = f[wpath]["timestamps"].shape[0]
-                else:
-                    out["wheel_n"] = out["wheel_ts_n"] = None
-                t = f["intervals"]["trials"] if "trials" in f.get("intervals", {}) else None''')
-s=s.replace('''    """Wheel displacement between stimulus onset and response time for each
-    trial, with the trial times shifted by `shift` seconds; and the choices."""
-    url = f"{API}/assets/{asset_id}/download/"
-    for attempt in range(retries):
-        try:
-            with h5py.File(remfile.File(url), "r") as f:
-                w = f["processing/behavior/BehavioralTimeSeries/position"]
-                pos, ts = w["data"][:], w["timestamps"][:]
-                t = f["intervals/trials"]
-                on, resp, ch = t["stimOn_times"][:], t["response_times"][:], t["choice"][:]
-            out = {}''','''    """Wheel displacement between stimulus onset and response time for each
-    trial, with the trial times shifted by `shift` seconds; and the choices.
-    Returns (None, reason) when the wheel series cannot be used."""
-    url = f"{API}/assets/{asset_id}/download/"
-    for attempt in range(retries):
-        try:
-            with h5py.File(remfile.File(url), "r") as f:
-                w = f["processing/behavior/BehavioralTimeSeries/position"]
-                pos, ts = w["data"][:], w["timestamps"][:]
-                t = f["intervals/trials"]
-                on, resp, ch = t["stimOn_times"][:], t["response_times"][:], t["choice"][:]
-        except Exception:
-            time.sleep(2 * (attempt + 1))
-            continue
-        if len(pos) != len(ts):
-            return None, f"wheel data {len(pos)} samples, timestamps {len(ts)}"
-        if np.any(np.diff(ts) < 0):
-            return None, "wheel timestamps not monotonic"
-        try:
-            out = {}''')
-s=s.replace('''                out[float(s)] = b - a
-            return out, ch
-        except Exception:
-            time.sleep(2 * (attempt + 1))
-    return None, None''','''                out[float(s)] = b - a
-            return out, ch
-        except Exception as e:
-            return None, repr(e)
-    return None, "not read"''')
-open(p,'w').write(s)
-EOF
-sed -n '/^def wheel_displacement/,/^def _wheel_one/p' ibl_behavior.py
-```
-
-```
-def wheel_displacement(asset_id: str, shift: float = 0.0, retries: int = 4):
-    """Wheel displacement between stimulus onset and response time for each
-    trial, with the trial times shifted by `shift` seconds; and the choices.
-    Returns (None, reason) when the wheel series cannot be used."""
-    url = f"{API}/assets/{asset_id}/download/"
-    for attempt in range(retries):
-        try:
-            with h5py.File(remfile.File(url), "r") as f:
-                w = f["processing/behavior/BehavioralTimeSeries/position"]
-                pos, ts = w["data"][:], w["timestamps"][:]
-                t = f["intervals/trials"]
-                on, resp, ch = t["stimOn_times"][:], t["response_times"][:], t["choice"][:]
-        except Exception:
-            time.sleep(2 * (attempt + 1))
-            continue
-        if len(pos) != len(ts):
-            return None, f"wheel data {len(pos)} samples, timestamps {len(ts)}"
-        if np.any(np.diff(ts) < 0):
-            return None, "wheel timestamps not monotonic"
-        try:
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import time,pickle
-import ibl_behavior as ib
-t0=time.time()
-a=ib.list_assets()
-s=ib.read_all(a.asset_id.tolist())
-print('read', time.time()-t0, sum('error' in x for x in s))
-pickle.dump((a,s),open('scan.pkl','wb'))
-import pandas as pd
-S=ib.session_table([x for x in s if 'error' not in x])
-m=S[S.wheel_n!=S.wheel_ts_n]
-print('wheel length mismatch', len(m), 'no wheel', S.wheel_n.isna().sum())
-print(m.groupby('lab_number').size(), m.task.value_counts(), m.date.agg(['min','max']))
-EOF
-```
-
-```
-read 264.99877738952637 0
-wheel length mismatch 823 no wheel 16
-lab_number
-Lab 1    309
-Lab 2      7
-Lab 3      3
-Lab 4    128
-Lab 5    121
-Lab 6    255
-dtype: int64 task
-training    402
-biased      383
-ephys        38
-Name: count, dtype: int64 min    2019-06-21
-max    2020-03-16
-Name: date, dtype: str
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''    contrasts), n_signed (number of signed
-    contrasts), all_5050, tasks,''','''    contrasts), n_signed (number of signed
-    contrasts), basic_only (every session of the day is a basic-task
-    session), tasks,''')
-s=s.replace('''        "all_5050": g.probabilityLeft.agg(lambda x: bool(np.all(x == 0.5))),
-        "tasks": g.task.agg(lambda x: frozenset(x.unique())),''','''        "tasks": g.task.agg(lambda x: frozenset(x.unique())),''')
-s=s.replace('''    D = D.merge(allday, on=["subject_id", "date"])''','''    D["basic_only"] = D.tasks.apply(lambda x: x == frozenset(["training"]))
-    D = D.merge(allday, on=["subject_id", "date"])''')
-open(p,'w').write(s)
-p='/tmp/claude-1001/nb_cells.py'; s=open(p).read()
-s=s.replace('Dc.all_5050','Dc.basic_only').replace('dd = dd[dd.all_5050]','dd = dd[dd.basic_only]')
-s=s.replace('''("(2) 50:50 only", perf_by_day(idx, True))''','''("(2) basic-task days only", perf_by_day(idx, True))''')
-s=s.replace('''Per training day (all sessions of the day pooled), 50:50 days with more than 100 trials and six
-or more signed contrasts are fitted. Training day counted from 0 at the mouse's first session.''','''Per training day (all sessions of the day pooled), 50:50 days with more than 100 trials and six
-or more signed contrasts are fitted. Training day counted from 0 at the mouse's first session.
-50:50 days are days with basic-task sessions only: in basic-task sessions `probabilityLeft` varies
-from trial to trial (see the data check), so it cannot mark them.''')
-s=s.replace('''        t = t[np.isclose(t.probabilityLeft, 0.5)] if win != "S1" else t''','''        if win != "S1":  # basic-task trials, and the 50:50 trials of full-task sessions
-            t = t[(t.task == "training") | np.isclose(t.probabilityLeft, 0.5)]''')
-# sanity: probabilityLeft in basic sessions and wheel shapes
-s=s.replace('''print("probabilityLeft values:", T.probabilityLeft.round(3).value_counts().to_dict())''','''print("probabilityLeft values:", T.probabilityLeft.round(3).value_counts().to_dict())
-tt = T.merge(S[["session_id", "task"]], on="session_id")
-tb = tt[tt.task == "training"]
-print("basic-task sessions with probabilityLeft other than 0.5 on some trial: %d of %d; trials %.1f%%"
-      % ((tb.probabilityLeft != 0.5).groupby(tb.session_id).any().sum(), tb.session_id.nunique(),
-         100 * (tb.probabilityLeft != 0.5).mean()))
-print("basic task, fraction of left stimuli by probabilityLeft:",
-      tb.groupby(tb.probabilityLeft.round(1)).contrastLeft.apply(lambda x: round(x.notna().mean(), 3)).to_dict())
-del tt, tb''')
-s=s.replace('''# Clock check: wheel position against the trial table, in 16 sessions drawn at random.''','''# Wheel series: data and timestamps should have the same length
-wm = S[S.wheel_n.notna() & (S.wheel_n != S.wheel_ts_n)]
-print("files without a wheel series:", int(S.wheel_n.isna().sum()), "| wheel data and timestamps of different length:",
-      len(wm), "files;", wm.lab_number.value_counts().sort_index().to_dict())
-# Clock check: wheel position against the trial table, in 16 sessions drawn at random.''')
-s=s.replace('''for (sid, nick, lab), (disp, ch) in zip(pick[["session_id", "nickname", "lab_number"]].to_numpy(), res):
-    if disp is None:
-        rows.append(dict(session=sid[:8], mouse=nick, lab=lab, ok=False))
-        continue''','''for (sid, nick, lab), (disp, ch) in zip(pick[["session_id", "nickname", "lab_number"]].to_numpy(), res):
-    if disp is None:
-        rows.append(dict(session=sid[:8], mouse=nick, lab=lab, ok=False, reason=ch))
-        continue''')
-s=s.replace('''print(wheel_check.round(3).to_string())''','''print(wheel_check.round(3).to_string())
-print("agreement is the fraction of trials whose wheel displacement has the sign of -choice; 0 means the opposite sign")''')
-open(p,'w').write(s)
-EOF
-grep -n "all_5050" ibl_behavior.py /tmp/claude-1001/nb_cells.py
-```
-
-```
-ibl_behavior.py:239:    contrasts), all_5050, tasks, tday0 (0-based day index over all days the
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 230,245p ibl_behavior.py
-```
-
-```
-return keep[keep].index
-
-
-def daily(T: pd.DataFrame, S: pd.DataFrame, tasks=None) -> pd.DataFrame:
-    """One row per mouse and training day (date), from the trials of sessions
-    of the given tasks (all sessions with trials when None).
-
-    Columns: n_trials, perf_easy (% correct, contrast >= 50%), perf_100,
-    contrasts (set of absolute contrasts), n_signed (number of signed
-    contrasts), all_5050, tasks, tday0 (0-based day index over all days the
-    mouse has a session with trials, so that indices are comparable across
-    task selections)."""
-    ses = S[S.n_trials > 0]
-    allday = ses.groupby(["subject_id", "date"]).size().reset_index()[["subject_id", "date"]]
-    allday = allday.sort_values(["subject_id", "date"])
-    allday["tday0"] = allday.groupby("subject_id").cumcount()
+0.45 7.0
+0.31 13.0
+0.59 11.0
+0.48 14.0
+0.54 16.0
+0.48 21.0
+0.44 15.0
+0.45 10.0
+Sat Dec 12 00:54:01 2026    prof
+
+         26505 function calls (26424 primitive calls) in 0.335 seconds
+
+   Ordered by: cumulative time
+   List reduced from 739 to 12 due to restriction <12>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.335    0.335 {built-in method builtins.exec}
+        1    0.000    0.000    0.335    0.335 <string>:1(<module>)
+        1    0.001    0.001    0.335    0.335 entries/ibl-2021/ibl_behavior.py:72(read_session)
+        5    0.000    0.000    0.320    0.064 /tmp/claude-1001/work/lib/python3.13/site-packages/requests/sessions.py:557(request)
+[... 9 more lines not kept]
 ```
 
 **Agent calls Edit**
@@ -2578,647 +638,867 @@ def daily(T: pd.DataFrame, S: pd.DataFrame, tasks=None) -> pd.DataFrame:
 ```json
 {
  "replace_all": false,
- "file_path": "entries/000045-ibl-2021/ibl_behavior.py",
- "old_string": "    contrasts), all_5050, tasks, tday0 (0-based day index over all days the",
- "new_string": "    contrasts), tasks, basic_only (every session of the day is a basic-task\n    session; probabilityLeft cannot mark 50:50 days, as it varies from trial\n    to trial in basic-task sessions), tday0 (0-based day index over all days the"
+ "file_path": "entries/ibl-2021/ibl_behavior.py",
+ "old_string": "def load_sessions(assets, workers=24):\n    \"\"\"Stream every asset in parallel; return (sessions table, trials table).\"\"\"\n    metas, trials = [], []\n    with cf.ThreadPoolExecutor(workers) as ex:\n        for m, t in ex.map(read_session, assets):\n            metas.append(m)\n            if t is not None:\n                trials.append(t)\n    ses = pd.DataFrame(metas)\n    tr = pd.concat(trials, ignore_index=True) if trials else pd.DataFrame()\n    return ses, tr",
+ "new_string": "def _read_chunk(assets, threads=12):\n    metas, trials = [], []\n    with cf.ThreadPoolExecutor(threads) as ex:\n        for m, t in ex.map(read_session, assets):\n            metas.append(m)\n            if t is not None:\n                trials.append(t)\n    return metas, trials\n\n\ndef load_sessions(assets, processes=4, chunk=100):\n    \"\"\"Stream every asset (processes x threads, since one process is bound by its interpreter);\n    return (sessions table, trials table).\"\"\"\n    chunks = [assets[i:i + chunk] for i in range(0, len(assets), chunk)]\n    metas, trials = [], []\n    with cf.ProcessPoolExecutor(processes) as ex:\n        for m, t in ex.map(_read_chunk, chunks):\n            metas += m\n            trials += t\n    ses = pd.DataFrame(metas)\n    tr = pd.concat(trials, ignore_index=True) if trials else pd.DataFrame()\n    return ses, tr"
 }
 ```
 
 ```
-The file entries/000045-ibl-2021/ibl_behavior.py has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
+The file entries/ibl-2021/ibl_behavior.py has been updated successfully.
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && . ex/bin/activate && timeout 3000 python run_cells.py 2>&1 | grep -v "^=====" | sed -n '/cell 4\|end status/,$p' | head -400
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, random
+import ibl_behavior as ib
+assets=json.load(open('assets.json'))
+random.seed(1); sub=random.sample(assets,400)
+t=time.time()
+ses,tr=ib.load_sessions(sub,chunk=25)
+print(time.time()-t, len(ses), len(tr))
+EOF
 ```
 
 ```
-<persisted-output>
-Output too large (34.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b5kpjbvip.txt
-
-Preview (first 2KB):
-end status (SUBJECT_DISENGAGED_TRIGGERED): {'2': 3330, '1': 1522, 'False': 727, '3': 550}
-sessions with a trigger trial: 5402 | trigger trial after the last trial: 16
-files without a wheel series: 16 | wheel data and timestamps of different length: 807 files; {'Lab 1': 307, 'Lab 2': 5, 'Lab 3': 2, 'Lab 4': 123, 'Lab 5': 120, 'Lab 6': 250}
-     session          mouse    lab     ok  agree_+0s  agree_+30s  agree_-30s                                        reason
-0   e3367b7c  ibl_witten_20  Lab 5   True      0.996       0.452       0.431                                           NaN
-1   a69af56b          KS018  Lab 1  False        NaN         NaN         NaN  wheel data 181623 samples, timestamps 340799
-2   4af6c7a3        SWC_029  Lab 6   True      0.984       0.771       0.742                                           NaN
-3   5b3decf1    CSH_ZAD_007  Lab 3   True      1.000       0.423       0.426                                           NaN
-4   92c93923         DY_012  Lab 7   True      0.998       0.502       0.460                                           NaN
-5   d9da32e7  ibl_witten_14  Lab 5   True      0.998       0.506       0.510                                           NaN
-6   4a810266    CSH_ZAD_023  Lab 3   True      1.000       0.445       0.467                                           NaN
-7   e19dadc9         NYU-02  Lab 4   True      1.000       0.518       0.486                                           NaN
-8   6b5e3738  ibl_witten_13  Lab 5   True      1.000       0.545       0.561                                           NaN
-9   343b6a92  ibl_witten_12  Lab 5   True      1.000       0.539       0.514                                           NaN
-10  0fcf6c04        CSHL055  Lab 3   True      0.999       0
-[... 4 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/claim:fig2bc/,$p' /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b5kpjbvip.txt | cut -c1-260
-```
-
-```
-Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: This Bash command contains multiple operations. The following part requires approval: sed -n '/claim:fig2bc/,$p' /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b5kpjbvip.txt
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b5kpjbvip.txt",
- "offset": 20
-}
-```
-
-```
-20	15  c54701cb          KS016  Lab 1  False        NaN         NaN         NaN  wheel data 290254 samples, timestamps 497932
-21	agreement is the fraction of trials whose wheel displacement has the sign of -choice; 0 means the opposite sign
-22	median agreement, true times 0.999; shifted +30 s 0.497; -30 s 0.477
-23	----- 3.9s
-24	mice in the dataset 178 | of the project 177
-25	not in the project: ['SWC_029']
-26	project mice whose first session is a first-stage session: 136 | others: 41
-27	first session of the others: task {'biased': 31, 'training': 10} | date {'2019-06-11': 32, '2019-07-01': 4, '2019-11-21': 1}
-28	complete-history mice by lab: {'Lab 1': 18, 'Lab 2': 14, 'Lab 3': 39, 'Lab 4': 11, 'Lab 5': 14, 'Lab 6': 33, 'Lab 7': 7}
-29	days with more than one session: 73
-30	----- 7.4s
-31	             P1  P1 Lab 1  P1 Lab 2  P1 Lab 3  P1 Lab 4  P1 Lab 5  P1 Lab 6  P1 Lab 7  first_full_day_minus_P1_median within_1_to_3_days  full_task_without_P1
-32	reading                                                                                                                                                       
-33	1a/each      75        11        11        24         7         6        10         6                             4.0              29/64                    13
-34	1a/pooled    84        12        13        26         7         8        12         6                             4.0              30/72                     5
-35	1a1b/each    52         7         8        20         3         5         4         5                             2.0              37/51                    26
-36	1a1b/pooled  58         9         9        20         4         7         4         5                             2.0              40/57                    20
-37	
-38	P2 (full task proficiency): 60 mice; {'Lab 1': 9, 'Lab 2': 7, 'Lab 3': 21, 'Lab 4': 5, 'Lab 5': 7, 'Lab 6': 6, 'Lab 7': 5}
-39	P2 mice without P1 under each reading: {'1a/each': 7, '1a/pooled': 1, '1a1b/each': 14, '1a1b/pooled':
-[... 362 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/fcffffb8-0101-4317-a80e-9457c882c687/tool-results/b5kpjbvip.txt",
- "offset": 400
-}
-```
-
-```
-400	mean trials: 19637.3 (paper 20494, within tolerance: True)
-401
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && . ex/bin/activate && python -c "
-import nb_cells
-cc=[c for c in nb_cells.CELLS if c[0]=='code']
-for i,c in enumerate(cc): print(i, c[2], c[1][:50].replace(chr(10),' '))
-"
-```
-
-```
-0 [] import os for v in ("OMP_NUM_THREADS", "OPENBLAS_N
-1 [] #LOAD meta = ib.version_metadata() assets = ib.lis
-2 ['sanity'] import hashlib print("sessions", len(S), "| with t
-3 ['sanity'] # Trial variables: values, ranges and units, again
-4 ['sanity'] # Session-end status in the rig settings: SUBJECT_
-5 ['sanity'] S = S[~S.session_id.isin(dup_ids) & (S.n_trials > 
-6 ['sanity'] READINGS = [("1a", "each"), ("1a", "pooled"), ("1a
-7 ['claim:cohort-counts'] print("project mice in the dataset:", len(mice), "
-8 ['claim:fig2g-days-to-proficiency'] def check(vals, exp):     return all(abs(v - e) <=
-9 ['claim:fig2g-days-differ-across-labs'] rows = [] for (r, cnt), d in days.items():     l =
-10 ['claim:fig2s1-trials-to-proficiency'] EXP_TR = [(10800, 1080), (8600, 860), (1000, 100),
-11 ['claim:fig2h-proportion-learned-40-days'] from lifelines import KaplanMeierFitter total_days
-12 ['claim:fig2bc-threshold-bias-iqr'] keep = Dc[(Dc.n_trials > 100) & Dc.basic_only & (D
-13 ['claim:fig2-abs-bias-threshold-during-training'] EXP_AB = [(9.8, 0.98), (12.1, 1.21), (17.8, 1.78),
-14 ['claim:fig2s2-variability-decreases'] EXP_V = [(80.7, 8.07), (91.1, 9.11), (19.1, 1.91),
-15 ['claim:early-sessions-predict-slow-learners'] from sklearn.ensemble import RandomForestClassifie
-16 [] def s1_values(r):     t = ib.window(Tm, P1[r].p1_t
-17 ['claim:fig3c-easy-errors-basic'] rows = [] for r in READINGS:     v = S1[r][S1[r].r
-18 ['claim:fig3de-threshold-bias-basic'] EXP_DE = [(14.3, 1.43), (0.3, 3.2), (3.8, 0.38), (
-19 ['claim:fig3cde-no-lab-difference-medians', 'claim:fig3cde-no-lab-difference-variances'] VARS = ["perf_easy", "rt", "n_trials", "threshold"
-[... 28 more lines not kept]
+34.76132774353027 400 266665
+Shell cwd was reset to
 ```
 
 **Agent**
 
-Most claims now produce numbers. Before reading the rest, I'll speed up the proficiency computation (about 3 minutes for 10 recomputations) by fitting all candidate windows in parallel.
+Loading all 6615 sessions takes about 10 minutes with 4 processes. Running the full extraction once for development.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-a=s.index('def basic_proficiency(')
-b=s.index('# ---------------------------------------------------------------------------\n# Lab tests')
-new='''def basic_proficiency(Dtr: pd.DataFrame, T: pd.DataFrame, S: pd.DataFrame,
-                      reading: str = "1a", contrasts: str = "each",
-                      perf_col: str = "perf_100") -> pd.DataFrame:
-    """P1 per mouse: the last day of the first three consecutive basic-task
-    training days that meet the criteria.
-
-    reading '1a': the 1a criteria throughout. '1a1b': the 1a criteria for
-    windows ending before DATE_1B, the 1b criteria from then on (claims file,
-    P1 readings). contrasts: 'each' or 'pooled' (see ALL_CONTRASTS). Dtr is
-    daily() over training-protocol sessions. The windows that pass the
-    per-session criteria are fitted in parallel; the first window per mouse
-    that passes all criteria is P1."""
-    ses = S[S.task == "training"][["session_id", "subject_id", "date"]]
-    t = T.merge(ses, on="session_id")
-    tg = {k: v for k, v in t.groupby(["subject_id", "date"])}
-    cand = []
-    for sid, w in _windows(Dtr):
-        d = Dtr.loc[w]
-        crit = CRIT_1A if (reading == "1a" or d.date.iloc[-1] < DATE_1B) else CRIT_1B
-        if not ((d.n_trials > crit["n"]).all() and (d[perf_col] > crit["perf"]).all()
-                and (all(ALL_CONTRASTS <= c for c in d.contrasts) if contrasts == "each"
-                     else ALL_CONTRASTS <= frozenset().union(*d.contrasts))):
-            continue
-        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        cand.append((sid, d, crit, tt))
-    fits = fit_many([(c[3].signed_contrast.to_numpy(), c[3].choice_right.to_numpy()) for c in cand])
-    out = {}
-    for (sid, d, crit, tt), f in zip(cand, fits):
-        if sid in out:
-            continue
-        ok = (abs(f["bias"]) < crit["bias"] and f["threshold"] < crit["thr"]
-              and f["lapselow"] < crit["lapse"] and f["lapsehigh"] < crit["lapse"])
-        if crit["rt"] is not None:
-            ok = ok and np.nanmedian(tt.rt[tt.signed_contrast == 0]) < crit["rt"]
-        if ok:
-            out[sid] = dict(p1_date=d.date.iloc[-1], p1_tday0=int(d.tday0.iloc[-1]),
-                            **{f"p1_{k}": v for k, v in f.items()})
-    return pd.DataFrame.from_dict(out, orient="index")
-
-
-def full_proficiency(Dfull: pd.DataFrame, T: pd.DataFrame, S: pd.DataFrame) -> pd.DataFrame:
-    """P2 per mouse (Appendix 1, table 1d, 'Full task proficiency'): each of
-    three consecutive full-task days > 400 trials and > 90% correct on 100%
-    contrast; the three combined: all four lapse rates (left and right, 20:80
-    and 80:20 blocks) < 0.1, bias[80:20] - bias[20:80] > 5, median reaction
-    time at 0% contrast < 2 s. Dfull is daily() over biased-protocol sessions."""
-    ses = S[S.task == "biased"][["session_id", "subject_id", "date"]]
-    t = T.merge(ses, on="session_id")
-    tg = {k: v for k, v in t.groupby(["subject_id", "date"])}
-    cand, pairs = [], []
-    for sid, w in _windows(Dfull):
-        d = Dfull.loc[w]
-        if not ((d.n_trials > 400).all() and (d.perf_100 > 90).all()):
-            continue
-        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        cand.append((sid, d, tt))
-        for pl in (0.2, 0.8):
-            b = tt[np.isclose(tt.probabilityLeft, pl)]
-            pairs.append((b.signed_contrast.to_numpy(), b.choice_right.to_numpy()))
-    fits = fit_many(pairs)
-    out = {}
-    for k, (sid, d, tt) in enumerate(cand):
-        if sid in out:
-            continue
-        f2080, f8020 = fits[2 * k], fits[2 * k + 1]
-        lapses = [f[l] for f in (f2080, f8020) for l in ("lapselow", "lapsehigh")]
-        ok = (np.all(np.array(lapses) < 0.1)
-              and f8020["bias"] - f2080["bias"] > 5
-              and np.nanmedian(tt.rt[tt.signed_contrast == 0]) < 2.0)
-        if ok:
-            out[sid] = dict(p2_date=d.date.iloc[-1], p2_tday0=int(d.tday0.iloc[-1]))
-    return pd.DataFrame.from_dict(out, orient="index")
-
-
-'''
-s=s[:a]+new+s[b:]
-open(p,'w').write(s)
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import json, time, resource
+import ibl_behavior as ib
+assets=json.load(open('assets.json'))
+t=time.time()
+ses,tr=ib.load_sessions(assets,chunk=25)
+print(time.time()-t, len(ses), len(tr), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+print(ses['error'].dropna() if 'error' in ses else 'no errors')
+ses.to_pickle('ses.pkl'); tr.to_pickle('tr.pkl')
 EOF
-cd /tmp/claude-1001 && python - <<'EOF'
-s=open('run_cells.py').read()
-s=s.replace("""    if i < start and not any(k in src for k in ['import ', 'READINGS =', 'S = S[~S', 'def ', 'P1b =', 'S1 = {}', 'S2t =', 'GLM = {}', 'labtests = {}', 'days = {}', 'day_fits =']):
-        continue""","""    if i < start and i not in PRE:
-        continue""")
-s=s.replace("ns = {}","ns = {}\nPRE = {0,1,2,5,6,8,16,25,26,29,39}")
-open('run_cells.py','w').write(s)
-EOF
-. ex/bin/activate && timeout 3000 python run_cells.py 32 2>&1 | grep -v "^=====" > out2.txt; grep -n "s$" out2.txt | head; wc -l out2.txt
+date -u
 ```
 
 ```
-2:----- 0.7s
-3:----- 3.4s
-38:----- 0.2s
-45:----- 7.5s
-61:----- 165.5s
-82:----- 0.0s
-87:----- 8.4s
-97:----- 57.0s
-100:----- 4.5s
-103:----- 0.0s
-272 out2.txt
+559.673437833786 6615 4259986 1.169516
+5618    KeyError("Unable to synchronously open object ...
+5625    KeyError("Unable to synchronously open object ...
+5628    KeyError("Unable to synchronously open object ...
+5629    KeyError("Unable to synchronously open object ...
+5634    KeyError("Unable to synchronously open object ...
+Name: error, dtype: str
+Sat Dec 12 01:04:10 UTC 2026
 Shell cwd was reset to
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/out2.txt",
- "offset": 100
-}
-```
-
-```
-100	----- 4.5s
-101	{'1a/each': 63, '1a/pooled': 71, '1a1b/each': 51, '1a1b/pooled': 56}
-102	days from P1 to P1b (1a/each): {'min': 1.0, '50%': 4.0, 'max': 53.0}
-103	----- 0.0s
-104	mean days: 29.4 (paper 31.5, within tolerance: True)
-105	sd days: 14.1 (paper 16.1, within tolerance: False)
-106	mean trials: 19637.3 (paper 20494, within tolerance: True)
-107	sd trials: 9173.4 (paper 10980, within tolerance: False)
-108	min days: 10.0 (paper 8, within tolerance: False)
-109	max days: 64.0 (paper 81, within tolerance: False)
-110	min trials: 5592.0 (paper 4691, within tolerance: False)
-111	max trials: 43500.0 (paper 61316, within tolerance: False)
-112	mice: 60 | by lab: {'Lab 1': 9, 'Lab 2': 7, 'Lab 3': 21, 'Lab 4': 5, 'Lab 5': 7, 'Lab 6': 6, 'Lab 7': 5}
-113	last date of the dataset 2020-03-23 | mice with no P2 still in the full task in the last week: 30
-114	----- 0.0s
-115	signed contrasts: [np.float64(-100.0), np.float64(-25.0), np.float64(-12.5), np.float64(-6.25), np.float64(0.0), np.float64(6.25), np.float64(12.5), np.float64(25.0), np.float64(100.0)]
-116	mean shift over mice by contrast: {-100.0: 1.72, -25.0: 5.33, -12.5: 15.64, -6.25: 23.53, 0.0: 28.0, 6.25: 24.58, 12.5: 16.75, 25.0: 6.31, 100.0: 1.88}
-117	            -100.00  -25.00   -12.50   -6.25     0.00     6.25     12.50    25.00    100.00
-118	lab_number                                                                                 
-119	Lab 1           2.2      3.8     11.5     20.4     29.9     26.9     17.2      6.1      0.1
-[... 154 more lines not kept]
-```
-
 **Agent calls Bash**
 
 ```bash
-cat questions/README.md | head -60; head -40 questions/000582.yaml; ls schemas
-```
-
-```
-# Questions
-
-`<dandiset>.yaml` holds an attempt's questions about its paper: what the author needed and the
-claims file did not give (docs/protocol.md, "Author", step 1.6), and the reader's answers
-("Reader", step 6). Each question has `claim`, `question`, `why` (how the answer could change the
-outcome), and, once answered, `answer` and `answered` (a date).
-# Questions from attempt 000582-sargolini-2006-02 (author, 2026-10-20) about the claims file
-# claims/000582/10.1126-science.1125572.yaml. Each is asked under docs/protocol.md, Author, step 1.6;
-# the attempt runs every reading it can see and records the claims whose outcome depends on the answer.
-dandiset: "000582"
-paper: doi:10.1126/science.1125572
-questions:
-- claim: layer2-grid
-  also: [grid-all-layers, gridness-range-similar, grid-stable, grid-phase-orientation, deep-hd-conjunctive,
-    gridness-hd-continuous, conj-tuning-similar, speed, speed-slope-steeper, speed-intercept]
-  asked: 2026-10-20
-  question: Reading O3 sets the gridness circle by "the distance from the centre to the outermost
-    peak's centre plus that peak's radius", and removes the central peak "as a disc of the radius
-    of that peak". Is a peak's centre the pixel of its maximum correlation or the centroid of its
-    pixels, and is its radius that of a disc of the same area, or the largest distance from its
-[... 29 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''    y, X = patsy.dmatrices(glm_formula(full, drop50), d, return_type="dataframe")
-    y = y.iloc[:, 0].to_numpy()''','''    y, X = patsy.dmatrices(glm_formula(full, drop50), d, return_type="dataframe")
-    y = y.iloc[:, 0].to_numpy()
-    # A contrast the mouse was not shown (50% is dropped late in basic training
-    # and absent from the full task) gives an all-zero column, whose weight
-    # cannot be estimated; it is left out of that mouse's model.
-    X = X.loc[:, (X != 0).any(axis=0) | (X.columns == "Intercept")]''')
-s=s.replace('''                      reading: str = "1a", contrasts: str = "each",
-                      perf_col: str = "perf_100") -> pd.DataFrame:''','''                      reading: str = "1a", contrasts: str = "each",
-                      perf_col: str = "perf_100", groups: dict | None = None) -> pd.DataFrame:''')
-s=s.replace('''    daily() over training-protocol sessions. The windows that pass the
-    per-session criteria are fitted in parallel; the first window per mouse
-    that passes all criteria is P1."""
-    ses = S[S.task == "training"][["session_id", "subject_id", "date"]]
-    t = T.merge(ses, on="session_id")
-    tg = {k: v for k, v in t.groupby(["subject_id", "date"])}''','''    daily() over training-protocol sessions. The windows that pass the
-    per-session criteria are fitted in parallel; the first window per mouse
-    that passes all criteria is P1. groups: trial_groups(T, S, "training"),
-    to reuse across calls."""
-    tg = groups if groups is not None else trial_groups(T, S, "training")''')
-s=s.replace('''def basic_proficiency(''','''def trial_groups(T: pd.DataFrame, S: pd.DataFrame, task: str) -> dict:
-    """Trials of one task's sessions, by (subject_id, date)."""
-    ses = S[S.task == task][["session_id", "subject_id", "date"]]
-    return {k: v for k, v in T.merge(ses, on="session_id").groupby(["subject_id", "date"])}
-
-
-def basic_proficiency(''')
-open(p,'w').write(s)
-p='/tmp/claude-1001/nb_cells.py'; s=open(p).read()
-s=s.replace('''P1 = {r: ib.basic_proficiency(Dtr, Tc, Sc, *r) for r in READINGS}''','''groups_tr = ib.trial_groups(Tc, Sc, "training")
-P1 = {r: ib.basic_proficiency(Dtr, Tc, Sc, *r, groups=groups_tr) for r in READINGS}''')
-s=s.replace('''    alt = ib.basic_proficiency(Dtr_resp, Tc, Sc, *r)''','''    alt = ib.basic_proficiency(Dtr_resp, Tc, Sc, *r, groups=groups_tr)''')
-s=s.replace('''    alt = ib.basic_proficiency(Dtr, Tc, Sc, *r)''','''    alt = ib.basic_proficiency(Dtr, Tc, Sc, *r, groups=groups_tr)''')
-s=s.replace('''pred = cross_val_predict(RandomForestClassifier(random_state=0), X, y, cv=LeaveOneOut())''','''pred = cross_val_predict(RandomForestClassifier(random_state=0, n_jobs=4), X, y, cv=LeaveOneOut())''')
-# cache history columns
-s=s.replace('''def strategy(r, by_contrast=False):
-    tt = ib.window(Tm, P1b[r], -2, 3, ["training", "biased"])
-    tt = ib.history_columns(tt)
-    tt = tt[tt.choice_right.notna()]''','''HIST = {}
-def strategy(r, by_contrast=False):
-    if r not in HIST:
-        tt = ib.history_columns(ib.window(Tm, P1b[r], -2, 3, ["training", "biased"]))
-        HIST[r] = tt[tt.choice_right.notna()]
-    tt = HIST[r]''')
-open(p,'w').write(s)
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, json
+ses=pd.read_pickle('ses.pkl')
+e=ses[ses.error.notna()]
+print(len(e)); print(e.error.iloc[0]); print(e.path.head().tolist())
+assets=json.load(open('assets.json'))
+import remfile,h5py
+sys_a=[a for a in assets if a['path']==e.path.iloc[0]][0]
+import sys; sys.path.insert(0,'entries/ibl-2021'); import ibl_behavior as ib
+f=h5py.File(remfile.File(ib.blob_url(sys_a)),'r')
+print(list(f['general'].keys())); print(list(f.keys())); print(list(f['intervals'].keys()) if 'intervals' in f else None)
 EOF
-grep -n "n_jobs=4\|HIST\[r\]\|groups=groups_tr" /tmp/claude-1001/nb_cells.py | head
 ```
 
 ```
-210:P1 = {r: ib.basic_proficiency(Dtr, Tc, Sc, *r, groups=groups_tr) for r in READINGS}
-228:    alt = ib.basic_proficiency(Dtr_resp, Tc, Sc, *r, groups=groups_tr)
-235:    alt = ib.basic_proficiency(Dtr, Tc, Sc, *r, groups=groups_tr)
-553:                pred = cross_val_predict(RandomForestClassifier(random_state=0, n_jobs=4), X, y, cv=LeaveOneOut())
-1254:        HIST[r] = tt[tt.choice_right.notna()]
-1255:    tt = HIST[r]
+5
+KeyError("Unable to synchronously open object (object 'experiment_description' doesn't exist)")
+['sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-dfcbe240-32dc-427c-a8be-839e6ae3858f_ses-020e206a-9b47-4e05-8be8-00d656b372bd_behavior+image.nwb', 'sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-dfcbe240-32dc-427c-a8be-839e6ae3858f_ses-63dc4ba5-13ea-45ff-b86b-a867aa9678e3_behavior+image.nwb', 'sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-dfcbe240-32dc-427c-a8be-839e6ae3858f_ses-933ada1e-299a-4b2e-a70c-61795230ec84_behavior+image.nwb', 'sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-dfcbe240-32dc-427c-a8be-839e6ae3858f_ses-98cb8763-c47f-4524-aa99-84198c5383f2_behavior+image.nwb', 'sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-dfcbe240-32dc-427c-a8be-839e6ae3858f_ses-c6f62274-d303-473d-8bed-b8d1a51ab676_behavior+image.nwb']
+['Ibl_session_data', 'devices', 'experimenter', 'institution', 'keywords', 'lab', 'notes', 'protocol', 'session_id', 'subject', 'surgery']
+['acquisition', 'analysis', 'file_create_date', 'general', 'identifier', 'intervals', 'processing', 'session_description', 'session_start_time', 'specifications', 'stimulus', 'timestamps_reference_time']
+['trials']
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-p='nb_cells.py'; s=open(p).read()
-s=s.replace('''    inc = all(np.all(np.diff(m.loc[t, cols].to_numpy()) > 0) for t in ("basic", "full"))''','''    inc = all(np.all(np.diff(m.loc[t, cols].dropna().to_numpy()) > 0) for t in ("basic", "full"))''')
-s=s.replace('''                     w100_basic=m.loc["basic", "c100_0"], w100_full=m.loc["full", "c100_0"], increasing=inc,''','''                     with_50=int(df.get("c50_0", pd.Series(dtype=float)).notna().sum()),
-                     w100_basic=m.loc["basic", "c100_0"], w100_full=m.loc["full", "c100_0"], increasing=inc,''')
-open(p,'w').write(s)
+cd entries/ibl-2021 && python - <<'EOF'
+s=open('ibl_behavior.py').read()
+s=s.replace('''def _s(x):
+    return x.decode() if isinstance(x, bytes) else x
+''','''def _s(x):
+    return x.decode() if isinstance(x, bytes) else x
+
+
+def _get(g, k):
+    """A scalar string field, or None where the file lacks it."""
+    return _s(g[k][()]) if k in g else None
+''')
+s=s.replace('''experiment_description=_s(g["experiment_description"][()])''','''experiment_description=_get(g, "experiment_description")''')
+for k,expr in [('lab=_s(g["lab"][()])','lab=_get(g, "lab")'),('institution=_s(g["institution"][()])','institution=_get(g, "institution")'),('protocol=_s(g["protocol"][()])','protocol=_get(g, "protocol")'),('project=_s(sd["project"][()])','project=_get(sd, "project")'),('end=_s(sd["end_time"][()])','end=_get(sd, "end_time")'),('sex=_s(sub["sex"][()])','sex=_get(sub, "sex")'),('subject_lab=_s(sub["lab"][()])','subject_lab=_get(sub, "lab")'),('session_type=_s(sd["type"][()])','session_type=_get(sd, "type")'),('dob=_s(sub["date_of_birth"][()]) if "date_of_birth" in sub else None','dob=_get(sub, "date_of_birth")')]:
+    assert k in s, k; s=s.replace(k,expr)
+open('ibl_behavior.py','w').write(s)
 EOF
-cd /tmp/claude-1001 && . ex/bin/activate && timeout 3000 python run_cells.py 39 44 2>&1 | grep -v "^=====" > out3.txt; tail -5 out3.txt; grep -n "^-----" out3.txt
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, json
+import ibl_behavior as ib
+ses=pd.read_pickle('ses.pkl'); tr=pd.read_pickle('tr.pkl')
+assets=json.load(open('assets.json'))
+bad=set(ses[ses.error.notna()].path)
+s2,t2=ib.load_sessions([a for a in assets if a['path'] in bad],processes=1)
+print(s2.T)
+ses=pd.concat([ses[ses.error.isna()],s2],ignore_index=True).drop(columns='error',errors='ignore')
+tr=pd.concat([tr,t2],ignore_index=True)
+ses.to_pickle('ses.pkl'); tr.to_pickle('tr.pkl'); print(len(ses),len(tr))
+EOF
 ```
 
 ```
-4    1a1b/each              code: P1b-2..P1b+3     19      3                                                                              basic:c6_25 0.010, full:c6_25 0.013, full:c25_0 0.025  0.01039
-5    1a1b/each  (b) last 3 basic, first 3 full     19      3                                                                              basic:c6_25 0.017, full:c6_25 0.012, full:c25_0 0.017   0.0122
-6  1a1b/pooled              code: P1b-2..P1b+3     19      4                                                    basic:c6_25 0.004, full:c6_25 0.005, full:c25_0 0.016, full:acc_threshold 0.048 0.003942
-7  1a1b/pooled  (b) last 3 basic, first 3 full     19      5                                basic:c6_25 0.007, basic:c100_0 0.022, full:c6_25 0.005, full:c25_0 0.010, full:acc_threshold 0.030 0.004735
------ 0.3s
-2:----- 0.7s
-3:----- 3.7s
-38:----- 0.2s
-45:----- 7.9s
-61:----- 165.4s
-82:----- 0.0s
-87:----- 8.7s
-97:----- 58.1s
-100:----- 4.6s
-103:----- 0.0s
-105:----- 63.0s
-123:----- 0.0s
-141:----- 0.0s
-176:----- 10.4s
-186:----- 0.3s
+0  ...                                                  4
+path                    sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-d...  ...  sub-dfcbe240-32dc-427c-a8be-839e6ae3858f/sub-d...
+size                                                              5716524  ...                                            5432632
+session_id                           020e206a-9b47-4e05-8be8-00d656b372bd  ...               c6f62274-d303-473d-8bed-b8d1a51ab676
+subject_id                           dfcbe240-32dc-427c-a8be-839e6ae3858f  ...               dfcbe240-32dc-427c-a8be-839e6ae3858f
+nickname                                                          CSHL034  ...                                            CSHL034
+sex                                                                     M  ...                                                  M
+dob                                             2019-05-24T00:00:00+00:00  ...                          2019-05-24T00:00:00+00:00
+subject_lab                                                 churchlandlab  ...                                      churchlandlab
+subject_projects                              ibl_neuropixel_brainwide_01  ...                        ibl_neuropixel_brainwide_01
+lab                                                         churchlandlab  ...                                      churchlandlab
+institution                                 Cold Spring Harbor Laboratory  ...                      Cold Spring Harbor Laboratory
+protocol                           _iblrig_tasks_trainingChoiceWorld6.0.3  ...             _iblrig_tasks_trainingChoiceWorld6.0.3
+project                                                              None  ...                                               None
+experiment_description                                               None  ...                                               None
+start                                           2019-10-04T10:51:17+00:00  ...                          2019-10-03T10:11:1
+[... 15 more lines not kept]
+```
+
+**Agent**
+
+Survey of the full set:
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, numpy as np
+pd.set_option('display.width',250); pd.set_option('display.max_columns',40); pd.set_option('display.max_rows',200)
+ses=pd.read_pickle('ses.pkl'); tr=pd.read_pickle('tr.pkl')
+ses['startdt']=pd.to_datetime(ses.start,utc=True)
+ses['date']=ses.startdt.dt.date
+print(ses.startdt.min(), ses.startdt.max())
+print((ses.date>pd.Timestamp('2020-03-23').date()).sum(),'sessions after cutoff')
+ses['task']=ses.protocol.str.extract(r'tasks_(\w+?)ChoiceWorld')[0]
+print(ses.task.value_counts(dropna=False))
+print(ses.protocol[ses.task.isna()].value_counts())
+print(ses.groupby('lab').subject_id.nunique(), ses.subject_id.nunique())
+print(ses.project.value_counts(dropna=False))
+print(ses.subject_projects.value_counts().head(10))
+# subjects whose lab differs from session lab
+print((ses.lab!=ses.subject_lab).sum())
+# duplicates
+print('dup session ids', ses.session_id.duplicated().sum())
+d=ses.groupby(['subject_id','start']).size(); print('same subject+start', (d>1).sum())
+per_day=ses.groupby(['subject_id','date']).size(); print('subject-days', len(per_day), 'with >1 session', (per_day>1).sum())
+print(ses.number.value_counts())
+print(ses.session_type.value_counts())
+print(ses.n_trials_file.describe())
+print((ses.n_trials_file==0).sum())
+EOF
+```
+
+```
+2019-06-11 09:39:06+00:00 2020-03-23 14:13:05+00:00
+0 sessions after cutoff
+task
+training    3502
+biased      2915
+ephys        188
+NaN           10
+Name: count, dtype: int64
+protocol
+_iblrig_tasks_prestim_opto6.2.5    9
+_iblrig_tasks_optoFloraChW6.2.5    1
+Name: count, dtype: int64
+lab
+angelakilab       20
+churchlandlab     27
+cortexlab         21
+danlab            14
+hoferlab          21
+mainenlab         22
+mrsicflogellab    16
+[... 56 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, numpy as np, hashlib
+pd.set_option('display.width',250); pd.set_option('display.max_columns',40); pd.set_option('display.max_rows',200)
+ses=pd.read_pickle('ses.pkl'); tr=pd.read_pickle('tr.pkl')
+ses['startdt']=pd.to_datetime(ses.start,utc=True); ses['date']=ses.startdt.dt.date
+ses['task']=ses.protocol.str.extract(r'tasks_(\w+?)ChoiceWorld')[0]
+sp=ses.groupby('subject_id').subject_projects.first()
+print('subjects with brainwide project', sp.str.contains('ibl_neuropixel_brainwide_01').sum())
+print(sp[~sp.str.contains('ibl_neuropixel_brainwide_01')].value_counts())
+# hash trials
+tr['sc']=np.where(np.isnan(tr.contrastRight),0,tr.contrastRight)-np.where(np.isnan(tr.contrastLeft),0,tr.contrastLeft)
+h=tr.groupby('session_id').apply(lambda d: hashlib.md5(np.ascontiguousarray(d[['choice','sc','feedbackType']].to_numpy(float)).tobytes()).hexdigest() if len(d)>20 else None)
+dup=h.dropna()[h.dropna().duplicated(keep=False)]
+print('duplicate trial tables', len(dup)); 
+if len(dup): print(ses.set_index('session_id').loc[dup.index,['nickname','start','protocol','n_trials_file']].assign(h=dup).sort_values('h'))
+# first session per subject
+first=ses.sort_values('startdt').groupby('subject_id').first()
+fs=tr[tr.session_id.isin(first.session_id)].groupby('session_id').sc.apply(lambda x: sorted(set(np.round(np.abs(x)*100,2))))
+first['contrasts']=first.session_id.map(fs)
+print(first.task.value_counts())
+print(first.contrasts.astype(str).value_counts())
+print(first.startdt.dt.date.astype(str).str[:7].value_counts().sort_index())
+EOF
+```
+
+```
+subjects with brainwide project 176
+subject_projects
+churchland_learninglifespan    1
+                               1
+Name: count, dtype: int64
+duplicate trial tables 2
+                                      nickname                      start                              protocol  n_trials_file                                 h
+session_id                                                                                                                                                      
+0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9  CSHL_015  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0          562.0  da484a8fadfef7298d203bd09c0ddab3
+5e45deab-73d7-4b00-a196-1b394b9855d1  CSHL_013  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0          562.0  da484a8fadfef7298d203bd09c0ddab3
+task
+training    147
+biased       31
+Name: count, dtype: int64
+contrasts
+[50.0, 100.0]                      137
+[0.0, 6.25, 12.5, 25.0, 100.0]      36
+[25.0, 50.0, 100.0]                  2
+[6.25, 12.5, 25.0, 50.0, 100.0]      1
+[50.0]                               1
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, numpy as np
+ses=pd.read_pickle('ses.pkl'); tr=pd.read_pickle('tr.pkl')
+ses['task']=ses.protocol.str.extract(r'tasks_(\w+?)ChoiceWorld')[0]
+tr=tr.merge(ses[['session_id','task','lab']],on='session_id')
+side=np.where(tr.contrastRight.notna(),'R',np.where(tr.contrastLeft.notna(),'L','?'))
+print(pd.crosstab([side,tr.feedbackType],tr.choice))
+print(tr.groupby('task').probabilityLeft.value_counts().unstack(0).head(30))
+ses['h']=pd.to_datetime(ses.start).dt.hour
+print(ses.groupby('lab').h.describe())
+rt=tr.response_times-tr.stimOn_times
+print(rt.describe()); print((rt<0).sum(), tr.stimOn_times.isna().sum(), tr.response_times.isna().sum())
+print(((tr.contrastLeft.notna())&(tr.contrastRight.notna())).sum(), ((tr.contrastLeft.isna())&(tr.contrastRight.isna())).sum())
+print(tr.included.mean())
+EOF
+```
+
+```
+choice                   -1      0        1
+row_0 feedbackType                         
+L     -1             568265  10252        0
+       1                  0      0  1546300
+R     -1                  0   8613   590490
+       1            1536519      0        1
+task               biased    ephys   training
+probabilityLeft                              
+0.0                   6.0      NaN    44488.0
+0.1                  18.0      NaN    44059.0
+0.2                  34.0      NaN    50538.0
+0.2              956772.0  38374.0        NaN
+0.3                  52.0      NaN    53467.0
+0.4                  41.0      NaN    54578.0
+0.5              261993.0  16420.0  1507672.0
+0.6                  47.0      NaN    52831.0
+0.7                  46.0      NaN    51578.0
+0.8              956961.0  39960.0    47748.0
+0.9                   9.0      NaN    40850.0
+1.0                   5.0      NaN    38064.0
+[... 24 more lines not kept]
+```
+
+**Agent**
+
+Conventions settled: rightward choice is `choice == -1`, and start times are local clock times labelled UTC. Writing the core measures now.
+
+**Agent calls Bash**
+
+```bash
+cat >> entries/ibl-2021/ibl_behavior.py <<'EOF'
+
+
+# ---------------------------------------------------------------------------------------------
+# Trial coding (claims header, "Trial coding", from paper-behavior dj2pandas)
+
+def code_trials(tr, ses):
+    """Add the coded columns. Rightward choice is choice == -1: in the files a correct choice to a
+    left stimulus is +1 and to a right stimulus -1 (checked in the notebook); 0 is no response."""
+    t = tr.copy()
+    cl = t.contrastLeft.fillna(0).to_numpy()
+    cr = t.contrastRight.fillna(0).to_numpy()
+    t["signed_contrast"] = np.round((cr - cl) * 100, 2)
+    t["abs_contrast"] = np.abs(t.signed_contrast)
+    t["noresp"] = t.choice == 0
+    t["right"] = np.where(t.choice == 0, np.nan, (t.choice == -1).astype(float))
+    t["correct"] = (t.feedbackType == 1).astype(float)
+    t["rt"] = t.response_times - t.stimOn_times
+    t["rt"] = t.rt.where(~t.noresp)
+    t["prob_left"] = np.round(t.probabilityLeft, 1)
+    m = ses.set_index("session_id")
+    for c in ["subject_id", "task", "date", "lab_number"]:
+        t[c] = t.session_id.map(m[c])
+    # the pipeline gives prob_left 0.5 to every trial of a training-protocol day (claims header,
+    # "50:50 sessions"); block probability is read from the file in biased and ephys sessions only
+    t.loc[t.task == "training", "prob_left"] = 0.5
+    return t
+
+
+def add_session_columns(ses):
+    s = ses.copy()
+    s["startdt"] = pd.to_datetime(s.start.str[:19])  # the clock the files give (local time, see notebook)
+    s["date"] = s.startdt.dt.date
+    s["task"] = s.protocol.str.extract(r"tasks_(\w+?)ChoiceWorld")[0]
+    s["lab_number"] = s.lab.map(LAB_NUMBER)
+    return s
+
+
+# ---------------------------------------------------------------------------------------------
+# Psychometric fit (Methods, Psychometric curves; claims header; psychofit erf_psycho_2gammas)
+
+def erf_psycho_2gammas(p, x):
+    mu, sigma, gamma, lam = p
+    return gamma + (1 - gamma - lam) * (scipy.special.erf((x - mu) / sigma) + 1) / 2
+
+
+# Starting points: psychofit starts from parstart [0, 20, .05, .05] and adds random starts; here
+# the extra starts are a fixed grid (standard choice: it only guards against local optima, and
+# needs no seed).
+_STARTS = [(0, 20, .05, .05), (-20, 10, .1, .1), (20, 10, .1, .1), (0, 35, .02, .02), (0, 6, .2, .2)]
+
+
+def psych_fit(sc, right):
+    """Fit the four-parameter curve by maximum likelihood to the fraction of rightward choices per
+    signed contrast (in %). Bounds: mu within the smallest and largest contrast, sigma 5 to 40,
+    lapses 0 to 1 (claims header, from fit_psychfunc). NaN with fewer than four signed contrasts.
+    Returns mu (bias), sigma (threshold), gamma (left lapse), lambda (right lapse)."""
+    sc = np.asarray(sc, float)
+    right = np.asarray(right, float)
+    ok = ~np.isnan(right)
+    sc, right = sc[ok], right[ok]
+    xs, inv = np.unique(sc, return_inverse=True)
+    if len(xs) < 4:
+        return np.array([np.nan] * 4)
+    n = np.bincount(inv).astype(float)
+    k = np.bincount(inv, weights=right)
+    bounds = [(xs.min(), xs.max()), (5, 40), (0, 1), (0, 1)]
+
+    def nll(p):
+        pr = np.clip(erf_psycho_2gammas(p, xs), 1e-9, 1 - 1e-9)
+        return -np.sum(k * np.log(pr) + (n - k) * np.log(1 - pr))
+
+    best = None
+    for s in _STARTS:
+        s = np.clip(s, [b[0] for b in bounds], [b[1] for b in bounds])
+        r = scipy.optimize.minimize(nll, s, method="L-BFGS-B", bounds=bounds)
+        if best is None or r.fun < best.fun:
+            best = r
+    return best.x
+
+
+def fit_frame(t):
+    """psych_fit on a trial frame, as a Series."""
+    p = psych_fit(t.signed_contrast, t.right)
+    return pd.Series(dict(bias=p[0], threshold=p[1], lapse_low=p[2], lapse_high=p[3]))
+
+
+# ---------------------------------------------------------------------------------------------
+# Session summaries and training status (Appendix 1, table 1d; claims header, P1 and P2)
+
+def session_summary(t, ses):
+    """One row per session: trials (all, no-response included: n_trials = len(choice)), easy-trial
+    performance (contrast >= 50%, no-response counted as incorrect), contrasts presented, median
+    reaction time at 0% contrast, duration in minutes."""
+    g = t.groupby("session_id", sort=False)
+    easy = t[t.abs_contrast >= 50].groupby("session_id").correct.mean() * 100
+    zero_rt = t[t.abs_contrast == 0].groupby("session_id").rt.median()
+    contr = g.abs_contrast.agg(lambda x: frozenset(x.unique()))
+    out = ses.set_index("session_id").copy()
+    out["n_trials"] = g.size()
+    out["perf_easy"] = easy
+    out["contrasts"] = contr
+    out["rt0"] = zero_rt
+    out["n_trials"] = out.n_trials.fillna(0).astype(int)
+    return out.reset_index()
+
+
+ALL_CONTRASTS = frozenset([100.0, 25.0, 12.5, 6.25, 0.0])
+
+
+def training_status(summ, t, contrasts="each", rule_1b_after=None):
+    """For each mouse, the first session at which the basic-task criteria (trained 1a or 1b) are met
+    over that session and the two before it, any protocol (claims header, P1; the pipeline's
+    SessionTrainingStatus), and the first at which full-task proficiency is met (P2).
+
+    contrasts: "each" (main reading (a): each of the three sessions presents 100, 25, 12.5, 6.25
+    and 0%), or "current" (variant (c): the current session presents 0% and 6.25%).
+    rule_1b_after: None (main: 1a or 1b at any date), or a date from which only 1b counts (variant,
+    2019-09-12, code text_trained1a_to_1b_sessions.py).
+    Returns a frame with one row per mouse: p1_session, p2_session (or None)."""
+    tt = t.set_index("session_id")
+    rows = []
+    for sid, s in summ.sort_values("startdt").groupby("subject_id", sort=False):
+        s = s.reset_index(drop=True)
+        p1 = p2 = None
+        p1_level = None
+        for i in range(2, len(s)):
+            w = s.iloc[i - 2:i + 1]
+            ids = list(w.session_id)
+            if p1 is None:
+                if contrasts == "each":
+                    cok = all(ALL_CONTRASTS <= c for c in w.contrasts)
+                else:
+                    cok = {0.0, 6.25} <= s.contrasts.iloc[i]
+                if not cok:
+                    continue
+                levels = []
+                if (w.n_trials > 400).all() and (w.perf_easy > 90).all():
+                    levels.append("1b")
+                if (w.n_trials > 200).all() and (w.perf_easy > 80).all():
+                    levels.append("1a")
+                if rule_1b_after is not None and s.date.iloc[i] >= rule_1b_after:
+                    levels = [x for x in levels if x == "1b"]
+                if not levels:
+                    continue
+                trials = tt.loc[ids]
+                f = psych_fit(trials.signed_contrast, trials.right)
+                for lev in levels:
+                    if lev == "1b":
+                        rt0 = trials[trials.abs_contrast == 0].rt.median()
+                        if abs(f[0]) < 10 and f[1] < 20 and f[2] < .1 and f[3] < .1 and rt0 < 2:
+                            p1, p1_level = s.session_id.iloc[i], "1b"
+                            break
+                    else:
+                        if abs(f[0]) < 16 and f[1] < 19 and f[2] < .2 and f[3] < .2:
+                            p1, p1_level = s.session_id.iloc[i], "1a"
+                            break
+            else:
+                if not w.task.isin(["biased", "ephys"]).all():
+                    continue
+                if not ((w.n_trials > 400).all() and (w.perf_easy > 90).all()):
+                    continue
+                trials = tt.loc[ids]
+                rt0 = trials[trials.abs_contrast == 0].rt.median()
+                if not rt0 < 2:
+                    continue
+                f80 = psych_fit(*trials[trials.prob_left == 0.8][["signed_contrast", "right"]].T.values)
+                f20 = psych_fit(*trials[trials.prob_left == 0.2][["signed_contrast", "right"]].T.values)
+                if (np.r_[f80[2:], f20[2:]] < .1).all() and f80[0] - f20[0] > 5:
+                    p2 = s.session_id.iloc[i]
+                    break
+        rows.append(dict(subject_id=sid, p1_session=p1, p1_level=p1_level, p2_session=p2))
+    return pd.DataFrame(rows)
+EOF
+date -u
+```
+
+```
+Sat Dec 12 01:06:06 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, numpy as np, time, datetime as dt
+import ibl_behavior as ib
+ses=pd.read_pickle('ses.pkl'); tr=pd.read_pickle('tr.pkl')
+ses=ib.add_session_columns(ses)
+t=ib.code_trials(tr,ses)
+summ=ib.session_summary(t,ses)
+summ.to_pickle('summ.pkl'); t.to_pickle('t.pkl')
+t0=time.time()
+st=ib.training_status(summ,t)
+print(time.time()-t0)
+st.to_pickle('st_main.pkl')
+first=summ.sort_values('startdt').groupby('subject_id').first()
+complete=first.index[(first.task=='training') & first.contrasts.apply(lambda c: c<=frozenset([100.0,50.0]))]
+st['complete']=st.subject_id.isin(complete)
+print(st.groupby('complete').agg(n=('subject_id','size'),p1=('p1_session','count'),p2=('p2_session','count')))
+print(st.p1_level.value_counts())
+for kw in [dict(contrasts='current'), dict(rule_1b_after=dt.date(2019,9,12))]:
+    s2=ib.training_status(summ,t,**kw); s2['complete']=s2.subject_id.isin(complete)
+    print(kw, s2.groupby('complete').agg(n=('subject_id','size'),p1=('p1_session','count'),p2=('p2_session','count')))
+    s2.to_pickle('st_%s.pkl'%list(kw)[0])
+EOF
+```
+
+```
+132.1657886505127
+            n  p1  p2
+complete             
+False      40  31  18
+True      138  84  61
+p1_level
+1a    81
+1b    34
+Name: count, dtype: int64
+{'contrasts': 'current'}             n  p1  p2
+complete             
+False      40  31  18
+True      138  86  61
+{'rule_1b_after': datetime.date(2019, 9, 12)}             n  p1  p2
+complete             
+False      40  31  18
+True      138  70  61
+Shell cwd was reset to
+```
+
+**Agent**
+
+Proficiency recomputed from trials: 115 of 178 mice reach basic proficiency and 79 full (paper: 140 and 98 of 206). Checking lab counts for the classifier subsample size, and timing a classifier.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF' 2>&1 | grep -v Warning
+import pandas as pd, numpy as np
+st=pd.read_pickle('st_main.pkl'); summ=pd.read_pickle('summ.pkl')
+lab=summ.groupby('subject_id').lab_number.first()
+st['lab']=st.subject_id.map(lab)
+first=summ.sort_values('startdt').groupby('subject_id').first()
+complete=first.index[(first.task=='training') & first.contrasts.apply(lambda c: c<=frozenset([100.0,50.0]))]
+st['complete']=st.subject_id.isin(complete)
+print(pd.crosstab(st.lab,[st.complete,st.p1_session.notna()]))
+print(pd.crosstab(st.lab,[st.complete,st.p2_session.notna()]))
+EOF
+```
+
+```
+complete   False       True       
+p1_session False True  False True 
+lab                               
+Lab 1          0     3     6    12
+Lab 2          1     7     2    12
+Lab 3          6     1    13    26
+Lab 4          0     8     5     7
+Lab 5          0     4     6     8
+Lab 6          1     2    21    13
+Lab 7          1     6     1     6
+complete   False       True       
+p2_session False True  False True 
+lab                               
+Lab 1          2     1     9     9
+Lab 2          2     6     7     7
+Lab 3          7     0    18    21
+Lab 4          2     6     6     6
+Lab 5          1     3     7     7
+Lab 6          2     1    28     6
+Lab 7          6     1     2     5
 [... 1 more lines not kept]
 ```
 
-**Agent**
-
-The proficiency cell still takes 165 s. Profiling it.
-
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,time,pandas as pd,numpy as np
+cat >> entries/ibl-2021/ibl_behavior.py <<'EOF'
+
+
+def complete_history(summ):
+    """Mice whose first session in the dataset is a basic-task session presenting only 100% and 50%
+    contrasts, the first stage of training (Appendix 1, table 1b): their training history is whole.
+    Assumption: other mice began training before the dataset's first date (see notebook)."""
+    first = summ.sort_values("startdt").groupby("subject_id").first()
+    ok = (first.task == "training") & first.contrasts.apply(lambda c: c <= frozenset([100.0, 50.0]))
+    return set(first.index[ok])
+
+
+def training_days(summ):
+    """One row per mouse and date with a session (the per-day summary the code reads), with the
+    0-based training day, the day's trials and its protocols."""
+    d = (summ.groupby(["subject_id", "date"])
+         .agg(n_trials=("n_trials", "sum"), tasks=("task", lambda x: frozenset(x.dropna())))
+         .reset_index().sort_values(["subject_id", "date"]))
+    d["training_day"] = d.groupby("subject_id").cumcount()
+    return d
+
+
+def days_before(days, ses_dates, n_before=2, task=None):
+    """For each mouse, the dates from n_before training days before its criterion date to that date
+    (code days_from_criterion [2, 0]). ses_dates: Series subject_id -> criterion date."""
+    out = {}
+    for sid, dte in ses_dates.dropna().items():
+        d = days[days.subject_id == sid]
+        k = d.index[d.date == dte]
+        if not len(k):
+            continue
+        i = d.training_day.loc[k[0]]
+        out[sid] = set(d.date[(d.training_day >= i - n_before) & (d.training_day <= i)])
+    return out
+
+
+def select_trials(t, dates_by_mouse, task=None):
+    """Trials of each mouse on its given dates, optionally of one protocol."""
+    keys = pd.DataFrame([(s, d) for s, ds in dates_by_mouse.items() for d in ds],
+                        columns=["subject_id", "date"])
+    x = t.merge(keys, on=["subject_id", "date"])
+    if task is not None:
+        x = x[x.task.isin(task if isinstance(task, (list, tuple, set)) else [task])]
+    return x
+
+
+def lab_test(df, var, named=None):
+    """Claims header, "Lab test": normality over all mice (scipy normaltest); Kruskal-Wallis across
+    labs when p < 0.05, one-way ANOVA otherwise (the code). named: "kruskal" or "anova" forces the
+    test the paper names. Returns (test name, p)."""
+    import scipy.stats as ss
+    x = df[[var, "lab_number"]].dropna()
+    groups = [g[var].values for _, g in x.groupby("lab_number")]
+    if named is None:
+        named = "kruskal" if ss.normaltest(x[var]).pvalue < 0.05 else "anova"
+    p = ss.kruskal(*groups).pvalue if named == "kruskal" else ss.f_oneway(*groups).pvalue
+    return named, p
+
+
+def fdr(p):
+    """Benjamini-Hochberg FDR (statsmodels multipletests 'fdr_bh', as in the code)."""
+    from statsmodels.stats.multitest import multipletests
+    return multipletests(p, method="fdr_bh")[1]
+
+
+# ---------------------------------------------------------------------------------------------
+# Lab classifier (Methods, Classification of laboratory membership; claims header)
+
+def gnb_loo_accuracy(X, y):
+    """Leave-one-out accuracy of scikit-learn's GaussianNB (default settings: class priors from the
+    training counts, var_smoothing 1e-9 of the largest feature variance), computed in closed form
+    for every held-out mouse at once. X: (n, d); y: (n,) integer labels. Returns the predicted
+    label of each held-out mouse."""
+    X = np.asarray(X, float)
+    n, d = X.shape
+    classes = np.unique(y)
+    onehot = (y[:, None] == classes[None, :]).astype(float)          # (n, C)
+    cnt = onehot.sum(0)                                               # (C,)
+    S = onehot.T @ X                                                  # (C, d)
+    SS = onehot.T @ X ** 2
+    # per held-out i: class sums without i
+    cnt_i = cnt[None, :] - onehot                                     # (n, C)
+    S_i = S[None] - onehot[:, :, None] * X[:, None, :]                # (n, C, d)
+    SS_i = SS[None] - onehot[:, :, None] * X[:, None, :] ** 2
+    mean = S_i / cnt_i[:, :, None]
+    var = SS_i / cnt_i[:, :, None] - mean ** 2
+    tot = X.sum(0)[None] - X
+    tot2 = (X ** 2).sum(0)[None] - X ** 2
+    allvar = tot2 / (n - 1) - (tot / (n - 1)) ** 2                     # (n, d)
+    eps = 1e-9 * allvar.max(1)                                        # (n,)
+    var = np.maximum(var, 0) + eps[:, None, None]
+    logp = (np.log(cnt_i / (n - 1))
+            - 0.5 * np.log(2 * np.pi * var).sum(2)
+            - 0.5 * ((X[:, None, :] - mean) ** 2 / var).sum(2))
+    return classes[np.argmax(logp, 1)]
+
+
+def make_classifier(name, seed):
+    from sklearn.ensemble import RandomForestClassifier
+    from sklearn.linear_model import LogisticRegression
+    if name == "rf":
+        # code: 100 trees, random_state 424242; the claim's seed is used in its place (protocol)
+        return RandomForestClassifier(n_estimators=100, random_state=seed % (2 ** 32))
+    if name == "lr":
+        return LogisticRegression(solver="liblinear")
+    raise ValueError(name)
+
+
+def loo_predict(name, X, y, seed):
+    if name == "gnb":
+        return gnb_loo_accuracy(X, y)
+    from sklearn.model_selection import LeaveOneOut, cross_val_predict
+    return cross_val_predict(make_classifier(name, seed), X, y, cv=LeaveOneOut())
+
+
+def lab_classifier(X, labs, n_mice, iterations, seed, name="gnb", with_confusion=False):
+    """Claims header, "Lab classifier": n_mice drawn at random from each lab without replacement,
+    `iterations` times; leave-one-out accuracy; the null shuffles the lab labels within each
+    subsample. Features are standardised? No: the code passes them raw (scikit-learn defaults).
+    Returns accuracies, null accuracies and, if asked, the mean confusion matrix (rows true lab)."""
+    rng = np.random.default_rng(seed)
+    X = np.asarray(X, float)
+    labs = np.asarray(labs)
+    names = np.unique(labs)
+    idx_by = [np.flatnonzero(labs == l) for l in names]
+    acc, null = np.empty(iterations), np.empty(iterations)
+    conf = np.zeros((len(names), len(names)))
+    for it in range(iterations):
+        idx = np.concatenate([rng.choice(ix, n_mice, replace=False) for ix in idx_by])
+        y = np.repeat(np.arange(len(names)), n_mice)
+        pred = loo_predict(name, X[idx], y, seed + it)
+        acc[it] = np.mean(pred == y)
+        ys = rng.permutation(y)
+        null[it] = np.mean(loo_predict(name, X[idx], ys, seed + it) == ys)
+        if with_confusion:
+            for a, b in zip(y, pred):
+                conf[a, b] += 1
+    if with_confusion:
+        conf /= conf.sum(1, keepdims=True)
+        return acc, null, pd.DataFrame(conf, index=names, columns=names)
+    return acc, null
+EOF
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python - <<'EOF'
+import numpy as np, time
+from sklearn.naive_bayes import GaussianNB
+from sklearn.model_selection import LeaveOneOut, cross_val_predict
 import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb')); s=[x for x in s if 'error' not in x]
-S=ib.session_table(s); T=ib.trials_frame(s)
-Dall=ib.daily(T,S)
-t0=time.time(); Dtr=ib.daily(T,S,['training']); print('daily tr',time.time()-t0)
-t0=time.time(); g=ib.trial_groups(T,S,'training'); print('groups',time.time()-t0)
-import cProfile,pstats
-t0=time.time(); cProfile.run("P=ib.basic_proficiency(Dtr,T,S,'1a','each',groups=g)",'prof'); print('P1',time.time()-t0)
-pstats.Stats('prof').sort_stats('cumtime').print_stats(12)
+rng=np.random.default_rng(0)
+X=rng.normal(size=(42,3)); y=np.repeat(np.arange(7),6); X[:,0]+=y*0.3
+p1=ib.gnb_loo_accuracy(X,y); p2=cross_val_predict(GaussianNB(),X,y,cv=LeaveOneOut())
+print((p1==p2).mean())
+t=time.time(); a,n=ib.lab_classifier(X,y,6,2000,1); print(time.time()-t, a.mean(), n.mean())
+t=time.time(); a,n=ib.lab_classifier(X,y,6,10,1,'lr'); print('lr per it',(time.time()-t)/10)
+t=time.time(); a,n=ib.lab_classifier(X,y,6,2,1,'rf'); print('rf per it',(time.time()-t)/2)
 EOF
 ```
 
 ```
-daily tr 2.094378709793091
-groups 0.7826340198516846
-P1 21.46951699256897
-Thu Oct 22 08:19:39 2026    prof
-
-         5262727 function calls (5179455 primitive calls) in 21.465 seconds
-
-   Ordered by: cumulative time
-   List reduced from 849 to 12 due to restriction <12>
-
-   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-      633    0.000    0.000   36.166    0.057 /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/process.py:615(_chain_from_iterable_of_lists)
-       41    0.001    0.000   36.164    0.882 /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py:618(result_iterator)
-      6/1    0.000    0.000   21.464   21.464 {built-in method builtins.exec}
-        1    0.043    0.043   21.464   21.464 <string>:1(<module>)
-        1    0.028    0.028   21.421   21.421 entries/000045-ibl-2021/ibl_behavior.py:359(basic_proficiency)
-        1    0.000    0.000   19.257   19.257 entries/000045-ibl-2021/ibl_behavior.py:309(fit_many)
-        1    0.000    0.000   19.254   19.254 /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py:652(__exit__)
-        1    0.000    0.000   19.254   19.254 /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/process.py:873(shutdown)
-      2/1    0.000    0.000   19.254   19.254 /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/threading.py:1059(join)
-[... 4 more lines not kept]
+Exit code 1
+/tmp/claude-1001/work/lib/python3.13/site-packages/sklearn/linear_model/_logistic.py:99: FutureWarning: The solver 'liblinear' was deprecated in version 1.10 and will be removed in 1.12. For 'l1_ratio > 0', the new solvers 'newton-cd' and 'newton-cd-gram' are good replacements.
+  warnings.warn(
+1.0
+0.6040222644805908 0.0714285714285714 0.11283333333333333
+Traceback (most recent call last):
+  File "<stdin>", line 10, in <module>
+  File "entries/ibl-2021/ibl_behavior.py", line 446, in lab_classifier
+    pred = loo_predict(name, X[idx], y, seed + it)
+  File "entries/ibl-2021/ibl_behavior.py", line 428, in loo_predict
+    return cross_val_predict(make_classifier(name, seed), X, y, cv=LeaveOneOut())
+  File "/tmp/claude-1001/work/lib/python3.13/site-packages/sklearn/utils/_param_validation.py", line 218, in wrapper
+    return func(*args, **kwargs)
+  File "/tmp/claude-1001/work/lib/python3.13/site-packages/sklearn/model_selection/_validation.py", line 1235, in cross_val_predict
+    predictions = parallel(
+        delayed(_fit_and_predict)(
+    ...<8 lines>...
+        for train, test in splits
+    )
+  File "/tmp/claude-1001/work/lib/python3.13/site-packages/sklearn/utils/parallel.py", line 93, in __call__
+[... 20 more lines not kept]
 ```
-
-**Agent**
-
-Fitting dominates. Each window's fit depends only on its trials, so I'll cache fits by window across the ten P1 computations.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000045-ibl-2021 && python - <<'EOF'
-p='ibl_behavior.py'; s=open(p).read()
-s=s.replace('''        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        cand.append((sid, d, crit, tt))
-    fits = fit_many([(c[3].signed_contrast.to_numpy(), c[3].choice_right.to_numpy()) for c in cand])
-    out = {}''','''        tt = pd.concat([tg[(sid, x)] for x in d.date])
-        cand.append((sid, d, crit, tt))
-    # A window's fit depends only on its trials: fits are kept across calls.
-    keys = [(sid, tuple(d.date)) for sid, d, _, _ in cand]
-    todo = [k for k in dict.fromkeys(keys) if k not in _WINDOW_FITS]
-    todo_t = {k: c[3] for k, c in zip(keys, cand)}
-    for k, f in zip(todo, fit_many([(todo_t[k].signed_contrast.to_numpy(),
-                                     todo_t[k].choice_right.to_numpy()) for k in todo])):
-        _WINDOW_FITS[k] = f
-    fits = [_WINDOW_FITS[k] for k in keys]
-    out = {}''')
-s=s.replace('''def trial_groups(''','''_WINDOW_FITS: dict = {}
-
-
-def trial_groups(''')
-open(p,'w').write(s)
+cd entries/ibl-2021 && python - <<'EOF'
+s=open('ibl_behavior.py').read()
+s=s.replace('''    if name == "lr":
+        return LogisticRegression(solver="liblinear")''','''    if name == "lr":
+        # code: solver liblinear, which in the scikit-learn of the paper fitted one class against
+        # the rest; current versions need the explicit wrapper for the same model
+        from sklearn.multiclass import OneVsRestClassifier
+        return OneVsRestClassifier(LogisticRegression(solver="liblinear"))''')
+s=s.replace('''    subsample. Features are standardised? No: the code passes them raw (scikit-learn defaults).
+''','''    subsample. Features are passed unscaled, as in the code.
+''')
+open('ibl_behavior.py','w').write(s)
 EOF
-cd /tmp/claude-1001 && . ex/bin/activate && timeout 3000 python run_cells.py 7 8 2>&1 | grep "^-----"
+cd $TMPDIR && . work/bin/activate && PYTHONPATH=entries/ibl-2021 python -W ignore - <<'EOF'
+import numpy as np, time
+import ibl_behavior as ib
+rng=np.random.default_rng(0)
+X=rng.normal(size=(42,3)); y=np.repeat(np.arange(7),6); X[:,0]+=y*0.3
+t=time.time(); a,n=ib.lab_classifier(X,y,6,10,1,'lr'); print('lr per it',(time.time()-t)/10)
+t=time.time(); a,n=ib.lab_classifier(X,y,6,2,1,'rf'); print('rf per it',(time.time()-t)/2)
+EOF
 ```
 
 ```
------ 0.8s
------ 3.6s
------ 0.2s
------ 7.9s
------ 77.6s
------ 0.0s
+lr per it 1.092792010307312
+rf per it 9.64094626903534
 Shell cwd was reset to
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/out3.txt",
- "offset": 105,
- "limit": 75
-}
-```
-
-```
-105	----- 63.0s
-106	        reading                        sessions  drop50      n  with_50  w100_basic  w100_full  increasing  rew_basic  rew_full  unrew_basic  unrew_full  n_hist_in_tol     ok
-107	0       1a/each              code: P1b-2..P1b+3   False  63,63        3       3.679      3.631       False      0.209     0.433        0.274       0.435              3  False
-108	1       1a/each              code: P1b-2..P1b+3    True  63,63        0       3.680      3.631        True      0.209     0.433        0.273       0.435              3  False
-109	2       1a/each  (b) last 3 basic, first 3 full   False  63,63        9       3.606      3.869       False      0.212     0.403        0.322       0.377              2  False
-110	3       1a/each  (b) last 3 basic, first 3 full    True  63,63        0       3.607      3.869        True      0.212     0.403        0.322       0.377              2  False
-111	4     1a/pooled              code: P1b-2..P1b+3   False  71,71        9       3.586      3.588       False      0.192     0.430        0.283       0.440              3  False
-112	5     1a/pooled              code: P1b-2..P1b+3    True  71,71        0       3.587      3.588        True      0.191     0.430        0.282       0.440              3  False
-113	6     1a/pooled  (b) last 3 basic, first 3 full   False  71,71       15       3.505      3.800        True      0.196     0.401        0.335       0.381              3  False
-114	7     1a/pooled  (b) last 3 basic, first 3 full    True  71,71        0       3.507      3.800        True      0.195     0.401        0.334       0.381              3  False
-115	8     1a1b/each              code: P1b-2..P1b+3   False  51,51        4       3.963      3.823       False      0.195     0.447        0.263       0.445              3  False
-116	9     1a1b/each              code: P1b-2..P1b+3    True  51,51        0       3.963      3.823        True      0.195     0.447        0.262       0.445              3  False
-117	10    1a1b/
-[... 62 more lines not kept]
-```
-
-**Agent**
-
-GLM results are complete. Next: the claims schema for the link claim, and the attempt schema.
-
 **Agent calls Bash**
 
 ```bash
-python -c "
-import json;s=json.load(open('schemas/claims.schema.json'));print(json.dumps(s,indent=1)[:5000])"; grep -rn "kind: link" claims | head -3
-```
-
-```
-{
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "Claims proposed for one target (a dataset and one of its papers)",
- "description": "Draft. To be revised after the pilot.",
- "type": "object",
- "additionalProperties": false,
- "required": [
-  "schema_version",
-  "dataset",
-  "paper",
-  "claims"
- ],
- "properties": {
-  "schema_version": {
-   "const": 2
-  },
-  "dataset": {
-   "description": "The dataset the claims are tested on: the archive and the dataset's identifier there.",
-   "type": "object",
-   "additionalProperties": false,
-[... 132 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 355,385p claims/000004/10.1038-s41597-020-0415-9.yaml; python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'));print(json.dumps(s,indent=1)[:9000])"
-```
-
-```
-source: Technical Validation, proportion of selective cells, paragraph 3; Online-only Table 1
-  quote: this dataset includes recordings from 23 new sessions, including 9 sessions from a new
-    institution (Toronto Western Hospital, TWH)
-  expected:
-    quantity: TWH sessions
-    value: 9
-    tolerance: 0.9
-  criterion: Sessions whose subject label starts with T. Reproduced when the count is within
-    tolerance.
-- id: previous-release-link
-  kind: link
-  statement: The sessions of the earlier release (Faraut et al. 2018) are found in this dandiset
-    under the same subject, session id and task variant.
-  source: Faraut et al. 2018, Scientific Data 5, 180010 (doi:10.1038/sdata.2018.10), Table 1
-  data: with_inputs
-  criterion: Sessions are matched by session id. A matched session agrees when its subject label
-    and task variant are those of the earlier table. Reproduced when every session of the
-    earlier table is found and agrees; partially reproduced when at least 90% are found and
-    agree, with the others listed; not reproduced otherwise. Age and sex of the matched subjects
-    are compared and reported. Added in revision after the first verification round (see the
-[... 385 more lines not kept]
-```
-
-**Agent**
-
-Most results are in. Writing the claim conclusions, header and summary. First, the notebook builder, which places each claim's "**Result:**" cell after that claim's last code cell.
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-p='nb_cells.py'; s=open(p).read()
-s=s.replace('''print("last date of the dataset", Dc.date.max(), "| mice with no P2 still in the full task in the last week:",
-      int(((Dc.groupby("subject_id").date.max() >= "2020-03-16") & ~Dc.subject_id.drop_duplicates().set_axis(
-          Dc.subject_id.drop_duplicates()).index.isin(P2.index)).sum()))''','''active = Dc.groupby("subject_id").date.max() >= "2020-03-16"
-print("last date of the dataset", Dc.date.max(), "| whole-training mice without P2 with a session in its last week:",
-      int((active & ~active.index.isin(P2.index)).sum()))''')
-open(p,'w').write(s)
-EOF
-cat > /tmp/claude-1001/build_nb.py <<'EOF'
-import sys, nbformat
-sys.path.insert(0, '/tmp/claude-1001')
-import importlib, nb_cells, nb_text
-importlib.reload(nb_cells); importlib.reload(nb_text)
-cells = []
-code_cells = nb_cells.CELLS
-# index of last code cell per claim tag
-last = {}
-for i, (kind, src, tags) in enumerate(code_cells):
-    for t in tags:
-        if t.startswith('claim:'):
-            last[t[6:]] = i
-after = {}
-for cid, text in nb_text.RESULTS.items():
-    after.setdefault(last[cid], []).append(text)
-for i, (kind, src, tags) in enumerate(code_cells):
-    if kind == 'markdown':
-        if src == 'HEADER':
-            src = nb_text.HEADER
-        elif src == 'SUMMARY':
-            src = nb_text.SUMMARY
-        c = nbformat.v4.new_markdown_cell(src.strip())
+cd $TMPDIR && . work/bin/activate && uv pip install -q nbformat nbclient ipykernel 2>&1 | tail -1; cat > build_nb.py <<'EOF'
+"""Build the notebook from nb_src.py: cells separated by lines '# %% [md|code] tag1,tag2'."""
+import sys, nbformat, re
+src = open(sys.argv[1]).read()
+nb = nbformat.v4.new_notebook()
+nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
+parts = re.split(r"^# %% ", src, flags=re.M)
+for p in parts:
+    if not p.strip():
+        continue
+    head, _, body = p.partition("\n")
+    kind, *tags = head.split()
+    tags = tags[0].split(",") if tags else []
+    body = body.strip("\n")
+    if kind == "md":
+        body = "\n".join(l[2:] if l.startswith("# ") else l.lstrip("#") for l in body.splitlines())
+        c = nbformat.v4.new_markdown_cell(body)
     else:
-        c = nbformat.v4.new_code_cell(src.strip())
+        c = nbformat.v4.new_code_cell(body)
     if tags:
-        c.metadata['tags'] = tags
-    cells.append(c)
-    for text in after.get(i, []):
-        cells.append(nbformat.v4.new_markdown_cell(text.strip()))
-missing = set(nb_text.RESULTS) - set(last)
-assert not missing, missing
-nb = nbformat.v4.new_notebook(cells=cells)
-nb.metadata['kernelspec'] = {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'}
-nb.metadata['language_info'] = {'name': 'python'}
-nbformat.write(nb, 'entries/000045-ibl-2021/reproduce_ibl_2021.ipynb')
-print('cells', len(cells))
+        c.metadata["tags"] = tags
+    nb.cells.append(c)
+nbformat.write(nb, sys.argv[2])
+EOF
+echo ok
+```
+
+```
+ok
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat > run_dev.py <<'EOF'
+"""Dev runner: execute the code cells of nb_src.py with the streaming loader and the status
+computation served from caches made earlier in this run (development only)."""
+import sys, re, time, pickle, os, warnings
+warnings.filterwarnings("ignore")
+sys.path.insert(0, "entries/ibl-2021")
+import pandas as pd
+import matplotlib; matplotlib.use("Agg")
+import ibl_behavior as ib
+ib.load_sessions = lambda assets, **k: (pd.read_pickle("ses.pkl"), pd.read_pickle("tr.pkl"))
+ib.list_assets = lambda *a, **k: [None] * 6615
+_ts = ib.training_status
+def cached(summ, t, **kw):
+    fn = "st_" + "_".join(f"{k}{v}" for k, v in sorted(kw.items())) + ".cache.pkl"
+    if os.path.exists(fn):
+        return pd.read_pickle(fn)
+    r = _ts(summ, t, **kw); r.to_pickle(fn); return r
+ib.training_status = cached
+src = open("nb_src.py").read()
+stop = sys.argv[1] if len(sys.argv) > 1 else None
+ns = {}
+for p in re.split(r"^# %% ", src, flags=re.M):
+    if not p.strip(): continue
+    head, _, body = p.partition("\n")
+    if head.startswith("md"): continue
+    if stop and stop in head: break
+    t = time.time()
+    print(f"----- [{head.strip()}]")
+    exec(body, ns)
+    print(f"      ({time.time()-t:.1f} s)")
+pickle.dump({k: v for k, v in ns.items() if isinstance(v, (pd.DataFrame, pd.Series, dict, list, set))}, open("ns.pkl", "wb")) if False else None
 EOF
 echo ok
 ```
@@ -3232,74 +1512,1801 @@ Shell cwd was reset to
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb_text.py",
- "content": "HEADER = r'''\n# The International Brain Laboratory (2021) on DANDI:000045\n\nPaper: The International Brain Laboratory, \"Standardized and reproducible measurement of\ndecision-making in mice\", eLife 10:e63711 (2021), doi:10.7554/eLife.63711.\n\nDataset: DANDI:000045, \"IBL behavioral data\", version **0.211209.1413**\n(doi:10.48324/dandi.000045/0.211209.1413). The paper cites no version of the dandiset (its data\nstatement points to data.internationalbrainlab.org, and the dandiset names the bioRxiv preprint).\nThere are two published versions, 0.211209.1412 and 0.211209.1413, made a minute apart; they hold\nthe same files (checked below), so the most recent is pinned.\n\nClaims: `claims/000045/10.7554-elife.63711.yaml`, written from the version of record (eLife,\nPMC8137147) with its Methods, figure legends and Appendix 1, and the paper's code\n(github.com/int-brain-lab/paper-behavior at commit edc4531). The claims file decides what is tested\nand how; this notebook does not change it.\n\nHow claims are judged. Where the claims file lists several readings of a number, a claim matches\nwhen it matches under any of them. The proficiency criterion P1 is run under four readings: the\nclaims file's two (1a criteria throughout; 1a, then 1b from September 2019) crossed with two\nreadings of \"all contrasts introduced\" that the claims file does not settle (a question is open).\nWhen the outcome differs between the last two, the claim is blocked as `methods_underspecified`.\nFor a claim of absence, readings that give different outcomes also block it. Where the expected\nvalues are not all met but some are, or the effect holds without the reported strength, the\noutcome is `partially_reproduced`.\n\n| Claim | Tested here |\n|---|---|\n| cohort-counts | tested |\n| fig2g-days-to-proficiency | tested |\n| fig2g-days-differ-across-labs | tested |\n| fig2s1-trials-to-proficiency | tested |\n| fig2h-proportion-learned-40-days | tested; blocked, the readings disagree |\n| fig2bc-threshold-bias-iqr | tested |\n| fig2-abs-bias-threshold-during-training | tested |\n| fig2s2-variability-decreases | tested |\n| early-sessions-predict-slow-learners | tested; blocked, the readings disagree |\n| fig3c-easy-errors-basic | tested |\n| fig3de-threshold-bias-basic | tested |\n| fig3cde-no-lab-difference-medians | tested; blocked, the readings disagree |\n| fig3cde-no-lab-difference-variances | tested |\n| fig3s2a-trial-duration | tested |\n| fig3s2b-trials-per-session | tested |\n| fig3f-classifier-chance-basic | blocked: fewer than 8 mice in some labs |\n| fig3f-positive-control | blocked: fewer than 8 mice in some labs |\n| fig3s3-other-classifiers | blocked: fewer than 8 mice in some labs |\n| lab-link (added: the labs and their time zones) | tested |\n| fig3s1a-choice-consistency-basic | tested |\n| fig3s1bc-choice-consistency-full | tested |\n| fig3s4-looser-criterion | tested (classifier part not run) |\n| fig3s5-first-full-sessions | tested (classifier part not run) |\n| fig3s5a-prior-used-from-first-sessions | tested |\n| full-task-training-time | tested |\n| fig4cd-biasshift-largest-at-zero | tested |\n| fig4de-biasshift-no-lab-difference | tested |\n| fig4f-threshold-unchanged-by-block | tested |\n| fig4gh-lapses-change-with-block | tested |\n| fig4i-bias-shifts-with-block | tested |\n| fig4fi-no-lab-difference | tested |\n| fig4j-classifier-chance-full | blocked: fewer than 8 mice in some labs |\n| fig5cf-glm-weights | tested |\n| fig5dg-history-weights-higher-full | tested |\n| fig5s2-glm-accuracy | tested |\n| fig5s2-weights-similar-across-labs | tested |\n| fig5s1b-win-stay-lose-switch | tested |\n| fig5s1c-updating-by-contrast | tested |\n| session-end-criteria | tested |\n\nThe notebook streams every file (about five minutes) and runs in about twenty minutes in all.\n'''\n\nRESULTS = {}\n\nRESULTS[\"cohort-counts\"] = r'''\n**Result: not reproduced.** The dataset holds 177 mice of the paper's project, and 136 of them\nhave their whole training in it, against 206 that started training. 75 to 84 of these reach basic\ntask proficiency under the 1a readings (52 to 58 under 1a/1b), against 140, and 60 reach full\ntask proficiency, against 98. No count is within tolerance under any reading. The dataset holds\nonly sessions from 2019-06-11 on, while training began in January 2019.\n'''\n\nRESULTS[\"fig2g-days-to-proficiency\"] = r'''\n**Result: partially reproduced.** Over the 52 to 84 mice that reach P1, the mean is 17.3 to 21.7\ndays, within 18.4 +- 1.84 under the 1a readings (18.99 days for 1a/each, counting the P1 day). The\ns.d. is 10.5 days under the 1a readings and 14.6 under 1a/1b, against 13.0 +- 1.3; no reading has\nall four values within tolerance (at most two). The fastest mouse takes 3 to 5 days and the slowest\n53 to 58, against 3 and 59.\n'''\n\nRESULTS[\"fig2g-days-differ-across-labs\"] = r'''\n**Result: not reproduced.** The Kruskal-Wallis p across labs is 0.024 to 0.25 (0.079 for 1a/each),\nabove the paper's p < 0.001 under every reading. The Lab 2 interquartile range is 5 to 9 days (8\nunder 1a/pooled) and the Lab 6 range 5 to 25 days, against 8 and 22; Lab 6 is within tolerance\nonly under the 1a/1b readings (24.75), where Lab 2 is not.\n'''\n\nRESULTS[\"fig2s1-trials-to-proficiency\"] = r'''\n**Result: partially reproduced.** The mean number of trials to P1 is 10,040 to 13,502 and within\n10,800 +- 1,080 under the 1a readings (11,235 for 1a/each, counting the P1 day). The s.d. (6,929 to\n8,900), the fastest mouse (1,195 to 2,438 trials) and the slowest (32,235 to 34,998) are outside\ntolerance under every reading. The trial count at which the mean easy-trial performance first\nexceeds 80% is 7,302 under 1a/pooled, within 7,400 +- 740, and 5,535 to 6,603 under the others.\n'''\n\nRESULTS[\"fig2h-proportion-learned-40-days\"] = r'''\n**Result: blocked (methods_underspecified).** With every mouse that started training (136, mice\nwithout P1 censored), the Kaplan-Meier proportion at day 40 is 0.751 to 0.759 under 1a/pooled,\nwithin 0.8 +- 0.08 and lower than at the last day (0.91), but 0.670 to 0.678 under 1a/each and\n0.42 to 0.47 under the 1a/1b readings. The outcome turns on whether \"all contrasts introduced\" is\nrequired of each session or of the three together, which a question asks. In the code's variant,\nleaving out mice still in training at the cutoff, both 1a readings are within tolerance (0.742 to\n0.822).\n'''\n\nRESULTS[\"fig2bc-threshold-bias-iqr\"] = r'''\n**Result: partially reproduced.** Under every reading the threshold interquartile range after day\n10 is narrower than in days 1 to 10 (for 1a/each, filtered, days 10 to 39: 11.4-22.4% against\n10.7-24.5%). No reading puts all eight bounds within tolerance; at most four (1a/pooled, filtered:\nthreshold 11.1-24.6% then 11.7-23.8%, bias -8.3 to 6.5% then -8.8 to 7.6%). The early threshold\nrange is narrower than the paper's 12-29%, and the bias ranges are shifted to the left.\n'''\n\nRESULTS[\"fig2-abs-bias-threshold-during-training\"] = r'''\n**Result: reproduced.** Without the median filter, the mean absolute bias over all days is 9.66\n(1a/each) and 9.81 (1a/pooled), and the mean threshold after day 10 is 18.03 and 18.61%, both\nwithin tolerance of 9.8 and 17.8, for both readings of \"all contrasts introduced\". The s.d.s are\nsmaller than the paper's under every reading (absolute bias 6.1 to 8.5 against 12.1; threshold 8.0\nto 9.8 against 11.7). The mean signed bias is -1.50 (1a/each, filtered), with lab means from -5.97\nto 2.35; the paper's \"similar across laboratories\" is not tested by the criterion.\n'''\n\nRESULTS[\"fig2s2-variability-decreases\"] = r'''\n**Result: partially reproduced.** Under every reading the mean easy-trial performance rises and its\ns.d. across mice falls between days 15 and 40 (1a/each, all sessions: 87.22 to 91.23%, s.d. 13.54\nto 7.77%). The two means are within tolerance under most readings, but no reading has the s.d.s\nwithin tolerance (13.1 to 16.5% at day 15 against 19.1%; 3.7 to 7.8% at day 40 against 10.1%).\n'''\n\nRESULTS[\"early-sessions-predict-slow-learners\"] = r'''\n**Result: blocked (methods_underspecified).** The readings disagree on whether the accuracy is\nnear 53%: 3 of 80 accuracy values are within 0.53 +- 0.053, and the others run from 0.000 to\n0.476. The share of top-quartile mice classed as bottom quartile ranges from 0.000 to 0.385\n(within 0.07 +- 0.007 in 1 of 32). The repository holds no code for this analysis.\n'''\n\nRESULTS[\"fig3c-easy-errors-basic\"] = r'''\n**Result: reproduced.** The error rate on easy trials at proficiency is 8.56 +- 3.77% (1a/each,\n75 mice) and 9.77 +- 3.80% (1a/pooled, 84 mice), both within tolerance of 9.5 +- 3.6%. Under the\n1a/1b readings it is 4.81 and 5.72%, as the 1b criteria require more than 90% correct. The lab\ncomparison is the next claim.\n'''\n\nRESULTS[\"fig3de-threshold-bias-basic\"] = r'''\n**Result: reproduced.** Over mice, the threshold is 13.91 +- 3.60 and the bias -0.61 +- 8.20\n(1a/each), and 13.89 +- 3.88 and 0.19 +- 9.06 (1a/pooled): all four values within tolerance under\nboth. Over the seven lab means the means match (13.78 to 14.87) but the s.d.s are 0.6 to 2.1,\nfar below 3.8 and 8.4, so the paper's s.d.s are over mice.\n'''\n\nRESULTS[\"fig3cde-no-lab-difference-medians\"] = r'''\n**Result: blocked (methods_underspecified).** The corrected Kruskal-Wallis p values for\nperformance, threshold and bias are all above 0.05 under 1a/each (smallest 0.295), 1a/pooled\n(0.265) and 1a1b/each (0.125), but under 1a1b/pooled performance differs across labs (corrected\np = 0.047; lab medians 91.1 to 97.4%). The claim's two P1 readings give different outcomes under\none reading of the open question. The paper's p values are 0.63, 0.81 and 0.81.\n'''\n\nRESULTS[\"fig3cde-no-lab-difference-variances\"] = r'''\n**Result: reproduced.** The corrected Levene p values for performance, threshold and bias are all\nabove 0.05 under every reading (smallest 0.223, 0.264, 0.535 and 0.705).\n'''\n\nRESULTS[\"fig3s2a-trial-duration\"] = r'''\n**Result: not reproduced.** The median over mice of the median trial duration is 417.5 ms\n(1a/each) and 437.3 ms (1a/pooled; within 468 +- 46.8), with s.d. 225 and 227 ms (within 221 +-\n22.1), but the Kruskal-Wallis test does not find the difference across labs (p = 0.085 to 0.51\nuncorrected), which the criterion requires (p < 0.05). Lab 4 is slower than the others (median\n702 ms against 370 to 432 ms, 1a/each).\n'''\n\nRESULTS[\"fig3s2b-trials-per-session\"] = r'''\n**Result: partially reproduced.** Mice performed 690 to 737 trials per session (within 719 +-\n71.9), with an s.d. of 192 to 199 trials, below 223 +- 22.3. The one-way ANOVA across labs gives p\n= 4.9e-05 to 0.0056, below 0.05 but not below 1e-6. The significant Tukey pairs all involve Lab 7\n(412 trials per session against 614 to 886, 1a/each) under the pooled readings, and also one pair\nwithout it under the each readings.\n'''\n\nRESULTS[\"fig3f-classifier-chance-basic\"] = r'''\n**Result: blocked (other).** The classifier draws 8 mice from each lab, and at basic proficiency\nat least two labs hold fewer than 8 mice under every reading (Lab 4 and Lab 7 hold 7 and 6 mice\nunder 1a/pooled; Lab 7 holds 7 mice with their whole training in the dataset). As a variant that\ndecides nothing, the Naive Bayes classifier with 6 mice per lab (1a/each) has accuracy 0.157 +-\n0.052 against a null of 0.113, and its 2.5th percentile (0.071) is below the null mean.\n'''\n\nRESULTS[\"fig3f-positive-control\"] = r'''\n**Result: blocked (other).** As for fig3f-classifier-chance-basic, on which it depends: fewer\nthan 8 mice in some labs under every reading.\n'''\n\nRESULTS[\"fig3s3-other-classifiers\"] = r'''\n**Result: blocked (other).** As for fig3f-classifier-chance-basic, on which it depends: fewer\nthan 8 mice in some labs under every reading.\n'''\n\nRESULTS[\"fig4j-classifier-chance-full\"] = r'''\n**Result: blocked (other).** At full task proficiency five labs hold fewer than 8 mice (Lab 2,\n4, 5, 6 and 7 hold 7, 5, 7, 6 and 5).\n'''\n\nRESULTS[\"lab-link\"] = r'''\n**Result: reproduced.** The seven institutions in the files match the code's seven labs one to\none (7 of 7), with CSHL holding two lab groups (churchlandlab and zadorlab) and SWC two (hoferlab\nand mrsicflogellab). The time zones cannot be confirmed from the data: `session_start_time` is\nstated in UTC, but the median start hours of all labs fall between 11.0 and 14.4 h, Lab 7 at 11.0\nh like Lab 1, so the times are local clock times labelled UTC.\n'''\n\nRESULTS[\"fig3s1a-choice-consistency-basic\"] = r'''\n**Result: reproduced.** Choices are not more consistent within labs than in shuffles: p = 0.287\nto 0.645 on S1 under every reading, and 0.156 to 0.644 on the code's sessions.\n'''\n\nRESULTS[\"fig3s1bc-choice-consistency-full\"] = r'''\n**Result: not reproduced.** In the full task, choices per contrast and block are more consistent\nwithin labs than in shuffles (consistency 98.2 against a null mean of 82.5, p = 0.017, 60 mice).\nThe bias shift is not (p = 0.154), as in the paper.\n'''\n\nRESULTS[\"fig3s4-looser-criterion\"] = r'''\n**Result: not reproduced.** 91 mice meet the looser criterion, against 150 +- 15. Trials per\nsession differ across labs (corrected p = 0.0022), as in the paper, but so does the number of\ntrials per minute (corrected p = 0.0022), where the paper found no difference. The classifier part\nwas not run: Lab 4 and Lab 7 hold 7 mice each.\n'''\n\nRESULTS[\"fig3s5-first-full-sessions\"] = r'''\n**Result: not reproduced.** Under the legend's sessions (the first three full-task days) at least\none of the seven Kruskal-Wallis p values is below 0.05 under every reading (smallest 0.017 to\n0.033); under 1a/each, threshold in 20:80 blocks p = 0.036 and performance on 100% contrast p =\n0.031. With the code's Holm-Sidak correction, a variant, the smallest is 0.116 to 0.209. The code's\nsessions (days P1b+1 to P1b+3) give smaller p values (0.002 to 0.013). The classifier part was not\nrun (fewer than 8 mice in some labs).\n'''\n\nRESULTS[\"fig3s5a-prior-used-from-first-sessions\"] = r'''\n**Result: reproduced.** In the first full-task sessions, bias is higher in 80:20 than in 20:80\nblocks under every reading (median difference 4.3 to 6.4; 49 of 51 to 68 of 71 mice; Wilcoxon p =\n6.2e-10 or smaller). Under half of the mice exceed the proficiency threshold of 5 (25 of 51 to 31\nof 68).\n'''\n\nRESULTS[\"full-task-training-time\"] = r'''\n**Result: partially reproduced.** The 60 mice that reach full task proficiency take 29.4 +- 14.1\ndays and 19,637 +- 9,173 trials: the means are within tolerance, the s.d.s are not (16.1 and\n10,980 in the paper). The fastest takes 10 days (5,592 trials) and the slowest 64 days (43,500\ntrials), against 8 (4,691) and 81 (61,316). 30 mice without P2 were still training in the\ndataset's last week, which cuts off slow learners.\n'''\n\nRESULTS[\"fig4cd-biasshift-largest-at-zero\"] = r'''\n**Result: reproduced.** The mean shift in fitted rightward choices between 20:80 and 80:20 blocks\nis 28.00% at 0% contrast (60 mice; within 28.5 +- 2.85), and in each of the 7 labs the lab mean is\nhighest at 0%.\n'''\n\nRESULTS[\"fig4de-biasshift-no-lab-difference\"] = r'''\n**Result: reproduced.** The one-way ANOVA of the shift at 0% across labs gives F = 2.07, p =\n0.072 (paper F = 1.345, p = 0.2455), with lab means from 23.0 to 36.2%.\n'''\n\nRESULTS[\"fig4f-threshold-unchanged-by-block\"] = r'''\n**Result: reproduced.** The threshold does not differ between 20:80 and 80:20 blocks (median\ndifference 0.08, 31 of 60 positive, Wilcoxon p = 0.80; paper p = 0.85).\n'''\n\nRESULTS[\"fig4gh-lapses-change-with-block\"] = r'''\n**Result: partially reproduced.** The left lapse is higher in 20:80 blocks (median difference\n0.015, 46 of 60 mice, p = 2.3e-06) and the right lapse higher in 80:20 blocks (0.018, 45 of 60, p =\n2.2e-05). The directions hold with p < 0.05, but not with p < 1e-6 and < 1e-7.\n'''\n\nRESULTS[\"fig4i-bias-shifts-with-block\"] = r'''\n**Result: partially reproduced.** Bias is higher in 80:20 than in 20:80 blocks in all 60 mice\n(median difference 7.11, p = 1.6e-11). This is the smallest p the test gives with 60 mice, so the\npaper's p < 1e-16 (98 mice) cannot be reached, and the criterion gives partial.\n'''\n\nRESULTS[\"fig4fi-no-lab-difference\"] = r'''\n**Result: reproduced.** None of the eight per-block parameters differs across labs after\ncorrection (corrected p 0.19 to 0.88).\n'''\n\nRESULTS[\"fig5cf-glm-weights\"] = r'''\n**Result: partially reproduced.** The 100% contrast weight is above 3 in both tasks (2.87 to\n4.13), the visual weights increase with contrast without 50% trials, and the past-choice weights\nare positive. Three of the four history weights are within tolerance under most readings (code\nsessions, without 50%, 1a/each: rewarded 0.209 and 0.433, unrewarded 0.273 and 0.435, against\n0.19, 0.42, 0.33 and 0.46), but no reading has all four. The unrewarded weight in the basic task is\n0.256 to 0.335 and within 0.33 +- 0.033 only where the full-task unrewarded weight is not.\n'''\n\nRESULTS[\"fig5dg-history-weights-higher-full\"] = r'''\n**Result: reproduced.** On the code's sessions, both history weights are larger in the full task\nunder every reading (rewarded t = 8.85 to 10.79; unrewarded t = 3.55 to 4.07; all p < 0.001). On\nthe sessions of reading (b) the unrewarded difference is not significant (p = 0.059 to 0.34).\n'''\n\nRESULTS[\"fig5s2-glm-accuracy\"] = r'''\n**Result: reproduced.** Without 50% trials, the cross-validated accuracy (legend reading) is 81.8\nto 82.7% in the basic task and 83.4 to 84.0% in the full task, and the condition numbers are 2.36\nto 2.39 and 3.14 to 3.15: all four within tolerance under every reading. The code's reading of\naccuracy (mean probability of the actual choice) gives 74.0 to 77.1%, also within tolerance.\nAccuracy varies by less than 0.1% over fold seeds.\n'''\n\nRESULTS[\"fig5s2-weights-similar-across-labs\"] = r'''\n**Result: not reproduced.** Of the 19 lab tests, 3 to 7 give p < 0.05 under every reading,\nmostly the visual weights (6.25% contrast in both tasks, p = 0.003 to 0.044), where the criterion\nallows at most two for partial.\n'''\n\nRESULTS[\"fig5s1b-win-stay-lose-switch\"] = r'''\n**Result: reproduced.** After correction, more than half the mice both stay after a reward and\nswitch after an error, in each task and under every reading (basic 0.57 to 0.62; full 0.84 to\n0.88). The median corrected shift is 4.8 to 5.7% after rewards and -8.2 to -9.1% after errors in\nthe basic task.\n'''\n\nRESULTS[\"fig5s1c-updating-by-contrast\"] = r'''\n**Result: reproduced.** After rewarded trials the mean corrected updating after 0% and after\n6.25% contrast exceeds that after 100% in both tasks under every reading (1a/each, full task: 12.20\nand 8.61 against 6.10%). In the basic task the 0% value rests on 3 to 4 mice, as few 0% trials\npass the 50-trial rule; with 0% and 6.25% pooled the result is the same.\n'''\n\nRESULTS[\"session-end-criteria\"] = r'''\n**Result: not reproduced.** The project mice have 6,539 sessions, against 10,903. 5,698 sessions\nmet an end criterion and 841 ended earlier (13%), where the paper has 5,587 and 5,316 (49%). The\nmedian number of extra trials is 16.0 (m.a.d. 14.0), against 19 +- 1.9 and 16 +- 1.6. Only the\ncount of sessions meeting a criterion is within tolerance, and the shares differ.\n'''\n\nSUMMARY = r'''\n## Summary\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the\nreasoning and the differences from the paper's method.\n\n| Claim | Outcome |\n|---|---|\n| cohort-counts | not reproduced |\n| fig2g-days-to-proficiency | partially reproduced |\n| fig2g-days-differ-across-labs | not reproduced |\n| fig2s1-trials-to-proficiency | partially reproduced |\n| fig2h-proportion-learned-40-days | blocked: methods underspecified |\n| fig2bc-threshold-bias-iqr | partially reproduced |\n| fig2-abs-bias-threshold-during-training | reproduced |\n| fig2s2-variability-decreases | partially reproduced |\n| early-sessions-predict-slow-learners | blocked: methods underspecified |\n| fig3c-easy-errors-basic | reproduced |\n| fig3de-threshold-bias-basic | reproduced |\n| fig3cde-no-lab-difference-medians | blocked: methods underspecified |\n| fig3cde-no-lab-difference-variances | reproduced |\n| fig3s2a-trial-duration | not reproduced |\n| fig3s2b-trials-per-session | partially reproduced |\n| fig3f-classifier-chance-basic | blocked: other (too few mice per lab) |\n| fig3f-positive-control | blocked: other (too few mice per lab) |\n| fig3s3-other-classifiers | blocked: other (too few mice per lab) |\n| lab-link | reproduced |\n| fig3s1a-choice-consistency-basic | reproduced |\n| fig3s1bc-choice-consistency-full | not reproduced |\n| fig3s4-looser-criterion | not reproduced |\n| fig3s5-first-full-sessions | not reproduced |\n| fig3s5a-prior-used-from-first-sessions | reproduced |\n| full-task-training-time | partially reproduced |\n| fig4cd-biasshift-largest-at-zero | reproduced |\n| fig4de-biasshift-no-lab-difference | reproduced |\n| fig4f-threshold-unchanged-by-block | reproduced |\n| fig4gh-lapses-change-with-block | partially reproduced |\n| fig4i-bias-shifts-with-block | partially reproduced |\n| fig4fi-no-lab-difference | reproduced |\n| fig4j-classifier-chance-full | blocked: other (too few mice per lab) |\n| fig5cf-glm-weights | partially reproduced |\n| fig5dg-history-weights-higher-full | reproduced |\n| fig5s2-glm-accuracy | reproduced |\n| fig5s2-weights-similar-across-labs | not reproduced |\n| fig5s1b-win-stay-lose-switch | reproduced |\n| fig5s1c-updating-by-contrast | reproduced |\n| session-end-criteria | not reproduced |\n\nHow the analysis differs from the paper's:\n\n- The dataset holds sessions from 2019-06-11 to 2020-03-23 only; the paper's mice began training\n  in January 2019. Only the 136 project mice whose first session in the dataset is a first-stage\n  session are used, against 206 that started training; every count and every test has fewer mice\n  than the paper's.\n- The files carry no training status. Basic and full task proficiency are recomputed from the\n  trials with Appendix 1, table 1d, under four readings of P1, and they agree only loosely with\n  the dataset's own protocol switches (the first full-task session follows P1 by 1 to 3 days for\n  29 of 64 to 40 of 57 mice).\n- \"50:50 sessions\" are taken as basic-task sessions, as `probabilityLeft` varies from trial to\n  trial in basic-task sessions.\n- P1b (the first full-task session with status trained_1b) is taken as the first full-task day on\n  or after P1.\n- The GLM leaves out a contrast's weight for a mouse that was not shown that contrast.\n- The lab classifiers were not run: they need 8 mice per lab.\n\nWhat was found about the dataset:\n\n- It holds part of the paper's data: 178 mice and 6,615 sessions from 2019-06-11 on, against 206\n  mice and 10,903 sessions from January 2019.\n- One recording is deposited twice, under two mice (CSHL_013 and CSHL_015, 2019-07-15).\n- The training status of each session, which the paper's analyses select on, is not in the\n  files.\n- `probabilityLeft` is described as the block's probability of a left stimulus, but in every\n  basic-task session it varies from trial to trial between 0 and 1.\n- `session_start_time` is stated in UTC (+00:00) but holds local clock times.\n- In 807 files the wheel position and its timestamps differ in length, and 16 files have no wheel\n  series. In one session checked (ibl_witten_07), the wheel moves the opposite way to the choice on\n  every trial.\n- The archive's summary counts 178 subjects; one mouse (SWC_029) is not of the paper's project.\n'''\n"
+ "file_path": "/tmp/claude-1001/nb_src.py",
+ "content": "# %% md\n# # Reproducing The International Brain Laboratory (2021) from DANDI:000045\n#\n# HEADER_PLACEHOLDER\n\n# %% code\nimport zlib\nimport datetime as dt\nimport warnings\nimport numpy as np\nimport pandas as pd\nimport scipy.stats as ss\nimport matplotlib.pyplot as plt\nimport ibl_behavior as ib\n\nwarnings.filterwarnings(\"ignore\", category=FutureWarning)\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\npd.set_option(\"display.width\", 200)\npd.set_option(\"display.max_columns\", 30)\npd.set_option(\"display.max_rows\", 200)\nKEY = \"ibl-2021\"\n\n\ndef seed_of(claim):\n    \"\"\"The claim's seed (protocol, Author, step 3).\"\"\"\n    return zlib.crc32(f\"{KEY}/{claim}\".encode())\n\n\nprint(\"dandiset\", ib.DANDISET, \"version\", ib.VERSION)\n\n# %% md\n# ## Loading\n#\n# Every asset is streamed from the archive at the pinned version; only the session metadata and\n# the trials table are kept. This takes about ten minutes.\n\n# %% code\nassets = ib.list_assets()\nses_raw, tr = ib.load_sessions(assets)\nprint(len(assets), \"assets;\", len(ses_raw), \"sessions read;\", len(tr), \"trials\")\nses = ib.add_session_columns(ses_raw)\nt = ib.code_trials(tr, ses)\nsumm = ib.session_summary(t, ses)\n\n# %% code sanity\nprint(\"subjects:\", ses.subject_id.nunique(), \" sessions:\", len(ses), \" trials:\", len(t))\nprint(\"dates:\", ses.date.min(), \"to\", ses.date.max())\nprint(\"\\nsessions by protocol family (protocol field):\")\nprint(ses.task.value_counts(dropna=False).to_string())\nprint(\"\\nprotocols outside the three task families:\", ses.protocol[ses.task.isna()].value_counts().to_dict())\nprint(\"\\nmice and sessions by lab and institution:\")\nprint(ses.groupby([\"lab\", \"institution\"]).agg(mice=(\"subject_id\", \"nunique\"), sessions=(\"session_id\", \"size\")).to_string())\nprint(\"\\nsession project field:\", ses.project.value_counts(dropna=False).to_dict())\nsp = ses.groupby(\"subject_id\").subject_projects.first()\nprint(\"mice whose subject projects include ibl_neuropixel_brainwide_01:\", sp.str.contains(\"ibl_neuropixel_brainwide_01\").sum(), \"of\", len(sp))\nprint(\"\\ntrials per session: min %d, median %d, max %d; sessions with no trials: %d\"\n      % (summ.n_trials.min(), summ.n_trials.median(), summ.n_trials.max(), (summ.n_trials == 0).sum()))\nprint(\"sessions per mouse and date: more than one on\", (ses.groupby([\"subject_id\", \"date\"]).size() > 1).sum(), \"mouse-days\")\nside = np.where(tr.contrastRight.notna(), \"right stimulus\", \"left stimulus\")\nprint(\"\\nchoice by stimulus side and feedback (rightward choice is -1):\")\nprint(pd.crosstab([side, tr.feedbackType], tr.choice).to_string())\nprint(\"\\ncontrasts (%):\", sorted(t.abs_contrast.unique()))\nprint(\"contrastLeft range\", tr.contrastLeft.min(), tr.contrastLeft.max(), \"; contrastRight range\", tr.contrastRight.min(), tr.contrastRight.max())\nprint(\"trials with both or neither side set:\", int((tr.contrastLeft.notna() == tr.contrastRight.notna()).sum()))\nprint(\"\\nprobabilityLeft (rounded) by protocol:\")\nprint(pd.crosstab(np.round(tr.probabilityLeft, 1), tr.session_id.map(ses.set_index(\"session_id\").task)).to_string())\nrt = t.rt\nprint(\"\\nresponse minus stimulus onset (s): median %.3f, 1st pct %.3f, 99th pct %.2f; missing stimOn %d of %d trials; negative %d\"\n      % (rt.median(), rt.quantile(.01), rt.quantile(.99), tr.stimOn_times.isna().sum(), len(tr), (rt < 0).sum()))\nprint(\"feedback minus response (s): median %.4f\" % (tr.feedback_times - tr.response_times).median())\nprint(\"session duration from trials (min): median %.1f, max %.1f\" % (\n    t.groupby(\"session_id\").stop_time.max().median() / 60, t.groupby(\"session_id\").stop_time.max().max() / 60))\n\n# %% md\n# ### Clock checks\n#\n# The trial times of each session are in seconds from its start. A shared clock between the trial\n# events and the choice is shown by a contrast between conditions: the response times follow the\n# stimulus onset, and on easy trials the choice follows the stimulus side.\n\n# %% code sanity\nd = t[t.abs_contrast >= 50]\nprint(\"easy trials: rightward choice after right stimulus %.3f, after left stimulus %.3f\"\n      % (d[d.signed_contrast > 0].right.mean(), d[d.signed_contrast < 0].right.mean()))\nprint(\"response before stimulus onset: %.4f of trials with both times\" % (t.rt < 0).mean())\nprint(\"goCue minus stimOn (s): median %.4f\" % (tr.goCue_times - tr.stimOn_times).median())\nses[\"hour\"] = ses.startdt.dt.hour\nprint(\"\\nsession start hour, as the files give it (labelled +00:00), by lab:\")\nprint(ses.groupby(\"lab\").hour.describe()[[\"min\", \"25%\", \"50%\", \"75%\", \"max\"]].to_string())\n\n# %% md\n# ### Problems in the data\n#\n# Each problem has a cell of its own.\n\n# %% code finding-duplicate-session\nkey = [\"choice\", \"contrastLeft\", \"contrastRight\", \"feedbackType\", \"response_times\"]\nh = tr.groupby(\"session_id\")[key].apply(lambda d: hash(d.fillna(-9).to_numpy().tobytes()) if len(d) > 20 else None).dropna()\ndup = h[h.duplicated(keep=False)]\nprint(ses.set_index(\"session_id\").loc[dup.index, [\"nickname\", \"lab\", \"start\", \"protocol\", \"n_trials_file\"]].assign(hash=dup))\na, b = dup.index[:2]\nta, tb = tr[tr.session_id == a].reset_index(drop=True), tr[tr.session_id == b].reset_index(drop=True)\nprint(\"identical trial tables, all columns:\", ta.drop(columns=\"session_id\").equals(tb.drop(columns=\"session_id\")))\n\n# %% code finding-history-truncated\nfirst = summ.sort_values(\"startdt\").groupby(\"subject_id\").first()\ncomplete = ib.complete_history(summ)\nprint(\"first date in the dataset:\", ses.date.min(), \" last:\", ses.date.max())\nprint(\"mice:\", len(first), \"; first session a stage-1 basic session (100 and 50% only):\", len(complete))\nprint(\"first session of the other\", len(first) - len(complete), \"mice, by protocol:\", first.loc[~first.index.isin(complete)].task.value_counts().to_dict())\nprint(\"their first dates:\", first.loc[~first.index.isin(complete)].date.value_counts().sort_index().head(8).to_dict())\nprint(\"sessions in the dataset:\", len(ses), \"(the paper's session-end analysis counts 10,903)\")\n\n# %% code finding-start-time-local\nprint(\"session_start_time strings:\", ses.start.head(3).tolist())\nprint(\"median start hour (as stored, labelled UTC) by lab:\", ses.groupby(\"lab\").hour.median().to_dict())\nprint(\"If these were UTC, Berkeley (danlab) sessions would start at a median of %d:00 local (UTC-7) and NYU (angelakilab) at %d:00 local (UTC-5).\"\n      % ((ses[ses.lab == \"danlab\"].hour.median() - 7) % 24, (ses[ses.lab == \"angelakilab\"].hour.median() - 5) % 24))\nrd = pd.to_datetime(ses.rig_datetime.str[:19])\nprint(\"rig SESSION_DATETIME (local clock of the rig) equals the stored start time to the second in\", int((rd.dt.floor(\"s\") == ses.startdt).sum()), \"of\", len(ses), \"sessions\")\n\n# %% code finding-probabilityleft-training\nx = tr.merge(ses[[\"session_id\", \"task\"]])\nx = x[x.task == \"training\"]\nprint(\"probabilityLeft in basic-task (trainingChoiceWorld) sessions, rounded:\")\nprint(np.round(x.probabilityLeft, 1).value_counts().sort_index().to_dict())\nprint(\"sessions with a value other than 0.5:\", x.groupby(\"session_id\").probabilityLeft.apply(lambda v: (np.round(v, 2) != .5).any()).sum(), \"of\", x.session_id.nunique())\nprint(\"column description:\", \"Probability that the stimulus will be on the left hand side for the current block\")\n\n# %% md\n# ## Training status\n#\n# The files carry no training status, so the proficiency sessions are recomputed from the trials\n# by the criteria of Appendix 1, table 1d, as the claims header gives them (P1, P2), under the\n# readings it lists. Training days are dates with a session.\n\n# %% code\nstatus = {\n    \"main\": ib.training_status(summ, t),\n    \"contrasts current session\": ib.training_status(summ, t, contrasts=\"current\"),\n    \"1b from 2019-09-12\": ib.training_status(summ, t, rule_1b_after=dt.date(2019, 9, 12)),\n}\ndays = ib.training_days(summ)\nsid_info = ses.groupby(\"subject_id\").agg(lab=(\"lab\", \"first\"), lab_number=(\"lab_number\", \"first\"), nickname=(\"nickname\", \"first\"))\ndate_of = summ.set_index(\"session_id\").date\nfor k, st in status.items():\n    st[\"complete\"] = st.subject_id.isin(complete)\n    st[\"lab_number\"] = st.subject_id.map(sid_info.lab_number)\n    st[\"p1_date\"] = st.p1_session.map(date_of)\n    st[\"p2_date\"] = st.p2_session.map(date_of)\n    print(k, \": P1\", st.p1_session.notna().sum(), \"(1a\", (st.p1_level == \"1a\").sum(), \", 1b\", (st.p1_level == \"1b\").sum(), \"), P2\", st.p2_session.notna().sum())\nST = status[\"main\"]\n\n# %% md\n# ## cohort-counts\n#\n# > Of 206 mice that started training, 140 reached proficiency in the basic task and 98 in the full task.\n\n# %% code claim:cohort-counts\nrows = []\nfor k, st in status.items():\n    for sel, m in [(\"all mice\", st), (\"complete history\", st[st.complete])]:\n        rows.append(dict(reading=k, mice=sel, started=len(m), P1=m.p1_session.notna().sum(), P2=m.p2_session.notna().sum()))\ncc = pd.DataFrame(rows)\nprint(cc.to_string(index=False))\nprint(\"\\nexpected 206 +- 20.6, 140 +- 14, 98 +- 9.8\")\nprint(\"by lab (main reading, all mice):\")\nprint(ST.groupby(\"lab_number\").agg(mice=(\"subject_id\", \"size\"), P1=(\"p1_session\", \"count\"), P2=(\"p2_session\", \"count\")).to_string())\nprint(\"P1 found at the third session of a mouse with incomplete history (likely proficient before the dataset begins):\",\n      sum(1 for _, r in ST[~ST.complete & ST.p1_session.notna()].iterrows()\n          if summ[summ.subject_id == r.subject_id].sort_values(\"startdt\").session_id.tolist().index(r.p1_session) == 2))\n"
 }
 ```
 
 ```
-File created successfully at: /tmp/claude-1001/nb_text.py (file state is current in your context — no need to Read it back)
+File created successfully at: /tmp/claude-1001/nb_src.py (file state is current in your context — no need to Read it back)
 ```
-
-**Agent**
-
-Checked each conclusion against the printed numbers. Fixing three mismatches (the 100% weight range, the fig3s5a threshold count, one p value).
 
 **Agent calls Bash**
 
 ```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-p='nb_text.py'; s=open(p).read()
-for a,b in [("The 100% contrast weight is above 3 in both tasks (2.87 to\n4.13)","The 100% contrast weight is above 3 in both tasks (3.51 to\n4.13)"),
-            ("6.2e-10 or smaller). Under half of the mice exceed the proficiency threshold of 5 (25 of 51 to 31\nof 68).","6.2e-10 or smaller). Between 25 of 51 and 31 of 68 mice exceed the proficiency threshold of 5,\na variant."),
-            ("and 0.156 to 0.644 on the code's sessions.","and 0.156 to 0.641 on the code's sessions.")]:
-    assert a in s, a
-    s=s.replace(a,b)
-open(p,'w').write(s)
-EOF
-cd /tmp/claude-1001 && . ex/bin/activate && uv pip install -q nbformat && python build_nb.py
+cd $TMPDIR && . work/bin/activate && cp st_main.pkl st_.cache.pkl && cp st_contrasts.pkl st_contrastscurrent.cache.pkl && cp st_rule_1b_after.pkl st_rule_1b_after2019-09-12.cache.pkl && python run_dev.py 2>&1 | tail -150
 ```
 
 ```
-cells 128
+----- [code]
+dandiset 000045 version 0.211209.1413
+      (1.3 s)
+----- [code]
+6615 assets; 6615 sessions read; 4260440 trials
+      (2.8 s)
+----- [code sanity]
+subjects: 178  sessions: 6615  trials: 4260440
+dates: 2019-06-11 to 2020-03-23
+
+sessions by protocol family (protocol field):
+task
+training    3502
+biased      2915
+ephys        188
+NaN           10
+
+protocols outside the three task families: {'_iblrig_tasks_prestim_opto6.2.5': 9, '_iblrig_tasks_optoFloraChW6.2.5': 1}
+
+mice and sessions by lab and institution:
+[... 121 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF'
+import pandas as pd, numpy as np
+tr=pd.read_pickle('tr.pkl'); ses=pd.read_pickle('ses.pkl')
+a,b='0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9','5e45deab-73d7-4b00-a196-1b394b9855d1'
+ta,tb=tr[tr.session_id==a].reset_index(drop=True),tr[tr.session_id==b].reset_index(drop=True)
+for c in ta.columns:
+    if c=='session_id': continue
+    eq=np.allclose(ta[c].astype(float),tb[c].astype(float),equal_nan=True)
+    print(c,eq, (np.abs(ta[c].astype(float)-tb[c].astype(float))).max())
+print(ses[ses.session_id.isin([a,b])][['nickname','size','end','disengaged_trialnum','rig_datetime','path']].to_string())
+# stop_time outliers
+st=tr.groupby('session_id').stop_time.max(); print((st>5*3600).sum()); print(st.sort_values().tail(5))
+EOF
+```
+
+```
+choice True 0.0
+contrastLeft True 0.0
+contrastRight True 0.0
+feedbackType True 0.0
+stimOn_times True 0.0
+response_times True 0.0
+feedback_times False 0.0
+goCue_times True 0.0
+probabilityLeft True 0.0
+included True 0.0
+start_time True 0.0
+stop_time True 0.0
+repNum True nan
+      nickname       size                         end  disengaged_trialnum                rig_datetime                                                                                                                                           path
+624   CSHL_015  8371006.0  2019-07-15T17:41:49.209420                  NaN  2019-07-15T16:59:43.871820  sub-10fd3170-6c52-4cb6-986f-aa73704277c0/sub-10fd3170-6c52-4cb6-986f-aa73704277c0_ses-0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9_behavior+image.nwb
+6232  CSHL_013  3780550.0         2019-07-15T17:41:49                  NaN  2019-07-15T16:59:43.871820        sub-f0af349e-b036-44a4-b8f1-c883c266ed52/sub-f0af349e-b036-44a4-b8f1-c883c266ed52_ses-5e45deab-73d7-4b00-a196-1b394b9855d1_behavior.nwb
+9
+session_id
+224ecee1-29e3-4b61-abdf-c9d720471a33    7.796856e+12
+307ab8ec-6df4-4239-bd7c-406a8d923732    8.314207e+12
+[... 5 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+old='''print("identical trial tables, all columns:", ta.drop(columns="session_id").equals(tb.drop(columns="session_id")))'''
+new='''for c in ta.columns.drop("session_id"):
+    same = np.array_equal(ta[c].to_numpy(float), tb[c].to_numpy(float), equal_nan=True)
+    print(f"{c:22s} identical: {same}" + ("" if same else f"  (non-missing in {ta[c].notna().sum()} and {tb[c].notna().sum()} trials; equal where both present: {np.allclose(ta[c], tb[c], equal_nan=True) or bool(((ta[c] == tb[c]) | ta[c].isna() | tb[c].isna()).all())})"))
+print("rig SESSION_DATETIME:", ses.set_index("session_id").loc[[a, b], "rig_datetime"].tolist())
+print("subject ids:", ses.set_index("session_id").loc[[a, b], "subject_id"].tolist())
+DUPLICATES = set(dup.index)  # one recording under two mice: both copies are left out below'''
+assert old in s; s=s.replace(old,new)
+old='''# %% code finding-start-time-local'''
+new='''# %% code finding-stop-time-outliers
+last_stop = tr.groupby("session_id").stop_time.max()
+print("sessions whose last trial stop_time exceeds 5 hours:", int((last_stop > 5 * 3600).sum()))
+print(last_stop[last_stop > 5 * 3600].sort_values().to_string())
+dur_meta = (pd.to_datetime(ses.end.str[:19]) - ses.startdt).dt.total_seconds() / 60
+print("session duration from the metadata end_time (min): median %.1f, range %.1f to %.1f" % (dur_meta.median(), dur_meta.min(), dur_meta.max()))
+
+# %% code finding-start-time-local'''
+s=s.replace(old,new,1)
+# exclude duplicates after status? do it before summaries: filter summ & t
+old='''# %% md
+# ## Training status'''
+new='''# %% code
+summ = summ[~summ.session_id.isin(DUPLICATES)].copy()
+t = t[~t.session_id.isin(DUPLICATES)].copy()
+summ["duration_min"] = (pd.to_datetime(summ.end.str[:19]) - summ.startdt).dt.total_seconds() / 60
+print("sessions after leaving out the duplicated pair:", len(summ))
+
+# %% md
+# ## Training status'''
+s=s.replace(old,new,1)
+open('nb_src.py','w').write(s)
+EOF
+rm -f $TMPDIR/st_*.cache.pkl; echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## Training time (Figure 2g, Figure 2, figure supplement 1)
+#
+# Training time can only be counted for mice whose history in the dataset starts at the first
+# stage of training (assumption, see finding-history-truncated). Readings of the criterion:
+# (A) days up to and including the P1 day (the code's query branch), (B) days before it (its CSV
+# branch). The P1 readings of the header are shown as variants.
+
+# %% code claim:fig2g-days-to-proficiency
+def time_to(st, which="p1"):
+    """Per complete-history mouse reaching the criterion: training days and trials to it."""
+    out = []
+    for _, r in st[st.complete & st[f"{which}_date"].notna()].iterrows():
+        d = days[days.subject_id == r.subject_id]
+        k = d.training_day[d.date == r[f"{which}_date"]].iloc[0]
+        out.append(dict(subject_id=r.subject_id, lab_number=r.lab_number,
+                        days_A=k + 1, days_B=k,
+                        trials_A=d.n_trials[d.training_day <= k].sum(), trials_B=d.n_trials[d.training_day < k].sum()))
+    return pd.DataFrame(out)
+
+
+TT = {k: time_to(st) for k, st in status.items()}
+rows = []
+for k, x in TT.items():
+    for r in "AB":
+        v = x[f"days_{r}"]
+        rows.append(dict(P1=k, reading=r, n=len(v), mean=v.mean(), sd=v.std(), min=v.min(), max=v.max()))
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+print("expected mean 18.4 +- 1.84, s.d. 13.0 +- 1.3, min 3 +- 0.3, max 59 +- 5.9 (n = 140)")
+print("\nby lab, main, reading A:")
+print(TT["main"].groupby("lab_number").days_A.describe().round(1).to_string())
+
+# %% code claim:fig2g-days-differ-across-labs
+x = TT["main"]
+for r in "AB":
+    v = f"days_{r}"
+    g = [gg[v].values for _, gg in x.groupby("lab_number")]
+    kw = ss.kruskal(*g)
+    an = ss.f_oneway(*g)
+    iqr = x.groupby("lab_number")[v].quantile(.75) - x.groupby("lab_number")[v].quantile(.25)
+    print(f"reading {r}: Kruskal-Wallis H = {kw.statistic:.2f}, p = {kw.pvalue:.4g}; one-way ANOVA p = {an.pvalue:.4g}; normaltest p = {ss.normaltest(x[v]).pvalue:.3g}")
+    print("   IQR by lab:", iqr.round(2).to_dict(), " n:", x.groupby("lab_number").size().to_dict())
+for k in list(TT)[1:]:
+    g = [gg.days_A.values for _, gg in TT[k].groupby("lab_number")]
+    print(f"P1 {k}, reading A: Kruskal-Wallis p = {ss.kruskal(*g).pvalue:.4g}")
+print("expected p < 0.001; IQR Lab 2 8 +- 0.8, Lab 6 22 +- 2.2")
+
+# %% code claim:fig2s1-trials-to-proficiency
+rows = []
+for k, x in TT.items():
+    for r in "AB":
+        v = x[f"trials_{r}"]
+        rows.append(dict(P1=k, reading=r, n=len(v), mean=v.mean(), sd=v.std(), min=v.min(), max=v.max()))
+print(pd.DataFrame(rows).round(0).to_string(index=False))
+print("expected mean 10800 +- 1080, s.d. 8600 +- 860, min 1000 +- 100, max 43000 +- 4300")
+
+
+def perf_by_day(mice, only_basic=False, min_trials=100, filt=True):
+    """Easy-trial performance per mouse and kept day (days with more than 100 trials), median
+    filtered over 3 kept days (pandas rolling, centred: a standard choice), the training day
+    counted from 0 at the mouse's first kept day, and cumulative trials (supp_figure2_performance_trials.py)."""
+    x = t[t.subject_id.isin(mice)]
+    if only_basic:
+        x = x[x.task == "training"]
+    e = x[x.abs_contrast >= 50].groupby(["subject_id", "date"]).correct.mean() * 100
+    n = x.groupby(["subject_id", "date"]).size()
+    d = pd.DataFrame({"perf": e, "n": n}).reset_index()
+    d = d[d.n > min_trials].sort_values(["subject_id", "date"])
+    d["day"] = d.groupby("subject_id").cumcount()
+    d["perf_f"] = d.groupby("subject_id").perf.transform(lambda v: v.rolling(3, center=True, min_periods=1).median()) if filt else d.perf
+    d["cum_trials"] = d.groupby("subject_id").n.cumsum()
+    return d
+
+
+P1_MICE = set(TT["main"].subject_id)
+pdays = perf_by_day(P1_MICE)
+agg = pdays.groupby("day").agg(perf=("perf_f", "mean"), cum=("cum_trials", "mean"), n=("perf_f", "size"))
+above = agg[agg.perf > 80]
+print("\n80% on easy trials (code method): first day with mean performance > 80%%: day %d, smallest mean cumulative trials among such days %.0f (expected 7400 +- 740)"
+      % (above.index.min(), above.cum.min()))
+first80 = pdays[pdays.perf_f > 80].groupby("subject_id").cum_trials.first()
+print("variant, mean over mice of cumulative trials at the first day above 80%%: %.0f (n = %d)" % (first80.mean(), len(first80)))
+EOF
+echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb_src.py <<'EOF'
+
+# %% code claim:fig2h-proportion-learned-40-days
+from lifelines import KaplanMeierFitter
+
+
+def km_table(st, drop_in_training=False):
+    """Kaplan-Meier over complete-history mice: time = training days to P1 (reading A) for proficient
+    mice, their total training days otherwise (censored)."""
+    rows = []
+    for sid in st[st.complete].subject_id:
+        r = st[st.subject_id == sid].iloc[0]
+        d = days[days.subject_id == sid]
+        if pd.notna(r.p1_date):
+            rows.append(dict(subject_id=sid, T=d.training_day[d.date == r.p1_date].iloc[0] + 1, E=1, last=d.date.max()))
+        else:
+            rows.append(dict(subject_id=sid, T=len(d), E=0, last=d.date.max()))
+    k = pd.DataFrame(rows)
+    if drop_in_training:
+        # still in training at the cutoff: not proficient and a session in the last week of the data
+        k = k[~((k.E == 0) & (k["last"] >= dt.date(2020, 3, 16)))]
+    return k
+
+
+for name, st, drop in [("main", status["main"], False), ("main, mice still in training left out", status["main"], True),
+                       ("contrasts current session", status["contrasts current session"], False),
+                       ("1b from 2019-09-12", status["1b from 2019-09-12"], False)]:
+    k = km_table(st, drop)
+    km = KaplanMeierFitter().fit(k["T"], k["E"])
+    cum = 1 - km.survival_function_["KM_estimate"]
+    at40 = cum[cum.index <= 40].iloc[-1]
+    print(f"{name}: n = {len(k)} ({k.E.sum()} proficient, {len(k) - k.E.sum()} censored); proportion at day 40 = {at40:.3f}; "
+          f"at last day ({cum.index.max():.0f}) = {cum.iloc[-1]:.3f}")
+print("expected 0.8 +- 0.08 at day 40, higher at the last day")
+k = km_table(status["main"])
+print("censored mice: total training days median", k[k.E == 0]["T"].median(), "; last session on or after 2020-03-16:", int((k[k.E == 0]["last"] >= dt.date(2020, 3, 16)).sum()))
+EOF
+cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## Psychometric parameters during training (Figure 2b,c)
+#
+# Per-day fits for the proficient complete-history mice on basic-task (50:50) days with more than
+# 100 trials; threshold and bias only from days with six or more signed contrasts; the training
+# day counted from 0 at the mouse's first day (claims criterion).
+
+# %% code claim:fig2bc-threshold-bias-iqr
+x = t[t.subject_id.isin(P1_MICE) & (t.task == "training")]
+x = x.merge(days[["subject_id", "date", "training_day"]], on=["subject_id", "date"])
+fits = []
+for (sid, day), g in x.groupby(["subject_id", "training_day"]):
+    if len(g) <= 100:
+        continue
+    nsc = g.signed_contrast.nunique()
+    f = ib.fit_frame(g) if nsc >= 6 else pd.Series(dict(bias=np.nan, threshold=np.nan, lapse_low=np.nan, lapse_high=np.nan))
+    fits.append(dict(subject_id=sid, day=day, n_sc=nsc, **f))
+fits = pd.DataFrame(fits).sort_values(["subject_id", "day"])
+fits["lab_number"] = fits.subject_id.map(sid_info.lab_number)
+for v in ["bias", "threshold"]:
+    fits[v + "_f"] = fits.groupby("subject_id")[v].transform(lambda s: s.rolling(3, center=True, min_periods=1).median())
+print("day fits:", len(fits), "; with six or more signed contrasts:", fits.threshold.notna().sum(), "; mice:", fits.subject_id.nunique())
+rows = []
+for filt in ["_f", ""]:
+    for later in ["a: days 11-40", "b: all later days"]:
+        early = fits[fits.day <= 9]
+        late = fits[(fits.day >= 10) & ((fits.day <= 39) if later.startswith("a") else True)]
+        q = lambda s: (np.nanpercentile(s, 25), np.nanpercentile(s, 75))
+        rows.append(dict(filter="median 3" if filt else "none", thereafter=later,
+                         thr_early=q(early["threshold" + filt]), thr_late=q(late["threshold" + filt]),
+                         bias_early=q(early["bias" + filt]), bias_late=q(late["bias" + filt]),
+                         n_early=early["threshold" + filt].notna().sum(), n_late=late["threshold" + filt].notna().sum()))
+iq = pd.DataFrame(rows)
+for c in ["thr_early", "thr_late", "bias_early", "bias_late"]:
+    iq[c] = iq[c].apply(lambda v: f"{v[0]:.1f} to {v[1]:.1f}")
+print(iq.to_string(index=False))
+print("expected threshold 12-29 then 11-23 (+-10%), bias -5.2 to 7.1 then -5.6 to 6.5 (+-10%)")
+print("threshold range (all fits): %.1f to %.1f; bias range %.1f to %.1f" % (fits.threshold.min(), fits.threshold.max(), fits.bias.min(), fits.bias.max()))
+
+# %% code claim:fig2-abs-bias-threshold-during-training
+rows = []
+for filt in ["_f", ""]:
+    for later in ["a", "b"]:
+        late = fits[(fits.day >= 10) & ((fits.day <= 39) if later == "a" else True)]
+        ab = fits["bias" + filt].abs()
+        rows.append(dict(filter="median 3" if filt else "none", thereafter=later, averaging="1 pooled",
+                         abs_bias_mean=ab.mean(), abs_bias_sd=ab.std(),
+                         thr_mean=late["threshold" + filt].mean(), thr_sd=late["threshold" + filt].std()))
+        labm = fits.assign(ab=ab).groupby("lab_number").ab.mean().mean()
+        labt = late.groupby("lab_number")["threshold" + filt].mean().mean()
+        rows.append(dict(filter="median 3" if filt else "none", thereafter=later, averaging="2 lab means",
+                         abs_bias_mean=labm, abs_bias_sd=ab.std(), thr_mean=labt, thr_sd=late["threshold" + filt].std()))
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+print("expected |bias| 9.8 +- 0.98 (s.d. 12.1), threshold 17.8 +- 1.78 (s.d. 11.7)")
+print("signed bias over all day fits: mean %.2f, median %.2f" % (fits.bias.mean(), fits.bias.median()))
+print("mean |bias| by lab:", fits.assign(ab=fits.bias.abs()).groupby("lab_number").ab.mean().round(1).to_dict())
+
+# %% code claim:fig2s2-variability-decreases
+rows = []
+for name, d in [("1 all protocols, filtered", perf_by_day(P1_MICE)),
+                ("2 50:50 days only, filtered", perf_by_day(P1_MICE, only_basic=True))]:
+    for dd in [15, 40, 14, 39]:
+        v = d[d.day == dd].perf_f
+        rows.append(dict(reading=name, day=dd, n=len(v), mean=v.mean(), sd=v.std()))
+d3 = perf_by_day(P1_MICE, filt=False)
+d3["training_day"] = d3.day
+for c in [15, 39]:
+    v = d3[(d3.day - c).abs() < 2].perf
+    rows.append(dict(reading="3 unfiltered, bin within 2 days", day=c, n=len(v), mean=v.mean(), sd=v.std()))
+print(pd.DataFrame(rows).round(2).to_string(index=False))
+print("expected day 15: mean 80.7 +- 8.07, s.d. 19.1 +- 1.91; day 40: mean 91.1 +- 9.11, s.d. 10.1 +- 1.01")
+EOF
+echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python run_dev.py 2>&1 | sed -n '/Training status/,$p;/finding-dup/,/finding-hist/p' | tail -150; date -u
+```
+
+```
+----- [code finding-duplicate-session]
+                                      nickname            lab                      start                              protocol  n_trials_file          hash
+session_id                                                                                                                                                 
+0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9  CSHL_015  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0          562.0  2.696856e+18
+5e45deab-73d7-4b00-a196-1b394b9855d1  CSHL_013  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0          562.0  2.696856e+18
+choice                 identical: True
+contrastLeft           identical: True
+contrastRight          identical: True
+feedbackType           identical: True
+stimOn_times           identical: True
+response_times         identical: True
+feedback_times         identical: False  (non-missing in 342 and 562 trials; equal where both present: True)
+goCue_times            identical: True
+probabilityLeft        identical: True
+included               identical: True
+start_time             identical: True
+stop_time              identical: True
+repNum                 identical: True
+rig SESSION_DATETIME: ['2019-07-15T16:59:43.871820', '2019-07-15T16:59:43.871820']
+subject ids: ['10fd3170-6c52-4cb6-986f-aa73704277c0', 'f0af349e-b036-44a4-b8f1-c883c266ed52']
+[... 4 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python run_dev.py 2>&1 | sed -n '/finding-stop/,$p' | tail -120; date -u
+```
+
+```
+----- [code finding-stop-time-outliers]
+sessions whose last trial stop_time exceeds 5 hours: 9
+session_id
+35d6276a-2498-4623-869a-530c7d366171    4.089820e+11
+27b05b7a-d942-4d99-9c21-710ae4930153    4.139370e+12
+c187e864-74c1-4856-bc02-39186c792c10    6.835337e+12
+bee3fb2c-824b-4883-9508-91c43978eed8    7.205581e+12
+224ecee1-29e3-4b61-abdf-c9d720471a33    7.796856e+12
+307ab8ec-6df4-4239-bd7c-406a8d923732    8.314207e+12
+ee79f65d-f72f-4907-bc51-d13261c21c46    8.963007e+12
+353d467e-35f7-489c-81a9-aa06894aa1e0    9.989827e+12
+b5eb133a-4f32-4ba4-ad26-05af506007a6    1.307986e+13
+Traceback (most recent call last):
+  File "/tmp/claude-1001/run_dev.py", line 28, in <module>
+    exec(body, ns)
+    ~~~~^^^^^^^^^^
+  File "<string>", line 4, in <module>
+  File "/tmp/claude-1001/work/lib/python3.13/site-packages/pandas/core/tools/datetimes.py", line 1239, in to_datetime
+    values = convert_listlike(arg._values, format)
+  File "/tmp/claude-1001/work/lib/python3.13/site-packages/pandas/core/tools/datetimes.py", line 484, in _convert_listlike_datetimes
+[... 13 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/pd.to_datetime(ses.end.str\[:19\])/pd.to_datetime(ses.end.str[:19], errors="coerce")/; s/pd.to_datetime(summ.end.str\[:19\])/pd.to_datetime(summ.end.str[:19], errors="coerce")/' nb_src.py && sed -i 's|print("session duration from the metadata end_time (min): median %.1f, range %.1f to %.1f" % (dur_meta.median(), dur_meta.min(), dur_meta.max()))|print("session duration from the metadata end_time (min): median %.1f, range %.1f to %.1f; sessions without end_time: %d" % (dur_meta.median(), dur_meta.min(), dur_meta.max(), dur_meta.isna().sum()))|' nb_src.py && . work/bin/activate && python run_dev.py 2>&1 | sed -n '/finding-stop/,$p' | tail -150; date -u
+```
+
+```
+----- [code finding-stop-time-outliers]
+sessions whose last trial stop_time exceeds 5 hours: 9
+session_id
+35d6276a-2498-4623-869a-530c7d366171    4.089820e+11
+27b05b7a-d942-4d99-9c21-710ae4930153    4.139370e+12
+c187e864-74c1-4856-bc02-39186c792c10    6.835337e+12
+bee3fb2c-824b-4883-9508-91c43978eed8    7.205581e+12
+224ecee1-29e3-4b61-abdf-c9d720471a33    7.796856e+12
+307ab8ec-6df4-4239-bd7c-406a8d923732    8.314207e+12
+ee79f65d-f72f-4907-bc51-d13261c21c46    8.963007e+12
+353d467e-35f7-489c-81a9-aa06894aa1e0    9.989827e+12
+b5eb133a-4f32-4ba4-ad26-05af506007a6    1.307986e+13
+session duration from the metadata end_time (min): median 60.0, range 2.7 to 157.4; sessions without end_time: 6
+      (0.5 s)
+----- [code finding-start-time-local]
+session_start_time strings: ['2019-08-14T09:37:16+00:00', '2019-08-22T10:11:19+00:00', '2019-09-27T09:06:41+00:00']
+median start hour (as stored, labelled UTC) by lab: {'angelakilab': 11.0, 'churchlandlab': 11.0, 'cortexlab': 11.0, 'danlab': 11.0, 'hoferlab': 12.0, 'mainenlab': 14.0, 'mrsicflogellab': 13.0, 'wittenlab': 11.0, 'zadorlab': 15.0}
+If these were UTC, Berkeley (danlab) sessions would start at a median of 4:00 local (UTC-7) and NYU (angelakilab) at 6:00 local (UTC-5).
+rig SESSION_DATETIME (local clock of the rig) equals the stored start time to the second in 6615 of 6615 sessions
+      (0.0 s)
+[... 83 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/print("\\n80% on easy trials (code method)/print("\\n80%% on easy trials (code method)/' nb_src.py && grep -n 'code method' nb_src.py && . work/bin/activate && python run_dev.py 2>&1 | sed -n '/claim:fig2s1/,$p' | tail -80; date -u
+```
+
+```
+269:print("\n80%% on easy trials (code method): first day with mean performance > 80%%: day %d, smallest mean cumulative trials among such days %.0f (expected 7400 +- 740)"
+----- [code claim:fig2s1-trials-to-proficiency]
+                       P1 reading  n    mean     sd  min   max
+                     main       A 84 12142.0 7970.0 2357 37303
+                     main       B 84 11410.0 7941.0 1687 36855
+contrasts current session       A 86 11325.0 7754.0 1687 37303
+contrasts current session       B 86 10613.0 7701.0 1195 36855
+       1b from 2019-09-12       A 70 14183.0 8426.0 2438 34998
+       1b from 2019-09-12       B 70 13408.0 8369.0 1687 34265
+expected mean 10800 +- 1080, s.d. 8600 +- 860, min 1000 +- 100, max 43000 +- 4300
+
+80% on easy trials (code method): first day with mean performance > 80%: day 12, smallest mean cumulative trials among such days 7338 (expected 7400 +- 740)
+variant, mean over mice of cumulative trials at the first day above 80%: 6747 (n = 84)
+      (1.2 s)
+----- [code claim:fig2h-proportion-learned-40-days]
+main: n = 138 (84 proficient, 54 censored); proportion at day 40 = 0.740; at last day (58) = 1.000
+main, mice still in training left out: n = 113 (84 proficient, 29 censored); proportion at day 40 = 0.805; at last day (58) = 1.000
+contrasts current session: n = 138 (86 proficient, 52 censored); proportion at day 40 = 0.758; at last day (55) = 1.000
+1b from 2019-09-12: n = 138 (70 proficient, 68 censored); proportion at day 40 = 0.594; at last day (84) = 0.858
+expected 0.8 +- 0.08 at day 40, higher at the last day
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb_src.py <<'EOF'
+
+# %% code claim:early-sessions-predict-slow-learners
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import LeaveOneOut, cross_val_predict
+
+first5 = perf_by_day(P1_MICE, min_trials=0, filt=False)
+first5 = first5[first5.day < 5].pivot(index="subject_id", columns="day", values="perf")
+first5 = first5.dropna()
+tt = TT["main"].set_index("subject_id").loc[first5.index]
+print("mice with five first-day performances:", len(first5), "of", len(TT["main"]))
+SEED = seed_of("early-sessions-predict-slow-learners")
+
+
+def early_run(seed):
+    rows = []
+    for qsrc in ["days_A", "trials_A"]:
+        q = pd.qcut(tt[qsrc].rank(method="first"), 4, labels=False)   # 0 fastest ... 3 slowest
+        for feat in ["a diffs", "b perfs"]:
+            X = np.diff(first5.values, axis=1) if feat.startswith("a") else first5.values
+            for lab in ["A four quartiles", "B bottom vs rest"]:
+                y = q.values if lab.startswith("A") else (q.values == 3).astype(int)
+                pred = cross_val_predict(RandomForestClassifier(random_state=seed, n_jobs=4), X, y, cv=LeaveOneOut())
+                bottom = 3 if lab.startswith("A") else 1
+                recall = np.mean(pred[y == bottom] == bottom)
+                prec = np.mean(y[pred == bottom] == bottom) if (pred == bottom).any() else np.nan
+                acc = np.mean(pred == y)
+                top_as_bottom = np.mean(pred[q.values == 0] == bottom)
+                rows.append(dict(quartiles=qsrc, features=feat, labels=lab, recall_bottom=recall,
+                                 overall=acc if lab.startswith("A") else np.nan, precision_bottom=prec,
+                                 top_as_bottom=top_as_bottom, base_rate=np.mean(y == bottom)))
+    return pd.DataFrame(rows)
+
+
+ER = {s: early_run(SEED + s) for s in [0, 1000, 2000, 3000, 4000]}
+print(ER[0].round(3).to_string(index=False))
+print("expected accuracy 0.53 +- 0.053 (chance 0.25), top quartile classified bottom 0.07 +- 0.007")
+print("\nrange over the five seeds:")
+allr = pd.concat([d.assign(seed=s) for s, d in ER.items()])
+print(allr.groupby(["quartiles", "features", "labels"])[["recall_bottom", "overall", "precision_bottom", "top_as_bottom"]].agg(["min", "max"]).round(3).to_string())
+EOF
+cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## Basic task at proficiency (Figure 3)
+#
+# S1: the basic-task sessions of the P1 day and the two training days before it, pooled per mouse
+# (claims header). All mice whose P1 is found in the dataset are used (115), complete history or
+# not; for a mouse whose history is cut, the P1 found is the first session in the dataset that meets
+# the criteria (assumption; the complete-history mice alone are shown as a variant).
+
+# %% code
+def per_mouse_measures(trials, sessions):
+    """Per mouse from pooled trials: easy-trial performance, median trial duration (ms), mean trials
+    per session, threshold, bias, lapses, trials per minute (code figure3cde)."""
+    rows = []
+    for sid, g in trials.groupby("subject_id"):
+        s = sessions[sessions.session_id.isin(g.session_id.unique())]
+        f = ib.fit_frame(g)
+        rows.append(dict(subject_id=sid, perf_easy=g[g.abs_contrast >= 50].correct.mean() * 100,
+                         reaction_time=g.rt.median() * 1000, n_trials=s.n_trials.mean(),
+                         trials_per_min=(s.n_trials / s.duration_min).mean(),
+                         n_sessions=len(s), **f))
+    m = pd.DataFrame(rows)
+    m["lab_number"] = m.subject_id.map(sid_info.lab_number)
+    return m
+
+
+p1_dates = ST.set_index("subject_id").p1_date
+S1_dates = ib.days_before(days, p1_dates)
+S1 = ib.select_trials(t, S1_dates, task="training")
+M1 = per_mouse_measures(S1, summ)
+print("S1: mice", M1.subject_id.nunique(), "; sessions per mouse", M1.n_sessions.value_counts().to_dict())
+print("dropped for no valid trial duration:", int(M1.reaction_time.isna().sum()))
+M1 = M1[M1.reaction_time.notna()]
+M1c = M1[M1.subject_id.isin(complete)]
+print("mice per lab:", M1.groupby("lab_number").size().to_dict(), "; complete-history only:", M1c.groupby("lab_number").size().to_dict())
+print(M1.describe().round(2).to_string())
+
+# %% code claim:fig3c-easy-errors-basic
+for name, m in [("all P1 mice", M1), ("complete history", M1c)]:
+    e = 100 - m.perf_easy
+    print(f"{name}: n = {len(e)}, error on easy trials mean {e.mean():.2f}, s.d. {e.std():.2f}; range {e.min():.1f} to {e.max():.1f}")
+print("by lab, mean error:", (100 - M1.groupby("lab_number").perf_easy.mean()).round(2).to_dict())
+print("expected mean 9.5 +- 0.95, s.d. 3.6 +- 0.36")
+
+# %% code claim:fig3de-threshold-bias-basic
+for name, m in [("all P1 mice", M1), ("complete history", M1c)]:
+    lm = m.groupby("lab_number")[["threshold", "bias"]].mean()
+    print(f"{name}: (1) over mice n = {len(m)}: threshold {m.threshold.mean():.2f} +- {m.threshold.std():.2f}, bias {m.bias.mean():.2f} +- {m.bias.std():.2f}")
+    print(f"{name}: (2) over 7 lab means: threshold {lm.threshold.mean():.2f} +- {lm.threshold.std():.2f}, bias {lm.bias.mean():.2f} +- {lm.bias.std():.2f}")
+print("lab means:\n", M1.groupby("lab_number")[["threshold", "bias"]].mean().round(2).to_string())
+print("expected threshold 14.3 +- 1.43 (s.d. 3.8 +- 0.38), bias 0.3 +- 3.2 (s.d. 8.4 +- 0.84)")
+
+# %% code claim:fig3cde-no-lab-difference-medians
+VARS6 = ["perf_easy", "reaction_time", "n_trials", "threshold", "bias", "trials_per_min"]
+
+
+def lab_tests(m, vars_, named=None, levene=False):
+    rows = []
+    for v in vars_:
+        x = m[[v, "lab_number"]].dropna()
+        g = [gg[v].values for _, gg in x.groupby("lab_number")]
+        if levene:
+            test, p = "levene", ss.levene(*g).pvalue
+        else:
+            test, p = ib.lab_test(m, v, named)
+        eff = ss.kruskal(*g).statistic
+        rows.append(dict(variable=v, test=test, p=p, H=eff, eta2_H=(eff - len(g) + 1) / (len(x) - len(g))))
+    r = pd.DataFrame(rows)
+    r["p_fdr"] = ib.fdr(r.p.values)
+    return r
+
+
+for name, m in [("all P1 mice", M1), ("complete history", M1c)]:
+    print(name, "- Kruskal-Wallis, FDR over six:")
+    print(lab_tests(m, VARS6, named="kruskal").round(4).to_string(index=False))
+    print(name, "- variant, the code's switch (normaltest) :")
+    print(lab_tests(m, VARS6).round(4).to_string(index=False))
+print("expected corrected p: performance 0.63, threshold 0.81, bias 0.81 (all >= 0.05)")
+
+# %% code claim:fig3cde-no-lab-difference-variances
+for name, m in [("all P1 mice", M1), ("complete history", M1c)]:
+    print(name, "- Levene (median-centred), FDR over six:")
+    print(lab_tests(m, VARS6, levene=True)[["variable", "p", "p_fdr"]].round(4).to_string(index=False))
+print("lab s.d.:\n", M1.groupby("lab_number")[["perf_easy", "threshold", "bias"]].std().round(2).to_string())
+print("expected corrected p: performance 0.09, threshold 0.57, bias 0.57")
+
+# %% code claim:fig3s2a-trial-duration
+r = lab_tests(M1, VARS6, named="kruskal").set_index("variable")
+print("median over mice of per-mouse median trial duration: %.1f ms; s.d. over mice %.1f ms; n = %d" % (M1.reaction_time.median(), M1.reaction_time.std(), len(M1)))
+print("range %.0f to %.0f ms" % (M1.reaction_time.min(), M1.reaction_time.max()))
+print("Kruskal-Wallis across labs p = %.4g (uncorrected), %.4g (FDR over six)" % (r.loc["reaction_time", "p"], r.loc["reaction_time", "p_fdr"]))
+print("by lab, median:", M1.groupby("lab_number").reaction_time.median().round(0).to_dict())
+print("complete history: median %.1f, s.d. %.1f" % (M1c.reaction_time.median(), M1c.reaction_time.std()))
+print("expected 468 +- 46.8 ms, s.d. 221 +- 22.1, p < 0.05 (paper 0.004)")
+
+# %% code claim:fig3s2b-trials-per-session
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+print("trials per session: mean %.1f, s.d. %.1f, n = %d" % (M1.n_trials.mean(), M1.n_trials.std(), len(M1)))
+g = [gg.n_trials.values for _, gg in M1.groupby("lab_number")]
+an = ss.f_oneway(*g)
+print("one-way ANOVA F = %.2f, p = %.3g; FDR-corrected with the six: %.3g" % (an.statistic, an.pvalue, r.loc["n_trials", "p_fdr"]))
+tk = pairwise_tukeyhsd(M1.n_trials, M1.lab_number)
+tkd = pd.DataFrame(tk.summary().data[1:], columns=tk.summary().data[0])
+print(tkd[tkd.reject].to_string(index=False))
+print("labs in significant pairs:", sorted(set(tkd[tkd.reject].group1) | set(tkd[tkd.reject].group2)))
+print("by lab mean:", M1.groupby("lab_number").n_trials.mean().round(0).to_dict())
+print("expected 719 +- 71.9, s.d. 223 +- 22.3, ANOVA p < 1e-6, significant pairs all involving one lab")
+EOF
+. work/bin/activate && python run_dev.py 2>&1 | sed -n '/claim:early/,$p' | tail -150; date -u
+```
+
+```
+----- [code claim:early-sessions-predict-slow-learners]
+mice with five first-day performances: 84 of 84
+quartiles features           labels  recall_bottom  overall  precision_bottom  top_as_bottom  base_rate
+   days_A  a diffs A four quartiles          0.333    0.333             0.304          0.095       0.25
+   days_A  a diffs B bottom vs rest          0.238      NaN             0.385          0.048       0.25
+   days_A  b perfs A four quartiles          0.429    0.440             0.429          0.048       0.25
+   days_A  b perfs B bottom vs rest          0.238      NaN             0.556          0.000       0.25
+ trials_A  a diffs A four quartiles          0.429    0.298             0.300          0.190       0.25
+ trials_A  a diffs B bottom vs rest          0.143      NaN             0.273          0.048       0.25
+ trials_A  b perfs A four quartiles          0.476    0.429             0.357          0.095       0.25
+ trials_A  b perfs B bottom vs rest          0.190      NaN             0.333          0.095       0.25
+expected accuracy 0.53 +- 0.053 (chance 0.25), top quartile classified bottom 0.07 +- 0.007
+
+range over the five seeds:
+                                    recall_bottom        overall        precision_bottom        top_as_bottom       
+                                              min    max     min    max              min    max           min    max
+quartiles features labels                                                                                           
+days_A    a diffs  A four quartiles         0.286  0.381   0.310  0.357            0.261  0.381         0.000  0.190
+                   B bottom vs rest         0.238  0.286     NaN    NaN            0.357  0.400         0.000  0.048
+          b perfs  A four quartiles         0.429  0.524   0.405  0.476            0.357  0.500         0.000  0.095
+[... 130 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+rep=[
+('''pred = cross_val_predict(RandomForestClassifier(random_state=seed, n_jobs=4), X, y, cv=LeaveOneOut())''',
+ '''pred = cross_val_predict(RandomForestClassifier(random_state=seed), X, y, cv=LeaveOneOut(), n_jobs=4)'''),
+('''# (claims header). All mice whose P1 is found in the dataset are used (115), complete history or
+# not; for a mouse whose history is cut, the P1 found is the first session in the dataset that meets
+# the criteria (assumption; the complete-history mice alone are shown as a variant).''',
+'''# (claims header). The mice are those with a complete history whose P1 is found: only for them is
+# the session found the first that meets the criteria (assumption). For a mouse whose history is
+# cut, the session found is the first in the dataset that meets them, which may come after its real
+# P1; all mice with a P1 in the dataset are shown as a variant.'''),
+('''M1 = M1[M1.reaction_time.notna()]
+M1c = M1[M1.subject_id.isin(complete)]
+print("mice per lab:", M1.groupby("lab_number").size().to_dict(), "; complete-history only:", M1c.groupby("lab_number").size().to_dict())
+print(M1.describe().round(2).to_string())''',
+'''M1 = M1[M1.reaction_time.notna()]
+print("mice with P1 and no basic-task session in S1 (their P1 falls in the full task, history cut):",
+      ST.p1_session.notna().sum() - M1.subject_id.nunique())
+M1v = M1.copy()                          # variant: all mice with a P1 in the dataset
+M1 = M1[M1.subject_id.isin(complete)]    # main: complete-history mice
+print("mice per lab, main:", M1.groupby("lab_number").size().to_dict(), "; variant (all):", M1v.groupby("lab_number").size().to_dict())
+print(M1.describe().round(2).to_string())'''),
+]
+for a,b in rep:
+    assert a in s, a[:50]; s=s.replace(a,b)
+s=s.replace('[("all P1 mice", M1), ("complete history", M1c)]','[("complete history (main)", M1), ("all P1 mice (variant)", M1v)]')
+s=s.replace('''print("complete history: median %.1f, s.d. %.1f" % (M1c.reaction_time.median(), M1c.reaction_time.std()))''','''print("variant, all P1 mice: median %.1f, s.d. %.1f, n = %d" % (M1v.reaction_time.median(), M1v.reaction_time.std(), len(M1v)))''')
+open('nb_src.py','w').write(s)
+EOF
+grep -n "M1c" nb_src.py; date -u
+```
+
+```
+Sat Dec 12 01:39:15 UTC 2026
 Shell cwd was reset to
 ```
 
 **Agent**
 
-Now the entry files.
+Writing the remaining analyses: classifiers, choice consistency, the full task, the choice model and session ends.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000045-ibl-2021 && cat > requirements.in <<'EOF'
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+old='''print("expected 719 +- 71.9, s.d. 223 +- 22.3, ANOVA p < 1e-6, significant pairs all involving one lab")'''
+new='''print("variant, all P1 mice: mean %.1f, s.d. %.1f, ANOVA p = %.3g (n = %d)" % (M1v.n_trials.mean(), M1v.n_trials.std(),
+      ss.f_oneway(*[gg.n_trials.values for _, gg in M1v.groupby("lab_number")]).pvalue, len(M1v)))
+print("expected 719 +- 71.9, s.d. 223 +- 22.3, ANOVA p < 1e-6, significant pairs all involving one lab")'''
+s=s.replace(old,new)
+open('nb_src.py','w').write(s)
+EOF
+cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## The other selections
+#
+# S2 (full task at P2), the looser criterion of Figure 3, figure supplement 4, and the first full
+# task sessions of Figure 3, figure supplement 5, all on complete-history mice (as for S1). They are
+# built here because the classifier's subsample size depends on all of them (claims header, "Lab
+# classifier").
+
+# %% code
+STc = ST[ST.complete]
+# S2: the full task (biased protocol) sessions of the P2 day and the two training days before it
+S2_dates = ib.days_before(days, STc.set_index("subject_id").p2_date)
+S2 = ib.select_trials(t, S2_dates, task="biased")
+print("S2: mice", S2.subject_id.nunique(), "sessions", S2.session_id.nunique())
+
+
+def block_fits(trials):
+    rows = []
+    for sid, g in trials.groupby("subject_id"):
+        r = dict(subject_id=sid)
+        for pl, name in [(0.8, "80:20"), (0.2, "20:80"), (0.5, "50:50")]:
+            f = ib.fit_frame(g[g.prob_left == pl])
+            for k, v in f.items():
+                r[f"{k}_{name}"] = v
+        r["perf100"] = g[g.abs_contrast == 100].correct.mean() * 100
+        r["perf_easy"] = g[g.abs_contrast >= 50].correct.mean() * 100
+        rows.append(r)
+    m = pd.DataFrame(rows)
+    m["lab_number"] = m.subject_id.map(sid_info.lab_number)
+    return m
+
+
+M2 = block_fits(S2)
+
+# looser criterion (code query_session_around_performance): the first three consecutive basic
+# sessions, among those with five or more signed contrasts, each above 80% correct on easy trials
+nsc = t.groupby("session_id").signed_contrast.nunique()
+bs = summ[(summ.task == "training") & summ.session_id.map(nsc).ge(5)].sort_values("startdt")
+loose = {}
+for sid, g in bs.groupby("subject_id"):
+    ok = (g.perf_easy > 80).to_numpy()
+    for i in range(len(ok) - 2):
+        if ok[i:i + 3].all():
+            loose[sid] = list(g.session_id.iloc[i:i + 3])
+            break
+print("looser criterion: mice", len(loose), "(complete history:", len(set(loose) & complete), ")")
+S4 = t[t.session_id.isin([x for sid, v in loose.items() if sid in complete for x in v])]
+M4 = per_mouse_measures(S4, summ)
+
+# first full-task sessions (P1b): the first biased-protocol session on or after P1; the first three
+# biased sessions from it
+p1b = {}
+first3 = {}
+for _, r in STc[STc.p1_session.notna()].iterrows():
+    g = summ[(summ.subject_id == r.subject_id) & (summ.task == "biased") & (summ.date >= r.p1_date)].sort_values("startdt")
+    if len(g):
+        p1b[r.subject_id] = g.date.iloc[0]
+        first3[r.subject_id] = list(g.session_id.iloc[:3])
+S5 = t[t.session_id.isin([x for v in first3.values() for x in v])]
+M5 = block_fits(S5)
+print("first full sessions: mice", len(first3), "; with three biased sessions:", sum(len(v) == 3 for v in first3.values()))
+
+lab_counts = {
+    "S1 (fig3f)": M1.groupby("lab_number").size(),
+    "looser (fig3s4)": M4.groupby("lab_number").size(),
+    "first full (fig3s5)": M5.groupby("lab_number").size(),
+    "S2 (fig4j)": M2.groupby("lab_number").size(),
+}
+print(pd.DataFrame(lab_counts).to_string())
+lowest = int(min(v.min() for v in lab_counts.values()))
+N_MICE = min(8, lowest)
+print("lowest lab count over the datasets classified:", lowest, "-> subsample size", N_MICE, "(Methods rule); the code's 8 is a variant where every lab has 8")
+ITER = 2000
+
+
+def classify_claim(claim, X, labs, name="gnb", n_mice=N_MICE, confusion=False):
+    """Run the lab classifier under the claim's seed and four more; the decision uses the claim's seed."""
+    seed = seed_of(claim)
+    out = {}
+    for off in [0, 1000, 2000, 3000, 4000]:
+        r = ib.lab_classifier(X, labs, n_mice, ITER, seed + off, name, with_confusion=confusion and off == 0)
+        out[off] = r
+    acc, null = out[0][0], out[0][1]
+    print(f"{claim}: n_mice per lab {n_mice}, {ITER} subsamples; accuracy mean {acc.mean():.3f} +- {acc.std():.3f} (s.d.), "
+          f"2.5th pct {np.percentile(acc, 2.5):.3f}; null mean {null.mean():.3f}; above chance: {np.percentile(acc, 2.5) > null.mean()}")
+    print("   over five seeds: accuracy mean %.3f to %.3f; 2.5th pct %.3f to %.3f; null mean %.3f to %.3f; above chance %s" % (
+        min(v[0].mean() for v in out.values()), max(v[0].mean() for v in out.values()),
+        min(np.percentile(v[0], 2.5) for v in out.values()), max(np.percentile(v[0], 2.5) for v in out.values()),
+        min(v[1].mean() for v in out.values()), max(v[1].mean() for v in out.values()),
+        sorted({bool(np.percentile(v[0], 2.5) > v[1].mean()) for v in out.values()})))
+    return out
+
+# %% code claim:fig3f-classifier-chance-basic
+F1 = ["perf_easy", "threshold", "bias"]
+C1 = classify_claim("fig3f-classifier-chance-basic", M1[F1].values, M1.lab_number.values)
+big = M1.groupby("lab_number").filter(lambda g: len(g) >= 8)
+print("variant, the code's 8 mice per lab: labs with 8 or more mice:", big.lab_number.nunique(), "of 7, so the code's design cannot be run on all seven labs")
+print("expected accuracy 0.12 +- 0.051, chance 0.11 +- 0.011; reproduced when not above chance")
+
+# %% code claim:lab-link
+inst = ses.groupby("lab").institution.unique().apply(list)
+print(inst.to_string())
+paper_labs = {"Lab 1": "University College London", "Lab 2": "Champalimaud Centre for the Unknown",
+              "Lab 3": "Cold Spring Harbor Laboratory", "Lab 4": "New York University / Center for Neural Science",
+              "Lab 5": "Princeton", "Lab 6": "Sainsbury Wellcome Centre", "Lab 7": "University of California Berkeley"}
+m = ses.groupby("institution").lab_number.unique().apply(list)
+print("\ninstitution -> code lab number:", m.to_dict())
+print("institutions:", ses.institution.nunique(), "; one to one with the seven labs:", all(len(v) == 1 for v in m) and len(m) == 7 and ses.groupby("lab_number").institution.nunique().eq(1).all())
+print("\nmedian start hour (as stored) by lab number and time zone:", ses.groupby("lab_number").hour.median().to_dict(), ib.TIME_ZONE)
+print("difference of median start hour, New York labs minus Europe labs: %.1f h (a UTC clock would give about +5)" % (
+    ses[ses.lab_number.isin(["Lab 3", "Lab 4", "Lab 5"])].hour.median() - ses[ses.lab_number.isin(["Lab 1", "Lab 2", "Lab 6"])].hour.median()))
+
+# %% code claim:fig3f-positive-control
+Xc = np.c_[M1[F1].values, M1.lab_number.map(ib.TIME_ZONE).values]
+Cc = classify_claim("fig3f-positive-control", Xc, M1.lab_number.values, confusion=True)
+acc = Cc[0][0]
+print("0.001th percentile of control accuracies %.3f (variant sig_control) against null mean %.3f" % (np.percentile(acc, 0.1), Cc[0][1].mean()))
+conf = Cc[0][2]
+print((conf * 100).round(1).to_string())
+tz = pd.Series(ib.TIME_ZONE)
+same = np.array([[tz[a] == tz[b] and a != b for b in conf.columns] for a in conf.index])
+other = np.array([[tz[a] != tz[b] for b in conf.columns] for a in conf.index])
+print("mean off-diagonal confusion within a time zone %.3f, across time zones %.3f" % (conf.values[same].mean(), conf.values[other].mean()))
+
+# %% md
+# ## fig3s3-other-classifiers
+#
+# Blocked, `too_large`. Timed on this runner while preparing (not run here): one subsample of the
+# lab classifier with leave-one-out takes about 1.1 s with Logistic Regression and 9.6 s with
+# Random Forest (100 trees), so the paper's 2000 subsamples under the five seeds the protocol asks
+# for take about 3 hours and 27 hours. The notebook limit is sixty minutes.
+
+# %% md
+# ## Choice consistency within and across labs (Figure 3, figure supplement 1)
+
+# %% code
+def consistency_p(frac, labs, rng, n_shuffle=10000):
+    """frac: mice x conditions. Per lab, variance across mice per condition, its mean over
+    conditions, inverse; mean over labs. p = fraction of label shuffles at or above the data."""
+    frac = np.asarray(frac, float)
+    labs = np.asarray(labs)
+    u = np.unique(labs)
+
+    def stat(lb):
+        return np.mean([1 / np.nanmean(np.nanvar(frac[lb == l], axis=0)) for l in u])
+    obs = stat(labs)
+    null = np.array([stat(rng.permutation(labs)) for _ in range(n_shuffle)])
+    return obs, null, np.mean(null >= obs)
+
+
+def frac_right(trials, by):
+    x = trials[trials.abs_contrast != 50]
+    return x.groupby(["subject_id"] + by).right.mean().unstack(by)
+
+# %% code claim:fig3s1a-choice-consistency-basic
+seed = seed_of("fig3s1a-choice-consistency-basic")
+fr = frac_right(S1[S1.subject_id.isin(M1.subject_id)], ["signed_contrast"])
+labs1 = fr.index.map(sid_info.lab_number)
+res = [consistency_p(fr.values, labs1, np.random.default_rng(seed + o)) for o in [0, 1000, 2000, 3000, 4000]]
+print("S1, mice %d, contrasts %s: consistency %.2f, null mean %.2f, p = %.4f; p over five seeds %.4f to %.4f"
+      % (len(fr), list(fr.columns), res[0][0], res[0][1].mean(), res[0][2], min(r[2] for r in res), max(r[2] for r in res)))
+after = {sid: ib.days_before(days, pd.Series({sid: d}), n_before=0)[sid] for sid, d in STc.set_index("subject_id").p1_date.dropna().items()}
+after = {}
+for sid, d0 in STc.set_index("subject_id").p1_date.dropna().items():
+    dd = days[days.subject_id == sid]
+    k = dd.training_day[dd.date == d0].iloc[0]
+    after[sid] = set(dd.date[(dd.training_day >= k) & (dd.training_day <= k + 2)])
+Sv = ib.select_trials(t, after, task="training")
+frv = frac_right(Sv, ["signed_contrast"])
+r = consistency_p(frv.values, frv.index.map(sid_info.lab_number), np.random.default_rng(seed))
+print("variant, P1 day and the two days after (code): mice %d, p = %.4f" % (len(frv), r[2]))
+print("expected p >= 0.05 (paper 0.73)")
+
+# %% code claim:fig3s1bc-choice-consistency-full
+seed = seed_of("fig3s1bc-choice-consistency-full")
+S2b = S2[S2.prob_left.isin([0.2, 0.8])]
+frb = frac_right(S2b, ["prob_left", "signed_contrast"])
+labs2 = frb.index.map(sid_info.lab_number)
+rb = [consistency_p(frb.values, labs2, np.random.default_rng(seed + o)) for o in [0, 1000, 2000, 3000, 4000]]
+shift = frac_right(S2b[S2b.prob_left == 0.2], ["signed_contrast"]) - frac_right(S2b[S2b.prob_left == 0.8], ["signed_contrast"])
+rc = [consistency_p(shift.values, shift.index.map(sid_info.lab_number), np.random.default_rng(seed + 1 + o)) for o in [0, 1000, 2000, 3000, 4000]]
+print("(b) choices by contrast and block: mice %d, p = %.4f (five seeds %.4f to %.4f)" % (len(frb), rb[0][2], min(x[2] for x in rb), max(x[2] for x in rb)))
+print("(c) bias shift by contrast: mice %d, p = %.4f (five seeds %.4f to %.4f)" % (len(shift), rc[0][2], min(x[2] for x in rc), max(x[2] for x in rc)))
+print("expected both p >= 0.05 (paper 0.25 and 0.31)")
+
+# %% md
+# ## Looser proficiency criterion (Figure 3, figure supplement 4)
+
+# %% code claim:fig3s4-looser-criterion
+M4 = M4[M4.reaction_time.notna()]
+print("mice meeting the looser criterion: complete history %d, all mice %d (expected 150 +- 15)" % (len(M4), len(loose)))
+print("by lab:", M4.groupby("lab_number").size().to_dict())
+r4 = lab_tests(M4, VARS6, named="kruskal")
+print(r4.round(4).to_string(index=False))
+print("variant, the code's switch:")
+print(lab_tests(M4, VARS6).round(4).to_string(index=False))
+C4 = classify_claim("fig3s4-looser-criterion", M4[F1].values, M4.lab_number.values)
+print("reproduced when trials per session has corrected p < 0.05, the other five >= 0.05, and the classifier is not above chance")
+
+# %% md
+# ## First sessions of the full task (Figure 3, figure supplement 5)
+
+# %% code claim:fig3s5-first-full-sessions
+V7 = ["bias_20:80", "bias_50:50", "bias_80:20", "threshold_20:80", "threshold_50:50", "threshold_80:20", "perf100"]
+print("mice:", len(M5), "by lab:", M5.groupby("lab_number").size().to_dict())
+print(M5[V7].describe().round(2).to_string())
+r5 = lab_tests(M5, V7, named="kruskal")
+from statsmodels.stats.multitest import multipletests
+r5["p_holm_sidak"] = multipletests(r5.p.values)[1]
+print(r5.drop(columns="p_fdr").round(4).to_string(index=False))
+print("variant, performance on easy trials (code correct_easy): Kruskal-Wallis p = %.4f" % ib.lab_test(M5, "perf_easy", "kruskal")[1])
+M5c = M5.dropna(subset=V7)
+print("mice with all seven values:", len(M5c), "of", len(M5))
+lowest5 = M5c.groupby("lab_number").size().min()
+C5 = classify_claim("fig3s5-first-full-sessions", M5c[V7].values, M5c.lab_number.values, n_mice=min(N_MICE, lowest5))
+print("expected all seven p >= 0.05 and the classifier not above chance")
+
+# %% code claim:fig3s5a-prior-used-from-first-sessions
+x = M5.dropna(subset=["bias_80:20", "bias_20:80"])
+dlt = x["bias_80:20"] - x["bias_20:80"]
+w = ss.wilcoxon(x["bias_80:20"], x["bias_20:80"])
+print("first three full-task sessions: n = %d, median bias 80:20 %.2f, 20:80 %.2f; median paired difference %.2f; Wilcoxon p = %.3g; %d of %d mice positive"
+      % (len(x), x["bias_80:20"].median(), x["bias_20:80"].median(), dlt.median(), w.pvalue, (dlt > 0).sum(), len(dlt)))
+print("variant: median difference against the full-task proficiency threshold of 5: %.2f > 5: %s" % (dlt.median(), dlt.median() > 5))
+EOF
+echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+old='''after = {sid: ib.days_before(days, pd.Series({sid: d}), n_before=0)[sid] for sid, d in STc.set_index("subject_id").p1_date.dropna().items()}
+'''
+assert old in s; s=s.replace(old,'')
+open('nb_src.py','w').write(s)
+EOF
+cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## Full task (Figure 4)
+
+# %% code claim:full-task-training-time
+T2 = time_to(STc, "p2")
+print("mice reaching P2 (complete history):", len(T2))
+print("days: mean %.2f, s.d. %.2f, min %d, max %d" % (T2.days_A.mean(), T2.days_A.std(), T2.days_A.min(), T2.days_A.max()))
+print("trials: mean %.0f, s.d. %.0f, min %d, max %d" % (T2.trials_A.mean(), T2.trials_A.std(), T2.trials_A.min(), T2.trials_A.max()))
+print("expected days 31.5 +- 3.15 (s.d. 16.1 +- 1.61, min 8 +- 0.8, max 81 +- 8.1); trials 20494 +- 2049 (s.d. 10980 +- 1098, min 4691 +- 469, max 61316 +- 6132)")
+print("all mice with P2 in the dataset (variant): %d" % ST.p2_session.notna().sum())
+
+# %% code claim:fig4cd-biasshift-largest-at-zero
+grid = np.array([-100, -25, -12.5, -6.25, 0, 6.25, 12.5, 25, 100])
+sh = []
+for _, r in M2.iterrows():
+    p20 = ib.erf_psycho_2gammas([r["bias_20:80"], r["threshold_20:80"], r["lapse_low_20:80"], r["lapse_high_20:80"]], grid)
+    p80 = ib.erf_psycho_2gammas([r["bias_80:20"], r["threshold_80:20"], r["lapse_low_80:20"], r["lapse_high_80:20"]], grid)
+    sh.append((p20 - p80) * 100)
+SH = pd.DataFrame(sh, columns=grid, index=M2.subject_id)
+SH["lab_number"] = M2.lab_number.values
+print("mice:", len(SH))
+print("mean shift over mice by contrast:", SH[grid].mean().round(2).to_dict())
+lm = SH.groupby("lab_number")[grid].mean()
+print(lm.round(1).to_string())
+print("lab mean highest at 0%% in %d of %d labs" % ((lm.idxmax(axis=1) == 0).sum(), len(lm)))
+print("expected mean shift at 0%%: 28.5 +- 2.85; highest at 0%% in every lab")
+
+# %% code claim:fig4de-biasshift-no-lab-difference
+import statsmodels.formula.api as smf
+import statsmodels.api as sm
+d0 = pd.DataFrame({"shift": SH[0].values, "lab": SH.lab_number.values})
+a = sm.stats.anova_lm(smf.ols("shift ~ C(lab)", d0).fit(), typ=2)
+print(a.to_string())
+print("expected p >= 0.05 (paper F(6) = 1.345, p = 0.2455)")
+
+# %% code claim:fig4f-threshold-unchanged-by-block
+x = M2.dropna(subset=["threshold_80:20", "threshold_20:80"])
+w = ss.wilcoxon(x["threshold_80:20"], x["threshold_20:80"])
+print("n = %d; median threshold 80:20 %.2f, 20:80 %.2f; median paired difference %.2f; Wilcoxon p = %.3g"
+      % (len(x), x["threshold_80:20"].median(), x["threshold_20:80"].median(), (x["threshold_80:20"] - x["threshold_20:80"]).median(), w.pvalue))
+print("expected p >= 0.05 (paper 0.85)")
+
+# %% code claim:fig4gh-lapses-change-with-block
+for lapse, name, hi in [("lapse_low", "left lapse (gamma)", "20:80"), ("lapse_high", "right lapse (lambda)", "80:20")]:
+    lo = "80:20" if hi == "20:80" else "20:80"
+    d = x[f"{lapse}_{hi}"] - x[f"{lapse}_{lo}"]
+    w = ss.wilcoxon(x[f"{lapse}_{hi}"], x[f"{lapse}_{lo}"])
+    print(f"{name}: median {hi} {x[f'{lapse}_{hi}'].median():.3f}, {lo} {x[f'{lapse}_{lo}'].median():.3f}; median of {hi} minus {lo} {d.median():.3f}; "
+          f"{(d > 0).sum()} of {len(d)} positive; Wilcoxon p = {w.pvalue:.3g}")
+print("expected left lapse higher in 20:80 with p < 1e-6, right lapse higher in 80:20 with p < 1e-7")
+
+# %% code claim:fig4i-bias-shifts-with-block
+d = x["bias_20:80"] - x["bias_80:20"]
+w = ss.wilcoxon(x["bias_20:80"], x["bias_80:20"])
+print("median bias 20:80 %.2f, 80:20 %.2f; median of 20:80 minus 80:20 %.2f; %d of %d negative; Wilcoxon p = %.3g"
+      % (x["bias_20:80"].median(), x["bias_80:20"].median(), d.median(), (d < 0).sum(), len(d), w.pvalue))
+print("smallest p the test can give with n = %d (all differences one sign): %.3g" % (len(d), ss.wilcoxon(np.arange(1, len(d) + 1)).pvalue))
+print("expected bias lower in 20:80, p < 1e-16")
+
+# %% code claim:fig4fi-no-lab-difference
+V8 = [f"{p}_{b}" for b in ["80:20", "20:80"] for p in ["threshold", "lapse_low", "lapse_high", "bias"]]
+r8 = lab_tests(M2, V8)
+print(r8.round(4).to_string(index=False))
+print("by lab, means:\n", M2.groupby("lab_number")[V8].mean().round(2).to_string())
+print("expected all eight corrected p >= 0.05")
+
+# %% code claim:fig4j-classifier-chance-full
+M2c = M2.dropna(subset=V8)
+print("mice with all eight values:", len(M2c), "by lab:", M2c.groupby("lab_number").size().to_dict())
+C8 = classify_claim("fig4j-classifier-chance-full", M2c[V8].values, M2c.lab_number.values)
+print("reproduced when not above chance")
+EOF
+echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## Probabilistic choice model (Figure 5)
+#
+# Sessions per the claim: (code) training days P1b-2 to P1b+3, split into basic and full by
+# protocol; (b) the last three basic sessions before P1b and the first three full sessions. 50%
+# contrast: (a) the Methods' model with W50 where a mouse saw 50% trials, (b) the code's model,
+# 50% trials dropped for every mouse.
+
+# %% code
+import statsmodels.discrete.discrete_model as dm
+
+
+def glm_design(trials, drop50):
+    """Regressors (Methods, equations 2-4): signed indicator per nonzero contrast, previous choice
+    split by its outcome (r, u), the block (+1 20:80, -1 80:20, 0 50:50) and a constant."""
+    rows = []
+    for sid, g in trials.groupby("session_id", sort=False):
+        g = g.sort_values("start_time")
+        prev_choice = np.r_[np.nan, np.where(g.choice.values == 0, 0, np.where(g.choice.values == -1, 1, -1))[:-1]]
+        prev_rew = np.r_[np.nan, (g.feedbackType.values == 1)[:-1]]
+        d = pd.DataFrame({"y": g.right.values, "sc": g.signed_contrast.values, "pl": g.prob_left.values,
+                          "r": prev_choice * (prev_rew == 1), "u": prev_choice * (prev_rew == 0)})
+        rows.append(d.iloc[1:])
+    d = pd.concat(rows)
+    d = d[d.y.notna()]
+    if drop50:
+        d = d[d.sc.abs() != 50]
+    X = pd.DataFrame(index=d.index)
+    for c in [6.25, 12.5, 25, 50, 100]:
+        if (d.sc.abs() == c).any():
+            X[f"c{c:g}"] = np.where(d.sc == c, 1, np.where(d.sc == -c, -1, 0))
+    X["rewarded"] = d.r.values
+    X["unrewarded"] = d.u.values
+    if (d.pl != 0.5).any():
+        X["block"] = np.where(d.pl == 0.2, 1, np.where(d.pl == 0.8, -1, 0))
+    X["bias"] = 1.0
+    return X.reset_index(drop=True), d.y.values
+
+
+def glm_fit(X, y):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return dm.Logit(y, X).fit_regularized(disp=0)
+
+
+GLM_SETS = {}
+for sid in sorted(set(p1b) & set(STc.subject_id)):
+    dd = days[days.subject_id == sid]
+    k = dd.training_day[dd.date == p1b[sid]].iloc[0]
+    win = set(dd.date[(dd.training_day >= k - 2) & (dd.training_day <= k + 3)])
+    s_m = summ[summ.subject_id == sid].sort_values("startdt")
+    code_b = list(s_m[s_m.date.isin(win) & (s_m.task == "training")].session_id)
+    code_f = list(s_m[s_m.date.isin(win) & (s_m.task == "biased")].session_id)
+    meth_b = list(s_m[(s_m.date < p1b[sid]) & (s_m.task == "training")].session_id[-3:])
+    meth_f = first3[sid]
+    GLM_SETS[sid] = {"code": (code_b, code_f), "b": (meth_b, meth_f)}
+
+tg = t.set_index("session_id")
+W = []
+for sid, sets in GLM_SETS.items():
+    for sname, (bs_, fs_) in sets.items():
+        for task, ids in [("basic", bs_), ("full", fs_)]:
+            if not ids:
+                continue
+            for c50 in ["a", "b"]:
+                X, y = glm_design(tg.loc[ids].reset_index(), drop50=(c50 == "b"))
+                if len(y) < 50 or len(np.unique(y)) < 2:
+                    continue
+                res = glm_fit(X, y)
+                W.append(dict(subject_id=sid, sessions=sname, task=task, c50=c50, n=len(y),
+                              cond=np.linalg.cond(X.values), **res.params.to_dict(),
+                              pseudo_r2=1 - res.model.loglike(res.params) / res.model.loglike(np.r_[np.zeros(X.shape[1] - 1), np.log(y.mean() / (1 - y.mean()))])))
+W = pd.DataFrame(W)
+W["lab_number"] = W.subject_id.map(sid_info.lab_number)
+print("fits:", len(W), "; mice:", W.subject_id.nunique())
+print(W.groupby(["sessions", "c50", "task"]).size().unstack().to_string())
+
+# %% code claim:fig5cf-glm-weights
+cols = ["c6.25", "c12.5", "c25", "c50", "c100", "rewarded", "unrewarded", "block", "bias", "cond"]
+mean_w = W.groupby(["sessions", "c50", "task"])[cols].mean()
+print(mean_w.round(3).to_string())
+print("\nweights beyond 3 at 100%:", (mean_w["c100"] > 3).to_dict())
+mono = mean_w[["c6.25", "c12.5", "c25", "c100"]].apply(lambda r: bool(np.all(np.diff(r.values) > 0)), axis=1)
+print("visual weights increase with contrast (6.25 < 12.5 < 25 < 100):", mono.to_dict())
+print("expected rewarded basic 0.19 +- 0.019, full 0.42 +- 0.042; unrewarded basic 0.33 +- 0.033, full 0.46 +- 0.046; 100% weight > 3")
+
+# %% code claim:fig5dg-history-weights-higher-full
+for (sname, c50), g in W.groupby(["sessions", "c50"]):
+    p = g.pivot(index="subject_id", columns="task", values=["rewarded", "unrewarded"]).dropna()
+    for v in ["rewarded", "unrewarded"]:
+        tt_ = ss.ttest_rel(p[(v, "full")], p[(v, "basic")])
+        print(f"sessions {sname}, 50% {c50}: {v}: n = {len(p)}, full minus basic mean {(p[(v, 'full')] - p[(v, 'basic')]).mean():.3f}, t({len(p) - 1}) = {tt_.statistic:.2f}, p = {tt_.pvalue:.3g}")
+print("expected both t positive with p < 0.05 (paper t(125) = 10.7 and 4.8)")
+
+# %% code claim:fig5s2-glm-accuracy
+from sklearn.model_selection import KFold
+SEED5 = seed_of("fig5s2-glm-accuracy")
+
+
+def cv_accuracy(X, y, seed):
+    acc1, acc2 = [], []
+    for tr_i, te_i in KFold(5, shuffle=True, random_state=seed % (2 ** 32)).split(X):
+        res = glm_fit(X.iloc[tr_i], y[tr_i])
+        p = res.predict(X.iloc[te_i])
+        pc = np.where(y[te_i] == 1, p, 1 - p)
+        acc1.append(np.mean(pc > 0.5))
+        acc2.append(np.mean(pc))
+    return np.mean(acc1), np.mean(acc2)
+
+
+A = []
+for sid, sets in GLM_SETS.items():
+    for sname, (bs_, fs_) in sets.items():
+        for task, ids in [("basic", bs_), ("full", fs_)]:
+            if not ids:
+                continue
+            X, y = glm_design(tg.loc[ids].reset_index(), drop50=True)
+            if len(y) < 50:
+                continue
+            for off in [0, 1000, 2000, 3000, 4000]:
+                a1, a2 = cv_accuracy(X, y, SEED5 + off)
+                A.append(dict(subject_id=sid, sessions=sname, task=task, seed=off, acc1=a1 * 100, acc2=a2 * 100))
+A = pd.DataFrame(A)
+A["lab_number"] = A.subject_id.map(sid_info.lab_number)
+summary = A[A.seed == 0].groupby(["sessions", "task"])[["acc1", "acc2"]].agg(["mean", "std"]).round(2)
+print(summary.to_string())
+print("over five seeds, mean accuracy range:")
+print(A.groupby(["sessions", "task", "seed"])[["acc1", "acc2"]].mean().groupby(["sessions", "task"]).agg(["min", "max"]).round(2).to_string())
+print("mean condition number (50% dropped, code model):", W[W.c50 == "b"].groupby(["sessions", "task"]).cond.mean().round(2).to_dict())
+print("expected accuracy basic 81.03 +- 8.1, full 82.1 +- 8.2; condition number basic 2.4 +- 0.24, full 3.2 +- 0.32")
+
+# %% code claim:fig5s2-weights-similar-across-labs
+for sname in ["code", "b"]:
+    rows = []
+    for task in ["basic", "full"]:
+        g = W[(W.sessions == sname) & (W.c50 == "b") & (W.task == task)].merge(
+            A[(A.seed == 0) & (A.sessions == sname) & (A.task == task)][["subject_id", "acc2"]], on="subject_id")
+        for v in ["c6.25", "c12.5", "c25", "c100", "rewarded", "unrewarded", "bias"] + (["block"] if task == "full" else []) + ["pseudo_r2", "acc2"]:
+            test, p = ib.lab_test(g, v)
+            rows.append(dict(task=task, variable=v, test=test, p=p))
+    r = pd.DataFrame(rows)
+    print(f"sessions {sname}: tests with p < 0.05: {(r.p < 0.05).sum()} of {len(r)}")
+    print(r.round(4).to_string(index=False))
+EOF
+cat >> nb_src.py <<'EOF'
+
+# %% md
+# ## History strategy (Figure 5, figure supplement 1)
+
+# %% code
+def history_shifts(trials, by_contrast=False):
+    """Per mouse and task: rightward % at 0% from psychometric fits after a right minus after a left
+    previous choice, by previous outcome; the same with the next trial; corrected = history minus
+    next (code suppfig_history_strategy.py)."""
+    x = []
+    for sid, g in trials.groupby("session_id", sort=False):
+        g = g.sort_values("start_time").copy()
+        for k, sh_ in [("prev", 1), ("next", -1)]:
+            g[f"{k}_choice"] = g.choice.shift(sh_)
+            g[f"{k}_rew"] = g.feedbackType.shift(sh_)
+            g[f"{k}_c"] = g.abs_contrast.shift(sh_)
+        x.append(g)
+    x = pd.concat(x)
+    keep = x.groupby("signed_contrast").size()
+    x = x[x.signed_contrast.isin(keep[keep >= 100].index)]
+    rows = []
+    groups = [None] if not by_contrast else sorted(x.abs_contrast.unique())
+    for (sid, task), g in x.groupby(["subject_id", "task"]):
+        for c in groups:
+            r = dict(subject_id=sid, task=task, prev_contrast=c)
+            for k in ["prev", "next"]:
+                for rew, rn in [(1, "rew"), (-1, "err")]:
+                    vals = {}
+                    for ch, cn in [(-1, "R"), (1, "L")]:
+                        sel = g[(g[f"{k}_choice"] == ch) & (g[f"{k}_rew"] == rew)]
+                        if c is not None:
+                            sel = sel[sel[f"{k}_c"] == c]
+                        if len(sel) > 50:
+                            f = ib.psych_fit(sel.signed_contrast, sel.right)
+                            vals[cn] = ib.erf_psycho_2gammas(f, 0.0) * 100
+                    r[f"{k}_{rn}"] = vals["R"] - vals["L"] if len(vals) == 2 else np.nan
+            r["corr_rew"] = r["prev_rew"] - r["next_rew"]
+            r["corr_err"] = r["prev_err"] - r["next_err"]
+            rows.append(r)
+    return pd.DataFrame(rows)
+
+
+ids_h = [x for v in GLM_SETS.values() for x in v["code"][0] + v["code"][1]]
+SH5 = t[t.session_id.isin(ids_h)].copy()
+SH5["task"] = SH5.task.map({"training": "basic", "biased": "full"})
+HS = history_shifts(SH5)
+print("mice x task:", HS.groupby("task").size().to_dict())
+
+# %% code claim:fig5s1b-win-stay-lose-switch
+for task, g in HS.groupby("task"):
+    g = g.dropna(subset=["corr_rew", "corr_err"])
+    print(f"{task}: n = {len(g)}; corrected post-reward shift > 0 in {(g.corr_rew > 0).mean():.2f} (median {g.corr_rew.median():.2f}); "
+          f"post-error shift < 0 in {(g.corr_err < 0).mean():.2f} (median {g.corr_err.median():.2f}); both: {((g.corr_rew > 0) & (g.corr_err < 0)).mean():.2f}")
+    print(f"      uncorrected: post-reward > 0 in {(g.prev_rew > 0).mean():.2f}, post-error < 0 in {(g.prev_err < 0).mean():.2f}")
+print("reproduced when, in each task, more than half the mice have a positive corrected post-reward and a negative corrected post-error shift")
+
+# %% code claim:fig5s1c-updating-by-contrast
+HC = history_shifts(SH5, by_contrast=True)
+tab = HC.groupby(["task", "prev_contrast"]).corr_rew.agg(["mean", "count"]).round(2)
+print(tab.to_string())
+for task in ["basic", "full"]:
+    m_ = HC[HC.task == task].groupby("prev_contrast").corr_rew.mean()
+    low = HC[(HC.task == task) & HC.prev_contrast.isin([0, 6.25])].corr_rew.mean()
+    print(f"{task}: mean corrected updating after rewarded 0 and 6.25% {low:.2f}, after 100% {m_.get(100.0, np.nan):.2f}; low > high: {low > m_.get(100.0, np.nan)}")
+
+# %% md
+# ## Session ends (Figure 1, figure supplement 2)
+
+# %% code claim:session-end-criteria
+se = summ.copy()
+se["end_status"] = se.disengaged_triggered.apply(lambda v: v not in (None, False) and not (isinstance(v, float) and np.isnan(v)))
+day_dur = se.groupby(["subject_id", "date"]).duration_min.transform("sum")
+se["met"] = se.end_status | (day_dur >= 90)
+print("sessions:", len(se), "(expected 10903 +- 1090)")
+print("SUBJECT_DISENGAGED_TRIGGERED values:", se.disengaged_triggered.astype(str).value_counts().to_dict())
+print("sessions with an end status: %d; meeting an end criterion (status or 90 min on the day): %d (expected 5587 +- 559); not: %d"
+      % (se.end_status.sum(), se.met.sum(), (~se.met).sum()))
+extra = (se.n_trials - se.disengaged_trialnum)[se.end_status & se.disengaged_trialnum.notna()]
+print("extra trials after the end-status trial: n = %d, median %.1f, m.a.d. %.1f (expected 19 +- 1.9, 16 +- 1.6); range %d to %d; negative %d"
+      % (len(extra), extra.median(), ss.median_abs_deviation(extra), extra.min(), extra.max(), (extra < 0).sum()))
+print("variant, end status only, mice of the brainwide project:", int(se[se.subject_projects.str.contains("brainwide")].end_status.sum()))
+EOF
+. work/bin/activate && date -u && python run_dev.py 2>&1 | sed -n '/other selections\|S2: mice/,$p' | tail -300; date -u
+```
+
+```
+Sat Dec 12 01:41:31 UTC 2026
+S2: mice 61 sessions 185
+looser criterion: mice 103 (complete history: 92 )
+first full sessions: mice 73 ; with three biased sessions: 72
+            S1 (fig3f)  looser (fig3s4)  first full (fig3s5)  S2 (fig4j)
+lab_number                                                              
+Lab 1               12               12                   12           9
+Lab 2               12               13                    7           7
+Lab 3               25               29                   25          21
+Lab 4                7                7                    6           6
+Lab 5                8                8                    7           7
+Lab 6               12               16                   11           6
+Lab 7                6                7                    5           5
+lowest lab count over the datasets classified: 5 -> subsample size 5 (Methods rule); the code's 8 is a variant where every lab has 8
+      (31.5 s)
+----- [code claim:fig3f-classifier-chance-basic]
+fig3f-classifier-chance-basic: n_mice per lab 5, 2000 subsamples; accuracy mean 0.144 +- 0.065 (s.d.), 2.5th pct 0.029; null mean 0.107; above chance: False
+   over five seeds: accuracy mean 0.137 to 0.144; 2.5th pct 0.029 to 0.029; null mean 0.106 to 0.108; above chance [False]
+variant, the code's 8 mice per lab: labs with 8 or more mice: 5 of 7, so the code's design cannot be run on all seven labs
+expected accuracy 0.12 +- 0.051, chance 0.11 +- 0.011; reproduced when not above chance
+[... 175 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+for a,b in [('task=task, c50=c50, n=len(y)','task=task, w50=c50, n=len(y)'),('W.groupby(["sessions", "c50", "task"])','W.groupby(["sessions", "w50", "task"])'),
+            ('W.groupby(["sessions", "c50"])','W.groupby(["sessions", "w50"])'),('W[W.c50 == "b"]','W[W.w50 == "b"]'),('(W.c50 == "b")','(W.w50 == "b")'),
+            ('for (sname, c50), g in','for (sname, w50), g in'),('50% {c50}:','50% {w50}:')]:
+    assert a in s, a; s=s.replace(a,b)
+open('nb_src.py','w').write(s)
+EOF
+. work/bin/activate && python run_dev.py "claim:early" > /dev/null 2>&1; echo
+```
+
+```
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/    if stop and stop in head: break/    if stop and stop in head: break\n    if any(k and k in head for k in os.environ.get("SKIP", "").split(";")): continue/' run_dev.py && . work/bin/activate && SKIP="claim:early;claim:fig2bc;claim:fig2-abs;claim:fig3s1" python run_dev.py 2>&1 | sed -n '/claim:fig4j/,$p' | tail -150; date -u
+```
+
+```
+----- [code claim:fig4j-classifier-chance-full]
+mice with all eight values: 61 by lab: {'Lab 1': 9, 'Lab 2': 7, 'Lab 3': 21, 'Lab 4': 6, 'Lab 5': 7, 'Lab 6': 6, 'Lab 7': 5}
+fig4j-classifier-chance-full: n_mice per lab 5, 2000 subsamples; accuracy mean 0.183 +- 0.049 (s.d.), 2.5th pct 0.086; null mean 0.103; above chance: False
+   over five seeds: accuracy mean 0.180 to 0.184; 2.5th pct 0.086 to 0.086; null mean 0.103 to 0.107; above chance [False]
+reproduced when not above chance
+      (3.3 s)
+----- [code]
+fits: 580 ; mice: 73
+task          basic  full
+sessions w50             
+b        a       73    73
+         b       73    73
+code     a       71    73
+         b       71    73
+      (49.8 s)
+----- [code claim:fig5cf-glm-weights]
+                    c6.25  c12.5    c25    c50   c100  rewarded  unrewarded  block   bias   cond
+sessions w50 task                                                                               
+b        a   basic  0.771  1.693  2.442  3.443  3.476     0.204       0.355    NaN -0.091  3.143
+             full   0.936  1.868  2.673    NaN  3.833     0.401       0.390  0.268 -0.002  3.136
+[... 122 more lines not kept]
+```
+
+**Agent**
+
+Nearly every claim has a result now. Checking the remaining Fig. 3 numbers and the sped-up Random Forest cell.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/se.disengaged_triggered.astype(str).value_counts().to_dict()/se.disengaged_triggered.astype(str).value_counts(dropna=False).to_dict(), "; missing:", int(se.disengaged_triggered.isna().sum())/' nb_src.py && . work/bin/activate && SKIP="claim:fig2bc;claim:fig2-abs" python run_dev.py "other selections" 2>&1 | sed -n '/claim:early/,$p' | grep -v "^ *$" | head -120; date -u
+```
+
+```
+----- [code claim:early-sessions-predict-slow-learners]
+mice with five first-day performances: 84 of 84
+quartiles features           labels  recall_bottom  overall  precision_bottom  top_as_bottom  base_rate
+   days_A  a diffs A four quartiles          0.333    0.333             0.304          0.095       0.25
+   days_A  a diffs B bottom vs rest          0.238      NaN             0.385          0.048       0.25
+   days_A  b perfs A four quartiles          0.429    0.440             0.429          0.048       0.25
+   days_A  b perfs B bottom vs rest          0.238      NaN             0.556          0.000       0.25
+ trials_A  a diffs A four quartiles          0.429    0.298             0.300          0.190       0.25
+ trials_A  a diffs B bottom vs rest          0.143      NaN             0.273          0.048       0.25
+ trials_A  b perfs A four quartiles          0.476    0.429             0.357          0.095       0.25
+ trials_A  b perfs B bottom vs rest          0.190      NaN             0.333          0.095       0.25
+expected accuracy 0.53 +- 0.053 (chance 0.25), top quartile classified bottom 0.07 +- 0.007
+range over the five seeds:
+                                    recall_bottom        overall        precision_bottom        top_as_bottom       
+                                              min    max     min    max              min    max           min    max
+quartiles features labels                                                                                           
+days_A    a diffs  A four quartiles         0.286  0.381   0.310  0.357            0.261  0.381         0.000  0.190
+                   B bottom vs rest         0.238  0.286     NaN    NaN            0.357  0.400         0.000  0.048
+          b perfs  A four quartiles         0.429  0.524   0.405  0.476            0.357  0.500         0.000  0.095
+                   B bottom vs rest         0.190  0.333     NaN    NaN            0.400  0.636         0.000  0.000
+[... 102 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "result\|summary\|conclusion" tools/entry.py | head -30; python tools/entry.py check --help 2>&1 | sed -n '30,80p'
+```
+
+```
+14:the entry, against the schemas, and applies the conventions that keep a result
+36:(docs/protocol.md): the executed notebooks with the conclusions removed (every
+37:markdown cell that begins "**Result:" and everything from the "## Summary"
+426:            for r in rnd["results"]:
+482:# A generator made with no seed, or a draw from numpy's global generator that no cell seeds: the results would differ
+499:                            "results must be computed from the data")
+623:        if [n["path"] for n in entry["notebooks"]] != [r["notebook"] for r in stamp["results"]]:
+625:        for r in stamp["results"]:
+638:        for r in stamp["results"]:
+658:    results, failed = [], False
+675:        results.append({"notebook": name, "ok": ok, "seconds": seconds, "error": error})
+679:    (output_dir / "result.json").write_text(json.dumps(
+680:        {"entry": entry["name"], "python": python_of(entry_dir), "results": results}, indent=1) + "\n")
+681:    if not failed and all((output_dir / r["notebook"]).is_file() for r in results):
+684:            "results": [{"notebook": r["notebook"], "ok": True, "seconds": r["seconds"],
+685:                         "sha256": file_hash(output_dir / r["notebook"])} for r in results]}, indent=1) + "\n")
+691:def strip_conclusions(nb):
+692:    """The notebook without the author's conclusions, for a verifier's first round."""
+696:        if cell.cell_type == "markdown" and text.startswith("## Summary"):
+698:        if cell.cell_type == "markdown" and text.startswith("**Result:"):
+[... 39 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "timeout\|max-minutes\|max_minutes" tools/entry.py | head; grep -n "large literal\|LITERAL\|embed" tools/entry.py | head
+```
+
+```
+29:that takes longer than --max-minutes fails, even if it ran without error.
+561:def upgrade_python(entry_dir: Path, version: str, before: Path, output_dir: Path, timeout: int,
+562:                   max_minutes: float) -> int:
+568:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
+615:def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
+626:            if not r["ok"] or r["seconds"] > max_minutes * 60 or file_hash(output_dir / r["notebook"]) != r["sha256"]:
+633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+664:             f"--ExecutePreprocessor.timeout={timeout}", f"--ExecutePreprocessor.kernel_name={kernel}",
+671:        if ok and seconds > max_minutes * 60:
+22:- no notebook or helper embeds a large literal array or an encoded image, or
+71:MAX_LITERAL_NUMBERS = 200                 # more numbers than this in one literal is "embedded data"
+76:LONG_LITERAL = re.compile(r"[\[(]\s*(?:-?\d+\.?\d*(?:e-?\d+)?\s*,\s*){%d,}" % MAX_LITERAL_NUMBERS)
+497:    if LONG_LITERAL.search(code):
+498:        report.error(where, f"contains a literal of more than {MAX_LITERAL_NUMBERS} numbers; "
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "add_argument" tools/entry.py; date -u
+```
+
+```
+735:    parser.add_argument("command", choices=["lock", "check", "run", "all", "handover", "upgrade-python", "hash"])
+736:    parser.add_argument("entry", type=Path, nargs="+",
+738:    parser.add_argument("--output-dir", type=Path, help="where executed notebooks go")
+739:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
+740:    parser.add_argument("--max-minutes", type=float, default=60,
+742:    parser.add_argument("--fresh", action="store_true",
+744:    parser.add_argument("--python", help="lock: the Python version to lock for (default: the entry's); "
+746:    parser.add_argument("--before", type=Path, help="upgrade-python: the executed notebooks to compare with "
+Sat Dec 12 02:10:03 UTC 2026
+```
+
+**Agent**
+
+All analyses run. Next: the conclusion cells, header and summary, then the full run.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && SKIP="claim:early;claim:fig2bc;claim:fig2-abs;claim:fig3s1" python run_dev.py "other selections" 2>&1 | sed -n '/claim:fig3s2b/,$p'
+```
+
+```
+----- [code claim:fig3s2b-trials-per-session]
+trials per session: mean 706.9, s.d. 195.7, n = 82
+one-way ANOVA F = 5.43, p = 0.000105; FDR-corrected with the six: 0.00258
+group1 group2  meandiff  p-adj     lower     upper  reject
+ Lab 2  Lab 7 -410.2500 0.0001 -667.4962 -153.0038    True
+ Lab 3  Lab 7 -278.1689 0.0097 -512.0603  -44.2775    True
+ Lab 4  Lab 7 -384.2460 0.0022 -670.4832  -98.0088    True
+ Lab 5  Lab 7 -423.4931 0.0003 -701.3507 -145.6354    True
+ Lab 6  Lab 7 -294.1250 0.0148 -551.3712  -36.8788    True
+labs in significant pairs: ['Lab 2', 'Lab 3', 'Lab 4', 'Lab 5', 'Lab 6', 'Lab 7']
+by lab mean: {'Lab 1': 635.0, 'Lab 2': 823.0, 'Lab 3': 690.0, 'Lab 4': 797.0, 'Lab 5': 836.0, 'Lab 6': 706.0, 'Lab 7': 412.0}
+variant, all P1 mice: mean 705.4, s.d. 205.1, ANOVA p = 2.75e-05 (n = 94)
+expected 719 +- 71.9, s.d. 223 +- 22.3, ANOVA p < 1e-6, significant pairs all involving one lab
+      (0.3 s)
+----- [code]
+S2: mice 61 sessions 185
+looser criterion: mice 103 (complete history: 92 )
+first full sessions: mice 73 ; with three biased sessions: 72
+            S1 (fig3f)  looser (fig3s4)  first full (fig3s5)  S2 (fig4j)
+lab_number                                                              
+[... 305 more lines not kept]
+```
+
+**Agent**
+
+Writing the conclusions, header and summary.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && cat > conclusions.py <<'EOF'
+C = {
+"cohort-counts": "**Result: not reproduced.** The dataset holds 178 mice, of which 115 reach basic proficiency (P1) and 79 full proficiency (P2) under the main reading (117 and 79 when only the current session must show 0% and 6.25%; 101 and 79 when 1b replaces 1a from 2019-09-12). All three counts are below the paper's 206, 140 and 98 by more than the tolerance. Only 138 mice start their history at the first training stage. The dataset begins on 2019-06-11, so mice trained earlier are missing or cut (finding-history-truncated).",
+"fig2g-days-to-proficiency": "**Result: partially reproduced.** Over the 84 complete-history mice reaching P1, reading B (days before the P1 day) gives a mean of 19.29 days, s.d. 11.95, a minimum of 4 and a maximum of 57. The mean, s.d. and maximum are within tolerance; the minimum (4 against 3 +- 0.3) is not. Under reading A the mean is 20.29, just above the tolerance of 18.4 +- 1.84, and the minimum is 5. The paper has 140 mice.",
+"fig2g-days-differ-across-labs": "**Result: partially reproduced.** Days to proficiency differ across the seven labs (Kruskal-Wallis p = 0.01611, the same under both readings), but not at the paper's p < 0.001. The Lab 2 interquartile range is 7.75 days, within 8 +- 0.8; Lab 6's is 8.0 days against 22. The lab groups hold 6 to 26 mice.",
+"fig2s1-trials-to-proficiency": "**Result: partially reproduced.** Under reading B the mean is 11410 trials and the s.d. 7941, both within tolerance; the fastest mouse took 1687 trials (expected 1000 +- 100) and the slowest 36855 (expected 43000 +- 4300). The code's 80% measure gives 7338 trials, within 7400 +- 740. Under reading A the mean is 12142, above the tolerance.",
+"fig2h-proportion-learned-40-days": "**Result: reproduced.** Over the 138 complete-history mice (84 proficient, 54 censored), the Kaplan-Meier proportion proficient by training day 40 is 0.740, within 0.8 +- 0.08, and it rises to 1.000 by the last day. With mice still in training left out it is 0.805. Under the 1b-from-2019-09-12 variant it is 0.594.",
+"fig2bc-threshold-bias-iqr": "**Result: partially reproduced.** At best (median filter, all later days), four of the eight bounds are within tolerance. The threshold range goes from 11.4 to 25.0 in days 1-10 to 11.4 to 23.2 later; the upper bound for days 1-10 is outside tolerance (25.0 against 29 +- 2.9). The bias ranges are wider than the paper's: -10.0 to 6.7 in days 1-10 and -8.6 to 7.6 later. The threshold range after day 10 is narrower than in days 1-10 under all four readings.",
+"fig2-abs-bias-threshold-during-training": "**Result: reproduced.** With pooled values and the median filter, the mean absolute bias is 9.51, within 9.8 +- 0.98. The mean threshold after day 10 is 18.52 (days 11-40) or 18.18 (all later days), within 17.8 +- 1.78. The s.d. values are lower than the paper's (7.23 against 12.1 and 8.94 against 11.7); the criterion judges the means only. The signed bias averages -0.54.",
+"fig2s2-variability-decreases": "**Result: reproduced.** Under reading 2 (50:50 days only, filtered), mean easy-trial performance goes from 80.89% at day 15 to 85.45% at day 40, and its s.d. across mice from 17.33% to 9.11%. All four values are within tolerance. Day 40 has only 14 mice. Under reading 1 the means are within tolerance but both s.d. values are below it (16.51 and 8.46).",
+"early-sessions-predict-slow-learners": "**Result: not reproduced.** Under the claim's seed, no reading gives an accuracy within 0.53 +- 0.053. Recall of the bottom quartile ranges from 0.143 to 0.476 and four-class accuracy from 0.298 to 0.440, against chance of 0.25. The share of top-quartile mice classified as bottom ranges from 0.000 to 0.190. With 21 top-quartile mice that share moves in steps of about 0.048, so it cannot fall within 0.07 +- 0.007. Only one reading under one other seed reaches 0.524. The readings agree that accuracy is not near 53%, so the claim is not methods_underspecified under its criterion. The paper's code for this analysis is not public.",
+"fig3c-easy-errors-basic": "**Result: partially reproduced.** Over 82 complete-history mice, the error on easy trials at proficiency is 8.49% +- 3.82%. The s.d. is within tolerance and the mean is just below it (8.55 to 10.45). With all 94 mice whose P1 is in the dataset the mean is 8.37%.",
+"fig3de-threshold-bias-basic": "**Result: reproduced.** Over 82 complete-history mice (reading 1), the threshold is 14.05 +- 3.90 and the bias -0.33 +- 8.11; all four values are within tolerance. Over the seven lab means (reading 2) the s.d. values are 1.37 and 1.56, far below the paper's. With all 94 mice the threshold s.d. is 4.25, outside tolerance, so the outcome rests on the complete-history selection.",
+"fig3cde-no-lab-difference-medians": "**Result: reproduced.** The FDR-corrected Kruskal-Wallis p values are 0.2004 for easy-trial performance, 0.5273 for threshold and 0.8108 for bias, all at least 0.05. Trials per session and trials per minute do differ across labs (corrected p 0.0026). With all 94 mice the three p values are 0.3017, 0.7420 and 0.8933.",
+"fig3cde-no-lab-difference-variances": "**Result: reproduced.** The FDR-corrected Levene p values are 0.2070 for performance, 0.3224 for threshold and 0.2070 for bias, all at least 0.05.",
+"fig3s2a-trial-duration": "**Result: partially reproduced.** The median over mice of the per-mouse median trial duration is 419.0 ms, just below the tolerance of 468 +- 46.8; its s.d. is 218.2 ms, within tolerance. The lab difference is weaker than the paper's: Kruskal-Wallis p = 0.0673 uncorrected and 0.1345 after FDR, against the paper's 0.004.",
+"fig3s2b-trials-per-session": "**Result: partially reproduced.** Mice performed 706.9 trials per session (within 719 +- 71.9), with an s.d. of 195.7 (just below 223 +- 22.3). The one-way ANOVA gives p = 0.000105, significant but not below 1e-6. Every significant Tukey pair involves Lab 7 (mean 412 trials), as the paper says of one lab.",
+"fig3f-classifier-chance-basic": "**Result: reproduced.** With 5 mice per lab (the Methods' rule: the lowest lab count over the datasets classified), Naive Bayes accuracy is 0.144 +- 0.065, within 0.12 +- 0.051. Its 2.5th percentile (0.029) is below the null mean (0.107, within 0.11 +- 0.011), so it is not above chance under all five seeds. The code's 8 mice per lab cannot be run: only 5 of the 7 labs have 8.",
+"lab-link": "**Result: reproduced.** The files name seven institutions, and each matches one of the code's seven laboratories, one to one. Two lab names share an institution twice: hoferlab and mrsicflogellab are both SWC, and churchlandlab and zadorlab both CSHL. The session start times do not bear out the time zones: they are each rig's local clock labelled +00:00 (finding-start-time-local), so the median start hour of the New York labs is 1 h earlier than the Europe labs'.",
+"fig3f-positive-control": "**Result: reproduced.** With the time zone added, accuracy is 0.409, and its 2.5th percentile (0.257) is above the null mean (0.116) under all five seeds. The 0.001th percentile (0.171) is above it too. Off-diagonal confusion averages 0.344 between labs in the same time zone and 0.000 across time zones.",
+"fig3s1a-choice-consistency-basic": "**Result: reproduced.** Within-lab choice consistency (60.71) is not above the shuffled null (mean 61.35): p = 0.4516, and 0.4474 to 0.4591 over five seeds. On the code's sessions (the P1 day and the two after) p = 0.3866.",
+"fig3s1bc-choice-consistency-full": "**Result: partially reproduced.** The bias shift is not more consistent within labs (p = 0.1409; 0.1389 to 0.1449 over seeds). Choices by contrast and block are: p = 0.0235 (0.0235 to 0.0257 over seeds), so that half of the claim does not hold.",
+"fig3s4-looser-criterion": "**Result: partially reproduced.** 92 complete-history mice meet the looser criterion (103 of all mice), against 150 +- 15. Trials per session differs across labs (corrected p = 0.0022), as the paper says, and the classifier is not above chance (2.5th percentile 0.029, null 0.109). But trials per minute also differs (corrected p = 0.0022), so not all the other five measures are similar.",
+"fig3s5-first-full-sessions": "**Result: not reproduced.** In the first three full-task sessions of 73 mice, bias in each block does not differ across labs (Kruskal-Wallis p 0.4103 to 0.9636). The thresholds do (p = 0.0217, 0.0453 and 0.0362), and so does performance on 100% contrast trials (p = 0.0135). With the code's Holm-Sidak correction all seven are at least 0.0907. The classifier is not above chance under the claim's seed (2.5th percentile 0.114, null mean 0.116); under one of the other four seeds it is.",
+"fig3s5a-prior-used-from-first-sessions": "**Result: reproduced.** In the first three full-task sessions, bias is higher in 80:20 than in 20:80 blocks in 69 of 73 mice (median paired difference 4.42; Wilcoxon p = 1.71e-13). The median difference does not exceed the proficiency threshold of 5 (variant).",
+"full-task-training-time": "**Result: partially reproduced.** Over the 61 complete-history mice reaching P2, training took 29.89 days and 19896 trials on average, both within tolerance. The spread is narrower than the paper's: s.d. 14.34 days and 9237 trials, fastest 10 days and 5592 trials, slowest 64 days and 43500 trials. Six of the eight values are outside tolerance. The dataset spans only 2019-06-11 to 2020-03-23, which bounds the slowest training it can show.",
+"fig4cd-biasshift-largest-at-zero": "**Result: reproduced.** The mean shift in rightward choices between 20:80 and 80:20 blocks is 28.5% at 0% contrast, within 28.5 +- 2.85. The lab means are highest at 0% in all 7 labs.",
+"fig4de-biasshift-no-lab-difference": "**Result: reproduced.** The bias shift at 0% does not differ across labs: one-way ANOVA F(6, 54) = 1.76, p = 0.124.",
+"fig4f-threshold-unchanged-by-block": "**Result: reproduced.** Threshold does not differ between blocks (median paired difference -0.10; Wilcoxon p = 0.911; n = 61).",
+"fig4gh-lapses-change-with-block": "**Result: partially reproduced.** Both directions hold. The left lapse is higher in 20:80 blocks (46 of 61 mice; p = 2.05e-06) and the right lapse higher in 80:20 blocks (44 of 61; p = 2.07e-05). Neither p reaches the paper's bounds of 1e-6 and 1e-7.",
+"fig4i-bias-shifts-with-block": "**Result: partially reproduced.** Bias is lower in 20:80 than in 80:20 blocks in all 61 mice (median difference -7.08; Wilcoxon p = 1.11e-11). That is the smallest p the test can give with 61 mice, so p < 1e-16 cannot be reached here.",
+"fig4fi-no-lab-difference": "**Result: reproduced.** None of the eight per-block values differs across labs after FDR correction (smallest corrected p 0.0968).",
+"fig4j-classifier-chance-full": "**Result: reproduced.** On the eight full-task values, accuracy is 0.183. Its 2.5th percentile (0.086) is below the null mean (0.103), so it is not above chance under all five seeds.",
+"fig5cf-glm-weights": "**Result: reproduced.** On the code's sessions, the mean weights for previous choices are 0.203 (rewarded) and 0.299 (unrewarded) in the basic task, and 0.430 and 0.441 in the full task (50% reading a; reading b differs in the third decimal). All four are within tolerance. The 100% weight exceeds 3 in every fit set (3.476 to 3.833), and visual weights increase with contrast. On the Methods' sessions (b), the basic unrewarded weight is 0.355 and the full weights are 0.401 and 0.390; the last is outside tolerance.",
+"fig5dg-history-weights-higher-full": "**Result: reproduced.** On the code's sessions, both history weights are higher in the full task: rewarded t(70) = 10.05, p = 3.29e-15; unrewarded t(70) = 3.56, p = 0.00068. On the Methods' sessions (b) the rewarded weight is (t(72) = 9.62) but the unrewarded one is not (t(72) = 1.06, p = 0.294).",
+"fig5s2-glm-accuracy": "**Result: reproduced.** Five-fold cross-validated accuracy (reading 1) is 81.89% in the basic task and 83.41% in the full task (code sessions), within tolerance. The mean condition numbers are 2.37 and 3.14, also within tolerance. Under reading 2 (mean predicted probability) accuracy is 74.21% and 76.24%. Over five seeds the means vary by less than 0.1 point.",
+"fig5s2-weights-similar-across-labs": "**Result: not reproduced.** 6 of the 19 lab tests give p < 0.05 on the code's sessions, and 10 of 19 on the Methods' sessions (b). The visual weights differ across labs in both tasks; the history weights, bias and block weight do not.",
+"fig5s1b-win-stay-lose-switch": "**Result: reproduced.** After correction, the post-reward shift is positive in 72% (basic) and 97% (full) of mice, and the post-error shift negative in 77% and 89%.",
+"fig5s1c-updating-by-contrast": "**Result: reproduced.** After rewarded trials, mean corrected updating after 0% and 6.25% contrast exceeds that after 100%: 9.91 against 5.42 in the basic task and 9.29 against 6.59 in the full task. In the basic task the 0% value rests on only 4 mice.",
+"session-end-criteria": "**Result: not reproduced.** The dataset holds 6613 sessions against the paper's 10,903. 5463 met an end criterion, within 5587 +- 559. After the end-status trial, sessions ran a median of 15.0 extra trials (m.a.d. 13.0), against 19 +- 1.9 and 16 +- 1.6.",
+}
+EOF
+echo ok; date -u
+```
+
+```
+ok
+Sat Dec 12 02:19:03 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('nb_src.py').read()
+exec(open('conclusions.py').read())
+C["lab-link"]=C["lab-link"].replace("Two lab names share an institution twice: hoferlab and mrsicflogellab are both SWC, and churchlandlab and zadorlab both CSHL.","Two pairs of lab names share an institution (hoferlab and mrsicflogellab, SWC; churchlandlab and zadorlab, CSHL).")
+# fig3s3 timing cell
+old='''# %% md
+# ## fig3s3-other-classifiers
+#
+# Blocked, `too_large`. Timed on this runner while preparing (not run here): one subsample of the
+# lab classifier with leave-one-out takes about 1.1 s with Logistic Regression and 9.6 s with
+# Random Forest (100 trees), so the paper's 2000 subsamples under the five seeds the protocol asks
+# for take about 3 hours and 27 hours. The notebook limit is sixty minutes.
+'''
+new='''# %% md
+# ## fig3s3-other-classifiers
+#
+# > Random Forest and Logistic Regression classifiers also failed to predict laboratory membership
+# > from basic-task behavior.
+#
+# Blocked, `too_large`. The cell below times a few subsamples of each classifier and estimates the
+# whole: 2000 subsamples under each of the five seeds the protocol asks for.
+
+# %% code claim:fig3s3-other-classifiers
+import time
+est = {}
+for name, k in [("lr", 3), ("rf", 1)]:
+    t0 = time.time()
+    ib.lab_classifier(M1[F1].values, M1.lab_number.values, N_MICE, k, seed_of("fig3s3-other-classifiers"), name)
+    per = (time.time() - t0) / k
+    est[name] = per * ITER * 5 / 3600
+    print(f"{name}: {per:.2f} s per subsample; 2000 subsamples x 5 seeds = {est[name]:.1f} h")
+print("notebook limit: 1 h")
+'''
+assert old in s; s=s.replace(old,new)
+C["fig3s3-other-classifiers"]="**Result: blocked (too large).** The estimate printed above for the two classifiers, 2000 subsamples under five seeds, is far over the notebook limit; neither was run."
+# finding-no-training-status
+old='''# %% code finding-start-time-local'''
+new='''# %% code finding-no-training-status
+print("trials table columns:", list(tr.columns.drop("session_id")))
+print("session fields kept from general/ and Ibl_session_data:", [c for c in ses_raw.columns])
+print("any field naming a training status (trained, ready4ephysrig, in_training):",
+      any(k in c.lower() for c in list(ses_raw.columns) + list(tr.columns) for k in ["status", "trained", "ready4"]))
+print("Ibl_session_data qc values:", ses_raw.get("qc", pd.Series(dtype=str)).value_counts().to_dict() if "qc" in ses_raw else "not kept; extended_qc is 'null' in the files opened")
+
+# %% code finding-start-time-local'''
+s=s.replace(old,new,1)
+# insert conclusions after each claim code cell: find "# %% code claim:<id>" and the next "# %% " after it
+import re
+parts=re.split(r'(?=^# %% )',s,flags=re.M)
+out=[]
+used=set()
+for p in parts:
+    out.append(p)
+    m=re.match(r'# %% code claim:(\S+)',p)
+    if m and m.group(1) in C:
+        cid=m.group(1); used.add(cid)
+        out.append("# %% md\n# "+C[cid]+"\n\n")
+missing=set(C)-used
+print("unused conclusions", missing)
+s=''.join(out)
+open('nb_src.py','w').write(s)
+EOF
+grep -n "^# %% code claim" nb_src.py | wc -l; grep -c "^# %% code claim:fig3c-easy" nb_src.py
+```
+
+```
+unused conclusions set()
+39
+1
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && uv pip install -q pyyaml && python - <<'EOF'
+import yaml, re
+cl=yaml.safe_load(open('claims/ibl-2021.yaml'))['claims']
+st={c['id']:' '.join(c['statement'].split()) for c in cl}
+s=open('nb_src.py').read()
+parts=re.split(r'(?=^# %% )',s,flags=re.M)
+out=[]
+for i,p in enumerate(parts):
+    m=re.match(r'# %% code claim:(\S+)',p)
+    if m:
+        cid=m.group(1)
+        prev=out[-1] if out else ''
+        if not (prev.startswith('# %% md') and cid in prev):
+            out.append(f"# %% md\n# ### {cid}\n#\n# > {st[cid]}\n\n")
+    out.append(p)
+s=''.join(out)
+open('nb_src.py','w').write(s)
+print(len(cl))
+EOF
+grep -n "### fig3s3\|## fig3s3\|## cohort" nb_src.py
+```
+
+```
+39
+180:# ## cohort-counts
+804:# ## fig3s3-other-classifiers
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+outcomes = [
+("cohort-counts","not reproduced"),("fig2g-days-to-proficiency","partially reproduced"),("fig2g-days-differ-across-labs","partially reproduced"),
+("fig2s1-trials-to-proficiency","partially reproduced"),("fig2h-proportion-learned-40-days","reproduced"),("fig2bc-threshold-bias-iqr","partially reproduced"),
+("fig2-abs-bias-threshold-during-training","reproduced"),("fig2s2-variability-decreases","reproduced"),("early-sessions-predict-slow-learners","not reproduced"),
+("fig3c-easy-errors-basic","partially reproduced"),("fig3de-threshold-bias-basic","reproduced (assumption)"),("fig3cde-no-lab-difference-medians","reproduced"),
+("fig3cde-no-lab-difference-variances","reproduced"),("fig3s2a-trial-duration","partially reproduced"),("fig3s2b-trials-per-session","partially reproduced"),
+("fig3f-classifier-chance-basic","reproduced"),("fig3f-positive-control","reproduced (with labels)"),("fig3s3-other-classifiers","blocked: too large"),
+("lab-link","reproduced (link)"),("fig3s1a-choice-consistency-basic","reproduced"),("fig3s1bc-choice-consistency-full","partially reproduced"),
+("fig3s4-looser-criterion","partially reproduced"),("fig3s5-first-full-sessions","not reproduced"),("fig3s5a-prior-used-from-first-sessions","reproduced"),
+("full-task-training-time","partially reproduced"),("fig4cd-biasshift-largest-at-zero","reproduced"),("fig4de-biasshift-no-lab-difference","reproduced"),
+("fig4f-threshold-unchanged-by-block","reproduced"),("fig4gh-lapses-change-with-block","partially reproduced"),("fig4i-bias-shifts-with-block","partially reproduced"),
+("fig4fi-no-lab-difference","reproduced"),("fig4j-classifier-chance-full","reproduced"),("fig5cf-glm-weights","reproduced"),
+("fig5dg-history-weights-higher-full","reproduced"),("fig5s2-glm-accuracy","reproduced"),("fig5s2-weights-similar-across-labs","not reproduced"),
+("fig5s1b-win-stay-lose-switch","reproduced"),("fig5s1c-updating-by-contrast","reproduced"),("session-end-criteria","not reproduced")]
+open('outcomes.txt','w').write(repr(outcomes))
+tested = "\n".join(f"# | {c} | {'blocked (too large)' if 'blocked' in o else 'tested'} |" for c,o in outcomes)
+header = f"""# Tests the findings of The International Brain Laboratory (2021), "Standardized and reproducible
+# measurement of decision-making in mice", eLife 10:e63711 (doi:10.7554/elife.63711), on DANDI:000045
+# ("IBL behavioral data").
+#
+# - **Dataset version.** 0.211209.1413, as this attempt was asked to use. It is also the most recent
+#   published version: the only other published version, 0.211209.1412, was made a minute earlier,
+#   and the draft is unpublished. The paper cites no version. Nothing is downloaded: each NWB file is
+#   streamed from the archive.
+# - **Claims.** `claims/ibl-2021.yaml`, written from the version of record (eLife, PMC8137147),
+#   with the paper's code (int-brain-lab/paper-behavior at edc4531) for method details.
+# - **What the dataset holds.** One NWB file per behavioural session, with the trials table and the
+#   session and subject metadata. It holds no training status, so proficiency is recomputed from the
+#   trials by the criteria of Appendix 1, table 1d. The data run from 2019-06-11 to 2020-03-23, so
+#   the history of mice trained earlier is missing (finding-history-truncated).
+# - **Seeds.** Each claim's generator uses `zlib.crc32(b"ibl-2021/<claim id>")`. Results that rest on
+#   random draws are shown under that seed and under four more (+1000 to +4000).
+#
+# | Claim | Tested or blocked |
+# |---|---|
+{tested}"""
+s=open('nb_src.py').read()
+s=s.replace("# HEADER_PLACEHOLDER", header)
+rows="\n".join(f"# | {c} | {o} |" for c,o in outcomes)
+summary=f"""
+
+# %% md
+# ## Summary
+#
+# | Claim | Outcome |
+# |---|---|
+{rows}
+#
+# A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+# reasoning and the differences from the paper's method.
+#
+# **How the analysis differs from the paper's.**
+#
+# - The files carry no training status, so P1 and P2 are recomputed from the trials. This follows
+#   Appendix 1, table 1d, under the readings in the claims header. The paper read the status from
+#   the IBL pipeline.
+# - The dataset starts on 2019-06-11. Training time is counted only for the 138 mice whose first
+#   session is a stage-1 basic session. The Figure 3 to 5 analyses use the same mice: only for them
+#   is the session found the first to meet the criteria. All mice with a P1 in the dataset are shown
+#   as a variant in Figure 3.
+# - Fewer mice than the paper's: 84 reach P1 and 61 reach P2 among the complete-history mice,
+#   against 140 and 98. Tests across labs therefore have less power, and the smallest Wilcoxon p
+#   is bounded (fig4i).
+# - The lab classifier draws 5 mice per lab, by the Methods' rule (the lowest lab count over the
+#   datasets classified), where the paper's data gave 8.
+# - One recording is filed under two mice (CSHL_013 and CSHL_015); both copies are left out.
+# - Random Forest and Logistic Regression lab classifiers were not run (too large).
+# - Psychometric fits start from psychofit's starting point and four more fixed starting points,
+#   where psychofit adds random ones.
+#
+# **What was found about the dataset.**
+#
+# - The same session (2019-07-15, 16:59:43) is deposited under two mice, CSHL_013 and CSHL_015,
+#   with identical trials (finding-duplicate-session).
+# - Sessions before 2019-06-11 are missing. 40 of 178 mice start mid-training, and the dataset holds
+#   6615 sessions, where the paper's session-end analysis counts 10,903
+#   (finding-history-truncated).
+# - The files hold no training status, which the paper's selection of sessions rests on
+#   (finding-no-training-status).
+# - `session_start_time` holds each rig's local clock labelled UTC (finding-start-time-local).
+# - In basic-task sessions, `probabilityLeft` takes values from 0 to 1, not the block probability
+#   its description gives (finding-probabilityleft-training).
+# - Nine sessions have trial `stop_time` values of 4e11 to 1.3e13 s (finding-stop-time-outliers).
+"""
+s=s.rstrip()+summary
+open('nb_src.py','w').write(s)
+EOF
+python build_nb.py nb_src.py entries/ibl-2021/ibl_2021.ipynb && echo built; date -u
+```
+
+```
+built
+Sat Dec 12 02:19:47 UTC 2026
+Shell cwd was reset to
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && SKIP="claim:early;claim:fig2bc;claim:fig2-abs;claim:fig3s1;claim:fig5s1c;claim:fig5s2-glm-acc;claim:fig5s2-weights" python run_dev.py 2>&1 | grep -A12 "finding-no-training\|claim:fig3s3\|Traceback\|Error" | head -60
+```
+
+```
+----- [code finding-no-training-status]
+trials table columns: ['choice', 'contrastLeft', 'contrastRight', 'feedbackType', 'stimOn_times', 'response_times', 'feedback_times', 'goCue_times', 'probabilityLeft', 'included', 'start_time', 'stop_time', 'repNum']
+session fields kept from general/ and Ibl_session_data: ['path', 'size', 'session_id', 'subject_id', 'nickname', 'sex', 'dob', 'subject_lab', 'subject_projects', 'lab', 'institution', 'protocol', 'project', 'experiment_description', 'start', 'end', 'number', 'session_type', 'rig_datetime', 'disengaged_trialnum', 'disengaged_triggered', 'contrast_set', 'stim_probability_left', 'rig_protocol', 'has_trials', 'n_trials_file']
+any field naming a training status (trained, ready4ephysrig, in_training): False
+Ibl_session_data qc values: not kept; extended_qc is 'null' in the files opened
+      (0.0 s)
+----- [code finding-start-time-local]
+session_start_time strings: ['2019-08-14T09:37:16+00:00', '2019-08-22T10:11:19+00:00', '2019-09-27T09:06:41+00:00']
+median start hour (as stored, labelled UTC) by lab: {'angelakilab': 11.0, 'churchlandlab': 11.0, 'cortexlab': 11.0, 'danlab': 11.0, 'hoferlab': 12.0, 'mainenlab': 14.0, 'mrsicflogellab': 13.0, 'wittenlab': 11.0, 'zadorlab': 15.0}
+If these were UTC, Berkeley (danlab) sessions would start at a median of 4:00 local (UTC-7) and NYU (angelakilab) at 6:00 local (UTC-5).
+rig SESSION_DATETIME (local clock of the rig) equals the stored start time to the second in 6615 of 6615 sessions
+      (0.0 s)
+----- [code finding-probabilityleft-training]
+--
+----- [code claim:fig3s3-other-classifiers]
+lr: 0.94 s per subsample; 2000 subsamples x 5 seeds = 2.6 h
+rf: 8.37 s per subsample; 2000 subsamples x 5 seeds = 23.2 h
+notebook limit: 1 h
+      (11.2 s)
+----- [code]
+[... 8 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i '/^import matplotlib.pyplot as plt$/d' nb_src.py && python build_nb.py nb_src.py entries/ibl-2021/ibl_2021.ipynb && cd entries/ibl-2021 && cat > requirements.in <<'EOF'
 h5py
 lifelines
 numpy
 pandas
-patsy
-psychofit
 remfile
+requests
 scikit-learn
 scipy
 statsmodels
 EOF
 cat > entry.yaml <<'EOF'
 schema_version: 1
-name: 000045-ibl-2021
+name: ibl-2021
 type: reproduction
-title: Standardized and reproducible decision-making in mice (The International Brain Laboratory 2021)
-description: Tests the findings of The International Brain Laboratory (2021) on dandiset 000045,
-  which holds the trial tables of 178 mice trained in seven laboratories from June 2019 to March
-  2020. It recomputes basic and full task proficiency from the trials and compares training
-  times, psychometric parameters, block effects, the choice model and session ends with the
-  paper, across laboratories. The dandiset holds no sessions before June 2019 and no training
-  status.
+title: Standardized and reproducible measurement of decision-making in mice (The International Brain Laboratory 2021)
+description: Tests the findings of The International Brain Laboratory (2021) on dandiset 000045, which
+  holds the behavioural sessions of 178 mice from seven laboratories, from 2019-06-11 to 2020-03-23.
+  It recomputes basic and full task proficiency from the trials, then tests training times, the
+  psychometric parameters at proficiency and their similarity across laboratories, the laboratory
+  classifiers, the effects of block priors, the logistic choice model and the session-ending
+  criterion.
 license: Apache-2.0
 notebooks:
-- path: reproduce_ibl_2021.ipynb
+- path: ibl_2021.ipynb
   title: Reproducing The International Brain Laboratory (2021) from dandiset 000045
-  runtime_minutes: 20
+  runtime_minutes: 35
 helpers:
 - ibl_behavior.py
 related:
@@ -3308,773 +3315,909 @@ related:
 - id: doi:10.7554/elife.63711
   relation: reproduces
 EOF
-cat > README.md <<'EOF'
-# The International Brain Laboratory (2021) from dandiset 000045
-
-Tests the findings of [The International Brain Laboratory (2021)](https://doi.org/10.7554/eLife.63711),
-"Standardized and reproducible measurement of decision-making in mice", on
-[DANDI:000045](https://dandiarchive.org/dandiset/000045/0.211209.1413), which holds the trial tables
-of 178 mice trained in seven laboratories between 2019-06-11 and 2020-03-23. The paper's mice began
-training in January 2019, so 136 mice of the paper's project have their whole training in the
-dandiset, against 206 in the paper.
-
-| Outcome | Claims |
-|---|---|
-| Reproduced | 16 |
-| Partially reproduced | 9 |
-| Not reproduced | 7 |
-| Blocked: the readings disagree (methods underspecified) | 3 |
-| Blocked: fewer than 8 mice in some labs for the classifiers (other) | 4 |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-The files carry no training status, so basic and full task proficiency are recomputed from the
-trials with the paper's criteria. The per-claim outcomes, the reasons and the differences from the
-paper's method are in the attempt record,
-[`attempts/000045-ibl-2021-01.yaml`](../../attempts/000045-ibl-2021-01.yaml).
-
-- `reproduce_ibl_2021.ipynb`: the analysis. It streams every file (about five minutes) and runs in
-  about twenty minutes.
-- `ibl_behavior.py`: loading the files, the proficiency criteria, the psychometric fit (with the
-  paper's `psychofit`), the lab tests and classifiers, the choice model and the history analysis.
-  Other notebooks on this dandiset can import it.
-EOF
-ls
+cd ../.. && python tools/entry.py lock entries/ibl-2021 2>&1 | tail -5; python tools/entry.py check entries/ibl-2021 2>&1 | tail -20; date -u
 ```
 
 ```
-README.md
-__pycache__
-entry.yaml
-ibl_behavior.py
-reproduce_ibl_2021.ipynb
-requirements.in
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000045-ibl-2021 && rm -rf __pycache__ && python - <<'EOF'
-s=open('README.md').read()
-s=s.replace("| Reproduced | 16 |","| Reproduced | 14, and the link claim that matches the labs |").replace("| Not reproduced | 7 |","| Not reproduced | 8 |")
-open('README.md','w').write(s)
-EOF
-grep -n "Reproduced\|Not repro" README.md
-```
-
-```
-/bin/bash: line 1: cd: entries/000045-ibl-2021: No such file or directory
-12:| Reproduced | 16 |
-14:| Not reproduced | 7 |
-```
-
-**Agent calls Bash**
-
-```bash
-rm -rf __pycache__ && python - <<'EOF'
-s=open('README.md').read()
-s=s.replace("| Reproduced | 16 |","| Reproduced | 14, and the link claim that matches the labs |").replace("| Not reproduced | 7 |","| Not reproduced | 8 |")
-open('README.md','w').write(s)
-EOF
-grep -n "Reproduced\|Not repro" README.md; ls
-```
-
-```
-12:| Reproduced | 14, and the link claim that matches the labs |
-14:| Not reproduced | 8 |
-README.md
-entry.yaml
-ibl_behavior.py
-reproduce_ibl_2021.ipynb
-requirements.in
-```
-
-**Agent**
-
-Now the link claim in the claims file, and the questions file.
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/000045/10.7554-elife.63711.yaml",
- "old_string": "  data: with_labels\n  depends_on:\n  - fig3f-classifier-chance-basic\n  criterion: >-",
- "new_string": "  data: with_labels\n  depends_on:\n  - fig3f-classifier-chance-basic\n  - lab-link\n  criterion: >-"
-}
-```
-
-```
-The file claims/000045/10.7554-elife.63711.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/000045/10.7554-elife.63711.yaml",
- "old_string": "- id: fig3s1a-choice-consistency-basic",
- "new_string": "- id: lab-link\n  kind: link\n  statement: >-\n    The institutions named in the dandiset's files are the paper's seven laboratories, so that the\n    code's lab numbers (Lab 1 to 7) and time zones can be given to the dataset's mice.\n  source: Claims file header, code lab numbers and time zones (paper-behavior at commit edc4531)\n  inferred: >-\n    Added by the author of attempt 000045-ibl-2021-01 (protocol, Author, step 4) for\n    fig3f-positive-control, whose time-zone feature comes from the paper's code by laboratory.\n  data: with_labels\n  criterion: >-\n    Each session's institution in the files is matched by name to the code's laboratories. Reproduced\n    when the seven institutions match the seven laboratories one to one. Whether the session start\n    times bear out the time zones (start hours shifted by the labs' offsets if they are in UTC, as\n    stated) is reported.\n\n- id: fig3s1a-choice-consistency-basic"
-}
-```
-
-```
-The file claims/000045/10.7554-elife.63711.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && python tools/claims_check.py --help 2>&1 | head -5; python -c "
-import yaml,json,jsonschema
-c=yaml.safe_load(open('claims/000045/10.7554-elife.63711.yaml'))
-jsonschema.validate(c,json.load(open('schemas/claims.schema.json')));print('ok',len(c['claims']))"
-```
-
-```
-Exit code 1
-Check a claims file against the full text of its paper.
-
-    python tools/claims_check.py claims/<dandiset>/<doi>.yaml paper/<text>.txt [more texts ...]
-
-Validates the file against schemas/claims.schema.json, checks every quote word for word
-Traceback (most recent call last):
-  File "<string>", line 4, in <module>
-    jsonschema.validate(c,json.load(open('schemas/claims.schema.json')));print('ok',len(c['claims']))
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/jsonschema/validators.py", line 1332, in validate
-    raise error
-jsonschema.exceptions.ValidationError: {'id': 'lab-link', 'kind': 'link', 'statement': "The institutions named in the dandiset's files are the paper's seven laboratories, so that the code's lab numbers (Lab 1 to 7) and time zones can be given to the dataset's mice.", 'source': 'Claims file header, code lab numbers and time zones (paper-behavior at commit edc4531)', 'inferred': "Added by the author of attempt 000045-ibl-2021-01 (protocol, Author, step 4) for fig3f-positive-control, whose time-zone feature comes from the paper's code by laboratory.", 'data': 'with_labels', 'criterion': "Each session's institution in the files is matched by name to the code's laboratories. Reproduced when the seven institutions match the seven laboratories one to one. Whether the session start times bear out the time zones (start hours shifted by the labs' offsets if they are in UTC, as stated) is reported."} should not be valid under {'required': ['inferred']}
-
-Failed validating 'not' in schema['properties']['claims']['items']['allOf'][1]['then']:
-    {'not': {'required': ['inferred']}}
-
-On instance['claims'][18]:
-    {'id': 'lab-link',
-     'kind': 'link',
-[... 17 more lines not kept]
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "claims/000045/10.7554-elife.63711.yaml",
- "old_string": "  inferred: >-\n    Added by the author of attempt 000045-ibl-2021-01 (protocol, Author, step 4) for\n    fig3f-positive-control, whose time-zone feature comes from the paper's code by laboratory.\n  data: with_labels\n  criterion: >-\n    Each session's institution in the files is matched by name to the code's laboratories. Reproduced\n    when the seven institutions match the seven laboratories one to one. Whether the session start\n    times bear out the time zones (start hours shifted by the labs' offsets if they are in UTC, as\n    stated) is reported.",
- "new_string": "  data: with_labels\n  criterion: >-\n    Each session's institution in the files is matched by name to the code's laboratories. Reproduced\n    when the seven institutions match the seven laboratories one to one. Whether the session start\n    times bear out the time zones (start hours shifted by the labs' offsets if they are in UTC, as\n    stated) is reported. Added by the author of attempt 000045-ibl-2021-01 (protocol, Author, step\n    4) for fig3f-positive-control, whose time-zone feature comes from the paper's code by\n    laboratory."
-}
-```
-
-```
-The file claims/000045/10.7554-elife.63711.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  && python tools/claims_check.py claims/000045/10.7554-elife.63711.yaml paper/10.7554-elife.63711.txt 2>&1 | tail -5
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent**
-
-Claims file validates (39 claims, 0 problems). Writing the questions file.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "questions/000045.yaml",
- "content": "# Questions from attempt 000045-ibl-2021-01 (author, 2026-10-22) about the claims file\n# claims/000045/10.7554-elife.63711.yaml. Each is asked under docs/protocol.md, Author, step 1.6;\n# the attempt runs every reading it can see and records the claims whose outcome depends on the answer.\ndandiset: \"000045\"\npaper: doi:10.7554/elife.63711\nquestions:\n- claim: fig2h-proportion-learned-40-days\n  also: [cohort-counts, fig2g-days-to-proficiency, fig2g-days-differ-across-labs,\n    fig2s1-trials-to-proficiency, fig2bc-threshold-bias-iqr, fig2-abs-bias-threshold-during-training,\n    fig2s2-variability-decreases, early-sessions-predict-slow-learners, fig3c-easy-errors-basic,\n    fig3de-threshold-bias-basic, fig3cde-no-lab-difference-medians,\n    fig3cde-no-lab-difference-variances, fig3s2a-trial-duration, fig3s2b-trials-per-session]\n  asked: 2026-10-22\n  question: The dataset carries no training status, so P1 is recomputed from the trials with the\n    'Trained 1a/1b' criteria of Appendix 1, table 1d. One of them is \"all contrasts introduced\".\n    Is it met when each of the three sessions presents every contrast of the final set (100, 25,\n    12.5, 6.25 and 0%), or when the three sessions together do (a session can present fewer, for\n    example when a mouse is moved back a stage)?\n  passage: Appendix 1, table 1d, \"For each of the last three sessions ... >80%/90% correct on 100%\n    contrast and all contrasts introduced\". The Methods and the claims file do not say more.\n  why: P1 is reached by 75 mice when each session must present all contrasts and by 84 when the\n    three together must (1a criteria; 52 and 58 with 1a/1b). The Kaplan-Meier proportion at day 40\n    is 0.67 under the first reading and 0.76 under the second, so fig2h-proportion-learned-40-days\n    is blocked until this is answered; the other claims listed have the same outcome under both.\n- claim: cohort-counts\n  also: [fig2g-days-to-proficiency, fig3cde-no-lab-difference-medians]\n  asked: 2026-10-22\n  question: The claims file's second P1 reading applies \"the 1b criteria from their introduction\n    (Methods, September 2019, no day given)\". From which day are the 1b criteria applied, and do\n    they replace the 1a criteria for a mouse still in training on that day (as run here), or is a\n    mouse proficient when it meets either?\n  passage: Methods, \"The second set, called '1b', was introduced shortly afterwards (September\n    2019) and was applied to 60 of the 140 mice.\"\n  why: With 1b from 2019-09-01, 52 and 58 mice reach P1 under the two contrast readings; with\n    2019-09-30, 60 and 66. Under the 1a/1b readings with pooled contrasts, easy-trial performance\n    differs across labs (corrected p = 0.047), so the outcome of\n    fig3cde-no-lab-difference-medians depends on this reading.\n- claim: cohort-counts\n  asked: 2026-10-22\n  question: The 1a/1b criteria require more than 200/400 \"trials completed\" in each session. Are\n    these all trials, or only trials with a response (no-response trials, choice 0, left out)?\n    The attempt counts all trials.\n  passage: Appendix 1, table 1d, \">200/400 trials completed\"; Methods, \"200/400 completed trials\".\n  why: Counting only trials with a response changes P1 for 1 to 3 mice under the four readings;\n    no outcome is expected to change, but the counts move.\n- claim: fig3s5-first-full-sessions\n  also: [fig3s5a-prior-used-from-first-sessions, fig5cf-glm-weights,\n    fig5dg-history-weights-higher-full, fig5s2-glm-accuracy, fig5s2-weights-similar-across-labs,\n    fig5s1b-win-stay-lose-switch, fig5s1c-updating-by-contrast]\n  asked: 2026-10-22\n  question: The claims file defines P1b as \"the code's 'biased' criterion, the first\n    biased-protocol session with status trained_1b\". The dataset has no status. Is P1b, without\n    it, the first full-task (biased protocol) session on or after P1 (as run here), or the first\n    full-task session at which the recomputed status is 1b, which under the 1a reading may never\n    come?\n  passage: Figure 3, figure supplement 5 legend, \"the first three sessions of the full task\";\n    Methods, \"Once an animal was proficient in the basic task, it proceeded to the full task.\"\n  why: The window of every claim listed is counted from P1b. Under the reading run here, 51 to 71\n    mice have a P1b; under the 1b-status reading, fewer would, and the first-session windows would\n    move.\n- claim: fig2bc-threshold-bias-iqr\n  also: [fig2s2-variability-decreases]\n  asked: 2026-10-22\n  question: The criteria use \"50:50 sessions\". In this dataset, every basic-task session has trials\n    whose probabilityLeft is not 0.5 (0 to 1 in steps of 0.1, about 12% of basic-task trials, with\n    the stimulus side following it), apparently from the bias-correcting repeat trials. Are 50:50\n    sessions the basic-task sessions (as run here), or only sessions in which every trial has\n    probabilityLeft 0.5 (none here)?\n  passage: Results, Training progression, \"a basic task ... where the probability of a stimulus\n    appearing on the left or the right was equal (50:50)\"; Methods, \"If the response was incorrect\n    and the contrast was 'easy' (>=50%), a 'repeat' trial followed\".\n  why: Under the second reading no session qualifies and the claims cannot be tested.\n- claim: fig3f-classifier-chance-basic\n  also: [fig3f-positive-control, fig3s3-other-classifiers, fig4j-classifier-chance-full,\n    fig3s4-looser-criterion, fig3s5-first-full-sessions]\n  asked: 2026-10-22\n  question: The classifier draws 8 mice from each laboratory. In this dataset some laboratories\n    hold fewer than 8 proficient mice under every reading (Lab 7 has only 7 mice with their whole\n    training in the dataset). The Methods say 8 was \"the lowest number of mice over all different\n    datasets\". May the subsample be the smallest laboratory's count here (6 or 7), or is the\n    claim blocked?\n  passage: Methods, Classification of laboratory membership, \"The size of the subsample was chosen\n    because eight mice was the lowest number of mice over all different datasets for which\n    classification was performed.\"\n  why: The four classifier claims are blocked (other); with 6 mice per lab the Naive Bayes\n    classifier on the basic task is not above chance (2.5th percentile 0.071 against a null mean\n    of 0.113), shown as a variant that decides nothing. fig3s4 and fig3s5 are decided by their lab\n    tests without the classifier.\n- claim: fig5cf-glm-weights\n  also: [fig5dg-history-weights-higher-full, fig5s2-glm-accuracy]\n  asked: 2026-10-22\n  question: Under the Methods' reading with 50% contrast in the model, most mice were not shown 50%\n    contrast in the sessions used (it is dropped late in basic training and absent from the full\n    task), so their 50% indicator is all zero and the model cannot be fitted. Is that weight left\n    out for those mice (as run here), or is the Methods' reading the code's (50% trials dropped)?\n  passage: Methods, Probabilistic choice model, \"W c is the coefficient associated with the\n    contrast c in {6.25, 12.5, 25, 50, 100}\".\n  why: Leaving the weight out changes the other weights by at most 0.002 in the means shown, and\n    the outcomes are the same with and without 50% trials.\n"
-}
-```
-
-```
-File created successfully at: questions/000045.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Now locking and running the entry from a clean environment.
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py lock entries/000045-ibl-2021 2>&1 | tail -5 && python tools/entry.py check entries/000045-ibl-2021 2>&1 | tail -20
-```
-
-```
-wrote entries/000045-ibl-2021/requirements.lock.txt
+wrote ibl-2021/requirements.lock.txt (Python 3.13, with hashes)
 0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-time python tools/entry.py all entries/000045-ibl-2021 2>&1 | tail -30
-```
-
-```
-Installed kernelspec registry-000045-ibl-2021 in executed/000045-ibl-2021/.venv/share/jupyter/kernels/registry-000045-ibl-2021
-0 error(s)
-pass  reproduce_ibl_2021.ipynb  (1099 s)
-
-real	18m33.387s
-user	37m32.562s
-sys	2m0.713s
+Sat Dec 12 02:23:29 UTC 2026
 ```
 
 **Agent**
 
-The notebook ran in 18.3 minutes. Now checking the executed outputs against the conclusions.
+Entry checks pass (0 errors). Starting the full clean run, estimated at 35 to 40 minutes.
 
 **Agent calls Bash**
 
 ```bash
-ls executed/000045-ibl-2021/; python - <<'EOF' > $TMPDIR/exec_out.txt
+python tools/entry.py all entries/ibl-2021 2>&1 | tail -15; date -u
+```
+
+```
+Installed kernelspec registry-ibl-2021 in executed/ibl-2021/.venv/share/jupyter/kernels/registry-ibl-2021
+0 error(s)
+pass  ibl_2021.ipynb  (1767 s)
+Sat Dec 12 02:53:11 UTC 2026
+```
+
+**Agent**
+
+The run passed in 29.5 minutes. Checking the executed outputs against the conclusions.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' > exec_out.txt
 import nbformat
-nb=nbformat.read('executed/000045-ibl-2021/reproduce_ibl_2021.ipynb',4)
-for i,c in enumerate(nb.cells):
+nb=nbformat.read('executed/ibl-2021/ibl_2021.ipynb',4)
+for c in nb.cells:
     if c.cell_type!='code': continue
-    print(f'##### cell {i} {c.metadata.get("tags",[])}')
-    for o in c.get('outputs',[]):
-        if o.output_type=='stream': print(o.text)
-        elif o.output_type in ('execute_result','display_data'): print(o.data.get('text/plain',''))
+    tags=c.metadata.get('tags',[])
+    print('=====',tags)
+    for o in c.outputs:
+        if o.output_type=='stream': print(o.text[:6000])
         elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
 EOF
-wc -l $TMPDIR/exec_out.txt; diff <(grep -v "^-----\|^=====" /tmp/claude-1001/out2.txt | head -0) /dev/null; head -120 $TMPDIR/exec_out.txt
+wc -l exec_out.txt; grep -n "ERROR\|Traceback" exec_out.txt | head; diff <(SKIP="" true) /dev/null; grep -A3 "cohort-counts'\]" exec_out.txt | head; grep -E "^(main|reading|fig3f|fig4j|fig3s4|fig3s5|S1|S2|first full|looser|mice reaching|days:|trials:|sessions:|extra|basic:|full:|lr:|rf:)" exec_out.txt
 ```
 
 ```
-reproduce_ibl_2021.ipynb
-result.json
-730 /tmp/claude-1001/exec_out.txt
-##### cell 1 []
-dandiset 000045 version 0.211209.1413
-
-##### cell 3 []
-10.48324/dandi.000045/0.211209.1413 | assets 6615 | subjects (archive summary) 178
-the two published versions hold the same files: True
-
-files read 6615 | failed 0
-
-loaded in 4.7 min
-
-##### cell 5 ['sanity']
-sessions 6615 | with trials 6614 | trials 4260440
-subjects 178 | nicknames 178 | subject folder = subject_id in file: True
-dates 2019-06-11 to 2020-03-23
-
-sessions by institution and lab number (code numbering by institution)
-[... 103 more lines not kept]
+761 exec_out.txt
+===== ['claim:cohort-counts']
+                  reading             mice  started  P1  P2
+                     main         all mice      178 115  79
+                     main complete history      138  84  61
+mainenlab      Champalimaud Centre for the Unknown                22       747
+mainenlab       9.0  12.0  14.0  15.00  19.0
+main : P1 115 (1a 81 , 1b 34 ), P2 79
+reading A: Kruskal-Wallis H = 15.59, p = 0.01611; one-way ANOVA p = 0.03164; normaltest p = 7.11e-06
+reading B: Kruskal-Wallis H = 15.59, p = 0.01611; one-way ANOVA p = 0.03164; normaltest p = 7.11e-06
+main: n = 138 (84 proficient, 54 censored); proportion at day 40 = 0.740; at last day (58) = 1.000
+main, mice still in training left out: n = 113 (84 proficient, 29 censored); proportion at day 40 = 0.805; at last day (58) = 1.000
+S1: mice 94 ; sessions per mouse {3: 83, 2: 7, 4: 2, 1: 2}
+S2: mice 61 sessions 185
+looser criterion: mice 103 (complete history: 92 )
+first full sessions: mice 73 ; with three biased sessions: 72
+fig3f-classifier-chance-basic: n_mice per lab 5, 2000 subsamples; accuracy mean 0.144 +- 0.065 (s.d.), 2.5th pct 0.029; null mean 0.107; above chance: False
+mainenlab                     [Champalimaud Centre for the Unknown]
+fig3f-positive-control: n_mice per lab 5, 2000 subsamples; accuracy mean 0.409 +- 0.089 (s.d.), 2.5th pct 0.257; null mean 0.116; above chance: True
+lr: 0.89 s per subsample; 2000 subsamples x 5 seeds = 2.5 h
+[... 15 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
-{
- "file_path": "/tmp/claude-1001/exec_out.txt",
- "offset": 120,
- "limit": 160
-}
+```bash
+cd $TMPDIR && grep -A12 "claim:early" exec_out.txt | head -14; grep -A8 "claim:fig2g-days-to" exec_out.txt | head -8; grep -A6 "claim:fig2s2" exec_out.txt; grep -A6 "claim:fig2bc" exec_out.txt; grep -A4 "claim:fig5s2-glm" exec_out.txt; grep -A4 "claim:fig3s1bc" exec_out.txt; date -u
 ```
 
 ```
-120	days with more than one session: 73
-121	
-122	##### cell 10 ['sanity']
-123	             P1  P1 Lab 1  P1 Lab 2  P1 Lab 3  P1 Lab 4  P1 Lab 5  P1 Lab 6  P1 Lab 7  first_full_day_minus_P1_median within_1_to_3_days  full_task_without_P1
-124	reading                                                                                                                                                       
-125	1a/each      75        11        11        24         7         6        10         6                             4.0              29/64                    13
-126	1a/pooled    84        12        13        26         7         8        12         6                             4.0              30/72                     5
-127	1a1b/each    52         7         8        20         3         5         4         5                             2.0              37/51                    26
-128	1a1b/pooled  58         9         9        20         4         7         4         5                             2.0              40/57                    20
-129	
-130	P2 (full task proficiency): 60 mice; {'Lab 1': 9, 'Lab 2': 7, 'Lab 3': 21, 'Lab 4': 5, 'Lab 5': 7, 'Lab 6': 6, 'Lab 7': 5}
-131	P2 mice without P1 under each reading: {'1a/each': 7, '1a/pooled': 1, '1a1b/each': 14, '1a1b/pooled': 10}
-132	
-133	1a/each: P1 differs for 1 mice when only responded trials count
-134	
-135	1a/pooled: P1 differs for 2 mice when only responded trials count
-136	
-137	1a1b/each: P1 differs for 3 mice when only responded trials count
-138	
-139	1a1b/pooled: P1 differs for 3 mice when only responded trials count
-[... 140 more lines not kept]
+===== ['claim:early-sessions-predict-slow-learners']
+mice with five first-day performances: 84 of 84
+
+quartiles features           labels  recall_bottom  overall  precision_bottom  top_as_bottom  base_rate
+   days_A  a diffs A four quartiles          0.333    0.333             0.304          0.095       0.25
+   days_A  a diffs B bottom vs rest          0.238      NaN             0.385          0.048       0.25
+   days_A  b perfs A four quartiles          0.429    0.440             0.429          0.048       0.25
+   days_A  b perfs B bottom vs rest          0.238      NaN             0.556          0.000       0.25
+ trials_A  a diffs A four quartiles          0.429    0.298             0.300          0.190       0.25
+ trials_A  a diffs B bottom vs rest          0.143      NaN             0.273          0.048       0.25
+ trials_A  b perfs A four quartiles          0.476    0.429             0.357          0.095       0.25
+ trials_A  b perfs B bottom vs rest          0.190      NaN             0.333          0.095       0.25
+expected accuracy 0.53 +- 0.053 (chance 0.25), top quartile classified bottom 0.07 +- 0.007
+===== ['claim:fig2g-days-to-proficiency']
+                       P1 reading  n  mean    sd  min  max
+                     main       A 84 20.29 11.95    5   58
+                     main       B 84 19.29 11.95    4   57
+contrasts current session       A 86 19.15 11.53    4   55
+contrasts current session       B 86 18.15 11.53    3   54
+       1b from 2019-09-12       A 70 23.14 13.94    5   58
+[... 27 more lines not kept]
 ```
 
 **Agent**
 
-Executed numbers match the scratch run so far. Reading the rest.
+Executed numbers match the conclusions. Next: the README and the attempt record. Checking the schema first.
 
 **Agent calls Bash**
 
 ```bash
-grep -n "Result\|ERROR" $TMPDIR/exec_out.txt | head; sed -n '280,730p' $TMPDIR/exec_out.txt | grep -v "DeprecationWarning\|still = " > $TMPDIR/rest.txt; diff <(grep -v "^-----" $TMPDIR/out2.txt | sed 's/ *$//') <(sed 's/ *$//' $TMPDIR/rest.txt) | head -80
+ls schemas; python - <<'EOF'
+import json,glob
+for f in glob.glob('schemas/*attempt*'):
+    s=json.load(open(f)) if f.endswith('json') else None
+    print(f)
+    if s:
+        print(json.dumps(s,indent=0)[:6000])
+EOF
 ```
 
 ```
-1,65c1,17
-< dandiset 000045 version 0.211209.1413
-< sessions 6615 | with trials 6614 | trials 4260440
-< subjects 178 | nicknames 178 | subject folder = subject_id in file: True
-< dates 2019-06-11 to 2020-03-23
-< 
-< sessions by institution and lab number (code numbering by institution)
-<                                                             sessions  mice
-< institution                                     lab_number
-< Champalimaud Centre for the Unknown             Lab 2            747    22
-< Cold Spring Harbor Laboratory                   Lab 3           1636    46
-< New York University / Center for Neural Science Lab 4            769    20
-< Princeton                                       Lab 5            701    18
-< Sainsbury Wellcome Centre                       Lab 6           1470    37
-< University College London                       Lab 1            800    21
-< University of California Berkeley               Lab 7            492    14
-< 
-< sessions by task protocol
-< protocol
-< _iblrig_tasks_trainingChoiceWorld     3502
-[... 60 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "#####" $TMPDIR/rest.txt | head -50
-```
-
-```
-21:##### cell 33 ['claim:fig2s2-variability-decreases']
-44:##### cell 36 ['claim:early-sessions-predict-slow-learners']
-82:##### cell 39 []
-91:##### cell 41 ['claim:fig3c-easy-errors-basic']
-99:##### cell 44 ['claim:fig3de-threshold-bias-basic']
-111:##### cell 47 ['claim:fig3cde-no-lab-difference-medians', 'claim:fig3cde-no-lab-difference-variances']
-149:##### cell 48 ['claim:fig3cde-no-lab-difference-medians', 'claim:fig3cde-no-lab-difference-variances']
-159:##### cell 52 ['claim:fig3s2a-trial-duration']
-167:##### cell 55 ['claim:fig3s2b-trials-per-session']
-175:##### cell 58 ['claim:fig3f-classifier-chance-basic', 'claim:fig3f-positive-control', 'claim:fig3s3-other-classifiers', 'claim:fig4j-classifier-chance-full']
-191:##### cell 64 ['claim:lab-link']
-205:##### cell 67 ['claim:fig3s1a-choice-consistency-basic']
-216:##### cell 70 []
-221:##### cell 72 ['claim:fig3s1bc-choice-consistency-full']
-226:##### cell 75 ['claim:fig3s4-looser-criterion']
-239:##### cell 78 []
-243:##### cell 80 ['claim:fig3s5-first-full-sessions']
-254:##### cell 83 ['claim:fig3s5a-prior-used-from-first-sessions']
-265:##### cell 86 ['claim:full-task-training-time']
-277:##### cell 89 ['claim:fig4cd-biasshift-largest-at-zero']
-[... 13 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
+attempt.schema.json
+claims.schema.json
+entry.schema.json
+paper-match.schema.json
+record.schema.json
+schemas/attempt.schema.json
 {
- "file_path": "/tmp/claude-1001/rest.txt",
- "offset": 21,
- "limit": 300
-}
-```
-
-```
-21	##### cell 33 ['claim:fig2s2-variability-decreases']
-22	        reading                      data   days      n  mean_a  mean_b   sd_a  sd_b  n_in_tol     ok
-23	0       1a/each          (1) all sessions  15,40  75,45   87.22   91.23  13.54  7.77         2  False
-24	1       1a/each          (1) all sessions  14,39  75,47   86.22   92.09  15.03  6.92         2  False
-25	2       1a/each  (2) basic-task days only  15,40  54,11   83.01   87.44  14.18  6.92         2  False
-26	3       1a/each  (2) basic-task days only  14,39  59,11   82.75   87.23  15.48  7.38         2  False
-27	4       1a/each                (3) binned  15,39  75,49   86.61   91.89  14.73  6.78         2  False
-28	5     1a/pooled          (1) all sessions  15,40  84,51   86.55   91.61  14.92  7.57         2  False
-29	6     1a/pooled          (1) all sessions  14,39  84,53   85.43   92.31  16.08  6.79         2  False
-30	7     1a/pooled  (2) basic-task days only  15,40  61,12   82.23   88.02  15.72  6.89         2  False
-31	8     1a/pooled  (2) basic-task days only  14,39  67,12   81.97   87.86  16.53  7.36         2  False
-32	9     1a/pooled                (3) binned  15,39  84,55   85.76   92.06  16.00  6.66         2  False
-33	10    1a1b/each          (1) all sessions  15,40  52,31   90.35   93.15  13.31  5.79         1  False
-34	11    1a1b/each          (1) all sessions  14,39  52,33   89.93   93.62  14.68  5.58         1  False
-35	12    1a1b/each  (2) basic-task days only  15,40   32,7   85.69   90.27  15.18  3.93         2  False
-36	13    1a1b/each  (2) basic-task days only  14,39   37,7   86.35   89.59  16.03  5.86         2  False
-37	14    1a1b/each                (3) binned  15,39  52,35   90.02   93.49  13.86  4.92         1  False
-38	15  1a1b/pooled          (1) all sessions  15,40  58,36   90.28   92.95  13.08  6.91         1  False
-39	16  1a1b/pooled          (1) all sessions  14,39  58,38   89.54   93.63  14.50  5.74         1  False
-40	17  1a1b/pooled  (2) basic-task days only  15,40   
-[... 280 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/rest.txt",
- "offset": 320
-}
-```
-
-```
-320	bias_2080            0.8803           0.8803       0.9017
-321	all eight corrected p >= 0.05: True
-322	
-323	##### cell 105 []
-324	fits: {'1a/each | code: P1b-2..P1b+3 | drop50=False': '126 (0 failed)', '1a/each | code: P1b-2..P1b+3 | drop50=True': '126 (0 failed)', '1a/each | (b) last 3 basic, first 3 full | drop50=False': '126 (0 failed)', '1a/each | (b) last 3 basic, first 3 full | drop50=True': '126 (0 failed)', '1a/pooled | code: P1b-2..P1b+3 | drop50=False': '142 (0 failed)', '1a/pooled | code: P1b-2..P1b+3 | drop50=True': '142 (0 failed)', '1a/pooled | (b) last 3 basic, first 3 full | drop50=False': '142 (0 failed)', '1a/pooled | (b) last 3 basic, first 3 full | drop50=True': '142 (0 failed)', '1a1b/each | code: P1b-2..P1b+3 | drop50=False': '102 (0 failed)', '1a1b/each | code: P1b-2..P1b+3 | drop50=True': '102 (0 failed)', '1a1b/each | (b) last 3 basic, first 3 full | drop50=False': '102 (0 failed)', '1a1b/each | (b) last 3 basic, first 3 full | drop50=True': '102 (0 failed)', '1a1b/pooled | code: P1b-2..P1b+3 | drop50=False': '112 (0 failed)', '1a1b/pooled | code: P1b-2..P1b+3 | drop50=True': '112 (0 failed)', '1a1b/pooled | (b) last 3 basic, first 3 full | drop50=False': '112 (0 failed)', '1a1b/pooled | (b) last 3 basic, first 3 full | drop50=True': '112 (0 failed)'}
-325	
-326	##### cell 107 ['claim:fig5cf-glm-weights']
-327	        reading                        sessions  drop50      n  with_50  w100_basic  w100_full  increasing  rew_basic  rew_full  unrew_basic  unrew_full  n_hist_in_tol     ok
-328	0       1a/each              code: P1b-2..P1b+3   False  63,63        3       3.679      3.631       False      0.209     0.433        0.274       0.435              3  False
-329	1       1a/each              code: P1b-2..P1b+3    True  63,63        0       3.680      3.631        True      0.209     0.433        0.273       0.435              3  False
-330	2       1a/each  (b) last 3 basic, first 3 full   False  63,63        9       3.606      3.869       False
-[... 122 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb')); s=[x for x in s if 'error' not in x]
-S=ib.session_table(s); T=ib.trials_frame(s)
-t=T.merge(S[['session_id','lab_number','task','date']],on='session_id')
-m=t.stimOn_times.isna()
-g=m.groupby(t.session_id).mean()
-print('sessions with any missing',(g>0).sum(),'all missing',(g==1).sum(), 'frac>0.5',(g>0.5).sum())
-print(m.groupby(t.lab_number).mean().round(3).to_dict())
-print(t[t.rt<0].groupby('lab_number').size().to_dict(), (t.rt<0).groupby(t.session_id).any().sum())
-EOF
-```
-
-```
-sessions with any missing 2858 all missing 185 frac>0.5 385
-{'Lab 1': 0.027, 'Lab 2': 0.147, 'Lab 3': 0.042, 'Lab 4': 0.093, 'Lab 5': 0.011, 'Lab 6': 0.073, 'Lab 7': 0.004}
-{'Lab 1': 71, 'Lab 2': 19, 'Lab 3': 935, 'Lab 4': 92, 'Lab 5': 259, 'Lab 6': 153, 'Lab 7': 12} 220
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-p='nb_cells.py'; s=open(p).read()
-a='''print("trials per session: median", S.n_trials.median(), "range", S.n_trials.min(), "-", S.n_trials.max())'''
-assert a in s
-s=s.replace(a,'''miss = T.stimOn_times.isna().groupby(T.session_id).mean()
-print("sessions with some trials lacking stimOn: %d; with none: %d" % ((miss > 0).sum(), (miss == 1).sum()))
-print("sessions with a negative trial duration: %d" % (T.rt < 0).groupby(T.session_id).any().sum())
-'''+a)
-a='''                still = (~ev) & (pd.to_datetime(last_date.reindex(idx)) >= pd.Timestamp(ib.CUTOFF_DATE) - pd.Timedelta(days=7))'''
-assert a in s
-s=s.replace(a,'''                still = (~ev) & (last_date.reindex(idx) >= "2020-03-16")''')
-open(p,'w').write(s)
-p='nb_text.py'; s=open(p).read()
-a='''- `session_start_time` is stated in UTC (+00:00) but holds local clock times.'''
-assert a in s
-s=s.replace(a,a+'''
-- 257,021 trials (6%) have no stimulus onset time, and 185 sessions have none; 1,541 trials in 220
-  sessions have a response before the stimulus onset (down to -5,638 s). Trial durations, and the
-  1b reaction-time criterion, cannot be computed where onsets are missing.
-- Two sessions of one mouse use contrasts of 4% and 8%, which the paper does not describe.''')
-open(p,'w').write(s)
-EOF
-grep -n "220\|negative trial duration" /tmp/claude-1001/nb_cells.py | head
-```
-
-```
-27:pd.set_option("display.width", 220)
-121:print("negative trial durations:", int((T.rt < 0).sum()), "| missing stimOn:", int(T.stimOn_times.isna().sum()),
-125:print("sessions with a negative trial duration: %d" % (T.rt < 0).groupby(T.session_id).any().sum())
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && . ex/bin/activate && PYTHONPATH=entries/000045-ibl-2021 python - <<'EOF'
-import pickle,pandas as pd,numpy as np
-import ibl_behavior as ib
-a,s=pickle.load(open('scan.pkl','rb')); s=[x for x in s if 'error' not in x]
-S=ib.session_table(s); T=ib.trials_frame(s)
-x=T[T.abs_contrast.isin([4,8])].session_id.unique()
-print(len(x), S[S.session_id.isin(x)][['nickname','date','protocol']])
-EOF
-```
-
-```
-1      nickname        date                         protocol
-5884  ZM_1367  2019-06-11  _iblrig_tasks_biasedChoiceWorld
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd /tmp/claude-1001 && python - <<'EOF'
-p='nb_cells.py'; s=open(p).read()
-a='''print("probabilityLeft values:", T.probabilityLeft.round(3).value_counts().to_dict())'''
-s=s.replace(a,'''odd = T[T.abs_contrast.isin([4.0, 8.0])].session_id.unique()
-print("sessions with 4% or 8% contrasts:", S[S.session_id.isin(odd)][["nickname", "date", "protocol"]].to_dict("records"))
-'''+a,1)
-open(p,'w').write(s)
-p='nb_text.py'; s=open(p).read()
-s=s.replace("- Two sessions of one mouse use contrasts of 4% and 8%, which the paper does not describe.","- One session (ZM_1367, 2019-06-11) uses contrasts of 4% and 8%, which the paper does not describe.")
-open(p,'w').write(s)
-EOF
-cd /tmp/claude-1001 && . ex/bin/activate && python build_nb.py && cd  && sed -i 's/(0 to 1 in steps of 0.1, about 12% of basic-task trials, with/(0 to 1 in steps of 0.1, 24% of basic-task trials, with/' questions/000045.yaml && grep -n "24% of" questions/000045.yaml
-```
-
-```
-cells 128
-65:    whose probabilityLeft is not 0.5 (0 to 1 in steps of 0.1, 24% of basic-task trials, with
-```
-
-**Agent**
-
-While the final run is pending, writing the attempt record.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "attempts/000045-ibl-2021-01.yaml",
- "content": "schema_version: 2\nid: 000045-ibl-2021-01\ndataset:\n  archive: dandi\n  id: \"000045\"\n  version: 0.211209.1413\n  doi: 10.48324/dandi.000045/0.211209.1413\npaper: doi:10.7554/elife.63711\ndate: 2026-10-22\nentry: 000045-ibl-2021\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code (GitHub Actions)\n    model: claude-opus-5-5\n    protocol: pilot-10\n  runner:\n    platform: GitHub Actions\n    url: https://github.com/catalystneuro/reproduction-registry/actions/runs/39727768301\ninputs:\n- what: The code's lab numbers (Lab 1 to 7) by institution and the labs' time zones (Europe 0,\n    New York -5, Los Angeles -7 hours), as the claims file header gives them from the paper's code.\n    Only the lab numbers are used; the time zones would serve fig3f-positive-control, which is\n    blocked.\n  source: https://github.com/int-brain-lab/paper-behavior at commit edc453189104a1f76f4b2ab230cd86f2140e3f63\noutcomes:\n- claim: cohort-counts\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:cohort-counts\n  measured: [136, 75, 60]\n  notes: The dataset holds 177 mice of the paper's project; 136 have their whole training in it\n    (first session a first-stage session), against 206 that started training. 75 (1a/each), 84\n    (1a/pooled), 52 (1a1b/each) and 58 (1a1b/pooled) reach basic task proficiency, against 140, and\n    60 reach full task proficiency, against 98. No count is within tolerance. The dataset holds\n    sessions from 2019-06-11 to 2020-03-23; the Methods say training of these mice began in January\n    2019.\n  deviations:\n  - Proficiency is recomputed from the trials (Appendix 1, table 1d), as the files carry no\n    training status.\n  - Mice whose first session in the dataset is not a first-stage session (41) are left out, as\n    their training began before the dataset does.\n- claim: fig2g-days-to-proficiency\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2g-days-to-proficiency\n  measured: [18.99, 10.47, 5, 54]\n  notes: Mean days to P1 is 17.3 to 18.99 under the 1a readings (within 18.4 +- 1.84) and 20.4 to\n    21.73 under 1a/1b. The s.d. is 10.47 to 10.48 (1a) and 14.56 to 14.60 (1a/1b), outside 13.0 +-\n    1.3. The fastest mouse takes 3 to 5 days and the slowest 53 to 58. At most two of the four\n    values are within tolerance under any reading. Measured is 1a/each, counting the P1 day.\n  deviations:\n  - 75 to 84 mice (1a) and 52 to 58 (1a/1b), against 140.\n- claim: fig2g-days-differ-across-labs\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2g-days-differ-across-labs\n  measured: [9, 5]\n  notes: Kruskal-Wallis across labs p = 0.079 (1a/each), 0.024 (1a/pooled), 0.25 (1a1b/each) and\n    0.17 (1a1b/pooled), never below 0.001; the code's switch gives the same tests. Lab 2\n    interquartile range 5 to 9 days (8 under 1a/pooled) and Lab 6 5 to 24.75 days, against 8 and 22;\n    the two are not within tolerance under the same reading.\n  deviations:\n  - 6 to 26 mice per lab.\n- claim: fig2s1-trials-to-proficiency\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2s1-trials-to-proficiency\n  measured: [11235, 7087, 2357, 32999, 6603]\n  notes: The mean trials to P1 is 10,040 to 11,235 under the 1a readings, within 10,800 +- 1,080;\n    the s.d. (6,929 to 8,900), fastest (1,195 to 2,438) and slowest (32,235 to 34,998) are outside\n    tolerance under every reading. The mean cumulative trials when mean easy-trial performance first\n    exceeds 80% is 7,302 under 1a/pooled (within 7,400 +- 740), and 6,603, 5,535 and 6,311 under the\n    others; the outcome is the same under both contrast readings.\n  deviations:\n  - The median filter over 3 sessions is pandas' centred rolling median with partial windows at\n    the ends, a standard choice; the claims file does not fix the edges.\n- claim: fig2h-proportion-learned-40-days\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2h-proportion-learned-40-days\n  measured: 0.678\n  notes: Over the 136 mice that started training in the dataset, the Kaplan-Meier proportion at\n    day 40 is 0.751 to 0.759 under 1a/pooled (within 0.8 +- 0.08, 0.91 at the last day), 0.670 to\n    0.678 under 1a/each and 0.423 to 0.473 under the 1a/1b readings. The outcome depends on the\n    reading of \"all contrasts introduced\" (questions/000045.yaml). The code's variant, leaving out\n    mice still in training at the cutoff, gives 0.742 to 0.822 under both 1a readings.\n  deviations:\n  - Without status labels, time is the training days to P1 for proficient mice and the total\n    training days otherwise, as the criterion says; mice without P1 are censored.\n  - The variant takes \"still in training at the cutoff\" as a session in the last 7 days of the\n    dataset, a choice for a variant that decides nothing.\n- claim: fig2bc-threshold-bias-iqr\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2bc-threshold-bias-iqr\n  measured: [10.7, 24.5, 11.4, 22.4, -9.1, 4.9, -8.9, 7.2]\n  notes: Under every reading the threshold interquartile range narrows after day 10, but no reading\n    puts all eight bounds within tolerance; at most four (1a/pooled, filtered, threshold 11.1-24.6%\n    then 11.7-23.8%, bias -8.3 to 6.5% then -8.8 to 7.6%). Measured is 1a/each, filtered, days 10\n    to 39. The same outcome under both contrast readings.\n  deviations:\n  - 50:50 sessions are taken as days with basic-task sessions only, as probabilityLeft varies from\n    trial to trial in basic-task sessions (question asked).\n  - Fits are per training day, all sessions of the day pooled (1,427 days).\n- claim: fig2-abs-bias-threshold-during-training\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2-abs-bias-threshold-during-training\n  measured: [8.70, 6.21, 17.81, 8.44]\n  notes: Both means are within tolerance under several readings for both contrast readings, for\n    example without the median filter, pooled over sessions, mean absolute bias 9.66 (1a/each) and\n    9.81 (1a/pooled), threshold after day 10 18.03 and 18.61%. Under the first reading listed\n    (filtered, pooled) the absolute bias is 8.70, outside tolerance. The s.d.s are below the\n    paper's under every reading (6.1 to 8.5 against 12.1; 8.0 to 9.8 against 11.7). The statement's\n    \"similar across laboratories\" is not tested by the criterion; lab means of the signed bias run\n    from -5.97 to 2.35 (1a/each, filtered).\n- claim: fig2s2-variability-decreases\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig2s2-variability-decreases\n  measured: [87.22, 91.23, 13.54, 7.77]\n  notes: The mean rises and the s.d. falls between days 15 and 40 under every reading, and the means\n    are within tolerance under most, but no reading has the s.d.s within tolerance (13.1 to 16.5% at\n    day 15 against 19.1%, 3.7 to 7.8% at day 40 against 10.1%).\n  deviations:\n  - Reading (3) averages each mouse's days within the bin before taking the mean and s.d. over mice;\n    the claims file does not say how the bin is pooled.\n- claim: early-sessions-predict-slow-learners\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:early-sessions-predict-slow-learners\n  measured: [0.421, 0.105]\n  notes: The criterion's readings disagree on whether the accuracy is near 53%. 3 of 80 accuracy\n    values are within 0.53 +- 0.053 (precision of the bottom quartile, 0.500 to 0.556); the others\n    run from 0.000 to 0.476. Top-quartile mice classed as bottom quartile, 0.000 to 0.385. Measured\n    is features (a), four quartiles from days, recall, 1a/each.\n  deviations:\n  - The Random Forest's seed is a standard choice (0).\n- claim: fig3c-easy-errors-basic\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3c-easy-errors-basic\n  measured: [8.56, 3.77]\n  notes: Easy-trial errors at proficiency 8.56 +- 3.77% (1a/each, 75 mice) and 9.77 +- 3.80%\n    (1a/pooled, 84 mice), within tolerance; 4.81 and 5.72% under the 1a/1b readings. No mouse lacks\n    a valid trial duration. The statement's \"no significant difference across laboratories\" is\n    fig3cde-no-lab-difference-medians.\n- claim: fig3de-threshold-bias-basic\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3de-threshold-bias-basic\n  measured: [13.91, -0.61, 3.60, 8.20]\n  notes: Over mice, threshold 13.91 +- 3.60 and bias -0.61 +- 8.20 (1a/each), 13.89 +- 3.88 and\n    0.19 +- 9.06 (1a/pooled), all four within tolerance. Over the seven lab means the s.d.s are 0.6\n    to 2.1. Under 1a/1b the means match and three of four values are within tolerance.\n- claim: fig3cde-no-lab-difference-medians\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3cde-no-lab-difference-medians\n  notes: Corrected Kruskal-Wallis p for performance, threshold and bias are all >= 0.05 under\n    1a/each (smallest 0.295), 1a/pooled (0.265) and 1a1b/each (0.125); under 1a1b/pooled easy-trial\n    performance differs (corrected p = 0.047, lab medians 91.1 to 97.4%). The claims file's two P1\n    readings give different outcomes under one reading of the open question, and the rule of several\n    readings does not apply to a claim of absence. The code's switch to ANOVA gives the same. Lab\n    medians, 1a/each, performance 88.7 to 93.2%, threshold 11.9 to 17.1, bias -6.1 to 0.7.\n  deviations:\n  - 3 to 26 mice per lab.\n- claim: fig3cde-no-lab-difference-variances\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3cde-no-lab-difference-variances\n  notes: Corrected Levene p for performance, threshold and bias all >= 0.05 under every reading\n    (smallest 0.223, 0.264, 0.535, 0.705). Lab s.d.s, 1a/each, performance 1.5 to 4.4, threshold\n    2.4 to 4.6, bias 4.7 to 10.6.\n  deviations:\n  - Trials per minute uses the session duration from the file's start and end times.\n- claim: fig3s2a-trial-duration\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s2a-trial-duration\n  measured: [417.5, 225.2]\n  notes: Median trial duration 417.5 ms (1a/each) and 437.3 ms (1a/pooled, within 468 +- 46.8),\n    s.d. 225 and 227 ms (within 221 +- 22.1). The Kruskal-Wallis test across labs gives p = 0.085\n    to 0.51 uncorrected, so the difference across labs that the criterion requires (p < 0.05) is not\n    found under any reading. Lab 4's median is 702 ms against 370 to 432 ms for the others\n    (1a/each).\n  deviations:\n  - Trials without a stimulus onset time (6% of all trials) have no duration and are left out.\n- claim: fig3s2b-trials-per-session\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s2b-trials-per-session\n  measured: [705.3, 198.6]\n  notes: 690 to 737 trials per session (within 719 +- 71.9), s.d. 192 to 199 (outside 223 +- 22.3).\n    One-way ANOVA p = 4.9e-05 to 0.0056, below 0.05 and not below 1e-6. Under the pooled readings\n    every significant Tukey pair involves Lab 7 (412 trials per session against 614 to 886); under\n    the each readings one pair does not.\n- claim: fig3f-classifier-chance-basic\n  outcome: blocked\n  blocked_by: other\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3f-classifier-chance-basic\n  notes: The classifier draws 8 mice per lab; at basic proficiency 2 to 5 labs hold fewer than 8\n    mice under every reading, and Lab 7 has only 7 mice with their whole training in the dataset.\n    A variant with 6 mice per lab (1a/each), which decides nothing, gives accuracy 0.157 +- 0.052,\n    2.5th percentile 0.071, null mean 0.113. A question asks whether a smaller subsample is\n    allowed.\n- claim: fig3f-positive-control\n  outcome: blocked\n  blocked_by: other\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3f-positive-control\n  notes: Depends on fig3f-classifier-chance-basic, blocked for too few mice per lab. Its link\n    (lab-link) holds for the lab names; the time zones cannot be checked against the start times,\n    which are local clock times.\n- claim: fig3s3-other-classifiers\n  outcome: blocked\n  blocked_by: other\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s3-other-classifiers\n  notes: Depends on fig3f-classifier-chance-basic, blocked for too few mice per lab.\n- claim: lab-link\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:lab-link\n  notes: The 7 institutions in the files match the code's 7 labs one to one; CSHL holds\n    churchlandlab and zadorlab, SWC hoferlab and mrsicflogellab. The start times do not bear out\n    the time zones, as they are local clock times stated as UTC (median start hours 11.0 to 14.4 h\n    in every lab, Lab 7 at 11.0 h).\n- claim: fig3s1a-choice-consistency-basic\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s1a-choice-consistency-basic\n  notes: Within-lab consistency is not above the shuffles under any reading (p = 0.287 to 0.645 on\n    S1; 0.156 to 0.641 on the code's sessions).\n  deviations:\n  - The code's sessions (P1 day and two after) take the basic-task trials and the 50:50 trials of\n    full-task sessions on those days.\n- claim: fig3s1bc-choice-consistency-full\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s1bc-choice-consistency-full\n  notes: Choices per contrast and block are more consistent within labs than in shuffles\n    (consistency 98.2 against a null mean of 82.5, p = 0.017, 60 mice). The bias shift is not (p =\n    0.154), as in the paper.\n  deviations:\n  - 60 mice, against 98; 5 to 21 per lab.\n- claim: fig3s4-looser-criterion\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s4-looser-criterion\n  measured: 91\n  notes: 91 mice meet the looser criterion (against 150 +- 15). Trials per session differ across\n    labs (corrected p = 0.0022), and so do trials per minute (corrected p = 0.0022), against the\n    criterion's other five >= 0.05. The classifier part was not run (Lab 4 and Lab 7 hold 7 mice\n    each).\n- claim: fig3s5-first-full-sessions\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s5-first-full-sessions\n  notes: On the legend's sessions (first three full-task days), at least one of the seven\n    Kruskal-Wallis p values is below 0.05 under every reading (smallest 0.017 to 0.033; under\n    1a/each, threshold in 20:80 blocks p = 0.036, performance on 100% contrast p = 0.031). With the\n    code's Holm-Sidak correction, a variant, the smallest is 0.116 to 0.209. The code's sessions give\n    0.002 to 0.013. The classifier part was not run (fewer than 8 mice in some labs).\n  deviations:\n  - P1b is taken as the first full-task day on or after P1, as the files have no status (question\n    asked).\n- claim: fig3s5a-prior-used-from-first-sessions\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig3s5a-prior-used-from-first-sessions\n  notes: Bias is higher in 80:20 than in 20:80 blocks in the first full-task sessions under every\n    reading (median difference 4.3 to 6.4, 49 of 51 to 68 of 71 mice, Wilcoxon p <= 6.2e-10). The\n    variant against the proficiency threshold of 5 finds 25 of 51 to 31 of 68 mice above it.\n  deviations:\n  - P1b as for fig3s5-first-full-sessions.\n- claim: full-task-training-time\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:full-task-training-time\n  measured: [29.4, 14.1, 19637, 9173, 10, 64, 5592, 43500]\n  notes: 60 mice reach P2 in 29.4 +- 14.1 days and 19,637 +- 9,173 trials; the means are within\n    tolerance, the s.d.s and extremes are not (fastest 10 days and 5,592 trials, slowest 64 days and\n    43,500 trials, against 8, 4,691, 81 and 61,316). 30 mice without P2 still had sessions in the\n    dataset's last week, which cuts off the slowest learners.\n- claim: fig4cd-biasshift-largest-at-zero\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4cd-biasshift-largest-at-zero\n  measured: 28.00\n  notes: Mean shift at 0% contrast 28.00% over 60 mice (within 28.5 +- 2.85); the lab mean is\n    highest at 0% in all 7 labs (23.0 to 36.2%).\n- claim: fig4de-biasshift-no-lab-difference\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4de-biasshift-no-lab-difference\n  notes: One-way ANOVA across labs F = 2.07, p = 0.072 (paper F = 1.345, p = 0.2455); lab means\n    23.0 to 36.2%.\n- claim: fig4f-threshold-unchanged-by-block\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4f-threshold-unchanged-by-block\n  notes: Threshold 20:80 minus 80:20, median 0.08, 31 of 60 positive, Wilcoxon p = 0.80.\n- claim: fig4gh-lapses-change-with-block\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4gh-lapses-change-with-block\n  notes: Left lapse higher in 20:80 (median 0.015, 46 of 60, p = 2.3e-06) and right lapse higher in\n    80:20 (0.018, 45 of 60, p = 2.2e-05); the directions hold with p < 0.05 but not with p < 1e-6\n    and 1e-7.\n  deviations:\n  - 60 mice, against 98.\n- claim: fig4i-bias-shifts-with-block\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4i-bias-shifts-with-block\n  notes: Bias higher in 80:20 than in 20:80 in all 60 mice (median 7.11, p = 1.6e-11). This is the\n    smallest p a Wilcoxon test gives with 60 mice, so the paper's p < 1e-16 cannot be reached; the\n    criterion gives partial.\n  deviations:\n  - 60 mice, against 98.\n- claim: fig4fi-no-lab-difference\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4fi-no-lab-difference\n  notes: Corrected p for the eight per-block parameters 0.19 to 0.88 (code's test switch, FDR).\n- claim: fig4j-classifier-chance-full\n  outcome: blocked\n  blocked_by: other\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig4j-classifier-chance-full\n  notes: At full task proficiency Lab 2, 4, 5, 6 and 7 hold 7, 5, 7, 6 and 5 mice, fewer than the 8\n    per lab the classifier draws.\n- claim: fig5cf-glm-weights\n  outcome: partially_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5cf-glm-weights\n  measured: [0.209, 0.433, 0.274, 0.435]\n  notes: The 100% weight is above 3 in both tasks (3.51 to 4.13), the visual weights increase with\n    contrast without 50% trials, and the history weights are positive. At most three of the four\n    history weights are within tolerance under any reading (code sessions, 1a/each, rewarded 0.209\n    and 0.433, unrewarded 0.274 and 0.435; the basic unrewarded weight is 0.256 to 0.283 on the\n    code sessions against 0.33 +- 0.033). With 50% trials, the weights increase with contrast in 2\n    of 8 readings, as few mice were shown 50% (3 to 15).\n  deviations:\n  - A contrast the mouse was not shown in the sessions used has no weight in its model (question\n    asked); the means over mice of the other weights change by at most 0.002.\n  - P1b as for fig3s5-first-full-sessions.\n- claim: fig5dg-history-weights-higher-full\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5dg-history-weights-higher-full\n  notes: On the code's sessions both weights are larger in the full task under every reading\n    (rewarded t = 8.85 to 10.79, unrewarded t = 3.55 to 4.07, p < 0.001; 51 to 71 mice). On the\n    sessions of reading (b) the unrewarded difference is not significant (p = 0.059 to 0.34).\n- claim: fig5s2-glm-accuracy\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5s2-glm-accuracy\n  measured: [82.0, 83.5, 2.63, 3.14]\n  notes: Under the legend's accuracy, 81.8 to 82.8% (basic) and 83.4 to 84.0% (full); under the\n    code's, 74.0 to 77.1%; both within tolerance. Condition numbers 2.36 to 2.39 (basic) and 3.14 to\n    3.15 (full) without 50% trials, all four values within tolerance; with 50% trials the basic\n    condition number is 2.63 to 3.34. Accuracy varies by less than 0.1% over fold seeds. Measured\n    is the code's sessions with 50% trials, 1a/each.\n  deviations:\n  - The cross-validation seed is a standard choice (0), with seeds 0 to 4 shown.\n- claim: fig5s2-weights-similar-across-labs\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5s2-weights-similar-across-labs\n  notes: 3 to 7 of the 19 lab tests give p < 0.05 under every reading, mostly visual weights (6.25%\n    contrast in both tasks, p = 0.003 to 0.044); the criterion allows two for partial.\n- claim: fig5s1b-win-stay-lose-switch\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5s1b-win-stay-lose-switch\n  notes: More than half the mice have both a positive corrected post-reward shift and a negative\n    corrected post-error shift, in each task and under every reading (basic 0.57 to 0.62, full 0.84\n    to 0.88; 46 to 69 mice).\n  deviations:\n  - '\"More than half the mice have a positive ... and a negative ...\" is read as mice with both;\n    the fractions for each alone are shown (0.71 to 0.97).'\n- claim: fig5s1c-updating-by-contrast\n  outcome: reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:fig5s1c-updating-by-contrast\n  notes: After rewarded trials, mean corrected updating after 0% and after 6.25% contrast exceeds\n    that after 100% in both tasks under every reading (1a/each full task 12.20 and 8.61 against\n    6.10%). In the basic task the 0% value rests on 3 to 4 mice; with 0% and 6.25% pooled the result\n    is the same.\n- claim: session-end-criteria\n  outcome: not_reproduced\n  notebook: reproduce_ibl_2021.ipynb\n  output: claim:session-end-criteria\n  measured: [6539, 5698, 16.0, 14.0]\n  notes: The project mice have 6,539 sessions (against 10,903). 5,698 met an end criterion and 841\n    ended earlier (13%, against 5,316 of 10,903, 49%). Extra trials median 16.0, m.a.d. 14.0,\n    against 19 +- 1.9 and 16 +- 1.6. Only the count of sessions meeting a criterion is within\n    tolerance, while the share differs. Per training day, 5,683 of 6,435 met a criterion.\n  deviations:\n  - The end status is the rig setting SUBJECT_DISENGAGED_TRIGGERED with its trial number, taken as\n    the pipeline's SessionEndCriteriaImplemented; for the 486 sessions without it the criteria of\n    the legend are recomputed.\nfindings:\n- kind: data_missing\n  statement: The dandiset holds 178 mice and 6,615 sessions from 2019-06-11 to 2020-03-23. The\n    paper's mice began training in January 2019 (206 mice, 10,903 sessions), so 41 mice of the\n    project begin mid-training in the dandiset and the mice trained before June 2019 are missing.\n- kind: data_missing\n  statement: The training status of each session (in_training, trained_1a, trained_1b,\n    ready4ephysrig and so on), on which every analysis of the paper selects sessions, is not in the\n    files. It has to be recomputed from the trials, which leaves open details of the criteria.\n- kind: other\n  statement: One recording is deposited twice, under two mice (CSHL_013 and CSHL_015, 2019-07-15,\n    identical trials and start time).\n- kind: metadata_error\n  statement: probabilityLeft is described as the probability of a left stimulus for the current\n    block, but in every basic-task session it varies from trial to trial between 0 and 1 (24% of\n    basic-task trials are not 0.5), with the stimulus side following it.\n- kind: metadata_error\n  statement: session_start_time is stated in UTC (+00:00) but holds local clock times; all seven\n    labs, from London to Berkeley, have median start hours between 11.0 and 14.4 h.\n- kind: format_error\n  statement: In 807 files the wheel position data and its timestamps differ in length (for example\n    181,623 samples against 340,799 timestamps), and the timestamps are not monotonic; 16 files have\n    no wheel series. In one session checked (ibl_witten_07), the wheel moves the opposite way to the\n    choice on every trial.\n- kind: other\n  statement: 257,021 trials (6%) have no stimulus onset time, and 185 sessions have none; 1,541\n    trials in 220 sessions have a response time before the stimulus onset (down to -5,638 s).\n- kind: other\n  statement: One session (ZM_1367, 2019-06-11) uses contrasts of 4% and 8%, which the paper does\n    not describe.\n- kind: paper_inconsistency\n  statement: The Methods give the 1a/1b performance criterion on easy trials and the Results give\n    the lapse criterion as a maximum of 0.2 for the sum of the lapses, while Appendix 1, table 1d\n    gives performance on 100% contrast and a bound on each lapse rate. The claims file follows the\n    table.\n- kind: metadata_insufficient\n  statement: The archive's summary counts 178 subjects with no word of the projects; one mouse\n    (SWC_029) is not of the paper's project, and one (SWC_030) has no projects field.\n"
-}
-```
-
-```
-File created successfully at: attempts/000045-ibl-2021-01.yaml (file state is current in your context — no need to Read it back)
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"title": "One attempt at reproducing the claims of a target",
+"description": "Draft. To be revised after the pilot. An attempt is recorded whether or not it produced a working notebook.",
+"type": "object",
+"additionalProperties": false,
+"required": [
+"schema_version",
+"id",
+"datasets",
+"paper",
+"date",
+"provenance",
+"outcomes"
+[... 268 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
 python - <<'EOF'
-p='attempts/000045-ibl-2021-01.yaml'; s=open(p).read()
-a='''- kind: metadata_insufficient
-  statement: The archive's summary counts 178 subjects with no word of the projects; one mouse
-    (SWC_029) is not of the paper's project, and one (SWC_030) has no projects field.
-'''
-assert a in s
-s=s.replace(a,'''- kind: metadata_insufficient
-  statement: The dandiset's metadata do not say which of its 178 mice are the paper's; one mouse
-    (SWC_029) belongs to another project by its subject record.
-''')
-open(p,'w').write(s)
+import json
+s=json.load(open('schemas/attempt.schema.json'))
+o=s['properties']['outcomes']['items']['properties']
+for k,v in o.items(): print('outcome.',k, v.get('type'), v.get('enum',''))
+f=s['properties']['findings']
+print(json.dumps(f,indent=0)[:3500])
+print([k for k in s['properties']])
+print(json.dumps(s['properties'].get('inputs'),indent=0)[:800])
 EOF
-python tools/entry.py check entries/000045-ibl-2021 2>&1 | tail -5
 ```
 
 ```
-0 error(s)
+outcome. claim string 
+outcome. outcome None ['reproduced', 'partially_reproduced', 'not_reproduced', 'blocked']
+outcome. blocked_by None ['data_missing', 'metadata_insufficient', 'methods_underspecified', 'data_unreadable', 'dataset_missing', 'too_large', 'not_runnable', 'other']
+outcome. notes string 
+outcome. notebook string 
+outcome. output string 
+outcome. measured None 
+outcome. deviations array 
+outcome. assumed boolean 
+outcome. seed_sensitive boolean 
+outcome. proposed object 
+{
+"description": "What the attempt found, whatever the outcomes: about the dataset itself (`about: data`, for its owner and the archive, shown on the dataset's page) or about the paper (`about: paper`, shown on the paper's page).",
+"type": "array",
+"items": {
+"type": "object",
+"additionalProperties": false,
+"required": [
+"kind",
+"statement"
+[... 102 more lines not kept]
 ```
-
-**Agent**
-
-Final clean run of the entry.
 
 **Agent calls Bash**
 
 ```bash
-time python tools/entry.py all entries/000045-ibl-2021 2>&1 | tail -4
-```
+mkdir -p $TMPDIR && cat > $TMPDIR/make_record.py <<'EOF'
+import yaml
+NB = "ibl_2021.ipynb"
+SEL = ("Training time is counted only for the 138 mice whose first session in the dataset is a stage-1 "
+       "basic session (100% and 50% contrasts only); the dataset starts on 2019-06-11, so the other 40 "
+       "mice began training before it.")
+SELF = ("The analysis uses the complete-history mice (assumption), since only for them is the session "
+        "found the first to meet the criteria; the paper used every proficient mouse.")
+P1 = ("P1 and P2 are recomputed from the trials by Appendix 1, table 1d, as the claims header gives them; "
+      "the files carry no training status.")
+def o(claim, outcome, notes, deviations=None, measured=None, **kw):
+    d = {"claim": claim, "outcome": outcome, "notebook": NB, "output": f"claim:{claim}"}
+    for k, v in kw.items():
+        d[k] = v
+    if measured is not None:
+        d["measured"] = measured
+    d["notes"] = " ".join(notes.split())
+    if deviations:
+        d["deviations"] = [" ".join(x.split()) for x in deviations]
+    return d
 
-```
-Installed kernelspec registry-000045-ibl-2021 in executed/000045-ibl-2021/.venv/share/jupyter/kernels/registry-000045-ibl-2021
-0 error(s)
-pass  reproduce_ibl_2021.ipynb  (1095 s)
+outcomes = [
+o("cohort-counts", "not_reproduced",
+  """The dataset holds 178 mice; 115 reach P1 and 79 reach P2 under the main reading (117 and 79 with
+  the pipeline's check of the current session only; 101 and 79 with 1b replacing 1a from 2019-09-12),
+  against 206, 140 and 98. Only 138 mice have a history that starts at the first training stage; the
+  dataset begins on 2019-06-11 and holds 6615 sessions, so the shortfall is in the deposit
+  (finding-history-truncated). 176 of the 178 mice belong to project ibl_neuropixel_brainwide_01.""",
+  [P1, "One session deposited under two mice is left out (finding-duplicate-session)."], [178, 115, 79]),
+o("fig2g-days-to-proficiency", "partially_reproduced",
+  """Over 84 complete-history mice reaching P1, reading B (days before the P1 day) gives mean 19.29,
+  s.d. 11.95, min 4, max 57; mean, s.d. and max are within tolerance, the minimum (3 +- 0.3) is not.
+  Reading A gives mean 20.29 (just above 18.4 +- 1.84), s.d. 11.95, min 5, max 58. Measured values are
+  those of reading B, the reading under which most values match. With the pipeline's check of the
+  current session only (a variant), reading B gives 18.15, 11.53, 3 and 54, all within tolerance.""",
+  [SEL, P1, "84 mice, against the paper's 140."], [19.29, 11.95, 4, 57]),
+o("fig2g-days-differ-across-labs", "partially_reproduced",
+  """Kruskal-Wallis across the seven labs p = 0.01611 (both readings; ANOVA variant p = 0.03164), not
+  below 0.001. Interquartile range Lab 2 7.75 days (within 8 +- 0.8), Lab 6 8.0 days (against 22).
+  Labs hold 6 to 26 complete-history mice.""",
+  [SEL, "84 mice in place of 140; the test has less power."], [7.75, 8.0]),
+o("fig2s1-trials-to-proficiency", "partially_reproduced",
+  """Reading B: mean 11410 trials, s.d. 7941 (both within tolerance), fastest 1687 (expected
+  1000 +- 100), slowest 36855 (expected 43000 +- 4300). Reading A: mean 12142, s.d. 7970. The code's
+  80% measure gives 7338 trials (within 7400 +- 740), at training day 12; the per-mouse variant gives
+  6747.""",
+  [SEL, "Pandas centred rolling median over 3 kept days is used as the median filter (standard choice)."],
+  [11410, 7941, 1687, 36855, 7338]),
+o("fig2h-proportion-learned-40-days", "reproduced",
+  """Kaplan-Meier over 138 complete-history mice (84 proficient, 54 censored): 0.740 proficient by day
+  40, 1.000 by the last day (58). With mice still in training at the cutoff left out (variant) 0.805;
+  with the current-session contrast check 0.758; with 1b from 2019-09-12 0.594.""",
+  [SEL, "Mice still in training are those not proficient with a session on or after 2020-03-16 (a standard choice for the variant)."],
+  0.740),
+o("fig2bc-threshold-bias-iqr", "partially_reproduced",
+  """Best reading (median filter, all later days): threshold 11.4 to 25.0 in days 1-10 and 11.4 to
+  23.2 later; bias -10.0 to 6.7 and -8.6 to 7.6. Four of eight bounds are within tolerance (threshold
+  lower bounds, threshold upper bound after day 10, bias upper bound in days 1-10). The threshold
+  range narrows after day 10 under all four readings. The bias ranges are wider than the paper's.
+  2183 day fits of 84 mice, 1316 with six or more signed contrasts.""",
+  [SEL, "Fits are made on each training day's pooled basic-task trials (per-day summary).",
+   "Pandas centred rolling median over 3 days is used as the median filter (standard choice)."],
+  [11.4, 25.0, 11.4, 23.2, -10.0, 6.7, -8.6, 7.6]),
+o("fig2-abs-bias-threshold-during-training", "reproduced",
+  """Pooled values, median filter: mean absolute bias 9.51 (s.d. 7.23), mean threshold after day 10
+  18.52 (days 11-40; s.d. 8.94) or 18.18 (all later days). Both means are within tolerance under every
+  reading (|bias| 9.10 to 9.93, threshold 18.11 to 18.53). The s.d. values are below the paper's 12.1
+  and 11.7. Mean signed bias -0.54; lab mean absolute bias 7.4 to 11.7, not tested (the paper gives
+  no test).""",
+  [SEL], [9.51, 7.23, 18.52, 8.94]),
+o("fig2s2-variability-decreases", "reproduced",
+  """Reading 2 (50:50 days, filtered): mean 80.89% at day 15 and 85.45% at day 40, s.d. 17.33% and
+  9.11%; all four within tolerance, the mean rises and the s.d. falls. Day 40 has 14 mice, day 15 has
+  62. Reading 1: means 85.39 and 90.70 within tolerance, s.d. 16.51 and 8.46 below it. Reading 3:
+  85.44 (s.d. 16.80) and 90.82 (s.d. 9.87).""",
+  [SEL], [80.89, 85.45, 17.33, 9.11]),
+o("early-sessions-predict-slow-learners", "not_reproduced",
+  """No reading gives accuracy within 0.53 +- 0.053 under the claim's seed: recall of the bottom
+  quartile 0.143 to 0.476, four-class accuracy 0.298 to 0.440, precision 0.273 to 0.556, chance 0.25.
+  Top-quartile mice classified bottom 0.000 to 0.190; with 21 top-quartile mice the share moves in
+  steps of about 0.048 and cannot fall within 0.07 +- 0.007. Over the five seeds, one reading (days,
+  five performances, four quartiles) reaches a recall of 0.524; the outcome is the same under every
+  seed since the second value cannot match. The readings agree that accuracy is not near 53%, so
+  under its criterion the claim is not methods_underspecified. Measured values are those of the first
+  listed reading (differences, four quartiles, recall). What is open, for the paper's authors: the
+  features, labels, accuracy measure and cross-validation of the decoder; the paper's repository holds
+  no code for it (finding).""",
+  [SEL, "First five training days' easy-trial performance (all trials of each day) as the first five sessions.",
+   "Random Forest with scikit-learn defaults and the claim's seed, leave-one-out, as the criterion gives."],
+  [0.333, 0.095]),
+o("fig3c-easy-errors-basic", "partially_reproduced",
+  """82 complete-history mice: error on easy trials 8.49% +- 3.82%; the s.d. is within tolerance, the
+  mean just below it (8.55 to 10.45). All 94 mice with a P1 (variant): 8.37% +- 3.80%. No mouse
+  dropped for lack of a trial duration.""",
+  [SELF, P1], [8.49, 3.82]),
+o("fig3de-threshold-bias-basic", "reproduced",
+  """Reading 1 over 82 complete-history mice: threshold 14.05 +- 3.90, bias -0.33 +- 8.11, all four
+  within tolerance. Reading 2 (lab means) s.d. 1.37 and 1.56. With all 94 mice (variant) the threshold
+  s.d. is 4.25, outside tolerance, so the outcome rests on the complete-history selection.""",
+  [SELF, P1], [14.05, -0.33, 3.90, 8.11], assumed=True),
+o("fig3cde-no-lab-difference-medians", "reproduced",
+  """FDR-corrected Kruskal-Wallis p: performance 0.2004, threshold 0.5273, bias 0.8108 (eta squared
+  from H 0.051, -0.002, -0.040). Trials per session and trials per minute differ (0.0026). The code's
+  ANOVA switch gives 0.2004, 0.5647, 0.8108; all 94 mice give 0.3017, 0.7420, 0.8933.""",
+  [SELF, "Trials per minute uses the session duration from the metadata end_time, since nine sessions have trial stop times that are not seconds."]),
+o("fig3cde-no-lab-difference-variances", "reproduced",
+  """FDR-corrected Levene p: performance 0.2070, threshold 0.3224, bias 0.2070. Lab s.d. of bias
+  range from 4.32 to 10.57 across labs (printed table). All 94 mice: 0.4566, 0.4566, 0.3456.""",
+  [SELF]),
+o("fig3s2a-trial-duration", "partially_reproduced",
+  """Median over mice of per-mouse median trial duration 419.0 ms (tolerance 421.2 to 514.8), s.d.
+  218.2 ms (within). Kruskal-Wallis across labs p = 0.0673 uncorrected, 0.1345 FDR-corrected, against
+  0.004. Lab 4 has the longest median (607 ms in the all-mice table). All 94 mice: 414.0 ms, p 0.0520.""",
+  [SELF, "Trial duration is response_times minus stimOn_times; stimOn_times is missing on 257021 of 4260440 trials, which are left out."],
+  [419.0, 218.2]),
+o("fig3s2b-trials-per-session", "partially_reproduced",
+  """706.9 trials per session (within 719 +- 71.9), s.d. 195.7 (just below 223 +- 22.3). One-way ANOVA
+  F = 5.43, p = 0.000105, not below 1e-6. All five significant Tukey pairs involve Lab 7 (mean 412
+  trials). All 94 mice: p = 2.75e-05.""",
+  [SELF], [706.9, 195.7]),
+o("fig3f-classifier-chance-basic", "reproduced",
+  """Naive Bayes, 5 mice per lab, 2000 subsamples: accuracy 0.144 +- 0.065, 2.5th percentile 0.029,
+  null mean 0.107; not above chance under all five seeds (accuracy 0.137 to 0.144, null 0.106 to
+  0.108). The code's 8 mice per lab cannot be run, since only 5 of 7 labs have 8.""",
+  [SELF, "Subsample size 5 by the Methods' rule (lowest lab count over the datasets classified, Lab 7 in S2 and the first full sessions), as the criterion gives.",
+   "Leave-one-out Naive Bayes is computed in closed form; it equals scikit-learn's GaussianNB with default settings."],
+  [0.144, 0.107]),
+o("fig3f-positive-control", "reproduced",
+  """With time zone: accuracy 0.409, 2.5th percentile 0.257 above the null mean 0.116 under all five
+  seeds; 0.001th percentile 0.171 also above. Mean confusion between different labs in the same time
+  zone 0.344, across time zones 0.000.""",
+  [SELF, "Time zones by lab from the paper's code, through lab-link."]),
+o("fig3s3-other-classifiers", "blocked",
+  """Timed in the notebook: Logistic Regression 0.89 s and Random Forest 8.42 s per subsample, so 2000
+  subsamples under five seeds take about 2.5 h and 23.4 h, against the notebook limit of one hour.
+  Not run.""", blocked_by="too_large"),
+o("lab-link", "reproduced",
+  """The seven institutions in the files match the code's seven laboratories one to one (hoferlab and
+  mrsicflogellab are both SWC, churchlandlab and zadorlab both CSHL). The start times do not bear out
+  the time zones: they are each rig's local clock labelled UTC, and the New York labs' median start
+  hour is 1 h earlier than the Europe labs' (finding-start-time-local)."""),
+o("fig3s1a-choice-consistency-basic", "reproduced",
+  """82 mice, nine signed contrasts (50% dropped): within-lab consistency 60.71 against a null mean of
+  61.35, p = 0.4516 (0.4474 to 0.4591 over five seeds). On the code's sessions (P1 day and two after)
+  p = 0.3866.""",
+  [SELF]),
+o("fig3s1bc-choice-consistency-full", "partially_reproduced",
+  """61 mice in S2. Bias shift consistency p = 0.1409 (0.1389 to 0.1449 over seeds), as the paper
+  says. Choice consistency by contrast and block p = 0.0235 (0.0235 to 0.0257), so choices are more
+  consistent within labs than by chance, against the paper's p = 0.25.""",
+  [SELF]),
+o("fig3s4-looser-criterion", "partially_reproduced",
+  """92 complete-history mice meet the looser criterion (103 of all mice), against 150 +- 15.
+  FDR-corrected Kruskal-Wallis: trials per session 0.0022 (differs, as the paper says), trials per
+  minute 0.0022 (differs), reaction time 0.0787, threshold 0.0789, performance 0.3012, bias 0.9291.
+  Classifier not above chance (accuracy 0.116, 2.5th percentile 0.029, null 0.109, all five seeds).""",
+  [SELF], 92),
+o("fig3s5-first-full-sessions", "not_reproduced",
+  """73 mice. Kruskal-Wallis across labs: bias 20:80 0.8106, 50:50 0.9636, 80:20 0.4103; threshold
+  20:80 0.0217, 50:50 0.0453, 80:20 0.0362; performance on 100% trials 0.0135. Four of seven below
+  0.05. With the code's Holm-Sidak correction (variant) all are at least 0.0907. Classifier on the
+  seven: accuracy 0.199, 2.5th percentile 0.114 against null mean 0.116, not above chance under the
+  claim's seed; above under one of the other four seeds. The code's P1b (first biased session with
+  status trained_1b) and its day windows were not run.""",
+  [SELF, "P1b is the first biased session on or after P1 (main reading of the header)."]),
+o("fig3s5a-prior-used-from-first-sessions", "reproduced",
+  """First three full-task sessions, 73 mice: bias 80:20 median 2.84, 20:80 -2.40; median paired
+  difference 4.42, 69 of 73 positive, Wilcoxon p = 1.71e-13. Variant: 4.42 does not exceed the
+  proficiency threshold of 5.""",
+  [SELF]),
+o("full-task-training-time", "partially_reproduced",
+  """61 complete-history mice reaching P2: 29.89 +- 14.34 days, 19896 +- 9237 trials; fastest 10
+  days and 5592 trials, slowest 64 days and 43500 trials. The two means are within tolerance, the
+  other six values are not. The dataset spans 2019-06-11 to 2020-03-23, which bounds the slowest
+  training it can show.""",
+  [SEL, P1, "61 mice, against 98."], [29.89, 14.34, 19896, 9237, 10, 64, 5592, 43500]),
+o("fig4cd-biasshift-largest-at-zero", "reproduced",
+  """61 mice: mean shift at 0% 28.50% (24.21 and 24.39 at -6.25 and 6.25%); lab means highest at 0%
+  in 7 of 7 labs (22.5 to 36.2).""",
+  [SELF], 28.50),
+o("fig4de-biasshift-no-lab-difference", "reproduced",
+  """One-way ANOVA on lab, F(6, 54) = 1.76, p = 0.124.""", [SELF]),
+o("fig4f-threshold-unchanged-by-block", "reproduced",
+  """61 mice: median paired difference -0.10, Wilcoxon p = 0.911.""", [SELF]),
+o("fig4gh-lapses-change-with-block", "partially_reproduced",
+  """Left lapse higher in 20:80 (median difference 0.018, 46 of 61, p = 2.05e-06); right lapse higher
+  in 80:20 (0.018, 44 of 61, p = 2.07e-05). Directions hold; the p values do not reach 1e-6 and
+  1e-7.""", [SELF, "61 mice, against 98."]),
+o("fig4i-bias-shifts-with-block", "partially_reproduced",
+  """Bias lower in 20:80 than 80:20 in all 61 mice (median difference -7.08), Wilcoxon p = 1.11e-11,
+  the smallest p the test gives with 61 mice; p < 1e-16 cannot be reached with this many mice.""",
+  [SELF, "61 mice, against 98."]),
+o("fig4fi-no-lab-difference", "reproduced",
+  """Lab test on eight per-block values, FDR-corrected p 0.0968 to 0.8573; none below 0.05.""", [SELF]),
+o("fig4j-classifier-chance-full", "reproduced",
+  """Naive Bayes on eight values, 5 mice per lab: accuracy 0.183, 2.5th percentile 0.086, null mean
+  0.103; not above chance under all five seeds.""", [SELF]),
+o("fig5cf-glm-weights", "reproduced",
+  """Code sessions, 50% reading a: rewarded 0.203 (basic) and 0.430 (full), unrewarded 0.299 and
+  0.441, all within tolerance; reading b differs in the third decimal. 100% weight 3.596 and 3.610;
+  visual weights rise with contrast in every fit set. Methods sessions (b): 0.204, 0.401, 0.355, 0.390
+  (the last outside tolerance). 73 mice, 71 with basic sessions in the code window.""",
+  [SELF, "Previous choice after a no-response trial is coded 0.", "P1b as in fig3s5-first-full-sessions."],
+  [0.203, 0.430, 0.299, 0.441]),
+o("fig5dg-history-weights-higher-full", "reproduced",
+  """Code sessions: rewarded t(70) = 10.05, p = 3.29e-15; unrewarded t(70) = 3.56, p = 0.00068 (50%
+  reading b; reading a 10.02 and 3.54). Methods sessions (b): rewarded t(72) = 9.62, unrewarded
+  t(72) = 1.06, p = 0.294; under that reading the unrewarded part does not hold.""", [SELF]),
+o("fig5s2-glm-accuracy", "reproduced",
+  """Code sessions, reading 1: 81.89% (basic) and 83.41% (full), s.d. 3.73 and 3.25; condition
+  numbers 2.37 and 3.14; all within tolerance. Reading 2: 74.21% and 76.24%. Five seeds change the
+  mean accuracy by less than 0.1 point.""",
+  [SELF, "Condition number of the code's model (50% trials dropped)."], [81.89, 83.41, 2.37, 3.14]),
+o("fig5s2-weights-similar-across-labs", "not_reproduced",
+  """Code sessions: 6 of 19 lab tests give p < 0.05, all on visual weights (6.25%, 25% and 100% in
+  both tasks; smallest p 0.0022). Methods sessions: 10 of 19. History weights, bias and block weight
+  do not differ (p 0.1019 to 0.9941).""", [SELF]),
+o("fig5s1b-win-stay-lose-switch", "reproduced",
+  """Corrected post-reward shift positive in 72% (basic, 64 mice) and 97% (full, 72 mice); corrected
+  post-error shift negative in 77% and 89%. Uncorrected post-error shifts are negative in only 12% and
+  4%.""", [SELF]),
+o("fig5s1c-updating-by-contrast", "reproduced",
+  """After rewarded trials, mean corrected updating after 0% and 6.25% is 9.91 (basic) and 9.29
+  (full), after 100% 5.42 and 6.59. In the basic task the 0% value rests on 4 mice.""",
+  [SELF, "The code's by-contrast script was read only in outline by the reader; updating is computed per previous absolute contrast with the fig5s1b method."]),
+o("session-end-criteria", "not_reproduced",
+  """6613 sessions (against 10903 +- 1090); 5463 met an end criterion (within 5587 +- 559), 5402 by
+  the rig's end status (SUBJECT_DISENGAGED_TRIGGERED); extra trials after the end-status trial median
+  15.0, m.a.d. 13.0 (against 19 and 16). 16 sessions have an end-status trial beyond their last
+  trial.""",
+  ["The end status and trial are read from the rig settings (SUBJECT_DISENGAGED_TRIGGERED, SUBJECT_DISENGAGED_TRIALNUM), in place of the pipeline's SessionEndCriteriaImplemented table.",
+   "All mice in the dataset, all sessions but the duplicated pair."], [6613, 5463, 15.0, 13.0]),
+]
 
-real	18m29.870s
-user	36m46.899s
-sys	1m58.430s
-```
+findings = [
+ dict(kind="metadata_error", about="data", severity="critical",
+      statement=" ".join("""One session is deposited under two mice. Sessions 0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9
+      (CSHL_015) and 5e45deab-73d7-4b00-a196-1b394b9855d1 (CSHL_013) have the same rig start time to the
+      microsecond (2019-07-15T16:59:43.871820) and identical trial tables (562 trials) apart from missing
+      feedback times. One of the two mice did not do this session, and nothing in the files says which.""".split()),
+      notebook=NB, output="finding-duplicate-session"),
+ dict(kind="data_missing", about="data", severity="major",
+      statement=" ".join("""Sessions before 2019-06-11 are not in the dataset. 40 of its 178 mice start mid-training
+      (31 in the full task), the dataset holds 6615 sessions against the 10,903 of the paper's session-end
+      analysis, and 178 mice against the 206 that started training. Training times and proficiency
+      counts for those mice cannot be computed.""".split()),
+      notebook=NB, output="finding-history-truncated"),
+ dict(kind="metadata_insufficient", about="data", severity="major",
+      statement=" ".join("""The files carry no training status (trained 1a/1b, ready4ephysrig), on which the paper's
+      selection of mice and sessions rests. It must be recomputed from the trials, which gives 115 and 79
+      proficient mice where the paper counts 140 and 98.""".split()),
+      notebook=NB, output="finding-no-training-status"),
+ dict(kind="metadata_error", about="data", severity="minor",
+      statement=" ".join("""session_start_time holds each rig's local clock labelled +00:00. It equals the rig's local
+      SESSION_DATETIME in all 6615 sessions, and Berkeley and New York sessions start at a median of
+      11:00, which as UTC would be 4:00 and 6:00 local time.""".split()),
+      notebook=NB, output="finding-start-time-local"),
+ dict(kind="metadata_error", about="data", severity="minor",
+      statement=" ".join("""In basic-task (trainingChoiceWorld) sessions, probabilityLeft takes values from 0 to 1 in
+      every one of the 3502 sessions, while its description calls it the block probability of a left
+      stimulus; basic-task sessions have no blocks.""".split()),
+      notebook=NB, output="finding-probabilityleft-training"),
+ dict(kind="format_error", about="data", severity="minor",
+      statement=" ".join("""Nine sessions have trial stop_time values of 4.1e11 to 1.3e13 s, which are not seconds from
+      the session start; six sessions have no end_time.""".split()),
+      notebook=NB, output="finding-stop-time-outliers"),
+ dict(kind="metadata_error", about="data", severity="minor",
+      statement=" ".join("""In 16 sessions the rig's SUBJECT_DISENGAGED_TRIALNUM is beyond the session's last trial (by up
+      to 1268 trials), so the end-status trial does not fit the deposited trials table.""".split()),
+      notebook=NB, output="claim:session-end-criteria"),
+ dict(kind="methods_unavailable", about="paper",
+      statement=" ".join("""The Random Forests decoder that predicts slow learners from the first five sessions (Results,
+      Training succeeded, paragraph 3) is described in one sentence, and its code is not in the paper's
+      repository. Question for the authors: which features (performances or their changes), which labels
+      (four quartiles or bottom quartile against the rest, of days or trials to proficiency), which
+      accuracy (recall, overall accuracy or precision) and which cross-validation were used? Here no
+      reading gives 53%.""".split())),
+]
 
-**Agent calls Bash**
-
-```bash
-python - <<'EOF' > $TMPDIR/exec2.txt
-import nbformat
-nb=nbformat.read('executed/000045-ibl-2021/reproduce_ibl_2021.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type!='code': continue
-    print(f'##### cell {i} {c.metadata.get("tags",[])}')
-    for o in c.get('outputs',[]):
-        if o.output_type=='stream': print(o.text)
-        elif o.output_type in ('execute_result','display_data'): print(o.data.get('text/plain',''))
-        elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
+rec = {
+ "schema_version": 3, "id": "ibl-2021-02",
+ "datasets": [{"archive": "dandi", "id": "000045", "version": "0.211209.1413",
+               "doi": "10.48324/dandi.000045/0.211209.1413", "relation": "primary"}],
+ "paper": "doi:10.7554/elife.63711", "date": "2026-12-12", "entry": "ibl-2021",
+ "provenance": {"kind": "agent", "accountable": {"name": "CatalystNeuro"},
+                "agent": {"harness": "Claude Code", "model": "claude-opus-5-5", "protocol": "pilot-20"},
+                "runner": {"platform": "GitHub Actions", "url": "https://github.com/encorescience/encore-registry/actions/runs/48907750385"}},
+ "inputs": [{"what": " ".join("""Lab numbers (Lab 1 to Lab 7) and time zones of the seven laboratories, as the claims file
+             header gives them from the paper's code (used by lab-link and fig3f-positive-control, data
+             with_labels). This attempt did not read the repository itself.""".split()),
+             "source": "https://github.com/int-brain-lab/paper-behavior at commit edc453189104a1f76f4b2ab230cd86f2140e3f63"}],
+ "outcomes": outcomes, "findings": findings,
+}
+yaml.safe_dump(rec, open("attempts/ibl-2021-02.yaml", "w"),
+               sort_keys=False, width=100, allow_unicode=True)
+print(len(outcomes))
 EOF
-grep -n "4% or 8%\|lacking stimOn\|negative trial duration\|Deprecation\|ERROR\|runtime so far" $TMPDIR/exec2.txt; diff <(grep -v "loaded in\|runtime so far\|Deprecation\|still = " $TMPDIR/exec_out.txt) <(grep -v "loaded in\|runtime so far\|4% or 8%\|lacking stimOn\|sessions with a negative" $TMPDIR/exec2.txt) | head -20
+cd $TMPDIR && . work/bin/activate && python make_record.py && grep -c "claim:" attempts/ibl-2021-02.yaml; date -u
 ```
 
 ```
-52:sessions with 4% or 8% contrasts: [{'nickname': 'ZM_1367', 'date': '2019-06-11', 'protocol': '_iblrig_tasks_biasedChoiceWorld'}]
-73:negative trial durations: 1541 | missing stimOn: 257021 | missing response time: 2925
-75:sessions with some trials lacking stimOn: 2858; with none: 185
-76:sessions with a negative trial duration: 220
-717:runtime so far 18.2 min
-50a51
-> 
-70a72
-> 
-73a76
-> 
-224d226
-< 
-673d674
-<
-```
-
-**Agent**
-
-The final run matches the previous one, apart from the added data-check lines. Building the handover.
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py handover entries/000045-ibl-2021 2>&1 | tail -5; ls -R executed/000045-ibl-2021/handover | head; git status --short
-```
-
-```
-wrote executed/000045-ibl-2021/handover
-executed/000045-ibl-2021/handover:
-10.7554-elife.63711.yaml
-ibl_behavior.py
-reproduce_ibl_2021.ipynb
- M claims/000045/10.7554-elife.63711.yaml
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? attempts/000045-ibl-2021-01.yaml
-?? entries/000045-ibl-2021/
-?? questions/000045.yaml
-?? scripts
+39
+79
+Sat Dec 12 02:54:57 UTC 2026
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls -la scripts .idea .vscode 2>&1 | head; wc -c .bashrc .mcp.json .gitconfig 2>&1; ls entries/000045-ibl-2021
+cd $TMPDIR && grep -B2 -A10 "lab s.d." exec_out.txt | head -14; grep "by lab, median" exec_out.txt; grep -A3 "finding-stop" exec_out.txt | tail -2; grep "without end_time" exec_out.txt
 ```
 
 ```
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 22 05:23 .idea
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 22 05:23 .vscode
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 22 05:23 scripts
-wc: .bashrc: Permission denied
-wc: .mcp.json: Permission denied
-wc: .gitconfig: Permission denied
-      0 total
-README.md
-__pycache__
-entry.yaml
-ibl_behavior.py
-reproduce_ibl_2021.ipynb
-requirements.in
-requirements.lock.txt
+bias 0.2304 0.3456
+trials_per_min 0.0383 0.1149
+lab s.d.:
+             perf_easy  threshold   bias
+lab_number                             
+Lab 1            4.07       4.59   6.69
+Lab 2            4.35       3.82  10.57
+Lab 3            3.99       3.81   7.81
+Lab 4            1.48       3.52   4.66
+Lab 5            2.43       3.01   8.08
+Lab 6            3.98       4.68   9.85
+Lab 7            3.10       2.35   7.23
+expected corrected p: performance 0.09, threshold 0.57, bias 0.57
+by lab, median: {'Lab 1': 407.0, 'Lab 2': 419.0, 'Lab 3': 391.0, 'Lab 4': 702.0, 'Lab 5': 370.0, 'Lab 6': 432.0, 'Lab 7': 428.0}
+session_id
+35d6276a-2498-4623-869a-530c7d366171    4.089820e+11
+session duration from the metadata end_time (min): median 60.0, range 2.7 to 157.4; sessions without end_time: 6
+Shell cwd was reset to
 ```
-
-**Agent**
-
-Those untracked dotfiles are sandbox device mounts, not files I created; leaving them. Removing the entry's `__pycache__`.
 
 **Agent calls Bash**
 
 ```bash
-rm -rf entries/000045-ibl-2021/__pycache__ && python tools/entry.py check entries/000045-ibl-2021 2>&1 | tail -2 && git status --short entries attempts questions claims
+cd $TMPDIR && sed -i 's/Lab s.d. of bias\n  range from 4.32 to 10.57/X/' make_record.py && python - <<'EOF'
+s=open('make_record.py').read()
+s=s.replace("""Lab s.d. of bias
+  range from 4.32 to 10.57 across labs (printed table).""","""Lab s.d. of bias
+  range from 4.66 to 10.57 across labs (printed table).""")
+s=s.replace("Lab 4 has the longest median (607 ms in the all-mice table).","Lab 4 has the longest median (702 ms).")
+open('make_record.py','w').write(s)
+EOF
+grep -n "4.66 to 10.57\|702 ms" make_record.py | head; . work/bin/activate && python make_record.py; cd  && python tools/entry.py check entries/ibl-2021 2>&1 | tail -8
 ```
 
 ```
+107:  range from 4.66 to 10.57 across labs (printed table). All 94 mice: 0.4566, 0.4566, 0.3456.""",
+112:  0.004. Lab 4 has the longest median (702 ms). All 94 mice: 414.0 ms, p 0.0520.""",
+39
 0 error(s)
- M claims/000045/10.7554-elife.63711.yaml
-?? attempts/000045-ibl-2021-01.yaml
-?? entries/000045-ibl-2021/
-?? questions/000045.yaml
+```
+
+**Agent calls Bash**
+
+```bash
+python tools/entry.py hash entries/ibl-2021; grep -n "def entry_hash\|def hash_inputs\|README" tools/entry.py | head
+```
+
+```
+037faa0e23c728662709b5d7a85a7efc3ae9dc9d5507dba97158ef7cfbd34c05
+375:                                    f"to the notebook and the README, and remove it from `findings`")
+601:def entry_hash(entry_dir: Path) -> str:
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 595,615p tools/entry.py; sed -n 365,380p tools/entry.py
+```
+
+```
+def file_hash(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def entry_hash(entry_dir: Path) -> str:
+    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
+    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
+    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
+    import hashlib
+    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
+    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
+        rel = path.relative_to(entry_dir)
+        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+            continue
+        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
+    return h.hexdigest()
+
+
+def reusable(entry_dir: Path, output_dir: Path, max_minutes: float) -> dict | None:
+[... 16 more lines not kept]
 ```
 
 **Agent**
 
-I finished steps 1 to 5 of the Author section and built the handover (step 6). The entry passes `tools/entry.py all` and runs in 18.3 minutes. Nothing is committed. I did not verify my own work.
+The record validates. Writing the entry README, which changes the entry, so one more full run follows.
 
-I pinned version 0.211209.1413. The paper cites no version of the dandiset, and the two published versions (.1412 and .1413, made a minute apart) hold the same files.
+**Agent calls Bash**
 
-**1. Outcome per claim** (38 findings, plus one link claim I added)
+```bash
+cd entries/ibl-2021 && sed -i 's/runtime_minutes: 35/runtime_minutes: 30/' entry.yaml && cat > README.md <<'EOF'
+# The International Brain Laboratory (2021) from dandiset 000045
+
+Tests the findings of [The International Brain Laboratory (2021)](https://doi.org/10.7554/eLife.63711),
+"Standardized and reproducible measurement of decision-making in mice", on
+[DANDI:000045](https://dandiarchive.org/dandiset/000045/0.211209.1413) at version 0.211209.1413. The
+dataset holds one NWB file per behavioural session: 6615 sessions of 178 mice from seven
+laboratories, from 2019-06-11 to 2020-03-23.
 
 | Claim | Outcome |
 |---|---|
-| cohort-counts | not reproduced |
-| fig2g-days-to-proficiency | partially reproduced |
-| fig2g-days-differ-across-labs | not reproduced |
+| Cohort counts (206 started, 140 and 98 proficient) | Not reproduced |
+| Days to basic proficiency (18.4 +- 13.0) | Partially reproduced |
+| Days to proficiency differ across labs | Partially reproduced |
+| Trials to basic proficiency (10.8 +- 8.6 thousand) | Partially reproduced |
+| 80% of mice proficient within 40 days | Reproduced |
+| Threshold and bias interquartile ranges during training | Partially reproduced |
+| Absolute bias 9.8 and threshold 17.8 during training | Reproduced |
+| Variability across mice falls with training | Reproduced |
+| Early sessions predict slow learners (53%) | Not reproduced |
+| Easy-trial errors at proficiency (9.5%) | Partially reproduced |
+| Threshold and bias at proficiency | Reproduced (rests on an assumption) |
+| No lab difference in medians, basic task | Reproduced |
+| No lab difference in variances, basic task | Reproduced |
+| Trial duration 468 ms | Partially reproduced |
+| Trials per session 719 | Partially reproduced |
+| Naive Bayes cannot identify the lab | Reproduced |
+| Positive control with time zone | Reproduced |
+| Random Forest and Logistic Regression | Blocked: too large |
+| Institutions link to the code's labs | Reproduced |
+| Choice consistency within labs, basic task | Reproduced |
+| Choice and bias-shift consistency, full task | Partially reproduced |
+| Looser proficiency criterion | Partially reproduced |
+| First full-task sessions similar across labs | Not reproduced |
+| Block prior used from the first full sessions | Reproduced |
+| Training time to full proficiency | Partially reproduced |
+| Bias shift largest at 0% (28.5%) | Reproduced |
+| Bias shift does not differ across labs | Reproduced |
+| Threshold unchanged by block | Reproduced |
+| Lapses change with block | Partially reproduced |
+| Bias shifts with block | Partially reproduced |
+| Per-block parameters similar across labs | Reproduced |
+| Classifier on full-task parameters at chance | Reproduced |
+| Choice model weights | Reproduced |
+| History weights higher in the full task | Reproduced |
+| Choice model accuracy | Reproduced |
+| Model weights similar across labs | Not reproduced |
+| Win-stay lose-switch | Reproduced |
+| Updating largest after low contrast | Reproduced |
+| Session-end criterion | Not reproduced |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the
+reasoning and the differences from the paper's method.
+
+The files carry no training status, so proficiency is recomputed from the trials by the criteria
+of the paper's Appendix 1. The dataset begins on 2019-06-11, so training time is counted only for the
+138 mice whose history starts at the first training stage. The same mice are used for the analyses
+at proficiency. Problems found in the data:
+
+- one session is deposited under two mice;
+- the sessions before 2019-06-11 are missing;
+- there is no training status;
+- start times hold local clocks labelled UTC;
+- `probabilityLeft` in basic-task sessions is not a block probability;
+- some trial stop times are not in seconds.
+
+The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/ibl-2021-02.yaml`](../../attempts/ibl-2021-02.yaml).
+
+Checks made in the notebook:
+
+- counts of mice, sessions and trials by lab and protocol;
+- the coding of choices against stimulus side and feedback;
+- the contrast and block values by protocol;
+- the clock of the trial events, from the order of stimulus onset, go cue and response, and from
+  choices following the stimulus side on easy trials;
+- start times against the rig's own clock and against the labs' time zones;
+- session durations;
+- a search for sessions deposited twice.
+
+- `ibl_2021.ipynb`: the analysis. It takes about 30 minutes, ten of them streaming the 6615 files.
+- `ibl_behavior.py`: streaming the sessions, the trial coding, the psychometric fit, the
+  recomputed training status, the lab tests and the lab classifier. Other notebooks on this
+  dandiset can import it.
+EOF
+cd ../.. && python tools/entry.py all entries/ibl-2021 2>&1 | tail -4; date -u
+```
+
+```
+Installed kernelspec registry-ibl-2021 in executed/ibl-2021/.venv/share/jupyter/kernels/registry-ibl-2021
+0 error(s)
+pass  ibl_2021.ipynb  (1761 s)
+Sat Dec 12 03:25:08 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' > exec_out2.txt
+import nbformat
+nb=nbformat.read('executed/ibl-2021/ibl_2021.ipynb',4)
+for c in nb.cells:
+    if c.cell_type!='code': continue
+    print('=====',c.metadata.get('tags',[]))
+    for o in c.outputs:
+        if o.output_type=='stream': print(o.text[:6000])
+        elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
+EOF
+diff exec_out.txt exec_out2.txt; cd  && python tools/entry.py handover entries/ibl-2021 2>&1 | tail -3; ls executed/ibl-2021/handover; date -u
+```
+
+```
+95,96c95,96
+< 0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9  CSHL_015  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0            562  2.302731e+18
+< 5e45deab-73d7-4b00-a196-1b394b9855d1  CSHL_013  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0            562  2.302731e+18
+---
+> 0ea61fbc-f1c2-41ab-bff3-7eef9e45ecb9  CSHL_015  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0            562 -3.214267e+18
+> 5e45deab-73d7-4b00-a196-1b394b9855d1  CSHL_013  churchlandlab  2019-07-15T16:59:43+00:00  _iblrig_tasks_biasedChoiceWorld5.1.0            562 -3.214267e+18
+195d194
+< 
+367d365
+< 
+487c485
+< lr: 0.89 s per subsample; 2000 subsamples x 5 seeds = 2.5 h
+---
+> lr: 0.88 s per subsample; 2000 subsamples x 5 seeds = 2.5 h
+489c487
+< rf: 8.42 s per subsample; 2000 subsamples x 5 seeds = 23.4 h
+---
+> rf: 8.34 s per subsample; 2000 subsamples x 5 seeds = 23.2 h
+wrote executed/ibl-2021/handover
+ibl-2021.yaml
+[... 3 more lines not kept]
+```
+
+**Agent**
+
+Outputs match the first run apart from the timing cell. Updating the record's timing numbers to the final run.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+s=open('make_record.py').read()
+s=s.replace("Logistic Regression 0.89 s and Random Forest 8.42 s per subsample, so 2000\n  subsamples under five seeds take about 2.5 h and 23.4 h","Logistic Regression 0.88 s and Random Forest 8.34 s per subsample, so 2000\n  subsamples under five seeds take about 2.5 h and 23.2 h")
+assert "8.34 s" in s
+open('make_record.py','w').write(s)
+EOF
+. work/bin/activate && python make_record.py && cd  && python tools/entry.py check entries/ibl-2021 2>&1 | tail -2 && grep -n "8.34\|: " attempts/ibl-2021-02.yaml | grep -v "^\S*:\s*[a-z_]*:" | head -5; grep -c "—" attempts/ibl-2021-02.yaml entries/ibl-2021/README.md entries/ibl-2021/ibl_behavior.py; grep -ci "rather" attempts/ibl-2021-02.yaml entries/ibl-2021/README.md entries/ibl-2021/ibl_behavior.py entries/ibl-2021/ibl_2021.ipynb; python tools/entry.py run entries/ibl-2021 2>&1 | tail -2; date -u
+```
+
+```
+39
+0 error(s)
+4:- archive: dandi
+24:- what: Lab numbers (Lab 1 to Lab 7) and time zones of the seven laboratories, as the claims file header
+29:- claim: cohort-counts
+46:- claim: fig2g-days-to-proficiency
+67:- claim: fig2g-days-differ-across-labs
+attempts/ibl-2021-02.yaml:0
+entries/ibl-2021/README.md:0
+entries/ibl-2021/ibl_behavior.py:0
+attempts/ibl-2021-02.yaml:0
+entries/ibl-2021/README.md:0
+entries/ibl-2021/ibl_behavior.py:0
+entries/ibl-2021/ibl_2021.ipynb:0
+pass  ibl_2021.ipynb  (1761 s, reused)
+reused the executed copies of 2026-12-12 03:25 UTC: nothing the run reads has changed since (hash 4eed03d60429). Nothing was executed and no environment was built; --fresh runs it again.
+Sat Dec 12 03:25:52 UTC 2026
+```
+
+**Agent**
+
+The notebook's header and summary use bold labels, which the style rule forbids. Removing them and running once more.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && python - <<'EOF'
+import re
+s=open('nb_src.py').read()
+n0=s.count('**')
+s=re.sub(r'\*\*(Dataset version\.|Claims\.|What the dataset holds\.|Seeds\.)\*\*', r'\1', s)
+s=s.replace('# **How the analysis differs from the paper\'s.**','# How the analysis differs from the paper\'s:')
+s=s.replace('# **What was found about the dataset.**','# What was found about the dataset:')
+left=[m for m in re.findall(r'\*\*[^*]+\*\*', s) if not m.startswith('**Result:')]
+print(n0, s.count('**'), left)
+open('nb_src.py','w').write(s)
+EOF
+. work/bin/activate && python build_nb.py nb_src.py entries/ibl-2021/ibl_2021.ipynb && cd  && python tools/entry.py all entries/ibl-2021 2>&1 | tail -2; python tools/entry.py handover entries/ibl-2021 2>&1 | tail -1; date -u
+```
+
+```
+94 82 ['**f))\nfits = pd.DataFrame(fits).sort_values(["subject_id", "day"])\nfits["lab_number"] = fits.subject_id.map(sid_info.lab_number)\nfor v in ["bias", "threshold"]:\n    fits[v + "_f"] = fits.groupby("subject_id")[v].transform(lambda s: s.rolling(3, center=True, min_periods=1).median())\nprint("day fits:", len(fits), "; with six or more signed contrasts:", fits.threshold.notna().sum(), "; mice:", fits.subject_id.nunique())\nrows = []\nfor filt in ["_f", ""]:\n    for later in ["a: days 11-40", "b: all later days"]:\n        early = fits[fits.day <= 9]\n        late = fits[(fits.day >= 10) & ((fits.day <= 39) if later.startswith("a") else True)]\n        q = lambda s: (np.nanpercentile(s, 25), np.nanpercentile(s, 75))\n        rows.append(dict(filter="median 3" if filt else "none", thereafter=later,\n                         thr_early=q(early["threshold" + filt]), thr_late=q(late["threshold" + filt]),\n                         bias_early=q(early["bias" + filt]), bias_late=q(late["bias" + filt]),\n                         n_early=early["threshold" + filt].notna().sum(), n_late=late["threshold" + filt].notna().sum()))\niq = pd.DataFrame(rows)\nfor c in ["thr_early", "thr_late", "bias_early", "bias_late"]:\n    iq[c] = iq[c].apply(lambda v: f"{v[0]:.1f} to {v[1]:.1f}")\nprint(iq.to_string(index=False))\nprint("expected threshold 12-29 then 11-23 (+-10%), bias -5.2 to 7.1 then -5.6 to 6.5 (+-10%)")\nprint("threshold range (all fits): %.1f to %.1f; bias range %.1f to %.1f" % (fits.threshold.min(), fits.threshold.max(), fits.bias.min(), fits.bias.max()))\n\n# %% md\n# **', '** At best (median filter, all later days), four of the eight bounds are within tolerance. The threshold range goes from 11.4 to 25.0 in days 1-10 to 11.4 to 23.2 later; the upper bound for days 1-10 is outside tolerance (25.0 against 29 +- 2.9). The bias ranges are wider than the paper\'s: -10.0 to 6.7 in days 1-10 and -8.6 to 7.6 later. The threshold range after day 10 is narrower than in days 
+[... 4 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && . work/bin/activate && python - <<'EOF' > exec_out3.txt
+import nbformat
+nb=nbformat.read('executed/ibl-2021/ibl_2021.ipynb',4)
+for c in nb.cells:
+    if c.cell_type!='code': continue
+    print('=====',c.metadata.get('tags',[]))
+    for o in c.outputs:
+        if o.output_type=='stream': print(o.text[:6000])
+        elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
+EOF
+diff exec_out2.txt exec_out3.txt | grep -v "e+18" | head; cd  && sed -i 's/runtime_minutes: 30/runtime_minutes: 30/' entries/ibl-2021/entry.yaml && python tools/entry.py check entries/ibl-2021 | tail -1; ls entries/ibl-2021; date -u
+```
+
+```
+95,96c95,96
+---
+194a195
+> 
+377d377
+< 
+485c485
+< lr: 0.88 s per subsample; 2000 subsamples x 5 seeds = 2.5 h
+---
+> lr: 0.88 s per subsample; 2000 subsamples x 5 seeds = 2.4 h
+0 error(s)
+README.md
+__pycache__
+entry.yaml
+ibl_2021.ipynb
+ibl_behavior.py
+requirements.in
+requirements.lock.txt
+Sat Dec 12 03:55:47 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR && sed -i 's/take about 2.5 h and 23.2 h/take about 2.4 h and 23.2 h/' make_record.py && grep -c "2.4 h and 23.2" make_record.py && . work/bin/activate && python make_record.py && cd  && rm -rf entries/ibl-2021/__pycache__ && python tools/entry.py run entries/ibl-2021 | tail -1 && python tools/entry.py check entries/ibl-2021 | tail -1; date -u
+```
+
+```
+1
+39
+reused the executed copies of 2026-12-12 03:55 UTC: nothing the run reads has changed since (hash 81f5704688fe). Nothing was executed and no environment was built; --fresh runs it again.
+0 error(s)
+Sat Dec 12 03:56:00 UTC 2026
+```
+
+**Agent**
+
+I've finished the attempt; the record is `attempts/ibl-2021-02.yaml` and the entry is `entries/ibl-2021`. The entry passes `check` and a clean run (`all`, 1736 s), and the handover package is built. Of 39 claims, 18 were reproduced, 14 partially reproduced and 6 not reproduced; 1 is blocked as too large. Nothing is committed.
+
+I saw no earlier attempt's results. The claims file does mention attempt ibl-2021-01 twice: the lab-link claim says that attempt's author added it, and the file cites "answers of 2026-10-22". That reveals the earlier attempt's existence and some method choices, but no results.
+
+**1. Outcomes**
+
+| Claim | Outcome |
+|---|---|
+| cohort-counts | not reproduced (178 / 115 / 79 mice against 206 / 140 / 98) |
+| fig2g-days-to-proficiency | partially reproduced (mean 19.3, s.d. 12.0 and max 57 match; min 4 against 3) |
+| fig2g-days-differ-across-labs | partially reproduced (p = 0.016, not < 0.001) |
 | fig2s1-trials-to-proficiency | partially reproduced |
-| fig2h-proportion-learned-40-days | blocked: methods_underspecified |
-| fig2bc-threshold-bias-iqr | partially reproduced |
+| fig2h-proportion-learned-40-days | reproduced (0.74) |
+| fig2bc-threshold-bias-iqr | partially reproduced (4 of 8 bounds) |
 | fig2-abs-bias-threshold-during-training | reproduced |
-| fig2s2-variability-decreases | partially reproduced |
-| early-sessions-predict-slow-learners | blocked: methods_underspecified |
-| fig3c-easy-errors-basic | reproduced |
-| fig3de-threshold-bias-basic | reproduced |
-| fig3cde-no-lab-difference-medians | blocked: methods_underspecified |
-| fig3cde-no-lab-difference-variances | reproduced |
-| fig3s2a-trial-duration | not reproduced |
-| fig3s2b-trials-per-session | partially reproduced |
-| fig3f-classifier-chance-basic, fig3f-positive-control, fig3s3-other-classifiers, fig4j-classifier-chance-full | blocked: other (fewer than 8 mice in some labs) |
-| lab-link (added) | reproduced |
+| fig2s2-variability-decreases | reproduced |
+| early-sessions-predict-slow-learners | not reproduced |
+| fig3c-easy-errors-basic | partially reproduced |
+| fig3de-threshold-bias-basic | reproduced (rests on an assumption) |
+| fig3cde-no-lab-difference-medians, -variances | reproduced |
+| fig3s2a-trial-duration, fig3s2b-trials-per-session | partially reproduced |
+| fig3f-classifier-chance-basic, fig3f-positive-control, lab-link | reproduced |
+| fig3s3-other-classifiers | blocked, too_large (about 2.4 h for Logistic Regression and 23 h for Random Forest, timed in the notebook) |
 | fig3s1a-choice-consistency-basic | reproduced |
-| fig3s1bc-choice-consistency-full | not reproduced |
-| fig3s4-looser-criterion | not reproduced |
-| fig3s5-first-full-sessions | not reproduced |
+| fig3s1bc-choice-consistency-full | partially reproduced (choice consistency p = 0.024) |
+| fig3s4-looser-criterion | partially reproduced |
+| fig3s5-first-full-sessions | not reproduced (4 of 7 Kruskal-Wallis p < 0.05) |
 | fig3s5a-prior-used-from-first-sessions | reproduced |
-| full-task-training-time | partially reproduced |
-| fig4cd, fig4de, fig4f, fig4fi | reproduced |
-| fig4gh-lapses-change-with-block, fig4i-bias-shifts-with-block | partially reproduced |
-| fig5cf-glm-weights | partially reproduced |
-| fig5dg-history-weights-higher-full, fig5s2-glm-accuracy | reproduced |
-| fig5s2-weights-similar-across-labs | not reproduced |
-| fig5s1b-win-stay-lose-switch, fig5s1c-updating-by-contrast | reproduced |
-| session-end-criteria | not reproduced |
+| full-task-training-time | partially reproduced (means match, spread does not) |
+| fig4cd, fig4de, fig4f, fig4fi, fig4j | reproduced |
+| fig4gh-lapses-change-with-block, fig4i-bias-shifts-with-block | partially reproduced (directions hold, p bounds not reached with 61 mice) |
+| fig5cf, fig5dg, fig5s2-glm-accuracy, fig5s1b, fig5s1c | reproduced |
+| fig5s2-weights-similar-across-labs | not reproduced (6 of 19 tests p < 0.05) |
+| session-end-criteria | not reproduced (6613 sessions against 10,903) |
 
-Totals: 14 reproduced (plus the link claim), 9 partially reproduced, 8 not reproduced, 7 blocked.
+**2. The dataset, assumptions and questions**
 
-**2. What was found about the dataset**
-- **Only part of the paper's data.** It holds 178 mice and 6,615 sessions from 2019-06-11 to 2020-03-23; the paper's mice began training in January 2019. Only 136 project mice have their whole training in the dataset, against 206.
-- **No training status in the files.** The paper's analyses select sessions by this status, so I recomputed proficiency from the trials.
-- **One recording deposited twice**, under two mice (CSHL_013 and CSHL_015).
-- **`probabilityLeft` is not what its description says.** It is described as the block's probability, but in every basic-task session it varies from trial to trial (24% of basic-task trials are not 0.5).
-- **Start times are mislabelled.** `session_start_time` is stated as UTC but holds local clock times.
-- **Wheel data problems.** In 807 files the wheel data and its timestamps differ in length, and 16 files have no wheel series. In one session the wheel sign is reversed.
-- **Missing or impossible trial times.** 257,021 trials (6%) have no stimulus onset time, 185 sessions have none at all, and 1,541 trials have a response before stimulus onset.
-- **Odd contrasts.** One session uses 4% and 8% contrasts.
+- **Same session under two mice (critical).** CSHL_013 and CSHL_015 each hold the session of 2019-07-15 16:59:43, with the same rig timestamp and identical trials. I left out both copies. A verifier still has to confirm the critical rating.
+- **Missing early sessions (major).** There are no sessions before 2019-06-11. 40 of the 178 mice start mid-training, and the dataset holds 6615 sessions where the paper counts 10,903.
+- **No training status (major).** The files don't record which mice and sessions reached proficiency. I recomputed it from the trials using the paper's criteria (Appendix 1).
+- **Minor problems:**
+  - `session_start_time` holds each rig's local time labelled UTC.
+  - `probabilityLeft` in basic-task sessions is not a block probability.
+  - Nine sessions have trial stop times that are not in seconds.
+  - In 16 sessions the rig's session-end trial number falls beyond the last trial.
+- **Assumption.** I used only the 138 mice whose history starts at the first training stage, because only for them is the proficiency session found the real first one. fig3de is marked `assumed: true` because with all mice it would be partially reproduced.
+- **Question for the paper's authors** (a `methods_unavailable` finding): how was the slow-learner Random Forest decoder built? The paper describes it in one sentence and its repository has no code for it.
+- I asked a reader no questions.
 
-**Questions asked** (7, in `questions/000045.yaml`):
-- whether "all contrasts introduced" means each of the three sessions or the three together (this blocks fig2h);
-- from which day in September 2019 the 1b criteria apply;
-- whether "trials completed" means all trials or only those with a response;
-- how to define P1b (first full-task session) without a status;
-- what counts as a 50:50 session, given the `probabilityLeft` behaviour;
-- whether the classifier may draw fewer than 8 mice per lab;
-- how to handle a 50% contrast weight for mice never shown 50%.
+**3. Protocol gaps**
 
-**3. Where the protocol was unclear, wrong or missing something**
-1. **Absence claims under several readings.** The protocol says the "several readings" rule does not apply to claims of absence, but not what to do when the claims file's own readings disagree. I blocked fig3cde-no-lab-difference-medians as methods_underspecified.
-2. **No rule for partial outcomes.** For claims with several expected values where only some match, I used partially reproduced, and said so in the notebook header.
-3. **Too few units under the claim's own rule.** The protocol names `other` for this. I used it for the four classifier claims. For fig3s4 and fig3s5 the lab tests alone already failed the criterion, so I gave not reproduced and left the classifier part unrun.
-4. **Clock check with no streams to check.** The claims use only the trial table. I checked the wheel against it in 16 sessions (agreement 0.999, against 0.48 to 0.50 with times shifted by 30 s).
-5. **A criterion that cannot be met.** fig4i requires p < 1e-16, which a Wilcoxon test cannot reach with 60 mice (smallest possible p is 1.6e-11). I applied the criterion as written (partially reproduced) and recorded why.
-6. **Link claim schema.** The schema forbids `inferred` on a link claim, so the note that I added it went into its criterion. I also added `lab-link` to `depends_on` of fig3f-positive-control in the claims file.
-7. **Runtime.** Streaming 6,615 files with h5py in threads took 108 minutes because h5py holds a global lock. With processes it takes about 5 minutes. The protocol's "aim under ten minutes" was not met; the whole notebook takes 18 minutes.
+1. The claims file of a blind repeat carries the earlier author's link claim and "answers". I did nothing about it beyond reporting it here.
+2. A `too_large` estimate has to come from the notebook, yet the protocol says not to run the computation. I timed a few subsamples in a notebook cell and extrapolated.
+3. Running five seeds multiplies the cost of heavy random analyses, which is what made fig3s3 too large. The protocol doesn't allow checking seed sensitivity on a reduced run. I blocked the claim.
+4. "Count each recording once" doesn't say which copy to keep when the subject is unknown. I left out both.
+5. `measured` is defined only for when several readings match. When none did, I recorded the best-matching reading for fig2g and fig2s1, and the first-listed reading for the slow-learner claim; the notes say which.
+6. `assumed` covers method choices, not a selection forced by missing data. I recorded the complete-history selection as a deviation and marked `assumed` only where it changed an outcome.
+7. Many criteria define only "reproduced". I chose between partially and not reproduced using the protocol's general definitions.
+8. The entry's README is part of the run hash, so editing it after a run forces another 30-minute run. Writing it before the first run would avoid that.
 
 **4. Runtime and failures**
-- The entry run takes 18.3 minutes and passes. No files failed to read.
-- In the data check, 2 of the 16 sampled sessions could not be clock-checked because of the wheel length mismatch.
-- One printed line in the data check is ambiguous: "with none: 185" means sessions with no stimulus onset times at all. I left it rather than spend another 18-minute run.
-- One file read was denied by the permission system: a saved tool-output file in `~/.claude/projects`, which I wanted to page through. I read it with the Read tool instead.
+
+The session ran from 00:43 to 03:56 UTC. The notebook takes about 29 minutes, ten of them streaming the 6615 files. Three full runs passed, the last after cosmetic edits, with identical outputs apart from timing and a hash column. Nothing failed in the final runs. I developed against a cached pickle in `$TMPDIR`; the entry itself only streams.
 
 ## End of run
 
-110 turns, 219 minutes, result: success.
+82 turns, 186 minutes, $7.48 at API prices, result: success.

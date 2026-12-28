@@ -1,75 +1,59 @@
-# Verifier report, round 1: Valero et al. 2022 (doi:10.1126/science.abm1891) on DANDI 000568 v0.230705.1633
+**A. Outcomes**
 
-The claims file has 22 claims: 16 are tested in the notebook and 6 are listed as blocked. There was no attempt record in the directory, so I took the counts from the claims file and the notebook. My outcomes are 5 reproduced, 5 partially reproduced, 6 not reproduced and 6 blocked.
+The claims file lists 22 claims. The notebook tests 20 and treats 2 as blocked.
 
-The paper text is the PMC author manuscript (PMC9632609), saved under `paper/` as `paper/PMC9632609_bioc.json` and `paper/PMC9632609.txt`.
-
-## A. Outcomes
-
-| Claim | My outcome | Reason |
+| Claim | Outcome | Reason |
 |---|---|---|
-| cohort-counts | partially_reproduced | Reading (a), cell 15: 4 mice and a mean of 48.2 per session (within 43.3 ± 8.37), but 1351 pyramidal cells against 822 ± 82. Reading (b) has only 3 mice. |
-| fig1c-pulse-protocol | partially_reproduced | Cell 17: median duration 19.75 ms and per-uLED median intervals of 0.281 to 0.383 s pass. The end-to-start gap medians of 60.4 and 80.0 ms fail the 18 to 44 ms band. The likely cause is uLEDs whose pulses were not deposited (problem 1). |
-| fig1e-responsive-fraction | reproduced | Cell 19: reading (b) gives 66/91 = 72.5%, within 74.3 ± 7.4. Reading (a) gives 62.6%, outside. Only 91 cells from one mouse. |
-| fig1i-swr-decrease | reproduced | Cell 22: n = 57. Reading (a) has a median paired difference of -2.13 Hz, lower inside ripples in 49/57, p = 6.8e-9. Reading (b) also holds, and so does each session. |
-| figs10-swr-gain-vs-baseline-rate | partially_reproduced | Cell 24: reading (a) gives rho = -0.437 (p = 1.8e-55), outside -0.19 ± 0.068. Reading (b) gives rho = -0.002. Negative and significant, but not within tolerance. |
-| fig2b-theta-trough-gain | not_reproduced | Cell 26: trough minus peak gain has a median of -0.09 Hz and p = 0.14. In the 6-bin variant the largest gain is at +30°. |
-| figs11-place-cell-fraction | not_reproduced | Cell 29: place cells are 78.9% of responsive cells (within tolerance) and 52.9% of non-responsive cells (outside 71 ± 7.1). The chi-squared test with Yates' correction gives p = 0.018, so it finds a difference. |
-| fig2e-infield-gain | reproduced | Cell 31: 64 fields, median in-field minus out-of-field gain 2.74 Hz, p = 9.1e-8, both sessions significant. The ratio variant goes the other way (problem 6). |
-| figs12-gain-rate-correlations | not_reproduced | Cell 33: rho = 0.051 against out-of-field rate (target 0.17 ± 0.084) and -0.065 against home-cage rate (target 0.25 ± 0.084). Neither is within tolerance. |
-| fig3a-place-cells-more-excitable | reproduced | Cell 35: medians 2.07 Hz for place cells and 0.94 Hz for non-place cells, Kruskal-Wallis p = 0.0041. Below the median baseline rate the difference is not significant (p = 0.32), which the paper says rate does not explain. |
-| fig3c-unmasked-fields | not_reproduced | Cell 37: reading (a) gives 10/12 = 83.3% and reading (b) gives 12/28 = 42.9%, both outside 69.3 ± 6.9. Reading (a) has only n = 12. Reading (b) is barely above the 35.7% that randomly thinned control maps give. |
-| fig3e-ghost-fields | partially_reproduced | Cell 40: place fields r = 0.857, p = 1.3e-18. Unmasked fields r = 0.31, p = 0.2 (n = 19). The shuffle variant gives p = 0.002 in both. |
-| fig3f-light-stability | not_reproduced | Cell 42: light stability is lower than control in both groups (place p = 6.2e-5 in the wrong direction; unmasked p = 0.087). The time-matched control variant shows no difference. |
-| fig3g-spatial-information | partially_reproduced | Cell 44: the control-light correlation holds for place fields (p = 2e-6) but not for unmasked fields (p = 0.093). The increase is larger for unmasked fields (p = 0.0019), but that disappears against time-matched control (p = 0.64) and is partly a selection effect (problem 7). |
-| fig4c-swr-cofiring-place-pairs | not_reproduced | Cell 46: place-cell pairs give rho = 0.041, p = 0.21, so part 1 fails. Place/non-place pairs give rho = 0.112, p = 0.0008, so the claimed absence also fails. |
-| fig4d-light-unmasked-cofiring | reproduced | Cell 48: rho = 0.124, p = 0.035, meeting the criterion as written. The same pairs with control maps give a stronger rho (0.191, p = 0.001), and sess12 alone gives -0.13, so the claim that the relationship appears only with light is not supported (problem 8). |
-| fig1j-light-intensity | blocked (data_missing) | Agreed. Each uLED's pulse series stores a single constant value (cell 9 output), and no other session has pulse series. |
-| fig1km-intracellular | blocked (data_missing) | Agreed. The archive holds 56 NWB files and 82 AVI files from 4 mice, with no intracellular or rat data (asset list and assetsSummary). |
-| figs9-excitatory-vs-inhibitory-swr | blocked (metadata_insufficient) | Agreed as stated, but a proxy test was possible (problem 11). |
-| fig3h-position-decoding | blocked (methods_underspecified) | Agreed. The data needed (spikes, laps and position in 2 sessions) are present, so only the method is missing. |
-| fig4ef-assemblies | blocked (methods_underspecified) | Agreed. Data present; the ICA bin size and chance level are unknown. |
-| fig4gh-replay | blocked (methods_underspecified) | Agreed. Data present; the decoder and shuffle settings are unknown. |
+| cohort-counts | partially_reproduced | Under reading (a), with all 27 sessions, there are 4 mice and a mean of 44.4 per session, both within tolerance, but the total of 1198 is outside 822 ± 82 (cell 6). Reading (c), fCamk1 plus fCamk3, gives 822 cells and 43.26 ± 8.38 per session, but only 2 mice. |
+| fig1c-pulse-protocol | reproduced | Median duration is 19.90 ms, the median gap is 33.3 ms, and per-uLED median intervals have a median of 0.40 s (cell 8). After dropping pulses under 15 ms, 3 of 219 uLEDs fall outside 0.27 to 0.66 s. All 3 are code 8 in fCamk1, about 1000 pulses each at intervals of about 4.5 s, consistent with the lab's non-stimulated shank 3 (see C). |
+| fig1e-responsive-fraction | reproduced | Reading (b) gives 75.1% (807/1074), within 74.3 ± 7.4. Reading (a) gives 66.3%, outside (cell 10). |
+| fig1i-swr-decrease | reproduced | In 573 high-responsive cells the response drops inside ripples: reading (a) median difference −1.13 Hz, p = 1e-43; reading (b) p = 2e-90 (cell 33). It holds in each of the 3 mice. |
+| figs10-swr-gain-vs-baseline-rate | partially_reproduced | Reading (a) gives ρ = −0.497 (p = 3e-67), negative but outside −0.19 ± 0.068. Reading (b) gives ρ = −0.052, p = 0.089 (cell 35). See problem 5. |
+| fig2b-theta-trough-gain | not_reproduced | Trough gain minus peak gain has a median of 0.001 Hz, p = 0.24. The 8-bin profile is flat (cell 43). |
+| figs11-place-cell-fraction | not_reproduced | Place-cell fractions are 49.0% of responsive and 37.8% of non-responsive cells; the χ² test gives p = 0.0006, so it finds a difference (cell 15). The cohort alone gives p = 0.54. |
+| fig2e-infield-gain | reproduced | Over 452 fields, in-field minus out-of-field gain has a median of +1.92 Hz, p = 7e-46. It holds in every mouse and variant (cell 17). |
+| figs12-gain-rate-correlations | not_reproduced | Every reading gives ρ_out between −0.33 and −0.05 and ρ_home between −0.10 and −0.01, all outside tolerance and of the wrong sign (cell 19). |
+| fig3a-place-cells-more-excitable | reproduced | Place-cell median response is 1.50 Hz against 1.20 Hz for non-place cells; Kruskal-Wallis p = 4e-5 (cell 21). The result rests on fCamk5 (problem 6). |
+| fig3c-unmasked-fields | not_reproduced | Under the header rule, 2.4% of non-place cells (reading a) and 2.1% of directions (reading b) have a light field, against 69.3 ± 6.9 (cell 23). The verdict depends on how coherence is computed (problem 1). |
+| fig3e-ghost-fields | partially_reproduced | Place group: r = 0.77, p = 1e-77. For non-place cells as the criterion specifies ("unmasked_np", n = 9): r = 0.63, p = 0.07. The notebook's "unmasked" group passes (n = 16, p = 0.001) only because it adds directions of place cells (problem 3). |
+| fig3f-light-stability | not_reproduced | For place fields, light maps are less stable than control (median difference −0.12, p = 1e-28). For unmasked fields, p = 1.0 (cell 29). |
+| fig3g-spatial-information | reproduced | Control and light information are correlated in both groups (ρ = 0.86 and 0.66; p ≤ 0.006). The increase is larger for unmasked fields: Kruskal-Wallis p = 4e-4, or 2e-4 for unmasked_np (cell 31). The unmasked group has only 9 to 16 directions. |
+| fig4c-swr-cofiring-place-pairs | partially_reproduced | Part 1 holds: place-cell pairs ρ = 0.076, p = 1e-7. Part 2 fails: place/non-place pairs ρ = 0.027, p = 0.005 (cell 39). Under the buzcode field rule part 2 holds (p = 0.14). |
+| fig4d-light-unmasked-cofiring | reproduced | ρ = 0.035, p = 0.035, which meets the criterion. The control maps of the same pairs correlate more strongly (ρ = 0.059, p = 4e-4) (cell 41; problem 7). |
+| figs9-excitatory-vs-inhibitory-swr | reproduced | With 50 ms bins, fold change is 2.06 for pyramidal cells and 1.98 for interneurons; Kruskal-Wallis p = 0.028 (cell 37). The result is fragile: with 100 ms bins the order reverses. |
+| fig3h-position-decoding | not_reproduced | Light raises the error (ANOVA p = 3e-22 in the wrong direction). Non-place light minus place control is +255 cm², i.e. worse. The group order is wrong (cells 45 and 46), and this holds for all 5 seeds. |
+| fig4ef-assemblies | not_reproduced | Mixed assemblies also exceed chance (p = 6e-19). The interaction p is 0.91, and p_type ranges from 0.02 to 0.63 across ICA seeds (cells 48 and 49). |
+| fig4gh-replay | partially_reproduced | Part 1 holds: under T1, 11.5% of events are significant against 5% chance, binomial p = 2e-25. Part 2 fails: Friedman p = 0.41, Tukey T2 vs T1 p = 0.81. The smoothed-coherence variant gives p = 0.93 (cell 51). |
+| fig1j-light-intensity | blocked (data_missing) | Confirmed. The pulse table has no intensity column, and the description gives one amplitude per session. The supplement says intensity was kept constant per animal, so no part of the within-neuron comparison across three intensities can be tested. |
+| fig1km-intracellular | blocked (data_missing) | Confirmed from the archive API: all 94 assets are extracellular ecephys/behavior NWB files and video, with no icephys. |
 
-## B. Problems
+**B. Problems**
 
-1. **[affects a conclusion] Most pulses are not in the files** (`all_light_intervals`, `control_onsets`, cells 17, 20, 27). The paper's probes have 12 uLEDs (4 shanks × 3). The files hold series for 6, and 2 of those have only 120 to 221 pulses. I simulated 12 uLEDs fired at random with 20 to 40 ms gaps and kept 4 of them. This gives a median gap of 86 ms, 33% of gaps in 20 to 40 ms, and 13.3% light-on time. The notebook shows 60 to 80 ms, 30 to 32%, and 12.6 to 13.6%. So about two thirds of pulses are probably missing, and the "no uLED on" control time (`ctrl_mask`, 88 to 90% of lap time) likely contains light from undeposited uLEDs about 27% of the time.
-   - This contaminates the control maps behind place-cell calls (figs11, fig3c, fig3e to g, fig4c), the control rates in fig2e and figs12, and the fig1c gap test.
-   - Cells marked non-responsive may respond to uLEDs that are not in the files (figs11, fig1e).
-   - The 20 ms pre-onset control windows used in fig1i and fig2b stay dark under the stated protocol and are unaffected.
-   - The notebook never examines this.
+1. **[affects a conclusion]** Spatial coherence is computed on the unsmoothed map (`valero.coherence`, `find_fields`; cells 13 and 23). Light maps have about a tenth of the control occupancy (cell 23: 259 s inside any pulse against 895 s control, and fewer still for a cell's effective sites). On synthetic data, a clean 10 Hz field with 0.2 s per bin passes coherence > 0.7 only 27% of the time; at 0.5 s per bin it passes 75% of the time. Two outputs suggest the rule is distorted:
+   - Light-map coherence medians are 0.15 to 0.46.
+   - The place-cell fraction is 45%, while the paper has 73% (fig. S11A: 601 place cells).
 
-2. **[affects a conclusion] `find_fields` differs from buzcode's `bz_findPlaceFields1D`.** It leaves out the sub-field rule (re-threshold at z − 0.2·peak and keep the sub-field when it is under half the size) and the check that the map dips between fields. On a synthetic map with an 8-bin 6 Hz bump on a 1.5 Hz floor, `find_fields` returns no field, while buzcode's rule gives bins 20 to 27. Higher-rate cells and light maps, whose rates are raised everywhere, are therefore pushed toward "no field". This bears on figs11, fig3a, fig3c and fig4c/d. The docstring says it follows the buzcode defaults.
+   The paper leaves "coherence" undefined. The notebook ran coherence on the smoothed map only for light fields, and never for control maps, so there is no consistent alternative reading for figs11, fig3c, fig3e/f/g, fig4c/d, fig4ef or fig4gh. Fig4c flips with the field rule, and fig3c reaches 67.7% (per cell) under the smoothed variant.
+2. **[affects a conclusion; claims-file misreading]** The claims header builds light maps with 2.2 cm bins. The supplement's Optogenetic light stimulation analysis says that for the place-field analysis "pulses were grouped in 5 cm bins". This compounds problem 1 for fig3c and the claims that depend on it.
+3. **[affects a conclusion]** `field_groups` (cell 25): the main "unmasked" group pools directions of place cells that have no control field. The fig3e criterion says "unmasked light fields of ... non-place cells". Under that reading the second group fails (p = 0.07).
+4. **[affects a conclusion; claims-file issue]** "Sessions with pulse times and laps" now includes the 5 fCamk5 sessions. The dandiset description says these are not in the paper's counts, and their responsive and place fractions are far lower (41% responsive; 34% place). On the cohort alone, figs11 shows no difference (p = 0.54) and fig3a is not significant (p = 0.07). So the session set decides both verdicts.
+5. **[affects a conclusion]** figs10 reading (a) (`rho_table`): r_out is close to the baseline rate, so log2(r_in/r_out) against the baseline is mathematically coupled and biased negative. The partial verdict rests on this reading. Reading (b), which has no such coupling, gives p = 0.089. Fig. S10B correlates with waking or NREM rates; the waking variant gives (b) ρ = 0.013.
+6. **[does not affect a conclusion]** fig3a, cell 21: per mouse, p is 0.41 for fCamk1, 0.08 for fCamk3 and 8e-5 for fCamk5. The pooled test does not account for mouse.
+7. **[does not affect a conclusion; claims-file weakness]** The fig4d criterion does not require light overlap to exceed control overlap. In the data, control overlap is the stronger of the two, which contradicts the claim's "appears with light".
+8. **[may affect fig3h; untested]** `maxcorr_mse`: a single-neuron MaxCorr decoder with random tie-breaking is at chance even for a noiseless place field. My synthetic test gives 2034 cm² against a chance level of 2017. Group differences therefore mostly reflect how many bins are at zero and noise in per-lap light rates. Random tie-breaking is the author's own choice and no other tie rule was run.
+9. **[does not affect a conclusion]** fig4ef (cell 47): the supplement's 10 ms Gaussian smoothing is omitted, a departure from the cited passage. Part 1 fails robustly across seeds anyway.
+10. **[does not affect a conclusion]** `response_test` skips a uLED when `n_code[k] <= min_pulses`, which excludes uLEDs with exactly 1000 pulses; the header says "at least 1000".
+11. **[does not affect a conclusion]** In cell 11 all five seeds give exactly 66.29%, which implies the bootstrap criterion never binds. This was not examined.
+12. **[does not affect a conclusion]** figs11 uses responsiveness reading (a) only. Fig1e passes only under reading (b), and (b) was not run for figs11.
+13. **[does not affect a conclusion]** figs12: the S12C legend uses the waking rate and "all place cells"; neither variant was run. All readings run give the wrong sign.
+14. **[does not affect a conclusion]** fig2b: the assumption that rel_y grows toward the brain surface is stated in a comment but not shown. The deposited `theta_phase` column of the pulse table is not used as a cross-check. The spike-phase histogram (53% of spikes in the trough half) is consistent with the channel choice.
 
-3. **[affects a conclusion] The whole optogenetic test rests on 2 sessions of one mouse** (fig1e and every claim after it). Sample sizes are 57 to 91 cells and 12 to 28 non-place cells, against the paper's 485 to 822 cells and 417 non-place cells. In fig3c reading (a), the 95% interval for 10/12 runs from about 52% to 98% and includes 69.3%. The criterion's ±10% tolerance does not account for this.
+**C. What I could not check, and the output that would settle it**
 
-4. **[affects a conclusion] The theta phase assumes an LFP rate of exactly 1250 Hz and a start at 0 s** (`read_lfp`, cell 26). Neither value is read from the file. The clock check uses ripples 600 s into BaselinePre, about 2 to 4 h before the Maze epoch. A rate error of 0.01% would shift the clock by about 0.8 s by the Maze epoch and scramble theta phase. The notebook also does not confirm the trough convention, for example by showing that control spikes prefer ±180°, and does not check light artifacts in the 6 to 10 Hz band.
-
-5. **[affects a conclusion] No chance level for the responsiveness test** (`responsive_sites`, cells 13 and 19). The test is never run on sham onsets, such as shifted or random times, so the false-positive fraction behind 62.6% and 72.5% is unknown. Reading (b) passes and reading (a) does not, so a few points of false positives matter. N_BOOT is 100 where the source code uses 500.
-
-6. **[does not affect a conclusion] fig2e: additive and multiplicative gain disagree** (cell 31). The light/control ratio is lower inside the field (2.16 vs 2.89, p = 0.0004), so the in-field excess may only reflect scaling with rate. The claim is about the difference, so the outcome stands.
-
-7. **[affects a conclusion] Selection bias in fig3f and fig3g** (cells 38, 42, 44). The unmasked group is chosen for having a light-map field and no control field. That inflates light spatial information and deflates control spatial information by construction, and light maps rest on about 8× less time than control maps. Part 2 of fig3g should count only with the time-matched control, where p = 0.64.
-
-8. **[does not affect a conclusion] The fig4d criterion does not test the claimed contrast** (cell 48). The claim is that the relationship appears with light. The notebook's own control-map rho for the same pairs (0.191) is larger than the light-map rho (0.124), and the effect is carried by sess9 alone.
-
-9. **[does not affect a conclusion] figs10 uses the first epoch even when it is unlabelled** (cell 24). In fCamk2 and some other sessions the first epoch is named only by a timestamp. The change and the baseline rate also share spikes, but the out-of-ripple variant (-0.466) rules that coupling out as a driver.
-
-10. **[does not affect a conclusion] The fig3f halves include stimulation-free laps in sess9** (cell 42). Laps 11 to 60 and 71 to 120 include baseline laps 52 to 60 and 102 to 111. This only affects the control maps.
-
-11. **[does not affect a conclusion] figs9 is declared blocked while the same proxy is used elsewhere.** The notebook defines pyramidal cells by a rate threshold throughout. The 130 units at 5 Hz or above could have served as putative interneurons for an in-ripple versus out-of-ripple gain comparison, labelled as a proxy. The blocked claims have no cells at all: there is no output showing the constant intensity values per file or the units table's columns.
-
-12. **[does not affect a conclusion] The paper's counts don't agree with each other.** 417 non-place cells out of 822 (51%) conflicts with 71 to 73% place cells. The reading of the fig3c denominator is therefore uncertain.
-
-## C. What I could not check
-
-- **Whether 12 uLEDs actually ran.** Outputs that would settle it:
-  - the `stimulus/presentation` keys and their descriptions in each file;
-  - the probe and device metadata;
-  - the total pulse rate per second in PreStim, compared with the about 20/s the protocol implies.
-- **The units table columns.** Absence of a cell type rests on the notebook's statement. The asset metadata lists "Units" only and the loader reads `spike_times` and `unit_name`. Printing `f["units"].keys()` would settle it.
-- **The LFP rate and start time.** Printing the `ElectricalSeriesLFP` rate and starting time, and repeating the ripple-power check inside the Maze epoch, would verify the theta phase.
-- **The phase convention.** A phase histogram of control spikes would confirm which phase is the trough.
-- **The false-positive rate of the responsiveness test**, from the same test run on onsets jittered by ±200 ms.
-- **How many cells the missing sub-field rule changes.** Counting maps rejected only because the region above 0.2 of the peak covers more than 60% of the track would show how many cells problem 2 moves between place and non-place.
-- **Methods.** I could not read the supplement's Methods (paywalled), so the response test, field definition and control-window rule could not be checked against the paper. I did not open any NWB file, per the instructions.
+- **getuLEDResponse.m:** I could not check whether `response_test` matches the code, which is not available here. A per-unit comparison with the deposited `light_driven` flag, split by which of the three tests fails, would show where they disagree (overall agreement is 0.888; in sess16 the flag marks 11 cells against 43 by the test).
+- **Field rule:** the place-cell fraction and fig3c under coherence on the smoothed map applied to both control and light maps, and with light maps at 5 cm bins.
+- **fig1c exceptions:** the shank of the 3 code-8 uLEDs that fall outside the interval range.
+- **Electrode orientation:** the sign of rel_y against ripple-band and sharp-wave polarity per shank, and the agreement between the computed theta phase and the deposited `theta_phase` per pulse.
+- **Pulse order:** whether pulse and ripple tables are sorted by start time. `searchsorted`, `control_onsets` and `overlaps` assume they are, and no output asserts it.
+- **fig3h:** the decoder's MSE under a lap-shuffle null, and under the alternative tie rule.
+- **figs10:** a partial correlation, or a rate change computed against a baseline measured in a separate epoch, to remove the coupling in reading (a).

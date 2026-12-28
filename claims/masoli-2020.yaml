@@ -1,0 +1,650 @@
+# Claims for Masoli, Tognolina, Laforenza, Moccia & D'Angelo (2020), Communications Biology,
+# doi:10.1038/s42003-020-0953-x, on EBRAINS dataset CHJG-7QC (doi:10.25493/CHJG-7QC).
+#
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-16, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access in Europe PMC (PMC7210112, JATS full text),
+# main text, figure legends and Methods; the Supplementary Information PDF (42003_2020_953_MOESM1,
+# supplementary notes, Supplementary Tables 1 to 3, Supplementary Figures 1 to 8) and the
+# description of additional files (MOESM3). The Supplementary Data workbook (source data of the
+# main figures, per MOESM3) is not under paper/ and was not read; no method rests on it.
+#
+# Code read: the paper's code link, the Brain Simulation Platform live paper
+# (github.com/HumanBrainProject/hbp-bsp-live-papers, 2019/masoli_et_al_2019/masoli_et_al_2019.html).
+# At the current commit (435e5c4) the page is an empty redirect; it was read at commit ef2fd6a
+# (2020-06-08). It holds no analysis code for the recordings: it links the GrC morphology, four
+# optimized models in the HBP Model Catalog (regular firing b5fd29e5-8ebe-41ec-bf03-b78a16e6eb3d,
+# mild adapting 06b397c2-629a-47b9-81a3-a5948dd12dde, strong adapting
+# 17f396e1-8100-491c-8d85-07600923dc61, accelerating aba7b853-e22b-4cd3-8e54-1496649bb2bd) and one
+# example recording per subtype, by file name: regular "200918_0001 CC step" with "200918_0000
+# IV -70", mild adapting "101018_0012 CC step" with "101018_0011 IV -70", strong adapting
+# "18gen16_0005 CC step" with "18gen16_0004 IV -70", accelerating "111018_0001 CC step" with
+# "111018_0000 IV -70". So every analysis method below comes from the Methods and legends, and
+# details they leave open are named in the criteria.
+#
+# Data the paper used: whole-cell patch-clamp recordings of cerebellar granule cells (GrCs,
+# n = 63) in acute parasagittal slices (230 um) of the vermis central lobe of 18 to 24 day old
+# Wistar rats of either sex, at 32 C. Passive properties from a 10 mV voltage-clamp step from a
+# holding potential of -70 mV (bi-exponential fit of the current relaxation). Intrinsic
+# excitability in current clamp, membrane held at -65 mV, 2 s current steps from -8 to 22 pA in
+# 2 pA increments; firing frequency in the windows 0 to 500 ms (f initial) and 1500 to 2000 ms
+# (f final). In a subset (n = 26), mossy fiber (MF) bundle stimulation, 1 s of background at 5,
+# 10, 20, 40, 60 or 80 Hz followed by 250 ms at 100 Hz, repeated twice, in current clamp from
+# -65 mV; in adapting and accelerating GrCs a voltage-clamp run of EPSC trains (5 to 100 Hz)
+# gave EPSC amplitudes and paired-pulse ratios. A separate set of voltage-clamp recordings used
+# a five-step depolarizing protocol (as in Purkinje cells, ref. 21) to elicit TRPM4-like (DISC)
+# currents, with and without 100 uM 9-Phenanthrol, followed by a 10 pA current-clamp step.
+# Immunofluorescence of TRPM4, PAX6 and Hoechst in 220 um slices; 150 of more than 600 optimized
+# NEURON models for the simulations.
+#
+# The dataset's title and description on EBRAINS ("Whole cell patch-clamp recordings of
+# cerebellar granule cells") name the IV protocol, the 2 s CC step protocol and an "EPSP
+# protocol" of MF stimulation described as 5 pulses at 50 Hz. The paper describes no 5-pulse
+# 50 Hz protocol; its MF protocol is the background-plus-burst train above. Whether the EPSP
+# files hold the paper's trains is the author's to find. The description does not mention the
+# TRPM4 voltage-clamp set, the images or the models.
+#
+# GrC subtypes, used by most claims, are defined as the paper defines them (claim
+# fig3a-kmeans-three-clusters): accelerating GrCs identified by their firing acceleration, and
+# the other GrCs split by k-means on IFC and f initial at 10 pA. IFC = (f final - f initial) /
+# f initial, in percent (Results, paragraph 4). Spike detection is not described; a standard
+# choice (upward crossing of 0 mV) is used and is one that should not change the outcome.
+schema_version: 2
+paper: doi:10.1038/s42003-020-0953-x
+claims:
+- id: passive-properties
+  statement: GrCs had a membrane capacitance of 3.1 pF, a membrane resistance of 1.1 GOhm and a
+    series resistance of 22.8 MOhm, giving a cell plus electrode cutoff frequency of 2.6 kHz
+    (n = 63).
+  source: Methods, Experimental methods, Patch-clamp recordings and analysis, paragraph 2
+  quote: The transients were reliably fitted with a bi-exponential function yielding membrane
+    capacitance ( C m ) of 3.1 ± 0.1 pF, membrane resistance ( R m ) of 1.1 ± 0.1 GΩ, and series
+    resistance ( R s ) of 22.8 ± 1.1 MΩ. The –3 dB cell plus electrode cutoff frequency, f VC = (2
+    R s C m ) –1 , was 2.6 ± 0.1 kHz ( n = 63)
+  expected:
+  - quantity: mean membrane capacitance
+    value: 3.1
+    tolerance: 0.1
+    unit: pF
+  - quantity: mean membrane resistance
+    value: 1.1
+    tolerance: 0.1
+    unit: GOhm
+  - quantity: mean series resistance
+    value: 22.8
+    tolerance: 1.1
+    unit: MOhm
+  - quantity: mean cutoff frequency f VC
+    value: 2.6
+    tolerance: 0.1
+    unit: kHz
+  criterion: Tolerances are the SEMs the paper reports. From the IV recordings, the current
+    relaxation to the 10 mV step from -70 mV fitted with a bi-exponential function (Methods).
+    How Cm, Rm and Rs follow from the fit is not stated (refs. 9, 56, 57). Readings (a) Cm as
+    the charge under the fast component divided by the step, Rs as the fast time constant
+    divided by Cm, Rm as the step over the steady-state current minus Rs; (b) Rs as the step
+    over the fitted current at step onset, Cm as the fast time constant over Rs, Rm as in (a).
+    f VC = 1/(2 pi Rs Cm) is also computed as printed, 1/(2 Rs Cm), since the printed formula
+    lacks pi. Mean over cells. Reproduced when all four means are within tolerance under one
+    reading; partially when two or three are.
+- id: fig1-subtype-proportions
+  statement: Over 2 s current steps, 20.6% of GrCs were non-adapting, 66.7% adapting and 12.7%
+    accelerating.
+  source: Results, Different electroresponsive properties in cerebellar GrCs, paragraph 1;
+    Discussion, paragraph 1
+  quote: In some cells firing remained stable (non-adapting, 20.6%), in others it slowed-down or
+    even stopped (adapting, 66.7%), while yet in others it increased (accelerating, 12.7%).
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  expected:
+  - quantity: fraction of non-adapting GrCs
+    value: 20.6
+    tolerance: 2.06
+    unit: percent
+  - quantity: fraction of adapting GrCs (strong and mild adapting)
+    value: 66.7
+    tolerance: 6.67
+    unit: percent
+  - quantity: fraction of accelerating GrCs
+    value: 12.7
+    tolerance: 1.6
+    unit: percent
+  criterion: The fractions match the cluster counts of Figure 3a (13, 23 plus 19, and 8 of 63
+    cells), so the classes are those of fig3a-kmeans-three-clusters, adapting being strong plus
+    mild adapting. The denominator is the cells with a CC step recording that fire at 10 pA.
+    The tolerance of the accelerating fraction is one cell of the paper's 63 (1.6 points), as
+    10% of 12.7 is less than one cell. Reproduced when all three fractions are within tolerance;
+    partially when the ordering adapting > non-adapting > accelerating holds but a fraction is
+    outside tolerance.
+- id: fig1-early-stable-late-diverse
+  statement: All GrCs were silent at rest and their firing changed little over the first 500 ms
+    of a step (less than about 20%), while over 2000 ms the change could exceed 80%.
+  source: Results, Different electroresponsive properties in cerebellar GrCs, paragraph 1;
+    Figure 1a and 1b
+  quote: All recorded GrCs were silent at rest and their response frequency at 500 ms showed
+    little or no adaptation (Fig. 1a ). ... While changes in the initial 500 ms were less than
+    about ±20%, changes over the whole 2000 ms time-window could exceed ±80% (Fig. 1b ).
+  criterion: At the 10 pA step (the current of Figure 1a and 1b), per cell. Silent at rest means
+    no spike before the step. Delta f 0-500 and Delta f 0-2000 are "the spike frequency %
+    changes after 500 ms and 2000 ms" (Figure 1 legend); how the frequencies are taken is open.
+    Readings (a) the instantaneous frequency of the first interspike interval against that of
+    the last interval ending by 500 ms (or 2000 ms); (b) for Delta f 0-2000, the IFC windows
+    (0 to 500 ms against 1500 to 2000 ms), and for Delta f 0-500, the first 100 ms against 400
+    to 500 ms (a standard choice). Which cells the bounds refer to is open, since Figure 1b
+    plots the three exemplar cells while the sentence reads as a population statement; readings
+    (x) every cell firing at 10 pA, (y) the live paper's example recordings taken as the
+    exemplars (as in fig1c-finitial-linear). Reproduced when, under one pair of readings, no
+    cell fires before the step, |Delta f 0-500| is at most 22% (about 20%, widened by 10%) in
+    every firing cell, and at least one cell has |Delta f 0-2000| above 80%; partially when this
+    holds except for at most 10% of cells on the 500 ms bound.
+- id: fig1c-finitial-linear
+  statement: In accelerating, adapting and non-adapting GrCs alike, the initial firing frequency
+    rises almost linearly with injected current (R2 = 0.90, p = 0.0007).
+  source: Figure 1c; Results, Different electroresponsive properties in cerebellar GrCs,
+    paragraph 2
+  quote: In f initial / I plots, spike frequency increases almost linearly with the injected
+    current intensity in both the accelerating, adapting, and non-adapting GrCs ( R 2 = 0.90, p =
+    0.0007).
+  statistics:
+  - test: linear regression
+    statistic: R2 = 0.90
+    p: 0.0007
+  expected:
+    quantity: R2 of the linear fit of f initial against current
+    value: 0.90
+    tolerance: 0.09
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: f initial is the firing frequency in 0 to 500 ms (Methods), against the step
+    current, over the steps that evoke firing. The data the fit was run on are not stated.
+    Readings (a) each of the three exemplar cells of Figure 1 (taken as the live paper's
+    regular, strong adapting and accelerating example recordings), separately; (b) the points of
+    those three cells pooled; (c) the subtype mean f initial at each current; (d) each cell of
+    the population, judged on the median R2. Reproduced when, under one reading, the slope is
+    positive with p < 0.05 and R2 is within tolerance for every fit the reading makes, in each
+    of the three classes; partially when R2 is at least 0.8 and the slope significant but R2 is
+    outside tolerance.
+- id: fig1d-accelerating-ifc-peak
+  statement: The accelerating exemplar GrC shows a positive IFC peak at 10 pA, while negative IFC
+    values prevail in the other GrCs.
+  source: Figure 1d; Results, Different electroresponsive properties in cerebellar GrCs,
+    paragraph 4
+  quote: Characteristically, the accelerating GrC showed an IFC-positive peak around 10 pA
+    current injection, while the other GrCs showed negative IFC values (see Fig. 1d ).
+  criterion: IFC from f initial (0 to 500 ms) and f final (1500 to 2000 ms), Methods and
+    Results. For the live paper's example recordings (accelerating 111018_0001, regular
+    200918_0001, mild adapting 101018_0012, strong adapting 18gen16_0005), IFC against current.
+    Reproduced when the accelerating cell's IFC is positive with its maximum at 8, 10 or 12 pA
+    and the other cells' IFC is negative at most currents that evoke firing. If the example
+    recordings are not in the dataset, the same test is run on every accelerating and
+    non-accelerating cell, judged on the subtype means (as in fig3b-ifc-by-subtype).
+- id: fig2-mf-sfc-sign
+  statement: Under MF stimulation the accelerating GrCs respond faster than the input (SFC > 0)
+    around 20 Hz, while the other GrCs respond slower than the input (SFC < 0) over the whole
+    frequency range.
+  source: Results, Different synaptic excitation properties at the MF-GrC relay, paragraph 1;
+    Figure 2a and 2b
+  quote: The accelerating GrCs showed SFC > 0 (enhanced output) around 20 Hz, while the other
+    GrCs showed SFC < 0 all over the frequency range.
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: SFC = (f resp - f stim)/f stim in percent (Results), from the MF trains of the
+    Methods (1 s background at 5, 10, 20, 40, 60 or 80 Hz, then 250 ms at 100 Hz, two
+    repetitions averaged as a standard choice). How f resp is measured is open. Readings (a)
+    spike count over the 1 s background divided by 1 s, and for 100 Hz the count in the 250 ms
+    burst divided by 0.25 s; (b) the mean instantaneous frequency (1/ISI) over the same windows.
+    Per cell, SFC against f stim; judged on subtype means. Reproduced when, under one reading,
+    the accelerating mean SFC is above zero at 20 Hz and the other three subtypes' means are
+    below zero at every frequency; partially when one of the two parts holds.
+- id: fig2-mf-sn-adapting
+  statement: Adapting GrCs suppress the 20 Hz background but transmit the 100 Hz burst, giving a
+    high signal-to-noise ratio; non-adapting and accelerating GrCs suppress the background less
+    and have lower S/N.
+  source: Results, Different synaptic excitation properties at the MF-GrC relay, paragraph 2;
+    Figure 2c
+  quote: The adapting GrCs suppressed the background efficiently but allowed high-frequency
+    burst transmission resulting in high S / N . The non-adapting and accelerating GrCs showed
+    less-efficient background suppression resulting in lower S / N .
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: S/N = fresp@100 Hz / fresp@20 Hz (Figure 2c legend), from the train with a 20 Hz
+    background, with f resp as in fig2-mf-sfc-sign (both readings). A cell with no spike in the
+    background has an undefined S/N; readings (i) such cells excluded; (ii) such cells kept,
+    ranked above all finite values, with medians compared. Reproduced when, under one pair of
+    readings, the median S/N of adapting GrCs (strong and mild) is higher than that of
+    non-adapting and of accelerating GrCs, and their background f resp is lower than both.
+    Partially when only the S/N ordering holds.
+- id: epsc-amplitude
+  statement: The average MF-evoked EPSC amplitude in GrCs was -39.5 pA (n = 24), about two
+    synapses.
+  source: Results, Different synaptic excitation properties at the MF-GrC relay, paragraph 3
+  quote: The average EPSC amplitude was –39.5 ± 4.8 pA ( n = 24), corresponding to activation of
+    ~2 synapses on average
+  expected:
+    quantity: mean EPSC amplitude
+    value: -39.5
+    tolerance: 4.8
+    unit: pA
+  criterion: Tolerance is the reported SEM. From the voltage-clamp EPSC trains in adapting and
+    accelerating GrCs; holding potential and the measure are not stated. Readings (a) the peak
+    of the first EPSC of each train, averaged per cell; (b) the peak of all EPSCs of the trains,
+    averaged per cell. Mean over cells. Reproduced when the mean is within tolerance under one
+    reading.
+- id: ppr-adapting-vs-accelerating
+  statement: The paired-pulse ratio in 5 to 100 Hz trains was higher in strong-adapting GrCs
+    (0.88) than in accelerating GrCs (0.53), suggesting a lower release probability at their
+    synapses (p = 0.0036).
+  source: Results, Different synaptic excitation properties at the MF-GrC relay, paragraph 3
+  quote: The paired-pulse ratio (PPR) in 5–100 Hz trains was 0.88 ± 0.05 in strong-adapting GrCs
+    ( n = 4 cells, 47 measures) and 0.53 ± 0.1 in accelerating GrCs ( n = 5 cells, 46 measures).
+    ... these estimates suggested that adapting GrCs were activated by synapses with lower
+    release probability than accelerating GrCs ( n = 93, p = 0.0036, unpaired t -test).
+  statistics:
+  - test: unpaired t-test
+    p: 0.0036
+    n: 93 measures (47 from 4 strong-adapting and 46 from 5 accelerating GrCs)
+  expected:
+  - quantity: mean PPR, strong-adapting GrCs
+    value: 0.88
+    tolerance: 0.05
+  - quantity: mean PPR, accelerating GrCs
+    value: 0.53
+    tolerance: 0.1
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: Tolerances are the reported SEMs. PPR is not defined in the paper beyond ref. 34;
+    the standard reading is the second EPSC peak over the first, one measure per train, pooled
+    over trains and frequencies (5 to 100 Hz) within each subtype. The counts (47 measures from 4
+    cells, 46 from 5) fit about one measure per train but do not fix it; reading (b), each EPSC
+    of a train over the first, is also run, and the measure counts of each reading are reported.
+    Unpaired t-test across the pooled measures. Reproduced when both means are within
+    tolerance and the strong-adapting PPR is higher with p < 0.05; partially when the test
+    holds but a mean is outside tolerance.
+- id: fig3a-kmeans-three-clusters
+  statement: k-means on IFC and f initial at 10 pA divides the 55 non-accelerating GrCs into three
+    statistically different clusters, strong-adapting (23), mild-adapting (19) and non-adapting
+    (13).
+  source: Results, Average properties of GrC subtypes, paragraph 1; Figure 3a; Methods,
+    Statistics and reproducibility
+  quote: The k -means analysis identified three statistically different data clusters
+    corresponding to strong-adapting GrCs ( n = 23), mild-adapting GrCs ( n = 19), and
+    non-adapting GrCs ( n = 13) (the adapting GrCs were actually subdivided into two groups).
+  statistics:
+  - test: one-way ANOVA
+    p: 0.05
+    p_relation: "<"
+    n: 55 non-accelerating GrCs
+  expected:
+  - quantity: strong-adapting GrCs
+    value: 23
+    tolerance: 2.3
+    unit: cells
+  - quantity: mild-adapting GrCs
+    value: 19
+    tolerance: 1.9
+    unit: cells
+  - quantity: non-adapting GrCs
+    value: 13
+    tolerance: 1.3
+    unit: cells
+  criterion: Accelerating GrCs are set aside first. They are "identified by their peculiar
+    electrophysiological behavior" (Results), the positive IFC peak around 10 pA of Figure 1d;
+    readings (a) IFC at 10 pA above 0, (b) IFC above 0 at any of 8, 10 or 12 pA. On the other
+    cells, k-means on IFC and f initial at 10 pA, as in the Methods (Matlab kmeans, squared
+    Euclidean distance, data shuffled, 20 replicates with different initial centroids, number
+    of clusters chosen by the silhouette value). Open, with readings named - feature scaling,
+    (i) raw values, (ii) each feature z-scored; the range of k searched, 2 to 6 as a standard
+    choice; what the one-way ANOVA tests, (x) IFC and (y) f initial, each across clusters.
+    Clusters are named by IFC centroid, most negative = strong-adapting. If the dataset holds
+    fewer cells than the paper, the cluster fractions of the non-accelerating cells (41.8%,
+    34.5%, 23.6%) are compared with 10% relative tolerance. Reproduced when, under one reading,
+    the silhouette selects three clusters, the sizes (or fractions) are within tolerance and the
+    ANOVA gives p < 0.05; partially when three clusters ordered by IFC are found but the sizes
+    are outside tolerance or k = 3 has to be imposed.
+- id: fig3a-accelerating-own-cluster
+  statement: Including the 8 accelerating GrCs in the k-means analysis adds a separate cluster
+    without changing how the other GrCs are divided among the three subtypes.
+  source: Results, Average properties of GrC subtypes, paragraph 1; Figure 3a
+  quote: The accelerating GrCs ( n = 8) were already well indentified by their peculiar
+    electrophysiological behavior, and actually their inclusion into k -means resulted in a new
+    cluster without altering the distribution of GrCs among strong-adapting, mild-adapting, and
+    non-adapting subtypes.
+  expected:
+    quantity: accelerating GrCs
+    value: 8
+    tolerance: 1
+    unit: cells
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: Tolerance is one cell (10% of 8 is less than one). The k-means of
+    fig3a-kmeans-three-clusters, under the reading that reproduced it, run on all cells
+    including the accelerating ones. Reproduced when the silhouette selects four clusters, one
+    of them holds all the accelerating cells and no other, and every non-accelerating cell keeps
+    its subtype; partially when the accelerating cells form their own cluster but up to 10% of
+    the other cells change subtype, or four clusters have to be imposed.
+- id: fig3b-ifc-by-subtype
+  statement: Average IFC differs among non-, mild- and strong-adapting GrCs at low currents (below
+    14 pA) and converges at 20 pA; accelerating GrCs have raised IFC around 10 pA that falls to
+    the level of the others at 20 pA.
+  source: Results, Average properties of GrC subtypes, paragraph 2; Figure 3b
+  quote: In the average IFC /I plot (Fig. 3b ), non-adapting, mild-adapting and strong-adapting
+    GrCs showed differential adaptation at low-current injection (<14 pA) but converged toward a
+    similar adaptation level at high-current injection (20 pA). The accelerating GrCs showed
+    increased intrinsic electroresponsiveness at low-current injection (around 10 pA), but
+    decreased it to the level of the other GrCs at higher current injections (20 pA).
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: Mean IFC per subtype at each current (Figure 3b, average and SEM). Reproduced when
+    (i) at 10 pA the means are ordered strong-adapting < mild-adapting < non-adapting <
+    accelerating, with the accelerating mean above 0 and highest between 8 and 12 pA, and (ii)
+    at 20 pA the range of the four subtype means is smaller than at 10 pA and the accelerating
+    mean lies within the range of the other three means plus or minus their SEMs. Partially
+    when (i) holds and (ii) does not.
+- id: fig3c-sfc-by-subtype
+  statement: Average SFC differs among non-, mild- and strong-adapting GrCs at low stimulation
+    frequencies (below 50 Hz) and converges at 100 Hz; accelerating GrCs have raised SFC around
+    20 Hz that falls to the level of the others at 100 Hz.
+  source: Results, Average properties of GrC subtypes, paragraph 3; Figure 3c
+  quote: In the average SFC /f stim plot (Fig. 3c ), non-adapting, mild-adapting, and
+    strong-adapting GrCs showed differential response regimens at low-synaptic stimulation
+    frequencies (<50 Hz), but converged toward a similar response level at higher synaptic
+    stimulation frequencies (100 Hz). The accelerating GrCs showed increased synaptic
+    responsiveness at low-input frequencies (around 20 Hz), but decreased it to the level of the
+    other GrCs at higher input frequencies (100 Hz).
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: Mean SFC per subtype at each stimulation frequency, with f resp under the readings
+    of fig2-mf-sfc-sign. Reproduced when, under one reading, (i) at 20 Hz the means are ordered
+    strong-adapting < mild-adapting < non-adapting < accelerating with the accelerating mean
+    highest at 10, 20 or 40 Hz, and (ii) at 100 Hz the range of the four means is smaller than at
+    20 Hz and the accelerating mean lies within the range of the other three plus or minus their
+    SEMs. Partially when (i) holds and (ii) does not.
+- id: fig3d-ifc-sfc-correlation
+  statement: IFC at 10 pA and SFC at 20 Hz are linearly correlated (R2 = 0.70).
+  source: Results, Average properties of GrC subtypes, paragraph 4; Figure 3d
+  quote: The IFC@10 pA/SFC@20 Hz plot actually revealed a linear correlation ( R 2 = 0.70).
+  expected:
+    quantity: R2 of IFC at 10 pA against SFC at 20 Hz
+    value: 0.70
+    tolerance: 0.07
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: SFC at 20 Hz under the readings of fig2-mf-sfc-sign. The points of the fit are not
+    stated; the legend shows "the average ± SEM ... for each cell custer". Readings (a) the four
+    subtype means; (b) the individual cells with both measures (up to 26). Reproduced when,
+    under one reading, the slope is positive and R2 is within tolerance; partially when the
+    slope is positive and R2 is outside tolerance.
+- id: fig3e-sn-progressive
+  statement: S/N decreases progressively from strong-adapting to mild-adapting, non-adapting and
+    accelerating GrCs.
+  source: Results, Average properties of GrC subtypes, paragraph 5; Figure 3e
+  quote: This analysis revealed that S / N was indeed progressively lower when passing from
+    strong-adapting to mild-adapting, non-adapting, and accelerating GrCs.
+  depends_on:
+  - fig3a-kmeans-three-clusters
+  criterion: S/N per cell as in fig2-mf-sn-adapting, with its readings; Figure 3e shows box plots,
+    so subtypes are compared by median. No test is reported. Reproduced when, under one
+    reading, the medians are ordered strong-adapting > mild-adapting > non-adapting >
+    accelerating; partially when strong-adapting has the highest median but the other three
+    are not in order.
+- id: fig4-trpm4-currents-accelerating
+  statement: The five-step depolarizing protocol elicited TRPM4-like (DISC) currents in all 15
+    accelerating GrCs, after 1341.6 ms on average, burst-like, with a maximum charge transfer of
+    -23.3 pA*ms within 2 s of the train; DISC area rose after the protocol in accelerating GrCs
+    (p = 0.02) but not in strong-adapting GrCs.
+  source: Results, TRP current expression in accelerating GrCs, paragraph 1; Figure 4a and 4b
+  quote: which indeed elicited TRPM4-like currents in accelerating GrCs ( n = 15 out of 15).
+    These currents occurred after 1341.6 ± 245.9 ms and were typically burst-like with a maximum
+    charge transfer of –23.3 ± 5.8 pA*ms ( n = 15) within 2 s from the impulse train (Fig. 4b ).
+    ... The average area of DISC transients shows a significant increase after the depolarizing
+    protocol in accelerating GrCs (** p = 0.02, n = 15, paired t -test,) but not in
+    strong-adapting granule cells.
+  statistics:
+  - about: DISC area after against before the depolarizing protocol, accelerating GrCs
+    test: paired t-test
+    p: 0.02
+    n: 15 accelerating GrCs
+  expected:
+  - quantity: accelerating GrCs with TRPM4-like currents
+    value: 15
+    tolerance: 0
+    unit: cells of 15
+  - quantity: mean latency of the currents
+    value: 1341.6
+    tolerance: 245.9
+    unit: ms
+  - quantity: mean maximum charge transfer
+    value: -23.3
+    tolerance: 5.8
+    unit: pA*ms
+  criterion: Tolerances are the reported SEMs; the count is exact. From the separate
+    voltage-clamp set. The protocol is "the same voltage-clamp protocol adopted in Purkinje
+    cells (PCs) 21" and is not described further; currents low-pass filtered at 500 Hz (Figure
+    4a legend). Cells are classed by the 10 pA current-clamp step recorded after the protocol
+    (Figure 4a legend; "these same accelerating GrCs", Results), accelerating as in the readings
+    of fig3a-kmeans-three-clusters. The non-accelerating cells are called non-accelerating in the
+    text (n = 27) and strong-adapting in the Figure 4c legend (n = 27); readings (s1) all of them
+    as the strong-adapting group, (s2) those nearest the strong-adapting centroid of
+    fig3a-kmeans-three-clusters. How a DISC event is detected is not stated and could change the
+    outcome; readings (d1) inward transients of the 500 Hz filtered current beyond 3 SD of the
+    current before the protocol, (d2) beyond 5 SD (standard choices). Where latency is measured
+    from is not stated, (a) end of the train, (b) its start. "Maximum charge transfer" is not
+    defined, (m1) the area of the largest DISC transient, (m2) the summed area of the transients,
+    within 2 s from the train. The windows for the before and after areas are not stated; the
+    area before is taken over the 2 s before the protocol and after over the 2 s after its end,
+    as the "within 2 s" of the text suggests. Reproduced when, under one set of readings, every
+    accelerating cell shows DISC events, the means are within tolerance, the paired t-test gives
+    p < 0.05 with a larger area after, and the same paired t-test in the strong-adapting group
+    gives no significant increase (p >= 0.05, the paper's test for the absence); partially when
+    the count and the tests hold but a mean is outside tolerance.
+- id: fig4-trpm4-blocked
+  statement: 100 uM 9-Phenanthrol, a TRPM4 blocker, abolished the currents (9 of 9 cells).
+  source: Results, TRP current expression in accelerating GrCs, paragraph 1; Figure 4a
+  quote: the preparations were perfused with 100 μM 9-Phenanthrol, a specific TRPM4 channel
+    blocker 21 , 23 , which blocked the currents ( n = 9 out of 9).
+  expected:
+    quantity: accelerating GrCs whose DISC was blocked by 9-Phenanthrol
+    value: 9
+    tolerance: 0
+    unit: cells of 9
+  depends_on:
+  - fig4-trpm4-currents-accelerating
+  criterion: With the DISC detection of fig4-trpm4-currents-accelerating. Blocked means no DISC
+    event after the protocol under 9-Phenanthrol, and a DISC area not larger than before the
+    protocol. Reproduced when this holds in every cell recorded with 9-Phenanthrol.
+- id: fig4-trpm4-ifc-accelerating
+  statement: In the accelerating GrCs of the TRPM4 set, current-clamp firing increased in time
+    with the TRPM4 current, with IFC at 10 pA of 96.3%.
+  source: Results, TRP current expression in accelerating GrCs, paragraph 1; Figure 4a
+  quote: The spike discharge recorded after switching to current-clamp in these same
+    accelerating GrCs showed increased frequency in correspondence to the TRPM4 current, with
+    IFC@10 pA = 96.3 ± 10.2% (Fig. 4a ).
+  expected:
+    quantity: mean IFC at 10 pA, accelerating GrCs of the TRPM4 set
+    value: 96.3
+    tolerance: 10.2
+    unit: percent
+  criterion: Tolerance is the reported SEM. IFC from f initial (0 to 500 ms) and f final (1500
+    to 2000 ms) of the 10 pA step. Reproduced when the mean over the accelerating cells of the
+    TRPM4 set is within tolerance.
+- id: fig4-trpm4-absent-nonaccelerating
+  statement: Non-accelerating GrCs never showed TRPM4-like currents (0 of 27); in strong-adapting
+    GrCs no net current change was seen even 6 s after the train, while the average TRPM4
+    current of accelerating GrCs was still about -1 pA after 4 s.
+  source: Results, TRP current expression in accelerating GrCs, paragraph 1; Figure 4c
+  quote: Conversely, non-accelerating GrCs never showed any TRPM4-like current ( n = 27 out of
+    27). Indeed, no net current changes were visible in strong-adapting GrCs even after 6 s from
+    the impulse train, whereas the average TRPM4 current in the ten accelerating GrCs was still
+    about –1 pA after 4 s (Fig. 4c ).
+  expected:
+  - quantity: non-accelerating GrCs with TRPM4-like currents
+    value: 0
+    tolerance: 0
+    unit: cells of 27
+  - quantity: average current of accelerating GrCs 4 s after the train
+    value: -1
+    tolerance: 0.1
+    unit: pA
+  depends_on:
+  - fig4-trpm4-currents-accelerating
+  criterion: The count of accelerating cells averaged is printed as ten in the text and 15 in
+    the Figure 4c legend; both are read, (a) all 15 cells, (b) the ten the text names, which it
+    does not identify (any ten are not tested; reading (b) is reported only if the dataset marks
+    them). The strong-adapting group is read as in fig4-trpm4-currents-accelerating, (s1) or (s2).
+    Baseline is the holding current before the protocol (standard choice), the average
+    current taken over 100 ms at 4 s (standard choice). Reproduced when no non-accelerating
+    cell shows DISC events by the detection of fig4-trpm4-currents-accelerating, the mean
+    strong-adapting current 6 s after the train is not different from baseline (paired t-test
+    against the baseline, p >= 0.05; the paper reports no test here and the paired t-test is its
+    default, Methods, Statistics and reproducibility), and the accelerating mean at 4 s is
+    within tolerance (10% of the stated about -1 pA) under one reading; partially when the
+    count holds and a current criterion fails.
+- id: fig5-trpm4-protein
+  statement: Immunofluorescence shows TRPM4 protein in most GrCs, on the plasma membrane and in
+    the cytosol.
+  source: Results, TRP current expression in accelerating GrCs, paragraph 2; Figure 5a and 5b
+  quote: Confocal microscopy revealed that TRPM4 protein was expressed in most GrCs both on the
+    plasma membrane and within the cytosol (Fig. 5b ).
+  criterion: The paper reports no count. Reproduced when, in the confocal images, more than half
+    of the PAX6- and Hoechst-identified GrCs show TRPM4 staining around the nucleus. The images
+    are the paper's own data; the dataset's description does not mention them.
+- id: fig6b-models-late-adaptation
+  statement: GrC models optimized on the first 500 ms of a non-adapting GrC's firing all
+    reproduce stable firing in that window, but adaptation emerges at later times; coupling
+    TRPM4 to Ca2+ through calmodulin yields accelerating models.
+  source: Results, Modeling predicts parameter tuning in GrC subtypes, paragraph 2; Figure 6b
+  quote: All the models could faithfully reproduce the stable regular firing behavior typical of
+    the first 500 ms of discharge (Fig. 6b ) while, interestingly, adapting properties emerged at
+    later times. The coupling of TRPM4 channels to Ca 2+ through Calmodulin allowed to obtain
+    accelerating GrCs (Fig. 6b ).
+  data: elsewhere
+  where: HBP Model Catalog models linked from the live paper (hbp-bsp-live-papers commit
+    ef2fd6a) - b5fd29e5-8ebe-41ec-bf03-b78a16e6eb3d, 06b397c2-629a-47b9-81a3-a5948dd12dde,
+    17f396e1-8100-491c-8d85-07600923dc61, aba7b853-e22b-4cd3-8e54-1496649bb2bd. The 150-model
+    population is not deposited.
+  criterion: Simulations of 2.2 s at 32 C with 10, 16 and 22 pA steps (Methods), IFC as for the
+    recordings. Reproduced when the regular, mild and strong adapting catalog models have
+    |Delta f 0-500| at most 22% and IFC at 10 pA ordered regular > mild > strong, all at or
+    below 0, and the accelerating model has IFC at 10 pA above 0.
+- id: fig7a-cav22-ifc-correlation
+  statement: In 150 GrC models, IFC is negatively correlated with Cav2.2 maximum conductance (R2 =
+    0.88, p < 1e-4), adapting models having larger Cav2.2 conductance.
+  source: Figure 7a; Results, Mechanisms generating firing adaptation and acceleration,
+    paragraph 1
+  quote: The graph shows the distribution of IFC in GrC models with respect to the Cav2.2 maximum
+    conductance (mS/cm 2 ), revealing a negative correlation ( R 2 = 0.88, n = 150, p < 10 –4 ).
+  statistics:
+  - test: linear regression
+    statistic: R2 = 0.88
+    p: 0.0001
+    p_relation: "<"
+    n: 150 GrC models
+  data: elsewhere
+  where: The 150 analysed models are not deposited; four optimized models are in the HBP Model
+    Catalog, linked from the live paper (hbp-bsp-live-papers commit ef2fd6a)
+  expected:
+    quantity: R2 of IFC against Cav2.2 maximum conductance
+    value: 0.88
+    tolerance: 0.088
+  criterion: Needs the 150 optimized models, which are not deposited (only four are in the Model
+    Catalog). Reproduced when the regression over the models has a negative slope, p < 1e-4 and
+    R2 within tolerance.
+- id: fig7b-potassium-current-adaptation
+  statement: The models predict that larger Ca2+ currents in strong-adapting GrCs raise the spike
+    upstroke by 5 to 10 mV and increase K+ current in the interspike interval by about 8 pA,
+    explaining adaptation.
+  source: Results, Mechanisms generating firing adaptation and acceleration, paragraph 1; Figure
+    7b
+  quote: As a whole, the model predicted that a primary increased of Ca 2+ currents would cause a
+    subsequent increase of K + current by ~8 pA in the ISI capable of explaining firing
+    adaptation
+  data: elsewhere
+  where: HBP Model Catalog models 17f396e1-8100-491c-8d85-07600923dc61 (strong adapting) and
+    b5fd29e5-8ebe-41ec-bf03-b78a16e6eb3d (regular firing), linked from the live paper
+    (hbp-bsp-live-papers commit ef2fd6a)
+  expected:
+  - quantity: difference in total K+ current in the ISI, strong-adapting minus non-adapting
+      model, at 1700 ms of a 10 pA step
+    value: 8
+    tolerance: 0.8
+    unit: pA
+  - quantity: difference in spike upstroke, strong-adapting minus non-adapting model
+    value: 7.75
+    tolerance: 3.25
+    unit: mV
+  criterion: The upstroke difference is reported as a range of 5 to 10 mV; the expected value
+    and tolerance encode that range widened by 10% of each bound (4.5 to 11 mV). Currents summed
+    over the K+ channels at 1700 ms of the 10 pA step (Figure 7b legend). The compartment is not
+    stated (Supplementary Figures 5 and 6 record currents in every section), readings (c1) the
+    soma, (c2) the sum over all sections; the point in the ISI is not stated, (a) the minimum of
+    the AHP, (b) the mean over the ISI. Reproduced when, under one reading, both differences
+    are within tolerance and the Cav2.2 current is larger in the strong-adapting model.
+- id: fig8b-ppr-release-probability
+  statement: Projecting experimental PPRs through the model PPR/p curve gives release
+    probabilities of 0.43 for strong-adapting and 0.85 for accelerating GrCs.
+  source: Results, Mechanisms differentiating synaptic responsiveness, paragraph 1; Figure 8b
+  quote: A projection of experimental PPR values to corresponding p -values through the PPR/ p
+    plot yielded p = 0.43 ± 0.06 for strong-adapting GrCs and to p = 0.85 ± 0.12 for
+    accelerating GrCs.
+  data: with_inputs
+  depends_on:
+  - ppr-adapting-vs-accelerating
+  expected:
+  - quantity: mean release probability, strong-adapting GrCs
+    value: 0.43
+    tolerance: 0.06
+  - quantity: mean release probability, accelerating GrCs
+    value: 0.85
+    tolerance: 0.12
+  criterion: Tolerances are the reported SEMs. The PPR/p curve comes from simulated 100 Hz EPSC
+    trains at p = 0.1, 0.5 and 0.9 with two synapses (Figure 8a and 8b), points joined by
+    straight lines; this curve is the outside input (the MF-GrC synapse model of ref. 16 in the
+    catalog models). The dataset's PPR measures of ppr-adapting-vs-accelerating are mapped
+    through it one by one and averaged per subtype. How PPRs outside the curve's range are
+    mapped is not stated; the text says p "could range down to 0.1" and "up to 1", so readings
+    (a) clipped to p = 0.1 and 1, (b) linear extrapolation of the end segments limited to 0 to 1.
+    Reproduced when both means are within tolerance under one reading.
+- id: fig8cd-model-sfc-sn
+  statement: In the models, SFC at 20 Hz is larger in accelerating than strong-adapting GrCs for
+    any number of active synapses, and the high S/N (above 10) of strong-adapting GrCs occurs
+    only at low release probability (p = 0.1), the others having S/N below 5 at p = 0.5 to 0.9.
+  source: Results, Mechanisms differentiating synaptic responsiveness, paragraph 2; Figure 8c and
+    8d; Figure 6c
+  quote: Whatever the number of active synapses, SFC at 20 Hz was larger for accelerating than
+    strong-adapting GrCs. The low SFC and high S / N values (>10) typical of strong-adapting GrCs
+    were found at low release probability ( p = 0.1), while the high SFC and low S / N values
+    (<5) typical of all the other GrCs types were found at high release probabilities ( p =
+    0.5–0.9)
+  data: elsewhere
+  where: HBP Model Catalog models linked from the live paper (hbp-bsp-live-papers commit
+    ef2fd6a) - b5fd29e5-8ebe-41ec-bf03-b78a16e6eb3d, 06b397c2-629a-47b9-81a3-a5948dd12dde,
+    17f396e1-8100-491c-8d85-07600923dc61, aba7b853-e22b-4cd3-8e54-1496649bb2bd
+  criterion: The four catalog models stimulated with the experimental MF protocol, p = 0.1, 0.5
+    and 0.9 and 1 to 4 synapses (Results; Tsodyks and Markram synapse as in ref. 16). The
+    synapse parameters other than p are not given in the paper; they are taken from the
+    catalog models. The text says SFC is larger for accelerating than strong-adapting "whatever
+    the number of active synapses" without naming p, and the Figure 8c legend says so "at high
+    p"; readings (a) at every synapse number for p = 0.5 and 0.9, (b) at every synapse number
+    and every p. The text does not say at which synapse numbers the S/N values hold; they are
+    judged at two synapses, the configuration of Figure 6c and of the experimental estimate, with
+    1 to 4 shown. Reproduced when, under one reading, the accelerating model's SFC at 20 Hz
+    exceeds the strong-adapting model's, the strong-adapting model at p = 0.1 has S/N above 9
+    (10 less 10%), and the other models at p = 0.5 and 0.9 have S/N below 5.5.
+checks:
+- date: 2026-12-16
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig1-early-stable-late-diverse, criterion. Figure 1b plots the three exemplar cells while the sentence reads as a population statement, so which cells the 20% and 80% bounds refer to is open; added readings (x) all cells firing at 10 pA and (y) the exemplar recordings.
+  - ppr-adapting-vs-accelerating, criterion. The counts of measures (47 from 4 cells, 46 from 5) do not fix one measure per train; added reading (b), each EPSC of a train over the first, with the measure counts of each reading reported.
+  - fig4-trpm4-currents-accelerating, criterion. It named DISC detection and the maximum charge transfer as unstated but gave no readings; added detection readings (d1, d2) and charge readings (m1, m2). It did not say how the separate TRPM4 set is classed; added classing by the 10 pA current-clamp step recorded after the protocol (Figure 4a legend, "these same accelerating GrCs"). The 27 cells are non-accelerating in the text and strong-adapting in the Figure 4c legend; added readings (s1, s2). The absence in strong-adapting cells now names the paper's test, the paired t-test of Figure 4b.
+  - fig4-trpm4-absent-nonaccelerating, criterion. The strong-adapting group now uses readings (s1, s2); the one-sample t-test was replaced by a paired t-test against baseline, stated as the paper's default since the paper reports no test for this absence.
+  - fig7a-cav22-ifc-correlation. The data field was missing, which defaults to dataset, while the test uses the 150 models; set data elsewhere with a where note that they are not deposited.
+  - fig7b-potassium-current-adaptation. The 5 to 10 mV upstroke difference was in the statement and criterion but not in expected; added it (7.75 mV, tolerance 3.25 mV, the range widened by 10% of each bound). The criterion put the K+ currents at the soma, which the Figure 7b legend does not say; the compartment is now open with readings (c1) soma and (c2) all sections.
+  - fig8b-ppr-release-probability, criterion. How PPRs outside the model curve's range are mapped is not stated; added readings (a) clipping and (b) linear extrapolation, from the text's "down to 0.1" and "up to 1".
+  - fig8cd-model-sfc-sn, criterion. It required accelerating SFC above strong-adapting at every p, which the paper does not say (the Figure 8c legend says "at high p"); added readings (a) p = 0.5 and 0.9 and (b) every p. The S/N parts are judged at two synapses, the Figure 6c configuration, as the text does not say at which synapse numbers they hold.
+  - Open. Whether the live paper's example recordings are the Figure 1 and 2 exemplar cells is not stated by the paper or the live paper; claims fig1c-finitial-linear, fig1d-accelerating-ifc-peak and fig1-early-stable-late-diverse take them so as a reading and fall back on the population.
+  - Open. The DISC detection thresholds (3 and 5 SD) and the 2 s before and after area windows are standard choices, not from the paper; the outcome of fig4-trpm4-currents-accelerating may rest on them.
+  - Open. Only four of the 150 analysed models are deposited, so fig7a-cav22-ifc-correlation cannot be tested and fig6b, fig7b and fig8cd rest on the four catalog models standing for the subtypes.

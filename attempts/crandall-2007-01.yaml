@@ -1,0 +1,874 @@
+schema_version: 3
+id: crandall-2007-01
+datasets:
+- archive: crcns
+  id: am-2
+  version: unversioned
+  doi: 10.6080/K0NP22C8
+  relation: primary
+paper: doi:10.1152/jn.00907.2006
+date: 2026-12-22
+entry: crandall-2007
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51164875808
+outcomes:
+- claim: fig1-activity-outlasts-vocalization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The recordings stop 0.5 s before and after each song, so neither baseline of the criterion can
+    be measured. With the quietest 100 ms of each recording as baseline, lead and lag reach the end of
+    the padding in Blue-81 at 67 days, and the lead does in Black-161 as well (498 to 500 ms), so the
+    two leads cannot be ordered. The lags can on some days. The lag of Black-161 is 0 and 1.8 ms at 199
+    and 200 days, shorter than the 499.8 ms of Blue-81, but 499.8 ms at 201 days. The days of Black-161
+    disagree, so this does not decide the claim. This baseline is so low that nearly every bird, adults
+    included, reaches about the end of the padding. The mean of the silent padding is the other baseline,
+    and it is made of the activity under test, so a crossing is nearly certain. Neither set of leads and
+    lags is evidence for or against the claim. The envelope 250 to 500 ms from the song is 1.09 and 0.93
+    of its level at the song's edges in Blue-81 at 67 days (two electrodes) and 0.68 to 0.72 in Black-161,
+    which fits the paper. The other juveniles (medians 0.69 to 0.80) are not set apart from the adults
+    (0.67 to 0.87).
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig1-activity-outlasts-vocalization
+- claim: near-vocalization-rms
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The 2 s silent periods are not in the files (longest silence 1.53 s), and the files give no scale
+    in microvolts (also metadata_insufficient), so neither mean can be compared with the paper. A variant
+    on the silent padding (0.4 s or more, three youngest days of each electrode, 20 periods a day) gives
+    1137 raw counts in juveniles and 856 in adults, ratio 1.33 (paper 1.71), p = 0.0015 (0.0012 to 0.0025
+    over five seeds), and ratios of 1.35 to 1.48 for the other band and reference readings. With three
+    random days of each electrode, the criterion's other reading, the ratio is 1.41, p = 0.0006, and 1.40
+    to 1.66 over readings and seeds. Juveniles have 16 days and not 18, as Blue-15 has one. The direction
+    is the paper's if the gain was the same in all birds.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:near-vocalization-rms
+- claim: fig2c-burst-duration
+  outcome: partially_reproduced
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig2c-burst-duration
+  notes: Median over electrodes 23.5 ms in juveniles and 19.5 ms in adults, Wilcoxon rank-sum p = 0.055,
+    6 and 6 electrodes. Juveniles are higher in every variant that changes one reading. p is 0.078 with
+    all adult days, 0.055, 0.200 and 0.200 at cuts of 0.8, 0.7 and 0.6, 0.025 with low-pass order 5880,
+    0.200 with order 256, 0.016 with the wire alone, 0.037 without bursts at the edges, 0.025 with the
+    mean over bursts, and 0.749 with the second motif. The readings give reproduced or partially reproduced,
+    and the outcome is that of the primary reading. It was fixed before the full data were read, but after
+    all readings had been seen on a development subset (all files of seven birds, about a sixth of Blue-70
+    and a fifth of Blue-81), where it also gave p = 0.055. Over the 256 combinations of the grid of readings
+    the direction holds in 237 and is significant in 67. The grid leaves out low-pass order 256, with
+    which the direction holds in 18 of 32 combinations and none is significant. In the primary reading
+    the missed significance may come from missing data. Blue-15 and Blue-70 enter at 95 and 93 days, when
+    the paper says bursts have reached adult values, and have the shortest juvenile bursts. Without them
+    the medians are 26.3 and 19.5 ms, p = 0.033 (4 and 6 electrodes). The grid does not strengthen this.
+    Without the two birds the direction holds in 194 of 256 combinations, against 237 with them, and 61
+    are significant, against 67, with fewer electrodes and so less power. At 62 to 72 days p is 0.096
+    and 0.046 with two juvenile electrodes (cuts 0.853 and 0.8) and 0.286 and 0.136 with four (cuts 0.7
+    and 0.6), with longer juvenile bursts each time. The exact form of the test gives 0.065 for 0.055,
+    0.038 for 0.033 and 0.071 for 0.046. Question for the paper's authors. Which motif was canonical for
+    each bird, what correlation counted as a sharp peak, was the reference subtracted, and which recordings
+    were left out for faulty channels?
+  assumed: true
+  deviations:
+  - Assumption (O1). The canonical motifs are picks made here by eye on sonograms of each bird's oldest
+    day with song, as the paper does not identify its own (Methods, Chronic population analysis, "a canonical
+    motif was identified by a skilled observer from the oldest day available"). The rule was the repeated
+    syllable sequence without introductory notes. Blue-46, Black-161 and Blue-70 follow the sonograms
+    of Figures 2A, 2B and 3A. A second pick per bird is a variant.
+  - Assumption (O2). Matches count from a correlation of 0.853, the cut that gives the 116 motifs the
+    paper prints for Black-161 at 6 days after implant, used for every bird. Fixed cuts of 0.6, 0.7 and
+    0.8 are variants. The cut is strict in other birds (3 of 779 matches of Blue-81 on the day used),
+    and at 7 days it gives 203 matches in Black-161 against the paper's 103.
+  - Assumption (O3, O4). The low-pass has order 2940, which falls off near 50 Hz as the text says, and
+    the signal is the wire minus the reference (the data description says wires were referenced to each
+    other). Order 5880, order 256 (findvocs2.m in the ToolBox) and the wire alone are variants. The band-pass
+    order, 256, is that of findvocs2.m.
+  - Assumption (O6, O7). Bursts at the motif's edges are kept and a recording's value is the mean of motif
+    means (Figure 2 legend, "motif by motif"). The other readings are shown.
+  - Assumption. Recordings whose reference or electrode level is more than a factor of 3 from the bird's
+    median are left out, as the paper gives no rule for faulty channels. This removes 331 of the 673 matches
+    of Black-161, all at 7 days after implant, 251 of 5193 in Orange-222 and 359 of 18784 in Blue-81.
+    Two sessions labelled "female" are left out, since "All recordings were made in the absence of a female"
+    (Methods, Subjects).
+  - Three of five juveniles enter at 81 to 95 days (Blue-15 95, Blue-70 93, Blue-81 81), not the 62 to
+    72 days of Figure 2, because the earlier days are not in the files or have no match at the cut. Blue-57
+    enters at 59 days, younger than any bird in the paper. The tests without Blue-15 and Blue-70 and at
+    62 to 72 days are shown.
+  - The youngest day with a motif is used for every bird (reading a). Red-87 then has 2 motifs and each
+    Blue-81 electrode 3. Days with 10 or more motifs are a variant (p = 0.033, without Red-87).
+- claim: fig2d-burst-rate
+  outcome: partially_reproduced
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig2d-burst-rate
+  notes: Median over electrodes 24.4 Hz in adults and 22.0 Hz in juveniles, Wilcoxon rank-sum p = 0.078,
+    for bursts divided by motif duration. For the inverse of the onset interval 25.2 and 21.8 Hz, p =
+    0.025. p ranges from 0.025 to 0.873 over the readings, and the adult median is not higher with the
+    second motif (24.8 against 25.1 Hz) nor, for the onset interval, at a cut of 0.7 with all adult days.
+    Over the 192 combinations of the grid of readings the direction holds in 181 and is significant in
+    84. The grid leaves out low-pass order 256, with which the direction holds in 11 of 24 combinations
+    and none is significant. In the primary reading the missed significance may come from missing data.
+    Without Blue-15 and Blue-70, which enter at 95 and 93 days, p = 0.033. The grid does not strengthen
+    this. Without the two birds the direction holds in 179 of 192 combinations, against 181 with them,
+    and 66 are significant, against 84, with fewer electrodes and so less power. At 62 to 72 days p is
+    0.182, 0.317, 0.286 and 0.019 at cuts of 0.853, 0.8, 0.7 and 0.6, with two, two, four and four juvenile
+    electrodes. The electrodes' rates (15.4 to 26.7 Hz) are on the scale of the paper's text, not of Figure
+    2D. Question for the paper's authors. Which motif was canonical for each bird, what correlation counted
+    as a sharp peak, was the reference subtracted, and which recordings were left out for faulty channels?
+    How was burst rate computed for Figure 2D?
+  assumed: true
+  deviations:
+  - Assumption (O1). The canonical motifs are picks made here by eye on sonograms of each bird's oldest
+    day with song, as the paper does not identify its own (Methods, Chronic population analysis, "a canonical
+    motif was identified by a skilled observer from the oldest day available"). The rule was the repeated
+    syllable sequence without introductory notes. Blue-46, Black-161 and Blue-70 follow the sonograms
+    of Figures 2A, 2B and 3A. A second pick per bird is a variant.
+  - Assumption (O2). Matches count from a correlation of 0.853, the cut that gives the 116 motifs the
+    paper prints for Black-161 at 6 days after implant, used for every bird. Fixed cuts of 0.6, 0.7 and
+    0.8 are variants. The cut is strict in other birds (3 of 779 matches of Blue-81 on the day used),
+    and at 7 days it gives 203 matches in Black-161 against the paper's 103.
+  - Assumption (O3, O4). The low-pass has order 2940, which falls off near 50 Hz as the text says, and
+    the signal is the wire minus the reference (the data description says wires were referenced to each
+    other). Order 5880, order 256 (findvocs2.m in the ToolBox) and the wire alone are variants. The band-pass
+    order, 256, is that of findvocs2.m.
+  - Assumption (O5). Rate is the number of bursts divided by the motif's duration, the plain meaning of
+    a rate in Hz. The inverse of the mean onset interval is shown.
+  - Assumption. Recordings whose reference or electrode level is more than a factor of 3 from the bird's
+    median are left out, as the paper gives no rule for faulty channels. This removes 331 of the 673 matches
+    of Black-161, all at 7 days after implant, 251 of 5193 in Orange-222 and 359 of 18784 in Blue-81.
+    Two sessions labelled "female" are left out, since "All recordings were made in the absence of a female"
+    (Methods, Subjects).
+  - Three of five juveniles enter at 81 to 95 days (Blue-15 95, Blue-70 93, Blue-81 81), not the 62 to
+    72 days of Figure 2, because the earlier days are not in the files or have no match at the cut. Blue-57
+    enters at 59 days, younger than any bird in the paper. The tests without Blue-15 and Blue-70 and at
+    62 to 72 days are shown.
+  - Red-87 has 2 motifs and each Blue-81 electrode 3 on the day used. Days with 10 or more motifs are
+    a variant (p = 0.055, without Red-87).
+- claim: burst-threshold-robust
+  outcome: not_reproduced
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:burst-threshold-robust
+  notes: None of the four tests has p < 0.05 in the primary reading. With the median, duration p = 0.078
+    and rate p = 0.055; with the mean plus one SD, 0.873 and 0.423. All four differences have the paper's
+    direction. With the wire alone both median tests pass (0.037 and 0.025) and one of the other two does
+    (rate, 0.037), which would be partially reproduced. Other readings pass from none to three of the
+    four tests and none passes all. The second motif, the cut of 0.7 and all adult days pass none, nor
+    does the primary reading with the mean over bursts. The inverse of the onset interval gives one, and
+    leaving out Blue-15 and Blue-70 gives one (rate with the median, 0.033, duration 0.055), or two when
+    edge bursts are also left out or the mean is over bursts. At 62 to 72 days (cut 0.6) none passes,
+    or one without edge bursts. With the mean plus one SD duration never passes (p 0.109 to 1.000). The
+    threshold matters for duration. The group difference is 4.1 ms with the mean, 3.0 ms with the median
+    and 0.2 ms with the mean plus one SD (p = 0.055, 0.078 and 0.873). With the wire alone duration passes
+    with the mean (0.016) and fails with the mean plus one SD (0.262), and with order 5880 both tests
+    with the mean pass (0.025 and 0.037) and none of the four does. For rate the difference is 2.4, 3.0
+    and 2.0 Hz (p = 0.078, 0.055 and 0.423). With the median the tests miss 0.05 by about as much as with
+    the mean, so there the result reflects the size of the differences and not the change of threshold.
+    The Blue-70 variant of the criterion was not run, as its days before 93 are missing. Question for
+    the paper's authors. Which motif was canonical for each bird, what correlation counted as a sharp
+    peak, was the reference subtracted, and which recordings were left out for faulty channels?
+  assumed: true
+  deviations:
+  - Assumption (O1). The canonical motifs are picks made here by eye on sonograms of each bird's oldest
+    day with song, as the paper does not identify its own (Methods, Chronic population analysis, "a canonical
+    motif was identified by a skilled observer from the oldest day available"). The rule was the repeated
+    syllable sequence without introductory notes. Blue-46, Black-161 and Blue-70 follow the sonograms
+    of Figures 2A, 2B and 3A. A second pick per bird is a variant.
+  - Assumption (O2). Matches count from a correlation of 0.853, the cut that gives the 116 motifs the
+    paper prints for Black-161 at 6 days after implant, used for every bird. Fixed cuts of 0.6, 0.7 and
+    0.8 are variants. The cut is strict in other birds (3 of 779 matches of Blue-81 on the day used),
+    and at 7 days it gives 203 matches in Black-161 against the paper's 103.
+  - Assumption (O3, O4). The low-pass has order 2940, which falls off near 50 Hz as the text says, and
+    the signal is the wire minus the reference (the data description says wires were referenced to each
+    other). Order 5880, order 256 (findvocs2.m in the ToolBox) and the wire alone are variants. The band-pass
+    order, 256, is that of findvocs2.m.
+  - Assumption. Recordings whose reference or electrode level is more than a factor of 3 from the bird's
+    median are left out, as the paper gives no rule for faulty channels. This removes 331 of the 673 matches
+    of Black-161, all at 7 days after implant, 251 of 5193 in Orange-222 and 359 of 18784 in Blue-81.
+    Two sessions labelled "female" are left out, since "All recordings were made in the absence of a female"
+    (Methods, Subjects).
+  - Three of five juveniles enter at 81 to 95 days (Blue-15 95, Blue-70 93, Blue-81 81), not the 62 to
+    72 days of Figure 2, because the earlier days are not in the files or have no match at the cut. Blue-57
+    enters at 59 days, younger than any bird in the paper. The tests without Blue-15 and Blue-70 and at
+    62 to 72 days are shown.
+  - The readings of O6 and O7 are as in fig2c-burst-duration.
+  - The inverse of the onset interval (O5 b) is a variant, and the four tests use bursts divided by motif
+    duration.
+- claim: implant-day6-comparison
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Blue-70 has no recording before 25 days after implant, so the juvenile side is missing. The adult
+    side, Black-161 at 6 days, gives 22.4 ms and 22.3 Hz for 116 motifs (paper 23.1 ms and 22.2 Hz); the
+    number of motifs was set by the cut. With low-pass order 256 it gives 8.4 ms and 56.2 Hz.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:implant-day6-comparison
+- claim: implant-day7-comparison
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Blue-81 has one file at 7 days after implant, with two matches at a correlation of 0.6 and none
+    at 0.7 (paper 41 motifs). Counting the surgery day as day 1 points to 23 February, with two matches.
+    The adult side, Black-161 at 7 days, gives 22.2 ms and 17.4 Hz for the 48 motifs with working channels
+    and 22.1 ms and 22.5 Hz for session A alone, whose reference is overloaded (paper 20.7 ms and 24.1
+    Hz).
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:implant-day6-comparison
+- claim: canonical-motif-longer-in-adults
+  outcome: partially_reproduced
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:canonical-motif-longer-in-adults
+  notes: Adult motifs last 0.86, 0.75, 0.75 and 0.65 s (median 0.75) and juvenile motifs 0.59, 0.63, 0.72,
+    0.68 and 0.66 s (median 0.66). The shortest adult motif, White-293, is shorter than the longest juvenile
+    one, Blue-57. The second picks give medians of 0.73 and 0.50 s and the same outcome. The longest pick
+    of each adult is above the shortest of each juvenile (0.75 against 0.68 s), so other picks could give
+    the claim. Question for the paper's authors. Which motif was canonical for each bird, what correlation
+    counted as a sharp peak, was the reference subtracted, and which recordings were left out for faulty
+    channels?
+  assumed: true
+  deviations:
+  - Assumption (O1). The canonical motifs are picks made here by eye on sonograms of each bird's oldest
+    day with song, as the paper does not identify its own (Methods, Chronic population analysis, "a canonical
+    motif was identified by a skilled observer from the oldest day available"). The rule was the repeated
+    syllable sequence without introductory notes. Blue-46, Black-161 and Blue-70 follow the sonograms
+    of Figures 2A, 2B and 3A. A second pick per bird is a variant.
+  - The picks were made before durations were tabulated, but their start and end times were visible when
+    they were made.
+- claim: fig3d-duration-falls-with-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold 19 of the 37 days of Blue-70, all from 93 days of age, so the days before 80 that
+    the claim needs are missing. From 93 to 111 days burst duration has no trend with age (r = -0.11,
+    p = 0.668). The ANOVA over the 19 days has F = 1270.5, with day 99, when the electrode's level stepped
+    up, at 43.6 ms, and F = 40.0 without that day. A threshold for each half of day 99 gives 20.4 ms,
+    so the 43.6 ms is an artefact.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig3d-duration-falls-with-age
+- claim: fig3e-rate-rises-with-age
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold 19 of the 37 days of Blue-70, all from 93 days of age, so the days before 80 that
+    the claim needs are missing. From 93 to 111 days burst rate has no trend with age (r = 0.17, p = 0.496).
+    The rate of 7.5 Hz on day 99 is an artefact of the electrode's level step (24.0 Hz with a threshold
+    for each half of the day).
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig3d-duration-falls-with-age
+- claim: fig3de-transition-and-plateau
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold 19 of the 37 days of Blue-70, all from 93 days of age, so the days before 80 that
+    the claim needs are missing. The transition at 80 to 85 days cannot be tested. The plateau part holds
+    for both measures. The mean of the daily means from 90 days on is 21.5 ms (adult electrodes 17.8 to
+    23.7) and 23.2 Hz (22.0 to 26.7), or 20.3 ms and 24.1 Hz without day 99. Read literally, two of four
+    parts holding would make the claim partially reproduced. It is kept blocked because the transition
+    is its core and cannot be tested.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig3d-duration-falls-with-age
+- claim: fig4a-entropy-variance-falls
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold 19 of the 37 days of Blue-70, all from 93 days of age, so the days before 80 that
+    the claim needs are missing. From 93 to 111 days the entropy variance of the longest syllable rises
+    (r = 0.59, p = 0.008), between 1.73 and 2.12.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig3d-duration-falls-with-age
+- claim: fig4b-burst-duration-entropy-variance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold 19 of the 37 days of Blue-70, all from 93 days of age, so the days before 80 that
+    the claim needs are missing. From 93 to 111 days burst duration and entropy variance do not correlate
+    (r = 0.19, p = 0.445, and r = -0.01, p = 0.980 without day 99, an artefact).
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:fig3d-duration-falls-with-age
+- claim: supfig3-second-juvenile
+  outcome: not_reproduced
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:supfig3-second-juvenile
+  notes: No juvenile passes in the primary reading, at any cut or under any of the five seeds. At the
+    cut of 0.853, r = 0.525 (p = 0.098) and 0.314 (p = 0.347) at the two electrodes of Blue-81 over 11
+    days, -0.483 (p = 0.158) in Blue-57 over 10 days and -0.491 (p = 0.323) in Blue-46 over 6 days. Over
+    the five seeds r is 0.321 to 0.525, 0.216 to 0.338, -0.576 to -0.458 and -0.491. The correlations
+    depend strongly on which 50 motifs are drawn from each day. The table of the other readings makes
+    its own draw, and there electrode 1 of Blue-81 has r = 0.271 (p = 0.421) in the primary reading, outside
+    the range of the five seeds. Over 1000 draws 90% of its values lie between 0.300 and 0.512, and with
+    every motif of each day r is 0.424 (p = 0.194). The outcome does not depend on the draw. At the cut
+    of 0.853 no series passes in any of the 1000 draws, and with every motif none passes at any cut. Electrode
+    1 of Blue-81 has p < 0.05 at cuts of 0.8 (r = 0.630) and 0.7 (r = 0.733), but entropy variance rises
+    with age there, so the sign does not agree with bursts that shorten. That holds under all five seeds,
+    and the paper prints no sign, so the rule is the claims file's reading. Electrode 2 of the same bird
+    is not significant at these cuts. No series passes under the claim's seed when one other reading is
+    changed. Of the 96 combinations of readings (motif, cut, filter order, signal, measure), 4 have a
+    passing series under the claim's seed and 11 to 21 under the other four, all with the second motif
+    or a cut of 0.6. Under the claim's seed it is electrode 2 of Blue-81 with the second motif, where
+    electrode 1 has the opposite sign. The readings therefore do not all agree, and the outcome is that
+    of the primary one. Four series in three juveniles were tried (Blue-46, Blue-57 and Blue-81). The
+    paper's bird may be Blue-15, which has one day with matched motifs in the files. Question for the
+    paper's authors. Which motif was canonical for each bird, what correlation counted as a sharp peak,
+    was the reference subtracted, and which recordings were left out for faulty channels? Which bird and
+    syllable does Supplementary Fig. 3 show?
+  assumed: true
+  deviations:
+  - Assumption (O1). The canonical motifs are picks made here by eye on sonograms of each bird's oldest
+    day with song, as the paper does not identify its own (Methods, Chronic population analysis, "a canonical
+    motif was identified by a skilled observer from the oldest day available"). The rule was the repeated
+    syllable sequence without introductory notes. Blue-46, Black-161 and Blue-70 follow the sonograms
+    of Figures 2A, 2B and 3A. A second pick per bird is a variant.
+  - Assumption (O2). Matches count from a correlation of 0.853, the cut that gives the 116 motifs the
+    paper prints for Black-161 at 6 days after implant, used for every bird. Fixed cuts of 0.6, 0.7 and
+    0.8 are variants. The cut is strict in other birds (3 of 779 matches of Blue-81 on the day used),
+    and at 7 days it gives 203 matches in Black-161 against the paper's 103.
+  - Assumption (O3, O4). The low-pass has order 2940, which falls off near 50 Hz as the text says, and
+    the signal is the wire minus the reference (the data description says wires were referenced to each
+    other). Order 5880, order 256 (findvocs2.m in the ToolBox) and the wire alone are variants. The band-pass
+    order, 256, is that of findvocs2.m.
+  - Assumption (O6, O7). Bursts at the motif's edges are kept and a day's burst duration is the mean of
+    motif means (Figure 2 legend, "motif by motif"). The other readings are shown.
+  - Assumption. Recordings whose reference or electrode level is more than a factor of 3 from the bird's
+    median are left out, as the paper gives no rule for faulty channels. This removes 331 of the 673 matches
+    of Black-161, all at 7 days after implant, 251 of 5193 in Orange-222 and 359 of 18784 in Blue-81.
+    Two sessions labelled "female" are left out, since "All recordings were made in the absence of a female"
+    (Methods, Subjects).
+  - Entropy variance is a reimplementation of the Sound Analysis Pro feature (Wiener entropy in 9.27 ms
+    windows every 1 ms, two tapers, 0.4 to 8.6 kHz). In Blue-70 it is 1.73 to 2.12, near the 2.0 to 2.4
+    of Figure 4A at those ages.
+  - Assumption. The longest syllable is tracked in a window set here by hand on the sonogram of each canonical
+    motif (SYLLABLE in hvc.py), as the paper does not give the syllable of these birds. It is followed
+    by its place in the matched motif, not by clustering (Methods, Behavioral analysis). Sonograms of
+    early and late days show the same syllable in the window. At the cut of 0.853 the daily length of
+    its sound stays within 174 to 189 ms in Blue-81, and at 0.7 it ranges from 143 to 192 ms.
+  - Days with fewer than 5 motifs are left out, and days with fewer than 50 use all of them.
+- claim: supfig4-similarity-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim depends on fig3d-duration-falls-with-age, blocked for the missing days of Blue-70.
+    It would be reproduced if either Blue-70 or the second juvenile of Supplementary Fig. 3 passed, so
+    the second reading alone cannot settle it, while supfig3-second-juvenile asks only about other birds
+    and is tested. The second reading was run and does not support the claim. A substitute for the Sound
+    Analysis Pro similarity correlates with burst duration at -0.29 (p = 0.383) and -0.39 (p = 0.238)
+    at the two electrodes of Blue-81 over 11 days, with one seed of five below 0.05 at each, and Blue-57
+    and Blue-46 never pass. In Blue-70 from 93 to 111 days r is -0.12 (p = 0.616), and 0.22 (p = 0.386)
+    without day 99, an artefact. The substitute separates birds weakly (25% of sound matched within a
+    bird, 5% between birds) and is not comparable to the program's percentages. The question for the authors
+    is which bird Supplementary Fig. 4 shows.
+  notebook: reproduce_crandall_2007.ipynb
+  output: claim:supfig4-similarity-correlation
+  deviations:
+  - Song similarity is a substitute with four features compared over 50 ms, not Sound Analysis Pro.
+- claim: table1-pre-and-postmotor-neurons
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: table1-interneurons-premotor-projection-not
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: table1-spike-width-same
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: prepostmotor-neurons-auditory
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: prepostmotor-phasic-all-stimuli
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: fig6j-tutor-song-strongest
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: fig6j-conspecific-similarity-trend
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+- claim: fig6k-projection-neuron-inhibited
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The triode recordings of six juveniles, with playback, are not in the data set, which holds the
+    population recordings only (its description says no auditory stimuli were presented). The paper names
+    no other archive.
+findings:
+- kind: data_missing
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-missing-days
+  statement: Blue-70, the bird the paper follows from 72 to 111 days on 37 days, has recordings on 19
+    days, from 93 days of age. Blue-15 has matched motifs on one day only, at 95 days (its one file at
+    82 days has none), and Blue-81 has one file at 7 days after implant, with two matches at a correlation
+    of 0.6 and none at 0.7, where the paper has 41 motifs. The description says that only days without
+    song are left out.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-missing-days
+  statement: The triode single-unit recordings of the paper (16 units in six juveniles, with sound playback)
+    are not in the data set. The cell lists every bird the files hold.
+- kind: format_error
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-orange222-gap
+  statement: Orange222.zip lacks 20 MiB (20,971,520 bytes) in its middle. Sixteen recordings of 17 April
+    are lost, and those after the gap sit 20 MiB before the offsets in the zip's directory. The MD5 computed
+    from the file is the one that CRCNS publishes, so the loss came before the checksum.
+- kind: other
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-bad-sessions
+  about: data
+  statement: Five sessions have a dead or overloaded channel, which the data description does not mention.
+    Only one of them has a label that may hint at it, "sndonly" in the folder name of Blue-81 on 11 March.
+    They are Black-161 on 8 March (session A, reference SD 6786 counts against 385 for the bird; session
+    B, most recordings with an SD of 12 counts), Orange-222 on 20 April session A (5166 against 432),
+    and Blue-81 on 28 February session A (3663 against 703) and 11 March session A (22 against 703).
+- kind: other
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-level-step
+  about: data
+  statement: The level of the Blue-70 electrode steps up within 23 April (99 days), from about 900 to
+    1600 raw counts between 13 and 14 h, with the reference unchanged. A threshold taken from the day's
+    mean fits neither half, and the day's mean burst duration comes out at 43.6 ms against 19 to 22.5
+    ms on the other days.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-silence-and-scale
+  statement: The recordings are integers with no gain or scale to volts in the files or the description,
+    so amplitudes such as the paper's RMS in microvolts cannot be computed, and it is not said whether
+    the gain was the same in all birds.
+- kind: data_missing
+  severity: major
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-silence-and-scale
+  statement: The files hold songs with 0.5 s of padding. The longest silence in any is 1.53 s, so the
+    2 s silent periods near vocalizations that the paper measures are missing, as is a baseline for activity
+    before and after song.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-zip-offsets
+  statement: The four zips over 4 GB (Blue70_1, Blue70_2, Blue70_3, bu81) store member offsets that wrapped
+    at 4 GiB, with no zip64 record. Python's zipfile fails on most of their members. The offsets can be
+    restored from the order of the members.
+- kind: format_error
+  severity: minor
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-broken-mat
+  statement: Five Blue-70 MAT files cannot be opened. Their zip members are intact, and the first element
+    of each has a length of zero, so the files were broken before they were zipped.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-session-labels
+  statement: Session folders carry labels that are not explained. Two Blue-70 sessions of 27 April are
+    labelled "female", while the paper says all recordings were made in the absence of a female, and one
+    Blue-81 session is labelled "sndonly" and has no working electrode.
+- kind: other
+  severity: minor
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-toolbox
+  about: data
+  statement: The description says that the data analysis code is in the ToolBox. It holds the song finder
+    and a plotting function, without the motif extraction or the burst analysis, and the song finder calls
+    three functions that are not included (loaddatvi, binthreshi, silfromtvoc).
+- kind: other
+  severity: minor
+  notebook: reproduce_crandall_2007.ipynb
+  output: finding-missing-days
+  about: data
+  statement: The ages do not match the paper's list of earliest ages (62, 65, 66, 72 and 72 days). Blue-57
+    sings at 59 days and Blue-46 at 64 by the description's hatching dates.
+- kind: methods_unavailable
+  statement: The paper does not say which motif was canonical for each bird, or how high a peak in the
+    cross-correlation had to be. All burst results rest on both. Question for the authors. Can the canonical
+    motifs (file and times) and the peak criterion be given?
+- kind: methods_unavailable
+  statement: The paper does not say whether the reference was subtracted, how long the filters were, or
+    how recordings with faulty channels were treated. The group test here is on either side of p = 0.05
+    depending on the first two. Question for the authors. What was done in each case?
+- kind: methods_unavailable
+  statement: The birds, syllable and statistics of the second-juvenile and song-similarity correlations
+    are given only in Supplementary Figs. 3 and 4, which were not available to this attempt. Question
+    for the authors. Which birds do they show?
+- kind: paper_inconsistency
+  statement: Figure 2D plots burst rates of about 11.8 to 18.9 Hz, while the text and Figure 3E give 17
+    to 28 Hz for birds of the same groups. Rates computed here are 15.4 to 26.7 Hz, on the scale of the
+    text. Question for the authors. How was the rate of Figure 2D computed?
+verifications:
+- date: '2026-12-22'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module hvc.py and the claims file, with the paper's text. It had no attempt record. The verifier tested
+    the helper functions on synthetic inputs and listed the archive's files. Its report is transcripts/crandall-2007/verifier-1-report.md.
+  results:
+  - claim: fig1-activity-outlasts-vocalization
+    agrees: true
+    outcome: blocked
+    reason: Files hold only 0.5 s around a song. Neither baseline can decide the claim. Baseline (a) is
+      the mean of the same padding being tested, so a crossing is nearly guaranteed. Baseline (b) is the
+      minimum 100 ms running mean, so lead and lag run to about 500 ms in nearly every bird, adults included.
+      These numbers should not be read as evidence for or against the claim.
+    response: The notebook and notes now say this of both baselines and no longer argue from the leads
+      and lags.
+  - claim: near-vocalization-rms
+    agrees: true
+    outcome: blocked
+    reason: 'There are no 2 s silences (longest 1.53 s) and no uV scale. The deviating test on short silences
+      supports the direction: ratio 1.33 to 1.48, p <= 0.0025. It omits reading (b), three random days.
+      Juveniles have 16 days, not 18, because Blue-15 has one usable day.'
+    response: The silence of every recording is now measured, and reading (b) is run with five seeds (ratio
+      1.40 to 1.66). The text gives the 16 days and the reason.
+  - claim: fig2c-burst-duration
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Juvenile median is higher: 23.5 vs 19.5 ms, p = 0.055. Permitted readings split: p = 0.016
+      to 0.037 with stored wire, order 5880, no edge bursts or pooled bursts; p = 0.055 to 0.75 for the
+      primary, other cuts, days (b), order 256 or second motif. The direction holds in every reading.
+      Two juveniles are too old for the group test (Blue-70 at 93 days, Blue-15 at 95). Without them,
+      p = 0.033, so the missed significance may reflect missing data, and the conclusion must say so.
+      Both Red-87 values come from 2 motifs and both Blue-81 values from 3, because the Black-161 cut
+      is applied to every bird. The cut does not transfer even within Black-161: day 7 gives 203 matches
+      against the paper''s 103. The primary reading was fixed after all readings had been seen on a subset.
+      This is disclosed, and the choice does not favor the paper. The validity rule is reasonable, but
+      removes 331 of 673 Black-161 matches, mostly on day 7.'
+    response: Outcome unchanged. The result text and notes now say that the missed significance may come
+      from missing data. Added the tests without Blue-15 and Blue-70, at 62 to 72 days for four cuts and
+      with 10 or more motifs, exact p values, the full grid of readings (256 combinations for duration),
+      sonograms of whole songs with both picks, and aligned song and neural envelopes of the matches.
+      The grid shows that the direction fails in 19 of the 256 combinations, which the text now gives.
+  - claim: fig2d-burst-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Adult median is higher: 24.4 vs 22.0 Hz, p = 0.078; p = 0.025 with the onset-interval definition.
+      The readings disagree on significance. The direction reverses slightly with the second motif (24.8
+      adult vs 25.1 juvenile) and with onset interval at cut 0.7, days (b). Without Blue-15 and Blue-70,
+      p = 0.033. The primary reading does not name the O5 choice, which decides whether fig2d is significant.
+      Bursts per motif duration is the better-supported one.'
+    response: Outcome unchanged. The primary reading now names bursts per motif duration, and says that
+      it was not named before. The text and notes say that the missed significance may come from missing
+      data. The added tests are those of fig2c-burst-duration, with 192 combinations for rate.
+  - claim: burst-threshold-robust
+    agrees: true
+    outcome: not_reproduced
+    reason: With the primary reading and bursts per motif duration, 0 of 4 tests reach p < 0.05 (median
+      0.078, 0.055; mean+SD 0.873, 0.423). No reading shown gives a duration effect at mean+SD (p >= 0.26).
+      Some readings pass one to three tests (onset-interval rate, stored wire), so a literal "some do"
+      gives partially_reproduced there. The threshold claim was not run without Blue-15 and Blue-70.
+    response: Outcome unchanged. Added the four tests without Blue-15 and Blue-70 (1 of 4 passes, or 2
+      with O6 b or O7 b), at 62 to 72 days (none, or 1 with O6 b), with 10 or more motifs, with the second
+      motif and under O5 b, O6 b and O7 b. No reading passes all four, and duration with the mean plus
+      one SD never passes. The text says which readings would give partially reproduced.
+  - claim: implant-day6-comparison
+    agrees: true
+    outcome: blocked
+    reason: 'Blue-70 starts at implant day 25. The adult side matches: 22.4 ms and 22.3 Hz vs 23.1 and
+      22.2, both within tolerance.'
+    response: No change.
+  - claim: implant-day7-comparison
+    agrees: true
+    outcome: blocked
+    reason: Blue-81 day 7 is one file with 2 matches; the paper has 41 motifs. Adult duration is in tolerance
+      (22.2 ms). Adult rate is not (17.4 vs 24.1 Hz), on 48 usable motifs.
+    response: No change.
+  - claim: canonical-motif-longer-in-adults
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Only the adult median is longer: 0.75 vs 0.66 s for motif 1, 0.73 vs 0.50 s for motif 2.
+      Ranges overlap in both sets (shortest adult 0.65 s, longest juvenile 0.72 s). The result rests on
+      picks by eye. Could not check that the picks were fixed before durations were compared, or that
+      they are each bird''s repeated sequence.'
+    response: Outcome unchanged. Added sonograms of the whole songs with both picks marked, which show
+      the repeats. The notebook now says, as the record did, that start and end times were visible when
+      the picks were made. That order cannot be shown by an output.
+  - claim: fig3d-duration-falls-with-age
+    agrees: true
+    outcome: blocked
+    reason: 'Blue-70 is present only at 93 to 111 days, so nothing before 80 days exists. Day 99 is an
+      artifact kept in the correlations: the wire level doubles mid-day, so a day-wide threshold gives
+      43.6 ms and 7.5 Hz. The ANOVA F values are inflated too.'
+    response: Added the series without day 99 and with a threshold for each half of that day (20.4 ms,
+      24.0 Hz). F for duration falls from 1270.5 to 40.0 without it. The text calls day 99 an artefact.
+  - claim: fig3e-rate-rises-with-age
+    agrees: true
+    outcome: blocked
+    reason: As fig3d.
+    response: As fig3d. F for rate falls from 2137.0 to 56.4 without day 99.
+  - claim: fig3de-transition-and-plateau
+    agrees: true
+    outcome: blocked
+    reason: The transition is untestable. Both plateau parts are testable and hold. Read literally, "partially
+      reproduced when some of the four hold" is met by the two plateau parts. I keep blocked because the
+      transition is the core of the claim. The notebook should state this choice.
+    response: The notebook and notes now state the choice and its reason.
+  - claim: fig4a-entropy-variance-falls
+    agrees: true
+    outcome: blocked
+    reason: The period of decline is absent. Within 93 to 111 days, entropy variance rises (r = 0.59,
+      p = 0.008), which does not test the claim.
+    response: The notebook now says that the rise does not bear on the claim.
+  - claim: fig4b-burst-duration-entropy-variance
+    agrees: true
+    outcome: blocked
+    reason: 'Only plateau days exist: r = 0.19, p = 0.45. From the printed, rounded tables, dropping day
+      99 moves duration vs entropy variance from r = 0.20 to 0.00.'
+    response: Computed from the data, r is -0.01 (p = 0.980) without day 99. Notebook and notes give it.
+  - claim: supfig3-second-juvenile
+    agrees: true
+    outcome: not_reproduced
+    reason: No juvenile, electrode or cut passes both p < 0.05 and the sign rule in any of 5 seeds. Confidence
+      is low. It was not run under all open readings; only the cut and the seed vary. The bird may be
+      Blue-15, whose younger days are missing, so "not reproduced" covers only Blue-46, Blue-57 and Blue-81.
+      Blue-81 electrode 1 has r = 0.59 to 0.75, p < 0.03, in all seeds at cuts 0.8 and 0.7 and fails only
+      because entropy variance rises with age while duration does not fall. The sign rule is the claims
+      file's inference. Electrode 2 of the same bird is not significant at these cuts, so support would
+      still be weak.
+    response: Outcome unchanged. Added the test with each other reading changed alone (none passes under
+      the claim's seed) and over all 96 combinations (4 pass under the claim's seed, 11 to 21 under the
+      others, all with the second motif or a cut of 0.6). The text no longer says that no juvenile ever
+      passes, and it states the three birds covered, that Blue-15 may be the paper's bird, and the caveat
+      on the sign rule. Added sonograms of the tracked syllable on early and late days and its length
+      on every day. No question was put to a reader, as the claims file already says that the sign is
+      implied and not given.
+  - claim: supfig4-similarity-correlation
+    agrees: true
+    outcome: blocked
+    reason: Reading (a), Blue-70, lacks days 72 to 92. Reading (b) could be run and does not support the
+      claim. supfig3 and supfig4 are treated inconsistently. Blocked is defensible only because Blue-70
+      could still satisfy the criterion, and the notebook should say this. The Blue-70 negative sign is
+      one outlier, day 99. The similarity measure is a weak proxy, not comparable to Sound Analysis Pro
+      percentages.
+    response: The notebook and notes now give this reason and say that reading (b) does not support the
+      claim. Added Blue-70 without day 99 (r = 0.22, p = 0.386, against -0.12 with it). The text says
+      that the percentages cannot be compared with those of Sound Analysis Pro.
+  - claim: table1-pre-and-postmotor-neurons
+    agrees: true
+    outcome: blocked
+    reason: No single-unit recordings.
+    response: No change.
+  - claim: table1-interneurons-premotor-projection-not
+    agrees: true
+    outcome: blocked
+    reason: Same as table1-pre-and-postmotor-neurons (no single-unit recordings).
+    response: No change.
+  - claim: table1-spike-width-same
+    agrees: true
+    outcome: blocked
+    reason: Same as table1-pre-and-postmotor-neurons (no single-unit recordings). Only the paper's printed
+      means exist.
+    response: No change.
+  - claim: prepostmotor-neurons-auditory
+    agrees: true
+    outcome: blocked
+    reason: No single units and no playback.
+    response: No change.
+  - claim: prepostmotor-phasic-all-stimuli
+    agrees: true
+    outcome: blocked
+    reason: Same as prepostmotor-neurons-auditory (no single units and no playback).
+    response: No change.
+  - claim: fig6j-tutor-song-strongest
+    agrees: true
+    outcome: blocked
+    reason: Same as prepostmotor-neurons-auditory (no single units and no playback).
+    response: No change.
+  - claim: fig6j-conspecific-similarity-trend
+    agrees: true
+    outcome: blocked
+    reason: Same as prepostmotor-neurons-auditory (no single units and no playback).
+    response: No change.
+  - claim: fig6k-projection-neuron-inhibited
+    agrees: true
+    outcome: blocked
+    reason: Same as prepostmotor-neurons-auditory (no single units and no playback).
+    response: No change.
+- date: '2026-12-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module hvc.py, the claims file, the attempt record, the README and the paper's text. Its
+    report is transcripts/crandall-2007/verifier-2-report.md. It agreed with all 23 outcomes and found
+    no misreading of the paper in the claims file that changes an outcome. No finding is rated critical,
+    and it would raise none to critical, so the round has no findings to record. Points on no single claim
+    were corrected as follows. The summary, README and finding 1 said that Blue-15 and Blue-81 had no
+    song on days that have files, and now say that no motif matched, or how many did. The notebook and
+    finding 3 said that the MD5 of Orange222.zip is the published one without computing it. The notebook
+    now computes it from the file, and it is. The notebook and finding 4 said that nothing in the files
+    or the description marks the sessions with a bad channel, and now name the "sndonly" label of one
+    of the five (the report calls this finding 5). The README gives the new run time. The verifier also
+    said that three of its round-1 points had been left out of the round-1 record (the cut and the late
+    choice of the primary reading under fig2c-burst-duration, electrode 2 of Blue-81 under supfig3-second-juvenile,
+    and the 331 of 673 matches of Black-161 that the validity rule removes). They were added to the reasons
+    of that round.
+  results:
+  - claim: fig1-activity-outlasts-vocalization
+    agrees: true
+    outcome: blocked
+    reason: Agree. The notes' "so the lower bounds cannot be ordered" holds for the lead only. With baseline
+      (b), the Black-161 lag is 0 and 1.8 ms at 199 and 200 days, and 499.8 ms at 201 days. The Blue-81
+      lag is 499.8 ms. The omission does not unblock the claim, because the Black-161 days disagree and
+      the baseline is poor.
+    response: The notebook and notes now limit the statement to the leads, give the lags of each day of
+      Black-161 and say why they do not decide the claim.
+  - claim: near-vocalization-rms
+    agrees: true
+    outcome: blocked
+    reason: Agree. No 2 s silence and no µV scale (cell 15).
+    response: No change.
+  - claim: fig2c-burst-duration
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. 23.5 vs 19.5 ms, p = 0.055. The readings split on significance: 67 of 256 combinations
+      pass. "The missed significance may come from missing data" is supported for the primary reading
+      (p = 0.033 without the two birds), but the full grid does not strengthen it, and the text does not
+      say so. Without Blue-15 and Blue-70, duration keeps the paper''s direction in 194 of 256 combinations,
+      against 237 with them, and is significant in 61, against 67. Fewer electrodes also lower the power,
+      so this does not refute the sentence. The numbers should be given beside it. "All 256 combinations
+      of readings" leaves out filter order 256, which is one of the listed readings.'
+    response: The notebook, notes and README now limit the sentence to the primary reading and give these
+      counts beside it. They say that the grid leaves out order 256. That order was added as a table of
+      its own for the first motif and the wire minus the reference (direction in 18 of 32 combinations,
+      none significant). The deviation on faulty channels now gives the matches it removes.
+  - claim: fig2d-burst-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree. 24.4 vs 22.0 Hz, p = 0.078. 84 of 192 combinations pass. The missing-data explanation
+      should be given with the grid counts: without Blue-15 and Blue-70, 66 of 192 are significant, against
+      84.'
+    response: The notebook, notes and README now give these counts beside the explanation and limit it
+      to the primary reading. Order 256 was added apart (direction in 11 of 24 combinations, none significant).
+  - claim: burst-threshold-robust
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree. 0 of 4 tests pass in the primary reading. The sentence that the differences are weak
+      in these data, more than that the threshold matters, is not supported. The group difference in duration
+      is 4.1 ms at the mean, 3.0 ms at the median and 0.2 ms at the mean plus one SD (p = 0.055, 0.078,
+      0.873). With the wire alone, duration passes at the mean (0.016) and fails at the mean plus one
+      SD (0.262). With order 5880, both mean tests pass (0.025, 0.037) and none of the four threshold
+      tests does. The threshold does matter for duration, so the sentence should be dropped or limited
+      to the median. "Other readings pass one to three of the four tests" is not right, as several pass
+      none: the second motif, cut 0.7, all adult days, and the primary reading over bursts.'
+    response: Outcome unchanged. The sentence is replaced. The notebook, notes and README now say that
+      the threshold matters for duration, with these numbers, and keep the weak differences as the explanation
+      for the median only. A table of the group difference by threshold was added. The text now says that
+      other readings pass from none to three tests and names those that pass none.
+  - claim: implant-day6-comparison
+    agrees: true
+    outcome: blocked
+    reason: Agree. The juvenile sides are missing (cell 48).
+    response: No change.
+  - claim: implant-day7-comparison
+    agrees: true
+    outcome: blocked
+    reason: 'Agree. The juvenile sides are missing (cell 48). The statement that Blue-81 has "no song
+      at 7 days after implant" is not what the outputs show: one file with two matches at 0.6.'
+    response: The summary and finding 1 now give the one file and its two matches at 0.6, none at 0.7,
+      as the notes of this claim already did.
+  - claim: canonical-motif-longer-in-adults
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. Only the medians differ, for both picks (cell 36). The motif picks remain unverifiable
+      against the paper's. All five tested outcomes depend on them.
+    response: No change. The picks are recorded as an assumption on every tested outcome, with a question
+      for the paper's authors.
+  - claim: fig3d-duration-falls-with-age
+    agrees: true
+    outcome: blocked
+    reason: Agree. No Blue-70 day before 93 days (cells 4, 51).
+    response: No change.
+  - claim: fig3e-rate-rises-with-age
+    agrees: true
+    outcome: blocked
+    reason: Agree. No Blue-70 day before 93 days (cells 4, 51).
+    response: No change.
+  - claim: fig3de-transition-and-plateau
+    agrees: true
+    outcome: blocked
+    reason: Agree. The choice against the literal "some of the four hold" is now stated and reasoned.
+    response: No change.
+  - claim: fig4a-entropy-variance-falls
+    agrees: true
+    outcome: blocked
+    reason: Agree. No Blue-70 day before 93 days (cells 4, 51).
+    response: No change.
+  - claim: fig4b-burst-duration-entropy-variance
+    agrees: true
+    outcome: blocked
+    reason: Agree. No Blue-70 day before 93 days (cells 4, 51).
+    response: No change.
+  - claim: supfig3-second-juvenile
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Agree, with low confidence. It covers three birds only. The record does not list the edge-burst
+      and motif-mean choices (O6, O7), which its burst durations also use. The tracked "longest syllable"
+      is a hand-set window, and the record does not say that it was picked by hand. "Their primary row
+      differs a little from the first table" is not supported: for Blue-81 electrode 1, r is 0.525 (p
+      = 0.098) in one table and 0.271 (p = 0.421) in the other, outside the 0.321 to 0.525 seed range
+      that the record quotes. The correlations depend strongly on the random draw. The outcome stands.'
+    response: Outcome unchanged. The deviations now list O6 and O7 and the window set by hand, as assumptions.
+      The notebook and notes give both values of r and say that the correlations depend strongly on the
+      draw. Added r with every motif of each day (0.424, p = 0.194, for that electrode) and over 1000
+      draws (90% of values from 0.300 to 0.512). At the cut of 0.853 no series passes in any draw.
+  - claim: supfig4-similarity-correlation
+    agrees: true
+    outcome: blocked
+    reason: Agree. Blue-70 could still satisfy the criterion, and this is now stated.
+    response: No change.
+  - claim: table1-pre-and-postmotor-neurons
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: table1-interneurons-premotor-projection-not
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: table1-spike-width-same
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: prepostmotor-neurons-auditory
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: prepostmotor-phasic-all-stimuli
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: fig6j-tutor-song-strongest
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: fig6j-conspecific-similarity-trend
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.
+  - claim: fig6k-projection-neuron-inhibited
+    agrees: true
+    outcome: blocked
+    reason: Agree. The recordings are not deposited.
+    response: No change.

@@ -1,0 +1,500 @@
+# Claims for Neto, Lopes, Frazao, Nogueira, Lacerda, Baiao, Aarts, Andrei, Musa, Fortunato,
+# Barquinha & Kampff (2016), "Validating silicon polytrodes with paired juxtacellular recordings:
+# method and dataset", J Neurophysiol 116:892-903, doi:10.1152/jn.00103.2016, on CRCNS data set
+# spe-2 (doi:10.6080/K0CC0XW0).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read. The version of record, open access in PubMed Central (PMC5002440), full text from
+# Europe PMC's JATS XML: Introduction, Materials and Methods, Results, Discussion and the legends
+# of Figures 1 to 6. Supplemental Table 1 (Table_1.xlsx, one row per paired-recording with
+# distance, distance error, P2P amplitude, AP from bregma, depth, ADC channel and gain, juxta
+# threshold, juxta spike count and the extracellular and pipette coordinates) was read from the
+# PMC open-data file. The four supplemental movies (alignment, test pulse, two JTA movies) were
+# not read; claim test-pulse-nearest rests on Movie S2 and quotes the Results. No PDF was
+# supplied, so the figures were not opened; every number used below is printed in the text, a
+# legend or Table 1. Fig. 5C's electrode identities (needed for claim fig5c-propagation-velocity)
+# are only in the figure and could not be read.
+#
+# Code read. The paper links "analysis code" at www.kampff-lab.org/validating-electrodes, which
+# now returns 404. The data set's description links the authors' code in
+# github.com/georgedimitriadis/themeaningofbrain, folder
+# ExperimentSpecificCode/_2015_Paired_Recordings_JN/Joana_Neto, read at commit f138cf5
+# (f138cf500a3ca6c8d76613c942787d9f073d67a7; the folder last changed in 8eadc4f), together with
+# find_peaks in BrainDataAnalysis/timelocked_analysis_functions.py. It holds scripts, not a
+# pipeline: paired_32ch.py and paired_128ch.py (juxtacellular spike detection, cutting and
+# filtering extracellular snippets around each juxtacellular spike), pairedheatmapps.py (JTA
+# peak-to-peak per channel and the footprint maps), paireddistances.py (the pipette to electrode
+# distances from manipulator coordinates), pairedcrosscorrelation.py (PETHs of SpikeDetekt events
+# against juxtacellular spikes), pairedaverages.py and pairedmovies.py (plots), testrandom.py
+# (scratch). The SpikeDetekt runs themselves (klusta parameter and probe files) are not in it.
+#
+# Data the paper used. Long-Evans rats (400 to 700 g, both sexes), ketamine and medetomidine
+# anaesthesia, cortex (motor, sensory or parietal; craniotomies 2.5 mm lateral, +4 to -4 mm AP);
+# spontaneous activity. A juxtacellular (loose-patch) glass pipette and a silicon polytrode,
+# either a 32-channel NeuroNexus A1x32-Poly3-5mm-25s-177 (first experiments, 2013 to 2014) or a
+# 128-channel NeuroSeeker probe (2015). Extracellular signals 0.1 to 7,500 Hz and juxtacellular
+# signals 300 to 8,000 Hz, both sampled at 30 kHz, 16 bit, Open Ephys board (juxta on an ADC
+# input). Eleven animals; 23 neurons within 200 um of the probe in 35 recording configurations
+# (several configurations of the same neuron after moving a probe), plus 3 pairs beyond 200 um.
+# Pairs are named by date and pair number (2014_11_25_Pair3.0; the digit after the point is the
+# configuration of one neuron). Per pair the measured variables are the extracellular voltage on
+# every channel, the juxtacellular voltage, and the manipulator coordinates of probe and pipette.
+# The data set's description says it holds, per pair, the two binary recordings, a ReadMe with
+# gains, ADC channel, coordinates and distance, a probe map, a summary page, and a spreadsheet
+# (DataSummary.xlsx) matching the paper's Table 1. It describes 22 neurons; the paper says 23.
+# The calibration measurements of the manipulators (claims calib-*) and the test pulse movie are
+# not among the files it lists.
+#
+# Method shared by the claims on recordings, from the Methods, legends and code.
+# (M1) Juxtacellular spikes. Results: "peaks of well-isolated threshold crossings", thresholds per
+# pair in Table 1. Code (find_peaks): ADC trace minus its mean, scaled by 10 V / (65536 x gain);
+# local maxima above the threshold (local minima below it when the threshold is negative); peaks
+# closer than 30 samples (1 ms) merged, the largest kept. Gain is Table 1's ADC gain; the
+# 128-channel script sets amp_gain = 50 where Table 1 gives 100 for the 2015 pairs, so Table 1
+# is used and the code's value is a variant.
+# (M2) Extracellular filter. Methods: third-order Butterworth band-pass 100 to 14,250 Hz,
+# forward-backward; 100 to 5,000 Hz for some recordings with high-frequency noise. Code: 14,250
+# Hz in paired_32ch.py, 5,000 Hz in paired_128ch.py, applied with filtfilt to each snippet with
+# 128 samples of padding on each side. The paper does not list which recordings used 5,000 Hz;
+# the code reads as 5,000 Hz for the 128-channel pairs and 14,250 Hz for the 32-channel pairs,
+# and each 128-channel pair is also run at 14,250 Hz as a variant.
+# (M3) JTA. Mean over all juxtacellular spikes of the filtered extracellular snippet, 128 samples
+# (4.3 ms) centred on the juxtacellular peak (code; Results say 4 ms). Voltage scaled by 0.195
+# uV per bit (code; the data set's ReadMe gives the step size per pair and is used).
+# (M4) P2P amplitude. Per channel, maximum minus minimum of the JTA within +/-1 ms of the
+# juxtacellular peak (Fig. 3 legend; code window 60 samples); a pair's P2P is the maximum over
+# channels (Fig. 3 legend, Table 1).
+# (M5) Distance. Euclidean distance from pipette tip to the closest electrode (Results, Setup
+# Design, paragraph 2; Table 1), uncertainty +/-10.5 um (Fig. 3 legend).
+#
+# Discrepancies in the paper. The Results count 35 configurations from 23 neurons and also 3
+# pairs beyond 200 um; Table 1 has 35 rows in all, 32 within 200 um and 3 beyond (claim
+# sample-counts names both readings). The Discussion says Fig. 6 holds twenty pairs. Table 1
+# lists 2015_09_09_Pair6.0 at 150.2 um with a P2P of 23.5 uV, against the Results' statement that
+# no neuron at 150 um or more showed a spike (claim beyond-150-no-spike). Table 1 gives a depth of
+# 4853.2 um for 2015_09_03_Pair6.0, against 1043.2 um for 6.1 of the same neuron and the
+# Discussion's 800 to 1,800 um (claim fig6-depth-range). The Fig. 4 legend gives the wide band as
+# "0.1-7,500 kHz" (Hz in the Methods). The data set's description gives the juxta band as 300 to
+# 7,500 Hz (8,000 Hz in the Methods).
+schema_version: 2
+paper: doi:10.1152/jn.00103.2016
+claims:
+- id: calib-zeroing-repeatability
+  statement: Visually zeroing a probe tip to the centre of the alignment microscope image is
+    repeatable to 0.5 +/- 0.5 um in XY and 2.6 +/- 1.7 um in Z (n = 11).
+  source: Materials and Methods, Alignment microscope, paragraph 1
+  quote: The optical alignment procedure had 0.5 ± 0.5 μm repeatability in XY and 2.6 ± 1.7 μm in Z
+  expected:
+  - quantity: zeroing repeatability in XY, mean
+    value: 0.5
+    tolerance: 0.5
+    unit: um
+  - quantity: zeroing repeatability in Z, mean
+    value: 2.6
+    tolerance: 1.7
+    unit: um
+  criterion: Tolerances are the stated spread (SD), as the protocol asks. The measurement is
+    eleven repeated zeroings of the pipette, with the manipulator coordinates recorded (Methods);
+    the repeatability is the deviation of each zeroing from the mean position, per axis group
+    (XY as the planar distance, Z as the absolute deviation), reported as mean +/- SD. The
+    Methods do not say whether the deviation is from the mean or from the first zeroing; both
+    are readings, and the claim holds under either. The data set's description does not list
+    these measurements; whether they are there is the author's to find.
+- id: calib-misalignment
+  statement: After mechanical alignment the two manipulators disagree by 75.6 +/- 36.2 um over a
+    5 mm cube (n = 15 positions); an affine software correction reduces this to 10.5 +/- 5.2 um.
+  source: Materials and Methods, Estimating misalignment and Software correction
+  quote: Following mechanical alignment, the average distance error recorded in this volume was 75.6
+    ± 36.2 μm ( n = 15) ... The distance error estimated after the software alignment was reduced
+    to 10.5 ± 5.2 μm ( n = 15)
+  expected:
+  - quantity: distance error after mechanical alignment, mean
+    value: 75.6
+    tolerance: 36.2
+    unit: um
+  - quantity: distance error after software correction, mean
+    value: 10.5
+    tolerance: 5.2
+    unit: um
+  criterion: Tolerances are the stated SDs. The error at each of the 15 positions is the
+    Euclidean norm of the X, Y, Z re-positioning needed to centre the probe (Methods). The
+    software correction is the affine map from IVM to PS coordinates fitted to the same 15
+    pairs (Methods, X PATCH = A X IVM); the Methods do not say whether the corrected error was
+    measured on the fitting positions or on new ones, or how A was fitted. Readings are (a)
+    least-squares affine fit, error on the fitting positions; (b) the same fit, leave-one-out
+    error. The calibration measurements are not among the files the data set's description
+    lists.
+- id: calib-3mm-target-error
+  statement: Moving both probes from the calibration point to 3 mm below it, the distance between
+    them is 10.5 um after the software calibration and 31.6 um before it.
+  source: Results, Setup Design, paragraph 4
+  quote: the distance error observed was 10.5 μm after the software calibration (and 31.6 μm before
+    software calibration)
+  expected:
+  - quantity: distance error at (0, 0, -3 mm) after software calibration
+    value: 10.5
+    tolerance: 1.05
+    unit: um
+  - quantity: distance error at (0, 0, -3 mm) before software calibration
+    value: 31.6
+    tolerance: 3.16
+    unit: um
+- id: test-pulse-nearest
+  statement: With the pipette within 30 um of the probe, the juxtacellular amplifier's 25 mV test
+    pulse is detected on the extracellular array, largest on the electrode the setup targeted,
+    the nearest one.
+  source: Results, Setup Design, paragraph 4 (Supplemental Movie S2)
+  quote: advancing the pipette very close to the extracellular probe surface (<30 μm) allowed direct
+    detection of the 25-mV test pulse ... The peak of this test pulse was largest on the targeted,
+    and thus nearest, electrode site
+  criterion: Shown in a movie; the paper gives no measure. In a recording that contains the test
+    pulses (25 mV steps at 20 Hz, Methods), the pulse-triggered average on each channel; the
+    claim holds when the channel with the largest pulse amplitude is the closest electrode by
+    the recorded coordinates (M5). The paired recordings were made after a stable juxtacellular
+    contact was reached (Methods), so they may not contain test pulses; the data set's
+    description lists no test pulse recording.
+- id: sample-counts
+  statement: Twenty-three neurons were recorded within 200 um of the closest extracellular
+    electrode, in 11 animals, giving 35 recording configurations; 3 further pairs beyond 200 um
+    are in the dataset. Every pipette insertion gave at least one pair; up to 4 insertions per
+    animal and up to 6 neurons per track.
+  source: Results, Paired Juxtacellular-Extracellular Recording, paragraph 1; Results, Distance
+    Dependence of Extracellular Signal Amplitude, paragraph 1; Supplemental Table 1
+  quote: Twenty-three neurons were recorded with a distance <200 μm between the juxtacellular
+    pipette tip and the closest extracellular electrode ... for each insertion of the pipette at
+    least one paired-recording was obtained. Eleven animals were used to record all the pairs in
+    this study ... it was possible to insert the juxtacellular pipette several times at different
+    locations (max 4) and to record many neurons (max 6) along a single track
+  expected:
+  - quantity: neurons within 200 um
+    value: 23
+    tolerance: 2.3
+  - quantity: recording configurations
+    value: 35
+    tolerance: 3.5
+  - quantity: pairs beyond 200 um
+    value: 3
+    tolerance: 0.3
+  - quantity: animals
+    value: 11
+    tolerance: 1.1
+  criterion: Counted from the data set's paired-recordings. A neuron is a date and pair number;
+    the digit after the point numbers its configurations (the data set's description, Results).
+    Distances are those of the recordings (M5). The 35 configurations can be read as (a) 35
+    within 200 um plus the 3 beyond, or (b) 35 in all, as Table 1 lists them (32 within 200 um
+    and 3 beyond); the claim holds under either. Animals are counted by recording date where no
+    animal identifier is given (Table 1 has 14 dates, 12 with a pair within 200 um), and the
+    count is reported both ways. Insertions and
+    tracks are not identified in Table 1; the per-insertion and per-track statements are
+    reported as not testable unless the data set identifies them.
+- id: fig2-example-pair
+  statement: In the example pair 2014_10_17_Pair1.0, the neuron 51 um from the probe fires about 1
+    Hz with a juxtacellular spike of about 4 mV peak-to-peak and positive-before-negative shape
+    (442 spikes); its JTA is largest on channel 18, while the closest electrode is channel 9.
+  source: Figure 2B, 2C and 2H; Results, Paired Juxtacellular-Extracellular Recording, paragraph 2
+  quote: Figure 2 B illustrates the large juxtacellular (peak-to-peak ∼4 mV) signal recorded from a
+    neuron encountered at a distance of 51.0 ± 10.5 μm between the micropipette tip and the closest
+    extracellular electrode. The positive-before-negative biphasic waveform shape
+  expected:
+  - quantity: distance to closest electrode
+    value: 51.0
+    tolerance: 10.5
+    unit: um
+  - quantity: juxtacellular spike peak-to-peak
+    value: 4
+    tolerance: 0.4
+    unit: mV
+  - quantity: juxtacellular spikes
+    value: 442
+    tolerance: 44.2
+  - quantity: firing rate
+    value: 1
+    tolerance: 0.1
+    unit: Hz
+  criterion: Spikes by M1 with Table 1's threshold for the pair (1 mV, gain 100). Firing rate is
+    the spike count over the recording's duration. Juxtacellular peak-to-peak can be read as (a)
+    that of the average waveform within +/-1 ms of the peak (Fig. 2C) or (b) the median over
+    spikes of each spike's peak-to-peak (Fig. 2B shows single spikes); no filter beyond the
+    acquisition band is stated for it. Shape holds when the average waveform's positive peak
+    precedes its negative trough. JTA by M2 (14,250 Hz) and M3; the largest channel by M4 is
+    to be 18 and the closest by M5 is to be 9, in the channel numbers of the probe map (Fig. 2D,
+    the data set's MapElectrodes). Reproduced when all values are within tolerance and both
+    channels match; partially reproduced when the channels match and some values do not.
+- id: negative-first-juxta-pairs
+  statement: In two pairs (2015_09_04_Pair5.0 and 2015_09_03_Pair9.0) the pipette recorded a
+    negative-before-positive extracellular-like spike of lower peak-to-peak amplitude, likely from
+    incomplete contact with the membrane; the others are positive-before-negative.
+  source: Results, Paired Juxtacellular-Extracellular Recording, paragraph 2
+  quote: for two paired-recordings in the dataset, the pipette recording exhibited the waveform of
+    well isolated extracellular spike (negative-before-positive), likely due to incomplete contact
+    between the membrane and pipette presenting lower peak-to-peak amplitudes
+  criterion: Juxtacellular spikes by M1 with Table 1's thresholds (negative for these two pairs,
+    -1 and -0.2 mV); the average waveform within +/-1 ms of the detected peak. Reproduced when
+    for both named pairs the trough precedes the positive peak and for every other pair the
+    positive peak precedes the trough, and when both named pairs have a lower average
+    peak-to-peak than the median of the other pairs (the paper does not say lower than what;
+    the median of the others is a choice made here). Partially reproduced when the shapes hold
+    and the amplitude comparison does not.
+- id: table1-p2p-amplitudes
+  statement: The maximum JTA peak-to-peak amplitude over channels of each paired-recording is the
+    value Table 1 lists for it (from 2.3 to 420.9 uV).
+  source: Supplemental Table 1, column P2P amplitude; Figure 3
+  inferred: Values only in Supplemental Table 1 (and plotted in Fig. 3); no sentence lists them.
+  criterion: For each of the 35 rows of Table 1, P2P by M1 to M4 within 10% of the listed value
+    or within 1 uV, whichever is larger (the paper reads values below 5 uV as possible
+    cross-talk, Fig. 3 legend). Reproduced when at least 32 of the 35 match, partially
+    reproduced when at least 18 do, not reproduced otherwise (thresholds set here, the paper
+    gives none). Filter readings per M2; a pair counts as matching under either filter
+    reading.
+- id: table1-distances
+  statement: Each pair's distance in Table 1 is the Euclidean distance between the pipette tip and
+    the closest electrode, computed from the recorded probe and pipette coordinates.
+  source: Results, Setup Design, paragraph 2; Supplemental Table 1, columns Distance and X, Y,
+    ZExtra and X, Y, ZJuxta
+  quote: the distance reported in the subsequent data is always the Euclidean distance between the
+    tip of the pipette and the closest extracellular electrode
+  criterion: As in paireddistances.py (eval_dist). Site positions from the probe map; the probe's
+    in-plane axis tilted 48.2 degrees (Methods, IVM angle; the code rotates the shank axis into
+    X and Z by cos and sin of 48.2 degrees); Z of both coordinate sets negated; site position
+    minus the reference site's offset, minus the probe coordinates, plus the pipette
+    coordinates; the minimum norm over sites. The reference site that the extracellular
+    coordinates refer to is not in the paper; the code uses the probe tip (offset -310, 37.5
+    um) for the 128-channel probe and site 17 of a site file not in the repository for the
+    32-channel probe; the data set's ReadMe states the location per pair and is used where it
+    does. Reproduced when at least 32 of 35 rows are within 10.5 um (the paper's position
+    uncertainty, Fig. 3 legend) of Table 1, partially reproduced when at least 18 are.
+- id: table1-juxta-spike-counts
+  statement: With the thresholds Table 1 lists, the juxtacellular spike counts per pair are those
+    Table 1 gives (16 to 8117).
+  source: Supplemental Table 1, columns Juxta threshold and Juxta spikes; Results, Detection of the
+    Juxtacellular Spikes on the Extracellular Probe, paragraph 1
+  inferred: Counts only in Supplemental Table 1; the Results say only that spike times are peaks of
+    threshold crossings with per-pair thresholds in the table.
+  criterion: Spikes by M1, with Table 1's threshold, ADC channel and gain for each pair. A row
+    matches when its count is within 10% of Table 1. Reproduced when at least 32 of 35 match,
+    partially when at least 18 do. The code's amp_gain of 50 for the 128-channel pairs is run as
+    a variant.
+- id: fig3-distance-major-factor
+  statement: Across all paired-recordings, the distance between neuron and electrodes is the major
+    factor determining the peak-to-peak extracellular amplitude, which falls with distance.
+  source: Figure 3; Results, Distance Dependence of Extracellular Signal Amplitude, paragraph 1
+  quote: Across all of our paired-recordings, the distance between a neuron and the extracellular
+    electrodes was the major factor determining the peak-to-peak extracellular signal amplitude
+  depends_on:
+  - table1-p2p-amplitudes
+  criterion: The paper reports no test. P2P by M4 against distance by M5 over the configurations,
+    under two readings of the set (all 35 rows of Table 1, or the 32 within 200 um). Readings
+    of "major factor" are (a) a negative Spearman rank correlation between distance and P2P
+    with p < 0.05; (b) (a), and distance correlates more strongly with P2P (absolute Spearman
+    rho) than the other per-pair variables Table 1 records (depth, AP from bregma). Reproduced
+    when (a) holds under both sets; (b) is reported. Configurations of one neuron are not
+    independent; a variant with one value per neuron (its closest configuration) is shown.
+- id: large-spikes-within-50um
+  statement: Large peak-to-peak amplitudes are seen only for neurons less than 50 um from the
+    nearest electrode; the farthest large spike is at 48 um.
+  source: Results, Distance Dependence of Extracellular Signal Amplitude, paragraph 2; Discussion,
+    Are We Missing Neurons with Extracellular Recording?, paragraph 2
+  quote: Large peak-to-peak amplitudes were only observed for neurons <50 μm from the nearest
+    electrode ... the maximum distance at which we observed a large peak-to-peak amplitude spike was
+    only 48 μm
+  expected:
+  - quantity: farthest distance with a large P2P
+    value: 48
+    tolerance: 4.8
+    unit: um
+  depends_on:
+  - table1-p2p-amplitudes
+  criterion: The paper does not define large. Readings are (a) P2P above 50 uV, the level the same
+    Discussion paragraph uses for an extracellularly recorded neuron (">50 μV"); (b) P2P above
+    38 uV, the top of the range the Results give for 50 to 150 um. P2P by M4, distance by M5.
+    Reproduced when, under one reading, every configuration with a large P2P is under 50 um
+    and the farthest of them is within tolerance of 48 um.
+- id: amplitude-range-50-150um
+  statement: For neurons 50 to 150 um from the probe, the extracellular peak-to-peak amplitude
+    ranges from 38 down to 5 uV.
+  source: Results, Distance Dependence of Extracellular Signal Amplitude, paragraph 2; Figure 3
+  quote: For neurons encountered within 50 to 150 μm of the probe surface, the magnitude of the
+    neuron's extracellular signal ranged from 38 to 5 μV
+  expected:
+  - quantity: largest P2P at 50 to 150 um
+    value: 38
+    tolerance: 3.8
+    unit: uV
+  - quantity: smallest P2P at 50 to 150 um
+    value: 5
+    tolerance: 0.5
+    unit: uV
+  depends_on:
+  - table1-p2p-amplitudes
+  criterion: Configurations with distance (M5) from 50 up to, not including, 150 um; P2P by M4.
+    Reproduced when both extremes are within tolerance, so that every value lies in 4.5 to 41.8
+    uV.
+- id: beyond-150-no-spike
+  statement: No neuron at 150 um or more from the probe showed a canonical spike waveform, even
+    after averaging; at most a small artifact under 5 uV at 0 ms, similar on all channels,
+    likely cross-talk between the recording electronics.
+  source: Results, Distance Dependence of Extracellular Signal Amplitude, paragraph 2; Figure 3
+    legend
+  quote: All neurons encountered with a distance ≥150 μm did not show a canonical spike waveform,
+    even after averaging, and we occasionally detected a small artifact (<5 μV at 0 ms) that was
+    similar for all channels
+  depends_on:
+  - table1-p2p-amplitudes
+  criterion: Configurations at 150 um or more (M5); JTA by M3. The paper gives no measure of a
+    canonical waveform. Readings are (a) the pair's P2P (M4) is under 5 uV, the cross-talk band
+    of Fig. 3; (b) the signal is common to all channels, that is the P2P of the JTA on the
+    largest channel after subtracting the mean JTA over channels is under 5 uV. Reproduced when
+    every such configuration meets one reading; partially reproduced when all but those within
+    the 10.5 um position uncertainty of 150 um do (thresholds set here). Table 1 lists
+    2015_09_09_Pair6.0 at 150.2 um with 23.5 uV, inside that band; it also lists
+    2014_11_13_Pair3.0 (171.9 um, 6.6 uV) and 2014_02_14_Pair1.0 (509.4 um, 6.5 uV) above 5 uV,
+    outside the band, so these two meet the claim only under reading (b).
+- id: fig4d-easy-detection
+  statement: For 2014_11_25_Pair3.0, the SpikeDetekt events on channel 18 in the 0 ms bin of the
+    PETH around juxtacellular spikes number 386 against 348 juxtacellular spikes, so all the
+    juxtacellular spikes appear to be detected, along with coincident background events.
+  source: Figure 4D; Results, Detection of the Juxtacellular Spikes on the Extracellular Probe,
+    paragraph 2
+  quote: The count value in the PETH 0-ms bin for the recorded pair in Fig. 4 D ( 2014_11_25_Pair3.0,
+    channel 18 ) suggests that all of the juxtacellular spikes were found but that this bin also
+    includes detections of coincident spiking events occurring in the background neural activity
+    (386 detected, 348 actual)
+  expected:
+  - quantity: events in the 0 ms bin, channel 18
+    value: 386
+    tolerance: 38.6
+  - quantity: juxtacellular spikes
+    value: 348
+    tolerance: 34.8
+  criterion: Extracellular events by SpikeDetekt (Rossant et al. 2016) with the Results'
+    parameters, third-order Butterworth band-pass 500 to 14,250 Hz forward-backward, strong and
+    weak thresholds 4.5 and 2 SD. An event counts on a channel when its mask there is above 0
+    (pairedcrosscorrelation.py, times_spikes_ch). PETH of event times minus juxtacellular spike
+    times (M1); the 0 ms bin is +/-0.5 ms (Fig. 4 legend; the code's 101 bins over +/-50 ms are
+    0.99 ms wide). Channel numbers of the probe map. Open, and could change the counts, are the
+    SpikeDetekt version and its remaining parameters (probe adjacency graph, extraction window,
+    chunking, how SD is estimated), none of which the paper or the repository gives. Readings
+    are the klusta defaults with an adjacency graph of (a) the nearest neighbouring sites of the
+    probe map within one pitch, including diagonals, or (b) its Delaunay triangulation.
+    Reproduced when, under one reading, channel 18 has the largest 0 ms count and both values
+    are within tolerance with the 0 ms count at least the spike count; partially reproduced when
+    the channel and the ordering hold and the counts do not.
+- id: fig4e-hard-detection
+  statement: For 2014_03_26_Pair2.0, only 23% of the juxtacellular spikes are detected on channel 9
+    (35 of 150).
+  source: Figure 4E; Results, Detection of the Juxtacellular Spikes on the Extracellular Probe,
+    paragraph 2
+  quote: the PETH 0-ms bin for the pair in Fig. 4 E ( 2014_03_26_Pair2.0, channel 9 ) indicates that
+    only 23% of the total number of juxtacellular spikes were detected (35 detected, 150 actual)
+  expected:
+  - quantity: events in the 0 ms bin, channel 9
+    value: 35
+    tolerance: 3.5
+  - quantity: juxtacellular spikes
+    value: 150
+    tolerance: 15
+  - quantity: fraction detected
+    value: 0.23
+    tolerance: 0.023
+  depends_on:
+  - fig4d-easy-detection
+  criterion: Method and readings as in fig4d-easy-detection. Reproduced when, under one reading,
+    channel 9 has the largest 0 ms count and the three values are within tolerance; partially
+    reproduced when the fraction detected is below one half (a threshold set here) and the values
+    are not all within tolerance.
+- id: fig5c-propagation-velocity
+  statement: In 2014_11_25_Pair1.1 the delay between negative JTA peaks on separated sites gives a
+    propagation velocity of about 0.55 m/s, in line with back-propagation in cortical pyramidal
+    cells.
+  source: Figure 5B and 5C; Results, Spatiotemporal Structure of Extracellular Signatures,
+    paragraph 1
+  quote: The propagation velocity, estimated from the distance of the recording sites and the delay
+    between the negative peaks (blue and red traces in Fig. 5 C ) was ∼0.55 m/s
+  expected:
+  - quantity: propagation velocity
+    value: 0.55
+    tolerance: 0.055
+    unit: m/s
+  criterion: JTA by M2 (14,250 Hz) and M3; velocity is the distance between two sites on the probe
+    map over the delay between their JTA negative peaks. The two sites are the blue and red
+    traces of Fig. 5C, which the text does not name and the figure could not be read here. The
+    blue trace is the first negative peak (Results). Readings are (a) the site with the
+    earliest negative peak and the site with the latest negative peak, among sites whose P2P
+    (M4) is above 5 uV; (b) the site with the largest negative peak and the site farthest from
+    it along the shank with a P2P above 5 uV. Reproduced when one reading gives a velocity
+    within tolerance.
+- id: fig5e-localized-signature
+  statement: In the 128-channel pair 2015_09_04_Pair5.0 the extracellular signature is confined to
+    a small group of electrodes and varies greatly between neighbouring sites.
+  source: Figure 5D to 5F; Results, Spatiotemporal Structure of Extracellular Signatures,
+    paragraph 1
+  quote: Another example of complex structure in the extracellular signature is seen in Fig. 5 E ,
+    in this case the primary signal is localized to a small region of electrodes and varies greatly
+    between neighboring sites
+  criterion: JTA by M2 and M3 with the pair's negative threshold (M1). The paper gives no measure.
+    Readings are (a) at most 10% of the 128 channels have a P2P (M4) above half the largest;
+    (b) among sites adjacent on the probe map (one pitch, 22.5 um), some pair within that group
+    differs in P2P by a factor of 2 or more. Reproduced when both readings hold; partially
+    reproduced when one does. The thresholds are set here. The Results give the spacing of
+    neighbouring sites as 2.5 um; the Methods give the 128-channel pitch as 22.5 um, which is
+    used, and the 2.5 um is likely a typing error.
+- id: fig6-depth-range
+  statement: The dataset holds pairs recorded with both 32- and 128-channel probes at a range of
+    distances and at depths of 800 to 1,800 um from the pial surface.
+  source: Discussion, Dataset for Cross-Validating Polytrodes and Spike Detection/Sorting
+    Algorithms, paragraph 1; Figure 6
+  quote: It includes twenty juxta-extracellular pairs recorded with both 32- and 128-channel
+    polytrodes, at a range of interprobe distances and depths in cortex (800 to 1,800 μm from the
+    pial surface)
+  expected:
+  - quantity: shallowest depth
+    value: 800
+    tolerance: 80
+    unit: um
+  - quantity: deepest depth
+    value: 1800
+    tolerance: 180
+    unit: um
+  criterion: The paper gives depth only as distance from the pial surface (Discussion) and lists
+    it per pair in Table 1, without saying how it was computed; Table 1's depth column (the data
+    set's DataSummary) is the measure. Reproduced when every depth lies within 720
+    to 1,980 um and both probe types are present; the set can be read as (a) all 35 rows, (b)
+    the 32 within 200 um. Partially reproduced when all but one do (Table 1's 4853.2 um for
+    2015_09_03_Pair6.0 is out of range and is likely a typing error; 6.1 of the same neuron is
+    at 1043.2 um).
+- id: sensitive-neurons-per-site
+  statement: With a 50 um sensitivity radius and cortical densities of 40,000 to 60,000 neurons
+    per mm3, each electrode site would be sensitive to about 10 to 15 neurons.
+  source: Discussion, Are We Missing Neurons with Extracellular Recording?, paragraph 3
+  quote: Based on cellular density estimates for cortex (40,000 to 60,000 neurons/mm 3 ; DeFelipe et
+    al. 2003 ), and the half-spherical volume in front of a polytrode electrode, then we would
+    expect each site to be sensitive to ∼10–15 neurons
+  data: elsewhere
+  where: DeFelipe et al. 2003 (published density estimates; no archive), a calculation with no
+    recorded data
+  expected:
+  - quantity: neurons per site, low
+    value: 10
+    tolerance: 1
+  - quantity: neurons per site, high
+    value: 15
+    tolerance: 1.5
+  criterion: Half-sphere volume of radius 50 um (Discussion) times each density. Reproduced when
+    both products are within tolerance.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - sample-counts. Tolerance on the 3 pairs beyond 200 um was 0 with no reason; set to 0.3 (10%, the protocol's default), which for a count is still exact, and removed the unexplained sentence.
+  - large-spikes-within-50um. The expected 48 um comes from the Discussion, which the quote lacked; added the Discussion sentence to the quote.
+  - beyond-150-no-spike. The parenthetical implied the partial rule (within 10.5 um of 150 um) covers 2014_11_13_Pair3.0 and 2014_02_14_Pair1.0, which lie at 171.9 and 509.4 um; restated that only 2015_09_09_Pair6.0 falls in the band and the other two pass only under reading (b), and marked the thresholds as set here.
+  - fig5c-propagation-velocity. expected was a mapping, unlike every other claim; made it a one-item list.
+  - fig5e-localized-signature. Named the Results' 2.5 um site spacing as at odds with the Methods' 22.5 um pitch, which the criterion uses.
+  - fig6-depth-range. The depth definition (Zjuxta minus Zjuxta at insertion) was taken from the data set's description, not the paper; the criterion now says the paper does not define how depth was computed and uses Table 1's column.
+  - fig4e-hard-detection. The partial rule's one-half threshold is not in the paper; marked as set here.
+  - Open, fig5c-propagation-velocity. The sites of the blue and red traces are only in Fig. 5C, which could not be read (no PDF); the two readings remain guesses until the figure is checked.
+  - Open, header M1 to M4 and table1-distances. They rest on the authors' repository (themeaningofbrain at f138cf5), which was not supplied here and could not be checked.
+  - Open, fig6-depth-range and sample-counts. The Discussion's twenty pairs and the Results' 35 configurations do not match Table 1's 35 rows in one way; both readings stay named.

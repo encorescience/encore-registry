@@ -1,0 +1,1464 @@
+# Claims for Feyerabend, Pommer et al. (2026), "Intrinsic neuronal diversity as a substrate for
+# cortical area specialization in primate vision", Nature Communications,
+# doi:10.1038/s41467-026-73734-5, tested on DANDI:001776.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md. No data of the dataset were seen;
+# only its title and description on DANDI were read.
+#
+# Text read: the version of record, open access through Europe PMC (PMC13402634, JATS flattened):
+# main text, figure legends, Table 1 and Methods. The Supplementary Information PDF
+# (41467_2026_73734_MOESM1_ESM.pdf, Supplementary Figures 1 to 6 and Supplementary Tables 1 to 5)
+# was read from its extracted text. The Source Data file, the Reporting Summary and the peer
+# review file were not under paper/ and were not read.
+#
+# Code read: MATFX (github.com/mfeyerab/MATFX), branch main, commit b825115519819d559fd941ffe24e8b7a54cff964
+# (branch dev, c7f4f0e, has the same feature formulas used here). It holds the quality control and
+# the extraction of the electrophysiological features from NWB files (runPipeline.m; LPsummary.m,
+# getAPTrainParams.m, subThresFeatures.m, getRin.m; parameters in Example_loadParams.m; feature
+# definitions in utilities/FeatureTable.csv). It does not hold the PPCA, UMAP, random forest
+# classification, the statistics, or the morphology analysis; the paper calls these "custom
+# MATLAB scripts" and links no code for them.
+#
+# Data the paper used: 535 neurons recorded by whole-cell patch clamp in acute slices from 51
+# common marmosets (33 male, 18 female; 26 at Western University, 25 at the University of
+# Goettingen; median age 5.08 years); 483 passed quality control, 269 in LPFC (BA 8/46) and 214
+# in V1, mostly in layers I to III. Hyper- and depolarizing 1 s square current pulses ("long
+# pulse") in current clamp, with synaptic blockers. Amplifiers differed across experimenters
+# (Multiclamp 700B, npi SEC-10LX or SEC-05X, HEKA EPC 10). Biocytin fills give dendritic type
+# (spiny or aspiny), layer and, for a subset, Neurolucida reconstructions (31 EXC: 20 LPFC, 11
+# V1; 14 FSI: 10 LPFC, 4 V1). The DANDI description says the files hold the current clamp
+# series and stimuli, histology (layer and so on) under processing/misc/histology, and
+# reconstructions under processing/morphology/SWC for some cells; it lists 483 files and 51
+# subjects.
+#
+# Outside data: the e-type labels (EXC, FSI, NFSI) come from a random forest classifier trained
+# on mouse cells of the Allen Institute (AIBS) Cell Types Database (celltypes.brain-map.org), in a
+# UMAP space built with AIBS mouse (1909) and human (401) cells and the marmoset cells. The
+# per-cell labels and processed features are said to be in the paper's Source Data file (Data
+# availability). The cross-area claims need those labels (claim etype-labels); the classifier
+# claims need the AIBS data.
+#
+# Method details fixed from the paper and its code, for all claims below unless a claim says
+# otherwise:
+# - Features (Supplementary Table 2, MATFX LPsummary.m). Rheobase is the current step of the
+#   rheobase sweep; AP half-width is the width at half amplitude (threshold to peak) of the first
+#   AP of the rheobase sweep; latency is stimulus onset to threshold of the first AP of the
+#   rheobase sweep; sag ratio is the highest deflection over the steady-state deflection at the
+#   sag sweep (subThresFeatures.m); median instantaneous rate, DFRP90 and DFRIQR come from the ISIs
+#   pooled across sweeps; fI-slope is a robust linear fit of the f-I curve up to the maximal rate;
+#   tau and RMP as in Supplementary Table 2. QC criteria are in Methods, Analysis of
+#   electrophysiological features, and Example_loadParams.m.
+# - Area comparisons (Methods, Statistical analysis; Table 1 legend): two-sided Wilcoxon rank-sum
+#   test, rank-biserial effect size, Benjamini-Hochberg correction. The family corrected together
+#   is the three cell types of one feature: this reproduces every corrected p-value of
+#   Supplementary Table 1 from its raw p-values (e.g. tau 0.132, 0.225, 0.710 give 0.338, 0.338,
+#   0.710).
+# - Cells for area comparisons: layers I to III only, 450 cells (Results, Features of e-types,
+#   paragraph 1), each with its majority e-type label (Figure 3E legend).
+#
+# Details the paper and code leave open, named in the claims that use them:
+# - Input resistance. Table 1 says "R in"; the Figure 2 legend calls Rin the input resistance at
+#   steady state (RinSS); the rheobase model uses RinHD (highest deflection). Readings: RinSS,
+#   RinHD (both from getRin.m).
+# - Burst index. Methods and Supplementary Table 2: 1 minus the first ISI over the mean of the
+#   remaining ISIs of the hero sweep. MATFX getAPTrainParams.m halves the first ISI
+#   (1 - (ISI1/2)/mean(ISI2..n)). The Methods come first; the code's is a variant.
+# - Hero sweep. Supplementary Table 2: the sweep closest to 65% of the sweep with maximal rate.
+#   MATFX LPsummary.m: among passing suprathreshold sweeps up to the one with maximal rate, the
+#   sweep whose rate is closest to 0.65 times the range of rates (or, when the rheobase rate is
+#   below 10, closest to half the maximum after subtracting the minimum), with fallbacks. The code
+#   is followed as the implementation of the Supplementary Table 2 wording.
+# - "adap. index" (Table 1) or "adaptation ratio" (Results). Readings: (a) AdaRatB1BLast, the
+#   spike count of the last non-empty of 13 bins over that of the first bin, summed over sweeps
+#   up to the one of maximal rate (Supplementary Table 2 "adaptation ratio (last bin)",
+#   LPsummary.m); (b) AdaIdx, the adaptation index of the hero sweep without the first ISI
+#   (getAPTrainParams.m), which matches "captures changes beyond the first interspike interval";
+#   (c) AdaRatB1B2, the same binned ratio with the second bin over the first (Supplementary Table 2
+#   "adaptation ratio (2nd bin)", LPsummary.m), the other adaptation ratio among the UMAP features.
+#
+# Not made into claims: Supplementary Table 5 (two-way ANOVAs of sag ratio and Rin with a factor
+# "Species" and cell type) is cited nowhere in the text, and what its "Species" factor holds is
+# not said. Table 1 prints the LPFC FSI latency as 14.3 [11.8; 19.8], the same as V1;
+# Supplementary Table 1 gives 34.16 [22.44; 42.46]; the latter is used.
+schema_version: 2
+paper: doi:10.1038/s41467-026-73734-5
+claims:
+- id: etype-labels
+  kind: link
+  statement: Every cell of the dataset can be given the e-type (EXC, FSI or NFSI) and area the
+    paper assigned it, and the counts per e-type and area of layer I to III cells match those of
+    Supplementary Table 1.
+  source: Data availability; Supplementary Table 1 (n columns); Methods, UMAP and cross-species
+    classification
+  data: with_labels
+  criterion: Labels come from the paper's Source Data file, matched to the dataset's cells by
+    cell identifier. If the Source Data hold no identifier that matches, the labels are made by
+    re-running the classification as the Methods describe (29 features of Supplementary Table 2
+    marked as UMAP input, cells with more than 25% missing features excluded, probabilistic PCA to
+    16 components, a 3-component UMAP with 199 neighbours and minimum distance 0.25 built with the
+    AIBS mouse and human cells, a random forest with uniform priors trained on 1191 mouse cells
+    with SST, VIP and NGF cells in the ratio 2 to 2 to 1, 500 repetitions, majority label); the forest's
+    size and other settings are not given and are an assumption. Layer comes from the dataset's
+    histology. The link holds when the counts of layer I to III cells for the Rin row of
+    Supplementary Table 1 (EXC 94 LPFC and 99 V1, NFSI 128 and 91, FSI 22 and 16; 450 in all)
+    are each matched within 10%, and is partial when the total is within 10% but a group is not.
+- id: cohort-qc
+  statement: Of 535 neurons recorded in 51 marmosets, 483 passed quality control, 269 in LPFC
+    and 214 in V1.
+  source: Results, paragraph 1
+  quote: We recorded from 535 neurons in 51 marmosets. A total of 483 neurons passed
+    quality-control (90.3%), 269 in the LPFC (56%) and 214 in V1 (44%).
+  expected:
+  - quantity: neurons passing quality control
+    value: 483
+    tolerance: 48.3
+  - quantity: LPFC neurons passing quality control
+    value: 269
+    tolerance: 26.9
+  - quantity: V1 neurons passing quality control
+    value: 214
+    tolerance: 21.4
+  - quantity: animals
+    value: 51
+    tolerance: 5.1
+  criterion: Counted from the cells and subjects of the dataset and their recorded area. The
+    dataset may hold only cells that passed QC; the paper's QC (Methods, Analysis of
+    electrophysiological features; MATFX runPipeline.m) can be rerun as a variant.
+- id: cohort-subjects
+  statement: The 51 marmosets were 33 male and 18 female, with a median age of 5.08 years
+    (minimum 1.52, maximum 18.06).
+  source: Methods, Statement on animal research
+  quote: "Data were collected from 51 (male: 33, female: 18) common marmosets (26 at Western
+    University + 25 at University of Göttingen) with a median age of 5.08 years (IQR: 4.81, min:
+    1.52, max 18.06)"
+  expected:
+  - quantity: male animals
+    value: 33
+    tolerance: 3.3
+  - quantity: female animals
+    value: 18
+    tolerance: 1.8
+  - quantity: median age
+    value: 5.08
+    tolerance: 0.508
+    unit: years
+  - quantity: minimum age
+    value: 1.52
+    tolerance: 0.152
+    unit: years
+  - quantity: maximum age
+    value: 18.06
+    tolerance: 1.806
+    unit: years
+  criterion: From the dataset's subject metadata, one value per animal. Reproduced when the
+    counts and the ages are within tolerance.
+- id: fig2b-aspiny-two-clusters
+  statement: In the UMAP of electrophysiological features shared with AIBS mouse cells, spiny
+    marmoset cells lie with mouse EXC cells, and aspiny marmoset cells split into two clusters,
+    one near mouse FSI and one near mouse NFSI cells.
+  source: Results, paragraph 3; Figure 2A, B
+  quote: Clusters of aspiny and spiny marmoset cells showed a strong correspondence with the cell
+    type gradient observed in the mouse (Fig. 2B ). Aspiny cells segregated into two clusters,
+    each in proximity to a different mouse interneuron class (FSI and NFSI).
+  data: with_inputs
+  criterion: The 2-component UMAP of Methods (29 features, probabilistic PCA to 16 components,
+    199 neighbours, minimum distance 0.2) on the AIBS mouse and human cells and the marmoset
+    cells. Dendritic type from the dataset's histology; mouse classes from the Cre lines and
+    e-types of Supplementary Figure 1. Judged by nearest-class assignment, since the paper gives
+    no measure; this is an assumption. Reproduced when most spiny marmoset cells have mouse EXC
+    as the majority class of their 15 nearest mouse neighbours, and the aspiny marmoset cells
+    fall into two groups whose majority mouse classes are FSI and NFSI, each holding at least a
+    fifth of the aspiny cells. The neighbour count and the fifth are standard choices that the
+    paper does not fix.
+- id: fig3b-marmoset-umap-better
+  statement: For marmoset test cells, the classifier on UMAP features was more accurate than the
+    classifier on raw e-features (median 88.6% against 84.3% over 500 train and test splits).
+  source: Results, Classification of marmoset cell types, paragraph 1; Figure 3B
+  quote: the latter had a significantly better test accuracy in marmosets (signed rank test, 500
+    train-test splits, 88.6% vs. 84.3%, p < 0.0001)
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 0.0001
+    p_relation: "<"
+    n: 500 train-test splits
+  expected:
+  - quantity: median marmoset test accuracy, UMAP features
+    value: 88.6
+    tolerance: 8.86
+    unit: percent
+  - quantity: median marmoset test accuracy, raw e-features
+    value: 84.3
+    tolerance: 8.43
+    unit: percent
+  data: with_inputs
+  depends_on:
+  - etype-labels
+  criterion: The classification of Methods (see etype-labels) with AIBS data, 500 repetitions;
+    marmoset test sets of 70 morphologically identified cells (Figure 3C) with composition as in
+    Figure 3A (EXC drawn from spiny cells, FSI and NFSI with congruent morphology). The forest's
+    settings and the test set's exact composition are not given and are assumptions. Reproduced
+    when both medians are within tolerance and a signed-rank test over the 500 splits gives p <
+    0.0001 with UMAP higher.
+- id: fig3b-mouse-features-better
+  statement: For mouse test cells, the classifier on raw e-features was more accurate than the
+    classifier on UMAP features (median 94.0% against 88.7%).
+  source: Figure 3B legend
+  quote: Median test performance for mouse was 88.7% vs. 94.0% and for marmoset 88.6% vs. 84.3%
+    (UMAP vs. features). Asterisks mark significant differences (Wilcoxon signed-rank test;
+    pmouse = 2.2e-82
+  statistics:
+  - test: Wilcoxon signed-rank test
+    p: 2.2e-82
+    n: 500 train-test splits, mouse test sets of 150 cells
+  expected:
+  - quantity: median mouse test accuracy, UMAP features
+    value: 88.7
+    tolerance: 8.87
+    unit: percent
+  - quantity: median mouse test accuracy, raw e-features
+    value: 94.0
+    tolerance: 9.4
+    unit: percent
+  data: with_inputs
+  criterion: As fig3b-marmoset-umap-better, on the mouse test sets of 150 cells. Reproduced when
+    both medians are within tolerance and the signed-rank test gives p < 0.05 with raw features
+    higher. The paper's test uses no marmoset data beyond the shared UMAP embedding.
+- id: sfig4c-human-accuracy
+  statement: For human test cells the classifier was less accurate than for marmoset cells, with
+    the same median accuracy (76.5%) for UMAP and raw e-features and no significant difference.
+  source: Results, Classification of marmoset cell types, paragraph 1; Supplementary Figure 4C
+  quote: Test performance in human data was lower than in marmosets, but the same regardless of
+    whether raw e-features or UMAP features were used (76.5% for both; signed-rank test, p = 0.1)
+  statistics:
+  - test: signed-rank test
+    p: 0.1
+    n: 500 train-test splits
+  expected:
+  - quantity: median human test accuracy, UMAP and raw features
+    value: 76.5
+    tolerance: 7.65
+    unit: percent
+  data: with_inputs
+  criterion: As fig3b-marmoset-umap-better, on human test sets drawn from morphologically
+    identified AIBS human cells (Supplementary Figure 4A). Reproduced when both medians are within
+    tolerance, both are below the marmoset UMAP median, and the signed-rank test gives p >= 0.05.
+- id: fig3d-ppv
+  statement: In marmoset test data the classifier's positive predictive value was high for FSI
+    (98.3%) and EXC (97.2%) and lower for NFSI (72.0%); 21.9% of cells predicted NFSI (2871 of
+    13113, summed over test sets) were true EXC.
+  source: Results, Classification of marmoset cell types, paragraph 2; Figure 3D
+  quote: All marmoset test classifications showed high positive predictive values for FSI and EXC
+    (see Figs. 3D , 98.3% and 97.2%). As expected, the predictive value for NFSI cells was lower
+    (72.0%) ... (2871 true EXC out of 13113 predicted NFSI, i.e., 21.9%)
+  expected:
+  - quantity: PPV for FSI
+    value: 98.3
+    tolerance: 9.83
+    unit: percent
+  - quantity: PPV for EXC
+    value: 97.2
+    tolerance: 9.72
+    unit: percent
+  - quantity: PPV for NFSI
+    value: 72.0
+    tolerance: 7.2
+    unit: percent
+  - quantity: true EXC among predicted NFSI, summed over marmoset test sets
+    value: 21.9
+    tolerance: 2.19
+    unit: percent
+  data: with_inputs
+  depends_on:
+  - fig3b-marmoset-umap-better
+  criterion: From the confusion matrix summed over the 500 marmoset test sets of the UMAP
+    classifier (Figure 3D shows totals; Results, Classification, paragraph 2 gives 2871 true EXC
+    of 13113 predicted NFSI). Reproduced when the three PPVs and the EXC share of predicted NFSI
+    are within tolerance.
+- id: fig3e-dendritic-type-by-prediction
+  statement: Cells predicted FSI were all aspiny and cells predicted EXC were 99.0% spiny; 20.3%
+    (15 of 74) of predicted NFSI cells were sparsely spiny.
+  source: Results, Classification of marmoset cell types, paragraph 2; Figure 3E
+  quote: predicted FSI and EXC cells were 100% aspiny and 99.0% spiny, respectively, consistent
+    with anatomical criteria. Furthermore, 20.3% (15 out of 74) of NFS were (sparsely) spiny
+  expected:
+  - quantity: aspiny fraction of predicted FSI
+    value: 100
+    tolerance: 10
+    unit: percent
+  - quantity: spiny fraction of predicted EXC
+    value: 99.0
+    tolerance: 9.9
+    unit: percent
+  - quantity: spiny fraction of predicted NFSI
+    value: 20.3
+    tolerance: 2.03
+    unit: percent
+  - quantity: spiny predicted NFSI cells
+    value: 15
+    tolerance: 1.5
+  - quantity: predicted NFSI cells with dendritic type
+    value: 74
+    tolerance: 7.4
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Majority e-type per cell (Figure 3E legend) crossed with the dendritic type in the
+    dataset's histology, over marmoset cells with a dendritic type. The paper does not say
+    whether deeper-layer cells are included; readings are all classified cells and layer I to III
+    cells. Reproduced when, under one reading, the values are within tolerance.
+- id: layer-selection-450
+  statement: Removing cells from layers deeper than III left 450 cells for the cross-area
+    analysis.
+  source: Results, Features of e-types in areas V1 and LPFC, paragraph 1
+  quote: Since EXC and some NFSI cells can vary significantly across layers, we removed cells
+    from deeper layers ( > III). This resulted in 450 cells for cross-area analysis.
+  expected:
+    quantity: cells in layers I to III used for cross-area analysis
+    value: 450
+    tolerance: 45
+  criterion: Count from the dataset's histology layer. The starting set is not said; readings are
+    the 483 cells that passed QC and the 464 marmoset cells kept for the UMAP (Methods, UMAP and
+    cross-species classification). Cells with no layer recorded are counted both ways.
+    Reproduced when, under one reading, the count is within tolerance.
+- id: table1-feature-counts
+  statement: Of 13 e-features, EXC cells differed between LPFC and V1 in 8, FSI in 8 (7 shared
+    with EXC plus latency) and NFSI in 5; summed absolute rank-biserial correlations over the
+    significant features were 3.08 for EXC, 3.51 for FSI and 1.11 for NFSI.
+  source: Results, Features of e-types in areas V1 and LPFC, paragraph 1; Table 1; Supplementary
+    Table 1
+  quote: EXC cells significantly differed in 8 different features (R in , sag ratio, Rheo, AP
+    half-width, burst index, Adaptation index, Median instantaneous firing rate, and fl-slope)
+    ... Finally, NFSI neurons significantly differed in 5 features ... The biserial summed
+    absolute rank correlations were 3.51 for FSI and 3.08 for EXC ... showed a summed effect size
+    of 1.11
+  expected:
+  - quantity: EXC features differing
+    value: 8
+    tolerance: 0.8
+  - quantity: FSI features differing
+    value: 8
+    tolerance: 0.8
+  - quantity: NFSI features differing
+    value: 5
+    tolerance: 0.5
+  - quantity: EXC summed absolute rank-biserial correlation
+    value: 3.08
+    tolerance: 0.308
+  - quantity: FSI summed absolute rank-biserial correlation
+    value: 3.51
+    tolerance: 0.351
+  - quantity: NFSI summed absolute rank-biserial correlation
+    value: 1.11
+    tolerance: 0.111
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: The 13 features of Table 1 (how they were chosen as "most discriminative" is not
+    said; the list of Table 1 is used). Per feature and cell type, a two-sided rank-sum test of
+    LPFC against V1, Benjamini-Hochberg across the three cell types of the feature, significant
+    at corrected p < 0.05 (the family is inferred from Supplementary Table 1, see the opening
+    comment). The summed effect size is the sum of absolute rank-biserial correlations over the
+    significant features only; this reproduces 3.08, 3.51 and 1.11 from Supplementary Table 1.
+    Rin and the adaptation measure are open (opening comment); every reading is run. Reproduced
+    when, under one reading, the counts of significant features match exactly and the sums are
+    within tolerance; partially reproduced when the counts are each within one.
+- id: table1-exc-rin-rheobase
+  statement: LPFC EXC cells had lower input resistance (205.3 against 463.5 MOhm) and higher
+    rheobase (85 against 25 pA) than V1 EXC cells.
+  source: Results, Features of e-types, paragraph 2; Table 1; Figure 4A
+  quote: Compared to V1, LPFC EXC cells had a significantly lower R in (205.3 vs. 463.5 MΩ, adj.
+    p < 0.001) and higher rheobase (85 pA vs. 25 pA, adj. p < 0.001).
+  statistics:
+  - about: Rin, LPFC against V1
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.679
+    p: 1.6e-20
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.593
+      high: 0.753
+    n: 94 LPFC and 99 V1 EXC cells
+  - about: rheobase, LPFC against V1
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.681
+    p: 1.1e-20
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.754
+      high: -0.599
+    n: 94 LPFC and 99 V1 EXC cells
+  expected:
+  - quantity: LPFC EXC median Rin
+    value: 205.3
+    tolerance: 20.53
+    unit: MOhm
+  - quantity: V1 EXC median Rin
+    value: 463.5
+    tolerance: 46.35
+    unit: MOhm
+  - quantity: LPFC EXC median rheobase
+    value: 85
+    tolerance: 8.5
+    unit: pA
+  - quantity: V1 EXC median rheobase
+    value: 25
+    tolerance: 2.5
+    unit: pA
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Layer I to III EXC cells; medians per area; two-sided rank-sum test with
+    Benjamini-Hochberg across the three cell types of the feature. Rin readings RinSS and RinHD
+    (opening comment). Reproduced when, under one Rin reading, the medians are within tolerance
+    and both corrected p < 0.05 in the stated direction.
+- id: table1-fsi-rin-rheobase
+  statement: LPFC FSI had higher input resistance (243.5 against 184.3 MOhm) and lower rheobase
+    (77.5 against 175 pA) than V1 FSI, the reverse of EXC cells.
+  source: Results, Features of e-types, paragraph 2; Table 1; Figure 4A
+  quote: By contrast, LPFC FSI had significantly higher R in (243.5 vs. 184.3 MΩ, adj. p = 0.037)
+    and lower rheobase (77.5 vs. 175 pA, adj. p = 0.031) than V1
+  statistics:
+  - about: Rin, LPFC against V1
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.345
+    p: 0.037
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.621
+      high: -0.049
+    n: 22 LPFC and 16 V1 FSI
+  - about: rheobase, LPFC against V1
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.383
+    p: 0.031
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.066
+      high: 0.681
+    n: 22 LPFC and 16 V1 FSI
+  expected:
+  - quantity: LPFC FSI median Rin
+    value: 243.5
+    tolerance: 24.35
+    unit: MOhm
+  - quantity: V1 FSI median Rin
+    value: 184.3
+    tolerance: 18.43
+    unit: MOhm
+  - quantity: LPFC FSI median rheobase
+    value: 77.5
+    tolerance: 7.75
+    unit: pA
+  - quantity: V1 FSI median rheobase
+    value: 175
+    tolerance: 17.5
+    unit: pA
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: As table1-exc-rin-rheobase, for layer I to III FSI.
+- id: table1-nfsi-rin
+  statement: NFSI had higher input resistance in V1 than in LPFC (576.0 against 467.2 MOhm).
+  source: Results, Features of e-types, paragraph 5; Table 1; Figure 4A
+  quote: This group showed significantly higher R in in V1 relative to LPFC (Fig. 4A )
+  statistics:
+  - test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.220
+    p: 0.002
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: 0.097
+      high: 0.344
+    n: 128 LPFC and 91 V1 NFSI
+  expected:
+  - quantity: LPFC NFSI median Rin
+    value: 467.2
+    tolerance: 46.72
+    unit: MOhm
+  - quantity: V1 NFSI median Rin
+    value: 576.0
+    tolerance: 57.6
+    unit: MOhm
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: As table1-exc-rin-rheobase, for layer I to III NFSI and Rin only.
+- id: fig4c-exc-ap-width
+  statement: EXC action potentials were wider in LPFC than in V1 (half-width 0.92 against 0.80
+    ms).
+  source: Results, Features of e-types, paragraph 3; Figure 4C; Table 1
+  quote: The action potentials ( APs ) of EXC cells were wider in LPFC than in V1 (Fig. 4C , 0.92
+    vs. 0.8 ms, adj. p < 0.001).
+  statistics:
+  - test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.330
+    p: 1.5e-5
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.455
+      high: -0.195
+    n: 94 LPFC and 99 V1 EXC cells
+  expected:
+  - quantity: LPFC EXC median AP half-width
+    value: 0.92
+    tolerance: 0.092
+    unit: ms
+  - quantity: V1 EXC median AP half-width
+    value: 0.80
+    tolerance: 0.08
+    unit: ms
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: AP half-width of the first AP of the rheobase sweep (Supplementary Table 2,
+    LPsummary.m). Reproduced when the medians are within tolerance and corrected p < 0.05 with
+    LPFC wider.
+- id: fig4f-fsi-ap-width
+  statement: FSI in LPFC had broader action potentials than in V1 (0.34 against 0.27 ms).
+  source: Results, Features of e-types, paragraph 5; Figure 4F; Table 1
+  quote: Similar to EXC, FSI in LPFC had significantly broader APs than in V1 (0.34 ms vs. 0.27
+    ms, adj. p = 0.001)
+  statistics:
+  - test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.555
+    p: 0.001
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.756
+      high: -0.315
+    n: 22 LPFC and 16 V1 FSI
+  expected:
+  - quantity: LPFC FSI median AP half-width
+    value: 0.34
+    tolerance: 0.034
+    unit: ms
+  - quantity: V1 FSI median AP half-width
+    value: 0.27
+    tolerance: 0.027
+    unit: ms
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: As fig4c-exc-ap-width, for layer I to III FSI.
+- id: fig4f-nfsi-ap-width-no-difference
+  statement: NFSI showed no difference in AP half-width between areas (0.60 LPFC against 0.64 ms
+    V1).
+  source: Results, Features of e-types, paragraph 5; Figure 4F; Table 1
+  quote: whereas NFSI did not show differences between areas (see Fig. 4F and Tab. 1 )
+  statistics:
+  - test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.110
+    p: 0.105
+    corrected: Benjamini-Hochberg
+    n: 128 LPFC and 91 V1 NFSI
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: A claim of absence, judged on the paper's test, a two-sided rank-sum test of LPFC
+    against V1 NFSI AP half-width, Benjamini-Hochberg across the three cell types, at 0.05.
+    Reproduced when the corrected p >= 0.05; not reproduced when below. The medians and
+    rank-biserial correlation are reported either way.
+- id: fig4b-exc-length-rin
+  statement: In reconstructed EXC cells, total dendritic length was inversely correlated with
+    input resistance (Kendall's tau -0.715, n = 23).
+  source: Results, Features of e-types, paragraph 2; Figure 4B
+  quote: cell size quantified by total dendritic length was inversely correlated with input
+    resistance for EXC (Kendall's tau, − 0.715, adj. p < 0.001, n = 23) (Fig. 4B )
+  statistics:
+  - test: two-tailed Kendall's tau
+    statistic: tau = -0.715
+    p: 0.001
+    p_relation: "<"
+    corrected: adjusted (adj. p), method and family not stated
+    n: 23 reconstructed EXC cells
+  expected:
+    quantity: Kendall's tau, total dendritic length against Rin, EXC
+    value: -0.715
+    tolerance: 0.0715
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: EXC cells with a reconstruction in the dataset (SWC) and an Rin value; total
+    dendritic length as apical plus basal length of the reconstruction (the paper used
+    Neurolucida Explorer). Which 23 of the 31 reconstructed EXC cells were used is not said;
+    readings are all reconstructed EXC cells with Rin, and those in layers I to III. Rin
+    readings RinSS and RinHD. The family of the "adj. p" is not said; uncorrected and
+    Benjamini-Hochberg over the Figure 4 correlations are both shown. Reproduced when, under one
+    reading, tau is within tolerance and p < 0.001.
+- id: fig4e-exc-surface-correlations
+  statement: In reconstructed EXC cells, dendritic surface correlated positively with AP
+    half-width (tau 0.519, particularly in LPFC, as the paper says) and with membrane capacitance
+    (tau 0.502).
+  source: Results, Features of e-types, paragraph 3; Figure 4E
+  quote: Dendritic surface positively correlated with AP half-width (particularly in LPFC,
+    Kendall's tau, 0.519, adj. p < 0.001, n = 23, Fig. 4E upper panel). The larger dendritic
+    surface area of EXC cells was also associated with higher membrane capacitance ... (Kendall's
+    tau, 0.502, adj. p < 0.001, n = 23, Fig. 4E lower panel)
+  statistics:
+  - about: dendritic surface against AP half-width
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.519
+    p: 0.001
+    p_relation: "<"
+    corrected: adjusted (adj. p), method and family not stated
+    n: 23 reconstructed EXC cells
+  - about: dendritic surface against membrane capacitance
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.502
+    p: 0.001
+    p_relation: "<"
+    corrected: adjusted (adj. p), method and family not stated
+    n: 23 reconstructed EXC cells
+  expected:
+  - quantity: Kendall's tau, dendritic surface against AP half-width
+    value: 0.519
+    tolerance: 0.0519
+  - quantity: Kendall's tau, dendritic surface against capacitance
+    value: 0.502
+    tolerance: 0.0502
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Dendritic surface from the SWC reconstruction (sum over segments of the lateral
+    surface of a frustum from node radii; Neurolucida's own computation is not given, an
+    assumption). Capacitance is tau over Rin ("determined by the time constant and R in"), with
+    Rin readings RinSS and RinHD. Cell set readings as fig4b-exc-length-rin. Reproduced when,
+    under one reading, both taus are within tolerance and p < 0.001.
+- id: fig4d-ap-width-mixed-model
+  statement: A linear mixed model of EXC AP half-width on log capacitance and cortical area,
+    with amplifier as a random effect, found significant effects of log capacitance (beta 0.118),
+    area (beta -0.354 for V1) and their interaction (beta -0.109).
+  source: Results, Features of e-types, paragraph 4; Figure 4D; Supplementary Table 4
+  quote: The model accounted for a significant portion of the variance in AP half-width (adj R 2
+    = 0.304) ... Both fixed effects were significant for log(C m ) (β = 0.118 SE = 0.029, t(186) = 4.020
+    p < 0.001) and cortical area (β = − 0.354, SE = 0.111, t(186) = − 3.21, p = 0.002), as well
+    as their interaction ( β = − 0.109, SE = 0.045, t(186) = − 2.431, p = 0.0160.
+  statistics:
+  - about: log capacitance
+    test: linear mixed model, t test of coefficient
+    statistic: t(186) = 4.020
+    p: 0.001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: 0.0601
+      high: 0.1758
+    n: 190 EXC cells, 9 amplifier levels
+  - about: cortical area (V1)
+    test: linear mixed model, t test of coefficient
+    statistic: t(186) = -3.21
+    p: 0.002
+    ci:
+      level: 0.95
+      low: -0.5725
+      high: -0.1363
+    n: 190 EXC cells, 9 amplifier levels
+  - about: interaction of area and log capacitance
+    test: linear mixed model, t test of coefficient
+    statistic: t(186) = -2.431
+    p: 0.0160
+    ci:
+      level: 0.95
+      low: -0.1981
+      high: -0.0206
+    n: 190 EXC cells, 9 amplifier levels
+  expected:
+  - quantity: log capacitance coefficient
+    value: 0.118
+    tolerance: 0.0118
+  - quantity: V1 area coefficient
+    value: -0.354
+    tolerance: 0.0354
+  - quantity: interaction coefficient
+    value: -0.109
+    tolerance: 0.0109
+  - quantity: observations
+    value: 190
+    tolerance: 19
+  - quantity: adjusted R2
+    value: 0.304
+    tolerance: 0.0304
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Formula from Supplementary Table 4, AP half-width ~ 1 + corticalArea *
+    log(capacitance) + (1 | AmpIdx), LPFC as reference, fitted by maximum likelihood (the table
+    reports log likelihood 80.019 and deviance -160.04). Capacitance is tau over Rin (Results,
+    paragraph 4), Rin readings RinSS and RinHD; the log base is not said, readings natural and
+    base 10. The amplifier index has 9 levels in the paper; the dataset's device metadata is
+    used, and if it holds fewer levels the fit is run on what it holds, which is recorded as a
+    deviation. The coefficient tolerance of 10% is used since the paper's confidence intervals
+    are wider. Reproduced when, under one reading, the three coefficients and the adjusted R2
+    are within tolerance and their p-values are below 0.001, 0.05 and 0.05. As a variant, the Figure
+    4D legend describes a linear model without the random effect, and its P(Cm) = 1.1e-5 is the
+    p-value of that model in Supplementary Table 4 (beta 0.1379, area -0.3734, interaction
+    -0.1312); it is fitted and shown, not used to judge, since the Results report the mixed model.
+- id: fig4h-fsi-rin-ap-width
+  statement: FSI with higher input resistance had broader action potentials (Kendall's tau
+    0.450, n = 38).
+  source: Results, Features of e-types, paragraph 5; Figure 4H
+  quote: Interestingly, FSI with high R in had broader APs (Kendall's tau, 0.450, adj. p < 0.001,
+    n = 38, Fig. 4H )
+  statistics:
+  - test: two-tailed Kendall's tau
+    statistic: tau = 0.450
+    p: 0.001
+    p_relation: "<"
+    corrected: adjusted (adj. p), method and family not stated
+    n: 38 FSI
+  expected:
+    quantity: Kendall's tau, Rin against AP half-width, FSI
+    value: 0.450
+    tolerance: 0.045
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Layer I to III FSI of both areas pooled (22 plus 16 = 38). Rin readings RinSS and
+    RinHD. Reproduced when, under one reading, tau is within tolerance and p < 0.001.
+- id: fig4g-nfsi-rin-ap-width-no-correlation
+  statement: NFSI showed no significant correlation between AP half-width and input resistance.
+  source: Results, Features of e-types, paragraph 5; Figure 4G
+  quote: NFSI showed no significant correlation between AP half-width and R in .
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: A claim of absence, on the paper's test, the two-tailed Kendall's tau of the Figure
+    4G legend, over layer I to III NFSI of both areas, at 0.05. Reproduced when p >= 0.05, not
+    reproduced when below; tau and p are reported either way. Spearman's rho, which the Methods
+    prescribe for n >= 30, is shown as a variant. Rin readings RinSS and RinHD; the claim holds
+    if the test finds no effect under the reading used for the other Rin claims that match.
+- id: table1-sag-ratio-v1-higher
+  statement: Sag ratio was higher in V1 than in LPFC for all three e-types (EXC 1.22 against
+    1.13, NFSI 1.4 against 1.3, FSI 1.13 against 1.1).
+  source: Results, Features of e-types, paragraph 6; Table 1
+  quote: "We compared sag ratio across cell types and found that V1 neurons showed an increase
+    relative to LPFC (LPFC: 1.13, 1.3, 1.1 vs. V1: 1.22, 1.4, 1.13, ranksum test p < 0.001, p <
+    0.009, p < 0.03, for EXC, NFSI, and FSI, respectively)"
+  statistics:
+  - about: EXC
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.339
+    p: 9.6e-6
+    corrected: Benjamini-Hochberg
+    n: 91 LPFC and 99 V1 EXC cells
+  - about: NFSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.188
+    p: 0.009
+    corrected: Benjamini-Hochberg
+    n: 126 LPFC and 91 V1 NFSI
+  - about: FSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.365
+    p: 0.030
+    corrected: Benjamini-Hochberg
+    n: 22 LPFC and 15 V1 FSI
+  expected:
+  - quantity: LPFC EXC median sag ratio
+    value: 1.13
+    tolerance: 0.113
+  - quantity: V1 EXC median sag ratio
+    value: 1.22
+    tolerance: 0.122
+  - quantity: LPFC NFSI median sag ratio
+    value: 1.3
+    tolerance: 0.13
+  - quantity: V1 NFSI median sag ratio
+    value: 1.4
+    tolerance: 0.14
+  - quantity: LPFC FSI median sag ratio
+    value: 1.1
+    tolerance: 0.11
+  - quantity: V1 FSI median sag ratio
+    value: 1.13
+    tolerance: 0.113
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Sag ratio at the sag sweep (Supplementary Table 2; subThresFeatures.m and
+    LPsummary.m). The 10% tolerance is wider than the area differences, so the test decides.
+    Reproduced when all three corrected p < 0.05 with V1 higher; partially reproduced for two of
+    three.
+- id: fig5a-burst-index
+  statement: EXC and FSI had higher burst indices in LPFC than in V1 (EXC 0.740 against 0.643;
+    FSI 0.433 against 0.330), while NFSI did not differ.
+  source: Results, Differences in burst firing and adaptation, paragraph 1; Figure 5A; Table 1
+  quote: "Both EXC and FSI showed significantly higher burst indices in LPFC than in V1 (EXC: 0.740
+    vs. 0.643, adj. p: 0.0178; FSI: 0.433 vs. 0.330, adj. p: 0.007). NFSI did not show significant
+    differences between areas."
+  statistics:
+  - about: EXC
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.204
+    p: 0.0178
+    corrected: Benjamini-Hochberg
+    n: 70 LPFC and 84 V1 EXC cells
+  - about: FSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.501
+    p: 0.007
+    corrected: Benjamini-Hochberg
+    n: 22 LPFC and 16 V1 FSI
+  - about: NFSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.018
+    p: 0.809
+    corrected: Benjamini-Hochberg
+    n: 119 LPFC and 69 V1 NFSI
+  expected:
+  - quantity: LPFC EXC median burst index
+    value: 0.740
+    tolerance: 0.074
+  - quantity: V1 EXC median burst index
+    value: 0.643
+    tolerance: 0.0643
+  - quantity: LPFC FSI median burst index
+    value: 0.433
+    tolerance: 0.0433
+  - quantity: V1 FSI median burst index
+    value: 0.330
+    tolerance: 0.033
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Burst index of the hero sweep as the Methods define it (1 minus the first ISI over
+    the mean of the remaining ISIs); the MATFX formula, which halves the first ISI, is a variant.
+    Hero sweep as in MATFX LPsummary.m (opening comment). Reproduced when the EXC and FSI medians
+    are within tolerance with corrected p < 0.05 and LPFC higher, and the NFSI test (a claim of
+    absence on the same test) gives corrected p >= 0.05. Partially reproduced when the EXC and
+    FSI tests hold but a median is out of tolerance or the NFSI test differs.
+- id: fig5a-burst-order
+  statement: Burst indices were largest in EXC, followed by NFSI and then FSI.
+  source: Results, Differences in burst firing and adaptation, paragraph 1; Figure 5A; Table 1
+  quote: We found a general trend where EXC neurons showed the largest burst indices, followed by
+    NFSI and FSI neurons, respectively (Fig. 5A ).
+  expected:
+  - quantity: LPFC NFSI median burst index
+    value: 0.482
+    tolerance: 0.0482
+  - quantity: V1 NFSI median burst index
+    value: 0.457
+    tolerance: 0.0457
+  data: with_labels
+  depends_on:
+  - fig5a-burst-index
+  criterion: Layer I to III cells, burst index readings as fig5a-burst-index; the EXC and FSI
+    medians are those of fig5a-burst-index, the NFSI medians from Supplementary Table 1. The paper
+    reports no test for the order. Reproduced when, under one reading, the medians are ordered
+    EXC above NFSI above FSI in both areas and the NFSI medians are within tolerance; partially
+    reproduced when the order holds in one area.
+- id: fig5b-adaptation
+  statement: Adaptation was higher in LPFC than V1 for EXC (0.775 against 0.67), higher in V1
+    than LPFC for FSI (0.585 against 0.46), and did not differ for NFSI.
+  source: Results, Differences in burst firing and adaptation, paragraph 1; Figure 5B; Table 1
+  quote: This was the case for EXC neurons; adaptation ratios in LPFC were higher than in V1.
+    However, this relationship was inverted in FSI neurons; adaptation ratios were significantly
+    higher in V1 than in LPFC (0.46 vs. 0.585, adj. p = 0.012). Again, we found no differences
+    between areas for NFSI.
+  statistics:
+  - about: EXC
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.214
+    p: 0.009
+    corrected: Benjamini-Hochberg
+    n: 94 LPFC and 99 V1 EXC cells
+  - about: FSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.440
+    p: 0.012
+    corrected: Benjamini-Hochberg
+    n: 22 LPFC and 16 V1 FSI
+  - about: NFSI
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = 0.099
+    p: 0.142
+    corrected: Benjamini-Hochberg
+    n: 128 LPFC and 91 V1 NFSI
+  expected:
+  - quantity: LPFC EXC median adaptation
+    value: 0.775
+    tolerance: 0.0775
+  - quantity: V1 EXC median adaptation
+    value: 0.67
+    tolerance: 0.067
+  - quantity: LPFC FSI median adaptation
+    value: 0.46
+    tolerance: 0.046
+  - quantity: V1 FSI median adaptation
+    value: 0.585
+    tolerance: 0.0585
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: The adaptation measure is open; readings (a) AdaRatB1BLast, (b) the hero-sweep
+    AdaIdx and (c) AdaRatB1B2 (opening comment). Reproduced when, under one reading, the four medians are within
+    tolerance, the EXC and FSI tests give corrected p < 0.05 in the stated directions, and the
+    NFSI test gives corrected p >= 0.05.
+- id: fig5d-burst-adaptation-correlation
+  statement: Burst index and adaptation ratio correlated in V1 EXC cells (rho 0.566, n = 84) but
+    not in LPFC EXC cells (rho 0.072, n = 70); in FSI the pattern was inverted, with the larger
+    correlation in LPFC (tau 0.305, p = 0.0514, n = 22) and a smaller one in V1 (tau 0.118, p =
+    0.558, n = 14), neither significant.
+  source: Results, Differences in burst firing and adaptation, paragraph 2; Figure 5D
+  quote: "For EXC neurons there was no significant correlation in LPFC (Spearman's rho = 0.072, p
+    < 0.5576, n = 70) but interestingly, there was a significant correlation in V1 (Spearman's
+    rho = 0.566, p < 0.001, n = 84) (Fig. 5D ). In FSI the pattern of correlations was inverted
+    between areas (LPFC: Kendall's tau = 0.305, p = 0.0514, n = 22, V1: Kendall's tau = 0.118, p =
+    0.558, n = 14)."
+  statistics:
+  - about: EXC, LPFC
+    test: Spearman's rho
+    statistic: rho = 0.072
+    p: 0.5576
+    p_relation: "<"
+    n: 70 LPFC EXC cells
+  - about: EXC, V1
+    test: Spearman's rho
+    statistic: rho = 0.566
+    p: 0.001
+    p_relation: "<"
+    n: 84 V1 EXC cells
+  - about: FSI, LPFC
+    test: Kendall's tau
+    statistic: tau = 0.305
+    p: 0.0514
+    n: 22 LPFC FSI
+  - about: FSI, V1
+    test: Kendall's tau
+    statistic: tau = 0.118
+    p: 0.558
+    n: 14 V1 FSI
+  expected:
+  - quantity: Spearman's rho, V1 EXC
+    value: 0.566
+    tolerance: 0.0566
+  - quantity: Spearman's rho, LPFC EXC
+    value: 0.072
+    tolerance: 0.0072
+  - quantity: Kendall's tau, LPFC FSI
+    value: 0.305
+    tolerance: 0.0305
+  - quantity: Kendall's tau, V1 FSI
+    value: 0.118
+    tolerance: 0.0118
+  data: with_labels
+  depends_on:
+  - fig5a-burst-index
+  - fig5b-adaptation
+  criterion: Per area, layer I to III cells with both values. Burst index and adaptation readings
+    as in fig5a-burst-index and fig5b-adaptation. The main finding is the V1 EXC correlation (p <
+    0.001, rho within tolerance) with the LPFC EXC correlation not significant (p >= 0.05). The
+    10% tolerances on the small correlations (0.072, 0.118) are tighter than sampling allows and
+    are reported but not used to judge. Reproduced when, under one reading, the EXC pattern holds
+    and both FSI correlations have p >= 0.05; partially reproduced when only the EXC pattern
+    holds.
+- id: fig5c-lpfc-fsi-rheobase-bursts
+  statement: Three of 22 LPFC FSI fired bursts of multiple action potentials at rheobase, a
+    pattern seen only in LPFC.
+  source: Results, Differences in burst firing and adaptation, paragraph 3; Figure 5C, E
+  quote: The significant increase in burst index for LPFC FSI was accompanied by the
+    area-specific occurrence of 3 out of 22 cells responding with bursts of multiple APs at
+    rheobase level
+  expected:
+    quantity: LPFC FSI bursting at rheobase
+    value: 3
+    tolerance: 0.3
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: The paper gives no rule for a burst at rheobase. Readings (a) a rheobase sweep
+    (LPsummary.m) with two or more APs whose first ISI is shorter than the mean of the remaining
+    ISIs, or (b) a rheobase sweep with two or more APs. Reproduced when, under one reading, 3 of
+    the layer I to III LPFC FSI qualify and no V1 FSI does.
+- id: fsi-burst-latency-ahp
+  statement: FSI with higher burst indices had longer latency to the first action potential (rho
+    0.456) and a more depolarized afterhyperpolarization trough (rho 0.413).
+  source: Results, Differences in burst firing and adaptation, paragraph 3; Figure 5E
+  quote: FSI with more prominent burst indices had a higher latency of the first action potential
+    (Spearman's rho = 0.456, adj. p = 0.0106, n = 38). They also showed a more depolarized trough
+    at the afterhyperpolarization (Spearman's rho = 0.413, adj. p = 0.0167, n = 38).
+  statistics:
+  - about: burst index against latency
+    test: Spearman's rho
+    statistic: rho = 0.456
+    p: 0.0106
+    corrected: adjusted (adj. p), method and family not stated
+    n: 38 FSI
+  - about: burst index against AHP trough
+    test: Spearman's rho
+    statistic: rho = 0.413
+    p: 0.0167
+    corrected: adjusted (adj. p), method and family not stated
+    n: 38 FSI
+  expected:
+  - quantity: Spearman's rho, burst index against latency
+    value: 0.456
+    tolerance: 0.0456
+  - quantity: Spearman's rho, burst index against AHP trough
+    value: 0.413
+    tolerance: 0.0413
+  data: with_labels
+  depends_on:
+  - fig5a-burst-index
+  criterion: Layer I to III FSI of both areas. Latency is the rheobase latency of Table 1
+    (Supplementary Table 2); the hero-sweep latency is a variant. The AHP trough is not
+    specified; readings are the fast trough and the slow trough of the first rheobase AP
+    (Supplementary Table 2). The family of the "adj. p" is not said; uncorrected p is also shown.
+    Reproduced when, under one reading, both rho are within tolerance and p < 0.05.
+- id: fig5f-rheobase-model-fit
+  statement: A linear model of rheobase on (threshold minus resting potential) divided by input
+    resistance fitted well in EXC (adjusted R2 0.774) and FSI (0.798).
+  source: Results, Differences in burst firing and adaptation, paragraph 4; Methods, Statistical
+    analysis
+  quote: "It provides a reasonable goodness-of-fit (EXC: adj. R 2 = 0.774, p < 0.001; FSI: adj. R 2 =
+    0.798, p < 0.001)."
+  statistics:
+  - about: EXC model
+    test: linear regression F test
+    p: 0.001
+    p_relation: "<"
+  - about: FSI model
+    test: linear regression F test
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: adjusted R2, EXC
+    value: 0.774
+    tolerance: 0.0774
+  - quantity: adjusted R2, FSI
+    value: 0.798
+    tolerance: 0.0798
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Per cell type, ordinary least squares Rheo = b0 + b1 * (dV / RinHD), with dV the
+    rheobase AP threshold minus RMP (Methods, Statistical analysis; RinHD as named there).
+    Units are not given (pA, mV, MOhm, which only rescale b1). Which cells enter is not said and
+    no n is given; readings are the layer I to III cells of both areas (the cross-area set of
+    Results, Features of e-types, paragraph 1) and all classified cells of both areas. Reproduced
+    when, under one reading, both adjusted R2 are within tolerance with p < 0.001.
+- id: fig5f-residual-burst-correlation
+  statement: Rheobase residuals from the passive model correlated negatively with burst index in
+    FSI (rho -0.462) and positively in EXC (rho 0.352).
+  source: Results, Differences in burst firing and adaptation, paragraph 5; Figure 5F
+  quote: We found a significant negative correlation between rheobase residuals and burst index
+    (Spearman's rho = − 0.462, p < 0.008, see Fig. 5F left) in FSI. The opposite was the case for
+    EXC, where a higher burst index was associated with a weaker but robust positive correlation
+    (Spearman's rho = 0.352, p < 0.001
+  statistics:
+  - about: FSI
+    test: two-tailed Spearman's rho
+    statistic: rho = -0.462
+    p: 0.008
+    p_relation: "<"
+  - about: EXC
+    test: two-tailed Spearman's rho
+    statistic: rho = 0.352
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: Spearman's rho, residuals against burst index, FSI
+    value: -0.462
+    tolerance: 0.0462
+  - quantity: Spearman's rho, residuals against burst index, EXC
+    value: 0.352
+    tolerance: 0.0352
+  data: with_labels
+  depends_on:
+  - fig5f-rheobase-model-fit
+  - fig5a-burst-index
+  criterion: Residuals of the model of fig5f-rheobase-model-fit, per cell type, against burst
+    index (readings as fig5a-burst-index). Reproduced when, under one reading, both rho are within
+    tolerance with p below the stated bounds.
+- id: table1-other-area-differences
+  statement: Further area differences in Table 1 were lower median instantaneous firing rate and
+    lower fI-slope in LPFC EXC; lower median instantaneous rate and longer latency in LPFC FSI;
+    and in NFSI a more depolarized RMP and lower DFRP90 and DFRIQR in LPFC.
+  source: Table 1; Supplementary Table 1
+  inferred: Values and corrected p-values from Table 1 and Supplementary Table 1; the Results
+    list these features as significant without giving their values. The LPFC FSI latency is
+    taken from Supplementary Table 1, as Table 1 repeats the V1 value.
+  statistics:
+  - about: EXC median instantaneous rate
+    test: two-sided Wilcoxon rank-sum
+    p: 0.012
+    corrected: Benjamini-Hochberg
+    n: 84 LPFC and 94 V1 EXC cells
+  - about: EXC fI-slope
+    test: two-sided Wilcoxon rank-sum
+    p: 1.3e-7
+    corrected: Benjamini-Hochberg
+    n: 82 LPFC and 92 V1 EXC cells
+  - about: FSI median instantaneous rate
+    test: two-sided Wilcoxon rank-sum
+    p: 0.038
+    corrected: Benjamini-Hochberg
+    n: 22 LPFC and 16 V1 FSI
+  - about: FSI latency
+    test: two-sided Wilcoxon rank-sum
+    p: 0.003
+    corrected: Benjamini-Hochberg
+    n: 22 LPFC and 16 V1 FSI
+  - about: NFSI RMP
+    test: two-sided Wilcoxon rank-sum
+    p: 0.020
+    corrected: Benjamini-Hochberg
+    n: 128 LPFC and 91 V1 NFSI
+  - about: NFSI DFRP90
+    test: two-sided Wilcoxon rank-sum
+    p: 0.002
+    corrected: Benjamini-Hochberg
+    n: 124 LPFC and 88 V1 NFSI
+  - about: NFSI DFRIQR
+    test: two-sided Wilcoxon rank-sum
+    p: 9.2e-5
+    corrected: Benjamini-Hochberg
+    n: 124 LPFC and 88 V1 NFSI
+  expected:
+  - quantity: LPFC EXC median instantaneous rate
+    value: 19.5
+    tolerance: 1.95
+    unit: Hz
+  - quantity: V1 EXC median instantaneous rate
+    value: 22.3
+    tolerance: 2.23
+    unit: Hz
+  - quantity: LPFC EXC fI-slope
+    value: 0.06
+    tolerance: 0.006
+    unit: Hz/pA
+  - quantity: V1 EXC fI-slope
+    value: 0.12
+    tolerance: 0.012
+    unit: Hz/pA
+  - quantity: LPFC FSI median instantaneous rate
+    value: 113.0
+    tolerance: 11.3
+    unit: Hz
+  - quantity: V1 FSI median instantaneous rate
+    value: 127.6
+    tolerance: 12.76
+    unit: Hz
+  - quantity: LPFC FSI latency
+    value: 34.16
+    tolerance: 3.416
+    unit: ms
+  - quantity: V1 FSI latency
+    value: 14.3
+    tolerance: 1.43
+    unit: ms
+  - quantity: LPFC NFSI RMP
+    value: -65.2
+    tolerance: 6.52
+    unit: mV
+  - quantity: V1 NFSI RMP
+    value: -66.0
+    tolerance: 6.6
+    unit: mV
+  - quantity: LPFC NFSI DFRP90
+    value: 74.2
+    tolerance: 7.42
+    unit: Hz
+  - quantity: V1 NFSI DFRP90
+    value: 87.3
+    tolerance: 8.73
+    unit: Hz
+  - quantity: LPFC NFSI DFRIQR
+    value: 21.5
+    tolerance: 2.15
+    unit: Hz
+  - quantity: V1 NFSI DFRIQR
+    value: 28.6
+    tolerance: 2.86
+    unit: Hz
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Features as in Supplementary Table 2 and LPsummary.m. Each of the seven comparisons
+    holds when both medians are within tolerance and corrected p < 0.05 in the stated direction
+    (for RMP the 10% tolerance exceeds the difference, so the test decides). Reproduced when all
+    seven hold; partially reproduced when at least four do.
+- id: fig6b-exc-dendrite-length
+  statement: Reconstructed LPFC EXC cells had longer total apical (2979 against 1159 um) and
+    basal (2644 against 1489 um) dendrites than V1 EXC cells.
+  source: Results, Morphological features, paragraph 1; Figure 6B; Supplementary Table 3
+  quote: Total dendritic length was significantly greater in LPFC for both apical (2979 vs. 1159
+    µm, adj. p = 0.0010) and basal dendrites (2644 vs. 1489 µm, adj. p = 0.0023).
+  statistics:
+  - about: total apical length
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.648
+    p: 0.0010
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.800
+      high: -0.423
+    n: 20 LPFC and 11 V1 EXC cells
+  - about: total basal length
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.633
+    p: 0.0023
+    corrected: Benjamini-Hochberg
+    ci:
+      level: 0.95
+      low: -0.793
+      high: -0.408
+    n: 20 LPFC and 11 V1 EXC cells
+  expected:
+  - quantity: LPFC median total apical length
+    value: 2979
+    tolerance: 297.9
+    unit: um
+  - quantity: V1 median total apical length
+    value: 1159
+    tolerance: 115.9
+    unit: um
+  - quantity: LPFC median total basal length
+    value: 2644
+    tolerance: 264.4
+    unit: um
+  - quantity: V1 median total basal length
+    value: 1489
+    tolerance: 148.9
+    unit: um
+  data: dataset
+  criterion: Spiny pyramidal cells with SWC reconstructions in the dataset (EXC by morphology,
+    Methods, Histology), apical and basal dendrites as typed in the SWC, total length summed over
+    segments (Neurolucida Explorer in the paper). Two-sided rank-sum test, Benjamini-Hochberg
+    across the seven EXC features of Supplementary Table 3 (this family gives the corrected
+    p-values of the claimed features from the printed raw ones within rounding; median basal
+    length, 0.004 raw and 0.008 corrected, does not fit, so the family is a reading, with
+    uncorrected p shown). Reproduced when the four medians are within tolerance and both
+    corrected p < 0.05 with LPFC longer.
+- id: fig6b-exc-dendrite-endings
+  statement: LPFC EXC cells had more dendritic endings than V1 EXC cells, apical (24.5 against 15)
+    and basal (24.5 against 18).
+  source: Results, Morphological features, paragraph 1; Figure 6B; Supplementary Table 3
+  quote: LPFC pyramidal cells also showed higher branching complexity, measured by the number of
+    dendritic endings, which were higher in apical (24.5 vs. 15, adj. p = 0.0010) and basal
+    dendrites (PFC = 24.5, V1 = 18, adj. p = 0.0282)
+  statistics:
+  - about: apical endings
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.680
+    p: 0.0010
+    corrected: Benjamini-Hochberg
+    n: 20 LPFC and 11 V1 EXC cells
+  - about: basal endings
+    test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.405
+    p: 0.0282
+    corrected: Benjamini-Hochberg
+    n: 20 LPFC and 11 V1 EXC cells
+  expected:
+  - quantity: LPFC median apical endings
+    value: 24.5
+    tolerance: 2.45
+  - quantity: V1 median apical endings
+    value: 15
+    tolerance: 1.5
+  - quantity: LPFC median basal endings
+    value: 24.5
+    tolerance: 2.45
+  - quantity: V1 median basal endings
+    value: 18
+    tolerance: 1.8
+  data: dataset
+  criterion: As fig6b-exc-dendrite-length, counting terminal points of apical and basal
+    dendrites.
+- id: fig6b-exc-soma-depth
+  statement: Reconstructed LPFC EXC somata lay deeper than V1 EXC somata (median 371 against
+    191 um).
+  source: Figure 6B legend; Supplementary Table 3
+  inferred: The difference is shown only in Figure 6B (pSoma = 0.016) and Supplementary Table 3;
+    no sentence of the Results states it.
+  statistics:
+  - test: two-sided Wilcoxon rank-sum
+    statistic: rank-biserial r = -0.494
+    p: 0.016
+    corrected: Benjamini-Hochberg
+    n: 18 LPFC and 9 V1 EXC cells
+  expected:
+  - quantity: LPFC median soma depth
+    value: 371.47
+    tolerance: 37.147
+    unit: um
+  - quantity: V1 median soma depth
+    value: 191.02
+    tolerance: 19.102
+    unit: um
+  data: dataset
+  criterion: Soma depth from the pia, from the dataset's histology or reconstruction; how it was
+    measured is not said. Test as fig6b-exc-dendrite-length. Reproduced when both medians are
+    within tolerance and corrected p < 0.05 with LPFC deeper.
+- id: fig6c-soma-depth-basal-length
+  statement: In EXC cells, normalized soma depth correlated with total basal length (tau 0.385)
+    but not with total apical length or with the number of apical or basal endings.
+  source: Results, Morphological features, paragraph 2; Figure 6C
+  quote: "We found no significant correlation between the number of endings (apical: τ = 0.192,
+    adj. p = 0.2320; basal: τ = 0.143, adj. p = 0.3149) ... In contrast, the total basal length
+    showed a strong correlation (τ = 0.385, adj. p = 0.0179) ... Interestingly, this was not the
+    case for total apical length (τ = 0.254, adj. p = 0.1342)."
+  statistics:
+  - about: total basal length
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.385
+    p: 0.0179
+    corrected: Benjamini-Hochberg
+  - about: total apical length
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.254
+    p: 0.1342
+    corrected: Benjamini-Hochberg
+  - about: apical endings
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.192
+    p: 0.2320
+    corrected: Benjamini-Hochberg
+  - about: basal endings
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.143
+    p: 0.3149
+    corrected: Benjamini-Hochberg
+  expected:
+    quantity: Kendall's tau, soma depth against total basal length
+    value: 0.385
+    tolerance: 0.0385
+  data: dataset
+  criterion: EXC cells of both areas pooled with soma depth (27 in Supplementary Table 3).
+    Normalized soma depth is not defined; readings are depth over cortical thickness and depth
+    over the depth of the layer III lower boundary, from the dataset's histology, and the raw
+    depth as a variant. Kendall's tau with Benjamini-Hochberg (Figure 6C legend) across the four
+    correlations; the legend does not name the family, and the four of the panel are an
+    assumption, with uncorrected p shown.
+    Reproduced when, under one reading, the basal length tau is within tolerance with corrected p
+    < 0.05 and the other three have corrected p >= 0.05 (the absence judged on this test).
+- id: fig6f-fsi-axon
+  statement: FSI axons were larger in LPFC than in V1, in total length (19743 against 12239 um)
+    and median path length (293.7 against 233.5 um).
+  source: Results, Morphological features, paragraph 3; Figure 6F; Supplementary Table 3
+  quote: FSI axons in LPFC were significantly larger than in V1, demonstrating divergence in both
+    total length (19743 vs. 12239 µm, adj. p = 0.0497) and median path length (293.7 vs. 233.5
+    µm, adj. p = 0.0277).
+  statistics:
+  - about: total axon length
+    test: two-sided Wilcoxon rank-sum, exact
+    statistic: rank-biserial r = -0.624
+    p: 0.0497
+    corrected: Benjamini-Hochberg
+    n: 9 LPFC and 4 V1 FSI
+  - about: median axon path length
+    test: two-sided Wilcoxon rank-sum, exact
+    statistic: rank-biserial r = -0.802
+    p: 0.0277
+    corrected: Benjamini-Hochberg
+    n: 9 LPFC and 4 V1 FSI
+  expected:
+  - quantity: LPFC median total axon length
+    value: 19743
+    tolerance: 1974.3
+    unit: um
+  - quantity: V1 median total axon length
+    value: 12239
+    tolerance: 1223.9
+    unit: um
+  - quantity: LPFC median of median axon path length
+    value: 293.7
+    tolerance: 29.37
+    unit: um
+  - quantity: V1 median of median axon path length
+    value: 233.5
+    tolerance: 23.35
+    unit: um
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: Reconstructed FSI (e-type label) with axon in the SWC. "Median path length" (Results)
+    is "Median axon length" in Supplementary Table 3 and is not defined; readings are the median
+    over endings of the path distance from the soma and the median length of the axon's
+    segments between branch points (Neurolucida Explorer's computation is not given). Exact two-sided rank-sum (Supplementary Table 3 legend). The
+    Benjamini-Hochberg family for FSI is not settled by Supplementary Table 3; readings are the
+    three axon features and all six FSI features. Reproduced when, under one reading, the
+    medians are within tolerance and both corrected p < 0.05 with LPFC larger. With 4 V1 cells,
+    the exact test's smallest p limits what any reading can give; that is reported.
+- id: fig6e-fsi-dendrite-no-difference
+  statement: FSI dendrites did not differ between areas in total length (3695 against 3765 um),
+    median path length or number of endings.
+  source: Results, Morphological features, paragraph 3; Figure 6E; Supplementary Table 3
+  quote: "In contrast, dendrites total length (3695 vs. 3765 µm, adj. p = 0.5245) and median path
+    length (LPFC: 175.5, V1: 126.8 µm, adj. p = 0.1385) were not significantly different across
+    areas. The number of dendritic endings (# endings) was also not significantly different
+    (22.5 vs. 32.5, adj. p = 0.0780)."
+  statistics:
+  - about: total dendritic length
+    test: two-sided Wilcoxon rank-sum, exact
+    p: 0.5245
+    corrected: Benjamini-Hochberg
+    n: 10 LPFC and 4 V1 FSI
+  - about: median dendritic path length
+    test: two-sided Wilcoxon rank-sum, exact
+    p: 0.1385
+    corrected: Benjamini-Hochberg
+    n: 10 LPFC and 4 V1 FSI
+  - about: dendritic endings
+    test: two-sided Wilcoxon rank-sum, exact
+    p: 0.0780
+    corrected: Benjamini-Hochberg
+    n: 10 LPFC and 4 V1 FSI
+  data: with_labels
+  depends_on:
+  - etype-labels
+  criterion: A claim of absence, on the paper's test, the exact two-sided rank-sum with
+    Benjamini-Hochberg at 0.05, on reconstructed FSI. The family is not settled (readings the
+    three dendrite features and all six FSI features); the claim is reproduced when no
+    dendritic feature has corrected p < 0.05 under the reading that also matches fig6f-fsi-axon,
+    or under both when neither matches. Medians and effect sizes are reported either way.
+- id: sfig2-amplifier-ap-height
+  statement: Recordings with the HEKA amplifier gave higher AP amplitudes in aspiny cells than
+    those with the npi amplifier, while AP half-width showed no amplifier effect.
+  source: Methods, Effect of different acquisition systems on AP waveform; Supplementary Figure
+    2D, E
+  quote: Data recorded with the HEKA amplifier show significantly higher AP amplitudes in aspiny
+    cells than those recorded with the npi amplifier (Supplementary Fig. 2D, E ). ... AP width
+    was the only wave form parameter chosen as input, since it showed no significant effect
+    between the amplifier systems (Supplementary Fig. 2E ).
+  data: dataset
+  criterion: Aspiny LPFC cells by amplifier (Supplementary Figure 2D, HEKA 13 and npi 22 cells),
+    from the dataset's device metadata and histology. AP height (threshold to peak) and AP
+    half-width of the first rheobase AP (Supplementary Table 2). Supplementary Figure 2E judges by
+    the 95% confidence interval of an effect size; the effect size is not named, and the
+    rank-biserial correlation of the Methods is used (an assumption). Reproduced when the
+    interval for AP height in aspiny cells excludes zero with HEKA higher and the interval for
+    AP half-width includes zero.
+checks:
+- date: 2026-12-09
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - table1-feature-counts. Removed the statistics entry (rank-sum, BH, p < 0.05); it is the threshold used to count significant features, a method and not a result. The criterion keeps it.
+  - table1-nfsi-rin, fig4c-exc-ap-width, fig4e-exc-surface-correlations, fig4d-ap-width-mixed-model, fig4f-fsi-ap-width, fig4f-nfsi-ap-width-no-difference, fig4h-fsi-rin-ap-width, fig4g-nfsi-rin-ap-width-no-correlation, table1-sag-ratio-v1-higher. Sources counted the Figure 4 legend as a paragraph of Results, Features of e-types (other claims do not); paragraph numbers now count text paragraphs only (AP width 3, mixed model 4, FSI and NFSI 5, sag 6).
+  - Header, fig5b-adaptation. Added reading (c) AdaRatB1B2 for the open adaptation measure; Supplementary Table 2 and LPsummary.m define this second binned adaptation ratio, which is a UMAP feature like AdaRatB1BLast, and the file named only (a) and (b).
+  - fig5d-burst-adaptation-correlation. The paper prints the LPFC EXC p as "p < 0.5576"; added p_relation "<". The statement said only that neither FSI correlation was significant; the paper says the pattern was inverted, the LPFC tau (0.305, p = 0.0514) larger than V1 (0.118); the statement now says so.
+  - fig4d-ap-width-mixed-model. Added the reported adjusted R2 0.304 (Results, paragraph 4) to quote, expected and criterion. Named as a variant the plain linear model of the Figure 4D legend, whose P(Cm) = 1.1e-5 matches the model without random effect in Supplementary Table 4.
+  - fig3d-ppv. Added the reported 21.9% (2871 true EXC of 13113 predicted NFSI) of Results, Classification, paragraph 2 to statement, quote and expected.
+  - fig5a-burst-order. New claim; the Results finding that burst indices are largest in EXC, then NFSI, then FSI (Fig. 5A) had none.
+  - cohort-subjects. The statement gives minimum 1.52 and maximum 18.06 years; added them to expected (10%).
+  - fig4e-exc-surface-correlations. The statement left out the paper's "particularly in LPFC"; added.
+  - fig4b-exc-length-rin, fig4e-exc-surface-correlations, fig4h-fsi-rin-ap-width, fsi-burst-latency-ahp. The paper reports these p-values as "adj. p"; added corrected, with method and family not stated.
+  - fig5f-rheobase-model-fit. The criterion fixed the cells as layer I to III without a source; the paper gives no cell set or n. Readings now layer I to III cells and all classified cells.
+  - fig6c-soma-depth-basal-length. The BH family of four correlations was stated as fact; the Figure 6C legend names only Benjamini-Hochberg. Marked as an assumption, uncorrected p shown.
+  - fig6f-fsi-axon. "Median path length" (Supplementary Table 3 "Median axon length") is not defined; added the median segment length between branch points as a second reading beside the median path distance of endings.
+  - fig6b-exc-dendrite-length. The criterion said the seven-feature BH family reproduces Supplementary Table 3; it does not for median basal length (0.004 raw, 0.008 corrected). Reworded, family kept as a reading with uncorrected p shown.
+  - Open. Figure 3B legend labels both p-values "pmouse" (2.2e-82, 2.7e-34); which belongs to the marmoset is not said. fig3b-mouse-features-better takes the first, fig3b-marmoset-umap-better uses the Results bound p < 0.0001, which either satisfies.
+  - Open. fig2b-aspiny-two-clusters judges a qualitative UMAP finding with a nearest-neighbour rule (15 neighbours, a fifth of aspiny cells) the paper does not give; kept, as the paper gives no measure, and named there as standard choices.
+  - Open. The 2-component UMAP, the random forest settings and the marmoset and human test set draws are not in MATFX or the Methods; the classifier claims rest on assumptions, as their criteria say.

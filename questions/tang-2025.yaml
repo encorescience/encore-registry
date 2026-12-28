@@ -1,0 +1,58 @@
+questions:
+- claim: fig4-most-stalls-short
+  question: The criteria of fig4-most-stalls-short, fig7d-stroke-more-stalls and
+    fig7e-stroke-short-stalls-fraction count every stall. fig7d and fig7e reason that the Methods say
+    the stroke statistics were computed "in the same way as for other OCT measurements", which count
+    every stall. The paper's own numbers for those other measurements suggest otherwise. The Figure 4
+    legend's n = 662 Bessel-2PM and 809 OCT stalls are exactly the stall counts with each capillary's
+    first stall left out (every stall gives 982 and 1056), which is also how Figure7.m counts stroke
+    durations. Should these three claims count stalls without each capillary's first stall, or name it
+    as a reading?
+  passage: Figure 4 legend, "(a) Histogram for Bessel-2PM (n = 662 stalls) and OCT (n = 809 stalls)
+    stall durations"; Methods, Stroke measurements, "statistics were calculated in the same way as for
+    other OCT measurements (see below)".
+  why: Counting every stall, fig4-most-stalls-short is partially reproduced (counts 1056 and 982 fall
+    outside tolerance) and fig7e-stroke-short-stalls-fraction is not reproduced (week 2 smallest p 0.10,
+    week 4 first bin p = 0.080). Without first stalls the counts are 809 and 662, and fig7e holds (week
+    2 p = 0.016 at 11.25 s, week 4 p = 0.015 in the first bin, paired). fig7d is partially reproduced
+    either way. The attempt tests the claims as written and shows the other count as a variant.
+  answer: Changed. The claims file read the Methods' "statistics were calculated in the same way as
+    for other OCT measurements" as counting every stall because Figure4.m does, but the paper's own
+    Figure 4(a) legend counts ("n = 662 stalls" and "n = 809 stalls") fit leaving out each
+    capillary's first stall, as Figure7.m does. Given the 982 and 1056 stalls in all that the attempt
+    reports, the differences are exactly the "n = 320 capillaries" (Bessel-2PM) and "n = 247
+    capillaries" (OCT) of the Figure 6 legend. The paper and its code thus disagree, and the Methods
+    do not say which stalls enter the duration histograms, so the criteria of
+    fig4-most-stalls-short, fig7d-stroke-more-stalls and fig7e-stroke-short-stalls-fraction now name
+    two readings, (i) every stall and (ii) every stall but each capillary's first, and each claim is
+    judged under either. Statements, quotes and expected values are unchanged.
+  answered: 2026-12-12
+- claim: figs3-duration-not-related-to-rate
+  question: The criterion gives reproduced when no reading finds a difference and not reproduced when
+    the readings agree on one, but no outcome when they disagree, as here. Readings (a) and (d) also
+    rank each capillary's mean duration, which differs with the number of stalls averaged even when
+    every stall's duration comes from one distribution, so they can find a difference the paper's
+    sentence is not about. Should (a) and (d) be kept as readings, and what outcome should the
+    criterion give when its readings disagree?
+  passage: Results, paragraph 4, "We suspected that capillaries with a higher rate of stalls may tend
+    to have shorter average stall durations than capillaries with a lower rate of stalls, but no
+    significant differences were observed (Supp. Fig. S3)". The test and the groups are not named.
+  why: Three of four readings find a difference (OCT (a) p = 1e-08 and (d) p = 1e-11; Bessel-2PM (a)
+    p = 3e-06, (c) p = 0.0007 and (d) p = 1e-08), and only the t-test (b) finds none (p = 0.055 and
+    0.68), so the attempt records not reproduced. A permutation test that keeps each capillary's
+    number of stalls gives (a) p = 0.26 and 0.71, so the rank difference of (a) comes from the
+    averaging; (c) stays significant under the same permutation (OCT p = 0.02, Bessel-2PM p below
+    0.001). Without (a) and (d) the readings would still disagree, (b) against (c). The verifier of
+    round 1 raised this.
+- claim: fig3a-rates-exponential-minority-frequent
+  question: Low-rate reading (b), below 0.3 stalls/min, is the exact complement of the high-rate group
+    (at least 0.3), so "more than half low" follows whenever "fewer than half high" holds and the
+    low-rate condition tests nothing of its own under that reading. Is a low-rate threshold that is
+    not the complement of the high-rate one intended, for example reading (a), at most 0.1
+    stalls/min, alone?
+  passage: Results, paragraph 4, "a minority population of capillaries has a high rate of stalls while
+    the majority of capillaries have a low rate of stalls"; Figure4.m calc_stats, slow-rate group at
+    most 0.1 stalls/min.
+  why: Under reading (a) alone, 48.6% of OCT capillaries have a low rate, below half, and the claim
+    would not be reproduced for OCT (Bessel-2PM 67.2%); the attempt records reproduced under reading
+    (b) as the criterion allows. The verifier of round 1 raised this.
