@@ -1,0 +1,919 @@
+schema_version: 3
+id: mikkelsen-2017-01
+datasets:
+- archive: openneuro
+  id: ds004348
+  version: 1.0.5
+  doi: 10.18112/openneuro.ds004348.v1.0.5
+  relation: primary
+paper: doi:10.1186/s12938-017-0400-5
+date: '2026-12-26'
+entry: mikkelsen-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51958000188
+outcomes:
+- claim: recording-amount
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:recording-amount
+  notes: The nine nights hold 7411 scored epochs, 61.8 h, from 2.44 to 9.58 h per subject with a mean
+    of 6.86 h. The nine counts are those of Table 2, one for one, in another order.
+  measured:
+  - 7411
+  - 61.8
+  - 2.44
+  - 9.58
+  - 6.86
+- claim: sleep-quality-reports
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:sleep-quality-reports
+  notes: >-
+    The diaries give one unchanged, five worse and three much worse, and all nine subjects have epochs
+    scored as sleep (213 to 972). Two of the three answers 'much worse', those of dataset subjects 2 and
+    9, share the same Danish text, which may be a copying error; the count is of the answers as filed.
+  measured:
+  - 9
+  - 1
+  - 5
+  - 3
+  deviations:
+  - Falling asleep is taken as having any epoch scored as sleep, as the paper does not say how it was
+    established.
+- claim: rejected-electrodes
+  outcome: not_reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:rejected-electrodes
+  notes: >-
+    Under (b) 18 electrodes are above the threshold and under (a) 39, where the paper has 14 and the
+    claim allows 12.6 to 15.4. Under (b) leaving out the 14 highest values gives the
+    paper's count of useable electrodes for every subject. The paper does not say which electrodes it
+    rejected, so only the counts can be compared. The 14 values are 19.96 and above, the next is
+    7.28, and any threshold from 7.5 to 15 (1e-12 V^2/Hz) rejects 14. The four extra electrodes lie at
+    5.21 to 7.28. The count therefore differs by how the density is computed, which the paper does not
+    say. Summarising the density by its median over the segments, which the criterion does not name, puts
+    no electrode above the threshold (highest value 1.27). Only 8 of its 14 highest values belong to the
+    14 electrodes left out here, and leaving out its 14 highest does not give the counts of Table 2. The paper's 72 possible electrodes fit neither
+    twelve electrodes in nine subjects (108) nor Table 2. Question for the authors, how the power density
+    was estimated and summarised over the night.
+  measured: 18
+  deviations:
+  - The measured value is reading (b), scored epochs; reading (a), the whole recording, gives 39.
+  - The ear electrodes ELB1 and ERB1, which the README says were not used, are left out.
+- claim: fig7-known-bad-electrodes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the list of electrodes known to be bad from the ASSR test or by inspection (red in Figure
+    7). The dataset has no ASSR recording, no such list and no mark on any channel, and the paper does
+    not print the list.
+- claim: fig3a-stage-spectra
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig3a-stage-spectra
+  notes: >-
+    With each subject's spectrum normalized before averaging (reading b), NREM2 and NREM3 lie above REM
+    in all three derivations: 168.1 and 544.6 against 64.0 in C4-A1, 217.9 and 574.4 against 94.3 in
+    C3-A2, 155.0 and 219.4 against 85.6 in the ear. Single subjects show the order in 8, 9 and 8 of 9.
+    When epochs are pooled by their mean (reading a), or raw spectra are averaged, the order fails in
+    C4-A1 only, which would be partially reproduced; with the pooled median it holds in all three. The
+    reversal comes from a few epochs of very high power, probably artefacts, in dataset subject 8, which
+    holds 0.95 of the summed 22.5 to 45 Hz power of NREM2 and 0.98 of that of NREM3 in C4-A1, the power
+    the spectra are divided by. Pooled without the highest 0.1% of epochs of each stage the order holds
+    (70.0, 180.6 and 473.5 for REM, NREM2 and NREM3), as it does without that subject (83.1, 187.4 and
+    478.8). The ear and scalp log spectra correlate at 0.98 or more in every stage. Question for the
+    authors, which subjects and what average Figure 3a shows.
+  assumed: true
+  deviations:
+  - The spectral estimator is Welch's method with the settings of the paper's features (Feature extraction),
+    after a 50 Hz notch.
+  - The figure's subjects and averaging are not given. Assumed is the mean of the subjects' normalized
+    spectra, as a few epochs with artefacts can dominate a pooled mean; every reading is shown, and pooled
+    means would give partially reproduced.
+  - Electrodes. The files mark no bad electrode. Assumed left out are the 14 with the highest value of
+    the paper's rejection measure (Methods, Channel rejection) over the scored epochs, as they give the
+    number of useable electrodes in Table 2 for every subject. Leaving out all 18 above the threshold is run too.
+- claim: fig3b-sleep-events
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The paper names neither the subject nor the time of the spindle and the K-complex, and gives
+    no rule for choosing them or measure of similarity. The scorer's event names in the dataset mention
+    neither, so the two events cannot be found. Question for the authors, the subject and time of the
+    two events.
+- claim: fig4-leave-one-out
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig4-leave-one-out
+  notes: Kappa is 0.457, 0.477 and 0.517 for five, three and two stages, with 61.0%, 70.7% and 84.0% of
+    epochs correct, all within tolerance. Over the five seeds the five-stage kappa is 0.443 to 0.457.
+    Every other reading also has all six values within tolerance. Question for the authors, how the feature
+    definitions, the electrodes left out and the features drawn at each split compare with those assumed
+    here (see the findings).
+  measured:
+  - 0.457
+  - 0.477
+  - 0.517
+  - 61.0
+  - 70.7
+  - 84.0
+  assumed: true
+  deviations: &id001
+  - Electrodes. The files mark no bad electrode. Assumed left out are the 14 with the highest value of
+    the paper's rejection measure (Methods, Channel rejection) over the scored epochs, as they give the
+    number of useable electrodes in Table 2 for every subject. Leaving out all 18 above the threshold is run too.
+  - Features. F1 to F6, F13 to F25, F27 and F28 are defined in reference 15 (Koley and Dey 2012), which
+    is not open access and was not read. Assumed are theta 4 to 8, alpha 8 to 13 and beta 13 to 30 Hz,
+    delta from 2 to 4 Hz as the features use the 2 to 32 Hz signal (Feature extraction, paragraph 2),
+    and a 95% spectral edge. A second set (theta 4 to 7, alpha 7 to 12, beta 12 to 32 Hz, 90% edge, smoothed
+    F26) is run too.
+  - F26 is equation 3 of reference 32 (doi:10.1007/s10439-014-1085-6), the mean over fifteen 2 s parts
+    of SEF95 minus SEF50 in 8 to 16 Hz, without that paper's 9 point average across epochs. F30 and F31
+    use the 29 segments that 2 s windows with 1 s overlap give, where Appendix B counts 31.
+  - F32 and F33. Assumed are a wavelet of order 2, 5 Hz wide, centred at 13.5 Hz, a signal in microvolts,
+    and an STFT with a 1 s window each 0.1 s, as Appendix B gives none of these. Leaving both features
+    out is run too.
+  - The filters are zero-phase Butterworth filters of order 4 with a 50 Hz notch, a standard choice, as
+    the paper gives no type or order.
+  - Trees are scikit-learn's in place of Matlab's fitensemble. Assumed are 10 features drawn at each split
+    (square root of 99), the default that Matlab's current documentation gives for bagged classification
+    trees; the 2015b page was not found. All 99 at each split is run too.
+  - One epoch labelled Unscored is left out.
+- claim: fig4-total
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig4-total
+  notes: With the pooled epochs cut into 20 contiguous blocks, kappa is 0.630, 0.696 and 0.758, with 74.1%,
+    84.0% and 92.8% correct, all within tolerance; the five-stage kappa is 0.627 to 0.636 over the seeds.
+    With the other reading of the subsets, one block of each night in every subset, the five-stage kappa
+    is 0.696 (0.691 to 0.696) and outside the tolerance (0.671). Question for the authors, how the 20
+    subsets were cut.
+  measured:
+  - 0.63
+  - 0.696
+  - 0.758
+  - 74.1
+  - 84.0
+  - 92.8
+  assumed: true
+  deviations:
+  - The 20 subsets of Total are assumed to be contiguous blocks of the pooled epochs, in the paper's order
+    of subjects. The Methods (Cross validation) say that the test sets each form contiguous subsets of
+    the data. One block of each night in every subset is run too.
+  - Electrodes. The files mark no bad electrode. Assumed left out are the 14 with the highest value of
+    the paper's rejection measure (Methods, Channel rejection) over the scored epochs, as they give the
+    number of useable electrodes in Table 2 for every subject. Leaving out all 18 above the threshold is run too.
+  - Features. F1 to F6, F13 to F25, F27 and F28 are defined in reference 15 (Koley and Dey 2012), which
+    is not open access and was not read. Assumed are theta 4 to 8, alpha 8 to 13 and beta 13 to 30 Hz,
+    delta from 2 to 4 Hz as the features use the 2 to 32 Hz signal (Feature extraction, paragraph 2),
+    and a 95% spectral edge. A second set (theta 4 to 7, alpha 7 to 12, beta 12 to 32 Hz, 90% edge, smoothed
+    F26) is run too.
+  - F26 is equation 3 of reference 32 (doi:10.1007/s10439-014-1085-6), the mean over fifteen 2 s parts
+    of SEF95 minus SEF50 in 8 to 16 Hz, without that paper's 9 point average across epochs. F30 and F31
+    use the 29 segments that 2 s windows with 1 s overlap give, where Appendix B counts 31.
+  - F32 and F33. Assumed are a wavelet of order 2, 5 Hz wide, centred at 13.5 Hz, a signal in microvolts,
+    and an STFT with a 1 s window each 0.1 s, as Appendix B gives none of these. Leaving both features
+    out is run too.
+  - The filters are zero-phase Butterworth filters of order 4 with a 50 Hz notch, a standard choice, as
+    the paper gives no type or order.
+  - Trees are scikit-learn's in place of Matlab's fitensemble. Assumed are 10 features drawn at each split
+    (square root of 99), the default that Matlab's current documentation gives for bagged classification
+    trees; the 2015b page was not found. All 99 at each split is run too.
+  - One epoch labelled Unscored is left out.
+- claim: fig4-individual
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig4-individual
+  notes: Kappa is 0.667, 0.752 and 0.790, with 76.5%, 86.9% and 93.9% correct, all within tolerance. Over
+    the five seeds the five-stage kappa is 0.663 to 0.671, and every other reading is within tolerance
+    too.
+  measured:
+  - 0.667
+  - 0.752
+  - 0.79
+  - 76.5
+  - 86.9
+  - 93.9
+  assumed: true
+  deviations: *id001
+- claim: abstract-kappa-range
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:abstract-kappa-range
+  notes: Under the claim's runs the nine kappas run from 0.457 to 0.790, inside 0.45 to 0.88. Under two
+    of the five seeds (+2000 and +3000) the lowest, five-stage leave-one-out, is 0.443 and 0.445 and rounds
+    to 0.44, which would be partially reproduced. Without F32 and F33 it is 0.422. By seed the lowest and highest kappa are 0.457 and 0.790,
+    0.452 and 0.790, 0.443 and 0.795, 0.445 and 0.788, 0.450 and 0.791.
+  measured:
+  - 0.457
+  - 0.79
+  assumed: true
+  seed_sensitive: true
+  deviations:
+  - Same staging runs as fig4-leave-one-out, fig4-total and fig4-individual, with its deviations and assumptions.
+- claim: fig4-kappa-ordering
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig4-kappa-ordering
+  notes: Both orders hold for every scheme and number of stages under all five seeds. Kappa for three
+    stages is 0.016 to 0.022 above that for five stages in leave-one-out. With the other reading of Total's
+    subsets the second part fails, as Total then is at or above Individual in most cases. Question for
+    the authors, how the 20 subsets were cut.
+  assumed: true
+  deviations:
+  - Same staging runs as fig4-leave-one-out, fig4-total and fig4-individual, with its deviations and assumptions.
+  - The 20 subsets of Total are assumed to be contiguous blocks of the pooled epochs, in the paper's order
+    of subjects. The Methods (Cross validation) say that the test sets each form contiguous subsets of
+    the data. One block of each night in every subset is run too.
+- claim: table2-leave-one-out
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:table2-leave-one-out
+  notes: The mean over subjects is 0.449 (0.442 to 0.460 over the seeds), against 0.45. The nine values
+    follow the paper's closely (correlation 0.998, largest difference 0.045), from 0.029 for subject 5
+    to 0.742 for subject 7.
+  measured: 0.449
+  assumed: true
+  deviations: *id001
+- claim: table2-total
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:table2-total
+  notes: The mean over subjects is 0.626 (0.616 to 0.626 over the seeds), against 0.62, with subjects
+    from 0.473 to 0.784. The nine values correlate with the paper's at 0.948, and the largest difference
+    is 0.061. The other reading of the subsets gives a mean of 0.682, at the edge of the tolerance.
+  measured: 0.626
+  assumed: true
+  deviations:
+  - The 20 subsets of Total are assumed to be contiguous blocks of the pooled epochs, in the paper's order
+    of subjects. The Methods (Cross validation) say that the test sets each form contiguous subsets of
+    the data. One block of each night in every subset is run too.
+  - Electrodes. The files mark no bad electrode. Assumed left out are the 14 with the highest value of
+    the paper's rejection measure (Methods, Channel rejection) over the scored epochs, as they give the
+    number of useable electrodes in Table 2 for every subject. Leaving out all 18 above the threshold is run too.
+  - Features. F1 to F6, F13 to F25, F27 and F28 are defined in reference 15 (Koley and Dey 2012), which
+    is not open access and was not read. Assumed are theta 4 to 8, alpha 8 to 13 and beta 13 to 30 Hz,
+    delta from 2 to 4 Hz as the features use the 2 to 32 Hz signal (Feature extraction, paragraph 2),
+    and a 95% spectral edge. A second set (theta 4 to 7, alpha 7 to 12, beta 12 to 32 Hz, 90% edge, smoothed
+    F26) is run too.
+  - F26 is equation 3 of reference 32 (doi:10.1007/s10439-014-1085-6), the mean over fifteen 2 s parts
+    of SEF95 minus SEF50 in 8 to 16 Hz, without that paper's 9 point average across epochs. F30 and F31
+    use the 29 segments that 2 s windows with 1 s overlap give, where Appendix B counts 31.
+  - F32 and F33. Assumed are a wavelet of order 2, 5 Hz wide, centred at 13.5 Hz, a signal in microvolts,
+    and an STFT with a 1 s window each 0.1 s, as Appendix B gives none of these. Leaving both features
+    out is run too.
+  - The filters are zero-phase Butterworth filters of order 4 with a 50 Hz notch, a standard choice, as
+    the paper gives no type or order.
+  - Trees are scikit-learn's in place of Matlab's fitensemble. Assumed are 10 features drawn at each split
+    (square root of 99), the default that Matlab's current documentation gives for bagged classification
+    trees; the 2015b page was not found. All 99 at each split is run too.
+  - One epoch labelled Unscored is left out.
+- claim: table2-individual
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:table2-individual
+  notes: The mean over subjects is 0.650 (0.648 to 0.656 over the seeds), against 0.65, with subjects
+    from 0.530 to 0.761. The nine values correlate with the paper's at 0.995, and the largest difference
+    is 0.026.
+  measured: 0.65
+  assumed: true
+  deviations: *id001
+- claim: table2-one-eared-subject
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:table2-one-eared-subject
+  notes: Subject 5 is the lowest in leave-one-out (0.029), and in Total and Individual subjects 1 and
+    2 are lower under the claim's seed, the same schemes and subjects as in the paper. In every seed at
+    least one subject is lower in Total and in Individual.
+  assumed: true
+  deviations:
+  - The paper's subject 5 is the dataset's subject 6, matched by its 491 epochs and by the right ear without
+    a useable electrode.
+  - Same staging runs as the three table2 claims, with its deviations and assumptions.
+- claim: fig5-subject-7
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig5-subject-7
+  notes: The kappa is 0.761 (0.754 to 0.765 over the seeds), against 0.765. The automatic trace follows
+    the manual one through the long stages and changes stage more often (146 against 117 changes).
+  measured: 0.761
+  assumed: true
+  deviations:
+  - The paper's subject 7 is the dataset's subject 8, matched by its 758 epochs.
+  - Same staging runs as table2-individual, with its deviations and assumptions.
+- claim: fig6-nrem1-hardest
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig6-nrem1-hardest
+  notes: 'NREM1 is 7.1% of the epochs and has the lowest sensitivity in all three schemes under every
+    seed: 0.036 in leave-one-out, 0.093 in Total and 0.122 in Individual under the claim''s seed.'
+  measured: 7.09
+  assumed: true
+  deviations:
+  - Same staging runs as fig4-leave-one-out, fig4-total and fig4-individual, with its deviations and assumptions.
+- claim: fig6-nrem2-nrem3-well-identified
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig6-nrem2-nrem3-well-identified
+  notes: In leave-one-out the sensitivities are 0.71 for NREM2 and 0.61 for NREM3, against 0.04 for NREM1,
+    and the largest wrong label takes 0.11 and 0.21 of their epochs. Reading (a), the two highest sensitivities,
+    does not hold, as wake has 0.75. The same is true of all seeds and of the other two schemes.
+  assumed: true
+  deviations:
+  - Of the criterion's two readings of 'very well', (b) holds and (a) does not.
+  - Same staging runs as fig4-leave-one-out, with its deviations and assumptions.
+- claim: fig6-sleep-wake
+  outcome: not_reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:fig6-sleep-wake
+  notes: 'With sleep as the positive class specificity is 0.746 and sensitivity 0.859; with wake as the
+    positive class they are 0.859 and 0.746. Under (b) the specificity is within tolerance of 0.94 and
+    the sensitivity is not within that of 0.52. The paper''s two numbers do appear in the same matrix
+    as the share of the automatic labels that are right: 0.942 of the epochs labelled sleep and 0.523
+    of those labelled wake (0.941 to 0.944 and 0.521 to 0.531 over the seeds). As the classifier matches
+    Figure 4, the likely explanation is that the abstract gives predictive values under the names of specificity
+    and sensitivity. That cannot be confirmed here. Leave-one-out readings with other electrodes, features
+    and trees show the same pattern. Question for the authors, whether 0.94 and 0.52 are predictive values.'
+  measured:
+  - 0.859
+  - 0.746
+  assumed: true
+  deviations:
+  - The measured values are reading (b), wake as the positive class. Reading (a) gives 0.746 and 0.859.
+  - Same staging runs as fig4-leave-one-out, with its deviations and assumptions.
+- claim: neighbour-effect
+  outcome: partially_reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:neighbour-effect
+  notes: >-
+    Scattered test epochs raise the agreement in both schemes under every reading, but with the subsets
+    of Total as contiguous blocks of the pool the mean rise is 7.78, 4.88 and 7.61 points under readings
+    (a), (b) and (c), outside 5.4 to 6.6. No seed brings one inside. With one block of each night per
+    subset, readings (a) and (c) give 5.55 and 5.48, inside, but that way of cutting does not give the
+    paper's Total kappa (see fig4-total). The mean rise over the seeds is 7.78 to 7.91 (a), 4.88 to 5.16
+    (b) and 7.61 to 7.85 (c). Under the claim's first seed the other readings of the pipeline, with
+    blocks of the pool, are outside too. Reading (b), the closest, gives 5.20 with the 18 electrodes
+    above the threshold left out, 5.38 with the alternative feature definitions, 5.13 without F32 and F33
+    and 5.37 with all 99 features at each split. Two of these are 0.02 and 0.03 below the bound, less
+    than the spread over the seeds, so another seed could bring them inside; their other seeds were not
+    run. Question for the authors, how the 20 subsets were cut. Also what the average of 6 points runs
+    over.
+  measured: 7.78
+  assumed: true
+  deviations:
+  - The measured value is reading (a), five stages with pooled epochs.
+  - The same reading of Total's subsets is used here as in fig4-total, as the paper describes one Total
+    scheme. The criterion does not say whether a reading must be the same across claims. With one block
+    of each night per subset, readings (a) and (c) would give reproduced.
+  - The other readings of the pipeline are run under the claim's first seed only.
+  - The 20 subsets of Total are assumed to be contiguous blocks of the pooled epochs, in the paper's order
+    of subjects. The Methods (Cross validation) say that the test sets each form contiguous subsets of
+    the data. One block of each night in every subset is run too.
+  - Same staging runs as fig4-total and fig4-individual, with its deviations and assumptions.
+- claim: cohort-of-30
+  outcome: reproduced
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: claim:cohort-of-30
+  notes: >-
+    The fitted curve gives 0.483 for 30 training subjects and 0.482 for 29 from pooled kappas, and 0.482
+    for both from the subjects' means, each above the 0.450 of eight training subjects and within 0.45 to
+    0.55. Over the five seeds the values are 0.476 to 0.536. The fit is loose: its decay parameter runs
+    from -0.10 to -0.71 between seeds, and its limit for an endless cohort from about 0.49 to 1. With the
+    25 resamples of the five seeds together the values at 30 are 0.508 (a) and 0.498 (b), with 95%
+    intervals over redrawn resamples of 0.483 to 0.531 and 0.480 to 0.522, which cover the random choice
+    of training subjects and not which nine subjects were recorded. By seed, pooled at 30 training
+    subjects, 0.483, 0.480, 0.522, 0.511 and 0.536. Question for the authors, the cohort sizes, resamples
+    and measure used.
+  measured: 0.483
+  assumed: true
+  deviations:
+  - The procedure is that of reference 29 (doi:10.1186/1472-6947-12-8, Methods), an inverse power law
+    fitted with weights j/m, with kappa in place of accuracy and training subjects in place of samples.
+  - Assumed are five random sets of training subjects for each test subject and size, as the paper gives
+    no number of resamples.
+  - Only the assumed pipeline was extrapolated, not the other readings of the features, trees and electrodes.
+  - Same pipeline as fig4-leave-one-out, with its deviations and assumptions.
+- claim: fig8-feature-elimination
+  outcome: blocked
+  blocked_by: too_large
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: blocked-claims
+  notes: One pass from 99 down to 10 features needs 97900 forests. At the 1.5 to 3.4 s per forest that the notebook
+    times here, that is about 20 hours on four processes, for one seed and one of the two readings, against a limit
+    of one hour. No part of the elimination was run. A faster implementation of the trees was not tried.
+findings:
+- kind: format_error
+  severity: major
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-night-fdt-is-wake
+  statement: For subjects 2 and 3 the night's .fdt file is byte for byte the wake recording's (about 1
+    h). The night (8.0 and 9.1 h) is stored inside the .set file, with 35 channels where channels.tsv
+    lists 34. A reader that follows the usual .set and .fdt pairing by name gets the wake recording.
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-scoring-onset
+  statement: The onsets in the scoring files start at 0 at Lights Off and not at the start of the recording,
+    as BIDS defines onset. The difference is 1.7 to 7925 s. The README says that the scoring begins at
+    lights out, but no subject's scoring sidecar describes the onset column. Read as BIDS onsets, the stages explain far
+    less of the delta power (0.03 against 0.69 in subject 6).
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-no-bad-channel-marks
+  statement: The paper says that bad channels are marked by NaN in the shared data. The snapshot has no
+    NaN in the ear channels and no status column in channels.tsv, so the electrodes that the paper left
+    out are not marked, among them the whole right ear of subject 6, who wore only the left earplug.
+- kind: metadata_insufficient
+  severity: minor
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-subject-numbering
+  statement: The subjects are numbered in another order than in the paper, and the dataset does not say
+    so. By the count of scored epochs, dataset subjects 1 to 9 are subjects 6, 3, 9, 4, 1, 5, 2, 7 and
+    8 of Table 2.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-recording-duration
+  statement: RecordingDuration in the sidecar of all nine night recordings is that of the wake recording
+    (for example 3608 s where subject 4's night holds 35016 s).
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-channel-types
+  statement: In all nine nights channels.tsv gives every channel the type EEG and the unit microvolt, among them the EOG,
+    chin EMG, DC and oxygen saturation channels. The extra channel PR in the nights of subjects 2 and
+    3 is not listed.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_mikkelsen_2017.ipynb
+  output: finding-diary-entries
+  statement: The Danish answers on sleep quality of subjects 2 and 9 share the same two clauses word for
+    word, which may be a copying error, and subject 5's diary gives an awakening from 01.24 to 21:50.
+- kind: methods_unavailable
+  statement: The feature definitions rest on reference 15, which is not open access, and the scoring code
+    is available only on request. Questions for the authors. Which band limits, spectral edge fraction,
+    filters, wavelet, signal unit and STFT window were used, and how many features were drawn at each
+    split?
+- kind: methods_unavailable
+  statement: The paper says that the test sets of Total are contiguous but not how the 20 subsets are
+    cut. Blocks of the pooled epochs give a five-stage kappa of 0.63 and one block of each night per subset
+    gives 0.70, against 0.61 in Figure 4. Question for the authors. How were they cut, and over which
+    results does the neighbour effect of 6 points average?
+- kind: methods_unavailable
+  statement: The rejection threshold is a power density, but the paper does not say how the density was
+    estimated and averaged over the night. The mean Welch density over scored epochs puts 18 electrodes
+    above it and the median over segments none, where the paper has 14. Question for the authors. How was it computed, and which 14 electrodes
+    were rejected?
+- kind: methods_unavailable
+  statement: The paper does not say which subjects or what average Figure 3a shows, nor the subject and
+    time of the spindle and K-complex of Figure 3b, nor the cohort sizes, resamples and kappa used in
+    the extrapolation to 30 subjects. Question for the authors. What were they?
+- kind: paper_inconsistency
+  statement: The abstract's sleep-wake specificity of 0.94 and sensitivity of 0.52 do not fit the paper's
+    own Figure 4 with the 17.1% of epochs scored as wake; read with wake as the positive class they would
+    give 86.8% correct where the figure shows about 84%. Here sensitivity and specificity are 0.75 and
+    0.86, and the shares of the automatic sleep and wake labels that are right are 0.94 and 0.52, so the
+    abstract may give predictive values. Question for the authors. Is that so?
+- kind: paper_inconsistency
+  statement: The paper gives 14 rejected electrodes of a possible 72 (19%). Twelve electrodes in nine
+    subjects are 108, and the useable electrodes of Table 2 add to 94, which is 108 less 14 (13%).
+- kind: paper_inconsistency
+  statement: Appendix B counts 31 Welch segments per 30 s epoch for F30 and F31. Segments of 2 s with
+    1 s overlap give 29.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    The executed notebook, the helper module, the claims file and the paper's text. The verifier ran the
+    helpers on synthetic inputs and queried the archive for its file list and small text files. It did
+    not download signals or re-run the notebook. Its report is
+    transcripts/mikkelsen-2017/verifier-1-report.md, and the cell numbers in its reasons are those of the
+    notebook it was given.
+  results:
+  - claim: recording-amount
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 14: 7411 epochs, 61.8 h, shortest 2.44 h, longest 9.58 h, mean 6.86 h. All nine per-subject
+      counts equal Table 2.
+    response: >-
+      No change.
+  - claim: sleep-quality-reports
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 16: 1 unchanged, 5 worse, 3 much worse, and 9 of 9 subjects have sleep epochs. I read the nine
+      diaries and agree. (Problem 8) The diaries of dataset subjects 2 and 9 have identical Danish
+      answers on sleep quality, so one may be a copying error. The count of three 'much worse' rests on
+      both.
+    response: >-
+      The conclusion and the notes now say that the count of three rests on both answers. Outcome
+      unchanged.
+  - claim: rejected-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 18: the stated threshold rejects 39 electrodes under (a) and 18 under (b), against 14 +- 1.4.
+      Any threshold from about 7.3 to 19.9e-12 gives 14 under (b), and those 14 match Table 2 for every
+      subject, but that is not the paper's rule. (Problem 6) The main electrode set is the 14 highest
+      values, a count taken from the paper. This is stated, and it is reasonable. (Problem 7) pair_power
+      also returns a median over segments, but reduce_subject discards it without comment. The count at
+      5e-12 using the median would show whether the paper's 14 follows from it.
+    response: >-
+      The count from the median over the segments is now printed as a variant. No electrode is then above
+      5e-12 (highest value 1.27e-12), over the whole recording or the scored epochs, so the paper's 14
+      does not follow from it. Outcome unchanged.
+  - claim: fig7-known-bad-electrodes
+    agrees: true
+    outcome: blocked
+    reason: >-
+      No list of known bad electrodes is in the archive. I searched the README, CHANGES, channel tables,
+      diaries, event files, conversion scripts and participants spreadsheet and found no bad-electrode
+      list or ASSR result. Only the lost right ear plug of dataset subject 6 is documented. All six of
+      its electrodes exceed the threshold, but this does not test the claim.
+    response: >-
+      No change.
+  - claim: fig3a-stage-spectra
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, low confidence. Cell 21: the order holds in all three derivations under (b) when
+      spectra are normalized per subject, and in 8, 9 and 8 of 9 single subjects. Under (a), and under
+      (b) averaged raw, C4-A1 reverses, which alone would be partial. (Problem 3) The reversal is neither
+      explained nor followed up. A few high-amplitude epochs are a likely cause. No output confirms this.
+    response: >-
+      A new cell (tag fig3a-artefacts) confirms that a few epochs of very high power cause it. In C4-A1
+      the highest 1% of epochs hold 0.96 and 0.99 of the summed 22.5 to 45 Hz power of NREM2 and NREM3,
+      almost all of it in dataset subject 8, and the pooled order holds without the highest 0.1% of
+      epochs of each stage, or without that subject. The conclusion says so. Outcome unchanged, still
+      resting on the assumed average.
+  - claim: fig3b-sleep-events
+    agrees: true
+    outcome: blocked
+    reason: >-
+      The paper does not identify the two events, and the archive does not annotate them. The event files
+      contain 'Arousal', 'Artifact' and 'Obs' entries but nothing for spindles or K-complexes. Nothing is
+      testable.
+    response: >-
+      No change.
+  - claim: fig4-leave-one-out
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 25: all six values are within 10% for all five seeds and all four variants (k5 0.443 to 0.457
+      in the main runs). (Problem 9) Band limits, spectral edge, B-spline parameters and the STFT window
+      are assumptions, because reference 15 could not be read. They are stated, and alt and no-F32-F33
+      leave the Figure 4 and Table 2 outcomes unchanged. (Problem 10) The 9-epoch smoothing of F26
+      crosses fold boundaries, a small leak between training and test data in the alt variant only.
+    response: >-
+      The header and the helper now say that the smoothing crosses the folds in that variant. The
+      passages used from reference 32 and from the Matlab documentation, which the verifier could not
+      check, are now quoted in the header with their addresses. Outcome unchanged.
+  - claim: fig4-total
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 27: all six values are within 10% under O5 (a), the best supported reading, for every seed and
+      variant. O5 (b) gives k5 of about 0.69 and fails.
+    response: >-
+      No change.
+  - claim: fig4-individual
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 29: all six values are within 10% in every run.
+    response: >-
+      No change.
+  - claim: abstract-kappa-range
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, marginal. Cell 31: all nine kappas are in range for three of five seeds, including the
+      claim's first seed. Seeds +2000 and +3000 give 0.443 and 0.445, just below the bound, which would
+      be partial. (Problem 9) no-F32-F33 would lower the range to 0.422.
+    response: >-
+      The summary and the notes now give the 0.422 found without F32 and F33. The outcome was already
+      marked as sensitive to the seed. Outcome unchanged.
+  - claim: fig4-kappa-ordering
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 33: both parts hold for all five seeds under O5 (a), and the variant rows in cells 25, 27 and
+      29 agree. Under O5 (b) the second part fails.
+    response: >-
+      No change.
+  - claim: table2-leave-one-out
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 36: mean 0.442 to 0.460 against 0.45. The per-subject values correlate at 0.998 with the
+      paper's.
+    response: >-
+      No change.
+  - claim: table2-total
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 38: mean 0.616 to 0.626 against 0.62. O5 (b) gives 0.682, only just inside tolerance.
+    response: >-
+      No change.
+  - claim: table2-individual
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 40: mean 0.648 to 0.656 against 0.65.
+    response: >-
+      No change.
+  - claim: table2-one-eared-subject
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 42: some subject scores below subject 5 in Total and Individual for every seed, and none does
+      in Leave-one-out, as in the paper.
+    response: >-
+      No change.
+  - claim: fig5-subject-7
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 44: kappa 0.754 to 0.765 against 0.765. The traces are shown and do not decide the outcome.
+    response: >-
+      No change.
+  - claim: fig6-nrem1-hardest
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 46: NREM1 is 7.09% of epochs and has the lowest sensitivity in all three schemes for every
+      seed.
+    response: >-
+      No change.
+  - claim: fig6-nrem2-nrem3-well-identified
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 48: reading (b) holds for both stages in every run. Reading (a) fails because W ranks above
+      N3. N3 sensitivity under Leave-one-out is only 0.58 to 0.61.
+    response: >-
+      No change.
+  - claim: fig6-sleep-wake
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 50: (a) gives specificity 0.746 and sensitivity 0.859; (b) gives 0.859 and 0.746. Under (b)
+      specificity is in tolerance but sensitivity is far from 0.52. (Problem 4) The shares of automatic
+      labels that are right are 0.942 for sleep and 0.523 for wake, almost exactly the paper's 0.94 and
+      0.52. The paper may have reported predictive values. The notebook correctly says this is not a
+      reading of the claim. (Problem 11) P1 expects NaN marks for bad channels, as the paper says, but
+      this snapshot has none. The claims file's estimate that reading (b) needs about 24% wake
+      does not match the 17.1% found.
+    response: >-
+      No change. The 17.1% of wake epochs, and what the paper's numbers would give with it, were already
+      printed, and the finding on the abstract's numbers states them. The missing NaN marks are the
+      third finding. The verifier found no place where
+      the claims file clearly misreads the paper, so no question was added.
+  - claim: neighbour-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 52: under O5 (a), the reading that reproduces Figure 4, the rises are 7.8 to 7.9, 4.9 to 5.2
+      and 7.6 to 7.9 points, all outside 5.4 to 6.6 and all positive. (Problem 1) O1, O3 and O4 were not
+      run with scattered subsets, although the criterion lists O1 to O7. If the scattered result
+      stayed the same, with all 99 features per split the rise would be about 5.2 to 5.5, so the outcome
+      could change. (Problem 2) The outcome depends on
+      O5. Under O5 (b), reading (a) gives 5.49 to 5.95 and would count as reproduced if any combination
+      of readings is allowed. I did not accept that, because O5 (b) fails fig4-total for every seed. The
+      criterion does not say whether readings must be consistent across claims.
+    response: >-
+      (Problem 1) The scattered subsets are now run for the other readings of O1, O3 and O4 and for the
+      other choice of electrodes, under the claim's first seed. With blocks of the pool none is inside
+      the tolerance. Reading (b) gives 5.37 with all 99 features per split and 5.38 with the alternative
+      definitions, just under the bound of 5.4, and the conclusion says that another seed could bring
+      these inside. (Problem 2) A deviation now says that the readings of O5 are kept the same across
+      claims, as the paper describes one Total scheme, and that O5 (b) alone would give reproduced.
+      Outcome unchanged, as the adopted pipeline is outside under every seed.
+  - claim: cohort-of-30
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 54: at 29 or 30 training subjects kappa is 0.476 to 0.536, within tolerance and above the n=8
+      value for all seeds and both readings. (Problem 5) Five resamples per size is the author's
+      assumption, and it is stated. The fits are poorly determined: a runs from 0 to 0.506 and c from
+      -0.10 to -0.71 across seeds. Only the main pipeline was extrapolated. More resamples per size, or
+      an interval on the value at 30, would show how firm it is.
+    response: >-
+      The 25 resamples of the five seeds are now also fitted together. The value at 30 is 0.508 (a) and
+      0.498 (b), with 95% intervals over 300 redraws of the resamples of 0.483 to 0.531 and 0.480 to
+      0.522, and the claim holds in every redraw. The passages of reference 29 that give the bounds and
+      the weights are quoted in the notebook. The other pipelines were not extrapolated, as that would
+      add about 20 minutes each to a run near its time limit. Outcome unchanged.
+  - claim: fig8-feature-elimination
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Cell 56: 97,900 forests, about 25 h per seed and reading on 4 processes. I checked the forest
+      count. The data are available, so the obstacle is compute only. A coarser elimination would be a
+      different procedure from the criterion's.
+    response: >-
+      No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook after the round-1 revision, with its conclusions and
+    summary, the helper module, the claims file, the attempt record, the README and the paper's
+    text. The verifier did not download data or re-run anything. Its report is
+    transcripts/mikkelsen-2017/verifier-2-report.md, and the cell numbers in its reasons are those
+    of the notebook it was given. It agreed with all 22 outcomes and found the stated assumptions
+    reasonable. No finding is rated critical, so the round has no findings to record. The verifier
+    would not raise any to critical, and says that major is right for findings 1 and 2. Of the six
+    sentences it found not fully supported, two are answered under the claims they concern. The
+    other four are corrected as follows. The README no longer says that the count of stages was
+    checked against Table 2, which has none. Cell 5 now says that the best fit of the stages to the
+    delta power is between 10 s before and 90 s after Lights Off. Cells 8 and 11 now print all nine
+    subjects, which bears out findings 2 and 6 for every night. Cell 9 now also prints the columns
+    of channels.tsv for all nine, for finding 3.
+  results:
+  - claim: recording-amount
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 14: all five values are within tolerance.
+    response: >-
+      No change.
+  - claim: sleep-quality-reports
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 17: 1, 5 and 3 answers; 9 of 9 subjects slept.
+    response: >-
+      No change.
+  - claim: rejected-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 20: 39 under (a) and 18 under (b), against 12.6 to 15.4. (Section 2, item 2) "The rule
+      still finds the paper's electrodes" is not fully supported. Cell 20 shows matching counts per
+      subject only, and the paper does not say which electrodes it rejected. Cell 20 also prints
+      that the 14 highest values by the median are not the same 14 ("False"), which neither text
+      reports. "Gives the paper's count of useable electrodes for every subject" would be supported.
+    response: >-
+      The conclusion and the notes now speak of the count of useable electrodes. The cell prints how
+      the median's 14 highest values compare (8 of the 14 are among those left out, and the counts
+      do not fit Table 2), and both texts say so. The header and the deviations on electrodes are
+      worded in the same way. Outcome unchanged.
+  - claim: fig7-known-bad-electrodes
+    agrees: true
+    outcome: blocked
+    reason: >-
+      The list of known bad electrodes is not available.
+    response: >-
+      No change.
+  - claim: fig3a-stage-spectra
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, rests on the averaging. Cell 24: holds under (b) normalized; (a) alone would be
+      partial. The outcome still depends on which average the paper used.
+    response: >-
+      No change. The notes state the dependence and put the question to the authors.
+  - claim: fig3b-sleep-events
+    agrees: true
+    outcome: blocked
+    reason: >-
+      The events are not identified; cell 76 finds no matching event names.
+    response: >-
+      No change.
+  - claim: fig4-leave-one-out
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cells 30 and 36: all six values are within tolerance in every run.
+    response: >-
+      No change.
+  - claim: fig4-total
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, rests on O5 (a). Cell 33: every O5 (a) run passes and every O5 (b) run fails. It
+      depends on how the 20 subsets were cut, which only the authors can settle.
+    response: >-
+      No change. The question to the authors is in the notes and in a finding.
+  - claim: fig4-individual
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cells 30 and 36: all six values are within tolerance in every run.
+    response: >-
+      No change.
+  - claim: abstract-kappa-range
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, marginal. Cell 39: three of five seeds pass, including the claim's own. The
+      outcome is sensitive to the seed, and is marked so.
+    response: >-
+      No change.
+  - claim: fig4-kappa-ordering
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced, rests on O5 (a). Cell 42: both parts hold for all five seeds.
+    response: >-
+      No change.
+  - claim: table2-leave-one-out
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cells 46, 49 and 52: all means are within tolerance.
+    response: >-
+      No change.
+  - claim: table2-total
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cells 46, 49 and 52: all means are within tolerance.
+    response: >-
+      No change.
+  - claim: table2-individual
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cells 46, 49 and 52: all means are within tolerance.
+    response: >-
+      No change.
+  - claim: table2-one-eared-subject
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 55.
+    response: >-
+      No change.
+  - claim: fig5-subject-7
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 58: 0.754 to 0.765.
+    response: >-
+      No change.
+  - claim: fig6-nrem1-hardest
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 61: 7.09%, lowest sensitivity throughout.
+    response: >-
+      No change.
+  - claim: fig6-nrem2-nrem3-well-identified
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced under (b). Cell 64: (a) fails and (b) holds in every run.
+    response: >-
+      No change.
+  - claim: fig6-sleep-wake
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Cell 67: neither reading has both values in tolerance.
+    response: >-
+      No change to the outcome. Problem 11 of round 1, which had been given only in part, is now
+      given in full in that round's reason.
+  - claim: neighbour-effect
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 70: all O5 (a) means are outside 5.4 to 6.6, and all rises are positive. Reading (b)
+      gives 5.38 (alt) and 5.37 (all 99 features) against a bound of 5.4, for one seed each. Another
+      seed could cross it. The record says so, and the assumed pipeline stays outside under all five
+      seeds (4.88 to 5.16).
+    response: >-
+      No change to the outcome. The other seeds of the two close readings are still not run, as the
+      notebook is near its time limit and the outcome is that of the assumed pipeline. The condition
+      dropped from the verifier's round-1 reason ("If the scattered result stayed the same") is
+      restored.
+  - claim: cohort-of-30
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 73: 0.476 to 0.536, above the n=8 value in every fit. Only the main pipeline was
+      extrapolated. This is stated in the response to the round-1 reason, but not in the outcome's
+      notes or deviations.
+    response: >-
+      A deviation and the notebook's conclusion now say that only the assumed pipeline was
+      extrapolated. Outcome unchanged.
+  - claim: fig8-feature-elimination
+    agrees: true
+    outcome: blocked
+    reason: >-
+      Cell 76: 97,900 forests, about 20 h. (Section 2, item 1) The notes' 4.3 s and 25 h come from
+      runs not shown in this notebook.
+    response: >-
+      The notes now give only the times that the notebook prints. Outcome unchanged.
