@@ -1,50 +1,53 @@
 # Vu, Brown, Wen et al. (2024) from dandiset 001084
 
-Tests the findings of [Vu et al. (2024)](https://doi.org/10.1016/j.neuron.2023.12.011) that can be
-tested on [DANDI:001084](https://dandiarchive.org/dandiset/001084/0.241023.2011), which holds
-multi-fiber photometry from 16 mice: dopamine release to light and tone in 280 striatal fibers of 7
-mice, chronic reward responses, D1 calcium signals with isosbestic controls, and single-fiber
-optogenetic stimulation with its controls. The freely moving, histology and jaw movement data of
-Figures 3, 7 and S1 are not in it.
+Tests the findings of [Vu, Brown, Wen et al. (2024)](https://doi.org/10.1016/j.neuron.2023.12.011) on
+[DANDI:001084](https://dandiarchive.org/dandiset/001084/0.261211.1238), version 0.261211.1238, which holds multi-fiber
+photometry of the striatum of head-fixed mice: responses to a light and a tone, to water rewards, and to stimulation through
+single fibers. The findings whose data are only in the paper's Zenodo deposit
+([doi:10.5281/zenodo.10272874](https://doi.org/10.5281/zenodo.10272874)) are tested on that deposit.
 
 | Claim | Outcome |
 |---|---|
-| D1 calcium transients at 470 nm, absent at 405 nm (Figure 1C) | Reproduced |
-| Pairwise correlations low and falling with distance (Figure S2D) | Reproduced |
-| No crosstalk between neighbouring fibers on the bundle (Figure S2E-F) | Reproduced |
-| Reward responses stable over 12 weeks (Figure 1D) | Partially reproduced (weeks 5 to 8 testable) |
-| The dandiset holds the data of the paper's per-fiber results (with Zenodo inputs) | Reproduced |
-| Light evokes increases at many striatal sites (Figure 4E) | Reproduced |
-| Light amplitude gradient, weaker and rarer increases in the tail (Figure 4E) | Partially reproduced |
-| Tone: increases in the tail, decreases anterior to it (Figure 4F) | Reproduced |
-| Tone decreases more lateral and ventral (Figure 4F) | Partially reproduced |
-| Patterns consistent across mice (Figure S4A, C) | Partially reproduced |
-| Patterns not driven by movement (Figure S4) | Partially reproduced |
-| No pattern under isosbestic excitation (Figure S5E-H) | Partially reproduced |
-| Latencies to half maximum (Figure 5A-B) | Partially reproduced |
-| Light latencies faster anteriorly (Figure 5G) | Reproduced |
-| Tone latencies faster posteriorly (Figure 5H) | Reproduced |
-| Latency gradients in individual mice (Figure S6C-D) | Partially reproduced |
-| Inclusion counts of the stimulation experiment (Figure 6) | Partially reproduced |
-| Evoked release decays with distance (Figure 6G-H) | Reproduced |
-| Slower decay dorsally than ventrally (Figure 6G) | Partially reproduced |
-| No response in tdTomato controls (Figure 6) | Reproduced |
-| Photoswitching confined to the stimulated fiber (Figure S7A) | Reproduced |
-| Targeting errors (Figure S3): planned targets not public | Blocked: data missing |
-| Figures 3, 7 and S1 (four claims, data only on Zenodo) | Blocked: not attempted |
+| Transients under 470 nm that are absent under 405 nm (Figure 1C) | Reproduced |
+| Signal correlations fall with distance in the brain (Figure S2D) | Reproduced |
+| No cross-talk between neighbours in the bundle (Figure S2E, F) | Reproduced |
+| Reward responses are stable over 12 weeks (Figure 1D) | Partially reproduced |
+| The dandiset holds the data behind the published responses (link) | Reproduced |
+| The light evokes widespread increases (Figure 4E) | Reproduced |
+| Light responses are smaller and rarer in the tail (Figure 4E) | Partially reproduced |
+| The tone evokes increases in the tail and decreases in front (Figure 4F) | Reproduced |
+| Tone decreases are more lateral and ventral (Figure 4F) | Partially reproduced |
+| The patterns are consistent across mice (Figure S4A, C) | Partially reproduced |
+| The patterns do not depend on movement (Figure S4) | Partially reproduced |
+| No pattern under 415 nm (Figure S5E to H) | Not reproduced |
+| Response latencies (Figure 5A, B) | Partially reproduced |
+| Latency to light is shorter in front (Figure 5G) | Reproduced |
+| Latency to the tone is shorter in the back (Figure 5H) | Reproduced |
+| The latency gradients in single mice (Figure S6C, D) | Reproduced |
+| Counts of stimulated and responding sites (Figure 6) | Partially reproduced |
+| Evoked release falls with distance (Figure 6G, H) | Reproduced |
+| Release spreads further dorsally (Figure 6G) | Partially reproduced |
+| No response in tdTomato mice (Figure 6G) | Reproduced |
+| Photoswitching only at the stimulated site (Figure S7A) | Reproduced |
+| No loss of neurons around the fibers (Figure S1) | Reproduced |
+| Targeting errors vary between mice and fibers (Figure S3) | Reproduced, on an assumption |
+| Signals in freely moving mice (Figure 3) | Partially reproduced, on an assumption |
+| Ventral, not dorsal, stimulation moves the jaw (Figure 7D) | Reproduced |
+| One ventral fiber per mouse moves the jaw (Figure 7E, F) | Reproduced (depends on the seed) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-For the 7 salient-stimulus mice, the DF/F traces, fiber order and stimulus times in the files are
-exactly those behind the paper's results; this was not checked for the other mice. The files do not hold the stimulation times or the stimulated fiber of the optogenetic
-sessions (found here from the laser artefact in the DF/F; the paper's code reads a trigger line), the frequency of
-DL18's tones, the planned fiber targets of Figure S3, or the task variables that separate unpredicted rewards in DL15's later sessions. The
-attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/vu-2024-01.yaml`](../../attempts/vu-2024-01.yaml).
+Checks made on the files: counts of mice, sessions, fibers and events; the clock of imaging and behaviour, frame by frame; the ranges of
+DF/F, positions and speed; duplicated recordings; whether fluorescence follows the light at its stated times; and the fiber
+flags and positions across sessions. The problems found are in the attempt record,
+[`attempts/vu-2024-02.yaml`](../../attempts/vu-2024-02.yaml), with the reasons for each outcome and the differences from the
+paper's method.
 
-- `reproduce_vu_2024.ipynb`: the analysis. It takes 12 to 16 minutes, most of it the 10000 null refits
-  of the GLM for each mouse and streaming the files.
-- `vu2024.py`: loading the files, overall velocity, the salient-stimulus GLM and its null, the
-  half-maximum latency, and the stimulation response test. Other notebooks on this dandiset can import
-  it.
+- `reproduce_vu_2024.ipynb`: the claims on the dandiset. About 10 minutes.
+- `zenodo_vu_2024.ipynb`: the dandiset against the paper's published results, and the claims on histology, targeting
+  errors and freely moving mice. About 7 minutes.
+- `jaw_vu_2024.ipynb`: the claims on jaw movements. About 25 minutes, nearly all of it reading from Zenodo.
+- `microfiber.py`: loading of the dandiset, the GLM of the salient stimuli with its null, latencies, and stimulation responses.
+- `zenodo.py`: reads single files, and MATLAB tables, out of the archives of the Zenodo deposit.
+- `jaw.py`: the jaw measures of the paper's code.
