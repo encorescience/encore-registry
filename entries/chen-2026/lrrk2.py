@@ -58,6 +58,19 @@ def get(url: str, tries: int = 5, **kwargs) -> requests.Response:
             time.sleep(2 * (k + 1))
 
 
+_AHEAD: dict = {}
+
+
+def fetch_ahead(*urls: str) -> None:
+    """Start downloading files that later cells use, all at once. content() waits for them, and raises if one failed."""
+    pool = ThreadPoolExecutor(len(urls))
+    _AHEAD.update({u: pool.submit(get, u) for u in urls})
+
+
+def content(url: str) -> bytes:
+    return (_AHEAD[url].result() if url in _AHEAD else get(url)).content
+
+
 # --- the dandiset ----------------------------------------------------------------------------------------------
 
 def list_assets(version: str = DANDISET_VERSION) -> list[dict]:
@@ -240,9 +253,11 @@ def pooled(groups) -> tuple[float, int]:
 
 SOURCE_DATA = "https://zenodo.org/api/records/19930567/files/Source%20data.xlsx/content"      # 10.5281/zenodo.19930567
 SUPPLEMENT = "https://zenodo.org/api/records/19930567/files/Supplementary%20files.zip/content"
+PAPER_CODE = "https://raw.githubusercontent.com/DombeckLab/lrrk2_photometry_analysis/1b551d1/"
 PRIDE = "https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/05/"
 PHOSPHO = PRIDE + "PXD065006/020623-Loukia-mouse-synaptosome-phos-quant_phosphopeptides.xlsx"
 PULLDOWN = PRIDE + "PXD065125/FilteredDataset.pg_matrix.Brain_Rab3A.csv"
+SDRF = PRIDE + "PXD065006/PXD065006_community_annotated.sdrf.tsv"
 LIMMA = PRIDE + "PXD065125/Brain_Rab3A.DifferentialAbundance_volcano.csv"
 
 
@@ -264,9 +279,9 @@ def image_list(accession: str) -> list[dict]:
         for k in range(5):
             r = requests.post(f"https://www.ebi.ac.uk/biostudies/api/v1/files/{accession}",
                               data={"start": len(out), "length": 100}, timeout=120)
-            if r.ok:
+            if r.ok and "data" in r.json():                 # now and then the service answers without the list
                 break
-            time.sleep(2 * (k + 1))
+            time.sleep(4 * (k + 1))
         r.raise_for_status()
         j = r.json()
         out += j["data"]
@@ -277,11 +292,14 @@ def image_list(accession: str) -> list[dict]:
 
 def _image(f: dict) -> bytes:
     acc = "S-BIAD2074"
-    url = f"https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/{acc}/Files/{quote(f['path'])}"
+    url = f"://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/{acc}/Files/{quote(f['path'])}"
     why = ""
-    for k in range(15):                                     # the server drops some connections at random
+    # The server drops some connections at random, and for minutes at a time serves a copy cut to 4096 bytes of some
+    # images. A short copy is never used: the file is asked for again, by https and http in turn (one of the two often
+    # answers when the other does not), and after 30 tries the run fails.
+    for k in range(30):
         try:
-            r = requests.get(url, timeout=(20, 40))
+            r = requests.get(("https", "http")[k % 2] + url, timeout=(20, 40))
             if r.ok and len(r.content) == f["Size"]:
                 return r.content
             why = f"status {r.status_code}, {len(r.content)} of {f['Size']} bytes"
@@ -309,7 +327,7 @@ def synaptosome_images(files: list[dict], workers: int = 4) -> pd.DataFrame:
 @functools.lru_cache(maxsize=1)
 def source_data() -> dict[str, list]:
     """The paper's Source Data workbook (28 MB), read once per session."""
-    return sheets(get(SOURCE_DATA).content)
+    return sheets(content(SOURCE_DATA))
 
 
 # Where each published table sits: sheet, first row, column of the mouse; then group, power, 250 samples at 100 Hz.
@@ -333,6 +351,13 @@ def published_values(sheet: str, first: int, mouse: int, group: int, value: int,
     d = pd.DataFrame({"mouse": [int(r[mouse]) for r in rows], "group": [r[group] for r in rows],
                       "value": [float(r[value]) for r in rows]})
     return d if power is None else d.assign(power=[float(r[power]) for r in rows])
+
+
+def smooth470(s: dict) -> np.ndarray:
+    """The raw 470 nm signal binned at the camera triggers and smoothed as the dF/F is (20-sample moving mean): the
+    recording without the baseline correction."""
+    x = np.nan_to_num(s["binned470"], nan=np.nanmedian(s["binned470"]))
+    return np.convolve(x, np.ones(20) / 20, "same")
 
 
 def best_match(signal: np.ndarray, trace: np.ndarray) -> tuple[float, int]:

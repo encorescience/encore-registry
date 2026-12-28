@@ -44,11 +44,14 @@ outcomes:
     evoked integrals (53%). Part 4, 0 of 27 mice with the plain integral. The published spontaneous
     values are the integral divided by the number of samples; with that measure 15 of 27 mice match
     (56%), all under the Methods' window, and every part would pass 50% (partially reproduced). None of the
-    384 Calb1 traces is in the mouse's file, and none of 48 tested is in any file. The traces of Anxa1
+    384 Calb1 traces has an exact copy in any of the 27 files. The traces of Anxa1
     mice 3742 and 4885 match trains 32 earlier, at 3, 0.25, 2 and 1.5 mW for the paper's 0.1, 0.5, 1 and
     4 mW. The other Anxa1 traces match, except one of 4398 that runs past the end of the file. The
     figures otherwise use the powers their legends state. The published values give the paper's
-    statistics, so the differences come from the dandiset's recordings and labels, not from the tests.
+    statistics, so the differences come from the dandiset's signals and labels, not from the tests.
+    The published Calb1 traces do not follow the raw 470 nm signal either (median correlation 0.941 at the
+    matched train, against 0.9999 between a file's own dF/F and its raw signal), so a change in the paper's
+    processing does not explain them and other recordings are the likelier cause.
     The measure was asked of a reader (questions/chen-2026.yaml), who answered that the criterion stands,
     since neither the Methods nor the code divides by duration. The answer changed nothing in the
     test, and the outcome stays.
@@ -109,8 +112,9 @@ outcomes:
   output: claim:supp8c-calb1-spontaneous-not-reduced
   notes: One-tailed p = 0.051 (paper 0.98), means 322.9 against 343.9 % dF/F s, d = 0.08. Just above the
     threshold. With the integral divided by duration, p = 2.5e-9 and d = 0.31, which would find the
-    effect. The published values give p = 0.99. The recordings are not those of the published figure
-    (source-data-link). A reader confirmed the plain integral as the measure (questions/chen-2026.yaml),
+    effect. The published values give p = 0.99. In the published values the
+    G2019S mean is the higher one. The code's exclusion window as written gives p = 1.8e-5. Over mouse means
+    p = 0.41. The signals differ from the published ones (source-data-link). A reader confirmed the plain integral as the measure (questions/chen-2026.yaml),
     so the answer changed nothing in the test, and the outcome stays.
   deviations:
   - The measure is the plain integral, as the claims file, the Methods ("the integral was calculated using the original (non-z-scored) ΔF/F signal and scaled to the same unit as evoked integrals") and the code (transient_by_threshold.m) have it. The published values are that integral divided by the transient's number of samples, shown as a variant.
@@ -120,7 +124,7 @@ outcomes:
   notebook: reproduce_chen_2026.ipynb
   output: claim:supp8e-calb1-evoked-reduced
   notes: p = 6.9e-8, 6.3e-10, 4.5e-8 and 4.4e-7 at 0.1, 0.5, 1 and 4 mW, d 1.09 to 1.40. The paper's p-values
-    are larger (6.45e-5 to 0.001). The recordings are not those of the published figure.
+    are larger (6.45e-5 to 0.001). The signals differ from the published ones (source-data-link).
   deviations:
   - The integral runs over the light-on period, as for fig6e-anxa1-evoked-reduced.
 - claim: supp8e-calb1-few-mice-reduced
@@ -129,8 +133,8 @@ outcomes:
   notebook: reproduce_chen_2026.ipynb
   output: claim:supp8e-calb1-few-mice-reduced
   notes: At 0.5 mW 7, 6, 4 and 4 of 7 mice under readings a to d. Other powers give 1 to 7. The published
-    values give 4, 4, 1 and 2 at 0.5 mW, so the difference comes from the recordings, which are not those of
-    the published figure.
+    values give 4, 4, 1 and 2 at 0.5 mW, so the difference comes from the signals, which differ from the
+    published ones (source-data-link), not from the paper's arithmetic.
   deviations:
   - The integral runs over the light-on period, as for fig6e-anxa1-evoked-reduced.
 - claim: cohens-d-anxa1-larger
@@ -140,7 +144,8 @@ outcomes:
   output: claim:cohens-d-anxa1-larger
   notes: The ratio is 1.47, below the 2 the criterion asks for. The Anxa1 effect is the larger at all four
     powers (ratio 1.27 to 1.66). The published integrals give 2.06 and 0.76, so the difference comes
-    from the Calb1 recordings, which are not those of the published figure.
+    from the Calb1 signals, which differ from the published ones (source-data-link), not from the paper's
+    arithmetic.
   deviations:
   - The integral runs over the light-on period, as for fig6e-anxa1-evoked-reduced.
 - claim: fig1d-lrrk2-enriched-vulnerable
@@ -148,8 +153,9 @@ outcomes:
   measured: 16
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig1d-lrrk2-enriched-vulnerable
-  notes: Means 1.049 (Aldh1a1+) and 0.973 (Aldh1a1-), unpaired p = 4.6e-6, d = 1.97. A paired test gives 0.00076,
-    the paper's 0.0008. Mouse means give p = 0.0008 unpaired and 0.016 paired. S-BIAD2070 holds 21
+  notes: Means 1.049 (Aldh1a1+) and 0.973 (Aldh1a1-), unpaired p = 4.6e-6, d = 1.97. A paired test gives 0.00076
+    and an unpaired one on mouse means 0.00082, and both round to the paper's 0.0008. A paired test on mouse
+    means gives 0.016. S-BIAD2070 holds 21
     images, 7 for each of the 3 mice.
   deviations:
   - The per-section values are the paper's own. The images were matched by mouse and counted, not segmented.
@@ -168,12 +174,10 @@ outcomes:
     answered that the normalisation is a method detail for the author to take from the paper
     (questions/chen-2026.yaml). This changed the deciding abundances from as deposited to median
     normalised, and the outcome from not reproduced to partially reproduced. Open for the paper's
-    authors is how the abundances were normalised, and whether the column names in PXD065006 or the
-    direction of Figure 2B is reversed. The clean run of the entry after this change failed, as Zenodo
-    refused the runner's downloads (403, "unusual traffic from your network", 2026-12-28 07:46 to 11:26
-    UTC). The changed cells were run outside the entry, with the volcano table read from the
-    Zenodo copy of Supplementary Data 1 in place of the source data. The executed copy predates the change and must be made again
-    before verification.
+    authors is how the abundances were normalised, and whether the column names or the direction of
+    Figure 2B is reversed. The peer review file gives the direction as vehicle relative to MLi-2. Supplementary
+    Data 1 has the same column names and abundances as PXD065006, and the deposit's sample annotation covers the
+    protein runs only. If the column names are the ones reversed, both parts of the claim hold.
   deviations:
   - Assumption - each sample's median log2 abundance is subtracted. The Methods (MS data analysis, Synaptosomes) name no normalisation, only the "label-free quantitation node of Precursor Ions Quantifier through the Proteome Discoverer v2.3". Supplementary Data 1, described as holding "the input data used to generate the volcano plots", has differences that fit the median-normalised abundances to within 0.004 log2 units, with the sign reversed, and miss those as deposited by 0.62. Median normalisation is a usual step for label-free data, and the paper states it for its APEX2 data ("global median normalization").
   - The normalisation was chosen after the results with and without it were known.
@@ -193,7 +197,9 @@ outcomes:
   output: claim:fig3d-rim-binds-unphosphorylated
   notes: RIM1 p = 0.0036, 0.020 and 0.0098 for three protein groups with equally many values, RIM2 p = 0.012 (paper
     0.011), RILPL1 p = 9.8e-5 (paper 0.002), all in the paper's direction. RILPL2 has six p-RAB3A values
-    and no RAB3A value, so the paired test cannot be run; this absence agrees with the claim. In the
+    and no RAB3A value, so the paired test cannot be run; this absence agrees with the claim. The paper reports the
+    paired test for RIM2 and RILPL1 only, and whether the criterion should use the linear model of Figure 3D for
+    the others is asked of a reader (questions/chen-2026.yaml). In the
     imputation variant RILPL2 is higher with p-RAB3A under all five seeds (unpaired p from 1.6e-8 to
     1.2e-7), and the deposited limma table gives p = 2.6e-11.
   deviations:
@@ -206,7 +212,10 @@ outcomes:
     um2 (51), p = 0.0301. The legend has 57 G2019S areas for the second. (B) From the images, 51.7% (39)
     against 46.2% (35), p = 0.24; area of the overlap 0.080 against 0.077, p = 0.56, and of the particle
     0.144 against 0.135, p = 0.20 (43 and 49 images with a value, of 43 and 50). The percentages are more
-    than twice the paper's, so some step of the procedure differs.
+    than twice the published ones (21.4 and 12.0%), so the written procedure does not regenerate the published
+    values, and its null result is weak evidence against the effect. Intensities measured before background
+    subtraction give 51.8 against 46.7% (p = 0.29). Counting a synaptosome that touches a segmented bassoon
+    particle, a reading not in the Methods, gives 24.0 against 18.9% (p = 0.13).
   deviations:
   - FIJI's functions were ported to Python from ImageJ's source. While preparing, the port agreed with ImageJ 1.54p on 167 of 168 images; the other one was not compared.
 - claim: fig4i-rim1-reduced
@@ -225,7 +234,8 @@ outcomes:
     (1723, sections 4 and 5) is counted once; as deposited p = 0.0344, the paper's value, and all six
     hold. Aldh1a1- density p = 0.71, Aldh1a1+ volume p = 0.0425, Aldh1a1- volume p = 0.70, Anxa1 density
     p = 0.0374, Anxa1 volume p = 0.0148. The deposited section counts are the
-    legend's, except the Aldh1a1+ volume in G2019S, 21 against the legend's 20.
+    legend's, except the Aldh1a1+ volume in G2019S, 21 against the legend's 20. Over mouse means (4 and 4) the
+    Aldh1a1+ density has p = 0.13 and the volume p = 0.071.
   deviations:
   - The per-section values are the paper's own. The images were matched by mouse, not analysed.
 - claim: fig5j-no-axon-loss
@@ -244,11 +254,13 @@ findings:
   notebook: reproduce_chen_2026.ipynb
   output: finding-calb1-recordings
   versions: [0.260825.1457, 0.261203.1325]
-  statement: The Calb1 recordings are not the ones behind Supplementary Figure 8. None of the 384 published
-    triggered traces is in the file of its mouse, and the number of spontaneous transients differs in
-    11 of 12 mice, while the Anxa1 recordings match the published traces exactly. Cohen's d of the evoked
-    reduction at 0.5 mW is 1.40 from the files and 0.76 from the published values. The dF/F is the same
-    in both versions of the dandiset.
+  statement: The published Calb1 traces (Supplementary Figure 8D) are not in the dandiset. None of the 384 has
+    an exact copy in any of the 27 files, and the number of spontaneous transients differs in 11 of 12 mice, while the published
+    Anxa1 traces are in the files exactly. The Calb1 traces do not follow the raw 470 nm signal of the matched
+    trains (median correlation 0.941, against 0.9999 for the files' own dF/F), so they probably come from other
+    recordings than the ones deposited, which the files cannot prove. Cohen's d of the evoked reduction at 0.5 mW
+    is 1.40 from the files and 0.76 from the published values. The dF/F of the two mice compared is the same in
+    both versions of the dandiset. Question for the owners - which recordings are behind the figure?
 - kind: metadata_error
   severity: critical
   notebook: reproduce_chen_2026.ipynb
@@ -297,7 +309,8 @@ findings:
   statement: The direction of the phosphopeptide volcano plot (Figure 2B) disagrees with the sample names in PRIDE
     PXD065006. Over 5366 peptides the published differences correlate at -1.000 with vehicle minus
     MLi-2 as the columns are named. By those names RAB3 T86 phosphorylation is higher, not lower, with
-    MLi-2. Question for the authors - are the column names or the plot reversed?
+    MLi-2. Supplementary Data 1 names its columns the same way, against its own volcano sheet, while the
+    authors' reply in the peer review file says that the plot shows vehicle relative to MLi-2. Question for the authors - are the column names or the plot reversed?
 - kind: methods_unavailable
   notebook: reproduce_chen_2026.ipynb
   output: finding-volcano-direction
@@ -315,7 +328,8 @@ findings:
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig1d-lrrk2-enriched-vulnerable
   statement: The legend of Figure 1D names an unpaired t-test, which gives p = 4.6e-6 on the source data. The reported
-    p of 0.0008 is that of a paired test (0.00076).
+    p of 0.0008 is that of a paired test (0.00076) or of an unpaired test on the three mouse means (0.00082).
+    Question for the authors - which test was used?
 - kind: paper_inconsistency
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig5-bassoon-vulnerable-axons
@@ -326,4 +340,144 @@ findings:
 - kind: paper_inconsistency
   notebook: reproduce_chen_2026.ipynb
   output: claim:fig4d-fewer-active-zones
-  statement: The legend of Figure 4E gives 57 G2019S areas. The source data hold 51 and the image folder 50.
+  statement: The legend of Figure 4E gives 57 G2019S areas. The source data hold 51 and the image folder 50. The Figure
+    4D percentages are not regenerated by the Methods' procedure on the deposited images (51.7 and 46.2%, against
+    21.4 and 12.0% in the source data). Question for the authors - how was a synaptosome scored as containing
+    bassoon?
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper modules and
+    the claims file, with the paper's full text. The verifier ran the helpers on synthetic inputs and fiji.py against
+    ImageJ 1.54f on six synthetic images, and checked the archive's file list. Cell numbers are those of the notebook
+    it was given. Its report is transcripts/chen-2026/verifier-1-report.md.
+  results:
+  - claim: source-data-link
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 13: parts 1 to 3 match at 1.00, 0.527 and 0.527. Part 4 on the plain integral, the claims file''s
+      measure, matches 0 of 27 mice, and the criterion needs at least 50% in every part. If the integral is divided
+      by duration, part 4 is 15/27 (0.556) and the outcome becomes partially_reproduced.'
+    response: Outcome unchanged. Problems 1 to 3 and 9, and request C1. Added a search for exact copies of
+      all 384 Calb1 traces in all 27 files (none), and the correlation of each published trace with the dF/F and the raw 470 nm signal at its matched train, with the files' own dF/F against raw as the reference.
+      The Calb1 traces do not follow the raw signal (0.941 against 0.9999). The finding, its cell's heading and the
+      conclusions now say that the traces are not in the files and probably come from other recordings, not that this
+      is shown. The remark on mouse 4885 is corrected in the conclusion.
+  - claim: fig6e-anxa1-evoked-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 19: 64 and 56 stimulations, mean 54.3 against 128.0, p = 1.3e-20 (paper 1.10e-20). It also holds
+      over mouse means (p = 0.00086).'
+    response: Outcome unchanged. Request C2. Added the train durations for all 27 files; at the paper's powers they
+      are 0.49 to 0.52 s in every mouse.
+  - claim: fig6e-anxa1-evoked-per-mouse
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 21: 7 of 8 under all four readings, and 3743 is the exception.'
+    response: No change.
+  - claim: supp7c-anxa1-evoked-all-powers
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: G2019S is lower at all four powers, p from 1.9e-13 to 1.3e-20.'
+    response: No change.
+  - claim: fig6f-anxa1-spontaneous-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27: 1064 and 798 transients exactly, 57 to 285 per mouse, p = 4.8e-72.'
+    response: No change.
+  - claim: fig6f-anxa1-spontaneous-per-mouse
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 29: 5 of 8 on the integral under every reading; 4652 fails as well as 3743 and 4651. The duration-normalised
+      measure gives the paper''s 6 of 8 and its exact exceptions under the Student readings (see B1).'
+    response: Outcome unchanged. Problem 1 and request C5. The measures section now quotes the legends' "normalized
+      integral", the Methods and the reader's answer, prints the lines of the code, and names the three outcomes that
+      depend on the measure. The conclusion says what the other measure gives.
+  - claim: supp8c-calb1-spontaneous-not-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, marginally. Cell 31: p = 0.0509, d = 0.08, counts 896 and 635, both within tolerance. The
+      G2019S mean is lower, whereas in the published values it is higher (cell 14). p = 0.0509 against 0.05, and the
+      code''s window as written gives 1.8e-5. Over mouse means p = 0.41. "Reproduced" should carry this caveat.'
+    response: Outcome unchanged. Problems 1, 2 and 8. The conclusion, the summary and the README now carry the caveat,
+      the direction in the published values, the code's window and the dependence on the measure.
+  - claim: supp8e-calb1-evoked-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: 56 and 40 stimulations, p from 4.4e-7 to 6.3e-10 at the four powers.'
+    response: Outcome unchanged. Problem 2. The conclusion and notes now say that the signals differ from the published
+      ones and that the difference does not point to the paper's arithmetic.
+  - claim: supp8e-calb1-few-mice-reduced
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 35, 0.5 mW: 7, 6, 4 and 4 of 7 under readings a to d. The best reading gives 4, which the criterion
+      scores as partial.'
+    response: Outcome unchanged. Problem 2. The conclusion and notes now say that the signals differ from the published
+      ones and that the difference does not point to the paper's arithmetic.
+  - claim: cohens-d-anxa1-larger
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 37: Anxa1 d = 2.05 is within tolerance. Calb1 d = 1.40 is not (paper 0.76), and the ratio of 1.47
+      is below 2.'
+    response: Outcome unchanged. Problem 2. The conclusion and notes now say that the signals differ from the published
+      ones and that the difference does not point to the paper's arithmetic.
+  - claim: fig1d-lrrk2-enriched-vulnerable
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40: 16 sections, Aldh1a1+ higher, unpaired p = 4.65e-6 (paper 0.0008). The paired test over sections
+      (0.00076) and the unpaired test on mouse means (0.00082) both round to it.'
+    response: Outcome unchanged. Problem 11. The conclusion and the finding no longer say that the paper's p is that
+      of a paired test, and name both tests.
+  - claim: fig2b-rab3-phosphorylation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 42: 282 altered peptides (median normalised, reading b) is within 289 ± 28.9. RAB3 T86 is altered
+      in the wrong direction, higher with MLi-2 (difference -0.69, p = 0.024). This depends on B4. I find the normalisation
+      reasonable. As deposited, 1694 or 1810 peptides are altered and the outcome would be not_reproduced.'
+    response: Outcome and assumption unchanged. Problem 5 and request C6. Added the sample annotation of PXD065006,
+      which covers the six protein runs only and repeats the file names, the column names of Supplementary Data 1,
+      which equal PRIDE's, and RAB10 T73, which does not differ. The conclusion quotes the direction the authors state
+      in the peer review file. Which side is reversed stays open. The note about a failed clean run is removed, as
+      the entry has since run cleanly.
+  - claim: fig2eg-prab3-increased
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 45: all four comparisons hold. The adjusted p-values 0.0202, 0.0069, 0.0036 and 0.0415 equal the
+      paper''s, with n = 10 and 7.'
+    response: No change.
+  - claim: fig3d-rim-binds-unphosphorylated
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 47: RIM1, RIM2 and RILPL1 hold. RILPL2 has no value in any of the six RAB3A runs, so the paired
+      test cannot be computed and 3 of 4 hold. The partial outcome comes from the test chosen.'
+    response: Outcome unchanged. Problem 6. The conclusion says that the partial outcome comes from the test the criterion
+      names, and that all four hold in the deposited limma table. A question for a reader is added to questions/chen-2026.yaml.
+  - claim: fig4d-fewer-active-zones
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Part A holds for both effects (cell 50: p = 6.4e-5 and 0.0301). Part B holds for neither (cell 51: p
+      = 0.24 for the percentage, 0.56 and 0.20 for the area readings). It is weak evidence against the effect.'
+    response: Outcome unchanged. Problem 7 and request C4. Added the published and recomputed percentages by mouse,
+      the percentages with positivity measured on the unsubtracted image (51.8 against 46.7%, p = 0.29), and one reading
+      not in the Methods (24.0 against 18.9%, p = 0.13). The conclusion compares the levels and says that the null
+      result is weak evidence against the effect.
+  - claim: fig4i-rim1-reduced
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 53: synaptosomes p = 0.0245, S1 p = 0.90, SNc p = 0.94, n = 6 per genotype.'
+    response: Outcome unchanged. Request C3. Added the header rows of every source data block read by position. They
+      name the panels and columns used.
+  - claim: fig5-bassoon-vulnerable-axons
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 55: 5 of 6 parts hold with the duplicated WT section counted once. Aldh1a1+ density then has p =
+      0.058. As deposited, all 6 hold.'
+    response: Outcome unchanged. Problems 10 and 12. Added tests over mouse means for Figures 5D and 5E (Aldh1a1+
+      density p = 0.13, volume p = 0.071). The Anxa1 sections cannot be assigned to G2019S mice in the source data.
+      The conclusion says that the deposited counts give the paper's p-values.
+  - claim: fig5j-no-axon-loss
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: 12 and 12 sections, p = 0.117, d = 0.67.'
+    response: Outcome unchanged. Request C3. The header row of the block is printed.

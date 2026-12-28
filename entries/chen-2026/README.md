@@ -10,20 +10,20 @@ BioImage Archive S-BIAD2070, 2071, 2072 and 2074.
 
 | Claim | Outcome |
 |---|---|
-| The dandiset holds the recordings behind the figures | Not reproduced: the Anxa1 recordings match, the Calb1 ones do not |
+| The dandiset holds the recordings behind the figures | Not reproduced: the Anxa1 traces match, the Calb1 ones do not |
 | Evoked release reduced in Anxa1 mice, 0.5 mW (Fig 6E) | Reproduced |
 | In 7 of 8 mice (Fig 6E) | Reproduced |
 | At all four powers (Supp Fig 7C) | Reproduced |
 | Spontaneous transients smaller in Anxa1 mice (Fig 6F) | Reproduced |
-| In 6 of 8 mice (Fig 6F) | Partially reproduced: 5 of 8 |
-| Spontaneous transients not reduced in Calb1 mice (Supp Fig 8C) | Reproduced, narrowly (p = 0.051) |
+| In 6 of 8 mice (Fig 6F) | Partially reproduced: 5 of 8, or the paper's 6 with the integral divided by duration |
+| Spontaneous transients not reduced in Calb1 mice (Supp Fig 8C) | Reproduced, only just (p = 0.051); not with the integral divided by duration |
 | Evoked release reduced in Calb1 mice (Supp Fig 8E) | Reproduced |
 | In only 2 of 7 mice (Supp Fig 8E) | Partially reproduced: 4 of 7 |
 | Effect much larger for Anxa1 than Calb1 (Cohen's d) | Not reproduced: 2.05 and 1.40, paper 2.05 and 0.76 |
 | LRRK2 enriched in Aldh1a1+ neurons (Fig 1D) | Reproduced |
 | MLi-2 changes 289 phosphopeptides, including RAB3 T86 (Fig 2B) | Partially reproduced, assuming median normalisation: 282 altered, RAB3 in the opposite direction |
 | Phosphorylated RAB3A and RAB3C raised in G2019S (Fig 2E, 2G) | Reproduced |
-| RIM1/2 prefer RAB3A, RILPL1/2 prefer p-RAB3A (Fig 3D) | Partially reproduced: 3 of 4 |
+| RIM1/2 prefer RAB3A, RILPL1/2 prefer p-RAB3A (Fig 3D) | Partially reproduced: 3 of 4; RILPL2 is found only with p-RAB3A, so the paired test cannot be run |
 | Fewer, larger bassoon sites in synaptosomes (Fig 4D, 4E) | Partially reproduced: in the deposited values, not in the images |
 | RIM1 reduced in synaptosomes only (Fig 4I to 4L) | Reproduced |
 | Bassoon clusters in vulnerable axons (Fig 5D to 5H) | Partially reproduced: 5 of 6 parts |
@@ -33,14 +33,16 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Points that matter for reuse:
 
-- The Calb1 recordings in the dandiset are not the ones behind Supplementary Figure 8. The published
-  values themselves give the paper's statistics, so the Calb1 differences come from the recordings.
+- The published Calb1 traces (Supplementary Figure 8) are not in the dandiset's files and do not follow the raw
+  signal of the trains they are matched to, so they probably come from other recordings. The published values give
+  the paper's statistics. The Calb1 differences come from the signals, not from the paper's arithmetic.
 - Version 0.260825.1457 had wrong power labels for mice 3742 and 4885. The version used here has them
   corrected, but the paper's figures still show those two mice at other powers than stated.
 - The published spontaneous "integrals" are integrals divided by the transient's duration, which neither the
   Methods nor the paper's code describes.
 - The published phosphopeptide volcano plot fits the deposited abundances, median normalised, with the
-  opposite sign. The Methods state no normalisation. Without it about 1700 peptides are altered, not 289.
+  opposite sign. The paper's Supplementary Data 1 has the same conflict between its column names and its
+  volcano sheet. The Methods state no normalisation. Without it about 1700 peptides are altered, not 289.
 
 Checks made on the data (in the notebook's data check): subjects, genotypes and fiber locations; units,
 gaps and sampling of the dF/F; its times against the camera triggers; train times and powers against the

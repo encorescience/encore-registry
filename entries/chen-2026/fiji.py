@@ -177,19 +177,29 @@ def analyse(content: bytes) -> dict:
     mean = {k: v.mean() for k, v in img.items()}
     level = {k: default_threshold(v) for k, v in img.items()}
 
-    def positive(box, mask, protein):
-        return img[protein][box][mask].mean() > POSITIVE * mean[protein]
+    def positive(box, mask, protein, images=img, means=mean):
+        return images[protein][box][mask].mean() > POSITIVE * means[protein]
 
     vamp = particles(img["VAMP2"], level["VAMP2"], VAMP2_SIZE, pixel)
     kept = [(b, m) for b, m, _ in vamp if positive(b, m, "VAMP2")]
     double = [(b, m) for b, m in kept if positive(b, m, "TH")]
     triple = [(b, m) for b, m in double if positive(b, m, "BSN")]
 
+    # Variant 1: intensities and image means from the image before background subtraction.
+    raw_mean = {k: v.mean() for k, v in channels.items()}
+    raw = [[positive(b, m, k, channels, raw_mean) for k in ("VAMP2", "TH", "BSN")] for b, m, _ in vamp]
+    raw_bsn = [c for a, b, c in raw if a and b]
+
     bsn = particles(img["BSN"], level["BSN"], BSN_SIZE, pixel)
     th_mask = np.zeros(img["TH"].shape, bool)
     th = particles(img["TH"], level["TH"], TH_SIZE, pixel)
     for b, m, _ in th:
         th_mask[b] |= m
+    # Variant 2, not in the Methods: a synaptosome contains bassoon when it touches a segmented bassoon particle.
+    bsn_mask = np.zeros(img["BSN"].shape, bool)
+    for b, m, _ in bsn:
+        bsn_mask[b] |= m
+    touching = [(m & bsn_mask[b]).any() for b, m in double]
     overlap, whole = [], []
     for b, m, _ in bsn:
         both = m & th_mask[b]
@@ -199,6 +209,8 @@ def analyse(content: bytes) -> dict:
     return {"pixel_um": pixel, "shape": img["TH"].shape, "vamp2": len(vamp), "vamp2_pos": len(kept),
             "th_vamp2": len(double), "triple": len(triple),
             "percent": 100 * len(triple) / len(double) if double else np.nan,
+            "percent_unsubtracted": 100 * float(np.mean(raw_bsn)) if raw_bsn else np.nan,
+            "percent_touching": 100 * float(np.mean(touching)) if touching else np.nan,
             "bsn_particles": len(bsn), "th_particles": len(th), "overlaps": len(overlap),
             "area_overlap": float(np.mean(overlap)) if overlap else np.nan,
             "area_particle": float(np.mean(whole)) if whole else np.nan, "levels": level}
