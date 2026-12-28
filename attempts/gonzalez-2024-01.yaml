@@ -26,7 +26,7 @@ inputs:
     segment rate comparisons, zone encoders, statistics). The notebook also reads the repository's
     metadata/session_table.csv and metadata/perf_table.csv, to compare the session list and trial
     counts with the dandiset (no outcome rests on them), and metadata/unit_table.csv, the paper's own
-    unit matches and open-field clusters, on which the proposed outcomes of fig7g-hd-cluster-remaps-more
+    unit matches and open-field clusters, on which the outcomes of fig7g-hd-cluster-remaps-more
     and fig7h-hd-cluster-encoder-scores rest.
   source: https://github.com/alexgonzl/TMA at commit 6f935935d93a9a27f931f6e73c05d965dfbb862a
 outcomes:
@@ -362,25 +362,31 @@ outcomes:
     depends. The tuning scores (Methods, Open-field tuning metrics) can be computed from the open-field
     rates and tracking in the dandiset for the clusters of the paper's matched units.
 - claim: fig7g-hd-cluster-remaps-more
-  outcome: blocked
-  blocked_by: other
+  outcome: partially_reproduced
   notebook: reproduce_gonzalez_2024.ipynb
   output: claim:fig7g-hd-cluster-remaps-more
-  notes: Blocked in the verified record (not tested before round 2). Blocked earlier as data_missing
-    through fig7de-hd-speed-tradeoff, which was wrong; the claim takes its clusters from the paper's
-    metadata/unit_table.csv (data with_labels). The revision after round 2 tested it on that table; the
-    result is under proposed. 255 rows of the table (185 matched units, all isolated) have their
-    Tree-Maze session among the 123 of the neural analyses and 253 have both scores. Cluster 0 has the
-    most negative mean cue (-0.717 against -0.624 and -0.626) and reward (-1.289 against -1.024 and
-    -0.859) remapping score under all five seeds, but the interaction of remap type and cluster has LRT
-    5.74, df 2, p = 0.057 (paper chi2(2) = 6.87, p = 0.032), and p = 0.057 to 0.19 over the five seeds;
-    the main effect has p = 0.85 (paper p = 0.47). Judged as in fig2d-cue-remapping on the matched
-    units, the reward intercept is -0.877 with a 95% CI up to 0.093 (p = 0.076), not below zero under
-    any seed, and the cue intercept's CI could not be computed under the claim's seed (below zero under
-    the other four, up to -0.195). With the random structure of the fig7g model both intercepts have CIs
-    below zero (cue up to -0.439, reward up to -0.221), and Wilcoxon tests of the matched units' scores
-    give p below 1e-21. The remapping scores are those of fig2d-cue-remapping and
-    fig4d-reward-remapping, under their seeds and four more.
+  notes: The outcome rests on the ranking of the clusters' pooled means alone; the criterion's tests are
+    not met. It was blocked until the revision after round 2, which tested it on the clusters of the
+    paper's metadata/unit_table.csv (data with_labels), and round 3 agreed with the change. 255 rows of
+    the table (185 matched units, all isolated) have their Tree-Maze session among the 123 of the neural
+    analyses and 253 have both scores (184 units). Cluster 0 has the most negative mean cue (-0.717
+    against -0.624 and -0.626) and reward (-1.289 against -1.024 and -0.859) remapping score under all
+    five seeds. The interaction of remap type and cluster has LRT 5.74, df 2, p = 0.057 (paper
+    chi2(2) = 6.87, p = 0.032), and p = 0.057 to 0.19 over the five seeds; the main effect has p = 0.85
+    (paper p = 0.47). Judged as in fig2d-cue-remapping on the matched units, the reward intercept is
+    -0.877 with a 95% CI up to 0.093 (p = 0.076), not below zero under any seed, so reward remapping
+    remaining significant is not met. The cue intercept's CI could not be computed under the claim's
+    seed, so that part is undetermined (below zero under the other four, up to -0.195). The ranking is
+    not consistent across subjects (scores of the seed plus 4000). Li supplies 74 of cluster 0's 113
+    rows. Among Cl, Li and Ne, cluster 0 has the most negative reward score only in Li, and in Cl and Ne
+    the least negative (-0.675 against -0.958 and -0.924; -1.288 against -1.478 and -2.229); for cue it
+    has the most negative only in Cl. Some of the other clusters' cells hold 2 to 8 rows, and Al and Ca
+    have one and two rows. The pooled ranking may therefore partly reflect which animal the units came
+    from. Two variants outside the criterion do not count towards the outcome. With the random structure
+    of the fig7g model both intercepts have CIs below zero (cue up to -0.439, reward up to -0.221), and
+    Wilcoxon tests of the matched units' scores give p below 1e-21, but ignore subject and session. The
+    remapping scores are those of fig2d-cue-remapping and fig4d-reward-remapping, under their seeds and
+    four more.
   deviations:
   - The paper's clusters and matches (metadata/unit_table.csv) are used, as the criterion says; the
     clusters are not recomputed (fig7de-hd-speed-tradeoff is not tested). The cluster is categorical in
@@ -388,36 +394,30 @@ outcomes:
     paper's df 2.
   - The dandiset lacks 7 of the table's Tree-Maze sessions (32 rows), and 19 more rows fall in sessions
     left out of the neural analyses (fewer than 50 trials, or the invalid session); 2 more rows have no
-    remapping score.
-  proposed:
-    outcome: partially_reproduced
-    reason: Tested in the revision after round 2 on the paper's own clusters. Cluster 0 remaps most for
-      both cue and reward under all five seeds, as the claim says, and both scores stay below zero on
-      the matched units under the fig7g model's random structure, but the criterion's interaction test
-      has p = 0.057 (0.057 to 0.19 over the seeds) and, judged as in fig2d-cue-remapping, the reward
-      intercept's CI reaches 0.093, so the criterion is not met in full while the effect is present in
-      its direction.
+    remapping score. No variant restores the 19 rows, so whether they would move the interaction's
+    p = 0.057 across 0.05 is not known.
 - claim: fig7h-hd-cluster-encoder-scores
-  outcome: blocked
-  blocked_by: other
+  outcome: partially_reproduced
   notebook: reproduce_gonzalez_2024.ipynb
   output: claim:fig7h-hd-cluster-encoder-scores
-  notes: Blocked in the verified record (not tested before round 2), for the reason given under
-    fig7g-hd-cluster-remaps-more. The revision after round 2 tested it on the paper's clusters; the
-    result is under proposed. Over 255 rows (185 matched units), with the test R2 of the encoders of
+  notes: Blocked until the revision after round 2, which tested it on the paper's clusters; round 3 agreed
+    with the change. Over 255 rows (185 matched units), with the test R2 of the encoders of
     fig3d-cue-rate-remapping-model and fig5-reward-rate-remapping-model, cluster 0 has the highest mean
     score (0.178 against 0.086 and 0.063), and the highest for each of the four scores, under every
-    fold seed and with 10 folds, but the cluster effect has LRT 4.05, df 2, p = 0.13 (0.12 to 0.19 over
-    the runs), against the paper's chi2(2) = 13.89, p = 0.00096.
+    fold seed and with 10 folds. The cluster effect is not significant, with LRT 4.05, df 2, p = 0.13
+    (0.12 to 0.19 over the runs), against the paper's chi2(2) = 13.89, p = 0.00096. The ranking is of raw
+    means. In the mixed model, clusters 1 and 2 lie 0.016 and 0.045 below cluster 0, against raw
+    differences of 0.092 and 0.114, so the subject, session and match terms absorb most of the raw gap;
+    the sign agrees with the claim. By subject (the claim's seed), Li supplies 74 of cluster 0's 113
+    rows, and cluster 0 has the highest mean in each of Cl (0.081 against 0.075 and 0.058), Li (0.213
+    against 0.121 and 0.099) and Ne (0.167 against 0.120 and 0.101); Al has one row, and Ca one in each
+    of two clusters.
   deviations:
-  - As for fig7g-hd-cluster-remaps-more. Rate and global scores are the mean test R2 of Z+C and ZxC
+  - The paper's clusters and matches, the categorical cluster and the rows left out are as for
+    fig7g-hd-cluster-remaps-more (255 of the table's 306 rows are used, and no variant restores the 19
+    dropped by the session rules). Rate and global scores are the mean test R2 of Z+C and ZxC
     (cue) and Zi+R and ZixR (reward), values of absolute value above 1 left out, as in
     experiment_info.py, get_tm_scores.
-  proposed:
-    outcome: partially_reproduced
-    reason: Tested in the revision after round 2 on the paper's own clusters. Cluster 0 has about twice
-      the mean encoder score of the other clusters under every run, as the claim says, but the LRT of
-      the cluster effect has p = 0.13, not below 0.05, so the criterion is met only in part.
 - claim: methods-lookahead-encoder-best
   outcome: partially_reproduced
   notebook: reproduce_gonzalez_2024.ipynb
@@ -1007,3 +1007,46 @@ verifications:
     response: The Wald contrasts of the R2 reading are now in the notebook. Z50 is above Z-50 (p = 0.011)
       but not above Z0 (0.0045, p = 0.44; with MUA p = 0.93), so under both readings Z50 is not favoured
       over Z0 at p < 0.05. The outcome is unchanged and the notes give the contrasts.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 3. Only the two changes of outcome proposed after round 2 (fig7g-hd-cluster-remaps-more and
+    fig7h-hd-cluster-encoder-scores), from the printed outputs, the helper module, the claims file and the
+    paper's text; the verifier re-ran nothing. Report in transcripts/gonzalez-2024/verifier-3-report.md. It
+    agreed with both and asked for four caveats in the notes, which are now there and in the notebook. It
+    found no misreading of the paper in the two claims. It noted that the fig7g interaction tests
+    whether the cluster difference depends on remap type, not whether cluster 0 remaps more overall, which
+    the main effect tests and which is not significant in the paper (p = 0.47) or here (p = 0.85). The
+    revision added one output, the by-subject table of fig7h, and re-ran the entry.
+  results:
+  - claim: fig7g-hd-cluster-remaps-more
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Yes, as a weak partial. Cell 91. Met: cluster 0 has the most negative mean score for both cue (-0.717
+      against -0.624 and -0.626) and reward (-1.289 against -1.024 and -0.859), under all five seeds. Not
+      met: the interaction has p = 0.057 (0.057 to 0.19 over the seeds). The reward intercept's CI reaches
+      +0.093 and is above zero under every seed. The cue CI is NaN under the claim's seed, and below zero
+      under the other four. Caveats: the direction is not consistent across subjects (Li supplies 74 of
+      cluster 0's 113 rows; for reward, cluster 0 is most negative only in Li). The pooled ranking may
+      therefore partly reflect which animal the units came from. The variants should not carry weight; the
+      outcome stands on the cluster ranking alone. No variant restores any of the 19 rows dropped by the
+      session rules, so I cannot say whether they would move p = 0.057 across 0.05.
+    response: Outcome changed from blocked to partially_reproduced and the proposal removed. The notes and
+      the notebook now say that the outcome rests on the pooled ranking alone, give the subjects in which
+      it fails, set the two variants apart as outside the criterion, and state the limit from the 19 rows.
+  - claim: fig7h-hd-cluster-encoder-scores
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 94. Met: cluster 0 has the highest mean score (0.178 against 0.086 and 0.063) and the highest for
+      each of the four scores, in all six runs. Not met: the cluster LRT is 4.05, df 2, p = 0.13 (0.12 to
+      0.19 over the runs), against the paper's 13.89, p = 0.00096. Caveats: "about twice the mean encoder
+      score" is a raw comparison. The mixed model's cluster coefficients are much smaller: -0.016 for
+      cluster 1 and -0.045 for cluster 2, against raw differences of about -0.092 and -0.114. No by-subject
+      table is printed for fig7h, so I could not check whether Li dominates here too.
+    response: Outcome changed from blocked to partially_reproduced and the proposal removed. The notes and
+      the notebook now give the model's coefficients beside the raw differences. A by-subject table is now
+      printed. Li supplies 74 of cluster 0's 113 rows here too, but cluster 0 has the highest mean in each
+      of Cl, Li and Ne.

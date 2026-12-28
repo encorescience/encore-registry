@@ -31,8 +31,8 @@ open-field sessions. The dandiset has no published version, so the draft is read
 | Open-field aggregate model best (Figure 6c, 6d) | Reproduced |
 | Unit matching (Figure 7b) | Blocked: data missing |
 | Clustering and tuning scores of matched units (Figure 7d to 7f, two claims) | Blocked: other (not run in this attempt) |
-| Matched head-direction units remap more (Figure 7g) | Blocked: other; partially reproduced proposed for a third verification round |
-| Matched head-direction units have higher encoder scores (Figure 7h) | Blocked: other; partially reproduced proposed for a third verification round |
+| Matched head-direction units remap more (Figure 7g) | Partially reproduced |
+| Matched head-direction units have higher encoder scores (Figure 7h) | Partially reproduced |
 | The look-ahead encoder performs best | Partially reproduced |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -40,7 +40,8 @@ reasoning and the differences from the paper's method.
 
 The files hold smoothed firing rates in 20 ms bins, with no spike times or waveforms, so units cannot
 be matched across sessions; the paper's own match table names the dandiset's units, and Figure 7g and 7h are
-tested on it. Twelve Tree-Maze sessions that the paper's repository lists are not in the
+tested on it. In both, the head-direction cluster ranks first in the pooled means but the cluster tests are
+not significant (p = 0.057 and 0.13), and for Figure 7g the ranking does not hold in every rat. Twelve Tree-Maze sessions that the paper's repository lists are not in the
 dandiset. The analyses are ports of the paper's code (github.com/alexgonzl/TMA at commit 6f93593) in
 `tma.py`. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/gonzalez-2024-01.yaml`](../../attempts/gonzalez-2024-01.yaml).
