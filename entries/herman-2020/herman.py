@@ -104,11 +104,15 @@ def behavior_raw() -> pd.DataFrame:
 #   area, x counts releases (hits on cued changes, false alarms on foil changes), as the readme says.
 # - "phase_swapped": column 5 is 1 before inactivation, and x counts the correct responses (hits on
 #   cued changes, correct rejects on foil changes). Assumed, because the phase labelled "before" has
-#   more completed trials in 11 of 13 sessions, where the Methods (Neuronal recordings and
+#   more completed trials in 11 of 13 sessions (648 in session 13, above the 544-trial maximum of the
+#   before phase), where the Methods (Neuronal recordings and
 #   inactivation, paragraph 2) give 6 to 8 blocks before and 8 to 14 during; and because x / y on
-#   foil changes is 0.7 to 1.0, which as a false-alarm rate is implausible.
+#   foil changes is 0.48 to 1.0, which as a false-alarm rate is implausible.
 # - "cue_swapped": column 3 is 1 for the cue outside the deficit area, x counts correct responses.
-READINGS = ("as_labelled", "phase_swapped", "cue_swapped")
+# - "response_swapped": phases and cue as labelled, x counts trials without release on every row. It
+#   gives the same chi-squares and directions as "phase_swapped" for hit rate and the opposite
+#   direction for false alarms; the trial totals above speak against its phase labels.
+READINGS = ("as_labelled", "phase_swapped", "cue_swapped", "response_swapped")
 
 
 def behavior_rates(reading: str) -> pd.DataFrame:
@@ -123,17 +127,17 @@ def behavior_rates(reading: str) -> pd.DataFrame:
         raise ValueError(reading)
     during = d["during"] == 1 if reading != "phase_swapped" else d["during"] == 0
     contra = d["cue_in"] == 1 if reading != "cue_swapped" else d["cue_in"] == 0
-    x_is_release = reading == "as_labelled"
     rows = []
     for (s, ph, cc, chg), g in d.assign(ph=np.where(during, "during", "before"),
                                         cue=np.where(contra, "contra", "ipsi")).groupby(
             ["session", "ph", "cue", "cue_chg"]):
         r = g.iloc[0]
         if chg == 1:
-            measure, k = "hit", r.x                       # releases on cued changes are hits
+            measure = "hit"                               # releases on cued changes are hits
+            k = r.y - r.x if reading == "response_swapped" else r.x
         else:
             measure = "fa"
-            k = r.x if x_is_release else r.y - r.x       # false alarms
+            k = r.x if reading == "as_labelled" else r.y - r.x       # false alarms
         rows.append(dict(session=s, side=int(r.side), monkey=int(r.monkey), phase=ph, cue=cc,
                          measure=measure, k=int(k), n=int(r.y)))
     out = pd.DataFrame(rows)
@@ -251,39 +255,135 @@ def correlations(side: str, phase: str) -> np.ndarray:
     return mat(f"figure4_panel{CORR_PANELS[(side, phase)]}.mat")["data"][:, 0]
 
 
-def _stable_nll(theta, x, n_grid=300):
-    """Negative log-likelihood of a stable distribution (alpha, beta, c, mu), S0 parameterization. The
-    density is evaluated on a grid of standardized values and interpolated in log, a standard numerical
-    shortcut that cannot change the fit beyond the grid's precision."""
-    from scipy.stats import levy_stable
+def pair_layout(x: np.ndarray, n_cond: int, penalty: float = 6.0, n_max: int = 60) -> tuple[float, list]:
+    """Recover how the unlabelled correlation values are ordered. The hypothesis is that each session
+    is a run of `n_cond` consecutive blocks (one per epoch and cue-side condition), each holding the
+    session's N(N-1)/2 neuron pairs in the same order, so that a pair's values correlate across blocks.
+
+    Returns the best score and the N of each session, by dynamic programming over every division of the
+    file into such runs. A run's score is the profile log-likelihood gain of one shared correlation
+    between blocks (values standardized and clipped at 3 SD) over none; `penalty` per run keeps chance
+    runs out (a registry choice: shuffled values then score below 0, as the notebook shows). Neither the
+    number of sessions nor of neurons is given to it, so both can be checked against the deposit."""
+    y = np.clip((x - x.mean()) / x.std(), -3, 3)
+    size = y.size // n_cond
+    best, prev = np.full(size + 1, -np.inf), np.zeros(size + 1, int)
+    best[0] = 0
+    for o in range(size):
+        for n_units in range(2, n_max + 1):
+            n = n_units * (n_units - 1) // 2
+            if o + n > size:
+                break
+            gain = 0.0
+            if n >= 3:
+                m = y[o * n_cond:(o + n) * n_cond].reshape(n_cond, n)
+                m = m - m.mean(1, keepdims=True)
+                v = (m * m).sum()
+                r = np.clip(((m.sum(0) ** 2).sum() - v) / (n_cond - 1) / v, 0, 0.95)
+                gain = -0.5 * n * ((n_cond - 1) * np.log(1 - r) + np.log(1 + (n_cond - 1) * r))
+            if best[o] + gain - penalty > best[o + n]:
+                best[o + n], prev[o + n] = best[o] + gain - penalty, n_units
+    o, units = size, []
+    while o:
+        units.append(int(prev[o]))
+        o -= prev[o] * (prev[o] - 1) // 2
+    return float(best[size]), units[::-1]
+
+
+def by_condition(x: np.ndarray, units: list, n_cond: int = 10) -> np.ndarray:
+    """Conditions x pairs, given the neurons per session from `pair_layout`."""
+    out, o = [], 0
+    for n_units in units:
+        n = n_units * (n_units - 1) // 2
+        out.append(x[o:o + n_cond * n].reshape(n_cond, n))
+        o += n_cond * n
+    return np.concatenate(out, axis=1)
+
+
+# Stable distribution (S0 parameterization). The density is computed on a grid of standardized values by
+# inverting the characteristic function with an FFT and interpolated in log, a standard numerical method
+# (the notebook compares it with scipy's levy_stable.pdf). It makes one maximum-likelihood fit take a few
+# hundredths of a second, so the 10000 refits of the paper's test use the paper's estimator.
+GRID, GRID_REFIT = (2 ** 13, 0.05), (2 ** 11, 0.1)
+BIN_REFIT = 0.0005    # the refits use correlations binned at 0.0005 (under 1/100 of the width)
+
+
+def stable_logpdf_grid(a: float, b: float, grid=GRID) -> np.ndarray:
+    """Log density at (k - n/2) * dx for k = 0 .. n-1."""
+    n, dx = grid
+    t = 2 * np.pi * np.fft.rfftfreq(n, dx)
+    phi = np.ones(t.size, complex)
+    t = t[1:]
+    if abs(a - 1) > 1e-6:
+        phi[1:] = np.exp(-t ** a * (1 + 1j * b * np.tan(np.pi * a / 2) * (t ** (1 - a) - 1)))
+    else:
+        phi[1:] = np.exp(-t * (1 + 1j * b * 2 / np.pi * np.log(t)))
+    return np.log(np.maximum(np.fft.fftshift(np.fft.irfft(np.conj(phi), n)) / dx, 1e-12))
+
+
+def _stable_nll(theta, x, weights=None, grid=GRID) -> float:
     a, b, c, mu = theta
     if not (0.5 < a <= 2 and -1 <= b <= 1 and c > 0):
         return 1e12
-    z = (x - mu) / c
-    g = np.linspace(min(z.min(), -1) - 0.1, max(z.max(), 1) + 0.1, n_grid)
-    levy_stable.parameterization = "S0"
-    lp = np.log(np.maximum(levy_stable.pdf(g, a, b), 1e-300))
-    return -(np.interp(z, g, lp) - np.log(c)).sum()
+    n, dx = grid
+    z = (x - mu) / c / dx + n // 2
+    if z.min() < 0 or z.max() >= n - 1:
+        return 1e12
+    lp, i = stable_logpdf_grid(a, b, grid), z.astype(int)
+    v = lp[i] + (z - i) * (lp[i + 1] - lp[i]) - np.log(c)
+    return -(v.sum() if weights is None else (v * weights).sum())
 
 
-def stable_quantile_fit(x) -> np.ndarray:
-    """McCulloch's quantile estimator (scipy's starting values for levy_stable): alpha, beta, c, mu.
-    Fast; used for the 10000 bootstrap and shuffle refits, where 10000 maximum-likelihood fits do
-    not fit the time limit (a deviation, stated in the record)."""
-    from scipy.stats import levy_stable
-    a, b, loc, c = levy_stable._fitstart(np.asarray(x, float))
-    return np.array([a, b, c, loc])
-
-
-def stable_mle(x) -> np.ndarray:
-    """Maximum-likelihood stable fit (Methods, Data analysis, paragraph 10, fit by maximum likelihood),
-    with one set of parameters for the pooled values (the deposit has no epoch or cue-side labels for
-    them): alpha, beta, c (width), mu."""
+def stable_mle(x, start=None, weights=None, grid=GRID, tol=1e-5):
+    """Maximum-likelihood stable fit (Methods, Data analysis, paragraph 10): scipy's result object, with
+    x = (alpha, beta, c, mu), c the width, `success` the convergence flag and `fun` minus the log
+    likelihood. `weights` are the counts of binned values; `tol` is the parameter tolerance, with c and mu
+    in units of the starting width."""
     x = np.asarray(x, float)
-    a0, b0, c0, _ = stable_quantile_fit(x)
-    r = minimize(_stable_nll, [min(a0, 1.99), np.clip(b0, -0.99, 0.99), c0, np.median(x)], args=(x,),
-                 method="Nelder-Mead", options=dict(maxiter=400, xatol=1e-4, fatol=1e-3))
-    return r.x
+    if start is None:
+        q = np.percentile(x, [25, 50, 75])
+        start = (1.8, 0.5, (q[2] - q[0]) / 2, q[1])
+    start = np.asarray(start, float)
+    unit = np.array([1, 1, start[2], start[2]])
+    s0, steps = start / unit, np.diag([-0.05, 0.05 if start[1] < 0.9 else -0.05, 0.03, 0.03])
+    r = minimize(lambda s: _stable_nll(s * unit, x, weights, grid), s0, method="Nelder-Mead",
+                 options=dict(maxiter=800, xatol=tol, fatol=10 * tol, initial_simplex=np.vstack([s0, s0 + steps])))
+    r.x = r.x * unit
+    return r
+
+
+def _refit(job) -> tuple[float, bool]:
+    centers, counts, start = job
+    k = counts > 0
+    r = stable_mle(centers[k], start, counts[k], GRID_REFIT, 1e-3)
+    return r.x[2], bool(r.success)
+
+
+def width_refits(xb, xd, start_b, start_d, seed: int, n_boot: int, pool) -> dict:
+    """Refitted widths c under both readings of the paper's bootstrap test (claims file,
+    fig5-same-side-correlations-narrow): "shuffle" permutes the before and during labels of the pooled
+    values, "before" and "during" resample each phase with replacement."""
+    lo = np.floor(min(xb.min(), xd.min()) / BIN_REFIT)
+    ib, id_ = (np.floor(x / BIN_REFIT).astype(int) - int(lo) for x in (xb, xd))
+    n_bins = max(ib.max(), id_.max()) + 1
+    centers = (np.arange(n_bins) + lo + 0.5) * BIN_REFIT
+    both, mid = np.concatenate([ib, id_]), (np.asarray(start_b) + np.asarray(start_d)) / 2
+    rng_b, rng_p = np.random.default_rng(seed), np.random.default_rng(seed + 1)
+
+    def jobs():
+        yield centers, np.bincount(ib, minlength=n_bins), start_b
+        yield centers, np.bincount(id_, minlength=n_bins), start_d
+        for _ in range(n_boot):
+            yield centers, np.bincount(ib[rng_b.integers(0, ib.size, ib.size)], minlength=n_bins), start_b
+            yield centers, np.bincount(id_[rng_b.integers(0, id_.size, id_.size)], minlength=n_bins), start_d
+            p = rng_p.permutation(both)
+            yield centers, np.bincount(p[:ib.size], minlength=n_bins), mid
+            yield centers, np.bincount(p[ib.size:], minlength=n_bins), mid
+
+    r = np.array(list(pool.map(_refit, jobs(), chunksize=100)))
+    c = r[2:, 0].reshape(n_boot, 4)
+    return dict(observed=r[:2, 0], before=c[:, 0], during=c[:, 1], shuffle=c[:, 3] - c[:, 2],
+                failed=int((r[:, 1] == 0).sum()))
 
 
 # --- classifier (figure5_panel*.mat, paper Figure 6) ------------------------------------------------

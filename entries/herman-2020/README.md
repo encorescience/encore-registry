@@ -20,7 +20,9 @@ and the differences from the paper's method.
 Checks made on the data (notebook, `sanity` cell): file digests; every variable and readme; session
 and monkey counts of the behavior file; that 281 neurons before and 263 during match the paper's
 counts; that the ROC rows are neuron-major (the Figure 2 example unit is rows 40 to 44); that the
-significance flags agree with the ROC signs and the per-epoch matrices; that confusion matrices and
+significance flags agree with the ROC signs and, in total, with the per-epoch matrices (which list the
+neurons in another order); that the correlation values are ordered by session, condition and pair, with
+10 values per pair; that confusion matrices and
 category rates sum to one; and that the stored difference panels equal during minus before. No
 data stream has trial-aligned timestamps, so no clock could be checked.
 
@@ -28,6 +30,7 @@ Problems found, each in a `finding-` cell: the behavior file's phase labels, rea
 reverse the paper's behavioral results, and it has no session column; the cue-ipsi flag column of
 the four ROC files copies the cue-contra column; classifier panels G and L are swapped; three
 figure3 readmes describe the wrong population, figure4 panel D has no readme, and the figure2
-readme gives the interval array's dimensions in the wrong order; the number of correlation values
-does not match the paper's pair counts; the paper's Figure 3, its figure supplements and all
+readme gives the interval array's dimensions in the wrong order; the correlation files have no labels
+and hold about half as many pairs as the paper prints; the Figure 2E to 2H neuron has opposite cue
+preferences in the deposit's figure2 and figure3; the paper's Figure 3, its figure supplements and all
 trial-level data are not deposited.
