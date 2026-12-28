@@ -135,7 +135,11 @@ def _load_session(asset):
     s["rate"] = np.bincount(unit, minlength=s["n_units"]) / (14.0 * np.maximum(hi - lo + 1, 1))
     s["fingerprint"] = [hash(np.round(st[a:a + 300], 4).tobytes()) for a in np.r_[0, index[:-1]]]
     rel = st - s["start"][tid] - s["cue_on"][tid]
-    keep = (rel >= -1.05) & (rel < np.where(s["nocue"][tid], 3.4, 2.2))
+    # Spikes are kept to 2.2 s after the cue (3.4 s without a cue) or to the first lick, whichever is later. The files
+    # hold them to 7 s after the trial's start, so a lick after s["rec_end"] has no spikes before it.
+    s["rec_end"] = 7.0 - s["cue_on"]
+    end = np.fmax(np.where(s["nocue"], 3.4, 2.2), s["fl"] + 0.02)
+    keep = (rel >= -1.05) & (rel < end[tid])
     s["u"], s["tr"], s["t"] = unit[keep].astype(np.uint8), tid[keep].astype(np.uint16), rel[keep].astype(np.float32)
     s["mua_raw"] = [np.histogram(rel[m[tid]], np.arange(-0.2, 0.301, 0.02))[0] / max(m.sum(), 1) / 0.02
                     for m in (~s["nocue"] & ~s["stim"], s["nocue"] & ~s["stim"], ~s["nocue"] & s["stim"])]
@@ -178,9 +182,9 @@ def count(s, t0, t1):
 def features(s):
     """Rates per unit and trial (spikes/s). M5: base1, task. M6: r02 (100 ms causal boxcar at 0.2 s,
     so 0.1 to 0.2 s), base05. M7: cue. Pre-lick rate 0 to 0.1 s before the lick, which is also the
-    100 ms boxcar at the lick."""
+    100 ms boxcar at the lick. A lick after the last recorded spike time has its task rate up to that time."""
     fl = np.where(np.isnan(s["fl"]), 0.0, s["fl"])
-    end = np.maximum(fl, 0.051)
+    end = np.maximum(np.fmin(fl, s["rec_end"]), 0.051)
     s["base1"] = count(s, -1.0, 0.0).astype(np.float32)
     s["base05"] = (count(s, -0.5, 0.0) / 0.5).astype(np.float32)
     s["cue"] = (count(s, 0.05, 0.2) / 0.15).astype(np.float32)
@@ -531,6 +535,16 @@ CGRID = grid(-0.5, 0.75)             # from the cue
 LGRID = grid(-0.6, 0.0)              # from the lick
 
 
+def mode_rules(s):
+    """Per unit: 10 trials of every type (O6); at least 20 cue trials with a lick left for the regression once 10 per
+    lick bin are held out; at least one no-cue trial with a lick, for the lick state. The last two are the attempt's
+    own [standard]; the notebook counts the cells they leave out. Also the usable uncued licks (units by trials)."""
+    n = np.array([(s["valid"] & (s["type"] == q)).sum(1) for q in MTYPES])
+    reg = s["valid"] & s["cuelick"] & (s["fl"] >= 0.1) & (s["fl"] <= 2.0)
+    unc = s["valid"] & s["nocue"] & (s["fl"] > 0.0) & (s["fl"] < s["rec_end"])
+    return (n >= 10).all(0), reg.sum(1) - 10 * len(MBINS) >= 20, unc.sum(1) >= 1, unc
+
+
 def mode_session(s, rng):
     """One session: held-out PSTHs (10 random trials per type) and, from the other trials, the
     lick-time coefficient and the mean cue response of each cell. Cells need 10 trials of every type
@@ -539,16 +553,14 @@ def mode_session(s, rng):
     U, T = s["n_units"], s["n_trials"]
     key = rng.random(T)
     held = np.zeros((len(MTYPES), U, T), bool)
-    n = np.zeros((len(MTYPES), U), int)
     for j, q in enumerate(MTYPES):
         allowed = s["valid"] & (s["type"] == q)
-        n[j] = allowed.sum(1)
         o = np.argsort(np.where(allowed, key, np.inf), axis=1)[:, :10]
         np.put_along_axis(held[j], o, True, axis=1)
         held[j] &= allowed
     train = s["valid"] & s["cuelick"] & (s["fl"] >= 0.1) & (s["fl"] <= 2.0) & ~held.any(0)
-    unc = s["valid"] & s["nocue"] & ~np.isnan(s["fl"]) & (s["fl"] > 0.0)
-    ok = (n >= 10).all(0) & (train.sum(1) >= 20) & (unc.sum(1) >= 1)
+    r10, r20, r1, unc = mode_rules(s)
+    ok = r10 & r20 & r1
     if not ok.any():
         return None
     lt = np.where(np.isnan(s["fl"]), 0, s["fl"])
@@ -558,7 +570,14 @@ def mode_session(s, rng):
     lick = np.stack([psth(s, held[j], lt, LGRID)[ok] for j in range(len(MBINS))] + [psth(s, unc, lt, LGRID)[ok]], 1)
     base_unc = ((s["base05"] * unc).sum(1) / np.maximum(unc.sum(1), 1))[ok]
     base = np.stack([((s["base05"] * held[j]).sum(1) / 10)[ok] for j in range(len(MTYPES))] + [base_unc], 1)
-    return dict(u=np.flatnonzero(ok), beta=r["lick"], sr=r["bias"], cue=cue, lick=lick, base=base, n_unc=unc.sum(1)[ok])
+    # Cued (0.60 to 0.75 s) and uncued licks at 0.5 s before the lick, from equal numbers of trials in each cell
+    nm = np.minimum(unc.sum(1), 10)[:, None]
+    rank = lambda a: np.where(a, np.argsort(np.argsort(np.where(a, key, np.inf), axis=1), axis=1), T)
+    two = [rank(a) < nm for a in (held[3], unc)]
+    match = np.stack([psth(s, a, lt, grid(-0.5, -0.5))[ok, 0] for a in two], 1)
+    match_base = np.stack([((s["base05"] * a).sum(1) / np.maximum(a.sum(1), 1))[ok] for a in two], 1)
+    return dict(u=np.flatnonzero(ok), beta=r["lick"], sr=r["bias"], cue=cue, lick=lick, base=base, n_unc=unc.sum(1)[ok],
+                match=match, match_base=match_base)
 
 
 def _modes(seed_, which):
@@ -621,11 +640,26 @@ def project(m, W, sessions=True):
     return [x / den[:, None, None] for x in tot]
 
 
+def normalisers(m, W):
+    """The two values each session's projections are divided by in project(sessions=True): the predictive projection at
+    the lick and the invariant one at 0.15 s, both in the earliest bin. Per session, over the iterations that draw it."""
+    i15, out = np.argmin(np.abs(CGRID - 0.15)), []
+    for q in np.unique(m["s"]):
+        i = np.flatnonzero(m["s"] == q)
+        w = W[:, i].astype(np.float64)
+        w = w[w.sum(1) > 0]
+        f = projector(w, m["beta"][i], m["sr"][i])
+        out.append((q, len(i), f((m["lick"][i, 0, -1] - m["base"][i, 0])[:, None])[0][:, 0],
+                    f((m["cue"][i, 0, i15] - m["base"][i, 0])[:, None])[1][:, 0]))
+    return out
+
+
 def explained(m, W, idx=None):
     """Activity explained by each mode (O7), pooled cells. Returns a dict of iterations by 2 (predictive,
     invariant) for (a) the mean over time from cue to lick and over the lick bins of the ratio, (b) the
     ratio of the sums, each for rates (i) as they are and (ii) minus baseline; and for (c), at 0.5 s
-    before the lick in the 0.60 to 0.75 s bin and in uncued licks."""
+    before the lick in the 0.60 to 0.75 s bin and in uncued licks. "matched" is (c) for cued and then uncued licks, each
+    cell's rates taken from the same number of trials in both."""
     out = {}
     f = projector(W.astype(np.float64), m["beta"], m["sr"])
     lb = np.c_[m["base"][:, :len(MBINS)], m["base"][:, -1]]
@@ -645,6 +679,10 @@ def explained(m, W, idx=None):
         tot = W.astype(np.float64) @ L ** 2
         out["c", name] = 100 * np.stack([p[:, 3] ** 2 / tot[:, 3], v[:, 3] ** 2 / tot[:, 3]], 1)
         out["uncued", name] = 100 * np.stack([p[:, 4] ** 2 / tot[:, 4], v[:, 4] ** 2 / tot[:, 4]], 1)
+        L = (m["match"] - (m["match_base"] if name == "ii" else 0)).astype(np.float64)
+        p, v = f(L)
+        tot = W.astype(np.float64) @ L ** 2
+        out["matched", name] = 100 * np.stack([p ** 2 / tot, v ** 2 / tot], 1)   # iterations by mode by (cued, uncued)
     return out
 
 
@@ -680,17 +718,24 @@ def pca_measures(Z, animal, rng, n=1000, ncell=500, frac=(0.8, 0.9)):
 
 # ---------------------------------------------------------------- behaviour, M13
 
-def engaged_lick_times(s, last=100):
-    """M13: the last 100 cue trials between the first run of 5 cue trials with licks and 20 trials
-    before the last run of 3 no-response trials; median lick time without no-response trials."""
+def engaged(s):
+    """M13: the cue trials from the first run of 5 with licks to 20 before the last run of 3 without a response."""
     c = np.flatnonzero(~s["nocue"] & ~np.isnan(s["cue_on"]))
     nr = s["nolick"][c]
     run5 = [i for i in range(len(c) - 4) if not nr[i:i + 5].any()]
     run3 = [i for i in range(len(c) - 2) if nr[i:i + 3].all()]
     a = run5[0] if run5 else 0
-    b = len(c) if not run3 or run3[-1] - 20 <= a else run3[-1] - 20
-    k = c[a:b][-last:]
-    return float(np.nanmedian(s["fl"][k])), float(nr[a:b][-last:].mean()), len(k), not run3 or run3[-1] - 20 > a
+    found = not run3 or run3[-1] - 20 > a
+    b = run3[-1] - 20 if run3 and found else len(c)
+    return c[a:b], found
+
+
+def engaged_lick_times(s, last=100):
+    """M13: the last 100 cue trials between the first run of 5 cue trials with licks and 20 trials
+    before the last run of 3 no-response trials; median lick time without no-response trials."""
+    c, found = engaged(s)
+    k = c[-last:]
+    return float(np.nanmedian(s["fl"][k])), float(s["nolick"][k].mean()), len(k), found
 
 
 def boot_mean_diff(rng, a, b, n=10000):

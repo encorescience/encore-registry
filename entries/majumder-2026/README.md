@@ -6,7 +6,7 @@ lateral motor cortex in mice that learn to delay a lick after a cue. The dandise
 on training days 0 to 3, 23 mice with CaMKII blocked in PTupper, PTlower or IT neurons, and 13 expert mice, of
 which 5 are used here. The claims on behaviour without recording use the paper's Source Data file.
 
-Of 65 claims, 28 are reproduced, 14 partially reproduced, 10 not reproduced and 13 blocked.
+Of 65 claims, 29 are reproduced, 13 partially reproduced, 10 not reproduced and 13 blocked.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
@@ -21,7 +21,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | paAIP2 manipulations do not change the coefficient of variation of lick time, in ALM as a whole or in any cell type. | Reproduced |
 | The standard deviation of lick time grows linearly with its mean, with similar slopes for control and ALM paAIP2 mice during learning (0.49 and 0.53). | Partially reproduced |
 | ALM paAIP2 manipulation does not interfere with cue association. | Reproduced |
-| In expert mice, ALM paAIP2 manipulation does not change lick time. | Not reproduced |
+| In expert mice, ALM paAIP2 manipulation does not change lick time. | Partially reproduced |
 | paAIP2 manipulation in expert mice does not change ongoing ALM spike rates or cue responses. | Blocked, data missing |
 | Knocking out CaMKII-alpha in adult ALM leaves cue association intact and prevents mice from delaying their lick. | Reproduced |
 | paAIP2 manipulation of PT neurons in ALM, and of the PTupper or PTlower subtype alone, blocks delay learning. | Reproduced |
@@ -37,7 +37,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | ALM recordings hold 8,251 putative pyramidal neurons from 30 control mice in training, 1,623 from 5 expert mice, and 826, 986 and 741 from mice with paAIP2 in PTupper (6 mice), PTlower (7) and IT (10) neurons. | Partially reproduced |
 | The proportion of task-modulated neurons stays similar across learning stages, between about two thirds and three quarters of pyramidal neurons (Supplementary Table 3). | Reproduced |
 | During delay training, later licks follow weaker cue responses, and cue responses are weakest in trials without a lick. | Partially reproduced |
-| On days 1 and 2, delaying the lick by one second goes with an average fall of 11.4 spikes/s (SEM 1.7) in the cue response. | Partially reproduced |
+| On days 1 and 2, delaying the lick by one second goes with an average fall of 11.4 spikes/s (SEM 1.7) in the cue response. | Not reproduced |
 | The slope of cue response against lick time moves toward zero with training, differing from days 1-2 by days 5-6 and in experts. | Not reproduced |
 | The predicted cue response at zero lick time (Y-intercept) falls over training. | Partially reproduced |
 | The maximum possible lick time, where the regression line meets the no-lick cue response, grows from days 1-2 to days 5-6. | Blocked, data missing |
@@ -54,9 +54,9 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | The across-trial coefficient of variation of cue responses does not change significantly across training stages. | Not reproduced |
 | Baseline and pre-lick activity show no change in level over training and no lick-time encoding above chance, though both include cells that encode trial number. | Partially reproduced |
 | ALM population activity is highly correlated across time points after the cue, between trials with different lick times. | Reproduced |
-| Along the predictive mode activity jumps after the cue by an amount that is larger for earlier licks, then builds to a common level before the lick; in no-lick trials the response is weaker and decays. | Partially reproduced |
+| Along the predictive mode activity jumps after the cue by an amount that is larger for earlier licks, then builds to a common level before the lick; in no-lick trials the response is weaker and decays. | Reproduced |
 | Along the invariant mode the cue response varies little with lick time, and activity attenuates and stays sustained, without ramping to the lick. | Partially reproduced |
-| The two modes together account for over half of population activity (55.1%). | Partially reproduced |
+| The two modes together account for over half of population activity (55.1%). | Not reproduced |
 | Spontaneous licks without a cue reach the lick state without the strong early activity along either mode that cued licks show. | Reproduced |
 | In the plane of the two modes, the state 0.2 s after the cue turns away from the lick state and shrinks in amplitude as lick time gets later. | Not reproduced |
 | A two-dimensional model with a baseline and a lick attractor reproduces the ALM pattern; smaller cue inputs, turned away from the lick state, give later licks, and too weak an input gives none. | Reproduced |
@@ -72,15 +72,15 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 | Blocking plasticity in PTlower neurons keeps the lick-time coefficient large on day 3; its distribution differs from control, and the paper names this condition only. | Reproduced |
 | The trial-number coefficient is similar across manipulation conditions on day 3. | Reproduced |
 | Activity along the predictive mode is preserved under paAIP2 manipulation of PTupper, PTlower or IT neurons. | Reproduced |
-| Activity along the invariant mode is reduced when plasticity is blocked in PTupper neurons, not in PTlower or IT neurons. | Not reproduced |
+| Activity along the invariant mode is reduced when plasticity is blocked in PTupper neurons, not in PTlower or IT neurons. | Partially reproduced |
 | With plasticity blocked in PTupper neurons, the angle of the cue response in the two-mode plane does not change with lick time, unlike in controls. | Not reproduced |
 | With plasticity blocked in PTlower or IT neurons, the angle of the cue response still increases with lick time. | Partially reproduced |
 | Blocking plasticity in IT neurons lowers the variance explained by the first principal component of ALM activity and raises its dimensionality, against control and both PT conditions. | Not reproduced |
 | Putative GABAergic (fast-spiking) neurons show activity similar to pyramidal neurons, with cue responses that weaken for later licks. | Partially reproduced |
 
 Checks made on the data: counts by group and day, the trial flags against the lick times, the spike clock against the
-cue (cue and no-cue trials), the cell class label against the spike width, duplicated sessions and units, and the
-mice and training days against the paper's Source Data.
+cue (cue and no-cue trials), the cell class label against the spike width, duplicated sessions and units, late licks
+against the span of the recorded spikes, and the mice and training days against the paper's Source Data.
 
 The attempt record, with the reasons, the assumptions and the differences from the paper's method, is
 [`attempts/majumder-2026-01.yaml`](../../attempts/majumder-2026-01.yaml).
