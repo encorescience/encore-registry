@@ -12,13 +12,19 @@
 # the text: its rat identifiers (SLR...) survive, but its columns cannot be assigned to muscles, so no
 # claim rests on it. No figure page was opened; no number below is read from a figure.
 #
-# Code read. None. The paper links no analysis code. Its Data and code availability says the data
+# Code read. The paper's text links no analysis code. Its Data and code availability says the data
 # "will be available at https://datadryad.org/" and the model code "at https://github.com/" upon
 # publication, naming no repository; the data are on DANDI (000540). Spectral analysis used Chronux
 # (chronux.org), a general toolbox, not read in this run; where a criterion names a coherence and its
 # 0.95 confidence level, these are Chronux's multitaper coherence (coherencyc) and its confidence
-# level, as the paper names that toolbox. Every other method detail below is from the STAR Methods,
-# the figure legends or the supplement, and the details they leave open are named.
+# level, as the paper names that toolbox. Added 2026-12-11 (Reader, step 6): the dandiset's
+# description links the authors' analysis code, https://github.com/Rhythm-n-Rodents/CURBIO_SL_DK,
+# whose README names this paper; read at commit 876c6f1b0108b4490869f44f76e19ba4ea8867b8 (MATLAB, one
+# script per figure panel under Scripts/codes_for_figures). Only figure_1_FG.m and figure_1_H.m were
+# read, for the claims fig1f-pitch-three-gaussians, fig1g-yaw-single-gaussian and
+# fig1h-sniff-frequency-by-state, whose criteria now follow them where the Methods are silent. Every
+# other method detail below is from the STAR Methods, the figure legends or the supplement, and the
+# details they leave open are named.
 #
 # Data the paper used, as it reports them. 33 adult female Long Evans rats (240 to 430 g), food
 # restricted, searching in the dark for 0.1 g food pellets dropped one at a time at random locations
@@ -125,16 +131,20 @@ claims:
   - quantity: r2 of the three-Gaussian fit
     value: 0.983
     tolerance: 0.017
-  criterion: Head pitch samples (100 Hz) pooled over rats, miscellaneous behaviours excluded
-    (opening comment, X), as a probability density; a sum of three Gaussians fitted by least
-    squares; the thresholds are the pitch values where neighbouring weighted components are equal.
-    The r2 tolerance is the distance to 1, as 10% of 0.983 would admit any fit. Open, from neither
-    Methods nor legend, (1) which 29 of the 33 rats (readings, all 33; the 29 with the most pitch
-    data; any 29 the dataset marks), (2) the histogram bin width (readings 1 and 2 degrees; a plotting
-    choice that can move the fit), (3) whether samples are pooled or each rat weighted equally
-    (readings, samples pooled; per-rat densities averaged). Reproduced when, under one reading,
-    both thresholds and r2 are within tolerance; partially reproduced when the three-component fit
-    holds with one threshold within tolerance.
+  criterion: As the authors' code does (figure_1_FG.m, repository and commit in the opening comment;
+    the Methods and legend do not give the fit). Head pitch samples of the 29 rats the code lists
+    (SLR087, 089, 090, 092, 093, 094, 095, 096, 097, 102, 103, 105, 106, 107, 108, 110, 111, 112, 113,
+    114, 115, 116, 117, 119, 120, 121, 122, 123, 124), all their arena recordings, samples kept by the
+    code's usable-data mask (miscellaneous behaviours excluded, opening comment, X), pooled as
+    samples; a probability density over 3 degree bins from -90 to 90 degrees; a mixture of three
+    Gaussian densities with weights summing to one, fitted by minimising the cross-entropy
+    -sum(y log fit) between the binned density y and the mixture at the bin centres (fminsearch, start
+    weights 0.7 and 0.2, means -45, 0 and 45, SDs 20, 10 and 20); r2 is 1 - RSS/TSS of the fit
+    against the binned density. The thresholds are the pitch values where neighbouring weighted
+    components are equal. The r2 tolerance is the distance to 1, as 10% of 0.983 would admit any fit.
+    A least-squares fit of the same mixture is shown as a variant and does not decide. Reproduced
+    when both thresholds and r2 are within tolerance; partially reproduced when the three-component
+    fit holds with one threshold within tolerance.
 - id: fig1g-yaw-single-gaussian
   statement: The head-torso yaw angle, pooled over 17 rats, is well fit by a single Gaussian centred at
     zero (r2 = 0.992, SD 19.7 degrees).
@@ -150,12 +160,16 @@ claims:
   - quantity: r2 of the single-Gaussian fit
     value: 0.992
     tolerance: 0.008
-  criterion: Head-torso yaw angle samples of the 17 torso-sensor rats pooled, with each recording's
-    mean set to zero as the Methods do (so the centre at zero follows from pre-processing and is not
-    tested), as a density; one Gaussian of mean 0 fitted by least squares. The r2 tolerance is the
-    distance to 1. Open, the bin width (readings 1 and 2 degrees) and whether the mean is set to zero
-    per file or per rat over all files (readings, per file; per rat); "entire recording" in the
-    Methods allows both. Reproduced when, under one reading, SD and r2 are within tolerance.
+  criterion: As the authors' code does (figure_1_FG.m, repository and commit in the opening comment).
+    Head-torso yaw angle samples of the 17 torso-sensor rats, usable-data mask applied, with each
+    recording file's mean over its usable samples set to zero (so the centre at zero follows from
+    pre-processing and is not tested), pooled as a probability density over 3 degree bins from -60 to
+    60 degrees; one Gaussian density fitted by minimising the cross-entropy -sum(y log fit) between
+    the binned density and the Gaussian at the bin centres (fminsearch, start mean 0, SD 30); r2 is
+    1 - RSS/TSS against the binned density. The r2 tolerance is the distance to 1. The legend pools
+    17 rats; the script pools the 16 torso-sensor rats of its 29-rat list (Figure 1F), shown as a
+    variant. A least-squares fit is shown as a variant and does not decide. Reproduced when SD and r2
+    are within tolerance.
 - id: fig1h-sniff-frequency-by-state
   statement: Sniffing frequency depends on state, centred near 11 Hz in foraging and near 8 Hz in
     rearing (Gaussian fits 10.7 Hz, SD 1.5, with a minor 5.5 Hz component in foraging; 8.1 Hz, SD 1.4
@@ -203,16 +217,24 @@ claims:
     value: 32
     tolerance: 3.2
     unit: rats
-  criterion: Each sniff cycle's frequency is the inverse of the time between consecutive inspiration
-    onsets (the legend plots "periods" with fits in Hz); cycles assigned to foraging or rearing by
-    pitch (opening comment, S); pooled over the 33 rats, foraging fitted with two Gaussians and
-    rearing with one by least squares. The per-rat test is not named; readings (a) two-sample t-test,
-    (b) Mann-Whitney U test, (c) two-sample Kolmogorov-Smirnov test, of foraging against rearing cycle
-    frequencies, each at p < 0.001 with foraging higher. Reproduced when, under one reading of S and
-    of the test, the means and SDs of the foraging main component and of the rearing component are
-    within tolerance and at least 29 rats are significant; the minor foraging component (mean, SD)
-    and the relative amplitude are reported against their expected values but do not decide.
-    Partially reproduced when foraging is higher than rearing in most rats but the values miss.
+  criterion: As the authors' code does where the paper is silent (figure_1_H.m, repository and commit
+    in the opening comment). Each sniff cycle's frequency is the inverse of the time between
+    consecutive inspiration onsets (the legend plots "periods" with fits in Hz); cycles assigned to
+    foraging (pitch below -16.5 degrees) or rearing (above 43.5 degrees) within the usable-data mask,
+    by the code's per-cycle constraint (opening comment, S, read so as to match it); pooled over the
+    33 rats, as probability densities over 0.25 Hz bins from 0 to 20 Hz. Foraging is fitted with a
+    mixture of two Gaussian densities (weights summing to one) and rearing with one, each by minimising
+    the cross-entropy -sum(y log fit) between the binned density and the fit at the bin centres
+    (fminsearch, start values foraging means 11 and 4 Hz, SDs 1 and 1, main weight 0.95; rearing mean
+    8 Hz, SD 1). The per-rat test is the two-sample Kolmogorov-Smirnov test of foraging against
+    rearing cycle frequencies, at p < 0.001 with foraging higher; the code runs kstest2 on the pooled
+    cycles, and the paper's other per-rat counts use this test (Results, Figures 6D and S3). A
+    least-squares fit, and the t-test and Mann-Whitney U test, are shown as variants and do not
+    decide. Reproduced when the means and SDs of the foraging main component and of the rearing
+    component are within tolerance and at least 29 rats are significant; the minor foraging component
+    (mean, SD) and the relative amplitude are reported against their expected values but do not
+    decide. Partially reproduced when foraging is higher than rearing in most rats but the values
+    miss.
 - id: fig1i-foraging-near-food
   statement: Foraging and rearing are interspersed in time, but foraging dominates as the rat
     approaches the food pellet (1,167 foraging trials from 10 rats).

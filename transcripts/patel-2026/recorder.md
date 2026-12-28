@@ -1,526 +1,584 @@
-# patel-2026 · recorder · run 42833112756
+# patel-2026 · recorder · run 48992925585
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/patel-2026/; python tools/readme_row.py patel-2026; ls summaries | head; ls docs/pilot-notes | grep -- '-0[2-9]'
+cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; python tools/readme_row.py patel-2026; ls transcripts/patel-2026/; ls summaries | head; cat attempts/patel-2026-02.yaml; cat claims/patel-2026.yaml
 ```
 
 ```
-docs/pilot-notes/shi-2013-01.md
-docs/pilot-notes/crcns-fcx-2-johnson-2018-01.md
-docs/pilot-notes/crcns-fcx-3-johnson-2019-01.md
-docs/pilot-notes/crcns-apl-1-bruno-2017-01.md
-docs/pilot-notes/crcns-ssc-10-lemessurier-2019-01.md
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
+<persisted-output>
+Output too large (178.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt
+
+Preview (first 2KB):
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+| [001454](https://dandiarchive.org/dandiset/001454) | [Patel et al. 2026](https://doi.org/10.1038/s41593-026-02413-x) | 11 | 5 | 10 | 35 | [`patel-2026`](entries/patel-2026) |
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
 author-revise-2-report.md
 author-revise-2.md
 author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
+reconcile-report.md
+reconcile.md
 verifier-1-report.md
-[... 59 more lines not kept]
+[... 52 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt"
+}
+```
+
+```
+1	docs/pilot-notes/adams-2017-01.md
+2	docs/pilot-notes/alasfour-2024-01.md
+3	docs/pilot-notes/allen-2026-01.md
+4	docs/pilot-notes/alonso-2020-01.md
+5	docs/pilot-notes/alvarez-estevez-2022-01.md
+6	| [001454](https://dandiarchive.org/dandiset/001454) | [Patel et al. 2026](https://doi.org/10.1038/s41593-026-02413-x) | 11 | 5 | 10 | 35 | [`patel-2026`](entries/patel-2026) |
+7	attempt-01
+8	author-report.md
+9	author-revise-1-report.md
+10	author-revise-1.md
+11	author-revise-2-report.md
+12	author-revise-2.md
+13	author.md
+14	reconcile-report.md
+15	reconcile.md
+16	verifier-1-report.md
+17	verifier-1.md
+18	verifier-2-report.md
+19	verifier-2.md
+20	README.md
+[... 912 more lines not kept]
+```
+
+**Agent calls Grep**
+
+```json
+{
+ "pattern": "^- date:|^  kind:|^  by:|Round \\d|agrees: false|^claims:|^- id:|^  figure|^  central|^  main|^paper|^title",
+ "path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt",
+ "output_mode": "content",
+ "offset": 0
+}
+```
+
+```
+38:paper: doi:10.1038/s41593-026-02413-x
+42:  kind: agent
+838:- date: '2026-12-12'
+839:  kind: agent
+840:  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+842:    Round 1. The executed notebook reproduce_patel_2026.ipynb with the conclusion cells and the summary
+912:    agrees: false
+957:    agrees: false
+971:    agrees: false
+1020:    agrees: false
+1034:    agrees: false
+1239:    agrees: false
+1278:- date: '2026-12-12'
+1279:  kind: agent
+1280:  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+1282:    Round 2. The full executed notebook reproduce_patel_2026.ipynb of the revision after round 1, with its
+2124:paper: doi:10.1038/s41593-026-02413-x
+2125:claims:
+2126:- id: fig1c-isolation-alcohol-sex-opposite
+2148:- id: fig1-threeway-sex-liquid-housing
+[... 61 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt",
+ "offset": 1230,
+ "limit": 120
+}
+```
+
+```
+1230	    outcome: reproduced
+1231	    reason: All p >= 0.19 (cell 88). Only 4 of 5 mice enter.
+1232	    response: No change.
+1233	  - claim: fig6q-nphr-decreases-alcohol-bouts
+1234	    agrees: true
+1235	    outcome: blocked
+1236	    reason: blocked, data_missing. There is no NpHR behaviour cohort in the dataset.
+1237	    response: No change.
+1238	  - claim: ed9c-coregistered-fraction
+1239	    agrees: false
+1240	    reason: >-
+1241	      Not tested; should not count as blocked. The social files hold ImageSegmentation footprints (cell 3).
+1242	      Co-registration can be run; "not run" is not a block reason.
+1243	    response: >-
+1244	      Kept as blocked, not_runnable, and the disagreement is recorded. The verifier saw the notebook's
+1245	      header, which said only that co-registration with CellReg was not run; the reason is that the
+1246	      criterion names CellReg, the paper's method, which is MATLAB software and cannot run in the entry's
+1247	      locked Python environment, and the co-registered fraction depends on that method's model and
+1248	      thresholds. The notes now say this.
+1249	  - claim: ed9e-isolation-decreases-social-response
+[... 100 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt",
+ "offset": 2080,
+ "limit": 50
+}
+```
+
+```
+2080	#    lick of the previous bout to the onset. The reading onset to onset is shown as a variant.
+2081	#    Mice with fewer than 50 alcohol licks are excluded from calcium analyses (Methods, 2BC
+2082	#    drinking; reporting summary, Data exclusions).
+2083	# M3 Neuron response. For each bout, z = (F(t) - F_m)/s.d. with F_m and s.d. from the pre-bout
+2084	#    baseline; z traces averaged over a matched number of bouts per condition per neuron
+2085	#    (Methods, Population-level mean response calculation). The baseline is "3- or 5-s"; for
+2086	#    drinking it is 3 s (it matches the 3-s bout gap of M2, per the preprint). For social
+2087	#    interaction bouts the Methods do not say which; readings 3 s and 5 s. How bouts are
+2088	#    matched is not said; readings (a) all conditions cut to the smallest bout count, the
+2089	#    bouts taken at random, (b) the same, taking the first bouts. A neuron's scalar response
+2090	#    is its mean z from bout onset to 3 s, the window the Methods give for responsiveness.
+2091	#    The trace F is the CNMF-E trace the dataset holds (the Methods name dF/F0).
+2092	# M4 Responsive neurons. Excited when the M3 response is at least +1.98, inhibited when at
+2093	#    most -1.98 (Methods; Fig. 6d,e,l,m legends; Extended Data Fig. 8m,n). The Methods also
+2094	#    allow a Wilcoxon signed-rank test; it is shown as a variant where a legend gives no
+2095	#    threshold.
+2096	# M5 Decoding (Methods, Pseudo-simultaneous population generation and decoding). Bouts longer
+2097	#    than 1 s and separated from other bouts by at least 2 s, labeled alcohol (or sucrose)
+2098	#    against water. Five-fold cross-validation within each animal (80% and 20% of each
+2099	#    animal's bouts; each fold holds at least one bout per class; Results, BLA-mPFC activity
+[... 30 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/byvczrigu.txt",
+ "offset": 3355
+}
+```
+
+```
+3355	    n: 199 neurons from 6 male mice
+3356	  criterion: >-
+3357	    Excited neurons by M4 in each session. The contingency table is not given; readings (a)
+3358	    among neurons excited by stimulation in the group-housed session, those also excited in
+3359	    the isolation no-stimulation session, against those also excited in the group-housed
+3360	    no-stimulation session; (b) clusters from the concatenated clustering (Extended Data Fig.
+3361	    9p) cross-tabulated by session. Reproduced when, under every reading, overlap with the
+3362	    isolation pattern is greater with chi-square p < 0.05; methods_underspecified when
+3363	    readings disagree.
+3364	checks:
+3365	- date: 2026-10-21
+3366	  kind: agent
+3367	  model: claude-opus-5-5
+3368	  ready: true
+3369	  changes:
+3370	  - Header, added M8. The Methods define rank as the proportion of wins, the legends correlate "Rank"; both are now named readings, used in ed1c, ed1d, ed1e and ed1l.
+3371	  - fig1-threeway-sex-liquid-housing, the reproduced threshold was p < 0.001 with a partial grade below 0.05; the statement says only that the interaction is significant, so reproduced is now p < 0.05.
+3372	  - ed1c-rank-alcohol-males, rank readings added (M8); noted that the printed p = 0.01 matches the uncorrected p, which supports the no-correction reading.
+3373	  - ed1e-rank-alcohol-isolation, the four-test Bonferroni reading was dropped; with r2 = 0.41 and 14 mice it gives p of about 0.054, which the printed p < 0.05 excludes.
+3374	  - ed1l-rank-alcohol-females, the two-test Bonferroni family is now said to be a reading, checked against the printed p.
+[... 17 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in shi-2013-01 crcns-fcx-2-johnson-2018-01 crcns-fcx-3-johnson-2019-01 crcns-apl-1-bruno-2017-01 crcns-ssc-10-lemessurier-2019-01; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; echo; head -5 summaries/README.md; cat summaries/bech-2026-01.md
-```
-
-```
-=== shi-2013-01
-# shi-2013, Shi et al. 2013
-
-Seven claims reproduced, five partially, 13 not reproduced and three blocked,
-two for insufficient metadata and one for missing data; eleven outcomes rest on
-an assumption, among them `hold-vision-main-effect`, `cv2-larger-nv`,
-`fig6-decoding-nvnv` and `decoding-v-better-than-nv`. The first verification
-round agreed with 26 of the 28 outcomes and disagreed on `fig4-indx1-means` and
-`rate-variance-nv-higher`, both of which it held not reproduced, and the second
-agreed with all 28, withdrawing both disagreements; nothing was proposed after
-the second, so there was no third round. CRCNS does not version data sets, so
-the version is recorded as unversioned with the data set's DOI
-(10.6080/K0CZ353K). The paper, Shi, Apker and Buneo in the Journal of
-Neurophysiology (109:2097-2107), records single neurons in superficial area 5 of
-the superior parietal lobule in two rhesus monkeys (X and B) holding the arm at
-eight targets in a 3D virtual environment, with the hand cursor visible (V) or
-blanked (NV) during the hold, and reports that V and NV endpoints rarely differ,
-that 39% of neurons have a position effect in the hold and only 13% a vision
-effect, that vision mostly suppresses activity (INDX1 and INDX2), that rate
-variance, Fano factor and CV2 are larger in NV, and that a maximum-likelihood
-[... 102 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat attempts/patel-2026-01.yaml; cat claims/patel-2026.yaml; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-it=d if isinstance(d,list) else d.get('dandisets',d)
+cd  for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01 knierim-2000-02; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; ls docs/pilot-notes | grep patel; ls summaries | grep -E "patel|knierim"; cat summaries/knierim-2000-02.md summaries/allen-2026-01.md 2>/dev/null; python -c "
+import json;d=json.load(open('targets/dandisets.json'));
 import sys
-for x in (it if isinstance(it,list) else it.values()):
-  if '001454' in json.dumps(x)[:300]: print(json.dumps(x,indent=1))
-"
+items=d if isinstance(d,list) else d.get('dandisets',d)
+for x in (items if isinstance(items,list) else items.values()):
+    if '001454' in json.dumps(x): print(json.dumps(x,indent=1))
+"; head -40 claims/patel-2026.yaml; ls entries/patel-2026 attempts | grep -i patel
 ```
 
 ```
 <persisted-output>
-Output too large (182.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/48684c32-da2b-4143-a7a4-76fcbecc27c9/tool-results/b4dfhbm7s.txt
+Output too large (315.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/bi770wf81.txt
 
 Preview (first 2KB):
-schema_version: 3
-id: patel-2026-01
-datasets:
-- archive: dandi
-  id: '001454'
-  version: 0.260911.2319
-  doi: 10.48324/dandi.001454/0.260911.2319
-  relation: primary
-paper: doi:10.1038/s41593-026-02413-x
-date: '2026-11-02'
-entry: patel-2026
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-[... 33 more lines not kept]
+=== adams-2017-01
+# adams-2017, Adams et al. 2017
+
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/bf096f04-c5e7-40ae-92e1-4186741fe091/tool-results/bi770wf81.txt",
+ "limit": 260
+}
+```
+
+```
+1	=== adams-2017-01
+2	# adams-2017, Adams et al. 2017
+3	
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 240 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls docs/pilot-notes | grep -iE 'johnson|bruno|lemessurier'; git log --format=%h -1 -- docs/pilot-notes/crcns-apl-1-bruno-2017-01.md; git log --diff-filter=R --name-status --format= -- docs/pilot-notes | head
+cd  wc -w docs/pilot-notes/{adams-2017-01,alasfour-2024-01,allen-2026-01,alonso-2020-01,alvarez-estevez-2022-01,knierim-2000-02}.md; head -3 docs/pilot-notes/knierim-2000-02.md; ls docs/pilot-notes | grep -- -02; grep -n "001454" -A15 targets/dandisets.json | head -40; ls attempts | grep patel; cat summaries/allen-2026-01.md
 ```
 
 ```
-bruno-2017-01.md
-johnson-2018-01.md
-johnson-2019-01.md
-lemessurier-2019-01.md
-R100	docs/pilot-notes/002013-amjad-2025-01.md	docs/pilot-notes/amjad-2025-01.md
-R100	docs/pilot-notes/001341-armstrong-2026-01.md	docs/pilot-notes/armstrong-2026-01.md
-R100	docs/pilot-notes/001708-ashworth-2025-01.md	docs/pilot-notes/ashworth-2025-01.md
-R100	docs/pilot-notes/000404-athalye-2023-01.md	docs/pilot-notes/athalye-2023-01.md
-R100	docs/pilot-notes/001038-azcorra-2023-01.md	docs/pilot-notes/azcorra-2023-01.md
-R100	docs/pilot-notes/001847-bech-2026-01.md	docs/pilot-notes/bech-2026-01.md
-R100	docs/pilot-notes/001678-bellvila-2026-01.md	docs/pilot-notes/bellvila-2026-01.md
-R100	docs/pilot-notes/001051-bennett-2024-01.md	docs/pilot-notes/bennett-2024-01.md
-R100	docs/pilot-notes/000023-berg-2020-01.md	docs/pilot-notes/berg-2020-01.md
-R100	docs/pilot-notes/000575-boran-2022-01.md	docs/pilot-notes/boran-2022-01.md
-```
+1134 docs/pilot-notes/adams-2017-01.md
+ 1255 docs/pilot-notes/alasfour-2024-01.md
+ 1196 docs/pilot-notes/allen-2026-01.md
+ 1459 docs/pilot-notes/alonso-2020-01.md
+  984 docs/pilot-notes/alvarez-estevez-2022-01.md
+  408 docs/pilot-notes/knierim-2000-02.md
+ 6436 total
+# 001754 again, on the fixed draft (2026-10-15)
 
-**Agent calls Bash**
-
-```bash
-cd docs/pilot-notes; for f in johnson-2018-01 johnson-2019-01 bruno-2017-01 lemessurier-2019-01; do echo "=== $f"; cat $f.md; wc -w $f.md; done; wc -w shi-2013-01.md
-```
-
-```
-<persisted-output>
-Output too large (33.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/48684c32-da2b-4143-a7a4-76fcbecc27c9/tool-results/b3i61qqzj.txt
-
-Preview (first 2KB):
-=== johnson-2018-01
-# crcns-fcx-2, Johnson et al. 2018
-
-Five claims reproduced, none partially, seven not reproduced and nine blocked,
-all for methods underspecified; three outcomes rest on an assumption,
-`behavior-no-difficulty-difference`, `erp-no-condition-difference` and
-`psi-theta-shift`. The first verification round agreed with 19 of the 21
-outcomes and disagreed on behavior-no-difficulty-difference and psi-theta-shift,
-both of which it held partial, and the second agreed with all 21, though it
-questioned the label of the nine blocked claims; nothing was proposed after the
-second, so there was no third round. CRCNS does not version data sets, so the
-version is recorded as unversioned with the data set's DOI (10.6080/K0VX0DQD)
-and the MD5 sums in the notebook header. The paper, Johnson, Adams, Solbakk,
-Endestad, Larsson, Ivanovic, Meling, Lin and Knight in PLoS Biology (16,
-e2004274), records intracranial EEG from the medial temporal lobe (MTL), lateral
-prefrontal cortex (PFC) and orbitofrontal cortex (OFC) in ten adults with
-[... 14 more lines not kept]
+The first repeat attempt, under the rules added for it (docs/agents/author-again.md).
+amjad-2025-02.md
+arbabi-2023-02.md
+asari-2009-02.md
+boran-2022-02.md
+calvigioni-2023-02.md
+chen-2026-02.md
+choi-2025-02.md
+churchland-2010-02.md
+churchland-2012-02.md
+dard-2022-02.md
+[... 75 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd docs/pilot-notes; wc -w johnson-2018-01.md johnson-2019-01.md bruno-2017-01.md lemessurier-2019-01.md shi-2013-01.md; cat lemessurier-2019-01.md
+cd  ls docs/pilot-notes summaries | grep patel; sed -n 7362,7380p targets/dandisets.json; for f in zhu-2023-02 mills-2026-02 semenov-2026-02 liu-2026-02; do head -1 docs/pilot-notes/$f.md; done; git log -3 --format='%h %ad %s' -- docs/pilot-notes | cat; git log --diff-filter=A --format='%ad' --name-only -- docs/pilot-notes | head -20
 ```
 
 ```
-1300 johnson-2018-01.md
- 1340 johnson-2019-01.md
- 1402 bruno-2017-01.md
- 1537 lemessurier-2019-01.md
- 1315 shi-2013-01.md
- 6894 total
-# crcns-ssc-10, LeMessurier et al. 2019
-
-Fourteen claims reproduced, eleven partially, eight not reproduced and one
-blocked, for missing data; no outcome rests on an assumption. The first
-verification round agreed with 31 of the 34 outcomes as they stood and the
-second with 32; the second proposed two changes, so a third round reviewed
-those two and agreed with both. CRCNS does not version data sets, so the
-version is recorded as unversioned with the data set's DOI (10.6080/K0DB801M).
-The paper, LeMessurier, Laboy-Juarez, McLain, Chen, Nguyen and Feldman in eLife
-(8:e46321), images GCaMP6s in L2/3 (Drd3-Cre) and L4 (Scnn1a-Cre) excitatory
-cells of mouse S1 under anaesthesia while nine whiskers are deflected one at a
-time, in mice raised from weaning either enriched (EN) or normally housed (NH),
-and reports that enrichment strengthens the response to a column's own whisker
-in L2/3 and suppresses it in neighbouring columns, makes more L2/3 cells tuned
-[... 116 more lines not kept]
-```
-
-**Agent**
-
-Five recent notes read (around 1,300 to 1,500 words each, three paragraphs). Now reading the sources.
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import yaml,json
-a=yaml.safe_load(open('attempts/patel-2026-01.yaml'))
-for k,v in a.items():
-  if k!='outcomes': print(k, json.dumps(v,indent=1)[:3000])
-from collections import Counter
-print(Counter(o['outcome'] for o in a['outcomes']))
-for o in a['outcomes']:
-  print('---',o['claim'],o['outcome'],{k:v for k,v in o.items() if k not in('claim','outcome','notes')})
-  print(o.get('notes'))
-E
-```
-
-```
-<persisted-output>
-Output too large (59.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/48684c32-da2b-4143-a7a4-76fcbecc27c9/tool-results/bqfcoivxd.txt
-
-Preview (first 2KB):
-schema_version 3
-id "patel-2026-01"
-datasets [
- {
-  "archive": "dandi",
-  "id": "001454",
-  "version": "0.260911.2319",
-  "doi": "10.48324/dandi.001454/0.260911.2319",
-  "relation": "primary"
- }
-]
-paper "doi:10.1038/s41593-026-02413-x"
-date "2026-11-02"
-entry "patel-2026"
-provenance {
- "kind": "agent",
+patel-2026-01.md
+patel-2026-01.md
+   ],
+   "papers": [
+    {
+     "doi": "10.1038/s41593-026-02413-x",
+     "title": "Social isolation recruits amygdala\u2013medial prefrontal cortex projections to escalate alcohol drinking in male mice (Nature Neuro)",
+     "relation": "IsPublishedIn",
+     "resource_type": "JournalArticle",
+     "preprint": false
+    },
+    {
+     "doi": "10.1101/2023.11.09.566421v1",
+     "title": "Social isolation recruits amygdala-cortical circuitry to escalate alcohol drinking",
+     "relation": "IsPublishedIn",
+     "resource_type": "Preprint",
+     "preprint": true
+    }
+   ],
+   "catalystneuro": []
 [... 26 more lines not kept]
 ```
 
-**Agent calls Read**
+**Agent calls Bash**
 
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/48684c32-da2b-4143-a7a4-76fcbecc27c9/tool-results/bqfcoivxd.txt"
-}
+```bash
+cd  cat docs/pilot-notes/zhu-2023-02.md; echo ====; cat docs/pilot-notes/patel-2026-01.md; echo ====; cat summaries/patel-2026-01.md; wc -w transcripts/patel-2026/*report.md
 ```
 
 ```
-1	schema_version 3
-2	id "patel-2026-01"
-3	datasets [
-4	 {
-5	  "archive": "dandi",
-6	  "id": "001454",
-7	  "version": "0.260911.2319",
-8	  "doi": "10.48324/dandi.001454/0.260911.2319",
-9	  "relation": "primary"
-10	 }
-11	]
-12	paper "doi:10.1038/s41593-026-02413-x"
-13	date "2026-11-02"
-14	entry "patel-2026"
-15	provenance {
-16	 "kind": "agent",
-17	 "accountable": {
-18	  "name": "CatalystNeuro"
-19	 },
-20	 "agent": {
-[... 173 more lines not kept]
-```
+# zhu-2023, Zhu et al. 2023, second attempt
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/48684c32-da2b-4143-a7a4-76fcbecc27c9/tool-results/bqfcoivxd.txt",
- "offset": 194
-}
-```
-
-```
-194	Reading a, nonstimulated trials, isolated 0.099 against group-housed 0.096 (one-sided p = 0.49; over 20 further draws median 0.24, below 0.05 in 10%); all trials 0.162 against 0.076 (p = 0.13; median 0.14, 0%). Reading b, 0.172 against -0.015 (p = 0.024) and 0.161 against 0.008 (p = 0.022), which would meet the criterion. Two-sided p under reading b 0.048 and 0.044. Matched bouts are 1 to 15 per mouse.
-195	--- fig5c-isolation-no-water-change reproduced {'notebook': 'imaging_patel_2026.ipynb', 'output': 'claim:fig5c-isolation-no-water-change', 'deviations': ["Every CNMF-E ROI is used (748 and 439 ROIs in the alcohol sessions of the 6 and 5 mice the 50-lick rule keeps, against the paper's 240 and 281 curated neurons).", 'Bouts are matched per neuron and session by cutting the conditions to the smaller count (M3); reading a draws them at random, reading b takes the first ones. Reading a is judged over its first draw and 20 further draws, as one random subsample does not give a stable p.', "A bout's z-score is set undefined where the baseline s.d. is under 5% of the neuron's session s.d. (the paper does not say how flat baselines were treated); the notebook counts the pairs removed."]}
-196	Water responses, two-sided p 0.89 and 0.85 (reading a, nonstimulated and all trials), 0.50 and 0.87 (reading b); over 20 further draws median p 0.82 and 0.92. Means 0.04 to 0.11.
-197	--- fig5d-isolation-decreases-mpfc-sucrose not_reproduced {'notebook': 'imaging_patel_2026.ipynb', 'output': 'claim:fig5d-isolation-decreases-mpfc-sucrose', 'deviations': ['Bouts are matched per neuron and session by cutting the conditions to the smaller count (M3); reading a draws them at random, reading b takes the first ones. Reading a is judged over its first draw and 20 further draws, as one random subsample does not give a stable p.', "A bout's z-score is set undefined where the baseline s.d. is under 5% of the neuron's session s.d. (the paper does not say how flat baselines were treated); the n
-[... 34 more lines not kept]
+Seven claims reproduced on the dataset, four partially, seven not reproduced
+and 23 blocked, 21 for missing data and two, `fig3e-medial-vs-lateral` and
+`ed7d-dentate-no-localization`, as `metadata_insufficient`; the claim that
+also uses the MouseLight database (`with_inputs`), `ed2-mouselight-divergent`,
+is counted apart and blocked, as the ALM-recipient pons it needs is not in the
+dataset and the NeuronBrowser database has no version that could be pinned.
+Twelve outcomes rest on an assumption, most on the one the region claims
+share: the dataset has no unit positions, so each unit is placed in the lobule
+its craniotomy targeted, and of four readings for the two sites the
+coordinates do not settle, reading b was adopted because under it the Purkinje
+cells per region match the paper's (104, 74 and 71 against 103, 74 and 67).
+Three outcomes are seed-sensitive. The first verification round agreed with
+all 42 outcomes but raised ten problems, among them that the notebook used
+recording sites as regions for Figure 5c while blocking every other region
+claim, the two scales of the laser trace and a bias from measuring control
+selectivity on the trials that selected the cells; in reply 12 outcomes
+changed, six of them from blocked once units were assigned by site. The second round
+agreed with 41 and held that `methods-purkinje-count` should be partially
+[... 223 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import yaml,json
-a=yaml.safe_load(open('attempts/patel-2026-01.yaml'))
-print([k for k in a])
-for f in a['findings']: print('*',f['kind'],':',f['statement'])
-for k in a:
-  if k not in ('outcomes','findings','verifications','datasets','provenance'): print(k, a[k])
-for v in a['verifications']:
-  print('=== ', {k:x for k,x in v.items() if k!='results'})
-  for r in v['results']:
-    if not r.get('agrees',True) or r.get('response','No change needed.')!='No change needed.':
-      print('  -',r)
-E
+cd transcripts/patel-2026; cat author-report.md; echo; echo =====REVISE1; cat author-revise-1-report.md
 ```
 
 ```
-['schema_version', 'id', 'datasets', 'paper', 'date', 'entry', 'provenance', 'outcomes', 'findings', 'verifications']
-* data_missing : The dandiset holds the current clamp recordings, the cued-2BC imaging sessions and the resident-intruder imaging sessions only. The home-cage 2BC licks, the tube-test ranks of the drinking and imaged mice, the blood alcohol values, the unimplanted control mice, the optogenetic behaviour sessions (ChR2, ChrimsonR, NpHR), the stability imaging of Extended Data Fig. 7 and the pose tracking and interaction annotation of the resident-intruder sessions are not in it, although the description lists pose tracking. 28 of the 61 claims cannot be tested for this reason.
-* data_missing : 13 of the 205 current clamp files hold no recording. Each holds a single voltage series and a single stimulus series named with the amplifier's secondary channel (VmSec, where every recorded file has VmPrime, ImPrime or ImPrime2), both flat (about 0.2, 0 or -209 mV, no step); their size, 31 or 62 MB, comes from histology images. They are 11 isolated female BLA-mPFC neurons (subjects M3.1, M3.3, M4.1, M4.2, M4.3, September 2024) and 2 group-housed ones (M2.2, August 2024), so only 3 isolated female neurons from one mouse remain. One isolated male file (M6.3, 2022-07-27) holds only the -120 pA sweep.
-* metadata_error : Three pairs of cued-2BC files hold identical fluorescence traces with different licks. Cohort16-M2-1 and Cohort16-M1-4, Cohort16-M3-4 and Cohort16-M3-3, and the isolation sucrose sessions of Cohort13b-M3-2 and Cohort13b-M2-2. In each pair the traces respond to the licks of the second file, so the first file carries another mouse's imaging.
-* metadata_error : All 53 cued-2BC files carry the same 30 cue timestamps and one of two trial-type sequences. In 24 sessions (every session of 5 of the 9 mPFC mice, Cohort13b M2-1, M2-2, M2-3, M3-2 and M3-3, and 7 cohort-16 sessions) the licks show the forced types swapped, alcohol or sucrose licks only on type-1
-[... 54 more lines not kept]
-```
+I finished steps 1 to 6 and ran the handover. The entry passes `python tools/entry.py all` (0 errors, notebook 325 s) and the handover is in `executed/patel-2026/handover/`. Nothing is committed. I did not come across any earlier attempt.
 
-**Agent calls Bash**
+**1. Outcomes (61 claims)**
 
-```bash
-cd  python - <<'E'
-import yaml,json
-c=yaml.safe_load(open('claims/patel-2026.yaml'))
-for k,v in c.items():
-  if k!='claims': print(k, json.dumps(v)[:1500])
-print(list(c['claims'][0].keys()))
-for x in c['claims']:
-  print('-',x['id'],'|',{k:v for k,v in x.items() if k in('location','figure','where','source','kind','central')},'|',str(x.get('statement',x.get('claim','')))[:250])
-E
-python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print(type(d), list(d)[:5] if isinstance(d,dict) else d[0].keys())
-"
-```
-
-```
-schema_version 2
-dataset {"archive": "dandi", "id": "001454"}
-paper "doi:10.1038/s41593-026-02413-x"
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/__init__.py", line 235, in dumps
-    return _default_encoder.encode(obj)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 202, in encode
-    chunks = self.iterencode(o, _one_shot=True)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 263, in iterencode
-    return _iterencode(o, 0)
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 182, in default
-    raise TypeError(f'Object of type {o.__class__.__name__} '
-                    f'is not JSON serializable')
-TypeError: Object of type date is not JSON serializable
-<class 'dict'> ['schema_version', 'generated', 'source', 'counts', 'targets']
+| Claim | Outcome |
+|---|---|
+| fig2c (isolation raises male BLA-mPFC firing), supt1-male, ed2bcd, ed3d | reproduced |
+| fig2e (females more excitable than males) | partially reproduced: the curves cross; females fire more only at low currents |
+| ed2e (isolation and nonspecific BLA neurons) | partially reproduced: holds with the 0 mV spike threshold, not with -20 mV |
+| ed3c (rank 1 least excitable) | partially reproduced: rank 1 is below rank 3, not below rank 2 |
+| fig2d, fig2-threeway, supt1-female | blocked, data missing: isolated female cells hold no voltage |
+| fig3f, ed5ef, fig3ijl, ed6ij, ed6k | reproduced (assumed) |
+| ed5d (modest cue response) | partially reproduced (assumed): modest, but not transient |
+| fig3k (BLA-mPFC response predicts bouts) | not reproduced (assumed): r = -0.53, r² = 0.28, 7 mice |
+| fig3h ×2, ed6b (decoding) | blocked, other: too few eligible bouts per mouse |
+| fig5c, fig6gj, fig6lm, ed8op | reproduced |
+| fig6n | reproduced, seed-sensitive |
+| fig5b | not reproduced, assumed (depends on how bout counts are matched) |
+| fig6c | not reproduced, seed-sensitive |
+| fig5d, fig6de, fig6f, fig6k, ed8n | not reproduced |
+[... 89 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import yaml,json
-c=yaml.safe_load(open('claims/patel-2026.yaml'))
-for k,v in c.items():
-  if k!='claims': print(k, json.dumps(v,default=str)[:2000])
-print(list(c['claims'][0].keys()))
-for x in c['claims']:
-  print('-',x['id'],'|',x.get('source', x.get('location')),'|',str(x.get('statement',x.get('text','')))[:220])
-d=json.load(open('targets/dandisets.json'))
-t=d['targets']
-for x in (t if isinstance(t,list) else t.values()):
-  if '001454' in json.dumps(x): print(json.dumps(x,indent=1)[:3000])
-E
+cd transcripts/patel-2026; cat author-revise-2-report.md; echo =====RECON; cat reconcile-report.md; echo ====V2; cat verifier-2-report.md | head -80
 ```
 
 ```
-schema_version 2
-dataset {"archive": "dandi", "id": "001454"}
-paper "doi:10.1038/s41593-026-02413-x"
-checks [{"date": "2026-10-21", "kind": "agent", "model": "claude-opus-5-5", "ready": true, "changes": ["Header, added M8. The Methods define rank as the proportion of wins, the legends correlate \"Rank\"; both are now named readings, used in ed1c, ed1d, ed1e and ed1l.", "fig1-threeway-sex-liquid-housing, the reproduced threshold was p < 0.001 with a partial grade below 0.05; the statement says only that the interaction is significant, so reproduced is now p < 0.05.", "ed1c-rank-alcohol-males, rank readings added (M8); noted that the printed p = 0.01 matches the uncorrected p, which supports the no-correction reading.", "ed1e-rank-alcohol-isolation, the four-test Bonferroni reading was dropped; with r2 = 0.41 and 14 mice it gives p of about 0.054, which the printed p < 0.05 excludes.", "ed1l-rank-alcohol-females, the two-test Bonferroni family is now said to be a reading, checked against the printed p.", "ed2e-nonspecific-bla-excitability, removed the requirement that its F be smaller than that of Fig. 2c; no part of the paper sets that test, and F values with different df are not comparable. Both spike readings now required.", "ed4gm-locomotion-unchanged, the tracking source and the epoch are not given; readings added (EthoVision body centre or SLEAP points; 3-min stimulation epoch or the 6-min interaction).", "ed5d-cue-response-modest, the 3-s pre-cue baseline was a choice; the Methods allow 3 or 5 s, now both readings.", "fig3f-blampfc-distinct-clusters, added that the clustering is one clustering of both populations pooled, as the Results state.", "fig4e-chr2-increases-alcohol, the legend does not name the effect of F(2, 20); the interaction was assumed. Session main effect and interaction are now both readings, as are the two baseline definitions (the mean of 3 days had been a variant only).", "fig4hi-chr2-longer-bouts, OFF was fixed as the baseline session witho
-[... 97 more lines not kept]
-```
+I worked through every point in the round-2 report. No outcome changed and nothing is under `proposed`. The entry re-ran cleanly with `python tools/entry.py all entries/patel-2026` (0 errors, 513 s), and every printed number is the same as before.
 
-**Agent**
+**Outcomes.** None changed. The verifier agreed with all 61 (11 reproduced, 5 partially reproduced, 10 not reproduced, 35 blocked). That includes ed5d as partially reproduced and ed9c as blocked (not_runnable), which it had disputed in round 1.
 
-The dataset was not converted by CatalystNeuro (empty field). Reading the run reports next.
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/patel-2026; wc -w *-report.md; ls -la --time-style=full-iso *-report.md | awk '{print $7,$9}' | sort; cat author-report.md
-```
-
-```
-206 answer-report.md
-  296 author-answers-report.md
-  978 author-report.md
-  581 author-revise-1-report.md
-  596 author-revise-2-report.md
-  530 claims-check-report.md
-  605 claims-report.md
- 1854 verifier-1-report.md
- 1120 verifier-2-report.md
- 6766 total
-14:22:07.816436725 claims-check-report.md
-14:22:07.817820696 claims-report.md
-14:22:08.674424481 answer-report.md
-14:22:08.675424467 author-answers-report.md
-14:22:08.675424467 author-report.md
-14:22:08.675424467 author-revise-1-report.md
-14:22:08.676424453 author-revise-2-report.md
-14:22:08.677424438 verifier-1-report.md
-14:22:08.678424424 verifier-2-report.md
-I did steps 1 to 6 of the Author section for 001454-patel-2026, and `python tools/entry.py all` passes on both notebooks. Of the 61 claims, 11 are reproduced, 3 partially reproduced, 12 not reproduced and 35 blocked; 11 outcomes rest on an assumption.
-[... 74 more lines not kept]
+**What I added or corrected**
+- **Code 4 as stimulation:** the nine stimulation outcomes (fig6c, fig6de, fig6f, fig6gj, fig6k, fig6lm, fig6n, ed8n, ed8op) now carry `assumed: true`. Their deviation says this rests only on the series comment. Cue responses do not differ between code-4 and code-3 trials (p = 0.41), and cohort 16, which the paper does not stimulate, has the same trial-code sequence. The notebook's mPFC intro, the result cells, the summary and the README table now say so. fig5b, fig5c and fig5d got a deviation noting that their "nonstimulated" reading depends on the same assumption; their outcomes do not.
+- **Decoding (fig3h and ed6b):** the text now says three nonspecific mice lack an eligible water bout and one BLA-mPFC mouse (Cohort16-M3-1) lacks an eligible alcohol bout. With no bout rule, 7 of 9 nonspecific mice and all 7 BLA-mPFC mice have five bouts of each liquid. The accuracy is now 0.785. I fixed this in cell 66, the notes, the decoding finding and the round-1 response.
+- **fig2c:** the text now says "most steps" holds at 0 mV (14 of 26) and fails at −20 mV (13 of 26).
+- **Stimulus finding:** the verifier was right that the old statement was wrong. Cell 26 now shows that every usable cell records the current steps. In 11 cells the steps are 2.5 to 2.6% above nominal (512 or 513 pA at the nominal 500 pA), which is why they failed the 10 pA check. Only the 13 cells without voltage record no step. I rewrote the finding, the fig2c deviation, the `patel.py` docst
+[... 137 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd transcripts/patel-2026; for f in verifier-1 author-revise-1 verifier-2 author-revise-2 answer author-answers; do echo "=========== $f"; cat $f-report.md; done
+cd  grep -n "^reconciliation\|^[a-z_]*:" attempts/patel-2026-02.yaml; awk '/^reconciliation:/,0' attempts/patel-2026-02.yaml | head -150; cat questions/patel-2026.yaml 2>/dev/null | head -30
 ```
 
 ```
-=========== verifier-1
-**A. Outcomes (61 claims in the claims file: 32 tested in the two notebooks, 29 blocked)**
-
-| Claim | My outcome | Reason |
-|---|---|---|
-| fig2c-male-blampfc-excitability-up | not_reproduced | Ephys cell 10, group-housed = 2022 cohort (21 neurons/7 mice, the paper's n): the interaction is significant (p=3e-13), but no Sidak test reaches p<0.05 under either spike reading or either error term (smallest p 0.116). The curves cross over: isolated neurons fire more at 60–320 pA and less at 340–500 pA. With all 37 group-housed neurons it would pass. |
-| fig2e-female-higher-baseline-excitability | partially_reproduced | Cell 12: the interaction (p≈1e-68) and Sidak tests at 80–180 pA pass under both readings. Females fire more at "most steps" only at 0 mV (16/26), not at −20 mV (12/26). The −20 mV count is biased low by the re-arm rule (problem 1). Males fire significantly more at 440–500 pA. |
-| supt1-male-input-resistance-up | not_reproduced | Cell 14: right direction (+20 MΩ) but p=0.052 and 0.053 for the 21 neurons. With all 37 neurons p=0.002. |
-| ed2e-nonspecific-bla-excitability | reproduced | Cell 16: interaction p=0.021 and 0.0057; isolated neurons fire more at 17/26 steps. |
-| ed2bcd-nonspecific-bla-no-rank | reproduced | Cell 18: rank and rank×current p≥0.20 in b and c. In d, housing p=0.98 and rank×housing p=0.13. |
-| ed3c-male-rank-blampfc-excitability | partially_reproduced | Cell 20: interaction p=1e-13 and rank 1 fires least. Tukey puts rank 1 below rank 3 (360–500 pA) but never below rank 2. Only one Tukey reading was run (problem 4). |
-| ed3d-female-rank-blampfc-none | reproduced | Cell 22: rank p=0.43/0.83, interaction p≈1. |
-| fig2d-female-blampfc-excitability-down | blocked (data_missing, unverified) | 11 of 14 isolated-female files show flat traces, leaving 3 neurons from 1 mouse. Not shown to be missing data rather than a loader problem (problem 2). |
-| fig2-threeway-sex-current-housing | blocked (data_missing, unverified) | Nee
-[... 201 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/patel-2026; cat claims-report.md; echo =========; cat claims-check-report.md
-```
-
-```
-I've written the claims file for DANDI:001454 at `claims/001454/10.1038-s41593-026-02413-x.yaml`. The quote checker reports 60 claims, 60 quotes, 64 statistical values and 0 problems. Nothing is committed.
-
-**Text read.** The version of record (PMC13633117, Europe PMC): main text, figure legends, Extended Data Fig. 1–10 legends, Methods, and the one supplement file fetched, which is the reporting summary. There is no PDF of the article, so no figure could be read; no claim relies on a figure image. I also read the bioRxiv preprint (v1) to compare Methods. It is cited once, for the 3-s baseline used for drinking bouts.
-
-**Code.** The paper links no code ("available upon request"), so no repository or commit was read. All methods come from the Methods, legends and reporting summary.
-
-**Counts.** 60 claims: 60 have quotes, 44 have statistics, 60 have criteria and 8 have expected values. They cover Fig. 1–6 and Extended Data Figs. 1–9; the opening comment notes that Fig. 1 and Extended Data Fig. 1 behaviour may not be in the dataset.
-
-**Details the paper leaves open, and the readings named.** Seven shared method notes in the opening comment (M1 to M7) hold most of these:
-- **Bout gap for calcium analyses:** measured from the last lick of the previous bout (from the preprint), or onset to onset as a variant.
-- **Baseline for social bouts:** 3 s or 5 s.
-- **Matching bout counts:** cut to the smallest count with bouts taken at random, or the first bouts.
-- **Response measure:** mean z-score from 0 to 3 s; responsive neurons by ±1.98, with Wilcoxon as a variant.
-- **Decoding:** which frames of a bout are sampled (whole bout or 0–3 s), the signal (raw trace or z-score), and how chance is shuffled (training labels or bout labels). The SVM's C is left at the library default, and five folds with one repetition is used, both stated as choices.
-- **Spike detection:** upward crossings of 0 mV or of −20 mV. The 26 current levels (0 to 500 pA) and the repeated-measures design are re
-[... 46 more lines not kept]
+1:schema_version: 3
+2:id: patel-2026-02
+3:datasets:
+9:paper: doi:10.1038/s41593-026-02413-x
+10:date: '2026-12-12'
+11:entry: patel-2026
+12:provenance:
+23:outcomes:
+615:findings:
+808:verifications:
+1825:reconciliation:
+reconciliation:
+  earlier: patel-2026-01
+  date: '2026-12-12'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 10
+    note: >-
+[... 166 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import yaml
-a=yaml.safe_load(open('attempts/patel-2026-01.yaml'))
-from collections import Counter
-print([o['claim'] for o in a['outcomes'] if o.get('assumed')])
-print(Counter(o.get('blocked_by') for o in a['outcomes'] if o['outcome']=='blocked'))
-for o in a['outcomes']:
-  if o['outcome']!='blocked': print(o['outcome'], o['claim'], o.get('measured'))
-E
+cd  awk '/^reconciliation:/,0' attempts/patel-2026-02.yaml | sed -n 150,260p; sed -n 808,830p attempts/patel-2026-02.yaml; grep -n "findings_review\|Round 3\|proposed" attempts/patel-2026-02.yaml | head
 ```
 
 ```
-['fig2c-male-blampfc-excitability-up', 'fig2e-female-higher-baseline-excitability', 'supt1-male-input-resistance-up', 'ed2e-nonspecific-bla-excitability', 'ed5d-cue-response-modest', 'fig3f-blampfc-distinct-clusters', 'ed5ef-alcohol-water-nonoverlapping', 'fig3k-blampfc-response-predicts-bouts', 'fig3ijl-no-other-correlations', 'ed6ij-cue-responses-no-correlation', 'ed6k-bout-duration-not-number', 'fig5b-isolation-increases-mpfc-alcohol', 'fig6lm-stim-fewer-sucrose-excited', 'ed8n-stim-fewer-sucrose-inhibited-si']
-Counter({'data_missing': 31, 'other': 3, 'not_runnable': 1})
-not_reproduced fig2c-male-blampfc-excitability-up None
-reproduced fig2e-female-higher-baseline-excitability None
-not_reproduced supt1-male-input-resistance-up None
-reproduced ed2e-nonspecific-bla-excitability None
-reproduced ed2bcd-nonspecific-bla-no-rank None
-partially_reproduced ed3c-male-rank-blampfc-excitability None
-reproduced ed3d-female-rank-blampfc-none None
-not_reproduced ed5d-cue-response-modest None
-not_reproduced fig3f-blampfc-distinct-clusters None
-reproduced ed5ef-alcohol-water-nonoverlapping None
-not_reproduced fig3k-blampfc-response-predicts-bouts 0.004
-reproduced fig3ijl-no-other-correlations None
-not_reproduced ed6ij-cue-responses-no-correlation None
-reproduced ed6k-bout-duration-not-number None
-not_reproduced fig5b-isolation-increases-mpfc-alcohol None
-reproduced fig5c-isolation-no-water-change None
-not_reproduced fig5d-isolation-decreases-mpfc-sucrose None
-not_reproduced fig6c-stim-increases-mpfc-alcohol-gh None
-[... 8 more lines not kept]
+the duplicated traces), this one 7 (leaving both out), r = 0.733, p = 0.025 against r = 0.66, p =
+      0.107. With this attempt's z on the earlier 9 mice r = 0.681, p = 0.0434 (reconcile check), so the
+      outcome follows which mice enter; r lies between 0.65 and 0.73 in every set.
+  - claim: fig6lm-stim-fewer-sucrose-excited
+    earlier: not_reproduced
+    cause: random
+    supports: reproduced
+    confidence: medium
+    note: >-
+      The earlier outcome rests on one random draw of matched bouts (excited p = 0.071, inhibited p =
+      0.017); rerun with its code, 3 of 5 further draws meet the criterion, and its own 20 draws gave
+      excited p < 0.05 in 50%. This attempt's code meets it in 6 of 6 draws (excited p 0.0059 to 0.0173,
+      inhibited 0.051 to 0.155). The earlier code also counts 5 of 69 type-4 bouts that start more than 61 s
+      after the cue, after bottle retraction ends stimulation, as stimulated (session_bouts in
+      patel2026.py).
+  protocol: >-
+    The earlier attempt followed pilot-13 and this one pilot-20. docs/pilot-notes.md describes only
+    pilot-14 after pilot-13; it files records by paper, with every dataset a paper rests on and blocked
+    claims for missing ones, which changes nothing here as both attempts used the one dandiset at the same
+    version. From docs/protocol.md, pilot-18 had the author rate each data finding (the earlier findings
+[... 27 more lines not kept]
 ```
 
-**Agent**
+**Agent calls Bash**
 
-I have everything I need. Writing the notes now.
+```bash
+cd  awk 'NR>=808 && NR<=1270' attempts/patel-2026-02.yaml | grep -n -B3 -A14 "agrees: false" | grep -v "^--$" | sed -n 1,200p | cut -c1-400 | head -120
+```
+
+```
+73-    reason: blocked, data_missing; as fig1c-isolation-alcohol-sex-opposite.
+74-    response: No change.
+75-  - claim: fig2c-male-blampfc-excitability-up
+76:    agrees: false
+77-    outcome: partially_reproduced
+78-    reason: >-
+79-      With all 66 cells, the interaction holds and Sidak tests are significant at 120 to 180 pA (cell 28).
+80-      The paper's n (21 cells / 7 mice) is exactly the 2022 group-housed subset (cell 24). On that subset
+81-      there is no significant Sidak step and, at -20 mV, isolated cells fire more at only 13 of 26 steps.
+82-      (Problem 2) The author made "all cells" the main reading; the 2024 cells fit Extended Data Fig. 3c,
+83-      the rank experiment, instead. (Problem 6) Sidak post hoc tests use separate unpaired t-tests, not
+84-      Prism's pooled-error test, which is more powerful; on the paper-matched sample whether any step is
+85-      significant could depend on it.
+86-    response: >-
+87-      Changed to partially_reproduced, assumed. The 2022 cells, whose count is the paper's, are now the main
+88-      reading, stated as an assumption, and all 37 are a variant. Sidak tests are now also computed with the
+89-      pooled within-cell error (patel.pooled_step_tests): on the 2022 cells no step is significant with it
+90-      either (smallest p = 0.325 and 0.146), so the outcome does not depend on the post hoc method. The
+118-    reason: blocked, data_missing. Needs the isolated female cells (same issue as fig2d).
+119-    response: No change; see fig2d-female-blampfc-excitability-down.
+[... 80 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 23,614p attempts/patel-2026-02.yaml | grep -c "assumed: true"; sed -n 23,614p attempts/patel-2026-02.yaml | grep -B6 "assumed: true" | grep "claim:" | grep -v output
+```
+
+```
+20
+- claim: fig2c-male-blampfc-excitability-up
+- claim: fig2e-female-higher-baseline-excitability
+- claim: supt1-male-input-resistance-up
+- claim: ed5d-cue-response-modest
+- claim: fig3f-blampfc-distinct-clusters
+- claim: ed5ef-alcohol-water-nonoverlapping
+- claim: fig3k-blampfc-response-predicts-bouts
+- claim: fig3ijl-no-other-correlations
+- claim: ed6ij-cue-responses-no-correlation
+- claim: ed6k-bout-duration-not-number
+- claim: fig5b-isolation-increases-mpfc-alcohol
+- claim: fig6c-stim-increases-mpfc-alcohol-gh
+- claim: fig6de-stim-fewer-alcohol-inhibited
+- claim: fig6f-stim-decreases-mpfc-alcohol-si
+- claim: fig6gj-stim-no-water-effect
+- claim: fig6k-stim-decreases-mpfc-sucrose-gh
+- claim: fig6lm-stim-fewer-sucrose-excited
+- claim: fig6n-isolation-occludes-sucrose-effect
+- claim: ed8n-stim-fewer-sucrose-inhibited-si
+[... 1 more lines not kept]
+```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/patel-2026-01.md",
- "content": "# patel-2026, Patel et al. 2026\n\nEleven claims reproduced, one partially, 14 not reproduced and 35 blocked, 31\nfor missing data, three for too few bouts under the paper's own decoding rule\nand one as not runnable; 14 outcomes rest on an assumption, among them\n`fig2c-male-blampfc-excitability-up`, `fig2e-female-higher-baseline-excitability`,\n`fig3f-blampfc-distinct-clusters` and `fig5b-isolation-increases-mpfc-alcohol`.\nThe first verification round gave its own outcome for each claim and agreed with\n60 of the 61 as they then stood, holding fig2c not reproduced where the record\nhad it partial, and the second agreed with all 61; nothing was proposed after\nthe second, so there was no third round. The dandiset is pinned at 0.260911.2319,\nits only published version; the paper cites no version. The paper, Patel et al.\nin Nature Neuroscience (\"Social isolation recruits amygdala-medial prefrontal\ncortex projections to escalate alcohol drinking in male mice\"), measures home-cage\ntwo-bottle choice (2BC) drinking and tube-test social rank in group-housed and\nisolated mice of both sexes, records basolateral amygdala (BLA) neurons\nprojecting to the medial prefrontal cortex (BLA-mPFC) and nonspecific BLA\nneurons in current clamp, images BLA and mPFC neurons through GRIN lenses during\na cued 2BC and resident-intruder sessions, with BLA-mPFC terminal stimulation\nduring mPFC imaging, and manipulates the projection with ChR2, ChrimsonR and\nNpHR; it reports that isolation raises alcohol drinking in males and lowers it\nin females, raises BLA-mPFC excitability in males and lowers it in females, that\nBLA-mPFC activity encodes and predicts alcohol drinking, that terminal\nstimulation increases alcohol drinking, that isolation increases mPFC responses\nto alcohol and decreases them to sucrose, that BLA-mPFC stimulation mimics this\nin group-housed mice, and that NpHR inhibition during isolation reduces alcohol\nbouts. The dandiset (359 assets, 104.69 GB) holds 205 current clamp files, 53\ncued-2BC imaging files, 24 resident-intruder imaging files (6 mice, 4 sessions\neach) and mp4 videos. The claims were written from the version of record\n(PMC13633117, Europe PMC) as text, with the figure legends, the Extended Data\nlegends, the Methods and the reporting summary but without a PDF or any figure,\nand with the bioRxiv preprint read to compare Methods and cited once, for the\n3-s baseline of drinking bouts; the paper links no code (\"available upon\nrequest\"), and the values of Supplementary Tables 1 and 2 are not in the text,\nso the two input-resistance claims carry no numbers. The claims check made 17\ncorrections, among them a rank reading (M8), both trial readings for the housing\ncomparisons of Figure 5, a rewritten criterion for `ed9k-o-social-decoding` and\na new claim, `ed8op-stim-no-alcohol-proportions-si`, for 61 claims. Twenty-six\nclaims could be tested. Reproduced are, among others, fig2e (females fire more\nat 16 and 14 of 26 steps, with Sidak tests significant at 80 to 200 and 80 to\n180 pA), `ed2e-nonspecific-bla-excitability` (F(25, 2600) = 1.66, p = 0.021 and\n1.99, p = 0.0024, which rests on the spike rule), `ed2bcd-nonspecific-bla-no-rank`,\n`ed3d-female-rank-blampfc-none`, `ed5ef-alcohol-water-nonoverlapping` (on\nexcited sets of 2 to 6 ROIs), `fig5c-isolation-no-water-change`,\n`fig6gj-stim-no-water-effect` (smallest p 0.067) and\n`fig6n-isolation-occludes-sucrose-effect`. Partial is\n`ed3c-male-rank-blampfc-excitability`, where Tukey puts rank 1 below rank 3 at\n360 to 500 pA (per-step error) or 300 to 500 pA (pooled error) and below rank 2\nat no step (smallest p 0.143 and 0.065). Not reproduced are, among others,\nfig2c, where with the 2022 cohort as the group-housed group the current by\nhousing interaction is significant (F(25, 1200) = 4.70 and 4.83) but no step is\nSidak significant (smallest adjusted p 0.116) and the curves cross, while all 37\ngroup-housed neurons would meet the criterion; `supt1-male-input-resistance-up`\n(118.0 against 97.6 MOhm, p = 0.052, and p = 0.0019 with all 37); fig3f\n(chi-square p = 0.88 and 0.26 with cohort 9 left out, where both clusters of the\ncut are nonresponsive); `fig3k-blampfc-response-predicts-bouts` (r2 = 0.004\nagainst the paper's 0.59 +- 0.059); `ed6ij-cue-responses-no-correlation`\n(BLA-mPFC cue responses correlate with alcohol bouts, r2 = 0.537, p = 0.025);\nfig5b (one-sided p = 0.49 with matched bouts drawn at random, p = 0.024 with the\nfirst bouts); `fig5d-isolation-decreases-mpfc-sucrose`; and the stimulation\nclaims of Figure 6 on alcohol and sucrose responses, among them\n`fig6f-stim-decreases-mpfc-alcohol-si` (stimulated 0.226 against nonstimulated\n0.117, above not below). Blocked for missing data are the twelve home-cage\ndrinking and rank claims of Figure 1 and Extended Data Fig. 1, the eight\noptogenetic behaviour claims, `ed5c-grin-no-effect-licks`,\n`ed6cd-rank-stratified-correlation`, `ed7-mpfc-responses-stable`, the five\nresident-intruder claims of Extended Data Fig. 9 and the three claims that need\nthe isolated female neurons; the three decoding claims are blocked as only 1 of\n10 nonspecific and 2 of 9 BLA-mPFC mice have five decoding bouts of each liquid,\nand `ed9c-coregistered-fraction` as not runnable, as CellReg is MATLAB software\nand no reimplementation was attempted, though the footprints of every ROI are\ndeposited. The author's first run had 11 reproduced, 3 partially, 12 not\nreproduced and 35 blocked, with the three female claims blocked as\ndata_unreadable. The author asked no questions of a reader, and no questions\nfile existed for the dataset, so the answer and author-answers runs changed\nnothing. Round 1 held that the 5 mV re-arm of the spike count counted 1 spike\nfor 10 at -20 mV on a synthetic train, that the flat female files were not shown\nto lack data, that the floor on the baseline s.d. biased the z-scores of cohort\n9's nonnegative traces, that ed3c ran only a per-step Tukey test, that the\nnonstimulated trials included forced trials, and that the mismatched sessions\nwere a clean swap of the forced types 1 and 2; in reply spikes were counted with\na 1 mV re-arm and a 1 ms dead time, every series of the 13 flat files was\nlisted and their block became data_missing, cohort 9 was left out of the\nMethods' baseline z, a pooled-error Tukey test was added, nonstimulated bouts\nbecame those of type-3 choice trials, the swap was documented, and fig2c moved\nto not reproduced, fig2e from partial to reproduced and fig3f from reproduced to\nnot reproduced. The author kept ed6cd as data_missing where the verifier gave\nmetadata_insufficient, as the ranks are measurements the dandiset does not hold.\nRound 2 asked that ed2e be marked as resting on the spike rule, that\n`ed5d-cue-response-modest` name its reading of \"falls back toward 0\" (the\nlooser reading would pass both populations, 0.026 < 0.031 and 0.103 < 0.106),\nand that fig2e say why crossing curves do not count against it, and quoted six\nsentences the outputs did not support, among them \"7 mice\" for 6 and \"15\nnonspecific neurons\" for 29 without a rank; all were corrected, and an output\nadded for its point on single licks in the baseline (101 of 1338 isolated\nbouts, 7.5%). The author's run took about 1 h 25 min (17:13 to 18:37 UTC); the\npatch-clamp notebook ran in about 6.6 min and the imaging notebook in about 2.8\nmin at first, 201 s and 151 s in the author-answers run, and 7 and 4 min after\nround 1. Nothing failed; a command to view part of a saved output was denied and\nthe output read with the Read tool, and the removal of a `__pycache__` directory\nand an empty `.claude/` directory was denied and both left. Untracked files that\nappeared in the repository root during the runs were left alone.\n\nThe dandiset holds the current clamp recordings, the cued-2BC imaging sessions\nand the resident-intruder imaging sessions only: the home-cage 2BC licks, the\ntube-test ranks of the drinking and imaged mice, the blood alcohol values, the\nunimplanted control mice, the optogenetic behaviour sessions (ChR2, ChrimsonR,\nNpHR), the stability imaging of Extended Data Fig. 7 and the pose tracking and\ninteraction annotation of the resident-intruder sessions are not in it, although\nthe description lists pose tracking, so 28 of the 61 claims cannot be tested for\nthis reason. 13 of the 205 current clamp files hold no recording: each holds a\nsingle voltage series and a single stimulus series named with the amplifier's\nsecondary channel (VmSec, where every recorded file has VmPrime, ImPrime or\nImPrime2), both flat (about 0.2, 0 or -209 mV, no step), and their size, 31 or\n62 MB, comes from histology images. They are 11 isolated female BLA-mPFC neurons\n(subjects M3.1, M3.3, M4.1, M4.2, M4.3, September 2024) and 2 group-housed ones\n(M2.2, August 2024), so only 3 isolated female neurons from one mouse remain\n(paper 15 from 7); one isolated male file (M6.3, 2022-07-27) holds only the -120\npA sweep. The imaging files hold every CNMF-E ROI (1113 in the nonspecific BLA\nmice against the paper's 540 neurons, 347 against 196 in the BLA-mPFC mice, 748\nand 439 against 240 and 281 in the mPFC alcohol sessions), and the visual\ncuration the Methods describe is not recorded, so the paper's neurons cannot be\nselected. The dandiset holds 37 group-housed male BLA-mPFC neurons from 12 mice\nwhere Figure 2c uses 21 from 7; the 2022 cohort holds exactly 21 from 7, but\nnothing marks the neurons of Figure 2c or Supplementary Table 1, and fig2c and\nsupt1-male pass with all 37 and fail with the 21. The BLA imaging files do not\nsay whether GCaMP was expressed in all BLA neurons or only in BLA-mPFC\nprojectors, as the virus and experiment description fields are empty, and\ncohorts 9 and 10 (10 mice) and cohort 16 (11 mice) were told apart only by the\npaper's N. Three pairs of cued-2BC files hold identical fluorescence traces with\ndifferent licks (Cohort16-M2-1 and Cohort16-M1-4, Cohort16-M3-4 and\nCohort16-M3-3, and the isolation sucrose sessions of Cohort13b-M3-2 and\nCohort13b-M2-2); in each pair the traces respond to the licks of the second\nfile, so the first carries another mouse's imaging. All 53 cued-2BC files carry\nthe same 30 cue timestamps and one of two trial-type sequences, and in 24\nsessions (every session of 5 of the 9 mPFC mice and 7 cohort-16 sessions) the\nlicks show the forced types swapped against the stored coding, with 3 cohort-16\nsessions mixed; the licks do not contradict the choice types (3 and 4), but\nwhether light was delivered on type-4 trials cannot be checked. Cohort 9\nfluorescence traces are nonnegative (minimum exactly 0, up to 7% of samples at\n0) and smooth between transients, although the Methods say CNMF-E was run\nwithout nonnegativity constraints, and on them the Methods' z-score against a\n3-s baseline is undefined or unbounded for most bouts (62% of bout-neuron pairs\nhave a baseline s.d. under 5% of the session s.d.). Four mPFC sessions hold\n44791 to 65535 frames at 10 Hz (75 to 109 min) for 1-h sessions whose last lick\nis before 3900 s, two of them exactly 65535, the largest 16-bit count. The ranks\nof the imaged mice are not given, 29 nonspecific current clamp neurons from the\nfour 2021 mice carry no rank, and the subject name M3.1 is used for two\ngroup-housed males recorded on 2024-07-18 (rank 1) and 2024-07-19 (rank 3). The\nlick times are stored as the data of TimeSeries that also declare a starting\ntime of 0 and a rate of 100 Hz, so a reader that takes the series at face value\ngets lick indices; the values are times in seconds on the imaging clock. The\nalignment of fluorescence and licks could be shown for 40 of 53 cued-2BC\nsessions; the other 13 have few bouts or no peak near lag 0. Neuron counts\ndiffer from the paper's in places: 56 isolated nonspecific neurons from 11 mice\n(paper 54 from 12), 14 isolated female BLA-mPFC files from 6 mice (paper 15 from\n7), and 7 and 17 group-housed male BLA-mPFC neurons at ranks 2 and 3 (paper 9\nand 14); the BLA imaging N of 10 and 11 includes two mice under the 50-lick\nexclusion rule of the Methods (44 and 49 alcohol licks). Questions are put to the\npaper's authors: how the matched number of bouts per condition was chosen, as\nFig. 5b, Fig. 6l,m and Extended Data Fig. 8n reach p < 0.05 here only with the\nfirst bouts; which group-housed male neurons form Figure 2c and Supplementary\nTable 1; how five decoding folds per animal were formed when most mice have\nfewer than five water bouts longer than 1 s and 2 s apart; which BLA imaging\ncohort is projection-specific; whether the deposited cohort 9 traces are the\nones analysed and how flat baselines were treated; and how spikes were counted\nin Clampfit on plateaus near the threshold.\n\nThe author's points on the protocol: it assumes one notebook, and the work was\nsplit into a patch-clamp and an imaging notebook, each with its own header and\nsummary; it says a seed cannot change an outcome, but one random draw decided\ned8n (p = 0.048), so that reading was judged over 21 draws, where only 5% fall\nbelow 0.05; it has no rule for a dataset that holds a superset of the paper's\nunits with the selection lost, so all ROIs were tested and the gap recorded as\na deviation and a selection_undocumented finding; which imaging population is\nwhich could be inferred from counts, so the metadata_insufficient block did not\nclearly apply and the assignment was adopted as an assumption; its\nalignment-check examples do not fit continuous imaging with licks, so the\nresponse at true bout onsets was compared with onsets shifted by -20 to +20 s;\nempty files could be data_missing or data_unreadable, and the finding kinds have\nno \"unreadable\"; it does not say whether MATLAB-only software such as CellReg\nshould be reimplemented; and the spike-count re-arm and the pooled or per-step\npost hoc errors had to be set as standard choices or readings.\n"
+ "file_path": "docs/pilot-notes/patel-2026-02.md",
+ "content": "# patel-2026, Patel et al. 2026, second attempt\n\nEleven claims reproduced, five partially, ten not reproduced and 35 blocked,\n31 for missing data, three, the decoding claims of Fig. 3h and Extended Data\nFig. 6b, as `other` for too few eligible bouts under the paper's own rule,\nand `ed9c-coregistered-fraction` as not runnable, as its criterion names\nCellReg, which is MATLAB software. Twenty outcomes rest on an assumption:\nthat the 21 group-housed male cells recorded in 2022 are the sample of\nFig. 2c, that cohort 16 is the BLA-mPFC imaging population and cohorts 9 and\n10 the nonspecific one, that matched bouts are drawn at random, and, for the\nnine stimulation outcomes, that trial code 4 marks stimulated trials;\n`fig6c-stim-increases-mpfc-alcohol-gh` and\n`fig6n-isolation-occludes-sucrose-effect` are seed-sensitive. The first\nverification round agreed with 55 of the 61 outcomes; the author took its\noutcomes for `fig2c-male-blampfc-excitability-up`,\n`supt1-male-input-resistance-up` and `ed2e-nonspecific-bla-excitability`,\nmoved `fig3f-blampfc-distinct-clusters` to not reproduced where the verifier\nhad partial, and kept `ed5d-cue-response-modest` as partially reproduced and\ned9c as blocked, recording both disagreements. The second round agreed with\nall 61, and nothing was proposed after it, so there was no third round. It\npins version 0.260911.2319, the only published version. The paper, Patel,\nKim et al., \"Social isolation recruits amygdala–medial prefrontal cortex\nprojections to escalate alcohol drinking in male mice\" (Nature\nNeuroscience), measures home-cage two-bottle choice (2BC) drinking and\nsocial rank in group-housed and isolated mice of both sexes, records\nBLA-mPFC and nonspecific BLA neurons in current clamp, images BLA and mPFC\nneurons during a cued 2BC task with BLA-mPFC terminal stimulation, and\nmanipulates the projection optogenetically; it reports that isolation\nraises alcohol drinking and BLA-mPFC excitability in males and lowers both\nin females, that BLA-mPFC activity encodes and predicts drinking, that\nterminal stimulation increases alcohol drinking, and that isolation\nincreases mPFC responses to alcohol and decreases them to sucrose, which\nstimulation mimics in group-housed mice. The values of Supplementary Tables\n1 and 2 are not in the text the claims were written from. Twenty-six claims\ncould be tested. On the 2022 cells the Fig. 2c interaction holds (F(25,\n1200) = 4.70, p = 3.3e-13 at 0 mV) but no Sidak test is significant, while\nall 37 group-housed cells give significant tests at 180 pA, and male input\nresistance is higher at p = 0.0502. Females fire more than males at 16 of 26\nsteps at 0 mV but 11 at -20 mV, and the nonspecific BLA interaction of\nExtended Data Fig. 2e fails at -20 mV (p = 0.88). The Fig. 3f cluster\ndifference comes from 46 cohort 9 neurons and is gone with cohort 10 alone\n(p = 0.15 to 0.61); `fig3k-blampfc-response-predicts-bouts` gives r =\n-0.526 (r2 = 0.277) on 7 mice where the paper has r2 0.59 with 11;\n`fig5b-isolation-increases-mpfc-alcohol` gives one-sided p = 0.33 with\nrandom matching and 0.017 with the first bouts; and the stimulation effects\non mPFC alcohol responses and on group-housed sucrose responses are not\nreproduced, with stimulated isolation alcohol responses higher, not lower\n(0.194 against 0.021). The no-rank, no-correlation and water claims\nreproduce, as do `fig6lm-stim-fewer-sucrose-excited` and fig6n. Round 1\nfound that the paper's n matched the 2022 cells, that Sidak tests should\nuse Prism's pooled error, that the nonspecific results mix two trace types,\nand that the fig3f criterion read literally picks one cluster; in reply the\n2022 cells became the main reading, pooled-error tests, cohort 10 variants,\nmeans over 200 random draws and checks of the flat female files, the\nsegmentation tables, the clocks and the stimulation code were added, and the\ncluster rule went to a reader in `questions/patel-2026.yaml`. Round 2 found\nsentences the outputs did not support, on which mice lack decoding bouts,\n\"most steps\" in fig2c, the stimulus series and \"two to three times\" the\npaper's neurons, which were corrected, and asked that the nine stimulation\noutcomes be marked as assumed, which they now are; the forced-trial code\nfinding was raised to critical. The attempt was made blind to the first\n(patel-2026-01). The reconciliation found all 13 earlier findings still\npresent, added two on prompt, and traced the seven outcomes that differ to\nlabelling (fig2c, supt1-male, ed5d), the mice used (ed6ij), one random draw\nof the earlier attempt (fig6lm), and, with medium confidence, an error of\nthis attempt for fig2e and ed2e: its 10 mV re-arm drops real spikes at -20\nmV, so 104 nonspecific sweeps count fewer spikes at -20 mV than at 0 mV,\nand a 1 mV re-arm gives ed2e p = 0.00239. The author's session took about\n66 minutes (11:16 to about 12:22 UTC), and the notebook ran in 5.3 min with\npeak memory 1.2 GB at first and 513 s after round 2. A first spike counter\ncounted noise, z-scores exploded on flat baselines and an array stacking\nfailed on a one-sweep file, all fixed before the final run, and\n`entry.yaml` still gives a runtime of 8 minutes.\n\nThree pairs of imaging sessions hold identical fluorescence traces under\ndifferent mice (Cohort16 M1-4 and M2-1, 29 neurons; M3-3 and M3-4, 14; the\nisolation sucrose sessions of Cohort13b M2-2 and M3-2, 109) while their\nmovies and licks differ, so anyone taking the files as given counts these\nneurons twice with the wrong licks (critical). The trial-code series says\n\"Trial type 1 is water, 2 is etoh\", but in 13 of the 30 imaged mice code 1\nholds the alcohol (or sucrose) licks, as the codes follow the bottle side\n(critical). 13 patch-clamp files hold only the amplifier's flat secondary\nchannel (VmSec) and no membrane voltage, 11 of them the isolated female\nBLA-mPFC cells, which leaves 3 usable cells from one mouse against the\npaper's 15 from 7 (major). The home-cage 2BC licks, the ranks of the imaged\nmice, blood alcohol, the optogenetic behaviour experiments and the pose\ntracking, interaction annotation and co-registration of the social imaging\nsessions are not in the dandiset, though its description says it includes\npose tracking (major). The imaging files hold 1.6 to 3.3 times the neurons\nthe paper analysed (1,113 nonspecific BLA neurons against 540, 390 BLA-mPFC\nagainst 196), with no accepted or rejected column (major); nothing says\nwhich BLA mice are nonspecific and which BLA-mPFC (major); and cohort 9\ntraces are non-negative while the others are signed, giving z-scores up to\n1e20 on flat baselines (major). Nothing in the files shows on which trials\nlight was delivered, and code-4 trials (\"with opto\") appear in cohort 16,\nwhich the paper does not stimulate. Two sessions hold exactly 65,535 frames,\none trace is shorter than its movie, the stimulus descriptions say 0 to 500\npA where sweeps start at -120 pA, lick times are stored as data with a rate\nof 100 Hz, 29 nonspecific cells and one female carry no rank, the clocks of\n15 of 53 cued-2BC sessions cannot be shown to agree with the licks, and cell\nand mouse counts differ from the paper's in places (all minor). Fig. 2c\nuses 21 of 37 group-housed male cells without saying which, and questions\nare put to the paper's authors on decoding animals with fewer than five\neligible bouts, how matched bouts were chosen, which trace was z-scored and\nhow flat baselines and the 50-lick rule were treated, the Clampfit spike\ndetection, and whether the cohort 9 traces were non-negative in the paper's\nanalysis.\n\nThe author's points on the protocol: it is unclear whether step 1.6 or the\ncriterion's wording decides when a criterion requires agreement under both\nreadings and they disagree, and the criterion was applied; `assumed` is\ndefined for method choices, while here an inferred data label carries the\nBLA outcomes, and it was set; the paper's decoding rule cannot be applied to\nthe data and `other` was the closest block reason; `not_runnable` asks what\nwas tried, and for CellReg only the missing MATLAB was noted; and the clock\ncheck with shifted onsets can barely tell a response from an offset where\nz-scores are broken, so the clocks were reported as consistent, not shown.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/patel-2026-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: docs/pilot-notes/patel-2026-02.md (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "docs/pilot-notes/patel-2026-02.md",
+ "old_string": "on mPFC alcohol responses and on group-housed sucrose responses are not\nreproduced,",
+ "new_string": "on mPFC alcohol responses and on the mean group-housed sucrose response are\nnot reproduced,"
+}
+```
+
+```
+The file docs/pilot-notes/patel-2026-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/patel-2026-02.md",
+ "content": "Few of the paper's main findings could be tested in this data, and most that could held only in part or not at all. Isolation's opposite effects on male and female drinking, the drop in female BLA-mPFC excitability and the optogenetic effects on drinking could not be tested: the drinking and behaviour data are not deposited, and most isolated female recordings hold no voltage. The rise in male BLA-mPFC excitability and higher female baseline excitability held only in part, with no single current step significant for males on the cells matching Figure 2. BLA-mPFC responses did not predict drinking, and isolation and stimulation effects on mPFC alcohol and sucrose responses mostly did not reproduce, as the paper's curated neurons are not marked in the files. Most control results held.\n"
+}
+```
+
+```
+File created successfully at: summaries/patel-2026-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-p='docs/pilot-notes/patel-2026-01.md'
-s=open(p).read()
-old="""and the spike-count re-arm and the pooled or per-step
-post hoc errors had to be set as standard choices or readings."""
-new="""and for the patch clamp a 5 mV re-arm on the spike count
-and pooled against per-step post hoc errors were set, stated as standard
-choices or readings."""
-assert old in s; s=s.replace(old,new); open(p,'w').write(s)
-E
-wc -w docs/pilot-notes/patel-2026-01.md; grep -nE '—|rather|\*\*' docs/pilot-notes/patel-2026-01.md; git status --short
+cd  wc -w summaries/patel-2026-02.md; grep -c "—\|rather\|\*\*" summaries/patel-2026-02.md docs/pilot-notes/patel-2026-02.md; git status --short
 ```
 
 ```
-2250 docs/pilot-notes/patel-2026-01.md
+129 summaries/patel-2026-02.md
+summaries/patel-2026-02.md:0
+docs/pilot-notes/patel-2026-02.md:0
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -531,220 +589,48 @@ wc -w docs/pilot-notes/patel-2026-01.md; grep -nE '—|rather|\*\*' docs/pilot-n
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/patel-2026-01.md
+?? docs/pilot-notes/patel-2026-02.md
 ?? scripts
-```
-
-**Agent**
-
-The notes run to 2,250 words against about 1,300 to 1,500 in the recent notes, so I'll tighten them.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "docs/pilot-notes/patel-2026-01.md",
- "content": "# patel-2026, Patel et al. 2026\n\nEleven claims reproduced, one partially, 14 not reproduced and 35 blocked, 31\nfor missing data, three for too few bouts under the paper's own decoding rule\nand one as not runnable; 14 outcomes rest on an assumption, among them\n`fig2c-male-blampfc-excitability-up`, `fig3f-blampfc-distinct-clusters` and\n`fig5b-isolation-increases-mpfc-alcohol`. The first verification round gave its\nown outcome for each claim and agreed with 60 of the 61 as they then stood,\nholding fig2c not reproduced where the record had it partial, and the second\nagreed with all 61; nothing was proposed after the second, so there was no\nthird round. The dandiset is pinned at 0.260911.2319, its only published\nversion. The paper, Patel et al. in Nature Neuroscience, measures home-cage\ntwo-bottle choice (2BC) drinking and social rank in group-housed and isolated\nmice of both sexes, records basolateral amygdala neurons projecting to the\nmedial prefrontal cortex (BLA-mPFC) and nonspecific BLA neurons in current\nclamp, images BLA and mPFC neurons through GRIN lenses during a cued 2BC, with\nBLA-mPFC terminal stimulation during mPFC imaging, and manipulates the\nprojection optogenetically; it reports that isolation raises alcohol drinking\nand BLA-mPFC excitability in males and lowers both in females, that BLA-mPFC\nactivity encodes and predicts alcohol drinking, that terminal stimulation\nincreases alcohol drinking, and that isolation increases mPFC responses to\nalcohol and decreases them to sucrose, which stimulation mimics in group-housed\nmice. The dandiset holds 205 current clamp files, 53 cued-2BC imaging files, 24\nresident-intruder imaging files and videos. The claims were written from the\nversion of record (PMC13633117) as text with the legends, Methods and reporting\nsummary but without any figure, with the bioRxiv preprint cited once for the\n3-s bout baseline; the paper links no code, and the values of Supplementary\nTables 1 and 2 are not in the text. The claims check made 17 corrections, among\nthem a new claim for Extended Data Fig. 8o,p, for 61 claims. Twenty-six could be\ntested. Reproduced are, among others, `fig2e-female-higher-baseline-excitability`\n(females fire more at 16 and 14 of 26 steps, Sidak significant at 80 to 200 and\n80 to 180 pA), `ed2e-nonspecific-bla-excitability`, which rests on the spike\nrule, `ed5ef-alcohol-water-nonoverlapping` (on excited sets of 2 to 6 ROIs),\n`fig5c-isolation-no-water-change` and `fig6gj-stim-no-water-effect`. Partial is\n`ed3c-male-rank-blampfc-excitability`, with rank 1 below rank 3 but below rank 2\nat no step (smallest p 0.143 and 0.065). Not reproduced are, among others,\nfig2c, where with the 2022 cohort as the group-housed group the interaction is\nsignificant (F(25, 1200) = 4.70 and 4.83) but no step is Sidak significant\n(smallest adjusted p 0.116) and the curves cross, while all 37 group-housed\nneurons would meet the criterion; `supt1-male-input-resistance-up` (118.0\nagainst 97.6 MOhm, p = 0.052; p = 0.0019 with all 37); fig3f (p = 0.88 and 0.26\nwith cohort 9 left out); `fig3k-blampfc-response-predicts-bouts` (r2 = 0.004\nagainst the paper's 0.59 +- 0.059); fig5b (one-sided p = 0.49 with matched bouts\ndrawn at random, p = 0.024 with the first bouts); and the Figure 6 stimulation\nclaims on alcohol and sucrose responses, among them\n`fig6f-stim-decreases-mpfc-alcohol-si` (stimulated 0.226 against 0.117, above\nnot below). Blocked for missing data are the twelve drinking and rank claims of\nFigure 1 and Extended Data Fig. 1, the eight optogenetic behaviour claims, five\nresident-intruder claims, the three that need isolated female neurons and three\nothers; the three decoding claims are blocked as only 1 of 10 nonspecific and 2\nof 9 BLA-mPFC mice have five decoding bouts of each liquid, and\n`ed9c-coregistered-fraction` as not runnable, as CellReg is MATLAB software. The\nauthor's first run had 11 reproduced, 3 partially, 12 not reproduced and 35\nblocked. The author asked no questions of a reader and no questions file\nexisted, so the answer and author-answers runs changed nothing. Round 1 found\nthat the 5 mV re-arm of the spike count undercounted at -20 mV, that the flat\nfemale files were not shown to lack data, that a floor on the baseline s.d.\nbiased the z-scores of cohort 9, that ed3c ran only a per-step Tukey test and\nthat nonstimulated trials included forced ones; in reply spikes were counted with\na 1 mV re-arm and a 1 ms dead time, the flat files' series were listed and their\nblock became data_missing, cohort 9 was left out of the baseline z, a\npooled-error Tukey test was added, and fig2c moved to not reproduced, fig2e\nfrom partial to reproduced and fig3f from reproduced to not reproduced. Round 2\nasked that ed2e be marked as resting on the spike rule, that\n`ed5d-cue-response-modest` name its reading of \"falls back toward 0\", and that\nfig2e say why crossing curves do not count against it, and quoted six sentences\nthe outputs did not support, among them \"7 mice\" for 6; all were corrected. The\nauthor's run took about 1 h 25 min; the patch-clamp notebook ran in about 6.6\nmin and the imaging notebook in about 2.8 min at first, and 7 and 4 min after\nround 1. Nothing failed; two commands were denied, one to view a saved output,\nwhich was read with the Read tool instead, and one to remove a `__pycache__`\ndirectory and an empty `.claude/` directory, which were left.\n\nThe dandiset holds the current clamp recordings, the cued-2BC imaging sessions\nand the resident-intruder imaging sessions only: the home-cage 2BC licks, the\ntube-test ranks, the blood alcohol values, the unimplanted control mice, the\noptogenetic behaviour sessions (ChR2, ChrimsonR, NpHR), the stability imaging of\nExtended Data Fig. 7 and the pose tracking and interaction annotation of the\nresident-intruder sessions are not in it, although the description lists pose\ntracking, so 28 of the 61 claims cannot be tested for this reason. 13 of the 205\ncurrent clamp files hold no recording, only a flat voltage and stimulus series\nof the amplifier's secondary channel (VmSec), their size of 31 or 62 MB coming\nfrom histology images; they are 11 isolated female BLA-mPFC neurons and 2\ngroup-housed ones, so only 3 isolated female neurons from one mouse remain\n(paper 15 from 7), and one isolated male file holds only the -120 pA sweep. The\nimaging files hold every CNMF-E ROI (1113 in the nonspecific BLA mice against\nthe paper's 540 neurons, 347 against 196 in the BLA-mPFC mice, 748 and 439\nagainst 240 and 281 in the mPFC alcohol sessions), and the visual curation the\nMethods describe is not recorded, so the paper's neurons cannot be selected. The\ndandiset holds 37 group-housed male BLA-mPFC neurons from 12 mice where Figure\n2c uses 21 from 7; the 2022 cohort holds exactly 21 from 7, but nothing marks\nthe neurons of Figure 2c or Supplementary Table 1. The BLA imaging files do not\nsay whether GCaMP was expressed in all BLA neurons or only in BLA-mPFC\nprojectors (the virus and experiment description fields are empty), so cohorts 9\nand 10 (10 mice) and cohort 16 (11 mice) were told apart only by the paper's N.\nThree pairs of cued-2BC files hold identical fluorescence traces with different\nlicks, the traces responding to the licks of the second file in each pair. All\n53 cued-2BC files carry the same 30 cue timestamps and one of two trial-type\nsequences, and in 24 sessions the licks show the forced types swapped against\nthe stored coding, with 3 cohort-16 sessions mixed; whether light was delivered\non type-4 trials cannot be checked. Cohort 9 traces are nonnegative (minimum\nexactly 0, up to 7% of samples at 0) and smooth between transients, although the\nMethods say CNMF-E ran without nonnegativity constraints, and on them the\nMethods' z-score is undefined or unbounded for most bouts (62% of bout-neuron\npairs have a baseline s.d. under 5% of the session s.d.). Four mPFC sessions\nhold 44791 to 65535 frames at 10 Hz for 1-h sessions, two of them exactly 65535,\nthe largest 16-bit count. The ranks of the imaged mice are not given, 29\nnonspecific current clamp neurons carry no rank, and the subject name M3.1 is\nused for two group-housed males of rank 1 and rank 3. Lick times are stored as\nthe data of TimeSeries that also declare a rate of 100 Hz, so a reader that\ntakes the series at face value gets lick indices. The alignment of fluorescence\nand licks could be shown for 40 of 53 cued-2BC sessions. Neuron counts differ\nfrom the paper's in places (56 isolated nonspecific neurons from 11 mice against\n54 from 12), and the BLA imaging N includes two mice under the Methods' 50-lick\nexclusion rule (44 and 49 alcohol licks). Questions are put to the paper's\nauthors: how the matched number of bouts was chosen, as Fig. 5b, Fig. 6l,m and\nExtended Data Fig. 8n reach p < 0.05 here only with the first bouts; which\ngroup-housed male neurons form Figure 2c and Supplementary Table 1; how five\ndecoding folds per animal were formed; which BLA imaging cohort is\nprojection-specific; whether the deposited cohort 9 traces are the ones analysed\nand how flat baselines were treated; and how spikes were counted in Clampfit on\nplateaus near the threshold.\n\nThe author's points on the protocol: it assumes one notebook, where this\nattempt needed a patch-clamp and an imaging notebook; it says a seed cannot\nchange an outcome, but one random draw decided ed8n (p = 0.048), so that reading\nwas judged over 21 draws; it has no rule for a dataset that holds a superset of\nthe paper's units with the selection lost; the metadata_insufficient block did\nnot clearly apply when the imaging populations could be inferred from counts;\nits alignment-check examples do not fit continuous imaging with licks; empty\nfiles could be data_missing or data_unreadable, and the finding kinds have no\n\"unreadable\"; and it does not say whether MATLAB-only software such as CellReg\nshould be reimplemented.\n"
-}
-```
-
-```
-The file docs/pilot-notes/patel-2026-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
+?? summaries/patel-2026-02.md
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "summaries/patel-2026-01.md",
- "content": "Few of the paper's main findings could be tested in this data, and most that could did not hold up. Isolation's opposite effects on male and female drinking, and the optogenetic effects on drinking, are untestable because those behaviour data are not deposited. The fall in female BLA-mPFC excitability is untestable because most isolated female recordings are empty files, and the male rise failed with the neurons taken to be Figure 2's, though it passes with all deposited neurons. The isolation and stimulation effects on mPFC alcohol and sucrose responses, and BLA-mPFC responses predicting drinking, did not reproduce on all imaged ROIs, as the paper's curated neurons are not marked. The higher excitability of group-housed females and most controls, such as unchanged water responses, held up.\n"
+ "file_path": "summaries/patel-2026-02.md",
+ "content": "Few of the paper's main findings could be tested in this data, and most that could held only in part or not at all. Isolation's opposite effects on male and female drinking, the drop in female BLA-mPFC excitability and the optogenetic effects on drinking could not be tested: the drinking data are not deposited, and most isolated female recordings hold no voltage. The rise in male BLA-mPFC excitability and higher female excitability held only in part, with no single current step significant for males on the cells matching Figure 2. BLA-mPFC responses did not predict drinking, and isolation and stimulation effects on mPFC responses mostly did not reproduce, as the paper's curated neurons are not marked. Most controls held.\n"
 }
 ```
 
 ```
-File created successfully at: summaries/patel-2026-01.md (file state is current in your context — no need to Read it back)
+The file summaries/patel-2026-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -w docs/pilot-notes/patel-2026-01.md summaries/patel-2026-01.md; grep -nE '—|rather|\*\*' docs/pilot-notes/patel-2026-01.md summaries/patel-2026-01.md; git status --short | grep -v '^?? \.'
+cd  wc -w summaries/patel-2026-02.md; git diff --stat
 ```
 
 ```
-1616 docs/pilot-notes/patel-2026-01.md
-  126 summaries/patel-2026-01.md
- 1742 total
-?? docs/pilot-notes/patel-2026-01.md
-?? scripts
-?? summaries/patel-2026-01.md
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "summaries/patel-2026-01.md",
- "content": "Few of the paper's main findings could be tested in this data, and most that could did not hold up. Isolation's opposite effects on male and female drinking, and the optogenetic effects on drinking, are untestable because those behaviour data are not deposited. The fall in female BLA-mPFC excitability is untestable, as most isolated female recordings are empty, and the male rise failed with the neurons taken to be Figure 2's but passes with all deposited ones. Isolation and stimulation effects on mPFC alcohol and sucrose responses, and BLA-mPFC responses predicting drinking, did not reproduce on all imaged ROIs, as the curated neurons are not marked. Higher excitability in group-housed females and most controls held up.\n"
-}
-```
-
-```
-The file summaries/patel-2026-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -w summaries/patel-2026-01.md
-```
-
-```
-116 summaries/patel-2026-01.md
+119 summaries/patel-2026-02.md
 ```
 
 **Agent**
 
-I wrote both files and committed nothing. The notes are in `docs/pilot-notes/patel-2026-01.md` (1,616 words, a little longer than the recent notes) and the summary is in `summaries/patel-2026-01.md` (116 words, five sentences). The dataset's `catalystneuro` field is empty, so the second paragraph does not open with the CatalystNeuro sentence. Untracked files such as `.bashrc`, `.idea` and `scripts` sit in the repository root. The author's reports say the sandbox created them, so I left them alone, but the workflow's commit should not pick them up.
+# patel-2026, Patel et al. 2026, second attempt
 
-# patel-2026, Patel et al. 2026
+Eleven claims reproduced, five partially, ten not reproduced and 35 blocked, 31 for missing data, three, the decoding claims of Fig. 3h and Extended Data Fig. 6b, as `other` for too few eligible bouts under the paper's own rule, and `ed9c-coregistered-fraction` as not runnable, as its criterion names CellReg, which is MATLAB software. Twenty outcomes rest on an assumption: that the 21 group-housed male cells recorded in 2022 are the sample of Fig. 2c, that cohort 16 is the BLA-mPFC imaging population and cohorts 9 and 10 the nonspecific one, that matched bouts are drawn at random, and, for the nine stimulation outcomes, that trial code 4 marks stimulated trials; `fig6c-stim-increases-mpfc-alcohol-gh` and `fig6n-isolation-occludes-sucrose-effect` are seed-sensitive. The first verification round agreed with 55 of the 61 outcomes; the author took its outcomes for `fig2c-male-blampfc-excitability-up`, `supt1-male-input-resistance-up` and `ed2e-nonspecific-bla-excitability`, moved `fig3f-blampfc-distinct-clusters` to not reproduced where the verifier had partial, and kept `ed5d-cue-response-modest` as partially reproduced and ed9c as blocked, recording both disagreements. The second round agreed with all 61, and nothing was proposed after it, so there was no third round. It pins version 0.260911.2319, the only published version. The paper, Patel, Kim et al., "Social isolation recruits amygdala–medial prefrontal cortex projections to escalate alcohol drinking in male mice" (Nature Neuroscience), measures home-cage two-bottle choice (2BC) drinking and social rank in group-housed and isolated mice of both sexes, records BLA-mPFC and nonspecific BLA neurons in current clamp, images BLA and mPFC neurons during a cued 2BC task with BLA-mPFC terminal stimulation, and manipulates the projection optogenetically; it reports that isolation raises alcohol drinking and BLA-mPFC excitability in males and lowers both in females, that BLA-mPFC activity encodes and predicts drinking, that terminal stimulation increases alcohol drinking, and that isolation increases mPFC responses to alcohol and decreases them to sucrose, which stimulation mimics in group-housed mice. The values of Supplementary Tables 1 and 2 are not in the text the claims were written from. Twenty-six claims could be tested. On the 2022 cells the Fig. 2c interaction holds (F(25, 1200) = 4.70, p = 3.3e-13 at 0 mV) but no Sidak test is significant, while all 37 group-housed cells give significant tests at 180 pA, and male input resistance is higher at p = 0.0502. Females fire more than males at 16 of 26 steps at 0 mV but 11 at -20 mV, and the nonspecific BLA interaction of Extended Data Fig. 2e fails at -20 mV (p = 0.88). The Fig. 3f cluster difference comes from 46 cohort 9 neurons and is gone with cohort 10 alone (p = 0.15 to 0.61); `fig3k-blampfc-response-predicts-bouts` gives r = -0.526 (r2 = 0.277) on 7 mice where the paper has r2 0.59 with 11; `fig5b-isolation-increases-mpfc-alcohol` gives one-sided p = 0.33 with random matching and 0.017 with the first bouts; and the stimulation effects on mPFC alcohol responses and on the mean group-housed sucrose response are not reproduced, with stimulated isolation alcohol responses higher, not lower (0.194 against 0.021). The no-rank, no-correlation and water claims reproduce, as do `fig6lm-stim-fewer-sucrose-excited` and fig6n. Round 1 found that the paper's n matched the 2022 cells, that Sidak tests should use Prism's pooled error, that the nonspecific results mix two trace types, and that the fig3f criterion read literally picks one cluster; in reply the 2022 cells became the main reading, pooled-error tests, cohort 10 variants, means over 200 random draws and checks of the flat female files, the segmentation tables, the clocks and the stimulation code were added, and the cluster rule went to a reader in `questions/patel-2026.yaml`. Round 2 found sentences the outputs did not support, on which mice lack decoding bouts, "most steps" in fig2c, the stimulus series and "two to three times" the paper's neurons, which were corrected, and asked that the nine stimulation outcomes be marked as assumed, which they now are; the forced-trial code finding was raised to critical. The attempt was made blind to the first (patel-2026-01). The reconciliation found all 13 earlier findings still present, added two on prompt, and traced the seven outcomes that differ to labelling (fig2c, supt1-male, ed5d), the mice used (ed6ij), one random draw of the earlier attempt (fig6lm), and, with medium confidence, an error of this attempt for fig2e and ed2e: its 10 mV re-arm drops real spikes at -20 mV, so 104 nonspecific sweeps count fewer spikes at -20 mV than at 0 mV, and a 1 mV re-arm gives ed2e p = 0.00239. The author's session took about 66 minutes (11:16 to about 12:22 UTC), and the notebook ran in 5.3 min with peak memory 1.2 GB at first and 513 s after round 2. A first spike counter counted noise, z-scores exploded on flat baselines and an array stacking failed on a one-sweep file, all fixed before the final run, and `entry.yaml` still gives a runtime of 8 minutes.
 
-Eleven claims reproduced, one partially, 14 not reproduced and 35 blocked, 31
-for missing data, three for too few bouts under the paper's own decoding rule
-and one as not runnable; 14 outcomes rest on an assumption, among them
-`fig2c-male-blampfc-excitability-up`, `fig3f-blampfc-distinct-clusters` and
-`fig5b-isolation-increases-mpfc-alcohol`. The first verification round gave its
-own outcome for each claim and agreed with 60 of the 61 as they then stood,
-holding fig2c not reproduced where the record had it partial, and the second
-agreed with all 61; nothing was proposed after the second, so there was no
-third round. The dandiset is pinned at 0.260911.2319, its only published
-version. The paper, Patel et al. in Nature Neuroscience, measures home-cage
-two-bottle choice (2BC) drinking and social rank in group-housed and isolated
-mice of both sexes, records basolateral amygdala neurons projecting to the
-medial prefrontal cortex (BLA-mPFC) and nonspecific BLA neurons in current
-clamp, images BLA and mPFC neurons through GRIN lenses during a cued 2BC, with
-BLA-mPFC terminal stimulation during mPFC imaging, and manipulates the
-projection optogenetically; it reports that isolation raises alcohol drinking
-and BLA-mPFC excitability in males and lowers both in females, that BLA-mPFC
-activity encodes and predicts alcohol drinking, that terminal stimulation
-increases alcohol drinking, and that isolation increases mPFC responses to
-alcohol and decreases them to sucrose, which stimulation mimics in group-housed
-mice. The dandiset holds 205 current clamp files, 53 cued-2BC imaging files, 24
-resident-intruder imaging files and videos. The claims were written from the
-version of record (PMC13633117) as text with the legends, Methods and reporting
-summary but without any figure, with the bioRxiv preprint cited once for the
-3-s bout baseline; the paper links no code, and the values of Supplementary
-Tables 1 and 2 are not in the text. The claims check made 17 corrections, among
-them a new claim for Extended Data Fig. 8o,p, for 61 claims. Twenty-six could be
-tested. Reproduced are, among others, `fig2e-female-higher-baseline-excitability`
-(females fire more at 16 and 14 of 26 steps, Sidak significant at 80 to 200 and
-80 to 180 pA), `ed2e-nonspecific-bla-excitability`, which rests on the spike
-rule, `ed5ef-alcohol-water-nonoverlapping` (on excited sets of 2 to 6 ROIs),
-`fig5c-isolation-no-water-change` and `fig6gj-stim-no-water-effect`. Partial is
-`ed3c-male-rank-blampfc-excitability`, with rank 1 below rank 3 but below rank 2
-at no step (smallest p 0.143 and 0.065). Not reproduced are, among others,
-fig2c, where with the 2022 cohort as the group-housed group the interaction is
-significant (F(25, 1200) = 4.70 and 4.83) but no step is Sidak significant
-(smallest adjusted p 0.116) and the curves cross, while all 37 group-housed
-neurons would meet the criterion; `supt1-male-input-resistance-up` (118.0
-against 97.6 MOhm, p = 0.052; p = 0.0019 with all 37); fig3f (p = 0.88 and 0.26
-with cohort 9 left out); `fig3k-blampfc-response-predicts-bouts` (r2 = 0.004
-against the paper's 0.59 +- 0.059); fig5b (one-sided p = 0.49 with matched bouts
-drawn at random, p = 0.024 with the first bouts); and the Figure 6 stimulation
-claims on alcohol and sucrose responses, among them
-`fig6f-stim-decreases-mpfc-alcohol-si` (stimulated 0.226 against 0.117, above
-not below). Blocked for missing data are the twelve drinking and rank claims of
-Figure 1 and Extended Data Fig. 1, the eight optogenetic behaviour claims, five
-resident-intruder claims, the three that need isolated female neurons and three
-others; the three decoding claims are blocked as only 1 of 10 nonspecific and 2
-of 9 BLA-mPFC mice have five decoding bouts of each liquid, and
-`ed9c-coregistered-fraction` as not runnable, as CellReg is MATLAB software. The
-author's first run had 11 reproduced, 3 partially, 12 not reproduced and 35
-blocked. The author asked no questions of a reader and no questions file
-existed, so the answer and author-answers runs changed nothing. Round 1 found
-that the 5 mV re-arm of the spike count undercounted at -20 mV, that the flat
-female files were not shown to lack data, that a floor on the baseline s.d.
-biased the z-scores of cohort 9, that ed3c ran only a per-step Tukey test and
-that nonstimulated trials included forced ones; in reply spikes were counted with
-a 1 mV re-arm and a 1 ms dead time, the flat files' series were listed and their
-block became data_missing, cohort 9 was left out of the baseline z, a
-pooled-error Tukey test was added, and fig2c moved to not reproduced, fig2e
-from partial to reproduced and fig3f from reproduced to not reproduced. Round 2
-asked that ed2e be marked as resting on the spike rule, that
-`ed5d-cue-response-modest` name its reading of "falls back toward 0", and that
-fig2e say why crossing curves do not count against it, and quoted six sentences
-the outputs did not support, among them "7 mice" for 6; all were corrected. The
-author's run took about 1 h 25 min; the patch-clamp notebook ran in about 6.6
-min and the imaging notebook in about 2.8 min at first, and 7 and 4 min after
-round 1. Nothing failed; two commands were denied, one to view a saved output,
-which was read with the Read tool instead, and one to remove a `__pycache__`
-directory and an empty `.claude/` directory, which were left.
+Three pairs of imaging sessions hold identical fluorescence traces under different mice (Cohort16 M1-4 and M2-1, 29 neurons; M3-3 and M3-4, 14; the isolation sucrose sessions of Cohort13b M2-2 and M3-2, 109) while their movies and licks differ, so anyone taking the files as given counts these neurons twice with the wrong licks (critical). The trial-code series says "Trial type 1 is water, 2 is etoh", but in 13 of the 30 imaged mice code 1 holds the alcohol (or sucrose) licks, as the codes follow the bottle side (critical). 13 patch-clamp files hold only the amplifier's flat secondary channel (VmSec) and no membrane voltage, 11 of them the isolated female BLA-mPFC cells, which leaves 3 usable cells from one mouse against the paper's 15 from 7 (major). The home-cage 2BC licks, the ranks of the imaged mice, blood alcohol, the optogenetic behaviour experiments and the pose tracking, interaction annotation and co-registration of the social imaging sessions are not in the dandiset, though its description says it includes pose tracking (major). The imaging files hold 1.6 to 3.3 times the neurons the paper analysed (1,113 nonspecific BLA neurons against 540, 390 BLA-mPFC against 196), with no accepted or rejected column (major); nothing says which BLA mice are nonspecific and which BLA-mPFC (major); and cohort 9 traces are non-negative while the others are signed, giving z-scores up to 1e20 on flat baselines (major). Nothing in the files shows on which trials light was delivered, and code-4 trials ("with opto") appear in cohort 16, which the paper does not stimulate. Two sessions hold exactly 65,535 frames, one trace is shorter than its movie, the stimulus descriptions say 0 to 500 pA where sweeps start at -120 pA, lick times are stored as data with a rate of 100 Hz, 29 nonspecific cells and one female carry no rank, the clocks of 15 of 53 cued-2BC sessions cannot be shown to agree with the licks, and cell and mouse counts differ from the paper's in places (all minor). Fig. 2c uses 21 of 37 group-housed male cells without saying which, and questions are put to the paper's authors on decoding animals with fewer than five eligible bouts, how matched bouts were chosen, which trace was z-scored and how flat baselines and the 50-lick rule were treated, the Clampfit spike detection, and whether the cohort 9 traces were non-negative in the paper's analysis.
 
-The dandiset holds the current clamp recordings, the cued-2BC imaging sessions
-and the resident-intruder imaging sessions only: the home-cage 2BC licks, the
-tube-test ranks, the blood alcohol values, the unimplanted control mice, the
-optogenetic behaviour sessions (ChR2, ChrimsonR, NpHR), the stability imaging of
-Extended Data Fig. 7 and the pose tracking and interaction annotation of the
-resident-intruder sessions are not in it, although the description lists pose
-tracking, so 28 of the 61 claims cannot be tested for this reason. 13 of the 205
-current clamp files hold no recording, only a flat voltage and stimulus series
-of the amplifier's secondary channel (VmSec), their size of 31 or 62 MB coming
-from histology images; they are 11 isolated female BLA-mPFC neurons and 2
-group-housed ones, so only 3 isolated female neurons from one mouse remain
-(paper 15 from 7), and one isolated male file holds only the -120 pA sweep. The
-imaging files hold every CNMF-E ROI (1113 in the nonspecific BLA mice against
-the paper's 540 neurons, 347 against 196 in the BLA-mPFC mice, 748 and 439
-against 240 and 281 in the mPFC alcohol sessions), and the visual curation the
-Methods describe is not recorded, so the paper's neurons cannot be selected. The
-dandiset holds 37 group-housed male BLA-mPFC neurons from 12 mice where Figure
-2c uses 21 from 7; the 2022 cohort holds exactly 21 from 7, but nothing marks
-the neurons of Figure 2c or Supplementary Table 1. The BLA imaging files do not
-say whether GCaMP was expressed in all BLA neurons or only in BLA-mPFC
-projectors (the virus and experiment description fields are empty), so cohorts 9
-and 10 (10 mice) and cohort 16 (11 mice) were told apart only by the paper's N.
-Three pairs of cued-2BC files hold identical fluorescence traces with different
-licks, the traces responding to the licks of the second file in each pair. All
-53 cued-2BC files carry the same 30 cue timestamps and one of two trial-type
-sequences, and in 24 sessions the licks show the forced types swapped against
-the stored coding, with 3 cohort-16 sessions mixed; whether light was delivered
-on type-4 trials cannot be checked. Cohort 9 traces are nonnegative (minimum
-exactly 0, up to 7% of samples at 0) and smooth between transients, although the
-Methods say CNMF-E ran without nonnegativity constraints, and on them the
-Methods' z-score is undefined or unbounded for most bouts (62% of bout-neuron
-pairs have a baseline s.d. under 5% of the session s.d.). Four mPFC sessions
-hold 44791 to 65535 frames at 10 Hz for 1-h sessions, two of them exactly 65535,
-the largest 16-bit count. The ranks of the imaged mice are not given, 29
-nonspecific current clamp neurons carry no rank, and the subject name M3.1 is
-used for two group-housed males of rank 1 and rank 3. Lick times are stored as
-the data of TimeSeries that also declare a rate of 100 Hz, so a reader that
-takes the series at face value gets lick indices. The alignment of fluorescence
-and licks could be shown for 40 of 53 cued-2BC sessions. Neuron counts differ
-from the paper's in places (56 isolated nonspecific neurons from 11 mice against
-54 from 12), and the BLA imaging N includes two mice under the Methods' 50-lick
-exclusion rule (44 and 49 alcohol licks). Questions are put to the paper's
-authors: how the matched number of bouts was chosen, as Fig. 5b, Fig. 6l,m and
-Extended Data Fig. 8n reach p < 0.05 here only with the first bouts; which
-group-housed male neurons form Figure 2c and Supplementary Table 1; how five
-decoding folds per animal were formed; which BLA imaging cohort is
-projection-specific; whether the deposited cohort 9 traces are the ones analysed
-and how flat baselines were treated; and how spikes were counted in Clampfit on
-plateaus near the threshold.
-
-The author's points on the protocol: it assumes one notebook, where this
-attempt needed a patch-clamp and an imaging notebook; it says a seed cannot
-change an outcome, but one random draw decided ed8n (p = 0.048), so that reading
-was judged over 21 draws; it has no rule for a dataset that holds a superset of
-the paper's units with the selection lost; the metadata_insufficient block did
-not clearly apply when the imaging populations could be inferred from counts;
-its alignment-check examples do not fit continuous imaging with licks; empty
-files could be data_missing or data_unreadable, and the finding kinds have no
-"unreadable"; and it does not say whether MATLAB-only software such as CellReg
-should be reimplemented.
+The author's points on the protocol: it is unclear whether step 1.6 or the criterion's wording decides when a criterion requires agreement under both readings and they disagree, and the criterion was applied; `assumed` is defined for method choices, while here an inferred data label carries the BLA outcomes, and it was set; the paper's decoding rule cannot be applied to the data and `other` was the closest block reason; `not_runnable` asks what was tried, and for CellReg only the missing MATLAB was noted; and the clock check with shifted onsets can barely tell a response from an offset where z-scores are broken, so the clocks were reported as consistent, not shown.
 
 ---
 
-Few of the paper's main findings could be tested in this data, and most that could did not hold up. Isolation's opposite effects on male and female drinking, and the optogenetic effects on drinking, are untestable because those behaviour data are not deposited. The fall in female BLA-mPFC excitability is untestable, as most isolated female recordings are empty, and the male rise failed with the neurons taken to be Figure 2's but passes with all deposited ones. Isolation and stimulation effects on mPFC alcohol and sucrose responses, and BLA-mPFC responses predicting drinking, did not reproduce on all imaged ROIs, as the curated neurons are not marked. Higher excitability in group-housed females and most controls held up.
+Few of the paper's main findings could be tested in this data, and most that could held only in part or not at all. Isolation's opposite effects on male and female drinking, the drop in female BLA-mPFC excitability and the optogenetic effects on drinking could not be tested: the drinking data are not deposited, and most isolated female recordings hold no voltage. The rise in male BLA-mPFC excitability and higher female excitability held only in part, with no single current step significant for males on the cells matching Figure 2. BLA-mPFC responses did not predict drinking, and isolation and stimulation effects on mPFC responses mostly did not reproduce, as the paper's curated neurons are not marked. Most controls held.
 
 ## End of run
 
-24 turns, 4 minutes, $1.61 at API prices, result: success.
+24 turns, 3 minutes, $1.31 at API prices, result: success.

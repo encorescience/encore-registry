@@ -1,68 +1,62 @@
-**Verifier report, round 2: Mills et al. 2026 on DANDI:001203 (attempt mills-2026-01)**
+**Verifier report, round 2: Mills et al. (2026) on DANDI:001203 (0.261103.1719)**
 
-Counts are taken from the files. The claims file has 48 claims and the attempt record has 48 outcomes: 2 reproduced, 5 partially reproduced, 6 not reproduced and 35 blocked (29 data_missing, 3 metadata_insufficient, 3 not_runnable). The notebook now has 54 cells, so cell numbers differ from round 1. I found no new place where the claims file misreads the paper.
+**1. Outcomes**
 
-**1. Outcomes and assumptions**
+The claims file has 48 claims and the attempt record has 48 outcomes, one per claim: 42 blocked, 4 partially reproduced, 1 reproduced, 1 not reproduced. I agree with all 48.
 
-I agree with all 13 tested outcomes and all 35 blocked ones. Caveats:
+- **fig2q, reproduced.** Agree.
+- **figs8, fig3h (seed-sensitive) and figs9, partially reproduced.** Agree. Each has the reason I gave in round 1, and the printed values support it (reproduce notebook, cells 21, 28–29 and 32).
+- **fig2-recorded-neurons and fig5h/j/k/m, blocked (metadata_insufficient).** Agree.
+- **fig1b, fig1j and figs2, blocked (not_runnable).** Agree; the reason (R methods, no R on the runner) is stated.
+- **Data_missing blocks.** Agree. The parts that can be run are now run and kept separate from the outcomes.
+- **Outcomes with `assumed: true`.** There are two, and both state their assumptions in their deviations:
+  - figs13 (partially reproduced) assumes the pixel scale, the every-point freezing rule with incomplete frames left unscored, the 9.9 s window, and groups taken from the session description. These are reasonable.
+  - figs15 (not reproduced) assumes the transient count, the spike estimate and the freezing measure. These are reasonable too. The outcome rests on Drd2 freezing (p = 0.319, n = 5; imaging cell 31). From the printed per-mouse values, dropping J895, whose conditioned session has only 29% of frames scored, still gives p ≈ 0.23. The deviation calls the count-each-excursion-once rule "the claims file's reading", but the claims file only says "peaks above 2 SD". Either reading leaves the outcome unchanged.
 
-- **figs10-no-reward-relationship** (partially reproduced, `assumed: true`): I agree. Using the tone duration as the latency follows the Methods and is stated. But with that latency, the 10 ms bin gives p = 0.047 (cell 19), and the claims file names 10 ms as the bin Figure S6 shows. So the across-trials half of this claim of absence holds under 3 of 4 readings, not cleanly. The notes say this.
-- **figs13-imaging-mice-discriminate** (reproduced, `assumed: true`): I agree. The assumptions (pixel scale, haunch as the rear body centre) are stated and reasonable. The whole difference comes from darting (cell 34), so the result rests on the darting threshold, which depends on the assumed scale. Drd2 p = 0.046 is near the threshold.
-- **figs15-no-context-encoding** (not reproduced, `assumed: true`): I agree. Drd2 peak rate gives p = 0.042, and Drd2 freezing is not higher in Context A whatever the scale (cell 48). The assumption is stated and does not decide the outcome.
-- **fig5h and fig5k** (not reproduced): I agree under the criterion. Both still rest on uncurated ROIs, 2.6 and 3.3 times the paper's n, with mouse-level and deconvolved tests not significant. This is stated as a deviation.
-- **fig5m** (not reproduced): see section 3. One reading that is not shown in the notebook may decide this outcome.
+I found no place where the claims file misreads the paper.
 
-**2. Sentences the printed outputs do not support**
+**2. Sentences the outputs do not support**
 
-- **fig5m note:** "While preparing, a version of the window reading that dropped the 233 ROIs whose clips start late gave rho 0.76, p = 0.017; it was not run here". No cell prints this.
-- **figs14 note:** "plus one 'undefined' trial in some". No cell prints this either.
-- **Cell 26 and the fig2q note:** cell 26 says the 3 mice are "the mice with the most responsive units", and the note says "the mice with the most units responding to CS-shock". One of the 3 is 7008, which has 0.00 CS-shock-responsive units in cell 5 and a sustained CS-shock z of −0.04 in cell 16.
-- **Cell 0:** "31 calcium imaging discrimination sessions (30 mice, one deposited twice)". Cells 9 and 10 show 34 files and 33 mice.
-- **Cell 11, finding 1 and the figs5, figs10lm and fig3fg notes:**
-  - "changes by up to 200 s between quarters": cell 8 shows 7001 going from +288.0 to −241.2 s and 7049 from +242.2 to −228.0 s.
-  - "constant (within 0.6 s)" includes 3024, whose quarter lags run from −10.0 to −9.2 s (0.8 s).
-  - Cell 11 says the lags are "different in each" session, and the Summary (cell 52) says "by a different amount in each session". In cell 7, 3016 and 3024 both have −9.8 s.
-  - "clusters … in five of the six 2018 sessions": 3014's best spread is 60.4 px and its quarter lags drift (cells 7 and 8), so four sessions is supported.
-- **fig2p note:** "reading (b) and 10 ms bins give p 0.15 to 1". Cell 51 shows p = 0.0986 (10 ms, reading (a), CS-reward phasic).
-- **Finding 9:** "each discrimination session has 15 imaged CS-reward trials". Seven sessions have 17 to 19 (cell 10).
-- **Note and cell 32 on fig3h:** "two mice (3026, 6197) are at chance". 6197 scores 0.53 to 0.60 against chance near 0.49 (cell 31), and no per-mouse test was run.
-- **README:** "about 20 minutes". Cell 53 prints 25.1 minutes.
+- **fig2p** (reproduce cell 39, and the record's fig2p notes): "for CS-shock phasic and sustained the CeA share is as large or larger". Cell 36 shows otherwise for CS-shock sustained with 10 ms bins: ASt 0.152 against CeA 0.091 under both readings.
+- **Shock counts** (reproduce cell 11): "28 and 29 in two mice, where 30 shocks are logged". Cells 9 and 10 show mouse 3024 logs 29 shocks, not 30.
+- **Unit counts** (record, fig2-recorded-neurons notes): "the unit counts are 3 to 9 times the paper's". Cell 18 gives 6.1 to 8.9 times (1515/193, 885/145, 633/71), and 1.2 to 5.8 times with the 'good' label.
+- **Pairing** (record, fig2 notes and finding 11): "every shock co-terminates with a CS-shock tone". In cell 10, mouse 3012 has 2 of 30 shocks with no logged tone. Cell 11 itself states this exception.
+- **Imaged trials** (imaging cell 11, and finding 10's "30 imaged trials elsewhere"): "Each session has 60 CS events and 30 imaged trials". Cell 6 shows 27 for K035, 22 for G4B2-C8-6860 and 0 for C3-J670-Disc7Unp.
+- **Room labels** (record, figs15 deviation): "Room A is unconditioned for J907, J908, K010, K029, K047". No printed output shows rooms; cell 31 drops the description column.
+- **Shock movement** (imaging summary, cell 33): "5 paired sessions with no movement at the shock". Cell 9 shows C6-J588 at 8.3 cm/s after the shock against 2.3 before the tone. The finding's narrower wording (no peak of 20 cm/s or more within 1 s) is what the output supports.
+- **Freezing and scale** (imaging cell 28, record figs13 notes, response): "which is why freezing changes little with the scale". This is an inference. The 0.2–1.5 px bin does not cover the 1.3–2.0 px range that a ±20% scale moves the threshold through.
+- **Spike clock** (finding 1): "Spikes do share the trial clock". Cell 12 shows this in 8 of 12 sessions; for the other 4, cell 15 itself says the clock is not established.
+- **README:** "The 13 Neuropixels files, which hold all TS units, 9 of the paper's mice and all unpaired…". Cell 4 shows 13 subjects (9 paired, 4 unpaired), and no output identifies any TS unit (cell 18: TS = 0).
 
-Every other number in the "**Result:" cells, the Summary, the README and the outcome notes matches the outputs.
+Every other sentence I checked in the Result cells, both Summaries, the README and the notes matches the printed values. The README's claim counts (17, 13, 4, …) add up to 48.
 
-The record states my round-1 reasons faithfully and mostly in my wording. Recording "agrees: false" for fig2o-ast-greater and fig2p is a fair reading of my problem 2.
+The record states my round-1 reasons in my words, taken from my report, with the problem numbers attached. Problem 10 is not quoted in any reason, but it is answered in reproduce cell 10.
 
 **3. Round-1 points**
 
-All ten points are resolved:
+- **Resolved:** problems 1 (groups), 2 (ROIs not curated, now blocked), 3, 4 (the floor is now printed), 5 (cells 35–38), 6 (transient_count), 8, 9, 10, 11 and 12 (9.9 s window). All of section C is answered.
+- **Mostly resolved:** problem 7. Missing points are no longer counted as still, the summed reading is run, and exactly repeated frames are at most 1.9%. I re-tested `transient_count` and `freeze_dart` (each/sum/lenient) on synthetic input, and they behave as their docstrings say.
 
-- 1 (figs10 run)
-- 2 (one-sample test run; ASt against CeA printed)
-- 3 (mouse-level tests, decay table, detrended variant)
-- 4 (displacement distribution; freezing and darting shown separately)
-- 5 (tone-duration latency)
-- 6 (attainable Wilcoxon p stated)
-- 7 (probe_depth, label and histology listed)
-- 8 (complete-space distance is the Methods' reading)
-- 9 (per-quarter lag fit)
-- 10 (variant without the thin sessions)
+**Remaining point that bears on a conclusion:** whether the freezing measure tracks behaviour or the tracking of each video. This affects figs13 and figs15.
+- The share of single-point steps below 0.2 px ranges from 11% to 89% across sessions (imaging cell 26).
+- The six C-cohort Drd2 sessions sit at 11–24% and have defensive shares of 0.003 to 0.09.
+- The every-point and summed readings give almost identical freezing (cell 27), so freezing is mostly frames in which every point barely moves.
+- figs15 compares two different sessions per mouse, so differences in tracking between sessions enter the test directly.
 
-Of my section C items, clip coverage and the mouse-level tests are answered. The GEO data remain outside access.
-
-What remains that bears on a conclusion:
-
-- **fig5m:** the criterion says reproduced "under one reading". The record says the full-window reading, with late-starting ROIs dropped instead of early bins, gave rho 0.76, p = 0.017. If so, the outcome would change. That reading should be run and printed in the notebook, or the reason for excluding it argued there.
-- **fig5h and fig5k:** the significant results come from the uncurated ROI count. This is inherent in the data and stated.
-- **figs13 and figs15:** the paper's freezing rule, applied to these poses, counts only frames that nearly repeat the previous pose (finding 12). figs13 therefore passes on darting alone, under the haunch and pixel-scale assumptions.
+**Checked, does not change an outcome:** removing from the figs13 Drd2 paired test the 4 sessions with no shock-locked movement (C1-J642, C6-J588, C6-J650, J933) gives p ≈ 0.25 from the cell 26 values. The test still fails.
 
 **4. Critical findings**
 
-- **Finding 1** (Open Ephys poses not on the clock of the spikes and trial table): shown.
-  - Cell 5 shows spikes and trial events share a clock.
-  - Cell 7 shows the nose clustering at port entries at nonzero lags, with the shock-speed check agreeing within 0.6 s in 3012, 3016 and 3024, and no clustering in the 2019 sessions.
-  - Cell 8 shows the drift; cell 9 is the imaging control.
-  - **Critical is right:** these are signals on different clocks, and the files don't say so. The "up to 200 s" and "five of six" wording should be corrected (section 2).
-- **Finding 6** (duplicate deposits): shown.
-  - Cell 4: the two 6197 files have identical spike trains and CS onsets.
-  - Cell 9: the two J933 files have identical traces. The `_ses-` copy has 55 port entries against 193, with best lag −236.4 s and spread 27.0 px, against 1.6 s and 2.8 px for the other copy.
-  - **Critical is right:** one recording deposited as two, plus port entries that are silently wrong. The finding's last sentence, "The duplication shows in the shared subject names", should be dropped. It is inaccurate, since many subjects legitimately have several files (J895, K008 and others, cell 3), and it contradicts the critical rating.
+No finding gives `versions` or `fixed_in`.
+
+- **Finding 1 (pose not on the trial clock), cell finding-pose-clock (reproduce cell 13).** The output shows what the finding states:
+  - Speed at the shock is 2.9 to 9.0 cm/s.
+  - The best lags are −27.5 to 112.5 s.
+  - The last pose time differs from the end of the ephys recording by −63 to 183 s.
+  - 24 of 30 shocks in 3012 and 19 of 29 in 3024 sit within 1 s of the best lag.
+
+  `critical` is right: the signals are on different clocks and no file says so. The finding's sentence on the spike clock should say 8 of 12 sessions.
+- **Finding 2 (Open Ephys session 6197 deposited twice), cell finding-duplicate-session (reproduce cell 8).** The output shows the same identifier and identical spike trains (11 units), trials and pose. `critical` is right: one session is deposited as two.
+- **Finding 3 (imaging session J933 deposited twice), cell finding-duplicate-imaging (imaging cell 5).** The output shows identical fluorescence (13278 × 331), timestamps that differ by 19.9 to 69.3 s, and 30 corrected trials in each copy. That supports a duplicate deposit, which is `critical` by definition. The output does not compare the two copies' CS event or trial times, so "at least one copy aligns the imaging wrongly to the cues" is inferred, not shown. The rating stays `critical`; the cell should print that comparison.
+
+The other findings are not rated `critical`. Finding 7 (5 paired imaging sessions with no shock movement) would be `critical` if the events are off the clock, but the data do not settle that, so `major` is acceptable.

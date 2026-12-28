@@ -1,23 +1,45 @@
-# gable-2026 · author-revise-1 · run 45042059723
+# gable-2026 · author-revise-1 · run 49071452784
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/gable-2026/verifier-1-report.md; ls entries/gable-2026 questions/ paper/ 2>&1 | head -50
+date -u; ls; ls entries/gable-2026 transcripts/gable-2026 questions 2>/dev/null; cat transcripts/gable-2026/verifier-1-report.md
 ```
 
-Result: not kept, because it reads the paper's text.
+```
+Sun Dec 13 05:35:53 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 308 more lines not kept]
+```
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md | wc -l; grep -n "^#" docs/protocol.md; ls attempts/ 2>/dev/null | grep gable; ls claims 2>/dev/null | grep gable; ls questions | grep gable
+wc -l docs/protocol.md; grep -n "^#" docs/protocol.md
 ```
 
 ```
-779
+819 docs/protocol.md
 1:# Protocol for an attempt
 43:## Reader
 45:### 1. Get the paper
@@ -28,22 +50,22 @@ cat docs/protocol.md | wc -l; grep -n "^#" docs/protocol.md; ls attempts/ 2>/dev
 186:### 6. Answer questions
 199:## Author
 215:### 1. Establish what can be tested
-370:### 2. Check the data against its description
-385:### 3. Write the entry
-470:### 4. Lock, check and run
-490:### 5. Record the attempt
-599:### 6. Hand over for verification
-637:## Repeat attempts
-703:## Local and remote datasets
-726:## Verifier
-730:### Round 1: without the author's conclusions
-[... 5 more lines not kept]
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+[... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 199,370p docs/protocol.md
+sed -n 199,400p docs/protocol.md
 ```
 
 ```
@@ -67,56 +89,57 @@ with some claims blocked for time is worth more than a run that is cut off.
 
 Do this before any analysis.
 
-[... 153 more lines not kept]
+[... 183 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 370,779p docs/protocol.md
+sed -n 483,819p docs/protocol.md
 ```
 
+````
+### 4. Lock, check and run
+
+```bash
+python tools/entry.py lock entries/<name>
+python tools/entry.py all  entries/<name>    # check, then run from a clean environment
 ```
-### 2. Check the data against its description
 
-Descriptive metadata is often wrong. For every quantity the analysis uses,
-check the description against the values: units and ranges, sampling rates,
-counts of subjects, sessions, trials and cells, the size of an arena, which
-conditions exist. Show that every data stream shares the clock of the trial
-tables, using a contrast between conditions where an overall check cannot
-tell a response from an offset (with spikes and a trial table only, decoding
-a task variable in windows around the trial start does this; for continuous
-sessions, decoding the annotations with the labels shifted in time), and name any
-session where this could not be established. A description that a check
-supports but does not prove is reported as consistent with the data, not as
-shown. Where they disagree, trust the data, say so in the notebook,
-and record it as a finding.
+`lock` pins every package, with its hashes, for the entry's Python version, and records that version as
+`python` in entry.yaml (the registry's current one for a new entry). Commit notebooks without outputs. Read the executed copy in
+`executed/<name>/` and confirm the conclusions still match the numbers: counts
+near a threshold can move when a random split changes.
 
-### 3. Write the entry
+`run` keeps a stamp of what it ran from beside the executed copies in
+`executed/<name>/`. When nothing it reads has changed since (the entry's files,
+which name its Python and its datasets' versions), `run` and `all` reuse those
+copies, say so, and execute nothing; `--fresh` executes all the same. A run of
+yours starts with the executed copies of the entry as it is, when a run of it
+was kept, so a session that changes nothing in the entry need not run it
+again. Any edit to the entry makes the next `run` a real one.
 
-An entry is a directory `entries/<paper>/` holding
-`entry.yaml`, `requirements.in`, one or more notebooks, and usually a helper
-module.
-[... 390 more lines not kept]
-```
+[... 318 more lines not kept]
+````
 
 **Agent calls Bash**
 
 ```bash
-cat attempts/gable-2026-01.yaml; cat questions/gable-2026.yaml; cat entries/gable-2026/entry.yaml
+ls attempts | grep gable; cat attempts/gable-2026-02.yaml; cat entries/gable-2026/entry.yaml; wc -l entries/gable-2026/*; ls executed/gable-2026 2>/dev/null
 ```
 
 ```
+gable-2026-02.yaml
 schema_version: 3
-id: gable-2026-01
+id: gable-2026-02
 datasets:
 - archive: dandi
-  id: '000010'
+  id: "000010"
   version: 0.220126.1905
   doi: 10.48324/dandi.000010/0.220126.1905
   relation: reuses
 paper: doi:10.1523/jneurosci.0974-26.2026
-date: '2026-11-22'
+date: 2026-12-13
 entry: gable-2026
 provenance:
   kind: agent
@@ -125,30 +148,207 @@ provenance:
   agent:
     harness: Claude Code
     model: claude-opus-5-5
-    protocol: pilot-18
-  runner:
-[... 413 more lines not kept]
+    protocol: pilot-20
+[... 414 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims/ | grep gable; f=$(ls claims/gable-2026* | head -1); [ -d "$f" ] && ls $f; python - <<'E'
-import yaml,glob
-p=glob.glob('claims/gable-2026*')[0]
-import os
-if os.path.isdir(p): p=os.path.join(p,'claims.yaml')
-t=open(p).read()
-print(t[:3000])
-d=yaml.safe_load(t)
-for c in d['claims']:
-    if c['id'].startswith('figs4'):
-        print(yaml.safe_dump(c,sort_keys=False,width=120))
-E
+cd entries/gable-2026; python - <<'EOF'
+import json
+nb=json.load(open('reproduce_gable_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    print(f"\n===== cell {i} [{c['cell_type']}] tags={c.get('metadata',{}).get('tags')}")
+    print(''.join(c['source']))
+EOF
 ```
 
 ```
-gable-2026.yaml
+<persisted-output>
+Output too large (36.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bcz68hu4l.txt
+
+Preview (first 2KB):
+===== cell 0 [markdown] tags=None
+# Reproducing Gable et al. (2026), Figure S4 and Table 5, from DANDI:000010
+
+**Paper.** Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026), "Tuft Dendrite Spikes Are
+Accompanied by Selective Input From Distinct Functional Networks", J Neurosci 46(38) e0974262026,
+doi:10.1523/jneurosci.0974-26.2026. The claims file, `claims/gable-2026.yaml`, was written from the
+version of record (PMC13612898) with its supplement, and from the code at
+github.com/kerlin-lab/Gable_2026, commit 688e662.
+
+**Dataset.** DANDI:000010, "A motor cortex circuit for motor planning and movement" (Li, Chen, Guo,
+Gerfen & Svoboda 2015), version **0.220126.1905**, streamed from the archive. The paper reuses its
+ALM silicon-probe recordings for Figure S4 and Table 5. Why this version: the paper cites the data
+as Li et al. 2015b without a version, and 0.220126.1905 is the only published version, the most
+recent one (the draft is not fixed). It is also the version the claims file names.
+
+**Claims.** The claims file has 34 claims. The four on the silicon-probe reanalysis are tested here.
+[... 12 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bcz68hu4l.txt"
+}
+```
+
+```
+1	
+2	===== cell 0 [markdown] tags=None
+3	# Reproducing Gable et al. (2026), Figure S4 and Table 5, from DANDI:000010
+4	
+5	**Paper.** Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026), "Tuft Dendrite Spikes Are
+6	Accompanied by Selective Input From Distinct Functional Networks", J Neurosci 46(38) e0974262026,
+7	doi:10.1523/jneurosci.0974-26.2026. The claims file, `claims/gable-2026.yaml`, was written from the
+8	version of record (PMC13612898) with its supplement, and from the code at
+9	github.com/kerlin-lab/Gable_2026, commit 688e662.
+10	
+11	**Dataset.** DANDI:000010, "A motor cortex circuit for motor planning and movement" (Li, Chen, Guo,
+12	Gerfen & Svoboda 2015), version **0.220126.1905**, streamed from the archive. The paper reuses its
+13	ALM silicon-probe recordings for Figure S4 and Table 5. Why this version: the paper cites the data
+14	as Li et al. 2015b without a version, and 0.220126.1905 is the only published version, the most
+15	recent one (the draft is not fixed). It is also the version the claims file names.
+16	
+17	**Claims.** The claims file has 34 claims. The four on the silicon-probe reanalysis are tested here.
+18	The other 30 rest on the paper's own two-photon imaging of synapses and tuft dendrites, which is
+19	not in DANDI:000010 and is not deposited in any public archive the paper or its code names; they
+20	are blocked as `data_missing`.
+[... 570 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/gable-2026/alm_coupling.py"
+}
+```
+
+```
+1	"""Loading and population-coupling measures for the reanalysis of DANDI:000010 in Gable et al. (2026).
+2	
+3	Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026), "Tuft Dendrite Spikes Are
+4	Accompanied by Selective Input From Distinct Functional Networks", J Neurosci,
+5	doi:10.1523/jneurosci.0974-26.2026, reanalyse the ALM silicon-probe recordings of Li et al. (2015)
+6	for Figure S4 and Table 5. This module streams those recordings from DANDI:000010 (pinned below)
+7	and computes the Figure S4 measures.
+8	
+9	Where each parameter comes from. "E1" to "E8" and "O1" to "O5" are the method items and the open
+10	details of the opening comment of claims/gable-2026.yaml, which cite the paper (Methods,
+11	"Secondary analysis of electrophysiology dataset", called SA here; "Population coupling";
+12	"Statistics") and the code at github.com/kerlin-lab/Gable_2026, commit 688e662.
+13	
+14	- MIN_UNITS = 18 and MIN_RATE = 0.5 Hz: E1, SA "only sessions that contained at least 18 units with
+15	  a session-wide firing rate >0.5 Hz".
+16	- Units: E2, SA "Only high-quality units, as labeled in the original dataset" (the `quality` column).
+17	- Photostimulation trials excluded: E3, SA "Trials with photostimulation were excluded".
+18	- BIN = 5 ms, Gaussian sigma 2 bins with a 4-bin (20 ms) radius: E4, SA "counting spikes in 5 ms bins
+19	  and smoothed with a Gaussian filter (sigma = 2 bins; 20 ms radius)". Smoothing within each trial's
+20	  window is O4, a standard choice.
+[... 556 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'EOF'
+import json
+nb=json.load(open('executed/gable-2026/reproduce_gable_2026.ipynb'))
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code': continue
+    if i in (1,2,4,6,8): continue
+    print(f"\n===== cell {i}")
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        t=''.join(t)
+        print(t[:6000])
+EOF
+cat executed/gable-2026/result.json | head -50
+```
+
+```
+<persisted-output>
+Output too large (30.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/b00c4su7l.txt
+
+Preview (first 2KB):
+===== cell 3
+Subjects and sessions by genotype (strain in the subject description):
+                                                         mice  sessions  units
+genotype             strain                                                   
+chr2-eyfp x sim1-cre source: GENSAT; strains: ai32,kj18     1         3     57
+chr2-eyfp x tlx-cre  source: GENSAT; strains: ai32,pl56     2        11    172
+rbp4-cre             source: GENSAT; strains: kl100         3        12    121
+sim1-cre             source: GENSAT; strains: kj18          9        48    750
+tlx-cre              source: GENSAT; strains: pl56          4        25    341
+
+Unit quality labels over all files: {'good': 1441}
+Cell type labels over all files: {'PT': 45, 'IT': 27, 'Pyr': 1245, 'FS': 124}
+Task labels in the trials tables: {'audio delay': 31439}
+Experiment description(s): <StringArray>
+['Extracellular electrophysiology recordings with optogenetic perturbations performed on anterior lateral region of the mouse cortex during object location discrimination task']
+Length: 1, dtype: str
+[... 19 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/b00c4su7l.txt"
+}
+```
+
+```
+1	
+2	===== cell 3
+3	Subjects and sessions by genotype (strain in the subject description):
+4	                                                         mice  sessions  units
+5	genotype             strain                                                   
+6	chr2-eyfp x sim1-cre source: GENSAT; strains: ai32,kj18     1         3     57
+7	chr2-eyfp x tlx-cre  source: GENSAT; strains: ai32,pl56     2        11    172
+8	rbp4-cre             source: GENSAT; strains: kl100         3        12    121
+9	sim1-cre             source: GENSAT; strains: kj18          9        48    750
+10	tlx-cre              source: GENSAT; strains: pl56          4        25    341
+11	
+12	Unit quality labels over all files: {'good': 1441}
+13	Cell type labels over all files: {'PT': 45, 'IT': 27, 'Pyr': 1245, 'FS': 124}
+14	Task labels in the trials tables: {'audio delay': 31439}
+15	Experiment description(s): <StringArray>
+16	['Extracellular electrophysiology recordings with optogenetic perturbations performed on anterior lateral region of the mouse cortex during object location discrimination task']
+17	Length: 1, dtype: str
+18	
+19	Files with a photostimulation record (photostim events): 75 of 99
+20	Exact duplicate unit pairs (identical spike times): 72 in 50 files; tagged units (PT or IT): 72 | label pairs: {'PT/Pyr': 45, 'IT/Pyr': 27}
+[... 283 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls paper; grep -rn -i "session-wide\|0.5 Hz\|18 units\|Trials with photostim\|high-quality units" paper/ | head -20
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+grep -o -i ".\{700\}session-wide.\{900\}" paper/10.1523-jneurosci.0974-26.2026.txt | head -3; echo ----; grep -n "O2\|O1\|O3\|session-wide\|neurons per session\|771" claims/gable-2026.yaml | head -40
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,130p claims/gable-2026.yaml; sed -n 150,260p claims/gable-2026.yaml
+```
+
+```
 # Claims for Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026), "Tuft Dendrite Spikes
 # Are Accompanied by Selective Input From Distinct Functional Networks", J Neurosci 46(38)
 # e0974262026, doi:10.1523/jneurosci.0974-26.2026, tested on DANDI:000010, which the paper reuses.
@@ -168,159 +368,728 @@ gable-2026.yaml
 # 5, S1 to S5) and a function library, Figures/sled_glutamate_functions.py. The notebooks load
 # pickled, already processed data from the lab's own servers; the repository holds no data. For
 # Figure S4 it holds the coupling and statistics code (FigureS4.ipynb; functions
-[... 136 more lines not kept]
+# calculate_ephys_population_coupling, _ephys_cluster_synchy, corrXCoupling_ephys_v3,
+[... 221 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n '/^# Data the paper used/,/^claims:/p' claims/gable-2026.yaml
+sed -n 1,80p questions/README.md; head -40 questions/zhu-2022.yaml
 ```
 
 ```
-# Data the paper used, as it reports it.
-# - Own imaging (Methods, Mice and surgeries; In vivo imaging; Results paragraph 3). 20 C57BL/6J
-#   mice (11 male, 9 female); 19 task-trained, 1 imaged during spontaneous behaviour. Retrograde
-#   AAV-Cre in VM thalamus; Cre-dependent iGluSnFR3 (glutamate) and jRGECO1a (calcium) in left
-#   ALM, labelling L5B ET neurons; two mice (12 sessions) iGluSnFR3 only. Auditory delayed
-#   directional licking task (3 or 18 kHz sample, 1.25 s delay, GO cue, 2 s response window);
-#   imaging at about 175 Hz, 140 x 35 um, apical tufts under 0.1 mm depth, a 2.5 s window per trial
-#   from delay onset to 1.25 s after GO. N = 19 mice, 64 FOV (one per session), 611 dendrite
-#   segments, 2,591 synapses; median 235 trials per session (162 to 302). Trial types CL, CR, IL,
-#   IR (correct or incorrect, left or right). Spontaneous imaging (Figure S3E): one mouse, three
-#   sessions.
-# - DANDI:000010 (Methods, Secondary analysis of electrophysiology dataset; Table 5). Delayed
-#   directional licking with a tactile sample cue; ALM units from NeuroNexus silicon probes,
-#   spike sorted. Eight Sim1_KJ18-Cre and three Tlx_PL56-Cre mice; high-quality units as labelled
-#   in the dataset; sessions with at least 18 units whose session-wide firing rate exceeds 0.5 Hz;
-#   photostimulation trials excluded. Table 5 reports 11 mice, 20 sessions, 753 same-range and
-#   6,586 different-range neuron pairs. Measured variables used: unit spike times, unit quality
-#   labels, subject genotype, trial times (sample onset, GO cue), lick direction and outcome, and
-#   photostimulation per trial.
-#
-[... 83 more lines not kept]
-```
+# Questions
 
-**Agent calls Bash**
-
-```bash
-ls -la executed/gable-2026/ 2>&1; wc -l entries/gable-2026/alm_coupling.py; python -c "
-import json;nb=json.load(open('entries/gable-2026/reproduce_gable_2026.ipynb'))
-for i,c in enumerate(nb['cells']): print('=== cell',i,c['cell_type'],c['metadata'].get('tags'));print(''.join(c['source']))
-" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
-```
-
-```
-total 144
-drwxr-xr-x 3 runner runner   4096 Nov 22 15:55 .
-drwxr-xr-x 3 runner runner   4096 Nov 22 16:15 ..
--rw-r--r-- 1 runner runner    314 Nov 22 15:55 .clean-run.json
-drwxr-xr-x 5 runner runner   4096 Nov 22 15:50 .venv
--rw-r--r-- 1 runner runner 126404 Nov 22 15:55 reproduce_gable_2026.ipynb
--rw-r--r-- 1 runner runner    168 Nov 22 15:55 result.json
-447 entries/gable-2026/alm_coupling.py
-513 /tmp/claude-1001/nb.txt
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt"
-}
-```
-
-```
-1	=== cell 0 markdown None
-2	# Reproducing Gable et al. (2026), Figure S4 and Table 5, from DANDI:000010
-3	
-4	**Paper.** Gable J, Newman ZL, Young S, Scheib J, Bliese S, Miller N, Kerlin A (2026). Tuft dendrite
-5	spikes are accompanied by selective input from distinct functional networks. *J Neurosci* 46(38)
-6	e0974262026, [doi:10.1523/jneurosci.0974-26.2026](https://doi.org/10.1523/jneurosci.0974-26.2026).
-7	The claims file (`claims/gable-2026.yaml`) was written from the version of record (PMC13612898)
-8	with its supplement, and from the paper's code, github.com/kerlin-lab/Gable_2026 at commit 688e662.
-9	
-10	**Dataset.** [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), version
-11	0.220126.1905, "A motor cortex circuit for motor planning and movement" (Li, Chen, Guo, Gerfen and
-12	Svoboda 2015). The paper reuses its silicon-probe recordings of ALM for Figure S4 and Table 5 only.
-13	It cites the dataset without a version. 0.220126.1905 is the only published version; the draft
-14	holds the same 158 assets (same paths, asset ids and sizes, checked below) and differs only in
-15	dandiset metadata, so the published version is pinned.
-16	
-17	**What can be tested.** The four claims on the silicon-probe recordings (figs4-*). Every other claim
-18	rests on the paper's own two-photon imaging, which is not in this dataset nor in any public archive
-19	the paper or its code names. The claims file marks them `data: dataset`, and they are blocked as
-20	`data_missing` (a reader's answer in `questions/gable-2026.yaml` changed them from `data: elsewhere`).
-[... 494 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/gable-2026/alm_coupling.py"
-}
-```
-
-```
-1	"""Loading and population-coupling measures for the ALM silicon-probe recordings of DANDI:000010.
-2	
-3	Gable et al. (2026), J Neurosci, doi:10.1523/jneurosci.0974-26.2026, reanalyse these recordings
-4	(Li, Chen, Guo, Gerfen & Svoboda 2015) for Figure S4 and Table 5. Each ecephys NWB file holds one
-5	session: a trials table (start and stop time, instructed side, early lick, outcome), the sample,
-6	delay and GO times and the photostimulation onsets as BehavioralEvents, and spike-sorted units
-7	with spike times, a quality label and the intervals in which each unit was observed (the trials).
-8	Files are streamed from the archive at the pinned version; nothing is written to disk.
-9	
-10	Where the parameters come from (the claims file, claims/gable-2026.yaml, names E1 to E8 and the
-11	open details O1 to O5; it cites the paper's Methods, "Secondary analysis of electrophysiology
-12	dataset" (SA), the Statistics section (ST), and the paper's code, github.com/kerlin-lab/Gable_2026
-13	at commit 688e662, Figures/sled_glutamate_functions.py):
-14	
-15	- `MIN_UNITS = 18` and `MIN_RATE_HZ = 0.5`: the session filter (E1, SA).
-16	- Only units whose quality label is "good" (E2, SA: "Only high-quality units, as labeled in the
-17	  original dataset").
-18	- `BIN_S = 0.005`, `SIGMA_BINS = 2`, `RADIUS_BINS = 4`: 5 ms bins smoothed by a Gaussian of
-19	  sigma 2 bins and 20 ms radius (E4, SA). Smoothing is applied within each trial's window (O4,
-20	  a standard choice).
-[... 428 more lines not kept]
+`<dandiset>.yaml` holds an attempt's questions to a reader: places where the author or a verifier
+believes the claims file misreads the paper (docs/protocol.md, "Author", step 1.6, and "Hand over for
+verification"), and the reader's answers ("Reader", step 6), which say whether the claims file was
+amended and why. Each question has `claim`, `question`, `passage`, `why` (how the misreading could
+change the outcome), and, once answered, `answer` and `answered` (a date). Method details the claims
+file lacks are not asked here: the author takes them from the paper, and a detail the paper does not
+settle is a question for the paper's authors, recorded in the claim's notes and as a
+`methods_unavailable` finding in the attempt. Files from before protocol `pilot-11` also hold
+questions about method details, asked under the earlier rule.
+dandiset: "001193"
+paper: doi:10.1038/s41562-022-01334-6
+questions:
+- claim: stimuli-word-frequency
+  asked: 2026-11-02
+  question: The criterion takes the frequencies from "the Modern Chinese word frequency list" of
+    lingua.mtsu.edu/chinese-computing. The paper gives only the site's address, and the site has no
+    word frequency list; its Modern Chinese frequency list counts single characters, and its only
+    counts of two-character words are the bigram counts of two sub-corpora (news and general
+[... 12 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd executed/gable-2026; python -c "
+cd entries/gable-2026 && date -u && timeout 900 python - <<'EOF'
+import alm_coupling as ac, numpy as np, pandas as pd, h5py, remfile
+assets=ac.list_assets()
+A={a['path']:a for a in assets}
+p=[k for k in A if 'sub-219030_ses-20130829' in k][0]
+f=h5py.File(remfile.File(ac.asset_url(A[p]['asset_id'])),'r')
+print(list(f['intervals/trials'].keys()))
+s=ac.read_session(A[p])
+t=s.trials
+ps=f['acquisition/BehavioralEvents/photostim_start_time/timestamps'][:]
+k=np.searchsorted(t['start'].to_numpy(),ps,side='right')-1
+print('photostim minus sample:', np.percentile(ps-t['sample'].to_numpy()[k],[0,25,50,75,100]))
+# per-trial population rate in 0.5 s windows
+W=[(a,a+0.5) for a in np.arange(-0.5,4.5,0.5)]
+X=np.zeros((len(t),len(W)))
+for sp in s.spikes:
+    for w,(a,b) in enumerate(W):
+        X[:,w]+=np.searchsorted(sp,t['sample'].to_numpy()+b)-np.searchsorted(sp,t['sample'].to_numpy()+a)
+from sklearn.metrics import roc_auc_score
+y=t['photostim'].to_numpy()
+print('AUC per window', [round(roc_auc_score(y,X[:,w]),2) for w in range(len(W))])
+print('mean ps / non', X[y].mean(0).round(1), X[~y].mean(0).round(1))
+# trials without events
+st=f['intervals/trials/start_time'][:]
+noev=np.setdiff1d(np.arange(len(st)),t['trial'])
+oc=np.array([x.decode() for x in f['intervals/trials/outcome'][:]])
+print('no-event trials', len(noev), pd.Series(oc[noev]).value_counts().to_dict())
+kk=np.searchsorted(st,ps,side='right')-1
+print('photostim in no-event trials', np.isin(kk,noev).sum())
+for c in ['type','trial_instruction','early_lick','outcome','task','task_protocol']:
+    if c in f['intervals/trials']: print(c, np.unique(f['intervals/trials/'+c][:])[:10])
+EOF
+```
+
+```
+Exit code 1
+Sun Dec 13 05:37:42 UTC 2026
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "entries/gable-2026/alm_coupling.py", line 52, in <module>
+    import h5py
+ModuleNotFoundError: No module named 'h5py'
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "venv\|VENV" tools/entry.py | head -20; ls -a executed/gable-2026; ls ~/.cache 2>/dev/null
+```
+
+```
+Exit code 2
+609:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+645:    venv = (output_dir / ".venv").resolve()
+646:    python = venv / "bin" / "python"
+650:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
+653:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
+667:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
+.
+..
+.clean-run.json
+.venv
+reproduce_gable_2026.ipynb
+result.json
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/gable-2026 && cat > $TMPDIR/explore.py <<'EOF'
+import alm_coupling as ac, numpy as np, pandas as pd, h5py, remfile
+from sklearn.metrics import roc_auc_score
+assets=ac.list_assets()
+A={a['path']:a for a in assets}
+W=[(a,a+0.5) for a in np.arange(-0.5,4.5,0.5)]
+for key in ['sub-219030_ses-20130829','sub-219036_ses-20131116','sub-210862_ses-20130626']:
+    p=[k for k in A if key in k][0]
+    f=h5py.File(remfile.File(ac.asset_url(A[p]['asset_id'])),'r')
+    print(key, list(f['intervals/trials'].keys()))
+    s=ac.read_session(A[p]); t=s.trials
+    X=np.zeros((len(t),len(W)))
+    for sp in s.spikes:
+        for w,(a,b) in enumerate(W):
+            X[:,w]+=np.searchsorted(sp,t['sample'].to_numpy()+b)-np.searchsorted(sp,t['sample'].to_numpy()+a)
+    y=t['photostim'].to_numpy()
+    st=f['intervals/trials/start_time'][:]
+    noev=np.setdiff1d(np.arange(len(st)),t['trial'])
+    oc=np.array([x.decode() for x in f['intervals/trials/outcome'][:]])
+    print(' no-event trials', len(noev), pd.Series(oc[noev]).value_counts().to_dict(), 'event-trial outcomes', t['outcome'].value_counts().to_dict())
+    if y.any():
+        ps=f['acquisition/BehavioralEvents/photostim_start_time/timestamps'][:]
+        k=np.searchsorted(t['start'].to_numpy(),ps,side='right')-1
+        print(' photostim minus sample:', np.percentile(ps-t['sample'].to_numpy()[k],[0,25,50,75,100]).round(2))
+        print(' AUC per window', [round(roc_auc_score(y,X[:,w]),2) for w in range(len(W))])
+        print(' mean ps / non', X[y].mean(0).round(1), X[~y].mean(0).round(1))
+        kk=np.searchsorted(st,ps,side='right')-1
+        print(' photostim in no-event trials', np.isin(kk,noev).sum())
+    else:
+        z=(X-np.median(X,0))/(1.4826*np.median(np.abs(X-np.median(X,0)),0)+1e-9)
+        print(' per-window frac |z|>3', (np.abs(z)>3).mean(0).round(3))
+EOF
+timeout 1200 ../../executed/gable-2026/.venv/bin/python $TMPDIR/explore.py
+```
+
+```
+Exit code 1
+Traceback (most recent call last):
+  File "/tmp/claude-1001/explore.py", line 1, in <module>
+    import alm_coupling as ac, numpy as np, pandas as pd, h5py, remfile
+ModuleNotFoundError: No module named 'alm_coupling'
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/gable-2026 && PYTHONPATH=. timeout 1200 ../../executed/gable-2026/.venv/bin/python $TMPDIR/explore.py
+```
+
+```
+sub-219030_ses-20130829 ['early_lick', 'id', 'outcome', 'start_time', 'stop_time', 'task', 'task_protocol', 'trial_instruction']
+ no-event trials 36 {'hit': 19, 'non-performing': 17} event-trial outcomes {'hit': 164, 'miss': 108}
+ photostim minus sample: [1.3  1.3  1.3  1.3  2.07]
+ AUC per window [0.52, 0.53, 0.54, 0.49, 0.47, 0.47, 0.46, 0.51, 0.47, 0.5]
+ mean ps / non [42.5 45.5 43.5 45.  44.  46.1 57.5 49.8 38.7 40. ] [41.7 44.2 42.  45.3 44.9 47.2 59.5 49.8 40.5 40. ]
+ photostim in no-event trials 0
+sub-219036_ses-20131116 ['early_lick', 'id', 'outcome', 'start_time', 'stop_time', 'task', 'task_protocol', 'trial_instruction']
+ no-event trials 12 {'hit': 6, 'non-performing': 6} event-trial outcomes {'hit': 201, 'miss': 61, 'non-performing': 1}
+ photostim minus sample: [1.3 1.3 1.3 1.3 1.3]
+ AUC per window [0.5, 0.5, 0.51, 0.51, 0.46, 0.52, 0.51, 0.47, 0.51, 0.44]
+ mean ps / non [42.2 42.7 39.4 42.9 38.  43.1 45.9 38.4 39.2 33.9] [43.2 43.  39.7 43.2 39.7 43.5 46.9 40.3 40.5 37. ]
+ photostim in no-event trials 0
+sub-210862_ses-20130626 ['early_lick', 'id', 'outcome', 'start_time', 'stop_time', 'task', 'task_protocol', 'trial_instruction']
+ no-event trials 30 {'non-performing': 30} event-trial outcomes {'hit': 172, 'miss': 90}
+ per-window frac |z|>3 [0.004 0.008 0.    0.015 0.008 0.    0.011 0.023 0.015 0.   ]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/gable-2026 && python - <<'EOF'
+import re
+p='alm_coupling.py'; s=open(p).read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b)
+rep('''- D: the files hold some units twice (identical spike times, one copy labelled PT or IT and the
+  other Pyr). Reading "a" counts each once, as the protocol asks for recordings deposited more than
+  once (author step 1.2); "b" takes the units as deposited, as the paper may have.''',
+'''- D: the files hold some units twice (identical spike times, one copy labelled PT or IT and the
+  other Pyr), and one session holds two further pairs that share nearly all their spikes (more than
+  NEAR_DUP of the smaller unit's spikes within 0.5 ms of the other's). Reading "a" counts each once,
+  as the protocol asks for recordings deposited more than once (author step 1.2), leaving out the
+  copy with fewer spikes of a near pair; "b" takes the units as deposited, as the paper may have.''')
+rep('''N_BOOT = 10_000
+''','''N_BOOT = 10_000
+NEAR_DUP = 0.9   # share of coincident spikes (0.5 ms) above which two units count as one
+''')
+rep('''        "trial_start": np.asarray(tr["start_time"][:]),''','''        "trial_start": np.asarray(tr["start_time"][:]),
+        "trial_columns": sorted(tr.keys()),''')
+rep('''    has_ps = "photostim_start_time" in be
+    df["photostim"] = False
+    if has_ps:
+        t0 = np.asarray(be["photostim_start_time"].timestamps[:])
+        k = np.searchsorted(df["start"].to_numpy(), t0, side="right") - 1
+        inside = (k >= 0) & (t0 <= df["stop"].to_numpy()[np.clip(k, 0, None)])
+        df.loc[k[inside], "photostim"] = True
+        df.attrs["photostim_outside_trials"] = int((~inside).sum())''',
+'''    has_ps = "photostim_start_time" in be
+    df["photostim"] = False
+    # trials of the trials table without sample, delay and GO events: outcome, early lick, photostim
+    no_ev = np.setdiff1d(np.arange(len(st)), j)
+    oc_all = np.array([_dec(x) for x in np.asarray(tr["outcome"][:])])
+    el_all = np.array([_dec(x) for x in np.asarray(tr["early_lick"][:])])
+    noevent = {"trials": int(len(no_ev)), "outcome": pd.Series(oc_all[no_ev]).value_counts().to_dict(),
+               "early_lick": pd.Series(el_all[no_ev]).value_counts().to_dict(), "photostim": 0}
+    if has_ps:
+        t0 = np.asarray(be["photostim_start_time"].timestamps[:])
+        k = np.searchsorted(df["start"].to_numpy(), t0, side="right") - 1
+        inside = (k >= 0) & (t0 <= df["stop"].to_numpy()[np.clip(k, 0, None)])
+        df.loc[k[inside], "photostim"] = True
+        df.attrs["photostim_outside_trials"] = int((~inside).sum())
+        kt = np.searchsorted(st, t0, side="right") - 1
+        noevent["photostim"] = int(np.isin(kt, no_ev).sum())''')
+rep('''has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj})''',
+    '''has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj, "noevent": noevent})''')
+rep('''def window_trials(s, o3):
+    """Trials kept for the activity arrays: the O3 set, no photostimulation, the whole window observed.
+
+    Returns the trial rows and the common window length in bins (O5)."""
+    t = s.trials
+    m = trial_mask(s, o3) & ~t["photostim"].to_numpy()''','''def window_trials(s, o3, keep_photostim=False):
+    """Trials kept for the activity arrays: the O3 set, no photostimulation, the whole window observed.
+
+    keep_photostim keeps the photostimulation trials (a check of their effect, not a reading).
+    Returns the trial rows and the common window length in bins (O5)."""
+    t = s.trials
+    m = trial_mask(s, o3) & (np.ones(len(t), bool) if keep_photostim else ~t["photostim"].to_numpy())''')
+rep('''    out["dup_drop"] = duplicate_drop(s.spikes, s.cell_type)
+''','''    out["dup_exact"] = duplicate_drop(s.spikes, s.cell_type)
+    out["noevent"] = s.extra["noevent"]
+''')
+rep('''    for o3 in ("a", "b"):
+        kept, L, info = window_trials(s, o3)''','''    for o3 in ("a", "b", "a_ps"):
+        if o3 == "a_ps" and not s.has_photostim_record:
+            continue
+        kept, L, info = window_trials(s, o3[0], keep_photostim=(o3 == "a_ps"))''')
+rep('''            co[i, j] = co[j, i] = np.mean(d <= 0.0005)
+    out["coincidence"] = co
+    return out''','''            co[i, j] = co[j, i] = np.mean(d <= 0.0005)
+    out["coincidence"] = co
+    # near duplicates: pairs beyond NEAR_DUP that are not exact copies; the copy with fewer spikes goes
+    near = set()
+    out["near_dup_pairs"] = []
+    for i, j in zip(*np.nonzero(np.triu(co, 1) > NEAR_DUP)):
+        if i in out["dup_exact"] or j in out["dup_exact"]:
+            continue
+        ni, nj = len(s.spikes[i]), len(s.spikes[j])
+        near.add(int(j) if nj <= ni else int(i))
+        out["near_dup_pairs"].append((int(i), int(j), s.cell_type[i], s.cell_type[j], ni, nj, float(co[i, j])))
+    out["dup_drop"] = np.array(sorted(set(out["dup_exact"].tolist()) | near), dtype=int)
+    return out''')
+rep('''def reading_result(summaries, r):
+    """Selection, coupling, bins and pair tables under one reading."""
+    chosen = select(summaries, r)
+    coups, kept_units = [], []
+    no_var = 0
+    for sm, units in chosen:
+        S = sm[f"cov_{r['O3']}"]''','''def reading_result(summaries, r, cov_key=None):
+    """Selection, coupling, bins and pair tables under one reading.
+
+    cov_key names another covariance (as "cov_a_ps", photostimulation trials kept) where a session
+    has it; a check, not a reading."""
+    def cov(sm):
+        return sm[cov_key] if cov_key and cov_key in sm else sm[f"cov_{r['O3']}"]
+    chosen = select(summaries, r)
+    coups, kept_units = [], []
+    no_var = 0
+    for sm, units in chosen:
+        S = cov(sm)''')
+rep('''    Cs = [corr_from_cov(sm[f"cov_{r['O3']}"], u) for (sm, _), u in zip(chosen, kept_units)]''',
+    '''    Cs = [corr_from_cov(cov(sm), u) for (sm, _), u in zip(chosen, kept_units)]''')
+rep('''            "tables": (ss, sc, ds, dc),''','''            "tables": (ss, sc, ds, dc), "bins": bins, "units": kept_units,''')
+open(p,'w').write(s)
+EOF
+grep -n "window_rate_\|info_\|types_" alm_coupling.py
+```
+
+```
+/bin/bash: line 1: cd: entries/gable-2026: No such file or directory
+487:        out[f"window_rate_{o3}"] = window_rates(c)
+488:        out[f"info_{o3}"] = info
+489:        out[f"types_{o3}"] = kept["type"].value_counts().to_dict()
+530:        rate = sm["whole_rate"] if r["O2"] == "a" else sm[f"window_rate_{r['O3']}"]
+```
+
+**Agent calls Bash**
+
+```bash
+pwd; grep -c NEAR_DUP alm_coupling.py
+```
+
+```
+entries/gable-2026
+0
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_helper.py <<'EOF'
+p='alm_coupling.py'; s=open(p).read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a
+    s=s.replace(a,b)
+rep('''- D: the files hold some units twice (identical spike times, one copy labelled PT or IT and the
+  other Pyr). Reading "a" counts each once, as the protocol asks for recordings deposited more than
+  once (author step 1.2); "b" takes the units as deposited, as the paper may have.''',
+'''- D: the files hold some units twice (identical spike times, one copy labelled PT or IT and the
+  other Pyr), and one session holds two further pairs that share nearly all their spikes (more than
+  NEAR_DUP of the smaller unit's spikes within 0.5 ms of the other's). Reading "a" counts each once,
+  as the protocol asks for recordings deposited more than once (author step 1.2), leaving out the
+  copy with fewer spikes of a near pair; "b" takes the units as deposited, as the paper may have.''')
+rep('''N_BOOT = 10_000
+''','''N_BOOT = 10_000
+NEAR_DUP = 0.9   # share of coincident spikes (0.5 ms) above which two units count as one
+''')
+rep('''        "trial_start": np.asarray(tr["start_time"][:]),''','''        "trial_start": np.asarray(tr["start_time"][:]),
+        "trial_columns": sorted(tr.keys()),''')
+rep('''    has_ps = "photostim_start_time" in be
+    df["photostim"] = False
+    if has_ps:
+        t0 = np.asarray(be["photostim_start_time"].timestamps[:])
+        k = np.searchsorted(df["start"].to_numpy(), t0, side="right") - 1
+        inside = (k >= 0) & (t0 <= df["stop"].to_numpy()[np.clip(k, 0, None)])
+        df.loc[k[inside], "photostim"] = True
+        df.attrs["photostim_outside_trials"] = int((~inside).sum())''',
+'''    has_ps = "photostim_start_time" in be
+    df["photostim"] = False
+    # trials of the trials table without sample, delay and GO events: outcome, early lick, photostim
+    no_ev = np.setdiff1d(np.arange(len(st)), j)
+    oc_all = np.array([_dec(x) for x in np.asarray(tr["outcome"][:])])
+    el_all = np.array([_dec(x) for x in np.asarray(tr["early_lick"][:])])
+    noevent = {"trials": int(len(no_ev)), "outcome": pd.Series(oc_all[no_ev]).value_counts().to_dict(),
+               "early_lick": pd.Series(el_all[no_ev]).value_counts().to_dict(), "photostim": 0}
+    if has_ps:
+        t0 = np.asarray(be["photostim_start_time"].timestamps[:])
+        k = np.searchsorted(df["start"].to_numpy(), t0, side="right") - 1
+        inside = (k >= 0) & (t0 <= df["stop"].to_numpy()[np.clip(k, 0, None)])
+        df.loc[k[inside], "photostim"] = True
+        df.attrs["photostim_outside_trials"] = int((~inside).sum())
+        kt = np.searchsorted(st, t0, side="right") - 1
+        noevent["photostim"] = int(np.isin(kt, no_ev).sum())''')
+rep('''has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj})''',
+    '''has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj, "noevent": noevent})''')
+rep('''def window_trials(s, o3):
+    """Trials kept for the activity arrays: the O3 set, no photostimulation, the whole window observed.
+
+    Returns the trial rows and the common window length in bins (O5)."""
+    t = s.trials
+    m = trial_mask(s, o3) & ~t["photostim"].to_numpy()''','''def window_trials(s, o3, keep_photostim=False):
+    """Trials kept for the activity arrays: the O3 set, no photostimulation, the whole window observed.
+
+    keep_photostim keeps the photostimulation trials (a check of their effect, not a reading).
+    Returns the trial rows and the common window length in bins (O5)."""
+    t = s.trials
+    m = trial_mask(s, o3) & (np.ones(len(t), bool) if keep_photostim else ~t["photostim"].to_numpy())''')
+rep('''    out["dup_drop"] = duplicate_drop(s.spikes, s.cell_type)
+''','''    out["dup_exact"] = duplicate_drop(s.spikes, s.cell_type)
+    out["noevent"] = s.extra["noevent"]
+''')
+rep('''    for o3 in ("a", "b"):
+        kept, L, info = window_trials(s, o3)''','''    for o3 in ("a", "b", "a_ps"):
+        if o3 == "a_ps" and not s.has_photostim_record:
+            continue
+        kept, L, info = window_trials(s, o3[0], keep_photostim=(o3 == "a_ps"))''')
+rep('''            co[i, j] = co[j, i] = np.mean(d <= 0.0005)
+    out["coincidence"] = co
+    return out''','''            co[i, j] = co[j, i] = np.mean(d <= 0.0005)
+    out["coincidence"] = co
+    # near duplicates: pairs beyond NEAR_DUP that are not exact copies; the copy with fewer spikes goes
+    near = set()
+    out["near_dup_pairs"] = []
+    for i, j in zip(*np.nonzero(np.triu(co, 1) > NEAR_DUP)):
+        if i in out["dup_exact"] or j in out["dup_exact"]:
+            continue
+        ni, nj = len(s.spikes[i]), len(s.spikes[j])
+        near.add(int(j) if nj <= ni else int(i))
+        out["near_dup_pairs"].append((int(i), int(j), s.cell_type[i], s.cell_type[j], ni, nj, float(co[i, j])))
+    out["dup_drop"] = np.array(sorted(set(out["dup_exact"].tolist()) | near), dtype=int)
+    return out''')
+rep('''def reading_result(summaries, r):
+    """Selection, coupling, bins and pair tables under one reading."""
+    chosen = select(summaries, r)
+    coups, kept_units = [], []
+    no_var = 0
+    for sm, units in chosen:
+        S = sm[f"cov_{r['O3']}"]''','''def reading_result(summaries, r, cov_key=None):
+    """Selection, coupling, bins and pair tables under one reading.
+
+    cov_key names another covariance (as "cov_a_ps", photostimulation trials kept) where a session
+    has it; a check, not a reading."""
+    def cov(sm):
+        return sm[cov_key] if cov_key and cov_key in sm else sm[f"cov_{r['O3']}"]
+    chosen = select(summaries, r)
+    coups, kept_units = [], []
+    no_var = 0
+    for sm, units in chosen:
+        S = cov(sm)''')
+rep('''    Cs = [corr_from_cov(sm[f"cov_{r['O3']}"], u) for (sm, _), u in zip(chosen, kept_units)]''',
+    '''    Cs = [corr_from_cov(cov(sm), u) for (sm, _), u in zip(chosen, kept_units)]''')
+rep('''            "tables": (ss, sc, ds, dc),''','''            "tables": (ss, sc, ds, dc), "bins": bins, "units": kept_units,''')
+open(p,'w').write(s)
+EOF
+python $TMPDIR/edit_helper.py && grep -n "NEAR_DUP\|a_ps\|noevent" alm_coupling.py
+```
+
+```
+42:  NEAR_DUP of the smaller unit's spikes within 0.5 ms of the other's). Reading "a" counts each once,
+72:NEAR_DUP = 0.9   # share of coincident spikes (0.5 ms) above which two units count as one
+235:    noevent = {"trials": int(len(no_ev)), "outcome": pd.Series(oc_all[no_ev]).value_counts().to_dict(),
+244:        noevent["photostim"] = int(np.isin(kt, no_ev).sum())
+262:                has_photostim_record=has_ps, n_trials_table=len(st), extra={"obj": obj, "noevent": noevent})
+486:    out["noevent"] = s.extra["noevent"]
+494:    for o3 in ("a", "b", "a_ps"):
+495:        if o3 == "a_ps" and not s.has_photostim_record:
+497:        kept, L, info = window_trials(s, o3[0], keep_photostim=(o3 == "a_ps"))
+533:    # near duplicates: pairs beyond NEAR_DUP that are not exact copies; the copy with fewer spikes goes
+536:    for i, j in zip(*np.nonzero(np.triu(co, 1) > NEAR_DUP)):
+571:    cov_key names another covariance (as "cov_a_ps", photostimulation trials kept) where a session
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/edit_nb.py <<'PYEOF'
+import json
+p='reproduce_gable_2026.ipynb'; nb=json.load(open(p))
+C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i, s): C[i]['source']=s.splitlines(keepends=True)
+def rep(i,a,b):
+    s=src(i); assert s.count(a)==1,(i,a); setsrc(i,s.replace(a,b))
+def code(s, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":s.splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+def md(s): return {"cell_type":"markdown","metadata":{},"source":s.splitlines(keepends=True)}
+# keep indices from the original numbering; insert from the end backwards
+# cell 3: trial table columns
+rep(3,'''print("Experiment description(s):", H["experiment_description"].unique())''','''print("Experiment description(s):", H["experiment_description"].unique())
+print("Columns of the trials tables (union over files):", sorted(set().union(*H["trial_columns"])),
+      "| files with these columns exactly:", int(H["trial_columns"].map(lambda c: c == sorted(set().union(*H["trial_columns"]))).sum()))''')
+# cell 5: trials without events
+rep(5,'''print("\\nTrials in the trials tables without events (sample, delay, GO):",
+      int((D["trials_table"] - D["event_trials"]).sum()), "over", len(D), "sessions")''','''print("\\nTrials in the trials tables without events (sample, delay, GO):",
+      int((D["trials_table"] - D["event_trials"]).sum()), "over", len(D), "sessions")
+NE = pd.DataFrame([{"session": s["key"], "trials without events": s["noevent"]["trials"],
+                    **{f"outcome {k}": v for k, v in s["noevent"]["outcome"].items()},
+                    **{f"early_lick {k}": v for k, v in s["noevent"]["early_lick"].items()},
+                    "photostim events in them": s["noevent"]["photostim"]} for s in summaries]).fillna(0)
+NE = NE.set_index("session").astype(int).sort_index()
+print(NE.to_string())
+print("Totals:", NE.sum().to_dict())
+print("Outcomes of the trials with events, all loaded sessions:",
+      pd.Series({k: sum(s["types"].get(t, 0) for s in summaries for t in v) for k, v in
+                 {"hit (CL, CR)": ["CL", "CR"], "miss (IL, IR)": ["IL", "IR"], "ignore (NL, NR)": ["NL", "NR"]}.items()}).to_dict())''')
+# cell 9: exact vs near duplicates
+rep(9,'''print("   of which exact duplicates:", sum(len(s["dup_drop"]) for s in summaries))
+for s in summaries:
+    co = np.triu(s["coincidence"], 1)
+    for i, j in zip(*np.nonzero(co > 0.5)):
+        if j not in s["dup_drop"] and i not in s["dup_drop"]:
+            print("   not exact:", s["key"], "units", i, j, s["cell_type"][i], s["cell_type"][j], "share", round(co[i, j], 3))''',
+'''print("   of which exact duplicates:", sum(len(s["dup_exact"]) for s in summaries))
+for s in summaries:
+    co = np.triu(s["coincidence"], 1)
+    for i, j in zip(*np.nonzero(co > 0.5)):
+        if j not in s["dup_exact"] and i not in s["dup_exact"]:
+            print("   not exact:", s["key"], "units", i, j, s["cell_type"][i], s["cell_type"][j], "share", round(co[i, j], 3))
+print(f"Near duplicates (share above {ac.NEAR_DUP}, not exact), counted once under D a (the copy with fewer spikes left out):")
+for s in summaries:
+    for (i, j, ci, cj, ni, nj, sh) in s["near_dup_pairs"]:
+        print("   ", s["key"], f"units {i} ({ci}, {ni} spikes) and {j} ({cj}, {nj} spikes), share {sh:.3f}")
+print("Shares of the next most coincident pairs (not exact, not near):",
+      sorted([round(float(v), 3) for s in summaries for v in np.triu(s["coincidence"], 1)[
+          (np.triu(s["coincidence"], 1) > 0) & (np.triu(s["coincidence"], 1) <= ac.NEAR_DUP)]])[-5:])''')
+# finding cell for near duplicates, after cell 15
+near_cell = code('''# finding-near-duplicate-units: in sub-219030 ses-20130829 two pairs of units (both Pyr; both FS)
+# share about 98% of their spikes within 0.5 ms; two neurons cannot fire together that often.
+f = ac.open_path("sub-219030/sub-219030_ses-20130829_behavior+ecephys+ogen.nwb")
+st = f["units/spike_times"][:]; ix = f["units/spike_times_index"][:]
+tr = np.split(st, ix[:-1]); ct = [x.decode() for x in f["units/cell_type"][:]]
+for i, j in [(6, 10), (7, 9)]:
+    a, b = tr[i], tr[j]
+    k = np.clip(np.searchsorted(b, a), 1, len(b) - 1)
+    near = np.minimum(np.abs(a - b[k - 1]), np.abs(a - b[k])) <= 0.0005
+    print(f"units {i} ({ct[i]}, {len(a)} spikes) and {j} ({ct[j]}, {len(b)} spikes): identical arrays {np.array_equal(a, b)};",
+          f"share of unit {i}'s spikes within 0.5 ms of unit {j}'s: {near.mean():.3f}; exactly equal times: {np.isin(a, b).mean():.3f}")
+''', ['finding-near-duplicate-units'])
+# cell 18: also adopted reading contents (moved to new cell after 21)
+adopt_cells = [code('''# Contents of the adopted reading and of the same reading with the duplicates kept
+for lab in (ADOPT, VAR):
+    R = results[lab]
+    print(lab, "| mice:", R["mice"])
+    print("   sessions:", R["sessions"])
+    print("   units per session:", [int(len(u)) for u in R["units"]])
+    ss, sc, ds, dc = R["tables"]
+    print("   same pairs per bin:", sc.sum(0).tolist(), "| different pairs per bin:", dc.sum(0).tolist())
+    print("   coupling bin edges:", np.round(R["edges"], 4).tolist())
+''', ['claim:figs4-session-selection']),
+code('''# What bears on the adopted reading. (1) Units per session in each reading of O1 b, beside the
+# code's printed 18 to 25 neurons per session in 20 sessions.
+rows = []
+for lab, R in results.items():
+    if "O1b" in lab.split() or lab in ("Da O1a O2b O3a Ga Pa", "Db O1a O2b O3a Ga Pa"):
+        n = [int(len(u)) for u in R["units"]]
+        rows.append({"reading": lab, "sessions": R["n_sessions"], "units min": min(n), "units max": max(n),
+                     "sessions above 25 units": sum(x > 25 for x in n),
+                     "Sim1 mice": len(R["mice"].get("Sim1_KJ18-Cre", [])), "Tlx mice": len(R["mice"].get("Tlx_PL56-Cre", []))})
+print(pd.DataFrame(rows).to_string(index=False))
+# (2) Which mice can enter at all, whatever the reading: candidate sessions by line, Cre-only or cross,
+# and photostimulation record.
+pool = pd.DataFrame([{"subject": s["subject"], "line": s["line"], "cross": s["cross"], "ps_record": s["has_photostim_record"]}
+                     for s in summaries if s["line"]])
+print("\\nCandidate mice by line, cross and photostimulation record:")
+print(pool.drop_duplicates().groupby(["line", "cross", "ps_record"])["subject"].apply(lambda x: sorted(x)).to_string())
+sim = pool[pool["line"] == "Sim1_KJ18-Cre"]
+print("Sim1_KJ18-Cre mice in the candidate pool:", sim["subject"].nunique(),
+      "| with a photostimulation record:", sim.loc[sim["ps_record"], "subject"].nunique(),
+      "| so at least", 8 - sim.loc[sim["ps_record"], "subject"].nunique(),
+      "of the paper's 8 must be mice without a record")
+''', ['claim:figs4-session-selection'])]
+# checks cell after cell 23 (run_test defined)
+check_cells = [md('''### Checks of the adopted reading
+
+Three checks, each run with the seed of `figs4-lowest-couplers-correlated` and shown for all seven
+bins: the round-1 version of the adopted reading, which left out only the exact duplicates and kept
+the two near-duplicate pairs of 219030_20130829; the adopted reading with the photostimulation
+trials of the recorded sessions kept, which shows how much photostimulation trials, as recorded in
+this dataset, move the result (the sessions without a record are used as having none, P a); and the
+adopted reading with the whole-recording rate (O2 a).'''),
+code('''base1 = zlib.crc32(b"gable-2026/figs4-lowest-couplers-correlated")
+def show7(name, R):
+    df = ac.bootstrap_test(*R["tables"], np.random.default_rng(base1))
+    print(name, "|", R["n_sessions"], "sessions,", R["n_units"], "units,", R["same_pairs"], "same and", R["diff_pairs"], "different pairs")
+    print("   mean diff:", df["mean_diff"].round(4).tolist())
+    print("   Holm p:   ", df["p_holm"].round(4).tolist())
+    return df
+# (1) exact duplicates out, near duplicates kept
+exact_only = [dict(s, dup_drop=s["dup_exact"]) for s in summaries]
+R_exact = ac.reading_result(exact_only, results[ADOPT]["reading"])
+show7("Adopted reading, near duplicates kept (round 1)", R_exact)
+for s, units in ac.select(exact_only, results[ADOPT]["reading"]):
+    for (i, j, ci, cj, ni, nj, sh) in s["near_dup_pairs"]:
+        k = R_exact["sessions"].index(s["key"]); u = R_exact["units"][k]; b = R_exact["bins"][k]
+        if i in u and j in u:
+            C = ac.corr_from_cov(s["cov_a"], u)
+            ii, jj = int(np.nonzero(u == i)[0][0]), int(np.nonzero(u == j)[0][0])
+            print(f"   {s['key']} units {i} and {j}: r = {C[ii, jj]:.3f}, bins {b[ii] + 1} and {b[jj] + 1}")
+        else:
+            print(f"   {s['key']} units {i} and {j}: not both selected")
+print("   sessions in the adopted reading not in this one, or the reverse:",
+      sorted(set(results[ADOPT]["sessions"]) ^ set(R_exact["sessions"])))
+# (2) photostimulation trials kept in the sessions that record them
+R_ps = ac.reading_result(summaries, results[ADOPT]["reading"], cov_key="cov_a_ps")
+show7("Adopted reading, photostimulation trials kept", R_ps)
+print("   photostimulation trials added:", sum(s["info_a_ps"]["kept"] - s["info_a"]["kept"] for s in summaries
+                                            if "info_a_ps" in s and s["key"] in R_ps["sessions"]),
+      "to", sum(s["info_a"]["kept"] for s in summaries if s["key"] in R_ps["sessions"]))
+# (3) whole-recording rate
+show7("Adopted reading with O2 a (Da O1b O2a O3a Ga Pa)", results["Da O1b O2a O3a Ga Pa"]);
+''', ['claim:figs4-lowest-couplers-correlated'])]
+new = []
+for i, c in enumerate(C):
+    new.append(c)
+    if i == 15: new.append(near_cell)
+    if i == 21: new += adopt_cells
+    if i == 23: new += check_cells
+nb['cells'] = new
+json.dump(nb, open(p, 'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
+PYEOF
+python $TMPDIR/edit_nb.py && python -c "
 import json;nb=json.load(open('reproduce_gable_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-  if c['cell_type']!='code': continue
-  print('=== cell',i)
-  for o in c.get('outputs',[]):
-    if 'text' in o: print(''.join(o['text']))
-    elif 'data' in o and 'text/plain' in o['data']: print(''.join(o['data']['text/plain'])[:300])
-" > $TMPDIR/out.txt; wc -l $TMPDIR/out.txt; cat .clean-run.json result.json
+for i,c in enumerate(nb['cells']): print(i,c['cell_type'],c['metadata'].get('tags'),''.join(c['source'])[:60].replace('\n',' '))"
 ```
 
 ```
-436 /tmp/claude-1001/out.txt
-{
- "entry": "gable-2026",
- "hash": "23361254888cd6dea91cc377a17334d9b80d892aff385eaa51a9b1d6f40b2d5f",
- "finished": 1795362942,
- "results": [
-  {
-   "notebook": "reproduce_gable_2026.ipynb",
-   "ok": true,
-   "seconds": 300,
-   "sha256": "142ea034afaabfcbfbe09975b6522ae0afbd2f8e733fbb438f4789a4571f9f00"
-  }
- ]
-}
-{
- "entry": "gable-2026",
- "python": "3.13",
- "results": [
-  {
-   "notebook": "reproduce_gable_2026.ipynb",
+0 markdown None # Reproducing Gable et al. (2026), Figure S4 and Table 5, fr
+1 code None import os os.environ.setdefault("OMP_NUM_THREADS", "1") impo
+2 code None # Metadata of every extracellular file (no spike times) t = 
+3 code ['sanity'] print("Subjects and sessions by genotype (strain in the subj
+4 code None # Load the candidate sessions and reduce each as it loads (a
+5 code None # Data check of the loaded sessions: trials, events, observa
+6 code None # Epoch timing, against Li et al. 2015 (sample 1.3 s, delay 
+7 markdown None ### Clock check  Spikes and trial events share a clock if th
+8 code None from sklearn.linear_model import LogisticRegression from skl
+9 code None # Recordings deposited more than once: identical trial start
+10 markdown None ### Findings in the data  Each cell below loads only what it
+11 code ['finding-duplicate-units'] # finding-duplicate-units: each phototagged unit (cell_type 
+12 code ['finding-task-label'] # finding-task-label: the trials tables call every trial "au
+13 code ['finding-photostim-unrecorded'] # finding-photostim-unrecorded: mice 210861, 210862 and 2108
+14 code ['finding-photostim-site'] # finding-photostim-site: the photostim events do not say wh
+15 code ['finding-obs-window'] # finding-obs-window: spikes are deposited only for the firs
+16 code ['finding-near-duplicate-units'] # finding-near-duplicate-units: in sub-219030 ses-20130829 t
+17 markdown None ## figs4-session-selection  > The reanalysis of the Li et al
+18 code ['claim:figs4-session-selection'] READS = ac.all_readings() results = {ac.reading_label(r): ac
+19 code ['claim:figs4-session-selection'] # Which mice and sessions each matching or near reading uses
+[... 21 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/t.py <<'EOF'
+import alm_coupling as ac, numpy as np, time
+A={a['path']:a for a in ac.list_assets()}
+t=time.time()
+S=[]
+for key in ['sub-219030_ses-20130829','sub-210862_ses-20130626']:
+    p=[k for k in A if key in k][0]
+    s=ac.summarize(ac.read_session(A[p]))
+    print(s['key'], s['noevent'], s['dup_exact'], s['dup_drop'], s['near_dup_pairs'], [k for k in s if k.startswith('cov')], s.get('info_a_ps'), s['info_a'])
+    S.append(s)
+r=dict(D='a',O1='b',O2='b',O3='a',G='a',P='a')
+R=ac.reading_result(S,r,cov_key='cov_a_ps'); print(R['n_sessions'], R['n_units'], [len(u) for u in R['units']])
+h=ac.read_header(A[p]); print(h['trial_columns'])
+print(time.time()-t)
+EOF
+PYTHONPATH=. timeout 900 ../../executed/gable-2026/.venv/bin/python $TMPDIR/t.py
+```
+
+```
+219030_20130829 {'trials': 36, 'outcome': {'hit': 19, 'non-performing': 17}, 'early_lick': {'no early': 36}, 'photostim': 0} [1] [1 6 7] [(6, 10, np.str_('Pyr'), np.str_('Pyr'), 2962, 3100, 0.9756920999324781), (7, 9, np.str_('FS'), np.str_('FS'), 5854, 8290, 0.9812094294499487)] ['cov_a', 'cov_b', 'cov_a_ps'] {'o3_trials': 353, 'photostim_dropped': 95, 'unobserved_dropped': 0, 'kept': 258, 'bins': 920} {'o3_trials': 258, 'photostim_dropped': 95, 'unobserved_dropped': 0, 'kept': 163, 'bins': 920}
+210862_20130626 {'trials': 30, 'outcome': {'non-performing': 30}, 'early_lick': {'no early': 30}, 'photostim': 0} [] [] [] ['cov_a', 'cov_b'] None {'o3_trials': 146, 'photostim_dropped': 0, 'unobserved_dropped': 0, 'kept': 146, 'bins': 920}
+1 20 [20]
+['early_lick', 'id', 'outcome', 'start_time', 'stop_time', 'task', 'task_protocol', 'trial_instruction']
+10.304210186004639
+```
+
+**Agent calls Bash**
+
+```bash
+cd  && date -u && timeout 3500 python tools/entry.py all entries/gable-2026 2>&1 | tail -20; date -u
+```
+
+```
+Sun Dec 13 05:40:26 UTC 2026
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+Installed kernelspec registry-gable-2026 in executed/gable-2026/.venv/share/jupyter/kernels/registry-gable-2026
+0 error(s)
+pass  reproduce_gable_2026.ipynb  (539 s)
+Sun Dec 13 05:49:38 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/show.py <<'EOF'
+import json,sys
+nb=json.load(open('executed/gable-2026/reproduce_gable_2026.ipynb'))
+want=[int(x) for x in sys.argv[1:]]
+for i,c in enumerate(nb['cells']):
+    if c['cell_type']!='code' or (want and i not in want): continue
+    print(f"\n===== cell {i}")
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain','')
+        print(''.join(t))
+EOF
+python $TMPDIR/show.py 3 5 9 16 18 19 22 23 24 26 28 30 31 34 37 2>&1 | cut -c1-260
+```
+
+```
+<persisted-output>
+Output too large (40.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bbx23xsnt.txt
+
+Preview (first 2KB):
+===== cell 3
+Subjects and sessions by genotype (strain in the subject description):
+                                                         mice  sessions  units
+genotype             strain                                                   
+chr2-eyfp x sim1-cre source: GENSAT; strains: ai32,kj18     1         3     57
+chr2-eyfp x tlx-cre  source: GENSAT; strains: ai32,pl56     2        11    172
+rbp4-cre             source: GENSAT; strains: kl100         3        12    121
+sim1-cre             source: GENSAT; strains: kj18          9        48    750
+tlx-cre              source: GENSAT; strains: pl56          4        25    341
+
+Unit quality labels over all files: {'good': 1441}
+Cell type labels over all files: {'Pyr': 1245, 'PT': 45, 'IT': 27, 'FS': 124}
+Task labels in the trials tables: {'audio delay': 31439}
+Experiment description(s): <StringArray>
+['Extracellular electrophysiology recordings with optogenetic perturbations performed on anterior lateral region of the mouse cortex during object location discrimination task']
+Length: 1, dtype: str
+[... 19 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 30,400p /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bbx23xsnt.txt | grep -v "^2[0-9]\{5\}_2013.*sim1-cre\|^2[0-9]\{5\}_201.*tlx-cre" | head -300
+```
+
+```
+<persisted-output>
+Output too large (30KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bp3ovtafa.txt
+
+Preview (first 2KB):
+Tlx_PL56-Cre  False     2         6
+              True      2         5
+
+
+===== cell 5
+        session             genotype  units  trials_table  event_trials  photostim  ps_record  early  CL  CR  IL  IR  NL+NR  obs_shared  spikes_outside_obs  kept_a  bins_a  kept_b  bins_b  unobs_drop_b  rate_min  rate_med  rate_max  n_above_0.5
+
+Trials in the trials tables without events (sample, delay, GO): 906 over 32 sessions
+                 trials without events  outcome non-performing  early_lick no early  photostim events in them  outcome hit
+session                                                                                                                   
+210861_20130701                     16                      16                   16                         0            0
+210862_20130626                     30                      30                   30                         0            0
+210862_20130627                     46                      46                   46                         0            0
+210863_20130626                     44                      44                   44                         0            0
+210863_20130627                     29                      29                   29                         0            0
+210863_20130628                     12                      12                   12                         0            0
 [... 6 more lines not kept]
 ```
 
@@ -328,396 +1097,94 @@ for i,c in enumerate(nb['cells']):
 
 ```json
 {
- "file_path": "/tmp/claude-1001/out.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bp3ovtafa.txt",
+ "offset": 18,
+ "limit": 120
 }
 ```
 
 ```
-1	=== cell 1
-2	loaded 99 ecephys files of dandiset 000010 version 0.220126.1905 in 155 s
-3	
-4	=== cell 3
-5	assets, published: 158  draft: 158  differing (path, asset id, size): 0
-6	
-7	Files: 99  subjects: 19
-8	
-9	Mice and sessions per genotype (subject description):
-10	                                                               mice  sessions  units
-11	group genotype             strains                                                  
-12	Sim1  chr2-eyfp x sim1-cre source: GENSAT; strains: ai32,kj18     1         3     57
-13	      sim1-cre             source: GENSAT; strains: kj18          9        48    750
-14	Tlx   chr2-eyfp x tlx-cre  source: GENSAT; strains: ai32,pl56     2        11    172
-15	      tlx-cre              source: GENSAT; strains: pl56          4        25    341
-16	NaN   rbp4-cre             source: GENSAT; strains: kl100         3        12    121
-17	
-18	Quality labels over all units: ['good']
-19	Task label of the trials: ['audio delay']
-20	Cell types: {'Pyr': 1245, 'FS': 124, 'PT': 45, 'IT': 27}
-[... 417 more lines not kept]
+18	218457_20131003                     17                      17                   17                         0            0
+19	218457_20131004                     15                      15                   15                         0            0
+20	218457_20131007                      6                       6                    6                         0            0
+21	218457_20131008                     19                      19                   19                         0            0
+22	218693_20131204                     45                      43                   45                         0            2
+23	218693_20131205                     35                      34                   35                         0            1
+24	219030_20130829                     36                      17                   36                         0           19
+25	219031_20131021                     36                      18                   36                         0           18
+26	219031_20131022                     37                      18                   37                         0           19
+27	219031_20131025                     31                       6                   31                         0           25
+28	219036_20131116                     12                       6                   12                         0            6
+29	219036_20131117                     11                       6                   11                         0            5
+30	219036_20131120                      6                       6                    6                         1            0
+31	219037_20131117                      8                       8                    8                         1            0
+32	219037_20131118                      6                       6                    6                         1            0
+33	219037_20131119                     13                       6                   13                        
+[... 104 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/312813a6-0ab7-40b4-aca6-9755920a1f82/tool-results/bp3ovtafa.txt",
+ "offset": 138,
+ "limit": 200
+}
+```
+
+```
+138	Db O1b O2b O3b Gb Pa          6         1        14    283                          0         464        4564    False        False    False    False     False
+139	Db O1b O2b O3b Gb Pb          4         1        10    198                          0         320        3108    False        False    False    False     False
+140	
+141	Paper: 8 Sim1_KJ18-Cre + 3 Tlx_PL56-Cre mice, 20 sessions, 753 same and 6,586 different pairs; the code's printed output has 771 same-range pairs.
+142	Readings with all four values within tolerance: []
+143	Readings with mice and sessions within tolerance but a pair count outside: []
+144	
+145	
+146	===== cell 19
+147	Da O1a O2a O3a Ga Pa | mice: {'Sim1_KJ18-Cre': ['210862', '210863', '218693', '219031', '219036', '219038'], 'Tlx_PL56-Cre': ['218457', '219248']}
+148	   sessions: ['210862_20130626', '210863_20130626', '210863_20130628', '218457_20131007', '218457_20131004', '218693_20131205', '219031_20131022', '219031_20131025', '219036_20131120', '219038_20131023', '219038_20131021', '219038_20131022', '219248_20130921',
+149	   same pairs per bin: [92, 87, 95, 91, 73, 81, 147] | different pairs per bin: [1093, 1044, 1014, 1055, 1078, 1106, 1000]
+150	   coupling bin edges: [-0.0166, -0.0029, 0.0091, 0.0202, 0.0357, 0.0638] | coupling range -0.262 to 0.257
+151	
+152	
+153	===== cell 22
+154	             reading  Sim1 mice  Tlx mice  sessions  units  no-variance units dropped  same pairs  diff pairs  mice ok  sessions ok  same ok  diff ok  all four
+155	Da O1b O2b O3a Ga Pa          6         2        14    277                          0         417        4414    False        False    False    False     False
+156	units per session: [20, 22, 24, 18, 19, 19, 19, 20, 19, 18, 18, 21, 18, 22]
+157	
+[... 144 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -i -E "early lick|early-lick|no.response|ignore|trial type|CL, CR|Secondary analysis" paper/*.txt | head -40
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import re
-t=open('paper/10.1523-jneurosci.0974-26.2026.txt').read()
-for pat in ['early lick','early-lick','no response','no-response','Secondary analysis of electrophysiology','trial types','trial-type','excluded from']:
-    for m in re.finditer(pat,t,re.I):
-        print('---',pat,':',t[max(0,m.start()-300):m.end()+400].replace('\n',' '))
-E
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; ls executed/gable-2026/.venv/bin | head; sed -n 1,80p tools/entry.py | head -80 | grep -n -i "def \|argparse\|add_parser"
+python $TMPDIR/show.py 37 39 | cut -c1-250 | grep -v "^D[ab] O1" ; python $TMPDIR/show.py 39 | grep "^D[ab] O1" | awk '{print $1,$2,$3,$4,$5,$6,$7,$8,$9, $(NF-2),$(NF-1),$NF}'
 ```
 
 ```
-Sun Nov 22 16:17:09 UTC 2026
-activate
-activate.bat
-activate.csh
-activate.fish
-activate.nu
-activate.ps1
-activate.xsh
-activate_this.py
-bids-validator-deno
-bst
-47:import argparse
-77:    def __init__(self):
-80:    def error(self, where, message: str) -> None:
-```
+===== cell 37
+seed 3114016668 | adopted reading Da O1b O2b O3a Ga Pa
+         bin  same n  diff n  same mean  diff mean  mean diff  p raw  p Holm mean diff, 5 seeds  p Holm, 5 seeds
+14.29-28.57%    59.0   620.0     0.0019    -0.0021     0.0040 0.0733  0.2932   0.0040 to 0.0040 0.2640 to 0.2960
+28.57-42.86%    51.0   641.0    -0.0015     0.0019    -0.0027 0.8817  0.8817 -0.0028 to -0.0027 0.8753 to 0.8817
+42.86-57.14%    63.0   616.0     0.0046     0.0027     0.0014 0.2743  0.5485   0.0013 to 0.0014 0.5357 to 0.5571
+outcome, adopted reading, by seed: ['reproduced', 'reproduced', 'reproduced', 'reproduced', 'reproduced']
 
-**Agent calls Bash**
+Duplicates kept, Db O1b O2b O3a Ga Pa
+         bin  same n  diff n  same mean  diff mean  mean diff  p raw  p Holm mean diff, 5 seeds  p Holm, 5 seeds
+14.29-28.57%    72.0   781.0     0.0058    -0.0021     0.0080 0.0019  0.0057   0.0080 to 0.0080 0.0039 to 0.0063
+28.57-42.86%    76.0   798.0     0.0029     0.0019     0.0009 0.3788  0.3832   0.0009 to 0.0010 0.3832 to 0.4008
+42.86-57.14%    64.0   780.0     0.0087     0.0047     0.0035 0.1916  0.3832   0.0034 to 0.0035 0.3832 to 0.4008 -> not_reproduced
 
-```bash
-cd entries/gable-2026 && time ../../executed/gable-2026/.venv/bin/python -c "
-import pickle, alm_coupling as ac, os
-a=ac.ecephys_assets(); s=ac.load_all(a)
-pickle.dump((a,s), open(os.environ['TMPDIR']+'/ses.pkl','wb'))
-"
-```
-
-```
-real	2m21.109s
-user	0m5.472s
-sys	0m0.599s
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/dev.py <<'E'
-import pickle, os, zlib, numpy as np, pandas as pd, alm_coupling as ac, time
-pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40)
-a,sessions=pickle.load(open(os.environ['TMPDIR']+'/ses.pkl','rb'))
-t0=time.time()
-R={}
-for d in [True, False]:
-  for r in [(x,y,z) for x in "ab" for y in "ab" for z in "ab"]:
-    R[("".join(r))+("" if d else "-r")]=ac.analyse(sessions,*r,dedupe=d)
-print('analyse',time.time()-t0)
-pickle.dump(R,open(os.environ['TMPDIR']+'/R.pkl','wb'))
-rows=[]
-for k,res in R.items():
-    rng=np.random.default_rng(1)
-    t=ac.same_vs_diff_test(res["same"],res["diff"],rng)
-    rows.append({"reading":k,"neurons":int(res['sessions'].n_units.sum()),"sessions":len(res['sessions']),
-      **{f"md{i+1}":round(t.mean_difference[i],4) for i in range(7)},**{f"p{i+1}":round(t.p_holm[i],4) for i in range(7)}})
-print(pd.DataFrame(rows).to_string())
-print('total',time.time()-t0)
-E
-../../executed/gable-2026/.venv/bin/python $TMPDIR/dev.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/dev.py", line 1, in <module>
-    import pickle, os, zlib, numpy as np, pandas as pd, alm_coupling as ac, time
-ModuleNotFoundError: No module named 'alm_coupling'
-```
-
-**Agent calls Bash**
-
-```bash
-PYTHONPATH=. ../../executed/gable-2026/.venv/bin/python $TMPDIR/dev.py
-```
-
-```
-analyse 57.32434916496277
-   reading  neurons  sessions     md1     md2     md3     md4     md5     md6     md7      p1      p2      p3      p4      p5      p6      p7
-0      aaa      385        16  0.0415  0.0009 -0.0004  0.0045  0.0032  0.0180  0.0596  0.0007  0.7773  0.7773  0.0964  0.2799  0.0007  0.0007
-1      aab      385        16  0.0398  0.0054  0.0019  0.0028  0.0038  0.0227  0.0594  0.0007  0.1439  0.0896  0.0968  0.0896  0.0007  0.0007
-2      aba      361        15  0.0399  0.0052  0.0003  0.0049  0.0081  0.0140  0.0502  0.0007  0.0870  0.4385  0.0152  0.0837  0.0007  0.0007
-3      abb      361        15  0.0395  0.0060  0.0028  0.0038  0.0014  0.0146  0.0493  0.0007  0.2004  0.0060  0.0261  0.2164  0.0007  0.0007
-4      baa      318        16  0.0478 -0.0010 -0.0030  0.0050  0.0082  0.0211  0.0675  0.0007  1.0000  1.0000  0.5420  0.0768  0.0007  0.0007
-5      bab      318        16  0.0437  0.0078  0.0004  0.0046  0.0119  0.0193  0.0691  0.0007  0.0399  0.3674  0.3674  0.0007  0.0007  0.0007
-6      bba      295        15  0.0546  0.0029 -0.0025  0.0035  0.0044  0.0179  0.0551  0.0007  0.5427  0.9150  0.5427  0.5427  0.0007  0.0007
-7      bbb      298        15  0.0469  0.0085 -0.0007  0.0035  0.0036  0.0174  0.0570  0.0007  0.0192  0.7680  0.3540  0.1908  0.0007  0.0007
-8    aaa-r      416        17  0.0372  0.0016 -0.0001  0.0026  0.0177  0.0314  0.1055  0.0007  0.5717  0.5717  0.5717  0.0020  0.0007  0.0007
-9    aab-r      416        17  0.0323  0.0020  0.0027  0.0023  0.0169  0.0260  0.1149  0.0007  0.1644  0.0152  0.2678  0.0426  0.0007  0.0007
-10   aba-r      419        17  0.0380  0.0005  0.0003  0.0060  0.0141  0.0244  0.1037  0.0007  0.6317  0.6317  0.0456  0.0456  0.0007  0.0007
-11   abb-r      442        18  0.0342  0.0028  0.0025  0.0049  0.0075  0.0322  0.1044  0.0007  0.0740  0.0740  0.0740  0.0740  0.0007  0.0007
-12   baa-r      348        17  0.0404  0.0045  0.0008  0.0022  0.0256  0.0353  0.1295  0.0007  0.0666  0.5945  0.5945  0.0020  0
-[... 4 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-t=open('paper/10.1523-jneurosci.0974-26.2026.txt').read()
-i=t.find('Secondary analysis of electrophysiology dataset We')
-print(t[i:i+2500])
-E
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && curl -sSL -o figs4.ipynb https://raw.githubusercontent.com/kerlin-lab/Gable_2026/688e662767ed32b6ea60a2827c3483408edf6deb/Figures/FigureS4.ipynb; ls -la figs4.ipynb; head -c 300 figs4.ipynb
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && python -c "
-import json;nb=json.load(open('figs4.ipynb'))
-for i,c in enumerate(nb['cells']):
-  print('=== cell',i,c['cell_type']);print(''.join(c['source'])[:3000])
-  for o in c.get('outputs',[]):
-    if 'text' in o: print('OUT:',''.join(o['text'])[:3000])
-    elif 'data' in o and 'text/plain' in o['data']: print('OUT:',''.join(o['data']['text/plain'])[:1500])
-"
-```
-
-```
-=== cell 0 code
-import sys
-import os
-import copy
-import importlib
-import numpy as np
-import pickle
-import time
-from tqdm import tqdm
-import warnings
-warnings.filterwarnings("ignore", category=UserWarning, module="scipy")
-import matplotlib.pyplot as plt
-plt.rcParams['font.family'] = 'sans-serif'
-plt.rcParams['font.sans-serif'] = ["Arial"]
-plt.rcParams['pdf.fonttype'] = 42
-plt.rcParams['axes.unicode_minus'] = False
-import warnings
-warnings.filterwarnings("ignore", category=UserWarning, module="scipy")
-warnings.filterwarnings("ignore", category=UserWarning, module="numpy")
-warnings.filterwarnings("ignore", message="A NumPy version",category=UserWarning, module="scipy")
-[... 153 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gable-2026; cat > $TMPDIR/dev2.py <<'E'
-import pickle, os, numpy as np, pandas as pd, alm_coupling as ac
-pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40); pd.set_option("display.max_rows", 200)
-a,sessions=pickle.load(open(os.environ['TMPDIR']+'/ses.pkl','rb'))
-R=pickle.load(open(os.environ['TMPDIR']+'/R.pkl','rb'))
-code=[20,18,20,23,19,24,21,19,25,25,22,20,19,21,18,21,19,20,18,19]
-print(sorted(code))
-for k,res in R.items():
-    if k[0]=='b': print(k, sorted(res['sessions'].n_units.tolist()))
-rows=[]
-for s in sessions:
-    g=ac.strain_group(s['strains'])
-    if g is None: continue
-    row={'subject':s['subject'],'session':s['session'],'group':g,'rows':len(s['units']),'unique':len(ac.unique_units(s))}
-    for d in [True,False]:
-        for o2 in 'ab':
-          for o3 in 'ab':
-            sel=ac.select_session(s,'b',o2,o3,d)
-            row[f"{'u' if d else 'r'}{o2}{o3}"]=sel['n_above']
-    rows.append(row)
-df=pd.DataFrame(rows)
-print(df.to_string())
-E
-PYTHONPATH=. ../../executed/gable-2026/.venv/bin/python $TMPDIR/dev2.py
-```
-
-```
-[18, 18, 18, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 21, 21, 22, 23, 24, 25, 25]
-baa [18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 20, 21, 22, 22, 22, 25]
-bab [18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 20, 21, 22, 22, 22, 25]
-bba [18, 18, 18, 18, 18, 19, 19, 19, 19, 20, 20, 21, 22, 22, 24]
-bbb [18, 18, 18, 18, 18, 19, 19, 19, 19, 20, 21, 21, 22, 22, 26]
-baa-r [18, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 22, 22, 22, 24, 25]
-bab-r [18, 19, 19, 19, 19, 19, 19, 20, 20, 20, 20, 21, 22, 22, 22, 24, 25]
-bba-r [18, 18, 18, 19, 19, 19, 19, 19, 19, 20, 20, 20, 21, 22, 22, 23, 24]
-bbb-r [18, 18, 18, 18, 19, 19, 19, 19, 19, 19, 20, 20, 20, 22, 22, 22, 23, 26]
-       subject   session group  rows  unique  uaa  uab  uba  ubb  raa  rab  rba  rbb
-0   sub-210861  20130701  Sim1    27      27   12   12   15   13   12   12   15   13
-1   sub-210861  20130702  Sim1    15      15   12   12   11   12   12   12   11   12
-2   sub-210861  20130703  Sim1    12      12    7    7    7    7    7    7    7    7
-3   sub-210862  20130626  Sim1    25      25   20   20   20   20   20   20   20   20
-4   sub-210862  20130627  Sim1    21      21   16   16   14   15   16   16   14   15
-5   sub-210862  20130628  Sim1     7       7    5    5    4    5    5    5    4    5
-6   sub-210863  20130626  Sim1    27      27   22   22   22   22   22   22   22   22
-7   sub-210863  20130627  Sim1    26      26   17   17   18   18   17   17   18   18
-8   sub-210863  20130628  Sim1    34      34   25   25   24   26   25   25   24   26
-9   sub-218453  20131014   Tlx    18      16   16   16   16   16   18   18   18   18
-[... 77 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import re
-p='entries/gable-2026/alm_coupling.py'
-t=open(p).read()
-t=t.replace('''                     "n_units": len(sel["units"]), "n_trials": int(sel["trial_mask"].sum()),''','''                     "n_units": len(sel["units"]), "units": sel["units"], "n_trials": int(sel["trial_mask"].sum()),''')
-t=t.replace('''    f = h5py.File(remfile.File(url), "r")
-    pres = f["stimulus/presentation"]
-    names = [k for k in pres if k.endswith("laser_power")]
-    out = np.zeros(len(trials))''','''    f = h5py.File(remfile.File(url), "r")
-    pres = f["stimulus/presentation"] if "stimulus/presentation" in f else {}
-    names = [k for k in pres if k.endswith("laser_power")]
-    out = np.zeros(len(trials))''')
-t=t.replace('''def observed_until(ses):''','''def duplicate_pairs(ses, units):
-    """Pairs of positions in `units` whose rows hold the identical spike train (a unit stored twice)."""
-    return [(a, b) for a, b in itertools.combinations(range(len(units)), 2)
-            if np.array_equal(ses["spikes"][units[a]], ses["spikes"][units[b]])]
+Over all 64 readings: outcomes {'reproduced': 41, 'not_reproduced': 23}
+  bin 14.29-28.57%: mean difference -0.0052 to 0.0109, Holm p 0.0007 to 1.0000
+  bin 28.57-42.86%: mean difference -0.0080 to 0.0083, Holm p 0.0007 to 1.0000
+  bin 42.86-57.14%: mean difference -0.0057 to 0.0109, Holm p 0.0007 to 1.0000
 
 
-def observed_until(ses):''')
-t=t.replace('''- Spike times are sorted on loading; a few units store them out of order.
-"""''','''- Spike times are sorted on loading; a few units store them out of order.
-- Units stored twice in a file (a repeated id with an identical spike train): `select_session`
-  and `analyse` count them once with `dedupe=True`, or keep every stored row with
-  `dedupe=False`. The claims file does not name this detail; the notebook runs both and adopts
-  every stored row as an assumption (it says why).
-"""''')
-open(p,'w').write(t)
-E
-grep -n "units\": sel\|stimulus/presentation\|def duplicate_pairs" entries/gable-2026/alm_coupling.py
-```
-
-```
-315:def duplicate_pairs(ses, units):
-383:                     "n_units": len(sel["units"]), "units": sel["units"], "n_trials": int(sel["trial_mask"].sum()),
-433:    pres = f["stimulus/presentation"] if "stimulus/presentation" in f else {}
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/gable-2026; PYTHONPATH=. ../../executed/gable-2026/.venv/bin/python - <<'E'
-import pickle, os, h5py, remfile, alm_coupling as ac
-a,sessions=pickle.load(open(os.environ['TMPDIR']+'/ses.pkl','rb'))
-url=dict(a)
-for p in url:
-    if any(x in p for x in ['218457_ses-20131004','218693_ses-20131205','210862_ses-20130626']):
-        f=h5py.File(remfile.File(url[p]),'r')
-        print(p, list(f.keys()), list(f['stimulus'].keys()) if 'stimulus' in f else None, list(f['acquisition'].keys()), list(f['acquisition/BehavioralEvents'].keys()))
-        if 'stimulus' in f: 
-            for k in f['stimulus']: print(' ',k,list(f['stimulus'][k].keys()))
-        print(' general', list(f['general'].keys()))
-E
-```
-
-```
-sub-210862/sub-210862_ses-20130626_behavior+ecephys+ogen.nwb ['acquisition', 'analysis', 'file_create_date', 'general', 'identifier', 'intervals', 'processing', 'session_description', 'session_start_time', 'specifications', 'stimulus', 'timestamps_reference_time', 'units'] ['presentation', 'templates'] ['BehavioralEvents', 'BehavioralTimeSeries'] ['delay', 'go', 'sample']
-  presentation []
-  templates []
- general ['devices', 'experiment_description', 'experimenter', 'extracellular_ephys', 'institution', 'keywords', 'optogenetics', 'related_publications', 'subject', 'virus']
-sub-218457/sub-218457_ses-20131004_behavior+ecephys.nwb ['acquisition', 'analysis', 'file_create_date', 'general', 'identifier', 'intervals', 'processing', 'session_description', 'session_start_time', 'specifications', 'stimulus', 'timestamps_reference_time', 'units'] ['presentation', 'templates'] ['BehavioralEvents', 'BehavioralTimeSeries'] ['delay', 'go', 'sample']
-  presentation []
-  templates []
- general ['devices', 'experiment_description', 'experimenter', 'extracellular_ephys', 'institution', 'keywords', 'related_publications', 'subject', 'virus']
-sub-218693/sub-218693_ses-20131205_behavior+ecephys.nwb ['acquisition', 'analysis', 'file_create_date', 'general', 'identifier', 'intervals', 'processing', 'session_description', 'session_start_time', 'specifications', 'stimulus', 'timestamps_reference_time', 'units'] ['presentation', 'templates'] ['BehavioralEvents', 'BehavioralTimeSeries'] ['delay', 'go', 'sample']
-  presentation []
-  templates []
- general ['devices', 'experiment_description', 'experimenter', 'extracellular_ephys', 'institution', 'keywords', 'related_publications', 'subject', 'virus']
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-p='entries/gable-2026/alm_coupling.py'
-t=open(p).read()
-old='''def laser_max_per_trial(url, trials):
-    """Largest laser power (the file's unit, mW) within each trial, from the stored trace."""'''
-new='''def laser_max_per_trial(url, trials):
-    """Largest laser power (the file's unit, mW) within each trial, from the stored trace, the
-    names of the laser series, and whether the file describes optogenetics (general/optogenetics)."""'''
-assert old in t; t=t.replace(old,new)
-old='''        out = np.maximum(out, [d[a:b].max() if b > a else 0.0 for a, b in zip(lo, hi)])
-    return out, names'''
-new='''        out = np.maximum(out, [d[a:b].max() if b > a else 0.0 for a, b in zip(lo, hi)])
-    return out, names, "general/optogenetics" in f'''
-assert old in t; t=t.replace(old,new)
-open(p,'w').write(t)
-E
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python - <<'E'
-import json,re
-nb=json.load(open('figs4.ipynb'))
-text = "".join("".join(o.get("text", "")) for c in nb["cells"] for o in c.get("outputs", []))
-u=[int(x) for x in re.findall(r"Calculating sess \d+ population coupling:[^\n]*?\| 0/(\d+)", text)]
-s=[int(x) for x in re.findall(r"n_same=(\d+)", text)]; d=[int(x) for x in re.findall(r"n_diff=(\d+)", text)]
-md=[float(x) for x in re.findall(r"mean diff = ([-+\d.e]+)", text)]
-print(u,len(u),sum(u)); print(s,sum(s)); print(d,sum(d)); print(md)
-E
-```
-
-```
-[] 0 0
-[90, 112, 120, 83, 90, 114, 162] 771
-[992, 964, 927, 987, 951, 929, 836] 6586
-[0.05751, 0.004247, 0.00127, -0.001759, 0.01881, 0.05542, 0.122]
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python - <<'E'
-import json,re
-nb=json.load(open('figs4.ipynb'))
-o=nb['cells'][3]['outputs'][0]; print(o.keys(), o.get('output_type'), repr(str(o)[:400]))
-E
-```
-
-```
-dict_keys(['data', 'metadata', 'output_type']) display_data "{'data': {'application/vnd.jupyter.widget-view+json': {'model_id': '0d03d8b7e69a41d7ad35dfeaba922751', 'version_major': 2, 'version_minor': 0}, 'text/plain': ['Calculating sess 0 population coupling:   0%|          | 0/20 [00:00<?, ?it/s]']}, 'metadata': {}, 'output_type': 'display_data'}"
-Shell cwd was reset to
+[... 76 more lines not kept]
 ```
 
 **Agent calls Bash**
@@ -727,803 +1194,777 @@ date -u
 ```
 
 ```
-Sun Nov 22 16:22:58 UTC 2026
+Sun Dec 13 05:50:34 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-mkdir -p $TMPDIR/cells; cd $TMPDIR/cells
-cat > c00.md <<'E'
-# Reproducing Gable et al. (2026), Figure S4 and Table 5, from DANDI:000010
+cd entries/gable-2026 && cat > $TMPDIR/edit_nb2.py <<'PYEOF'
+import json
+p='reproduce_gable_2026.ipynb'; nb=json.load(open(p))
+C=nb['cells']
+def src(i): return ''.join(C[i]['source'])
+def setsrc(i, s): C[i]['source']=s.rstrip('\n').splitlines(keepends=True)
+def rep(i,a,b):
+    s=src(i); assert s.count(a)==1,(i,a); setsrc(i,s.replace(a,b))
+def code(s, tags=None):
+    c={"cell_type":"code","execution_count":None,"metadata":{},"outputs":[],"source":s.rstrip('\n').splitlines(keepends=True)}
+    if tags: c["metadata"]["tags"]=tags
+    return c
+assert src(18).startswith('READS')
+rep(18,'''print("Readings with mice and sessions within tolerance but a pair count outside:", PART)''','''print("Readings with mice and sessions within tolerance but a pair count outside:", PART)
+for col, name in (("sessions ok", "sessions"), ("same ok", "same pairs"), ("diff ok", "different pairs")):
+    k = {"sessions ok": "sessions", "same ok": "same pairs", "diff ok": "diff pairs"}[col]
+    print(f"Readings with {name} within tolerance:", int(SEL[col].sum()),
+          (f"({SEL.loc[SEL[col], k].min()} to {SEL.loc[SEL[col], k].max()})" if SEL[col].any() else ""),
+          SEL.loc[SEL[col], "reading"].tolist())
+print("Most mice, D a:", SEL[SEL["reading"].str.startswith("Da")][["Sim1 mice", "Tlx mice"]].max().to_dict(),
+      "| D b:", SEL[SEL["reading"].str.startswith("Db")][["Sim1 mice", "Tlx mice"]].max().to_dict())''')
+# cell 20 result selection
+assert src(20).startswith('**Result: not reproduced.**')
+setsrc(20, '''**Result: not reproduced.** No reading of the 64 gives the paper's 8 Sim1_KJ18-Cre and 3
+Tlx_PL56-Cre mice, and none puts all four values, or the mice and the sessions together, within
+tolerance. Counting each unit once (D a), the most is 6 Sim1 and 2 Tlx mice in 14 or 15 sessions;
+with the duplicate units kept (D b), 7 and 3 mice in 17 or 18 sessions, which needs the Ai32
+crosses (G a) and the sessions without a photostimulation record (P a). Under the adopted reading
+(Da O1b O2b O3a Ga Pa) there are 6 + 2 mice, 14 sessions, 417 same-range and 4,414
+different-range pairs, against 753 and 6,586 in Table 5 (771 same-range in the code's output).
+Single counts fall within tolerance only in some readings (counts above): the same-range count in
+five readings with all units (O1 a, 684 to 803), the different-range count in some O1 a readings,
+and 18 sessions in two D b readings.''')
+# cell 21 adopted reading
+assert src(21).startswith('### The reading adopted')
+setsrc(21, '''### The reading adopted
 
-**Paper.** Gable J, Newman ZL, Young S, Scheib J, Bliese S, Miller N, Kerlin A (2026). Tuft dendrite
-spikes are accompanied by selective input from distinct functional networks. *J Neurosci* 46(38)
-e0974262026, [doi:10.1523/jneurosci.0974-26.2026](https://doi.org/10.1523/jneurosci.0974-26.2026).
-The claims file (`claims/gable-2026.yaml`) was written from the version of record (PMC13612898)
-with its supplement, and from the paper's code, github.com/kerlin-lab/Gable_2026 at commit 688e662.
+No reading matches (above), so the pair claims run under all 64, and where these disagree the
+outcome rests on the reading the paper best supports (protocol, author step 1.6), adopted as an
+assumption. The outputs below the next two cells bear on each choice.
 
-**Dataset.** [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), version
-0.220126.1905, "A motor cortex circuit for motor planning and movement" (Li, Chen, Guo, Gerfen and
-Svoboda 2015). The paper reuses its silicon-probe recordings of ALM for Figure S4 and Table 5 only.
-It cites the dataset without a version. 0.220126.1905 is the only published version; the draft
-holds the same 158 assets (same paths, asset ids and sizes, checked below) and differs only in
-dandiset metadata, so the published version is pinned.
-
-**What can be tested.** The four claims on the silicon-probe recordings (figs4-*). Every other claim
-rests on the paper's own two-photon imaging, which is not in this dataset nor in any public archive
-the paper or its code names. The claims file marks them `data: dataset`, and they are blocked as
-`data_missing` (a reader's answer in `questions/gable-2026.yaml` changed them from `data: elsewhere`).
-
-| Claim | Tested here |
-|---|---|
-| figs4-session-selection | yes |
-| figs4-lowest-couplers-correlated | yes |
-| figs4-high-couplers-correlated | yes |
-| figs4-middle-couplers-not-correlated | yes (run; blocked as `methods_underspecified`, see its section) |
-| 30 imaging claims (fig1 to fig5, figs1 to figs3, table1) | no, blocked (`data_missing`): the imaging data are not public |
-
-**Method.** The claims file's E1 to E8 (selection, binning, trial-specific activity, population
-coupling, pairs, bootstrap test) are implemented in `alm_coupling.py`, whose docstring says where
-each parameter comes from. The open details O1 to O3 are run under every reading:
-
-- O1 (a) all high-quality units of a selected session, (b) only those above 0.5 Hz;
-- O2 (a) rate over the time each unit was observed, (b) rate within the analysis windows;
-- O3 (a) only the four trial types CL, CR, IL, IR, (b) all trials with sample and GO times.
-
-Each combination is written as three letters, `aaa` to `bbb`. A fourth detail, which the claims
-file does not name, is how to treat units stored twice in a file (see the data check): counted once
-(`baa`) or every stored row kept (`baa-r`). All sixteen combinations are run through every claim.
-
-The paper's code at commit 688e662 is read for its printed outputs (FigureS4.ipynb: the neurons per
-session and the pair counts per bin), which are compared with each reading; it is an input of the
-attempt, fetched from GitHub at the pinned commit.
-E
-cat > c09.md <<'E'
-### Clock check
-
-The spikes and the trial events must share a clock. ALM activity predicts the instructed lick
-direction after the sample cue and most strongly after GO (Li et al. 2015), and should not predict
-it before the sample cue. The instructed side of correct trials is decoded (nearest class mean,
-five interleaved folds, balanced accuracy) from each unit's spike count in windows relative to
-sample onset, in every selected session of reading `baa-r` (adopted below); as a control each trial
-takes the next trial's label.
-E
-cat > c10.py <<'E'
-main = ("b", "a", "a")   # O1 to O3 of the reading adopted below, under "Population coupling"
-MAIN = "baa-r"           # with every stored row kept
-W = [(-0.5, 0.0), (0.0, 0.5), (0.8, 1.3), (1.8, 2.6), (2.6, 3.1), (3.1, 3.6), (3.6, 4.6)]
-wnames = ["-0.5-0 (pre-sample)", "0-0.5 (sample)", "0.8-1.3", "1.8-2.6 (delay)", "2.6-3.1 (after GO)", "3.1-3.6", "3.6-4.6"]
-rows, rows_shift = [], []
-for s in sessions:
-    if ac.strain_group(s["strains"]) is None:
-        continue
-    sel = ac.select_session(s, *main, dedupe=False)
-    if not sel["passes"]:
-        continue
-    rows.append(ac.decode_side(s, sel["units"], sel["trial_mask"], "sample", W))
-    rows_shift.append(ac.decode_side(s, sel["units"], sel["trial_mask"], "sample", W, shift_labels=True))
-clock = pd.DataFrame({"window from sample onset (s)": wnames,
-                      "median accuracy": np.median(rows, 0), "min": np.min(rows, 0), "max": np.max(rows, 0),
-                      "median, labels shifted one trial": np.median(rows_shift, 0)})
-print(f"sessions: {len(rows)}")
-print(clock.round(3).to_string(index=False))
-E
-cat > c12.py <<'E'
-# photostimulated trials: onsets in BehavioralEvents against the stored laser power trace, in every
-# session selected under reading baa (units counted once) or baa-r (every stored row)
-rows = []
-for s in sessions:
-    if ac.strain_group(s["strains"]) is None:
-        continue
-    sel = ac.select_session(s, *main, dedupe=False)
-    if not (sel["passes"] or ac.select_session(s, *main, dedupe=True)["passes"]):
-        continue
-    mx, names, ogen_meta = ac.laser_max_per_trial(url_of[s["path"]], s["trials"])
-    ph = s["trials"].photostim_start_time.notna().to_numpy()
-    rows.append({"session": s["path"].split("/")[1][:23], "ai32": "ai32" in s["strains"],
-                 "ogen_in_name": "ogen" in s["path"], "optogenetics_metadata": ogen_meta,
-                 "laser": "/".join(names) or "none",
-                 "onset_trials": int(ph.sum()), "onset_trials_with_power>1": int((mx[ph] > 1).sum()),
-                 "other_trials_with_power>1": int((mx[~ph] > 1).sum()),
-                 "included_trials_with_power>1": int((mx[sel["trial_mask"]] > 1).sum()),
-                 "max_power": float(mx.max())})
-laser = pd.DataFrame(rows)
-print(laser.to_string(index=False))
-print("\nselected sessions of Ai32 mice:", int(laser.ai32.sum()), "; of these with a laser trace or photostimulation onsets:",
-      int((laser.ai32 & ((laser.laser != "none") | (laser.onset_trials > 0))).sum()))
-E
-cat > c12b.md <<'E'
-In the sessions with a laser trace, every photostimulation onset has laser power and no included
-trial has any. The selected sessions of the Ai32 mice (KJ18 or PL56 crossed with ChR2) hold no laser
-trace, no photostimulation onsets and no optogenetics metadata, so whether their trials had light
-cannot be checked from the files; they are kept, as nothing in them marks a trial as
-photostimulated, and the selection is also shown without them.
-E
-cat > c13.md <<'E'
-## figs4-session-selection
-
-> The reanalysis of the Li et al. (2015) ALM silicon-probe recordings includes eight Sim1_KJ18-Cre
-> and three Tlx_PL56-Cre mice, 20 sessions, and yields 753 same-coupling-range and 6,586
-> different-coupling-range neuron pairs.
-
-Criterion: under one reading of O1 to O3, mice exactly 11 (8 Sim1, 3 Tlx), sessions 20 ± 2, same
-753 ± 75, different 6,586 ± 659 (summed over the 7 bins). Mice are counted by the strain of the
-subject record; the KJ18 and PL56 mice crossed with Ai32 are counted with their Cre line, and the
-count without them is shown too. Each reading is run with units stored twice counted once and with
-every stored row. Beside the result are the counts printed by the paper's FigureS4.ipynb, read from
-the notebook at commit 688e662.
-E
-cat > c14.py <<'E'
-READINGS = [(a, b, c, d) for d in (True, False) for a in "ab" for b in "ab" for c in "ab"]
-results = {"".join(r[:3]) + ("" if r[3] else "-r"): ac.analyse(sessions, *r[:3], dedupe=r[3]) for r in READINGS}
-NAMES = list(results)
-
-code_nb = requests.get("https://raw.githubusercontent.com/kerlin-lab/Gable_2026/"
-                       "688e662767ed32b6ea60a2827c3483408edf6deb/Figures/FigureS4.ipynb").json()
-code_text = "\n".join("".join(o.get("text", "")) + "".join(o.get("data", {}).get("text/plain", ""))
-                      for c in code_nb["cells"] for o in c.get("outputs", []))
-code_units = [int(x) for x in re.findall(r"Calculating sess \d+ population coupling:[^\n]*?\| 0/(\d+)", code_text)]
-code_same = [int(x) for x in re.findall(r"n_same=(\d+)", code_text)]
-code_diff = [int(x) for x in re.findall(r"n_diff=(\d+)", code_text)]
-code_md = [float(x) for x in re.findall(r"mean diff = ([-+\d.e]+)", code_text)]
-print(f"the code's printed output: {len(code_units)} sessions, {sum(code_units)} neurons, "
-      f"{min(code_units)} to {max(code_units)} per session; same-range pairs per bin {code_same} (sum {sum(code_same)}); "
-      f"different-range {code_diff} (sum {sum(code_diff)})")
-print("the code's neurons per session, sorted:", sorted(code_units))
-
-def counts(res):
-    ss = res["sessions"]
-    mice = ss.drop_duplicates("subject")
-    return {"mice": len(mice), "Sim1": int((mice.group == "Sim1").sum()), "Tlx": int((mice.group == "Tlx").sum()),
-            "mice_without_Ai32": int((~mice.ai32).sum()), "sessions": len(ss), "neurons": int(ss.n_units.sum()),
-            "units_min": int(ss.n_units.min()), "units_max": int(ss.n_units.max()),
-            "sessions_sharing_code_count": sum((Counter(ss.n_units) & Counter(code_units)).values()),
-            "same": int(sum(sum(len(v) for v in b) for b in res["same"])),
-            "different": int(sum(sum(len(v) for v in b) for b in res["diff"]))}
-
-sel_table = pd.DataFrame([{"reading": n, "units": "counted once" if "-r" not in n else "every stored row",
-                           **counts(results[n])} for n in NAMES])
-sel_table["match"] = ((sel_table.mice == 11) & (sel_table.Sim1 == 8) & (sel_table.Tlx == 3)
-                      & (abs(sel_table.sessions - 20) <= 2) & (abs(sel_table.same - 753) <= 75)
-                      & (abs(sel_table.different - 6586) <= 659))
-print("paper: 11 mice (8 Sim1, 3 Tlx), 20 sessions, 753 same and 6,586 different pairs")
-print(sel_table.to_string(index=False))
-print("\nreadings matching all four values:", sel_table[sel_table.match].reading.tolist())
-for n in ["baa", "baa-r", "bba", "bba-r"]:
-    print(f"{n} neurons per session, sorted:", sorted(results[n]["sessions"].n_units))
-E
-cat > c15.py <<'E'
-print(f"reading {MAIN}; sessions kept:")
-print(results[MAIN]["sessions"][["subject", "session", "group", "ai32", "n_units", "n_trials"]].to_string(index=False))
-per_mouse = pd.concat([results[n]["sessions"].assign(reading=n) for n in NAMES])
-print("\nsessions per mouse under each reading:")
-print(pd.crosstab(per_mouse.subject + " " + per_mouse.group, per_mouse.reading)[NAMES].to_string())
-print("\nKJ18 and PL56 mice in the dataset with no selected session under any reading:",
-      sorted(set(info[info.group.notna()].subject) - set(per_mouse.subject)))
-
-# candidate sessions per mouse: which filter removes a mouse
-rows = []
-for s in sessions:
-    g = ac.strain_group(s["strains"])
-    if g is None:
-        continue
-    row = {"subject": s["subject"], "group": g, "ai32": "ai32" in s["strains"],
-           ">=18 stored rows": len(s["units"]) >= 18, ">=18 units once": len(ac.unique_units(s)) >= 18}
-    for d, dn in [(True, "once"), (False, "rows")]:
-        for o2 in "ab":
-            row[f">=18 above 0.5 Hz, O2 {o2}, {dn}"] = ac.select_session(s, "b", o2, "a", dedupe=d)["passes"]
-    rows.append(row)
-cand = pd.DataFrame(rows).groupby(["subject", "group", "ai32"]).sum().reset_index()
-print("\nsessions per KJ18 and PL56 mouse passing each filter (O3 a; O3 b gives the same sessions):")
-print(cand.to_string(index=False))
-print("mice with at least one session:", cand.drop(columns=["subject", "group", "ai32"]).gt(0).sum().to_dict())
-print("by group:", {c: cand[cand[c] > 0].group.value_counts().to_dict() for c in cand.columns[3:]})
-
-types = pd.DataFrame([{"session": f"{r.subject} {r.session}", **r.types} for r in results["bab-r"]["sessions"].itertuples()]).fillna(0)
-print("\ntrials per type in each selected session, reading bab-r (under O3 a only CL, CR, IL, IR are kept):")
-print(types.set_index("session").astype(int).to_string())
-E
-cat > c16.md <<'E'
-**Result: not reproduced.** No reading selects the paper's 11 mice. With units counted once every
-reading gives 9 mice (7 Sim1, 2 Tlx) and 15 or 16 sessions; with every stored row, 10 mice (7 Sim1,
-3 Tlx) and 17 or 18 sessions, against 8 Sim1 and 3 Tlx mice and 20 sessions. The third Tlx mouse
-(sub-218453) enters only with every stored row: its session of 18 stored rows holds 16 distinct
-units. No reading reaches an eighth Sim1 mouse: of the ten KJ18 mice, the three left out
-(sub-210861, sub-219033, sub-219037) have sessions of 18 or more units but none with 18 above
-0.5 Hz under either rate. Under reading `baa-r`, adopted below, there are 17 sessions of 18 to 25
-neurons (348 neurons, against the code's 20 sessions and 411), 575 same-range and 5,686
-different-range pairs (paper 753 and 6,586; the code printed 771 and 6,586); over all sixteen
-readings the counts run from 452 to 893 and from 4,650 to 8,860.
-E
-cat > c17.md <<'E'
-## Population coupling and same against different coupling range
-
-The three remaining claims share one computation (E4 to E8) and differ in the bins they judge. No
-reading matched the selection claim, so, as the claims file directs, every reading is run and shown.
-A claim's outcome is the one all sixteen readings give. Where they differ, the outcome is taken
-under an assumed reading only for a detail with a basis in the paper, its code or the data:
-
-- Units stored twice: every stored row is kept (`-r`). The files give each such unit as two rows of
-  the units table, so a pipeline that reads the table as stored keeps both, and the selection
-  supports it: only with every row does the third Tlx mouse enter (the paper has three), and the
-  sessions (17 against 16) and neurons (348 against 318) come closer to the code's 20 and 411.
-  The duplicated rows are not distinct neurons; how they enter the result is shown below.
-- O1 (b), only the units above 0.5 Hz: the code's printed output gives 18 to 25 neurons per
-  session, which the O1 (b) readings give and the O1 (a) readings do not (up to 34).
-- O2 and O3 have no such basis. "Session-wide firing rate" (Methods, Secondary analysis) can be the
-  rate over the recording, (a), but the same paragraph says the coupling was "estimated
-  session-wide from activity recorded between the tactile stimulus onset and 2 s after the GO
-  signal", which reads as (b). TSA is defined on CL, CR, IR and IL (Methods, Activity extraction),
-  which supports O3 (a), but the claims file allows (b), and the code's output cannot tell them
-  apart. Where an outcome depends on O2 or O3, the claim is blocked as `methods_underspecified`.
-
-Each claim takes its own bootstrap generator, seeded from the claim, and is repeated under the four
-further seeds (claim seed plus 1000 to 4000). The distribution of population coupling and the seven
-bin edges are printed first.
-E
-cat > c18.py <<'E'
-for n in NAMES:
-    c = np.concatenate(results[n]["coupling"])
-    print(f"{n:6s} neurons {len(c)}, coupling median {np.median(c):.3f}, range {c.min():.3f} to {c.max():.3f}, "
-          f"edges {np.round(results[n]['edges'], 3).tolist()}")
-c = np.concatenate(results[MAIN]["coupling"])
-fig, ax = plt.subplots(figsize=(5, 3))
-ax.hist(c, bins=40, color="0.3")
-for e in results[MAIN]["edges"]:
-    ax.axvline(e, color="C1", lw=0.8)
-ax.set_xlabel(f"population coupling (r), reading {MAIN}")
-ax.set_ylabel("neurons")
-plt.tight_layout()
-plt.show()
-print("all values are inside the axes; range", round(c.min(), 3), "to", round(c.max(), 3))
-E
-cat > c18b.md <<'E'
-### Where the units stored twice fall
-
-For each selected session of reading `baa-r` that holds a unit stored twice: the two rows' coupling
-and bin, the correlation of their trial-specific activity, and the coupling and bin of the same unit
-under `baa` (units counted once), where that session is selected too.
-E
-cat > c18c.py <<'E'
-by_path = {s["path"]: s for s in sessions}
-once = results["baa"]
-once_pos = {p: i for i, p in enumerate(once["sessions"].path)}
-rows = []
-for i, ss in enumerate(results[MAIN]["sessions"].itertuples()):
-    ses = by_path[ss.path]
-    pairs = ac.duplicate_pairs(ses, ss.units)
-    if not pairs:
-        continue
-    x = ac.session_tsa(ses, ac.select_session(ses, *main, dedupe=False)).reshape(len(ss.units), -1)
-    lab, cpl = results[MAIN]["labels"][i], results[MAIN]["coupling"][i]
-    for a, b in pairs:
-        row = {"session": f"{ss.subject} {ss.session}", "unit_id": int(ses["units"].id[ss.units[a]]),
-               "coupling_rows": round(cpl[a], 3), "bin_rows": int(lab[a]) + 1, "twin_bin_rows": int(lab[b]) + 1,
-               "r_twins": round(float(np.corrcoef(x[a], x[b])[0, 1]), 6)}
-        if ss.path in once_pos:
-            j = once_pos[ss.path]
-            k = int(np.where(once["sessions"].units.iloc[j] == ss.units[a])[0][0])
-            row.update({"coupling_once": round(once["coupling"][j][k], 3), "bin_once": int(once["labels"][j][k]) + 1})
-        rows.append(row)
-dups = pd.DataFrame(rows)
-print(dups.to_string(index=False))
-same_n = [sum(len(v) for v in results[MAIN]["same"][k]) for k in range(7)]
-dup_bins = dups.bin_rows.value_counts().reindex(range(1, 8), fill_value=0)
-print("\nduplicate pairs (r = 1) among the same-range pairs of each bin, reading", MAIN)
-print(pd.DataFrame({"bin": BIN_NAMES, "duplicate_pairs": dup_bins.to_numpy(), "same_range_pairs": same_n}).to_string(index=False))
-E
-cat > c19.py <<'E'
-BIN_NAMES = ["0.00-14.29", "14.29-28.57", "28.57-42.86", "42.86-57.14", "57.14-71.43", "71.43-85.71", "85.71-100.00"]
-PAPER_MD = [0.06, 0.004, 0.001, -0.002, 0.02, 0.06, 0.1]
-PAPER_P = [7e-4, 0.12, 0.61, 0.76, 7e-4, 7e-4, 7e-4]
-
-def run_claim(claim_id):
-    seed = zlib.crc32(f"{PAPER}/{claim_id}".encode())
-    out = {}
-    for n in NAMES:
-        for extra in [0, 1000, 2000, 3000, 4000]:
-            rng = np.random.default_rng(seed + extra)
-            out[(n, extra)] = ac.same_vs_diff_test(results[n]["same"], results[n]["diff"], rng)
-    return seed, out
-
-def table(out, extra=0):
-    rows = []
-    for n in NAMES:
-        t = out[(n, extra)]
-        for k in range(7):
-            rows.append({"reading": n, "bin": BIN_NAMES[k], "n_same": t.n_same[k], "n_diff": t.n_diff[k],
-                         "same": t.same_mean[k], "different": t.diff_mean[k],
-                         "mean_difference": t.mean_difference[k], "p_holm": t.p_holm[k]})
-    return pd.DataFrame(rows)
-
-def seed_range(out, bins):
-    rows = []
-    for n in NAMES:
-        for k in bins:
-            md_ = [out[(n, e)].mean_difference[k] for e in [0, 1000, 2000, 3000, 4000]]
-            p_ = [out[(n, e)].p_holm[k] for e in [0, 1000, 2000, 3000, 4000]]
-            rows.append({"reading": n, "bin": BIN_NAMES[k], "md_min": min(md_), "md_max": max(md_),
-                         "p_holm_min": min(p_), "p_holm_max": max(p_)})
-    return pd.DataFrame(rows)
-E
-echo ok
+- D a, each unit once: the protocol counts a recording deposited more than once only once
+  (author step 1.2), and a unit paired with its own copy is not a pair of neurons. This includes
+  the two near-duplicate pairs of 219030_20130829 (about 98% of spikes shared within 0.5 ms; cell
+  `finding-near-duplicate-units`), whose copy with fewer spikes is left out; that session then
+  falls below 18 units. The variant with the duplicates kept (D b) is shown beside it. D b comes
+  closer to the paper's mice (7 + 3 against at most 6 + 2), so the paper may well have kept the
+  duplicates; the adopted reading does not follow it there, and the outcomes under D b are given
+  with each claim.
+- O1 b, only the units above 0.5 Hz: the paper's code prints 20 sessions of 18 to 25 neurons each
+  (claims file, opening comment); every O1 b reading gives 18 to 25 units per session, while O1 a
+  gives up to 34.
+- O2 b, the rate in the analysed windows. The paper uses "session-wide" for measures taken over
+  all trials of a session within the analysed window: for the neurons ("The population coupling of
+  each neuron was estimated session-wide from activity recorded between the tactile stimulus onset
+  and 2 s after the GO signal", SA) and for the synapses, whose imaging covers only a 2.5 s window
+  per trial ("session-wide Θ(dF/dt) TSA timecourses", Methods, Pairwise correlation). O2 a, the
+  rate over the whole deposited recording (itself only the first 5.5 s of each trial), is also a
+  plausible reading of "session-wide firing rate"; the units-per-session counts do not tell them
+  apart (18 to 25 under O2 a, 18 to 24 under O2 b).
+- O3 a, CL, CR, IL and IR trials without early licks: TSA is defined for those four types
+  (Methods, Activity extraction), and the claims file's O3 names early-lick and no-response trials
+  as those outside them. Under O3 b most early-lick trials are dropped anyway, because their
+  GO + 2 s falls past the observation interval (cells 5 and 15).
+- G a, Ai32 crosses counted: they carry the Cre lines the paper names, and the candidate pool holds
+  only two Cre-only Tlx_PL56-Cre mice, so the paper's three cannot be reached without a cross.
+- P a, sessions without a photostimulation record used, as having no photostimulation trials. Of
+  the 9 Sim1_KJ18-Cre mice in the candidate pool only 5 have a record, so at least 3 of the paper's
+  8 are mice without one: the paper used such sessions. The trials tables have no photostimulation
+  column (cell 3), so those sessions offer no other way to find such trials. In the recorded
+  sessions, keeping the photostimulation trials leaves bin 1 almost unchanged but makes two middle
+  bins significant (checks below), so this choice bears on `figs4-middle-couplers-not-correlated`.''')
+# find the result markdowns by prefix
+idx = {src(i)[:40]: i for i in range(len(C))}
+def find(prefix):
+    m=[i for i in range(len(C)) if src(i).startswith(prefix)]; assert len(m)==1, prefix; return m[0]
+i=find('**Result: reproduced, resting on the adopted reading.** Under Da O1b O2b O3a Ga Pa, the\nlowest')
+setsrc(i, '''**Result: reproduced, resting on the adopted reading.** Under Da O1b O2b O3a Ga Pa, the
+lowest-bin pairs correlate at 0.0346 within the bin and -0.0186 with other bins, a mean difference
+of 0.0566 (tolerance 0.054 to 0.066) with Holm-corrected p = 0.0007, under all five seeds (0.0565
+to 0.0566). Two other defensible choices put it below tolerance, so the size depends on the
+reading: with the duplicates kept (D b) 0.0507, and with the whole-recording rate (O2 a) 0.0496,
+both partially reproduced; keeping the photostimulation trials of the recorded sessions gives
+0.0549. With the round 1 version of the adopted reading, which kept the near duplicates, it was
+0.0547. Over the 64 readings the difference is 0.0041 to 0.0663; 8 give reproduced, 46 partially
+reproduced and 10 not reproduced, all 10 with the sessions without a photostimulation record left
+out (P b). In every P a reading bin 1 is positive with Holm p = 0.0007 (0.034 to 0.066).''')
+i=find('**Result: not reproduced, resting on the adopted reading.**')
+setsrc(i, '''**Result: not reproduced, resting on the adopted reading.** Under Da O1b O2b O3a Ga Pa the
+excess is significant in bins 71.43 to 85.71% (0.0187, Holm p 0.0007) and 85.71 to 100% (0.0483,
+p 0.0007) but not in bin 57.14 to 71.43% (0.0051, p 0.28), and none of the three is within
+tolerance (the top bin falls just below 0.05); all five seeds agree. With the duplicates kept, all
+three bins are significant (0.0227, 0.0224, 0.1297) and bin 71.43 to 85.71% is below tolerance:
+partially reproduced. There 11 of the top bin's same-range pairs are a unit and its own duplicate
+(r = 1), and the top-bin difference is 0.1297 against 0.0483 without the duplicates. No reading
+gives reproduced (40 not reproduced, 24 partially): bin 71.43 to 85.71% is 0.0097 to 0.0479 in
+every reading, below the paper's 0.06.''')
+i=find('**Result: reproduced, resting on the adopted reading.** Under Da O1b O2b O3a Ga Pa, bins')
+setsrc(i, '''**Result: reproduced, resting on the adopted reading.** Under Da O1b O2b O3a Ga Pa, bins 14.29 to
+28.57%, 28.57 to 42.86% and 42.86 to 57.14% give mean differences 0.0040, -0.0027 and 0.0014 with
+Holm-corrected p 0.29, 0.88 and 0.55 (0.26 or more under all five seeds). The outcome depends on
+the reading: with the duplicates kept, bin 14.29 to 28.57% is significant (0.0080, p 0.0057), and
+with the photostimulation trials of the recorded sessions kept, bins 14.29 to 28.57% and 42.86 to
+57.14% are (p 0.016 each); either would make it not reproduced. Over the 64 readings, 41 give
+reproduced and 23 not reproduced (15 and 17 of the 32 P a readings).''')
+# summary
+i=find('## Summary')
+s=src(i)
+s=s.replace('''None reproduces the paper's mice
+and session counts, so the paper's set of sessions could not be rebuilt and the comparison is on
+a different set (15 sessions in the adopted reading, against 20). Sessions of mice 210861 to
+210863 have no photostimulation record and are used as if they had no photostimulation trials.
+Each unit deposited twice is counted once in the adopted reading; the paper may have kept both.''','''None reproduces the paper's mice
+and session counts, so the paper's set of sessions could not be rebuilt and the comparison is on
+a different set (14 sessions in the adopted reading, against 20). Sessions of mice 210861 to
+210863 have no photostimulation record and are used as if they had no photostimulation trials; at
+least three of the paper's eight Sim1_KJ18-Cre mice must be mice without a record. Each unit
+deposited twice is counted once in the adopted reading; the paper may have kept both, which comes
+closer to its mice and gives partially reproduced for the lowest and highest bins and not
+reproduced for the middle bins.''')
+s=s.replace('''deposited only for the first 5.5 s of each trial, so the response epoch of long (early-lick)
+trials is missing.''','''deposited only for the first 5.5 s of each trial, so the response epoch of long (early-lick)
+trials is missing. In session 219030_20130829 two further pairs of units share about 98% of their
+spikes. Of the 906 trials of the candidate sessions that have no sample, delay or GO events, 347
+are marked hit.''')
+assert '14 sessions in the adopted' in s and '98%' in s
+setsrc(i, s)
+# finding cell for hits without events, after the near-dup finding cell
+j=[k for k in range(len(C)) if (C[k]['metadata'].get('tags') or [None])[0]=='finding-near-duplicate-units'][0]
+C.insert(j+1, code('''# finding-trials-without-events: trials marked "hit" in the trials table have no sample, delay or
+# GO event, so they cannot be aligned to the task.
+f = ac.open_path("sub-219030/sub-219030_ses-20130829_behavior+ecephys+ogen.nwb")
+st = f["intervals/trials/start_time"][:]; sp = f["intervals/trials/stop_time"][:]
+oc = np.array([x.decode() for x in f["intervals/trials/outcome"][:]])
+sample = f["acquisition/BehavioralEvents/sample/timestamps"][:]
+has = np.zeros(len(st), bool); has[np.searchsorted(st, sample, side="right") - 1] = True
+print("trials:", len(st), "| with a sample event:", int(has.sum()), "| without:", int((~has).sum()))
+print("outcomes of the trials without events:", pd.Series(oc[~has]).value_counts().to_dict())
+print("over the", len(summaries), "candidate sessions:", int(NE["trials without events"].sum()), "trials without events,",
+      int(NE.get("outcome hit", pd.Series(0)).sum()), "marked hit")''', ['finding-trials-without-events']))
+json.dump(nb, open(p, 'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
+PYEOF
+python $TMPDIR/edit_nb2.py && echo ok
 ```
 
 ```
 ok
-Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/cells
-cat > c21.py <<'E'
-seed_low, out_low = run_claim("figs4-lowest-couplers-correlated")
-t = table(out_low)
-low = t[t.bin == BIN_NAMES[0]].copy()
-low["outcome"] = np.where(low.p_holm >= 0.05, "not reproduced",
-                          np.where((low.mean_difference > 0) & (abs(low.mean_difference - 0.06) <= 0.006), "reproduced",
-                                   np.where(low.mean_difference > 0, "partially reproduced", "not reproduced")))
-print(f"claim seed {seed_low}; paper: mean difference 0.06, Holm p 7.0e-4; the code printed 0.0575")
-print(low.round(4).to_string(index=False))
-print("\nover the five seeds:")
-print(seed_range(out_low, [0]).round(4).to_string(index=False))
-for n in [MAIN, "baa"]:
-    print(f"\nall seven bins, reading {n}, claim seed (code_md: the mean difference printed by the paper's code):")
-    print(out_low[(n, 0)].assign(bin=BIN_NAMES, paper_md=PAPER_MD, code_md=code_md, paper_p=PAPER_P,
-                                 code_n_same=code_same).round(4).to_string(index=False))
-E
-cat > c22.py <<'E'
-bm = ac.by_mouse_differences(results[MAIN])
-print(f"reading {MAIN}: per mouse, mean same minus mean different correlation per bin (no test; n_same is the same-range pair count)")
-print(bm.round(3).to_string(index=False))
-print("\nmice with a positive bin 1 difference:", int((bm.bin1 > 0).sum()), "of", int(bm.bin1.notna().sum()))
-fig, ax = plt.subplots(figsize=(6, 3))
-tt = out_low[(MAIN, 0)]
-ax.plot(range(1, 8), tt.same_mean, "ko", label="same range")
-ax.plot(range(1, 8), tt.diff_mean, "^", color="0.5", label="different range")
-ax.set_xticks(range(1, 8))
-ax.set_xlabel("coupling bin (1 = lowest)")
-ax.set_ylabel("mean pair correlation")
-ax.legend()
-plt.tight_layout()
-plt.show()
-print("plotted values range", round(float(min(tt.same_mean.min(), tt.diff_mean.min())), 4), "to",
-      round(float(max(tt.same_mean.max(), tt.diff_mean.max())), 4), "; all inside the axes")
-E
-cat > c25.py <<'E'
-seed_high, out_high = run_claim("figs4-high-couplers-correlated")
-t = table(out_high)
-lo_hi = {4: (0.015, 0.025), 5: (0.054, 0.066), 6: (0.05, 0.15)}
-rows = []
-for n in NAMES:
-    tt = out_high[(n, 0)]
-    sig = [(tt.mean_difference[k] > 0) and (tt.p_holm[k] < 0.05) for k in (4, 5, 6)]
-    tol = [lo_hi[k][0] <= tt.mean_difference[k] <= lo_hi[k][1] for k in (4, 5, 6)]
-    if all(sig) and all(tol):
-        o = "reproduced"
-    elif all(sig) or sum(s and w for s, w in zip(sig, tol)) >= 2:
-        o = "partially reproduced"
-    else:
-        o = "not reproduced"
-    rows.append({"reading": n, **{f"md_{BIN_NAMES[k]}": tt.mean_difference[k] for k in (4, 5, 6)},
-                 **{f"p_{BIN_NAMES[k]}": tt.p_holm[k] for k in (4, 5, 6)},
-                 "significant": sum(sig), "within_tolerance": sum(tol), "outcome": o})
-high = pd.DataFrame(rows)
-print(f"claim seed {seed_high}; paper: 0.02, 0.06, 0.1, each Holm p 7.0e-4; the code printed {code_md[4:]}")
-print(high.round(4).to_string(index=False))
-print("\noutcomes by unit treatment:", high.groupby(high.reading.str.endswith("-r").map({True: "every stored row", False: "counted once"})).outcome.value_counts().to_dict())
-print("\nover the five seeds:")
-print(seed_range(out_high, [4, 5, 6]).round(4).to_string(index=False))
-print(f"\npair counts, readings baa and {MAIN}:")
-print(t[t.reading.isin(["baa", MAIN])][["reading", "bin", "n_same", "n_diff"]].to_string(index=False))
-E
-cat > c26.py <<'E'
-print(f"reading {MAIN}, per mouse, bins 5 to 7 (no test):")
-print(bm[["subject", "sessions", "bin5", "bin6", "bin7", "n_same5", "n_same6", "n_same7"]].round(3).to_string(index=False))
-for k in (5, 6, 7):
-    print(f"bin {k}: mice with a positive difference {int((bm[f'bin{k}'] > 0).sum())} of {int(bm[f'bin{k}'].notna().sum())}")
-E
-cat > c29.py <<'E'
-seed_mid, out_mid = run_claim("figs4-middle-couplers-not-correlated")
-rows = []
-for n in NAMES:
-    tt = out_mid[(n, 0)]
-    rows.append({"reading": n, **{f"md_{BIN_NAMES[k]}": tt.mean_difference[k] for k in (1, 2, 3)},
-                 **{f"p_{BIN_NAMES[k]}": tt.p_holm[k] for k in (1, 2, 3)},
-                 "outcome": "reproduced" if all(tt.p_holm[k] >= 0.05 for k in (1, 2, 3)) else "not reproduced"})
-mid = pd.DataFrame(rows)
-print(f"claim seed {seed_mid}; paper: 0.004 (p 0.12), 0.001 (p 0.61), -0.002 (p 0.76); the code printed {code_md[1:4]}")
-print(mid.round(4).to_string(index=False))
-print("\noutcome by reading:", mid.set_index("reading").outcome.to_dict())
-print("\nover the five seeds:")
-print(seed_range(out_mid, [1, 2, 3]).round(4).to_string(index=False))
-print(f"\nreading {MAIN}, per mouse (no test):")
-print(bm[["subject", "bin2", "bin3", "bin4"]].round(3).to_string(index=False))
-E
-echo ok
+cat README.md
 ```
 
 ```
-ok
-Shell cwd was reset to
-```
+# Gable et al. (2026), Figure S4, from DANDI:000010
 
-**Agent calls Bash**
-
-```bash
-cd entries/gable-2026; python -c "
-import json;nb=json.load(open('reproduce_gable_2026.ipynb'))
-open('$TMPDIR/cells/c03.py','w').write(''.join(nb['cells'][3]['source']))
-"
-cat > $TMPDIR/devnb.py <<'E'
-import resource, time, warnings, zlib, re, os, pickle
-from collections import Counter
-import matplotlib; matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np, pandas as pd, requests
-import alm_coupling as ac
-pd.set_option("display.width", 250); pd.set_option("display.max_columns", 40); pd.set_option("display.max_rows", 300)
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-PAPER = "gable-2026"; started = time.time()
-assets, sessions = pickle.load(open(os.environ['TMPDIR']+'/ses.pkl','rb'))
-url_of = dict(assets)
-E
-for c in c03 c10 c12 c14 c15 c19 c18 c18c c21 c22 c25 c26 c29; do echo "print('=== $c')" >> $TMPDIR/devnb.py; cat $TMPDIR/cells/$c.py >> $TMPDIR/devnb.py; echo >> $TMPDIR/devnb.py; done
-sed -i 's/print("\\n", info.drop/0 and print("\\n", info.drop/' $TMPDIR/devnb.py
-time PYTHONPATH=. ../../executed/gable-2026/.venv/bin/python $TMPDIR/devnb.py > $TMPDIR/devout.txt 2>&1; tail -5 $TMPDIR/devout.txt
-```
-
-```
-real	2m1.628s
-user	1m25.102s
-sys	0m4.518s
-sub-219030    NaN    NaN    NaN
-sub-219031  0.005  0.016 -0.001
-sub-219036  0.004  0.003  0.011
-sub-219038 -0.001  0.002 -0.006
-sub-219248  0.011 -0.015 -0.007
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/=== c10/,$p' $TMPDIR/devout.txt | grep -v "^sub-2.*20[0-9]\{6\}.*audio" | head -400
-```
-
-```
-<persisted-output>
-Output too large (37.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/7854cd84-b68c-44b9-920b-a008592a38fc/tool-results/bovfmiyrs.txt
-
-Preview (first 2KB):
-=== c10
-sessions: 17
-window from sample onset (s)  median accuracy   min   max  median, labels shifted one trial
-         -0.5-0 (pre-sample)            0.515 0.444 0.600                             0.504
-              0-0.5 (sample)            0.625 0.537 0.750                             0.516
-                     0.8-1.3            0.682 0.550 0.939                             0.492
-             1.8-2.6 (delay)            0.796 0.616 0.970                             0.501
-          2.6-3.1 (after GO)            0.887 0.659 0.991                             0.517
-                     3.1-3.6            0.865 0.709 0.989                             0.526
-                     3.6-4.6            0.872 0.672 1.000                             0.532
-=== c12
-                session  ai32  ogen_in_name  optogenetics_metadata                     laser  onset_trials  onset_trials_with_power>1  other_trials_with_power>1  included_trials_with_power>1  max_power
-sub-210862_ses-20130626 False          True                   True                      none             0                          0                          0                             0        0.0
-sub-210863_ses-20130626 False          True                   True                      none             0                          0                          0                             0        0.0
-sub-210863_ses-20130628 False          True                   True                      none             0                          0                          0                             0        0.0
-sub-218453_ses-20131014  True         False                  False                      none             0                          0                          0                             0        0.0
-[... 3 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/7854cd84-b68c-44b9-920b-a008592a38fc/tool-results/bovfmiyrs.txt"
-}
-```
-
-```
-1	=== c10
-2	sessions: 17
-3	window from sample onset (s)  median accuracy   min   max  median, labels shifted one trial
-4	         -0.5-0 (pre-sample)            0.515 0.444 0.600                             0.504
-5	              0-0.5 (sample)            0.625 0.537 0.750                             0.516
-6	                     0.8-1.3            0.682 0.550 0.939                             0.492
-7	             1.8-2.6 (delay)            0.796 0.616 0.970                             0.501
-8	          2.6-3.1 (after GO)            0.887 0.659 0.991                             0.517
-9	                     3.1-3.6            0.865 0.709 0.989                             0.526
-10	                     3.6-4.6            0.872 0.672 1.000                             0.532
-11	=== c12
-12	                session  ai32  ogen_in_name  optogenetics_metadata                     laser  onset_trials  onset_trials_with_power>1  other_trials_with_power>1  included_trials_with_power>1  max_power
-13	sub-210862_ses-20130626 False          True                   True                      none             0                          0                          0                             0        0.0
-14	sub-210863_ses-20130626 False          True                   True                      none             0                          0                          0                             0        0.0
-15	sub-210863_ses-20130628 False          True                   True                      none             0                          0                          0                             0        0.0
-16	sub-218453_ses-20131014  True         False                  False                      none             0                          0                          0                             0        0.0
-17	sub-218457_ses-20131004  True         False                  False                      none             0                          0                          0                       
-[... 384 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n '/=== c29/,$p' $TMPDIR/devout.txt | sed -n '40,80p'
-```
-
-```
-bab 14.29-28.57  0.0078  0.0078      0.0354      0.0429
-    bab 28.57-42.86  0.0004  0.0004      0.3512      0.3686
-    bab 42.86-57.14  0.0047  0.0047      0.3512      0.3686
-    bba 14.29-28.57  0.0029  0.0029      0.5135      0.5447
-    bba 28.57-42.86 -0.0025 -0.0025      0.9163      0.9227
-    bba 42.86-57.14  0.0035  0.0036      0.5135      0.5447
-    bbb 14.29-28.57  0.0084  0.0086      0.0140      0.0204
-    bbb 28.57-42.86 -0.0007 -0.0007      0.7598      0.7723
-    bbb 42.86-57.14  0.0035  0.0036      0.3406      0.3464
-  aaa-r 14.29-28.57  0.0016  0.0016      0.5450      0.5729
-  aaa-r 28.57-42.86 -0.0001 -0.0001      0.5450      0.5729
-  aaa-r 42.86-57.14  0.0026  0.0027      0.5450      0.5729
-  aab-r 14.29-28.57  0.0019  0.0020      0.1494      0.1658
-  aab-r 28.57-42.86  0.0027  0.0027      0.0132      0.0196
-  aab-r 42.86-57.14  0.0022  0.0023      0.2644      0.2730
-  aba-r 14.29-28.57  0.0005  0.0005      0.6273      0.6381
-  aba-r 28.57-42.86  0.0003  0.0003      0.6273      0.6381
-  aba-r 42.86-57.14  0.0060  0.0061      0.0368      0.0468
-  abb-r 14.29-28.57  0.0027  0.0028      0.0660      0.0764
-  abb-r 28.57-42.86  0.0024  0.0025      0.0708      0.0771
-[... 21 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cells
-cat > c16.md <<'E'
-**Result: not reproduced.** No reading selects the paper's 11 mice. With units counted once every
-reading gives 9 mice (7 Sim1, 2 Tlx) and 15 or 16 sessions; with every stored row, 10 mice (7 Sim1,
-3 Tlx) and 17 or 18 sessions, against 8 Sim1 and 3 Tlx mice and 20 sessions. The third Tlx mouse
-(sub-218453) enters only with every stored row: its session of 18 stored rows holds 16 distinct
-units. No reading reaches an eighth Sim1 mouse: nine of the ten KJ18 mice have a session of at least
-18 stored units, but only seven have one with 18 units above 0.5 Hz under either rate. Under reading
-`baa-r`, adopted below, there are 17 sessions of 18 to 25 neurons (348 neurons, against the code's
-20 sessions and 411; 14 of the 17 sessions have a neuron count that appears in the code's list),
-575 same-range and 5,686 different-range pairs (paper 753 and 6,586; the code printed 771 and
-6,586). Over all sixteen readings the pair counts run from 452 to 893 and from 4,650 to 8,860.
-E
-cat > c18b.md <<'E'
-### Where the units stored twice fall
-
-For each selected session of reading `baa-r` that holds a unit stored twice: the two rows' coupling
-and bin, the correlation of their trial-specific activity, and the coupling and bin of the same unit
-under `baa` (units counted once), where that session is selected too.
-E
-cat > c18d.md <<'E'
-Each unit stored twice forms a pair with r = 1 with its copy, and both rows always fall in the same
-bin. Its coupling rises when the copy is kept, as the copy is part of the summed activity of the
-other neurons: under `baa-r` 12 of the 14 duplicated units are in the top bin and one each in bins 5
-and 6, while the same units counted once fall in bins 1 to 7. These r = 1 pairs are 12 of the 124
-same-range pairs of the top bin.
-E
-cat > c23.md <<'E'
-**Result: partially reproduced, under the assumed reading `baa-r`.** The lowest bin's mean
-difference is 0.041 (same 0.022, different -0.019; Holm p = 0.0007), positive and significant but
-below the tolerance of 0.054 to 0.066; over the five seeds it is 0.0402 to 0.0405. It is significant
-under all sixteen readings (0.032 to 0.055) and within tolerance only under `bba` (0.0548), a reading
-with units counted once; every reading with every stored row gives partially reproduced. The
-difference is positive in each of the 8 mice with same-range pairs in the bin.
-E
-cat > c27.md <<'E'
-**Result: partially reproduced, under the assumed reading `baa-r`.** All three bins are significant
-(mean differences 0.026, 0.035 and 0.130; Holm p 0.0007 for each, 0.0007 to 0.0020 over the five
-seeds for the 57.14 to 71.43% bin), and only the top bin is within tolerance: 0.0255 is just above
-the 0.015 to 0.025 interval and 0.035 is about half of the paper's 0.06. The four O1 (b) readings
-with every stored row all give partially reproduced, as do `aaa-r`, `aab-r` and `aba-r`; `abb-r`
-does not (57.14 to 71.43% bin Holm p 0.074). With units counted once, seven readings give not
-reproduced, as the 57.14 to 71.43% bin is not significant, and `bab` gives partially reproduced. So
-the outcome rests on keeping the duplicated rows, which put 12 pairs with r = 1 among the 124
-same-range pairs of the top bin (above). The 71.43 to 85.71% difference is below the paper's 0.06
-under every reading (0.014 to 0.035). The difference is positive in 7 of 9, 9 of 9 and 7 of 7 mice
-in the three bins under `baa-r`; in two mice the only top-bin same-range pair is a unit with its
-copy (0.991 and 0.997).
-E
-cat > c30.md <<'E'
-**Result: blocked (`methods_underspecified`).** The outcome depends on O2, for which the paper gives
-no defensible choice. With every stored row and O1 (b), `baa-r` and `bab-r` give reproduced (smallest
-Holm p 0.064, for 14.29 to 28.57% under `baa-r`, 0.061 to 0.068 over the five seeds), while `bba-r`
-and `bbb-r` give not reproduced (14.29 to 28.57%: 0.008 with Holm p 0.0054, and 0.007 with Holm p
-0.0008). Over all sixteen readings eight give reproduced and eight not reproduced. Where a middle bin
-is significant, the mean difference is at most 0.0084; the paper's are 0.004, 0.001 and -0.002.
-E
-cat > c32.md <<'E'
-## Summary
+Tests the findings of [Gable et al. (2026)](https://doi.org/10.1523/jneurosci.0974-26.2026) that can
+be tested on [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), the ALM
+silicon-probe recordings of Li et al. (2015) that the paper reanalyses for Figure S4 and Table 5:
+whether neurons at the two extremes of population coupling are more correlated with each other
+than with the rest. The paper's other findings rest on its own two-photon imaging of synapses and
+tuft dendrites, which is not in the dandiset nor in any public archive the paper names.
 
 | Claim | Outcome |
 |---|---|
-| figs4-session-selection | not reproduced (9 or 10 mice and 15 to 18 sessions, against 11 and 20) |
-| figs4-lowest-couplers-correlated | partially reproduced, assumed reading `baa-r` (0.041 against 0.06, significant) |
-| figs4-high-couplers-correlated | partially reproduced, assumed reading `baa-r` (all three significant; 0.026, 0.035 and 0.130 against 0.02, 0.06 and 0.1) |
-| figs4-middle-couplers-not-correlated | blocked (`methods_underspecified`): reproduced under eight readings and not under eight; it turns on O2 |
-| 30 claims on the paper's imaging | blocked (`data_missing`), the data are not public |
+| Mice, sessions and neuron pairs of the reanalysis (8 + 3 mice, 20 sessions, 753 and 6,586 pairs) | Not reproduced |
+| Lowest coupling bin more correlated within itself (0.06) | Reproduced, resting on an assumption |
+| Three highest bins more correlated within themselves (0.02, 0.06, 0.1) | Not reproduced, resting on an assumption |
+| No excess in the three middle bins | Reproduced, resting on an assumption |
+| 30 claims on the paper's imaging | Blocked: data not public |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-How the analysis differs from the paper's. The step that builds the paper's per-session arrays from
-these files is not in its code, so the unit filter (O1), the rate (O2), the trial set (O3) and the
-treatment of units stored twice are run under every combination. Where outcomes differ, every stored
-row is kept and only units above 0.5 Hz enter (reading `baa-r`), as assumptions with a stated basis;
-the window is a fixed 4.6 s from sample onset (O5). The selection does not reach the paper's 11 mice
-and 20 sessions under any reading, so the population differs from the paper's, which bears on the
-three test claims.
-
-What was found about the dataset. Every unit is labelled "good"; 50 of 99 files store 72 units
-twice under a repeated id, and an analysis that keeps both rows puts these units, paired with their
-copies at r = 1, mostly in the top coupling bin; every trial is labelled `audio delay` though the
-task described is tactile; some event timestamps are NaN; a few trials with sample times have no
-observation interval; a few units store spike times out of order, and two files hold spikes outside
-the observation intervals. The spikes and trial events share a clock as far as the decoding check
-shows, and photostimulation onsets agree with the stored laser trace in the selected sessions that
-have one; the selected sessions of Ai32 mice hold no laser trace or onsets.
-E
-cd entries/gable-2026; python - <<'E'
-import json, os
-T=os.environ['TMPDIR']+'/cells/'
-nb=json.load(open('reproduce_gable_2026.ipynb'))
-old=nb['cells']
-def md(name): return {"cell_type":"markdown","metadata":{},"source":open(T+name).read().rstrip('\n')}
-def code(name, tag=None, src=None):
-    c={"cell_type":"code","metadata":{},"execution_count":None,"outputs":[],"source":(src if src is not None else open(T+name).read()).rstrip('\n')}
-    if tag: c["metadata"]["tags"]=[tag]
-    return c
-def keep(i): return old[i]
-c1=''.join(old[1]['source']).replace("import resource\nimport time","import re\nimport resource\nimport time\nfrom collections import Counter")
-assert 'from collections import Counter' in c1
-S="claim:figs4-session-selection"; L="claim:figs4-lowest-couplers-correlated"; H="claim:figs4-high-couplers-correlated"; M="claim:figs4-middle-couplers-not-correlated"
-cells=[md('c00.md'), code(None,None,c1)]+[keep(i) for i in range(2,9)]+[md('c09.md'), code('c10.py','sanity'), keep(11),
-  code('c12.py','sanity'), md('c12b.md'), md('c13.md'), code('c14.py',S), code('c15.py',S), md('c16.md'), md('c17.md'),
-  code('c19.py'), code('c18.py'), md('c18b.md'), code('c18c.py'), md('c18d.md'),
-  keep(20), code('c21.py',L), code('c22.py',L), md('c23.md'),
-  keep(24), code('c25.py',H), code('c26.py',H), md('c27.md'),
-  keep(28), code('c29.py',M), md('c30.md'), keep(31), md('c32.md')]
-for c in cells:
-    if isinstance(c['source'],str): c['source']=c['source'].splitlines(keepends=True)
-    if c['cell_type']=='code': c['outputs']=[]; c['execution_count']=None
-    c.pop('id',None)
-nb['cells']=cells
-json.dump(nb,open('reproduce_gable_2026.ipynb','w'),indent=1)
-print(len(cells))
-E
-python -c "import json;nb=json.load(open('entries/gable-2026/reproduce_gable_2026.ipynb'));print(nb.get('nbformat'),nb.get('nbformat_minor'))" 2>/dev/null || python -c "import json;nb=json.load(open('reproduce_gable_2026.ipynb'));print(nb.get('nbformat'),nb.get('nbformat_minor'))"
-```
-
-```
-37
-4 5
+[... 24 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  git show HEAD:entries/gable-2026/reproduce_gable_2026.ipynb | python -c "import json,sys;nb=json.load(sys.stdin);print([c.get('id') for c in nb['cells']][:3], nb['metadata'])"
+python - <<'EOF'
+p='README.md'; s=open(p).read()
+a='''sessions without a photostimulation record were handled; the dataset adds a sixth question, as it
+holds every phototagged unit twice. The notebook runs all 64 combinations. None rebuilds the
+paper's 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice in 20 sessions (at most 7 and 3, in 17 or 18
+sessions), and the outcomes of the three pair claims depend on the combination, so they rest on
+the one the paper best supports, stated in the notebook. Counting each duplicated unit once
+halves the top bin's difference (0.055 against 0.130 with the duplicates).'''
+b='''sessions without a photostimulation record were handled; the dataset adds a sixth question, as it
+holds every phototagged unit twice, and two more units twice in one session with nearly the same
+spikes. The notebook runs all 64 combinations. None rebuilds the paper's 8 Sim1_KJ18-Cre and 3
+Tlx_PL56-Cre mice in 20 sessions (at most 7 and 3, in 17 or 18 sessions, with the duplicates
+kept; 6 and 2 with each unit once), and the outcomes of the three pair claims depend on the
+combination, so they rest on the one the paper best supports, stated in the notebook. Counting
+each duplicated unit once more than halves the top bin's difference (0.048 against 0.130 with the
+duplicates), and with the duplicates kept the lowest bin's difference falls below tolerance and the
+middle bins show an excess.'''
+assert a in s; s=s.replace(a,b)
+a='''one trial); files deposited twice (none) and units deposited twice (72 pairs).'''
+b='''one trial); files deposited twice (none), units deposited twice (72 identical pairs) and units
+sharing nearly all their spikes (2 pairs); the trials without task events (906, by outcome).'''
+assert a in s; s=s.replace(a,b)
+open(p,'w').write(s)
+EOF
 ```
 
 ```
-['a7a05f43', '2c48e3c8', '129faa57'] {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}}
+(Bash completed with no output)
+```
+
+**Agent calls Edit**
+
+```json
+{
+ "replace_all": false,
+ "file_path": "entries/gable-2026/README.md",
+ "old_string": "duplicates), and with the duplicates kept the lowest bin's difference falls below tolerance and the\nmiddle bins show an excess. The attempt record,",
+ "new_string": "duplicates); in the adopted reading, keeping the duplicates puts the lowest bin's difference below\ntolerance and makes one middle bin significant. The attempt record,"
+}
+```
+
+```
+The file entries/gable-2026/README.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import json, uuid
-p='entries/gable-2026/reproduce_gable_2026.ipynb'
-nb=json.load(open(p))
-for i,c in enumerate(nb['cells']): c['id']=uuid.uuid5(uuid.NAMESPACE_URL, f"gable-2026/{i}/{''.join(c['source'])[:40]}").hex[:8]
-json.dump(nb,open(p,'w'),indent=1); open(p,'a').write('\n')
-E
-date -u; time python tools/entry.py all entries/gable-2026 2>&1 | tail -30
+cd  grep -n "verifications" -A40 schemas/*.json 2>/dev/null | head -120; ls schemas
 ```
 
 ```
-Sun Nov 22 16:27:33 UTC 2026
+schemas/attempt.schema.json:400:    "verifications": {
+schemas/attempt.schema.json-401-      "type": "array",
+schemas/attempt.schema.json-402-      "items": {
+schemas/attempt.schema.json-403-        "type": "object",
+schemas/attempt.schema.json-404-        "additionalProperties": false,
+schemas/attempt.schema.json-405-        "required": [
+schemas/attempt.schema.json-406-          "date",
+schemas/attempt.schema.json-407-          "kind",
+schemas/attempt.schema.json-408-          "by",
+schemas/attempt.schema.json-409-          "results"
+schemas/attempt.schema.json-410-        ],
+schemas/attempt.schema.json-411-        "properties": {
+schemas/attempt.schema.json-412-          "date": {
+schemas/attempt.schema.json-413-            "type": "string",
+schemas/attempt.schema.json-414-            "format": "date"
+schemas/attempt.schema.json-415-          },
+schemas/attempt.schema.json-416-          "kind": {
+schemas/attempt.schema.json-417-            "enum": [
+schemas/attempt.schema.json-418-              "agent",
+schemas/attempt.schema.json-419-              "person",
+[... 26 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 440,540p schemas/attempt.schema.json; grep -rn "verifications:" attempts/*.yaml | head -3
+```
+
+```
+"type": "boolean"
+                },
+                "reason": {
+                  "description": "The verifier's reason, in its own words.",
+                  "type": "string"
+                },
+                "response": {
+                  "description": "What the author changed or replied, kept apart from the verifier's reason.",
+                  "type": "string"
+                },
+                "outcome": {
+                  "description": "The outcome the verifier would give.",
+                  "enum": [
+                    "reproduced",
+                    "partially_reproduced",
+                    "not_reproduced",
+                    "blocked"
+                  ]
+                }
+              }
+[... 84 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 395,440p attempts/adams-2017-01.yaml
+```
+
+```
+verifications:
+- date: '2026-12-03'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module tappy.py and the claims file, with the paper's full text. The verifier re-ran parts of
+    the analysis (evaluate and welch_anova on pure-noise features, a hand-written Welch ANOVA, synthetic
+    separable data) and checked the nqmitcsxpd file list. It had no attempt record. Its report is
+    transcripts/adams-2017/verifier-1-report.md.
+  results:
+  - claim: table3-all-participants
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16 gives 217 participants, 162 PD, 55 non-PD; Mild 64, Medium 70, Severe 24. All are
+      within tolerance (Mild 64 against 68 +/- 6.8).
+    response: No change.
+  - claim: table3-analysis-subset
+    agrees: true
+    outcome: reproduced
+    reason: Cell 18 gives 53 / 20 / 33, 26 M / 27 F, tremors 10, sidedness 7/8/5. This holds under O6 a
+[... 26 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/outcomes.yaml <<'EOF'
+- claim: figs4-session-selection
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-session-selection
+  measured: [8, 14, 417, 4414]
+  assumed: true
+  notes: No reading of the 64 run gives the paper's 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice, and none
+    puts all four values, or the mice and the sessions together, within tolerance. Counting each
+    unit once, the most is 6 Sim1 and 2 Tlx mice in 14 or 15 sessions; with the duplicate units
+    kept, 7 and 3 mice in 17 or 18 sessions, which needs the Ai32 crosses and the sessions without a
+    photostimulation record (without the crosses at most 1 Tlx mouse; without those sessions at most
+    4 + 1 mice). Measured values are those of the adopted reading (Da O1b O2b O3a Ga Pa), 6 + 2
+    mice, 14 sessions, 417 same-range and 4,414 different-range pairs, against 753 and 6,586 (771
+    same-range in the code's output). Single counts fall within tolerance only in some readings, the
+    same-range count in five readings with all units (O1 a, 684 to 803), the different-range count in
+    some O1 a readings, and 18 sessions in two readings with duplicates kept. The candidate pool is
+    32 sessions of 13 mice (Sim1 or Tlx line, at least 18 units in the file); under the adopted
+    reading the Sim1 mice never selected are 210861 (12 units above 0.5 Hz), 219030 (its one
+    candidate session falls below 18 units once its duplicate and near-duplicate units are counted
+    once), 219033 (no session of 18 units) and 219037 (at most 16 units above 0.5 Hz). Of the 9
+    Sim1_KJ18-Cre mice in the pool only 5 have a photostimulation record, so at least 3 of the
+    paper's 8 are mice without one. Every reading with the units above 0.5 Hz (O1 b) gives 18 to 25
+    units per session, as the code prints; with all units (O1 a) up to 34. The shared clock of spikes
+    and trial events was shown by decoding the instructed direction (median balanced accuracy 0.501
+    before sample onset, 0.774 at 3.0 to 3.5 s, labels moved one trial 0.51 to 0.55); in session
+    210862_20130626 the accuracy stayed below 0.6, so the clock is not established there.
+  deviations:
+  - The paper does not fix which units enter a selected session (O1), how the session-wide rate is
+    measured (O2), or which trials are kept (O3); every reading the claims file names was run.
+  - Whether the Ai32 crosses (chr2-eyfp x sim1-cre, chr2-eyfp x tlx-cre) count as Sim1_KJ18-Cre and
+    Tlx_PL56-Cre mice is not said (Methods, Secondary analysis of electrophysiology dataset, "eight
+    Sim1_KJ18-Cre mice and three Tlx_PL56-Cre mice"); both readings were run (G).
+  - The paper excludes photostimulation trials (same paragraph, "Trials with photostimulation were
+    excluded"), but 9 candidate files hold no photostimulation record and the trials tables have no
+    photostimulation column. Using them as having no such trials, and leaving them out, were both
+    run (P).
+  - The dataset holds every phototagged unit twice, and session 219030_20130829 holds two more
+    pairs of units that share about 98% of their spikes within 0.5 ms. Each unit counted once
+    (protocol, author step 1.2; of a near pair the copy with fewer spikes left out) and the units as
+    deposited were both run (D); the adopted reading counts each once.
+  - Trials whose window from sample onset to GO + 2 s runs past the units' observation interval are
+    dropped, as the code drops trials holding a NaN (claims file E3), and kept trials share the
+    shortest window from sample onset, 4.6 s (O5). Smoothing is within each trial (O4).
+  - The adopted reading rests on these assumptions. O1 b, as the code prints 18 to 25 neurons per
+    session, which every O1 b reading gives, while all units give up to 34. O2 b, as the paper uses
+    "session-wide" for measures over all trials of a session within the analysed window, for the
+    neurons (SA, "estimated session-wide from activity recorded between the tactile stimulus onset
+    and 2 s after the GO signal") and for the synapses, imaged only in a 2.5 s window per trial
+    (Methods, Pairwise correlation, "session-wide Θ(dF/dt) TSA timecourses"); O2 a is also
+    plausible and the unit counts do not separate them. O3 a, as TSA is defined for CL, CR, IL and
+    IR (Methods, Activity extraction) and the claims file's O3 names early-lick and no-response
+    trials as outside them. G a, as the pool holds only two Cre-only Tlx_PL56-Cre mice. P a, as at
+    least 3 of the paper's 8 Sim1_KJ18-Cre mice must be mice without a photostimulation record. D a,
+    by the protocol's rule, although D b comes closer to the paper's mice (7 + 3 against 6 + 2), so
+    the paper may have kept the duplicates.
+- claim: figs4-lowest-couplers-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-lowest-couplers-correlated
+  measured: 0.0566
+  assumed: true
+  notes: Under the adopted reading (Da O1b O2b O3a Ga Pa; 14 sessions, 277 units) the lowest-bin
+    pairs correlate at 0.0346 within the bin and -0.0186 with other bins, mean difference 0.0566
+    (tolerance 0.054 to 0.066), Holm-corrected one-tailed p 0.0007 (raw 0.0001), 55 same-range and
+    661 different-range pairs. Over the five seeds the difference is 0.0565 to 0.0566 and p 0.0007
+    each time. The size depends on the reading. Two other defensible choices put it below tolerance
+    (partially reproduced), the duplicates kept (0.0507) and the whole-recording rate (O2 a, 0.0496);
+    keeping the photostimulation trials of the recorded sessions gives 0.0549, and the round 1
+    version of the adopted reading, which kept the near-duplicate units, 0.0547. Over the 64 readings
+    the difference is 0.0041 to 0.0663; 8 give reproduced, 46 partially reproduced and 10 not
+    reproduced, all 10 with the sessions without a photostimulation record left out. In all 32
+    readings that use those sessions bin 1 is positive (0.034 to 0.066) with Holm p 0.0007. The
+    selection does not rebuild the paper's sessions (see figs4-session-selection), so this compares
+    the paper's 20 sessions with 14 others in part. The statement's parallel with the synapses rests
+    on the imaging, which is not tested here.
+  deviations:
+  - Run under every reading, as figs4-session-selection matched under none; the outcome rests on
+    the adopted reading, stated in figs4-session-selection.
+  - Acceptance rule of the bootstrap as in the claims file (E8), about half the draws kept; 10,000
+    kept draws per group. The seed is the claim's, a standard choice the paper does not give.
+- claim: figs4-high-couplers-correlated
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-high-couplers-correlated
+  measured: [0.0051, 0.0187, 0.0483]
+  assumed: true
+  notes: Under the adopted reading the mean differences in bins 57.14 to 71.43%, 71.43 to 85.71% and
+    85.71 to 100% are 0.0051 (Holm p 0.28), 0.0187 (p 0.0007) and 0.0483 (p 0.0007). Two of three
+    are significant and none is within tolerance (the top bin just below 0.05), so not reproduced;
+    the five seeds give the same (bin 5 p 0.28 to 0.29). With the duplicates kept the same reading
+    gives 0.0227, 0.0224 and 0.1297, all significant, bin 6 below tolerance, partially reproduced;
+    there 11 of the top bin's same-range pairs and 1 of bin 5's are a unit and its own duplicate
+    (r = 1). No reading of the 64 gives reproduced (40 not reproduced, 24 partially); bin 71.43 to
+    85.71% is 0.0097 to 0.0479 in every reading, below the paper's 0.06, while the top bin is
+    significant in every reading (0.0448 to 0.1674).
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+- claim: figs4-middle-couplers-not-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-middle-couplers-not-correlated
+  assumed: true
+  notes: Under the adopted reading bins 14.29 to 28.57%, 28.57 to 42.86% and 42.86 to 57.14% give mean
+    differences 0.0040, -0.0027 and 0.0014, Holm-corrected one-tailed p 0.29, 0.88 and 0.55 (0.26
+    to 0.88 over the five seeds). The outcome depends on the reading. With the duplicates kept, bin
+    14.29 to 28.57% is significant (0.0080, p 0.0057); with the photostimulation trials of the
+    recorded sessions kept, bins 14.29 to 28.57% and 42.86 to 57.14% are (0.0091 and 0.0087, p
+    0.016 each); either would make the claim not reproduced. The second bears on the sessions
+    without a photostimulation record, used as having no photostimulation trials. Over the 64
+    readings, 41 give reproduced and 23 not reproduced (15 and 17 of the 32 readings that use those
+    sessions); the three differences range from -0.0080 to 0.0109.
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+EOF
+python - <<'EOF'
+import os
+p='attempts/gable-2026-02.yaml'; s=open(p).read()
+a=s.index('- claim: figs4-session-selection'); b=s.index('- claim: fig2f-sd-input-elevated')
+s=s[:a]+open(os.environ['TMPDIR']+'/outcomes.yaml').read()+s[b:]
+open(p,'w').write(s)
+EOF
+grep -n "measured" attempts/gable-2026-02.yaml
+```
+
+```
+33:  measured: [8, 14, 417, 4414]
+57:    measured (O2), or which trials are kept (O3); every reading the claims file names was run.
+88:  measured: 0.0566
+113:  measured: [0.0051, 0.0187, 0.0483]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 136,152p claims/gable-2026.yaml; grep -n "219033" executed/gable-2026/reproduce_gable_2026.ipynb | head -3
+```
+
+```
+#   1,000 session bootstraps, synapse pairs closer than 2.5 um or with r > 0.5 excluded (Methods,
+#   Statistics; Pairwise correlation and autocorrelation analyses).
+schema_version: 2
+paper: doi:10.1523/jneurosci.0974-26.2026
+claims:
+- id: figs4-session-selection
+  statement: The reanalysis of the Li et al. (2015) ALM silicon-probe recordings includes eight
+    Sim1_KJ18-Cre and three Tlx_PL56-Cre mice, 20 sessions, and yields 753 same-coupling-range and
+    6,586 different-coupling-range neuron pairs.
+  source: Methods, Secondary analysis of electrophysiology dataset; Table 5 footnote
+  quote: Our analysis included eight Sim1_KJ18-Cre mice and three Tlx_PL56-Cre mice from this study
+  expected:
+  - quantity: mice
+    value: 11
+    tolerance: 0
+  - quantity: sessions
+    value: 20
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'EOF'
+p='attempts/gable-2026-02.yaml'; s=open(p).read()
+def rep(a,b):
+    global s
+    assert s.count(a)==1, a; s=s.replace(a,b)
+rep('''the top one, where they double the same-range excess (0.130 against 0.055 without them).''',
+    '''the top one, where they more than double the same-range excess (0.130 against 0.048 without
+    them).''')
+rep('''    duplicated phototagged units counted once? None of the 64 combinations run here gives 8 + 3
+    mice and 20 sessions (at most 7 + 3 mice in 17 or 18 sessions, with the duplicates kept), and
+    the outcomes of the pair claims depend on the combination. This attempt assumed all-unit-once,''',
+'''    duplicated phototagged units, and the two near-duplicate pairs of session 219030_20130829,
+    counted once? None of the 64 combinations run here gives 8 + 3 mice and 20 sessions (at most
+    7 + 3 mice in 17 or 18 sessions with the duplicates kept, 6 + 2 with each unit once), and the
+    outcomes of the pair claims depend on the combination. This attempt assumed each-unit-once,''')
+s=s.rstrip('\n')+'\n'+'''- kind: other
+  about: data
+  severity: critical
+  statement: In sub-219030 ses-20130829 two pairs of units hold nearly the same spikes, units 6 and
+    10 (both Pyr, 2,962 and 3,100 spikes) and units 7 and 9 (both FS, 5,854 and 8,290 spikes); 97.6%
+    and 98.1% of the smaller unit's spikes lie within 0.5 ms of a spike of the other, though almost
+    none are at exactly the same time, while no other pair of units in the 32 sessions examined
+    shares more than 21%. Nothing in the files marks them. Taken as given, each pair counts one
+    neuron's spikes twice; their correlations are 0.95 and 0.85, and in the Figure S4 analysis both
+    pairs fall in the top coupling bins. Counting each once takes the session below the paper's 18
+    units.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-near-duplicate-units
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Of the trials in the trials tables of the 32 candidate sessions, 906 have no sample,
+    delay or GO event, so they cannot be aligned to the task; 559 are marked non-performing and 347
+    hit (in sub-219030 ses-20130829, 36 of 308 trials, 19 of them hits). Nothing in the files says
+    why the events are missing.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-trials-without-events
+'''
+open(p,'w').write(s)
+EOF
+grep -n "^findings\|^- kind\|^verifications\|^questions" attempts/gable-2026-02.yaml
+```
+
+```
+352:findings:
+353:- kind: other
+366:- kind: data_missing
+377:- kind: metadata_error
+385:- kind: metadata_insufficient
+394:- kind: data_missing
+403:- kind: methods_unavailable
+417:- kind: other
+422:- kind: paper_inconsistency
+425:- kind: other
+438:- kind: data_missing
+```
+
+**Agent calls Bash**
+
+```bash
+cat >> attempts/gable-2026-02.yaml <<'EOF'
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module alm_coupling.py and the claims file, with the paper's full text. The verifier tested
+    the helpers on synthetic inputs and checked the DANDI:000010 asset list through the archive API. It
+    had no attempt record. Its report is transcripts/gable-2026/verifier-1-report.md.
+  results:
+  - claim: figs4-session-selection
+    agrees: true
+    outcome: not_reproduced
+    reason: None of the 64 readings gets 8 Sim1 + 3 Tlx mice; the best is 7 + 3. No reading has both
+      mice and sessions within tolerance, so even partially is ruled out. The adopted reading gives 7 + 2
+      mice, 15 sessions, 452 same-range and 4,650 different-range pairs, against 753 and 6,586 in the
+      paper (771 same-range in the authors' code).
+    response: Outcome unchanged. The near-duplicate units the verifier found (problem 2) are now counted
+      once under D a, which takes session 219030_20130829 below 18 units; the adopted reading now gives
+      6 + 2 mice, 14 sessions, 417 and 4,414 pairs. Added the outputs it asked for. The trials-table
+      columns (no photostimulation column). The adopted reading's sessions, mice, units per session,
+      pairs per bin and bin edges, beside the same reading with duplicates kept. Units per session for
+      every O1 b reading, all within the code's 18 to 25, against up to 34 with all units. The candidate
+      mice by line, cross and photostimulation record, which shows that at least 3 of the paper's 8
+      Sim1_KJ18-Cre mice must be mice without a record. A per-session table of the 906 trials without
+      events (559 non-performing, 347 hit, none with early licks, 3 photostimulation events among them),
+      now also a finding. On problem 3 (G and P added on the author's own authority), protocol author
+      step 1.6 asks for every reading of a detail the paper leaves open to be run; the notes now give
+      the evidence for G a and P a from the candidate pool. Problem 4 is noted in the reading's
+      justification.
+  - claim: figs4-lowest-couplers-correlated
+    agrees: false
+    outcome: partially_reproduced
+    reason: Bin 1 is positive with Holm p = 0.0007 in every reading that keeps the sessions without a
+      photostimulation record, but its size is mostly below the 0.054 to 0.066 tolerance (within it in 6
+      of 64 readings). The adopted reading's 0.0547 is only 0.0007 inside the lower edge, and the same
+      reading falls outside with duplicates kept (0.0507) or with the whole-recording rate (O2 a, 0.048).
+      The verifier did not accept reproduced as robust. It also questioned three of the six choices of
+      the adopted reading. O2 b, since "session-wide" in the paper qualifies the coupling estimate, not
+      the firing rate, and O2 a is the more literal reading. D, since D b alone reaches the paper's 3 Tlx
+      mice and gives a top-bin difference closer to the paper's, which suggests the paper kept the
+      duplicates. And the adopted reading was the only Da O1b reading putting bin 1 inside tolerance
+      under G a.
+    response: Outcome kept as reproduced, resting on the adopted reading, and the disagreement recorded.
+      With the near-duplicate units counted once (problem 2) the adopted reading now gives 0.0566, in the
+      middle of the tolerance, as does the same reading with O3 b (0.0586); keeping the photostimulation
+      trials of the recorded sessions gives 0.0549. The verifier's point stands for D b (0.0507) and O2 a
+      (0.0496), both partially reproduced, and the notes and the notebook now say so. O2 b is kept, as
+      the paper uses "session-wide" for measures over all trials within the analysed window both for the
+      neurons and for the synapses, whose imaging covers only 2.5 s of each trial; O2 a is stated as
+      plausible, and the units per session do not separate the two. D a is kept by the protocol's rule
+      (author step 1.2), and the notes now say that D b comes closer to the paper's mice, so the paper
+      may have kept the duplicates. Over the 64 readings the outcome counts are now 8 reproduced, 46
+      partially and 10 not reproduced.
+  - claim: figs4-high-couplers-correlated
+    agrees: true
+    outcome: not_reproduced
+    reason: Bin 6 is 0.0096 to 0.048 in all 64 readings and never inside 0.054 to 0.066. Under the
+      adopted reading bin 5 is not significant (Holm p = 0.54), so neither partial condition holds.
+      Readings that keep the duplicate units give partially (21 of 32).
+    response: Outcome unchanged. With the near-duplicate units counted once the adopted reading gives
+      0.0051 (Holm p 0.28), 0.0187 and 0.0483, none within tolerance; over the 64 readings 40 give not
+      reproduced and 24 partially, 21 of the latter with the duplicates kept.
+  - claim: figs4-middle-couplers-not-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but it depends on the reading. Under the adopted reading bins 2 to 4 have Holm
+      p of 0.56, 0.92 and 0.56, with mean differences of about 0.004 either way. This holds in 45 of 64
+      readings. It fails in 19, including the adopted reading with duplicates kept (bin 2 p = 0.0057)
+      and 7 of the 16 "Da Pa" readings.
+    response: Outcome unchanged; the notes now state the dependence. With the near-duplicate units
+      counted once the adopted reading gives Holm p 0.29, 0.88 and 0.55, and 41 of 64 readings give
+      reproduced. A new check keeps the photostimulation trials of the recorded sessions, which makes
+      bins 2 and 4 significant (p 0.016 each); the notes say this bears on using the sessions without a
+      photostimulation record as having none.
+EOF
+for c in fig2f-sd-input-elevated fig2j-tsa-dendrite-specific fig2i-tsa-extended-kinetics figs1-controls-unchanged fig2n-abrupt-input-dendrite-specific fig2m-abrupt-input-fast-kinetics table1-both-sexes figs1l-multibranch-specific figs2ab-correlation-declines-with-distance fig2c-dendrite-correlation-bimodal figs1c-tuft-spikes-rare fig3c-coupling-distribution figs3-coupling-rank-robust figs3f-coupling-not-from-early-response fig3d-high-couplers-correlated fig3d-lowest-couplers-correlated figs3e-spontaneous-lowest-couplers fig3f-sc-most-active-at-spike fig3f-dendrite-specific-every-group figs3g-dff-groups-less-distinct figs2c-no-coupling-clustering fig4df-group-timing fig4h-go-mode-sc fig4h-outcome-nc fig4h-response-similar fig5b-spike-go-mode-sc-wc fig5d-spike-outcome-nc fig5b-go-mode-dendrite-specific fig5d-outcome-not-dendrite-specific fig1efg-task-selective-synapses; do
+cat >> attempts/gable-2026-02.yaml <<EOF
+  - claim: $c
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+EOF
+done
+grep -c "claim:" attempts/gable-2026-02.yaml
+```
+
+```
+72
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "questions/gable-2026.yaml",
+ "content": "dandiset: \"000010\"\npaper: doi:10.1523/jneurosci.0974-26.2026\nquestions:\n- claim: figs4-high-couplers-correlated\n  asked: 2026-12-13\n  question: Table 5 prints the bin 71.43 to 85.71% difference as 0.06, with one significant figure,\n    like 0.02 and 0.1. The criterion gives 0.02 and 0.1 the rounding interval of the printed digit\n    (0.015 to 0.025, 0.05 to 0.15) but keeps a 10% tolerance for 0.06 (0.054 to 0.066), here and for\n    the bin 0.00 to 14.29% difference of figs4-lowest-couplers-correlated (also printed as 0.06). Should\n    0.06 take its rounding interval too (0.055 to 0.065), as the other one-figure values do? The\n    verifier of round 1 raised this inconsistency.\n  passage: Table 5, \"Same versus different coupling range neuron pairs\" (One-tailed hierarchical\n    bootstrap mean difference test), mean differences 0.06, 0.004, 0.001, -0.002, 0.02, 0.06 and 0.1\n    for the seven bins.\n  why: The two rules differ by 0.001 at each edge. In this attempt the adopted reading gives 0.0566 for\n    bin 1 and 0.0187 for bin 6, so neither outcome changes, but readings with bin 1 between 0.054 and\n    0.055 or between 0.065 and 0.066 would change between reproduced and partially reproduced (in\n    round 1 the adopted reading gave 0.0547, which the rounding interval would have put outside).\n"
+}
+```
+
+```
+File created successfully at: questions/gable-2026.yaml (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+date -u && timeout 3500 python tools/entry.py all entries/gable-2026 2>&1 | grep -v Warning | tail -8; date -u
+```
+
+```
+Sun Dec 13 05:52:47 UTC 2026
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
 Installed kernelspec registry-gable-2026 in executed/gable-2026/.venv/share/jupyter/kernels/registry-gable-2026
 0 error(s)
-pass  reproduce_gable_2026.ipynb  (267 s)
-
-real	4m35.898s
-user	1m42.025s
-sys	0m8.284s
+pass  reproduce_gable_2026.ipynb  (481 s)
+Sun Dec 13 06:00:59 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd executed/gable-2026; python -c "
-import json;nb=json.load(open('reproduce_gable_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-  if c['cell_type']!='code': continue
-  print('=== cell',i, c['metadata'].get('tags'))
-  for o in c.get('outputs',[]):
-    if 'text' in o: print(''.join(o['text']))
-    elif o.get('output_type')=='error': print('ERROR', o['ename'], o['evalue'])
-" > $TMPDIR/out2.txt; grep -n "ERROR\|sessions: \|duplicate_pairs\|baa-r 0.00\|  baa-r  \|run time\|selected sessions of Ai32\|14 of\|sharing" $TMPDIR/out2.txt | head -40; diff <(sed -n '/=== c18c/,/=== c21/p' $TMPDIR/devout.txt | sed '1d;$d') <(sed -n '/=== cell 21/,/=== cell 2[3-9]/p' $TMPDIR/out2.txt | sed '1d;$d') | head
+python $TMPDIR/show.py 17 18 29 31 35 38 | grep -v "^D[ab] O1\|^ *[0-9.]*-[0-9.]*%" | cut -c1-250
 ```
 
 ```
-129:files sharing an identical list of trial start times: []
-171:sessions: 17
-201:selected sessions of Ai32 mice: 4 ; of these with a laser trace or photostimulation onsets: 0
-207:reading            units  mice  Sim1  Tlx  mice_without_Ai32  sessions  neurons  units_min  units_max  sessions_sharing_code_count  same  different  match
-253:reading          aaa  aab  aba  abb  baa  bab  bba  bbb  aaa-r  aab-r  aba-r  abb-r  baa-r  bab-r  bba-r  bbb-r
-350:         bin  duplicate_pairs  same_range_pairs
-374:  baa-r 0.00-14.29      74     852 0.0219    -0.0186           0.0405  0.0007 partially reproduced
-393:  baa-r 0.00-14.29  0.0402  0.0405      0.0007      0.0007
-451:  baa-r          0.0255          0.0351           0.1296         0.0007         0.0007          0.0007            3                 1 partially reproduced
-496:  baa-r  57.14-71.43  0.0254  0.0257      0.0007      0.0020
-497:  baa-r  71.43-85.71  0.0351  0.0353      0.0007      0.0007
-518:  baa-r   0.00-14.29      74     852
-519:  baa-r  14.29-28.57      75     841
-520:  baa-r  28.57-42.86      77     829
-521:  baa-r  42.86-57.14      70     826
-522:  baa-r  57.14-71.43      69     845
-523:  baa-r  71.43-85.71      86     791
-558:  baa-r          0.0045          0.0009          0.0022         0.0639         0.5825         0.5825     reproduced
-630:notebook run time 4.4 min; peak memory 1.25 GB
-1,25d0
-[... 9 more lines not kept]
+===== cell 17
+trials: 308 | with a sample event: 272 | without: 36
+outcomes of the trials without events: {'hit': 19, 'non-performing': 17}
+over the 32 candidate sessions: 906 trials without events, 347 marked hit
+
+
+===== cell 29
+Adopted reading, near duplicates kept (round 1) | 15 sessions, 295 units, 452 same and 4650 different pairs
+   mean diff: [0.0547, 0.0029, -0.0025, 0.0035, 0.0045, 0.0179, 0.055]
+   Holm p:    [0.0007, 0.5207, 0.9212, 0.5207, 0.5207, 0.0007, 0.0007]
+   219030_20130829 units 6 and 10: r = 0.947, bins 7 and 7
+   219030_20130829 units 7 and 9: r = 0.848, bins 7 and 6
+   sessions in the adopted reading not in this one, or the reverse: ['219030_20130829']
+Adopted reading, photostimulation trials kept | 14 sessions, 277 units, 403 same and 4442 different pairs
+   mean diff: [0.0549, 0.0091, -0.0017, 0.0087, 0.0001, 0.0223, 0.0484]
+   Holm p:    [0.0007, 0.0156, 1.0, 0.0156, 1.0, 0.0007, 0.0007]
+   photostimulation trials added: 575 to 3043
+Adopted reading with O2 a (Da O1b O2a O3a Ga Pa) | 15 sessions, 300 units, 463 same and 4830 different pairs
+   mean diff: [0.0496, -0.0011, -0.002, 0.0036, 0.0018, 0.0262, 0.0616]
+   Holm p:    [0.0007, 1.0, 1.0, 0.7815, 0.9929, 0.0007, 0.0007]
+[... 41 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 330,360p $TMPDIR/out2.txt; diff <(grep -v "run time\|loaded 99" $TMPDIR/out2.txt | sed -n '/sessions: 17/,$p' | grep -v "^=== cell") <(sed -n '/sessions: 17/,$p' $TMPDIR/devout.txt | grep -v "^===") | head -20
+python $TMPDIR/show.py 19 | tail -8 | cut -c1-400; cd  && python tools/entry.py check entries/gable-2026 2>&1 | tail -5; ls tools; grep -n "def \|argparse\|add_parser" tools/entry.py | grep -i "check\|record\|attempt" | head
 ```
 
 ```
-all values are inside the axes; range -0.262 to 0.3
+Paper: 8 Sim1_KJ18-Cre + 3 Tlx_PL56-Cre mice, 20 sessions, 753 same and 6,586 different pairs; the code's printed output has 771 same-range pairs.
+Readings with all four values within tolerance: []
+Readings with mice and sessions within tolerance but a pair count outside: []
+Readings with sessions within tolerance: 2 (18 to 18) ['Db O1a O2b O3b Ga Pa', 'Db O1b O2b O3b Ga Pa']
+Readings with same pairs within tolerance: 5 (684 to 803) ['Da O1a O2a O3b Ga Pa', 'Db O1a O2a O3a Ga Pa', 'Db O1a O2a O3b Ga Pa', 'Db O1a O2b O3a Gb Pa', 'Db O1a O2b O3b Gb Pa']
+Readings with different pairs within tolerance: 7 (6012 to 6944) ['Da O1a O2a O3a Gb Pa', 'Da O1a O2a O3b Gb Pa', 'Da O1a O2b O3a Ga Pa', 'Da O1a O2b O3b Ga Pa', 'Db O1a O2a O3a Gb Pa', 'Db O1a O2a O3b Gb Pa', 'Db O1a O2b O3a Gb Pa']
+Most mice, D a: {'Sim1 mice': 6, 'Tlx mice': 2} | D b: {'Sim1 mice': 7, 'Tlx mice': 3}
 
-=== cell 22 None
-            session  unit_id  coupling_rows  bin_rows  twin_bin_rows  r_twins  coupling_once  bin_once
-sub-218453 20131014       10          0.193         7              7      1.0            NaN       NaN
-sub-218453 20131014       21          0.102         7              7      1.0            NaN       NaN
-sub-218457 20131007       26          0.039         5              5      1.0         -0.089       1.0
-sub-219030 20130829        1          0.192         7              7      1.0          0.054       6.0
-sub-219031 20131022        1          0.166         7              7      1.0         -0.014       2.0
-sub-219038 20131021        2          0.193         7              7      1.0         -0.019       1.0
-sub-219038 20131021        5          0.187         7              7      1.0         -0.004       2.0
-sub-219038 20131022        2          0.086         6              6      1.0         -0.007       2.0
-sub-219038 20131023        1          0.196         7              7      1.0          0.067       6.0
-sub-219038 20131023        2          0.300         7              7      1.0          0.053       6.0
-sub-219248 20130921        1          0.096         7              7      1.0          0.014       4.0
-sub-219248 20130921        2          0.164         7              7      1.0          0.049       6.0
-sub-219248 20130923        2          0.148         7              7      1.0          0.059       6.0
-sub-219248 20130923        3          0.218         7              7      1.0          0.128       7.0
-
-duplicate pairs (r = 1) among the same-range pairs of each bin, reading baa-r
-[... 31 more lines not kept]
+/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
+  _validate(nbdict, ref, version, version_minor, relax_add_props)
+0 error(s)
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+backfill_summaries.py
+blind.sh
+[... 50 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import json
-p='entries/gable-2026/reproduce_gable_2026.ipynb'
-nb=json.load(open(p))
-n=0
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if 'while the same units counted once fall in bins 1 to 7' in s:
-        s=s.replace('''and 6, while the same units counted once fall in bins 1 to 7. These r = 1 pairs are 12 of the 124
-same-range pairs of the top bin.''','''and 6. The 12 of them in sessions also selected under `baa` have a coupling of -0.089 to 0.128 when
-counted once and fall in bins 1, 2, 4, 6 and 7. These r = 1 pairs are 12 of the 124 same-range
-pairs of the top bin.''')
-        c['source']=s.splitlines(keepends=True); n+=1
-print(n)
-json.dump(nb,open(p,'w'),indent=1); open(p,'a').write('\n')
-E
+grep -n "attempts\|schema\|verif" tools/entry.py | head -30
+```
+
+```
+8:    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
+14:the entry, against the schemas, and applies the conventions that keep a result
+35:`handover` builds what a verifier is given in its first round
+41:Requires `uv` on PATH, and `pyyaml`, `jsonschema` and `nbformat` to run this
+60:from jsonschema import Draft202012Validator
+122:def schema(name: str) -> Draft202012Validator:
+123:    return Draft202012Validator(json.loads((PROTOCOL / "schemas" / f"{name}.schema.json").read_text()))
+141:def _schema_errors(text: str, schema_name: str) -> tuple[str, ...]:
+144:                 for err in sorted(schema(schema_name).iter_errors(_plain(data)), key=lambda e: list(e.path)))
+155:def validate(report: Report, path: Path, schema_name: str) -> dict | None:
+159:    for message in _schema_errors(path.read_text(), schema_name):
+254:    # Claims and attempts that go with this entry.
+270:    mine = [p for p in sorted((ROOT / "attempts").glob("*.yaml"))
+272:    for path in sorted((ROOT / "attempts").glob("*.yaml")):
+278:        # The entry streams the versions of its latest attempt; earlier attempts keep the versions they used.
+287:            earlier = load(Report(), ROOT / "attempts" / f"{rec.get('earlier')}.yaml")
+364:            # the attempt record). Earlier attempts were not asked.
+416:        # A verification round's review of a finding points at the finding by its number in the record.
+417:        for r, rnd in enumerate(attempt.get("verifications") or [], 1):
+420:                    report.error(where, f"verification round {r} reviews finding {item['finding']}, and the record "
+[... 6 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "—\|rather" attempts/gable-2026-02.yaml questions/gable-2026.yaml entries/gable-2026/README.md entries/gable-2026/alm_coupling.py entries/gable-2026/reproduce_gable_2026.ipynb; python -c "
+import yaml;d=yaml.safe_load(open('questions/gable-2026.yaml'));print(len(d['questions']))
+import re
+for f in ['attempts/gable-2026-02.yaml','questions/gable-2026.yaml']:
+    for i,l in enumerate(open(f),1):
+        s=l.strip()
+        body=s.split(': ',1)[1] if re.match(r'^-? ?[a-z_]+: ',s) else s
+        if ': ' in body and not body.startswith(\"'\"): print(f,i,s[:100])
+"
 ```
 
 ```
@@ -1533,493 +1974,59 @@ E
 **Agent calls Bash**
 
 ```bash
-cd  grep -l "^verifications:" attempts/*.yaml | head -3; f=$(grep -l "^verifications:" attempts/*.yaml | head -1); sed -n '/^verifications:/,$p' $f | head -60; grep -rn "verifications\|proposed\|methods_underspecified" schemas/*attempt* 2>/dev/null | head; ls schemas 2>/dev/null
+python - <<'EOF'
+p='attempts/gable-2026-02.yaml'; s=open(p).read()
+a='''    excluded"), but 9 candidate files hold no photostimulation record and the trials tables have no
+    photostimulation column. Using them as having no such trials, and leaving them out, were both
+    run (P).'''
+b='''    excluded"), but 13 candidate files hold no photostimulation record (6 of mice 210861 to 210863,
+    which declare stimulation sites, and 7 of the Ai32 crosses, which declare none) and the trials
+    tables have no photostimulation column. Using them as having no such trials, and leaving them
+    out, were both run (P).'''
+assert a in s; s=s.replace(a,b); open(p,'w').write(s)
+EOF
+python tools/entry.py check entries/gable-2026 2>&1 | tail -1; date -u
 ```
 
 ```
-attempts/amjad-2025-01.yaml
-attempts/andrews-2024-01.yaml
-attempts/armstrong-2026-01.yaml
-verifications:
-- date: '2026-10-15'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
-    module and the claims file, with the paper's full text (PMC12183687). The verifier read the
-    archive's file list and metadata through the DANDI API and tested the helpers on synthetic inputs
-    (beta_power, burst_onsets, window_mean, codes_per_trial, rereference, fscv_window_mean, best_lag,
-    reward_blocks). It had no attempt record and took the claims from the claims file.
-  results:
-  - claim: insertion-yield
-    agrees: true
-    outcome: blocked
-    reason: The archive has 3 assets with sites c8dg, c3bs, c3a and cl3, and nothing about implanted
-      or failed sensors. Figure 3 names 4 functional Monkey T sites against the paper's "3/14", so
-      "sensor" may mean probe. Neither count can be checked; an implant log of sensors per monkey is
-      not in the archive.
-[... 51 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'))
-print(json.dumps(s['properties']['verifications'],indent=1)[:4000])"; f=attempts/amjad-2025-01.yaml; grep -n "^  [a-z_]*:" $f | sed -n 1,20p; sed -n '/^verifications:/,$p' $f | grep -n "^  [a-z]\|^- date" | head
-```
-
-```
-{
- "type": "array",
- "items": {
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-   "date",
-   "kind",
-   "by",
-   "results"
-  ],
-  "properties": {
-   "date": {
-    "type": "string",
-    "format": "date"
-   },
-   "kind": {
-    "enum": [
-     "agent",
-     "person",
-[... 119 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat entries/gable-2026/README.md; date -u
-```
-
-```
-# Gable, Newman, Young, Scheib, Bliese, Miller & Kerlin (2026) from dandiset 000010
-
-Tests the findings of [Gable et al. (2026)](https://doi.org/10.1523/jneurosci.0974-26.2026) that
-can be tested on [DANDI:000010](https://dandiarchive.org/dandiset/000010/0.220126.1905), the ALM
-silicon-probe recordings of Li et al. (2015) that the paper reanalyses for Figure S4 and Table 5.
-The paper's own two-photon imaging of tuft synapses and dendrites is not public.
-
-| Claim | Outcome |
-|---|---|
-| The reanalysis includes 11 mice, 20 sessions, 753 same-range and 6,586 different-range pairs | Not reproduced |
-| The lowest coupling bin is more correlated within than across bins | Partially reproduced (assumed reading) |
-| The three highest coupling bins are more correlated within than across bins | Not reproduced (assumed reading) |
-| The three middle coupling bins show no such excess | Reproduced (assumed reading) |
-| 30 claims on the paper's imaging | Blocked (data missing): the data are not public |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-The paper's code does not hold the step that builds its per-session arrays from the dandiset, so
-the unit filter, the firing-rate measure and the trial set are run under every reading the paper
-[... 11 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-p='entries/gable-2026/README.md'
-t=open(p).read()
-t=t.replace("| The three highest coupling bins are more correlated within than across bins | Not reproduced (assumed reading) |",
-"| The three highest coupling bins are more correlated within than across bins | Partially reproduced (assumed reading) |")
-t=t.replace("| The three middle coupling bins show no such excess | Reproduced (assumed reading) |",
-"| The three middle coupling bins show no such excess | Blocked (methods underspecified): the outcome turns on how the firing rate is measured |")
-old='''allows, and one reading is adopted where the outcomes differ. No reading selects the paper's 11
-mice and 20 sessions. Half of the files store some units twice under a repeated id; they are
-counted once.'''
-new='''allows, with units stored twice counted once and with every stored row kept. Half of the files
-store some units twice under a repeated id. Where the outcomes differ, every stored row is kept and
-only units above 0.5 Hz enter, as assumptions with a stated basis; a claim whose outcome turns on
-another open detail is blocked. No reading selects the paper's 11 mice and 20 sessions.'''
-assert old in t; t=t.replace(old,new)
-open(p,'w').write(t)
-E
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/rec.py <<'PYEOF'
-import yaml
-p='attempts/gable-2026-01.yaml'
-d=yaml.safe_load(open(p))
-O={o['claim']:o for o in d['outcomes']}
-
-d['inputs']=[{'what': "The paper's analysis code (FigureS4.ipynb and Figures/sled_glutamate_functions.py), read for the "
-  "coupling, pair and bootstrap procedure. The notebook reads the printed outputs of FigureS4.ipynb at this commit "
-  "(neurons per session, same-range and different-range pair counts and mean differences per bin) and prints them "
-  "beside its own; they are compared with each reading and support the assumed reading, and no expected value or "
-  "data are taken from them.",
-  'source': 'https://github.com/kerlin-lab/Gable_2026 at commit 688e662767ed32b6ea60a2827c3483408edf6deb'}]
-
-window=("Common window (O5) of 4.6 s from sample onset, the window of a trial with the task's 1.3 s sample "
-  "and delay epochs and the shortest among the trials of the four types; trials whose GO + 2 s comes "
-  "earlier, or whose window runs past the end of the trial's observation interval, are dropped. The paper "
-  "does not say how a common length was set.")
-assume=("Assumed reading baa-r where the readings give different outcomes. Units stored twice in a file (a repeated "
-  "id with an identical spike train), a detail the claims file does not name, are kept as stored, each row a unit. "
-  "The files give each such unit as two rows of the units table, so a pipeline that reads the table as stored keeps "
-  "both, and only then does the selection include a third Tlx mouse (the paper has three) and come closer to the "
-  "code's printed 20 sessions and 411 neurons (17 sessions and 348 neurons under baa-r, against 16 and 318 under baa). "
-  "O1 (b), only units above 0.5 Hz enter a selected session, because the output printed by the paper's FigureS4.ipynb "
-  "(commit 688e662) gives 18 to 25 neurons per session, which the O1 (b) readings give and the O1 (a) readings do "
-  "not (up to 34). O2 and O3 are not assumed. The Methods' 'session-wide firing rate' can be the rate over the "
-  "recording, but the same paragraph says the coupling was 'estimated session-wide from activity recorded between "
-  "the tactile stimulus onset and 2 s after the GO signal'; the code's output does not tell the O3 readings apart. "
-  "A claim whose outcome turns on O2 or O3 is blocked. Results under all sixteen readings are in the notebook.")
-seedd="Bootstrap seed from the claim, as the protocol requires; the paper gives none."
-
-o=O['figs4-session-selection']
-o['measured']=[10,17,575,5686]
-o['notes']=("No reading of O1 to O3 matches, with units stored twice counted once or with every stored row. With units "
-  "counted once every reading gives 9 mice (7 Sim1, 2 Tlx) and 15 or 16 sessions; with every stored row, 10 mice "
-  "(7 Sim1, 3 Tlx) and 17 or 18 sessions, against 8 Sim1 and 3 Tlx mice and 20 sessions. The third Tlx mouse "
-  "(sub-218453) enters only with every stored row, its session of 18 stored rows holding 16 distinct units. Nine of "
-  "the ten KJ18 mice have a session of at least 18 stored units, but only seven have one with 18 units above 0.5 Hz "
-  "under either rate, so no reading reaches eight Sim1 mice. Measured values are under the reading adopted for the "
-  "other claims (baa-r), 10 mice, 17 sessions of 18 to 25 neurons (348 neurons), 575 same-range and 5,686 "
-  "different-range pairs (paper 753 and 6,586). The output printed by FigureS4.ipynb (commit 688e662) shows 20 "
-  "sessions of 18 to 25 neurons, 411 neurons in all, and 771 same-range and 6,586 different-range pairs; 14 of the "
-  "17 baa-r sessions have a neuron count that appears in the code's list. Over all sixteen readings the pair counts "
-  "run from 452 to 893 and from 4,650 to 8,860. Without the Ai32 crosses the count is 7 mice under every reading. "
-  "The outcome is the same under every reading, so it does not rest on an assumption.")
-o['deviations']=[
-  "The selection is run under the eight combinations of O1 to O3, as the criterion directs, each with units stored twice counted once and with every stored row.",
-  "Mice are counted by the strain in the subject record; the KJ18 and PL56 mice crossed with Ai32 are counted with their Cre line, and the count without them is shown. The selected sessions of these mice hold no laser trace, photostimulation onsets or optogenetics metadata, so any photostimulation in them could not be excluded.",
-  window]
-
-o=O['figs4-lowest-couplers-correlated']
-o['measured']=0.0405
-o['notes']=("Under baa-r the lowest bin's mean difference is 0.041 (same 0.022, different -0.019; 74 same-range and 852 "
-  "different-range pairs), Holm-corrected one-tailed p = 0.0007, positive and significant but below the tolerance of "
-  "0.054 to 0.066. Over the five seeds it is 0.0402 to 0.0405 with p = 0.0007. It is significant under all sixteen "
-  "readings (0.032 to 0.055) and within tolerance only under bba (0.0548), with units counted once; every reading "
-  "with every stored row gives partially reproduced, so the outcome rests on the assumed treatment of units stored "
-  "twice. The paper's code printed 0.0575. The difference is positive in each of the 8 mice with same-range pairs "
-  "in the bin. The session selection did not match the paper's (figs4-session-selection), so the population "
-  "differs from the paper's 20 sessions.")
-o['deviations']=[assume, window, seedd]
-
-o=O['figs4-high-couplers-correlated']
-o['outcome']='partially_reproduced'
-o['measured']=[0.0255,0.0351,0.1296]
-o['notes']=("Under baa-r all three bins are significant (0.026, 0.035 and 0.130, Holm p 0.0007; 0.0007 to 0.0020 over "
-  "the five seeds for the 57.14 to 71.43% bin) and only the top bin is within tolerance: 0.0255 is just above "
-  "0.015 to 0.025 and 0.035 is about half of 0.06. The criterion gives partially reproduced, the same under the five "
-  "seeds (0.0254 to 0.0257 for the first bin). The four O1 (b) readings with every stored row all give partially "
-  "reproduced, as do aaa-r, aab-r and aba-r; abb-r gives not reproduced (57.14 to 71.43% bin Holm p 0.074). With "
-  "units counted once, seven readings give not reproduced, the 57.14 to 71.43% bin not significant (baa 0.008, "
-  "Holm p 0.074), and bab gives partially reproduced. The outcome therefore rests on keeping the units stored "
-  "twice: under baa-r 12 of the 14 duplicated units fall in the top bin and one each in bins 5 and 6, each paired "
-  "with its copy at r = 1, and these are 12 of the 124 same-range pairs of the top bin. The 71.43 to 85.71% "
-  "difference is below the paper's 0.06 under every reading (0.014 to 0.035). The paper's code printed 0.0188, "
-  "0.0554 and 0.122. Per mouse, under baa-r, the difference is positive in 7 of 9, 9 of 9 and 7 of 7 mice in the "
-  "three bins; in two mice the only top-bin same-range pair is a unit with its copy (0.991 and 0.997). Before the "
-  "first verification, with units counted once and reading baa, the outcome was not reproduced.")
-o['deviations']=[assume, window, seedd]
-
-o=O['figs4-middle-couplers-not-correlated']
-o['outcome']='blocked'
-o['blocked_by']='methods_underspecified'
-o.pop('assumed',None)
-o.pop('measured',None)
-o['notes']=("The analysis ran, but the outcome turns on O2 (which firing rate the 0.5 Hz filter uses), for which the "
-  "paper gives no defensible choice. With every stored row and O1 (b), baa-r and bab-r give reproduced (smallest Holm "
-  "p 0.064, for 14.29 to 28.57% under baa-r, 0.061 to 0.068 over the five seeds), while bba-r and bbb-r give not "
-  "reproduced (14.29 to 28.57% bin 0.008, Holm p 0.0054, and 0.007, Holm p 0.0008). Over all sixteen readings eight "
-  "give reproduced and eight not reproduced. Where a middle bin is significant, the mean difference is at most "
-  "0.0084, against the paper's 0.004, 0.001 and -0.002 (the code printed 0.0042, 0.0013 and -0.0018). Under baa-r "
-  "the three differences are 0.0045, 0.0009 and 0.0022. The open detail is asked of the authors (methods_unavailable "
-  "finding). The verifier found that on synthetic null data with independent pairs the paper's test rejects at about "
-  "11% at a nominal 0.05, so small significant p-values in these bins carry little weight. Before the first "
-  "verification the outcome was reproduced under the assumed reading baa.")
-o['deviations']=[
-  "Run under all sixteen combinations of O1 to O3 and of the treatment of units stored twice (counted once or every stored row); no reading is assumed for O2, and the claim is blocked as the outcome turns on it.",
-  window, seedd]
-
-F=d['findings']
-F[0]['statement']=("In 50 of the 99 ecephys files the units table repeats a unit id (72 extra rows, for example ids 3, 4, 4, "
-  "5, 5), and in every case the repeated rows hold the identical spike train. A unit is stored twice, so an analysis "
-  "that takes each row as a unit counts it twice. In this attempt the duplicates change which sessions reach the "
-  "paper's 18-unit filter (9 or 10 mice and 15 to 18 sessions depending on whether they are counted once), and in "
-  "the population-coupling analysis each duplicated unit forms a pair at r = 1 with its copy and its coupling rises, "
-  "as the copy is part of the summed activity of the other neurons; 12 of the 14 duplicated units in the selected "
-  "sessions fall in the top coupling bin, which changes whether the 57.14 to 71.43% bin is significant. Whether "
-  "another unit was lost in place of the copy cannot be told from the files.")
-F[1]['statement']=("The paper's selection (KJ18 and PL56 mice, sessions with at least 18 good units above 0.5 Hz, "
-  "photostimulation trials excluded) gives 9 or 10 mice (7 Sim1, 2 or 3 Tlx) and 15 to 18 sessions under every "
-  "reading tried, against the paper's 11 mice (8 Sim1, 3 Tlx) and 20 sessions, and the paper's code prints 411 "
-  "neurons against 295 to 442 here. The dataset holds 10 KJ18 and 6 PL56 mice; nine KJ18 mice have a session of at "
-  "least 18 stored units but only seven one with 18 above 0.5 Hz, so the difference lies in the units or rates, not "
-  "in missing mice.")
-for f in F:
-    if f['kind']=='methods_unavailable':
-        f['statement']=("For the authors. The step that builds the Figure S4 input arrays (ephys_secondaryAna.PKL) from "
-          "DANDI:000010 is not in the code at commit 688e662. Which units enter a selected session (all high-quality "
-          "units, or only those above 0.5 Hz), how the session-wide rate is measured (over the recording, or within "
-          "the analysis windows), which trials enter (only CL, CR, IL, IR, or also early-lick and no-response "
-          "trials), how trial windows of different length were made common, and whether units stored twice in the "
-          "files (a repeated id with an identical spike train) were counted once or kept as two rows all change which "
-          "sessions pass. Keeping the duplicated rows decides whether the 57.14 to 71.43% bin is significant, and the "
-          "rate measure decides whether the middle bins are. This attempt assumed only units above 0.5 Hz (the "
-          "code's printed 18 to 25 neurons per session support it) and every stored row (only then is a third Tlx "
-          "mouse selected), and blocked the middle-bin claim as the rate measure is open. Could you confirm or "
-          "correct these choices?")
-F.append({'kind':'metadata_insufficient','severity':'minor',
-  'statement':("The files of the KJ18 and PL56 mice crossed with Ai32 (ChR2), sub-218453, sub-218457 and sub-218693, "
-  "hold no laser trace, no photostimulation onsets and no optogenetics metadata, while the other mice's files of the "
-  "same strains hold all three. Whether any of their trials were photostimulated cannot be told from the files, so "
-  "the paper's exclusion of photostimulation trials cannot be checked in their four selected sessions.")})
-
-blocked_reason=("I checked the archive. DANDI:000010 0.220126.1905 has 158 assets, 99 ecephys files and 59 "
-  "behavior+ophys files; the ophys files are Li et al.'s somatic imaging from 4 subjects, not the paper's "
-  "iGluSnFR3/jRGECO1a tuft imaging. Searching the DANDI API for iGluSnFR3, Kerlin and tuft dendrite returns no "
-  "dandisets, so no part of the 30 claims is testable.")
-results=[
- {'claim':'figs4-session-selection','agrees':True,'outcome':'not_reproduced',
-  'reason':("Cell 14, no reading gives the paper's mice, sessions or pair counts. With units counted once, every reading "
-   "gives 9 mice (7 Sim1, 2 Tlx) and 15 to 16 sessions. Keeping every stored row gives 10 mice (7, 3) and 17 to 18 "
-   "sessions. The criterion requires exactly 11 mice even for a partial result, and no reading gets there. Sim1 can "
-   "reach 8 mice only on paper, as 9 KJ18 mice have a session with at least 18 units; a third Tlx mouse appears only "
-   "when duplicate rows are kept (sub-218453 has 18 stored rows, 16 unique). The notebook does not print this "
-   "breakdown (problem 3)."),
-  'response':("Added the per-mouse table of sessions passing each filter (stored rows, units once, 18 above 0.5 Hz "
-   "under each rate, counted once and with every row) and the comparison with the neurons per session that the "
-   "paper's FigureS4.ipynb printed, read from the notebook at the pinned commit. The measured values are now under "
-   "the adopted reading baa-r (10 mice, 17 sessions, 575 and 5,686 pairs). Outcome unchanged.")},
- {'claim':'figs4-lowest-couplers-correlated','agrees':True,'outcome':'partially_reproduced',
-  'reason':("Cell 20, in bin 1 Holm p = 0.0007 under all 8 readings and all 5 seeds, so the difference is significant "
-   "and positive everywhere. The mean difference is 0.040 to 0.055 against 0.06 +- 0.006, so it falls within "
-   "tolerance only under reading bba (0.0548)."),
-  'response':("All sixteen readings are now run through the test (problem 2). With every stored row the difference "
-   "is 0.032 to 0.051, partially reproduced under all eight; under the adopted baa-r it is 0.041. The outcome stays "
-   "partially reproduced, resting on the assumed treatment of duplicated units, as only bba, with units counted "
-   "once, gives reproduced.")},
- {'claim':'figs4-high-couplers-correlated','agrees':True,'outcome':'not_reproduced',
-  'reason':("Cell 23, bin 6 is 0.014 to 0.023 under every reading against 0.054 to 0.066. Bin 5 is 0.0015 to 0.012 "
-   "against 0.015 to 0.025 and is not significant under 7 of 8 readings (baa p_holm 0.066 to 0.090 across seeds). "
-   "Only bab reaches partial, because all three bins are significant there, but two of them are far outside "
-   "tolerance. The high-coupler claim was never tested with duplicate rows kept (problem 2), and these r = 1 pairs "
-   "would go mostly into the top bins, enough to move the bin 5 to 7 differences toward the paper's 0.02, 0.06 and "
-   "0.1."),
-  'response':("Changed to partially reproduced. The test claims are now run with every stored row as well (problem 2), "
-   "and that reading is adopted, as it alone selects the paper's third Tlx mouse and comes closer to the code's "
-   "sessions and neurons. With every stored row all three bins are significant under seven of eight readings, "
-   "including all four O1 (b) readings, which gives partially reproduced (baa-r 0.026, 0.035, 0.130); with units "
-   "counted once the outcome is as the verifier found. The duplicated units' bins and twin correlations are now "
-   "printed: 12 of 14 fall in the top bin at r = 1 with their copy. Bin 6 stays below tolerance under every reading.")},
- {'claim':'figs4-middle-couplers-not-correlated','agrees':False,'outcome':'blocked',
-  'reason':("Cell 26, the readings split 4 to 4. aaa, aab, baa and bba give reproduced; aba, abb, bab and bbb give not "
-   "reproduced, with Holm p from 0.007 to 0.04 for small positive differences of 0.003 to 0.008. The claims file "
-   "says the outcome is the one every reading gives, and here there isn't one. bab is one of the two readings that "
-   "match the code's 18 to 25 neurons per session, and it gives not reproduced, so adopting baa does not settle the "
-   "outcome (problem 1). Blocked, methods_underspecified."),
-  'response':("Changed to blocked, methods_underspecified. With every stored row and O1 (b), the outcome no longer "
-   "turns on O3 (baa-r and bab-r both give reproduced) but turns on O2 (bba-r and bbb-r give not reproduced), and "
-   "the paper's own paragraph uses 'session-wide' for activity within the analysis windows, so neither O2 reading "
-   "has a defensible basis. All sixteen readings are shown; eight give reproduced and eight not.")}]
-imaging=[o['claim'] for o in d['outcomes'] if o['outcome']=='blocked' and o.get('blocked_by')=='data_missing']
-for c in imaging:
-    results.append({'claim':c,'agrees':True,'outcome':'blocked','reason':blocked_reason,'response':'No change.'})
-d['verifications']=[{'date':'2026-11-22','kind':'agent',
-  'by':'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
-  'reviewed':("The first executed notebook with the conclusion cells and the summary removed, the helper module and "
-   "the claims file, with the paper's full text (PMC13612898). The verifier read the archive's file list through "
-   "the DANDI API, searched it for the paper's imaging, and tested the helpers on synthetic inputs (holm, "
-   "coupling_bins, the smoothing kernel, pair_correlations, population_coupling, tsa, group_bootstrap and "
-   "same_vs_diff_test). It could not see the paper's code at 688e662. It had no attempt record and took the claims "
-   "from the claims file. Its other points and the replies. Problem 1 (the reading baa adopted where readings "
-   "disagree) is answered by running sixteen readings, adopting only details with a basis and blocking the middle "
-   "claim. Problem 2 (duplicate rows never run through the tests) is answered by running them and adopting them. "
-   "Problem 3 (per-mouse breakdown) is answered by the per-mouse table. Problem 4 (Ai32 sessions without laser data "
-   "unchecked) is answered by checking every selected session, which shows that the four Ai32 sessions hold no "
-   "laser trace, onsets or optogenetics metadata, recorded as a new finding. Problem 5 (the paper's test rejects "
-   "about 11% under a null with independent pairs, and its acceptance rule biases the mean) is a property of the "
-   "paper's method, noted in the middle claim. Problem 6 (single-trial types set to zero under O3 b) is allowed by "
-   "the claims file and left as it is; the trial types per session are now printed. Problem 7 (helpers correct on "
-   "synthetic inputs) and point 8 (no misreading of the paper in the claims file, so no question was added) need no "
-   "change.")},
-  ]
-d['verifications'][0]['results']=results
-# order keys
-v=d['verifications'][0]; d['verifications'][0]={k:v[k] for k in ['date','kind','by','reviewed','results']}
-yaml.safe_dump(d,open(p,'w'),sort_keys=False,width=110,allow_unicode=True)
-print(len(results))
-PYEOF
-python $TMPDIR/rec.py && git diff --stat
-```
-
-```
-34
- attempts/gable-2026-01.yaml                   | 749 ++++++++++++++++++--------
- entries/gable-2026/README.md                  |  11 +-
- entries/gable-2026/alm_coupling.py            |  19 +-
- entries/gable-2026/reproduce_gable_2026.ipynb | 570 ++++++++++++--------
- 4 files changed, 907 insertions(+), 442 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git diff attempts/gable-2026-01.yaml | head -60
-```
-
-```
-diff --git a/attempts/gable-2026-01.yaml b/attempts/gable-2026-01.yaml
-index d271103..738b31d 100644
---- a/attempts/gable-2026-01.yaml
-+++ b/attempts/gable-2026-01.yaml
-@@ -21,9 +21,11 @@ provenance:
-     platform: GitHub Actions
-     url: https://github.com/catalystneuro/encore/actions/runs/45034337289
- inputs:
--- what: The paper's analysis code (FigureS4.ipynb and Figures/sled_glutamate_functions.py), read for the
--    coupling, pair and bootstrap procedure and the printed per-session neuron counts that support the
--    assumed reading; no data are taken from it.
-+- what: The paper's analysis code (FigureS4.ipynb and Figures/sled_glutamate_functions.py), read for the coupling,
-+    pair and bootstrap procedure. The notebook reads the printed outputs of FigureS4.ipynb at this commit (neurons
-+    per session, same-range and different-range pair counts and mean differences per bin) and prints them beside
-+    its own; they are compared with each reading and support the assumed reading, and no expected value or data
-+    are taken from them.
-   source: https://github.com/kerlin-lab/Gable_2026 at commit 688e662767ed32b6ea60a2827c3483408edf6deb
- outcomes:
- - claim: figs4-session-selection
-@@ -31,356 +33,657 @@ outcomes:
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; python tools/entry.py all entries/gable-2026 2>&1 | tail -15
-```
-
-```
-Sun Nov 22 16:34:01 UTC 2026
-Installed kernelspec registry-gable-2026 in executed/gable-2026/.venv/share/jupyter/kernels/registry-gable-2026
 0 error(s)
-pass  reproduce_gable_2026.ipynb  (270 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls tools; grep -n "attempts/" tools/entry.py | head
-```
-
-```
-__pycache__
-agent_run.py
-archive_transcripts.sh
-archives
-author_notes.py
-authors.py
-backfill_summaries.py
-blind.sh
-build_dryad_targets.py
-build_figshare_targets.py
-build_openneuro_targets.py
-build_reuse_targets.py
-build_site.py
-build_sparc_targets.py
-build_targets.py
-changed_entries.py
-claims_check.py
-colab.py
-contributors.py
-conversion_issue.py
-[... 20 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "def check\|attempt" tools/entry.py | head -30
-```
-
-```
-13:`check` validates entry.yaml, and the claims and attempt files that mention
-86:    """The identifier of the one dataset a claims file or attempt record is about, in its archive: None for a
-87:    paper's own claims file (claims/<paper>.yaml) and for an attempt on several datasets."""
-95:    """The identifiers of every dataset an attempt record used."""
-110:def lookup(index: dict, attempt: dict):
-111:    """The claims an attempt was tested on: the per-dataset file of its one dataset if there is one, else the
-113:    one = dataset_id(attempt)
-114:    if one is not None and (attempt.get("paper"), one) in index:
-115:        return index[(attempt.get("paper"), one)]
-116:    return index.get((attempt.get("paper"), None))
-123:# Every entry's check reads every claims file and attempt record, so each text is parsed and validated once
-179:def check(entry_dir: Path) -> Report:
-251:    # Claims and attempts that go with this entry.
-267:    mine = [p for p in sorted((ROOT / "attempts").glob("*.yaml"))
-269:    for path in sorted((ROOT / "attempts").glob("*.yaml")):
-270:        attempt = load(report, path)
-271:        if not isinstance(attempt, dict) or attempt.get("entry") != entry["name"]:
-273:        validate(report, path, "attempt")
-275:        # The entry streams the versions of its latest attempt; earlier attempts keep the versions they used.
-276:        for used in attempt.get("datasets") or ([attempt["dataset"]] if attempt.get("dataset") else []):
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "—\|\brather\b" attempts/gable-2026-01.yaml entries/gable-2026/README.md entries/gable-2026/alm_coupling.py entries/gable-2026/reproduce_gable_2026.ipynb | head; git status --short; date -u
-```
-
-```
-M attempts/gable-2026-01.yaml
- M entries/gable-2026/README.md
- M entries/gable-2026/alm_coupling.py
- M entries/gable-2026/reproduce_gable_2026.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-Sun Nov 22 16:38:46 UTC 2026
+Sun Dec 13 06:01:35 UTC 2026
 ```
 
 **Agent**
 
-I've revised the attempt for every point in the round-1 report and re-run the entry. The notebook passes in 270 s, `tools/entry.py check` reports 0 errors, and the conclusions match the new outputs. Nothing is committed.
+I've worked through every point in the round-1 report and re-run the entry. The four tested outcomes are unchanged, though the numbers behind three of them moved. The notebook ran cleanly (481 s), `entry.py check` reports 0 errors, and nothing is committed.
 
-**Outcome changes**
-- **figs4-high-couplers-correlated:** changed from not reproduced to **partially reproduced**, resting on an assumption. Following the verifier's Problem 2, I now run all four claims both with duplicated units counted once and with every stored row kept, which gives 16 readings. I adopted every stored row because only then is the paper's third Tlx mouse selected, and the sessions and neurons come closer to the code's 20 and 411. Under `baa-r` all three bins are significant (0.026, 0.035, 0.130), and seven of the eight readings that keep every row agree. Most of the gain comes from the duplicates themselves: 12 of the 14 duplicated units fall in the top bin, each paired with its own copy at r = 1.
-- **figs4-middle-couplers-not-correlated:** changed from reproduced to **blocked (`methods_underspecified`)**, as the verifier proposed. Once every row is kept, the outcome no longer depends on which trials enter (O3) but on which firing rate the 0.5 Hz filter uses (O2): `baa-r` and `bab-r` give reproduced, `bba-r` and `bbb-r` give not reproduced. The Methods paragraph calls a window-based estimate "session-wide", so neither rate reading has a defensible basis. Across all 16 readings, eight give reproduced and eight do not.
-- **figs4-session-selection** stays not reproduced and **figs4-lowest-couplers-correlated** stays partially reproduced. Their measured values are now under `baa-r` (selection: 10 mice, 17 sessions, 575 and 5,686 pairs; lowest bin: 0.041). The verifier agreed with both, and with the 30 imaging claims blocked as `data_missing`.
+**What changed in the outcomes**
+- **Mice, sessions and pairs:** still not reproduced. The verifier's point 2 was right: in session 219030_20130829 two more pairs of units share about 98% of their spikes, so each is one neuron counted twice. Under the adopted reading these are now counted once, the copy with fewer spikes left out. That drops the session below 18 units, so the adopted reading now gives 6 + 2 mice, 14 sessions, 417 same-range and 4,414 different-range pairs (round 1: 7 + 2 mice, 15 sessions).
+- **Lowest bin:** kept as reproduced, resting on the adopted reading. The verifier would give partially reproduced, and that disagreement is recorded. The value is now 0.0566, in the middle of the 0.054–0.066 tolerance rather than 0.0007 inside it. The notes say plainly that two other defensible choices give partially reproduced: keeping the duplicate units (0.0507) and using the whole-recording firing rate (0.0496).
+- **Three highest bins:** still not reproduced (0.0051, 0.0187 and 0.0483; the first is not significant). The verifier agreed.
+- **Middle bins:** still reproduced (Holm p 0.29, 0.88, 0.55). A new check matters here: keeping the photostimulation trials in the sessions that record them makes two middle bins significant. The notes now say the outcome depends on treating the sessions with no photostimulation record as having no such trials.
+- **30 imaging claims:** still blocked as data missing; the verifier agreed.
 
 **Added or corrected**
-- **Paper's code output:** the notebook now reads the printed outputs of the paper's FigureS4.ipynb at the pinned commit (neurons per session, pair counts and mean differences per bin) and compares each reading with them.
-- **Outputs the verifier asked for:** a table of where the duplicated units fall (bins, couplings, twin correlations), sessions per mouse passing each filter, and trial-type counts per session.
-- **Photostimulation check:** it now covers every selected session. The four sessions from the Ai32 mice have no laser trace, no photostimulation onsets and no optogenetics metadata, recorded as a new minor finding (`metadata_insufficient`) at the end of the findings list.
-- **Updated findings:** the duplicate-units finding (still `critical`) now says the copies end up in the top coupling bin. The selection finding has the per-mouse detail. The `methods_unavailable` question to the authors now asks about the duplicates and the rate measure.
-- **Record and docs:** the README, the helper docstring, the inputs entry and a round-1 `verifications` block (results for all 34 claims, with the verifier's reasons and my responses) are updated.
+- **Outputs the verifier asked for:**
+  - The trials-table columns: there is no photostimulation column.
+  - The adopted reading's sessions, units per session, pairs per bin and bin edges.
+  - Units per session for every reading that keeps only units above 0.5 Hz: all fall in 18 to 25, as the authors' code prints.
+  - A breakdown of the 906 trials that have no task events: 559 non-performing, 347 marked hit.
+  - The correlation and bin of each near-duplicate pair.
+- **Evidence for the adopted choices:**
+  - Only 5 of the 9 Sim1 mice in the candidate pool have a photostimulation record, so the paper must have used sessions without one.
+  - There are only two Cre-only Tlx mice, so the paper's three Tlx mice need an Ai32 cross.
+  - The notes now also say that keeping the duplicate units comes closer to the paper's mice (7 + 3), so the paper may have kept them. I still count each unit once, as the protocol's rule requires.
+- **Firing-rate reading:** I kept "rate within the analysed windows", citing the paper's two uses of "session-wide", and state the whole-recording rate as also plausible.
+- **Two new findings, added at the end of the list:** the near-duplicate units, rated critical (round 2 will review the rating), and the trials without task events, rated minor. Each has its own notebook cell.
+- **Corrections:**
+  - The duplicate-units finding now gives 0.048 for the top bin without the duplicates (was 0.055).
+  - The question to the paper's authors now covers the near duplicates.
+  - The record wrongly said 9 sessions lack a photostimulation record; it is 13.
+- **Round 1 is recorded** under `verifications`. The verifier's point about the 0.06 tolerance went into a new file, `questions/gable-2026.yaml`, as a question for a reader; it would not change any outcome now.
 
 **Not done**
-- No question was added to `questions/gable-2026.yaml`, because the verifier found no misreading of the paper in the claims file.
-- I left the bootstrap's false-positive rate (Problem 5) and the zeroed single-trial types under O3 (b) (Problem 6) unchanged. The first is a property of the paper's method and is noted on the middle claim; the second is allowed by the claims file.
-- Whether the Ai32 sessions had light during trials cannot be settled from the files.
-- No reading reproduces the paper's exact 20 sessions.
+- **Finding photostimulation trials in the unrecorded sessions:** I tried to detect them from the spikes and couldn't. In the sessions that do record photostimulation, those trials don't differ in population firing rate (AUC about 0.5).
+- **Claims file:** not changed.
 
 ## End of run
 
-51 turns, 23 minutes, $3.66 at API prices, result: success.
+49 turns, 26 minutes, $3.61 at API prices, result: success.

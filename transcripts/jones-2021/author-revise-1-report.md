@@ -1,27 +1,37 @@
-I've revised the attempt for every point in the round-1 report and re-run the full entry with `python tools/entry.py all entries/jones-2021`. All three notebooks pass (rest 41.5 min, run 15.8 min, CSD 7.3 min), the key numbers came out the same in a second full run, and `entry.py check` reports 0 errors. Nothing is committed.
+I've worked through all 12 points in the verifier's report, re-run the entry, and recorded round 1 in `attempts/jones-2021-02.yaml`. The final `python tools/entry.py all entries/jones-2021` gives 0 errors, and the notebook passes in 50 min. Its outputs are identical to the run before it apart from timings. Nothing is committed.
 
-**Outcome changes** (now 5 reproduced, 3 partially reproduced, 31 not reproduced, 3 blocked for missing data):
-- **fig2ef-csd-sr**: blocked → not_reproduced. It is tested in a new notebook, `csd_cohort1.ipynb`, on all 62 cohort 1 sessions. PV-Cre source and sink increase; the SST-Cre increases are not significant (p = 0.0078 and 0.015), so two of four effects hold where the partial rule needs three.
-- **fig4d-swr-sg-power-pv**: blocked → not_reproduced, resting on assumptions about tapers and z-scoring. The PV-Cre rise holds in CA1 and CA3, but the CA1 genotype test fails (p = 0.11). Empty vector mice also rise in CA1, and the code's own-session z-scoring shows no PV-Cre effect.
-- **fig4e-swr-sg-coherence-pv** and **figs2cd-sg-predicts-sw-frequency**: blocked → not_reproduced.
-- **figs5-theta-coherence-frequency**: not_reproduced → reproduced, resting on an assumption.
-- **tables4-genotype-baseline**: partially_reproduced → reproduced, resting on an assumption.
-  - Both changes come from fixing the `freq_sites` bug and pooling frequency peaks over all of a region's sites. Method M averages a region over its sites, and Table S3's counts point to pooling.
-  - With one site per region (shown as a variant), both claims fail, so they are marked as resting on the pooled reading.
-- fig6g-fg-frequency-sst stays partially reproduced under both readings (now CA3 and DG, all 7 SST-Cre mice). fig5f-sg-frequency-pv stays not reproduced.
+**What changed in the outcomes**
 
-**What I added or corrected:**
-- **Track alignment:** the LFP `starting_time` is now read (0 s in every file). A lag scan from -60 to +60 s shows the theta/delta ratio against speed peaking at zero lag (mean r 0.134 against 0.009 beyond 30 s; 122 of 170 sessions within 2 s).
-- **Track spike clock:** a check against SWRs in still periods finds a clear peak in only 24 of 170 sessions, so the sub-second spike offset is not established on the track. This is recorded as a finding.
-- **SW amplitude:** I added the per-session median raw LFP (39 file units), a mean-removed reading (now the main one), a pre-event baseline reading, and vehicle group means against Table S4. The offset turns out to be small and every variant gives the same result. The amplitude is about 8 times Table S4's values, and I record that as unexplained.
-- **Genotype tests:** p-values with 5 degrees of freedom and their Holm decisions are now printed.
-- **Session order:** a check within the vehicle sessions finds that only one of the nine empty vector run changes drifts before CNO. Speed by session rank is also printed.
-- **P/S sex interaction on the track:** it is skipped because that group has 6 female mice and 1 male, and the notes now say so.
-- **Units:** the data check no longer calls the file units 0.195 µV ADC steps. The LFP-unit finding is restated as unresolved.
-- **Speed-up:** model fits now run in parallel and the metadata scan uses processes, which keeps the rest notebook under the 60-minute limit.
-- The round-1 verification is recorded for all 42 claims (the verifier agreed with every outcome), along with two added questions for the authors and an updated README.
+The cohort-3 problem (point 1) checks out. In every cohort-3 mouse, sessions 1 to 3 are labelled vehicle and 4 to 6 CNO. In the home cage the CNO sessions come 16 to 18 days after the vehicle ones, where the paper says "6 daily sessions, alternating CNO and vehicle". The 8 empty-vector mice, all in cohort 3, show 11 significant "treatment" effects. So I now judge the rest claims on cohort 2 without the four CNO-only mice: 7 PV-Cre and 8 SST-Cre mice, where the claims file has 16 and 16. CSD stays on cohort 1. Results on all mice are shown beside each claim.
 
-**Not done:**
-- No questions were added to `questions/jones-2021.yaml`, because the verifier reported no misreading of the claims file.
-- The spike-shifted run MUA variant gives no test: too few track sessions have a clear lag under both treatments.
-- I did not change the dentate spike detection; the verifier found it matches the paper's rate.
+- **Now blocked (metadata insufficient), 19 claims:**
+  - The 14 run claims, running speed and the empty-vector control: all their mice are in cohort 3. This is what the verifier gave.
+  - figs6-double-like-pv: also as the verifier gave.
+  - figs6-double-unlike-sst and sex-stratified-effects: I differ from the verifier's not_reproduced here and recorded why. Their rest parts fail, but the criterion's partial outcome depends on run parts that come only from cohort 3.
+- **Five rest outcomes change on cohort 2**, each marked as resting on leaving out cohort 3:
+  - fig3d (chains): not reproduced → reproduced.
+  - fig3e (SST SWR length): not reproduced → partially reproduced.
+  - fig4d (SWR-coincident SG power): not reproduced → partially reproduced.
+  - figs2a (SWR size): reproduced → not reproduced.
+  - tables2-detection-unchanged: reproduced → not reproduced.
+- **ca3-swr-overlap** stays not reproduced (33.33% against a floor of 33.46%), marked as resting on the site choice. At the site the files label "mua" it is 36.75%, within tolerance, but that site is in CA3-sr in 57 of 96 sessions.
+- **tables2-rest-sg-pv** stays not reproduced, and I recorded the disagreement. The verifier said partially reproduced, but the criterion defines no partial outcome, and on cohort 2 the PV-Cre CA1 increase also fails (p = 0.057).
+
+The record now has 2 reproduced, 5 partially reproduced, 13 not reproduced and 22 blocked.
+
+**What I added or corrected**
+- **MUA clock (point 3):** the verifier suspected the LFP `starting_time` was never read. It is 0 in every file and the conversion is 1.0 microvolts, so the offset is in the data, not my code. The first spike time is exactly 0 in 570 of 572 files, which suggests each stream was set to start at its own first sample. I added realigned-MUA variants for CA3 SWRs and dentate spikes, and labelled-site variants for the MUA site and the CA3 SWR site. No outcome changes.
+- **Chains:** the criterion's one-sided indicator is now the main measure.
+- **Analysis windows:** SG, coherence and CSD windows now start at the threshold crossing, as the paper's code does.
+- **5 SD variants:** run for chains, size, frequency, SW amplitude, CSD and SWR-coincident SG power.
+- **Position (point 4):** LFP time outside the tracked span is no longer counted as rest or run.
+- **Other fixes:** the SWR site must now be a CA1-pyr label (all 572 are). The genotype-test docstring now says 5 identifiable parameters.
+- **New printouts:** the noise-rule count (4.8% of SWRs dropped), and treatment labels with dates for cohorts 1 and 2.
+- **Findings:** I updated the MUA-clock and cohort-3 findings with the new evidence. I added one new minor finding: in seven cohort-2 mice the session dates are out of order. Finding order is kept, and I asked the authors about the cohort-3 schedule.
+
+**What I did not do, and why**
+- **Position clock:** I applied no correction, because the theta-speed lag estimates are too noisy to shift by.
+- **Run frequency:** it still uses one site per region. The paper's code uses every site of the region, but every claim using this measure is now blocked.
+- **Two points kept as the paper's code does them:** the last 1-min rate bin is still divided by 60, as `calcriprates2.m` does. The 16-site noise rule still uses the trigger site's 5 SD level, as `getvalidrips.m` does.
+- **Questions file:** I added no reader questions, as the verifier reported no place where the claims file misreads the paper.
+- **5 SD and other variants** run on cohort 2 only, not on all mice.

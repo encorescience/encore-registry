@@ -1,0 +1,709 @@
+# Claims for Manea, Maisson, Voloh, Zilverstand, Hayden & Zimmermann (2024), "Neural timescales
+# reflect behavioral demands in freely moving rhesus macaques", Nature Communications.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-26,
+# protocol as stated in docs/protocol.md. The dataset's data and files were not looked at; only its
+# title and description on Dryad (doi:10.5061/dryad.8sf7m0cx1) were read.
+#
+# Text read: the version of record, full text with Methods and figure legends, as flattened JATS XML
+# (PMC10925022). Not supplied, so not read: the Supplementary Information (Supplementary Figs. 1 to
+# 6 and Supplementary Table 1), the Source Data file, the peer review file and a PDF. No figure was
+# seen. The main results and all the Methods are in the text read. The supplement holds the sample
+# sizes per area (Fig. 2H to 2P), the channel counts (Fig. 1), the distributions of regression
+# coefficients (Figs. 3 and 4), the change as a percentage of baseline (Fig. 5), the window size
+# control (Fig. 6) and the discarded fits (Table 1). Only window-size-robust rests on it. The number
+# of sessions per area, which every test uses as n, is therefore unknown here.
+#
+# Code: the paper links no analysis code ("All code and toolboxes used in this study are readily
+# available and cited in the manuscript"). The one toolbox it names with a version, FOOOF 1.0.0, was
+# read at tag v1.0.0, commit e27e1424a26d7aef8010a61ae3d06e36c6d77e40 of
+# github.com/fooof-tools/fooof. In "knee" mode it fits offset - log10(knee + f^exponent)
+# (fooof/core/funcs.py), and its R squared is the squared correlation of the model with the log
+# spectrum (fooof/objs/fit.py). It settles none of the open choices below.
+#
+# Data the paper used. Two male rhesus macaques (W and Y) foraging freely in a 2.45 x 2.45 x 2.75 m
+# cage with four reward stations. Presses 1 to 4 at a station give 1.5 ml of water each and the
+# fifth starts a 3 min timeout. 197 sessions (Results: W 101, Y 96; Methods: W 102, Y 95; the paper
+# does not explain the difference), one session of Y dropped for lack of station interaction. LFPs
+# from a 128-channel microdrive in eight areas: OFC, striatum, VLPFC, DLPFC, ACC, FEF, PM and SMA.
+# Lever press times; 3D pose, with speed from the center of mass in 166 sessions. The Data
+# availability statement says that Dryad holds "the neural timescales generated in this study" and
+# that the dataset analyzed is available from the authors on request.
+#
+# Timescale estimation (Methods, Timescales estimation), used by every claim on timescales. Welch
+# spectra with 1 s Hamming windows and 500 ms overlap; FOOOF over 1 to 100 Hz, peak width limits
+# [2 8], at most 3 peaks, minimum peak height 0, peak threshold 2, aperiodic mode "knee";
+# tau = 1/(2 pi fk), fk = k^(1/exponent). Windows with a failed fit or R squared below 0.8 are
+# dropped, and channels with more than 20% failures are dropped. The area's value is the median over
+# its channels.
+#  - Session-wide: 10 s windows with 5 s overlap, the first 1190 windows (about 99 min) of each
+#    session, sessions under 95 min left out (two of Y, three of W). 1190 windows span 99.25 min, so
+#    a session of 95 to 99 min cannot fill them; the paper does not say how such a session was
+#    treated. The readings are to keep it with the windows it has, or to leave it out.
+#  - Event-related: 5 s windows with 2.5 s overlap from 15 s before to 15 s after a press, a channel
+#    dropped for an event if any window fails, then the median per area, giving one time series per
+#    session and area. How channels and events are collapsed into it is open. The readings are one
+#    median over all channels and events of the area, or the median over channels for each event and
+#    then the median over events. The window centered on the press is left out (Results), which leaves five
+#    before and five after (Fig. 4 legend), centered at 2.5, 5, 7.5, 10 and 12.5 s from the press.
+#  - Task-free: 5 s windows with 2.5 s overlap, averaged within a task-free period; the session's
+#    median over periods is the area's resting baseline.
+#  - Event types (Methods, Lever presses): first, the first press after the animal changed stations;
+#    final, the last press before it changes stations; stay and leave, the fourth press followed or
+#    not followed by a fifth.
+#  - Sessions, not events, are the observations of every test (Methods, Statistical analysis).
+#
+# Where a criterion grades a result as partially reproduced, the grade is this file's unless a
+# passage is cited; the paper gives none.
+schema_version: 2
+paper: doi:10.1038/s41467-024-46488-1
+claims:
+- id: recording-sessions
+  statement: The study recorded 197 sessions, 101 in monkey W and 96 in monkey Y, lasting 97.8
+    minutes on average.
+  source: Results, paragraph 1 (before "Neural timescales are variable")
+  quote: "We recorded behavioral and neural data across 197 sessions (W: 101; Y: 96, see Supplementary
+    Fig. 1 for the number of channels/area). The average daily recording session was 97.8 minutes"
+  expected:
+  - quantity: recording sessions
+    value: 197
+    tolerance: 19.7
+    unit: sessions
+  - quantity: mean session duration
+    value: 97.8
+    tolerance: 5.2
+    unit: min
+  criterion: The tolerance on the duration is the paper's SD (5.2 min); that on the count is 10%.
+    The Methods (Lever presses) give 102 sessions for W and 95 for Y, against 101 and 96 in the
+    Results, so the counts per monkey are reported against both and do not decide the outcome.
+- id: lever-press-counts
+  statement: Per session there were on average 44.7 first, 45.1 final, 19.1 stay and 11.9 leave
+    lever presses.
+  source: Methods, Behavioral variables, Lever presses
+  quote: "The average number of lever presses per session for this category was 44.7 (Monkey W: 38.7;
+    Monkey Y: 51.1) ... The average number of lever presses per session for this category was 45.1
+    (Monkey W: 39.1; Monkey Y: 51.4) ... The average number of lever presses per session for the stay
+    category was 19.1 (Monkey W: 18.9; Monkey Y: 19.3). The average number of lever presses per
+    session for the leave category was 11.9 (Monkey W: 8.9; Monkey Y: 15.4)"
+  expected:
+  - quantity: first lever presses per session
+    value: 44.7
+    tolerance: 4.47
+    unit: presses
+  - quantity: final lever presses per session
+    value: 45.1
+    tolerance: 4.51
+    unit: presses
+  - quantity: stay lever presses per session
+    value: 19.1
+    tolerance: 1.91
+    unit: presses
+  - quantity: leave lever presses per session
+    value: 11.9
+    tolerance: 1.19
+    unit: presses
+  criterion: Event types as the Methods (Lever presses) define them. Settled by the four averages
+    over both monkeys; the averages per monkey are reported beside the printed ones. The paper does
+    not say whether a session without a press of a type counts as zero or is left out of that type's
+    average, so the readings are (a) counted as zero and (b) left out. The session without any
+    station interaction is excluded (same paragraph).
+- id: lfp-timescale-range
+  statement: Median session-wide LFP timescales of the eight areas lie between about 10 and 50 ms.
+  source: Results, Neural timescales are variable, paragraph 1; Figure 2A
+  quote: we computed the median neural timescales collapsing across sessions and subjects. We
+    demonstrated that neural timescales estimated from LFPs are ~10 times faster than those estimated
+    from neuronal spiking data, i.e., ~10–50 ms
+  criterion: Session-wide timescales (Methods, Session-wide). Reproduced when the median of every
+    area, over sessions and subjects, lies between 9 and 55 ms (the printed range widened by 10% of
+    each bound). The order of collapsing is open. The readings are (a) the median over all windows of
+    all sessions pooled and (b) the median over sessions of each session's median. Partially
+    reproduced when five to seven areas lie inside.
+- id: lfp-faster-than-spiking
+  statement: Timescales estimated from LFPs are about ten times faster than those estimated from
+    neuronal spiking in earlier studies.
+  source: Results, Neural timescales are variable, paragraph 1; spiking values in Figure 1A
+  quote: neural timescales estimated from LFPs are ~10 times faster than those estimated from neuronal
+    spiking data, i.e., ~10–50 ms, which is consistent with previous findings
+  data: with_inputs
+  expected:
+  - quantity: ratio of spiking timescale to LFP timescale
+    value: 10
+    tolerance: 1
+    unit: fold
+  criterion: The spiking values are the population timescales from published studies shown in Figure
+    1A; their numbers are not in the text read (the paper's Source Data file was not supplied). The
+    paper does not say how the ratio was formed. The readings are (a) the median over areas of the
+    spiking value over the LFP median of the same area, for the areas both have, and (b) the ratio of
+    the medians over all areas of each modality.
+- id: fig2a-decrease-over-session
+  statement: The magnitude of neural timescales decreases across the recording session in all eight
+    areas.
+  source: Results, Neural timescales are variable, paragraph 1; Figure 2A
+  quote: We further found that the magnitude of neural timescales decreased systematically across the
+    duration of the recording session in all areas
+  statistics:
+  - test: linear regression model
+    p: 0.05
+    p_relation: "<"
+  criterion: Session-wide timescales (Methods, Session-wide) regressed linearly on time, per area
+    (Results, as cited). What the model was fitted to is open. The readings are (a) the area's median
+    over sessions at each of the 1190 windows, as Figure 2A shows it (collapsed across sessions and
+    subjects), and (b) every session's value at every window, pooled. Reproduced when the slope is
+    negative with p < 0.05 in all eight areas; partially reproduced in five to seven. The paper names
+    no correction for this test.
+- id: decrease-every-session
+  statement: In both animals and in every recording session, both the magnitude of neural timescales
+    and task engagement decrease over time.
+  source: Discussion, paragraph 1
+  quote: in both animals and during every recording session, both the magnitude of neural timescales and
+    task engagement gradually and reliably decreased over time
+  criterion: The paper gives no test per session. Its measures are the linear trend of timescales over
+    time (Results, Neural timescales are variable, paragraph 1) and the number of lever presses in
+    ten equal segments (same section, paragraph 2). For each session, the sign of the linear slope of
+    each on time. Whether the statement holds per area is open. The readings are (a) the slope of
+    every area recorded in the session is negative and (b) the slope of the median over the session's
+    areas is negative. Reproduced when all sessions of both animals have negative slopes for
+    timescales and for presses; partially reproduced when more than half of the sessions of each
+    animal do. The share of sessions is reported for each measure.
+- id: fig2b-lever-presses-decrease
+  statement: Task engagement, taken as the number of lever presses, decreases across the recording
+    session in both animals.
+  source: Results, Neural timescales are variable, paragraph 2; Figure 2B
+  quote: We observed that task engagement (i.e., lever presses) also decreased across the recording
+    session in both animals
+  criterion: Mean number of lever presses over sessions in each of the ten segments of about 10 min
+    (Results, as cited, and Figure 2B legend), per animal. The paper gives no test. The readings of
+    "decreased" are (a) a negative slope, p < 0.05, of a linear regression of the ten means on
+    segment, the model the paper uses for the trend of timescales, and (b) a mean in the last segment
+    below that in the first. Reproduced when both animals show it; partially reproduced when one
+    does.
+- id: fig2c-engagement-correlation
+  statement: Within sessions, timescales correlate positively with the number of lever presses in all
+    areas, with median Pearson coefficients from 0.23 in the OFC to 0.65 in the VLPFC.
+  source: Results, Neural timescales are variable, paragraph 2; Figure 2C
+  quote: For all areas, we observed a strong positive relationship between task engagement and the
+    magnitude of the neural timescales, i.e., the median Pearson correlation coefficient across
+    sessions ranged between 0.23 in the OFC and 0.65 in the VLPFC (Fig. 2C ) ... In all areas, the
+    median Pearson correlation coefficient was significantly larger than 0
+  statistics:
+  - about: median correlation against 0, each area
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+  expected:
+  - quantity: median correlation with lever presses, OFC (the lowest area)
+    value: 0.23
+    tolerance: 0.023
+  - quantity: median correlation with lever presses, VLPFC (the highest area)
+    value: 0.65
+    tolerance: 0.065
+  criterion: Per session and area, the Pearson correlation over ten equal segments of about 10 min
+    between the total number of lever presses and the timescale (Results, as cited; Methods,
+    Statistical analysis), then a one-sample Wilcoxon signed-rank test over sessions at p < 0.05/8.
+    Two details are open. The timescale of a segment is (a) the median or (b) the mean of its
+    windows; the test is (c) one-sided for a median above 0 or (d) two-sided. Reproduced when all
+    eight areas are significantly above 0 and both expected values are met, with OFC lowest and VLPFC
+    highest; partially reproduced when all eight areas are significant but a value or an extreme area
+    differs.
+- id: fig2d-speed-correlation
+  statement: Timescales correlate only weakly with movement speed, with median Pearson coefficients
+    from 0.05 in the PM to 0.14 in the VLPFC, though significantly above 0 in all areas.
+  source: Results, Neural timescales are variable, paragraph 3; Figure 2D
+  quote: We found that neural timescales were only weakly correlated with movement speed, i.e., the
+    median Pearson correlation coefficient across sessions ranged from 0.05 in the PM cortex to 0.14
+    in the VLPFC (Fig. 2D ) ... In all areas, the median Pearson correlation coefficient was
+    significantly larger than 0
+  statistics:
+  - about: median correlation against 0, each area
+    test: one-sample Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+  expected:
+  - quantity: median correlation with speed, PM (the lowest area)
+    value: 0.05
+    tolerance: 0.005
+  - quantity: median correlation with speed, VLPFC (the highest area)
+    value: 0.14
+    tolerance: 0.014
+  criterion: Speed is the magnitude of the derivative of the 3D center of mass, the midpoint of hip and
+    neck (Methods, Speed of movement), averaged in 10 s windows with 5 s overlap to match the
+    timescales (Figure 2D legend). Per session and area, the Pearson correlation over windows, then a
+    one-sample Wilcoxon signed-rank test over sessions at p < 0.05/8 (Results, as cited). Whether the
+    test is one-sided for a median above 0 or two-sided is open; both are run. Reproduced when all
+    eight areas are significantly above 0 and both expected values are met, with PM lowest and VLPFC
+    highest; partially reproduced when all eight areas are significant but a value or an extreme area
+    differs.
+- id: fig2e-engagement-order
+  statement: The effect of task engagement on timescales, with speed in the same model, grows from
+    ventral to dorsal areas, in the order OFC, striatum, then VLPFC, DLPFC and SMA together, FEF,
+    ACC, PM.
+  source: Results, Neural timescales are variable, paragraph 4; Figure 2E
+  quote: We demonstrated that the effect of task engagement was gradually stronger in more dorsal
+    areas ... displaying the following
+    ventro-dorsal ordering ... OFC <Striatum <VLPFC -DLPFC-SMA < FEF < ACC < PM
+  statistics:
+  - about: engagement coefficients between areas, pairwise
+    test: two-sided independent sample t-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 28 comparisons
+    n: 1000 subsamples per area
+  criterion: Methods, Multiple regression analysis and subsampling. Per area, sessions with presses,
+    tracking and timescales, ten segments each; 1000 times, n observations (n the number of sessions)
+    are drawn without replacement from all session segments and timescale is regressed on lever
+    presses and speed. Coefficients are standardized (Results, as cited, on Supplementary Fig. 3).
+    Areas are compared with two-sided independent t-tests over the 1000 coefficients at p < 0.05/28.
+    Reproduced when all 25 pairs of areas in different steps of the order differ significantly in the
+    printed direction and the three pairs within the VLPFC, DLPFC and SMA step do not differ;
+    partially reproduced when more than half of the 28 relations hold. Two details are open. A
+    segment's timescale and speed are (a) the mean or (b) the median of its windows; standardizing is
+    done (c) within each subsample or (d) over all observations of the area. The random seed is not
+    given; any fixed seed is a standard choice.
+- id: fig2e-speed-order
+  statement: The effect of speed on timescales, with task engagement in the same model, is stronger in
+    ventral areas, falling in the order OFC, VLPFC, then striatum and ACC together, DLPFC, then SMA
+    and FEF together, PM.
+  source: Results, Neural timescales are variable, paragraph 4; Figure 2E
+  quote: Conversely, the effect of speed was gradually stronger in ventral areas ... displaying the
+    following ventro-dorsal ordering ... OFC > VLPFC > Striatum - ACC > DLPFC > SMA - FEF > PM
+  statistics:
+  - about: speed coefficients between areas, pairwise
+    test: two-sided independent sample t-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 28 comparisons
+    n: 1000 subsamples per area
+  criterion: The same models, tests, open details and readings as fig2e-engagement-order (Methods,
+    Multiple regression analysis and subsampling), for the speed coefficient. Reproduced when all 26
+    pairs of areas in different steps of the order differ significantly in the printed direction and
+    the pairs striatum with ACC and SMA with FEF do not differ; partially reproduced when more than
+    half of the 28 relations hold.
+- id: fig2e-engagement-vs-speed
+  statement: The effect of task engagement is larger than that of speed in SMA, PM, FEF, ACC and DLPFC,
+    does not differ from it in VLPFC and striatum, and is smaller in OFC.
+  source: Results, Neural timescales are variable, paragraph 4; Figure 2E
+  quote: "the effect of task engagement was larger than that of speed in more dorsal areas: SMA, PM, FEF,
+    ACC, and DLPFC ... In contrast, there was no significant difference between the two predictors in
+    VLPFC and the striatum, and the relationship was reversed in the OFC"
+  statistics:
+  - about: engagement above speed in SMA, PM, FEF, ACC and DLPFC
+    test: two-sided paired t-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+    n: 1000 subsamples per area
+  - about: speed above engagement in OFC
+    test: two-sided paired t-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+    n: 1000 subsamples per area
+  criterion: The same models, open details and readings as fig2e-engagement-order. Per area, a two-sided
+    paired t-test over the 1000 subsamples between the two standardized coefficients at p < 0.05/8
+    (Results, as cited; Methods, Multiple regression analysis and subsampling). Reproduced when all
+    eight areas give the printed result, including no significant difference in VLPFC and striatum;
+    partially reproduced when five to seven do.
+- id: fig2a-hierarchy-order
+  statement: Session-wide timescales lengthen from ventral to motor areas in the order OFC, striatum,
+    VLPFC, ACC, DLPFC, FEF, PM, SMA.
+  source: Results, Neural timescales are variable, paragraph 5; Figure 2A
+  quote: "with the following hierarchical organization: OFC <Striatum <VLPFC < ACC < DLPFC < FEF < PM <
+    SMA"
+  criterion: Areas ranked by their median session-wide timescale over sessions and subjects (Results,
+    Neural timescales are variable, paragraph 1; Methods, Session-wide). The order of collapsing is
+    open, with the readings of lfp-timescale-range. Reproduced when the order is the printed one.
+    Partially reproduced when the order differs but the paper's summary of it holds (same paragraph
+    as the quote), that is, OFC, striatum and VLPFC are the three fastest, ACC and DLPFC are
+    intermediate, and PM and SMA are the two slowest.
+- id: bayesian-monotonic-effect
+  statement: Brain area, in the order of the hierarchy, has a monotonic effect on session-wide
+    timescales, with b = 2.29 (95% CI 2.27 to 2.31).
+  source: Results, Neural timescales are variable, paragraph 5; Methods, Bayesian regression model
+  quote: we demonstrated a monotonic relationship between brain areas and session-wide neural timescales
+    (b = 2.29, 95% CI = [2.27 2.31]; monotonic Bayesian regression model)
+  statistics:
+  - test: monotonic Bayesian regression model
+    statistic: b = 2.29
+    ci:
+      level: 0.95
+      low: 2.27
+      high: 2.31
+  expected:
+  - quantity: monotonic effect b of area on timescale
+    value: 2.29
+    tolerance: 0.02
+  depends_on:
+  - fig2a-hierarchy-order
+  criterion: Area as a monotonic effect in the printed order, session-wide timescale as the dependent
+    variable (Methods, Bayesian regression model). The tolerance is the half width of the paper's
+    interval. The unit is not printed; ms is assumed from the 10 to 50 ms range. Reproduced when b is
+    within tolerance; partially reproduced when the 95% interval of b lies above 0 but b is outside
+    tolerance. Three details are open. The observations are (a) every window of every session or (b)
+    one median per session; b is (c) the average step between neighboring areas or (d) the whole
+    change from the first to the last area, since the Methods' words, "the average increase/decrease
+    in the dependent variable associated with the variable", fit either; the priors, likelihood, software and any
+    grouping by session or subject are not given, so a Gaussian model with the defaults of the
+    software used and no grouping is the plainest reading of the Methods.
+- id: hierarchy-stable-over-session
+  statement: The order of the areas is stable across the session; the ranking at each time point
+    correlates with the session-wide hierarchy at a mean Spearman coefficient of 0.99 (SD 0.01).
+  source: Results, Neural timescales are variable, paragraph 5; Figure 2A
+  quote: we additionally ranked the areas at each time point and compared their ordering to the
+    session-wide hierarchy of neural timescales by using Spearman rank correlation (average Spearman
+    rank correlation coefficient 0.99, SD 0.01)
+  expected:
+  - quantity: mean Spearman correlation of the order at each time point with the session-wide order
+    value: 0.99
+    tolerance: 0.01
+  depends_on:
+  - fig2a-hierarchy-order
+  criterion: Areas ranked at each time point by the median timescale over sessions (Figure 2A legend) and
+    correlated with the session-wide ranking found here. The tolerance is the paper's SD. The time
+    points are open. The readings are (a) the 1190 windows of 10 s (Methods, Session-wide) and (b)
+    the ten segments of about 10 min used for the correlation with lever presses.
+- id: hierarchy-differs-from-earlier-work
+  statement: The hierarchy differs from earlier reports in primates; the ACC, usually the slowest area,
+    has intermediate timescales, and motor-related areas, earlier found faster than prefrontal areas,
+    have the slowest.
+  source: Discussion, paragraph 2; Figures 1A and 6A
+  quote: The first major discrepancy was that the ACC, usually displaying the slowest timescales 10 , 15 ,
+    was not at the top of our observed hierarchy ... exhibited intermediate timescales.
+    Moreover, motor-related areas, which previously displayed faster timescales relative to
+    prefrontal areas in nonhuman primates 23 , exhibited the slowest temporal dynamics in our
+    foraging environment
+  data: with_inputs
+  depends_on:
+  - fig2a-hierarchy-order
+  - fig3b-task-free-hierarchy
+  criterion: The paper gives no test. The earlier values are those of the studies in Figures 1A and 6A,
+    whose numbers are not in the text read. Reproduced when, for session-wide and for task-free
+    medians, PM and SMA are the two slowest areas and the ACC is neither slower than them nor among
+    the three fastest, while the earlier spiking values put the ACC slowest and motor areas faster
+    than prefrontal ones. Partially reproduced when only the ACC part or only the motor part holds.
+- id: task-free-period-length
+  statement: Task-free periods lasted 6.5 s on average (SD 0.4 s).
+  source: Results, The hierarchy of neural timescales at rest is dependent on behavioral demands,
+    paragraph 1
+  quote: we operationalized task-free trials as periods of 5 s (or longer) during which displacement of
+    the 3D center-of-mass was less than 40 cm, excluding task engagement (see Fig. 3A and Methods).
+    The average task-free period length was 6.5 s
+  expected:
+  - quantity: mean length of task-free periods
+    value: 6.5
+    tolerance: 0.4
+    unit: s
+  criterion: Periods as in the quote and Methods, Task-free trials. The tolerance is the paper's SD. If
+    the periods are to be found from the tracking, displacement is open. The readings are (a) the
+    largest distance from the period's starting point, (b) the distance between its start and end and
+    (c) the path length. The average is (d) over sessions of each session's mean or (e) over all
+    periods. How long after or before a press counts as "continuous interaction with a reward
+    station" is not given; periods that contain a press are excluded in every reading.
+- id: fig3b-task-free-hierarchy
+  statement: Task-free timescales are ordered as OFC, then striatum and VLPFC, DLPFC, ACC, FEF, then PM
+    and SMA, consistent with the session-wide hierarchy, and differ between all pairs of areas except
+    PM and SMA, ACC and FEF, and VLPFC and striatum.
+  source: Results, The hierarchy of neural timescales at rest is dependent on behavioral demands,
+    paragraph 2; Figure 3B
+  quote: "We found the following hierarchy when the animal was at “rest”: OFC <Striatum - VLPFC < DLPFC <
+    ACC < FEF < PM-SMA (see Fig. 3B ). The magnitude of the neural timescales differed significantly
+    between areas, except for the following pairs: PM-SMA, ACC-FEF, and VLPFC-striatum"
+  statistics:
+  - about: task-free timescales between areas, 25 of 28 pairs
+    test: two-sided Mann-Whitney U-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 28 comparisons
+  criterion: Each session's median task-free timescale per area (Methods, Task-free), two-sided
+    Mann-Whitney U-tests over sessions at p < 0.05/28 (Results, as cited). Reproduced when the 25
+    pairs differ significantly in the direction of the printed order and the three named pairs do not
+    differ; partially reproduced when more than half of the 28 relations hold. The medians over
+    sessions are ranked and shown beside the session-wide order; the paper itself has DLPFC and ACC
+    the other way round there.
+- id: fig3cd-expansion-from-baseline
+  statement: Around first and final lever presses, timescales are longer than the task-free baseline in
+    all areas at every time point before and after the press.
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 2;
+    Figure 3C and 3D
+  quote: all areas showed significant ... increase compared to baseline (defined as the median
+    task-free timescales at rest) at any time point before and after the event
+  statistics:
+  - about: timescale against task-free baseline, each area, time point and event type
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 160 comparisons
+  criterion: Event-related timescales per session and area at the five windows before and five after the
+    press (Methods, Event-related; Figure 4 legend), against the same session's median task-free
+    timescale (Methods, Task-free), one-sided Wilcoxon signed-rank tests over sessions for an
+    increase at p < 0.05/160 (8 areas, 10 time points, 2 event types). Reproduced when all 160 tests
+    are significant; partially reproduced when more than half are.
+- id: event-hierarchy-order-stable
+  statement: The expansion of timescales around lever presses leaves the relative position of the areas
+    in the hierarchy unchanged.
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 2;
+    Figure 3C and 3D
+  quote: We found an expansion in the magnitude of timescales during task engagement without an associated
+    change in the relative position of an area in the overall hierarchy
+  depends_on:
+  - fig2a-hierarchy-order
+  - fig3b-task-free-hierarchy
+  criterion: The paper gives no test for this. Its own measure of a stable order is the Spearman rank
+    correlation of the areas' ranks at each time point with a reference order, there with a mean of
+    0.99 and SD 0.01 (Results, Neural timescales are variable, paragraph 5). Here, the ranks of the
+    medians over sessions at each of the ten windows, for first and for final presses. The reference
+    order is open. The readings are (a) the task-free order and (b) the session-wide order.
+    Reproduced when the mean correlation over windows is at least 0.98 for both event types, the
+    paper's mean less its SD; partially reproduced when it is lower but the correlation is
+    significant (p < 0.05) at every window.
+- id: fig3c-first-press-ramp-before
+  statement: Timescales increase linearly in the seconds before the first lever press in all areas.
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 3;
+    Figure 3C
+  quote: Before the first lever press, for all areas across recording sessions, the resulting regression
+    coefficients were significantly larger than 0
+  statistics:
+  - about: regression coefficients of timescale on time against 0, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 32 comparisons
+  criterion: Per session and area, a linear regression of the event-related timescale on time over the
+    five windows before the press, coefficients standardized, then a one-sided Wilcoxon signed-rank
+    test over sessions for coefficients above 0 at p < 0.05/32 (Results, as cited; Methods,
+    Event-related). Reproduced when all eight areas are significant; partially reproduced when five
+    to seven are. The test on unstandardized slopes is shown as a variant.
+- id: fig3c-first-press-after
+  statement: After the first lever press timescales start to increase again in SMA, FEF, ACC, VLPFC and
+    striatum, with no significant trend in the other areas (OFC, DLPFC and PM).
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 3;
+    Figure 3C
+  quote: After the event, in some areas such as SMA, FEF, ACC, VLPFC, and striatum neural timescales
+    started increasing again, while for the others, there was no significant trend across time
+  statistics:
+  - about: regression coefficients above 0 in SMA, FEF, ACC, VLPFC and striatum
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 32 comparisons
+  criterion: As fig3c-first-press-ramp-before, over the five windows after the first press. Reproduced
+    when the one-sided test for coefficients above 0 is significant at p < 0.05/32 in the five named
+    areas and there is no significant trend in OFC, DLPFC and PM; partially reproduced when five to
+    seven of the eight areas give the printed result. The direction of the one-sided test in those
+    three areas is not given. The readings of "no significant trend" are (a) the test for
+    coefficients above 0 is not significant and (b) neither that test nor the one for coefficients
+    below 0 is. The words "some areas such as" leave open whether the list is complete;
+    it is read as complete because the paper contrasts it with "the others".
+- id: fig3d-final-press-ramp-before
+  statement: Timescales increase linearly in the seconds before the final lever press in all areas.
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 3;
+    Figure 3D
+  quote: Similar to the first lever presses, we found that for all areas across events, the resulting
+    regression coefficients were significantly larger than 0 before the event
+  statistics:
+  - about: regression coefficients of timescale on time against 0, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 32 comparisons
+  criterion: As fig3c-first-press-ramp-before, over the five windows before the final press. Reproduced
+    when all eight areas are significant; partially reproduced when five to seven are.
+- id: fig3d-final-press-decline-after
+  statement: After the final lever press, timescales decline over time in all areas.
+  source: Results, Neural timescales changes are dependent on the behavioral context, paragraph 3;
+    Figure 3D
+  quote: In contrast, in all areas we found that regression coefficients were significantly smaller than 0
+    after the event
+  statistics:
+  - about: regression coefficients of timescale on time against 0, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 32 comparisons
+  criterion: As fig3c-first-press-ramp-before, over the five windows after the final press, with the
+    one-sided test for coefficients below 0. Reproduced when all eight areas are significant;
+    partially reproduced when five to seven are. The same paragraph also says that timescales
+    "continued to increase after the interaction"; the tested statement is the one used here, and the
+    rise from the window before to the window after the press is fig5c-final-increase.
+- id: fig4-grouping-before-presses
+  statement: Just before both first and final lever presses, the change of timescales from baseline is
+    smallest in striatum and OFC, significantly larger in VLPFC, DLPFC and ACC, and largest in FEF, PM
+    and SMA.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 2; Figure 4B
+    and 4C
+  quote: "a ventral to dorsal grouping of the areas emerged before each event: (1) the striatum and OFC
+    displayed the smallest change in timescale magnitude; (2) the VLPFC, DLPFC, and ACC displayed an
+    intermediate level of magnitude change that was significantly higher than in the striatum and OFC;
+    (3) and the FEF, PM and SMA displayed the highest level of magnitude change ... We found this
+    grouping both before the first and final lever presses"
+  statistics:
+  - about: change from baseline between areas, at each time point
+    test: two-sided Mann-Whitney U-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 280 comparisons per event
+  criterion: Per session and area, the event-related timescale less the session's task-free baseline of
+    that area, compared between areas with two-sided Mann-Whitney U-tests over sessions at
+    p < 0.05/280 (28 pairs, 10 time points), in the last window before the press, as the grouping
+    emerged "just before the events" (same section, paragraph 1). Reproduced when, for both event
+    types, the medians of striatum and OFC are the two smallest, those of FEF, PM and SMA the three
+    largest, and all six pairs of VLPFC, DLPFC and ACC with striatum and OFC are significant.
+    Partially reproduced when this holds for one event type, or when the order of the three groups
+    holds for both but some of the six pairs are not significant. The paper does not say that the
+    third group is significantly above the second in every pair; those nine tests are reported. The
+    change as a percentage of baseline (Supplementary Fig. 5, not supplied) is shown as a variant.
+- id: fig4-undifferentiated-early
+  statement: Several time points before the first and final lever presses, the areas do not differ in
+    their change from baseline.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 1; Figure 4B
+    and 4C
+  quote: while the change was undifferentiated several time points before the event, a differentiated
+    hierarchy emerged just before the events of interest
+  criterion: A claim of absence, judged on the paper's test, as in fig4-grouping-before-presses. The
+    paper does not say which time points are meant; the test is made in the earliest of the five
+    windows before the press, the one farthest from it. Reproduced when none of the 28 pairs is
+    significant at p < 0.05/280 there for either event type, not reproduced when any is. The number
+    of significant pairs and the mean effect size are reported for all five windows. The tables of
+    Figure 4 were not seen, so whether the paper's own test left single pairs significant is not
+    known to this reader.
+- id: fig4b-undifferentiated-after-first
+  statement: Immediately after the first lever press, the areas no longer differ in their change from
+    baseline.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 2; Figure 4B
+  quote: for the first lever presses, the areas clustered right before the event and became
+    undifferentiated immediately after
+  criterion: A claim of absence, judged on the paper's test, as in fig4-grouping-before-presses, in the
+    first window after the first press. Reproduced when none of the 28 pairs is significant at
+    p < 0.05/280, not reproduced when any is. The number of significant pairs and the mean effect
+    size are reported either way, beside those of the last window before the press. The tables of
+    Figure 4B were not seen, so whether the paper's own test left single pairs significant is not
+    known to this reader.
+- id: fig4c-grouping-persists-after-final
+  statement: After the final lever press, the grouping of areas by their change from baseline persists.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 2; Figure 4C
+  quote: For the final lever presses, similar clusters to those observed for the first lever presses
+    emerged before the event, but they persisted after the event
+  statistics:
+  - about: change from baseline between areas, at each time point
+    test: two-sided Mann-Whitney U-test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 280 comparisons per event
+  criterion: The change, test and grouping of fig4-grouping-before-presses, in windows after the final
+    press. How long the clusters must persist is open. The readings are (a) the first window after
+    the press and (b) all five windows after it. Reproduced when the order of the three groups and
+    the six significant pairs of that claim hold there; partially reproduced when the order of the
+    groups holds but some of the six pairs are not significant.
+- id: fig6b-differentiation-index
+  statement: The mean effect size of the differences between areas in their change from baseline grows
+    in the moments before first and final presses, then drops after first presses and stays up after
+    final presses.
+  source: Results, The temporal adaptation of neural timescales varies by area, paragraph 2; Figure 6B
+  quote: the differentiation between areas increased in the moments leading up to the lever presses.
+    However, the two types of events (first and final lever presses) diverge after the event. In
+    particular, the first lever presses display a drop, while the final lever presses display a
+    continuation of this differentiation between areas
+  criterion: For each time point and event type, the mean over the 28 pairs of the absolute
+    rank-biserial correlation of the Mann-Whitney U-test on the change from baseline (Results, as
+    cited), computed as 1 - 2U/(n1 n2), the standard formula. The paper compares the index by eye.
+    Reproduced when (1) for both event types the index is higher in the last window before the press
+    than in the first of the five; (2) for first presses it is lower in the first window after than
+    in the last before; and (3) for final presses the mean index over the five windows after is above
+    the index in the first of the five before, and above the same mean for first presses. Partially
+    reproduced when one or two of the three hold.
+- id: fig5b-first-decrease
+  statement: From just before to just after the first lever press, the change of timescales from
+    baseline falls significantly in all areas.
+  source: Results, The dynamics of neural timescales reflect key foraging events; Figure 5B
+  quote: We found that for all areas, the before-after change from resting-baseline to the first lever
+    press was characterized by a significant attenuation, with slower neural timescales before and
+    faster neural timescales after the event
+  statistics:
+  - about: change from baseline before against after, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+  criterion: Per session and area, the change from the task-free baseline at "the time point preceding and
+    following a lever press event" (Results, as cited), read as the last window before and the first
+    window after the press, the central window being left out. One-sided Wilcoxon signed-rank test
+    over sessions for a decrease at p < 0.05/8. Reproduced when all eight areas are significant;
+    partially reproduced when five to seven are. No outliers are removed, as the paper removed them
+    only from the plot.
+- id: fig5c-final-increase
+  statement: From just before to just after the final lever press, the change of timescales from
+    baseline rises significantly in all areas.
+  source: Results, The dynamics of neural timescales reflect key foraging events; Figure 5C
+  quote: The final lever press displayed the opposite pattern, with a significant increase in the change
+    from resting-baseline, and ultimately slower neural timescales after the event
+  statistics:
+  - about: change from baseline before against after, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+  criterion: As fig5b-first-decrease, for the final press, with the one-sided test for an increase.
+    Reproduced when all eight areas are significant; partially reproduced when five to seven are.
+- id: fig5d-stay-no-change
+  statement: At fourth lever presses followed by a fifth (stay), timescales do not change significantly
+    from before to after the press in any area.
+  source: Results, The dynamics of neural timescales reflect key foraging events; Figure 5D
+  quote: “stay” lever presses did not elicit significant changes in the before-after dynamics of any area
+  statistics:
+  - about: change from baseline before against after, each area, not significant (the paper prints the
+      threshold as p < 0.05)
+    test: two-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: ">"
+    corrected: Bonferroni, 8 comparisons
+  criterion: A claim of absence, judged on the paper's test. As fig5b-first-decrease, for stay presses
+    (Methods, Lever presses), with a two-sided Wilcoxon signed-rank test at p < 0.05/8. Reproduced
+    when no area is significant, not reproduced when any is. The median change per area is reported
+    either way.
+- id: fig5e-leave-increase
+  statement: At fourth lever presses after which the animal leaves the station, timescales rise
+    significantly from before to after the press in all areas, as at final presses.
+  source: Results, The dynamics of neural timescales reflect key foraging events; Figure 5E
+  quote: In contrast, leave lever presses were accompanied by a significant before-after expansion of the
+    magnitude of neural timescales which mimicked that of the final lever presses
+  statistics:
+  - about: change from baseline before against after, each area
+    test: one-sided Wilcoxon signed-rank test
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni, 8 comparisons
+  criterion: As fig5b-first-decrease, for leave presses (Methods, Lever presses), with the one-sided test
+    for an increase. Reproduced when all eight areas are significant; partially reproduced when five
+    to seven are.
+- id: window-size-robust
+  statement: There is no evidence that the length of the Hamming window used for the spectra (500,
+    1000 or 1500 ms) affects the areas' relative position in the hierarchy.
+  source: Methods, Timescales estimation, PSD (Supplementary Fig. 6, not supplied)
+  quote: We did not find any evidence for the Hamming window size having an impact on the areas’ relative
+    position in the hierarchy
+  criterion: Needs the LFPs or timescales computed with each window. Spectra with 500 ms windows (250 ms
+    overlap) and 1500 ms windows (750 ms overlap) against the 1 s windows, in 20 sessions with data
+    in all areas, ten per monkey (Methods, as cited); which sessions is not given. The text names no
+    test, and Supplementary Fig. 6 was not supplied. The readings are (a) the order of the areas'
+    median timescales is the same for the three lengths and (b) the Spearman correlation of the order
+    at each other length with that at 1 s, the paper's measure of a stable order, is at least 0.98,
+    its reported mean less its SD.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, Session-wide. Added an open detail. 1190 windows of 10 s in 5 s steps span 99.25 min, but sessions from 95 min are kept (Methods, Session-wide), and the paper does not say how a session between the two was treated; two readings named.
+  - Header, Event-related. Added an open detail. The Methods take "the median of the resulting neural timescales time series within individual areas" without saying how channels and events are collapsed; two readings named.
+  - lever-press-counts. Removed the comparison of the monkeys from the statement. The paper prints the averages per monkey but states no comparison, the clause left out the stay presses, and the criterion does not test it.
+  - bayesian-monotonic-effect. The criterion tied the Methods' description of b to reading (d) alone; the sentence fits (c) as well, and the criterion now says so.
+  - fig3cd-expansion-from-baseline. The quote began after the words that carry the finding; it now includes "all areas showed significant".
+  - fig3c-first-press-after. The criterion tested only for coefficients above 0 in OFC, DLPFC and PM, so a significant decline would have passed as "no significant trend". The paper does not give the direction of the test there; both readings are named.
+  - fig4-undifferentiated-early. Added. The finding that the change is undifferentiated several time points before the presses (The temporal adaptation of neural timescales varies by area, paragraph 1) had no claim.
+  - hierarchy-differs-from-earlier-work, event-hierarchy-order-stable. Added depends_on for the session-wide and task-free orders their criteria use.
+  - window-size-robust. The statement said the window length does not affect the order; the paper says only that it found no evidence of an effect.
+  - Open. The Supplementary Information, Source Data and figures were not supplied. The sample sizes per area, the tables of p-values in Figure 4, the spiking values of Figure 1A and the window comparison of Supplementary Fig. 6 could not be checked.
+  - Open. The paper contradicts itself on the sessions per monkey (101 and 96, or 102 and 95) and on the trend after the final press ("continued to increase" against coefficients below 0); the claims name both.
+  - Open. The grades of partial reproduction, and the thresholds for findings the paper gives no test for (the 0.98 rank correlation, the comparisons in fig6b-differentiation-index), are this file's, as the header or the criterion says.
