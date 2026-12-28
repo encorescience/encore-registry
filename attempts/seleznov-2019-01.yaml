@@ -1,0 +1,986 @@
+schema_version: 3
+id: seleznov-2019-01
+datasets:
+- archive: physionet
+  id: eegmat
+  version: 1.0.0
+  doi: 10.13026/c2jq1p
+  relation: primary
+paper: doi:10.3389/fnhum.2019.00270
+date: 2026-12-20
+entry: seleznov-2019
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50689094196
+inputs: []
+outcomes:
+- claim: groups-task-performance
+  outcome: reproduced
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:groups-task-performance
+  measured:
+  - 12
+  - 24
+  - 7.16
+  - 3.76
+  - 22.84
+  - 7.13
+  notes: Under reading (b) of the grouping, the 12 subjects with the fewest subtractions as B, and
+    reading (a) of the count, the column as given, B has mean 7.16 and SD 3.76 and G mean 22.84 and
+    SD 7.13, all within tolerance. Under reading (a) of the grouping, the dataset's `Count quality`
+    label, the groups have 10 and 26 subjects (means 6.22 and 21.99, SDs 3.37 and 7.46), so the
+    sizes fail. Dividing the count by 4 (per minute) gives means of 1.79 and 5.71 or less under
+    either grouping. Subject16 (11.59) and Subject35 (12.18) are labelled G in the dataset and fall
+    in the 12 lowest; there are no ties at the cut.
+- claim: dfa-orders-converge
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:dfa-orders-converge
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). The DFA pipeline of the
+    Methods, read as the claims file reads it, gives exponents near 2 for white noise, where the
+    paper gives 0.5 for uncorrelated activity, so the procedure is not the paper's. On it the
+    median long-range exponent over all subjects, states, channels and bands is 1.522 for DFA1,
+    1.942 for DFA2 and 2.900 for DFA3 (ratios to DFA2 0.784 and 1.494, outside the criterion's
+    10%); the per-series ratios have medians 0.729 and 1.481. White noise passed through the same
+    pipeline gives 1.487, 1.949 and 2.967, so the spread between orders comes from the smoothing
+    of the band power series by the 10 s windows, not from the EEG.
+  deviations:
+  - The crossover fit details are fixed here as standard choices (20 log-spaced window sizes, at
+    least 3 sizes on each side of the crossover, AIC with 2 parameters for one line and 4 for the
+    broken line); the paper gives only that the crossover is found by AIC (Methods, Detrended
+    Fluctuation Analysis, paragraph 6).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-psd-g-theta
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-psd-g-theta
+  notes: Theta bands only with 10 s Welch segments (no bin of a 256-sample segment falls in either
+    theta band). Reading (a), raw power, G resting theta2 median above B at 3 of 8 named sites (T3
+    1.26, C3 1.32, F3 1.07 times B); no site differs by the Mann-Whitney variant. Reading (b), G
+    resting theta2 at least the count value at 6 of 8 named sites (8 of 8 with subject-normalized
+    power), but B resting theta2 below count at only 6 of 19 sites (theta1 at 10). Every reading is
+    partially reproduced under the rank grouping, and both normalizations give the same outcome;
+    with the label grouping and normalized power reading (a) is not reproduced (B higher at 2
+    sites by the Mann-Whitney test) and reading (b) partially reproduced.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption; see groups-task-performance and the
+    findings).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-psd-beta-groups
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-psd-beta-groups
+  notes: The level fails under every reading. The G resting median exceeds B at no more than 7 of 19
+    sites in beta1 and 4 in beta2 under the rank grouping (256-sample segments, raw power), and at
+    no more than 8 (256 samples, normalized power) and 4 (10 s, normalized power) under the label
+    grouping, and no site has G significantly higher by the Mann-Whitney test. The topographic parts
+    hold under the rank grouping (G beta1 top sites O2, O1 and Pz or P4; B beta1 O1, Pz, O2; B beta2
+    F4, Cz, Fz or Cz, F4, C3; G beta2 right above left at 5 to 8 of 8 pairs), but the criterion
+    requires the level. All segment and normalization readings give not reproduced.
+  deviations:
+  - The criterion's "the sites of highest power are among" a set is taken as at least two of the
+    group's three highest sites in the set; fixed here, the claims file gives no count.
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-coherence-groups-similar
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-coherence-groups-similar
+  notes: Mann-Whitney U per pair at p < 0.0125 on valid coherences. At rest 3, 1, 2 and 0 of 171
+    pairs differ (theta1, theta2, beta1, beta2; 10 s segments) and 2, 0, 0, 1 during the count; with
+    256-sample segments 2 and 0 (beta1, beta2) at rest. Both state readings and both groupings give
+    at most 3 pairs per band, under all five seeds. The seed moves one count only, theta2 during the
+    count with the label grouping (10 s segments), which is 2 under the claim's seed and 3 under the
+    other four. The resting group median maps correlate at r = 0.964 to 0.981. Surrogate validity is passed by 97% (10 s) and 99% (256
+    samples) of the values; the seed changes the valid fraction by less than 0.1 percentage points.
+  deviations:
+  - The surrogates are drawn once per channel and seed and shared by every pair and every
+    coherence claim, under the seed of this claim (the first coherence claim of the claims file);
+    the paper draws them per pair.
+  - The validity t-test is the claims file's one-sample reading; the paper names only "the
+    t-test" (Methods, Coherence).
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-dfa-g-near-half
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-dfa-g-near-half
+  notes: The DFA pipeline of the Methods, read as the claims file reads it (10 s Hamming spectrogram
+    advanced by 0.1 s, band power series of about 500 points, DFA2, AIC crossover), gives a median
+    exponent of 1.8 to 2.1 per band for white noise input (1.4 to 1.5 with half-length windows),
+    while DFA2 on a white series gives 0.511 (cell dfa-reference). The paper gives 0.5 as the
+    general meaning of alpha for an uncorrelated signal (it reports no test of its own pipeline on
+    uncorrelated input) and reports values of 0.5 to 0.85, which do not come out of this pipeline;
+    the EEG exponents have median 1.85 to 2.01 per band and only 2.3% lie in 0.4 to 0.9. The literal
+    reading of "0.1 s overlap" leaves 6 frames per minute, too few for DFA. As the procedure's value
+    for uncorrelated input is far from the paper's, the procedures differ, and all eleven DFA claims
+    are blocked (docs/protocol.md, "Record the attempt", on chance levels). On this pipeline group G
+    medians (rest and count) lie between 1.46 and 2.23 (1.21 to 1.69 with half-length windows), and
+    no site of either group, under either grouping or window range, is within 0.45 to 0.55, so the
+    criterion would give not reproduced if the pipeline were taken as the paper's. The question is
+    for the paper's authors (findings) and, on the claims file's reading of the method, for a reader
+    (questions).
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-dfa-b-theta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-dfa-b-theta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline group B
+    resting theta medians at T4, T6, P4 and F7 are 1.67 to 2.05, at O1 1.96 and 1.86, and at O2 1.95
+    and 1.74 (theta1 and theta2), against 0.75, 0.85 and 0.5. Under reading (a), B rest against B
+    count, no theta site differs at p < 0.05 with the rank grouping and quarter-length windows; in
+    the other variants F3 theta1 falls and C3 theta2 rises (label grouping, quarter-length windows),
+    and Pz theta2 rises (half-length windows), with T3 and T5 theta2 too under the label grouping,
+    none of them a site the claim names. Under reading (b), B rest against G rest by Mann-Whitney U,
+    only O1 theta1 differs (B higher, p = 0.039; label grouping p = 0.042); with half-length windows
+    only F7 theta1 differs (B lower, p = 0.039).
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-dfa-b-beta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-dfa-b-beta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline group B
+    resting beta medians are 1.71 to 2.29, and all 12 other sites are far above 0.77; the B rest
+    against count test finds Fp2 and Fz lower at count in beta2 (p = 0.002 and 0.042) and no
+    beta1 site.
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-psd-g-theta1
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-psd-g-theta1
+  notes: Group G, Wilcoxon count against rest. Theta1 rises significantly at Fp1 (p = 0.001), Fp2
+    (0.012) and F7 (0.021) of the named sites, 3 of 8 (reading (a)) or 4 of 11 with Fz (reading
+    (b), raw power); no named site falls significantly. With raw power Fz and F8 rise outside the
+    reading (a) set. Pz and O2 fall significantly. The same outcome under both groupings and both
+    normalizations (theta has no bin at 256 samples, so only 10 s segments are run).
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-psd-g-theta2
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-psd-g-theta2
+  notes: Theta2 falls at 13 of 19 sites (16 with normalized power), significantly at 7 (P3, P4, Pz,
+    O1, O2, T3, T6), but rises significantly at Fp1 (p = 0.018; Fp2 too with normalized power,
+    p = 0.046), and the criterion allows no significant increase. The statement's decrease holds at
+    most sites; the frontal increase is what fails it. Same outcome under both normalizations and
+    with the label grouping. The criterion's partial rule needs no significant site, so this
+    stronger result is not reproduced; this gap is asked of a reader (questions).
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-psd-g-beta1
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-psd-g-beta1
+  notes: Under the adopted method reading (10 s Hamming segments, raw power) one of the four named
+    sites rises significantly (T5, p = 0.042), while O1 (p = 0.039) and P3 (p = 0.023) fall
+    significantly under the same reading; the site rule of the header counts 1 of 4 as partially
+    reproduced. Under the other three method readings none of O1, T5, P3, T6 rises
+    significantly and 7 to 13 of 19 sites fall significantly, which would be not reproduced; with the label grouping every reading
+    gives not reproduced. The rise at T5 comes from the direction rule, the sign of the difference
+    of the group medians (claims file header, following the paper). Within subjects T5 falls, in 16
+    of 24 (8 rise; rank-biserial correlation -0.47, median paired change negative), so the
+    significant test is evidence of a decrease and no paired evidence supports the claim. By the
+    signed-rank direction no named site rises significantly under any reading, which would be not
+    reproduced; the outcome follows the criterion as written. The data show a broad beta1 decrease
+    in group G, not a posterior increase.
+  deviations:
+  - The PSD segment length and normalization are open (claims file header), and the readings give
+    different outcomes here. Adopted as an assumption, on grounds that do not depend on the
+    outcome - 10 s Hamming segments, since the paper gives its band edges to 0.1 Hz (Methods, EEG
+    Frequency Ranges), the resolution of 10 s segments, reports theta power, which has no bin at
+    256 samples, and uses 10 s Hamming windows for its spectrogram (Methods, Detrended Fluctuation
+    Analysis); and tests on raw band power, the header's reading (a), as the Methods tie the
+    normalization to plotting the maps (Methods, Power Spectral Density Maps).
+  - Groups are the 12 lowest ranked subjects (assumption); the outcome differs with the label
+    grouping.
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-g-theta1
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-g-theta1
+  notes: Theta1 coherence increases in 5 pairs at p < 0.0125 and 23 to 24 at p < 0.05, with no
+    decrease, but T3 (2 pairs) and O2 (3 pairs) are not among the three sites with the most
+    increased pairs (C4 6, O1 and F3 5 at p < 0.05). Not reproduced under every reading, both
+    groupings and all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-g-theta2
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-g-theta2
+  notes: Frontal-frontal theta2 coherence falls (F4-F8 at p < 0.0125; Fp1-F3, Fp2-F4, Fp2-Fz,
+    F4-F8, Fz-F8 at p < 0.05) with no frontal-frontal increase, but neither F3-T5 nor Fz-T5 falls
+    significantly under any reading. Same outcome under both groupings and all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-g-beta1
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-g-beta1
+  notes: No beta1 pair increases significantly under any reading, so O2 has no increased pair;
+    frontal-frontal pairs decrease (9 at p < 0.0125 and 15 to 17 at p < 0.05 with 10 s segments, 15
+    when the count median is classed and 16 or 17 when the larger median is; 11 and 15 with 256
+    samples) and no T5-frontal pair does, so neither part holds in full. Same under both groupings
+    and all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-g-beta2
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-g-beta2
+  notes: Fp1-Fz beta2 coherence falls in group G (rest median 0.479, count 0.440, Wilcoxon p =
+    0.018 with 10 s segments; 0.442 to 0.411, p = 0.019 with 256 samples), significant at p < 0.05
+    but not at the Bonferroni level 0.0125. Under the p < 0.05 readings other pairs change as well
+    (Fp1-F3, Fp1-F4, Fp1-F7, F3-Fz, T4-T6 with 10 s segments), more than the one allowed. Same
+    under both groupings and all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-dfa-g-theta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-dfa-g-theta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline group G
+    count theta medians at Pz, P4, T4, T6 are 1.72 to 2.05; in the G rest against count test none
+    of these sites differs at p < 0.05 in theta1 or theta2 with the rank grouping, in either
+    window range (the significant sites are Fp1 theta1 and T5 theta2 with quarter-length windows,
+    P3 theta1 and T5 theta2 with half-length windows); with the label grouping and half-length
+    windows P4 theta1 rises significantly, the only one of the four in any variant.
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-dfa-g-beta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-dfa-g-beta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline the highest
+    group G beta2 count exponent is at F8 (2.17), and T4 is the lowest of 19 (1.74), with
+    quarter-length windows under both groupings; with half-length windows T5 is the highest and T4
+    ranks 14th (rank grouping) or 15th (label grouping). In beta1 only F4 falls significantly from
+    rest (p = 0.039) with the rank grouping and quarter-length windows; with half-length windows Fp2
+    and F4 fall (and T5 with the label grouping), and with the label grouping and quarter-length
+    windows no site differs.
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-psd-b-theta
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-psd-b-theta
+  notes: In group B, the claims file's main reading, no site has a significant theta1 increase and
+    F4, C4, Fz are not the largest theta2 increases (C4 falls, p = 0.027), so neither part holds
+    under the rank grouping (with the label grouping and normalized power the theta1 part holds,
+    1 of 11 left and midline sites against 0 of 8 right). In group G, the second reading, theta1
+    rises significantly at 3 of 11 left and midline sites and 2 of 8 right ones (0.27 against
+    0.25, a narrow margin), and the theta2 part does not hold. The criterion names B and G as
+    readings of the group, so the outcome is partially reproduced through the second reading.
+    Both normalizations give the same outcome.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-psd-b-beta
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-psd-b-beta
+  notes: In group B beta1 falls significantly at 3 of 7 frontal sites (not more than half), and in
+    beta2 the median rises at 5 or 6 of 19 sites at most, C3 is not among the three largest
+    increases, and the ranks of C3, T6 and the five minima sites fail in the change and in the
+    count map under every reading. Group G and the label grouping give the same outcome.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-dfa-b-theta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-dfa-b-theta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline, in the B
+    rest against count test no theta1 or theta2 site differs at p < 0.05 with the rank grouping
+    and quarter-length windows; T3, F7 and Fp1 theta1 medians rise (count 1.82, 1.96, 1.98
+    against rest 1.81, 1.79, 1.72) where the claim has decreases.
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-dfa-b-beta
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-dfa-b-beta
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline, in the B
+    rest against count test no beta1 site differs at p < 0.05 (Fz, Cz, Pz, P4 are not
+    significant), in beta2 Fp2 and Fz fall (p = 0.002 and 0.042) where the claim has frontal
+    increases, and all 19 sites are above 0.75 in both states.
+  deviations:
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-b-theta
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-b-theta
+  notes: In group B frontal theta coherence decreases with no increase at p < 0.0125 (theta1 2 or 3
+    pairs, theta2 3 or 4, by the median classed), more in theta2, and Fp1 has the most decreased
+    theta2 pairs (3 or 4 at p < 0.0125, 5 or 6 at p < 0.05), but T5 is not among the three most
+    decreased sites under any reading. At p < 0.05 theta1 has 3 decreases and 3 increases of frontal
+    pairs in one of the four readings (invalid values left out, count median classed), which is not
+    reproduced; the other three have 4 and 3, 3 and 2, and 4 and 2, and are partially reproduced.
+    Same under both groupings and all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: count-coh-b-beta
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:count-coh-b-beta
+  notes: Under reading (a), B beta coherence decreases include pairs outside the left
+    fronto-temporal sites (for example Fp2-F8 and Fp2-F4 in beta1; 8 decreases at p < 0.0125, 11 at
+    p < 0.05), and no interhemispheric fronto-temporal or right anterior beta2 pair increases.
+    Under reading (b) no pair differs between the B and G changes. With the label grouping the
+    first part holds under the 256-sample readings at p < 0.0125 (the only decreases are Fp1-F3
+    and F3-F7 in beta1), so it is partially reproduced there; no reading gives a beta2 increase
+    under either grouping. Same under all five seeds.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption); the outcome differs with the label
+    grouping.
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: dfa-largest-during-count
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:dfa-largest-during-count
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline, with
+    quarter-length windows and the rank grouping, count exceeds rest in 2 of 4 subbands in G and
+    3 of 4 in B under both readings (highest site, median over sites), and the mean correlation
+    between theta and beta exponent maps is -0.033 overall (range -0.59 to 0.38) and -0.077,
+    -0.065, -0.0 and 0.011 for G rest, G count, B rest and B count. With the label grouping B has
+    4 of 4 under reading (a) and the per group and state means are -0.022, -0.050, -0.081 and
+    0.159. With half-length windows count exceeds rest in at most 2 of 4 in G and 3 of 4 in B.
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: dfa-g-stronger-theta-right
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:dfa-g-stronger-theta-right
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline, during the
+    count the G median exceeds B at 1 of 4 (theta1) and 2 of 4 (theta2) of T4, T6, P4, O2 with
+    quarter-length windows (4 and 3 of 19 sites overall); O2 theta2 differs by Mann-Whitney (p =
+    0.039, G higher). With half-length windows theta1 gives 3 of 4 and theta2 0 of 4, with O2
+    theta2 higher in B (p = 0.005).
+  deviations:
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+- claim: rest-low-correlation-most-areas
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_seleznov_2019.ipynb
+  output: claim:rest-low-correlation-most-areas
+  notes: Blocked with the other DFA claims (see rest-dfa-g-near-half). On this pipeline, under
+    reading (a), the resting group median is below the count median at more than half of the
+    sites in 2 of 4 subbands in G (4, 12, 2, 13 sites) and 3 of 4 in B (13, 16, 11, 6); reading
+    (b) finds no resting median in 0.4 to 0.6. In B, O1, O2, Pz, T5 exceed the median over sites at
+    more than half of them in one subband only (3, 1, 2, 1 of 4). The first part fails in G under
+    both window ranges and both groupings (at most 2 of 4 subbands).
+  deviations:
+  - The criterion does not say in how many subbands the B posterior part must hold; three of four,
+    as for the first part, is taken here.
+  - Groups are the 12 lowest ranked subjects (assumption).
+  - The analysed minutes are taken as the last 60 s of each rest file and the first 60 s of each
+    count file (assumption), from the paper's "last minute of rest state and the first minute of the
+    mental arithmetic" (Methods, Experiment Design); the files carry no events, so task onset cannot
+    be checked.
+findings:
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The `Count quality` column of subject-info.csv labels 10 subjects as group B (0) and 26
+    as G (1), where the README and the paper give 12 and 24 (B mean 6.22 and SD 3.37 subtractions
+    against the stated 7 and 3.6). Taking the 12 subjects with the fewest subtractions reproduces
+    the paper's group sizes, means and SDs; it moves Subject16 and Subject35, labelled G, into B.
+    Which subjects the paper put in group B cannot be read from the files, and three outcomes in
+    this attempt change with the grouping (groups-task-performance, count-psd-g-beta1 and
+    count-coh-b-beta).
+  notebook: reproduce_seleznov_2019.ipynb
+  output: finding-group-sizes
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The README says "A high-pass filter with a 30 Hz cut-off frequency ... were used",
+    which would remove the theta and beta1 bands the paper analyses. The EDF headers give HP 0.5 Hz,
+    LP 45 Hz and a 50 Hz notch, and in all 72 analysed minutes 94% to 99% of the 1 to 45 Hz power
+    lies below 30 Hz.
+  notebook: reproduce_seleznov_2019.ipynb
+  output: finding-readme-filter
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The README says "All recordings are artifact-free EEG segments of 60 seconds
+    duration"; the count files hold 62 s and the rest files 182 s, except Subject04 (170 s),
+    Subject10 (188 s) and Subject31 (80 s, shorter than the 3 min rest the paper describes). The
+    README names the subject table "subjects_info.xlsx"; the file is subject-info.csv.
+  notebook: reproduce_seleznov_2019.ipynb
+  output: finding-readme-durations
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The README describes `Number of subtractions` as operations per 4 minutes and the paper
+    as operations per minute, and 24 of 36 values are not whole numbers (for example 29.35), with no
+    description of how they were computed.
+  notebook: reproduce_seleznov_2019.ipynb
+  output: finding-readme-durations
+- kind: methods_unavailable
+  statement: The DFA pipeline the Methods describe (spectrogram with 10 s Hamming windows and "0.1 s
+    overlap", band power series, DFA2, AIC crossover) does not give the reported exponents of 0.5 to
+    0.85 on one minute of EEG. Read as windows advanced by 0.1 s, it gives about 2 for white noise
+    and for the EEG (about 1.4 to 1.5 for white noise with DFA windows up to half of the series);
+    read literally, it leaves 6 frames. All eleven DFA claims are blocked for this reason. Question
+    for the authors - what window step, series length, window sizes and crossover fit gave the
+    exponents, and was the 0.5 reference checked on uncorrelated input?
+- kind: methods_unavailable
+  statement: Questions for the authors, on details the paper leaves open and the attempt had to
+    choose - which 12 subjects formed group B (the dataset's label gives 10); the Welch segment
+    length (the SciPy default of 256 samples at 500 Hz puts no bin inside either theta band); the
+    coherence segment length; the form of the surrogate t-test; how coherences that failed it
+    entered the Wilcoxon test; which median was classed into the low, middle and high ranges; and
+    which test, if any, compared groups G and B ("significantly higher" beta power, Results
+    paragraph 3).
+- kind: paper_inconsistency
+  statement: The Methods apply a Bonferroni correction to the coherence tests (0.05 divided by 4),
+    while the Figure 5 legend says the changes shown are significant at p < 0.05. The Fp1-Fz beta2
+    decrease the Results name has p = 0.018 here, significant only at the uncorrected level.
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed,
+    the helper module eegmat.py and the claims file, with the paper's full text. The verifier
+    tested coherence_with_surrogates against scipy.signal.coherence, DFA2 and a moving average on
+    white noise, the Wilcoxon direction, the band masks and window sizes, and checked the PhysioNet
+    file list. It had no attempt record. Its report is transcripts/seleznov-2019/verifier-1-report.md.
+    Its problems not tied to one claim, and the replies - (6) `E.site_rule` returned partial when
+    more than half of the sites showed the effect with an opposite change, where the header says
+    not reproduced; fixed, and no outcome changed. (7) The surrogate validity test passes almost
+    any observed value above the surrogate mean; this is the claims file's reading and is kept.
+    (8) The finding cell read subject-info.csv without the SHA-256 check; it now reads it through
+    the checked helper. (9) That the analysed minutes are the intended segments is assumed; the
+    notebook now states this as an assumption, with the continuity check and Subject31's 80 s
+    rest file.
+  results:
+  - claim: groups-task-performance
+    agrees: true
+    outcome: reproduced
+    reason: Cell 16 - grouping by the 12 lowest ranks, count taken "as given", gives 12/24, mean
+      7.16 and SD 3.76 for B, mean 22.84 and SD 7.13 for G, all within tolerance. The dataset's
+      `Count quality` label gives 10/26, which does not match the paper.
+    response: No change.
+  - claim: dfa-orders-converge
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 25 - DFA1/DFA2 = 0.784 and DFA3/DFA2 = 1.494, outside the 10% the criterion
+      allows. White-noise input gives the same pattern (1.49 / 1.95 / 2.97), so the order
+      dependence comes from the 10 s smoothing window, not from the EEG. (Problem 2) Its outcome
+      says little about the EEG either way. The claims file header calls reading (a) "workable"
+      without checking what it returns for uncorrelated input.
+    response: Changed to blocked (methods_underspecified), with the other DFA claims, to resolve
+      the inconsistency of problem 2. The pipeline gives about 2 for uncorrelated input where the
+      paper's procedure gives 0.5, so the procedures differ (docs/protocol.md, "Record the attempt",
+      on chance levels), and a comparison of orders on it says nothing about the paper's. The
+      values stay printed and in the notes.
+  - claim: rest-psd-g-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 27, rank grouping. Reading (a) - G above B at 3 of the 8 named sites. Reading (b)
+      - the G part holds (6/8 or 8/8 sites), but B rest is below count at only 6 or 3 of 19 sites in
+      theta2.
+    response: No change; the cell now prints the outcome under each normalization (both partial).
+  - claim: rest-psd-beta-groups
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 29 - G is above B at no more than 7 of 19 sites in beta1 and 4 of 19 in beta2, and
+      the Mann-Whitney test finds no site at p < 0.05. The level part fails under every reading,
+      and the criterion needs it even for a partial outcome.
+    response: No change.
+  - claim: rest-coherence-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: Cell 31 - at most 3 of 171 pairs differ per band, in both states, both segment
+      readings, both groupings and all 5 seeds. The limit is 8.
+    response: No change.
+  - claim: rest-dfa-g-near-half
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - 0 of 76 site-band medians are in 0.45 to 0.55; group medians run from 1.41 to
+      2.32. The claims file fixes the method, so I apply it. The failure is one of scale. (Problem
+      1) The claims file fixes the DFA method and each criterion can be applied to it; whatever
+      the cause, the outcome under the criterion is not_reproduced. The archive is not the
+      obstacle.
+    response: Kept blocked, and the disagreement is recorded. The paper states the value its
+      procedure gives for uncorrelated activity (0.5), and this procedure gives about 2 on white
+      noise; docs/protocol.md ("Record the attempt") blocks a claim as methods_underspecified when a
+      procedure's chance level is far from the paper's, even though the analysis ran. A
+      not_reproduced here would report a difference between procedures as a difference in the
+      data. The notes now give the values under both window ranges and both groupings and say that
+      the criterion would give not reproduced on this pipeline. The claims file's reading of the
+      DFA method is asked of a reader (questions/seleznov-2019.yaml).
+  - claim: rest-dfa-b-theta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - B resting theta medians are 1.67 to 2.05, against 0.75 ± 0.075 and 0.5 ±
+      0.05. None of the B rest-versus-count tests at T4, T6, P4, F7 or O1 is significant. (C) The
+      reading (b) Mann-Whitney test of B rest against G rest was not printed.
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half. Added reading (b), B
+      rest against G rest by Mann-Whitney U, under both window ranges and both groupings; only O1
+      theta1 (B higher, p = 0.039) or F7 theta1 with half-length windows (B lower) differ.
+  - claim: rest-dfa-b-beta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - all 12 "other" sites are well above 0.77 (beta1 1.74 to 2.29).
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half.
+  - claim: count-psd-g-theta1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 33 - significant increases at 3 of 8 named sites (Fp1, Fp2, F7), or 4 of 11, with
+      no significant decreases.
+    response: No change.
+  - claim: count-psd-g-theta2
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 35 - medians fall at 13 of 19 sites with 7 significant decreases, but Fp1 rises
+      significantly. The literal criterion has no partial outcome for this case. (Problem 4) A
+      stronger result falls through to not_reproduced; the notebook applies the criterion correctly.
+    response: No change of outcome. The gap in the criterion is asked of a reader
+      (questions/seleznov-2019.yaml), and the notes say so.
+  - claim: count-psd-g-beta1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 37 - only the rank grouping with 10 s segments on raw power works. There T5 rises
+      significantly while O1 and P3 fall significantly. The other 7 readings give not_reproduced.
+      This meets the header's partial rule literally and is weak. (Problem 5) Reporting the best
+      of many readings inflates partial outcomes; it is partial in 1 of 8 readings, with two named
+      sites changing significantly the wrong way.
+    response: The notebook no longer takes the best over method readings. Where the PSD readings
+      differ, it adopts one reading, chosen on grounds that do not depend on the outcome (10 s
+      Hamming segments, as the band edges are given to 0.1 Hz and theta has no bin at 256 samples;
+      raw power, as the Methods tie the normalization to plotting), and prints the outcome under
+      every reading. Under the adopted reading the outcome is partially reproduced, marked as
+      assumed; the notes and the conclusion say that the other readings and the label grouping
+      give not reproduced, that O1 and P3 fall significantly, and that the support is weak.
+  - claim: count-coh-g-theta1
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 39 - T3 and O2 are never among the top-3 sites (O1, F3 and C4 lead).
+    response: No change.
+  - claim: count-coh-g-theta2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 41 - there are frontal-frontal decreases with no frontal-frontal increases, but no
+      F3-T5 or Fz-T5 decrease.
+    response: No change.
+  - claim: count-coh-g-beta1
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 43 - O2 has no increases, and there is no T5-frontal decrease. Frontal-frontal
+      decreases alone do not make part 2.
+    response: No change.
+  - claim: count-coh-g-beta2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 45 - Fp1-Fz falls (p = 0.018), but only at p < 0.05, and 4 to 5 other pairs also
+      change.
+    response: No change.
+  - claim: count-dfa-g-theta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - the ≥ 0.72 bound is met trivially, but Pz, P4, T4 and T6 do not differ from
+      rest in either subband (all p > 0.2). This part does not depend on the level. (Problem 1)
+      The notebook's own policy tests between-state comparisons on this pipeline, and these parts
+      are exactly that.
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half; the between-state
+      comparisons are no longer tested on this pipeline for any claim (problem 2), so the policy
+      is now the same for all DFA claims. The notes give the rest against count tests under both
+      window ranges and both groupings (P4 theta1 rises with the label grouping and half-length
+      windows, the only one of the four sites in any variant).
+  - claim: count-dfa-g-beta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - in beta2, F8 is the highest site and T4 the lowest (1.74). In beta1, none of
+      the reading (a) sites differs from rest. (C) The half-length variant and the label grouping,
+      which could change the T4 ranking, were missing.
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half. Added the half-length
+      and label variants; T4 is 19th of 19 with quarter-length windows under both groupings and
+      14th or 15th with half-length windows, where T5 is the highest.
+  - claim: count-psd-b-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 47 - under group B (the main reading), rank grouping, there are no theta1
+      increases, so not_reproduced. Under the claims file's second reading, group G, the theta1
+      part holds narrowly (3 of 11 sites against 2 of 8). (Problem 5) It is partial only under
+      the second-reading group G, and the margin is 3 against 2 sites.
+    response: No change of outcome. The criterion names B and G as readings of the group, and a
+      claim holds if it matches under any reading the criterion names (docs/protocol.md, Reader,
+      step 3). Both normalizations give the same outcome. The notes and the conclusion now give
+      the narrow margin (0.27 against 0.25).
+  - claim: count-psd-b-beta
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 49 - beta1 frontal decreases at only 3 of 7 sites, beta2 rises at no more than 10
+      of 19 sites, and C3 and T6 are never both in the top 3. This holds in every reading.
+    response: No change.
+  - claim: count-dfa-b-theta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - no significant theta1 increases at Fp2, F8, Cz, P3 or T5, and T3, F7 and Fp1
+      move up, not down.
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half and count-dfa-g-theta;
+      the notes give these values.
+  - claim: count-dfa-b-beta
+    agrees: false
+    outcome: not_reproduced
+    reason: Cell 23 - Fz, Cz, Pz and P4 show no significant increase. In beta2, Fp2 and Fz fall
+      significantly, and all 19 sites are above 0.75 in both states.
+    response: Kept blocked, for the reason given under rest-dfa-g-near-half and count-dfa-g-theta;
+      the notes give these values.
+  - claim: count-coh-b-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Cell 51 - frontal decreases outnumber increases and are more numerous in theta2. Fp1
+      leads, but T5 is not among the top 3.
+    response: No change.
+  - claim: count-coh-b-beta
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 53, rank grouping - there are decreases outside the left fronto-temporal sites
+      (Fp1-Fz, Fp2-F8, Fp2-F4) and no beta2 increases. Reading (b) finds nothing. Only the 10/26
+      label grouping gives a partial outcome. (C) Which part gives the label grouping its partial
+      outcome is not printed.
+    response: No change of outcome. The cell now prints the readings for the label grouping too;
+      its partial outcome comes from the first part under the 256-sample readings at p < 0.0125,
+      where the only decreases are Fp1-F3 and F3-F7 in beta1.
+  - claim: dfa-largest-during-count
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 55, rank grouping - count is above rest in 2 of 4 subbands for G and 3 of 4 for B.
+      The pooled theta-beta map correlation is -0.033. Possibly partial. (Problem 3) Cell 55 pools
+      16 correlations across both groups and states; the criterion asks for a positive correlation
+      per group and state, and under the rank grouping B meets 3 of 4, so a positive B-only
+      correlation would make the claim partial.
+    response: Changed to blocked (methods_underspecified), with the other DFA claims (problem 2).
+      The cell now prints the mean correlation per group and state - -0.077, -0.065, -0.0 and
+      0.011 for G rest, G count, B rest and B count - so on this pipeline B rest is not positive.
+  - claim: dfa-g-stronger-theta-right
+    agrees: false
+    outcome: partially_reproduced
+    reason: Cell 57 - with windows up to a quarter of the series, G is above B at 1 of 4 and 2 of 4
+      sites, so not_reproduced. With windows up to half (a reading in the header), theta1 gives 3
+      of 4, so partial. But theta2 then goes the other way (O2 Mann-Whitney p = 0.005, B higher).
+      (Problem 5) It is partial only with half-length windows.
+    response: Changed to blocked (methods_underspecified), with the other DFA claims (problem 2).
+      The values under both window ranges stay in the notes.
+  - claim: rest-low-correlation-most-areas
+    agrees: true
+    outcome: not_reproduced
+    reason: Cell 59 - G rest is below count at more than half the sites in at most 2 of 4
+      subbands. Reading (b) finds 0 sites in 0.4 to 0.6.
+    response: Changed to blocked (methods_underspecified), with the other DFA claims (problem 2).
+      The values stay in the notes.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module eegmat.py, the claims file, the attempt record, the README and the
+    paper's full text. Its report is transcripts/seleznov-2019/verifier-2-report.md. It agreed with
+    all 26 outcomes and found no misreading of the paper in the claims file that changes one. It said
+    that no finding is rated critical and that it would not raise any to critical, that major is right
+    for finding 1 and minor for findings 2 to 4, so the round has no findings to record. It called every
+    assumption reasonable, and noted that the analysed minutes were stated in the notebook but not in
+    the record's deviations; they are now a deviation of every claim on the EEG. It could not check
+    the quoted protocol rule on chance levels, as docs/protocol.md was not in its materials. It noted
+    that task onset still cannot be checked from the files. Its corrections not tied to one claim, and
+    the replies - finding 1 names a cell that did not show the match to the paper after regrouping;
+    that cell now prints it. Finding 2 rested on one recording; its cell now prints the share of power
+    below 30 Hz for all 72. For finding 4, neither the example value nor the README's "per 4 minutes"
+    was printed; its cell now prints both. The helper now makes one set of surrogates for both segment
+    readings, a few at a time, for speed; the coherences and their validity were compared with the previous
+    code on four records and two seeds and are identical. The cell numbers the verifier cites are those
+    of the notebook it reviewed; the new section shifts later cells by three.
+  results:
+  - claim: groups-task-performance
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 16). (Problem 7) It also depends on the grouping, as the label grouping fails
+      on group size.
+    response: Finding 1 now counts three outcomes that change with the grouping and names them.
+  - claim: dfa-orders-converge
+    agrees: true
+    outcome: blocked
+    reason: Agree. This changes my round-1 view. Cell 21 shows the pipeline gives 1.77 to 2.10 on white
+      noise (1.36 to 1.53 with half-length windows), and DFA2 on a white series gives 0.511. The paper
+      defines 0.5 as "uncorrelated signal (white noise)" and reports 0.5 to 0.85. Blocking is therefore
+      reasonable under the protocol rule as the author quotes it. Blocking all eleven also removes the
+      round-1 inconsistency.
+    response: No change of outcome. The missing part of round-1 problem 2, that the claims file calls
+      reading (a) "workable" without a check, is added to its reason there.
+  - claim: rest-psd-g-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 30).
+    response: No change.
+  - claim: rest-psd-beta-groups
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 33). (Problem 2) "at 7 and 4 of 19 sites" at best is said of every reading,
+      but cell 33 prints 8 of 19 in beta1 for the label grouping (256 samples, normalized). The figures
+      hold for the rank grouping only.
+    response: Corrected in the conclusion and the notes, which now give 7 and 4 for the rank grouping
+      and 8 and 4 for the label grouping.
+  - claim: rest-coherence-groups-similar
+    agrees: true
+    outcome: reproduced
+    reason: Agree (cell 36). (Problem 5) For the count state, cell 36 prints numbers only for the first
+      seed. For the other seeds it prints only that the 5% limit is met. The same applies to the record's
+      "at most 3 pairs per band, under all five seeds" and "the counts not at all".
+    response: The cell now prints the count-state numbers for all five seeds. At most 3 pairs per band
+      holds under all of them; "not at all" was wrong, as theta2 during the count with the label grouping
+      is 2 under the claim's seed and 3 under the other four. The conclusion and the notes say so.
+  - claim: rest-dfa-g-near-half
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+      (Problem 1) The sentence that the medians lie between 1.41 and 2.32 under both groupings is wrong,
+      as cell 24 prints 1.41 to 2.41 for group B under the label grouping, and it compares group medians
+      with the range of single white-noise series; the like-for-like figures are the band medians, 1.77
+      to 2.10. (Problem 10) "The paper states the value its procedure gives for uncorrelated activity
+      (0.5)" is too strong; the paper gives 0.5 as the general meaning of alpha, not as a test of its
+      own pipeline.
+    response: Corrected the ranges and the comparison in the conclusion. The reference section, the
+      summary, the README and the notes now say what the paper gives 0.5 for, and give the half-length
+      value for white noise beside the quarter-length one.
+  - claim: rest-dfa-b-theta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+      (Problem 6) "no theta site differs at p < 0.05" holds only for the rank grouping with quarter-length
+      windows. Cell 24 shows B theta changes in other variants (F3, C3, Pz, T3, T5).
+    response: The notes and the conclusion now limit the sentence to that variant and name the sites
+      of the others.
+  - claim: rest-dfa-b-beta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.
+  - claim: count-psd-g-theta1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 39).
+    response: No change.
+  - claim: count-psd-g-theta2
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree under the literal criterion (cell 42). The criterion has no partial outcome for a
+      stronger but mixed result.
+    response: No change. The gap is already asked of a reader (questions/seleznov-2019.yaml).
+  - claim: count-psd-g-beta1
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree under the claims file's rules, but very weak (cell 45). It rests on one site, T5,
+      whose "rise" is doubtful. T5 rises with raw power (p = 0.042) and falls with normalized power
+      (p = 0.039), and normalization cannot change which subjects rise or fall. The T5 "rise" is probably
+      a product of taking direction from group medians, while most of the paired change is downward.
+      That direction rule is the claims file's and follows the paper, so the outcome stands. The note
+      should say this, and cell 45 should print the signed-rank direction at T5. If it is negative,
+      no paired evidence supports the claim.
+    response: Added to the cell, for the four named sites under every reading, the signed-rank direction,
+      the numbers of subjects up and down and the median paired change. At T5 it is negative (-0.47,
+      16 of 24 subjects down), so no paired evidence supports the claim, and the conclusion, the notes,
+      the summary and the README say so. A new section, "Direction of the paired tests" (cell direction-check),
+      lists every significant PSD and coherence test in which the two directions disagree; no other
+      outcome rests on one. The outcome is kept, as the direction rule is the criterion's and the paper's.
+  - claim: count-coh-g-theta1
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 48).
+    response: No change.
+  - claim: count-coh-g-theta2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 51).
+    response: No change.
+  - claim: count-coh-g-beta1
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 54). (Problem 3) Cell 54 lists 9 to 17 frontal-frontal pairs. The 18 is a count
+      of all decreases, which run from 9 to 21. The record's "15 at p < 0.05 with 10 s segments" holds
+      only when the count median is classed. The other classing gives 16 or 17.
+    response: Corrected in the conclusion and the notes.
+  - claim: count-coh-g-beta2
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 57).
+    response: No change.
+  - claim: count-dfa-g-theta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.
+  - claim: count-dfa-g-beta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+      (Problem 6) "In beta1 only F4 falls" omits Fp2 with half-length windows. Correction to my own
+      report, where I wrote that none of the reading (a) sites differs from rest in beta1. That is wrong.
+      F4 is a reading (a) site and falls significantly (p = 0.039, cell 24).
+    response: The notes now give the beta1 sites under each window range and grouping. The round-1 reason
+      is left as it was given.
+  - claim: count-psd-b-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, only through the group G reading (cell 60), by 3 of 11 sites against 2 of 8. This
+      is disclosed.
+    response: No change.
+  - claim: count-psd-b-beta
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 63).
+    response: No change.
+  - claim: count-dfa-b-theta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.
+  - claim: count-dfa-b-beta
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.
+  - claim: count-coh-b-theta
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree (cell 66). (Problem 4) "at p < 0.05 theta1 has 3 decreases and 3 increases" is shown
+      for one of the four p < 0.05 readings. The others give 4/3, 3/2 and 4/2, and are partially reproduced.
+    response: Corrected in the conclusion and the notes, which also give the p < 0.0125 numbers under
+      both classings.
+  - claim: count-coh-b-beta
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree (cell 69).
+    response: No change.
+  - claim: dfa-largest-during-count
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+      (Point 3) Resolved; values per group and state are printed.
+    response: No change.
+  - claim: dfa-g-stronger-theta-right
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.
+  - claim: rest-low-correlation-most-areas
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked with the other ten DFA claims, for the reason given under dfa-orders-converge.
+    response: No change.

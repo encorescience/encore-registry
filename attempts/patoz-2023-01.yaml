@@ -1,0 +1,1118 @@
+schema_version: 3
+id: patoz-2023-01
+datasets:
+  - archive: physionet
+    id: gaitpdb
+    version: 1.0.0
+    doi: 10.13026/c24h3n
+    relation: primary
+paper: doi:10.3389/fnins.2023.1119390
+date: '2026-12-27'
+entry: patoz-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52155178948
+outcomes:
+  - claim: speed-matched-selection
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:speed-matched-selection
+    measured:
+      - 1.125
+      - 54
+      - 41
+    notes: With the speed of walk 01 and the bounds excluded, 54 PD (36 men, 18 women) and 41 controls
+      (24 men, 17 women); mean speed 1.125, SD 0.214 m/s. With the bounds included 54 and 42; with the
+      speed averaged over walks 01 to 07, 56 and 41 or 40. All four are within tolerance, and the first
+      is closest, so it is used for the other claims. The PD group matches Table 1 exactly. The control
+      group matches it (means, SDs and p-values of five variables) only when SiCo14, SiCo16 and SiCo17
+      are left out of the inclusive range, one of 5100 ways of removing three people that leave 23 men
+      and 16 women. This suggests, without proving, that the paper left those three out. Question for
+      the authors, whether these three were left out and why.
+    deviations:
+      - The paper does not say where the speed comes from or whether the bounds are included; all readings
+        are shown (O7, O8).
+  - claim: table1-groups-matched
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table1-groups-matched
+    measured:
+      - 1.146
+      - 1.172
+      - 63.19
+      - 64.8
+      - 167.4
+      - 168.9
+      - 72.52
+      - 73.75
+    notes: p = 0.13 for speed, 0.39 age, 0.36 height, 0.62 mass; with the probable 39 controls 0.18, 0.31,
+      0.38 and 0.66, as printed. PD are 0.026 m/s slower (95% interval -0.059 to 0.007). Two PD have no
+      height and one control no mass.
+    deviations:
+      - 41 controls, not 39; the paper's probable sample is shown as a variant.
+  - claim: table1-timed-up-and-go
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table1-timed-up-and-go
+    measured:
+      - 10.77
+      - 9.99
+    notes: Difference 0.79 (0.07 to 1.50), p = 0.031. Six controls have no value and are left out. With
+      the probable 39 controls p = 0.034.
+    deviations:
+      - 41 controls, not 39; the paper's probable sample is shown as a variant.
+  - claim: table1-pd-severity
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table1-pd-severity
+    measured:
+      - 2.19
+      - 29.94
+    notes: Reading (a), the total UPDRS. The motor score has a mean of 18.8, outside the tolerance, so
+      the paper's score is the total. SiPt07 has no UPDRS (n = 53).
+  - claim: updrs-speed-correlation
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:updrs-speed-correlation
+    measured: 0.356
+    notes: r = 0.356 (95% interval 0.09 to 0.57), p = 0.0089 with the total score. The motor score gives
+      r = 0.279, p = 0.043. It rests on 53 people, as SiPt07 has no UPDRS. Over all PD participants with
+      both values (n = 90) r is -0.16 (p = 0.13).
+    deviations:
+      - 53 people, where the paper says 54.
+  - claim: strides-per-subject
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:strides-per-subject
+    measured: 79.0
+    notes: 79.0 +/- 15.9 strides per foot with O1 (a) and 71.9 +/- 15.3 with O1 (b), against 73 +/- 14,
+      counting the strides of one foot. Counting both feet gives 158, so the paper counts one foot. The
+      outcome rests on the assumption about how turns are found. Keeping the turns gives 91.2, outside
+      the tolerance. Question for the authors, which segments were removed as turns. Over 31 settings
+      of the turn rule the mean is 64 to 81. The rule removes 13.7% of strides in PD and 15.2% in controls
+      (p = 0.08).
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-shorter-stride-time
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-shorter-stride-time
+    measured:
+      - 1071.4
+      - 1107.7
+    notes: 'PD 1071 ms against controls 1108 ms, 36 ms shorter (95% interval 3 to 69 ms), p = 0.031, and
+      both means are within 1 ms of the paper''s. It is significant under every variant (p = 0.021 to
+      0.047). It is not the same in the three studies: the difference is -90 ms in Ga and -89 ms in Ju,
+      and +24 ms (p = 0.23) in Si, the largest study. The difference is not the same across studies (p
+      = 0.0015), so the pooled result does not hold in each. With study taken into account it stays significant
+      (-43 ms, p = 0.008), and it is significant in all 31 settings of the turn rule.'
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: higher-cadence
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:higher-cadence
+    measured: 1.834
+    notes: Reading (a), 60 divided by the group's mean stride time, gives 1.83. That is strides per minute.
+      In steps per minute, the unit the paper prints, the difference is 3.67 (3.64 from the paper's own
+      Table 2), so the printed value is half the difference in steps.
+      Over the 31 settings of the turn rule reading (a) gives 1.81 to 1.90, all within tolerance.
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-shorter-single-support
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-shorter-single-support
+    measured:
+      - 379.5
+      - 395.7
+    notes: PD 380 ms against controls 396 ms, 16 ms shorter (2 to 30 ms), p = 0.025, significant under
+      every variant. Both means are 9 to 13 ms below the paper's and within tolerance. Counting the toe-off
+      one sample earlier gives 389.5 and 405.7 ms (paper 389 and 409), and brings double support (146.7
+      and 148.5 ms) and stance (683.2 and 702.6 ms) closer to the paper's values (146 and 145, 682 and
+      698), leaving the differences between the groups as they are. As with stride time, the difference
+      is reversed in Si (+17 ms, p = 0.057). The difference is not the same across studies (p = 0.0001).
+      With study taken into account it stays significant (-18 ms, p = 0.014), and it is significant in
+      all 31 settings of the turn rule.
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-relative-times-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-relative-times-similar
+    measured:
+      - 35.42
+      - 35.75
+      - 14.64
+      - 14.28
+      - 64.72
+      - 64.32
+    notes: 'None of the three percentages differs (p = 0.36, 0.34 and 0.28; differences of 0.33 to 0.40
+      points) and the means are within tolerance. This is close: with the probable 39 controls the p-values
+      are 0.065, 0.053 and 0.039 (paper 0.07 for each), so stance time would pass the threshold in this
+      processing. In Ga alone all three differ (p below 0.01).'
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-double-support-stance-ms-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-double-support-stance-ms-similar
+    measured:
+      - 156.7
+      - 158.5
+      - 693.2
+      - 712.6
+    notes: Double support differs by -1.8 ms (p = 0.71) and stance by -19 ms (-42 to 3 ms, p = 0.096),
+      and the means are within tolerance. No variant makes either significant. In Ju alone stance is 55
+      ms shorter in PD (p = 0.006).
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-temporal-variability
+    outcome: partially_reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-temporal-variability
+    measured:
+      - 5.32
+      - 4.04
+      - 5.11
+      - 3.95
+      - 10.26
+      - 8.6
+      - 9.59
+      - 7.83
+      - 3.53
+      - 3.06
+      - 2.81
+      - 2.28
+    notes: 'With the strides of both feet pooled (O3 b, assumed) all six CVs are larger in PD and within
+      tolerance, and three are significant: single support in ms (p = 0.006) and in % (p = 0.027), and
+      double support in % (p = 0.035). Double support in ms (p = 0.074), stance in ms (p = 0.082) and
+      stance in % (p = 0.11) are not. Rounding p does not change this. The count depends on open details:
+      two with a single filter pass, five with one more stride removed around each turn (six with p rounded,
+      all within tolerance), and all six with the probable 39 controls (p at most 0.033). Over 27 combinations
+      of the settings of the turn rule it is zero to three, and six when a fixed 2, 3 or 4 s on each side
+      of a turn is removed. With a CV per foot (O3 a) none of the six is significant in the main sample,
+      which would not reproduce the claim, so the outcome rests on the assumed reading. With the probable
+      39 controls two are significant per foot (single support in ms, p = 0.014, and in %, p = 0.041),
+      which would be a partial reproduction, as under pooling. One is with the second Ga walk (single
+      support in ms, p = 0.0497), and one with a fixed 4 s removed on each side of a turn. The pooled
+      CV includes the constant difference between the feet (22 to 33% of its variance in PD, 10 to 21%
+      in controls), so the part of the statement that says the times vary more from stride to stride is
+      not shown. The tolerances are too wide to tell the two readings apart. Question for the authors,
+      whether the CV was taken per foot and averaged or over the strides of both feet.'
+    deviations:
+      - Assumption. The CV pools the strides of both feet (O3 b). The paper gives only "the ratio between
+        standard deviation and mean values" and says just before that, except for the symmetry indices,
+        "no distinction was made between left and right values, i.e., biomechanical measures were given
+        as the average between their left and right values" (Symmetry index, last paragraph). That wording
+        favours a CV per foot, then averaged (O3 a). It does not settle the matter, as the CV is defined
+        only in the next sentence. The printed values favour pooling. Pooling is nearer to the CVs Table
+        4 prints for seven variables no claim rests on (11% off on average, against 21%). On the nine
+        CVs the claims rest on the two are nearly as close (10% against 12%). The choice was made after
+        both results were seen, and it favours the paper.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table2-stride-variability-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table2-stride-variability-similar
+    measured:
+      - 2.38
+      - 2.22
+    notes: The CV of stride time is 2.38% in PD and 2.22% in controls (difference 0.16, -0.19 to 0.51,
+      p = 0.37), within tolerance. No variant makes it significant. Nor does any of the 31 settings of
+      the turn rule (p at least 0.09).
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table3-temporal-asymmetry
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table3-temporal-asymmetry
+    measured:
+      - 6.9
+      - 4.65
+      - 11.99
+      - 8.57
+      - 3.72
+      - 2.69
+    notes: The symmetry index is larger in PD for single support (6.9 against 4.6%, p = 0.008), double
+      support (12.0 against 8.6%, p = 0.006) and stance (3.7 against 2.7%, p = 0.016), with means within
+      tolerance, under both readings of O4, every variant and all 31 settings of the turn rule (run for
+      both readings of O4). In Ga alone single support and stance do not go this way.
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table3-stride-symmetry-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table3-stride-symmetry-similar
+    measured:
+      - 1.41
+      - 1.21
+    notes: With pairs of consecutive strides (O4 a) the index is 1.41% in PD and 1.21% in controls (p
+      = 0.084), within tolerance. This is fragile. Over 31 settings of the turn rule p is 0.02 to 0.39,
+      and at most 0.05 in 4. When false contacts, which the paper does not mention, are removed, p is
+      0.049 and the test finds a difference. The first reading, the paper's threshold as written, decides.
+      One person (JuPt25, 5.3%) has much the largest value; without that person p is 0.11, or 0.076 with
+      false contacts removed. Reading O4 (b) gives 0.3 and 0.2%, far from Table 3, so the paper did not
+      use it. Question for the authors, how contacts registered in swing were handled.
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table4-larger-total-peak
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table4-larger-total-peak
+    measured:
+      - 1.847
+      - 1.748
+    notes: 'Fz,tot,peak is larger in PD under both windows: 1.85 against 1.75 BW over stance (p = 0.031)
+      and 1.77 against 1.68 BW over double support (p = 0.045; paper 1.78 and 1.69). It stays near the
+      threshold: over double support, the probable 39 controls give p = 0.055 and the second Ga walk 0.061.
+      No single study shows it alone (p = 0.14 to 0.26). Forces are not calibrated between people (data
+      check), which adds spread to this comparison. The measured values are those over stance, the first
+      reading of O6. It is significant under both windows in all 31 settings of the turn rule.'
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table4-single-foot-peaks-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table4-single-foot-peaks-similar
+    measured:
+      - 1.378
+      - 1.342
+      - 161.6
+      - 165.2
+      - 15.11
+      - 14.92
+      - 1.229
+      - 1.238
+      - 464.9
+      - 473.6
+      - 43.34
+      - 42.59
+    notes: With the largest maximum in each half of stance (O5 a, which decides) none of the six tests
+      is significant (p = 0.25 to 0.80) and all means are within tolerance. With the first and last local
+      maximum (O5 b) the first peak comes 16 ms earlier in PD (p = 0.022), but those means are further
+      from Table 4 (141 ms in PD against 163). Strides with no second peak are equally common in both
+      groups (7.8% per person in PD, 7.6% in controls). JuCo09 has none on the right foot and so has no
+      value. Among the 43 PD and 33 controls who lose at most a tenth of their strides, the second peak
+      comes later in PD as a percentage of stride time (44.2 against 43.0%, p = 0.041) and not in ms (p
+      = 0.96).
+    deviations:
+      - The first and second peaks are the largest local maxima in each half of stance (O5 a), which the
+        paper does not define. 1160 of 14821 strides have no maximum in the second half and are left out
+        of the second peak.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table4-time-to-total-peak-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table4-time-to-total-peak-similar
+    measured:
+      - 56.2
+      - 59.2
+      - 5.27
+      - 5.35
+    notes: The time is 56 ms in PD and 59 ms in controls (p = 0.33), or 5.3 and 5.4% of stride time (p
+      = 0.76), within tolerance. No variant of processing or sample makes it significant. In Si alone
+      the peak comes 12 ms earlier in PD (p = 0.039), and in Ga alone later as a percentage (p = 0.040).
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table4-weight-transfer-similar
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table4-weight-transfer-similar
+    measured:
+      - 1.327
+      - 1.335
+      - 1.249
+      - 1.24
+      - 0.078
+      - 0.095
+      - 225.0
+      - 246.7
+    notes: None of the four differs (p = 0.85 front, 0.79 back, 0.72 difference, 0.14 duration) and the
+      means are within tolerance. The duration is 22 ms shorter in PD (-51 to 7 ms), and a single filter
+      pass brings its p to 0.057.
+    deviations:
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table4-force-variability
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table4-force-variability
+    measured:
+      - 4.6
+      - 3.51
+      - 9.5
+      - 4.29
+    notes: With the strides of both feet pooled (O3 b, assumed) the CV is larger in PD for Fz,peak1 (4.6
+      against 3.5%, p = 0.0009) and Fz,peak front (9.5 against 4.3%, p = 0.0001), within tolerance and
+      under every variant. With a CV per foot (O3 a) only Fz,peak front is (p = 0.0013; Fz,peak1 p = 0.41),
+      which would be a partial reproduction, so the outcome rests on the assumed reading. That is so in
+      every variant, the probable 39 controls included. The pooled CV of Fz,peak1 includes the constant
+      difference between the feet (42% of its variance in PD, 22% in controls), so more variation from
+      step to step is shown within each foot only for Fz,peak front. The pooled result holds in all 31
+      settings of the turn rule. The CV of the weight transfer duration, not significant in the paper,
+      is larger in PD here (p = 0.030). With the first local maximum as Fz,peak1 (O5 b) both are significant
+      but the PD mean of the pooled CV, 9.5%, is outside the tolerance. Question for the authors, whether
+      the CV was taken per foot and averaged or over the strides of both feet.
+    deviations:
+      - Assumption. The CV pools the strides of both feet (O3 b). The paper gives only "the ratio between
+        standard deviation and mean values" and says just before that, except for the symmetry indices,
+        "no distinction was made between left and right values, i.e., biomechanical measures were given
+        as the average between their left and right values" (Symmetry index, last paragraph). That wording
+        favours a CV per foot, then averaged (O3 a). It does not settle the matter, as the CV is defined
+        only in the next sentence. The printed values favour pooling. Pooling is nearer to the CVs Table
+        4 prints for seven variables no claim rests on (11% off on average, against 21%). On the nine
+        CVs the claims rest on the two are nearly as close (10% against 12%). The choice was made after
+        both results were seen, and it favours the paper.
+      - The first peak is the largest local maximum in the first half of stance (O5 a), adopted because
+        the first local maximum is how the Methods define Fz,peak front and Table 4 gives the two different
+        values.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: table5-force-asymmetry
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:table5-force-asymmetry
+    measured:
+      - 6.54
+      - 4.27
+      - 12.67
+      - 4.93
+    notes: 'The symmetry index is larger in PD for Fz,peak1 (6.5 against 4.3%, p = 0.0001) and Fz,peak
+      front (12.7 against 4.9%, p below 0.0001), within tolerance, under both readings of O4, every variant
+      and all 31 settings of the turn rule (run for both readings of O4). If Fz,peak1 is taken as the
+      first local maximum (O5 b) it is the same as Fz,peak front, and its PD mean of 12.7% is outside
+      the tolerance of 6.8 +/- 3.8. Three other indices that are not significant in Table 5 are larger
+      in PD here: the times of the second peak (p = 0.041) and of Fz,tot,peak (0.044), and the weight
+      transfer duration (0.009).'
+    deviations:
+      - The first peak is the largest local maximum in the first half of stance (O5 a), adopted because
+        the first local maximum is how the Methods define Fz,peak front and Table 4 gives the two different
+        values.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: fig1-fz-spm-no-difference
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:fig1-fz-spm-no-difference
+    notes: The largest |t| is 1.41 against a critical 2.93, and the largest difference is 0.05 BW, at
+      7% of stance. No variant exceeds the threshold, nor does any of the 31 settings of the turn rule
+      (largest |t| 1.372 to 1.556).
+    deviations:
+      - spm1d 0.5.1 in place of 0.4.6, which is not on PyPI; 101 points per curve.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+  - claim: fig2-fztot-spm-no-difference
+    outcome: reproduced
+    notebook: reproduce_patoz_2023.ipynb
+    output: claim:fig2-fztot-spm-no-difference
+    notes: The largest |t| is 1.95 against a critical 2.94, and the largest difference is 0.09 BW, at
+      83% of stance. No variant exceeds the threshold, nor does any of the 31 settings of the turn rule
+      (largest |t| 1.930 to 1.985).
+    deviations:
+      - spm1d 0.5.1 in place of 0.4.6, which is not on PyPI; 101 points per curve.
+      - Assumption. The turns are found by a rule from the stride pattern (peaks of disturbed stride,
+        stance and swing times at least 0.6 corridor lengths apart). The paper says only that they were
+        "manually identified and removed for each participant" (Data processing, paragraph 2). The rule's
+        settings are this attempt's own. The turns found recur at a steady distance in nearly all walks.
+        Both readings of O1, 27 combinations of the settings and a fixed time around each turn are shown.
+      - 41 controls, not 39 (40 for forces, as SiCo17 has no body mass). The paper probably left out three
+        controls it does not mention; the sample inferred from Table 1 is shown as a variant.
+      - Zero-lag filtering (O2 a), and toe-off taken as the first sample under 20 N; the paper states
+        neither. A single pass and the previous sample are shown as variants.
+      - Every crossing of 20 N counts, as Temporal variables is written; false contacts in swing, which
+        the paper does not mention, are removed in a variant. A stride is kept only when its stance holds
+        one toe-off and then one foot-strike of the other foot.
+    assumed: true
+findings:
+  - kind: metadata_error
+    statement: Two recordings are each filed under two people. JuPt01_01 (Parkinson's disease) and JuCo26_01
+      (control) have identical sensor traces. The recording is the control's, as JuPt01's other walks
+      load the sensors differently and with 1.6 times the force, and only JuCo26's speed gives a walk
+      (111 m) as long as most first walks of the study (41 of 52 others are 101 to 116 m, ten are 50 to
+      58 m). GaPt17_02 and GaPt18_01 are also identical, and match GaPt17's other walks (left sensor 5
+      peaks at 67 to 93 N, against about 300 N in GaPt18's). So the usual walk of JuPt01 and the first
+      of GaPt18 are not in the dataset. JuPt29_02 and JuPt29_03, two walks of one person, are identical
+      too.
+    severity: critical
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-duplicate-recordings
+  - kind: identifier_missing
+    statement: Three sets of three participants, one from each study (GaPt32, JuPt20, SiPt25; GaCo11,
+      JuCo02, SiCo04; GaCo12, JuCo03, SiCo03), agree in sex, age within a year, height within 2 cm, weight
+      within 5 kg, timed up and go to 0.01 s, and UPDRS where given. They are probably three people who
+      took part in all three studies. The files do not say so or link them, so the 166 rows may not be
+      166 people, and data split by participant ID may hold one person on both sides.
+    severity: major
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-repeated-people
+  - kind: metadata_insufficient
+    statement: The forces, described as newtons, are not calibrated to the person. The mean total vertical
+      force over a walk, which must be near body weight, is a median of 1.28 times body weight and ranges
+      from 0.81 to 1.95 between people. Nothing in the files says so.
+    severity: major
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-force-scale
+  - kind: metadata_error
+    statement: The speed of JuCo09 (1.051 m/s) does not fit its recording. It gives 82 m for a walk that
+      is over 100 m in other participants with this protocol, with turns 20 m apart against 23 to 33 m.
+      The speed of JuCo10, who has no recording, would give 107 m and 26 m. Either the speed is wrong
+      or the file is JuCo10's; the files do not settle it.
+    severity: major
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-ju-distance
+  - kind: metadata_insufficient
+    statement: format.txt explains walk numbers 01 and 10 only. Walks 02 to 07 are not described. In the
+      Ju study, which tested rhythmic cues, the later walks may not be free walking, so their speeds and
+      recordings cannot be averaged with walk 01 safely.
+    severity: major
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-records
+  - kind: data_missing
+    statement: JuCo10 has a row in the demographics (as Juc010) and no recording. 40 recordings have no
+      speed in demographics.txt, among them GaPt03_01 and most later walks of JuPt23, JuPt26, JuPt28 and
+      JuPt29, and 22 speeds have no recording.
+    severity: minor
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-records
+  - kind: metadata_insufficient
+    statement: demographics.txt gives height in cm for the Ju study and in m for the others with no unit,
+      and codes sex and group as 1 and 2 with no key. demographics.html spells both out, but heads the
+      height column "meters", which is wrong for Ju.
+    severity: minor
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-records
+  - kind: other
+    statement: The turns in the Si walks are a median of 37 m apart at the listed speeds, against 26 to
+      27 m in Ga and Ju, and people take 28 strides between them against 22. Either the straight path
+      was longer than the 25 m corridor the paper describes for all participants, or the speeds listed
+      for Si are too high. The dataset does not give the path length.
+    about: data
+    severity: minor
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-turn-distance
+  - kind: selection_undocumented
+    statement: The paper's 39 controls are probably those walking at 1.0 to 1.3 m/s, bounds included,
+      without SiCo14, SiCo16 and SiCo17. This is inferred from Table 1. It is the one of 5100 possible
+      exclusions that gives the means, SDs and p-values of five variables. The paper mentions no exclusion.
+      SiCo17 has no body mass, and the other two have short unloaded phases in swing. Were these three
+      left out, and for what reason?
+    about: paper
+    notebook: reproduce_patoz_2023.ipynb
+    output: finding-paper-controls
+  - kind: methods_unavailable
+    statement: The turns were removed by hand and no list or rule is given. Which segments, or how many
+      strides around each turn, were removed from each participant? This attempt found them by a rule.
+      The number of temporal CVs that differ between the groups is three of six here, five when one more
+      stride is removed on each side, zero to three with other settings of the rule, and six when a fixed
+      time around each turn is removed. The symmetry index of stride time also differs under some settings.
+  - kind: methods_unavailable
+    statement: The paper does not say whether the coefficient of variation was taken per foot and then
+      averaged, or over the strides of both feet. The second was assumed here. With it three of the six
+      temporal CVs and that of Fz,peak1 are larger in Parkinson's disease; with the first, none of the
+      six (two with the 39 controls the paper probably used) and not Fz,peak1. The text says measures
+      were "given as the average between their left and right values", which favours the first, while
+      the printed CVs are nearer to the second. When strides are pooled, a difference between the feet
+      adds to the CV. Which was used?
+  - kind: methods_unavailable
+    statement: The paper does not say how the first and second force peaks were told apart, how strides
+      with one maximum were handled, or what was done with contacts the insoles register in swing. When
+      such contacts are removed, the symmetry index of stride time differs between the groups (p = 0.049),
+      and it does not when they are kept (p = 0.084). How were these handled?
+  - kind: paper_inconsistency
+    statement: The Methods take Fz,tot,peak "during stance" and the legend of Table 4 "during double support".
+      The values fit double support (a symmetry index of 8.4 and 7.5% here, against 8.2 and 7.5% in Table
+      5; over stance it is 1.0 and 0.8%).
+  - kind: paper_inconsistency
+    statement: The cadence difference of 1.82 step/min is in strides per minute. The stride times of Table
+      2 give 3.64 steps per minute, so the comparison with the 1.75 step/min of a meta-analysis may mix
+      the two units.
+  - kind: paper_inconsistency
+    statement: The correlation of UPDRS with speed is given for 54 people, but one of them (SiPt07) has
+      no UPDRS in the dataset. The printed r and p are those of the other 53.
+verifications:
+  - date: '2026-12-27'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed,
+      the helper module gait.py and the claims file, with the paper's full text. The verifier tested gait.py
+      on synthetic gait and spm1d on synthetic curves, and checked the archive's file list and hashes.
+      It downloaded no recordings and did not re-run the notebook, and had neither the protocol nor the
+      attempt record. The cell numbers it gives are those of the notebook it was handed. It found no misreading
+      of the paper in the claims file that changes an outcome. Its problem 6 (JuPt01's file is a control's
+      recording, and one person may appear three times in PD) asks for no change, as both are kept and
+      tested as variants. Its report is transcripts/patoz-2023/verifier-1-report.md.
+    results:
+      - claim: speed-matched-selection
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 16: mean 1.125 +/- 0.214 m/s, with 54 PD and 41 controls (walk 01 speed, bounds
+          excluded). All are within tolerance. There are two controls too many (24 M/17 F against 23/16);
+          the PD sexes match exactly. (Problem 5) The paper''s 39 controls are inferred, not known; "the
+          paper left out SiCo14, SiCo16 and SiCo17" should read "probably".'
+        response: The notebook, the notes and the finding now say probably, and that the three are inferred
+          from Table 1. Outcome unchanged.
+      - claim: table1-groups-matched
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 22: p = 0.13, 0.39, 0.36 and 0.62, with all means in tolerance.'
+        response: No change.
+      - claim: table1-timed-up-and-go
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 24: 10.77 against 9.99, p = 0.031. Six controls have no value.'
+        response: No change.
+      - claim: table1-pd-severity
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 26: Hoehn-Yahr 2.19, UPDRS total 29.9 (n = 53). The motor score of 18.8 is outside
+          tolerance, so the paper means the total.'
+        response: No change.
+      - claim: updrs-speed-correlation
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 28: r = 0.356, p = 0.0089, n = 53 with the total score. The motor score gives 0.279,
+          significant but outside tolerance.'
+        response: No change.
+      - claim: strides-per-subject
+        agrees: true
+        outcome: reproduced
+        reason: 'Reproduced, rests on the turn assumption. Cell 34: 79.0 +/- 15.9 per foot under O1a and
+          71.9 +/- 15.3 under O1b, against 73 +/- 14. (Problem 3) Only one detector was tested; its thresholds
+          are the author''s own and never varied. The approach itself is reasonable; in synthetic walks
+          it found all five inserted turns, and almost none in walks without turns. (Problem 4) "so they
+          are turns" is too strong; the start-up disturbance at 0 to 3 s is marked as a turn and enters
+          the turn counts and spacings; the Si spacing of about 37 m is not explained. (C) A table by
+          group of turns found, strides removed and share of recording removed would show whether turn
+          removal treats the groups equally.'
+        response: Added a sweep of 31 settings (mean 64 to 81 strides) and the table by group (13.7% of
+          strides removed in PD, 15.2% in controls, p = 0.08). The start of the walk is left out of the
+          counts and distances, the sentence is weakened, and the Si spacing is given with strides between
+          turns (28 against 22) and its two possible causes, which the files do not settle. Outcome unchanged.
+      - claim: table2-shorter-stride-time
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 38: 1071 against 1108 ms, p = 0.031. It is significant under every pooled variant.
+          (Problem 7) The shorter times come from Ga and Ju; in Si, the largest PD subgroup, the sign
+          reverses (+23.5 ms, p = 0.23). The pooled tests ignore study.'
+        response: Added a table with study taken into account. The difference stays significant (p = 0.008)
+          but is not the same across studies (p = 0.0015). The conclusion, summary and README say so.
+      - claim: higher-cadence
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 40: 1.834 under (a) and 1.888 under (c). The match is in strides/min; in steps/min
+          it is about 3.7, so the paper''s printed unit is wrong.'
+        response: No change; the unit was already a finding.
+      - claim: table2-shorter-single-support
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 42: 379.5 against 395.7 ms, p = 0.025, both in tolerance. It is significant in every
+          pooled variant. (Problem 7) In Si the sign reverses (+16.5 ms, p = 0.057).'
+        response: The same table by study was added (p = 0.014 with study taken into account, p = 0.0001
+          for a difference between studies), and the conclusion says so.
+      - claim: table2-relative-times-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 44: p = 0.36, 0.34 and 0.28, means in tolerance. It is fragile: with the reconstructed
+          39 controls, stance % gives p = 0.039.'
+        response: The conclusion already said this. No setting of the turn rule makes any of the three
+          significant.
+      - claim: table2-double-support-stance-ms-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 46: p = 0.71 and 0.096, means in tolerance.'
+        response: No change.
+      - claim: table2-temporal-variability
+        agrees: true
+        outcome: partially_reproduced
+        reason: 'Cell 51: 3 of 6 CVs are significant with pooled feet (O3b) and 0 of 6 with the first
+          reading (O3a). Under O3b, O1b gives 5 of 6 (6 with p rounded) and O2b gives 2 of 6. The direction
+          is always PD > control. (Problem 1) The CV reading was chosen after seeing results, and the
+          notebook does not show that the evidence is weaker on the claims'' own CVs, roughly 10% off
+          for (b) and 12% for (a). Reading (a) is closer for Fz,peak front, single support %, stance %
+          and stride time. The conclusion must say that the count moves from 0 to 3 of 6 on this choice.
+          (Problem 2) Pooling both feet turns a constant left-right difference into variability, so the
+          pooled result does not by itself support "more variable from stride to stride". (Problem 3)
+          The count depends on turn handling, and removing strides because they are irregular could reduce
+          the variability being tested. (Problem 9) Both O3 readings pass the wide tolerances. (C) Means
+          and tolerances under O1b with O3b were not shown.'
+        response: Added the comparison on the nine CVs of the claims (10.0% and 12.3%), the share of the
+          pooled variance that is a difference between the feet (22 to 33% in PD, 10 to 21% in controls),
+          the sweep of the turn rule (0 to 3 of 6 over 27 settings, 6 of 6 with a fixed time around each
+          turn), and the full table under O1b with O3b (all within tolerance, 6 of 6 with p rounded).
+          The conclusion now says the outcome rests on both assumptions, that O3a would not reproduce
+          the claim, that variation from stride to stride is not shown, and that the tolerances do not
+          separate the readings. Outcome unchanged.
+      - claim: table2-stride-variability-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 53: p = 0.37 (O3a) and 0.41 (O3b), means in tolerance.'
+        response: Not significant in any setting of the added sweep. No change.
+      - claim: table3-temporal-asymmetry
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 55: p = 0.008, 0.006 and 0.016 under O4a. All three are also significant under O4b
+          and every processing variant.'
+        response: Significant in all 31 settings of the added sweep, which the conclusion now says.
+      - claim: table3-stride-symmetry-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Reproduced, fragile. Cell 57: p = 0.084 under the deciding reading, means in tolerance.
+          The "false contacts removed" variant gives p = 0.049 and O1b gives 0.056. (C) The stride-symmetry
+          test under a few other values of Z_TURN, Z_EDGE and the spacing would show its sensitivity to
+          the turn detector.'
+        response: Added. p is 0.02 to 0.39 over the 31 settings and at most 0.05 in 4. The conclusion
+          and notes give this. The first readings decide a claim of absence, so the outcome is unchanged.
+      - claim: table4-larger-total-peak
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 61: p = 0.031 over stance and 0.045 over double support, means in tolerance.'
+        response: No change.
+      - claim: table4-single-foot-peaks-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 63: under O5a all six p >= 0.25, means in tolerance. Under O5b, which does not decide,
+          time to peak 1 differs (p = 0.022). (Problem 8) Missing second peaks are under-reported: the
+          notebook does not say that a control is lost entirely (n = 39 for peak 2 against 40 for peak
+          1) or how the losses split by group.'
+        response: Added the losses by person and group (7.8% of strides per person in PD, 7.6% in controls)
+          and named the control, JuCo09. Among people who lose at most a tenth of their strides the time
+          of the second peak in % differs (p = 0.041), which the conclusion reports. The deciding test
+          is unchanged.
+      - claim: table4-time-to-total-peak-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 65: p = 0.33 and 0.76, means in tolerance.'
+        response: No change.
+      - claim: table4-weight-transfer-similar
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 67: p = 0.85, 0.79, 0.72 and 0.14, means in tolerance.'
+        response: No change.
+      - claim: table4-force-variability
+        agrees: true
+        outcome: reproduced
+        reason: 'Reproduced under O3b only. Cell 69: p = 0.0009 and 0.0001 with pooled feet. Under O3a,
+          Fz,peak1 is not significant (p = 0.41), which would be partial. (Problem 1) The claim moves
+          from partial to reproduced on a choice made after seeing results, and the conclusion must say
+          so. (Problem 2) Pooling turns a constant left-right difference into variability.'
+        response: The conclusion, summary and notes now say that the outcome rests on the assumed reading
+          and would be partial under O3a, and that more variation from step to step is shown within each
+          foot only for Fz,peak front. The difference between the feet is 42% of the pooled variance of
+          Fz,peak1 in PD and 22% in controls. Pooling is kept because over all sixteen printed CVs it
+          is nearer (10% against 16%). Outcome unchanged.
+      - claim: table5-force-asymmetry
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 71: both p <= 0.0001 under O4a and O4b, means in tolerance under O5a.'
+        response: Significant in all 31 settings of the added sweep, which the conclusion now says.
+      - claim: fig1-fz-spm-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 75: largest |t| 1.41 against a critical 2.93. No variant exceeds the threshold.
+          (Problem 10) The notebook uses spm1d 0.5.1 and the paper used 0.4.6; dirn=0 is two-sided and
+          the t curve equals the equal-variance Student''s t.'
+        response: The section on force along the stance phase now states the version.
+      - claim: fig2-fztot-spm-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: 'Cell 77: largest |t| 1.95 against 2.94. The largest in any variant is 2.25.'
+        response: No change.
+  - date: '2026-12-27'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+    reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and
+      summary, the helper module, the claims file, the attempt record, the README and the paper's full
+      text. The verifier had no docs/ and applied the outcome rules as the claims file states them. It
+      agreed with every outcome and found no misreading of the paper in the claims file that changes one.
+      Its cell numbers are those of the notebook it reviewed, which this revision keeps. It found two
+      points on claims missing from the round-1 reasons above (which CVs reading (a) is closer for, and
+      that the turn detector passed its synthetic test), and both were added there. Its item 6 (the cell
+      named by finding 7 did not show the codes) was met by printing the codes of demographics.txt and
+      their meaning in demographics.html, and the finding now cites that file. Its item 7 (the README's
+      run time is not printed anywhere) was met by removing the time. It would raise no other finding
+      to critical, and finds major right for finding 4 (JuCo09). Its report is transcripts/patoz-2023/verifier-2-report.md.
+    results:
+      - claim: speed-matched-selection
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table1-groups-matched
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table1-timed-up-and-go
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. (Section 2, item 5) Cell 27, "difference 0.78" should be 0.79 (0.7853,
+          cell 26). The note has it right.
+        response: Corrected in the conclusion.
+      - claim: table1-pd-severity
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: updrs-speed-correlation
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: strides-per-subject
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. The assumption on turns, which all 18 assumed outcomes rest on,
+          is stated and reasonable. The sweep in cell 40 shows which results depend on the rule.
+        response: No change.
+      - claim: table2-shorter-stride-time
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with limits that the conclusions state. The sign is reversed in Si (cells 48, 54,
+          56).
+        response: No change.
+      - claim: higher-cadence
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change asked. The cadence was not printed for the settings of the turn rule, though
+          the deviation said they were shown, so its range over the 31 settings was added.
+      - claim: table2-shorter-single-support
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with limits that the conclusions state. The sign is reversed in Si (cells 48, 54,
+          56). (Section 2, item 4) Cell 55 and its note say that an earlier toe-off gives 389 ms and moves
+          double support and stance to the paper's values. Cell 54 prints 389.5, and 379.52 + 10 rounds
+          to 390. For controls, double support is 148.5 against 145 and stance is 702.6 against 698. "Closer
+          to the paper's values" is accurate.
+        response: The conclusion and the note now give the printed values and say closer to the paper's
+          values.
+      - claim: table2-relative-times-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with limits that the conclusions state. Stance % has p = 0.039 with the probable
+          39 controls (cell 59).
+        response: No change.
+      - claim: table2-double-support-stance-ms-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table2-temporal-variability
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree, dependent on the CV assumption. With a CV per foot, the main analysis gives 0 of
+          6 (cell 68). The assumption is stated, but the case for it is incomplete. The paper's sentence
+          continues "i.e., biomechanical measures were given as the average between their left and right
+          values", which favours O3 (a), a CV per foot and then the average. It does not settle the matter,
+          because the CV is defined in the next sentence. Pooling remains an allowed reading with some
+          numerical support (cell 65), so the outcome can stand, but the record should say that the wording
+          leans the other way. "I missed this in round 1." (Section 2, item 1) That within each foot the
+          CVs do not differ holds for the main sample only. With the probable 39 controls, 2 of 6 are
+          significant per foot, single support in ms (p = 0.014) and in % (p = 0.041), which would be
+          a partial reproduction under O3 (a) too. Single support in ms also passes with the second Ga
+          walk (p = 0.0497), and one of the six passes with a fixed 4 s around each turn.
+        response: The section on O3, the conclusion, the summary, the README and the deviation now quote
+          the whole sentence and say that the wording favours a CV per foot while the printed CVs favour
+          pooling. The conclusion, summary, notes, README and CV finding now limit "none of the six" to
+          the main sample and give the 2 of 6 with the probable 39 controls. The table of counts has a
+          row for the second Ga walk (1 of 6 per foot, 5 of 6 pooled). Pooling is kept as the assumption,
+          since it is nearer to the printed CVs. Outcome unchanged.
+      - claim: table2-stride-variability-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table3-temporal-asymmetry
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. (Section 2, item 3) Cell 75 and its note say "under both readings
+          of O4, every variant and all 31 settings of the turn rule". The sweep tests O4 (a) only. O4
+          (b) was tested under the variants, not the 31 settings.
+        response: O4 (b) was added to the sweep. The three indices are larger in PD in all 31 settings
+          under it too (p at most 0.017), so the sentence now holds and says that both readings were run.
+      - claim: table3-stride-symmetry-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with limits that the conclusions state. p <= 0.05 in 4 of 31 turn settings, and
+          0.049 with false contacts removed (cells 40, 77).
+        response: No change.
+      - claim: table4-larger-total-peak
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with limits that the conclusions state. Near the threshold (cell 82).
+        response: No change.
+      - claim: table4-single-foot-peaks-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table4-time-to-total-peak-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table4-weight-transfer-similar
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation.
+        response: No change.
+      - claim: table4-force-variability
+        agrees: true
+        outcome: reproduced
+        reason: Agree, dependent on the CV assumption. With a CV per foot, the main analysis gives 1 of
+          2 (cell 96). The clause of the paper "given as the average between their left and right values"
+          favours a CV per foot and then the average, and the record should say so for both CV claims.
+          Pooling remains an allowed reading with some numerical support, so the outcome can stand. (Section
+          2, item 1) "Of the CVs the claims rest on, only that of Fz,peak front is larger in PD within
+          each foot" holds for the main sample only.
+        response: The conclusion, summary, README and deviation now say that the wording favours a CV
+          per foot. The summary limits the sentence to the main sample. For the two force CVs the result
+          per foot is the same in every variant, the probable 39 controls included, which the conclusion
+          and notes now say. Outcome unchanged.
+      - claim: table5-force-asymmetry
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. (Section 2, item 3) As for table3-temporal-asymmetry, the sweep
+          tests O4 (a) only.
+        response: O4 (b) was added to the sweep. Both indices are larger in PD in all 31 settings under
+          it too, and the conclusion says that both readings were run.
+      - claim: fig1-fz-spm-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. (Section 2, item 2) The deviation says that both readings of O1,
+          27 combinations of the settings and a fixed time around each turn are shown. For SPM, cells
+          104 and 107 show only the O1 readings and the other variants. The 27 combinations and the fixed
+          windows were not run.
+        response: The SPM test was added for all 31 settings. None exceeds the threshold (largest |t|
+          1.372 to 1.556), so the deviation now holds.
+      - claim: fig2-fztot-spm-no-difference
+        agrees: true
+        outcome: reproduced
+        reason: Agree, no reservation. (Section 2, item 2) As for fig1-fz-spm-no-difference. The Summary's
+          "Over 31 settings of the rule only the temporal CVs and the symmetry of stride time change their
+          result" should be limited to the tests in cell 40.
+        response: The SPM test was added for all 31 settings. None exceeds the threshold (largest |t|
+          1.930 to 1.985). The summary now says that each test on gait was repeated over the settings.
+    findings:
+      - finding: 1
+        agrees: true
+        reason: The cell prints the three identical pairs, and shows that JuPt01's other walks have about
+          1.6 times the force with different sensor loads, that left sensor 5 peaks at 67 to 93 N in GaPt17's
+          walks and at about 300 N in GaPt18's others, and that the walk is 83 m at JuPt01's speed and
+          111 m at JuCo26's. It does not show the comparison with the 100 m or more of the study's other
+          walks, which is in cell 11, and "most of the study's other walks" would be exact, as several
+          are 50 to 58 m. Critical is right. A control's recording is filed under a PD participant, and
+          one PD participant's recording under another, and nothing in the files says so. JuPt01 falls
+          in the paper's speed range. Leaving JuPt01 out changes no pooled result, but that does not lower
+          the rating. The finding gives no versions or fixed_in; only version 1.0.0 was tested.
+        response: The cell now prints the length of the study's other first walks, and the finding says
+          most of them. No versions are given because 1.0.0 is the only version published.
