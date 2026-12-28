@@ -81,6 +81,9 @@ claims:
   - quantity: number of males
     value: 12
     tolerance: 0
+  data: with_inputs
+  depends_on:
+  - sex-table-link
   criterion: Medians over the 18 participants. Peak HR and VO2max are defined in the Methods
     (Graded effort test measurement) as maxima of HR and VO2 averaged over 5 breaths; the code
     (data_management.R) takes the maximum of a 100 beat rolling mean of the per beat HR and VO2,
@@ -495,8 +498,10 @@ claims:
   - quantity: correlation, tau_HR against MAP, males
     value: -0.66
     tolerance: 0.066
+  data: with_inputs
   depends_on:
   - table3-tau-vo2max
+  - sex-table-link
   criterion: The code at the commit read does not hold this analysis. "The same analysis" is
     read as the Pearson correlation of Table 3 within each sex; the text says "linear", and the
     response letter (s004) wrote rho for the Pearson coefficients now printed as r in Table 3.
@@ -545,6 +550,18 @@ claims:
     order and index, the count of odd window sizes from 51 to 101 with a negative correlation at
     p < 0.05 is lower for order 2 than for orders 0 and 1 for every index, and all correlations
     for orders 0 and 1 at those sizes are negative; the counts are reported.
+- id: sex-table-link
+  kind: link
+  statement: The participant table of the paper's code repository (physionet_files/socio_data.csv),
+    which gives each participant's sex, describes the same 18 participants as the dataset's
+    subject-info.csv, row by row under the same ID.
+  source: Table 1; code repository, physionet_files/socio_data.csv
+  data: with_inputs
+  criterion: Added by the author (protocol, author step 1.4), because the dataset has no sex column.
+    Rows are matched by ID. Reproduced when all 18 IDs match, every column the two tables share
+    (age, weight, height, both ventilatory threshold powers, sport) is equal in every row, and
+    the sexes give the 12 males of Table 1; partially reproduced when at least 16 rows agree or
+    the count of males differs from Table 1; not reproduced otherwise.
 checks:
 - date: 2026-12-20
   kind: agent

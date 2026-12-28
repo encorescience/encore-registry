@@ -1,0 +1,831 @@
+schema_version: 3
+id: hartoyo-2020-01
+datasets:
+- archive: physionet
+  id: eegmmidb
+  version: 1.0.0
+  doi: 10.13026/c28g6p
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1007662
+date: 2026-12-27
+entry: hartoyo-2020
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52154182711
+inputs:
+- what: The 82 pairs of spectra the authors fitted, their subject indices, and their regularized and unregularized
+    parameter sets (files in Datasets/). The spectra test the link claim. The parameter sets are compared with
+    the fits made here and decide no outcome. The Matlab code was read for the fitting procedure.
+  source: https://github.com/cds-swinburne/Hartoyo-et-al-2020-DATA-n-CODE at commit 49c4f5bdbeed7697ce507177e29ad7c86cba12a8
+- what: The swarm settings of the earlier study (RunPSO.m, 80 particles, both factors 2), read from the code
+    of ref 33.
+  source: https://github.com/cds-swinburne/Hartoyo-et-al-2019-DATA-n-CODE at commit 39cf8c70fe911c766291672d821b13f7f5ce67b4
+outcomes:
+- claim: link-spectra
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:link-spectra
+  notes: Spectra are matched by the deposited subject indices, which equal the labels of Fig A. D_JS agrees
+    within 10% for 82 of 82 subjects under all four readings. Without detrending every spectral value agrees
+    to 2.5e-16; with the segment mean removed the largest difference is 1.1e-05. The first 60 s and the whole
+    run give the same spectra. The Hamming window is Matlab's symmetric one; a periodic one changes D_JS by
+    at most 0.2%.
+  deviations:
+  - Preprocessing, detrending and the length used are not given in the paper. All four readings are run and
+    agree; the link claim shows that the signal was used as recorded, without detrending.
+- claim: fig1-djs-values
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig1-djs-values
+  measured:
+  - 0.0136
+  - 0.0432
+  - 0.0813
+  - 0.1914
+  - 0.2583
+  notes: All five values match to the four decimals printed, under every reading.
+  deviations:
+  - Preprocessing, detrending and the length used are not given in the paper. All four readings are run and
+    agree; the link claim shows that the signal was used as recorded, without detrending.
+- claim: fig1-degrees-of-blocking
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig1-degrees-of-blocking
+  notes: EO to EC ratio of 8 to 13 Hz power 1.02, 0.65 and 0.30 for subjects 34, 25 and 80, and of the peak
+    PSD 1.20, 0.44 and 0.075. Both readings meet the criterion. In subject 80 the largest eyes-open value in
+    the band is at its 8 Hz edge and 1.05 times the spectrum's mean, so no alpha peak is left.
+  deviations:
+  - Preprocessing, detrending and the length used are not given in the paper. All four readings are run and
+    agree; the link claim shows that the signal was used as recorded, without detrending.
+  - The limits on the ratios are the criterion's; the paper judges by eye.
+- claim: figa-variability
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:figa-variability
+  measured:
+  - 0.00898
+  - 0.3119
+  notes: Smallest D_JS 0.0090 (subject 6), largest 0.312 (subject 91), the same under every reading.
+  deviations:
+  - Preprocessing, detrending and the length used are not given in the paper. All four readings are run and
+    agree; the link claim shows that the signal was used as recorded, without detrending.
+- claim: djs-tracks-alpha-blocking
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:djs-tracks-alpha-blocking
+  notes: Spearman rho 0.975, p = 5.1e-54, 82 subjects. The alpha share rises on opening the eyes in subjects
+    31, 34 and 48, whose D_JS is 0.034 or less.
+  deviations:
+  - Preprocessing, detrending and the length used are not given in the paper. All four readings are run and
+    agree; the link claim shows that the signal was used as recorded, without detrending.
+  - The test is the criterion's; the paper confirms this by eye.
+- claim: fig2-good-fits
+  outcome: not_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig2-good-fits
+  seed_sensitive: true
+  notes: The regularized best fit lies between the quantiles in 49% of the bins pooled over the ten spectra,
+    and in more than half of the bins in six of the ten, so neither reading holds, the pooled one by a small
+    margin. Over the five seeds, 1000 fits each, the pooled share is 0.49, 0.50, 0.58, 0.64 and 0.53. Reading
+    (a), which the criterion takes as the better supported, holds under seeds +2000, +3000 and +4000, and reading
+    (b) under none. With the code's penalty the pooled share is 0.62 and reading (a) holds. On the statement's
+    part that the model fits both spectra well, which is not decisive, the data lie between the quantiles in
+    48% of the bins pooled (25% to 68% by spectrum), and the unregularized fits correlate with the data at
+    0.88 to 0.997. The paper gives no limit for a good fit, so whether this part holds is not established.
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+  - '"Generally" is read as most of the bins, as the criterion says.'
+- claim: fig3-pei-distributions
+  outcome: not_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig3-pei-distributions
+  seed_sensitive: true
+  notes: Mean p_ei responses in order of D_JS 0.000, 0.019, 0.033, 0.023 and 0.034, not rising at each step.
+    Mean size over the five subjects 0.022 for p_ei and 0.025 for p_ee. Of the other seeds, 1000 fits each,
+    +1000 reproduces the claim, +4000 does in part (the rise holds), and +2000 and +3000 do not. The mean size
+    of p_ei over the five seeds is 0.022, 0.023, 0.024, 0.020 and 0.021. With the code's penalty (0.048 for
+    p_ei) and in the authors' deposited fits both parts hold.
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+- claim: fig3-other-distributions
+  outcome: not_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig3-other-distributions
+  seed_sensitive: true
+  notes: All seven other parameters have a smaller mean absolute response than p_ee (0.025), under every seed,
+    but p_ee is not smaller than p_ei (0.022). The first comparison is required for a partial outcome too,
+    as the criterion's "that" is read to cover both; if it covers the seven only, the outcome would be partial.
+    Over the five seeds, 1000 fits each, p_ee has 0.025, 0.023, 0.026, 0.027 and 0.023. Seed +1000 meets the
+    claim by a hair (0.0232 for p_ee, 0.0234 for p_ei) and the three others do not. With the code's penalty
+    the claim is met (0.035 against 0.048).
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+- claim: fig4-pei-slope
+  outcome: partially_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig4-pei-slope
+  measured: 0.098
+  notes: Slope 0.098 +/- 0.037, Spearman 0.56 (p = 5.1e-08). The increase holds under both readings; the slope
+    is about a sixth of the paper's. Over the five seeds 0.098, 0.089, 0.107, 0.116 and 0.102, and 0.100 from
+    the 600 fits pooled. With the code's penalty 0.234 +/- 0.067 and 0.262 +/- 0.061 in two draws of 100 fits
+    per subject (the same outcome), with the swarm of ref 33 0.045 +/- 0.020 from 40 fits per subject. The
+    authors' deposited fits give 0.579 +/- 0.078 by the same calculation, so the difference lies in the regularized
+    fits.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm is run as a
+    variant, with 40 fits per subject (best 4).
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: fig4-no-response
+  outcome: not_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig4-no-response
+  notes: Slopes of tau_e 0.0009, tau_i -0.0026, eta -0.0004 and Gamma_e -0.040, against a limit of 0.0098 (10%
+    of the p_ei slope). Gamma_e is over the limit under all five seeds (-0.040 to -0.065). All four slopes
+    are within two errors of zero. The limit is small because the p_ei slope is small. With the labels of the
+    authors' code gamma_e takes the place of Gamma_e (-0.011), with the same outcome. The deposited fits also
+    fail the claim under the printed labels (Gamma_e -0.063 against a limit of 0.058) and meet it with those
+    of the code. With the code's penalty the outcome depends on the draw of 100 fits per subject. In the first
+    the four slopes are within the limit (Gamma_e -0.014 against 0.023) and in the second they are not (-0.054
+    against 0.026). With the swarm of ref 33, 40 fits per subject, they are within it. With the labels of the
+    code the claim also fails with the code's penalty (gamma_e -0.027 and -0.060) and with the swarm of ref
+    33 (-0.031 against 0.0045).
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm is run as a
+    variant, with 40 fits per subject (best 4).
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: fig4-pee-weak-trend
+  outcome: partially_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig4-pee-weak-trend
+  measured: -0.101
+  notes: Slope -0.101 +/- 0.031, outside the tolerance. Reading (a) holds (Spearman -0.53 in the lower half
+    of D_JS, -0.14 in the upper); reading (b) does not (0.101 against 0.098 for p_ei). The trend is weaker
+    than that of p_ei (-0.41 against 0.56). Over the five seeds the slope is -0.101, -0.081, -0.092, -0.100
+    and -0.087, with the same outcome. With the code's penalty -0.142 and -0.135 in two draws, and the same
+    outcome.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm is run as a
+    variant, with 40 fits per subject (best 4).
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: fig4-pei-dominant
+  outcome: not_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:fig4-pei-dominant
+  measured:
+  - -0.011
+  - 0.071
+  - 0.008
+  notes: The p_ei slope (0.098) exceeds five of the other eight by more than the two errors added, not gamma_i
+    (0.071), Gamma_e (-0.040) and p_ee (-0.101). None of the three expected slopes is within tolerance (two
+    of three with the labels of the authors' code). The other seeds give 4, 5, 6 and 5 of eight and the same
+    outcome. With the code's penalty p_ei exceeds six of eight in one draw of fits, all but gamma_i and p_ee,
+    and seven in the other, all but gamma_i. Two of the three expected slopes are within tolerance in both,
+    so the claim is not reproduced either.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm is run as a
+    variant, with 40 fits per subject (best 4).
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: figb-unregularized
+  outcome: reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:figb-unregularized
+  notes: For all nine parameters the median interquartile range and the slope error are larger without regularization,
+    under all five seeds and with the code's penalty. Interquartile ranges 0.35 to 0.86 without and at most
+    0.003 with regularization. Spearman correlations with D_JS without regularization -0.36 to 0.41.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: figb-slopes
+  outcome: partially_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:figb-slopes
+  measured:
+  - -1.322
+  - -0.639
+  - 0.928
+  - 0.567
+  - -0.175
+  - 0.468
+  - -1.074
+  - 1.603
+  - 2.353
+  notes: Seven of nine slopes are within tolerance. The two outside are gamma_e (0.93, paper 0.0038) and Gamma_e
+    (-0.18, paper 0.88), whose labels the paper exchanges relative to its code; with the labels of the code
+    all nine match, and the deposited fits behave in the same way. Under the own seed the outcome is partial
+    only because of the labels, on which a reader is asked (questions/hartoyo-2020.yaml). With the labels of
+    the code seeds +3000 and +4000 also reach nine, but +1000 and +2000 reach eight and stay partial, as eta
+    is outside its tolerance too. Over the five seeds 7, 6, 6, 7 and 7 of nine; the measured slopes range from
+    -1.32 to -1.09 for tau_e, 1.60 to 1.95 for p_ei and 2.08 to 2.35 for eta.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - The slopes are compared under the labels the paper prints; the labels of its code are shown beside them.
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: figc-manhattan-distance
+  outcome: partially_reproduced
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: claim:figc-manhattan-distance
+  measured: 0.538
+  notes: Slope 0.538 +/- 0.033, Spearman 0.91; the increase holds under both readings and the slope is outside
+    tolerance. Over the five seeds 0.538, 0.523, 0.527, 0.549 and 0.523. With the code's penalty 0.910 and
+    0.913 in two draws (the same outcome), from the deposited fits 1.174.
+  deviations:
+  - Fewer fits than the paper's 1000 per subject. The claim's own seed has 200 per subject (best 20) and each
+    of the four others 100 (best 10); the kept share is the paper's 10 percent.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them; the draws of the slope use
+    the claim's own seed.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm is run as a
+    variant, with 40 fits per subject (best 4).
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant, in two draws of 100
+    fits per subject (best 10 of each).
+  - The own-seed fits for the 82 subjects start from an 82 by 200 array of seeds. Those of the other two notebooks,
+    and of round 1, come from an 82 by 1000 array, so the draws differ though the claim's seed is the same.
+- claim: figd-optimal-lambda
+  outcome: reproduced
+  notebook: choice_of_lambda.ipynb
+  output: claim:figd-optimal-lambda
+  measured: 0.1
+  notes: Reading (a), 100 seeds. The 84% quantile of the unregularized errors is 0.002262; the median error
+    is 0.002229 at lambda 0.1 and 0.002686 at 0.5, so the rule gives 0.1, and the error rises from 0.0015 at
+    the smallest lambda to 0.0066 at the largest. The four other seeds also pass at 0.1 (errors 0.00202 to
+    0.00219). Reading (b), 1000 seeds. The median error at 0.5 falls to 0.002293, still 1.4% above the quantile,
+    with 40 of the 82 subjects at or below it, so the rule gives 0.1 again. This is close to a tie, as 0.5
+    passes in 9.8% of 2000 resamples of the seeds, which would make the rule give 0.5 and reading (b) partial.
+    That share is likely an underestimate, as a resample cannot hold a better fit than those already found.
+    The quantile is the same with 600 unregularized fits per subject (0.002268). With the quantile over the
+    best fit per subject (0.002171) the error at 0.1 is above it. With the code's penalty the rule gives 0.1
+    on the code's scale.
+  deviations:
+  - Reading (a) has 100 seeds per subject at lambda 0.1 and 0.5 only, the values on either side of the limit;
+    25 at 0.05 and 1, and 12 at the others, whose errors lie far from the limit.
+  - Reading (b) was run at lambda 0.5 only. The 15 of 82 subjects whose lowest cost is already below the limit
+    after 100 seeds were not run further, as their error stays below it; the 67 others have 1000 seeds. At
+    0.1 the error passes with 100 seeds and is 0.00196 with 600.
+  - The unregularized quantile comes from 200 seeds per subject (best 20).
+  - The four other seeds were run at lambda 0 and 0.1 only.
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The resamples of the seeds use the claim's own seed plus 1.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+- claim: fig5-pei-most-sensitive
+  outcome: not_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig5-pei-most-sensitive
+  seed_sensitive: true
+  notes: Raising p_ei lowers the alpha magnitude in every set of fits. In the lowest-cost fit p_ei is second
+    in size, -0.206 against 0.227 for p_ee in peak PSD and -0.40 against 0.42 in band power, so the claim fails
+    under both readings. The own seed is the exception. Under the four other seeds, 1000 fits each, with the
+    code's penalty and in the deposited best fit, p_ei is largest under both readings and the claim is reproduced
+    (peak PSD changes of -0.89, -0.05, -0.29 and -0.30 for seeds +1000 to +4000). For seed +1000 this is the
+    second-lowest-cost fit, as the lowest-cost one is skipped by the rule for unstable fits. Of the 100 kept
+    fits 87 stay stable under all perturbations; p_ei is largest in 34 of them and p_ee in 43.
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+  - A fit with no stable fixed point after one of the perturbations is skipped, an assumption made here. The
+    paper does not mention the case, and the authors' code uses only the lowest-cost fit and does not act on
+    its stability test. It leaves out 13 of the 100 kept fits and the lowest-cost fit of seed +1000; the best
+    fit of the own seed is stable, so the outcome does not rest on it.
+- claim: fig5-pee-reversed
+  outcome: not_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig5-pee-reversed
+  seed_sensitive: true
+  notes: In the lowest-cost fit raising p_ee raises the alpha magnitude and lowering it lowers it, but the
+    effect is larger, not smaller, than that of p_ei (0.227 against 0.206 in peak PSD, 0.42 against 0.40 in
+    band power). Of the other seeds, 1000 fits each, +1000 and +3000 meet the claim, and under +2000 and +4000
+    the sign is not reversed (-0.004 for both in peak PSD). The code's penalty and the deposited best fit meet
+    the claim. It is met by 36% of the kept, stable fits.
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+  - A fit with no stable fixed point after one of the perturbations is skipped, an assumption made here. The
+    paper does not mention the case, and the authors' code uses only the lowest-cost fit and does not act on
+    its stability test. It leaves out 13 of the 100 kept fits and the lowest-cost fit of seed +1000; the best
+    fit of the own seed is stable, so the outcome does not rest on it.
+- claim: fig5-gamma-frequency
+  outcome: reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:fig5-gamma-frequency
+  seed_sensitive: true
+  notes: Change of the peak frequency between the two perturbations 0.675 Hz for gamma_e, 0.650 for gamma_i
+    and 0.250 for p_ei; change of band power 0.28, 0.07 and 0.40. The other seeds, 1000 fits each, give partially
+    reproduced (+1000), not reproduced (+2000), reproduced (+3000) and not reproduced (+4000), and the code's
+    penalty not reproduced. The band power part holds in all of them; the frequency part fails where p_ei moves
+    the peak as much or more. Of the 87 kept, stable fits 54 meet the criterion for both rate constants, 23
+    for one and 10 for none.
+  deviations:
+  - The fits start from the seed of fig4-pei-slope, as several claims share them, and not from a seed of this
+    claim. The own seed in the notes is that one. The claim computes no slope.
+  - The swarm is that of this paper's code (111 particles, factors 2.8 and 1.3), where the paper says it uses
+    the scheme of ref 33 (80 particles; factors 2 and 2 in that study's code). The ref 33 swarm was not run
+    for this claim.
+  - The cost is computed by an equivalent shorter route, checked against a plain port of the authors' code
+    (1 of 3000 random parameter sets classed differently).
+  - Eq 12 is used as printed. The code's penalty is half of it and is shown as a variant.
+  - A fit with no stable fixed point after one of the perturbations is skipped, an assumption made here. The
+    paper does not mention the case, and the authors' code uses only the lowest-cost fit and does not act on
+    its stability test. It leaves out 13 of the 100 kept fits and the lowest-cost fit of seed +1000; the best
+    fit of the own seed is stable, so the outcome does not rest on it.
+- claim: gamma-i-identifiable-eyes-open
+  outcome: partially_reproduced
+  notebook: best_fits_five_subjects.ipynb
+  output: claim:gamma-i-identifiable-eyes-open
+  assumed: true
+  notes: Divergence of gamma_i from the prior. Reading (b), eta fitted, 2.00 in subject 25 and 0.35 in subject
+    80, and the largest of the 22 parameters in subject 25 (next gamma_e 1.45), as the claim says. Reading
+    (a), without eta, 1.62 in subject 25, the largest, but 1.85 in subject 80. The five seeds agree. Eta itself
+    has 2.30 and 1.55. The outcome rests on the assumed swarm. With the swarm of the 2020 code both readings
+    pass for all five seeds, so the criterion as written would give reproduced. Reading (a) passes there by
+    a small margin (1.61 to 1.62 in subject 25 against 1.47 to 1.57 in subject 80), judged too small to be
+    taken as support for the claim. The criterion sets no margin; that judgement is the attempt's. Open for
+    the authors are whether eta was fitted, which swarm was used, and how a detectable peak was defined.
+  deviations:
+  - Assumed that the fits used the swarm of ref 33 (80 particles, factors 2 and 2 in its code), as the sentence
+    describes that study's result reproduced in the eyes-open data. The swarm of the 2020 code is shown as
+    the other reading.
+  - The criterion names no partial outcome; partial is given as reading (b) holds and reading (a) does not.
+  - The interval of h_i_eq is that of Table 1 here, which corrects the one printed in ref 33 (Table 1 footnote).
+findings:
+- kind: metadata_insufficient
+  severity: minor
+  statement: The baseline runs are described as one minute long, but 213 of 218 last 61 s, and 215 end in zeros
+    on all 64 channels, for 0.80 s in the median run, with nothing in the description about it. The first zero
+    sample is at 59.5 s at the earliest. In two runs of the paper's 82 subjects, S097R02 and S109R01, the zeros
+    start before 60 s, for 0.1 s and 0.5 s, and the deposited spectra include them. Leaving out the last Welch
+    window of these runs moves D_JS from 0.0429 to 0.0428 and from 0.1538 to 0.1566.
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: finding-zero-tail
+- kind: metadata_error
+  severity: minor
+  statement: Both baseline runs of subject 89 (S089R01 and S089R02) are annotated T1 from 0.1 s to the end,
+    a code the description gives to movement or imagery, where every other baseline run is annotated T0. Their
+    headers give a physical range of -4096 to 4096 microvolts in place of -8092 to 8092, with the same numbers
+    for the digital range, and their Oz signal has the smallest amplitude of the 109 subjects (SD 8.4 against
+    a median of 41.7 microvolts). Whether the amplitude is right cannot be told from the files.
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: finding-s089
+- kind: paper_inconsistency
+  statement: Fig 4 and S1 Appendix, Fig B, exchange the labels gamma and Gamma relative to the authors' code.
+    The deposited fits give slopes of 0.0096, 0.065, -0.063 and 0.128 for gamma_e, gamma_i, Gamma_e and Gamma_i
+    in the order of the code's README; Fig 4 prints 0.0095 for Gamma_e, 0.065 for Gamma_i, -0.063 for gamma_e
+    and 0.13 for gamma_i. The fourth deposited parameter runs from 0.014 to 0.097, the range Table 1 gives
+    gamma_i, so the labels in the figures, and the Fig 4 legend that names Gamma_e among the parameters without
+    a response, appear to be wrong.
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: finding-labels
+- kind: code_mismatch
+  statement: The penalty of the authors' code is half of the one Eq 12 states, as it divides each difference
+    by the full range of the parameter and not by half of it. The deposited regularized fits are in exact order
+    of cost with lambda 0.05 in Eq 12 and not with 0.1, so the published results use the halved penalty.
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: finding-penalty
+- kind: code_mismatch
+  statement: The deposited regularized fits do not look like a sample from the published code. Of 8200 fits
+    made here with the code's penalty, 13.9% have a lower cost than the 100th best of 1000 deposited fits,
+    and 3.9% a lower cost than the 10th, where 10% and 1% are expected; without a penalty the shares are 9.7%
+    and 1.5%. The nine state-distinct parameters are less spread in the deposited fits (SD 0.25 against 0.37).
+    The p_ei slope is 0.58 from the deposited fits and 0.23 from fits by the code. Question for the authors,
+    how were the regularized fits run, and with what swarm settings and starting points.
+  notebook: reproduce_hartoyo_2020.ipynb
+  output: finding-deposited-fits
+- kind: methods_unavailable
+  statement: Neither the paper, ref 33 nor the code says how the eyes-open fits behind the sentence on gamma_i
+    after Table 1 were made. Questions for the authors, was eta fitted, which swarm was used, and how was a
+    detectable alpha peak defined.
+- kind: methods_unavailable
+  statement: The number of seeds per lambda behind S1 Appendix, Fig D, is not stated. The deposited file holds
+    10 parameter sets per lambda. Question for the authors, were 100 or 1000 fits made at each lambda. Both
+    give 0.1 here, but with 1000 the error at lambda 0.5 is only 1.4% above the limit.
+- kind: methods_unavailable
+  statement: Fig 5 rests on the best fit of subject 25, and neither the paper nor the code says what is done
+    when a perturbed fit has no stable fixed point. The code computes the stability of the solution and does
+    not act on it. Here such fits are skipped (13 of the 100 best). Question for the authors, how should they
+    be treated.
+verifications:
+- date: 2026-12-28
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper
+    module alphafit.py and the claims file, with the paper's full text. The verifier ran its own fits on the
+    82 deposited spectra and did not download the dataset or re-run the notebook. Its report is transcripts/hartoyo-2020/verifier-1-report.md.
+  results:
+  - claim: link-spectra
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 10: D_JS is within 10% for 82 of 82 subjects under every reading. Without detrending, spectra
+      differ by at most 2.5e-16.'
+    response: No change to the outcome. The notebook now says that the 60 s and whole-run readings are the
+      same here, so two of the four are distinct (point 9), and lists how the engine and the plain port differ
+      (point 10). At the 82 deposited best fits they agree to 2.4e-08.
+  - claim: fig1-djs-values
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 12: all five values match to four decimals and the order holds.'
+    response: No change.
+  - claim: fig1-degrees-of-blocking
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 14: EO/EC band power is 1.02 (S34), 0.65 (S25) and 0.30 (S80), and the peak-PSD reading also
+      passes. The plot shows an EO peak in S25 and none in S80.'
+    response: No change.
+  - claim: figa-variability
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 16: the range is 0.00898 to 0.3119, against 0.009 and 0.312.'
+    response: No change.
+  - claim: djs-tracks-alpha-blocking
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 18: Spearman 0.975, p = 5e-54, n = 82.'
+    response: No change.
+  - claim: fig2-good-fits
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 28: the pooled share of bins inside the quantiles is 0.49, and four of ten spectra are below
+      0.5, so both readings fail. This is borderline: other seeds give 0.43 to 0.54, and the code''s penalty
+      gives 0.64 pooled.'
+    response: No change to the outcome. The other four seeds and the code's penalty now have 1000 fits like
+      the own seed (point 7). The pooled share is 0.49 to 0.64 over the seeds and passes reading (a) in three
+      of five, and is 0.62 with the code's penalty. The outcome stays marked seed sensitive.
+  - claim: fig3-pei-distributions
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 30: p_ei falls from S66 (0.0327) to S80 (0.0232), and p_ee has the largest mean size (0.0249
+      against 0.0218). One other seed and the code''s penalty give partial.'
+    response: No change to the outcome. With 1000 fits for every seed and for the code's penalty (point 7),
+      one other seed reproduces the claim, one does in part and two do not, and the code's penalty reproduces
+      it in full, not in part.
+  - claim: fig3-other-distributions
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 32: p_ee is larger than p_ei, so the first condition fails, although all seven other parameters
+      are below p_ee. The code''s penalty meets the criterion.'
+    response: No change to the outcome. With 1000 fits for every seed (point 7) one other seed meets the criterion
+      by a hair and three do not. The code's penalty is now shown beside the outcome in the result, the notes
+      and the summary table (point 1).
+  - claim: fig4-pei-slope
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 34: slope 0.109 ± 0.038 against 0.58 ± 0.077, Spearman 0.49. The increase holds under both
+      readings, but the size is about five times too small. It is 0.262 with the code''s penalty.'
+    response: No change to the outcome. The code's penalty is now shown beside the outcome in the result, the
+      notes and the summary table (point 1). The slope from the 600 pooled fits, 0.100, is given (point 6).
+      The seeds of the own-seed fits are now drawn as an 82 by 200 array, an unplanned effect of moving the
+      draw into the helper, so the numbers differ from those the verifier saw (slope 0.098, was 0.109; code's
+      penalty 0.234, was 0.262). The outcome is the same.
+  - claim: fig4-no-response
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 36: Gamma_e is -0.038 against a limit of 0.011. All four slopes are within two errors of
+      zero, so the failure comes largely from the small p_ei slope that sets the limit.'
+    response: No change to the outcome. The code's penalty is now shown beside the outcome in the result, the
+      notes and the summary table (point 1). The result now says that the authors' deposited fits also fail
+      under the printed labels (point 2). The seeds of the own-seed fits are now drawn as an 82 by 200 array,
+      an unplanned effect of moving the draw into the helper, so the numbers differ from those the verifier
+      saw (Gamma_e -0.040, was -0.038). The outcome is the same, but with the code's penalty the claim is now
+      reproduced (Gamma_e -0.014), where the first run gave not reproduced (-0.055).
+  - claim: fig4-pee-weak-trend
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 38: slope -0.108 ± 0.032 is outside tolerance but negative by more than its error, and (a)
+      and (b) both hold. "Weaker than p_ei" is nearly a tie (0.48 against 0.49).'
+    response: No change to the outcome. The code's penalty is now shown beside the outcome in the result, the
+      notes and the summary table (point 1). The seeds of the own-seed fits are now drawn as an 82 by 200 array,
+      an unplanned effect of moving the draw into the helper, so the numbers differ from those the verifier
+      saw (slope -0.101, was -0.108). Reading (b), which held by a hair, now fails by a hair. Reading (a) and
+      the outcome are the same.
+  - claim: fig4-pei-dominant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 40: p_ei exceeds only 5 of 8 parameters by the margin, and p_ee is equal in size (-0.108
+      against 0.109). Dominance fails for every seed, the pooled fits and the code''s penalty.'
+    response: No change to the outcome. The code's penalty is now shown beside the outcome in the result, the
+      notes and the summary table (point 1). The seeds of the own-seed fits are now drawn as an 82 by 200 array,
+      an unplanned effect of moving the draw into the helper, so the numbers differ from those the verifier
+      saw (p_ei 0.098, was 0.109, still 5 of 8; code's penalty 6 of 8, was 7). The outcome is the same.
+  - claim: figb-unregularized
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42: the interquartile range and slope error are both larger without regularization for 9
+      of 9 parameters, for all seeds.'
+    response: No change. The seeds of the own-seed fits are now drawn as an 82 by 200 array, an unplanned effect
+      of moving the draw into the helper, so the numbers differ from those the verifier saw (interquartile
+      ranges 0.35 to 0.86, was 0.34 to 0.82). The outcome is the same.
+  - claim: figb-slopes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 44: 7 of 9 are within tolerance; gamma_e and Gamma_e fail. With those labels exchanged it
+      is 9 of 9 (see B2).'
+    response: No change to the outcome. The result now says that it is partial only because of the labels,
+      and the question whether the claims file should account for the exchange is put to a reader in questions/hartoyo-2020.yaml
+      (point 2). The seeds of the own-seed fits are now drawn as an 82 by 200 array, an unplanned effect of
+      moving the draw into the helper, so the numbers differ from those the verifier saw (still 7 of 9, and
+      9 of 9 with the labels exchanged). The outcome is the same.
+  - claim: figc-manhattan-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 46: slope 0.553 ± 0.037 against 1.2 ± 0.09, Spearman 0.93.'
+    response: No change to the outcome. The code's penalty is now shown beside the outcome in the result, the
+      notes and the summary table (point 1). The seeds of the own-seed fits are now drawn as an 82 by 200 array,
+      an unplanned effect of moving the draw into the helper, so the numbers differ from those the verifier
+      saw (slope 0.538, was 0.553). The outcome is the same.
+  - claim: figd-optimal-lambda
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, under reading (a) only. Cell 48: at 0.1 the median error is 0.00223, below the quantile
+      of 0.00226; at 0.5 it is 0.00269, above it. The error rises from 0.0015 to 0.0066 across the grid. Reading
+      (b) is not settled (B3), and the best-fit quantile variant gives 0.05.'
+    response: Reading (b) is now run with 1000 seeds at lambda 0.5 (point 3), in a notebook of its own. The
+      median error there is 0.002293 against a quantile of 0.002262, so the rule gives 0.1 under both readings
+      and the outcome stands. The notes say that this is close to a tie. The number of seeds at each lambda
+      is now stated correctly (point 4).
+  - claim: fig5-pei-most-sensitive
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 50: p_ee is largest under both readings (0.227 against 0.206; 0.418 against 0.401). Raising
+      p_ei does lower alpha. p_ei is largest in 34 of 87 stable kept fits.'
+    response: Changed from partially reproduced to not reproduced. The criterion defines no partial outcome
+      and the claim fails under both of its readings. The four other seeds now have 1000 fits each (point 7),
+      and all four reproduce the claim, as does the code's penalty, so the notes say that the own seed is the
+      exception. The rule for unstable fits is stated as an assumption (point 8).
+  - claim: fig5-pee-reversed
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 52: the reversed sign holds, but the p_ee effect is larger than that of p_ei in the best
+      fit.'
+    response: Changed from partially reproduced to not reproduced. The criterion defines no partial outcome
+      and the claim fails under both of its readings. With 1000 fits for every seed (point 7) two other seeds
+      meet it and in two the sign is not reversed. The rule for unstable fits is stated as an assumption (point
+      8).
+  - claim: fig5-gamma-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 54: frequency shifts are -0.675 and +0.650 Hz against 0.250 Hz for p_ei, and both power changes
+      are smaller. It is fragile: only 54 of 87 stable fits pass for both constants.'
+    response: No change to the outcome, which stays marked seed sensitive. With 1000 fits for every seed (point
+      7) one other seed reproduces the claim, one does in part and two do not, and the code's penalty does
+      not. The rule for unstable fits is stated as an assumption (point 8).
+  - claim: gamma-i-identifiable-eyes-open
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 56: with eta fitted (b), it holds in all six runs (own seed 2.00 against 0.35). Without eta
+      (a), it fails for all five seeds with the ref 33 swarm (1.62 against 1.85). The criterion asks for both
+      and defines no partial outcome, so "partial" is my judgement.'
+    response: No change to the outcome. The 2020 swarm now has all five seeds (point 5). Reading (a) passes
+      in each by 0.04 to 0.15, and the result says that this is too small to count as support.
+- date: 2026-12-28
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebooks (R is reproduce_hartoyo_2020, B best_fits_five_subjects, L
+    choice_of_lambda, followed by the cell number), the helper module, the claims file, the attempt record
+    and the README. The outcomes were checked against the printed outputs, and no notebook was re-run. The
+    verifier agreed with all 20 outcomes and with the minor rating of findings 1 and 2; no finding is rated
+    critical. Its report is transcripts/hartoyo-2020/verifier-2-report.md. In reply to its points on findings,
+    finding 1 now gives the two runs whose zeros start before 60 s and their effect in place of a sentence
+    no output showed, and finding 2 gives the physical range, which is now printed. The entry was re-run in
+    full after the changes.
+  results:
+  - claim: link-spectra
+    agrees: true
+    outcome: reproduced
+    reason: 'R10: 82 of 82 within 10%, largest spectral difference 2.5e-16.'
+    response: No change.
+  - claim: fig1-djs-values
+    agrees: true
+    outcome: reproduced
+    reason: 'R13: all five match to four decimals.'
+    response: No change.
+  - claim: fig1-degrees-of-blocking
+    agrees: true
+    outcome: reproduced
+    reason: 'R16: 1.02, 0.65, 0.30; both readings pass.'
+    response: No change.
+  - claim: figa-variability
+    agrees: true
+    outcome: reproduced
+    reason: 'R19: 0.00898 to 0.3119.'
+    response: No change.
+  - claim: djs-tracks-alpha-blocking
+    agrees: true
+    outcome: reproduced
+    reason: 'R22: rho 0.975, p 5.1e-54.'
+    response: No change.
+  - claim: fig2-good-fits
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Borderline. B7: pooled 0.49; reading (a) holds in 3 of 5 seeds. The note leaves out the share
+      of bins with the data between the quantiles, 0.48 pooled and 0.25 to 0.68 by spectrum, and cites only
+      the correlation. The paper gives no limit, so "holds" is not established.'
+    response: No change to the outcome. The notes and the notebook now give the share of bins with the data
+      between the quantiles, and no longer say that the part on good fits holds. The deviation on the swarm
+      now says that the ref 33 swarm was not run for this claim, and the one on seeds no longer speaks of a
+      slope.
+  - claim: fig3-pei-distributions
+    agrees: true
+    outcome: not_reproduced
+    reason: 'B10: falls from 0.0327 to 0.0232; p_ee is largest.'
+    response: No change to the outcome. The deviations on the swarm and on the seeds are corrected. The README
+      now says that the claim rests on the 100 kept fits of each subject.
+  - claim: fig3-other-distributions
+    agrees: true
+    outcome: not_reproduced
+    reason: 'B13: p_ee 0.0249 exceeds p_ei 0.0218. The reading of "that" is stated, with the alternative outcome
+      (partial).'
+    response: No change to the outcome. The deviations on the swarm and on the seeds are corrected. The README
+      now says that the claim rests on the 100 kept fits of each subject.
+  - claim: fig4-pei-slope
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R33: 0.098 +/- 0.037, rho 0.56.'
+    response: No change to the outcome. The size of the ref 33 variant (40 fits per subject, 4 kept) is now
+      stated. A second draw of fits with the code's penalty is added (slope 0.262, the first 0.234).
+  - claim: fig4-no-response
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R36: Gamma_e -0.040 against a limit of 0.0098. With the code''s penalty, R36 supports "reproduced"
+      for the present draw, from 100 fits per subject. The first draw gave not reproduced, and R37, R55 and
+      the outcome notes do not mention that instability. With the code''s labels the claim would still fail,
+      also with the code''s penalty and the ref 33 swarm, which the notes omit.'
+    response: No change to the outcome. The code's penalty is now also run on the first draw of seeds, in the
+      notebook. It gives not reproduced (Gamma_e -0.054 against 0.026), so the result, the summary table, the
+      README and the notes say that the outcome with that penalty depends on the draw. They count six outcomes
+      that change with the code's penalty and this one in one of two draws, in place of seven. The result with
+      the labels of the code under both variants is added.
+  - claim: fig4-pee-weak-trend
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R39: -0.101 +/- 0.031; (a) holds, (b) fails.'
+    response: No change to the outcome. The size of the ref 33 variant is now stated and a second draw of fits
+      with the code's penalty is added (slope -0.135, the same outcome).
+  - claim: fig4-pei-dominant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'R42: exceeds 5 of 8; 0 of 3 expected slopes match.'
+    response: No change to the outcome. The size of the ref 33 variant is now stated and a second draw of fits
+      with the code's penalty is added (p_ei exceeds seven of eight, the first six; the same outcome).
+  - claim: figb-unregularized
+    agrees: true
+    outcome: reproduced
+    reason: 'R45: 9 of 9 for every seed.'
+    response: No change to the outcome. The deviation on the swarm now says that the ref 33 swarm was not run
+      for this claim. The second draw of the code's penalty also gives nine of nine.
+  - claim: figb-slopes
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R48: 7 of 9. "Partial only because of the labels" is true for the own seed. Seeds +1000 and +2000
+      reach only 8 of 9 with the code''s labels and stay partial, because eta is also outside tolerance.'
+    response: No change to the outcome. The result and the notes now limit the sentence to the own seed and
+      give the other seeds, and so does the question to a reader. The deviation on the swarm now says that
+      the ref 33 swarm was not run for this claim.
+  - claim: figc-manhattan-distance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'R51: 0.538 +/- 0.033, rho 0.91.'
+    response: No change to the outcome. The size of the ref 33 variant is now stated and a second draw of fits
+      with the code's penalty is added (slope 0.913, the same outcome).
+  - claim: figd-optimal-lambda
+    agrees: true
+    outcome: reproduced
+    reason: 'Near a tie under (b). L6 and L8: 0.1 under both readings. Two details make 0.5 look slightly less
+      likely to pass than it is. Ten subjects were fixed as above the limit using the best of only 200 unregularized
+      fits, a heuristic and not a bound. The resamples can never find a better fit than those already found,
+      so 11% is probably an underestimate.'
+    response: No change to the outcome. The ten subjects are now run to 1000 seeds like the others. Their smallest
+      error is 0.002866, above the limit of 0.002262, and the median error at 0.5 is still 0.002293. The notebook
+      and the notes say that the share of resamples that pass, now 9.8%, is likely an underestimate. The deviations
+      on the swarm and on the seeds are corrected.
+  - claim: fig5-pei-most-sensitive
+    agrees: true
+    outcome: not_reproduced
+    reason: 'B16: p_ee largest under both readings. Four of five seeds reproduce the paper. One of them, +1000,
+      does so with its second-lowest-cost fit under the skip rule, and the README and R55 do not say this.'
+    response: No change to the outcome. The README, the summary, the result and the notes now say it. The deviations
+      on the swarm and on the seeds are corrected.
+  - claim: fig5-pee-reversed
+    agrees: true
+    outcome: not_reproduced
+    reason: 'B19: 0.227 against 0.206.'
+    response: No change to the outcome. The deviations on the swarm and on the seeds are corrected.
+  - claim: fig5-gamma-frequency
+    agrees: true
+    outcome: reproduced
+    reason: 'Fragile. B22: 2 of 5 seeds reproduce it.'
+    response: No change to the outcome. The deviations on the swarm and on the seeds are corrected.
+  - claim: gamma-i-identifiable-eyes-open
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'By judgement. B25: (b) holds, (a) fails. The assumption, the swarm of ref 33, is stated and reasonable,
+      and the outcome depends on it. With the 2020 swarm, B25 prints "both readings: True" for all five seeds,
+      so the criterion as written would give reproduced, and the notes do not say this. The margin is the author''s
+      addition, not the criterion''s. I agree with the judgement.'
+    response: No change to the outcome. The notes, the result, the summary and the README now say that the
+      criterion as written would be met with the 2020 swarm, and that the margin is a judgement of this attempt.
+      The summary now names the swarm used for this claim correctly, and an explanation of the result in subject
+      80 that no output tested is removed.
