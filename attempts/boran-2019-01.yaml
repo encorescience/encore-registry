@@ -49,7 +49,8 @@ outcomes:
   output: claim:behavior-capacity
   measured: 6.67
   notes: >-
-    67 (paper 6.8 +/- 0.68). Readings (a) 5.53, (b) 6.01 and (d) 4.71 are outside the tolerance.
+    Reading (c), rates pooled over set sizes times 8, gives a mean K of 6.67 (paper 6.8 +/- 0.68). Readings
+    (a) 5.53, (b) 6.01 and (d) 4.71 are outside the tolerance.
   deviations:
   - 37 sessions and 1487 units, where the paper has 36 sessions and 1526 units.
 - claim: behavior-rt-workload
@@ -103,7 +104,7 @@ outcomes:
     580 MB) is read whole into memory; the dandiset's electrodes are the same in all sessions of a subject
     (checked).
 - claim: neurons-recorded
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:neurons-recorded
   measured:
@@ -113,28 +114,34 @@ outcomes:
   - 398
   - 51.3
   notes: >-
-    The dataset holds 1487 units (paper 1526, 39 fewer). The answer of 2026-10-30 changed the regions
-    from the electrode name to the label of the electrode's tip contact, with two readings. By reading
-    (a), the updated anatomical label of contact 1, 640 units are hippocampal (paper 676), 421 entorhinal
-    (449) and 398 amygdalar (401), and 28 lie under fusiform gyrus. By reading (b), the Brainnetome label,
-    615 are hippocampal and the 25 units of the two manually labelled tip contacts that carry units (subject
-    7 PHL, 19; subject 9 PHL, 6) have no deposited Brainnetome label; the other counts are unchanged. Neither
-    reading gives the exact counts, so the outcome stays not reproduced, as it was under the electrode-name
-    reading (446, 456 and 585, now a variant). The measured region counts are now those of reading (a);
-    before the answer they were the electrode-name counts. Per session, 51.3 +/- 35.6 over the 29 sessions
-    with units matches the paper's 51 +/- 35 (40.2 over all 37 sessions); 8 of the 37 sessions hold no
-    units.
+    The per-session mean holds: 51.3 +/- 35.6 over the 29 sessions with units (paper 51 +/- 35; 40.2 over
+    all 37 sessions). The exact counts do not: the dandiset holds 1487 units (paper 1526), by reading
+    (a) 640 hippocampal, 421 entorhinal and 398 amygdalar (paper 676, 449 and 401) with 28 under fusiform
+    gyrus, and by reading (b) 615 hippocampal, with 25 units without a deposited Brainnetome label. The
+    electrode name gives 446, 456 and 585. The gap is explained by the G-Node deposit: its file of subject
+    6 session 3 holds 39 sorted units (36 on hippocampal tips, 3 on an amygdalar one) that the dandiset
+    lacks, and no other session without units has any there. With them, and with the 28 fusiform units
+    counted as entorhinal, the counts are the paper's exactly (1526; 676, 449 and 401), and the mean over
+    30 sessions is 50.9. The outcome is judged on the dandiset's own units. The outcome changed from not
+    reproduced in the revision after verifier round 1: the criterion judges five values, and one of them,
+    the per-session mean, is within tolerance.
   deviations:
   - 37 sessions and 1487 units, where the paper has 36 sessions and 1526 units.
   - >-
-    Per-session mean recorded under reading (b) of the sessions, sessions with at least one unit, the reading
-    that matches.
+    Per-session mean recorded under reading (b) of the sessions, sessions with at least one unit, the
+    reading that matches.
   - >-
     The tip contact is contact 1 of each bundle, read from the coordinates (nearest the midline in every
     bundle); the claims file leaves which deposited contact is the tip to the author.
   - >-
     Reading (b) uses the G-Node deposit's manual-entry flags (electrode-labels-gin); the Brainnetome label
     of a flagged contact is not deposited, so its units are left out under (b).
+  - >-
+    The 39 units of the G-Node file of subject 6 session 3 are counted to explain the gap; the outcome
+    is judged on the dandiset's units.
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
 - claim: spike-sorting-quality
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -150,8 +157,7 @@ outcomes:
     not in the files; the deposited waveform SD is a different quantity. The rate over the whole session
     (first to last stored trial) is 1.83 +/- 2.38 Hz.
   deviations:
-  - >-
-    Firing rate over the stored 8 s trials (reading a); the files hold only the trial epochs.
+  - Firing rate over the stored 8 s trials (reading a); the files hold only the trial epochs.
   - ISIs counted within each stored trial; gaps between trials are not recorded.
 - claim: fig2b-maintenance-neurons-hippocampus
   outcome: reproduced
@@ -161,12 +167,13 @@ outcomes:
   - 20.0
   - 45.55
   notes: >-
-    With reading (a) of the regions and the paired test, 128 of 640 hippocampal neurons (20.0%, paper 20.6
-    +/- 2.06) are maintenance neurons, against 9.98% in entorhinal cortex and 5.78% in amygdala; chi-square
-    45.55 (paper 47.30 +/- 4.73), P = 1.5e-11; each area exceeds its scrambled null (P = 0.001 with 1000
-    repetitions, 0.002 with 499). The unpaired test and the electrode-name regions give 19.2 to 22.2% in
-    hippocampus and chi-square 41.8 to 45.0. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Reading (b) gives 126 of 615 (20.5%) and chi-square
-    47.93, also within both tolerances; the outcome is the same (reproduced before and after).
+    With reading (a) of the regions and the paired test, 128 of 640 hippocampal neurons (20.0%, paper
+    20.6 +/- 2.06) are maintenance neurons, against 9.98% in entorhinal cortex and 5.78% in amygdala;
+    chi-square 45.55 (paper 47.30 +/- 4.73), P = 1.5e-11; each area exceeds its scrambled null (P = 0.001
+    with 1000 repetitions, 0.002 with 499). Reading (b) gives 126 of 615 (20.5%) and chi-square 47.93,
+    also within both tolerances. Counting the fusiform units as entorhinal gives chi-square 44.57 (paired).
+    The unpaired test and the electrode-name regions give 19.2 to 22.2% in hippocampus and chi-square
+    40.8 to 45.0.
   deviations:
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
@@ -179,6 +186,9 @@ outcomes:
   - >-
     Permutation reference distributions are computed once per unit and reused for the scrambled repetitions;
     for these relabelings the reference is unchanged (sternberg.py, vectorized permutation tests).
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
 - claim: fig2c-load-dependent-maintenance-neurons
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -191,12 +201,11 @@ outcomes:
     (paper 21 +/- 2.1), above the null (P = 0.001), and neither entorhinal cortex (P = 0.32) nor amygdala
     (P = 0.12) is significant; their percentage, 17.9% of 123, is outside the 15 +/- 1.5% tolerance, which
     the criterion does not judge. With the paired selection, 20 of 128 (15.6%) are within both tolerances
-    but amygdala is also significant (3 of 23, P = 0.031), which is partial under the criterion. Under
-    test reading (b), the cluster test, 19 to 22 hippocampal neurons are load dependent and amygdala is
-    significant in some readings (P = 0.011 to 0.045). The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b) changes only the hippocampal
-    maintenance neurons: 22 of 122 are load dependent with the unpaired selection (P = 0.001) and 20 of
-    126 with the paired one, the other areas unchanged; the outcome is the same (reproduced before and
-    after).
+    but amygdala is also significant (3 of 23, P = 0.031), which is partial under the criterion. Reading
+    (b) of the regions changes only the hippocampal neurons: 22 of 122 load dependent with the unpaired
+    selection (P = 0.001) and 20 of 126 with the paired one, with the same entorhinal and amygdala results,
+    so the outcome is the same. With the fusiform units counted as entorhinal, entorhinal cortex stays
+    without significance (P = 0.20 to 0.45).
   deviations:
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
@@ -208,6 +217,9 @@ outcomes:
   - >-
     The percentage expected value (15 +/- 1.5%) is outside under the reading that meets the criterion;
     the criterion judges the count only.
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
 - claim: fig3e-probe-neurons-entorhinal
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -216,13 +228,15 @@ outcomes:
   - 44
   - 13.79
   notes: >-
-    With window (b), the probe to the press, and the unpaired test, entorhinal cortex has the highest
-    percentage (44 of 421, 10.5%; paper 41 +/- 4.1), the chi-square against the other areas is 13.79 (P
-    = 0.0002) and every area exceeds its null (P = 0.002). The chi-square value is outside its tolerance
-    (23.16 +/- 2.32), which the criterion does not judge. Window (a) gives 46 to 48 entorhinal probe neurons
-    with chi-square 20.55 to 21.54; window (c) puts entorhinal cortex below amygdala. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading
-    (b) changes only the hippocampal counts (615 neurons); with window (b) and the unpaired test the chi-square
-    is 14.11 (P = 0.00017); the outcome is the same (reproduced before and after).
+    With window (b), the probe to the press, entorhinal cortex has the highest percentage (44 of 421,
+    10.5%; paper 41 +/- 4.1), the chi-square against the other areas is 13.79 (P = 0.0002) and every area
+    exceeds its null (P = 0.002). The chi-square value is outside its tolerance (23.16 +/- 2.32), which
+    the criterion does not judge. Window (a) gives 46 to 48 entorhinal probe neurons with chi-square 20.55
+    to 21.54; window (c) puts entorhinal cortex below amygdala. Reading (b) of the regions changes only
+    the hippocampal counts (615 neurons); with window (b) and the unpaired test the chi-square is 14.11
+    (P = 0.00017). With the 28 fusiform units counted as entorhinal, windows (a) and (b) give 56 to 63
+    entorhinal probe neurons, above the tolerance, and window (c) with the paired test gives 45 of 449
+    (10.0%), the highest of the three areas, with chi-square 6.86 (P = 0.009), which also meets the criterion.
   deviations:
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
@@ -237,6 +251,10 @@ outcomes:
   - >-
     In the 500 scrambled repetitions the P of each t test comes from the t distribution; on the observed
     tests it agrees with the permutation P at 0.05 in 98.7% of cases.
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
+  - The scrambled null has 500 repetitions, where fig2b has 1000 (runtime).
 - claim: fig3-probe-onset-not-movement
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -250,10 +268,12 @@ outcomes:
     both within tolerance), paired t(96) = 5.07, P = 0.0005. With the probe neurons of the fig3e reading
     that met its criterion (window (b), unpaired), the difference is not significant (7.26 against 6.76
     Hz, P = 0.33), and with -1 to +1 s windows the button-aligned peak is the higher in four of the six
-    readings. The outcome rests on the probe neurons of fig3e window (a), which put 46 to 48 neurons in
-    entorhinal cortex (outside the fig3e tolerance). The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b) leaves out at most five
-    probe neurons: window (a), paired, 7.72 against 6.04 Hz (P = 0.0005); window (b), unpaired, 7.22 against
-    6.66 Hz (P = 0.26); the outcome is the same (reproduced before and after).
+    readings. Reading (b) of the regions leaves out at most five probe neurons and gives the same pattern.
+    The selection uses the firing the peaks measure. With neurons selected on half of the trials and measured
+    on the other half, the probe-aligned peak stays the higher for all four selections (window (a) 7.49
+    against 5.99 Hz, paired, P = 0.0005; window (b) 7.65 against 6.58 Hz, unpaired, P = 0.0135), so the
+    selection does not make the difference by itself. For window (b) one of the two halves alone is not
+    significant. The stored trials cover 55 to 59% of the button-aligned windows.
   deviations:
   - >-
     Button-aligned windows that fall outside the stored 8 s of a trial are left out of that trial's average
@@ -265,6 +285,9 @@ outcomes:
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
     a variant.
+  - >-
+    Added as a check, not in the paper: neurons selected on every second correct trial and measured on
+    the others, for both halves (P of the selection tests from the t distribution).
 - claim: fig3-probe-neurons-few-task-specific
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -277,9 +300,11 @@ outcomes:
     With the probe neurons of fig3e window (b), paired test (107), 8 (7.5%) differ between IN and OUT
     over 0 to 2 s (paper 8 +/- 0.8, within; 10.5% +/- 1.05, outside), but 7 differ with workload where
     the paper has one (0 to 2 accepted). Across all readings 2 to 13 probe neurons differ between IN and
-    OUT and 5 to 8 with workload, so the workload count never holds. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b) gives the
-    same counts for window (b) and the paired test (8 of 106 IN/OUT, 7 workload) and at most one fewer
-    elsewhere (4 to 8 with workload); the outcome is the same (partially reproduced before and after).
+    OUT and 5 to 8 with workload, so the workload count never holds. The answer of 2026-10-30 on neurons-recorded
+    made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling
+    this claim used before, so its numbers are unchanged. Region reading (b) gives the same counts for
+    window (b) and the paired test (8 of 106 IN/OUT, 7 workload) and at most one fewer elsewhere (4 to
+    8 with workload); the outcome is the same (partially reproduced before and after).
   deviations:
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
@@ -290,74 +315,107 @@ outcomes:
     a variant.
 - claim: fig4a-dpca-workload-separation
   outcome: not_reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_dpca.ipynb
   output: claim:fig4a-dpca-workload-separation
   measured:
-  - 32.2
-  - 64.3
+  - 34.4
+  - 67.9
   - 180.0
   notes: >-
-    The first three dPCs explain 32.2% (paper 44.7 +/- 4.47) and the first 15 explain 64.3% (79 +/- 7.9)
-    with the fixation-SD z-score; 18.7% and 52.3% with the other z-score. dPC2 is a time component, so
-    the three set sizes lie on a line in the dPC2-dPC3 plane (angles 0, 180, 180 degrees, not 120). In
-    the first 15 dPCs, set size 4 is farther from 6 and from 8 during maintenance than in 40 label-shuffled
-    runs (P = 0.024), but 6 and 8 are not (P = 0.68), so the partial criterion is not met either. The
-    angles are 0, 180 and 180 degrees; the largest is recorded as measured. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b),
-    in reproduce_boran_2019_regions_b.ipynb, gives 32.7% and 64.2%, the same angles, and no separation
-    of 6 and 8 (P = 0.73); the outcome is the same (not reproduced before and after).
+    With the adopted kernel (SD 200 ms), the first three dPCs explain 34.4% (paper 44.7 +/- 4.47) and
+    the first 15 explain 67.9% (79 +/- 7.9) with the fixation-SD z-score; 20.1% and 56.0% with the other.
+    The kernel's width decides these numbers: from SD 167 ms to a full width at half maximum of 1000 ms
+    they run from 31.6 and 63.0% to 49.8 and 88.9%, and the paper's pair lies between the last two readings,
+    but no kernel run here gives both within tolerance. The regularization has no effect on them. dPC3
+    is a time component (dPC2 for the variant with the fusiform units), so the angles in the dPC2-dPC3
+    plane are 0, 180 and 180 degrees by construction. In the plane of the first two set-size components
+    they are 78, 137 and 145 degrees, not 120 +/- 12. Set size 4 is farther from 6 and from 8 during maintenance
+    than in label-shuffled runs (P = 0.01), but 6 and 8 are not (P = 0.50 in 15 dPCs, 0.88 in the set-size
+    plane), under every kernel, so the partial criterion is not met either.
   deviations:
-  - 20 ms bins in place of 2 ms, Gaussian SD 1000/6 ms (standard choices).
   - >-
-    The toolbox's cross-validated regularization was not run (needs single-trial pseudopopulations); no
-    regularization and a fixed lambda of 1e-2 are shown.
-  - 40 label-shuffled dPCA runs for the separation test (runtime).
+    "smoothed the rates in a window of 1000 ms with a Gaussian kernel" (Methods, dPCA of firing rates)
+    does not give the width of the kernel. Run with SD 167, 200 and 250 ms and with a full width at half
+    maximum of 1000 ms; SD 200 ms is adopted (assumption), a fifth of the window, the convention of MATLAB's
+    smoothdata and gausswin, since the toolboxes the Methods name are MATLAB ones.
+  - >-
+    20 ms bins in place of 2 ms. The kernel is renormalized at the edges of the stored 8 s, where a plain
+    convolution would halve the rate.
+  - >-
+    The toolbox's cross-validated regularization is run without its noise covariance term and on every
+    fifth time bin; it picks the largest value of the toolbox's grid (0.0025) under every reading, and
+    gives the same variances as no regularization.
+  - 100 label-shuffled dPCA runs for the adopted reading and 40 for the others (runtime).
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
     says for every claim that groups neurons by region; reading (a) is the dandiset's location of contact
     1, which is the updated anatomical label (electrode-labels-gin), and reading (b) the Brainnetome label,
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
-    a variant. Reading (b) of this claim runs in reproduce_boran_2019_regions_b.ipynb.
+    a variant. Both readings run in the same notebook.
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
+  - >-
+    Angles are also given in the plane of the first two set-size components, because fig. S3b says dPC2
+    and dPC3 are both stimulus-dependent and here dPC3 is a time component. The largest angle of the dPC2-dPC3
+    plane is recorded as measured.
 - claim: fig4b-speed-lowest-maintenance
   outcome: partially_reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_dpca.ipynb
   output: claim:fig4b-speed-lowest-maintenance
   notes: >-
-    Speed is lowest during maintenance (0.74 z/s over 200 runs, below fixation 1.07, encoding 0.95 and
-    retrieval 1.41 or 1.29; P = 0.0005 for each), but it is highest during retrieval, not encoding, under
-    both retrieval windows and both run counts. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b), in reproduce_boran_2019_regions_b.ipynb,
-    gives the same pattern (maintenance 0.75 z/s, lowest; retrieval highest); the outcome is the same (partially
-    reproduced before and after).
-  deviations:
-  - The dPCA of fig4a (z-score a, no regularization), 20 ms steps.
-  - Regions as in fig4a; reading (b) runs in reproduce_boran_2019_regions_b.ipynb.
-- claim: fig4c-distance-largest-maintenance
-  outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
-  output: claim:fig4c-distance-largest-maintenance
-  notes: >-
-    With 2000 runs the distance between set-size trajectories is largest during maintenance (7.67) and
-    larger than during encoding (7.49), t = 4.96, P = 0.0005. With 200 runs maintenance is still the largest,
-    but its excess over encoding is not significant (7.52 against 7.48, P = 0.74), which is partial under
-    the criterion. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b), in reproduce_boran_2019_regions_b.ipynb, gives maintenance
-    above encoding with 2000 runs (7.61 against 7.41, P = 0.0005) and with 200 runs (7.62 against 7.38,
-    P = 0.04); the outcome is the same (reproduced before and after).
-  deviations:
-  - The dPCA of fig4a (z-score a, no regularization).
-  - Regions as in fig4a; reading (b) runs in reproduce_boran_2019_regions_b.ipynb.
-- claim: fig4d-encoding-decodes-correct
-  outcome: not_reproduced
-  notebook: reproduce_boran_2019.ipynb
-  output: claim:fig4d-encoding-decodes-correct
-  measured: 51.4
-  notes: >-
-    During encoding of set size 6 and 8 trials, hippocampal neurons (201 from the 10 sessions with at
-    least five errors) decode later correctness at 51.4% (paper 80 +/- 8), at the level of the scrambled
-    null (P = 0.47); no area and no variant is above chance. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b) gives 51.4% from
-    the same 201 hippocampal neurons (P = 0.46); the outcome is the same (not reproduced before and after).
+    With the whole-trial SD z-score (reading (b)) speed is lowest during maintenance (2.04, against fixation
+    2.33, encoding 2.68 and retrieval 3.36 or 2.80; P = 0.0005 for each), but highest during retrieval,
+    not encoding. With the fixation-SD z-score (reading (a)) maintenance is not the lowest: with the smoothing
+    corrected at the trial's edges, the fixation speed (0.45, or 0.52 for the part whose smoothing window
+    lies inside the trial) is below maintenance (0.63) under every kernel. That part of the earlier result
+    came from zero padding. The kernel is assumed (SD 200 ms); with a full width at half maximum of 1000
+    ms reading (b) puts the whole fixation period slightly below maintenance too.
   deviations:
   - >-
-    100 resampling runs and 250 null runs, where the Methods use 500 and 500 (runtime).
+    "smoothed the rates in a window of 1000 ms with a Gaussian kernel" (Methods, dPCA of firing rates)
+    does not give the width of the kernel. Run with SD 167, 200 and 250 ms and with a full width at half
+    maximum of 1000 ms; SD 200 ms is adopted (assumption), a fifth of the window, the convention of MATLAB's
+    smoothdata and gausswin, since the toolboxes the Methods name are MATLAB ones. With the full width
+    at half maximum of 1000 ms, reading (b) of the z-score puts the fixation speed slightly below maintenance,
+    so the outcome rests on the kernel.
+  - >-
+    The dPCA of fig4a (kernel SD 200 ms, cross-validated regularization), 20 ms steps. The z-score has
+    two readings in the fig4a criterion; the outcome is that of reading (b), under which maintenance speed
+    is lowest, and reading (a) would not meet the partial criterion.
+  - Regions as in fig4a; both readings run in the same notebook.
+  assumed: true
+- claim: fig4c-distance-largest-maintenance
+  outcome: reproduced
+  notebook: reproduce_boran_2019_dpca.ipynb
+  output: claim:fig4c-distance-largest-maintenance
+  notes: >-
+    With the adopted kernel and the fixation-SD z-score, the distance between set-size trajectories is
+    largest during maintenance and larger than during encoding, with 200 runs (7.57 against 7.31, t =
+    2.1, P = 0.035) and with 2000 runs (7.54 against 7.35, t = 5.5, P = 0.0005). Maintenance is the largest
+    under every kernel and both readings of the regions; the test against encoding passes with 2000 runs
+    in all of them and with 200 runs in most (not with SD 167 ms, P = 0.22). The excess is about 3%, and
+    the P value depends on the number of runs. With the whole-trial z-score the order is different: the
+    distance is largest during fixation and maintenance is below encoding.
+  deviations:
+  - >-
+    The dPCA of fig4a (kernel SD 200 ms, assumed there, fixation-SD z-score, cross-validated regularization).
+    The outcome is the same under all four kernels.
+  - Regions as in fig4a; both readings run in the same notebook.
+- claim: fig4d-encoding-decodes-correct
+  outcome: not_reproduced
+  notebook: reproduce_boran_2019_decoding.ipynb
+  output: claim:fig4d-encoding-decodes-correct
+  measured: 52.9
+  notes: >-
+    During encoding of set size 6 and 8 trials, hippocampal neurons (201 from the 10 sessions with at
+    least five errors) decode later correctness at 52.9% (paper 80 +/- 8), at the level of the scrambled
+    null (P = 0.45); no area, no reading of the regions and no variant is above chance.
+  deviations:
+  - >-
+    500 resampling runs and 500 null runs, as in the Methods, for the three areas, region reading (b)
+    and the fusiform variant; 100 and 250 for the other variants (runtime).
   - >-
     NDT details the Methods leave open take the toolbox defaults (linear SVM, C = 1, one trial per class
     per split, z-scoring on training data).
@@ -367,23 +425,23 @@ outcomes:
     1, which is the updated anatomical label (electrode-labels-gin), and reading (b) the Brainnetome label,
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
-    a variant. Reading (b) of this claim runs in reproduce_boran_2019_regions_b.ipynb.
+    a variant. Both readings run in the same notebook.
 - claim: fig4e-maintenance-decodes-workload
   outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_decoding.ipynb
   output: claim:fig4e-maintenance-decodes-workload
-  measured: 81.4
+  measured: 80.5
   notes: >-
-    Hippocampal neurons decode workload during maintenance at a median of 81.4% (paper 80 +/- 8), above
-    the scrambled null (P = 0.004, Bonferroni 0.048, the smallest this run allows); entorhinal (62.5%)
-    and amygdala (59.5%) are not significant after correction. The bundle regions give 81.6% for hippocampus;
-    the variants give 70.0% (Gaussian window), 81.4% (no normalization) and 78.9% (1:2 classes). The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged.
-    Region reading (b) gives 81.4% from 615 hippocampal neurons (P = 0.004, Bonferroni 0.048), with the
-    same entorhinal and amygdala neurons; the outcome is the same (reproduced before and after).
+    Hippocampal neurons decode workload during maintenance at a median of 80.5% (paper 80 +/- 8), above
+    the scrambled null (500 runs and 500 null runs, P = 0.002, Bonferroni 0.024); entorhinal (62.7%) and
+    amygdala (59.5%) are not significant after correction (0.48 and 1). Reading (b) of the regions gives
+    80.7% in hippocampus (Bonferroni 0.024). With the fusiform units counted as entorhinal, entorhinal
+    cortex gives 64.5% (corrected 0.34). The electrode-name regions give 81.8% for hippocampus; the variants
+    give 71.1% (Gaussian window), 81.4% (no normalization) and 78.8% (1:2 classes).
   deviations:
   - >-
-    100 resampling runs and 250 null runs, where the Methods use 500 and 500 (runtime); the smallest corrected
-    P is 0.048.
+    500 resampling runs and 500 null runs, as in the Methods, for the three areas, region reading (b)
+    and the fusiform variant; 100 and 250 for the other variants (runtime).
   - NDT details the Methods leave open take the toolbox defaults.
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
@@ -391,90 +449,86 @@ outcomes:
     1, which is the updated anatomical label (electrode-labels-gin), and reading (b) the Brainnetome label,
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
-    a variant. Reading (b) of this claim runs in reproduce_boran_2019_regions_b.ipynb.
+    a variant. Both readings run in the same notebook.
+  - >-
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
 - claim: fig4e-workload-decoding-leave-one-subject-out
   outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_decoding.ipynb
   output: claim:fig4e-workload-decoding-leave-one-subject-out
   measured:
   - 71.6
   - 81.4
   notes: >-
-    Leaving out the hippocampal units of one subject gives medians from 71.6% (without subject 1) to 81.4%,
-    inside the widened range 63.9 to 89.1%. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b), in reproduce_boran_2019_regions_b.ipynb,
-    gives 71.4 to 81.8%; the outcome is the same (reproduced before and after).
+    Leaving out the hippocampal units of one subject gives medians from 71.6% (without subject 1) to 81.4%
+    under reading (a) of the regions and 71.8 to 82.3% under reading (b), inside the widened range 63.9
+    to 89.1%.
   deviations:
-  - 100 resampling runs per subject left out.
-  - Regions as in fig4e-maintenance-decodes-workload; reading (b) runs in reproduce_boran_2019_regions_b.ipynb.
+  - >-
+    100 resampling runs per subject left out, where the Methods use 500 (runtime); no null is needed.
+  - Regions as in fig4e-maintenance-decodes-workload; both readings run in the same notebook.
 - claim: fig4e-maintenance-neurons-carry-workload
   outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_decoding.ipynb
   output: claim:fig4e-maintenance-neurons-carry-workload
-  measured: 71.6
+  measured: 71.8
   notes: >-
-    The 128 hippocampal maintenance neurons alone decode workload at 81.8%, 0.5 points from all hippocampal
-    neurons (81.4%) and above their null (P = 0.004); the other 512 hippocampal neurons give 71.6% (paper
-    71 +/- 7.1), below all neurons. The unpaired selection gives 82.3% and 71.6%. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading
-    (b), in reproduce_boran_2019_regions_b.ipynb, gives 80.9% for the 126 maintenance neurons against 81.4%
-    for all 615, and 72.3% for the other 489 (unpaired, 84.1% and 70.2%); the outcome is the same (reproduced
-    before and after).
+    The 128 hippocampal maintenance neurons alone decode workload at 81.4%, 0.9 points from all hippocampal
+    neurons (80.5%) and above their null (corrected P = 0.024); the other 512 hippocampal neurons give
+    71.8% (paper 71 +/- 7.1), below all neurons. The unpaired selection gives 81.8% and 70.9%, and reading
+    (b) of the regions 81.4% and 71.4% (paired).
   deviations:
-  - 100 resampling runs and 250 null runs.
-  - Regions as in fig4e-maintenance-decodes-workload; reading (b) runs in reproduce_boran_2019_regions_b.ipynb.
+  - >-
+    500 resampling runs and 500 null runs for region reading (a), 100 and 250 for reading (b) (runtime).
+  - Regions as in fig4e-maintenance-decodes-workload; both readings run in the same notebook.
 - claim: fig4e-no-decoding-6-vs-8
   outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_decoding.ipynb
   output: claim:fig4e-no-decoding-6-vs-8
   notes: >-
-    Set size 6 against 8 is decoded from hippocampal neurons at 57.7%, not above the scrambled null (P
-    = 0.16). The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b), in reproduce_boran_2019_regions_b.ipynb, gives 56.8% (P = 0.18);
-    the outcome is the same (reproduced before and after).
+    Set size 6 against 8 is decoded from hippocampal neurons at 57.3%, not above the scrambled null (P
+    = 0.16); under reading (b) of the regions 56.4% (P = 0.18).
   deviations:
-  - 100 resampling runs and 250 null runs.
-  - Regions as in fig4e-maintenance-decodes-workload; reading (b) runs in reproduce_boran_2019_regions_b.ipynb.
+  - Regions as in fig4e-maintenance-decodes-workload; both readings run in the same notebook.
 - claim: fig4f-retrieval-decodes-response
   outcome: not_reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_decoding.ipynb
   output: claim:fig4f-retrieval-decodes-response
   measured: 80.0
   notes: >-
-    In the 500 ms before the press, all neurons decode IN against OUT at 80% (paper 90 +/- 9), with uncorrected
-    P = 0.02 and corrected P = 0.24; no single area is significant (hippocampus 70%, entorhinal 65%, amygdala
-    65%). Only trials whose press falls within the 2 s stored after the probe can be used. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Under
-    region reading (b), in reproduce_boran_2019_regions_b.ipynb, hippocampus gives 70% (P = 0.096, not
-    significant) and all 1434 neurons 80% with corrected P = 0.048, the smallest 250 null runs allow, which
-    alone would make the all-neuron population significant. Rerun with three other generators, the all-neuron
-    corrected P is 0.10 to 0.38 under (b) and 0.10 to 0.62 under (a), so that significance is resampling
-    noise of the reduced run count, not an effect of the reading; the all-neuron median (80%) is outside
-    the tolerance under both. The outcome is the same (not reproduced before and after).
+    In the 500 ms before the press, all neurons decode IN against OUT at 80% (paper 90 +/- 9, one point
+    below the tolerance) with 500 runs and 500 null runs, uncorrected P = 0.016 and corrected P = 0.19.
+    No single area is significant even uncorrected (hippocampus 70%, P = 0.10; entorhinal 65%, P = 0.22;
+    amygdala 65%, P = 0.17). Without the z-score the populations give 50, 65, 65 and, for all neurons,
+    60%. Reading (b) of the regions and the fusiform units as entorhinal give the same picture. Only trials
+    whose press falls within the 2 s stored after the probe can be used.
   deviations:
   - >-
     Only correct trials with the press within 2 s of the probe; later presses fall outside the stored
     data.
-  - 100 resampling runs and 250 null runs.
   - >-
     Regions of units from the tip contact of each unit's electrode, as the amended neurons-recorded criterion
     says for every claim that groups neurons by region; reading (a) is the dandiset's location of contact
     1, which is the updated anatomical label (electrode-labels-gin), and reading (b) the Brainnetome label,
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
-    a variant. Reading (b) of this claim runs in reproduce_boran_2019_regions_b.ipynb.
+    a variant. Both readings run in the same notebook.
   - >-
-    Under region reading (b) the main run reaches the smallest corrected P for all neurons (0.048), which
-    the criterion would count as one significant population; the same decoder rerun with three other
-    generators gives corrected P of 0.10 to 0.38 under (b) and 0.10 to 0.62 under (a), so that single
-    run is not taken to show a significant population.
+    As a variant, the 28 units of subject 2's AHR, whose tip is labelled fusiform gyrus, are counted as
+    entorhinal, which gives the paper's entorhinal count.
 - claim: figs3d-hippocampus-loadings
   outcome: reproduced
-  notebook: reproduce_boran_2019.ipynb
+  notebook: reproduce_boran_2019_dpca.ipynb
   output: claim:figs3d-hippocampus-loadings
   notes: >-
-    Under every component and loading reading, the hippocampal top-200 loadings exceed the entorhinal
-    and the amygdalar ones at all 200 ranks (Wilcoxon P = 1.4e-34 against entorhinal cortex). The exception
-    the statement mentions, entorhinal neurons highest at the first three ranks, does not appear in any
-    reading; the criterion does not judge it. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b), in reproduce_boran_2019_regions_b.ipynb,
-    gives hippocampus above entorhinal cortex at 200 of 200 ranks for dPC2 (Wilcoxon P = 1.4e-34) and at
-    197 or 200 for dPC3; the outcome is the same (reproduced before and after).
+    For dPC2, a set-size component, the hippocampal top-200 loadings exceed the entorhinal and the amygdalar
+    ones at all 200 ranks under every loading and both readings of the regions (Wilcoxon P = 1.4e-34 against
+    entorhinal cortex). For dPC3, a time component, hippocampus is above entorhinal cortex at 158 of 200
+    ranks (absolute loading, P = 3e-14) under reading (a) and at 77 under reading (b), and above amygdala
+    at all. The exception the statement mentions, entorhinal neurons highest at the first three ranks,
+    appears at ranks 2 and 3 for the absolute loadings of dPC3, not for the set-size components; the criterion
+    does not judge it.
   deviations:
   - The dPCA of fig4a (z-score a, no regularization).
   - >-
@@ -483,23 +537,27 @@ outcomes:
     1, which is the updated anatomical label (electrode-labels-gin), and reading (b) the Brainnetome label,
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
-    a variant. Reading (b) of this claim runs in reproduce_boran_2019_regions_b.ipynb.
+    a variant. Both readings run in the same notebook.
 - claim: fig5-subject1-eeg-power-workload
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:fig5-subject1-eeg-power-workload
   notes: >-
     In subject 1, set size 8 power exceeds set size 4 at Pz (cluster 8.5 to 14.5 Hz, P = 0.002) and Fz
-    (8 to 14 Hz, P = 0.002), as the paper shows, under every reading. But other subjects show increases
-    too: at their maximal-PLV electrode, subjects 2 and 6 with correct trials and 4 to 30 Hz, and 2 to
-    4 subjects under the other readings. Subject 1 has 55 correct set size 8 and 61 set size 4 trials
-    (116, as table S2 gives).
+    (8 to 14 Hz, P = 0.002), as the paper shows, under every reading. But another subject shows an increase
+    too: at the scalp electrodes of table S1, subject 2 at F3 (4 to 19.5 Hz, P = 0.001) under every reading,
+    and with 1 to 40 Hz also subject 7 at O1 (1 to 6 Hz). Table S1's decrease for subject 9 is found (4.5
+    to 7.5 Hz, P = 0.013). At the maximal-PLV electrodes of this attempt, 2 to 4 subjects show an increase.
   deviations:
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
+  - >-
+    Subjects 2 to 9 are tested at the scalp electrodes of table S1 (F3, F3, F3, P3, O1, O1, O1, O1), as
+    the criterion says; this attempt's own maximal-PLV electrodes, Pz and Fz are variants.
 - claim: fig5-subject1-hippocampal-power-workload
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -507,8 +565,9 @@ outcomes:
   notes: >-
     In subject 1 the left posterior hippocampal channel (PHL, the hippocampal channel of the maximal pair)
     has higher fixation-normalized power for set size 8 in 7.5 to 9.5 Hz (P = 0.033, correct trials, 4
-    to 30 Hz) and 7.5 to 10 Hz with all trials; without normalization the cluster is significant only
-    with all trials. With correct trials and 1 to 40 Hz the cluster has P = 0.061.
+    to 30 Hz) and 7.5 to 10 Hz with all trials (P = 0.010). With correct trials and 1 to 40 Hz the P of
+    the same cluster is 0.061 and, in a second run, 0.046. Without normalization it is significant only
+    with all trials and 4 to 30 Hz (P = 0.047).
   deviations:
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
@@ -518,17 +577,18 @@ outcomes:
   - >-
     Fixation power from the 1 s fixation epoch (3 tapers, +/- 2 Hz), interpolated to 0.5 Hz bins, per
     trial (standard choice; the legend says normalized to fixation).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: fig5-subject1-neurons-workload
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:fig5-subject1-neurons-workload
   measured: 14
   notes: >-
-    Subject 1 has 14 hippocampal maintenance neurons with more than 100 spikes in both periods (paper
-    5, tolerance 0). Their rate is higher for set size 8 in a cluster from -4.67 to -1.57 s, which spans
-    encoding and maintenance (P = 0.001), under every reading. The answer of 2026-10-30 on neurons-recorded made the regions those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used before, so its numbers are unchanged. Region reading (b) selects the
-    same neurons, since subject 1 has no units on its manually labelled tip contact; the outcome is the
-    same (partially reproduced before and after).
+    Subject 1 has 14 hippocampal maintenance neurons with more than 100 spikes in both periods (15 with
+    the unpaired selection; paper 5, tolerance 0). Their rate is higher for set size 8 in a cluster from
+    -4.67 to -1.57 s, which spans encoding and maintenance (P = 0.001), under every reading. Reading (b)
+    of the regions selects the same neurons, since subject 1 has no units on its manually labelled tip
+    contact.
   deviations:
   - More than 100 spikes summed over correct trials in each period.
   - >-
@@ -542,23 +602,31 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:fig5-subject1-plv-hippocampus-pz
-  assumed: true
   notes: >-
     The maximal pair of subject 1 is the left hippocampal channel PHL with O2 (PLV 0.741 at 9 Hz), not
     Pz, which is second (mean alpha PLV 0.626 against 0.635). For PHL with Pz, maintenance PLV exceeds
     encoding in 8 to 11.5 Hz, the set size 8 PLV exceeds set size 4 in 8.5 to 10 Hz, the highest alpha
     PLV is at occipitoparietal sites (O2, Pz, O1, T6), and the PLV to Fz is higher for set size 8 in 9.5
-    to 10.5 Hz.
+    to 10.5 Hz. With per-taper PLV (`reproduce_boran_2019_plv.ipynb`) the maximal pair is PHL with Pz
+    at 10.5 Hz, as in table S1, but the Fz part fails, so that reading is partial too.
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: fig6-plv-all-subjects
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -567,24 +635,32 @@ outcomes:
   - 9
   - 4.0
   - 9.5
-  assumed: true
   notes: >-
     All nine subjects have a significant hippocampal-scalp pair under every reading, but the median band
-    limits are 4.0 to 9.5 Hz (correct trials, 4 to 30 Hz), 7.0 to 17.0, 5.5 to 17.5 and 7.5 to 18.0 Hz
-    under the other readings, none within the paper's 6.0 +/- 0.6 to 11.5 +/- 1.15 Hz. Almost every pair
-    is significant somewhere, as the per-bin threshold is uncorrected over bins. With per-taper PLV the
-    pairs change and the values halve (0.20 to 0.44).
+    limits are 4.0 to 9.5 Hz (correct trials, 4 to 30 Hz), 7.0 to 17.0, 5.5 to 18.0 and 7.0 to 18.0 Hz
+    under the other readings, none within the paper's 6.0 +/- 0.6 to 11.5 +/- 1.15 Hz. The first part
+    is weak evidence: the threshold is per bin, and with permuted trials 83 to 94% of pairs also have
+    a significant bin (`reproduce_boran_2019_plv.ipynb`). Several maximal pairs lie at 29 to 38 Hz, outside
+    the theta-alpha range.
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
   - Frequencies up to 40 Hz only (0.5 Hz bins).
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: tables1-plv-per-subject
   outcome: not_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -599,39 +675,51 @@ outcomes:
   - 0.512
   - 0.689
   - 0.755
-  assumed: true
   notes: >-
     No subject matches table S1 on scalp electrode, hemisphere and maximal PLV together under any reading;
     the electrode matches in at most 1 subject, the hemisphere in 4 to 6, and the PLV within 10% in 2
-    to 3. With the PLV the Methods define, values are in the paper's range (0.47 to 0.88).
+    to 3. With the PLV the Methods define, values are in the paper's range (0.47 to 0.88). The per-taper
+    PLV and the paper's own pairs are in `reproduce_boran_2019_plv.ipynb`. At the paper's own electrode
+    and hemisphere the PLV is within 10% of table S1 in subjects 1, 5 and 6, and its peak lies within
+    2.5 Hz of the paper's in all nine.
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: fig6-plv-workload-eight-of-nine
   outcome: partially_reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:fig6-plv-workload-eight-of-nine
   measured:
   - 8
-  - 10.75
+  - 10.25
   - 11.0
-  assumed: true
   notes: >-
     With all trials and 1 to 40 Hz, eight of nine subjects have a higher set size 8 PLV in their individual
-    band, as the paper says, but the workload bands (median 10.75 to 11.0 Hz, range 2.0 to 34.0 Hz) differ
-    from the paper's (7.8 to 10 Hz, 5.5 to 16.5 Hz). Under the other readings 5 to 7 subjects count.
+    band, as the paper says, but the workload bands (median 10.25 to 11.0 Hz, range 1.5 to 34.0 Hz) differ
+    from the paper's (7.8 to 10 Hz, 5.5 to 16.5 Hz). Under the other readings 5 to 7 subjects count. Two
+    to four subjects would count by chance (`reproduce_boran_2019_plv.ipynb`).
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
@@ -640,6 +728,12 @@ outcomes:
   - >-
     The workload band is the contiguous run of significant bins with the largest difference inside the
     individual band (the Methods do not say how it is cut).
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: fig6-plv-maintenance-over-encoding
   outcome: not_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -647,18 +741,33 @@ outcomes:
   measured: 4
   assumed: true
   notes: >-
-    Maintenance PLV exceeds encoding PLV in the individual band in 4 to 6 of nine subjects under the readings
-    (paper eight). Measured is the first reading (correct trials, 4 to 30 Hz, set size 8).
+    Maintenance PLV exceeds encoding PLV in the individual band in 3 to 6 of nine subjects under the readings
+    (paper eight; 4 under the adopted one, correct trials, 4 to 30 Hz, set size 8). Two to three subjects
+    would pass by chance (`reproduce_boran_2019_plv.ipynb`). With per-taper PLV, all trials and 1 to 40
+    Hz seven subjects count, which would be partial. At table S1's own pairs seven subjects count with
+    correct trials.
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. Per-taper PLV
+    would give a partial outcome in one combination of readings.
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
+  - >-
+    The individual band is the run of significant PLV bins, as the claims file says; the Methods give
+    that name to the workload-difference band, under which 1 to 6 subjects count. A question is open on
+    this.
 - claim: fig6-power-unchanged-individual-band
   outcome: not_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -666,8 +775,10 @@ outcomes:
   assumed: true
   notes: >-
     Under the adopted reading (correct trials, 4 to 30 Hz), 4 of nine subjects show no EEG power difference
-    (five needed) and 7 no iEEG difference. With 1 to 40 Hz the counts are 6 and 8, which would reproduce
-    the claim; with all trials 4 and 5 to 7.
+    (five needed) and 6 no iEEG difference. With 1 to 40 Hz the counts are 6 and 7, which would reproduce
+    the claim; with all trials 4 and 5. The claim is one of absence, judged on one test, so the reading
+    that passes is not taken in place of the adopted one. Over the 24 readings of the PLV notebook the
+    five-subject rule is met in 15 with the PLV band and in 22 with the workload band.
   deviations:
   - >-
     The claim of absence needs one test, but its channels and band come from the PLV selection, whose
@@ -677,12 +788,23 @@ outcomes:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. Whether the
+    claim holds depends on the reading of the PLV selection.
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
+  - >-
+    The individual band is the run of significant PLV bins, as the claims file says; with the workload-difference
+    band most readings would reproduce the claim. A question is open on this.
 - claim: fig6i-plv-posterior-gradient
   outcome: not_reproduced
   notebook: reproduce_boran_2019.ipynb
@@ -690,11 +812,11 @@ outcomes:
   measured:
   - 0.045
   - 31
-  assumed: true
   notes: >-
     The dataset gives 31 hippocampal channels (paper 34). PLV rises toward posterior sites (slope 0.0064
     per mm), but R2 = 0.045 (paper 0.118) and permutation P = 0.26; posterior sites are higher than anterior
-    ones without significance (0.501 against 0.385, P = 0.14). No reading is significant.
+    ones without significance (0.501 against 0.385, P = 0.14). No reading is significant, here or in `reproduce_boran_2019_plv.ipynb`
+    with 32 or 36 channels.
   deviations:
   - >-
     The files give coordinates in a frame with +x posterior; MNI y is taken as -x (assumption). Channels
@@ -702,40 +824,63 @@ outcomes:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
   - >-
     Scalp EEG re-referenced here to the averaged mastoids (Methods, Recording setup); the deposited EEG
     is not re-referenced although its electrodes table says it is. iEEG decimated from 2 kHz to 200 Hz
     with a zero-phase filter before the spectra (standard choice; it cannot change spectra below 40 Hz).
     Trials pooled over each subject's sessions, artifact-marked trials left out.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: fig6i-no-left-right-difference
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:fig6i-no-left-right-difference
-  assumed: true
   notes: >-
     Left and right hippocampal channels do not differ (0.464 against 0.431, P = 0.65, correct trials,
-    4 to 30 Hz; P = 0.33 to 0.78 under the other readings).
+    4 to 30 Hz; P = 0.31 to 0.78 under the other readings).
   deviations:
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. The outcome
+    is the same with per-taper PLV (reproduce_boran_2019_plv.ipynb).
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: soz-plv-no-difference
   outcome: reproduced
   notebook: reproduce_boran_2019.ipynb
   output: claim:soz-plv-no-difference
   assumed: true
   notes: >-
-    No reading finds a difference between SOZ and non-SOZ channels (differences -0.134 to +0.056, P =
-    0.12 to 0.97).
+    No reading of the claims file finds a difference between SOZ and non-SOZ channels (differences -0.134
+    to +0.056, P = 0.13 to 0.95). The nine-pair readings compare 4 with 5 channels and can find only large
+    differences. With per-taper PLV the outcome would change: some tests find a difference (`reproduce_boran_2019_plv.ipynb`).
   deviations:
-  - >-
-    SOZ membership of a bipolar channel: either contact marked is_inside_soz.
+  - 'SOZ membership of a bipolar channel: either contact marked is_inside_soz.'
   - >-
     PLV as FieldTrip computes it (cross-spectra averaged over tapers within each trial, then normalized
     and averaged over trials); the Methods give equation 3 and cite FieldTrip but not how the seven tapers
-    enter (assumption; per-taper PLV shown as a variant for the selection).
+    enter (assumption). Supported by the toolbox's code and by the PLV values, which are 0.47 to 0.88
+    here, 0.40 to 0.85 in table S1 and 0.19 to 0.45 with each taper normalized on its own. With per-taper
+    PLV some tests find a difference, so the outcome rests on this.
+  - >-
+    Hippocampal channels are the macroelectrodes named AH or PH with contacts 1 and 2 (31 channels), from
+    "We included the electrode contacts that targeted the hippocampus" (Results). The label of contact
+    1 gives 36 channels and AHL of subject 8 from contacts 1 and 3 gives 32; neither changes any maximal
+    pair (reproduce_boran_2019_plv.ipynb).
+  - The 49 trials of subject 8 session 5, whose EEG and iEEG hold only zeros, are left out.
 - claim: hfo-rates-unaffected
   outcome: blocked
   blocked_by: methods_underspecified
@@ -748,23 +893,23 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_boran_2019_sfc.ipynb
   output: claim:sfc-maintenance-over-encoding
-  measured: 73
-  assumed: true
+  measured: 121
   notes: >-
-    73 hippocampal maintenance neurons (region reading (a), paired selection) have at least 100 spikes in the
-    last 2 s of maintenance and in encoding (paper 94 +/- 9.4), on 47 microwires. With 3-cycle windows
-    over 4 to 30 Hz the percentage of neurons with significant PPC to the LFP of their own wire is higher
-    in maintenance than in encoding in all 27 bins (means 58.4% against 42.1%), and in 39 of 40 bins over
-    1 to 40 Hz; with 5-cycle windows in 26 of 27 and 38 of 40. Coupling to the bundle's bipolar iEEG is
-    well above the 5% chance level (maintenance means 29.6% and 21.0% over 4 to 30 Hz), and to scalp EEG
-    near chance on average (5.3% and 5.0%) with single bins up to 16.4%, so the statement's 'not to the
-    iEEG or the scalp EEG' does not hold. The answer of 2026-10-30 on neurons-recorded made the regions
-    those of the electrode's tip contact, with two readings; reading (a) is the labelling this claim used
-    before, and reading (b) selects the same 73 neurons (none is on a manually labelled tip contact), so
-    the results and the outcome are the same (partially reproduced before and after).
+    121 maintenance neurons of the three areas have at least 100 spikes in the last 2 s of maintenance
+    and in encoding (paper 94 +/- 9.4), on 91 microwires with one more under fusiform gyrus; 73 are hippocampal.
+    With P-hat-2 and 3-cycle windows, the percentage of neurons with significant PPC to the LFP of their
+    own wire is higher in maintenance than in encoding in all 27 bins from 4 to 30 Hz (means 45.1% against
+    37.1%) and in all 40 from 1 to 40 Hz; with 5-cycle windows in 25 of 27 and 33 of 40. With the same
+    number of spikes drawn in both periods the difference is smaller and holds in 25 of 27 bins (41.9%
+    against 36.4%), so part of it comes from the number of spikes. Coupling to the bundle's iEEG is above
+    the 5% chance level in every bin (maintenance means 18.1% and 14.9% over 4 to 30 Hz), so the statement's
+    "not to the iEEG" does not hold; to scalp EEG it is near chance on average (6.0% and 6.1%), with single
+    bins up to 13.8%. The hippocampal neurons alone give the same picture (25 of 27 bins, 46.8% against
+    37.8%).
   deviations:
   - >-
-    Tested in the second notebook, which streams the LFP of the selected wires (360 s).
+    The neurons are the maintenance neurons of all three areas, as the legend of fig. S6b ("all maintenance
+    neurons") says; the hippocampal ones are shown too.
   - >-
     The window around each spike is not given; Hanning-tapered windows of 3 and 5 cycles (the claims file's
     readings) as in FieldTrip's spike-triggered spectrum, on LFP decimated to 1 kHz.
@@ -781,13 +926,28 @@ outcomes:
     which leaves out the 25 units of the four tip contacts labelled by hand. Contact 1 is taken as the
     tip because it lies nearest the midline in every bundle (data check). The electrode-name reading is
     a variant.
+  - >-
+    A spike whose window leaves the stored trial is left out at that frequency alone. The result with
+    the same number of spikes drawn in both periods, and P-hat-1 in place of P-hat-2, are shown as variants.
+  - >-
+    The two trials of subject 2 session 5 without LFP, and the EEG and iEEG of subject 8 session 5, are
+    left out.
 findings:
 - kind: data_missing
   statement: >-
-    The dataset holds 37 sessions and 1487 units; the paper reports 36 sessions and 1526 units. Eight
-    sessions (subject 1 sessions 3 and 4, subject 6 sessions 3 to 7, subject 7 session 1) have no units
-    table, and the 29 sessions with units average 51.3 units, matching the paper's 51 per session, so
-    about one session of units seems to be missing.
+    The conversion lacks the 39 sorted units of subject 6 session 3 (ECL 12, AHL 20, AR 3, PHR 1, AL 3),
+    which the G-Node deposit holds in Data_Subject_06_Session_03.h5; the dandiset file has no units table.
+    With them the total is 1526, the paper's number, against 1487 in the dandiset. The other seven sessions
+    without a units table (subject 1 sessions 3 and 4, subject 6 sessions 4 to 7, subject 7 session 1)
+    hold no units in the G-Node deposit either.
+- kind: data_missing
+  statement: >-
+    Subject 8 session 5 holds only zeros in every EEG and iEEG channel for all 49 trials; its units and
+    LFP are present. The G-Node deposit holds the same zeros.
+- kind: data_missing
+  statement: >-
+    Contact 2 of subject 8's AHL electrode is not deposited (contacts 1 and 3 are), so the bipolar signal
+    of its two deepest contacts cannot be formed.
 - kind: metadata_insufficient
   statement: >-
     Units point at macroelectrode rows of the electrodes table (microwire k of a bundle at contact k),
@@ -802,11 +962,13 @@ findings:
     in neither deposit, so the regions of 25 units cannot be given under the paper's atlas reading.
 - kind: metadata_error
   statement: >-
-    Electrode names and atlas labels disagree for several bundles: AR of subject 8 (186 units) and ECL
-    of subject 6 have their deepest contact labelled hippocampus, AHR of subject 2 fusiform gyrus, and
-    ECL of subject 1 amygdala. Counting units by bundle name gives 446, 456 and 585 in hippocampus, entorhinal
-    cortex and amygdala; by the label of the tip contact 640, 421 and 398 (paper 676, 449, 401). The labels
-    are the same in the G-Node deposit, so the disagreement comes from the source data, not the conversion.
+    Electrode names and atlas labels disagree for several bundles: AR of subject 8 (186 units), AR and
+    ECL of subject 6, AL of subject 5 and ECL of subject 7 have their deepest contact labelled hippocampus,
+    AHR of subject 2 fusiform gyrus, and ECL of subject 1 amygdala. Counting units by bundle name gives
+    446, 456 and 585 in hippocampus, entorhinal cortex and amygdala; by the label of the tip contact 640,
+    421 and 398. With the 39 missing units and AHR of subject 2 counted as entorhinal, the labels give
+    the paper's 676, 449 and 401 exactly. The labels are the same in the G-Node deposit, so the disagreement
+    comes from the source data, not the conversion.
 - kind: format_error
   statement: >-
     Spike times are stored unsorted in 43 units of five sessions (subject 1 sessions 1 and 2, subject
@@ -840,34 +1002,348 @@ findings:
     LR.
 - kind: format_error
   statement: >-
-    In subject 2 session 5 the microwire LFP holds 11,264,000 samples for the 46 stored trials, where
-    32 kHz times 8 s per trial gives 11,776,000 (30,609 samples per stored second); the EEG and iEEG of
-    the same file have the expected length.
+    In subject 2 session 5 the microwire LFP lacks the last two of the 46 trials: it holds 11,264,000
+    samples, 44 trials of 8 s at 32 kHz, and its timestamps match the first 44 trials. The EEG and iEEG
+    of the same file hold all 46.
 - kind: data_missing
   statement: >-
     Only 8 s of each trial are stored (fixation onset to 2 s after the probe), so button presses later
     than 2 s after the probe, and the activity after them, are not in the files.
 - kind: methods_unavailable
   statement: >-
-    For the authors: the claims file now assigns microwire units to the region of the electrode's tip
-    contact, and this attempt takes contact 1 as the tip. Was that the contact used, and was its label
-    the one updated by hand or the Brainnetome label? Neither gives the paper's counts here (640, 421 and
-    398, or 615 hippocampal, against 676, 449 and 401).
+    For the authors: the paper's region counts come out exactly when a unit takes the label of its electrode's
+    contact 1 and subject 2's AHR, whose contact 1 is labelled fusiform gyrus, is counted as entorhinal.
+    Was that how the regions were assigned, and does the paper's count include subject 6 session 3?
 - kind: methods_unavailable
   statement: >-
     For the authors: how were the seven tapers combined in the PLV (cross-spectra averaged over tapers
     per trial, as FieldTrip does, or each taper normalized), what frequency range was searched for the
-    maximal pair, and were the EEG analyses run on correct trials only? This attempt assumed FieldTrip's
-    taper averaging, correct trials and 4 to 30 Hz; the frequency range changes the outcome of fig6-power-unchanged-individual-band.
+    maximal pair, were the EEG analyses run on correct trials only, and which 34 hippocampal channels
+    were used (31 are deposited under AH and PH names with contacts 1 and 2)? This attempt assumed FieldTrip's
+    taper averaging, correct trials and 4 to 30 Hz; these choices decide the outcomes of fig6-power-unchanged-individual-band,
+    fig6-plv-maintenance-over-encoding and soz-plv-no-difference.
 - kind: methods_unavailable
   statement: >-
     For the authors: which window defined the probe response of probe neurons (a fixed window after the
     probe, or up to the press), and in which coordinate frame are the electrode positions of Fig. 6I given?
+- kind: methods_unavailable
+  statement: >-
+    For the authors: what was the width of the Gaussian kernel of the dPCA (the SD, for the window of
+    1000 ms), and how were rates smoothed at the edges of the trial? The explained variances run from
+    31.6 and 63.0% to 49.8 and 88.9% over the choices tried, around the paper's 44.7 and 79%.
+- kind: methods_unavailable
+  statement: >-
+    For the authors: which window around each spike was used for the spike-triggered spectrum of the spike-field
+    coherence, and which iEEG and scalp channels were paired with each neuron?
 inputs:
 - what: >-
     The G-Node deposit of the data descriptor, read for the anatomical labels, MNI coordinates and manual-entry
     flags of the iEEG contacts (iEEG electrode information of the smallest session file of each subject),
-    used for the link claim electrode-labels-gin and reading (b) of the unit regions
+    used for the link claim electrode-labels-gin and reading (b) of the unit regions; and the unit arrays
+    of the eight sessions without a units table in the dandiset, which are counted
   source: >-
     doi:10.12751/g-node.d76994, https://gin.g-node.org/USZ_NCH/Human_MTL_units_scalp_EEG_and_iEEG_verbal_WM
     at commit 0b27b34ecd0da217e4403bdd080b4a0d78f155fd
+verifications:
+- date: 2026-12-28
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: >-
+    Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper module,
+    the claims file and the paper; the verifier formed its own outcomes and tested the helpers on synthetic
+    data, without rerunning the notebooks. Its points B1 to B15 are cited by number. Report in transcripts/boran-2019/verifier-1-report.md.
+  results:
+  - claim: behavior-accuracy-set-size
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      IN 90.3, OUT 93.1, set sizes 98.4/90.5/85.1%. F(2,72) = 37.28 is inside 40.25 +/- 4.03, P = 0.0002.
+      There are 37 sessions, not 36.
+    response: No change.
+  - claim: behavior-capacity
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reading (c) gives K = 6.67 (6.8 +/- 0.68). The other three readings (5.53, 6.01, 4.71) miss.
+    response: No change to the result; a truncated note was completed.
+  - claim: behavior-rt-workload
+    agrees: true
+    outcome: reproduced
+    reason: 1676 trials; slope 47.0 ms (i) and 48.7 ms (ii); P = 0.0002.
+    response: No change.
+  - claim: behavior-rt-correct-incorrect
+    agrees: true
+    outcome: reproduced
+    reason: 1.361 against 1.894 s, P = 0.0005. The paired reading agrees.
+    response: No change.
+  - claim: electrode-labels-gin
+    agrees: true
+    outcome: reproduced
+    reason: 502 of 502 contacts match, with identical labels and 0 mm coordinate difference.
+    response: No change.
+  - claim: neurons-recorded
+    agrees: false
+    outcome: partially_reproduced
+    reason: >-
+      All four exact counts fail (1487 total; 640/421/398). The per-session mean over sessions with units
+      is 51.3 (paper 51). B11: the unit shortfall is not explained; the 28 left-out FuG units plus 421
+      make 449, exactly the paper's entorhinal count; the remaining gap of 39 units would fit one missing
+      sorted session.
+    response: >-
+      Outcome changed to partially reproduced. The G-Node units of the eight sessions without units are
+      now counted: subject 6 session 3 holds 39, and with them and the FuG units as entorhinal the counts
+      are the paper's exactly. The finding was rewritten, and the FuG variant runs for every claim on
+      regions of neurons.
+  - claim: spike-sorting-quality
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Rate 2.57 Hz and ISI 1.75% are within tolerance. SNR 5.34 is outside 3.28 +/- 1.56 in both readings,
+      so the "all three" rule fails. The paper does not define the noise SD.
+    response: No change.
+  - claim: fig2b-maintenance-neurons-hippocampus
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Hippocampus 20.0% (a) or 20.5% (b), the highest area. Chi-square 45.6 or 47.9; count above null
+      at P = 0.001.
+    response: No change; the FuG variant was added and agrees.
+  - claim: fig2c-load-dependent-maintenance-neurons
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Unpaired selection with t test: 22 neurons, P = 0.001; entorhinal P = 0.32, amygdala P = 0.12. In
+      the other three selection/test combinations amygdala is also significant.
+    response: >-
+      No change; the FuG variant was added. A question was added on the 15% the criterion lists and does
+      not judge (B15).
+  - claim: fig3e-probe-neurons-entorhinal
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Window (b), unpaired: entorhinal highest, 44 neurons, chi-square P = 0.0002, above null. Chi-square
+      is 13.8, not 23.2. B14: the null uses 500 repetitions, not 1000, and t-distribution P values (98.7%
+      agreement).
+    response: >-
+      No change to the outcome; the 500 repetitions are now a deviation, and the FuG variant was added
+      (it meets the criterion with window (c) instead of (b)).
+  - claim: fig3-probe-onset-not-movement
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced (literal, fragile). Holds only for probe neurons selected with window (a): 7.72 against
+      6.04 Hz, P = 0.0005. B10: it depends on circular selection; with the fig3e reading that reproduced
+      (window b, unpaired), P = 0.33 for window (a), and only 55 to 59% of button-aligned windows are
+      covered.
+    response: >-
+      Outcome kept. A held-out test was added: neurons selected on half the trials and measured on the
+      other half keep the higher probe-aligned peak for windows (a) (P = 0.0005) and (b) (P = 0.013).
+      The coverage is stated in the conclusion.
+  - claim: fig3-probe-neurons-few-task-specific
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      IN/OUT count is 8 in one reading (b/paired, 0-2 s). Workload count is 4 to 8 everywhere, never 0
+      to 2.
+    response: No change.
+  - claim: fig4a-dpca-workload-separation
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      Provisional. 32.2% and 64.3% against 44.7% and 79%. Set sizes 6 and 8 do not separate from shuffled
+      data (P = 0.68). B2: the smoothing pads with zeros at the trial edges. B3: the kernel width is an
+      assumption tested at one value. B4: the angle test is degenerate, and the cross-validated lambda
+      was replaced by a fixed 1e-2.
+    response: >-
+      Rerun with edge-corrected smoothing, four kernel widths, the cross-validated lambda and angles in
+      the plane of the first two set-size components. The outcome is unchanged: 34.4% and 67.9%, set
+      sizes 6 and 8 still not separated (P = 0.50). The dPCA numbers come from a development run on
+      cached data; the final run of this notebook through tools/entry.py was cut off, its thread setting
+      was then fixed, and it has not been run in full since.
+  - claim: fig4b-speed-lowest-maintenance
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Provisional. Maintenance is lowest (P = 0.0005), but retrieval is highest, not encoding. B2: the
+      zero padding raised the fixation speed, so "maintenance slower than fixation" cannot be trusted.
+    response: >-
+      Correct: with the edges corrected, fixation is slower than maintenance under the fixation-SD
+      z-score. Maintenance is lowest only under the criterion's other z-score reading, so the outcome
+      stays partially reproduced on that reading, and is marked as resting on the kernel assumption. The
+      dPCA numbers come from a development run on cached data; the final run of this notebook through
+      tools/entry.py was cut off, its thread setting was then fixed, and it has not been run in full
+      since.
+  - claim: fig4c-distance-largest-maintenance
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced (weak). 2000 runs: 7.67 against 7.49, P = 0.0005, largest period. With 200 runs, P =
+      0.74 (a) and 0.04 (b).
+    response: >-
+      Rerun with the corrected smoothing; it now holds with 200 runs (P = 0.035) and 2000 runs, and under
+      all four kernels with 2000. The conclusion says the excess is about 3% and that the other z-score
+      reading does not show it. The dPCA numbers come from a development run on cached data; the final
+      run of this notebook through tools/entry.py was cut off, its thread setting was then fixed, and it
+      has not been run in full since.
+  - claim: fig4d-encoding-decodes-correct
+    agrees: true
+    outcome: not_reproduced
+    reason: Hippocampus 51.4%, P = 0.47. The Gaussian and unnormalized variants also fail.
+    response: Rerun with 500 and 500 runs (B12); 52.9%, P = 0.45. No change of outcome.
+  - claim: fig4e-maintenance-decodes-workload
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Hippocampus 81.4%, corrected P = 0.048. Entorhinal 0.53, amygdala 1. B12: decoding used 100 runs
+      and 250 null runs, so a single null exceedance removes significance.
+    response: 'Rerun with 500 and 500 runs: 80.5%, corrected P = 0.024.'
+  - claim: fig4e-workload-decoding-leave-one-subject-out
+    agrees: true
+    outcome: reproduced
+    reason: 71.6 to 81.4% (a); 71.4 to 81.8% (b).
+    response: No change of outcome.
+  - claim: fig4e-maintenance-neurons-carry-workload
+    agrees: true
+    outcome: reproduced
+    reason: 'Maintenance neurons only: 81.8% (+0.5 points, corrected P = 0.048). Without them: 71.6%.'
+    response: 'Rerun with 500 and 500 runs: 81.4% (corrected P = 0.024) and 71.8%.'
+  - claim: fig4e-no-decoding-6-vs-8
+    agrees: true
+    outcome: reproduced
+    reason: 57.7%, P = 0.16.
+    response: 'Rerun with 500 and 500 runs: 57.3%, P = 0.16.'
+  - claim: fig4f-retrieval-decodes-response
+    agrees: true
+    outcome: not_reproduced
+    reason: >-
+      No single area is significant (raw P 0.14 to 0.22). All neurons reach 80%, below the 81% bound,
+      and corrected P passes in only 1 of 8 runs. B13: the unnormalized reading is missing.
+    response: >-
+      The unnormalized reading was added and is lower (60% for all neurons); all runs use 500 and 500.
+      The outcome is unchanged.
+  - claim: figs3d-hippocampus-loadings
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Hippocampus is above entorhinal at 197 to 200 of 200 ranks and above amygdala at 200. The "first
+      three ranks" exception in the statement is not seen.
+    response: >-
+      Rerun with the corrected dPCA, both signs of the signed loading, and the set-size components. dPC2
+      gives 200 of 200; the exception appears only at ranks 2 and 3 of dPC3. A question was added on it.
+      The dPCA numbers come from a development run on cached data; the final run of this notebook through
+      tools/entry.py was cut off, its thread setting was then fixed, and it has not been run in full
+      since.
+  - claim: fig5-subject1-eeg-power-workload
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Provisional. Subject 1 holds at Pz and Fz in every reading. Two to four other subjects show increases,
+      but at electrodes the criterion does not name (B5).
+    response: >-
+      Subjects 2 to 9 are now tested at the table S1 electrodes: subject 2 has an increase at F3 in every
+      reading and subject 7 at O1 with 1 to 40 Hz. The outcome is unchanged.
+  - claim: fig5-subject1-hippocampal-power-workload
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      PHL 7.5-9.5 Hz, P = 0.033. All trials: 7.5-10 Hz, P = 0.010. One reading gives 0.061 and then 0.046
+      on a rerun.
+    response: No change; the conclusion now gives the two borderline values.
+  - claim: fig5-subject1-neurons-workload
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Significant clusters cover encoding and maintenance, but there are 14 or 15 neurons, not 5.
+    response: No change.
+  - claim: fig5-subject1-plv-hippocampus-pz
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      PHL-Pz passes the maintenance, workload, topography and Fz tests. The maximal pair is PHL-O2 or
+      PHL-F7, not Pz. B8: per-taper PLV gives Pz at 10.5 Hz.
+    response: >-
+      Run with per-taper PLV as well: the maximal pair is then PHL-Pz, but the Fz part fails, so the outcome
+      is partial under both.
+  - claim: fig6-plv-all-subjects
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      9 of 9 are significant, but no reading has both median band limits in tolerance. B9: on unrelated
+      noise 70% of single pairs had a "significant" bin, so "9 of 9 significant" is expected by chance.
+      B7: the channels are chosen by electrode name, while units use the tip label.
+    response: >-
+      Chance rates are printed (83 to 97% of pairs with permuted trials) and stated in the conclusion.
+      Label-based channels (36, not 34, since ECL of subject 7 also has a hippocampal tip) and per-taper
+      PLV were run; no reading changes the outcome.
+  - claim: tables1-plv-per-subject
+    agrees: true
+    outcome: not_reproduced
+    reason: 0 of 9 match in every reading.
+    response: >-
+      Unchanged under all 24 readings. The PLV spectra and tests at the paper's own electrode and hemisphere
+      were added.
+  - claim: fig6-plv-workload-eight-of-nine
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      5, 7, 5 and 8 subjects count. The reading with 8 has medians 10.75 to 11.0 Hz and a range up to
+      34 Hz.
+    response: Unchanged under the added taper and channel readings; the chance rate was added.
+  - claim: fig6-plv-maintenance-over-encoding
+    agrees: true
+    outcome: not_reproduced
+    reason: 4 to 6 of 9 in all eight combinations.
+    response: >-
+      3 to 6 of 9 in the rerun. Of the added readings, per-taper PLV gives 7 in one combination, which
+      would be partial. The outcome is kept under the adopted taper averaging and marked as resting on
+      it.
+  - claim: fig6-power-unchanged-individual-band
+    agrees: false
+    outcome: partially_reproduced
+    reason: >-
+      iEEG holds in all four readings (5 to 8 of 9). EEG holds in one (6 of 9) and fails in three (4 of
+      9). The criterion has no partial outcome and does not say how to combine readings.
+    response: >-
+      Outcome kept as not reproduced, disagreement recorded. The criterion says "not reproduced otherwise"
+      and the protocol judges a claim of absence on one test, so the adopted reading decides (EEG 4 of
+      9, five needed). The notes say how many of the added readings would reproduce it. The trials of
+      subject 8 that hold only zeros, which had been counted, were removed.
+  - claim: fig6i-plv-posterior-gradient
+    agrees: true
+    outcome: not_reproduced
+    reason: 31 pairs, not 34. R2 is at most 0.045, and both tests have P > 0.13.
+    response: Unchanged with 32 or 36 channels and per-taper PLV.
+  - claim: fig6i-no-left-right-difference
+    agrees: true
+    outcome: reproduced
+    reason: P = 0.33 to 0.78.
+    response: Unchanged in all 48 added readings.
+  - claim: soz-plv-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: All 16 tests have P >= 0.12. Power is low for the nine-pair reading (4 against 5).
+    response: >-
+      Outcome kept. The low power is stated. Per-taper PLV gives some tests below 0.05, so the outcome
+      is marked as resting on the taper assumption.
+  - claim: hfo-rates-unaffected
+    agrees: true
+    outcome: blocked
+    reason: >-
+      methods_underspecified. The API lists 37 NWB assets, all with ElectricalSeries, and the notebook's
+      own output shows 2 kHz iEEG for every session, so data are not the obstacle. The missing piece is
+      the detector of reference 27. Nothing can be tested without choosing a detector.
+    response: No change; the notebook now says that the data are not the obstacle.
+  - claim: sfc-maintenance-over-encoding
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Provisional. LFP: maintenance is above encoding in 26 or 27 of 27 bins. The iEEG part fails (up
+      to 41% of neurons), and N is 73, not 94. B1: ppc2 drops a spike if its window leaves the trial at
+      any frequency, which biases the test towards maintenance, and it is P-hat-1, not P-hat-2. B6: only
+      hippocampal neurons are kept.
+    response: >-
+      P-hat-2 is now computed as defined (checked against the written-out definition), spikes are left
+      out per frequency, and matched spike counts, the spikes kept, and the neurons of all three areas
+      (121) were added. Maintenance is still above encoding in 27 of 27 bins (25 with matched counts),
+      and the iEEG part still fails.

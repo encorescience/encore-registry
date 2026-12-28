@@ -32,17 +32,25 @@ Where the parameters come from:
   (checked in the notebook). The codes are not described in the files.
 - Spike times are sorted on loading; some units store them unsorted (counted in the notebook).
 - Hippocampal iEEG: one bipolar signal per hippocampal macroelectrode from its two deepest
-  contacts, contact 1 minus contact 2 (Methods, Recording setup, "Only one bipolar signal from a
+  deposited contacts, contact 1 minus contact 2 (3 for subject 8's AHL, whose contact 2 is not
+  deposited; Methods, Recording setup, "Only one bipolar signal from a
   pair involving the deepest contacts of each macroelectrode"). That contact 1 is the deepest
   is an assumption from the coordinates (contact 1 is nearest the midline, checked in the
-  notebook).
+  notebook). Which macroelectrodes are hippocampal has readings, by electrode name and by the
+  label of contact 1 (`CHANNEL_SETS`).
 - Multitaper spectra: +/- 2 Hz smoothing with seven tapers on 2-s epochs (Methods, Frequency
   spectra). FieldTrip's mtmfft takes tapers = 2 * T * W - 1 = 7 for T = 2 s and W = 2 Hz, so
   DPSS with NW = 4 and K = 7; the frequency resolution is 0.5 Hz.
 - PLV: Methods equation 3. How the tapers enter is not stated. `plv` follows FieldTrip (cited
   by the Methods for the spectra and the PLV): the cross-spectrum of each trial is averaged
   over tapers, then normalized and averaged over trials (assumption, the toolbox's standard
-  path). `plv_tapers`, normalizing each taper on its own, is shown as a variant.
+  path). `plv_tapers`, normalizing each taper on its own, is a variant, run for every PLV claim.
+- Spike-field coherence: P-hat-2 of Vinck et al. (2012), FieldTrip's ppc2 (`ppc`), P-hat-1 as a
+  variant. A spike whose window leaves the stored trial is left out at that frequency alone.
+- dPCA: rates smoothed with a kernel renormalized at the edges of the stored trial
+  (`smooth_rates`), the kernel's width read four ways (`DPCA_KERNELS`), and the toolbox's
+  cross-validated regularization (`cv_lambda`).
+- Units of the G-Node files (`gin_units`) are counted for the sessions the dandiset holds none for.
 """
 
 from __future__ import annotations
@@ -179,6 +187,26 @@ def gin_electrodes(workers=3):
     _gin_check()
     with ThreadPoolExecutor(workers) as ex:
         return pd.concat(ex.map(_gin_subject, sorted(GIN_SESSIONS)), ignore_index=True)
+
+
+def _gin_units(sk):
+    import io
+    s, k = sk
+    r = _gin_request("GET", GIN + f"Data_Subject_{s:02d}_Session_{k:02d}.h5", 1800)
+    with h5py.File(io.BytesIO(r.content), "r") as f:
+        names = {re.sub(r"_Trial_\d+$", "", n) for n in f[f"data/Data_Subject_{s:02d}_Session_{k:02d}/data_arrays"]
+                 if n.startswith("Spike_Times_Unit_")}
+    return [{"subject": f"{s:02d}", "session": f"{k:02d}", "unit": n, "bundle": re.search(r"_u([A-Z]+)_\d+$", n).group(1)}
+            for n in sorted(names)]
+
+
+def gin_units(sessions, workers=4):
+    """Sorted units the G-Node deposit holds for the given (subject, session) pairs, one row per
+    unit with its microwire bundle (arrays named Spike_Times_Unit_<unit>_u<bundle>_<wire>_Trial_<trial>)."""
+    _gin_check()
+    with ThreadPoolExecutor(workers) as ex:
+        rows = [r for rs in ex.map(_gin_units, sessions) for r in rs]
+    return pd.DataFrame(rows, columns=["subject", "session", "unit", "bundle"])
 
 
 def tip_regions(subject, bundle, location_of, manual_tips):
@@ -487,14 +515,19 @@ def _load_signals(args):
         ie = f["acquisition/ecephys.ieeg"]
         irows = ie["electrodes"][:]
         ilab = labels[irows]
-        bundles = sorted({re.sub(r"\d+$", "", l) for l in ilab if re.match(r"^(AH|PH)[LR]\d+$", l)})
-        chans, cols = [], []
-        for b in bundles:
-            c1 = np.where(ilab == b + "1")[0]
-            c2 = np.where(ilab == b + "2")[0]
-            if len(c1) and len(c2):
-                chans.append(b)
-                cols += [int(c1[0]), int(c2[0])]
+        loc = dict(zip(labels, _str(el["location"][:])))
+        chans, seconds, by_name, by_label, cols = [], [], [], [], []
+        for b in sorted({re.sub(r"\d+$", "", l) for l in ilab}):
+            named = bool(re.match(r"^(AH|PH)[LR]$", b))
+            tip = loc.get(b + "1", "?").split(",")[0] == "Hipp"
+            others = sorted(int(l[len(b):]) for l in ilab if re.fullmatch(re.escape(b) + r"\d+", l) and l != b + "1")
+            if not (named or tip) or b + "1" not in ilab or not others:
+                continue
+            chans.append(b)
+            seconds.append(others[0])
+            by_name.append(named)
+            by_label.append(tip)
+            cols += [int(np.where(ilab == b + "1")[0][0]), int(np.where(ilab == f"{b}{others[0]}")[0][0])]
         raw = np.stack([ie["data"][:, c] for c in cols], 1) if cols else np.zeros((ie["data"].shape[0], 0))
         its = ie["timestamps"][:]
         tr = f["intervals/trials"]
@@ -506,10 +539,13 @@ def _load_signals(args):
     bip_ep = bip.reshape(n_tr, ni, -1).transpose(0, 2, 1)
     bip_ep = decimate(bip_ep, 10, axis=-1, zero_phase=True).astype(np.float32) if bip.shape[1] else np.zeros((n_tr, 0, ne), np.float32)
     lab_rows = {l: i for i, l in enumerate(labels)}
-    meta = {"eeg_labels": list(labels[erows]), "hipp_channels": chans,
-            "hipp_soz": [bool(soz[lab_rows[c + "1"]] or soz[lab_rows[c + "2"]]) for c in chans],
-            "hipp_xyz1": [xyz[lab_rows[c + "1"]] for c in chans],
-            "hipp_xyz12": [(xyz[lab_rows[c + "1"]] + xyz[lab_rows[c + "2"]]) / 2 for c in chans],
+    pairs = [(lab_rows[c + "1"], lab_rows[f"{c}{k}"]) for c, k in zip(chans, seconds)]
+    meta = {"eeg_labels": list(labels[erows]), "hipp_channels": chans, "hipp_second": seconds,
+            "hipp_by_name": by_name, "hipp_by_label": by_label,
+            "flat": (np.ptp(eeg_ep, axis=2) == 0).all(1) | (np.ptp(bip_ep, axis=2) == 0).all(1),
+            "hipp_soz": [bool(soz[i] or soz[j]) for i, j in pairs],
+            "hipp_xyz1": [xyz[i] for i, j in pairs],
+            "hipp_xyz12": [(xyz[i] + xyz[j]) / 2 for i, j in pairs],
             "eeg_start_err": float(np.max(np.abs(ets[::ne] - starts))),
             "ieeg_start_err": float(np.max(np.abs(its[::ni] - starts))),
             "eeg_dt": float(np.median(np.diff(ets[:ne]))), "ieeg_dt": float(np.median(np.diff(its[:ni])))}
@@ -518,13 +554,73 @@ def _load_signals(args):
 
 def load_signals(table, workers=16):
     """Scalp EEG (trials x channels x 1600 samples at 200 Hz) and hippocampal bipolar iEEG
-    (contact 1 minus contact 2 of each AH and PH macroelectrode, decimated to 200 Hz with a
-    zero-phase filter) of every session, from -6 to +2 s around probe onset. Read in parallel
-    processes (h5py serializes threads)."""
+    (contact 1 minus the next deposited contact, decimated to 200 Hz with a zero-phase filter)
+    of every session, from -6 to +2 s around probe onset. Channels are the macroelectrodes named
+    AH or PH (`hipp_by_name`) and those whose contact 1 is labelled hippocampus
+    (`hipp_by_label`); `channel_set` picks a reading. `flat` marks trials whose EEG or iEEG is
+    constant in every channel (nothing recorded). Read in parallel processes (h5py
+    serializes threads)."""
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
         out = list(ex.map(_load_signals, [(r.path, r.asset_id) for r in table.itertuples()]))
     return {p: {"eeg": e, "ieeg": i, **m} for p, e, i, m in out}
+
+
+# Which macroelectrodes are hippocampal. The Results say "We included the electrode contacts that
+# targeted the hippocampus" (Cortico-hippocampal low-frequency coupling, paragraph 1), which is the
+# implantation target, the electrode name; the Methods assign contacts to regions by their atlas
+# label (Depth electrode localization). Contact 2 of subject 8's AHL is not deposited, so its
+# deepest deposited pair is contacts 1 and 3.
+CHANNEL_SETS = {"name": "named AH or PH, contacts 1 and 2",
+                "name+": "named AH or PH, with subject 8 AHL from contacts 1 and 3",
+                "label": "contact 1 labelled hippocampus, with subject 8 AHL from contacts 1 and 3"}
+
+
+def channel_set(meta, reading):
+    """Indices of the hippocampal channels of one session or subject under a reading of CHANNEL_SETS."""
+    return [i for i, (n, l, k) in enumerate(zip(meta["hipp_by_name"], meta["hipp_by_label"], meta["hipp_second"]))
+            if (l if reading == "label" else n and (k == 2 or reading == "name+"))]
+
+
+# The PLV depends on a pair of channels only through one unit vector per trial and frequency
+# (taper-averaged cross-spectrum, normalized: `per_taper` False, as in `plv`) or through the mean over
+# tapers of one unit vector per taper (`per_taper` True, as in `plv_tapers`). The two functions
+# below work on those vectors, which makes the permutation tests of the Methods fast.
+
+def pair_vectors(Fi, Fe, per_taper=False):
+    """Vectors v (trials x freqs) of a pair from coefficients (tapers x trials x freqs), with
+    PLV = |mean of v over trials|."""
+    if per_taper:
+        return (Fi / np.abs(Fi) * np.conj(Fe / np.abs(Fe))).mean(0)
+    c = (Fi * np.conj(Fe)).mean(0)
+    return c / np.abs(c)
+
+
+def cross_vectors(Fi, Fe, per_taper=False):
+    """The same for every trial of channel i with every trial of channel j (trials x trials x
+    freqs): entry [n, perm[n]] gives the PLV with the trials of j permuted."""
+    if per_taper:
+        Fi, Fe = Fi / np.abs(Fi), Fe / np.abs(Fe)
+    c = np.einsum("knf,kmf->nmf", Fi, np.conj(Fe), optimize=True) / Fi.shape[0]
+    return c if per_taper else c / np.abs(c)
+
+
+def plv_surrogates(C, perms):
+    """PLVs (perms x freqs) with the trials of the second channel permuted, from `cross_vectors`."""
+    n = C.shape[0]
+    return np.abs(C[np.arange(n)[None], perms].mean(1))
+
+
+def plv_difference(va, vb, rng, n_perm=200, extra=0):
+    """PLV(a) - PLV(b) from `pair_vectors` and the 95th percentile of `n_perm` differences with the
+    epochs randomly assigned to the two conditions (Methods, Phase-locking value). With `extra`,
+    also that many further differences under random assignment (for the test's false-positive rate)."""
+    v = np.concatenate([va, vb])
+    na, n = len(va), len(va) + len(vb)
+    G = random_masks(na, n, n_perm + extra, rng).astype(float)
+    null = np.abs(G @ v) / na - np.abs((1 - G) @ v) / (n - na)
+    d = np.abs(va.mean(0)) - np.abs(vb.mean(0))
+    return d, np.percentile(null[:n_perm], 95, axis=0), null[n_perm:]
 
 
 # ---- pseudopopulation decoding (Methods, Neural decoding of firing rates) -----------------
@@ -595,6 +691,26 @@ def decode(feats, labels, n_splits, n_runs, rng, scramble=False, zscore=True, pe
 
 # ---- dPCA (Kobak et al. 2016; Methods, dPCA of firing rates) -----------------------------
 
+def smooth_rates(counts, bin_s, sd_s, half_s):
+    """Rates (Hz) of spike counts (trials x bins) smoothed with a Gaussian of SD `sd_s` cut at
+    +/- `half_s`. The kernel is renormalized over the bins inside the stored trial, so a constant
+    rate stays constant at the trial's edges (a plain convolution pads with zeros and halves it)."""
+    from scipy.ndimage import convolve1d
+    h = int(round(half_s / bin_s))
+    k = np.exp(-0.5 * (np.arange(-h, h + 1) * bin_s / sd_s) ** 2)
+    x = convolve1d(np.asarray(counts, float), k, axis=1, mode="constant")
+    w = convolve1d(np.ones((1, counts.shape[1])), k, axis=1, mode="constant")
+    return x / w / bin_s
+
+
+# "smoothed the rates in a window of 1000 ms with a Gaussian kernel" (Methods, dPCA of firing
+# rates) does not give the kernel's width. Readings, as (SD, half width) in s: the window as +/- 3 SD;
+# the window as MATLAB's smoothdata and gausswin take it (SD a fifth of the window; the toolboxes the
+# Methods name are MATLAB ones); a quarter; and 1000 ms as the full width at half maximum.
+DPCA_KERNELS = {"SD 167 ms": (1 / 6, 0.5), "SD 200 ms": (0.2, 0.5), "SD 250 ms": (0.25, 0.5),
+                "FWHM 1000 ms": (1 / 2.3548, 3 / 2.3548)}
+
+
 def _svd(M):
     """Thin SVD; falls back to LAPACK gesvd when gesdd does not converge (subsamples drawn with
     replacement repeat rows, which gesdd sometimes fails on)."""
@@ -605,7 +721,7 @@ def _svd(M):
         return svd(M, full_matrices=False, lapack_driver="gesvd")
 
 
-def dpca(X, n_comp=15, lam=0.0):
+def dpca(X, n_comp=15, lam=0.0, per_marg=None):
     """dPCA of trial-averaged data X (neurons x set sizes x times) with a time marginalization
     and a set-size marginalization (set size plus its interaction with time). For each
     marginalization the reduced-rank regression of Kobak et al. (2016): B = X_phi X' (X X' +
@@ -620,15 +736,27 @@ def dpca(X, n_comp=15, lam=0.0):
     total = np.sum(Xf ** 2)
     # X X' + mu I through the thin SVD of X: B = X_phi V S / (S^2 + mu) U' (mu = 0 is the
     # pseudo-inverse, singular values below 1e-10 of the largest dropped)
-    U0, S0, Vt0 = _svd(Xf)
-    keep = S0 > 1e-10 * S0[0]
-    U0, S0, Vt0 = U0[:, keep], S0[keep], Vt0[keep]
+    # With mu > 0 the same solution comes faster from X X' (Cholesky) and the leading eigenvectors of
+    # (B X)(B X)', which are the left singular vectors of B X.
     mu = (lam * np.sqrt(total)) ** 2
+    k_max = min(per_marg or n_comp, N)
+    if lam > 0:
+        from scipy.linalg import cho_factor, cho_solve, eigh
+        XXt = Xf @ Xf.T
+        cf = cho_factor(XXt + mu * np.eye(N))
+    else:
+        U0, S0, Vt0 = _svd(Xf)
+        keep = S0 > 1e-10 * S0[0]
+        U0, S0, Vt0 = U0[:, keep], S0[keep], Vt0[keep]
     comps = []
     for name, Xm in margs.items():
-        B = ((Xm @ Vt0.T) * (S0 / (S0 ** 2 + mu))) @ U0.T
-        U, s, Vt = _svd(B @ Xf)
-        for k in range(min(n_comp, U.shape[1])):
+        if lam > 0:
+            B = cho_solve(cf, Xf @ Xm.T).T
+            U = eigh(B @ XXt @ B.T, subset_by_index=[N - k_max, N - 1])[1][:, ::-1]
+        else:
+            B = ((Xm @ Vt0.T) * (S0 / S0 ** 2)) @ U0.T
+            U = _svd(B @ Xf)[0]
+        for k in range(min(k_max, U.shape[1])):
             enc = U[:, k]
             dec = U[:, k] @ B
             z = dec @ Xf
@@ -640,12 +768,154 @@ def dpca(X, n_comp=15, lam=0.0):
     return comps[:n_comp], Xf, total
 
 
+LAMBDAS = 1e-7 * 1.5 ** np.arange(26)      # the grid of the dPCA toolbox
+
+
+def _cv_job(seed):
+    trials, z, n_comp, lambdas = _DEC["cv"]
+    rng = np.random.default_rng(seed)
+    tr, te = [], []
+    for ts, (m, sd) in zip(trials, z):
+        a, b = [], []
+        for x in ts:
+            j = rng.integers(len(x))
+            b.append(x[j])
+            a.append((x.sum(0) - x[j]) / (len(x) - 1))
+        tr.append((np.array(a) - m) / sd)
+        te.append((np.array(b) - m) / sd)
+    tr, te = np.array(tr), np.array(te)
+    mu = tr.mean(axis=(1, 2), keepdims=True)
+    T, E = tr - mu, (te - mu).reshape(len(te), -1)
+    Mt = np.broadcast_to(T.mean(1, keepdims=True), T.shape).reshape(len(T), -1)
+    marg = {"time": Mt, "set size": T.reshape(len(T), -1) - Mt}
+    err = []
+    for lam in lambdas:
+        comps, _, tot = dpca(tr, 2 * n_comp, lam, per_marg=n_comp)
+        e = 0.0
+        for name, X in marg.items():
+            F = np.array([c["encoder"] for c in comps if c["marg"] == name]).T
+            W = np.array([c["decoder"] for c in comps if c["marg"] == name])
+            e += np.sum((X - F @ (W @ E)) ** 2)
+        err.append(e / tot)
+    return err
+
+
+def cv_lambda(trials, z, rng, n_rep=10, n_comp=25, lambdas=LAMBDAS, workers=4):
+    """Cross-validated regularization of the dPCA toolbox (dpca_optimizeLambda; Kobak et al. 2016,
+    Materials and methods, Regularization), for neurons not recorded together: one trial per neuron and set size
+    is held out, dPCA is fitted to the average of the others, and lambda minimizes the error of
+    reconstructing each marginalization of the training averages from the held-out trials. The
+    toolbox's noise covariance term is left out. Lambda is relative to the norm of the data, so it can be
+    found on thinned time points of the smoothed rates.
+    trials: per neuron a list of 3 arrays (trials x times); z: per neuron (mean, SD). Returns the
+    lambda, the grid and the mean error at each of its values."""
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    _DEC["cv"] = (trials, z, n_comp, lambdas)
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
+        m = np.mean(list(ex.map(_cv_job, [int(s) for s in rng.integers(0, 2 ** 31, n_rep)])), axis=0)
+    return float(lambdas[np.argmin(m)]), lambdas, m
+
+
 def cumulative_ev(comps, Xf, total, k):
     """Variance of the data explained jointly by the first k components (% of the total)."""
     E = np.array([c["encoder"] for c in comps[:k]]).T
     Dm = np.array([c["decoder"] for c in comps[:k]])
     R = Xf - E @ (Dm @ Xf)
     return 100 * (total - np.sum(R ** 2)) / total
+
+
+DPCA_T = np.round(np.arange(-6.0, 2.0, 0.02) + 0.01, 4)      # centres of the 20 ms bins
+DPCA_PERIODS = {"fixation": (-6, -5), "fixation, kernel inside": (-5.5, -5), "encoding": (-5, -3), "maintenance": (-3, 0),
+                "retrieval_a": (0, 1), "retrieval_b": (0, 2)}
+
+
+def dpca_rates(units, kernel, scale="a"):
+    """Smoothed rates of each neuron's correct trials with their set sizes and the mean and SD of its
+    z-score. units: dicts with `bins` (trials x 20 ms bins), `correct`, `set_size`. The mean is the
+    fixation rate's (Methods, dPCA of firing rates); the SD (a) over trials of the fixation
+    rate, (b) of the trial-averaged rate over the whole trial."""
+    out = []
+    for u in units:
+        c = u["correct"]
+        r = smooth_rates(u["bins"][c], 0.02, *DPCA_KERNELS[kernel])
+        fix = u["bins"][c][:, :50].sum(1) / 1.0
+        sd = fix.std(ddof=1) if scale == "a" else r.mean(0).std()
+        out.append((r, u["set_size"][c], fix.mean(), sd if sd > 0 else 1.0))
+    return out
+
+
+def dpca_input(rates, rng=None):
+    """Neurons x set sizes x times, z-scored; with `rng` the set sizes are shuffled over each neuron's trials."""
+    out = []
+    for r, s, m, sd in rates:
+        q = s if rng is None else rng.permutation(s)
+        out.append((np.array([r[q == v].mean(0) for v in (4, 6, 8)]) - m) / sd)
+    return np.array(out)
+
+
+def dpca_lambda(rates, rng, n_rep=10, lambdas=LAMBDAS):
+    """`cv_lambda` on the rates thinned to every fifth 20 ms bin."""
+    return cv_lambda([[r[s == v][:, 2::5] for v in (4, 6, 8)] for r, s, _, _ in rates], [(m, sd) for _, _, m, sd in rates],
+                     rng, n_rep=n_rep, lambdas=lambdas)
+
+
+def set_size_distances(Z):
+    """Distance (Methods, equation 1) of each pair of set sizes (4-6, 4-8, 6-8) over time; Z set sizes x components x times."""
+    return np.array([np.sqrt(((Z[i] - Z[j]) ** 2).sum(0)) for i, j in [(0, 1), (0, 2), (1, 2)]])
+
+
+def separation(comps):
+    """Mean maintenance distance of each pair of set sizes in the first 15 components and in the
+    plane of the first two set-size components (fig. S3b: dPC2 and dPC3 are the stimulus-dependent
+    ones)."""
+    m = (DPCA_T >= -3) & (DPCA_T < 0)
+    Z = lambda cs: np.array([[c["z"][s] for c in cs] for s in range(3)])
+    plane = [c for c in comps if c["marg"] == "set size"][:2]
+    return np.concatenate([set_size_distances(Z(comps[:15]))[:, m].mean(1), set_size_distances(Z(plane))[:, m].mean(1)])
+
+
+def set_size_angles(c1, c2):
+    """The three angles at the centroid between the maintenance means of set sizes 4, 6 and 8 in the plane of two components."""
+    m = (DPCA_T >= -3) & (DPCA_T < 0)
+    P = np.array([[c1["z"][s][m].mean(), c2["z"][s][m].mean()] for s in range(3)])
+    a = np.sort(np.degrees(np.arctan2(*(P - P.mean(0)).T[::-1])))
+    return np.sort(np.diff(np.r_[a, a[0] + 360]))
+
+
+def speed_distance(comps):
+    """Speed (Methods, equation 2, step 20 ms, averaged over set sizes) and distance (equation 1,
+    averaged over pairs) in the first 15 components, averaged over each period."""
+    Z = np.array([[c["z"][s] for c in comps[:15]] for s in range(3)])
+    V = (np.sqrt((np.diff(Z, axis=2) ** 2).sum(1)) / Z.shape[1] / 0.02).mean(0)
+    Dd = set_size_distances(Z).mean(0)
+    out = {}
+    for k, (a, b) in DPCA_PERIODS.items():
+        m = (DPCA_T >= a) & (DPCA_T < b)
+        out["V_" + k], out["D_" + k] = V[m[1:]].mean(), Dd[m].mean()
+    return out
+
+
+def _dpca_job(args):
+    kind, seed, n = args
+    rng = np.random.default_rng(seed)
+    X, rates, lam = _DEC["dpca"]
+    if kind == "shuffled":
+        return [separation(dpca(dpca_input(rates, rng), 15, lam)[0]) for _ in range(n)]
+    return [speed_distance(dpca(X[rng.integers(0, len(X), int(round(0.2 * len(X))))], 15, lam)[0]) for _ in range(n)]
+
+
+def dpca_repeat(kind, X, rates, lam, n, rng, workers=4):
+    """`kind` "shuffled": `separation` of n dPCA runs on label-shuffled trials. "subsampled":
+    `speed_distance` of n runs on 20% of the neurons drawn with replacement (Methods)."""
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    _DEC["dpca"] = (X, rates, lam)
+    size = 5 if kind == "shuffled" else 50
+    jobs = [(kind, int(s), min(size, n - i * size)) for i, s in enumerate(rng.integers(0, 2 ** 31, -(-n // size)))]
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
+        res = [r for rs in ex.map(_dpca_job, jobs) for r in rs]
+    return np.array(res) if kind == "shuffled" else pd.DataFrame(res)
 
 
 # ---- spike-field coherence ---------------------------------------------------------------
@@ -656,7 +926,8 @@ SFC_FS = 1000.0
 
 def _load_wire(args):
     """One microwire LFP column, its bundle's deepest bipolar iEEG pair and the scalp EEG of one
-    session, as trials x samples, the LFP decimated to 1 kHz with zero-phase filters."""
+    session, as trials x samples, the LFP decimated to 1 kHz with zero-phase filters. Trials for
+    which the file holds no LFP are NaN."""
     from scipy.signal import decimate
     asset_id, lfp_row, bundle, scalp = args
     with open_asset(asset_id) as f:
@@ -666,13 +937,21 @@ def _load_wire(args):
         x = lf["data"][:, col].astype(np.float64)
         ie = f["acquisition/ecephys.ieeg"]
         il = labels[ie["electrodes"][:]]
-        c1, c2 = np.flatnonzero(il == bundle + "1"), np.flatnonzero(il == bundle + "2")
+        c1 = np.flatnonzero(il == bundle + "1")
+        nxt = sorted(int(l[len(bundle):]) for l in il if re.fullmatch(re.escape(bundle) + r"\d+", l) and l != bundle + "1")
+        c2 = np.flatnonzero(il == f"{bundle}{nxt[0]}") if nxt else []     # contact 2; 3 for subject 8 AHL
         bip = (ie["data"][:, int(c1[0])] - ie["data"][:, int(c2[0])]) if len(c1) and len(c2) else None
         e = f["acquisition/ecephys.eeg"]
         el = list(labels[e["electrodes"][:]])
         eeg = e["data"][:, [el.index(scalp), el.index("A1"), el.index("A2")]] if scalp in el else None
-        n_tr = len(f["intervals/trials/start_time"][:])
-    lfp = decimate(decimate(x.reshape(n_tr, -1), 8, axis=-1, zero_phase=True), 4, axis=-1, zero_phase=True)
+        starts = f["intervals/trials/start_time"][:]
+        n_tr, n_s = len(starts), int(8 * LFP_FS)
+        n_lfp = len(x) // n_s                                   # subject 2 session 5 holds fewer LFP trials
+        first = np.array([lf["timestamps"][k * n_s] for k in range(n_lfp)])
+        if len(x) % n_s or np.abs(first - starts[:n_lfp]).max() > 1e-3:
+            raise RuntimeError(f"LFP of {asset_id} is not the first {n_lfp} trials")
+    lfp = np.full((n_tr, int(8 * SFC_FS)), np.nan)
+    lfp[:n_lfp] = decimate(decimate(x.reshape(n_lfp, -1), 8, axis=-1, zero_phase=True), 4, axis=-1, zero_phase=True)
     out = {"lfp": lfp.astype(np.float32)}
     if bip is not None:
         out["ieeg"] = decimate(bip.reshape(n_tr, -1), 2, axis=-1, zero_phase=True).astype(np.float32)   # 1 kHz
@@ -709,18 +988,111 @@ def spike_phases_setup(x, fs, freqs, cycles):
     return out
 
 
-def ppc2(Z, trial_of):
-    """P-hat-2 of Vinck et al. (2012) per frequency: unit vectors Z (spikes x freqs) whose
-    pairs are counted only across trials."""
-    Z = Z / np.abs(Z)
-    ok = np.isfinite(Z).all(1)
-    Z, trial_of = Z[ok], trial_of[ok]
-    if len(np.unique(trial_of)) < 2:
-        return np.full(Z.shape[1], np.nan)
+def ppc(Z, trial_of, weighting="trial pairs"):
+    """Pairwise phase consistency of Vinck et al. (2012) per frequency, from the spikes' phases Z
+    (spikes x freqs; NaN where a spike's window leaves the trial, which leaves the spike out at that
+    frequency alone). Only pairs of spikes from different trials count. `weighting` "trial
+    pairs" is P-hat-2 (the Methods' estimator, FieldTrip's ppc2): the mean over pairs of trials of
+    the mean over their spike pairs. "spike pairs" is P-hat-1: all spike pairs pooled."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        Z = Z / np.abs(Z)
+    ok = np.isfinite(Z)
     tr = np.unique(trial_of, return_inverse=True)[1]
-    Sm = np.zeros((tr.max() + 1, Z.shape[1]), complex)
-    np.add.at(Sm, tr, Z)
-    Nm = np.bincount(tr).astype(float)
+    M = tr.max() + 1
+    order = np.argsort(tr, kind="stable")
+    first = np.searchsorted(tr[order], np.arange(M))
+    Sm = np.add.reduceat(np.where(ok, Z, 0)[order], first, axis=0)
+    Nm = np.add.reduceat(ok[order].astype(float), first, axis=0)
+    if weighting == "trial pairs":
+        with np.errstate(divide="ignore", invalid="ignore"):
+            Sm = np.where(Nm > 0, Sm / Nm, 0)
+        Nm = (Nm > 0).astype(float)
     num = np.abs(Sm.sum(0)) ** 2 - (np.abs(Sm) ** 2).sum(0)
-    den = Nm.sum() ** 2 - (Nm ** 2).sum()
-    return num / den
+    den = Nm.sum(0) ** 2 - (Nm ** 2).sum(0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(den > 0, num / den, np.nan)
+
+
+def spike_field_sums(U, idx, tri, n_trials):
+    """Sums of unit phase vectors of the spikes of trial n read from the field of trial m
+    (n x m x freqs), and the number of spikes counted (n x freqs). U: unit phases (trials x
+    samples x freqs, NaN where the window leaves the trial, the same samples in every trial);
+    idx, tri: sample and trial of each spike. The diagonal n = m is the data; [n, perm[n]] gives
+    the spike trains assigned to permuted trials."""
+    Sm = np.zeros((n_trials, n_trials, U.shape[2]), complex)
+    Nm = np.zeros((n_trials, U.shape[2]))
+    for n in range(n_trials):
+        z = U[:, idx[tri == n]]
+        ok = np.isfinite(z)
+        Sm[n] = np.where(ok, z, 0).sum(1)
+        Nm[n] = ok[n].sum(0)
+    return Sm, Nm
+
+
+def ppc_from_sums(Sm, Nm, perms, weighting="trial pairs"):
+    """P-hat-2 ("trial pairs") or P-hat-1 ("spike pairs") as in `ppc`, for each assignment of field
+    trials to spike trials in `perms` (perms x trials), from `spike_field_sums`."""
+    V = Sm[np.arange(len(Nm))[None], perms]                  # perms x trials x freqs
+    N = Nm
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if weighting == "trial pairs":
+            V = np.where(N > 0, V / N, 0)
+            N = (N > 0).astype(float)
+        num = np.abs(V.sum(1)) ** 2 - (np.abs(V) ** 2).sum(1)
+        den = N.sum(0) ** 2 - (N ** 2).sum(0)
+        return np.where(den > 0, num / den, np.nan)
+
+
+def _sfc_job(args):
+    """Significance per frequency of one neuron's coherence to each signal, see `sfc_significance`."""
+    i, seed = args
+    units, W, freqs, cycles, n_perm = _DEC["sfc"]
+    x, rng, out = units[i], np.random.default_rng(seed), {}
+    for name, fs in (("lfp", SFC_FS), ("ieeg", SFC_FS), ("eeg", EEG_FS)):
+        sig = W[x["wire"]].get(name)
+        if sig is None:
+            continue
+        c = np.flatnonzero(x["correct"] & np.isfinite(sig).all(1) & (np.ptp(sig, axis=1) > 0))
+        if len(c) < 10:                                   # nothing recorded in this session
+            continue
+        perms = np.array([rng.permutation(len(c)) for _ in range(n_perm)])
+        same = np.arange(len(c))[None]
+        spikes = {}
+        for per, (lo, hi) in (("maintenance", LAST2), ("encoding", ENC)):
+            s = [x["aligned"][k] for k in c]
+            s = [v[(v >= lo) & (v < hi)] for v in s]
+            idx = np.minimum(np.round((np.concatenate(s) + PROBE_OFFSET) * fs).astype(int), sig.shape[1] - 1)
+            spikes[per] = idx, np.repeat(np.arange(len(c)), [len(v) for v in s])
+        n_min = min(len(v[0]) for v in spikes.values())
+        if n_min < 2:
+            continue
+        for cy in cycles:
+            Z = spike_phases_setup(sig[c].astype(float), fs, freqs, cy)
+            Z = Z / np.abs(Z)
+            for per, (idx, tri) in spikes.items():
+                k = np.sort(rng.choice(len(idx), n_min, replace=False))
+                for est, weighting, q in (("P-hat-2", "trial pairs", slice(None)), ("P-hat-1", "spike pairs", slice(None)),
+                                          ("P-hat-2, matched counts", "trial pairs", k)):
+                    if est != "P-hat-1":
+                        sums = spike_field_sums(Z, idx[q], tri[q], len(c))
+                    if est == "P-hat-2":
+                        full = sums
+                    use = full if est == "P-hat-1" else sums
+                    obs = ppc_from_sums(*use, same, weighting)[0]
+                    out[name, cy, est, per] = obs > np.nanpercentile(ppc_from_sums(*use, perms, weighting), 95, axis=0)
+                out[name, cy, "spikes", per] = full[1].sum(0)
+    return out
+
+
+def sfc_significance(units, W, rng, freqs, cycles=(3, 5), n_perm=200, workers=4):
+    """Per neuron a dict (signal, cycles, estimator, period) -> whether its pairwise phase consistency
+    exceeds the 95th percentile of `n_perm` with the spike trains assigned to permuted trials
+    (Methods, Spike-field coherence), per frequency; estimator "spikes" holds the number of spikes
+    kept. "matched counts" draws the same number of spikes in both periods. units: dicts with
+    `aligned`, `correct` and `wire`, the key of its signals in W. Trials without signal are left out."""
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing as mp
+    _DEC["sfc"] = (units, W, np.asarray(freqs), cycles, n_perm)
+    seeds = rng.integers(0, 2 ** 31, len(units))
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("fork")) as ex:
+        return list(ex.map(_sfc_job, [(i, int(s)) for i, s in enumerate(seeds)], chunksize=4))

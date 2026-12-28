@@ -9,13 +9,13 @@ modified Sternberg task (37 sessions, 8 s stored per trial).
 |---|---|
 | Behavior: accuracy by set size, capacity, RT and workload, RT of errors (4 claims) | Reproduced |
 | Electrode labels match the G-Node deposit (link) | Reproduced |
-| 1526 neurons, 676 / 449 / 401 by region | Not reproduced |
+| 1526 neurons, 676 / 449 / 401 by region, 51 per session | Partially reproduced |
 | Spike sorting quality | Partially reproduced |
 | Hippocampal maintenance neurons (Fig. 2B) and their load dependence (Fig. 2C) | Reproduced |
 | Entorhinal probe neurons (Fig. 3E); probe-aligned peaks above button-aligned | Reproduced |
 | Few probe neurons task specific | Partially reproduced |
 | dPCA variance and set-size angles (Fig. 4A) | Not reproduced |
-| Speed lowest in maintenance (Fig. 4B) | Partially reproduced |
+| Speed lowest in maintenance (Fig. 4B) | Partially reproduced (under one reading) |
 | Distance largest in maintenance (Fig. 4C); hippocampal loadings (fig. S3d) | Reproduced |
 | Encoding decodes later correctness (Fig. 4D) | Not reproduced |
 | Maintenance decodes workload, leave-one-subject-out, maintenance neurons, no 6 against 8 (Fig. 4E, 4 claims) | Reproduced |
@@ -26,7 +26,7 @@ modified Sternberg task (37 sessions, 8 s stored per trial).
 | PLV peak in all subjects; workload PLV in eight of nine | Partially reproduced |
 | Table S1 per subject; maintenance PLV above encoding; power unchanged; posterior gradient | Not reproduced |
 | No left-right difference; no SOZ difference | Reproduced |
-| Spike-field coherence (second notebook) | Partially reproduced |
+| Spike-field coherence (own notebook) | Partially reproduced |
 | HFO rates | Blocked: methods underspecified |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
@@ -36,16 +36,24 @@ The dataset holds 1487 units where the paper has 1526, and gives no region for t
 As the amended claims file says, a unit's region is that of the tip contact of its electrode
 (contact 1): (a) its label as updated after visual inspection of MRI, which is the dandiset's
 `location`, or (b) its Brainnetome label, which is not deposited for the four tip contacts
-labelled by hand (25 units). The G-Node deposit of the data descriptor, read for the link
-claim, flags those contacts. The electrode names give very different counts. The attempt record, with the reasons, the assumptions and the findings about
+labelled by hand (25 units). The G-Node deposit of the data descriptor flags those contacts. It also
+holds 39 sorted units of subject 6 session 3 that the dandiset lacks; with them, and with the 28 units
+whose tip is labelled fusiform gyrus counted as entorhinal, the paper's counts come out exactly.
+The phase locking outcomes rest on an assumption about the tapers; the PLV notebook shows which of
+them depend on it. The attempt record, with the reasons, the assumptions and the findings about
 the dataset, is [`attempts/boran-2019-01.yaml`](../../attempts/boran-2019-01.yaml).
 
-- `reproduce_boran_2019.ipynb`: all claims but spike-field coherence, and reading (b) of the regions
-  for the selection claims. About 20 minutes, most of it decoding and dPCA resampling.
-- `reproduce_boran_2019_sfc.ipynb`: spike-field coherence; streams the LFP of 47 microwires. About
-  13 minutes.
-- `reproduce_boran_2019_regions_b.ipynb`: the decoding and dPCA claims under reading (b) of the
-  regions. About 14 minutes.
-- `sternberg.py`: loading (tables, spikes, EEG, hippocampal iEEG, LFP, G-Node electrode labels), the permutation and
+- `reproduce_boran_2019.ipynb`: behavior, neurons, EEG and iEEG power, phase locking. About 12 minutes.
+- `reproduce_boran_2019_decoding.ipynb`: the decoding claims (Fig. 4D to 4F). About 30 minutes.
+- `reproduce_boran_2019_dpca.ipynb`: the dPCA claims (Fig. 4A to 4C, fig. S3d). About 21 minutes.
+  Its numbers come from a development run of the same analysis code on cached data. The run through
+  `tools/entry.py` was stopped after about 50 minutes in this notebook, because the parallel workers
+  each started several threads. The first cell now limits them to one, and the notebook has not been
+  run in full since that change.
+- `reproduce_boran_2019_plv.ipynb`: the phase locking claims under every open detail of the method,
+  with chance rates and the paper's own electrode pairs. About 4 minutes.
+- `reproduce_boran_2019_sfc.ipynb`: spike-field coherence; streams the LFP of 91 microwires. About
+  12 minutes.
+- `sternberg.py`: loading (tables, spikes, EEG, hippocampal iEEG, LFP, G-Node electrode labels and units), the permutation and
   cluster tests, multitaper spectra and PLV, pseudopopulation decoding, dPCA and PPC. Other
   notebooks on this dandiset can import it.
