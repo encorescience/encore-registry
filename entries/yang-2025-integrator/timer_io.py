@@ -7,6 +7,14 @@ Where the parameters come from
 - Units (Methods, Spike sorting and cell-type classification): units with fewer than 75 trials
   excluded; ALM, spike width >= 0.5 ms and mean rate > 0.5 Hz; striatum, Allen CCF label
   "striatum", "caudoputamen" or "fundus of striatum" and mean rate > 0.1 Hz.
+- Units with violated inter-spike intervals (Methods, same section): "we used quality metrics (described
+  in Majumder et al. 68) to select single units ... For the single-session population analysis, units with
+  violated inter-spike interval were included". Majumder et al. (doi:10.1101/2023.08.09.552699, PMC10441538,
+  Extracellular recording analysis) keep units with a false positive rate below 0.15, estimated from the
+  violations as in Hill et al. 2011. `single_units` applies this rule; the single-session analyses do not use it.
+  Assumed: a refractory period of 2 ms and no censored period, which neither paper gives (1.5 and 2.5 ms are
+  shown). The other metric of Majumder et al. (isolation of the spike features, AUC) needs waveform features
+  that are not in the files.
 - Trials (claims file, header): GoodTrials true and a cue time present, as in the paper's
   plotNWBdata.m. Spike times are relative to the trial, and that code aligns them by subtracting
   CueOnset.
@@ -101,6 +109,17 @@ def subset(s, keep):
     return r
 
 
+def false_positive_rate(violations, n, duration, tau):
+    """Hill et al. 2011: violations = 2 tau n^2 f (1 - f) / duration, solved for f; 1 where no f solves it."""
+    x = violations * duration / (2 * tau * np.maximum(n, 1.0) ** 2)
+    return np.where(x <= 0.25, (1 - np.sqrt(np.clip(1 - 4 * x, 0, None))) / 2, 1.0)
+
+
+def single_units(sessions, tau="2", limit=0.15):
+    """The sessions with only the units whose false positive rate is below `limit`."""
+    return [subset(s, (s.units["fp_" + tau] < limit).values) if len(s.units) else s for s in sessions]
+
+
 def shared_units(sessions):
     """Per ALM file, the units whose spike train is also in a striatal file: name -> boolean per selected unit."""
     st = {q for s in sessions if s.area == "STR" for q in s.all_units.signature[s.all_units.n_spikes >= 200]}
@@ -155,14 +174,17 @@ def _read(asset, spikes):
     u["n_trials"] = last - first + 1
     u["rate"] = u.n_spikes / (14.0 * u.n_trials.clip(lower=1))
     # fraction of intervals under 2 ms within a trial, and a signature of each spike train, for the checks
-    isi, sig = np.full(len(u), np.nan), []
+    isi, sig, viol = np.full(len(u), np.nan), [], np.zeros((len(u), 3))
     for i, (a, b) in enumerate(zip(idx[:-1], idx[1:])):
         x = np.sort(tr[a:b] * 100.0 + st[a:b])
         if b - a > 1:
             d = np.diff(x)
             isi[i] = np.mean(d[d < 50] < 0.002)
+            viol[i] = [(d < q).sum() for q in (.0015, .002, .0025)]
         sig.append(hash(np.round(x[:200], 4).tobytes()) if b - a >= 200 else i)
     u["isi_2ms"], u["signature"] = isi, sig
+    for j, (k, q) in enumerate((("1.5", .0015), ("2", .002), ("2.5", .0025))):
+        u["fp_" + k] = false_positive_rate(viol[:, j], u.n_spikes.values, 14.0 * u.n_trials.clip(lower=1).values, q)
     s.lick_signature = hash(np.nan_to_num(s.trials.FirstLick.values[:200], nan=-1).round(4).tobytes())
     ok = u.n_trials >= 75
     if s.area == "ALM":

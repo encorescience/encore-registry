@@ -83,13 +83,14 @@ def modes(p, rng, history=False):
 def history_projection(p, h, pr, d, rng, twofold=False):
     """Amplitude 0 to 1 s before the cue along the trial-history mode, defined on the 50 trials `d` that
     define the other modes (Methods, Dimensionality reduction, paragraph 4) and applied to the rest. twofold: each
-    half of all trials is projected on the mode of the other half. The sign is set so that higher activity goes with
+    half of all trials is projected on the mode of the other half and z-scored, as the two modes differ in scale. The sign is set so that higher activity goes with
     earlier predicted licks, as in the paper's figures."""
     amp = np.full(len(p["lick"]), np.nan)
     q = rng.permutation(h)
     for a, b in (((q[::2], q[1::2]), (q[1::2], q[::2])) if twofold else ((d, np.setdiff1d(h, d)),)):
         v = -C.zrank(p["win"][3][:, a]) @ C.zrank(pr[a])
-        amp[b] = v / np.linalg.norm(v) @ p["win"][3][:, b]
+        y = v / np.linalg.norm(v) @ p["win"][3][:, b]
+        amp[b] = (y - y.mean()) / y.std() if twofold else y
     return amp
 
 
@@ -264,7 +265,10 @@ def time_to_75(Y, lick):
 
 def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofold=False):
     """One simultaneous session: decoded-time correlation between areas against trial shuffle, ramp-slope
-    correlation, history amplitude against striatal slope, and time to 75% of the mean ramp activity."""
+    correlation, history amplitude against striatal slope, and time to 75% of the mean ramp activity.
+    t75_alm, t75_str: mean trace of the trials with a lick later than the session's median, up to the median, so
+    that the same trials make up the whole trace (an assumption: the legend of Extended Data Fig. 4k does not say
+    which trials are averaged). t75_all: mean trace of all trials, each up to its lick, up to the median lick."""
     a, b = pair
     pa, pb = prepare(a, smooth=smooth_dec), prepare(b, smooth=smooth_dec)
     if pa is None or pb is None:
@@ -315,30 +319,43 @@ def coupled(pair, claim, step=0, smooth_ramp=4, smooth_dec=1, n_boot=1000, twofo
     with np.errstate(all="ignore"):
         ma, mb = np.nanmean(Ya[use][lick[use] > med], 0), np.nanmean(Yb[use][lick[use] > med], 0)
         t75 = [time_to_75(y[None], np.array([med]))[0] for y in (ma, mb)]
+        t75all = [time_to_75(np.nanmean(Y[use], 0)[None], np.array([med]))[0] for Y in (Ya, Yb)]
     return dict(day=a.day, mouse=a.mouse, units_alm=pa["nu"], units_str=pb["nu"], dec_alm=dec[0], dec_str=dec[1], r_dec=obs,
                 shuf_lo=np.quantile(shuf, .025), shuf_hi=np.quantile(shuf, .975), p_dec=np.mean(boot - shuf <= 0),
                 r_slope=rs, p_slope=np.mean(bs <= 0), r_hist=rh, p_hist=np.mean(bh >= 0), r_hist_alm=rha, p_hist_alm=np.mean(bha >= 0),
-                n=ns, t75_alm=t75[0], t75_str=t75[1], t75_trial_alm=np.nanmedian(ta), t75_trial_str=np.nanmedian(tb))
+                n=ns, t75_alm=t75[0], t75_str=t75[1], t75_all_alm=t75all[0], t75_all_str=t75all[1], t75_trial_alm=np.nanmedian(ta), t75_trial_str=np.nanmedian(tb))
 
 
 # --- vector fields in the ramp-middle plane ----------------------------------------------------
 
-def vector_angles(r, onset=0.6, size=0.5, min_points=30):
+def vector_angles(r, onset=0.6, size=0.5, min_points=1, sham=None, backwards=False):
     """Extended Data Fig. 11, one session: angles (degrees) between control and inhibition vectors, and
     between the inhibition vector and the direction to zero, for each spatial bin with both vectors.
-    min_points is the minimum for each field."""
+    The control field needs 30 points or more (Methods, Single-session analyses, paragraph 4: "if the spatial
+    bin contained more than 30 data points"; legend: "black arrows ... for states with more than 30 data points");
+    min_points is the minimum for the inhibition field, for which neither gives one.
+    sham: a generator; control trials without inhibition then stand in for the inhibited ones, as many as there
+    are, which shows the angle that noise alone gives where nothing is changed. backwards: the steps of the
+    stand-in trials are then taken in reverse order of time, a perfect rewind that the measure should put near
+    180 degrees."""
+    pc, ps = r["plane_c"], r["plane_s"]
+    if sham is not None:
+        q = sham.permutation(np.flatnonzero(np.isfinite(pc[:, at(onset + 0.05)]).all(1)))[:len(ps)]
+        ps, pc = pc[q], np.delete(pc, q, 0)
     def field(P, k0, k1):
         a, b = P[:, k0:k1], P[:, k0 + 1:k1 + 1]
         m = np.isfinite(a).all(2) & np.isfinite(b).all(2)
         return a[m], (b - a)[m]
-    c0, c1 = at(0.05), r["plane_c"].shape[1] - 1
-    xc, vc = field(r["plane_c"], c0, c1)
-    xs, vs = field(r["plane_s"], at(onset + 0.1) + 1, at(onset + 0.4))
+    c0, c1 = at(0.05), pc.shape[1] - 1
+    xc, vc = field(pc, c0, c1)
+    xs, vs = field(ps, at(onset + 0.1) + 1, at(onset + 0.4))
+    if backwards:
+        xs, vs = xs + vs, -vs
     kc, ks = np.floor(xc / size).astype(int), np.floor(xs / size).astype(int)
     out = []
     for q in np.unique(ks, axis=0):
         i, j = (kc == q).all(1), (ks == q).all(1)
-        if i.sum() < 30 or j.sum() < min_points:
+        if i.sum() <= 30 or j.sum() < min_points:
             continue
         a, b, z = vc[i].mean(0), vs[j].mean(0), -(q + 0.5) * size
         if not (a.any() and b.any()):
@@ -349,3 +366,31 @@ def vector_angles(r, onset=0.6, size=0.5, min_points=30):
         out.append((ang(a, b), ang(b, z), 180 - ang(a, b), int(j.sum())))
     return np.array(out).reshape(-1, 4)
 
+
+
+# --- when was the light on? ----------------------------------------------------------------------
+
+ONSETS = np.round(np.arange(-1.5, 1.81, 0.1), 1)
+DURATIONS = (0.3, 0.6, 0.9, 1.2)
+
+
+def light_times(s, left=0.15, width=100):
+    """For each cue trial with a photostimulation code in an ALM file, the onset (s from the cue) and duration
+    at which a drop of the summed ALM rate to `left` of the control mean is most likely (Poisson), and the log
+    likelihood gain over no drop. A tool of this notebook, not of the paper; it is checked on the sessions whose
+    codes give the time of the light."""
+    t = s.trials
+    u = s.present.mean(1) >= 0.8
+    if u.sum() < 5:
+        return None
+    X = s.binned(-1500, 3000, width)[u].sum(0)
+    e = np.round(np.arange(-1.5, 3.0 - 1e-9, width / 1000), 2)
+    m = X[(t.cue & (t.stim == 0)).values].mean(0)
+    k = np.flatnonzero((t.cue & (t.stim > 0)).values)
+    grid = [(a, d) for a in ONSETS for d in DURATIONS if a + d <= 3.0]
+    W = np.array([(e >= a - 1e-6) & (e < a + d - 1e-6) for a, d in grid], float)      # models x bins
+    L = (X[k] * np.log(left)) @ W.T + (m * (1 - left)) @ W.T
+    b = L.argmax(1)
+    g = np.array(grid)[b]
+    return dict(name=s.name, mouse=s.mouse, trial=k, onset=g[:, 0], duration=g[:, 1], gain=L[np.arange(len(k)), b],
+                stim=t.stim.values[k], lick=t.lick.where(~t.NoLick.astype(bool)).values[k])

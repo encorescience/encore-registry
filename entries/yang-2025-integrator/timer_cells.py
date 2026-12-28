@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+import timer_io as io
 from timer_behaviour import seed
 
 _ARGS = {}
@@ -136,6 +137,30 @@ def warping(s, claim, step=0, n_boot=1000, min_trials=200, shuffle=False):
                 row[f"red_{name}"] = (var(O, one) - var(Z, one))[0]
             out.append(row)
     return table(out) if out else None
+
+
+def absolute_time(s, rng, width=50, stop=5000):
+    """A session whose cells code time from the cue only: Poisson spikes at each unit's mean rate by time from
+    the cue, taken over the control trials that have not licked yet; the lick times are the real ones."""
+    t, n = s.trials, len(s.trials)
+    m = (t.cue & (t.stim == 0) & t.lick.notna() & ~t.NoLick.astype(bool)).values
+    X, e = s.binned(0, stop, width), np.arange(width, stop + 1, width) / 1000
+    w = m[:, None] & (e[None] <= t.lick.values[:, None])
+    p = s.present[:, :, None] & w[None]
+    rate = (X * p).sum(1) / np.maximum(p.sum(1), 1)
+    k = rng.poisson(rate[:, None, :] * (s.present & m[None])[..., None])
+    row = np.repeat(np.arange(k.size), k.ravel())
+    ut, b = np.divmod(row, k.shape[2])
+    ms = b * width + rng.integers(0, width, len(b))
+    o = np.lexsort((ms, ut))
+    r = io.subset(s, np.ones(len(s.units), bool))
+    r.t, r.ptr = ms[o].astype(np.int16), np.r_[0, np.cumsum(np.bincount(ut, minlength=len(s.units) * n))]
+    return r
+
+
+def warping_absolute(s, claim, step=0):
+    """`warping` on the absolute-time version of a session: what the measure gives where nothing scales."""
+    return warping(absolute_time(s, sess_rng(claim, s, step + 2)), claim, step) if len(s.units) else None
 
 
 # --- rank correlations before the cue ----------------------------------------------------------
