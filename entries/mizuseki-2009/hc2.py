@@ -24,9 +24,9 @@ Where each parameter comes from:
   (``THETA_RATIO``) and the running speed threshold (``SPEED_CM_S``) are not given in the paper:
   assumptions, varied in the notebook.
 - CA1 pyramidal layer channel: the channel with the largest ripple-band (140-230 Hz, SEP ripple
-  detection) power among sound channels, since ripples are largest in the pyramidal layer (a
-  standard choice; the files do not say which channel is in the layer). See
-  ``_pick_pyramidal_channel``.
+  detection) power, agreeing with its neighbours, among sound channels where the sharp wave is
+  not negative (an assumption; the files do not say which channel is in the layer). See
+  ``pick_pyramidal_channel``.
 - Ripples: SEP, CA1 pyramidal LFP in non-theta periods, 140-230 Hz, RMS in 17 ms windows,
   threshold 7 SD above the mean.
 - Cell inclusion for circular statistics: at least 50 spikes and rate > 0.1 Hz in theta epochs,
@@ -38,8 +38,11 @@ Where each parameter comes from:
 - Cell types: the paper separates hippocampal principal cells and interneurons "on the basis of
   their autocorrelograms, waveforms and mean firing rates (Skaggs et al., 1996; Csicsvari et al.,
   1999)" (SEP, Cell Type Classification) without thresholds. ``classify`` uses the
-  trough-to-peak latency of the mean filtered waveform and the mean rate; its thresholds are an
-  assumption (see its docstring).
+  trough-to-peak latency of the mean filtered waveform and the mean rate together; its thresholds
+  are an assumption (see its docstring).
+- Monosynaptic pairs (``monosynaptic_pairs``): the jitter test of the SEP, Cell Type
+  Classification. Unit-LFP frequency shift (``frequency_shift``): SEP, Phase precession analysis,
+  second method, and Figure S16 legend for significant theta power.
 """
 import re
 import tarfile
@@ -150,32 +153,85 @@ def _waveform_means(fobj, size, labels, n_samples=32):
     return good, means
 
 
-def _pick_pyramidal_channel(eeg, groups, seconds=600):
-    """CA1 pyramidal layer channel: the largest 140-230 Hz RMS among channels that look sound.
+def _channel_ripple_rms(eeg, groups, seconds=600):
+    """Ripple-band (140-230 Hz) RMS and soundness of every channel over the first ``seconds``.
 
-    Over the first ``seconds``: a channel is left out when its LFP (below 50 Hz) correlates with
-    the median of its shank at r < 0.8, or when its ripple-band RMS is above 1.5 times the median
-    over channels (a noisy site, which a bare maximum picks). Both checks are standard choices,
-    made after a first pass picked a noisy channel in session ec016.582.
+    A channel is unsound when its LFP (below 50 Hz) correlates with the median of its shank at
+    r < 0.8, or when its ripple-band RMS is above 1.5 times the median over channels. Both checks
+    are standard choices, made after a first pass picked a noisy channel in session ec016.582.
+    ``score`` is the median ripple-band RMS of a site and its sound neighbours on the shank (the
+    lower of the two at the end of a shank), so that one noisy site cannot win alone.
     """
     n = min(len(eeg), int(seconds * FS_LFP))
     sos = signal.butter(4, [140, 230], btype="band", fs=FS_LFP, output="sos")
     sos_lo = signal.butter(4, 50, btype="low", fs=FS_LFP, output="sos")
     diag = {}
-    for g in groups:
+    for sh, g in enumerate(groups, 1):
         seg = eeg[:n, g].astype(np.float32)
         rms = np.sqrt((signal.sosfiltfilt(sos, seg, axis=0) ** 2).mean(axis=0))
         lo = signal.sosfiltfilt(sos_lo, seg, axis=0)
         med = np.median(lo, axis=1)
         for k, c in enumerate(g):
             r = np.corrcoef(lo[:, k], med)[0, 1] if len(g) > 2 else 1.0
-            diag[c] = {"ripple_rms": float(rms[k]), "r_shank": float(r)}
+            diag[c] = {"ripple_rms": float(rms[k]), "r_shank": float(r), "shank": sh,
+                       "site": k + 1, "n_sites": len(g)}
     m = np.median([v["ripple_rms"] for v in diag.values()])
-    ok = {c: v["ripple_rms"] for c, v in diag.items() if v["r_shank"] >= 0.8 and v["ripple_rms"] <= 1.5 * m}
-    for c, v in diag.items():
-        v["ok"] = c in ok
+    for v in diag.values():
+        v["ok"] = v["r_shank"] >= 0.8 and v["ripple_rms"] <= 1.5 * m
         v["rel_rms"] = v["ripple_rms"] / m
-    return max(ok, key=ok.get), diag
+    for g in groups:
+        for k, c in enumerate(g):
+            near = sorted(diag[g[j]]["rel_rms"] for j in (k - 1, k, k + 1)
+                          if 0 <= j < len(g) and (j == k or diag[g[j]]["ok"]))
+            diag[c]["score"] = near[(len(near) - 1) // 2] if len(near) > 1 else 0.0
+    return diag
+
+
+def _sharp_waves(eeg, lfp):
+    """Ripple-triggered sharp wave of every channel, ripples from the channel ``lfp``.
+
+    Mean raw LFP within 10 ms of the ripple peaks minus the mean 200 to 400 ms before them
+    (non-theta periods). Returns the values (A/D units) and the number of ripples.
+    """
+    t, ratio = theta_ratio(lfp)
+    nt = np.interp(np.arange(len(lfp)) / FS_LFP, t, ratio) <= THETA_RATIO
+    ev = np.round(detect_ripples(lfp, nt) * FS_LFP).astype(int)
+    ev = ev[(ev > 500) & (ev < len(eeg) - 13)]
+    if len(ev) == 0:
+        return np.full(eeg.shape[1], np.nan), 0
+    peak = np.mean([eeg[ev + j].mean(axis=0) for j in range(-12, 13)], axis=0)
+    base = np.mean([eeg[ev + j].mean(axis=0) for j in range(-500, -249, 5)], axis=0)
+    return peak - base, len(ev)
+
+
+def pick_pyramidal_channel(eeg, groups, seconds=600):
+    """CA1 pyramidal layer channel: where ripples are largest, at or above the sharp wave reversal.
+
+    Among sound channels (``_channel_ripple_rms``) whose ripple-triggered sharp wave is not
+    negative (among all sound channels when it is negative on every one), the one with the largest
+    ripple-band ``score``. The sharp wave is negative in
+    stratum radiatum and reverses at the pyramidal layer, where ripples are largest; this is
+    standard anatomy of CA1, and an assumption here since the files do not name the layer. The
+    first version of this entry took the largest single-site ripple power (returned as ``first``
+    and run as a variant), which picked isolated noisy sites and sites in stratum radiatum in
+    some sessions. Theta phase of each channel minus that of the choice (``theta_offset``,
+    circular, power weighted, first ``seconds``) shows how much the choice matters.
+    """
+    diag = _channel_ripple_rms(eeg, groups, seconds)
+    ok = [c for c, v in diag.items() if v["ok"]]
+    first = max(ok, key=lambda c: diag[c]["rel_rms"])
+    seed = max(ok, key=lambda c: diag[c]["score"])
+    sw, n_rip = _sharp_waves(eeg, eeg[:, seed].astype(np.float32))
+    above = [c for c in ok if sw[c] >= 0] or ok
+    ch = max(above, key=lambda c: diag[c]["score"])
+    n = min(len(eeg), int(seconds * FS_LFP))
+    zr = signal.hilbert(theta_filter(eeg[:n, ch]))
+    for c, v in diag.items():
+        zc = signal.hilbert(theta_filter(eeg[:n, c]))
+        v["theta_offset"] = float(np.degrees(np.angle((zc * np.conj(zr)).sum())))
+        v["sharp_wave"] = float(sw[c])
+        v["n_ripples"] = n_rip
+    return ch, first, diag
 
 
 def load_session(session):
@@ -183,7 +239,7 @@ def load_session(session):
     url = f"{BUCKET}{session}/{session}.tar.gz"
     raw = fsspec.open(url, block_size=2**25, cache_type="readahead").open()
     tf = tarfile.open(fileobj=raw, mode="r|gz", bufsize=2**22)
-    clu, res, wave, members = {}, {}, {}, {}
+    clu, res, wave, members, clu_header = {}, {}, {}, {}, {}
     eeg_bytes = whl = xml = None
     for m in tf:
         if not m.isfile():
@@ -195,6 +251,7 @@ def load_session(session):
         if re.fullmatch(r"clu\.\d+", ext):
             c = _ints(f.read())
             clu[int(ext[4:])] = c[1:]
+            clu_header[int(ext[4:])] = (int(c[0]), len(np.unique(c[1:])))
         elif re.fullmatch(r"res\.\d+", ext):
             res[int(ext[4:])] = _ints(f.read())
         elif re.fullmatch(r"spk\.\d+", ext):
@@ -210,9 +267,10 @@ def load_session(session):
     nch = xml["n_channels"]
     eeg = np.frombuffer(eeg_bytes, dtype="<i2").reshape(-1, nch)
     del eeg_bytes
-    ch, rms = _pick_pyramidal_channel(eeg, xml["spike_groups"])
+    ch, first, rms = pick_pyramidal_channel(eeg, xml["spike_groups"])
     lfp = eeg[:, ch].astype(np.float32)
     eeg_samples = len(eeg)
+    lfp_first = eeg[:, first].astype(np.float32)
     del eeg
     units = []
     for sh in sorted(res):
@@ -225,7 +283,7 @@ def load_session(session):
                           "spikes": st, "waveform": means[k]})
     return {"session": session, "units": units, "lfp": lfp, "lfp_channel": ch,
             "channel_check": rms, "whl": whl, "xml": xml, "members": members,
-            "eeg_samples": eeg_samples,
+            "eeg_samples": eeg_samples, "lfp_first": lfp_first, "lfp_first_channel": first, "clu_header": clu_header,
             "n_noise_spikes": int(sum(((clu[s] < 2).sum() for s in clu)))}
 
 
@@ -360,6 +418,12 @@ def spike_phase(t, un):
     return out
 
 
+def spike_cycle(t, un):
+    """Number of the theta cycle (peak to peak) each spike falls in, -1 where phase is undefined."""
+    c = np.floor(np.interp(t, np.arange(len(un)) / FS_LFP, un) / 360.0)
+    return np.where(np.isfinite(c), c, -1).astype(int)
+
+
 # ---------------------------------------------------------------- circular statistics
 
 def circ_stats(deg):
@@ -420,16 +484,26 @@ def waveform_features(mean_wave):
     return t2p, asym, ch
 
 
-def classify(t2p_ms, rate_hz, t2p_thr=0.4, rate_thr=10.0):
-    """Putative interneuron when the trough-to-peak latency is short or the rate is high.
+def classify(t2p_ms, rate_hz, t2p_thr=0.4, rate_min=1.0, rate_thr=10.0):
+    """Putative interneuron when narrow and not nearly silent, or when the rate is high.
 
-    Assumption: the paper gives no thresholds for hippocampal cells. Narrow spikes (trough to
-    peak < 0.4 ms at 20 kHz) or a mean rate above 10 Hz mark interneurons, following the two
-    criteria of the methods the paper cites (Csicsvari et al., 1999: waveform and rate). The
-    notebook shows the distribution and the counts under other thresholds.
+    Assumption: the paper separates hippocampal cells "on the basis of their autocorrelograms,
+    waveforms and mean firing rates" (SEP, Cell Type Classification), the features taken together,
+    and gives no thresholds. A unit is an interneuron when its trough-to-peak latency is below
+    0.4 ms and its mean rate above 1 Hz, or when its mean rate is above 10 Hz. The first version of
+    this entry called every narrow unit an interneuron (``rate_min=0``), which put 104 units firing
+    at or below 1 Hz among them, implausible for CA1 interneurons. ``CLASS_VARIANTS`` holds the
+    rules the notebook compares.
     """
     t2p_ms, rate_hz = np.asarray(t2p_ms), np.asarray(rate_hz)
-    return np.where((t2p_ms < t2p_thr) | (rate_hz > rate_thr), "int", "pyr")
+    return np.where(((t2p_ms < t2p_thr) & (rate_hz > rate_min)) | (rate_hz > rate_thr), "int", "pyr")
+
+
+CLASS_VARIANTS = {
+    "type_or": dict(rate_min=0.0),  # narrow, or above 10 Hz (the rule of round 1)
+    "type_wave": dict(rate_min=0.0, rate_thr=np.inf),  # narrow alone
+    "type_strict": dict(rate_min=5.0),  # narrow and above 5 Hz, or above 10 Hz
+}
 
 
 # ---------------------------------------------------------------- ripples
@@ -458,25 +532,28 @@ def detect_ripples(lfp, nontheta_mask, sd_thr=7.0):
 
 # ---------------------------------------------------------------- per-session reduction to theta spikes
 
-def theta_session(d, side_cm, ratio_thr=THETA_RATIO, speed_thr=SPEED_CM_S):
+def theta_session(d, side_cm, ratio_thr=THETA_RATIO, speed_thr=SPEED_CM_S, ref="lfp"):
     """Theta epochs, theta phase and per-spike variables for one loaded session.
 
     Returns ``units`` (one dict per isolated unit with its waveform features, mean rate over the
     session, theta spike count and rate, and phases) and session-level values. Spikes are those
     in theta epochs; the instantaneous rate and ISI groups are computed on all the unit's spikes
-    and then restricted to theta epochs.
+    and then restricted to theta epochs. ``ref`` names the LFP used for epochs and phase ("lfp", or
+    "lfp_first", the channel of the first version of the entry). ``cycle`` numbers the theta cycle
+    of each spike.
     """
+    lfp = d[ref]
     x, y, scale = position_cm(d["whl"], side_cm)
     v = speed_cm_s(x, y)
-    mask = theta_mask(d["lfp"], v, ratio_thr, speed_thr)
+    mask = theta_mask(lfp, v, ratio_thr, speed_thr)
     ep = mask_to_epochs(mask)
     theta_s = float((ep[:, 1] - ep[:, 0]).sum()) if len(ep) else 0.0
-    yth = theta_filter(d["lfp"])
+    yth = theta_filter(lfp)
     ph_max, peaks = phase_extrema(yth, "max")
     ph_max = unwrap_phase(ph_max)
     ph_min = unwrap_phase(phase_extrema(yth, "min")[0])
     ph_hil = unwrap_phase(phase_hilbert(yth))
-    dur = len(d["lfp"]) / FS_LFP
+    dur = len(lfp) / FS_LFP
     out = []
     for u in d["units"]:
         t = u["spikes"]
@@ -492,9 +569,135 @@ def theta_session(d, side_cm, ratio_thr=THETA_RATIO, speed_thr=SPEED_CM_S):
             "n_theta": len(tt), "theta_rate": len(tt) / theta_s if theta_s > 0 else 0.0,
             "t": tt,
             "ph": spike_phase(tt, ph_max), "ph_min": spike_phase(tt, ph_min),
-            "ph_hil": spike_phase(tt, ph_hil),
+            "ph_hil": spike_phase(tt, ph_hil), "cycle": spike_cycle(tt, ph_max),
             "count": np.minimum(cnt[it], 10), "burst": burst[it], "single": single[it],
         })
     return {"units": out, "theta_s": theta_s, "duration_s": dur, "epochs": ep,
             "scale_cm_px": scale, "speed": v, "theta_mask": mask,
             "theta_freq": FS_LFP / np.median(np.diff(peaks)) if len(peaks) > 1 else np.nan}
+
+
+# ---------------------------------------------------------------- monosynaptic pairs
+
+def monosynaptic_pairs(units, rng, n_sur=1000, jitter_ms=5.0, batch=50):
+    """Monosynaptic excitation and inhibition by the paper's jitter test, all pairs of one session.
+
+    SEP, Cell Type Classification: "each spike in each neuron in the original data set was randomly
+    and independently perturbed (or "jittered") on a uniform interval of [-5,+5] ms", 1000 times;
+    cross-correlograms over [-20, 20] ms; global bands at 99% from the maximum and minimum of each
+    surrogate over [-20, 20] ms; a peak above the upper band, or a trough below the lower band, in
+    any 1 ms bin at a latency of [1, 5] ms. For pairs on one shank the 0-1 ms bin is not
+    considered. The visual inspection the paper adds cannot be repeated.
+
+    To save time a pair is dropped after the first 100 surrogates when more than 10 of them reach
+    both the observed peak and the observed trough: a pair significant at 1% would do so with
+    probability below 1e-6. Returns one dict per significant direction: presynaptic and postsynaptic
+    unit index, ``kind`` ("exc" or "inh") and ``same_shank``; and the number of pairs with events.
+    """
+    t = [u["spikes"] * 1000.0 for u in units]
+    nb = 40
+    fwd, bwd = np.arange(21, 25), np.arange(15, 19)  # 1 ms bins of [1, 5) and (-5, -1] ms
+    # the jitter of a unit is shared by its pairs, independent between units and surrogates
+    J = [rng.uniform(-jitter_ms, jitter_ms, size=(batch, len(x))).astype(np.float32) for x in t]
+    live, out, n_pairs = [], [], 0
+    reach = 20.0 + 2 * jitter_ms
+    for a in range(len(t)):
+        for b in range(a + 1, len(t)):
+            lo = np.searchsorted(t[b], t[a] - reach)
+            n = np.searchsorted(t[b], t[a] + reach) - lo
+            tot = int(n.sum())
+            if tot < 20:  # too few events for any bin to leave the bands
+                continue
+            n_pairs += 1
+            ia = np.repeat(np.arange(len(t[a])), n)
+            ib = lo[ia] + np.arange(tot) - np.repeat(np.cumsum(n) - n, n)
+            lag = (t[b][ib] - t[a][ia]).astype(np.float32)
+            same = units[a]["shank"] == units[b]["shank"]
+            use = np.ones(nb, bool)
+            if same:
+                use[[19, 20]] = False
+            k = np.floor(lag + 20).astype(int)
+            obs = np.bincount(k[(k >= 0) & (k < nb)], minlength=nb)
+            peak = max(obs[fwd].max(), obs[bwd].max())
+            trough = min(obs[fwd].min(), obs[bwd].min())
+            live.append({"a": a, "b": b, "ia": ia, "ib": ib, "lag": lag, "same": same, "use": use,
+                         "obs": obs, "peak": peak, "trough": trough, "mx": [], "mn": []})
+    done = 0
+    while done < n_sur and live:
+        if done:
+            for x in J:
+                x[:] = rng.uniform(-jitter_ms, jitter_ms, size=x.shape)
+        for q in live:
+            offs = (np.arange(batch) * (nb + 2))[:, None]
+            H = np.zeros((batch, nb))
+            for c in range(0, len(q["lag"]), 40000):
+                s = slice(c, c + 40000)
+                d = q["lag"][s] + J[q["b"]][:, q["ib"][s]] - J[q["a"]][:, q["ia"][s]]
+                k = np.clip(np.floor(d + 20).astype(np.int32), -1, nb) + 1
+                H += np.bincount((k + offs).ravel(), minlength=batch * (nb + 2)).reshape(batch, nb + 2)[:, 1:-1]
+            q["mx"].append(H[:, q["use"]].max(1))
+            q["mn"].append(H[:, q["use"]].min(1))
+        done += batch
+        if done == 100:
+            live = [q for q in live if (np.concatenate(q["mx"]) >= q["peak"]).sum() <= 10
+                    or (np.concatenate(q["mn"]) <= q["trough"]).sum() <= 10]
+    for q in live:
+        up, dn = np.quantile(np.concatenate(q["mx"]), 0.99), np.quantile(np.concatenate(q["mn"]), 0.01)
+        for pre, post, bins in ((q["a"], q["b"], fwd), (q["b"], q["a"], bwd)):
+            for kind, sig in (("exc", (q["obs"][bins] > up).any()), ("inh", (q["obs"][bins] < dn).any())):
+                if sig:
+                    out.append({"pre": pre, "post": post, "kind": kind, "same_shank": q["same"]})
+    return out, n_pairs
+
+
+# ---------------------------------------------------------------- unit-LFP frequency shift
+
+def frequency_shift(d, r, unit_index, nw=3.0, k=5, win_s=10.0):
+    """Unit minus LFP theta frequency for the given units of one session, theta epochs only.
+
+    SEP, Phase precession analysis, second method: multitaper spectra of the spike train and of the
+    LFP (Jarvis and Mitra, 2001), and the lag of the peak of the cross-correlation of the two power
+    spectra over 5-12 Hz. Spikes and LFP outside theta epochs are set to zero in both, in windows of
+    ``win_s`` seconds (0.1 Hz grid) at least half inside theta epochs; the window is a choice, as the
+    paper gives none. Spectra are mean-subtracted over 5-12 Hz before the cross-correlation, so that
+    the finite band does not pull the peak to zero. Theta power is significant when the mean power
+    within 0.5 Hz of the unit's peak is 30% above that at 4-6 and at 12-14 Hz (Figure S16 legend).
+    Returns one dict per unit with ``shift`` (Hz, positive when the unit is faster) and ``sig``.
+    """
+    from scipy.signal.windows import dpss
+    fs = FS_LFP / 5
+    x = signal.resample_poly(d["lfp"].astype(np.float64), 1, 5)
+    m = r["theta_mask"][::5][:len(x)].astype(float)
+    n = int(win_s * fs)
+    nw_ = len(x) // n
+    M = m[:nw_ * n].reshape(nw_, n)
+    keep = M.mean(1) >= 0.5
+    if not keep.any():
+        return []
+    M = M[keep]
+    tap = dpss(n, nw, k)
+    nfft = int(round(10 * fs))
+    f = np.fft.rfftfreq(nfft, 1 / fs)
+    top = np.searchsorted(f, 15.0)
+
+    def spec(y):
+        y = y[:nw_ * n].reshape(nw_, n)[keep]
+        y = (y - (y * M).sum() / M.sum()) * M
+        return sum((np.abs(np.fft.rfft(y * w, nfft, axis=1)[:, :top]) ** 2).sum(0) for w in tap)
+
+    f = f[:top]
+    band = (f >= 5 - 1e-6) & (f <= 12 + 1e-6)
+    lf = spec(x)[band]
+    lf = lf - lf.mean()
+    lags = np.arange(-band.sum() + 1, band.sum()) * (f[1] - f[0])
+    out = []
+    for i in unit_index:
+        idx = (r["units"][i]["t"] * fs).astype(int)
+        p = spec(np.bincount(idx[idx < len(x)], minlength=len(x)).astype(float))
+        pk = f[band][np.argmax(p[band])]
+        near = p[np.abs(f - pk) <= 0.5 + 1e-6].mean()
+        sig = near > 1.3 * p[(f >= 4) & (f <= 6)].mean() and near > 1.3 * p[(f >= 12) & (f <= 14)].mean()
+        q = p[band] - p[band].mean()
+        out.append({"i": int(i), "shift": float(lags[np.argmax(np.correlate(q, lf, "full"))]), "sig": bool(sig),
+                    "peak_hz": float(pk)})
+    return out

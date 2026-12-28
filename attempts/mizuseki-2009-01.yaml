@@ -24,20 +24,25 @@ outcomes:
 - claim: tables1-cell-counts
   outcome: blocked
   blocked_by: data_missing
-  notes: Every expected count includes data hc-2 does not hold. The per-rat CA1 counts of Table S1 cover
-    all tasks, and hc-2 holds open-field sessions only; the open-field counts (1083 principal cells, 188
-    interneurons) include rat i01, which hc-2 does not hold; the EC, CA3 and DG counts have no data. hc-2
-    gives 739 putative pyramidal cells and 181 putative interneurons counted session by session (545 and
-    127 once per unit), ec13 299 and 95, ec14 237 and 46, ec16 203 and 40, under the assumed classification.
-    These are below the paper's open-field totals, as a subset should be, but the interneuron count (181
-    in three rats against 188 in four) suggests the classification marks more interneurons than the paper's.
+  notes: Ten of the twelve expected counts need data hc-2 does not hold (EC and all-region totals, and
+    per-rat counts of Table S1 that cover all tasks). The two open-field totals (1083 principal cells,
+    188 interneurons) are the square column of Table S1, which gives one total over rats and does not
+    say which rats or sessions it covers, so they cannot be matched to hc-2's 21 sessions (a lack of metadata,
+    the second reason for the block). The earlier statement that they include rat i01 had no support in
+    the paper and is withdrawn. hc-2 gives 843 putative pyramidal cells and 77 putative interneurons counted
+    session by session (616 and 56 once per unit), ec13 350 and 44, ec14 268 and 15, ec16 225 and 18;
+    under the rule of round 1 739 and 181. Whatever the classification, the 920 units with spikes are
+    fewer than 975, the lower bound for the paper's open-field principal cells alone, which suggests hc-2
+    holds only part of them; the .clu headers name 1207 clusters, 287 of them without a spike in the session.
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:tables1-cell-counts
   deviations:
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: fig2c-ec-cell-classes
   outcome: blocked
   blocked_by: data_missing
@@ -64,23 +69,29 @@ outcomes:
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:fig3-interneurons-min-ascending
   notes: Tested on the CA1 groups hc-2 holds. The minimum of the pooled phase histogram is at 335 degrees
-    for 739 pyramidal cells and 315 for 181 interneurons, inside both readings of the ascending phase
-    (180-360 and 265-360), in each rat (305 to 355) and under every classification and theta-epoch variant.
-    Referred to EC3 with the paper's 0 to 80 degree lead of CA1, the minima would be 255-335 and 235-315,
-    inside reading (a) for any shift and inside (b) for shifts up to 70 and 50 degrees. The EC and DG/CA3
-    groups of the statement cannot be tested.
+    for 843 pyramidal cells and 325 for 77 interneurons, inside both readings of the ascending phase (180-360
+    and 265-360), in each rat (305 to 345) and under every classification, theta-epoch and reference variant
+    (315 to 335). Referred to EC3 with the paper's 0 to 80 degree lead of CA1, the minima would be 255-335
+    and 245-325, inside reading (a) for any shift. The EC and DG/CA3 groups of the statement cannot be
+    tested.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: fig3-dg-ca3-precede-ca1
   outcome: blocked
   blocked_by: data_missing
@@ -111,27 +122,33 @@ outcomes:
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:fig3d-hippocampal-modulation
   measured:
-  - 0.193
-  - 93.0
+  - 0.197
+  - 93.1
   notes: CA3 and DG are not in hc-2, so the claim is judged on its two CA1 values, as the criterion says.
-    Mean R of the 427 significantly modulated pyramidal cells is 0.193 (expected 0.19 +/- 0.019, inside),
-    and 93.0% of 459 included cells are modulated (expected 84 +/- 8.4, above the bound of 92.4). The
-    theta-epoch variants give 91.1 to 95.8% and R 0.172 to 0.200; ratio above 3 (91.1%, R 0.200) and speed
-    above 5 cm/s (92.0%, R 0.199) put both values in tolerance, no speed criterion puts neither. By rat
-    95.2, 87.8 and 78.8%; once per unit 92.5% and R 0.191. Interneurons give 96.4% and R 0.304. The comparisons
-    with CA3 and DG cannot be tested.
+    Mean R of the 459 significantly modulated pyramidal cells is 0.197 (expected 0.19 +/- 0.019, inside),
+    and 93.1% of 493 included cells are modulated (expected 84 +/- 8.4, above the bound of 92.4). The
+    theta-epoch and reference variants give 91.7 to 95.7% and R 0.174 to 0.202; only a ratio above 3 (91.7%,
+    R 0.202) puts both values in tolerance. The classification variants give 93.2 to 93.3% and R 0.192
+    to 0.198. By rat 93.8, 89.0 and 97.3%; once per unit 93.0% and R 0.195. Interneurons give 98.7% and
+    R 0.316. The comparisons with CA3 and DG cannot be tested.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
   - The expected values were read from the bars of Figure 3D (claims file); the paper prints no number
     for them.
 - claim: figs8-task-invariance
@@ -143,21 +160,27 @@ outcomes:
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs9-phase-method
-  notes: For CA1 pyramidal cells (410 modulated by maxima, 405 by Hilbert) and interneurons (104), the
-    group mean preferred phases by the maxima, minima and Hilbert methods differ by at most 0.7 and 0.2
+  notes: For CA1 pyramidal cells (459 modulated by maxima, 460 by Hilbert) and interneurons (76), the
+    group mean preferred phases by the maxima, minima and Hilbert methods differ by at most 0.6 and 0.4
     degrees, within both 45 and 90 degrees. Other groups are not in hc-2.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
   - The 5-11 Hz filter is a zero-phase 4th-order Butterworth band-pass (claims file O3, a standard choice).
 - claim: figs10-ca1-reference
   outcome: blocked
@@ -189,27 +212,35 @@ outcomes:
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs11-phase-time-agreement
-  measured: 0.361
-  notes: 5493 CA1 pairs from the same session, both members modulated and more than 100 CCG events in
-    [-150, 150] ms. With the CCG peak lag unwrapped to one theta cycle (the criterion's reading), the
-    Pearson correlation with the phase difference as time is 0.614 for 1840 pyramidal cell-interneuron
-    pairs (Figure S11B), 0.146 for 3406 pyramidal cell pairs (Figure S11A) and 0.361 over all pairs (criterion
-    r > 0.5, all p < 1e-17); circular correlations 0.659, 0.205 and 0.395. Without unwrapping r is 0.061
-    over all pairs, as many peaks fall in the neighbouring cycle (41% outside +/-62.5 ms). The claim holds
-    for principal-interneuron pairs and not for principal pairs. The measured value is the correlation
-    over all pairs.
+  measured: 0.307
+  notes: 5475 CA1 pairs of the kinds Figure S11 shows, from the same session, both members modulated and
+    more than 100 CCG events in [-150, 150] ms. With the CCG peak lag unwrapped to one theta cycle (the
+    criterion's reading), the Pearson correlation with the phase difference as time is 0.674 for 1629
+    pyramidal cell-interneuron pairs (Figure S11B), 0.107 for 3846 pyramidal cell pairs (Figure S11A)
+    and 0.307 over both (criterion r > 0.5, all p < 1e-10); circular correlations 0.758, 0.183 and 0.365.
+    The split holds in each rat and under every classification variant (0.593 to 0.732 against 0.105 to
+    0.135), and pyramidal pairs with more than 3000 events give 0.205. The 135 interneuron pairs, which
+    Figure S11 does not show, give 0.888 and are left out of the pooled value. Without unwrapping r is
+    0.046 over the pairs of the figure. The claim holds for principal-interneuron pairs and not for principal
+    pairs. The measured value is the correlation over both kinds.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
   - Pairs are taken within each session; the CCG uses theta-epoch spikes, 1 ms bins, normalised by (1
     - |t|/T) with T the theta duration (Supplemental Experimental Procedures, Analysis of temporal relationships),
     smoothed with SD 10 ms (Figure S11 legend).
@@ -218,48 +249,63 @@ outcomes:
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:fig5-rate-phase-shift
-  measured: 130.2
+  measured: 133.1
   notes: Tested on CA1 pyramidal cells; EC2, EC3, CA3 and DG are not in hc-2. The group mean preferred
-    phase moves earlier at every step between rate categories, from 248.1 degrees at 4 Hz (451 cells)
-    to 117.9 at >= 40 Hz (148 cells), an advance of 130.2 degrees, below the criterion's 135 (the paper's
-    more than 150 less 10%). The 139 cells modulated in both categories advance by a median of 134.6 degrees
-    (91% advance; circular mean 137.1). The theta-epoch variants give 129.9 to 131.1, the classification
-    variants 129.7 and 129.0, and the rats 125.6, 147.3 and 129.6. The effect is present and large, but
-    below the bound.
+    phase moves earlier at every step between rate categories, from 246.6 degrees at 4 Hz (494 cells)
+    to 113.5 at >= 40 Hz (160 cells), an advance of 133.1 degrees, below the criterion's 135 (the paper's
+    more than 150 less 10%). The 95% bootstrap interval over cells is 127.8 to 138.2. The 153 cells modulated
+    in both categories advance by a circular mean of 140.6 and a median of 134.6 degrees (90% advance).
+    The theta-epoch variants give 132.8 to 134.3, the classification variants 133.1 to 133.9, the round
+    1 reference channel 129.0, and the rats 126.5, 149.6 and 132.8. The effect is present and large, but
+    weaker than the bound, which is what partially_reproduced describes. The round 1 verifier would give
+    not_reproduced; the disagreement is recorded.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: fig5b-burst-double-peak
   outcome: partially_reproduced
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:fig5b-burst-double-peak
-  notes: CA1 pyramidal cells only (EC2 not in hc-2). The burst-spike phase histogram has two peaks under
-    both readings, at 235 and 25 degrees of the smoothed histogram (a) and with two von Mises components
-    (means 230 and 38) preferred by BIC (73071 against 73371) (b), in each rat. Burst spikes do not share
-    the phase of >= 40 Hz spikes; circular means 272 and 118, 154 degrees apart (criterion within 90).
-    Bursts mostly occupy the low-rate phase of the main peak.
+  notes: CA1 pyramidal cells only (EC2 not in hc-2). The claim has two parts and one holds. The burst-spike
+    phase histogram has two peaks under both readings, at 245 and 25 degrees of the smoothed histogram
+    (a), in each rat, and with two von Mises components (means 230 and 37) preferred by BIC (72999 against
+    73386) (b). Burst spikes do not share the phase of >= 40 Hz spikes; circular means 277 and 115, 162
+    degrees apart (criterion within 90), and 102 to 169 under the classification, theta-epoch and reference
+    variants and in each rat. The round 1 verifier would give not_reproduced; the disagreement is recorded.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
   - The von Mises mixture is fitted on a random subset of 20000 burst spikes (seed fixed), a standard
     choice to bound the fit time.
 - claim: figs13-interneuron-rate
@@ -267,25 +313,32 @@ outcomes:
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs13-interneuron-rate
-  measured: 59.6
-  notes: CA1 interneurons (97 modulated at 4 Hz, 64 at >= 40 Hz, 82 for bursts). The group mean phases
-    are 213.3, 153.7 and 166.9 degrees; pairwise differences 59.6, 46.5 and 13.2, above the 33 degree
-    bound. The theta-epoch variants give largest differences 51.6 to 58.7 and the classification variants
-    61.6 and 43.2; rat ec13 alone gives 27.2 and 34.0, ec14 99.6 and ec16 75.7. Part of the shift may
-    come from cells the assumed rule calls interneurons; the stricter variant still gives 43.2. Mean R
-    falls with rate (Spearman -0.99).
+  measured: 44.8
+  notes: CA1 interneurons (65 modulated at 4 Hz, 61 at >= 40 Hz, 71 for bursts). The group mean phases
+    are 202.1, 157.3 and 167.3 degrees; pairwise differences 44.8, 34.8 and 10.0, above the 33 degree
+    bound. The result depends on the assumed rule. The strictest rule (62 units) gives a largest difference
+    of 32.2, inside the bound; the two rules that keep nearly silent narrow units give 60.6 and 64.2.
+    The theta-epoch and reference variants give 33.1 to 44.7. Rat ec13 alone gives 18.7, ec14 89.1 and
+    ec16 53.5. The shift is about a third of that of pyramidal cells (133.1). Mean R falls with rate (Spearman
+    -1.00). The question for the authors is which thresholds separated the cell types.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: fig6-hippocampal-precession
   outcome: blocked
   blocked_by: data_missing
@@ -306,7 +359,13 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: hc-2 holds the open field alone, and the criterion makes the comparison between tasks not testable
-    then; it also lacks the EC3 LFP the shift is measured against.
+    then. The shift it asks to be reported is positive. Of 493 CA1 pyramidal cells, 415 (84.2%) have significant
+    theta power, with a median unit minus LFP frequency of 0.30 Hz (mean 0.29, 91.1% positive), the same
+    with time-bandwidth 3 or 5 and with 5 s windows. The reference is CA1 theta, as there is no EC3 LFP;
+    the paper reports virtually identical results with local theta (Results, Phase precession in the hippocampus
+    and EC, paragraph 3).
+  notebook: reproduce_mizuseki_2009.ipynb
+  output: claim:figs16-open-field-smallest-shift
 - claim: figs18-spike-phase-spectrum
   outcome: blocked
   blocked_by: data_missing
@@ -328,92 +387,159 @@ outcomes:
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs2-ripple-sequence
   measured:
-  - 10.05
-  - 4.41
-  notes: 2067 ripples in 21 sessions. Peak of the group mean rate within +/-50 ms over baseline, 5 ms
-    bins. CA1 pyramidal cells (739) 10.05-fold with baseline (a) -500 to -250 ms and 7.41-fold with (b)
-    the rate outside ripples; interneurons (181) 4.41 and 2.12 (expected 6 +/- 0.6 and 3 +/- 0.3). With
-    10 and 20 ms bins 9.79 and 9.54 or 7.23 and 6.99 for pyramidal cells, 4.35 and 4.20 or 2.10 and 2.01
-    for interneurons; no reading puts both in tolerance. Pyramidal cells are recruited more than interneurons
-    (about 2.3 to 3.5 times the fold), as the legend's two-fold gain says. The EC delays and recruitment
-    cannot be tested. Measured values are reading (a), 5 ms bins.
+  - 10.28
+  - 4.26
+  notes: 1542 ripples in 21 sessions. Peak of the group mean rate within +/-50 ms over baseline, 5 ms
+    bins. CA1 pyramidal cells (843) 10.28-fold with baseline (a) -500 to -250 ms and 7.56-fold with (b)
+    the rate outside ripples; interneurons (77) 4.26 and 2.06 (expected 6 +/- 0.6 and 3 +/- 0.3). Bins
+    of 10 and 20 ms, the three classification variants, the round 1 reference channel and each rat alone
+    do not put both in tolerance. Cell by cell, the median peak ratios (20 ms bins) are 12.0 and 9.95
+    for pyramidal cells and 4.0 and 1.85 for interneurons; around random non-theta times the same measure
+    gives 2.4 and 1.33 for pyramidal cells. Of the four cell-by-cell measures one falls in tolerance,
+    the median ratio of the mean rate within 50 ms to baseline (a) (6.0 and 2.81); it is not the peak
+    rate per group the criterion judges and does not decide. Pyramidal cells are recruited more than interneurons,
+    as the legend says. The EC delays and recruitment cannot be tested. Measured values are reading (a),
+    5 ms bins.
   deviations:
-  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power among channels that correlate
-    with their shank and are not outliers; hc-2 does not say which channel is in the layer.
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Non-theta periods are windows where the theta ratio does not exceed 2 (any speed); the paper does
     not define them beyond non-theta.
   - The bin of Figure S2 and the window of the peak are not given; 5, 10 and 20 ms bins and +/-50 ms are
     used (standard choices, varied).
   - Detected events closer than 30 ms are merged (a standard choice).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
+  - Ripples come from the non-theta periods of open-field sessions, the only task in hc-2; the Figure
+    S2 legend does not say which sessions or behaviour its ripples come from.
 - claim: figs19-fast-firing-minority
   outcome: reproduced
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs19-fast-firing-minority
-  notes: CA1 pyramidal theta spikes (903418). Reading (a) 0.546 at 4-12 Hz against 0.049 at >= 40 Hz;
-    reading (b) 0.662 below 20 Hz against 0.338 at or above; the same in each rat. 98% of 459 included
+  notes: CA1 pyramidal theta spikes (978020). Reading (a) 0.549 at 4-12 Hz against 0.048 at >= 40 Hz;
+    reading (b) 0.663 below 20 Hz against 0.337 at or above; the same in each rat. 89% of 493 included
     cells are significantly modulated at 4 Hz and 32% at >= 40 Hz. The EC part cannot be tested.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: figs6-identified-cells
-  outcome: blocked
-  blocked_by: data_missing
-  notes: Depends on fig2c-ec-cell-classes, blocked for missing data (no EC cells).
+  outcome: partially_reproduced
+  notes: Tested on CA1, as the round 1 verifier asked; EC, CA3 and DG cells are not in hc-2. The jitter
+    test finds 210 exciting, 7 inhibiting and 7 cells of both signs among 920 units (8955 pairs). Principal
+    cells confirm, with 187 modulated identified cells at 207.7 degrees against 211.1 for all pyramidal
+    cells (3.4 apart; 30 by the histogram peak), 1.8 to 12.9 apart under the variants. The 7 inhibiting
+    cells have a mean phase of 212.3 degrees, 42.9 from all interneurons, inside both readings, but with
+    a 95% interval of 75 to 306, and by the histogram peak 90 degrees away. The order of the two groups
+    in all cells (interneurons 41.6 degrees earlier) is not kept (4.7 the other way), and is kept when
+    cells of both signs count as inhibiting. So the claim holds for principal cells, and the interneuron
+    part rests on too few cells to be confirmed. The claims file makes this claim depend on fig2c-ec-cell-classes,
+    blocked for missing EC cells; only its jitter test is used here.
+  assumed: true
+  notebook: reproduce_mizuseki_2009.ipynb
+  output: claim:figs6-identified-cells
+  deviations:
+  - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
+    theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
+    legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
+  - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
+    power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
+    Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
+    and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
+  - Monosynaptic pairs by the jitter test of the Supplemental Experimental Procedures, Cell Type Classification
+    (jitter of [-5, +5] ms, 1000 surrogates, 99% global bands over [-20, +20] ms, a bin outside the band
+    at [1, 5] ms, the 0-1 ms bin left out for pairs on one shank). Pairs that 100 surrogates already show
+    to be far from significant are not carried to 1000.
+  - The paper inspected the significant pairs by eye and removed spurious ones; that cannot be repeated.
+  - The paper does not say how a cell with both exciting and inhibiting interactions is counted; such
+    cells are left out, with a variant that counts them as inhibiting.
 - claim: figs7-individual-rats
   outcome: reproduced
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs7-individual-rats
-  notes: CA1 groups in rats ec13, ec14 and ec16. Pyramidal cells (199, 130, 98 modulated) have group mean
-    phases 216.1, 210.1 and 207.6 degrees, at most 8.5 apart; interneurons (57, 21, 28) 189.6, 189.4 and
-    157.7, at most 31.9 apart; within 45 and 90 degrees. Under the stricter classification variant the
-    interneuron means are 191.8, 163.4 and 138.1 (53.7 apart, still within 90). EC groups are not in hc-2.
+  notes: CA1 groups in rats ec13, ec14 and ec16. Pyramidal cells (211, 138, 110 modulated) have group
+    mean phases 213.9, 206.6 and 210.5 degrees, at most 7.3 apart, within 45 and 90 degrees; interneurons
+    (43, 15, 18) 198.5, 161.3 and 141.9, at most 56.6 apart, within 90 (reading b, which decides) but
+    not within 45 (a). Under the rule of round 1 the interneuron means are 194.0, 186.6 and 162.9. One
+    CA1 reference in every rat may make rats look more alike than the paper's EC3 reference would. EC
+    groups are not in hc-2.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend). Here CA1 theta is used in every rat.
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: figs12b-burst-single-phase
   outcome: reproduced
   assumed: true
   notebook: reproduce_mizuseki_2009.ipynb
   output: claim:figs12b-burst-single-phase
-  notes: 226 CA1 pyramidal cells modulated in both spike groups. 64 (28.3%) have burst and single-spike
-    phases more than 90 degrees apart (a) and 177 (78.3%) differ by Watson-Williams test (b); binomial
-    p against 5% 2.8e-30 and 5.7e-182. It holds in each rat. EC2 is not in hc-2.
+  notes: 235 CA1 pyramidal cells modulated in both spike groups. 69 (29.4%) have burst and single-spike
+    phases more than 90 degrees apart (a) and 186 (79.1%) differ by Watson-Williams test (b); binomial
+    p against 5% 1.3e-33 and 9.6e-193. On one mean phase per theta cycle, which removes the dependence
+    between spikes of a cycle, 184 (78.3%) differ. It holds in each rat. EC2 is not in hc-2.
   deviations:
   - Theta phase is referred to the CA1 pyramidal layer LFP, as hc-2 has no EC3 LFP; the paper uses EC3
     theta except for rat i01 and Figure S10, and reports CA1 leading EC3 by 0 to 80 degrees (Figure S10
     legend).
+  - The CA1 pyramidal layer channel is the one with the largest 140-230 Hz power, shared by its neighbours
+    on the shank, among channels that correlate with their shank, are not outliers and have a sharp wave
+    that is not negative; hc-2 does not say which channel is in the layer, so this is an assumption. The
+    channel of round 1 (largest single-site power) is run as a variant.
   - Theta epochs are windows (2 s, 1 s step) where the ratio of 5-11 Hz power to the 1-4 and 12-14 Hz
     power exceeds 2 and running speed exceeds 3 cm/s. The paper gives the ratio (Supplemental Experimental
     Procedures) but no threshold, adjusts epochs by hand, and says only walking/running; the threshold
     and speed are assumptions, varied (ratio 1.5 or 3, speed 5 cm/s or none).
-  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms or a mean rate above 10
-    Hz. The paper separates hippocampal cells by autocorrelograms, waveforms and rates (Supplemental Experimental
-    Procedures, Cell Type Classification) without thresholds, and hc-2 has no labels; the rule is an assumption,
-    with two variants shown (waveform alone; narrow and above 1 Hz, or above 10 Hz).
+  - Putative interneurons are units with a trough-to-peak latency below 0.4 ms and a mean rate above 1
+    Hz, or a mean rate above 10 Hz. The paper separates hippocampal cells by autocorrelograms, waveforms
+    and mean rates (Supplemental Experimental Procedures, Cell Type Classification) without thresholds,
+    and hc-2 has no labels; the rule is an assumption that uses waveform and rate together. Three variants
+    are shown (narrow or above 10 Hz, the rule of round 1; narrow alone; narrow and above 5 Hz, or above
+    10 Hz).
 - claim: discussion-ec-interneurons-with-ec2
   outcome: blocked
   blocked_by: data_missing
@@ -423,16 +549,21 @@ findings:
 - kind: data_missing
   statement: hc-2 holds only the CA1 open-field part of the paper's data, 21 sessions of rats ec13, ec14
     and ec16. The entorhinal recordings, the CA3 and dentate recordings, the linear track, T-maze and
-    wheel sessions, and rats ec12 and i01 are not in it, so 26 of the 37 claims cannot be tested.
+    wheel sessions, and rats ec12 and i01 are not in it, so 25 of the 37 claims cannot be tested. Its
+    920 units with spikes, of both types and counted session by session, are fewer than the 1083 CA1 principal
+    cells the paper tested in the open field (Table S1), so it probably lacks part of the open-field sessions
+    too; the data descriptor does not say.
 - kind: metadata_insufficient
   statement: No unit carries a cell type or a region or layer label; the structure and type fields of
     the units in the .xml files are empty or '--'. Principal cells and interneurons had to be classified
     by an assumed rule, which several results depend on.
 - kind: metadata_insufficient
   statement: The files do not say which channel lies in the CA1 pyramidal layer, which the paper uses
-    for theta and ripples, and some channels are noisy (in ec016.582 the channel with the largest ripple-band
-    power correlates with its shank at r = 0.52). Positions in the .whl files are in video pixels with
-    no scale.
+    for ripples and as a theta reference, and some channels are noisy (in ec016.582 the channel with the
+    largest ripple-band power correlates with its shank at r = 0.52; in ec013.808 one site has 1.35 times
+    the median ripple-band power and its neighbour 0.97). Theta phase differs by up to about 70 degrees
+    between channels of one session, so the choice matters. Positions in the .whl files are in video pixels
+    with no scale.
 - kind: other
   statement: Sessions ec015.041 and ec015.047 carry the prefix ec015 but are listed under rat ec14 in
     the data descriptor; nothing in the files confirms which animal they come from. With positions scaled
@@ -443,14 +574,294 @@ findings:
   statement: 'Question for the authors. How were theta epochs set: what threshold on the 5-11 Hz to 1-4
     and 12-14 Hz power ratio, over which window, and what speed or behaviour criterion defined walking/running?
     The manual adjustment cannot be repeated. Here a ratio above 2 in 2 s windows and speed above 3 cm/s
-    were assumed; the share of modulated CA1 pyramidal cells moves from 91.1 to 95.8% across the variants,
+    were assumed; the share of modulated CA1 pyramidal cells moves from 91.7 to 95.7% across the variants,
     across the bound of fig3d-hippocampal-modulation.'
 - kind: methods_unavailable
   statement: Question for the authors. What thresholds on autocorrelogram, waveform and mean rate separated
-    CA1 principal cells from interneurons? Here a trough-to-peak latency below 0.4 ms or a mean rate above
-    10 Hz was assumed, giving 19.7% interneurons against 14.8% in the paper's open-field counts; the interneuron
-    rate-phase shift (figs13-interneuron-rate) and between-rat agreement depend on it.
+    CA1 principal cells from interneurons? Here a trough-to-peak latency below 0.4 ms with a mean rate
+    above 1 Hz, or a mean rate above 10 Hz, was assumed, giving 8.4% interneurons against 14.8% in the
+    paper's open-field counts. The interneuron rate-phase shift (figs13-interneuron-rate) is 44.8 degrees
+    under this rule and 32.2 to 64.2 under the others, across the bound of 33.
 - kind: methods_unavailable
-  statement: Question for the authors. For the ripple-triggered rates of Figure S2, what bin and what
-    baseline define the 6-fold and 3-fold increases of CA1 pyramidal cells and interneurons? With a pre-ripple
-    baseline the increases here are 10.05 and 4.41, with the rate outside ripples 7.41 and 2.12.
+  statement: Question for the authors. For the ripple-triggered rates of Figure S2, which sessions and
+    behaviour do the ripples come from, and what bin, baseline and averaging (group mean or cell by cell,
+    peak or mean rate) define the 6-fold and 3-fold increases of CA1 pyramidal cells and interneurons?
+    With a pre-ripple baseline the peaks of the group means here are 10.28 and 4.26 times baseline, with
+    the rate outside ripples 7.56 and 2.06.
+- kind: methods_unavailable
+  statement: Question for the authors. Which rats and sessions make up the open-field (square) counts
+    of Table S1, and which of those sessions are in hc-2? Without that the counts of the dataset cannot
+    be compared with the paper's.
+verifications:
+- date: '2026-11-09'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The handover of the first run, the executed notebook with the conclusions and summary removed,
+    the helper module and the claims file, with the paper under paper/, and the archive's file list and
+    metadata for the blocked claims.
+  results:
+  - claim: tables1-cell-counts
+    agrees: true
+    outcome: blocked
+    reason: Blocked, metadata_insufficient. The per-rat counts cover all tasks, and hc-2 holds only the
+      open field. For the open-field totals (paper 1083 principal cells / 188 interneurons; hc-2 739 /
+      181) the notebook asserts the paper's figure "includes i01" but shows nothing to support it. Whether
+      hc-2 holds all of the paper's open-field sessions is also unknown.
+    response: The statement about i01 is withdrawn. Table S1, read from the rendered page, gives the open-field
+      counts as one total over rats, with no rats or sessions named. The block stays data_missing, since
+      ten of the twelve expected counts need data that are absent; the lack of metadata for the two open-field
+      totals is given in the notes as the second reason. The per-rat counts, the .clu header counts and
+      a comparison free of the classification (920 units against 975) are printed.
+  - claim: fig2c-ec-cell-classes
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: figs4-ec2-bursting
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps. Every bursting ordering involves EC, CA3 or DG.
+    response: No change.
+  - claim: fig1-ec3-ca1-theta-coherence
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig1-layer-reversals
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3-interneurons-min-ascending
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (CA1 only). Minimum bin is 335 for principal cells and 315 for interneurons. Both
+      stay inside reading (a) after converting to EC3 phase with the 0-80 degree shift. The result is
+      stable across rats, cell-type rules and epoch variants.
+    response: No change of outcome. After the revision the minima are at 335 and 325 degrees.
+  - claim: fig3-dg-ca3-precede-ca1
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3-ec-opposite-to-targets
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3c-ec3-subset-locked
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3-ec5-weakest
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3d-ec2-strongest-modulation
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig3d-hippocampal-modulation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean R 0.193 is inside 0.19 +/- 0.019. Percent modulated is 93.0% against 84 +/- 8.4 (limit
+      92.4), so just outside. Two of the four theta-epoch variants fall inside (91.1%, 92.0%). The CA1-vs-CA3/DG
+      comparisons cannot be tested.
+    response: No change of outcome. With the revised cell-type rule and reference channel the values are
+      0.197 and 93.1%, and one of the variants (ratio above 3) puts both in tolerance.
+  - claim: figs8-task-invariance
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: figs9-phase-method
+    agrees: true
+    outcome: reproduced
+    reason: Maxima, minima and Hilbert methods differ by at most 0.7 degrees.
+    response: No change of outcome. The largest difference is now 0.6 degrees.
+  - claim: figs10-ca1-reference
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig4a-ec-hippocampus-offsets
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig4a-pair-offset-ranges
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig4a-ec5-ca1-flat
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: fig4-ec2-ec3-opposite-lags
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.
+  - claim: figs11-phase-time-agreement
+    agrees: true
+    outcome: partially_reproduced
+    reason: After wrapping the lag to one cycle, principal-interneuron pairs give r = 0.614 (circular
+      0.659), which passes. Principal-principal pairs give r = 0.146 (circular 0.205), which fails. All
+      pairs pooled give r = 0.361, which also fails. The pooled correlation includes interneuron-interneuron
+      pairs, which Figure S11 does not show.
+    response: No change of outcome. Interneuron pairs are now listed apart and left out of the pooled
+      value (0.307). The correlations are given under every cell-type rule, by rat and by number of CCG
+      events.
+  - claim: fig5-rate-phase-shift
+    agrees: false
+    outcome: not_reproduced
+    reason: CA1 principal cells advance by 130.2 degrees from 4 Hz to >= 40 Hz; the criterion needs more
+      than 135. Every variant gives 129-131. Only the single-cell variant (-137, which the criterion reports
+      but does not judge on) and rat ec14 (-147) exceed 135. The EC2 part cannot be tested.
+    response: Outcome kept at partially_reproduced, and the disagreement recorded. The criterion for reproduced
+      is not met, as the verifier says; the protocol describes an effect that is present but weaker as
+      partially reproduced, and here every step between rate categories is an advance. The revised shift
+      is 133.1 degrees, and its 95% interval over cells (127.8 to 138.2), now printed, includes the bound.
+  - claim: fig5b-burst-double-peak
+    agrees: false
+    outcome: not_reproduced
+    reason: Burst spikes and >= 40 Hz spikes differ by 154 degrees; the criterion requires under 90. The
+      two-peak part does hold under both readings (peaks at 235 and 25 degrees; the two-component BIC
+      is lower).
+    response: Outcome kept at partially_reproduced, and the disagreement recorded. The claim states two
+      findings and one of them holds, which the protocol describes as holding only in part. The failed
+      part is now shown under every classification, epoch and reference variant and by rat (102 to 169
+      degrees).
+  - claim: figs13-interneuron-rate
+    agrees: true
+    outcome: not_reproduced
+    reason: The largest pairwise difference is 59.6 degrees, above the 33 degree limit. It stays above
+      33 under every cell-type and epoch variant (minimum 43.2).
+    response: No change of outcome. With the revised cell-type rule the largest difference is 44.8 degrees.
+      A stricter rule added in this round gives 32.2, inside the limit, so the notes and the conclusion
+      now say that the outcome depends on the rule.
+  - claim: fig6-hippocampal-precession
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: fig7a-precession-strength
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: figs15-ec3-no-precession
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: fig7b-frequency-shift
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: figs16-open-field-smallest-shift
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Open field is the only task, so the comparison between tasks cannot
+      be tested. The criterion still asks for the open-field median shift to be reported, and the notebook
+      does not report it.
+    response: No change of outcome. The shift is now measured and reported (median 0.30 Hz, 91.1% of cells
+      with significant theta power positive).
+  - claim: figs18-spike-phase-spectrum
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: fig7-ca1-highest-precession
+    agrees: true
+    outcome: blocked
+    reason: Needs several tasks, linear-track sessions, EC groups, or results that depend on those. The
+      archive holds only open-field sessions.
+    response: No change.
+  - claim: fig8-ec-population-predicts-sinks
+    agrees: true
+    outcome: blocked
+    reason: Needs the CSD data of Montgomery et al. and EC populations; neither is in hc-2.
+    response: No change.
+  - claim: figs2-ripple-sequence
+    agrees: true
+    outcome: not_reproduced
+    reason: Firing increase during ripples, principal cells 10.05x under baseline (a), 7.41x under (b),
+      against 6 +/- 0.6. Interneurons 4.41x and 2.12x against 3 +/- 0.3. No baseline reading puts either
+      group inside tolerance. The stricter cell-type variant and a per-cell fold were not run, and either
+      could move the result; the paper's Figure S2 ripple set is not stated. The onset/peak delays need
+      EC data and cannot be tested.
+    response: No change of outcome. The increases are now given under every cell-type rule, both reference
+      channels, by rat and cell by cell, with the same measure around random times. One of the four cell-by-cell
+      measures (mean rate within 50 ms) falls in tolerance and is reported; the criterion judges the peak
+      of the group mean, which does not. The unstated ripple set is recorded as a deviation and as a question
+      for the authors.
+  - claim: figs19-fast-firing-minority
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (CA1). Low against high rates, 0.546 vs 0.049 under reading (a), 0.662 vs 0.338
+      under (b); this holds in every rat. The EC part cannot be tested.
+    response: No change of outcome. The proportion of modulated cells per rate category now counts included
+      cells only; before, its numerator also counted cells that were not included.
+  - claim: figs6-identified-cells
+    agrees: false
+    outcome: blocked
+    reason: Blocked (other, not attempted). Figure S6 includes hippocampal neurons. The jitter test for
+      monosynaptic pairs can be run on hc-2's CA1 spike times (20 kHz), so the CA1 part could be tested.
+      "data_missing" is wrong for that part.
+    response: Agreed, and the CA1 part is now tested. The outcome changes from blocked to partially_reproduced.
+      Identified principal cells confirm the phase of all principal cells (3.4 degrees apart), while only
+      7 inhibiting cells are found, too few to confirm the interneurons or the order of the two groups.
+  - claim: figs7-individual-rats
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (CA1). Largest difference between rats is 8.5 degrees for principal cells and 31.9
+      for interneurons, inside both 45 and 90. In ec013.808 and ec013.844 the session-mean principal-cell
+      phase is 248-265 degrees, against about 200-220 in other sessions, which may mean the reference
+      channel is off the pyramidal layer; results by rat are robust to it. A single CA1 reference may
+      make rats look more alike than the paper's EC3 reference would.
+    response: No change of outcome. The depth profiles of ripples and sharp waves showed that the reference
+      channel was an isolated noisy site in these two sessions, and off the layer in others; the choice
+      was corrected, and the session means are now 236 and 208 degrees. With the revised cell-type rule
+      interneurons differ by up to 56.6 degrees, within 90 but not within 45. The caution about the CA1
+      reference is in the conclusion.
+  - claim: figs12b-burst-single-phase
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (CA1). 64 of 226 cells (28%) under reading (a) and 177 of 226 (78%) under reading
+      (b), each against 5% chance, binomial p <= 3e-30. The Watson-Williams test treats spikes as independent,
+      which inflates significance; the formula itself is correct, and reading (a) passes anyway.
+    response: No change of outcome. The test is now also run on one mean phase per theta cycle, with nearly
+      the same count (184 against 186 of 235 cells).
+  - claim: discussion-ec-interneurons-with-ec2
+    agrees: true
+    outcome: blocked
+    reason: Needs EC units or EC LFP, or CA3/DG units. The archive has none, no EC probe and only CA1
+      shanks in the shank maps.
+    response: No change.

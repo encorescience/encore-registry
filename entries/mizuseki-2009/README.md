@@ -19,20 +19,24 @@ are tested on CA1 alone, with theta referred to the CA1 pyramidal layer in place
 | Phase preferences consistent across rats | Reproduced (assumed) |
 | Pair time offsets agree with phase differences | Partially reproduced (assumed) |
 | Ripple-triggered increases, CA1 about 6-fold and 3-fold | Not reproduced (assumed) |
+| Phases confirmed in cells identified by monosynaptic pairs (Figure S6) | Partially reproduced (assumed) |
 | Table S1 cell counts | Blocked: data missing |
-| 25 claims on EC, CA3, DG, other tasks and outside CSD data | Blocked: data missing |
+| Smallest unit-LFP frequency shift in the open field | Blocked: data missing (one task; the CA1 shift is 0.30 Hz) |
+| 23 claims on EC, CA3, DG, other tasks and outside CSD data | Blocked: data missing |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Most outcomes rest on assumptions the paper leaves open: the theta-epoch thresholds, the rule
 separating CA1 pyramidal cells from interneurons (hc-2 has no cell-type labels) and the choice
-of the pyramidal layer channel. The notebook shows the results under variants of each. The attempt
-record, with the reasons and the differences from the paper's method, is
+of the pyramidal layer channel. The notebook shows the results under variants of each; the result
+for interneuron phase and firing rate changes with the cell-type rule. The attempt record, with
+the reasons and the differences from the paper's method, is
 [`attempts/mizuseki-2009-01.yaml`](../../attempts/mizuseki-2009-01.yaml).
 
-- `reproduce_mizuseki_2009.ipynb`: the analysis. It takes about ten minutes, most of it streaming
+- `reproduce_mizuseki_2009.ipynb`: the analysis. It takes about eleven minutes, half of it streaming
   the 21 session tarballs (about 22 GB) from the CRCNS bucket.
 - `hc2.py`: streaming and reducing an hc-2 session, theta epochs and phase, circular statistics,
-  instantaneous rate and burst groups, waveform features, cell types and ripple detection. Other
+  instantaneous rate and burst groups, waveform features, cell types, monosynaptic pairs, the
+  unit-LFP frequency shift, the choice of the pyramidal layer channel and ripple detection. Other
   notebooks on hc-2 can import it.
