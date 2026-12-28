@@ -30,15 +30,15 @@ TRIAL_COLS = ["start_time", "stop_time", "goCue_start_time", "animal_response", 
 
 
 def get(url, **kw):
-    for k in range(5):
+    for k in range(8):
         try:
             r = requests.get(url, timeout=60, **kw)
             r.raise_for_status()
             return r
         except requests.RequestException:
-            if k == 4:
+            if k == 7:
                 raise
-            time.sleep(2 ** k)
+            time.sleep(min(2 ** k, 30))
 
 
 def assets(dandiset, version):

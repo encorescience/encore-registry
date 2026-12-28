@@ -21,7 +21,7 @@ gene expression are read from the paper's public files outside DANDI.
 | fig5b-baseline-predicts-ignore | Reproduced |
 | fig5c-ignore-ventral | Partially reproduced |
 | fig5d-ignore-on-anatomy-axes | Partially reproduced |
-| fig5g-switch-dorsal | Partially reproduced |
+| fig5g-switch-dorsal | Not reproduced |
 | fig5h-switch-on-anatomy-axes | Not reproduced |
 | fig5k-cortical-input-switch | Reproduced |
 | figs17i-baseline-axons-vs-spiking | Reproduced |

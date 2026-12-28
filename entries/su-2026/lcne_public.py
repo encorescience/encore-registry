@@ -283,7 +283,7 @@ def in_parts(url, step=4_000_000, workers=8):
 def exon_lengths():
     """Summed length of all annotated exons per gene name (Methods; GENCODE vM38)."""
     n = {}
-    for line in io.BytesIO(gzip.decompress(in_parts(GENCODE, workers=3))):
+    for line in io.BytesIO(gzip.decompress(in_parts(GENCODE, workers=2))):
         if b"\texon\t" in line:
             c = line.split(b"\t")
             m = re.search(rb'gene_name "([^"]+)"', c[8])
