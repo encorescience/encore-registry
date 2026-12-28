@@ -1,21 +1,65 @@
-# Peyrache et al. (2015) on DANDI:000056
+# Peyrache et al. (2015) from DANDI:000056 and CRCNS:th-1
 
-Tests the claims in `claims/peyrache-2015.yaml` for "Internally organized mechanisms of the head direction
-sense" (Peyrache, Lacroix, Petersen and Buzsaki, Nature Neuroscience 2015, doi:10.1038/nn.3968) on dandiset
-000056, version 0.261106.1949, streamed from the archive.
+Tests the findings of [Peyrache, Lacroix, Petersen and Buzsaki (2015)](https://doi.org/10.1038/nn.3968) on
+[DANDI:000056](https://dandiarchive.org/dandiset/000056/0.261106.1949) and
+[CRCNS:th-1](https://doi.org/10.6080/K0G15XS1), two copies of the recordings of seven mice. Of 35 claims, 23
+are reproduced, 7 partially reproduced and 5 not reproduced.
 
-- `reproduce_peyrache_2015.ipynb` runs every analysis but the GLM. It streams the 42 sessions four at a time, and its
-  data check comes first, followed by one section per claim.
-- `glm_peyrache_2015.ipynb` runs the GLM prediction between ADn and PoS of Fig. 5d,e, on the sessions of the
-  mice with both structures, in a notebook of its own.
-- `glm_windows_peyrache_2015.ipynb` runs the same GLM with the dense grid of readout windows that
-  fig5e-readout-windows needs, for PoS targets only.
-- `hd.py` holds the loading code and the measures. The docstring of each says where its parameters come from.
+| Claim | Outcome | Rests on an assumption |
+|---|---|---|
+| `recording-sample` | Reproduced |  |
+| `supptable1-per-animal` | Reproduced | yes |
+| `hd-cell-fraction` | Reproduced | yes |
+| `hd-fraction-hd-shanks` | Reproduced |  |
+| `ensemble-sizes` | Reproduced | yes |
+| `sleep-duration` | Reproduced |  |
+| `adn-pos-peak-rate` | Reproduced |  |
+| `adn-pos-hd-information` | Reproduced |  |
+| `supfig2a-unimodality` | Not reproduced |  |
+| `fig2a-rates-preserved` | Reproduced |  |
+| `fig2b-pair-correlations-preserved` | Reproduced |  |
+| `fig2f-sws-tenfold-faster` | Partially reproduced |  |
+| `fig2e-decoded-speed` | Partially reproduced |  |
+| `fig2f-rem-similar-to-wake` | Reproduced |  |
+| `fig3a-packet-60-degrees` | Partially reproduced |  |
+| `fig3a-adn-stronger-than-pos` | Partially reproduced | yes |
+| `supfig5-rate-independent` | Not reproduced |  |
+| `fig3b-packet-coherence` | Reproduced |  |
+| `fig4b-noise-correlations` | Reproduced |  |
+| `fig4c-noise-adn-vs-pos` | Reproduced |  |
+| `fig4d-ole-near-bayesian` | Partially reproduced | yes |
+| `fig4e-ole-covariance` | Not reproduced | yes |
+| `decoding-tracks-hd` | Reproduced |  |
+| `fig5b-sleep-tuning-similar` | Reproduced |  |
+| `fig5b-adn-decoded-tuning` | Reproduced | yes |
+| `fig5d-adn-predicts-pos-reliably` | Reproduced |  |
+| `fig5e-readout-windows` | Partially reproduced |  |
+| `fig5e-adn-predicts-pos` | Partially reproduced | yes |
+| `fig6a-fast-oscillation` | Reproduced |  |
+| `fig6b-adn-synchrony` | Reproduced |  |
+| `fig7-adn-pos-connections` | Not reproduced |  |
+| `fig7c-adn-triggered-pos-lfp` | Reproduced |  |
+| `fig7d-same-preferred-direction` | Reproduced |  |
+| `fig7e-driven-pos-hd-information` | Reproduced | yes |
+| `fig7e-interneurons-no-difference` | Not reproduced |  |
 
-All 35 claims are tested. fig5e-readout-windows was first recorded as blocked (too large); the round-2
-verifier found that the printed timing did not support the block, and it now runs in
-`glm_windows_peyrache_2015.ipynb`. The third verification round agreed that it, and fig4d-ole-near-bayesian
-from the ensembles of hd-b cells, are partially reproduced.
-The record is `attempts/peyrache-2015-02.yaml`.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
+differences from the paper's method.
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+The attempt record, with the numbers, the assumptions and the differences from the method of the paper, is
+[`attempts/peyrache-2015-03.yaml`](../../attempts/peyrache-2015-03.yaml).
+
+- `reproduce_peyrache_2015.ipynb`: the analysis, about 44 minutes on 4 CPUs. It streams all data.
+- `thhd.py`: loading both archives, and the measures (tuning, HD classification, information, speed fit,
+  decoders, coherence, spike train prediction, jittered correlograms, connections).
+
+## Checks of the data that passed
+
+- 42 sessions of 7 mice; head direction in radians, 0 to 2 pi; spike times sorted in every unit.
+- Position and spikes share a clock in the waking epoch of all 42 sessions, to within the 0.25 s steps tested.
+- Head direction in the DANDI files equals the .ang files of AngFiles.tar in th-1 in all 33 sessions that
+archive holds.
+- All 14 spike trains of Mouse24-131213 are identical in the two archives, and all 49 thalamic units of
+Mouse32-140822 have the same spike counts.
+- The HD flags stored in the files give the 242 thalamic and 111 post-subicular HD cells of the paper once its
+sessions are selected.
