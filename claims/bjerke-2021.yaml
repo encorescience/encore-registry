@@ -1,0 +1,1501 @@
+# Claims for Bjerke, Yates, Laja, Witter, Puchades, Bjaalie & Leergaard (2021), iScience 24, 101906,
+# tested on three EBRAINS datasets of derived data.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-27,
+# protocol as stated in docs/protocol.md.
+#
+# Text read. The article as served by PubMed Central (PMC7770605, open access JATS, flattened to
+# text); Document S1 (supp-mmc1.pdf, 31 pages, with the Transparent Methods, Figures S1 to S4 and
+# Tables S1 to S4); Data S1 (supp-mmc2.xlsx, the reliability counts). The main figures were not
+# supplied as images, only their legends. No claim takes a value from a main figure.
+# Quotes are from the article. Methods cited as "Methods" are the Transparent Methods of Document S1.
+#
+# Code. The paper links no analysis code. It names the tools (QuickNII 2.2, VisuAlign 0.8, ilastik
+# 1.3.3, Nutil Quantifier 0.4.02, Excel) and says that the post-processing was done in spreadsheets
+# shared with the derived datasets. No repository was read. No data file was opened. The titles and
+# descriptions of the three datasets on the archive were read.
+#
+# Data the paper used, as it reports them.
+# - ebrains-bt8x-fn9, mouse parvalbumin (PV). Four male PVCre X Rosa26eYFP mice, 6 months old,
+#   horizontal sections of 30 um, every fourth section stained (n = 4 throughout).
+# - ebrains-kr92-c33, rat PV. Four female Sprague-Dawley rats, 3 months old, horizontal sections of
+#   40 um, every fourth section stained (n = 4). Rat 25205 is the one used for validation.
+# - ebrains-tt2y-23n, mouse calbindin (CB). C57Bl6/J mice, 4 months old, coronal sections of 40 um,
+#   every sixth section stained. The Methods list six mice (four female, two male), the Results give
+#   n = 5, and the archive's description says four sets of sections.
+# The primary datasets (the original TIFF images) are separate EBRAINS deposits. The derived ones
+# hold, by the paper's Data and code availability, segmentations, atlas maps, NUT files, Nutil
+# reports and the final results per region.
+#
+# Regions. Mouse regions are the paper's custom groups of the CCFv3-2017 (Figure 1, Table S1), under
+# the abbreviations of Table S1. Rat regions are those of the Waxholm Space atlas, version 2 (WHSv2).
+# Cerebellum (both stains) and the reticular thalamic nucleus (PV) are excluded, as in the paper.
+#
+# Shared method N (numbers and densities; Methods, Quantification of segmented objects and
+# Post-processing of Nutil Quantifier results).
+#   1. Objects per region and section from Nutil Quantifier, objects of at least 4 pixels, object
+#      splitting off (Discussion, paragraph 4).
+#   2. Sections with damage or poor staining corrected. With one side affected, the intact side is
+#      doubled; with both affected, the mean of the neighbouring sections is used. Which sections
+#      were corrected was decided by eye and is stated to be in the datasets' metadata.
+#   3. Corrected counts summed over sections, per region and animal (n). N = n * T / (T + D), with T
+#      the section thickness (30 um mouse PV, 40 um rat PV, 40 um mouse CB) and D the mean profile
+#      diameter (11.3, 12.7 and 7.9 um), times the sampling factor (4, 4 and 6). N is bilateral.
+#   4. Density = N / volume of the atlas region in mm3 (mouse volumes in Table S1; all volumes are
+#      stated to be in the datasets' spreadsheets).
+#   5. Mean and SEM over animals (Methods, Quantification and statistical analysis).
+# The numbers are to be recomputed from the counts per section, not copied from the final results.
+#
+# Open in method N.
+#   - The CB sample. The paper does not say which of the six mice is missing from n = 5. The readings
+#     are (a) the five mice in the dataset's final results; (b) any five of the six, if six are held.
+#     The number of animals found is reported.
+#   - The SEM divisor. Taken as the sample standard deviation (n - 1) over the root of n, a standard
+#     choice. It does not affect any mean.
+#   - Results without the corrections of step 2 are a variant, not a reading.
+#
+# Shared grouping M (mouse regions under WHSv2 names; Methods, Comparative analysis of parvalbumin
+# neurons). Numbers of merged regions are summed. The paper does not say how the density of a merged
+# region is formed. The readings are (a) summed number over summed volume; (b) the mean of the
+# densities of the merged regions. With the values of Table S1, (a) gives 2288 for PrS (PRE and POST)
+# and (b) gives 2306, the printed value. A density claim is reproduced when it holds under one reading.
+# In method G the same two readings apply per section, with region areas in place of volumes.
+#
+# Shared method G (dorsoventral gradients; Methods, Spatial distribution analysis). For each region,
+# section and animal, the Abercrombie-corrected count is divided by the region's area in the section
+# (pixels times pixel scale) and by the section thickness. Sections are sorted by dorsoventral level
+# and the density is averaged over animals per level. The paper colour-coded each region's row from its
+# lowest to its highest value and inspected it "for cases of clear dorsoventral gradients". There was
+# no test.
+# Open in method G.
+#   - What counts as a clear gradient. The readings are (a) a monotone trend, taken as a Spearman
+#     correlation of the level averages with level, two-sided p < 0.05; (b) a difference between the
+#     ends, taken as the mean density of the dorsal half of the levels against the ventral half, with
+#     a difference of at least 10% of the larger counted as a gradient. Neither statistic nor limit is
+#     in the paper. Both stand in for its inspection by eye, so an outcome rests on an assumption. The
+#     colour-coded row is shown too.
+#   - How levels are matched between animals. The readings are (a) by serial position of the section;
+#     (b) by the section's dorsoventral position in the atlas (Figure 6 gives approximate Bregma levels).
+#   - Whether the section counts are taken before or after the corrections of method N, step 2. The
+#     Methods say only "the section-wise numbers". The readings are (a) after; (b) before.
+#   - The Methods print the pixel scale as "8.6 pixels per um2". Whether it is that or um2 per pixel
+#     changes every density by one factor and no gradient.
+#
+# Tolerances. For a mean the paper gives with an SEM, the tolerance is that SEM, the paper's stated
+# spread. For other numbers it is 10% of the value. For a range, each bound is widened by 10%.
+#
+# The paper reports no statistical test, so no claim has a statistics field.
+#
+# Inconsistencies inside the paper, found by comparing its text with its own supplement.
+#   - CB density of the midbrain trigeminal nucleus is 2209 +/- 863 in the text, 1585 +/- 289 in
+#     Table S1. SEM for the primary somatosensory trunk region is 275 in the text, 181 in Table S1.
+#   - The text gives "<500 PV in 10 out of 11 nuclei" and ">2000 CB in 8 out of 11" for "the thalamus
+#     and hypothalamus". In Table S1 only the hypothalamus has 11 regions, and it gives both counts.
+#   - CB counts of 905 and 961 in the anterior cingulate cortex differ by 6%, not the printed 16%.
+#   - Unilateral totals of 14,836 and 15,535 for the rat medial entorhinal cortex do not follow from
+#     3,400 and 3,560 profiles with the stated T, D and sampling factor (they give 10,323 and 10,809).
+#
+#   - Figure S1 (bars measured on the image; they sum to 3,399 and 3,560, as in the text) shows QUINT
+#     above manual in 19 of 23 sections, equal in s032 and below in s027, s033 and s034. The text says
+#     21. In s044 the bars are about 3 and 6 neurons, a difference far above the printed maximum of
+#     16%. Without s044 the bars give the printed 5.5%, 0% to 16%, and 5% against 6%.
+#   - The text puts the perirhinal areas before POR in PV density. By Table S1 the mouse has POR (about
+#     1520) above PER36 (1065) and PER35 (666).
+#   - The text calls Table S3 rat PV and Table S4 mouse CB. In the supplement S3 is mouse CB and S4 rat PV.
+#
+# Left out: the counts of ilastik annotations per researcher (a method detail), and comparisons with
+# Tables S3 and S4, on which the Discussion says only that some of the few CB estimates correspond well
+# and some are much higher. Also left out are the Discussion's remark that total numbers correspond
+# with a few stereological studies (no measure or list of values is given), the high CB density of the
+# medial and midline thalamic groups (no number in the text), and the remark that intrarater
+# variability seemed independent of the time interval. The abstract's "complementary patterns" is
+# covered by the claims on PV against CB numbers.
+schema_version: 2
+paper: doi:10.1016/j.isci.2020.101906
+claims:
+- id: fig2a-pv-densest-isocortex-retrohippocampal
+  statement: In the mouse brain, PV neurons are most densely packed in the isocortex and in the retrohippocampal
+    region.
+  source: Results, Parvalbumin neuron densities across the mouse brain, paragraph 1; Figure 2A; Table
+    S1
+  quote: Parvalbumin neurons were most densely packed in isocortical areas and in the retrohippocampal
+    region.
+  datasets:
+  - ebrains-bt8x-fn9
+  criterion: Densities by method N. Regions are grouped as in Table S1 into isocortex, olfactory areas,
+    hippocampal region, retrohippocampal region, cortical subplate, striatum, pallidum, thalamus, hypothalamus,
+    midbrain, pons and medulla. The paper does not say how a group is summarised. The readings are (a)
+    the mean of the mean densities of its regions, as the bars of Figure 2A would be read; (b) the summed
+    number over the summed volume of its regions. Reproduced when isocortex and retrohippocampal region
+    rank first and second, in either order, under one reading.
+- id: fig2a-pv-isocortex-extremes
+  statement: Among isocortical areas, PV density is highest in the anteromedial visual area and lowest
+    in the perirhinal area.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Isocortex; Table S1
+  quote: Among isocortical areas, the highest parvalbumin neuron density was seen in the anteromedial
+    visual area (2376 ± 496), whereas the most sparse distribution was seen in the perirhinal area (666
+    ± 165).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, anteromedial visual area (VISam)
+    value: 2376
+    tolerance: 496
+    unit: per mm3
+  - quantity: PV density, perirhinal area (PERI)
+    value: 666
+    tolerance: 165
+    unit: per mm3
+  criterion: Mean densities by method N, over all isocortical regions of Table S1. The order is that
+    VISam has the highest and PERI the lowest. Reproduced when every expected value is within tolerance
+    and the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig2a-pv-sensory-above-association
+  statement: PV densities are slightly higher in auditory, visual and somatosensory areas than in gustatory,
+    visceral and prefrontal areas.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Isocortex; Figure 2A; Table
+    S1
+  quote: Auditory, visual, and somatosensory areas generally showed slightly higher densities than gustatory,
+    visceral, and prefrontal areas.
+  datasets:
+  - ebrains-bt8x-fn9
+  criterion: Mean densities by method N. Groups are those of Table S1, with somatosensory (SSp subregions
+    and SSs), auditory (AUDd, AUDp, AUDpo, AUDv) and visual (VISal, VISam, VISl, VISp, VISpl, VISpm,
+    VISli, VISpor) against gustatory and visceral (GU, VISC) and prefrontal (PL, ILA, ORB, AGA; the
+    frontal pole is listed outside this group). How a group is summarised is open. The readings are
+    (a) the mean over its regions; (b) summed number over summed volume. Reproduced when each of the
+    three sensory groups exceeds both other groups under one reading.
+- id: fig2a-pv-olfactory
+  statement: Among olfactory areas, PV density is highest in the dorsal peduncular area and very low
+    in the accessory olfactory bulb.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Olfactory areas; Table S1
+  quote: The dorsal peduncular area showed the highest density of the olfactory areas (1493 ± 394),
+    in contrast to a very low density in the accessory olfactory bulb (100 ± 48).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, dorsal peduncular area (DP)
+    value: 1493
+    tolerance: 394
+    unit: per mm3
+  - quantity: PV density, accessory olfactory bulb (AOB)
+    value: 100
+    tolerance: 48
+    unit: per mm3
+  criterion: Mean densities by method N, over the olfactory regions of Table S1. The order is that DP
+    has the highest density and exceeds AOB. Reproduced when every expected value is within tolerance
+    and the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig2a-pv-parasubiculum-highest
+  statement: The parasubiculum has the highest PV density of all mouse brain regions.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Hippocampal formation; Table
+    S1
+  quote: with the parasubiculum showing the highest parvalbumin neuron density of all mouse brain regions
+    (2614 ± 269)
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, parasubiculum (PAR)
+    value: 2614
+    tolerance: 269
+    unit: per mm3
+  criterion: Mean densities by method N, over all regions of Table S1. The order is that PAR has the
+    highest density. Reproduced when every expected value is within tolerance and the stated order holds;
+    partially reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig2a-pv-posterior-amygdalar
+  statement: Among cortical subplate regions, the posterior amygdalar nucleus stands out with a relatively
+    high PV density.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Cortical subplate; Table S1
+  quote: The posterior amygdalar nucleus stood out among the cortical subplate regions with a relatively
+    high density (1349 ± 499).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, posterior amygdalar nucleus (PA)
+    value: 1349
+    tolerance: 499
+    unit: per mm3
+  criterion: Mean densities by method N, over the cortical subplate regions of Table S1 (CLA, EP, LA,
+    BLA, BMA, PA). The order is that PA has the highest density. Reproduced when every expected value
+    is within tolerance and the stated order holds; partially reproduced when the order holds and at
+    least half of the values are within tolerance.
+- id: fig2a-pv-striatum-pallidum
+  statement: PV density is higher in the dorsal striatum (caudoputamen) than in the ventral striatum,
+    and the medial region is the densest of the pallidum.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Cerebral nuclei; Table S1
+  quote: In the striatum, the dorsal (caudoputamen) part showed a higher density of parvalbumin neurons
+    (577 ± 20) than the ventral (nucleus accumbens and fundus of striatum) region (327 ± 43). Among
+    regions of the pallidum, the medial region showed the highest density (701 ± 238).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, caudoputamen (CP)
+    value: 577
+    tolerance: 20
+    unit: per mm3
+  - quantity: PV density, striatum ventral region (STRv)
+    value: 327
+    tolerance: 43
+    unit: per mm3
+  - quantity: PV density, pallidum, medial region (PALm)
+    value: 701
+    tolerance: 238
+    unit: per mm3
+  criterion: Mean densities by method N. The order is CP above STRv, and PALm above GPe, GPi, PALv and
+    BST. Reproduced when every expected value is within tolerance and the stated order holds; partially
+    reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig2a-pv-thalamus-hypothalamus
+  statement: In the thalamus, where PV densities are generally low, the ventral geniculate group is
+    relatively dense; in the hypothalamus, the mammillary body is the densest region.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Thalamus and hypothalamus; Table
+    S1
+  quote: The geniculate group of the ventral thalamus also showed a relatively high density (539 ± 225).
+    The mammillary body showed the highest density among the hypothalamic regions (888 ± 172).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, geniculate group, ventral thalamus (GENv)
+    value: 539
+    tolerance: 225
+    unit: per mm3
+  - quantity: PV density, mammillary body (MBO)
+    value: 888
+    tolerance: 172
+    unit: per mm3
+  criterion: Mean densities by method N, with the reticular nucleus left out as in the paper. The order
+    is that MBO is the highest hypothalamic region, and GENv the highest of the remaining thalamic regions
+    ("relatively high" is taken from Table S1, where it ranks first). Reproduced when every expected
+    value is within tolerance and the stated order holds; partially reproduced when the order holds
+    and at least half of the values are within tolerance.
+- id: fig2a-pv-midbrain
+  statement: In the superior colliculus PV density is higher in the superficial, sensory related part
+    than in the deeper, motor related layers; the inferior colliculus and pretectal region are also
+    relatively dense.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Midbrain; Table S1
+  quote: In the superior colliculus, a higher density was seen in the superficial (sensory related)
+    part (1768 ± 257) than in deeper (motor related) layers (704 ± 238). The inferior colliculus (1352
+    ± 320) and the pretectal region (663 ± 209) also showed relatively high densities compared with
+    other midbrain regions.
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, superior colliculus, sensory related (SCs)
+    value: 1768
+    tolerance: 257
+    unit: per mm3
+  - quantity: PV density, superior colliculus, motor related (SCm)
+    value: 704
+    tolerance: 238
+    unit: per mm3
+  - quantity: PV density, inferior colliculus (IC)
+    value: 1352
+    tolerance: 320
+    unit: per mm3
+  - quantity: PV density, pretectal region (PRT)
+    value: 663
+    tolerance: 209
+    unit: per mm3
+  criterion: Mean densities by method N. The order is SCs above SCm, and IC and PRT each above the median
+    of the midbrain regions of Table S1 (the paper does not define "relatively high"; the median is
+    a stand-in). Reproduced when every expected value is within tolerance and the stated order holds;
+    partially reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig2a-pv-pons-medulla-sensory
+  statement: In the pons and medulla, sensory related parts have higher PV densities than motor and
+    behavioral state related parts.
+  source: Results, Parvalbumin neuron densities across the mouse brain, Pons and medulla; Table S1
+  quote: 'sensory related parts showed higher densities than the motor and behavioral state related
+    ones (pons, sensory related: 1324 ± 126; medulla, sensory related: 1690 ± 140)'
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: PV density, pons, sensory related (P-sen)
+    value: 1324
+    tolerance: 126
+    unit: per mm3
+  - quantity: PV density, medulla, sensory related (MY-sen)
+    value: 1690
+    tolerance: 140
+    unit: per mm3
+  criterion: Mean densities by method N. The order is P-sen above P-mot and P-sat, and MY-sen above
+    MY-mot and MY-sat. Reproduced when every expected value is within tolerance and the stated order
+    holds; partially reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-isocortex
+  statement: CB density is especially high in the infralimbic area and much lower in the frontal pole.
+  source: Results, Calbindin neuron densities across the mouse brain, Isocortex; Table S1
+  quote: Of the isocortical areas, the infralimbic area showed an especially high density (3506 ± 249),
+    whereas the frontal pole showed a much more sparser distribution of calbindin neurons (532 ± 219).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, infralimbic area (ILA)
+    value: 3506
+    tolerance: 249
+    unit: per mm3
+  - quantity: CB density, frontal pole (FRP)
+    value: 532
+    tolerance: 219
+    unit: per mm3
+  criterion: Mean densities by method N. The order is that ILA has the highest density of the isocortical
+    regions of Table S1 and exceeds FRP. Reproduced when every expected value is within tolerance and
+    the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig2b-cb-somatosensory
+  statement: Within the primary somatosensory area, CB density is highest in the trunk region and lowest
+    in the mouth region.
+  source: Results, Calbindin neuron densities across the mouse brain, Isocortex; Table S1
+  quote: Within the primary somatosensory area, the trunk region showed the highest density (1582 ±
+    275), whereas the mouth region showed the lowest (782 ± 120).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, primary somatosensory area, trunk (SSp-tr)
+    value: 1582
+    tolerance: 181
+    unit: per mm3
+  - quantity: CB density, primary somatosensory area, mouth (SSp-m)
+    value: 782
+    tolerance: 120
+    unit: per mm3
+  criterion: Mean densities by method N, over the primary somatosensory regions of Table S1. The order
+    is SSp-tr highest and SSp-m lowest. The SEM for SSp-tr is 275 in the text and 181 in Table S1; the
+    tolerance is that of Table S1, which agrees with the SEM the table gives for the number (253 of 2218,
+    11%). In Table S1 the lower limb region (1578) is almost equal to the trunk, so the margin is reported.
+    Reproduced when every expected value is within tolerance and the stated order holds; partially reproduced
+    when the order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-retrosplenial
+  statement: Among retrosplenial areas, CB density is lowest in the ventral part, higher in the dorsal
+    part and highest in the lateral agranular part.
+  source: Results, Calbindin neuron densities across the mouse brain, Isocortex; Table S1
+  quote: with the ventral part having a lower density (306 ± 55) than the dorsal part (803 ± 130). The
+    lateral agranular part of the retrosplenial cortex showed a higher density than both of these (1512
+    ± 218).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, retrosplenial area, ventral part (RSPv)
+    value: 306
+    tolerance: 55
+    unit: per mm3
+  - quantity: CB density, retrosplenial area, dorsal part (RSPd)
+    value: 803
+    tolerance: 130
+    unit: per mm3
+  - quantity: CB density, retrosplenial area, lateral agranular part (RSPagl)
+    value: 1512
+    tolerance: 218
+    unit: per mm3
+  criterion: Mean densities by method N. The order is RSPv below RSPd below RSPagl. Reproduced when
+    every expected value is within tolerance and the stated order holds; partially reproduced when the
+    order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-olfactory
+  statement: Among olfactory areas, CB density is especially high in the dorsal peduncular area and
+    very low in the accessory olfactory bulb.
+  source: Results, Calbindin neuron densities across the mouse brain, Olfactory areas; Table S1
+  quote: Olfactory areas showed a relatively high density of calbindin neurons, with an especially high
+    density seen in the dorsal peduncular area (3324 ± 156). The accessory olfactory bulb, however,
+    showed a very sparse distribution of calbindin neurons (164 ± 48).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, dorsal peduncular area (DP)
+    value: 3324
+    tolerance: 156
+    unit: per mm3
+  - quantity: CB density, accessory olfactory bulb (AOB)
+    value: 164
+    tolerance: 48
+    unit: per mm3
+  criterion: Mean densities by method N, over the olfactory regions of Table S1. The order is DP highest
+    and AOB lowest. Reproduced when every expected value is within tolerance and the stated order holds;
+    partially reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-hippocampal
+  statement: CB densities are low in the hippocampal region, where the dentate gyrus is the densest,
+    and in the retrohippocampal region, except for the lateral entorhinal area and the hippocampo-amygdalar
+    transition area.
+  source: Results, Calbindin neuron densities across the mouse brain, Hippocampal formation; Table S1
+  quote: The hippocampal areas showed quite low calbindin neuron densities, with the dentate gyrus showing
+    the highest density (876 ± 136). Retrohippocampal regions also generally showed low densities, except
+    for the entorhinal area, lateral part with a moderate density (1659 ± 197), and the hippocampo-amygdalar
+    transition area, which showed a relatively high calbindin neuron density (2519 ± 303).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, dentate gyrus (DG)
+    value: 876
+    tolerance: 136
+    unit: per mm3
+  - quantity: CB density, entorhinal area, lateral part (ENTl)
+    value: 1659
+    tolerance: 197
+    unit: per mm3
+  - quantity: CB density, hippocampo-amygdalar transition area (HATA)
+    value: 2519
+    tolerance: 303
+    unit: per mm3
+  criterion: Mean densities by method N. The order is DG highest of the hippocampal region (CA1, CA2,
+    CA3, DG, FC, IG), and HATA first and ENTl second of the retrohippocampal regions of Table S1. Reproduced
+    when every expected value is within tolerance and the stated order holds; partially reproduced when
+    the order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-cortical-subplate
+  statement: In the cortical subplate, CB density is considerably higher in the posterior amygdalar
+    nucleus than in any other region, and the lateral amygdalar nucleus is the exception with a lower
+    density.
+  source: Results, Calbindin neuron densities across the mouse brain, Cortical subplate; Table S1
+  quote: as did all amygdalar areas, except for the lateral amygdalar nucleus (986 ± 154). The density
+    in the posterior amygdalar nucleus was considerably higher than all other subregions (5745 ± 589)
+    of the cortical subplate.
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, posterior amygdalar nucleus (PA)
+    value: 5745
+    tolerance: 589
+    unit: per mm3
+  - quantity: CB density, lateral amygdalar nucleus (LA)
+    value: 986
+    tolerance: 154
+    unit: per mm3
+  criterion: Mean densities by method N, over CLA, EP, LA, BLA, BMA and PA. The order is PA highest
+    and LA lowest. The ratio of PA to the next region is reported. Reproduced when every expected value
+    is within tolerance and the stated order holds; partially reproduced when the order holds and at
+    least half of the values are within tolerance.
+- id: fig3b-cb-caudoputamen-most-numerous
+  statement: The caudoputamen has the highest total number of CB neurons of all brain regions, at a
+    density not considerably above that of other regions; the olfactory tubercle is the sparse exception
+    in the striatum.
+  source: Results, Calbindin neuron densities across the mouse brain, Cerebral nuclei; Figure 3B; Table
+    S1
+  quote: Striatal regions generally showed relatively high densities of calbindin neurons, except for
+    the olfactory tubercle that was very sparsely populated (418 ± 48). The caudoputamen had the highest
+    total number of calbindin neurons of all brain regions (48064 ± 7665), but due to the large size
+    of this region, the density was not considerably higher than other regions (1847 ± 295).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB total number, caudoputamen (CP)
+    value: 48064
+    tolerance: 7665
+    unit: neurons (bilateral)
+  - quantity: CB density, caudoputamen (CP)
+    value: 1847
+    tolerance: 295
+    unit: per mm3
+  - quantity: CB density, olfactory tubercle (OT)
+    value: 418
+    tolerance: 48
+    unit: per mm3
+  criterion: Numbers and densities by method N, over all regions of Table S1. The order is that CP has
+    the highest total number, CP does not have the highest density, and OT has the lowest density of
+    the striatal regions (CP, STRv, OT, LSX, sAMY). Reproduced when every expected value is within tolerance
+    and the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig2b-cb-pallidum
+  statement: CB density is low in both segments of the globus pallidus and higher in the ventral and
+    medial pallidum, especially the medial.
+  source: Results, Calbindin neuron densities across the mouse brain, Cerebral nuclei; Table S1
+  quote: In the pallidum, quite low density was seen in the globus pallidus, both external (223 ± 24)
+    and internal (57 ± 16) segments, whereas the ventral and medial regions of the pallidum showed a
+    higher density, especially the latter (2492 ± 471).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, globus pallidus, external segment (GPe)
+    value: 223
+    tolerance: 24
+    unit: per mm3
+  - quantity: CB density, globus pallidus, internal segment (GPi)
+    value: 57
+    tolerance: 16
+    unit: per mm3
+  - quantity: CB density, pallidum, medial region (PALm)
+    value: 2492
+    tolerance: 471
+    unit: per mm3
+  criterion: Mean densities by method N. The order is PALm above PALv, and PALv above both GPe and GPi.
+    Reproduced when every expected value is within tolerance and the stated order holds; partially reproduced
+    when the order holds and at least half of the values are within tolerance.
+- id: fig2b-cb-thalamus-hypothalamus
+  statement: CB densities are especially high in the subparafascicular nucleus and area of the thalamus
+    and in the ventromedial and medial preoptic nuclei of the hypothalamus.
+  source: Results, Calbindin neuron densities across the mouse brain, Thalamus and hypothalamus; Table
+    S1
+  quote: In the thalamus, especially high densities were seen in the subparafascicular nucleus (2474
+    ± 474) and the subparafascicular area (4964 ± 1526) ... particularly the ventromedial hypothalamic
+    nucleus (6298 ± 736) and medial preoptic nucleus (8003 ± 975).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, subparafascicular nucleus (SPF)
+    value: 2474
+    tolerance: 474
+    unit: per mm3
+  - quantity: CB density, subparafascicular area (SPA)
+    value: 4964
+    tolerance: 1526
+    unit: per mm3
+  - quantity: CB density, ventromedial hypothalamic nucleus (VMH)
+    value: 6298
+    tolerance: 736
+    unit: per mm3
+  - quantity: CB density, medial preoptic nucleus (MPN)
+    value: 8003
+    tolerance: 975
+    unit: per mm3
+  criterion: Mean densities by method N. The order is MPN first and VMH second of the hypothalamic regions,
+    and SPF and SPA above the median of the thalamic regions of Table S1 ("especially high" is not defined;
+    the median is a stand-in, and the paper does not say they rank first). Reproduced when every expected
+    value is within tolerance and the stated order holds; partially reproduced when the order holds
+    and at least half of the values are within tolerance.
+- id: fig2b-cb-superior-colliculus
+  statement: CB neurons are densely packed in the sensory related superior colliculus and sparse in
+    the motor related part.
+  source: Results, Calbindin neuron densities across the mouse brain, Midbrain; Table S1
+  quote: was densely packed with calbindin neurons (3345 ± 430). This was in contrast to a relatively
+    sparse distribution in the motor-related superior colliculus (480 ± 148).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, superior colliculus, sensory related (SCs)
+    value: 3345
+    tolerance: 430
+    unit: per mm3
+  - quantity: CB density, superior colliculus, motor related (SCm)
+    value: 480
+    tolerance: 148
+    unit: per mm3
+  criterion: Mean densities by method N. The order is SCs above SCm. Reproduced when every expected
+    value is within tolerance and the stated order holds; partially reproduced when the order holds
+    and at least half of the values are within tolerance.
+- id: fig2b-cb-midbrain-dense-areas
+  statement: CB densities are low in most of the midbrain, but some areas stand out as dense, namely
+    the midbrain trigeminal nucleus, ventral tegmental area, paranigral area, periaqueductal gray and
+    midbrain raphe nuclei.
+  source: Results, Calbindin neuron densities across the mouse brain, Midbrain; Table S1
+  quote: This included the midbrain trigeminal nucleus (2209 ± 863), ventral tegmental area (4339 ±
+    914), paranigral area (2951 ± 620), periaqueductal gray (1270 ± 262), and midbrain raphe nuclei
+    (1872 ± 371).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: CB density, midbrain trigeminal nucleus (MEV)
+    value: 2209
+    tolerance: 863
+    unit: per mm3
+  - quantity: CB density, ventral tegmental area (VTA)
+    value: 4339
+    tolerance: 914
+    unit: per mm3
+  - quantity: CB density, paranigral area (PN)
+    value: 2951
+    tolerance: 620
+    unit: per mm3
+  - quantity: CB density, periaqueductal gray (PAG)
+    value: 1270
+    tolerance: 262
+    unit: per mm3
+  - quantity: CB density, midbrain raphe nuclei (RAmb)
+    value: 1872
+    tolerance: 371
+    unit: per mm3
+  criterion: Mean densities by method N. The order is that each of the five exceeds every other midbrain
+    region of Table S1 apart from SCs. For MEV the text gives 2209 (SEM 863) and Table S1 gives 1585
+    (SEM 289). The readings are (a) the text; (b) the table, and a value within the stated SEM of either
+    counts as a match. Which one matches is reported. Reproduced when every expected value is within
+    tolerance and the stated order holds; partially reproduced when the order holds and at least half
+    of the values are within tolerance.
+- id: fig3-pv-exceeds-cb-isocortex-retrohippocampal
+  statement: PV neurons generally outnumber CB neurons in isocortical and retrohippocampal areas.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 1; Figure 3; Table S1
+  quote: parvalbumin neurons generally outnumber calbindin neurons in isocortical and retrohippocampal
+    areas
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. "Generally" is not defined. The readings are (a) more PV than CB in more than
+    half of the regions of the group; (b) more PV than CB in the group's summed number. Reproduced when
+    both groups satisfy one reading. The number of regions on each side is reported.
+- id: fig3-cb-exceeds-pv-striatum-olfactory-subplate
+  statement: CB neurons generally outnumber PV neurons in striatal, olfactory and cortical subplate
+    areas.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 1; Figure 3; Table S1
+  quote: the striatal, olfactory, and cortical subplate areas generally had higher numbers of calbindin
+    neurons
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. "Generally" is not defined. The readings are (a) more CB than PV in more than
+    half of the regions of the group; (b) more CB than PV in the group's summed number. Reproduced when
+    all three groups satisfy one reading. The number of regions on each side is reported.
+- id: fig3-hypothalamus-sparse-pv-dense-cb
+  statement: PV neurons are sparse (below 500 per mm3 in 10 of 11 nuclei) and CB neurons dense (above
+    2000 per mm3 in 8 of 11 nuclei) in the thalamus and hypothalamus.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 1; Figures 2 and 3; Table S1
+  quote: Striking differences were seen in the thalamus and hypothalamus, where parvalbumin neurons
+    were sparse ... whereas calbindin neurons showed high numbers in most subregions
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: Nuclei with PV density below 500 per mm3, of 11
+    value: 10
+    tolerance: 0
+    unit: nuclei
+  - quantity: Nuclei with CB density above 2000 per mm3, of 11
+    value: 8
+    tolerance: 0
+    unit: nuclei
+  criterion: Mean densities by method N against the two limits the sentence gives. The text does not
+    say which 11 nuclei it means. The readings are (a) the 11 hypothalamic regions of Table S1 (PVZ,
+    PVR, AHN, MBO, MPN, PM, PVH, VMH, PH, LZ, ME), the only one of the two groups with 11; (b) the thalamic
+    regions, of which Table S1 has 13, or 12 with PV values; (c) both together. Only (a) can give the
+    printed counts out of 11; the counts under (b) and (c) are reported. The tolerance is zero because
+    these are counts of regions against fixed limits. Partially reproduced when either count is off
+    by one.
+- id: fig4-sensorimotor-pv-prefrontal-cb
+  statement: Within the isocortex, PV neurons are relatively more abundant in somatosensory and motor
+    areas, while the balance shifts to CB neurons in prelimbic, infralimbic, agranular insular, gustatory
+    and visceral areas.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 2; Figure 4; Table S1
+  quote: parvalbumin neurons were relatively more abundant in isocortical areas, particularly in somatosensory
+    and motor cortical areas. However, in prefrontal cortices, e.g. prelimbic (PL), infralimbic (ILA),
+    and agranular insular (AGA) areas, the balance was shifted toward more calbindin neurons. Calbindin
+    neurons were also more numerous in gustatory (GU) and visceral (VISC) cortices
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Reproduced when PV exceeds CB in MOp, MOs, SSs and every SSp region, and CB exceeds
+    PV in PL, ILA, AGA, GU and VISC. Partially reproduced when at least 12 of these 15 regions are on
+    the stated side.
+- id: fig4-hippocampal-pv-with-exceptions
+  statement: PV neurons outnumber CB neurons in the hippocampal and retrohippocampal regions, except
+    in the dentate gyrus, lateral entorhinal area and hippocampo-amygdalar transition area.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 2; Figure 4; Table S1
+  quote: Areas of the hippocampal and retrohippocampal regions also showed higher parvalbumin than calbindin
+    neuron numbers, with the exceptions of the dentate gyrus (DG), lateral entorhinal area (ENTl), and
+    hippocampo-amygdalar transition areas (HATA).
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Over the 15 hippocampal and retrohippocampal regions of Table S1, reproduced when
+    CB exceeds PV in DG, ENTl and HATA and PV exceeds CB in the other 12. Partially reproduced when
+    at least 12 of 15, including the three exceptions, are on the stated side.
+- id: fig4-pallidum
+  statement: The globus pallidus has about equal (external segment) or more PV (internal segment) neurons,
+    whereas the ventral and medial pallidum have more CB neurons.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 2; Figure 4; Table S1
+  quote: The dorsal pallidal regions had relatively equal (GPe) or higher parvalbumin numbers (GPi),
+    whereas the ventral and medial pallidum showed higher numbers of calbindin neurons.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: PV total number, GPe
+    value: 337
+    tolerance: 220
+    unit: neurons (bilateral)
+  - quantity: PV total number, GPi
+    value: 108
+    tolerance: 49
+    unit: neurons (bilateral)
+  - quantity: CB total number, GPe
+    value: 350
+    tolerance: 38
+    unit: neurons (bilateral)
+  - quantity: CB total number, GPi
+    value: 24
+    tolerance: 7
+    unit: neurons (bilateral)
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Expected values are from Table S1. Reproduced when the GPe means differ by less
+    than the larger of their two SEMs ("relatively equal" is not defined; this is a stand-in), PV exceeds
+    CB in GPi, CB exceeds PV in PALv and PALm, and the expected values are within tolerance. Partially
+    reproduced when the comparisons hold and some values are outside.
+- id: fig4-thalamus-hypothalamus-all-cb
+  statement: Every nucleus of the thalamus and hypothalamus has more CB than PV neurons.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 2; Figure 4; Table S1
+  quote: All nuclei of the thalamus and hypothalamus showed a higher number of calbindin than parvalbumin
+    neurons.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Over all thalamic and hypothalamic regions of Table S1, without the reticular
+    nucleus, for which the paper reports no PV number. Reproduced when CB exceeds PV in every region;
+    partially reproduced when one or two regions fail.
+- id: fig4-midbrain-hindbrain-pv-with-exceptions
+  statement: PV neurons are generally more abundant than CB neurons in the midbrain, pons and medulla,
+    except in seven midbrain regions with more CB neurons.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 2; Figure 4; Table S1
+  quote: In the midbrain, pons, and medulla, parvalbumin neurons were generally more abundant than calbindin
+    neurons. However, the pedunculopontine nucleus (PPN), sensory superior colliculus (SCs), paranigral
+    area (PN), ventral tegmental area (VTA), midbrain trigeminal nucleus (MEV), periaqueductal gray
+    (PAG), and raphe nuclei (RAmb) stood out with high calbindin neuron numbers relative to parvalbumin
+    neurons.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Over the midbrain, pons and medulla regions of Table S1. Reproduced when CB exceeds
+    PV in the seven named regions and PV exceeds CB in more than half of the others ("generally"). Partially
+    reproduced when five or six of the seven hold.
+- id: fig3-inferior-colliculus-parabigeminal
+  statement: In the midbrain, the excess of PV over CB neurons is most notable in the inferior colliculus
+    and parabigeminal nucleus.
+  source: Results, Different patterns of parvalbumin and calbindin neuron numbers in the mouse brain,
+    paragraph 1; Figure 3; Table S1
+  quote: In midbrain areas, and most notably in the inferior colliculus and parabigeminal nucleus, the
+    number of parvalbumin neurons exceeded that of calbindin neurons.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: PV total number, inferior colliculus (IC)
+    value: 6011
+    tolerance: 1424
+    unit: neurons (bilateral)
+  - quantity: PV total number, parabigeminal nucleus (PBG)
+    value: 26
+    tolerance: 11
+    unit: neurons (bilateral)
+  - quantity: CB total number, inferior colliculus (IC)
+    value: 450
+    tolerance: 65
+    unit: neurons (bilateral)
+  - quantity: CB total number, parabigeminal nucleus (PBG)
+    value: 3
+    tolerance: 2
+    unit: neurons (bilateral)
+  criterion: Mean bilateral numbers per region by method N, PV over its mice and CB over its mice, compared
+    region by region. Expected values are from Table S1. "Most notably" is read as the ratio of PV to
+    CB numbers. The order is that IC and PBG have the two highest ratios of the midbrain regions. Reproduced
+    when every expected value is within tolerance and the stated order holds; partially reproduced when
+    the order holds and at least half of the values are within tolerance.
+- id: fig5c-rat-pv-numbers
+  statement: In the rat hippocampal regions, the total number of PV neurons is highest in the medial
+    entorhinal cortex, followed by CA1, presubiculum and subiculum.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 2 (Quantitative estimates); Figure 5C
+  quote: the total number of parvalbumin neurons was highest in the medial entorhinal cortex (MEC; 20348
+    ± 4279), followed by cornu ammonis 1 (CA1; 18397 ± 1173), presubiculum (PrS; 15720 ± 1249), and
+    subiculum (Sub; 13,804 ± 973)
+  datasets:
+  - ebrains-kr92-c33
+  expected:
+  - quantity: Rat PV total number, MEC
+    value: 20348
+    tolerance: 4279
+    unit: neurons (bilateral)
+  - quantity: Rat PV total number, CA1
+    value: 18397
+    tolerance: 1173
+    unit: neurons (bilateral)
+  - quantity: Rat PV total number, PrS
+    value: 15720
+    tolerance: 1249
+    unit: neurons (bilateral)
+  - quantity: Rat PV total number, Sub
+    value: 13804
+    tolerance: 973
+    unit: neurons (bilateral)
+  criterion: Numbers by method N. The rat regions are CA1, CA2, CA3, DG, FC, Sub, PrS, PaS, MEC (named
+    entorhinal cortex in the files), LEC, PER35, PER36 and POR. The order is MEC, CA1, PrS, Sub as the
+    first four. Reproduced when every expected value is within tolerance and the stated order holds;
+    partially reproduced when the order holds and at least half of the values are within tolerance.
+- id: fig5d-rat-pv-densities
+  statement: In the rat hippocampal regions, PV density is highest in the presubiculum and parasubiculum
+    and lowest in the lateral entorhinal cortex and dentate gyrus.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 2 (Quantitative estimates); Figure 5D
+  quote: 'The highest density of parvalbumin neurons was seen in the PrS (1690 ± 134) and the parasubiculum
+    (PaS; 1185 ± 125). The lateral entorhinal cortex (LEC) and dentate gyrus (DG) showed the lowest
+    density of all subregions (LEC: 288 ± 62; DG: 231 ± 10).'
+  datasets:
+  - ebrains-kr92-c33
+  expected:
+  - quantity: Rat PV density, PrS
+    value: 1690
+    tolerance: 134
+    unit: per mm3
+  - quantity: Rat PV density, PaS
+    value: 1185
+    tolerance: 125
+    unit: per mm3
+  - quantity: Rat PV density, LEC
+    value: 288
+    tolerance: 62
+    unit: per mm3
+  - quantity: Rat PV density, DG
+    value: 231
+    tolerance: 10
+    unit: per mm3
+  criterion: Densities by method N, with WHSv2 volumes. The rat regions are CA1, CA2, CA3, DG, FC, Sub,
+    PrS, PaS, MEC (named entorhinal cortex in the files), LEC, PER35, PER36 and POR. The order is PrS
+    then PaS highest, and LEC then DG lowest. Reproduced when every expected value is within tolerance
+    and the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig5c-mouse-pv-numbers
+  statement: In the mouse hippocampal regions, as in the rat, the medial entorhinal cortex has the most
+    PV neurons, followed by CA1 and subiculum.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 2 (Quantitative estimates); Figure 5C
+  quote: As in the rat, the mouse MEC had the highest number of parvalbumin neurons of all the hippocampal
+    regions (8384 ± 940), followed by the CA1 (6631 ± 1221) and Sub (5898 ± 544).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: Mouse PV total number, MEC
+    value: 8384
+    tolerance: 940
+    unit: neurons (bilateral)
+  - quantity: Mouse PV total number, CA1
+    value: 6631
+    tolerance: 1221
+    unit: neurons (bilateral)
+  - quantity: Mouse PV total number, Sub
+    value: 5898
+    tolerance: 544
+    unit: neurons (bilateral)
+  criterion: Numbers by method N. Mouse regions are grouped to WHSv2 regions as in the Methods, Comparative
+    analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35 = PERI; PER36
+    = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. The order is MEC, CA1,
+    Sub as the first three of the 13 regions. Reproduced when every expected value is within tolerance
+    and the stated order holds; partially reproduced when the order holds and at least half of the values
+    are within tolerance.
+- id: fig5d-mouse-pv-densities
+  statement: In the mouse hippocampal regions, PV density is highest in the parasubiculum and presubiculum
+    and lowest in the lateral entorhinal cortex and dentate gyrus.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 2 (Quantitative estimates); Figure 5D
+  quote: was highest in the PaS (2614 ± 269) and PrS (2306 ± 346). The least dense parvalbumin neuron
+    population was seen in the LEC (607 ± 75) and DG (178 ± 56).
+  datasets:
+  - ebrains-bt8x-fn9
+  expected:
+  - quantity: Mouse PV density, PaS
+    value: 2614
+    tolerance: 269
+    unit: per mm3
+  - quantity: Mouse PV density, PrS
+    value: 2306
+    tolerance: 346
+    unit: per mm3
+  - quantity: Mouse PV density, LEC
+    value: 607
+    tolerance: 75
+    unit: per mm3
+  - quantity: Mouse PV density, DG
+    value: 178
+    tolerance: 56
+    unit: per mm3
+  criterion: Densities by method N. Mouse regions are grouped to WHSv2 regions as in the Methods, Comparative
+    analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35 = PERI; PER36
+    = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. The order is PaS then
+    PrS highest, and LEC then DG lowest of the 13 regions. Reproduced when every expected value is within
+    tolerance and the stated order holds; partially reproduced when the order holds and at least half
+    of the values are within tolerance.
+- id: fig5c-rat-numbers-above-mouse
+  statement: The number of PV neurons is higher in the rat than in the mouse in every hippocampal region.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 3; Figure 5C
+  quote: the estimated number of parvalbumin neurons was higher across all hippocampal regions of the
+    rat brain as compared with the mouse
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  criterion: Mean bilateral numbers by method N. Mouse regions are grouped to WHSv2 regions as in the
+    Methods, Comparative analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR;
+    PER35 = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. Reproduced
+    when the rat mean exceeds the mouse mean in all 13 regions; partially reproduced when one or two fail.
+- id: fig5d-mouse-density-above-rat
+  statement: The density of PV neurons in the hippocampal regions is generally higher in the mouse than
+    in the rat.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 3; Figure 5D
+  quote: the density of parvalbumin neurons was generally higher in the mouse than in the rat
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  criterion: Mean densities by method N. Mouse regions are grouped to WHSv2 regions as in the Methods,
+    Comparative analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35
+    = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. "Generally"
+    is not defined and is read as more than half. Reproduced when the mouse mean exceeds the rat mean
+    in more than half of the 13 regions. The regions on each side are reported; the paper itself names
+    DG as one where the rat is higher.
+- id: fig5d-hippocampal-formation-density-difference
+  statement: Within the hippocampal formation, PV density in rats is 11% to 35% lower than in mice in
+    CA1 to CA3, 30% higher in the dentate gyrus and 25% lower in the fasciola cinereum.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 3; Figure 5D
+  quote: compared with mice, rats showed 11%–35% lower density in regions of Ammon's horn (CA1-3), 30%
+    higher density in the DG, and 25% lower in the fasciola cinereum (FC)
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  expected:
+  - quantity: Rat minus mouse PV density over mouse, DG
+    value: 30
+    tolerance: 3
+    unit: '%'
+  - quantity: Rat minus mouse PV density over mouse, FC
+    value: -25
+    tolerance: 2.5
+    unit: '%'
+  criterion: Mean densities by method N. Mouse regions are grouped to WHSv2 regions as in the Methods,
+    Comparative analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35
+    = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. The difference
+    is (rat - mouse) / mouse, the form "compared with mice" implies and the one that gives 30% for the
+    printed DG densities (231 and 178). Reproduced when DG and FC are within tolerance and the reductions
+    in CA1, CA2 and CA3 all lie in 9.9% to 38.5% (the printed range widened by 10% of each bound). Partially
+    reproduced when all five differences have the stated sign.
+- id: fig5d-parahippocampal-density-difference
+  statement: Species differences in PV density are larger in the parahippocampal region, with rats 46%
+    to 55% lower than mice in the parasubiculum, postrhinal cortex and entorhinal cortices.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 3; Figure 5D
+  quote: Larger differences were seen in the parahippocampal regions, particularly in the PaS, the POR,
+    and the entorhinal cortices, with rats having 46%–55% lower density as compared with the mice.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  criterion: Mean densities by method N, difference as (rat - mouse) / mouse. Mouse regions are grouped
+    to WHSv2 regions as in the Methods, Comparative analysis of parvalbumin neurons (Sub = SUB + ProS;
+    PrS = PRE + POST; PaS = PAR; PER35 = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl),
+    merged by grouping M. Reproduced when the reductions in PaS, POR, MEC and LEC all lie in 41.4% to
+    60.5% (the printed range widened by 10% of each bound) and their mean exceeds the mean reduction in
+    CA1 to CA3. Partially reproduced when all four are lower in the rat and two or three lie in the range.
+- id: fig5d-hippocampal-formation-order-retained
+  statement: The relative PV density among regions of the hippocampal formation is the same in both
+    species, highest in the subiculum, then similar across CA1 to CA3, and lowest in the dentate gyrus.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 4; Figure 5D
+  quote: The relative density among regions in the hippocampal formation (including in CA1-3, DG, Sub,
+    and the FC) was retained across species, with the highest density seen in Sub, followed by relatively
+    similar densities in CA1-3, and noticeably lower density in the DG.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  criterion: Mean densities by method N. Mouse regions are grouped to WHSv2 regions as in the Methods,
+    Comparative analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35
+    = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. Reproduced
+    when, in each species, Sub is above CA1, CA2, CA3 and FC, and DG is below all of them. The sentence
+    names FC but gives it no place, so its rank in each species is reported and not judged beyond that.
+    The spread of CA1 to CA3 (largest over smallest) and the Spearman correlation of the six densities
+    between species are reported. Partially reproduced when the order holds in one species.
+- id: fig5d-parahippocampal-order-retained
+  statement: In both species the presubiculum and parasubiculum have the highest PV densities of all
+    hippocampal regions, followed by the medial entorhinal cortex, perirhinal areas and postrhinal cortex.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 4; Figure 5D
+  quote: The same was true for the parahippocampal regions, where the PrS and PaS regions showed the
+    highest density of parvalbumin neurons of all hippocampal regions, followed by the MEC, perirhinal
+    areas, and POR.
+  datasets:
+  - ebrains-bt8x-fn9
+  - ebrains-kr92-c33
+  criterion: Mean densities by method N. Mouse regions are grouped to WHSv2 regions as in the Methods,
+    Comparative analysis of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35
+    = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. The sentence
+    can be read as (a) a strict order, PrS and PaS, then MEC, then PER35 and PER36, then POR; (b) PrS
+    and PaS first, with the other named regions below them in no stated order among themselves and LEC
+    lowest. Under both, PrS and PaS are the two densest of all 13 regions, as the sentence says. That
+    LEC is lowest is from paragraph 2, not from this sentence. The mouse values of Table S1 do not follow
+    (a), with POR above PER36 and PER35. Reproduced when, under one reading, both species agree with it.
+    Partially reproduced when PrS and PaS are the two densest of all 13 regions in only one species.
+- id: fig6-rat-dorsoventral-decrease
+  statement: In the rat, PV density decreases from dorsal to ventral in the postrhinal, medial entorhinal
+    and lateral entorhinal cortices and in the parasubiculum.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 5 (Distribution of parvalbumin); Figure 6A
+  quote: indicated that the density of parvalbumin neurons decreases from dorsal to ventral levels in
+    the POR, MEC, LEC, and PaS of the rat
+  datasets:
+  - ebrains-kr92-c33
+  criterion: Method G, with its open details and readings. Reproduced when all four regions show a decrease
+    from dorsal to ventral; partially reproduced for two or three. When the readings of method G differ,
+    each is shown and the outcome is marked as resting on an assumption. The panel letter for the rat
+    is inferred from the order of the legend.
+- id: fig6-rat-no-gradient-prs-per
+  statement: In the rat there is no clear dorsoventral PV density gradient in the presubiculum or the
+    perirhinal areas.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 5 (Distribution of parvalbumin); Figure 6A
+  quote: We did not observe clear dorsoventral density gradients in the rat PrS or in the PER regions.
+  datasets:
+  - ebrains-kr92-c33
+  criterion: A claim of absence that the paper judged by eye, with no test or threshold. Method G for
+    PrS, PER35 and PER36. As the paper has no test, the Spearman test of reading (a) of method G stands
+    in for it and decides. Reproduced when none of the three regions has p < 0.05, not reproduced when
+    any does. The correlation and the dorsal to ventral ratio are reported for each. The outcome rests
+    on this assumption.
+- id: fig6-mouse-dorsoventral-decrease
+  statement: In the mouse, PV density decreases from dorsal to ventral in the medial and lateral entorhinal
+    cortices, with a similar tendency in perirhinal area 35.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 5 (Distribution of parvalbumin); Figure 6B
+  quote: In the mouse parahippocampal areas, the distribution of parvalbumin neurons decreased in the
+    MEC and LEC, and a similar tendency was seen in perirhinal area 35 (PER35).
+  datasets:
+  - ebrains-bt8x-fn9
+  criterion: Method G. Mouse regions are grouped to WHSv2 regions as in the Methods, Comparative analysis
+    of parvalbumin neurons (Sub = SUB + ProS; PrS = PRE + POST; PaS = PAR; PER35 = PERI; PER36 = ECT;
+    POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl), merged by grouping M. Reproduced when MEC and LEC show
+    a decrease and PER35 has a lower density in its ventral half than in its dorsal half (a "tendency",
+    so no test is asked of it). Partially reproduced when MEC and LEC hold and PER35 does not, or when
+    one of MEC and LEC holds.
+- id: fig6-mouse-no-gradient-pas
+  statement: In the mouse there is no dorsoventral PV density gradient in the parasubiculum, nor a clear
+    one in the presubiculum and perirhinal area 36.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 5 (Distribution of parvalbumin); Figure 6B
+  quote: No gradient was seen in the mouse PaS ... In remaining areas, no clear gradients were observed
+  datasets:
+  - ebrains-bt8x-fn9
+  criterion: A claim of absence that the paper judged by eye, with no test or threshold. Method G for
+    PaS, PrS and PER36 (the areas of Figure 6 not named elsewhere for the mouse). Mouse regions are grouped
+    to WHSv2 regions as in the Methods, Comparative analysis of parvalbumin neurons (Sub = SUB + ProS;
+    PrS = PRE + POST; PaS = PAR; PER35 = PERI; PER36 = ECT; POR = VISpor + VISpl; MEC = ENTm; LEC = ENTl),
+    merged by grouping M. The Spearman test of reading (a) of method G stands in for the inspection and
+    decides. Reproduced when none of the three has p < 0.05, not reproduced when any does. The correlation
+    and the dorsal to ventral ratio are reported for each. The outcome rests on this assumption.
+- id: fig6-mouse-por-increase
+  statement: In the mouse postrhinal cortex PV density increases from dorsal to ventral, and this gradient
+    disappears when the posterolateral visual area is left out.
+  source: Results, Comparative analysis of parvalbumin neurons in the rat and mouse hippocampal region,
+    paragraph 5 (Distribution of parvalbumin); Figure 6B
+  quote: a dorsoventral increase in parvalbumin neuron density was observed in the mouse POR. However,
+    this gradient was not seen when excluding the posterolateral visual area
+  datasets:
+  - ebrains-bt8x-fn9
+  criterion: Method G for POR = VISpor + VISpl, merged by grouping M, and again for VISpor alone. Reproduced
+    when the first shows an increase from dorsal to ventral and the second does not. For the second part,
+    an absence, the Spearman test of reading (a) of method G stands in for the paper's inspection. Partially
+    reproduced when only the increase holds.
+- id: fig7-pv-lower-than-kim
+  statement: The PV densities are generally lower than those of Kim et al. (2017), by on average 57%
+    in isocortical areas, 41% in olfactory areas, 38% in hippocampal regions, 35% in the cortical subplate
+    and 21% in the striatum.
+  source: Results, Comparison of findings to earlier published data; Figure 7A to 7C
+  quote: our parvalbumin density estimates are generally lower than the ones provided by Kim et al.
+    (2017) . Differences between our estimates and those provided by Kim et al. (2017) were on average
+    57% in isocortical areas, 41% in olfactory areas, 38% in hippocampal regions, 35% in the cortical
+    subplate, and 21% in the striatum.
+  datasets:
+  - ebrains-bt8x-fn9
+  data: with_inputs
+  expected:
+  - quantity: Mean difference from Kim et al., isocortical areas
+    value: 57
+    tolerance: 5.7
+    unit: '%'
+  - quantity: Mean difference from Kim et al., olfactory areas
+    value: 41
+    tolerance: 4.1
+    unit: '%'
+  - quantity: Mean difference from Kim et al., hippocampal regions
+    value: 38
+    tolerance: 3.8
+    unit: '%'
+  - quantity: Mean difference from Kim et al., cortical subplate
+    value: 35
+    tolerance: 3.5
+    unit: '%'
+  - quantity: Mean difference from Kim et al., striatum
+    value: 21
+    tolerance: 2.1
+    unit: '%'
+  criterion: Densities by method N. The Kim et al. (2017) densities (their published tables, male mice
+    only, n = 5; Methods, Comparison of findings with previous reports) are outside data to be pinned
+    by the author, mapped to the custom regions of Table S1. The paper does not print the mapping; regions
+    with the same name in both are used, and the list is given. The base of the percentage is not stated.
+    The readings are (a) (Kim - this study) / Kim; (b) (Kim - this study) / this study; (c) the difference
+    over the mean of the two. For each, the average is taken (i) over the regions of the group, signed;
+    (ii) over the regions, absolute; (iii) from the group's mean densities. "Hippocampal regions" can
+    be the hippocampal formation or the hippocampal region alone. Reproduced when, under one reading,
+    the five values are within tolerance and this study is lower in more than half of all regions compared.
+    Partially reproduced when only the last part holds, or at least three values match.
+- id: fig7-similar-trends-to-kim
+  statement: Despite the difference in level, the relative PV densities across regions follow similar
+    trends in this study and in Kim et al. (2017).
+  source: Results, Comparison of findings to earlier published data; Figure 7A and 7B; Discussion, paragraph
+    6
+  quote: Still, many similar trends in the relative densities across regions can be seen in the datasets.
+  datasets:
+  - ebrains-bt8x-fn9
+  data: with_inputs
+  criterion: Densities by method N. The Kim et al. (2017) densities (their published tables, male mice
+    only, n = 5; Methods, Comparison of findings with previous reports) are outside data to be pinned
+    by the author, mapped to the custom regions of Table S1. The paper does not print the mapping; regions
+    with the same name in both are used, and the list is given. The paper shows the similarity by the
+    two bar charts and names no measure. The readings are (a) a Spearman correlation of the two studies'
+    mean densities over all regions compared; (b) the same over the means of the major groups (isocortex,
+    olfactory, hippocampal, cortical subplate, striatum, pallidum, thalamus, hypothalamus, midbrain,
+    pons, medulla). Reproduced when the correlation is positive with p < 0.05 under both. The measure
+    and limit are stand-ins, and the outcome rests on them.
+- id: fig7-literature-comparison
+  statement: Of 32 PV density estimates from 17 earlier studies, 19 agree relatively well with this
+    study and 13 are considerably higher.
+  source: Results, Comparison of findings to earlier published data; Figure 7; Table S2
+  quote: Thirty-two estimates of parvalbumin densities were compared with our findings. The majority
+    of these (19 of 32 estimates), mainly from hippocampal and striatal brain regions, were relatively
+    well aligned with our density estimates, whereas the remaining ones (13 of 32 estimates) were considerably
+    higher than the here reported estimates.
+  datasets:
+  - ebrains-bt8x-fn9
+  data: with_inputs
+  expected:
+  - quantity: Estimates relatively well aligned, of 32
+    value: 19
+    tolerance: 1.9
+    unit: estimates
+  - quantity: Estimates considerably higher, of 32
+    value: 13
+    tolerance: 1.3
+    unit: estimates
+  criterion: Densities by method N against the literature densities printed in Table S2, each for the
+    closest region. Table S2 has 39 rows and includes two studies (Sanchez-Mejias et al. and Trujillo-Estrada
+    et al.) that are not among the 17 of the Figure 7 legend; the paper does not say which 32 rows were
+    plotted. The 36 rows of the 17 studies are the closest reading, so four rows cannot be placed. The
+    limit between "relatively well aligned" and "considerably higher" is not stated. A limit that leaves
+    19 estimates below it exists for any data, so finding one is no test, and the printed split of 19
+    and 13 cannot be tested. The ratio and difference of every estimate are shown, with the counts at
+    each limit. What can be tested is decided on the ranking by absolute difference, literature minus
+    this study (the measure of Figure 7C). Reproduced when most of the 19 closest estimates are from hippocampal
+    and striatal regions and every other estimate is higher than this study's. Partially reproduced when
+    one of the two holds. The ranking is a stand-in, the outcome rests on it, and the notes say that the
+    split itself was not tested.
+- id: validity-pv-one-section
+  statement: In one hemisphere of one PV section, QUINT counts exceed manual counts by 9% in the neocortex,
+    3% in the hippocampal and parahippocampal regions and 15% in the striatal and pallidal regions.
+  source: Results, Validity of QUINT results, Parvalbumin-stained material, paragraph 1
+  quote: QUINT gave 9% higher counts in the neocortex (manual count = 2,175; QUINT count = 2379), 3%
+    higher counts in the hippocampal and parahippocampal regions (manual count = 540, QUINT count =
+    555), and 15% higher counts in striatal and pallidal regions (manual count = 295, QUINT count =
+    340)
+  datasets:
+  - ebrains-kr92-c33
+  expected:
+  - quantity: Manual count, neocortex
+    value: 2175
+    tolerance: 217.5
+    unit: neurons
+  - quantity: QUINT count, neocortex
+    value: 2379
+    tolerance: 237.9
+    unit: neurons
+  - quantity: Manual count, hippocampal and parahippocampal
+    value: 540
+    tolerance: 54
+    unit: neurons
+  - quantity: QUINT count, hippocampal and parahippocampal
+    value: 555
+    tolerance: 55.5
+    unit: neurons
+  - quantity: Manual count, striatal and pallidal
+    value: 295
+    tolerance: 29.5
+    unit: neurons
+  - quantity: QUINT count, striatal and pallidal
+    value: 340
+    tolerance: 34
+    unit: neurons
+  criterion: Rat 25205, section s028, one hemisphere (Methods, Validity of segmentations). Both sets
+    of marks are counted per region with Nutil on the same atlas map. The QUINT counts are those of
+    the ilastik segmentation before erroneous objects were removed by hand (that step was added for
+    the main analysis), so counts from the final segmentations may be lower. The hemisphere is not named;
+    the readings are left and right. Reproduced when the counts are within tolerance and QUINT exceeds
+    manual in all three groups, under one reading. The percentages, (QUINT - manual) / manual, are reported.
+- id: validity-pv-mec-total
+  statement: Over 23 sections of the rat medial entorhinal cortex QUINT gives a 5% higher total count
+    than manual counting, and unilateral total estimates of 15,535 against 14,836.
+  source: Results, Validity of QUINT results, Parvalbumin-stained material, paragraph 2
+  quote: QUINT provided a 5% higher total number of parvalbumin-positive neurons counted (manual count
+    = 3,400; QUINT count = 3,560). Using Abercrombie's formula to correct for double-counting and multiplying
+    by the section interval, the total number estimates in the unilateral medial entorhinal cortex were
+    14,836 using manual counts and 15,535 using QUINT counts.
+  datasets:
+  - ebrains-kr92-c33
+  expected:
+  - quantity: Manual count, MEC, 23 sections
+    value: 3400
+    tolerance: 340
+    unit: neurons
+  - quantity: QUINT count, MEC, 23 sections
+    value: 3560
+    tolerance: 356
+    unit: neurons
+  - quantity: Unilateral total from manual counts
+    value: 14836
+    tolerance: 1483.6
+    unit: neurons
+  - quantity: Unilateral total from QUINT counts
+    value: 15535
+    tolerance: 1553.5
+    unit: neurons
+  criterion: Rat 25205, sections s019 to s044 (Methods, Validity of segmentations; Figure S1 shows the
+    23 used, which are s019 to s024, s026 to s029, s031 to s041, s043 and s044), WHSv2 entorhinal cortex
+    on one side. The side is not named; the readings are left and right. The QUINT counts are those of
+    the ilastik segmentation before erroneous objects were removed by hand (that step was added for the
+    main analysis), so counts from the final segmentations may be lower. Totals by Abercrombie's formula
+    times the section interval. With the stated rat values (T = 40 um, D = 12.7 um, interval 4) the printed
+    counts give 10,323 and 10,809, not the printed totals. The Methods values are the main result. The
+    printed totals imply a factor of 4.36 per profile, and any other combination of the paper's stated
+    values that gives it is shown as a variant (T = 30 um, D = 11.3 um and interval 6, which mix the mouse
+    PV and CB values, give 4.36). Reproduced when all four values are within tolerance; partially reproduced
+    when the two counts are and QUINT exceeds manual.
+- id: figs1-pv-mec-per-section
+  statement: Per section of the medial entorhinal cortex, QUINT and manual counts differ by 5.5% on
+    average (0% to 16%), and QUINT is higher in 21 of 23 sections.
+  source: Results, Validity of QUINT results, Parvalbumin-stained material, paragraph 3; Figure S1
+  quote: we found the difference between QUINT counts and manual counts to be on average 5.5% (ranging
+    from 0%–16% difference) between the two approaches. QUINT counts were generally higher than manual
+    counts (in 21 of 23 sections)
+  datasets:
+  - ebrains-kr92-c33
+  depends_on:
+  - validity-pv-mec-total
+  expected:
+  - quantity: Mean difference between QUINT and manual counts per section
+    value: 5.5
+    tolerance: 0.55
+    unit: '%'
+  - quantity: Largest difference in a section
+    value: 16
+    tolerance: 1.6
+    unit: '%'
+  - quantity: Sections with QUINT count above manual, of 23
+    value: 21
+    tolerance: 2.1
+    unit: sections
+  criterion: Sections and counts as in validity-pv-mec-total. The form of the percentage is not stated.
+    The readings are (a) absolute difference over the manual count; (b) over the QUINT count; (c) over
+    their mean; each as absolute or signed. Which sections enter is open too. The readings are (i) all
+    23; (ii) without s044, where Figure S1 shows about 3 manual and 6 QUINT counts, a difference that
+    does not fit the printed range. The count of sections is always out of all 23. The figure shows 19
+    sections with QUINT above manual, not the printed 21, and the printed number is the one tested. Reproduced
+    when all three values are within tolerance under one reading.
+- id: figs1-pv-training-sections-no-effect
+  statement: The difference between QUINT and manual counts does not depend on whether a section was
+    used to train the classifier (5% in training sections, 6% in the others).
+  source: Results, Validity of QUINT results, Parvalbumin-stained material, paragraph 3
+  quote: the degree of difference was not associated with whether or not sections were used to train
+    the ilastik segmentation algorithm (on average 5% difference in training sections and 6% difference
+    in non-included sections)
+  datasets:
+  - ebrains-kr92-c33
+  depends_on:
+  - figs1-pv-mec-per-section
+  expected:
+  - quantity: Mean difference, training sections
+    value: 5
+    tolerance: 0.5
+    unit: '%'
+  - quantity: Mean difference, other sections
+    value: 6
+    tolerance: 0.6
+    unit: '%'
+  criterion: Per-section differences as in figs1-pv-mec-per-section, with the same readings. Training
+    sections are every fifth image from s003 to s053 (Methods, Documentation for segmentation, Training
+    images). A claim of absence for which the paper gives two means and no test. Reproduced when both
+    means are within tolerance under one reading. The difference between the means is reported.
+- id: validity-cb-one-section
+  statement: In one hemisphere of one CB section, QUINT counts are 10% higher than manual counts in
+    cortical and in striatal and pallidal regions, 2% lower in the hypothalamus and 44% higher in olfactory
+    regions.
+  source: Results, Validity of QUINT results, Calbindin-stained material
+  quote: QUINT counts were 10% higher in cortical regions (manual count = 654, QUINT count = 719) as
+    well as in striatal and pallidal regions (manual count = 1,371, QUINT count = 1,513), whereas 2%
+    lower in the hypothalamus (manual count = 98, QUINT count = 96). In olfactory regions, QUINT counts
+    were 44% higher than the manual counts (manual count = 63, QUINT count = 91).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: Manual count, cortical
+    value: 654
+    tolerance: 65.4
+    unit: neurons
+  - quantity: QUINT count, cortical
+    value: 719
+    tolerance: 71.9
+    unit: neurons
+  - quantity: Manual count, striatal and pallidal
+    value: 1371
+    tolerance: 137.1
+    unit: neurons
+  - quantity: QUINT count, striatal and pallidal
+    value: 1513
+    tolerance: 151.3
+    unit: neurons
+  - quantity: Manual count, hypothalamus
+    value: 98
+    tolerance: 9.8
+    unit: neurons
+  - quantity: QUINT count, hypothalamus
+    value: 96
+    tolerance: 9.6
+    unit: neurons
+  - quantity: Manual count, olfactory
+    value: 63
+    tolerance: 6.3
+    unit: neurons
+  - quantity: QUINT count, olfactory
+    value: 91
+    tolerance: 9.1
+    unit: neurons
+  criterion: Mouse 10, section s151, one hemisphere (Methods, Validity of segmentations). The QUINT counts
+    are those of the ilastik segmentation before erroneous objects were removed by hand (that step was
+    added for the main analysis), so counts from the final segmentations may be lower. The hemisphere
+    is not named; the readings are left and right. Reproduced when the counts are within tolerance and
+    QUINT exceeds manual in the cortical, striatal and pallidal, and olfactory groups, with the largest
+    percentage in the olfactory group, and is below it in the hypothalamus, under one reading. The percentages,
+    (QUINT - manual) / manual, are reported.
+- id: validity-cb-anterior-cingulate
+  statement: In the anterior cingulate cortex, QUINT counts of CB neurons are higher than manual counts
+    (961 against 905), a difference the paper prints as 16%.
+  source: Results, Validity of QUINT results, Calbindin-stained material
+  quote: We finally compared QUINT and manual counts of calbindin neurons in the anterior cingulate
+    cortex and found that QUINT counts were 16% higher than manual counts (manual count = 905, QUINT
+    count = 961).
+  datasets:
+  - ebrains-tt2y-23n
+  expected:
+  - quantity: Manual count, anterior cingulate cortex
+    value: 905
+    tolerance: 90.5
+    unit: neurons
+  - quantity: QUINT count, anterior cingulate cortex
+    value: 961
+    tolerance: 96.1
+    unit: neurons
+  criterion: Mouse 10, sections s103 to s175, anterior cingulate area (ACAd and ACAv; Methods, Validity
+    of segmentations). The paper does not say whether one or both hemispheres were counted; the readings
+    are left, right and both. The QUINT counts are those of the ilastik segmentation before erroneous
+    objects were removed by hand (that step was added for the main analysis), so counts from the final
+    segmentations may be lower. The printed counts differ by 6%, so the 16% and the counts cannot both
+    be right. The readings are (a) the counts are right; (b) the 16% is right and one count is misprinted.
+    Reproduced when both counts are within tolerance and QUINT exceeds manual, or when the difference
+    is 14.4% to 17.6% and one of the counts is within tolerance. Which reading matches is reported.
+- id: figs2-intrarater-reliability
+  statement: Three segmentations of the same rat by one researcher differ little, from 0.2% to 3% in
+    the neocortex and hippocampal areas to 14% in the substantia nigra.
+  source: Results, Reliability of QUINT results, Intrarater reliability; Figure S2; Data S1
+  quote: Variability was very low in the hippocampus and parahippocampal areas (1%–3% difference) and
+    neocortex (0.2%–2% difference); relatively low in the striatum (3%–10% difference), globus pallidus
+    (1%–8% difference), and hypothalamus (10%–11% difference); and slightly higher in the substantia
+    nigra (8–14% difference) and basal forebrain (3–13% difference).
+  data: elsewhere
+  where: Data S1 of the article (supp-mmc2.xlsx, PMC7770605, doi:10.1016/j.isci.2020.101906), object
+    counts per WHSv2 region for each segmentation of rat 25205
+  criterion: Counts per major brain region from Data S1, with the regions of its sheet of definitions.
+    Counts at T1, T2 and T3. The paper does not define the difference. The readings are (a) T2 and T3
+    each against T1; (b) all three pairs, over the earlier count of the pair. The hippocampus and parahippocampal
+    areas can be (i) two regions, as in Data S1, or (ii) one summed region. Reproduced when, under one
+    reading, the smallest and largest absolute difference, rounded as printed, equal the printed bounds
+    within 10% of each bound or one unit of the last printed digit for all seven groups. Partially reproduced
+    when at least five groups match.
+- id: figs3-interrater-reliability
+  statement: Five researchers given the same material and instructions differ from the original segmentation
+    by 8% to 29% across major brain regions.
+  source: Results, Reliability of QUINT results, Interrater reliability, paragraph 1; Figure S3; Data
+    S1
+  quote: Interrater reliability for these regions ranged from 8%–29% for the different researchers
+  data: elsewhere
+  where: Data S1 of the article (supp-mmc2.xlsx, PMC7770605, doi:10.1016/j.isci.2020.101906), object
+    counts per WHSv2 region for each segmentation of rat 25205
+  expected:
+  - quantity: Smallest difference among the researchers
+    value: 8
+    tolerance: 0.8
+    unit: '%'
+  - quantity: Largest difference among the researchers
+    value: 29
+    tolerance: 2.9
+    unit: '%'
+  criterion: Counts per major brain region from Data S1, with the regions of its sheet of definitions.
+    Counts of R1 to R6, where R1 made the original segmentation and R2 to R6 are the five other researchers
+    (Methods, Reliability of segmentations; the legend of Figure S3 names only R2 to R5). The measure
+    is not defined. The readings are (a) for each researcher, the mean over regions of the absolute
+    difference from R1 over R1, and the range over researchers; (b) for each region, the mean over researchers
+    of the same, and the range over regions; (c) for each region, the coefficient of variation over
+    all segmentations, and the range over regions. Regions are the 14 of the summary in Data S1, or
+    the 12 plotted in Figures S2 and S3. Reproduced when both ends are within tolerance under one reading.
+- id: figs3-interrater-consistent-direction
+  statement: Each researcher's segmentation consistently over- or underestimates the number of objects
+    relative to the original, except for two regions from one researcher.
+  source: Results, Reliability of QUINT results, Interrater reliability, paragraph 2; Figure S3; Data
+    S1
+  quote: The segmentations generated by each researcher either consistently over- or underestimated
+    the number of objects relative to the original segmentations that were used to produce the instructions,
+    with the exception of two regions from one of the researchers.
+  data: elsewhere
+  where: Data S1 of the article (supp-mmc2.xlsx, PMC7770605, doi:10.1016/j.isci.2020.101906), object
+    counts per WHSv2 region for each segmentation of rat 25205
+  expected:
+  - quantity: Regions against the researcher's usual direction
+    value: 2
+    tolerance: 0
+    unit: regions
+  criterion: Counts per major brain region from Data S1, with the regions of its sheet of definitions.
+    The sign of each researcher's count (R2 to R6) minus that of R1, per region. Reproduced when four
+    researchers have one sign in every region and the fifth has exactly two regions of the opposite
+    sign. The tolerance is zero because it is a count of signs.
+checks:
+- date: 2026-12-27
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the article, Document S1 (text, and the images of Figures S1 to S3) and Data S1.
+    Every expected value and stated order for the mouse was compared with Table S1; all agree except
+    the density of MEV, already noted, and the strict order of fig5d-parahippocampal-order-retained,
+    below. The rat values are in the text only. The images of the main figures were not available.
+  - Opening comment and all claims on grouped mouse regions, the criteria said that volumes are
+    summed before the density is taken, as if the Methods said so. They do not, and the printed PrS
+    density (2306) is the mean of the two densities in Table S1, not the pooled value (2288). Both
+    are now readings (grouping M).
+  - Opening comment, method G, whether section counts are taken before or after the damage
+    corrections is open and was not named; added with readings.
+  - Opening comment, inconsistencies added for Figure S1 against the text, the order of POR and the
+    perirhinal areas in the mouse, and the swapped numbers of Tables S3 and S4. The list of what is
+    left out said that no finding rests on S3 and S4; the Discussion has a remark on CB, now named,
+    with three other small remarks.
+  - fig2b-cb-somatosensory, the reason for using the SEM of Table S1 is now given (it agrees with
+    the SEM of the number).
+  - fig5d-mouse-density-above-rat, new claim; the Results and Discussion state that density is
+    generally higher in the mouse and no claim covered it.
+  - fig5d-parahippocampal-order-retained, the criterion did not ask that PrS and PaS be the highest
+    of all hippocampal regions, as the sentence says; added. Also noted that Table S1 contradicts
+    the strict order in the mouse and that LEC as lowest comes from another paragraph.
+  - fig7-literature-comparison, the criterion was met by any limit that splits off 19 estimates,
+    which always exists, while 36 candidate rows leave 17 and not 13. It now tests the regions of
+    the 19 closest estimates and the direction of the others, and says that the split is not tested.
+  - validity-pv-mec-total, the 23 sections are listed from Figure S1, the side is named as open, and
+    the combination of printed values that gives a factor of 4.36 is stated.
+  - figs1-pv-mec-per-section, leaving out s044 is added as a reading, since Figure S1 gives the
+    printed mean and range only without it. The printed 21 sections stay as the expected value,
+    although the figure shows 19.
+  - figs1-pv-training-sections-no-effect, the criterion allowed one point, wider than the expected
+    tolerances of 0.5 and 0.6 and without a reason; it now uses them.
+  - validity-cb-one-section, the statement has QUINT lower in the hypothalamus but the criterion did
+    not test it; added.
+  - validity-cb-anterior-cingulate, whether one or both hemispheres were counted is open and was not
+    named; added with readings.
+  - Not settled, fig7-literature-comparison, which 32 of the 36 rows were plotted and what limit
+    separates the two groups. A question for the paper's authors.
+  - Not settled, method G, the paper judged gradients by eye. The statistics and limits are
+    stand-ins, and every fig6 outcome rests on an assumption.
+  - Not settled, fig2b-cb-midbrain-dense-areas and validity-cb-anterior-cingulate, the text
+    disagrees with Table S1 and with its own counts. Both readings stay.
+  - Not settled, validity-pv-mec-total, the printed totals do not follow from the stated rat values.
+  - Not settled, figs3-interrater-reliability, the measure behind 8% to 29% is not defined. The
+    readings were not computed in this check.

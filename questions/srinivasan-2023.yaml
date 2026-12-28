@@ -1,0 +1,79 @@
+# Questions from attempt srinivasan-2023-01 (author run, 2026-12-25) about the claims file
+# claims/srinivasan-2023.yaml, asked under docs/protocol.md, "Author", step 1.6. The attempt applied the
+# criteria as written and shows the other trace beside them.
+dataset: dandi:000167
+paper: doi:10.1371/journal.pbio.3002206
+questions:
+- claim: mouse-fig1f-per-trial
+  asked: 2026-12-25
+  question: The criterion fixes the trace as F minus 0.7 times neuropil, and every other mouse claim takes
+    its responses from it. The paper's S12 Data show that its numbers come from that signal after smoothing
+    and a division by a running baseline (percent dF/F0). Should the criterion name the paper's trace,
+    dF/F, as the main reading, with F minus 0.7 times neuropil as a variant?
+  passage: Methods, Imaging data processing (neuropil correction with a coefficient of 0.7); Fig A in
+    S1 Text, whose axes are in dF/F; S12 Data, sheet figs6b, the single-trial sizes of 566 cell and odor
+    pairs of mouse 164.
+  why: With the smoothing (Gaussian, SD 1 frame) and a running minimum and maximum over 271 frames as
+    baseline, the sizes agree with S12 Data to a median relative difference of 1.1e-05 and the calls in
+    0.9998 of 4,520 cell trials. With the criterion's trace the calls agree in 0.894. This claim would
+    change from partially reproduced to reproduced, as would mouse-fig1g-across-trials, both Table E claims,
+    mouse-fig2e-reliability-gamma (now not reproduced), mouse-fig2f-size-gamma, mouse-fig2g-overlap-gamma,
+    mouse-fige-overlap-similar-vs-dissimilar, mouse-fige-similarity-uniform (now not reproduced), mouse-figd-bias
+    and mouse-fig5e-lda-accuracy. mouse-figc-auc-similar-dissimilar would no longer be reproduced.
+  answer: Changed. The file named the neuropil-corrected fluorescence as the trace, but the paper gives mouse
+    response sizes in dF/F. Fig A in S1 Text labels the mouse panels "mean response (dF/F)", on a scale of 0
+    to 160, so in percent, the range of the sizes in S1 and S12 Data. The Methods' "Neuropil signal was
+    subtracted by a coefficient of 0.7" is a step before that division. The criterion of mouse-fig1f-per-trial
+    now judges on percent dF/F of the neuropil-corrected signal, and F minus 0.7 times neuropil is a variant
+    that does not decide. The claims that take their responses from it follow, including those whose outcome
+    gets worse. In mouse-fig1h-size-reliability the main size is now in dF/F and the undivided trace is
+    variant (iii). In mouse-fig2f-size-gamma the sentence that left the scale unjudged without a trace in
+    Suite2p units is removed, since sizes divided by 100 are dF/F as a fraction. Statements, quotes, expected
+    values and tolerances are unchanged. The smoothing and the running baseline are not written into the
+    criterion. Neither the text nor the linked code states them (simon_data_analysis.R reads prepared traces
+    from a csv file), so they are a method detail for the author to take and record as an assumption (Author,
+    step 1.6). Two sources bear on it. S12 Data holds the paper's single-trial sizes, and Suite2p, which the
+    Methods cite, by default uses a running minimum and maximum over 60 s, 271 frames at 4.53 per second,
+    after a Gaussian filter whose default width is 10, not 1 (dcnv.py and run_s2p.py, v0.10.3). The reader did
+    not check the agreement figures in the question, which come from the dataset.
+  answered: 2026-12-25
+- claim: mouse-figf-mixed-reliability
+  asked: 2026-12-25
+  question: The criterion asks that more pairs than predicted have 4 or 5 later responses. The paper does not
+    say this, and its own data in S12 Data do not show it (13 and 7 of 566 pairs, where the prediction for 566
+    is 23.4 and 2.3). Should that part be removed, leaving the count, the excess of pairs without a later
+    response and the presence of every count from 0 to 5?
+  passage: Fig F in S1 Text, legend of panel E ("23 cells that respond 4 times, and 2 cells that respond 5
+    times" as the prediction for 544 cells); Results, Cell reliability, response size, and odor specificity
+    levels lie on a continuum, paragraph 6 ("responses did not match the predicted frequency of 1/3"); S1 Text,
+    Analysis of full range of cell reliabilities; S12 Data, the data row the criterion cites.
+  why: On dF/F the count (568) and the other two parts are met and only this part fails, with 20 pairs against
+    25.7 predicted, and the criterion names no outcome for that case. The attempt first recorded the claim as
+    not reproduced and, after the verifier's first round, as partially reproduced. It would be reproduced
+    without that part.
+- claim: mouse-fig2g-overlap-low
+  asked: 2026-12-25
+  question: The criterion takes the readings of pairs from mouse-fig2g-overlap-gamma, whose reading (c) pairs
+    each odor also with itself. That claim says that (c) alone does not make it reproduced, because a self
+    pair measures reliability and not overlap between odors. Does the same rule hold for this claim, or may
+    (c) settle it?
+  passage: Results, Cell reliability, response size, and odor specificity levels lie on a continuum,
+    paragraph 4 ("The distribution implies that 80% of cells have overlap < 0.2 and 40% of cells are grouped
+    at the lowest overlap value"), which speaks of overlap between pairs of odors; S2 Data, the points of
+    Figure 2G, which are those of (c).
+  why: On dF/F both percentages are met only under (c), with 85.0% below 0.2 and 39.8% at 1/64. Without self
+    pairs only the first is met, with 84.2% for the pairs correlated above 0.5. The verifier of round 1 reported
+    that the criterion does not say which holds. The attempt applies the parent claim's rule and records the
+    claim as partially reproduced. If (c) may settle it, the claim is reproduced.
+- claim: figb-mouse-more-variable-than-fly
+  asked: 2026-12-25
+  question: The criterion takes CV and FF as in mouse-figb-variability, whose main size is the window mean minus
+    the threshold, and does not say which size applies to the fly. Is each species to keep the size the paper's
+    code gives it, the mouse above the threshold and the fly as the plain window mean, or is one measure to be
+    used for both?
+  passage: Fig B in S1 Text, legend ("CV is greater for the mouse compared to the fly"); Methods, Fig B in S1 Text
+    (CV as the SD over the mean); the authors' R code, which subtracts the threshold for the mouse only.
+  why: With the sizes of the code the mean CV is 0.757 in the mouse and 0.396 in the fly, and the claim is
+    reproduced. With the threshold subtracted in both, over significant trials, the fly is higher (0.766 against
+    0.757) and the claim would not be reproduced. With window means in both the mouse is higher (0.426 against
+    0.396). The verifier of round 2 reported the gap. The attempt keeps the sizes of the code, as an assumption.

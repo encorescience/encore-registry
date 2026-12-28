@@ -1,65 +1,144 @@
-# 001038 · verifier-2 · run 39125974792
+# azcorra-2023 · verifier-2 · run 52299901361
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-ls -la && ls paper docs 2>/dev/null; cat round-1-report.md
-```
-
-```
-total 492
-drwxr-xr-x 5 runner runner    4096 Oct 18 12:09 .
-drwxr-xr-x 7 runner runner    4096 Oct 18 12:09 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 18 12:09 .claude
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.development
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.development.local
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.local
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.production
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.production.local
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.test
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .env.test.local
-drwx------ 2 runner runner    4096 Oct 18 12:09 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .github
--rw-r--r-- 1 runner runner       0 Oct 18 12:09 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 12:06 .mcp.json
-[... 106 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat README.md; cat 001038-azcorra-2023-01.yaml
+find . -type f -not -path './.claude/*' | xargs ls -la; cat round-1-report.md
+```
+
+```
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.bash_profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.bashrc
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.development
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.development.local
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.local
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.production
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.production.local
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.test
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.env.test.local
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.gitconfig
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.github
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.gitmodules
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.idea
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.mcp.json
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.npmrc
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.profile
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.ripgreprc
+crw-rw-rw- 1 nobody nogroup   1, 3 Dec 28 12:58 ./.vscode
+-rw-r--r-- 1 runner runner       0 Dec 28 13:21 ./.yarnrc
+[... 107 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat azcorra-2023-02.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (35.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/ac5b5792-6461-40aa-bcdd-3a09eaa4d404/tool-results/bwgijbk4x.txt
+Output too large (55.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/9104d570-19df-4136-b632-4b7c5443d12d/tool-results/bemc9qpy4.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: azcorra-2023-02
+datasets:
+- archive: dandi
+  id: 001038
+  version: 0.261209.0921
+  doi: 10.48324/dandi.001038/0.261209.0921
+  relation: primary
+paper: doi:10.1038/s41593-023-01401-9
+date: 2026-12-28
+entry: azcorra-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 33 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat README.md; cat azcorra-2023.yaml
+```
+
+```
+<persisted-output>
+Output too large (45.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/9104d570-19df-4136-b632-4b7c5443d12d/tool-results/bhii09ig7.txt
 
 Preview (first 2KB):
 # Azcorra, Gaertner et al. (2023) from dandiset 001038
 
 Tests the findings of [Azcorra, Gaertner et al. (2023)](https://doi.org/10.1038/s41593-023-01401-9)
-that can be tested on [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.241111.1719), the fiber
-photometry from striatal axons and SNc somas of Vglut2, Calb1, Anxa1, Aldh1a1 and DAT mice. Two
-snRNA-seq claims of Figure 1 are tested on the paper's GEO deposit (GSE222558) and counted apart.
+on [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.261209.0921), version 0.261209.0921, which
+holds fiber photometry of five genetic groups of dopamine neurons in mice on a treadmill. Two claims on
+single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 
-| Claim | Outcome |
-|---|---|
-| Locomotion recording counts (Figure 2) | Not reproduced |
-| Reward and air puff recording counts (Figure 4) | Reproduced |
-| Vglut2 and Calb1 signal after decelerations, Anxa1 after accelerations (Figure 2f) | Reproduced |
-| Calb1 trough lag shorter than Vglut2 (Figure 2i) | Partially reproduced |
-| PCA variance of the cross-correlations (Figure 2j,k) | Reproduced |
-| PC1/PC2 angles separate the subtypes (Figure 2l) | Reproduced |
-| Accelerations and decelerations per recording (Figure 2g) | Reproduced |
-[... 15 more lines not kept]
+| Claim | Outcome | Here |
+|---|---|---|
+| Striatal recordings that pass the locomotion criteria: 42, 22, 47, 74, 75 (`recording-counts-locomotion`) | Partially reproduced | 42, 22, 43, 64, 73; the files' stored values give 42, 22, 47, 74, 75 |
+| Striatal recordings in the reward and air puff analyses (`recording-counts-stimuli`) | Reproduced | all eight counts equal the paper's |
+| Vglut2 and Calb1 signals follow decelerations, Anxa1 signals accelerations (`fig2f-xcorr-direction`) | Reproduced | integrals -0.034, -0.031, +0.017 |
+| The trough is earlier in Calb1 (0.17 s) than in Vglut2 (0.42 s) (`fig2i-trough-lag`) | Partially reproduced | 0.152 and 0.414 s; Calb1 just outside tolerance |
+| PC1 and PC2 explain 64.2% and 20.1% of the variance (`fig2jk-pca-variance`) | Reproduced | 61.0% and 20.3% |
+| PC angles separate the subtypes: 141, 208 and 239 degrees (`fig2l-pc-angles`) | Reproduced | 138, 207 and 234 degrees |
+| 135 accelerations and 138 decelerations per recording (`fig2g-event-counts`) | Reproduced | 135.3 and 136.9 |
+[... 5 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 -I - <<'E' > $TMPDIR/nb.txt
+import json
+n=json.load(open('reproduce_azcorra_2023.ipynb'))
+for i,c in enumerate(n['cells']):
+    print(f"\n##### CELL {i} {c['cell_type']}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        t=o.get('text') or o.get('data',{}).get('text/plain') or o.get('traceback') or ''
+        print('--- OUT',o['output_type']); print(''.join(t)[:12000])
+E
+wc $TMPDIR/nb.txt; head -c 60000 $TMPDIR/nb.txt
+```
+
+```
+<persisted-output>
+Output too large (58.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/9104d570-19df-4136-b632-4b7c5443d12d/tool-results/bg87lz495.txt
+
+Preview (first 2KB):
+  1982  24055 162806 /tmp/claude-1001/nb.txt
+
+##### CELL 0 markdown
+# Azcorra, Gaertner et al. (2023): responses of genetic subtypes of dopamine neurons
+
+**Paper.** Azcorra M, Gaertner Z, et al. Unique functional responses differentially map onto genetic subtypes of dopamine neurons. *Nature Neuroscience* 26 (2023). [doi:10.1038/s41593-023-01401-9](https://doi.org/10.1038/s41593-023-01401-9)
+
+**Dataset.** [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.261209.0921), version 0.261209.0921. This version was asked for when the attempt was started. It holds fiber photometry (470 nm and 405 nm GCaMP6f fluorescence, raw and as dF/F), treadmill velocity, licking, rewards and air puffs, from Vglut2, Calb1, Anxa1, Aldh1a1 and DAT mice.
+
+**Claims.** From `claims/azcorra-2023.yaml`, written from the full text (PMC10545540): Results, figure legends, Extended Data legends and Methods. Two claims on single-nucleus RNA-seq use the paper's own deposit, GEO GSE222558. A reader answered this attempt's question on the locomotion selection (`questions/azcorra-2023.yaml`) and corrected the file's opening comment on 2026-12-28; the rule judged did not change, and the Methods' rule was added here as a variant.
+
+**Method.** Measures are ports of the paper's code (github.com/DombeckLab/Azcorra2023 at commit fad12b2) in `photometry.py`. Every file is streamed and nothing is written to disk.
+
+| Claim | Source | Tested here |
+|---|---|---|
+| `recording-counts-locomotion` | Figure 2f legend | yes |
+[... 10 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "azcorra-2023-02.yaml",
+ "allow_large": true
+}
 ```
 
 **Agent calls Read**
@@ -74,63 +153,56 @@ snRNA-seq claims of Figure 1 are tested on the paper's GEO deposit (GSE222558) a
 1	# Azcorra, Gaertner et al. (2023) from dandiset 001038
 2	
 3	Tests the findings of [Azcorra, Gaertner et al. (2023)](https://doi.org/10.1038/s41593-023-01401-9)
-4	that can be tested on [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.241111.1719), the fiber
-5	photometry from striatal axons and SNc somas of Vglut2, Calb1, Anxa1, Aldh1a1 and DAT mice. Two
-6	snRNA-seq claims of Figure 1 are tested on the paper's GEO deposit (GSE222558) and counted apart.
+4	on [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.261209.0921), version 0.261209.0921, which
+5	holds fiber photometry of five genetic groups of dopamine neurons in mice on a treadmill. Two claims on
+6	single-nucleus RNA-seq use the paper's deposit, GEO GSE222558.
 7	
-8	| Claim | Outcome |
-9	|---|---|
-10	| Locomotion recording counts (Figure 2) | Not reproduced |
-11	| Reward and air puff recording counts (Figure 4) | Reproduced |
-12	| Vglut2 and Calb1 signal after decelerations, Anxa1 after accelerations (Figure 2f) | Reproduced |
-13	| Calb1 trough lag shorter than Vglut2 (Figure 2i) | Partially reproduced |
-14	| PCA variance of the cross-correlations (Figure 2j,k) | Reproduced |
-15	| PC1/PC2 angles separate the subtypes (Figure 2l) | Reproduced |
-16	| Accelerations and decelerations per recording (Figure 2g) | Reproduced |
-17	| Probability of a transient after an event (Extended Data Figure 7f) | Reproduced |
-18	| Peak timing after decelerations (Extended Data Figure 6f) | Partially reproduced |
-19	| Transients scale with event size (Figure 5a,b) | Partially reproduced |
-20	| Vglut2, Calb1 and DAT reward responses (Figure 4g) | Partially reproduced |
-[... 27 more lines not kept]
+8	| Claim | Outcome | Here |
+9	|---|---|---|
+10	| Striatal recordings that pass the locomotion criteria: 42, 22, 47, 74, 75 (`recording-counts-locomotion`) | Partially reproduced | 42, 22, 43, 64, 73; the files' stored values give 42, 22, 47, 74, 75 |
+11	| Striatal recordings in the reward and air puff analyses (`recording-counts-stimuli`) | Reproduced | all eight counts equal the paper's |
+12	| Vglut2 and Calb1 signals follow decelerations, Anxa1 signals accelerations (`fig2f-xcorr-direction`) | Reproduced | integrals -0.034, -0.031, +0.017 |
+13	| The trough is earlier in Calb1 (0.17 s) than in Vglut2 (0.42 s) (`fig2i-trough-lag`) | Partially reproduced | 0.152 and 0.414 s; Calb1 just outside tolerance |
+14	| PC1 and PC2 explain 64.2% and 20.1% of the variance (`fig2jk-pca-variance`) | Reproduced | 61.0% and 20.3% |
+15	| PC angles separate the subtypes: 141, 208 and 239 degrees (`fig2l-pc-angles`) | Reproduced | 138, 207 and 234 degrees |
+16	| 135 accelerations and 138 decelerations per recording (`fig2g-event-counts`) | Reproduced | 135.3 and 136.9 |
+17	| dF/F rises after 62.4%, 62.3% and 57.5% of events (`ed7f-prob-transient-after-event`) | Reproduced | 62.5%, 62.2% and 57.8% |
+18	| Peak after decelerations at 0.35 s (Vglut2) and 0.23 s (Calb1) (`ed6f-dec-peak-timing`) | Partially reproduced | 0.460 and 0.315 s; the order holds |
+19	| Transients scale with the event: 214%, 243%, 206% (`fig5ab-transient-scaling`) | Reproduced | 214%, 243%, 197% |
+20	| Reward responses: Vglut2 7.9, Calb1 12.4, DAT 5.9 (`fig4g-reward-response`) | Pa
+[... 43 more lines not kept]
+```
+
+```
+1	schema_version: 3
+2	id: azcorra-2023-02
+3	datasets:
+4	- archive: dandi
+5	  id: 001038
+6	  version: 0.261209.0921
+7	  doi: 10.48324/dandi.001038/0.261209.0921
+8	  relation: primary
+9	paper: doi:10.1038/s41593-023-01401-9
+10	date: 2026-12-28
+11	entry: azcorra-2023
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-6
+19	    protocol: pilot-20
+20	  runner:
+[... 850 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "001038-azcorra-2023-01.yaml"
-}
-```
-
-```
-1	schema_version: 1
-2	id: 001038-azcorra-2023-01
-3	dandiset: "001038"
-4	dandiset_version: 0.241111.1719
-5	paper: doi:10.1038/s41593-023-01401-9
-6	date: 2026-10-18
-7	entry: 001038-azcorra-2023
-8	provenance:
-9	  kind: agent
-10	  accountable:
-11	    name: CatalystNeuro
-12	  agent:
-13	    harness: Claude Code (GitHub Actions)
-14	    model: claude-opus-5-5
-15	    protocol: pilot-7
-16	inputs:
-17	- what: snRNA-seq count matrices of the two samples (barcodes, features and matrix files of
-18	    GSM6926026 and GSM6926027), used only by the claims with data elsewhere.
-19	  source: GEO GSE222558, https://ftp.ncbi.nlm.nih.gov/geo/samples/GSM6926nnn/ (files dated
-20	    2023-01-09)
-[... 618 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "10.1038-s41593-023-01401-9.yaml"
+ "file_path": "azcorra-2023.yaml",
+ "allow_large": true
 }
 ```
 
@@ -153,34 +225,9 @@ snRNA-seq claims of Figure 1 are tested on the paper's GEO deposit (GSE222558) a
 16	# - A recording is one fiber at one depth; both fibers of a dual-fiber file count, as the code
 17	#   duplicates and flips such files. Mice are subject ids with a trailing L removed, as the
 18	#   code does (a mouse recorded once from the left hemisphere).
-19	# - Locomotion selection is the code's, with every criterion in the Methods: striatal fiber,
+19	# - Locomotion selection is the code's (LocomotionAnalysis.m, line 68): striatal fiber,
 20	#   signal-to-noise ratio above 10 (from the file), peak 405 nm cross-correlation with
-[... 518 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python3 - <<'EOF' > $TMPDIR/nb.txt
-import json
-nb=json.load(open('reproduce_azcorra_2023.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f"\n######## CELL {i} [{c['cell_type']}]")
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--\n'+''.join(o['text']))
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--OUT--\n'+''.join(d['text/plain']))
-            if 'image/png' in d: print('--[image]--')
-        elif o.get('output_type')=='error': print('--ERR--', o['ename'], o['evalue'])
-EOF
-wc -l $TMPDIR/nb.txt; grep -n "######## CELL" $TMPDIR/nb.txt | wc -l
-```
-
-```
-1744 /tmp/claude-1001/nb.txt
-95
+[... 772 more lines not kept]
 ```
 
 **Agent calls Read**
@@ -188,187 +235,274 @@ wc -l $TMPDIR/nb.txt; grep -n "######## CELL" $TMPDIR/nb.txt | wc -l
 ```json
 {
  "file_path": "/tmp/claude-1001/nb.txt",
- "limit": 600
+ "allow_large": true
 }
 ```
 
 ```
 1	
-2	######## CELL 0 [markdown]
-3	# Reproducing Azcorra, Gaertner et al. (2023) from dandiset 001038
+2	##### CELL 0 markdown
+3	# Azcorra, Gaertner et al. (2023): responses of genetic subtypes of dopamine neurons
 4	
-5	**Paper.** Azcorra M, Gaertner Z, Davidson C, et al., Awatramani R, Dombeck DA (2023). Unique
-6	functional responses differentially map onto genetic subtypes of dopamine neurons. *Nature
-7	Neuroscience* 26, 1762-1774. [doi:10.1038/s41593-023-01401-9](https://doi.org/10.1038/s41593-023-01401-9).
-8	This attempt used the full text, which is open access (CC BY 4.0), from PubMed Central (PMC10545540).
-9	
-10	**Dandiset.** [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.241111.1719), version
-11	0.241111.1719. The paper cites no DANDI version (its data statement points to Zenodo records that
-12	the dandiset was converted from). This is the only published version; the draft holds the same
-13	1238 files with the same blobs and differs only in metadata (it fixes a malformed DOI link to the
-14	paper and adds affiliations), none of which the analysis uses.
-15	
-16	**What the dandiset holds.** Fiber photometry from 102 mice of five genotypes (Vglut2, Calb1,
-17	Anxa1, Aldh1a1 and DAT lines), one file per recording depth, with normalized dF/F, its 405 nm
-18	control, treadmill velocity and acceleration, and for sessions with stimuli the reward, air puff,
-19	light and licking events. These are the data of Figures 2 to 7 and Extended Data Figures 1 and 6
-20	to 10. The snRNA-seq of Figure 1 is in GEO (GSE222558) and the histology images on Zenodo; two
-[... 580 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 600,
- "limit": 600
-}
-```
-
-```
-600	def trough_code(c):
-601	    i = np.argmin(c[az.LAG - 1:]) + 1                  # code: sig(neg0:end), 1-based index / hz
-602	    return min(i, 100) / az.HZ
-603	
-604	loco["lag_m"] = loco.cc470.map(trough_methods)
-605	loco["lag_c"] = loco.cc470.map(trough_code)
-606	for col, name in (("lag_m", "Methods (main)"), ("lag_c", "code (variant)")):
-607	    v, c_ = loco[loco.subtype == "Vglut2"][col], loco[loco.subtype == "Calb1"][col]
-608	    p = p_rs(v, c_)
-609	    print(f"{name}: Vglut2 mean {v.mean():.3f} s (sem {v.sem():.3f}, n={len(v)}), Calb1 {c_.mean():.3f} s (sem {c_.sem():.3f}, n={len(c_)}); "
-610	          f"rank-sum p = {p:.2g}, x3 = {min(1, 3 * p):.2g}; difference of means {v.mean() - c_.mean():.3f} s")
-611	print("Anxa1 (reference, its trough is not the measure):", round(loco[loco.subtype == "Anxa1"].lag_m.mean(), 3))
-612	print("\nPer mouse (Methods):")
-613	print(loco[loco.subtype.isin(["Vglut2", "Calb1"])].groupby(["subtype", "mouse"]).lag_m.agg(["mean", "size"]).round(3).to_string())
-614	pmv = loco[loco.subtype == "Vglut2"].groupby("mouse").lag_m.mean(); pmc = loco[loco.subtype == "Calb1"].groupby("mouse").lag_m.mean()
-615	print(f"Mouse means: Vglut2 {pmv.mean():.3f} s ({len(pmv)} mice), Calb1 {pmc.mean():.3f} s ({len(pmc)} mice), rank-sum p = {p_rs(pmv, pmc):.2g}")
-616	--OUT--
-617	Methods (main): Vglut2 mean 0.416 s (sem 0.031, n=50), Calb1 0.140 s (sem 0.023, n=28); rank-sum p = 6.9e-09, x3 = 2.1e-08; difference of means 0.276 s
-618	code (variant): Vglut2 mean 0.436 s (sem 0.031, n=50), Calb1 0.160 s (sem 0.023, n=28); rank-sum p = 6.9e-09, x3 = 2.1e-08; difference of means 0.276 s
-619	Anxa1 (reference, its trough is not the measure): 0.222
-[... 580 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1199,
- "limit": 560
-}
-```
-
-```
-1199	> Reward responses of Vglut2 and Calb1 axons are the same for rewards delivered at rest as for the
-1200	> others (P = 1 for both).
-1201	
-1202	######## CELL 61 [code]
-1203	rr = stim[(stim.n_RewardRest >= 3) & (stim.n_RewardNoRest >= 3)]
-1204	for s in ORDER:
-1205	    x = rr[rr.subtype == s]
-1206	    d = (x.resp_methods_RewardRest - x.resp_methods_RewardNoRest) * 100
-1207	    dc = (x.resp_code_RewardRest - x.resp_code_RewardNoRest) * 100
-1208	    print(f"{s}: n = {len(x)} from {mice(x)} mice, at rest minus not at rest {d.mean():.2f} (sem {d.sem():.2f}; not-at-rest mean "
-1209	          f"{(x.resp_methods_RewardNoRest * 100).mean():.2f}), p x4 = {p_sr(d, 4):.2g}; code windows {dc.mean():.2f}, p x4 = {p_sr(dc, 4):.2g}")
-1210	print("Paper n (rest): Vglut2 8, Calb1 10, Anxa1 42, DAT 42")
-1211	rc = [r["rest_check"] for r in L if "rest_check" in r]
-1212	off = np.concatenate([c["start_offset_s"] for c in rc])
-1213	dr = np.concatenate([c["dur_rest_s"] for c in rc]); dw = np.concatenate([c["dur_reward_s"] for c in rc])
-1214	print(f"\nRest rows in {len(rc)} files: start minus matched reward start, s: min {off.min():.3f}, max {off.max():.3f}; "
-1215	      f"duration rest minus matched reward, |max| {np.abs(dr - dw).max():.3f} s")
-1216	print("Durations (s), rest rows:", pd.Series(dr).describe().round(3).to_dict())
-1217	print("Durations (s), matched reward rows:", pd.Series(dw).describe().round(3).to_dict())
-1218	mism = [c for c in rc if c["norest"] != c["rewards"] - c["rest"]]
-[... 527 more lines not kept]
+5	**Paper.** Azcorra M, Gaertner Z, et al. Unique functional responses differentially map onto genetic subtypes of dopamine neurons. *Nature Neuroscience* 26 (2023). [doi:10.1038/s41593-023-01401-9](https://doi.org/10.1038/s41593-023-01401-9)
+6	
+7	**Dataset.** [DANDI:001038](https://dandiarchive.org/dandiset/001038/0.261209.0921), version 0.261209.0921. This version was asked for when the attempt was started. It holds fiber photometry (470 nm and 405 nm GCaMP6f fluorescence, raw and as dF/F), treadmill velocity, licking, rewards and air puffs, from Vglut2, Calb1, Anxa1, Aldh1a1 and DAT mice.
+8	
+9	**Claims.** From `claims/azcorra-2023.yaml`, written from the full text (PMC10545540): Results, figure legends, Extended Data legends and Methods. Two claims on single-nucleus RNA-seq use the paper's own deposit, GEO GSE222558. A reader answered this attempt's question on the locomotion selection (`questions/azcorra-2023.yaml`) and corrected the file's opening comment on 2026-12-28; the rule judged did not change, and the Methods' rule was added here as a variant.
+10	
+11	**Method.** Measures are ports of the paper's code (github.com/DombeckLab/Azcorra2023 at commit fad12b2) in `photometry.py`. Every file is streamed and nothing is written to disk.
+12	
+13	| Claim | Source | Tested here |
+14	|---|---|---|
+15	| `recording-counts-locomotion` | Figure 2f legend | yes |
+16	| `recording-counts-stimuli` | Figure 4d and 4f legends | yes |
+17	| `fig2f-xcorr-direction` | Figure 2d,f | yes |
+18	| `fig2i-trough-lag` | Figure 2i legend | yes |
+19	| `fig2jk-pca-variance` | Figure 2j,k | yes |
+20	| `fig2l-pc-angles` | Figure 2l | yes |
+[... 1963 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -i "find(diff(Reward)\|rew_long\|rew_short\|RewardNoRest\|np.roll\|size_amps" azcorra.py | head -30
+cat photometry.py; python3 -I - <<'E'
+import json
+n=json.load(open('reproduce_azcorra_2023.ipynb'))
+for i,c in enumerate(n['cells']):
+    if c['cell_type']=='code': print(i,c.get('id'),{k:v for k,v in c['metadata'].items() if k!='execution'},c.get('execution_count'),[ (o['output_type'],o.get('metadata')) for o in c['outputs'] if o.get('metadata')])
+E
 ```
 
 ```
-165:    zi = np.where(y * np.roll(y, -1) <= 0)[0]
-376:        shifted = np.roll(x, 1, axis=1)          # circshift(x, 1, 2), which wraps, as in the code
-384:def _size_amps(g, idx, peaks, desc):
-530:    rew_long = _binary(L, t0, longs)
-531:    rew_short = _binary(L, t0, shorts)
-534:    # at find(diff(Reward) == 1); the rest rows already sit on Reward's bins
-543:        # onsets left in RewardNoRest (reward & ~rest, as RewardPuffAnalysis.m builds it)
-618:        ser = {"Reward": reward[keep], "RewardShort": rew_short[keep], "RewardLong": rew_long[keep],
-620:               "RewardNoRest": (reward & ~rew_rest)[keep],
-641:            for name in ("Reward", "AirPuff", "RewardShort", "RewardLong", "RewardRest", "RewardNoRest"):
-651:        # exclusion, so `size_amps` uses the recomputed onsets that are also stored, and
-652:        # `size_amps_all` every recomputed onset (only consumed rewards excluded).
-653:        r["size_amps"] = {"acc": _size_amps(g, np.where(a_re & wacc)[0], peaks, False),
-654:                          "dec": _size_amps(g, np.where(d_re & wdec)[0], peaks, True)}
-655:        r["size_amps_all"] = {"acc": _size_amps(g, np.where(a_re)[0], peaks, False),
-656:                              "dec": _size_amps(g, np.where(d_re)[0], peaks, True)}
+"""Load the fiber photometry of DANDI:001038 and port the measures of Azcorra, Gaertner et al. (2023).
+
+Where the parameters come from. "Code" is github.com/DombeckLab/Azcorra2023 at commit fad12b2, which
+the claims file says settles what the Methods leave open; "Methods" is the paper's Methods section.
+
+- Running (`run_mask`): code, selectSignals_paper.m, sections "Select rest vs movement periods" and
+  "Select strict running"; Methods, "Analysis of signaling during locomotion", paragraph 1.
+- 405 nm artifacts (`artifact_mask`): code, exclusionCriteria_allFigs.m; Methods, "Criteria for
+  recording inclusion", paragraph 3. The Methods and the code differ; both are computed (see the function).
+- Cross-correlations (`crosscorr`, `fastsmooth`): code, crossCorr2.m and crossCorr2SNcStr.m; MATLAB's
+  crosscorr and T. O'Haver's fastsmooth, which the code calls.
+- Triggered averages (`windows`): code, plotAverages_paper.m and alignSignals_paper.m (105 bins on
+  either side, more than 2 events, 5-bin smoothing).
+- Accelerations (`select_acc_dec`): code, AccDecSizeAnalysis.m; Methods, same section, paragraph 5.
+- Stimulus responses (`WINDOWS`): Methods, "Analysis of responses to rewards and air puffs", and the
+  windows of RewardPuffAnalysis.m as a variant.
+
+Nothing is written to disk: each file is streamed, reduced to per-recording measures, and dropped.
+"""
+import time
+[... 622 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; grep -n -i -E "artifact|edge|99\.5|maximum noise|excluded from all locomotion|fewer than (3|three)|all recordings of all subtypes|SCTransform|Seurat|28 rec|n = 28|mice = 10|unconsumed|0\.05|overlap region|52\.4|53\.2" *.txt | cut -c1-1500; ls
+```
+
+```
+7:981 npgopen Nature Neuroscience Nat Neurosci PMC10545540 10545540 10545540 37537242 10.1038/s41593-023-01401-9 Unique functional responses differentially map onto genetic subtypes of dopamine neurons Azcorra Maite 1 2 3 # Gaertner Zachary 2 3 # Davidson Connor 1 3 He Qianzi 1 3 Kim Hailey 1 Nagappan Shivathmihai 1 3 Hayes Cooper K 4 Ramakrishnan Charu 5 Fenno Lief 5 6 Kim Yoon Seok 5 Deisseroth Karl 5 Longnecker Richard 4 Awatramani Rajeshwar 2 3 ✉ Dombeck Daniel A 1 3 ✉ 1 Department of Neurobiology, Northwestern University, Evanston, IL USA 2 Department of Neurology, Northwestern University, Chicago, IL USA 3 Aligning Science Across Parkinson’s (ASAP) Collaborative Research Network, Chevy Chase, MD USA 4 Department of Microbiology and Immunology, Northwestern University, Chicago, IL USA 5 Department of Bioengineering, Stanford University School of Medicine, Stanford, CA USA 6 Departments of Neuroscience & Psychiatry, The University of Texas at Austin, Austin, TX USA ✉ Corresponding author. # Contributed equally. 3 8 2023 26 10 1762 1762–1774 4 10 2023 © The Author(s) 2023, corrected publication 2023 Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons license, and indicate if changes were made. The images or other 
+468:MATLAB R2021a, ImageJ 1.48v, R version 4.0.2, RStudio Version 1.2.5042, Seurat R Package Versions 3.2.0 and 4.0.2, LIGER R Package 1.0.0, scRNAseq R Package 
+469:2.2.0, SeuratWrappers 0.2.0 R Package, BD FACSDiva 8.0.3. Custom code at GitHub: https://github.com/DombeckLab/Azcorra2023/ (DOI: 10.5281/zenodo.7900531)
+532:excluded if movement artifacts were detected in the 405 nm isosbestic control. For behavioral analysis, recordings where mice were not 
+10.1038-s41593-023-01401-9.supp.pdf
+10.
+[... 1 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/s.py <<'E'
+import re,sys
+t=open('paper/10.1038-s41593-023-01401-9.txt').read()
+t=re.sub(r'\s+',' ',t)
+for p,b,a in [("Criteria for recording inclusion",50,4500),("all recordings of all subtypes",500,900),("within a 5-s window",300,400),("52\.4%",800,300),("53\.2",400,300),("n = 16 recordings",900,300),("SCTransform",250,400),("LIGER",150,250),("dropviz",200,200),("Timing of the calcium transient peak",50,500),("135 ± 77",500,300),("integrat\w+ .{0,80}0\.5",200,300),("fewer than (three|3)",200,300),("maximum absolute",300,500)]:
+    print("\n=====",p)
+    for m in list(re.finditer(p,t))[:4]: print('>>',t[max(0,m.start()-b):m.end()+a])
+E
+python3 -I $TMPDIR/s.py
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/^for p,b,a in .*/for p,b,a in L:/; s/^import re,sys/import re,sys\nL=[(r"Means Vglut2 = 0.47",100,400),(r"Extended Data Fig. 9 [A-Z]",0,3800),(r"subtypes? and DAT",150,150),(r"timing analysis|Timing analysis",200,600),(r"trough",200,250),(r"integral of",200,300)]/' $TMPDIR/s.py; python3 -I $TMPDIR/s.py
+```
+
+```
+===== Means Vglut2 = 0.47
+>>  in triggered averages on ΔF/F transient peaks (Fig. 2h ) for each recording from Calb1 and Vglut2. Means Vglut2 = 0.47, Calb1 = 0.34; p-value for comparison between subtypes = 0.005 (two-sided Wilcoxon rank-sum test). Same n as F. Error bars denote mean ± s.e.m. ( h ) The locomotion signaling observed in DAT mice across depths (H) can be explained by mixtures of the Anxa1 and Calb1 subtypes in varying ratios matching the relative abundance of each subtypes’ axons in that depth (H’). ( i ) Average cross-correlatio
+
+===== Extended Data Fig. 9 [A-Z]
+>> Extended Data Fig. 9 SNc somas of genetic dopamine neuron subtypes have similar signaling patterns to their axons in response to rewards and air puffs and during locomotion. ( a - e ) Same as Fig. 4 but for recordings made in SNc. (a) ΔF/F averages triggered on reward delivery times for all recordings of each subtype and DAT. Isosbestic control shown in light blue, same scale as ΔF/F average. Acceleration shown in gray in the background (scale bar = 0.2 m/s 2). Shaded regions denote mean ± s.e.m. Heatmap shows triggered average for each recording, sorted by size of reward response. Vglut2 mice = 9, n = 25 recordings; Calb1 mice = 5, n = 10; Anxa1 mice = 5, n = 23; Aldh1a1 mice = 11, n = 40; DAT mice = 7, n = 39. (b) ΔF/F averages triggered on air puff delivery times for all recordings of each subtype and DAT. Isosbestic control shown in light blue, same scale as ΔF/F average. Acceleration shown in gray in the background (scale bar = 0.2 m/s 2). Shaded regions denote mean ± s.e.m. Heatmap shows triggered average for each recording, sorted by reward size as in A. Vglut2 mice = 9, n = 25 recordings; Calb1 mice = 5, n = 10; Anxa1 mice = 5, n = 25; Aldh1a1 mice = 11, n = 41; DAT mice = 8, n = 47. (c) Average reward and air puff responses for each subtype. Error bars denote ± s.e.m. p-values for reward: Vglut2 = 5 × 10 −05 , Calb1 = 0.007, Anxa1 = 1 (not significant), DAT = 2 × 10 −07 . p-values f
+[... 22 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd ..; cat snrna.py | head -40; grep -n -i "swap\|6g\|0\.47\|0\.34\|transient peaks" azcorra-2023-02.yaml README.md $TMPDIR/nb.txt | head -20
+```
+
+```
+"""Read the snRNA-seq count matrices of GEO GSE222558, the paper's deposit (Data availability), into memory.
+
+The two samples are the Cell Ranger outputs GSM6926026 (male) and GSM6926027 (female). GEO has no version
+numbers, so each matrix is pinned by its SHA-256.
+"""
+import gzip
+import hashlib
+import io
+
+import numpy as np
+import requests
+import scipy.io
+import scipy.sparse
+
+SAMPLES = {"GSM6926026": ("SampleM2", "c9df775e3c0ea458bfccef060e04404b6608e5500474d6a93673c686f824cd37"), "GSM6926027": ("SampleF2", "0cfb831655fc95add66d87ae0b8ade9cf736728b8d8456c7c581a19864c2510f")}
+
+
+def _get(url):
+    r = requests.get(url, timeout=120)
+    r.raise_for_status()
+[... 28 more lines not kept]
 ```
 
 **Agent**
 
-# Verifier report, round 2: Azcorra, Gaertner et al. 2023 on DANDI 001038 (0.241111.1719)
+## 1. Outcomes
 
-The claims file has 29 claims. The attempt record gives 18 reproduced, 7 partially reproduced, 1 not reproduced and 3 blocked. I checked everything against the notebook's printed outputs. I did not re-download the paper, so the values the record attributes to the paper beyond the claims file are not re-checked here.
+The claims file has 28 claims, and the attempt record gives 20 reproduced, 6 partially reproduced, 0 not reproduced and 2 blocked. **I agree with all 28.** Cell numbers are those of the current notebook.
 
-## 1. Agreement with the stated outcomes
+| Claim | Outcome | Basis |
+|---|---|---|
+| recording-counts-locomotion | partial, agree | 42, 22, 43, 64, 73; DAT is out (cell 16) |
+| recording-counts-stimuli | reproduced, agree | all eight counts equal (cell 19) |
+| fig2f-xcorr-direction | reproduced, agree | −0.034, −0.031, +0.017, all p×3 < 1e-4 (cell 22) |
+| fig2i-trough-lag | partial, agree | Calb1 0.152 s against a bound of 0.153 s (cell 26) |
+| fig2jk-pca-variance | reproduced, agree | 61.0% and 20.3% (cell 29) |
+| fig2l-pc-angles | reproduced, agree | 138.4, 207.1 and 234.3 degrees (cell 32) |
+| fig2g-event-counts | reproduced, agree | 135.3 and 136.9 (cell 36) |
+| ed7f-prob-transient-after-event | reproduced, agree | 62.49, 62.24 and 57.79% (cell 39) |
+| ed6f-dec-peak-timing | partial, agree | 0.460 and 0.315 s, p = 0.0035 (cell 42); see 3.1 |
+| fig5ab-transient-scaling | reproduced, agree | 214, 243 and 197% (cell 45); depends on the first-fiber rule |
+| fig4g-reward-response | partial, agree | three significant, all out of tolerance (cell 50) |
+| fig4g-anxa1-no-reward | reproduced, agree | p×4 = 0.12 (cell 53) |
+| fig4g-airpuff-response | partial, agree | three groups meet the full criterion; DAT is 2.69 (cell 56) |
+| fig4h-reward-vs-airpuff | reproduced, agree | +8.03 and −8.32 (cell 59) |
+| fig4i-reward-size | partial, agree | +4.51 and +2.43, both out of tolerance (cell 62) |
+| ed8f-rest-reward-same | reproduced, agree | p×4 = 3.4 and 3.8; low power (cell 65) |
+| fig6c-kmeans | reproduced, agree | 90.0% (cell 68) |
+| fig7f-soma-axon-correlation | reproduced, agree | all four means in, p×3 < 3e-4 (cell 71) |
+| ed9c-snc-stimulus-responses | reproduced, agree | all five parts hold (cell 75) |
+| ed9k-snc-variance-explained | reproduced, assumed, agree | 48.1 + 26.4% (cell 78) |
+| ed1h-aldh1a1-depth | reproduced, agree | on the letter of the criterion (cell 81) |
+| ed1i-aldh1a1-reward-locomotion | reproduced, agree | rho −0.52, p = 0.023 (cell 84) |
+| fig3a-overlap-locomotion | reproduced, agree | p = 0.00076 (cell 88) |
+| fig4l-overlap-stimuli | reproduced, agree | p = 0.00052, signs hold (cell 91) |
+| snrna-nuclei-qc | reproduced, agree | 12,065, 3,435.8 and 1,684.1 (cell 94) |
+| snrna-anxa1-within-aldh1a1 | reproduced, agree | odds ratio 8.22; 76.9% and 10.6% (cell 97) |
+| snrna-clusters | blocked (not_runnable), agree | needs R; the reason code is reasonable |
+| scrna-meta-integration | blocked (not_runnable), agree | needs R; the reason code is reasonable |
 
-I agree with all 29 outcomes.
+**Assumption.** Only `ed9k` has `assumed: true`. It is stated and reasonable: the code computes the percentages that way, and the alternatives are shown. Adding Aldh1a1 alone still reproduces the claim; only adding DAT as well makes it partial.
 
-- **fig5ab-transient-scaling:** the main result changed in response to my round-1 point. It now uses the recomputed onsets that are also stored. The outcome is still partial (cell 43): Vglut2 241.3% and Anxa1 231.9% are outside tolerance, Calb1 246.2% is inside, and all three have p×3 ≤ 0.002.
-- **The three blocked claims:** I accept the record's categories. `not_runnable` covers Seurat and LIGER not being installable, and `other` covers histology that rests on manual counts that were never deposited. I cannot see docs/protocol.md to confirm the category rules. The record also points out that snrna-anxa1-within-aldh1a1 is the partial snRNA test I proposed in round 1.
+**The claims file against the paper.**
+- Its comment names two departures of the code from the Methods. The inverted edge conditions are a third departure from the described procedure. The record and notebook report this.
+- Its reason for the judged rule, "its selection is what the legends count", is not borne out (cell 16). The record says so.
+- Its comment on `histology-anxa1-cre` says "Its section remains in the notebook". The notebook has no such section, and the record does not mention this.
 
-## 2. Statements the numbers do not support
+## 2. Sentences the outputs do not support
 
-1. **Cell 93, Summary:** "with them the reward responses and the Calb1 trough lag equal the paper's numbers". The Calb1 code-timing lag is 0.160 s against the paper's 0.17 (cell 25). That is within tolerance but not equal.
-2. **Cell 93:** "with the code's windows its response means to the decimal". The DAT air puff mean is 2.46 against 5.3 (cell 52), and the DAT large-minus-small difference is 1.83 against 1.9 (cell 58).
-3. **Attempt record, code_mismatch finding:** "The paper's reward and air puff means equal those of the code's windows". The DAT air puff mean (2.46 against 5.3, cell 52) contradicts it. This should be limited to rewards and to the Vglut2, Calb1 and Anxa1 air puff means.
-4. **Cell 41 and the ed6f notes:** "the per-recording medians are 0.5 and 0.25 s, so a few recordings at the window edges ... do not explain the difference". For Calb1 the numbers point the other way (cell 40):
-   - The median of 0.25 s is within the paper's tolerance (0.207 to 0.253 s).
-   - The mean of 0.320 s equals the upper quartile (0.32), so the distribution is strongly right-skewed.
-   - The Calb1 gap is therefore a tail of late peaks, not a shift of the whole distribution. Only Vglut2 is clearly later than the paper (median 0.5 s, peak of the mean 0.44 s, against 0.35 s).
-5. **Cell 83:** "the same mice, more recordings". The output gives Anxa1 6 mice against the paper's 5. The notebook only shows matching counts and cannot show that the mice are the same ones.
-6. **Cell 62 and the ed8f notes:** "The Calb1 n is 8 against the paper's 10". This implies Calb1 is the only mismatch. Cell 61 also prints Anxa1 36 against 42 and DAT 33 against 42, and Vglut2 comes from 3 mice.
-7. **Cell 47 and the fig4g-reward-response notes:** "the paper's numbers come from the code's windows" is stated as a fact. The output supports it strongly for rewards (7.90, 12.40, 5.88). It is still an inference, and it does not hold for the DAT air puff mean.
-8. **README and cell 0:** "about three minutes". Cell 94 reports 2.1 min. This is minor.
-9. **Cell 17 and the locomotion notes:** "the excess is spread over locations, single- and dual-fiber files and sessions with and without stimuli". Cell 16 shows only our counts per split, not the paper's, so where the excess sits cannot be measured. All Anxa1 recordings are dual-fiber and all Calb1 recordings are DS, so for those groups the excess sits in one category. This is weakly supported at best.
-10. **Findings not backed by printed output:** none of these appears in the notebook's outputs:
-    - the 123 files with two `normalized_fluorescence` values,
-    - the malformed DOI link and the asset-summary fields,
-    - the paper_inconsistency items.
+**Notebook**
+1. **Cell 43 (Result, ed6f):** "the traces in the paper's Figure 2 source data were read by the same definition (not run here); they do not give the printed means either, which points to how the means were taken and not to the traces."
+   - No output shows this, so a conclusion rests on work outside the notebook.
+   - The paper offers another explanation; see 3.1. The same statement is in the `ed6f` notes, its response to round 1 and the findings.
+2. **Cell 101:** "Every effect the claims state keeps its direction in the means over mice." Cell 100 does not test `fig2l`, `ed7f`, `ed8f`, `fig6c`, `ed1h` or `ed1i`.
+3. **Cell 102 (Summary):** "its noise bound and its inverted edge conditions both differ from the Methods."
+   - The Methods say nothing about edges. The edges differ from the code's own comment, as cells 13 and 17 say correctly.
+4. **Cell 102:** "every selection for stimuli gives the paper's counts."
+   - SNc Anxa1 rewards number 22 against 23 (cell 75).
+   - The reward-size counts are 37 and 50 against 42 and 55 (cell 62).
+   - The sentence is true only of the striatal reward and air puff selections.
+5. **Cell 0:** the two blocked claims "need Seurat 4 with SCTransform v2".
+   - This holds for `snrna-clusters` only. The paper integrated the four published datasets with Seurat 3.2.0 and the earlier SCTransform pipeline.
 
-All other "**Result:**" sentences, the README table, and the remaining notes and measured values match the outputs.
+**README**
+- "both its noise bound and its edge conditions differ from the Methods" has the same error as item 3.
+- "Their methods are given and their GEO data are public, so an attempt that can run R could test them" is incomplete. Two of the four inputs to `scrna-meta-integration` (dropviz.org and the Bioconductor La Manno data) are not on GEO and were not checked.
+- The table matches the outputs.
 
-**My round-1 reasons in the record:** the attempt record restates them faithfully and in substance in my words. One omission: for ed8f the reason leaves out the Anxa1 and DAT count differences (36 against 42, 33 against 42) that I raised under problem 6, and the response does not address them.
+**Attempt record**
+- **`ed1i` deviations:** "Keeping them is a variant." Cell 84 runs no variant with the 5 s after stimuli kept.
+- **Finding 10:** "The difference changes no outcome." This is not shown for `ed1i`, for the same reason.
+- **Response on `fig2jk`:** the conclusion, data check and summary "also say that the code leaves out time after consumed rewards only". Cells 5 and 13 say it. The conclusion (cell 30) and the summary (cell 102) do not.
+- **Finding 2:** "in all 4,885 rewards" and "on other dates none has" cover only the 255 files with rewards that were read. Cell 5 counts 459 files with stimuli. The limit is not stated.
+- **`snrna-anxa1` notes:** "The two samples agree" holds at 1 UMI. At 2 UMIs, GSM6926026 gives 47.7%, below the claim's one-half threshold (cell 97).
+
+The other "**Result:" conclusions, summary rows and notes match the printed numbers. I could not check the statements about code line numbers, the Figure 4 source data or the runner lacking R from the outputs.
+
+**Round-1 reasons.** The record states them faithfully, close to my wording, with the numbered problems attached to the right claims. My support for `ed9k` from Extended Data Figure 9h is correctly answered: that legend also lists Aldh1a1 (42) and DAT (31).
 
 ## 3. Round-1 points
 
-**Resolved:**
-- 5, ed9k denominator: the 160 components capture 100.00% of trace(XsᵀXs), so the percentages are unchanged (cell 73).
-- 6, RewardNoRest: the rest rows start exactly 0.01 s after their rewards and have the same durations. 2647 onsets equal rewards minus rest rewards in every file (cell 61).
-- 7: the 1-bin offset is the code's own.
-- 9 and 11: documented, and a one-to-one mapping variant gives 92.6%.
-- 10: the paired ratio is identical, and the onset choice is now explicit.
-- 12: deep-band variants added (cell 76).
-- 13: categories named.
-- Depth meaning: depth tracks DV with ρ 0.92.
-- 2, response windows: the explanation is settled, and the outcomes follow the pre-set Methods rule.
+| Point | Status |
+|---|---|
+| 1. Published code does not reproduce the stored flags | Resolved: disclosed, with the 16 differing recordings listed (cell 16) |
+| 2. Bound confounded with edges | Resolved: crossed in cell 16; only both changes together recover the counts |
+| 3. SNc reading and denominator | Resolved: assumption marked, alternatives and denominator printed (cell 78) |
+| 4. Ventral sign in `ed1h` | Resolved (cells 81 and 82) |
+| 5. Figure 3a counts | Disclosed, coordinates printed; the mismatch remains unexplained |
+| 6. Reason for the blocked claims | Resolved, apart from the Seurat version and inputs noted above |
+| 7. The 5 s after stimuli | Resolved, apart from the `ed1i` variant |
+| 8. Cause of the reward tags | Resolved: the code's threshold fits all 4,885 rewards read (cell 8) |
+| 9. Artifact samples in the quintiles | Resolved |
+| 10. Low acceleration correlation | Resolved: six files named, none with running or stimuli (cell 5) |
+| 11. Recordings treated as independent | Resolved (cell 100), apart from the overstated sentence in cell 101 |
 
-**Remaining, bearing on conclusions:**
-1. **Locomotion overcount (problem 1), unresolved.** All 18 locomotion-dependent claims rest on 50/28/82/89/85 recordings against 42/22/47/74/75. No variant reproduces the paper's counts, and the record says the paper's manual exclusions cannot be repeated. fig2jk passes by 0.02 points on PC2 and 0.54 on PC1, so its "reproduced" depends on this selection.
-2. **ed6f peak timing (problem 3), partly explained.** Calb1's gap comes from a skewed tail, since its median matches the paper (item 4 above). Vglut2 is about 0.1 to 0.15 s late by every summary, and the cause is not found.
-3. **DAT air puff (problem 4), unresolved.** 2.69 against 5.3 with the same n of 69. Per-mouse means range from −3.83 to 6.03, and Dat-G557 (15 recordings, −0.60) pulls the mean down. The cause is not found.
-4. **Count mismatches that do not change an outcome, unexplained:**
-   - fig4i: Anxa1 37 and DAT 50 against 42 and 55.
-   - ed8f: Calb1 8, Anxa1 36 and DAT 33 against 10, 42 and 42.
-   - SNc locomotion: Vglut2 26 and Anxa1 30 against 28 and 34.
+**What remains and bears on a conclusion**
 
-The summary and the code_mismatch finding should be corrected as in items 1 to 3 of section 2.
+1. **`ed6f`: the paper may have swapped two printed pairs of means.** This is new and I missed it in round 1.
+   - The next panel, Extended Data Figure 6g, times the deceleration peak in averages triggered on transients. It prints Vglut2 0.47, Calb1 0.34 and p = 0.005.
+   - The notebook's values for panel f are 0.460 and 0.315 s, p = 0.0035. With the code's 0.01 s offset they are 0.470 and 0.325 s (cell 42).
+   - Both pairs are within 10% of panel g's numbers. The outcome stays partial under the criterion, but the conclusion and the question to the authors should mention this.
+   - Computing panel g's measure would test it: a result near 0.35 and 0.23 s would support a swap.
+2. **`recording-counts-locomotion` and `fig5ab`** depend on the first-fiber rule, and the counts also on the published artifact code. This is disclosed and is a question for the authors.
+3. **`fig3a`:** the recordings behind the legend's counts are not recovered.
+4. **DAT air puff mean:** the gap is unexplained. A repeated number is a plausible guess, and it is worded as one.
+
+## 4. Critical findings
+
+One finding is rated `critical`.
+
+**Finding 1 (raw and processed clocks). The outputs show its main statement, and `critical` is the right rating.** It names `finding-raw-clock-offset`, which is cell 7.
+
+*Shown in cell 7*
+- 18 of 1181 files are off, by 5.13 to 299.51 s in size, with r from 0.994 to 1.000.
+- The starting time is 0 in 14 of the 18.
+- In VGlut-B612 0003 the raw reward pulses are 5.13 to 5.14 s after the 30 reward events.
+- In Raldh-1849 the velocity correlation is −0.057 at the stated time and 0.997 at the shifted time.
+- Anxa-2559 ends 88.4 s after the raw recording.
+
+*Limits to state*
+- "Nothing in the files says so" is not printed. Anxa-2559 is a partial exception, since its processed series runs past the end of the raw one.
+- 1181 is the number of files tested. Cell 12 implies 1190 files have a raw series, so 9 were not tested, including the seven truncated files. `clock_offset` skips processed series shorter than 30 s.
+- "Processed traces and events share a clock with each other" is checked directly in one of the 18 files. For the rest it rests on averages over all files read (cell 5).
+- Velocity was compared in 2 of the 18 files.
+
+*Rating.* Anyone combining raw and processed series would get wrong results without warning, which fits "signals on different clocks". It does not affect this attempt's outcomes, which use processed traces and events. The finding gives no `versions` or `fixed_in`, so there is nothing to check there.
+
+**Other ratings**
+- **Finding 3 (seven truncated files)** is rated `major`. I would rate it `minor`: the short length is evident from the values, and none of the seven enters the paper's analyses (cell 9).
+- **Finding 2 (reward tags)** is reasonable as `major`: it changes the recordings in the reward-size analysis, and the stored pulse lengths reveal it (cells 8 and 62).
 
 ## End of run
 
-11 turns, 2 minutes, result: success.
+14 turns, 3 minutes, $2.05 at API prices, result: success.

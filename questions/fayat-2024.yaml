@@ -1,0 +1,54 @@
+# Questions from attempt fayat-2024-01 (author, 2026-12-22, after verification rounds 1 and 2) about the claims file
+# claims/fayat-2024.yaml. Each is asked under docs/protocol.md, Author, step 1.6. The attempt applied the
+# criteria as written and shows the reading each question proposes as a variant.
+dataset: EBRAINS:8ATR-V87
+paper: doi:10.1101/2024.09.20.613901
+questions:
+- claim: fig4b-high-sniffing-clusters
+  also: [fig4c-sniffing-pitch-bimodal, sniffing-peak-frequencies]
+  asked: 2026-12-22
+  question: The criterion fixes eta, the heading change rate, in degrees/s, and gives g or mg as the units of the
+    acceleration. Should its readings include eta in rad/s, the unit with which the score has the values drawn in Fig 4B,
+    and the power of the standardised signal, which is what WaveletComp computes?
+  passage: Methods, Sniffing score, "with η representing the heading change rate in °/s ... and μroll the roll of the
+    average tilt in radians"; S1 Text 2.7, "computed using the R package WaveletComp"; Fig 4B, whose box medians, measured on
+    the figure, are 0.732, 0.283, 0.257, 0.244, 0.212, 0.199 and 0.206 for clusters 37, 16, 40, 7, 14, 24 and 9.
+  why: With eta in rad/s and the power of the standardised signals the seven medians are within 0.004 of those of Fig 4B, the seven
+    clusters are the top seven, and 37, 16, 40 and 7 come first, so the claim would be reproduced. With degrees/s the medians are
+    0.071 for cluster 37 and 0.018 or less for the others, and six of the seven clusters are in the top seven in another order, so it
+    is recorded as partially reproduced.
+- claim: fig5c-body-licking-4hz
+  asked: 2026-12-22
+  question: The criterion takes the 4 Hz peak and its smaller harmonic from the anG,x curve of cluster 17 in Fig 5C3. The two panels of
+    that figure (anG and angular velocity) appear to be exchanged. Should the criterion name the angular velocity about x, or either
+    sensor, as the sentence of the Methods names none?
+  passage: Methods, Sniffing score, "body grooming, an activity with a typical ≈4Hz pattern that may manifest a notable harmonic at
+    about 8 Hz"; Fig 5C3, first column, panel anG with peaks of about 890 (x), 390 (y) and 690 (z), panel of the angular velocity
+    with about 430 (x), 310 (y) and 130 (z).
+  why: In the dataset these heights are found the other way round, 888, 403 and 691 for the angular velocity and 427, 312 and 126
+    for anG. The angular velocity about x peaks at 3.92 Hz with a smaller peak at 7.58 Hz, which would make the claim reproduced. anG,x
+    has its main peak at 7.85 Hz, so the claim is recorded as not reproduced.
+- claim: fig6a-hmm-16-states
+  also: [fig6b-transitions-within-categories, fig6c-characteristic-sequences, s8-hmm-groups-left-right,
+    s11-hmm-splits-mixed-clusters]
+  asked: 2026-12-22
+  question: The criterion makes the Viterbi training of S1 Text 5.4 the main reading and hmmlearn's own Baum-Welch training a variant. The
+    Methods say that the model was fitted with hmmlearn's implementation, and the protocol puts the Methods first. Should Baum-Welch training be the
+    main reading, or a reading of equal standing?
+  passage: Methods, Post hoc categorical HMM, "using the implementation provided by hmmlearn"; S1 Text 5, "utilizing the hmmlearn
+    library"; S1 Text 5.4.1, "In the E step, we utilize the Viterbi filter to determine the most likely sequence of hidden states".
+  why: Under the claim's seed Viterbi training gives 17 states (within tolerance) and Baum-Welch 18 (outside), so fig6a would change to not
+    reproduced under its own seed; over five seeds they give 17, 10, 16, 7, 11 and 18, 19, 18, 16, 17. The criterion of fig6b (summed
+    emission) is met under all five Baum-Welch seeds and two Viterbi ones, and 3 of the 4 sequences of fig6c are complete with Baum-Welch training
+    under the claim's seed, against 2.
+- claim: pca-30-components
+  asked: 2026-12-22
+  question: The criterion says that the number is the minimum of the cross-validation error from estim_ncp. The function returns the
+    number of components before the first rise of its criterion, and the minimum only when the criterion never rises. Should the
+    criterion ask for the number that estim_ncp returns?
+  passage: S1 Text 3.1, "The number of dimension d was estimated using the cross-validation approximation strategy of Josse and Husson
+    [14], using the function estim_ncp from the package FactoMineR in R"; Results, Pipeline architecture, "retaining the first 30 principal
+    components (PCs) as determined optimally by cross-validation".
+  why: With the smooth method the function returns 30, and the lowest value of its criterion is at 38, outside the tolerance of 27 to 33.
+    The attempt takes the number the function returns, as the paper used the function, so the claim is recorded as reproduced. Read as the
+    lowest value, it would not be reproduced.

@@ -1,0 +1,1220 @@
+# Claims for Mes, Palstra, Henkel, Mayer & Vindas (2020), "Swimming exercise enhances brain
+# plasticity in fish", R. Soc. Open Sci., doi:10.1098/rsos.191640; data in FIGSHARE:11447811.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub
+# Actions"), 2026-12-26, protocol as stated in docs/protocol.md (pilot-20).
+#
+# Text read: the version of record as served by Europe PMC (PMC7029906, open access JATS,
+# flattened), main text with Methods, and electronic supplement 1 (Tables S1 to S6). No PDF or
+# figure image was available, so nothing here was read from a figure, only from legends.
+# Supplement 2 ("Data file used for statistical analysis") is the dataset itself. The text file
+# holds a dump of it after supplement 1; it was not read, and only its two sheet names
+# ("Morphometric data", "Gene expression data") were seen, in a listing of headings.
+# The paper links no analysis code.
+#
+# The data the paper used:
+# - Juvenile Atlantic salmon, two 800 l tanks of 110 fish each, one per treatment (exercise in a
+#   water flow, control below 5 cm/s), eight weeks. At the start 123 +/- 5 mm fork length and
+#   20.8 +/- 3.6 g (mean +/- s.d.). One tank per treatment, so tank and treatment are confounded,
+#   as the Discussion says.
+# - Growth: body mass at the start (t(221), so 223 fish, though two tanks of 110 make 220), and
+#   body mass and specific growth rate (SGR) at three and eight weeks (residual df 203, so 207
+#   values in four groups).
+# - qPCR: syt, bdnf, pcna and neurod relative to s20 in microdissected Dl, Dm and Vv, 10 fish per
+#   treatment at three and at eight weeks, normalized to the three-week control mean.
+#   Samples with Cq above 35 or replicate s.d. above 0.1 were dropped.
+# - RNA-seq: whole telencephalon at eight weeks, 4 (Methods) or 5 (Results) fish per treatment.
+#   The paper names no archive for the reads or counts; it says all data are in the paper or
+#   its supplement, which gives only the lists of significant genes and GO categories.
+#
+# Reading the printed statistics: the first df in each F (2 or 3) is the model's, not the
+# effect's. Each effect has 1 df, and the printed p-values follow from F on 1 and the residual
+# df (recomputed here; the exceptions are the syt Dl interaction, printed 0.001 for 0.0096, and
+# the neurod Dl treatment effect, printed 0.12 for 0.11). A model df of 2 means no interaction
+# term, and of 3 that it was kept.
+#
+# Other places where the paper disagrees with itself: Figure 1's legend says repeated-measures
+# ANOVA, the Methods two-way ANOVA; 194 and 271 GO categories in the Results, 195 and 272 in the
+# Abstract, 193 rows in Table S5; several p-values in Table 3 differ from Table S6 for the same
+# category (neuron differentiation 0.034 against 0.00737); the Methods compare "the four treatment
+# groups" in edgeR, while RNA-seq was done at eight weeks only, on two groups.
+schema_version: 2
+paper: doi:10.1098/rsos.191640
+claims:
+- id: initial-mass-no-difference
+  statement: At the start of the experiment the exercise and control groups did not differ in body
+    size.
+  source: Results, Growth, paragraph 1
+  quote: There were no significant morphometric differences between experimental groups at the start
+    of the experiment [ t (221) = 0.97, p = 0.33]
+  statistics:
+  - test: Student's t-test
+    statistic: t(221) = 0.97
+    p: 0.33
+  criterion: 'A claim of absence. Student''s t-test (equal variances, two-sided) on body mass at the
+    start, exercised against control fish; the Methods (Statistical analyses) name this test for body
+    mass only, so mass decides, and fork length is shown as a variant. Outliers: the Methods (Statistical
+    analyses) remove them by a chi-squared test at 95% confidence, and do not give the statistic,
+    the set tested or whether the test is repeated (they say only that values were eliminated when
+    r exceeded a tabulated r). The squared deviation from the mean over the variance, against chi-squared
+    with 1 df, is the usual form of this test and is an assumption. The readings are (a) the values
+    as deposited, taken as already cleaned; (b) the value farthest from the mean removed when its
+    squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment group,
+    once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values
+    of the measure together. All are shown. The reading that decides is the one that gives the paper''s
+    residual df, 221; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption.
+    Reproduced when p is 0.05 or more, not reproduced when it is below. The difference of the means
+    is given either way.'
+  data: dataset
+- id: body-mass-time-effect
+  statement: Body mass differed between the three-week and eight-week time points.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: There was a significant effect of time [ F (3,203) = 68.6, p < 0.001]
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(3,203) = 68.6
+    p: 0.001
+    p_relation: <
+  criterion: 'Per fish, body mass at three and at eight weeks. Two-way ANOVA on treatment and time
+    with their interaction (Methods, Statistical analyses; the interaction is in the Results). The
+    Figure 1 legend calls it a repeated-measures ANOVA, but the Methods come first and 203 residual
+    df fit four groups of independent values, 207 in all; a repeated-measures model is a variant where
+    fish can be paired. The type of sums of squares is not given; type III with sum-to-zero contrasts
+    and type II are both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Reproduced when the time effect has p < 0.05, not reproduced otherwise. When types II and III
+    disagree, type III decides, as an assumption, because the paper does not state the type. The text
+    does not state the direction, so the group means are reported and do not decide.'
+  data: dataset
+- id: body-mass-no-treatment-main-effect
+  statement: There was no overall effect of exercise treatment on body mass.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: but no treatment effect [ F (3,203) = 2.54, p = 0.11] on body mass
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(3,203) = 2.54
+    p: 0.11
+  criterion: 'Per fish, body mass at three and at eight weeks. Two-way ANOVA on treatment and time
+    with their interaction (Methods, Statistical analyses; the interaction is in the Results). The
+    Figure 1 legend calls it a repeated-measures ANOVA, but the Methods come first and 203 residual
+    df fit four groups of independent values, 207 in all; a repeated-measures model is a variant where
+    fish can be paired. The type of sums of squares is not given; type III with sum-to-zero contrasts
+    and type II are both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    As a claim of absence it is judged on one test. Type III decides, as an assumption, because the
+    paper does not state the type. Reproduced when the treatment main effect has p of 0.05 or more,
+    not reproduced when below.'
+  data: dataset
+- id: body-mass-higher-eight-weeks
+  statement: The effect of exercise on body mass depended on time, and exercised fish were heavier
+    than controls at eight weeks.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: a significant interaction between time and treatment [ F (3,203) = 4.7, p = 0.03] ... with
+    exercised fish having a higher body mass at eight weeks ( p = 0.002)
+  statistics:
+  - about: interaction of time and treatment
+    test: two-way ANOVA
+    statistic: F(3,203) = 4.7
+    p: 0.03
+  - about: exercised against control, eight weeks
+    test: Tukey-Kramer post hoc test
+    p: 0.002
+    corrected: Tukey-Kramer
+  criterion: 'Per fish, body mass at three and at eight weeks. Two-way ANOVA on treatment and time
+    with their interaction (Methods, Statistical analyses; the interaction is in the Results). The
+    Figure 1 legend calls it a repeated-measures ANOVA, but the Methods come first and 203 residual
+    df fit four groups of independent values, 207 in all; a repeated-measures model is a variant where
+    fish can be paired. The type of sums of squares is not given; type III with sum-to-zero contrasts
+    and type II are both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Tukey-Kramer post hoc test over the four treatment-by-time groups (Methods, Statistical analyses).
+    Reproduced when the interaction has p < 0.05 and exercised fish are heavier than controls at eight
+    weeks with Tukey-Kramer p < 0.05. Partially reproduced when only one of the two holds, with exercised
+    fish heavier at eight weeks. Not reproduced otherwise.'
+  data: dataset
+- id: body-mass-no-difference-three-weeks
+  statement: At three weeks exercised and control fish did not differ in body mass.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: but not at three weeks ( p = 0.99), compared to controls
+  statistics:
+  - about: exercised against control, three weeks
+    test: Tukey-Kramer post hoc test
+    p: 0.99
+    corrected: Tukey-Kramer
+  criterion: 'Per fish, body mass at three and at eight weeks. Two-way ANOVA on treatment and time
+    with their interaction (Methods, Statistical analyses; the interaction is in the Results). The
+    Figure 1 legend calls it a repeated-measures ANOVA, but the Methods come first and 203 residual
+    df fit four groups of independent values, 207 in all; a repeated-measures model is a variant where
+    fish can be paired. The type of sums of squares is not given; type III with sum-to-zero contrasts
+    and type II are both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Tukey-Kramer post hoc test over the four treatment-by-time groups (Methods, Statistical analyses).
+    A claim of absence. Reproduced when exercised against control at three weeks has Tukey-Kramer
+    p of 0.05 or more, not reproduced when below. The type of sums of squares does not enter this
+    comparison.'
+  data: dataset
+- id: sgr-higher-with-exercise
+  statement: Exercised fish had a higher specific growth rate (SGR) than controls, with a significant
+    treatment effect and a significant difference at eight weeks.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: there was a significant treatment [ F (3,203) = 8.16, p = 0.005] ... effect on the SGR, with
+    exercised fish having a higher SGR at eight weeks ( p = 0.007)
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(3,203) = 8.16
+    p: 0.005
+  - about: exercised against control, eight weeks
+    test: Tukey-Kramer post hoc test
+    p: 0.007
+    corrected: Tukey-Kramer
+  criterion: 'Per fish, specific growth rate, as deposited, or if only masses are given 100 x (ln
+    final mass - ln initial mass) / days (the Methods, Swimming exercise regime, define these terms,
+    but the equation itself is missing from the text read; 21 and 56 days are used, as only weeks
+    are stated), at three and at eight weeks. Two-way ANOVA on treatment and time with their interaction
+    (Methods, Statistical analyses; the interaction is in the Results). The Figure 1 legend calls
+    it a repeated-measures ANOVA, but the Methods come first and 203 residual df fit four groups of
+    independent values, 207 in all; a repeated-measures model is a variant where fish can be paired.
+    The type of sums of squares is not given; type III with sum-to-zero contrasts and type II are
+    both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared test at
+    95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Tukey-Kramer post hoc test over the four treatment-by-time groups (Methods, Statistical analyses).
+    Reproduced when the treatment effect has p < 0.05 and exercised fish have the higher SGR at eight
+    weeks with Tukey-Kramer p < 0.05. Partially reproduced when only one of the two holds, with exercised
+    fish higher at eight weeks. Not reproduced otherwise. When types II and III disagree, type III
+    decides, as an assumption, because the paper does not state the type.'
+  data: dataset
+- id: sgr-no-difference-three-weeks
+  statement: At three weeks exercised and control fish did not differ in SGR.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: but not at three weeks ( p = 0.53), compared to controls
+  statistics:
+  - about: exercised against control, three weeks
+    test: Tukey-Kramer post hoc test
+    p: 0.53
+    corrected: Tukey-Kramer
+  criterion: 'Per fish, specific growth rate, as deposited, or if only masses are given 100 x (ln
+    final mass - ln initial mass) / days (the Methods, Swimming exercise regime, define these terms,
+    but the equation itself is missing from the text read; 21 and 56 days are used, as only weeks
+    are stated), at three and at eight weeks. Two-way ANOVA on treatment and time with their interaction
+    (Methods, Statistical analyses; the interaction is in the Results). The Figure 1 legend calls
+    it a repeated-measures ANOVA, but the Methods come first and 203 residual df fit four groups of
+    independent values, 207 in all; a repeated-measures model is a variant where fish can be paired.
+    The type of sums of squares is not given; type III with sum-to-zero contrasts and type II are
+    both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared test at
+    95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Tukey-Kramer post hoc test over the four treatment-by-time groups (Methods, Statistical analyses).
+    A claim of absence. Reproduced when exercised against control at three weeks has Tukey-Kramer
+    p of 0.05 or more, not reproduced when below.'
+  data: dataset
+- id: sgr-time-effect
+  statement: SGR differed between the three-week and eight-week time points.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: there was a significant treatment [ F (3,203) = 8.16, p = 0.005] and time [ F (3,203) = 334,
+    p < 0.001]
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(3,203) = 334
+    p: 0.001
+    p_relation: <
+  criterion: 'Per fish, specific growth rate, as deposited, or if only masses are given 100 x (ln
+    final mass - ln initial mass) / days (the Methods, Swimming exercise regime, define these terms,
+    but the equation itself is missing from the text read; 21 and 56 days are used, as only weeks
+    are stated), at three and at eight weeks. Two-way ANOVA on treatment and time with their interaction
+    (Methods, Statistical analyses; the interaction is in the Results). The Figure 1 legend calls
+    it a repeated-measures ANOVA, but the Methods come first and 203 residual df fit four groups of
+    independent values, 207 in all; a repeated-measures model is a variant where fish can be paired.
+    The type of sums of squares is not given; type III with sum-to-zero contrasts and type II are
+    both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared test at
+    95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    Reproduced when the time effect has p < 0.05, not reproduced otherwise. When types II and III
+    disagree, type III decides, as an assumption, because the paper does not state the type. The text
+    does not state the direction, so the group means are reported and do not decide.'
+  data: dataset
+- id: sgr-no-interaction
+  statement: The effect of exercise on SGR did not depend on time.
+  source: Results, Growth, paragraph 1; Figure 1
+  quote: but no interaction [ F (3,203) = 0.29, p = 0.59] effect on the SGR
+  statistics:
+  - about: interaction of time and treatment
+    test: two-way ANOVA
+    statistic: F(3,203) = 0.29
+    p: 0.59
+  criterion: 'Per fish, specific growth rate, as deposited, or if only masses are given 100 x (ln
+    final mass - ln initial mass) / days (the Methods, Swimming exercise regime, define these terms,
+    but the equation itself is missing from the text read; 21 and 56 days are used, as only weeks
+    are stated), at three and at eight weeks. Two-way ANOVA on treatment and time with their interaction
+    (Methods, Statistical analyses; the interaction is in the Results). The Figure 1 legend calls
+    it a repeated-measures ANOVA, but the Methods come first and 203 residual df fit four groups of
+    independent values, 207 in all; a repeated-measures model is a variant where fish can be paired.
+    The type of sums of squares is not given; type III with sum-to-zero contrasts and type II are
+    both shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared test at
+    95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 203; (a) when
+    it does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no
+    alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not.
+    A claim of absence. Reproduced when the interaction has p of 0.05 or more, not reproduced when
+    below. Types II and III give the same interaction test.'
+  data: dataset
+- id: syt-dl-control-three-weeks-highest
+  statement: In the dorsolateral pallium (Dl), syt expression depended on treatment and on its interaction
+    with time, with control fish at three weeks showing higher expression than all other groups.
+  source: Results, Synaptotagmin, paragraph 1; Figure 2a
+  quote: There was a significant effect of treatment [ F (3,26) = 7.7, p = 0.01] and a significant
+    interaction between treatment and time [ F (3,26) = 7.81, p = 0.001] ... with control fish at
+    three weeks showing a higher expression, compared to all other groups
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(3,26) = 7.7
+    p: 0.01
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: interaction of treatment and time
+    test: two-way ANOVA
+    statistic: F(3,26) = 7.81
+    p: 0.001
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of syt in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), with their interaction, as the Results report it. The Methods do not give
+    the type of sums of squares; the readings are type III with sum-to-zero contrasts and type II,
+    and both are shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 26; (a) when it
+    does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no alpha
+    for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not. Tukey-Kramer
+    post hoc test over the four treatment-by-time groups (Methods, Statistical analyses). Reproduced
+    when the treatment effect and the interaction have p < 0.05 and the three-week controls exceed
+    each of the other three groups with Tukey-Kramer p < 0.05. Partially reproduced when the three-week
+    controls have the highest mean and the interaction has p < 0.05, but another part fails. Not reproduced
+    otherwise. The printed interaction p of 0.001 does not fit its F on the effect''s own df, since
+    7.81 on 1 and 26 df gives 0.0096 (on the printed 3 and 26 df it gives 0.0007); the F is the value
+    to compare. When types II and III disagree, type III decides, as an assumption, because the paper
+    does not state the type.'
+  data: dataset
+- id: syt-dl-no-time-effect
+  statement: There was no effect of time on syt expression in the dorsolateral pallium (Dl).
+  source: Results, Synaptotagmin, paragraph 1; Figure 2a
+  quote: but no effect of time [ F (3,26) = 3.35, p = 0.08] in the relative gene expression of syt
+    in the Dl
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(3,26) = 3.35
+    p: 0.08
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of syt in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), with their interaction, as the Results report it. The Methods do not give
+    the type of sums of squares; the readings are type III with sum-to-zero contrasts and type II,
+    and both are shown. Outliers: the Methods (Statistical analyses) remove them by a chi-squared
+    test at 95% confidence, and do not give the statistic, the set tested or whether the test is repeated
+    (they say only that values were eliminated when r exceeded a tabulated r). The squared deviation
+    from the mean over the variance, against chi-squared with 1 df, is the usual form of this test
+    and is an assumption. The readings are (a) the values as deposited, taken as already cleaned;
+    (b) the value farthest from the mean removed when its squared deviation over the variance exceeds
+    3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c) as (b), repeated until
+    none exceeds it; (d) and (e) as (b) and (c), over all values of the measure together. All are
+    shown. The reading that decides is the one that gives the paper''s residual df, 26; (a) when it
+    does, else the first of (b) to (e) that does, else (a) as an assumption. The paper states no alpha
+    for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant and p = 0.08 not. As
+    a claim of absence it is judged on one test. Type III decides, as an assumption, because the paper
+    does not state the type. Reproduced when the time effect has p of 0.05 or more, not reproduced
+    when below. The size of the effect is given either way.'
+  data: dataset
+- id: syt-dm-no-effects
+  statement: Neither time nor exercise affected syt expression in the dorsomedial pallium (Dm).
+  source: Results, Synaptotagmin, paragraph 1; Figure 2b
+  quote: There were no effects of time [ F (2,31) = 0.92, p = 0.34] nor treatment [ F (2,31) = 0.11,
+    p = 0.74] in the Dm
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,31) = 0.92
+    p: 0.34
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,31) = 0.11
+    p: 0.74
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of syt in the dorsomedial pallium (Dm), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 31; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when both effects have p of 0.05 or more, partially
+    reproduced when only the time effect is below 0.05, not reproduced when the treatment effect is
+    below 0.05. The sizes of the effects are given either way.'
+  data: dataset
+- id: syt-vv-higher-with-exercise
+  statement: Exercised fish had higher syt expression than controls in the ventral part of the ventral
+    telencephalon (Vv), across the two time points.
+  source: Results, Synaptotagmin, paragraph 1; Figure 2c
+  quote: there was a significant effect of treatment [ F (2,28) = 6.06, p = 0.02], with exercised
+    fish showing an overall higher syt expression than controls
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,28) = 6.06
+    p: 0.02
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of syt in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 28; (a) when it does, else the first of (b) to (e) that does, else (a)
+    as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since the Results call
+    p = 0.04 significant and p = 0.08 not. Reproduced when the treatment effect has p < 0.05 and is
+    positive for exercised fish. Not reproduced otherwise. The F is reported beside the paper''s.'
+  data: dataset
+- id: syt-vv-no-time-effect
+  statement: There was no effect of time on syt expression in the ventral part of the ventral telencephalon
+    (Vv).
+  source: Results, Synaptotagmin, paragraph 1; Figure 2c
+  quote: but not of time [ F (2,28) = 0.26, p = 0.61] in the Vv
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,28) = 0.26
+    p: 0.61
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of syt in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 28; (a) when it does, else the first of (b) to (e) that does, else (a)
+    as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since the Results call
+    p = 0.04 significant and p = 0.08 not. A claim of absence. Reproduced when the time effect has
+    p of 0.05 or more, not reproduced when below. The size of the effect is given either way.'
+  data: dataset
+- id: bdnf-dl-no-effects
+  statement: Neither time nor exercise affected bdnf expression in the dorsolateral pallium (Dl).
+  source: Results, Brain-derived neurotrophic factor, paragraph 1; Figure 2d
+  quote: There were no effects of time [ F (2,32) = 0.11, p = 0.74; F (2,32) = 1.76, p = 0.19] nor
+    treatment [ F (2,32) = 0.63, p = 0.43; F (2,32) = 0.05, p = 0.83] in the Dl ( figure 2 d ) and
+    Dm ( figure 2 e ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,32) = 0.11
+    p: 0.74
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,32) = 0.63
+    p: 0.43
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of bdnf in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 32; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when both effects have p of 0.05 or more, partially
+    reproduced when only the time effect is below 0.05, not reproduced when the treatment effect is
+    below 0.05. The sizes of the effects are given either way.'
+  data: dataset
+- id: bdnf-dm-no-effects
+  statement: Neither time nor exercise affected bdnf expression in the dorsomedial pallium (Dm).
+  source: Results, Brain-derived neurotrophic factor, paragraph 1; Figure 2e
+  quote: There were no effects of time [ F (2,32) = 0.11, p = 0.74; F (2,32) = 1.76, p = 0.19] nor
+    treatment [ F (2,32) = 0.63, p = 0.43; F (2,32) = 0.05, p = 0.83] in the Dl ( figure 2 d ) and
+    Dm ( figure 2 e ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,32) = 1.76
+    p: 0.19
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,32) = 0.05
+    p: 0.83
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of bdnf in the dorsomedial pallium (Dm), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 32; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when both effects have p of 0.05 or more, partially
+    reproduced when only the time effect is below 0.05, not reproduced when the treatment effect is
+    below 0.05. The sizes of the effects are given either way.'
+  data: dataset
+- id: bdnf-vv-higher-with-exercise
+  statement: Exercised fish had higher bdnf expression than controls in the ventral part of the ventral
+    telencephalon (Vv), across the two time points.
+  source: Results, Brain-derived neurotrophic factor, paragraph 1; Figure 2f
+  quote: There was a significant effect of treatment [ F (2,32) = 4.22, p = 0.05], with exercised
+    fish showing an overall bdnf higher expression than controls
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,32) = 4.22
+    p: 0.05
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of bdnf in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 32; (a) when it does, else the first of (b) to (e) that does, else (a)
+    as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since the Results call
+    p = 0.04 significant and p = 0.08 not. The printed p of 0.05 is a rounded value that the paper
+    calls significant; 4.22 on 1 and 32 df gives 0.048. Reproduced when the treatment effect has p
+    < 0.05 and is positive for exercised fish. Not reproduced otherwise. The F is reported beside
+    the paper''s.'
+  data: dataset
+- id: bdnf-vv-no-time-effect
+  statement: There was no effect of time on bdnf expression in the ventral part of the ventral telencephalon
+    (Vv).
+  source: Results, Brain-derived neurotrophic factor, paragraph 1; Figure 2f
+  quote: but not of time [ F (2,32) = 0.42, p = 0.52] in the Vv
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,32) = 0.42
+    p: 0.52
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of bdnf in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 32; (a) when it does, else the first of (b) to (e) that does, else (a)
+    as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since the Results call
+    p = 0.04 significant and p = 0.08 not. A claim of absence. Reproduced when the time effect has
+    p of 0.05 or more, not reproduced when below. The size of the effect is given either way.'
+  data: dataset
+- id: pcna-dl-higher-with-exercise
+  statement: Exercised fish had higher pcna expression than controls in the dorsolateral pallium (Dl),
+    across the two time points.
+  source: Results, Proliferating nuclear cell antigen, paragraph 1; Figure 3a
+  quote: There was a significant effect of treatment [ F (2,25) = 5.15, p = 0.03], with exercised
+    fish showing an overall higher expression than controls
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,25) = 5.15
+    p: 0.03
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of pcna in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 25; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. Reproduced when the treatment effect has p < 0.05 and is positive for exercised
+    fish. Not reproduced otherwise. The F is reported beside the paper''s.'
+  data: dataset
+- id: pcna-dl-higher-at-both-times
+  statement: The higher pcna expression of exercised fish in the dorsolateral pallium (Dl) is present
+    at both three and eight weeks.
+  source: Discussion, paragraph 1; Abstract; Figure 3a
+  quote: there were region-specific differences in the expression of the neurogenesis marker pcna
+    at both three and eight weeks, with higher expression in exercised fish in the Dl
+  criterion: 'Per fish, the relative expression of pcna in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 25; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. The paper reports no test at each time point. The readings are (i) an overall
+    treatment effect with the exercised mean above the control mean at each time, and (ii) a significant
+    Tukey-Kramer difference at each time. Reading (i) decides, since the Results support the finding
+    by the overall effect only and the Figure 3 legend, unlike that of Figure 2, names no post hoc
+    letters; (ii) is shown. Reproduced when the treatment effect has p < 0.05 and the exercised mean
+    is higher at both times. Partially reproduced when the exercised mean is higher at both times
+    without p < 0.05, or the effect has p < 0.05 with the exercised mean higher at one time only.
+    Not reproduced otherwise.'
+  data: dataset
+  depends_on:
+  - pcna-dl-higher-with-exercise
+- id: pcna-dl-no-time-effect
+  statement: There was no effect of time on pcna expression in the dorsolateral pallium (Dl).
+  source: Results, Proliferating nuclear cell antigen, paragraph 1; Figure 3a
+  quote: but not of time [ F (2,25) = 0.02, p = 0.9; figure 3 a ] in the Dl
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,25) = 0.02
+    p: 0.9
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of pcna in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 25; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when the time effect has p of 0.05 or more, not
+    reproduced when below. The size of the effect is given either way.'
+  data: dataset
+- id: pcna-dm-no-effects
+  statement: Neither time nor exercise affected pcna expression in the dorsomedial pallium (Dm).
+  source: Results, Proliferating nuclear cell antigen, paragraph 1; Figure 3b
+  quote: There were no effects of time [ F (2,23) = 0.61, p = 0.44; F (2,26) = 0.28, p = 0.6] nor
+    treatment [ F (2,23) = 0.2, p = 0.66; F (2,23) = 0.54, p = 0.47] in the Dm ( figure 3 b ) and
+    Vv ( figure 3 c ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,23) = 0.61
+    p: 0.44
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,23) = 0.2
+    p: 0.66
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of pcna in the dorsomedial pallium (Dm), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 23; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when both effects have p of 0.05 or more, partially
+    reproduced when only the time effect is below 0.05, not reproduced when the treatment effect is
+    below 0.05. The sizes of the effects are given either way.'
+  data: dataset
+- id: pcna-vv-no-effects
+  statement: Neither time nor exercise affected pcna expression in the ventral part of the ventral
+    telencephalon (Vv).
+  source: Results, Proliferating nuclear cell antigen, paragraph 1; Figure 3c
+  quote: There were no effects of time [ F (2,23) = 0.61, p = 0.44; F (2,26) = 0.28, p = 0.6] nor
+    treatment [ F (2,23) = 0.2, p = 0.66; F (2,23) = 0.54, p = 0.47] in the Dm ( figure 3 b ) and
+    Vv ( figure 3 c ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,26) = 0.28
+    p: 0.6
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,23) = 0.54
+    p: 0.47
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of pcna in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 26 (the time effect) or 23 (the treatment effect), 26 first as an assumption,
+    since the paper does not show which is right; (a) when it does, else the first of (b) to (e) that
+    does, else (a) as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since
+    the Results call p = 0.04 significant and p = 0.08 not. A claim of absence. The two effects come
+    from one model and cannot have different residual df, so one of the printed df is an error. Reproduced
+    when both effects have p of 0.05 or more, partially reproduced when only the time effect is below
+    0.05, not reproduced when the treatment effect is below 0.05. The sizes of the effects are given
+    either way.'
+  data: dataset
+- id: neurod-dm-decreases-over-time
+  statement: In the dorsomedial pallium (Dm), neurod expression was higher at three weeks than at
+    eight weeks.
+  source: Results, Neural differentiation factor d, paragraph 1; Figure 3e
+  quote: There was a significant effect of time [ F (2,31) = 4.75, p = 0.04], with fish at three weeks
+    showing an overall higher expression than groups at eight weeks
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,31) = 4.75
+    p: 0.04
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of neurod in the dorsomedial pallium (Dm), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 31; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. Reproduced when the time effect has p < 0.05 with three weeks above eight weeks.
+    Not reproduced otherwise. The F is reported beside the paper''s. The Discussion adds that the
+    decrease is seen in both groups; the group means at each time are reported and do not decide.'
+  data: dataset
+- id: neurod-dm-no-treatment-effect
+  statement: There was no effect of exercise on neurod expression in the dorsomedial pallium (Dm).
+  source: Results, Neural differentiation factor d, paragraph 1; Figure 3e
+  quote: but not of treatment [ F (2,31) = 1.98, p = 0.17; figure 3 e ] in the Dm
+  statistics:
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,31) = 1.98
+    p: 0.17
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of neurod in the dorsomedial pallium (Dm), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 31; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when the treatment effect has p of 0.05 or more,
+    not reproduced when below. The size of the effect is given either way.'
+  data: dataset
+- id: neurod-dl-no-effects
+  statement: Neither time nor exercise affected neurod expression in the dorsolateral pallium (Dl).
+  source: Results, Neural differentiation factor d, paragraph 1; Figure 3d
+  quote: There were no effects of time [ F (2,31) = 0.15, p = 0.7; F (2,28) = 2.15, p = 0.15] nor
+    treatment [ F (2,31) = 2.77, p = 0.12; F (2,32) = 2.11, p = 0.16] in the Dl ( figure 3 d ) and
+    Vv ( figure 3 f ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,31) = 0.15
+    p: 0.7
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,31) = 2.77
+    p: 0.12
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of neurod in the dorsolateral pallium (Dl), as a ratio
+    to s20 with the three-week control mean set to 1 (Methods, Relative transcript abundance), untransformed,
+    as the Methods name no transformation. Two-way ANOVA on treatment and time, without sex (Methods,
+    Statistical analyses), without an interaction term, as the printed model df of 2 show. Each effect
+    is adjusted for the other (types II and III agree in this model); sequential sums of squares are
+    shown as a variant, as the type is not stated. Outliers: the Methods (Statistical analyses) remove
+    them by a chi-squared test at 95% confidence, and do not give the statistic, the set tested or
+    whether the test is repeated (they say only that values were eliminated when r exceeded a tabulated
+    r). The squared deviation from the mean over the variance, against chi-squared with 1 df, is the
+    usual form of this test and is an assumption. The readings are (a) the values as deposited, taken
+    as already cleaned; (b) the value farthest from the mean removed when its squared deviation over
+    the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time group, once; (c)
+    as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all values of the measure
+    together. All are shown. The reading that decides is the one that gives the paper''s residual
+    df, 31; (a) when it does, else the first of (b) to (e) that does, else (a) as an assumption. The
+    paper states no alpha for its ANOVAs; 0.05 is used, since the Results call p = 0.04 significant
+    and p = 0.08 not. A claim of absence. Reproduced when both effects have p of 0.05 or more, partially
+    reproduced when only the time effect is below 0.05, not reproduced when the treatment effect is
+    below 0.05. The sizes of the effects are given either way.'
+  data: dataset
+- id: neurod-vv-no-effects
+  statement: Neither time nor exercise affected neurod expression in the ventral part of the ventral
+    telencephalon (Vv).
+  source: Results, Neural differentiation factor d, paragraph 1; Figure 3f
+  quote: There were no effects of time [ F (2,31) = 0.15, p = 0.7; F (2,28) = 2.15, p = 0.15] nor
+    treatment [ F (2,31) = 2.77, p = 0.12; F (2,32) = 2.11, p = 0.16] in the Dl ( figure 3 d ) and
+    Vv ( figure 3 f ), respectively
+  statistics:
+  - about: main effect of time
+    test: two-way ANOVA
+    statistic: F(2,28) = 2.15
+    p: 0.15
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  - about: main effect of treatment
+    test: two-way ANOVA
+    statistic: F(2,32) = 2.11
+    p: 0.16
+    n: 10 fish per treatment and time point were microdissected (Methods, Microdissections)
+  criterion: 'Per fish, the relative expression of neurod in the ventral part of the ventral telencephalon
+    (Vv), as a ratio to s20 with the three-week control mean set to 1 (Methods, Relative transcript
+    abundance), untransformed, as the Methods name no transformation. Two-way ANOVA on treatment and
+    time, without sex (Methods, Statistical analyses), without an interaction term, as the printed
+    model df of 2 show. Each effect is adjusted for the other (types II and III agree in this model);
+    sequential sums of squares are shown as a variant, as the type is not stated. Outliers: the Methods
+    (Statistical analyses) remove them by a chi-squared test at 95% confidence, and do not give the
+    statistic, the set tested or whether the test is repeated (they say only that values were eliminated
+    when r exceeded a tabulated r). The squared deviation from the mean over the variance, against
+    chi-squared with 1 df, is the usual form of this test and is an assumption. The readings are (a)
+    the values as deposited, taken as already cleaned; (b) the value farthest from the mean removed
+    when its squared deviation over the variance exceeds 3.84 (chi-squared, 1 df), within each treatment-by-time
+    group, once; (c) as (b), repeated until none exceeds it; (d) and (e) as (b) and (c), over all
+    values of the measure together. All are shown. The reading that decides is the one that gives
+    the paper''s residual df, 28 (the time effect) or 32 (the treatment effect), 28 first as an assumption,
+    since the paper does not show which is right; (a) when it does, else the first of (b) to (e) that
+    does, else (a) as an assumption. The paper states no alpha for its ANOVAs; 0.05 is used, since
+    the Results call p = 0.04 significant and p = 0.08 not. A claim of absence. The two effects come
+    from one model and cannot have different residual df, so one of the printed df is an error. Reproduced
+    when both effects have p of 0.05 or more, partially reproduced when only the time effect is below
+    0.05, not reproduced when the treatment effect is below 0.05. The sizes of the effects are given
+    either way.'
+  data: dataset
+- id: rnaseq-mds-separates-treatments
+  statement: Whole-telencephalon expression profiles at eight weeks separate exercised from control
+    fish in a multi-dimensional scaling plot.
+  source: Results, RNA-seq, paragraph 2; Figure 4
+  quote: An MDS plot of all samples ( figure 4 ) shows a clear clustering of each experimental group,
+    indicating robust gene expression changes correlated with the treatments
+  criterion: 'Whole-telencephalon RNA-seq at eight weeks, exercised against control. Gene counts from
+    TopHat 2.0.13 ("very-sensitive") on ICSASG_v2, secondary alignments removed with Samtools 1.2,
+    and HTSeq-count 0.10.0, intersection-nonempty (Methods, RNA sequencing tissue processing and analysis);
+    in edgeR 3.20.9, genes with at least 10 reads in every sample, TMM normalization, outlier samples
+    removed on the MDS plot and normalization repeated, quasi-likelihood F-test, FDR < 0.01 (Methods,
+    Differential expression analysis). Open: the edgeR design, since the Methods speak of "the four
+    treatment groups" while RNA-seq was done at eight weeks only (Methods, Sampling) and the Results
+    give one contrast, exercise against control. A two-group design decides, as an assumption, and
+    a design with more groups is shown if the data hold them. Also open: the number of fish, 4 per
+    treatment in the Methods and five per group in the Results, and which samples, if any, were removed
+    as outliers. The readings are all samples, and the samples left after removing any that the paper''s
+    Figure 4 does not show. MDS plot with edgeR. The paper judges the clustering by eye and gives
+    no measure or plotMDS settings; the package defaults are used. Reproduced when a straight line
+    in the first two dimensions separates all exercised from all control samples, as the Figure 4
+    legend states that these dimensions clearly separate them. Not reproduced otherwise.'
+  data: dataset
+- id: rnaseq-1772-genes-differ
+  statement: After eight weeks of exercise 1772 of 27 171 analysed genes were differentially expressed
+    in the telencephalon, 923 higher in exercised fish and 849 higher in controls.
+  source: Results, RNA-seq, paragraph 2; Figure 5; Tables S3 and S4
+  quote: The contrast between exercise and control groups yielded 1772 genes differentially expressed
+    using a FDR cut-off of 1%, of which 923 had significantly higher expression in swimmers (electronic
+    supplementary material, table S3), and 849 had significantly higher expression in control fish
+  expected:
+  - quantity: genes analysed
+    value: 27171
+    tolerance: 2717.1
+    unit: genes
+  - quantity: differentially expressed genes
+    value: 1772
+    tolerance: 177.2
+    unit: genes
+  - quantity: genes higher in exercised fish
+    value: 923
+    tolerance: 92.3
+    unit: genes
+  - quantity: genes higher in control fish
+    value: 849
+    tolerance: 84.9
+    unit: genes
+  criterion: 'Whole-telencephalon RNA-seq at eight weeks, exercised against control. Gene counts from
+    TopHat 2.0.13 ("very-sensitive") on ICSASG_v2, secondary alignments removed with Samtools 1.2,
+    and HTSeq-count 0.10.0, intersection-nonempty (Methods, RNA sequencing tissue processing and analysis);
+    in edgeR 3.20.9, genes with at least 10 reads in every sample, TMM normalization, outlier samples
+    removed on the MDS plot and normalization repeated, quasi-likelihood F-test, FDR < 0.01 (Methods,
+    Differential expression analysis). Open: the edgeR design, since the Methods speak of "the four
+    treatment groups" while RNA-seq was done at eight weeks only (Methods, Sampling) and the Results
+    give one contrast, exercise against control. A two-group design decides, as an assumption, and
+    a design with more groups is shown if the data hold them. Also open: the number of fish, 4 per
+    treatment in the Methods and five per group in the Results, and which samples, if any, were removed
+    as outliers. The readings are all samples, and the samples left after removing any that the paper''s
+    Figure 4 does not show. Reproduced when the total, the higher and the lower counts are all within
+    tolerance under one reading. Partially reproduced when genes differ at FDR < 0.01 in both directions
+    but a count is outside tolerance.'
+  data: dataset
+- id: rnaseq-plasticity-pathway-genes-up
+  statement: Exercise upregulated several genes of synaptic trafficking and plasticity signalling
+    pathways, namely synaptotagmin, syntaxin, CAMK-II, MAPK, PKC and CREB related transcripts and
+    two IGF receptor transcripts.
+  source: Discussion, paragraph 4; Table 1
+  quote: our forebrain transcriptome gene expression profile analysis in exercised fish uncovered
+    an upregulation of several genes within these pathways, such as synaptotagmin, syntaxin CAMK-II,
+    MAPK, PKC and CREB, as well as two IGF receptor-related transcripts
+  criterion: 'Whole-telencephalon RNA-seq at eight weeks, exercised against control. Gene counts from
+    TopHat 2.0.13 ("very-sensitive") on ICSASG_v2, secondary alignments removed with Samtools 1.2,
+    and HTSeq-count 0.10.0, intersection-nonempty (Methods, RNA sequencing tissue processing and analysis);
+    in edgeR 3.20.9, genes with at least 10 reads in every sample, TMM normalization, outlier samples
+    removed on the MDS plot and normalization repeated, quasi-likelihood F-test, FDR < 0.01 (Methods,
+    Differential expression analysis). Open: the edgeR design, since the Methods speak of "the four
+    treatment groups" while RNA-seq was done at eight weeks only (Methods, Sampling) and the Results
+    give one contrast, exercise against control. A two-group design decides, as an assumption, and
+    a design with more groups is shown if the data hold them. Also open: the number of fish, 4 per
+    treatment in the Methods and five per group in the Results, and which samples, if any, were removed
+    as outliers. The readings are all samples, and the samples left after removing any that the paper''s
+    Figure 4 does not show. The genes are those Table 1 lists with fold change above 1 under synaptotagmin,
+    syntaxin, CAM kinases, MAP kinases, protein kinase C, CREB and IGF (24 genes, by gene name). Reproduced
+    when each of the seven families has at least one of its listed genes, and IGF both, at FDR < 0.01
+    and higher in exercised fish. Partially reproduced when four to six families do. Not reproduced
+    otherwise. Fold changes are reported beside those of Table 1, where syntaxin-12-like is lower
+    in exercised fish (0.78). The paper gives no rule for how many families must agree; these counts
+    are a choice made here before any analysis.'
+  data: dataset
+  depends_on: &id001
+  - rnaseq-1772-genes-differ
+- id: rnaseq-glutamate-up-gaba-mixed
+  statement: Exercise increased the expression of several glutamate receptor transcripts, and its
+    effects on GABA receptor transcripts were mixed, some reduced and some increased.
+  source: Discussion, paragraph 4; Table 1
+  quote: exercised fish in our experiment showed increased expression of several glutamate receptor
+    transcripts and reduced expression of several GABA receptor transcripts, although effects on the
+    GABAergic system are somewhat ambivalent, as we observed concurrent upregulation of several GABA
+    receptor subunit transcripts in exercised individuals
+  criterion: 'Whole-telencephalon RNA-seq at eight weeks, exercised against control. Gene counts from
+    TopHat 2.0.13 ("very-sensitive") on ICSASG_v2, secondary alignments removed with Samtools 1.2,
+    and HTSeq-count 0.10.0, intersection-nonempty (Methods, RNA sequencing tissue processing and analysis);
+    in edgeR 3.20.9, genes with at least 10 reads in every sample, TMM normalization, outlier samples
+    removed on the MDS plot and normalization repeated, quasi-likelihood F-test, FDR < 0.01 (Methods,
+    Differential expression analysis). Open: the edgeR design, since the Methods speak of "the four
+    treatment groups" while RNA-seq was done at eight weeks only (Methods, Sampling) and the Results
+    give one contrast, exercise against control. A two-group design decides, as an assumption, and
+    a design with more groups is shown if the data hold them. Also open: the number of fish, 4 per
+    treatment in the Methods and five per group in the Results, and which samples, if any, were removed
+    as outliers. The readings are all samples, and the samples left after removing any that the paper''s
+    Figure 4 does not show. The genes are those Table 1 lists under the glutamatergic system (seven
+    receptor transcripts, all higher in exercised fish, and glutamate decarboxylase 2, which is not
+    a receptor) and the GABAergic system (seven lower, five higher). "Several" is read as at least
+    three. Reproduced when at least three listed glutamate receptor transcripts are higher, at least
+    three listed GABAergic transcripts lower and at least three higher, all at FDR < 0.01. Partially
+    reproduced when two of these three parts hold. Not reproduced otherwise. Six of the seven lower
+    GABAergic transcripts are receptor-associated proteins and one is a receptor subunit, which the
+    result should show.'
+  data: dataset
+  depends_on: *id001
+- id: go-categories-overrepresented
+  statement: Of the GO categories tested, 194 were overrepresented among the genes upregulated by
+    exercise and 271 among those downregulated.
+  source: Results, Functional overrepresentation, paragraph 1; Tables S5 and S6
+  quote: In total, 194 (electronic supplementary material, table S5) and 271 (electronic supplementary
+    material, table S6) GO categories showed a significant overrepresentation of upregulated and downregulated
+    genes, respectively ( p < 0.05)
+  expected:
+  - quantity: categories overrepresented among upregulated genes
+    value: 194
+    tolerance: 19.4
+    unit: categories
+  - quantity: categories overrepresented among downregulated genes
+    value: 271
+    tolerance: 27.1
+    unit: categories
+  criterion: 'GO annotation from Ssa.RefSeq.db 1.2, Biological Process categories, overrepresentation
+    with GOseq by the Wallenius method with correction for transcript length (Methods, Gene ontology
+    analysis), run separately on the genes higher and the genes lower in exercised fish, categories
+    with p < 0.05 (Results, Functional overrepresentation). Open: the background gene set, read as
+    either the 27 171 analysed genes or all 48 436 protein-coding genes; both are run. The paper names
+    no correction for multiple categories, so p is uncorrected. The Abstract gives 195 and 272, and
+    Table S5 as read lists 193 categories and Table S6 271; all lie within the tolerances. Reproduced
+    when both counts are within tolerance under one reading. Partially reproduced when one is.'
+  data: dataset
+  depends_on: *id001
+- id: go-up-plasticity-proliferation-cognition
+  statement: Genes upregulated by exercise are overrepresented in GO categories of neural plasticity,
+    cell proliferation, and learning and cognition.
+  source: Results, Functional overrepresentation, paragraph 1; Table 2; Discussion, paragraph 4
+  quote: The GO categories which related to neuroplasticity, neurogenesis or behavioural pathways
+    involved with cognition were selected and relevant GO categories with a significant overrepresentation
+    of upregulated genes are presented in table 2
+  criterion: 'GO annotation from Ssa.RefSeq.db 1.2, Biological Process categories, overrepresentation
+    with GOseq by the Wallenius method with correction for transcript length (Methods, Gene ontology
+    analysis), run separately on the genes higher and the genes lower in exercised fish, categories
+    with p < 0.05 (Results, Functional overrepresentation). Open: the background gene set, read as
+    either the 27 171 analysed genes or all 48 436 protein-coding genes; both are run. The paper names
+    no correction for multiple categories, so p is uncorrected. The categories are the 24 of Table
+    2, by GO identifier, in its themes neuroplasticity (9), cell proliferation (13) and behaviour
+    (2). Reproduced when at least half the categories of each theme have p < 0.05 among upregulated
+    genes. Partially reproduced when that holds for one or two themes. Not reproduced otherwise. The
+    paper gives no rule for how many must agree; half is a choice made here before any analysis, and
+    the count per theme is reported.'
+  data: dataset
+  depends_on: *id001
+- id: go-down-plasticity-proliferation
+  statement: Genes downregulated by exercise are also overrepresented in GO categories of neuroplasticity
+    and of cell proliferation.
+  source: Results, Functional overrepresentation, paragraph 1; Table 3
+  quote: The GO categories which related to neuroplasticity, neurogenesis or behavioural pathways
+    involved with cognition were selected ... while downregulated GO categories are presented in table
+    3
+  criterion: 'GO annotation from Ssa.RefSeq.db 1.2, Biological Process categories, overrepresentation
+    with GOseq by the Wallenius method with correction for transcript length (Methods, Gene ontology
+    analysis), run separately on the genes higher and the genes lower in exercised fish, categories
+    with p < 0.05 (Results, Functional overrepresentation). Open: the background gene set, read as
+    either the 27 171 analysed genes or all 48 436 protein-coding genes; both are run. The paper names
+    no correction for multiple categories, so p is uncorrected. The categories are the 23 of Table
+    3, by GO identifier, in its themes neuroplasticity (5) and cell proliferation (18, which include
+    the apoptosis categories of go-down-apoptosis). Reproduced when at least half the categories of
+    each theme have p < 0.05 among downregulated genes. Partially reproduced when that holds for one
+    theme. Not reproduced otherwise. The paper gives no rule for how many must agree; half is a choice
+    made here before any analysis, and the count per theme is reported.'
+  data: dataset
+  depends_on: *id001
+- id: go-down-apoptosis
+  statement: Genes downregulated by exercise are overrepresented in several GO categories related
+    to apoptosis.
+  source: Discussion, paragraph 5; Table 3
+  quote: The transcriptome of exercised fish revealed a significant overrepresentation of downregulated
+    genes in several GO categories related to apoptosis
+  criterion: 'GO annotation from Ssa.RefSeq.db 1.2, Biological Process categories, overrepresentation
+    with GOseq by the Wallenius method with correction for transcript length (Methods, Gene ontology
+    analysis), run separately on the genes higher and the genes lower in exercised fish, categories
+    with p < 0.05 (Results, Functional overrepresentation). Open: the background gene set, read as
+    either the 27 171 analysed genes or all 48 436 protein-coding genes; both are run. The paper names
+    no correction for multiple categories, so p is uncorrected. The categories are the six of Table
+    3 whose term names apoptosis (GO:0006915, GO:0097193, GO:0008625, GO:0042981, GO:1900740, GO:2001243).
+    "Several" is read as at least three. Reproduced when at least three have p < 0.05 among downregulated
+    genes, partially reproduced for one or two, not reproduced for none. GO:0097193 and GO:0042981
+    are also in Table 2 as overrepresented among upregulated genes, so the result in both directions
+    is reported.'
+  data: dataset
+  depends_on: *id001
+- id: heatmap-clusters-by-treatment
+  statement: The expression of selected neuroplasticity-related genes groups the samples by treatment.
+  source: Results, Functional overrepresentation, paragraph 1; Figure 6
+  quote: The heat map in figure 6 provides a visual overview of the expression of selected neuroplasticity-related
+    genes in all samples, showing a clustering of expression by treatment
+  criterion: 'Whole-telencephalon RNA-seq at eight weeks, exercised against control. Gene counts from
+    TopHat 2.0.13 ("very-sensitive") on ICSASG_v2, secondary alignments removed with Samtools 1.2,
+    and HTSeq-count 0.10.0, intersection-nonempty (Methods, RNA sequencing tissue processing and analysis);
+    in edgeR 3.20.9, genes with at least 10 reads in every sample, TMM normalization, outlier samples
+    removed on the MDS plot and normalization repeated, quasi-likelihood F-test, FDR < 0.01 (Methods,
+    Differential expression analysis). Open: the edgeR design, since the Methods speak of "the four
+    treatment groups" while RNA-seq was done at eight weeks only (Methods, Sampling) and the Results
+    give one contrast, exercise against control. A two-group design decides, as an assumption, and
+    a design with more groups is shown if the data hold them. Also open: the number of fish, 4 per
+    treatment in the Methods and five per group in the Results, and which samples, if any, were removed
+    as outliers. The readings are all samples, and the samples left after removing any that the paper''s
+    Figure 4 does not show. The genes are the differentially expressed genes in the neuroplasticity
+    GO categories (Figure 6 legend); the categories are read as those of theme np in Tables 2 and
+    3. RPKM values are converted to z-scores per gene and genes are arranged by hierarchical clustering
+    on Pearson correlation (Figure 6 legend). The paper does not say that samples were clustered.
+    The readings are (a) hierarchical clustering of samples on Pearson correlation, average linkage
+    as a standard choice, cut into two, and (b) for each gene cluster of a cut into two, the sign
+    of the difference between treatments. Reproduced when (a) separates the treatments without error
+    and (b) gives opposite signs for the two clusters. Partially reproduced when one holds. The genes
+    are selected for differing between treatments, so this result is not independent of that selection.'
+  data: dataset
+  depends_on:
+  - rnaseq-1772-genes-differ
+  - go-categories-overrepresented
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - All ANOVA claims and initial-mass-no-difference. The outlier rule gave the squared deviation over
+    the variance and the cut-off 3.84 as if the Methods stated them. The Methods say only a chi-squared
+    test at 95% and r above a tabulated r, so the form of the statistic is now marked as an assumption.
+  - body-mass-time-effect, sgr-time-effect, sgr-higher-with-exercise, syt-dl-control-three-weeks-highest.
+    They required significance under both type II and type III sums of squares, a condition the paper
+    does not make, and did not say what decides if the types disagree. Type III now decides then,
+    as an assumption, as in the claims of absence.
+  - syt-dl-control-three-weeks-highest. The note on the printed interaction p of 0.001 now adds that
+    F = 7.81 gives 0.0007 on the printed 3 and 26 df, against 0.0096 on 1 and 26.
+  - pcna-vv-no-effects, neurod-vv-no-effects. The order in which the two printed residual df are tried
+    had no source in the paper; it is now marked as an assumption.
+  - All claims that start from RNA-seq counts (rnaseq-* and heatmap-clusters-by-treatment). Added
+    the TopHat setting and the removal of secondary alignments (Methods, RNA sequencing tissue processing
+    and analysis), which were left out, and named the edgeR design as open, since the Methods speak
+    of four treatment groups and the RNA-seq has two. The header lists this disagreement.
+  - rnaseq-1772-genes-differ. The quote now runs on to the 849 genes higher in controls, which the
+    statement gives.
+  - rnaseq-plasticity-pathway-genes-up. The number of gene families needed is not from the paper;
+    the criterion now says it is a choice.
+  - go-up-plasticity-proliferation-cognition. The quote did not support learning and cognition; it
+    is now the Results sentence that introduces Table 2, and the source names it.
+  - go-down-plasticity-proliferation. Added. Table 3 reports downregulated genes overrepresented in
+    neuroplasticity and cell proliferation categories, and only its apoptosis categories had a claim.
+  - Open. The outlier test, the type of sums of squares and the days used for SGR are not fixed by
+    the paper; the SGR equation is missing from the text read.
+  - Open. The residual df printed for the two effects differ for pcna in the Vv (26 and 23) and neurod
+    in the Vv (28 and 32); the paper does not show which is right.
+  - Open. The number of RNA-seq fish (4 or 5 per treatment), the outlier samples removed and the GOseq
+    background are not settled by the paper.
+  - Open. The Abstract also links GO categories to neuronal excitability and neuronal signalling,
+    without naming the categories, so no claim tests that sentence as such.
+  - Open. No PDF or figure image was available, so the statistics and letters printed inside Figures
+    1 to 3 were not compared with the text.

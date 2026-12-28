@@ -1,0 +1,60 @@
+# Questions from attempt lee-2026-01 (author, 2026-12-25) about the claims file claims/lee-2026.yaml, asked
+# under docs/protocol.md, "Author", step 1.6, the last two after verification round 2. The attempt applied the criteria as written.
+dataset: dandi:001958
+paper: doi:10.64898/2026.08.29.748029
+questions:
+- claim: fig4e-dark-active-enriched
+  asked: 2026-12-25
+  question: The criterion regresses dark-active status on predictability over all units of fig4d-ca1-predicts-v1,
+    the units that entered the ripple model. The paper does not restrict the comparison group to them,
+    and its code compares the predictable units with every other V1 unit that has a finite dark rate (paper_figures/_ripple_panels.py,
+    build_dark_activity_reference_table and compute_dark_activity_significance_fraction_permutation).
+    Should the criterion use all V1 units, as the code does, or name both groups as readings?
+  passage: Methods, Relationship between SWR predictability and dark-activity and path-invariance; Figure
+    4E left and its legend.
+  why: The outcome turns on it. Among the units that entered the model p is 0.28 and the claim is not
+    reproduced. With the 270 other V1 units in the comparison group p is 1e-5, the fraction stays at 87.6%,
+    and the claim would be reproduced. Those units were left out of the model for having fewer than 0.1
+    spikes per ripple, so they were never tested. The attempt applied the criterion as written.
+  answer: >-
+    Changed. The criterion limited the regression to the units of fig4d-ca1-predicts-v1, a restriction
+    the paper does not state and the file did not flag. The Methods say only that "P is SWR-predictability
+    (0 or 1) for animal a and unit i" (symbols simplified), and neither the Results nor the Fig. 4 legend
+    names the comparison group for panel E. Where the Methods leave a choice open and the code settles it,
+    the code is followed (Reader, step 2). At the commit named in the claims file, the mixed-model test
+    for Fig. 4E takes the population "all_finite_dark_rate_cells_in_glm_sessions" and counts units without
+    a ripple-model result as not predictable ("count_as_not_glm_positive"). That group now decides, as
+    the file already has it for the same gap in fig4f-predictable-more-path-invariant. The two groups are
+    not equal readings, because the code chooses between them. The comparison within the units that
+    entered the ripple model is now a named variant to be reported beside the main result. The statement
+    no longer says "over the neurons that are not predictable", which the paper does not say; it now
+    follows the Results, "strongly enriched for dark-active neurons". The expected value, the p bound and
+    the outcome rule are unchanged. The question gave the p-values of both groups, so this change was made
+    with the results known; it rests on the code and the rule above, not on those values. The attempt
+    should say that the outcome depends on counting the untested units, and show the variant's p of 0.28.
+  answered: 2026-12-25
+- claim: figs6ab-consistent-across-animals
+  asked: 2026-12-25
+  question: The criterion tests the additive model of the Methods and supports its rule with the fractions
+    printed in fig. S6B (66% to 80%). Those fractions seem to come from another additive model, made from
+    empirical tuning curves, which the code uses for fig. S6C. Should the criterion say so, and should
+    fig. S6B be tested against that model?
+  passage: Fig. S6 legend, panel B ("Same as (A) but for multiplicative and additive models"); Methods,
+    Models relating dark and light activity, Additive model; the fractions printed in fig. S6B.
+  why: The authors' deposited multiplicative scores give the 16 printed fractions against the additive
+    model made from tuning curves, and other fractions (70% to 88%) against the additive model of the
+    Methods. Verification round 2 checked the printed values against the figure. The outcome of this attempt
+    would not change, since the fits exceed one half in 16 of 16 combinations against either additive
+    model. Another attempt that compares its fractions with the printed ones would compare different models.
+- claim: fig2a-gain-examples
+  asked: 2026-12-25
+  question: The criterion shows the first four example cells on center-to-left with right-to-center and
+    the last four on center-to-right with left-to-center, as the panel and the code do. The legend names
+    the pairs the other way round. Should the criterion note that the paper disagrees with itself here,
+    and which source decides?
+  passage: Figure 2 legend ("Cells 1–4 show the right-turn pair; cells 5–8, the left-turn pair"), against
+    the icons of Figure 2A and the Methods, which say that center-to-left and right-to-center paths shared
+    the left-turn function.
+  why: Read by the legend, every cell would be tested on its other pair of paths. The outcome of this
+    attempt would not change, since 7 of 8 cells have the higher overlap at zero shift on either pair.
+    Verification round 2 reported that the claims file does not mention the contradiction.

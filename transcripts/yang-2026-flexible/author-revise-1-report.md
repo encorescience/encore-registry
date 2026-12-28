@@ -1,29 +1,26 @@
-Round 1 is answered and the record is updated. The one outcome change is split-half-reliability, from partially reproduced to reproduced, marked seed-sensitive. The entry was re-run and passed in 77.5 minutes. That run used `--max-minutes 80 --timeout 4800` (the workflow's settings), because the default 60-minute limit timed out during the file-extraction step. 78 minutes is also over the protocol's 60-minute target.
+I answered every point in the round-1 report, re-ran the entry, and recorded the round under `verifications`. The clean run (`entry.py all`) passed in 58 minutes, and `entry.py check` reports 0 errors. The record now has 25 claims reproduced, 4 partially reproduced and 1 blocked.
 
-**Change of outcome**
-- **split-half-reliability → reproduced, `seed_sensitive: true`.** The criterion says "random (seed 0)" for the fallback split, and that seed decides which cells enter the pool. Seed 0 is now the main result, and the claim's own seed and seeds 1000 to 4000 are shown as variants.
-  - Under seed 0 this attempt gets exactly the paper's 3,598 cells, checked cell by cell against the paper's published list (0 differ). The splits are 3,112 odd/even, 128 interleaved and 358 random.
-  - Every value is within tolerance: within 0.1090, chance 0.002581, adjusted 0.1064, same-pool 0.02537, 0.02411 and 0.02011 on pools of 3,276, 3,509 and 3,351 cells.
-  - Other seeds give pools of 3,256 to 4,100 cells.
+**Outcomes changed**
+- **split-half-reliability: partially reproduced → reproduced, marked `seed_sensitive`.** The criterion and the paper's code draw the random split with seed 0 for every cell; I had used the claim's seed. With seed 0 the counts match the paper exactly: 3,598 cells, split 3,111 odd/even, 129 interleaved and 358 random. Every value is now within tolerance. With the claim's seed only 16 random splits succeed and the outcome would be partial.
+- **fig4-alternative-panels: partially reproduced → reproduced.** I agree with the verifier: the criterion's condition for "reproduced" holds as written. The two rank-range values outside tolerance are stated in the notes.
 
-A deviation in the record explains why seed 0 is used for the split.
-
-**Added in reply to the report**
-- **A_t claims (table2-alignment-ttype, ttype-beyond-cre):** both outcomes stay partially reproduced, as the criterion judges A_t itself.
-  - The notebook now prints A_t minus its null mean for every seed. This is stable (0.0280 to 0.0284, 0.0265 to 0.0287, 0.0163 to 0.0182).
-  - It also repeats the paper's code's own random draws under its seed 0, on this attempt's scores and on the paper's published scores. On the paper's scores A_t comes out at 0.0368, 0.0318 and 0.0105, not the printed 0.0214, 0.0250 and 0.0213. But A_t minus null mean there equals the paper's own printed difference (0.0264, 0.0266, 0.0166).
-  - So the printed A_t carries an offset that depends on how the machine's sort orders tied ranks. The earlier mismatch between the record and the executed copy (0.0337 against 0.0336) comes from this, since the two runs were on different runners. I revised the record's finding on A_t to say so.
-- **wgcna-mobility-within-type:** the two counts that need no count matrix are computed from the paper's join: 3,906 and 3,902, the paper's values. The claim stays blocked.
-- **IPFX version:** the notebook now prints it (2.1.2), with numpy and the CPU's sort features.
-- **Record:** the round-1 verifications are recorded for all 30 claims, plus small corrections (the within-Cre A_t is now 0.0314) and an updated finding on how the seed sets the split-half pool.
+**Added or corrected**
+- **Helper error fixed.** Each regime is now extracted on its own, so all 4,430 joined files are processed and agree with the join.
+- **Duplicate recording.** One of the two files holding the same recording is now left out, so it counts once. Counts move by one cell.
+- **Literal sweep filter, now actually run.** It fails in all 680 cells tried, a fixed one-in-three sample of the 1,958 cells with a stopped sweep. That leaves 2,468 long-pulse cells (at most 3,746), which would make table1 partial. The sample keeps the notebook under the time limit; a full pass while preparing gave the same result but supplies no number in the record.
+- **The 83 extra long-pulse cells.** A new cell compares them with the rest: a median of 29 long squares against 12, and fewer stopped sweeps. The outputs do not explain why the paper excluded them, so I added that as a question in the `methods_unavailable` finding.
+- **Reader check.** The fast reader and IPFX's own reader give identical features on 12 of 12 files. I corrected the unreadable-files text: IPFX's reader fails on those four files too.
+- **Package versions** are now printed, and the 828 files that do not split are explained (825 fail the f-I fit).
+- **More variants.** A stable-sort variant of A_t shows its spread comes from pair sampling, not tie ordering. I also added the long-pulse values with 11 components. None changes an outcome.
+- **Mislabelled variant removed** in ttype-beyond-cre: every t-typed cell has a Cre line, so it was the same data.
+- **WGCNA cell counts** are now computed: 3,984 and 3,980, both within tolerance.
+- Findings 2 to 4 are updated to the new numbers, kept in their order.
 
 **Not done, and why**
-- **Notebook edited after the run:** I updated the conclusion cells and summary to match the new numbers, edited `entry.yaml` (runtime 78), and gave the new cell an id. I made the same text changes in the executed copy, whose outputs are unchanged. Because of these edits the saved run no longer matches the entry, so the next `entry.py run` will run everything again (about 78 minutes). `entry.py check` passes and the handover is rebuilt.
-- **Transcriptomic claims:** still blocked. The NeMO server gave a 502 and two time-outs again. I kept `blocked_by: other`, because the matrix is public and only its server did not answer; the verifier's `data_missing` is recorded as a disagreement on the reason.
-- **Not changed:**
-  - pair-tag-threshold-sensitivity: the verifier found its reading lenient but not a misreading, so it stays.
-  - The Allen-pipeline variant of feature extraction: not run, because every count and feature list already equals the paper's.
-  - No questions added to `questions/yang-2026-flexible.yaml`: the verifier reported no misreading of the paper.
-- **Cell order:** this attempt's cells are not in the same order as the code's score files. So the code-draw variant does not use exactly the paper's pairs; this is stated in the notes.
+- **wgcna-mobility-within-type stays blocked as `not_runnable`.** The verifier said that code is not allowed, but the protocol (author step 1.5) lists it for exactly this case.
+- **IPFX version of the Allen pipeline not run.** One locked environment holds one IPFX version.
+- **Only two seeds for the random split.** Seed 0 and the claim's seed were run; the other four offsets did not fit the time limit.
+- **No reader questions added.** The verifier reported no place where the claims file misreads the paper.
+- **The notebook runs near the 60-minute limit.** The first clean run took 3,610 s and failed the check. I trimmed it to 3,489 s.
 
-Nothing is committed.
+Nothing was committed.
