@@ -1,0 +1,409 @@
+# Claims for Peterson, Galván, Hernández & Spies (2020), Heliyon 6(3):e03425, "A feasibility
+# study of a complete low-cost consumer-grade brain-computer interface system", on
+# OpenNeuro ds003810.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-26, protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record from PubMed Central (PMC7056654), in
+# paper/10.1016-j.heliyon.2020.e03425.txt: abstract, all sections, figure legends (Figures 1 to
+# 11). The paper has no tables and states that no additional information is available, so there
+# is no supplement. No PDF was supplied, so the figures could not be read. Values shown only in
+# figures (per-subject accuracies in Figure 9, maps in Figure 10, KVIQ-10 scores, R and p in
+# Figure 11) are not known here.
+#
+# Code read.
+# C1 github.com/vpeterson/MI-OpenBCI, commit 57b4c04fd9f3d02bac85380cd86ddbad74973000, the
+#    repository the paper links. Read: Matlab files (EEG and EMG processing), OpenViBE scenario
+#    and Lua stimulator, README and general information notes. It also holds raw EEG and EMG
+#    recordings, which were not opened. It has no code for CSP, PFBCSP, PTFBCSP, the
+#    cross-validation, the maps or the KVIQ correlation.
+# C2 The RCSP toolbox of F. Lotte (GPL version, files dated 2010-10-28), which the paper names
+#    for its CSP (Methods footnote 8). Read: learnCSP.m, extractCSPFeatures.m, LDA_Train.m,
+#    evaluateRCSPAlgo.m.
+# C3 github.com/vpeterson/gsda, commit ff7c693298c6fa6d40e13fe126e57e0cf6924fc9, the first
+#    author's implementation of GSDA, the algorithm of reference [27]. The paper cites [27] but
+#    does not link this code, so its settings are readings, not the paper's method.
+# Also read: the dataset description in github.com/NiCALab-IMAL/Database-MIOpenBCI, to which C1's
+# README leads, for the data description only. Not read: reference [26] (doi:10.1088/1741-2552/aaf046),
+# whose methodology the paper follows for PTFBCSP. It is not open at the publisher, and the
+# repository copy (hdl.handle.net/11336/108838) asked for a login.
+#
+# Data the paper used. Twelve healthy right-handed subjects (4 female, 25.9 +/- 3.7 years), one
+# session each of about 1.5 h; 10 kept for the EEG analyses. RUN0 is real grasping. RUN1 to RUN4
+# are kinesthetic imagery of grasping with the dominant (right) hand against rest, 40 trials per
+# run, 20 per class in random order. EEG at 125 Hz from 15 electrodes (Fz, F3, F4, F7, F8, Cz,
+# C3, C4, T3, T4, Pz, P3, P4, T5, T6), reference left and ground right ear lobe, OpenBCI Cyton +
+# Daisy. EMG at 200 Hz from two forearm muscles, OpenBCI Ganglion, on another computer,
+# synchronised by hand. KVIQ-10 score per subject (5 kinesthetic items, 5 to 25). C1 lists the
+# 10 subjects as S02 to S10 and S12, and GenerateData.m processes them in that order, so the
+# paper's Subject 1 is read as S02, Subject 2 as S03 and Subject 9 as S10. C1 also names S13 as
+# the subject excluded for EMG activity, and S01 and S11 as dismissed for acquisition problems.
+# The two accounts differ. The paper counts 12 subjects and loses two (one for EMG activity, one
+# for EMG data lost to a bad wire), while C1 has 13 identifiers and loses three. Both keep 10.
+#
+# Outside data. The EMG recordings are deposited in C1 (folder "EMG Data"). The clinical-grade
+# comparison uses the Ant Neuro dataset of reference [26]; the paper gives no location for it.
+#
+# Method fixed by the paper or the code it links.
+# M1 Trials. t = 0 is the onset of the task period, which lasts 4 s (Experimental paradigm).
+#    Stimulation codes 770 (imagery) and 772 (rest) mark it (C1, ExtractTrialsMI.m).
+# M2 Filters before analysis. 0.5 to 45 Hz 3rd order Butterworth at acquisition (Experimental
+#    paradigm), so already in the recorded signal; C1's scenario file has 1 to 45 Hz. Then a
+#    backward-forward 5th order Butterworth bandpass, 1 to 40 Hz (Temporal and frequency
+#    information), applied to each continuous run before epoching (C1, ExtractTrialsMI.m with
+#    opt.filt = 1, as set in GenerateData.m).
+# M3 Epochs. RUN1 to RUN4 pooled per subject; 0 to 4 s after t = 0, both end samples included
+#    (C1, GenerateData.m and ExtractTrialsMI.m). The analysis windows are cut from these.
+# M4 CSP. Window 0.5 to 2.5 s, each segment bandpass filtered 8 to 30 Hz with a 5th order
+#    Butterworth filter, number of spatial filters 3 (MI detection performance, paragraph 3).
+#    Filters from learnCSP.m: trial covariances normalised by their trace and averaged per
+#    class, then whitening and an eigendecomposition (C2).
+# M5 PFBCSP. Window 0.5 to 2.5 s, 17 sub-bands of 4 Hz overlapping by 2 Hz (4-8, 6-10, to 36-40
+#    Hz), one pair of CSP filters per sub-band, so 34 features; selection and classification by
+#    GSDA (MI detection performance, paragraphs 2 and 3).
+# M6 PTFBCSP. As M5 in five 2-s windows overlapping by 1.5 s, so 170 features. Five such windows
+#    span exactly 4 s, so they start at 0, 0.5, 1, 1.5 and 2 s in the epoch of M3.
+# M7 Validation. 10 x 10-fold cross-validation per subject. A subject's accuracy is the mean over
+#    the 10 x 10 folds, and the average is the mean over the 10 subjects (MI detection
+#    performance, paragraph 5; Figure 9 legend). Every step that learns from data (CSP filters,
+#    scaling, GSDA, classifier) is fit on the training folds. The paper does not say this; it is
+#    the usual meaning of cross-validation, and C3's example does so for scaling, GSDA and LDA.
+#
+# Details the paper leaves open, with the readings it allows. Criteria refer to these by number.
+# An outcome that rests on one of them rests on an assumption.
+# O1 Filtering into bands. The text filters "each EEG segment" for CSP and gives no order of
+#    steps for the sub-bands. Readings: (a) cut the 2-s window, then filter it; (b) filter the
+#    4-s epoch, then cut. Phase is not given. Readings: (i) forward and backward, as in M2;
+#    (ii) forward only. Filter type for the sub-bands is not given; the 5th order Butterworth
+#    of M4 is used, the only analysis filter design the paper names.
+# O2 Number of CSP filters. "The number of spatial filters in CSP was set to 3" is read as (a) 3
+#    pairs, 6 features, since the paper speaks of "a small number of pairs" and C2 uses 3
+#    pairs (nbFilterPairs = 3 in evaluateRCSPAlgo.m). Reading (b), three filters in all, cannot be run as written because the text does
+#    not say which three.
+# O3 CSP feature. Readings: (a) the variance of the projected signal, as the text says; (b) its
+#    logarithm, as extractCSPFeatures.m computes (C2). Applies to M4, M5 and M6.
+# O4 Classifier after CSP. Not named. The one reading available is the linear discriminant of the
+#    toolbox the paper used (C2, LDA_Train.m: mean of the two class covariances, equal priors).
+# O5 GSDA settings. The penalties and the a-priori discriminative information are not given.
+#    Readings, both from C3, with each feature centred and scaled to unit Euclidean length over
+#    the training trials (spasm/normalize.m, the scaling gslda.m assumes; the l1 bound depends on
+#    it) and test trials scaled by the same means and lengths (the example divides them by the
+#    square root of the length, which does not match its training scaling), anisotropy
+#    matrices D1 and D2 built from the symmetric Kullback-Leibler divergence of each feature
+#    between classes (100 bins) as in Example_sda_gsda.m, and an LDA on the projection
+#    (BasicLDA.m, pooled covariance, priors from the class counts): (a) the example's
+#    settings, l2 weight searched over logspace(0, -6, 10) by BestBeta.m and an l1 bound of
+#    round(0.2 x number of features); (b) the defaults of gslda.m, l2 weight 1e-6 and
+#    ceil(half the number of features) nonzero coefficients. If the author can read reference
+#    [26], the settings it states are the paper's method and replace these.
+# O6 Folds. Not described beyond 10 x 10. Readings: (a) random folds stratified by class;
+#    (b) random folds without stratification. Seeds are a standard choice.
+# O7 Spread. What the "+/-" on the averages measures is not said. It is used here only as the
+#    tolerance the paper gives. Candidates to report beside the averages are (a) the mean over
+#    subjects of the SD over the 10 repetitions; (b) the SD over the 10 repetitions of the
+#    average over subjects; (c) the SD over subjects.
+schema_version: 2
+paper: doi:10.1016/j.heliyon.2020.e03425
+claims:
+- id: mcat-trial-counts
+  statement: Subject 1 has 150 trials, because RUN4 has 30 trials instead of 40, and every other
+    subject has 160; the minimum classification accuracy threshold (MCAT) is therefore 56.66% for
+    Subject 1 and 56.25% for the others.
+  source: MI detection performance, paragraph 4
+  quote: For Subject 1, due to communication problems between the boards and OpenViBE, the 4th run
+    (RUN4) presents only 30 trials instead of 40. Thus, for this subject we have 150 trials to
+    compute the MCAT, and 160 trials for all the other subjects. By using BCDF with a confidence
+    level of 95%, and based on the number of trials performed by each subject, the minimum
+    threshold is found to be 56.66% for Subject 1 and 56.25% for all the other subjects.
+  expected:
+  - quantity: trials of Subject 1, RUN1 to RUN4
+    value: 150
+    tolerance: 0
+  - quantity: trials of each other subject, RUN1 to RUN4
+    value: 160
+    tolerance: 0
+  - quantity: MCAT, Subject 1
+    value: 56.66
+    tolerance: 0.01
+    unit: '%'
+  - quantity: MCAT, other subjects
+    value: 56.25
+    tolerance: 0.01
+    unit: '%'
+  criterion: Trials are the imagery and rest cues of RUN1 to RUN4 (M1). The MCAT is the smallest
+    number of correct trials at which the binomial cumulative distribution (chance 0.5, the
+    paper's balanced binary case) reaches 0.95, divided by the number of trials. Counts are exact,
+    and the MCAT is a fixed function of them, so its tolerance is only the rounding of the printed
+    values (85/150 is 56.67). Reproduced when all four values match with 10 subjects; partially
+    reproduced when the MCATs follow from the printed counts but a subject's count differs.
+- id: emg-one-subject-excluded
+  statement: In one subject more than half of the EEG trials were contaminated by muscle activity,
+    and that subject was excluded.
+  source: Detection of corrupted EEG trials with actual muscle activity
+  quote: For one of the subjects, more than 50% of the trials were contaminated with EMG
+    activations, reason for which this subject was not taken into account in the subsequent
+    analyses.
+  data: elsewhere
+  where: GitHub vpeterson/MI-OpenBCI, commit 57b4c04fd9f3d02bac85380cd86ddbad74973000, folder
+    "EMG Data", with the EEG cue times of the same repository
+  expected:
+  - quantity: subjects with more than 50% of trials contaminated
+    value: 1
+    tolerance: 0
+  criterion: Method from the section at source, with C1 (EMG processing) where the text is silent.
+    50 Hz notch (C1, iircomb with Q 35, zero phase), 5th order Butterworth high-pass at 10 Hz (C1,
+    zero phase), mean removed and rectified, 3rd order zero-phase Butterworth low-pass at 40 Hz
+    (C1 uses 4th order, a variant). Segments run from 0.5 s before to 0.5 s after each 4-s trial.
+    The threshold is 5 times the SD of the envelope in a 0.25-s rest segment of RUN0, starting at
+    10.2 s (C1, DetectEMGActivation.m). Windows of 0.05 s do not overlap (C1, EMGdetect.m) and are
+    active when their mean exceeds the threshold. A trial is contaminated when 50% or more of its
+    windows are active (C1 requires more than 50 of 100, a variant). The rest segment is cut from
+    the filtered RUN0 signal before its envelope is computed (C1, ExtractRestEMG.m and
+    DetectEMGActivation.m). The paper does not say how the two muscles combine. Readings, both
+    computed in C1 (DetectEMGActivation.m), are (a) a trial is contaminated when either channel
+    is, and (b) each channel is counted alone. Reproduced when, under one reading, exactly one subject has more than 50% of the
+    trials of RUN1 to RUN4 contaminated. C1 names that subject as S13; whether it is the same one
+    is reported.
+- id: fig7-filter-removes-50hz
+  statement: A 1 to 40 Hz bandpass filter applied after recording removes the 50 Hz noise
+    component from the EEG.
+  source: Temporal and frequency information; Figure 7
+  quote: Note how after filtering, the signal quality in the temporal domain improves and the 50 Hz
+    frequency component is discarded, as expected.
+  criterion: The filter is M2, applied to the recorded signal. The paper shows spectra of four
+    selected segments of four subjects, not identified, with no estimator and no measure of
+    "discarded". The amplitude spectrum is computed before and after the filter for every channel
+    and run of all subjects (Welch estimate, a standard choice). Readings of "discarded" are (a)
+    after filtering no local peak remains at 50 Hz (49 to 51 Hz no higher than 45 to 48 Hz); (b)
+    after filtering the 49 to 51 Hz amplitude is below the mean amplitude at 1 to 40 Hz.
+    Both readings and the rule over runs are this file's choice, and the outcome rests on them.
+    Reproduced when, under one reading, this holds in the channel average of every run. The
+    improvement in the time domain was judged by eye in the paper and is shown, not scored.
+- id: fig7-50hz-noise-2-to-4-times
+  statement: In some sessions and subjects the 50 Hz noise recorded during acquisition was 2 to 4
+    times larger than the ongoing EEG.
+  source: Discussion, paragraph 1; Figure 7c and 7d
+  quote: in some situations (sessions, subjects) the electromagnetic noise amplitude (50 Hz) was
+    from 2 to 4 times higher than the ongoing EEG (e.g. Figs. 7 c and d)
+  criterion: Measured on the signal as recorded, before the 1 to 40 Hz filter of M2. The measure is
+    not given. Readings of the ratio are (a) peak spectral amplitude at 49 to 51 Hz over peak
+    spectral amplitude at 1 to 40 Hz; (b) root mean square amplitude at 49 to 51 Hz over that at 1
+    to 40 Hz. The segments are not identified, so the ratio is taken per run and channel and the
+    median over channels is a run's value. The readings, the median and the count of subjects are
+    this file's choice, and the outcome rests on them. Reproduced when, under one reading, runs of at least two
+    subjects (Figures 7c and 7d are different subjects) have a ratio from 1.8 to 4.4, the reported
+    range widened by 10% of each bound; partially reproduced when runs of one subject do. The ratio
+    of every run is reported, with any above the range.
+- id: fig8-csp-variance-separation
+  statement: The CSP projections separate the two conditions by variance. The two filters at one end
+    (CSP:F1 and CSP:F2) give larger variance for rest, and the two at the other end (CSP:L1 and
+    CSP:L2) larger variance for motor imagery.
+  source: Figure 8 legend; MI detection performance, paragraph 2
+  quote: The spatial patterns associated to CSP:F1 and CSP:F2 present larger variances for the rest
+    condition, while CSP:L1 and CSP:L2 have larger variances for the MI EEG segment.
+  criterion: CSP as M4 (readings of O1). The figure shows two segments of an unnamed subject, and
+    which end is called first depends only on the order of the classes, so the test is whether two
+    filters at one end favour rest and the two at the other favour imagery. On the training trials
+    this holds by construction, so it is judged on the held-out trials of M7. Reproduced when, for
+    more than half of the 10 subjects, the mean variance over held-out trials is larger for rest
+    for both filters at one end and larger for imagery for both at the other, under one reading;
+    partially reproduced when it holds for at least one subject. The use of held-out trials and of
+    a majority of subjects is this file's choice, as the paper shows one example, and the outcome
+    rests on it.
+- id: fig9-csp-accuracy
+  statement: With traditional CSP the average accuracy of imagery against rest over the 10 subjects
+    is 73.15%.
+  source: Discussion, paragraph 2; Figure 9
+  quote: for the OpenBCI dataset those values were found to be 73.15 ± 2.12 , 77.21 ± 1.82 and 83.80
+    ± 3.08 , respectively (see Fig. 9 )
+  expected:
+    quantity: average accuracy over subjects, CSP
+    value: 73.15
+    tolerance: 2.12
+    unit: '%'
+  criterion: M1 to M4 and M7, under the readings of O1, O2 (a), O3, O4 and O6. The tolerance is the
+    spread the paper prints (O7). Reproduced when the average is within tolerance under one
+    combination of readings. Per-subject accuracies and the spreads of O7 are reported.
+- id: fig9-pfbcsp-accuracy
+  statement: With the single-window filter-bank method (PFBCSP) the average accuracy over the 10
+    subjects is 77.21%.
+  source: Discussion, paragraph 2; Figure 9
+  quote: for the OpenBCI dataset those values were found to be 73.15 ± 2.12 , 77.21 ± 1.82 and 83.80
+    ± 3.08 , respectively (see Fig. 9 )
+  expected:
+    quantity: average accuracy over subjects, PFBCSP
+    value: 77.21
+    tolerance: 1.82
+    unit: '%'
+  criterion: M1 to M3, M5 and M7, under the readings of O1, O3, O5 and O6. The tolerance is the
+    spread the paper prints (O7). Reproduced when the average is within tolerance under one
+    combination of readings. Per-subject accuracies and the spreads of O7 are reported.
+- id: fig9-ptfbcsp-accuracy
+  statement: With the multiple-window filter-bank method (PTFBCSP) the average accuracy over the 10
+    subjects is 83.80%.
+  source: Discussion, paragraph 2; Figure 9
+  quote: for the OpenBCI dataset those values were found to be 73.15 ± 2.12 , 77.21 ± 1.82 and 83.80
+    ± 3.08 , respectively (see Fig. 9 )
+  expected:
+    quantity: average accuracy over subjects, PTFBCSP
+    value: 83.8
+    tolerance: 3.08
+    unit: '%'
+  criterion: M1 to M3, M6 and M7, under the readings of O1, O3, O5 and O6. The tolerance is the
+    spread the paper prints (O7). Reproduced when the average is within tolerance under one
+    combination of readings. Per-subject accuracies and the spreads of O7 are reported.
+- id: fig9-time-frequency-improves
+  statement: Accuracy is good (above 73%) with traditional CSP and rises to 83% when multiple time
+    and frequency bands are used.
+  source: Conclusions; Figure 9
+  quote: good classification performances were achieved ( > 73 % ) even with traditional CSP, rising
+    up to 83% when multiple time-frequency bands were used for MI detection
+  depends_on:
+  - fig9-csp-accuracy
+  - fig9-ptfbcsp-accuracy
+  criterion: The paper reports no test between methods, so the claim is judged on the averages, whose
+    values are tested in the claims this one depends on. Reproduced when the average over subjects
+    of PTFBCSP exceeds that of CSP under every combination of readings run for those claims with the
+    choices the two methods share (O1, O3, O6) held equal; when combinations disagree, the outcome
+    is that of the reading the paper best supports, as an assumption. The place of PFBCSP and the
+    number of subjects who improve are reported.
+- id: fig9-subject9-below-mcat
+  statement: Subject 9 does not reach the minimum classification accuracy threshold when CSP is used.
+  source: Discussion, paragraph 4; Figure 9
+  quote: we see that Subject 9 does not reach the minimum classification accuracy threshold (MCAT)
+    when CSP is used for MI detection
+  depends_on:
+  - mcat-trial-counts
+  - fig9-csp-accuracy
+  criterion: Subject 9 is S10, the ninth in the order of GenerateData.m (C1). Reproduced when the
+    subject's mean CSP accuracy over the 10 x 10 folds is below 56.25% under one combination of the
+    readings of fig9-csp-accuracy. The paper names no other subject or method below the threshold;
+    any found is reported.
+- id: comparable-to-clinical-grade
+  statement: Accuracy with the low-cost system is comparable to that with a clinical-grade system
+    recorded under the same protocol, whose averages over 10 subjects, on the same 15 electrode
+    positions, were 77.12% (CSP), 78.29% (PFBCSP) and 84.84% (PTFBCSP).
+  source: Discussion, paragraph 2
+  quote: In addition, the reached average classification levels are comparable to those reported in
+    the literature for commercial BCI systems. ... For this clinical-grade dataset the average
+    accuracy reached by each method was 77.12 ± 1.46 , 78.29 ± 1.95 and 84.84 ± 2.62 , respectively
+  data: with_inputs
+  depends_on:
+  - fig9-csp-accuracy
+  - fig9-pfbcsp-accuracy
+  - fig9-ptfbcsp-accuracy
+  expected:
+  - quantity: average accuracy, clinical-grade dataset, CSP
+    value: 77.12
+    tolerance: 1.46
+    unit: '%'
+  - quantity: average accuracy, clinical-grade dataset, PFBCSP
+    value: 78.29
+    tolerance: 1.95
+    unit: '%'
+  - quantity: average accuracy, clinical-grade dataset, PTFBCSP
+    value: 84.84
+    tolerance: 2.62
+    unit: '%'
+  criterion: Needs the Ant Neuro dataset of reference [26] (10 subjects, 64 channels at 512 Hz),
+    for which the paper gives no location. It was filtered 0.5 to 40 Hz, downsampled to 128 Hz,
+    reduced to the 15 electrodes and run through M4 to M7. The paper names no test of
+    "comparable". This file reads it as a difference between the two systems' averages no larger
+    than the sum of the two printed spreads, for the two filter-bank methods, which are those the
+    abstract calls similar; the printed values meet this for PFBCSP and PTFBCSP and miss it for CSP
+    (3.97 against 3.58). Reproduced when the three clinical averages are within tolerance and the
+    filter-bank differences meet that bound. Comparing the low-cost averages with the printed
+    clinical ones alone does not test the claim and is shown only as a variant.
+- id: noisy-signals-same-accuracy
+  statement: For the classifier it makes no difference whether the clean or the noisy signals are
+    used.
+  source: Discussion, paragraph 2
+  quote: In fact, from the classifier point of view, no differences were found when using the clean
+    signals or the noisy ones.
+  depends_on:
+  - fig9-csp-accuracy
+  - fig9-pfbcsp-accuracy
+  - fig9-ptfbcsp-accuracy
+  criterion: A claim of absence for which the paper names no test, threshold or method. Clean is read
+    as the signal after the 1 to 40 Hz filter of M2 and noisy as the signal as recorded, the two
+    versions the paper describes; the rest of the pipeline is the same, on the same folds. The only
+    scale the paper gives is its printed spread, so, as an assumption, reproduced when the average
+    accuracy differs between the two by no more than 2.12 points for CSP, 1.82 for PFBCSP and 3.08
+    for PTFBCSP, and not reproduced when any differs by more, on the reading of O1 to O6 adopted for
+    the accuracy claims. The differences are reported per method and subject. The sentence could
+    also compare recordings with little and much noise; accuracy against the 50 Hz ratio of
+    fig7-50hz-noise-2-to-4-times is shown as a variant.
+- id: fig10-maps-contralateral-motor
+  statement: For a right-handed subject (Subject 2), the most relevant spatial filter and pattern of
+    the single-window methods (CSP and PFBCSP) point to the motor area, expected over the
+    contralateral sensorimotor cortex around C3.
+  source: Discussion, paragraph 3; Figure 10a and 10b
+  quote: By analyzing the topographical maps of the filter and spatial patterns, a strong correlation
+    between the MI mental task and the motor brain area is observed for the single time window
+    methods (CSP and PFBCSP). For a right-handed subject, changes over the contralateral sensorimotor
+    brain area (around electrode C3) should emerge while performing MI of the dominant hand.
+  criterion: Subject 2 is S03 in the order of GenerateData.m (C1). Filters as M4 and M5; patterns are
+    the columns of the transposed inverse of the filter matrix (MI detection performance, paragraph
+    1). The paper judges the maps by eye for "a randomly selected trial" it does not identify, so
+    the maps are computed on each of the 100 training sets of M7. The "most significant feature" is
+    not defined. Readings for CSP are (a) the filter with the eigenvalue furthest from 0.5, or (b)
+    the largest absolute LDA weight on standardised features; for PFBCSP it is the largest absolute
+    GSDA coefficient (O5). "Around electrode C3" is read as the largest absolute weight of the
+    pattern at (i) C3, or (ii) C3 or an electrode next to it (F3, T3, P3, Cz). Reproduced when, under
+    one reading, this holds for both methods in more than half of the training sets; partially
+    reproduced when it holds for one method. The majority rule is this file's choice. The same
+    measure on the filters, and the PTFBCSP map, are reported.
+- id: fig11-kviq-no-correlation
+  statement: The KVIQ-10 score of motor imagery ability does not correlate significantly with the
+    accuracy reached by any of the three methods.
+  source: Motor imagery assessment via KVIQ results; Figure 11
+  quote: no statistically significant correlation was found between the KVIQ-10 score and either one
+    of the three methods considered
+  depends_on:
+  - fig9-csp-accuracy
+  - fig9-pfbcsp-accuracy
+  - fig9-ptfbcsp-accuracy
+  criterion: A claim of absence, judged on the paper's test, Pearson's correlation over the 10
+    subjects between the mean accuracy over the 10 x 10 cross-validation and the KVIQ-10 score (sum
+    of the 5 items), one test per method. The level is not stated; 0.05 is used as the usual
+    meaning of "statistically significant". Reproduced when p >= 0.05 for all three methods; not
+    reproduced when any has p < 0.05. The accuracies are those of the reading of O1 to O6 adopted
+    for the accuracy claims; R and p under the other readings are reported as variants. R and p
+    are reported either way. The paper prints R and p only
+    in the figure and tabulates no scores, so the scores must come with the data.
+- id: cost-10-to-20-percent
+  statement: A complete BCI recording EEG and EMG can be built for 10 to 20% of the cost of a
+    clinical-grade device.
+  source: Discussion, paragraph 5
+  quote: we show that it is possible to construct a complete BCI (with simultaneous EEG and EMG
+    recording) by spending between 10 and 20 percent of the cost of a clinical-grade device
+  criterion: The paper gives no prices or price sources, and recordings cannot test it. It would need
+    the prices of the parts named in the paper and of a named clinical-grade device in the same
+    year, with the ratio between 9 and 22% (the reported range widened by 10% of each bound).
+- id: unstable-communication
+  statement: Wireless communication between the boards and the computer failed several times and the
+    board had to be rebooted, but it could always be restored and the experiments were completed.
+  source: Discussion, paragraph 5
+  quote: during the experiments, several communication problems between the boards and the computer
+    appeared. ... there was always the need to reboot the board for reestablishing the wireless
+    communication. Although in the end the communication could always be established and the
+    experiment was always successfully conducted
+  criterion: An account of the experimenters' experience, with no count or measure in the paper. The
+    recordings can show only its trace, the short RUN4 of Subject 1, which mcat-trial-counts tests,
+    so no outcome is set here.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, data. Added that the paper and C1 count subjects differently (12 with two lost, against 13 identifiers with three lost), since the text gave both without saying they disagree. Both keep 10.
+  - Header M7. Fitting every learning step on the training folds was cited to the paper, which says only 10 x 10-fold cross-validation. It is now named as the usual meaning of the term, with C3's example as support.
+  - Header O5. Features were said to be standardised. C3 (spasm/normalize.m, called by Example_sda_gsda.m) centres them and scales them to unit Euclidean length, and the l1 bound of reading (a) depends on that scale. Corrected, with the example's mismatched test scaling and the priors of its LDA (BasicLDA.m) named.
+  - emg-one-subject-excluded. Removed the reading "both channels", which neither the paper nor C1 supports. DetectEMGActivation.m computes the either-channel count and the count of each channel, now readings (a) and (b). Added that C1 cuts the rest segment before computing its envelope, which affects the threshold.
+  - fig7-filter-removes-50hz and fig7-50hz-noise-2-to-4-times. The measures and the rules over runs, channels and subjects are not in the paper; the criteria now say they are this file's choice and that the outcome rests on them.
+  - fig11-kviq-no-correlation. The criterion did not say which accuracies enter the correlation when readings of O1 to O6 differ. It now uses the reading adopted for the accuracy claims, because absence is judged on one test.
+  - Open. The RCSP toolbox (C2) could not be downloaded in this check, so what M4 and O2 to O4 say of its files was not checked again. The C1 and C3 code files the claims cite were read at the commits given and agree with the file as corrected.
+  - Open. The file says reference [26] could not be read, and this check did not try again, so the GSDA settings behind the PFBCSP and PTFBCSP accuracies (O5) are readings from C3, not the paper's stated method.
+  - Open. No PDF was supplied, so the per-subject accuracies (Figure 9), the maps (Figure 10) and R and p (Figure 11) could not be compared with the claims.
+  - Open. Discussion, paragraph 5 also reports that EEG and EMG could not be acquired simultaneously on one computer. No claim was added, as it is a practical limitation with no measure and the recordings cannot test it.
