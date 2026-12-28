@@ -20,7 +20,7 @@ sleep spindles to slow oscillations in 53 of them.
 | Coupling predicts a flatter learning curve (Figure 3E) | Partially reproduced, depends on the seed |
 | Both correlations in each age group | Partially reproduced |
 | Both correlations after outlier removal | Reproduced, on an assumption, depends on the seed |
-| Wake-first adolescents more proficient after sleep | Partially reproduced |
+| Wake-first adolescents more proficient after sleep | Reproduced |
 | Same coupling in both adolescent groups | Reproduced |
 | Vigilance, spectra, sleep architecture, event counts, NREM2, adaptation night (14 claims) | Blocked: data missing |
 
