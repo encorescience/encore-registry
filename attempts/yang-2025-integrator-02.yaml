@@ -807,6 +807,35 @@ findings:
     and which other quality cut-offs selected the single units (Methods, Spike sorting, citing Majumder
     et al.)? With 2 ms the striatum has 2,053 units, 61.5% SPNs and 30.0% fast-spiking (paper 1,972, 64%
     and 30%); without the rule 3,274, 71.1% and 22.4%.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-5-spikes
+  statement: Spike times are stored per trial in windows of -7 to 7 s that overlap the windows of the neighbouring
+    trials, so one spike is stored in two trials, and nothing in the files says so (spike_times and trialsID have
+    the description 'no description'). In five files checked, 21 to 41% of the spikes of a trial recur in the
+    next one, for example 125 spikes of the first unit of ZY78-20211014NP-Striatum in trials 11 and 12. Counts
+    or rates taken over a unit's whole spike train count these spikes twice. In the trial tables 7,177 of 132,104
+    cue trials have no CueOnset, without a reason given, and the cell_type label of 578 ALM units is misspelled
+    'Fast siking'.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-8
+  statement: In what unit is the ramp-mode value of 2 up to which the rise after ALM silencing is measured (Extended
+    Data Fig. 8d), and was the activity smoothed? With control SD as the unit and 50-ms bins the correlation of
+    the slopes before and after silencing has p = 0.0599 up to a value of 2, 0.0432 up to 1.5 and 0.541 up to
+    1; with a 200-ms causal boxcar it has p = 0.00281, 0.000107 and 0.00042.
+- kind: methods_unavailable
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-9
+  statement: Was the rule of decodability above 0.35 (Methods, Single-session analyses) applied to the striatal
+    recordings during ALM silencing in Extended Data Fig. 7e-h (297 neurons, 12 sessions, 7 mice)? With it 8 sessions
+    of 5 mice (291 units) remain here and the interval of the correlation of decoded with actual lick time is
+    above 0 in 10 of 12 bins during silencing; without it, 10 sessions of 5 mice (345 units) and 9 of 12 bins.
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -1391,3 +1420,231 @@ verifications:
     response: The rating stays. The cell now compares the whole spike train of every unit, and all 370
       are identical; the finding also cites the output with the three units. The dandiset has one published
       version, so the finding needs no list of versions.
+reconciliation:
+  earlier: yang-2025-integrator-01
+  date: '2026-12-28'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 names the same 16 days, five mice and 370 units, labelled MOs in the ALM files, and finds
+      the whole spike trains identical.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same column without a key, with type 3 at the cue in the labelled sessions, and
+      no column for the light's power, onset or duration.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 names the 6 of 34 days (ZY134-20230328 among them) on which the file described as Others has
+      type 3 only and the other file types 1, 2 and 3; finding 2 adds that type 3 in Others mixes light at different
+      times.
+  - finding: 4
+    status: still_present
+    now: 6
+    note: Finding 6 lists the same missing sessions, with constant delay, random delay, cue intensity and clear-skull
+      screening.
+  - finding: 5
+    status: still_present
+    now: 5
+    note: Finding 5 reports the start and stop times of 0 in all 261 files and the wrong column descriptions.
+      The parts it leaves out are still there too (earlier_findings.ipynb) and are in finding 20, the 125 spikes
+      shared by trials 11 and 12, the 7,177 cue trials without CueOnset and the label Fast siking.
+  - finding: 6
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same excess of units over the paper (5,724 against 4,467 in the ALM and 3,274
+      against 1,972 in the striatum) and no column that flags the units used. It adds that a rule on inter-spike
+      intervals, computed from the files, gives 4,634 and 2,053.
+  - finding: 7
+    status: still_present
+    now: 10
+    note: Finding 10 asks the same question, whether the count in a warped window is divided by warped or by real
+      time, with 76.2% of ALM cells significant in one reading and none in the other.
+  - finding: 8
+    status: still_present
+    now: 21
+    note: Not asked by the blind attempt, which took control SD as the unit. The legend of Extended Data Fig.
+      8d gives neither the unit nor the smoothing, and the result depends on both (earlier_findings.ipynb, p from
+      0.000107 to 0.541 for values of 1 to 2).
+  - finding: 9
+    status: still_present
+    now: 22
+    note: Not asked by the blind attempt, which applied the rule; its finding 14 asks over which times the correlation
+      is judged. The paper does not settle it, and with this attempt's measure the interval includes 0 in some
+      bins both with the rule (2 of 12) and without it (3 of 12).
+  - finding: 10
+    status: still_present
+    now: 13
+    note: Finding 13 asks the same question, the value of r_decay and whether it is the same for both onsets,
+      and also finds that one decay gives shifts only 1 to 8% apart.
+  outcomes:
+  - claim: fig2d-trial-history-regression
+    earlier: blocked
+    cause: label
+    confidence: high
+    note: Both find the switching delay half of the claim (lag-1 T 0.30 to 0.50 and T x R -0.19 to -0.40 over
+      the readings of the earlier attempt, +0.50 and -0.39 here, p < 1e-13) and neither can test the constant
+      delay half, which is not in the dandiset. The earlier attempt blocked the claim for the missing half and
+      this one recorded the half that holds as partial; the criterion does not say which applies.
+  - claim: ed2-single-cell-ramping
+    earlier: not_reproduced
+    cause: reading
+    choice: Up to what time is the polynomial fitted in trials with a lick at 1.25 to 1.5 s; the earlier attempt
+      took 1.25 s, the earliest lick, and this one the mean lick time.
+    confidence: high
+    note: The earlier fit ended at 1.25 s and this one at the mean lick time, on a 10-ms grid instead of 50-ms
+      bins. On the same units, this attempt's code gives an ALM peak share of 65.1% to the mean lick and 68.9%
+      to 1.25 s (69.4% with 50-ms bins, as the earlier 69.7%), so the ALM value falls inside the tolerance (64.9%)
+      only here. The striatal peak share is above its tolerance in both (79.6% and 77.6%), and with three of four
+      values inside this attempt called the claim partial, a result the criterion does not define.
+  - claim: ed3-three-modes-explain
+    earlier: not_reproduced
+    cause: reading
+    choice: How many trials are averaged per lick-time range before the explained share is computed; the earlier
+      attempt used all of them (Methods, 'at least 10 trials') and this one 10 (legend of Extended Data Fig. 3,
+      'trial averaging (10 trials)').
+    confidence: high
+    note: The earlier attempt averaged all projection trials of a lick-time range and found 88.2% (ALM) and 83.4%
+      (striatum); this one averaged 10 trials per range and found 80.7% and 72.2%, and with all trials 86.4% and
+      78.8%, again above the ALM limit of 81.4%. The striatal value here is near its limit of 72% and falls to
+      67.3% when the ratio is averaged over time.
+  - claim: str-cell-types
+    earlier: not_reproduced
+    cause: data_used
+    supports: reproduced
+    confidence: high
+    note: The earlier attempt kept every unit that passes the rules on area, rate and trials (3,273 units, 71.1%
+      SPN, 22.5% fast-spiking), and this one also left out units with violated inter-spike intervals (2,053 units,
+      61.5% and 30.0%); without that rule it finds 3,274, 71.1% and 22.4%. The Methods select single units by
+      quality metrics and include units with violated intervals only for the single-session analysis, so a rule
+      of this kind was applied, but its refractory period is assumed.
+  - claim: ed4-trial-history-predicts-slope
+    earlier: blocked
+    cause: label
+    confidence: high
+    note: The earlier attempt did not run the claim, because fig2d-trial-history-regression, on which it depends,
+      was blocked there for the constant delay sessions; its notes say the regression the claim needs does run.
+      Here fig2d is partial, so the claim was tested and 13 of 23 sessions (57%) are significant, below the 76
+      to 93% the criterion asks, which this attempt called partial and its verifier not reproduced.
+  - claim: ed4k-alm-str-ramp-timing
+    earlier: not_reproduced
+    cause: data_used
+    confidence: medium
+    note: The earlier attempt used all selected units, with a unit's mean in trials where it is absent, in 31
+      sessions (median difference -0.15 s, p = 0.002); this one used units present in at least 80% of the trials,
+      in 23 sessions (p = 0.261, 0.0435 to 0.183 under the other seeds). In a check with the earlier measure,
+      coded again, on the 23 sessions, p is 0.0071 with all units and 0.0944 with the units present in 80% of
+      trials, and drawing 50 trials for the mode, as here, adds variation between draws. The ALM is earlier on
+      average in these checks too, so the absence of a difference is not firm.
+  - claim: ed2k-iti-predicts-lick
+    earlier: not_reproduced
+    cause: reading
+    choice: Does a correlation 'higher than the trial shuffle control' (Extended Data Fig. 2k) count both signs
+      or positive ones only; the earlier attempt counted both, this one positive ones.
+    confidence: high
+    note: The earlier attempt counted correlations of either sign (37.9% of ALM units), and this one positive
+      correlations only (25.1%, inside 19.1 to 26.5%); its two-sided share is 38.8%. The rule on inter-spike intervals
+      changes little (26.0% without it).
+  - claim: ed2l-trial-history-encoding
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    supports: partially_reproduced
+    confidence: high
+    note: The earlier attempt blocked the claim for the missing constant delay sessions (record, ed2l-trial-history-encoding),
+      though the criterion gives a partial result when only its first part holds, and that part needs switching
+      delay sessions only. This attempt ran it and finds 17.1 to 22.3% of units above the trial shuffle and 14.3
+      to 18.0% above the session permutation, against 5%, in all four windows.
+  - claim: ed5d-trial-history-mode-predicts
+    earlier: blocked
+    cause: label
+    confidence: high
+    note: The earlier attempt blocked the claim for the missing constant delay part and because it depends on
+      fig2d-trial-history-regression, and ran nothing. This attempt tested the two parts the files allow; the
+      ALM slope is negative as claimed (p < 0.001), and the striatal slope is negative too (p < 0.001, paper 0.33),
+      against the claim.
+  - claim: ed3m-modes-orthogonal
+    earlier: blocked
+    cause: label
+    confidence: high
+    note: Blocked in the earlier attempt only through ed5d-trial-history-mode-predicts, though the test needs
+      no constant delay session. This attempt ran it and finds no alignment (p = 0.272 in the ALM and 0.166 in
+      the striatum); with the trial-history mode from half of all trials the ALM p is 0.042.
+  - claim: fig4c-str-decrease-alm-silencing
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    supports: reproduced
+    confidence: high
+    note: The earlier test (stim_test, cell 37 of reproduce_yang_2025_integrator.ipynb) uses scipy.stats.ranksums,
+      which does not correct for ties, on spike counts in a 200-ms window, which are small and mostly tied, so
+      its p-values are too large. On the same 407 units its code gives 215 inhibited (52.8%) with ranksums and
+      255 (62.7%) with the correction, as this attempt's 256 of 406 (63.1%) before its rule on inter-spike intervals
+      and 199 of 309 (64.4%) after it.
+  - claim: fig4jm-str-during-alm-silencing
+    earlier: reproduced
+    cause: reading
+    choice: At which times must the correlation stay above 0 during silencing, and in which sessions; the earlier
+      attempt took three times and all sessions, this one every 50-ms bin and sessions with decodability above
+      0.35.
+    confidence: high
+    note: In both, parts (1), (2) and (4) hold and part (3) decides. The earlier attempt read the correlation
+      of decoded with actual lick time at 0.6, 0.9 and 1.2 s over all sessions (lower bounds 0.20, 0.04 and 0.09),
+      and with sessions above 0.35 decodability its interval includes 0 at 1.0 and 1.1 s; this one asked for every
+      50-ms bin in sessions above 0.35 and finds 10 of 12. At 0.9 s it is above 0 here as well (0.43, 0.11 to
+      0.62).
+  - claim: fig5hk-str-rewind
+    earlier: partially_reproduced
+    cause: label
+    supports: not_reproduced
+    confidence: medium
+    note: In both, ramp-mode activity falls from 0.6 to 0.9 s (p < 0.001) and does not fall further to 1.2 s (P
+      = 0.31 and p = 0.727), so the decay the criterion asks for, also for a partial result, does not hold in
+      either. The earlier attempt called the claim partial by the protocol's general meaning, as the first step
+      and the test of no rapid recovery hold (P < 0.001); here that test does not reach significance (p = 0.389),
+      with other sessions and no smoothing, which does not change what the criterion gives.
+  - claim: ed11-rewind-direction
+    earlier: blocked
+    cause: reading
+    choice: Does the minimum of 30 data points per spatial bin (Methods, Single-session analyses) apply to the
+      inhibition field as well as the control field; the earlier attempt applied it to both, this one to the control
+      field only.
+    confidence: high
+    note: The earlier attempt asked for more than 30 points per spatial bin in both the control and the inhibition
+      field, which leaves one state for D1-SPN inhibition, and blocked the claim. This one asked for them in the
+      control field only and has 143 states, with a median angle to control of 110 degrees and an angle to zero
+      of 42 against 70 to the reversed vector. That result also rests on a 200-ms boxcar (44 degrees without it).
+  - claim: fig6bc-timer-model
+    earlier: partially_reproduced
+    cause: reading
+    choice: Is r_decay one value for both onsets or set by the state reached at each onset, and does the inflow
+      return as the rewind fades; the earlier attempt ran both decays with the inflow returning, this one adopted
+      the decay set at each onset with no inflow.
+    confidence: high
+    note: With one decay for all trials and both onsets, both find rewind shifts too similar for the criterion
+      (1.5 to 3.7% apart, and ratios of 1.01 to 1.08), and with a decay scaled to the state at onset both find
+      them more than 10% apart (12.3 to 28.5%, and ratios of 1.120 to 1.277). The earlier attempt counted both
+      readings, and its hazard at offset is 0.13 for the 25% rewind because the inflow returns as the rewind fades;
+      this one took the scaled decay without that inflow as its main reading.
+  - claim: ed1-network-models
+    earlier: partially_reproduced
+    cause: label
+    confidence: high
+    note: The same code gives the same shifts in both, for the data model 0.71, 0.60, 0.60, 0.61 and 0.61 s with
+      ALM silencing and 0.45, 0.57, 0.73 and 0.88 s and no lick with striatal inhibition. The earlier attempt
+      compared them level by level (striatal longer in 3 of 5) and this one by their means (at least 0.71 against
+      0.63 s); the criterion does not say how the levels are summarised.
+  - claim: ed9-feedforward-models
+    earlier: blocked
+    cause: reading
+    choice: May the MATLAB script be run as a port to another language; the earlier attempt blocked the claim
+      without one, this one ported it to numpy.
+    supports: partially_reproduced
+    confidence: medium
+    note: The earlier attempt blocked the claim as not runnable, since the model is MATLAB code and no port was
+      tried in the time. This one ported the script to numpy, which its verifier compared with the source line
+      by line, and finds the ALM shift of STRintegrator within bounds (0.72 s) and those of the other three above
+      0.9 s, but a striatal shift of 0.55 s that is not longer.
