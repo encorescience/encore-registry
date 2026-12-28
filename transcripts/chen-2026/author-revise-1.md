@@ -1,2076 +1,2172 @@
-# 001933 · author-revise-1 · run 38799006258
+# chen-2026 · author-revise-1 · run 52289903749
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat docs/protocol.md; cat transcripts/001933/verifier-1-report.md; ls -R entries/001933-chen-2026 | head -50
-```
-
-```
-# Protocol for an attempt
-
-Version: `pilot-7`. Record this version in the attempt's provenance.
-
-This is what an agent, or a person, does to attempt a target and deposit the
-result. It is written from the eight pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-
-There are two roles. The **author** makes the attempt. The **verifier** checks
-it and must not be the author: for agents, a separate run with a separate
-context that has not seen the author's reasoning.
-
-Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-kept in [`transcripts/<dandiset>/`](../transcripts).
-
-## Author
-
-[... 395 more lines not kept]
+date -u; ls; ls -R entries/chen-2026 | head -80; ls transcripts/chen-2026 paper; cat transcripts/chen-2026/verifier-1-report.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts | grep 001933; cat attempts/001933-chen-2026-02.yaml; ls attempts | grep -c .; ls transcripts/001933; cat entries/001933-chen-2026/README.md; wc -l entries/001933-chen-2026/*.py
+cat docs/protocol.md
 ```
 
 ```
 <persisted-output>
-Output too large (32KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/99a5a3a5-86a9-4fc1-9d10-3d79c7d7cdb7/tool-results/behzbb35y.txt
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/bav7tlh63.txt
 
 Preview (first 2KB):
-001933-chen-2026-01.yaml
-001933-chen-2026-02.yaml
-schema_version: 1
-id: 001933-chen-2026-02
-dandiset: "001933"
-dandiset_version: 0.260825.1457
+# Protocol for an attempt
+
+Version: `pilot-20`. Record this version in the attempt's provenance.
+
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+
+An attempt has three roles, each a separate run with a separate context:
+
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
+```
+
+```
+Mon Dec 28 12:14:33 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 120 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 45,330p docs/protocol.md
+```
+
+```
+### 1. Get the paper
+
+The workflow puts the paper's full text, and its PDF where there is one, under
+`paper/`: the main text, the Methods, and the supplement. Read the text; open
+the PDF only to read a figure or a table the text garbles. If the full text is
+not there, or lacks the Methods or a supplement the results rest on, stop:
+write no claims, and end with a report that names what is missing, so that it
+can be supplied. Never write claims from the abstract. Do not copy figures.
+Do not look at the dataset's data: its title and description on the archive
+are enough to know which paper and which experiments it is meant to hold. A
+data descriptor under `paper/` (`<id>.data-description.txt`, the dataset's own
+documentation) is a longer description, to be read for that alone; it is not
+the paper, and no claim comes from it.
+
+### 2. Read the paper's code
+
+Read the code the paper links to before writing criteria. Say what it holds,
+and record the repository and commit read. Where the Methods leave a choice
+open and the code settles it, follow the code and say so. Where they disagree,
+follow the Methods for the main result and name the code's choice as a
+[... 266 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 330,900p docs/protocol.md
+```
+
+```
+- When the readings give different outcomes, or the paper does not settle
+     the detail, you may adopt the choice best supported by the paper, the
+     methods it cites, the code it links and the field's standard practice.
+     Record it as an assumption: a deviation that says what was assumed and
+     why, and `assumed: true` on the outcome. The notebook still shows the
+     result under every plausible reading, so that the outcome's dependence
+     on the choice can be seen. The outcome stands, marked as resting on the
+     assumption.
+   - Only when there is no defensible basis for a choice, so that any choice
+     would be arbitrary, is the claim blocked as `methods_underspecified`,
+     with the result of every reading that was run.
+   - In either case the question is for the paper's authors, not a reader,
+     so that they can confirm or correct the choice: state it in the claim's
+     notes (what is open, the passages that bear on it, how the readings
+     differ, and what was assumed), and add a `methods_unavailable` finding
+     to the attempt that asks it. A detail that cannot change the outcome (a
+     plotting bin, a random seed) takes a standard choice, said to be one.
+   - When you believe the claims file misreads the paper (a wrong expected
+     value, the wrong panel, a claim that does not say what the paper says),
+     do not change the claim. Add a question to `questions/<paper>.yaml`
+[... 470 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la attempts claims questions summaries targets executed | grep -i -e chen -e ':' ; cat claims/chen-2026.yaml | head -c 45000
+```
+
+**Agent calls Bash**
+
+```bash
+cat questions/chen-2026.yaml; cat entries/chen-2026/README.md entries/chen-2026/entry.yaml
+```
+
+```
+<persisted-output>
+Output too large (199.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/bd7ovv7lq.txt
+
+Preview (first 2KB):
+attempts:
+drwxr-xr-x  2 runner runner  36864 Dec 28 12:14 .
+drwxr-xr-x 21 runner runner   4096 Dec 28 12:14 ..
+-rw-r--r--  1 runner runner  42660 Dec 28 11:57 abramson-2023-01.yaml
+-rw-r--r--  1 runner runner  46589 Dec 28 11:57 adams-2017-01.yaml
+-rw-r--r--  1 runner runner  53064 Dec 28 11:57 agarwal-2018-01.yaml
+-rw-r--r--  1 runner runner  54157 Dec 28 11:57 aimon-2019-01.yaml
+-rw-r--r--  1 runner runner  56956 Dec 28 11:57 aksenov-2026-01.yaml
+-rw-r--r--  1 runner runner  64842 Dec 28 11:57 alagapan-2016-01.yaml
+-rw-r--r--  1 runner runner 178059 Dec 28 11:57 alasfour-2024-01.yaml
+-rw-r--r--  1 runner runner 120044 Dec 28 11:57 ali-2023-01.yaml
+-rw-r--r--  1 runner runner  66568 Dec 28 11:57 allen-2026-01.yaml
+-rw-r--r--  1 runner runner  59056 Dec 28 11:57 alonso-2020-01.yaml
+-rw-r--r--  1 runner runner  43070 Dec 28 11:57 alvarez-estevez-2022-01.yaml
+-rw-r--r--  1 runner runner  36003 Dec 28 11:57 amjad-2025-01.yaml
+-rw-r--r--  1 runner runner  43703 Dec 28 11:57 amjad-2025-02.yaml
+[... 16 more lines not kept]
+```
+
+```
+Exit code 1
+bwrap: Can't find source path .git: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cat questions/chen-2026.yaml; cat entries/chen-2026/README.md entries/chen-2026/entry.yaml; ls attempts/chen* claims/chen* executed
+```
+
+```
+# Questions from attempt chen-2026-03 (2026-12-28) about the claims file claims/chen-2026.yaml. The
+# attempt applied the criteria as written.
+dataset: "001933"
 paper: doi:10.1038/s41467-026-75194-3
-date: 2026-10-15
-entry: 001933-chen-2026
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-[... 23 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/001933-chen-2026-02.yaml"
-}
-```
-
-```
-1	schema_version: 1
-2	id: 001933-chen-2026-02
-3	dandiset: "001933"
-4	dandiset_version: 0.260825.1457
-5	paper: doi:10.1038/s41467-026-75194-3
-6	date: 2026-10-15
-7	entry: 001933-chen-2026
-8	provenance:
-9	  kind: agent
-10	  accountable:
-11	    name: CatalystNeuro
-12	  agent:
-13	    harness: Claude Code (GitHub Actions)
-14	    model: claude-opus-5-5
-15	    protocol: pilot-7
-16	inputs:
-17	- what: The paper's source data file (Source data.xlsx, md5 c26fe3de8f340a3db5fa29a40e5a8c10). In source-data-link, the
-18	    triggered traces, evoked integrals and spontaneous transient values of Figure 6 and Supplementary Figures 7 and 8,
-19	    as reference values. For the claims of Figures 1, 2, 4 and 5, the per-section, per-area and per-blot values the
-20	    tests run on.
-[... 385 more lines not kept]
+questions:
+- claim: fig6f-anxa1-spontaneous-per-mouse
+  asked: 2026-12-28
+  question: The opening comment fixes the spontaneous measure as the trapezoid integral of the
+    unscaled dF/F over the transient. The Methods add that it was "scaled to the same unit as evoked
+    integrals", and the legend calls it a "normalized integral". The published values of Figure 6F are
+    the integral divided by the transient's number of samples, times one constant, for all 15 Anxa1
+    mice. Should the measure be the integral divided by the transient's duration? The question also
+    concerns part 4 of source-data-link, and the claims fig6f-anxa1-spontaneous-reduced and
+    supp8c-calb1-spontaneous-not-reduced.
+  passage: Methods, Spontaneous dopamine transient selection, "For each identified transient epoch, the
+    integral was calculated using the original (non-z-scored) dF/F signal and scaled to the same unit
+    as evoked integrals"; Figure 6F legend, "normalized integral of GRAB-DA3m dF/F during significant
+    dopamine transients selected by double-thresholding".
+  why: With the plain integral 5 of 8 mice are significant (partially reproduced). Divided by duration
+    it is 6 of 8 under the Student readings, with the paper's two exceptions (reproduced), the pooled
+[... 140 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls claims/001933/; grep -n "fig3d" -A40 claims/001933/*.yaml | head -80; grep -n "verifications" -A30 attempts/*.yaml | head -80; ls tools schemas 2>/dev/null
+wc claims/chen-2026.yaml attempts/chen-2026-*.yaml entries/chen-2026/*; head -c 28000 claims/chen-2026.yaml
 ```
 
 ```
-10.1038-s41467-026-75194-3.yaml
-286:- id: fig3d-rim-binds-unphosphorylated
-287-  statement: RIM1 and RIM2 bind unphosphorylated RAB3A in preference to RAB3A phosphorylated at
-288-    T86, while RILPL1 and RILPL2 prefer the phosphorylated form.
-289-  source: Figure 3D to 3F
-290-  data: elsewhere
-291-  where: PRIDE PXD065125
-292-  criterion: The DIA-NN protein intensities of the six RAB3A and six p-RAB3A pulldowns
-293-    deposited in PXD065125 (FilteredDataset.pg_matrix.Brain_Rab3A.csv), log2, compared per
-294-    protein by the paired two-sided Student t-test of Figure 3E and 3F, replicates paired in
-295-    the order of the runs, over the pairs with both values. For each gene the protein group
-296-    whose genes field is that gene alone is used; where there are several, the one with the
-297-    most values, the others reported. Four comparisons decide the outcome, RIM1 and RIM2 higher
-298-    with RAB3A, RILPL1 and RILPL2 higher with p-RAB3A, each at p < 0.05. Reproduced when all
-299-    four hold; partially reproduced when two or three hold; not reproduced otherwise. The p
-300-    values are reported next to the paper's (RIM2 0.011, RILPL1 0.002). The Methods'
-301-    imputation with an unpaired test, and the deposited limma table, are variants.
-302-- id: fig4d-fewer-active-zones
-303-  statement: Fewer TH+/VAMP2+ striatal synaptosomes from G2019S mice contain bassoon, and the
-304-    remaining bassoon clusters are larger.
-[... 118 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; python - <<'E'
-import json
-nb=json.load(open('reproduce_chen_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(src),'|',src[:150].replace('\n','\\n'))
-E
-cat entry.yaml; grep -n "^def \|^    def " lrrk2.py archives.py
-```
-
-```
-0 markdown None 5346 | # Reproducing Chen, He et al. (2026) from dandiset 001933\n\nPaper: Chen C, He Q, Tombesi G, et al. (2026). Leucine-rich repeat kinase 2 impairs the rel
-1 code [] 724 | import io\nimport time\nimport warnings\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\n\nimport archives
-2 markdown None 201 | ## Data check\n\nEach check of the description against the values is stated under its output. The check covers the dandiset, the findings of attempt -01
-3 code ['sanity'] 2307 | info = pd.DataFrame([{\n    "mouse": s["mouse"], "subject_id": s["subject_id"], "line": s["line"], "group": s["group"],\n    "genotype": s["genotype"], 
-4 markdown None 647 | The files hold one session each of 15 Anxa1 mice (8 GS, 7 WT) and 12 Calb1 mice (7 GS, 5 WT), the paper's counts after\nits exclusions, and the Anxa1 G
-5 code ['sanity'] 1799 | rows = []\nfor s in sessions:\n    t, x = s["t"], s["dff"]\n    dt = np.diff(t) * 1000\n    rows.append({"mouse": s["mouse"], "line": s["line"], "group": 
-6 markdown None 656 | The processed series are regular at 10 ms (the shortest interval, 9.5 ms, comes from the 2 kHz grid) and last 20.4 to\n25.4 min, a little longer than t
-7 code ['sanity'] 2583 | code_letter = {0.1: "a", 0.25: "b", 0.5: "c", 1.0: "d", 1.5: "e", 2.0: "f", 3.0: "g", 4.0: "h"}\nrows = []\nfor s in sessions:\n    p = s["power_in_mW"]\n
-8 markdown None 982 | Every file holds 64 trains, 8 at each of 8 powers from 0.1 to 4 mW; the paper uses four of them (0.1, 0.5, 1 and 4 mW).\nThe table's own description gi
-9 code ['sanity'] 4583 | rows = []\nfor s in sessions:\n    shifted = dict(s, onset=s["onset"] + 1000, offset=s["offset"] + 1000)  # 10 s later, between trains\n    true = lrrk2.
-10 markdown None 2007 | At the table's onsets the 0 to 0.5 s integral has a median of 13 to 260 % dF/F x s per file; 10 s later, between\ntrains, it is near zero in every file
-11 markdown None 234 | ### Findings of attempt 001933-chen
-[... 158 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls executed/ 2>&1 | head; ls executed/001933-chen-2026 2>&1; sed -n 140,300p entries/001933-chen-2026/lrrk2.py
-```
-
-```
-ls: cannot access 'executed/': No such file or directory
-ls: cannot access 'executed/001933-chen-2026': No such file or directory
-    assets = list_assets()
-    with ThreadPoolExecutor(workers) as pool:
-        return list(pool.map(load_session, assets))
-
-
-def evoked_integrals(s, window="methods", trace="dff"):
-    """One integral per epoch (in table order), in % dF/F times seconds; NaN where the
-    window leaves the recording. Only the samples the window and its baseline use must be
-    recorded."""
-    if window not in ("methods", "code", "code_as_written", "fixed"):
-        raise ValueError(window)
-    x = s[trace]
-    out = np.full(len(s["onset"]), np.nan)
-    for j, (on, off) in enumerate(zip(s["onset"], s["offset"])):
-        start = on - 100 if window != "code_as_written" else on + 100
-        a, b = {"code": (start + 90, start + 200), "code_as_written": (start + 90, start + 200),
-                "methods": (on, off + 1), "fixed": (on, on + 51)}[window]
-        if start < 0 or b > len(x):
-[... 143 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; python - <<'E'
-import json
-nb=json.load(open('reproduce_chen_2026.ipynb'))
-for i in [1,21,24,42,50,66,72,73,75]:
-    print(f"=== {i}"); print(''.join(nb['cells'][i]['source']))
-E
-```
-
-```
-=== 1
-import io
-import time
-import warnings
-
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from scipy import stats
-
-import archives
-import lrrk2
-
-pd.set_option("display.width", 220)
-pd.set_option("display.max_columns", 40)
-pd.set_option("display.max_rows", 200)
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-
-started = time.time()
-sessions = lrrk2.load_all()
-[... 339 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; sed -n 1,135p lrrk2.py; sed -n 350,520p archives.py
-```
-
-```
-/bin/bash: line 1: cd: entries/001933-chen-2026: No such file or directory
-"""Loading and measures for dandiset 001933 (Chen, He et al. 2026, LRRK2 fiber photometry).
-
-The dandiset holds one session per mouse: GRAB-DA3m fiber photometry in the dorsal striatum
-during optogenetic stimulation of Anxa1+ (dorsolateral striatum) or Calb1+ (dorsomedial
-striatum) SNc dopamine neurons, in LRRK2-WT and LRRK2-G2019S mice. Files are streamed from the
-archive at a pinned version and reduced as they load to the 100 Hz series and the epochs table.
-
-Where the parameters come from:
-
-- The signal is the processed dF/F series (``FiberPhotometryResponseSeriesDfOverF``), the
-  ``dff470`` trace that the paper's code (DombeckLab/lrrk2_photometry_analysis) analyses.
-- Onsets: the first 100 Hz sample at or after an epoch's ``start_time``. The code takes the
-  first binned TTL sample, which is what the epochs table was built from.
-- Evoked integral, ``window="methods"``: the Methods' "integral of dF/F during the
-  optogenetic-stimulation light-on period", from onset to the first sample at or after the
-  epoch's ``stop_time``. The baseline (mean from 1.0 s to 0.1 s before onset) is the code's,
-  as the Methods give none. ``window="code"``: the code's samples 91 to 200 of a chunk that
-  starts 1 s before onset (0.1 s before to 1.0 s after). ``window="code_as_written"``: the
-  same samples of the chunk that ``chunking_index.m`` computes as written, which starts 1 s
-[... 259 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "def \|venv\|uv " tools/entry.py | head -60; which python; python -c "import h5py, remfile, dandi, tifffile, skimage; print('ok')"
-```
-
-```
-Exit code 1
-68:    def __init__(self):
-71:    def error(self, where, message: str) -> None:
-75:def schema(name: str) -> Draft202012Validator:
-79:def load(report: Report, path: Path):
-88:def validate(report: Report, path: Path, schema_name: str) -> dict | None:
-98:def _plain(value):
-109:def code_of(notebook_path: Path) -> str:
-116:def check(entry_dir: Path) -> Report:
-259:def _derivation_checks(report: Report, where, code: str) -> None:
-273:def lock(entry_dir: Path) -> int:
-281:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float) -> int:
-284:    venv = (output_dir / ".venv").resolve()
-285:    python = venv / "bin" / "python"
-289:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", PYTHON_VERSION, str(venv)],
-292:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-306:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-325:def strip_conclusions(nb):
-339:def handover(entry_dir: Path, output_dir: Path) -> int:
-364:def main() -> int:
-[... 6 more lines not kept]
-```
-
-**Agent**
-
-I'll build the entry's environment once so I can prototype the new outputs before editing the notebook.
-
-**Agent calls Bash**
-
-```bash
-cd  uv venv --quiet --python 3.13 $TMPDIR/v && uv pip install --quiet --python $TMPDIR/v/bin/python -r entries/001933-chen-2026/requirements.lock.txt 2>&1 | tail -3; $TMPDIR/v/bin/python -c "import h5py, tifffile, skimage; print('ok')"
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026 2>/dev/null || cd entries/001933-chen-2026; cat > $TMPDIR/p1.py <<'E'
-import pickle, time, numpy as np, pandas as pd, lrrk2
-t=time.time()
-sessions=lrrk2.load_all()
-md5, src = lrrk2.load_source_data()
-pickle.dump((sessions,src), open(__import__('os').environ['TMPDIR']+'/sess.pkl','wb'))
-print('loaded', time.time()-t)
-E
-$TMPDIR/v/bin/python $TMPDIR/p1.py
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/p1.py", line 1, in <module>
-    import pickle, time, numpy as np, pandas as pd, lrrk2
-ModuleNotFoundError: No module named 'lrrk2'
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026 && PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p1.py
-```
-
-```
-loaded 107.74693465232849
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/p2.py <<'E'
-import pickle, os, numpy as np, pandas as pd, lrrk2
-sessions,src=pickle.load(open(os.environ['TMPDIR']+'/sess.pkl','rb'))
-bm={s['mouse']:s for s in sessions}
-def runs_of(s):
-    x=lrrk2.spontaneous_trace(s,'methods'); z=(x-x.mean())/x.std(ddof=1)
-    return x, lrrk2.double_threshold(z)
-cands={
- 'trapz':lambda x,a,b: np.trapezoid(x[a:b+1]),
- 'sum':lambda x,a,b: x[a:b+1].sum(),
- 'mean':lambda x,a,b: x[a:b+1].mean(),
- 'trapz/(n-1)':lambda x,a,b: np.trapezoid(x[a:b+1])/(b-a),
- 'trapz/n':lambda x,a,b: np.trapezoid(x[a:b+1])/(b-a+1),
- 'sum/(n+1)':lambda x,a,b: x[a:b+1].sum()/(b-a+2),
- 'mean_ext':lambda x,a,b: x[max(a-1,0):b+2].mean(),
-}
-rows=[]
-for key in ('6F','S8C'):
-    pub=pd.DataFrame(src[key])
-    for m,g in pub.groupby('mouse'):
-        x,runs=runs_of(bm[m])
-        for name,f in cands.items():
-            v=np.array([f(x,a,b) for a,b in runs])
-            if len(v)!=len(g): rows.append(dict(key=key,mouse=m,c=name,n_ok=False)); continue
-            r=np.sort(g.value.values)/np.sort(v)
-            r2=g.value.values/v  # time order
-            rows.append(dict(key=key,mouse=m,c=name,n_ok=True,med=np.median(r2),cv=np.std(r2)/abs(np.mean(r2)),cvs=np.std(r)/abs(np.mean(r))))
-d=pd.DataFrame(rows)
-print(d[d.key=='6F'].pivot(index='mouse',columns='c',values='cv').to_string(float_format=lambda v:f'{v:.2e}'))
-print(d[d.key=='6F'].pivot(index='mouse',columns='c',values='med').to_string(float_format=lambda v:f'{v:.6g}'))
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p2.py
-```
-
-```
-c         mean  mean_ext      sum  sum/(n+1)    trapz  trapz/(n-1)  trapz/n
-mouse                                                                      
-3742  1.13e-03  6.31e-03 7.32e-01   3.45e-03 7.33e-01     4.50e-03 2.25e-15
-3743  7.11e-04  3.64e-03 8.87e-01   2.00e-03 8.88e-01     2.51e-03 1.27e-15
-3947  7.37e-04  1.47e-03 7.13e-01   8.09e-04 7.14e-01     1.10e-03 1.03e-15
-3948  8.20e-04  3.86e-03 8.86e-01   2.08e-03 8.88e-01     2.77e-03 1.11e-15
-4004  2.89e-03  5.07e-03 1.03e+00   2.63e-03 1.04e+00     4.62e-03 6.43e-16
-4005  2.07e-03  3.96e-03 9.02e-01   1.91e-03 9.10e-01     3.15e-03 8.21e-16
-4007  1.91e-03  6.17e-03 9.95e-01   3.39e-03 9.99e-01     4.85e-03 6.11e-16
-4253  1.58e-03  3.21e-03 9.74e-01   1.69e-03 9.78e-01     2.69e-03 1.12e-15
-4398  1.00e-03  3.86e-03 7.53e-01   2.17e-03 7.55e-01     2.75e-03 1.49e-15
-4401  2.88e-04  1.55e-03 6.49e-01   8.88e-04 6.49e-01     1.05e-03 8.84e-16
-4558  8.24e-04  3.42e-03 9.78e-01   1.99e-03 9.79e-01     2.63e-03 1.33e-15
-4561  6.88e-04  3.21e-03 7.18e-01   1.92e-03 7.19e-01     2.42e-03 2.17e-15
-4651  1.15e-04  4.02e-04 2.10e-01   2.30e-04 2.10e-01     2.27e-04 1.52e-15
-4652  1.03e-03  2.43e-03 8.15e-01   1.32e-03 8.16e-01     1.55e-03 1.76e-15
-4885  7.05e-04  3.36e-03 1.07e+00   1.90e-03 1.07e+00     2.26e-03 1.58e-15
-c           mean   mean_ext         sum  sum/(n+1)       trapz  trapz/(n-1)  trapz/n
-mouse                                                                               
-3742  0.00499417  0.0050338 2.38941e-05 0.00501838 2.39234e-05   0.00497608    0.005
-[... 14 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/p3.py <<'E'
-import pickle, os, numpy as np, pandas as pd, lrrk2
-from scipy import stats
-sessions,src=pickle.load(open(os.environ['TMPDIR']+'/sess.pkl','rb'))
-bm={s['mouse']:s for s in sessions}
-def tr(s, pre=100, post=150):
-    x=s['dff']; drop=np.zeros(len(x),bool)
-    for on in s['onset']: drop[max(on-pre,0):min(on+post,len(x))]=True
-    k=x[~drop]; k=k[~np.isnan(k)]
-    z=(k-k.mean())/k.std(ddof=1); runs=lrrk2.double_threshold(z)
-    auc=np.array([np.trapezoid(k[a:b+1])/100 for a,b in runs]); dn=np.array([np.trapezoid(k[a:b+1])/(b-a+1) for a,b in runs])
-    return auc,dn
-for key in ('6F','S8C'):
-    pub=pd.DataFrame(src[key]); ok=0; okc=0
-    for m,g in pub.groupby('mouse'):
-        auc,dn=tr(bm[m]); 
-        if len(dn)==len(g):
-            okc+=1; ok+=np.allclose(g.value.values,0.005*dn,rtol=1e-4,atol=0)
-    print(key,'count match',okc,'value match 1e-4',ok,'of',pub.mouse.nunique())
-# group tests
-rows=[]
-for s in sessions:
-    auc,dn=tr(s); rows+= [dict(mouse=s['mouse'],line=s['line'],group=s['group'],auc=a,dn=0.005*d) for a,d in zip(auc,dn)]
-df=pd.DataFrame(rows)
-for line in ('Anxa1','Calb1'):
-    d=df[df.line==line]
-    print(line, stats.ttest_ind(d[d.group=='GS'].dn,d[d.group=='WT'].dn,alternative='less').pvalue)
-d=df[df.line=='Anxa1']; wt=d[d.group=='WT'].dn
-for m,g in d[d.group=='GS'].groupby('mouse'):
-    print(m, stats.ttest_ind(g.dn,wt,alternative='less').pvalue, stats.ttest_ind(g.dn,wt,equal_var=False,alternative='less').pvalue)
-# window sensitivity Calb1
-cal=[s for s in sessions if s['line']=='Calb1']
-res=[]
-for pre in range(90,111,2):
-    for post in range(140,161,2):
-        gs=[];wt=[]
-        for s in cal:
-            a,_=tr(s,pre,post); (gs if s['group']=='GS' else wt).append(a)
-        gs=np.concatenate(gs); wt=np.concatenate(wt)
-        res.append(dict(pre=pre,post=post,n_gs=len(gs),n_wt=len(wt),p=stats.ttest_ind(gs,wt,alternative='less').pvalue))
-r=pd.DataFrame(res); print(r.pivot(index='pre',columns='post',values='p').round(3).to_string()); print((r.p<0.05).mean(), r.p.min(), r.p.max())
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p3.py
-```
-
-```
-6F count match 15 value match 1e-4 15 of 15
-S8C count match 1 value match 1e-4 0 of 12
-Anxa1 2.746559491796012e-177
-Calb1 2.450141476338295e-09
-3742 5.28417309136499e-88 5.157110100821395e-165
-3743 0.9650744420968236 0.9886059958584865
-4004 1.2388783209909972e-95 1.0179076620506186e-278
-4005 4.134293339921417e-109 0.0
-4007 5.0008208756974e-107 2.1633431463817917e-290
-4651 0.008436744720412115 1.61231009090222e-05
-4652 6.212236199972782e-13 6.206824171791177e-16
-4885 1.4401546554049788e-49 2.38438843980049e-128
-post    140    142    144    146    148    150    152    154    156    158    160
-pre                                                                              
-90    0.074  0.065  0.051  0.052  0.054  0.063  0.060  0.060  0.062  0.058  0.049
-92    0.059  0.055  0.040  0.041  0.042  0.049  0.047  0.051  0.053  0.049  0.041
-94    0.057  0.053  0.041  0.041  0.043  0.049  0.047  0.048  0.053  0.049  0.043
-96    0.057  0.054  0.041  0.042  0.044  0.049  0.047  0.048  0.052  0.049  0.044
-98    0.061  0.053  0.041  0.040  0.044  0.049  0.047  0.049  0.050  0.051  0.044
-100   0.060  0.055  0.041  0.042  0.046  0.051  0.047  0.049  0.052  0.051  0.048
-[... 6 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1,40p claims/001933/*.yaml; grep -n "id: source-data-link" -A40 claims/001933/*.yaml; grep -n "id: fig6f-anxa1-spontaneous-per-mouse" -A20 claims/001933/*.yaml; grep -n "id: supp8c" -A20 claims/001933/*.yaml
-```
-
-```
+624   5517  36407 claims/chen-2026.yaml
+   329   3004  21086 attempts/chen-2026-03.yaml
+    55    622   3817 entries/chen-2026/README.md
+    22    111    790 entries/chen-2026/entry.yaml
+   204   1324   9612 entries/chen-2026/fiji.py
+   364   2043  17838 entries/chen-2026/lrrk2.py
+  1415  10040  79117 entries/chen-2026/reproduce_chen_2026.ipynb
+    11     11     95 entries/chen-2026/requirements.in
+  1199   2418  95726 entries/chen-2026/requirements.lock.txt
+  4223  25090 264488 total
 # Claims for Chen, He et al. (2026), "Leucine-rich repeat kinase 2 impairs the release sites of
 # Parkinson's disease vulnerable dopamine axons", Nature Communications, on dandiset 001933.
 # Source: the open access full text (CC BY) and its Supplementary Information, read from the
 # Results, figure legends and Methods.
 #
-# Changed for attempt 001933-chen-2026-02 (protocol pilot-7). The ten photometry claims are
+# Changed for attempt chen-2026-02 (protocol pilot-7). The ten photometry claims are
 # unchanged. The eight claims of Figures 1 to 5 were written under pilot-6 without criteria, as
 # they were blocked with data_missing. Under pilot-7 a claim whose data the paper deposited in
 # another public archive is `data: elsewhere`, names the archive under `where`, and is tested;
 # data_missing now means public nowhere. These eight claims now carry `data`, `where` and a
-# criterion. Their data are the paper's tabular deposit on Zenodo (per-section, per-area and
-# per-blot values; uncropped blots), the search outputs in PRIDE, and the images in the BioImage
-# Archive. When these criteria were written, the author had seen: the article text; the file
-# lists of the Zenodo record, of PRIDE PXD065003, PXD065006 and PXD065125 and of BioImage Archive
-# S-BIAD2070, 2071, 2072 and 2074, with their sizes; the column headers of the PRIDE tables and
-# of Supplementary data 1 to 5; the OME metadata of one synaptosome image; and the printed values
-# of the source data sheets of Figures 1D, 2E and 2G, 4D to 4L, 5D, 5E, 5G, 5H and 5J. No
-# statistic had been computed on any of them. In those values the author had noticed that two WT
-# sections of Figure 5D and 5E carry identical values, and that one G2019S value of Figure 4D
-# (0.0766) is of the size of the Figure 4E areas. From the legend's numbers alone (F and p), the
-[... 103 more lines not kept]
+[... 484 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001933-chen-2026; sed -n 270,335p archives.py; python - <<'E'
+tail -c 8500 claims/chen-2026.yaml; cat attempts/chen-2026-03.yaml
+```
+
+```
+in intensities of the six RAB3A and six p-RAB3A pulldowns
+    deposited in PXD065125 (FilteredDataset.pg_matrix.Brain_Rab3A.csv), log2, compared per
+    protein by the paired two-sided Student t-test of Figure 3E and 3F, replicates paired in
+    the order of the runs, over the pairs with both values. For each gene the protein group
+    whose genes field is that gene alone is used; where there are several, the one with the
+    most values, the others reported. Four comparisons decide the outcome, RIM1 and RIM2 higher
+    with RAB3A, RILPL1 and RILPL2 higher with p-RAB3A, each at p < 0.05. Reproduced when all
+    four hold; partially reproduced when two or three hold; not reproduced otherwise. The p
+    values are reported next to the paper's (RIM2 0.011, RILPL1 0.002). The Methods'
+    imputation with an unpaired test, and the deposited limma table, are variants.
+- id: fig4d-fewer-active-zones
+  statement: Fewer TH+/VAMP2+ striatal synaptosomes from G2019S mice contain bassoon, and the
+    remaining bassoon clusters are larger.
+  source: Figure 4D and 4E; Results, LRRK2 alters the composition and organization of active zone
+    release sites in dopaminergic striatal synaptosomes, paragraph 2
+  quote: we found a significant decrease in the percentage of TH + /VAMP2+ synaptosomes that
+    contained the active zone marker bassoon (Fig. 4D). In addition, the remaining active zone
+    clusters in LRRK2G2019S TH + /VAMP2+ synaptosomes had an increased average area of bassoon
+    staining when compared to wildtype (Fig. 4E)
+  statistics:
+[... 441 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/chen-2026/lrrk2.py; ls -R executed | head -30; python -V; python -c "
 import json
-nb=json.load(open('reproduce_chen_2026.ipynb'))
-for i in [15,17,19]:
-    print(f"=== {i}"); print(''.join(nb['cells'][i]['source']))
-E
+nb=json.load(open('entries/chen-2026/reproduce_chen_2026.ipynb'))
+for i,c in enumerate(nb['cells'][:32]):print(f'##### {i} {c[\"cell_type\"]} {c[\"id\"]} {c[\"metadata\"].get(\"tags\")}');print(''.join(c['source']))"
 ```
 
 ```
-f"mean_{second}": y.mean(), "t": t, "p": p, "p_sidak": sidak(p, len(levels))})
-    return pd.DataFrame(out)
+<persisted-output>
+Output too large (44.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/byaipnfl1.txt
 
+Preview (first 2KB):
+"""Data access and measures for Chen, He et al. (2026) on DANDI:001933.
 
-# Proteomics -------------------------------------------------------------------------------
+The fiber photometry (Figure 6, Supplementary Figures 7 and 8) is streamed from the dandiset. The data of
+Figures 1 to 5 are streamed from the other archives the paper deposited them in (Zenodo, PRIDE, BioImage Archive).
 
-def phosphopeptides():
-    """The peptide groups table of PXD065006 and its md5."""
-    content, md5 = fetch(PHOSPHOPEPTIDES_URL)
-    return pd.read_excel(io.BytesIO(content)), md5
+Where each parameter comes from is said at its definition:
+  claims      the opening comment or a criterion of claims/chen-2026.yaml, which cites the paper or its code
+  code        the paper's code, github.com/DombeckLab/lrrk2_photometry_analysis at 1b551d1 (Zenodo 10.5281/zenodo.20244434)
+  Methods     a passage of the paper's Methods, quoted
+  standard    a standard choice that cannot change a result
+  assumption  a choice the paper does not make, with the reason
+"""
 
+from __future__ import annotations
 
-def volcano_test(pp, min_values):
-    """Per phosphopeptide: log2 abundances, two-tailed Student t-test vehicle against MLi-2.
-
-    Peptides with fewer than ``min_values`` values in either group are left out."""
-    veh = [c for c in pp.columns if c.startswith("Abundance") and "Vehicle" in c]
-    mli = [c for c in pp.columns if c.startswith("Abundance") and "MLi2" in c]
-    a, b = np.log2(pp[veh].to_numpy(float)), np.log2(pp[mli].to_numpy(float))
-    keep = (np.isfinite(a).sum(1) >= min_values) & (np.isfinite(b).sum(1) >= min_values)
-[... 172 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/p4.py <<'E'
-import io, numpy as np, pandas as pd, archives, pickle, os
-from scipy import stats
-pp,_=archives.phosphopeptides(); supp,_=archives.supplementary_data()
-s1=pd.read_excel(io.BytesIO(supp["Supplementary file 1.xlsx"]), sheet_name=None)
-pickle.dump((pp,s1),open(os.environ['TMPDIR']+'/prot.pkl','wb'))
-vol=s1["Volcano plot-phospho peptides"]; print(vol.columns.tolist()); print(vol.head(3).T)
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p4.py
-```
-
-```
-['Gene_name', 'Annotated Sequence', 'Master Protein Accessions', 'Positions in Master Proteins', 'Modifications in Master Proteins (all Sites)', 'Modifications in Master Proteins', 'Modifications', 'Unnamed: 7', 'Unnamed: 8', 'Difference', '-log10(P\xa0value)']
-                                                                                              0  ...                                                  2
-Gene_name                                                                                  Aqp4  ...                                            Caskin1
-Annotated Sequence                                 [K].GSYMEVEDNRSQVETEDLILKPGVVHVIDIDRGEEK.[K]  ...            [K].PASSPPSQSASPVKPPSPGTPALHVPAKPPR.[A]
-Master Protein Accessions                                                 A0A5F8MQ17;A0A0R4J0Z3  ...                                             Q6P9K8
-Positions in Master Proteins                          A0A5F8MQ17 [253-288];A0A0R4J0Z3 [275-310]  ...                                 Q6P9K8 [1316-1346]
-Modifications in Master Proteins (all Sites)  A0A5F8MQ17 1xPhospho [S254(0);Y255(0);S263(100...  ...  Q6P9K8 1xPhospho [S1318(0);S1319(0);S1322(0);S...
-Modifications in Master Proteins              A0A5F8MQ17 1xPhospho [S263(100)];A0A0R4J0Z3 1x...  ...                      Q6P9K8 1xPhospho [S1332(100)]
-Modifications                                             1xOxidation [M4];1xPhospho [S11(100)]  ...                               1xPhospho [S17(100)]
-Unnamed: 7                                                                                  NaN  ...                                                NaN
-Unnamed: 8                                                                                  NaN  ...                                                NaN
-Difference                                                                             0.352119  ...                                          -0.001757
--log10(P value)                                                   
-[... 2 more lines not kept]
+import functools
+[... 35 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/p5.py <<'E'
-import io, numpy as np, pandas as pd, archives, pickle, os
-from scipy import stats
-pp,s1=pickle.load(open(os.environ['TMPDIR']+'/prot.pkl','rb'))
-vol=s1["Volcano plot-phospho peptides"]; vol=vol.rename(columns={vol.columns[-2]:"Difference",vol.columns[-1]:"mlog10p"})
-ab=[c for c in pp.columns if c.startswith("Abundance")]
-veh=[c for c in ab if "Vehicle" in c]; mli=[c for c in ab if "MLi2" in c]
-print(ab)
-L=np.log2(pp[ab].to_numpy(float))
-norms={"none":L,"median":L-np.nanmedian(L,0),"sum":np.log2(pp[ab].to_numpy(float)/np.nansum(pp[ab].to_numpy(float),0)),
-       "mean_log":L-np.nanmean(L,0)}
-for nn,M in norms.items():
-    df=pd.DataFrame(M,columns=ab)
-    a=df[veh].to_numpy(); b=df[mli].to_numpy()
-    for k in (2,3):
-      for ev in (True,False):
-        keep=(np.isfinite(a).sum(1)>=k)&(np.isfinite(b).sum(1)>=k)
-        r=pp.loc[keep,["Annotated Sequence","Modifications"]].copy()
-        r["vm"]=np.nanmean(a[keep],1)-np.nanmean(b[keep],1)
-        r["p"]=np.asarray(stats.ttest_ind(a[keep],b[keep],axis=1,nan_policy="omit",equal_var=ev).pvalue,float)
-        mg=vol.merge(r,on=["Annotated Sequence","Modifications"])
-        for lab,sgn in (("as labelled (vehicle-MLi2)",1),("swapped (MLi2-vehicle)",-1)):
-            g=np.abs(mg.Difference-sgn*mg.vm); gp=np.abs(mg.mlog10p+np.log10(mg.p))
-            print(f"{nn:8s} k={k} {'Student' if ev else 'Welch'} {lab:28s} n={len(mg)} maxgapD={g.max():.3g} within1e-3={np.mean(g<1e-3):.3f} p maxgap={gp.max():.3g} within1e-3={np.mean(gp<1e-3):.3f}")
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p5.py
-```
-
-```
-['Abundance: F1: Sample, Vehicle, 1', 'Abundance: F2: Sample, Vehicle, 2', 'Abundance: F3: Sample, Vehicle, 3', 'Abundance: F4: Sample, MLi2, 1', 'Abundance: F5: Sample, MLi2, 2', 'Abundance: F6: Sample, MLi2, 3']
-none     k=2 Student as labelled (vehicle-MLi2)   n=4770 maxgapD=13.9 within1e-3=0.002 p maxgap=4.66 within1e-3=0.000
-none     k=2 Student swapped (MLi2-vehicle)       n=4770 maxgapD=2.55 within1e-3=0.000 p maxgap=4.66 within1e-3=0.000
-none     k=2 Welch as labelled (vehicle-MLi2)   n=4770 maxgapD=13.9 within1e-3=0.002 p maxgap=4.62 within1e-3=0.000
-none     k=2 Welch swapped (MLi2-vehicle)       n=4770 maxgapD=2.55 within1e-3=0.000 p maxgap=4.62 within1e-3=0.000
-none     k=3 Student as labelled (vehicle-MLi2)   n=4340 maxgapD=13.9 within1e-3=0.002 p maxgap=4.66 within1e-3=0.000
-none     k=3 Student swapped (MLi2-vehicle)       n=4340 maxgapD=0.624 within1e-3=0.000 p maxgap=4.66 within1e-3=0.000
-none     k=3 Welch as labelled (vehicle-MLi2)   n=4340 maxgapD=13.9 within1e-3=0.002 p maxgap=4.62 within1e-3=0.000
-none     k=3 Welch swapped (MLi2-vehicle)       n=4340 maxgapD=0.624 within1e-3=0.000 p maxgap=4.62 within1e-3=0.000
-median   k=2 Student as labelled (vehicle-MLi2)   n=4770 maxgapD=13.3 within1e-3=0.001 p maxgap=2.35 within1e-3=0.032
-median   k=2 Student swapped (MLi2-vehicle)       n=4770 maxgapD=2.14 within1e-3=0.000 p maxgap=2.35 within1e-3=0.032
-median   k=2 Welch as labelled (vehicle-MLi2)   n=4770 maxgapD=13.3 within1e-3=0.001 p maxgap=2.17 within1e-3=0.041
-median   k=2 Welch swapped (MLi2-vehicle)       n=4770 maxgapD=2.14 within1e-3=0.000 p maxgap=2.17 within1e-3=0.041
-median   k=3 Student as labelled (vehicle-MLi2)   n=4340 maxgapD=13.3 within1e-3=0.002 p maxgap=1.73 within1e-3=0.035
-median   k=3 Student swapped (MLi2-vehicle)       n=4340 maxgapD=0.00426 within1e-3=0.000 p maxgap=1.73 within1e-3=0.035
-median   k=3 Welch as labelled (vehicle-MLi2)   n=4340 maxgapD=13.3 within1e-3=0.002 p maxgap=1.33 within1e-3=0.044
-median   k=3 Welch swappe
-[... 16 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/p6.py <<'E'
-import numpy as np, pandas as pd, pickle, os
-from scipy import stats
-pp,s1=pickle.load(open(os.environ['TMPDIR']+'/prot.pkl','rb'))
-vol=s1["Volcano plot-phospho peptides"]; vol=vol.rename(columns={vol.columns[-2]:"Difference",vol.columns[-1]:"mlog10p"})
-ab=[c for c in pp.columns if c.startswith("Abundance")]; veh,mli=ab[:3],ab[3:]
-L=np.log2(pp[ab].to_numpy(float))
-phos=pp.Modifications.str.contains("Phospho",na=False).to_numpy()
-for nn,M in {"median":L-np.nanmedian(L,0),"mean":L-np.nanmean(L,0),"median_phos":L-np.nanmedian(L[phos],0),"mean_phos":L-np.nanmean(L[phos],0)}.items():
-    a,b=M[:,:3],M[:,3:]
-    r=pp[["Annotated Sequence","Modifications"]].copy(); r["mv"]=np.nanmean(b,1)-np.nanmean(a,1); r["na"]=np.isfinite(a).sum(1); r["nb"]=np.isfinite(b).sum(1)
-    r["p"]=np.asarray(stats.ttest_ind(b,a,axis=1,nan_policy="omit").pvalue,float)
-    mg=vol.merge(r,on=["Annotated Sequence","Modifications"])
-    full=(mg.na==3)&(mg.nb==3)
-    g=mg.Difference-mg.mv
-    print(nn, "full",full.sum(),"offset median",g[full].median(),"spread",(g[full]-g[full].median()).abs().max(), "p gap full", (mg.mlog10p+np.log10(mg.p))[full].abs().describe()[['50%','max']].values, "missing count dist", mg[~full][['na','nb']].value_counts().head().to_dict())
-print(len(vol), vol.Difference.isna().sum())
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p6.py
-```
-
-```
-/tmp/claude-1001/p6.py:10: RuntimeWarning: Mean of empty slice
-  r=pp[["Annotated Sequence","Modifications"]].copy(); r["mv"]=np.nanmean(b,1)-np.nanmean(a,1); r["na"]=np.isfinite(a).sum(1); r["nb"]=np.isfinite(b).sum(1)
-/tmp/claude-1001/p6.py:11: SmallSampleWarning: After omitting NaNs, one or more axis-slices of one or more sample arguments is too small; corresponding elements of returned arrays will be NaN. See documentation for sample size requirements.
-  r["p"]=np.asarray(stats.ttest_ind(b,a,axis=1,nan_policy="omit").pvalue,float)
-/tmp/claude-1001/v/lib/python3.13/site-packages/scipy/stats/_stats_py.py:6395: RuntimeWarning: invalid value encountered in scalar divide
-  svar = ((n1 - 1) * v1 + (n2 - 1) * v2) / df
-/tmp/claude-1001/p6.py:10: RuntimeWarning: Mean of empty slice
-  r=pp[["Annotated Sequence","Modifications"]].copy(); r["mv"]=np.nanmean(b,1)-np.nanmean(a,1); r["na"]=np.isfinite(a).sum(1); r["nb"]=np.isfinite(b).sum(1)
-/tmp/claude-1001/p6.py:11: SmallSampleWarning: After omitting NaNs, one or more axis-slices of one or more sample arguments is too small; corresponding elements of returned arrays will be NaN. See documentation for sample size requirements.
-  r["p"]=np.asarray(stats.ttest_ind(b,a,axis=1,nan_policy="omit").pvalue,float)
-/tmp/claude-1001/v/lib/python3.13/site-packages/scipy/stats/_stats_py.py:6395: RuntimeWarning: invalid value encountered in scalar divide
-  svar = ((n1 - 1) * v1 + (n2 - 1) * v2) / df
-/tmp/claude-1001/p6.py:10: RuntimeWarning: Mean of empty slice
-  r=pp[["Annotated Sequence","Modifications"]].copy(); r["mv"]=np.nanmean(b,1)-np.nanmean(a,1); r["na"]=np.isfinite(a).sum(1); r["nb"]=np.isfinite(b).sum(1)
-/tmp/claude-1001/p6.py:11: SmallSampleWarning: After omitting NaNs, one or more axis-slices of one or more sample arguments is too small; corresponding elements of returned arrays will be NaN. See documentation for sample size requirements.
-  r["p"]=np.asarray(stats.ttest_ind(b,a,axis=1,nan_policy="omit").pvalue,float)
-/tmp/clau
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/p7.py <<'E'
-import numpy as np, pandas as pd, pickle, os, warnings
-warnings.filterwarnings("ignore")
-from scipy import stats
-pp,s1=pickle.load(open(os.environ['TMPDIR']+'/prot.pkl','rb'))
-vol=s1["Volcano plot-phospho peptides"]; vol=vol.rename(columns={vol.columns[-2]:"Difference",vol.columns[-1]:"mlog10p"})
-ab=[c for c in pp.columns if c.startswith("Abundance")]
-L=np.log2(pp[ab].to_numpy(float)); M=L-np.nanmedian(L,0); a,b=M[:,:3],M[:,3:]
-full=np.isfinite(M).all(1)
-r=pp[["Annotated Sequence","Modifications"]].copy()
-for nm,ev in (("student",True),("welch",False)):
-    r[nm]=-np.log10(np.asarray(stats.ttest_ind(b,a,axis=1,equal_var=ev).pvalue,float))
-r["full"]=full
-# raw (unnormalised) Student
-r["raw"]=-np.log10(np.asarray(stats.ttest_ind(L[:,3:],L[:,:3],axis=1).pvalue,float))
-mg=vol.merge(r,on=["Annotated Sequence","Modifications"]); f=mg[mg.full]
-for nm in ("student","welch","raw"):
-    g=(f.mlog10p-f[nm]).abs(); print(nm, g.median(), g.max(), np.corrcoef(f.mlog10p,f[nm])[0,1])
-print(f[["mlog10p","student","welch"]].head(10))
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p7.py
-```
-
-```
-student 0.01605301577638517 1.734551692398322 0.9866166749396138
-welch 0.008803678972572178 1.3262050003046184 0.9944177578961938
-raw 0.7741750646396226 4.655862376245849 0.2931533974543614
-    mlog10p   student     welch
-0  0.001609  0.002390  0.002373
-1  0.162880  0.171017  0.170035
-2  0.661645  0.796573  0.671729
-3  0.169020  0.162562  0.162427
-4  0.137181  0.140945  0.139346
-5  0.003366  0.007197  0.007170
-6  0.944765  1.055577  0.953835
-7  0.512387  0.561623  0.521369
-8  0.085211  0.086427  0.084618
-9  0.088622  0.113472  0.113137
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/p8.py <<'E'
-import re, io, numpy as np, pandas as pd, archives, tifffile, requests, pickle, os
-from scipy import ndimage
-from skimage.measure import label
-files=archives.bia_files("S-BIAD2074")
-pickle.dump(files,open(os.environ['TMPDIR']+'/bia.pkl','wb'))
-f=files[files.path.str.contains("/BSN/")].iloc[[0,40]]
-for p,s in zip(f.path,f["size"]):
-    content,md5=archives.fetch(archives.BIA.format(n="074")+requests.utils.quote(p),s)
-    with tifffile.TiffFile(io.BytesIO(content)) as tf:
-        ome=tf.ome_metadata; img=tf.asarray().astype(float)
-    print(p, img.shape)
-    print(re.findall(r'<Channel [^>]*>',ome))
-    px=float(re.search(r'PhysicalSizeX="([0-9.]+)"',ome).group(1))
-    for c in range(3):
-        ch=archives.rolling_ball(img[c]); thr=archives.ij_default_threshold(ch)
-        lab=label(ch>=thr,connectivity=2); allp=lab.max()
-        kept=len(np.unique(archives.particles(ch,px,(0.04,0.40))))-1
-        print(c, 'all objects',allp,'kept',kept,'frac above thr',(ch>=thr).mean())
-    print(archives.synaptosome_fraction(img,px))
-E
-PYTHONPATH=. $TMPDIR/v/bin/python $TMPDIR/p8.py
-```
-
-```
-synaptosome/BSN/Export_ki1_BSN1.ome.tif (3, 1024, 1024)
-['<Channel AcquisitionMode="WideField" Color="65280" EmissionWavelength="525" ExcitationWavelength="488" ID="Channel:0" Name="Alexa 488 " PinholeSize="53.639847">', '<Channel AcquisitionMode="WideField" Color="16711680" EmissionWavelength="595" ExcitationWavelength="561" ID="Channel:1" Name="Alexa 568" PinholeSize="53.639847">', '<Channel AcquisitionMode="WideField" Color="16777215" EmissionWavelength="700" ExcitationWavelength="640" ID="Channel:2" Name="Alexa 647" PinholeSize="53.639847">']
-0 all objects 1192 kept 178 frac above thr 0.021422386169433594
-1 all objects 281 kept 68 frac above thr 0.010930061340332031
-2 all objects 17 kept 6 frac above thr 0.0012121200561523438
-{'vamp2_particles': 6, 'vamp2_pos': 6, 'th_vamp2': 1, 'bassoon_th_vamp2': 1, 'percent': np.float64(100.0)}
-synaptosome/BSN/Export_wt1_BSN13.ome.tif (3, 1024, 1024)
-['<Channel AcquisitionMode="WideField" Color="65280" EmissionWavelength="525" ExcitationWavelength="488" ID="Channel:0" Name="Alexa 488 " PinholeSize="53.639847">', '<Channel AcquisitionMode="WideField" Color="16711680" EmissionWavelength="595" ExcitationWavelength="561" ID="Channel:1" Name="Alexa 568" PinholeSize="53.639847">', '<Channel AcquisitionMode="WideField" Color="16777215" EmissionWavelength="700" ExcitationWavelength="640" ID="Channel:2" Name="Alexa 647" PinholeSize="53.639847">']
-0 all objects 1629 kept 263 frac above thr 0.030495643615722656
-1 all objects 1220 kept 222 frac above thr 0.038455963134765625
-2 all objects 235 kept 55 frac above thr 0.0070743560791015625
-{'vamp2_particles': 55, 'vamp2_pos': 55, 'th_vamp2': 18, 'bassoon_th_vamp2': 12, 'percent': np.float64(66.66666666666667)}
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; grep -n "read_synaptosome_image\|spontaneous_transients\|spontaneous_trace" *.py; python - <<'E'
+python -c "
 import json
-nb=json.load(open('reproduce_chen_2026.ipynb'))
-for i in [0,28,44,45,47,48,51,67,76,86]:
-    print(f"=== {i}"); print(''.join(nb['cells'][i]['source']))
+nb=json.load(open('entries/chen-2026/reproduce_chen_2026.ipynb'))
+for i,c in enumerate(nb['cells'][32:],32):print(f'##### {i} {c[\"cell_type\"]} {c[\"id\"]} {c[\"metadata\"].get(\"tags\")}');print(''.join(c['source']))"
+```
+
+```
+<persisted-output>
+Output too large (35.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/b9w1j0pus.txt
+
+Preview (first 2KB):
+##### 32 markdown c32 None
+**Result: reproduced.** 1064 GS and 798 WT transients, the paper's counts, with 57 to 285 per mouse, also the paper's. The mean integral is 131.9 against 302.9 % dF/F s, one-tailed p = 4.8e-72, d = 0.88. With the integral divided by duration, the measure behind the published values, p = 2.75e-177, the paper's number, and d = 1.49. The code's window as written gives fewer transients (648 and 363) and the same direction. Over mouse means p = 0.029.
+##### 33 markdown c33 None
+## `fig6f-anxa1-spontaneous-per-mouse`
+
+Claim: Six of eight individual G2019S mice show significantly smaller spontaneous dopamine transients than the WT group; mice 4651 and 3743 do not.
+
+> Specifically, six out of eight individual LRRK2G2019S mice showed a statistically significant reduction in spontaneous dopamine release compared to the control group (Fig. 6F).
+
+Source: Figure 6F (right) and legend; Results, In vivo dopamine release is reduced in the Anxa1+ subtype projection region of striatum in LRRK2G2019S compared to control mice, paragraph 1.
+##### 34 code c34 ['claim:fig6f-anxa1-spontaneous-per-mouse']
+for c in ("integral", "per_duration"):
+    t, n = L.per_mouse(sp["anxa"], c)
+    print(c, "- significant at p < 0.05/8:", n.to_dict())
+    print(t.to_string())
+    for k in L.READINGS:
+[... 5 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python -c "
+import json,glob
+nb=json.load(open(glob.glob('executed/chen-2026/*.ipynb')[0]))
+for i,c in enumerate(nb['cells']):
+  if c['cell_type']=='code':
+    print(f'##### {i} {c[\"metadata\"].get(\"tags\")}')
+    for o in c['outputs']:
+      if 'text' in o: print(''.join(o['text']))
+      elif 'data' in o: print('[png]' if 'image/png' in o['data'] else ''.join(o['data'].get('text/plain','')))"; ls -la executed/chen-2026
+```
+
+```
+<persisted-output>
+Output too large (51.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/bvl3pyhai.txt
+
+Preview (first 2KB):
+##### 1 None
+27 files
+
+##### 3 ['sanity']
+ mouse line group sex  age d  minutes  dF/F min  dF/F max  NaN  max dt  camera ms  trains  raw  powers per power  on ms  off ms  V rises with mW
+  3742 anxa    GS   M    216  24.8490  -31.6859  149.1260    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  3743 anxa    GS   F    216  24.7507  -57.8594  553.4860    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4004 anxa    GS   F    212  22.3795   -9.9911  116.1777    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4005 anxa    GS   F    212  23.0450   -5.8249   76.0384    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4007 anxa    GS   M    212  21.8971   -6.8482  117.2135    0    0.01        1.0      64   64       8       [8]   16.0     9.5             True
+  4651 anxa    GS   F    195  21.0563  -28.2593  313.3605    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4652 anxa    GS   M    202  22.1433  -38.3815  356.6055    0    0.01        1.0      64   65       8       [8]    9.5     9.5             True
+  4885 anxa    GS   F    202  23.4984  -14.0345  248.6798    0    0.01        1.0      64   64       8       [8]    9.5     9.0             True
+  3947 anxa    WT   M    205  24.2982  -46.2139  567.8917    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  3948 anxa    WT   M    205  25.4796  -56.6020  693.0701    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4253 anxa    WT   F    213  21.5649  -37.4046  485.1931    0    0.01        1.0      64   64       8       [8]   11.5     9.5  
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; head -c 24000 $D/byaipnfl1.txt
+```
+
+```
+"""Data access and measures for Chen, He et al. (2026) on DANDI:001933.
+
+The fiber photometry (Figure 6, Supplementary Figures 7 and 8) is streamed from the dandiset. The data of
+Figures 1 to 5 are streamed from the other archives the paper deposited them in (Zenodo, PRIDE, BioImage Archive).
+
+Where each parameter comes from is said at its definition:
+  claims      the opening comment or a criterion of claims/chen-2026.yaml, which cites the paper or its code
+  code        the paper's code, github.com/DombeckLab/lrrk2_photometry_analysis at 1b551d1 (Zenodo 10.5281/zenodo.20244434)
+  Methods     a passage of the paper's Methods, quoted
+  standard    a standard choice that cannot change a result
+  assumption  a choice the paper does not make, with the reason
+"""
+
+from __future__ import annotations
+
+import functools
+import io
+import re
+import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+[... 449 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; tail -c +24000 $D/byaipnfl1.txt
+```
+
+```
+e checks show, for all 27 files unless a mouse is named:
+
+- 15 Anxa1 mice (7 WT, 8 GS) and 12 Calb1 mice (5 WT, 7 GS), one recording each. The group in the subject ID agrees with the genotype field, and the fiber location with the paper's (dorsolateral and dorsomedial striatum).
+- The dF/F is in percent, as labelled, has no NaN, and is sampled every 10 ms without gaps. Its times are those of the camera triggers within 1 ms.
+- 64 trains per file, 8 at each of 8 powers. Their starts and stops agree with the raw LED trigger within 16 ms, and the trigger voltage rises with the labelled power in every file. Mice 671, 740 and 4652 have one extra raw event each, an artifact and not a train.
+- The dF/F follows the raw 470 nm signal at lag 0 (correlation 0.98 or higher, near 0 at 1 s). The response to 4 mW trains is larger than the same measure 5 s later in all 27 files, and larger than the response to 0.1 mW in 26 of 27 (4885 responds about equally to both). So the signal, the epochs and the trigger share a clock.
+- No two files hold the same recording (highest correlation 0.37).
+##### 6 markdown c06 None
+### Problems found in the dataset
+
+Each cell below loads what it needs and shows one problem.
+##### 7 code c07 ['finding-calb1-recordings']
+# The Calb1 recordings in the dandiset are not the ones behind Supplementary Figure 8D.
+import numpy as np
+import lrrk2 as L
+
+published = L.published_traces("S8D")
+for mouse in (671, 848):
+    s, p = L.load_mouse(mouse), published[published.mouse == mouse]
+    at = [L.best_match(s["dff"], x)[1] for x in p.trace]                                   # the most similar stretch of the file
+[... 236 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; tail -c +2000 $D/b9w1j0pus.txt | head -c 28000
+```
+
+```
+c36 None
+## `supp8c-calb1-spontaneous-not-reduced`
+
+Claim: In the dorsomedial striatum (Calb1+ projection region), spontaneous dopamine transients are not reduced in G2019S mice (970 against 682 transients, p = 0.98).
+
+> spontaneous dopamine release in this region of the DMS was not significantly reduced in LRRK2G2019S mice compared to LRRK2WT mice (Supplementary Fig. 8C, p = 0.98)
+
+Source: Supplementary Figure 8C; Results, In vivo dopamine release is reduced in the Anxa1+ subtype projection region of striatum in LRRK2G2019S compared to control mice, paragraph 2.
+##### 37 code c37 ['claim:supp8c-calb1-spontaneous-not-reduced']
+print(spontaneous("calb").to_string())
+print("paper: 970 and 682 transients, p = 0.98")
+m = sp["calb"].groupby(["group", "mouse"]).integral.mean()
+print("over mouse means: one-tailed p = %.3g, d = %.2f" % (stats.ttest_ind(m["GS"], m["WT"], alternative="less").pvalue, L.cohens_d(m["WT"], m["GS"])))
+print(L.per_mouse(sp["calb"], "integral")[0].iloc[:, :4].to_string())
+##### 38 markdown c38 None
+**Result: reproduced, narrowly.** 896 GS and 635 WT transients, within tolerance of 970 and 682. The one-tailed test does not find a reduction at 0.05 (p = 0.051), with means of 322.9 against 343.9 % dF/F s and d = 0.08. The absence depends on the measure. The plain integral decides, as a reader confirmed (`questions/chen-2026.yaml`). The integral divided by duration, which the published values use, gives p = 2.5e-9 (d = 0.31) on these recordings, where the published values give p = 0.99. Over mouse means the difference is small (p = 0.41, d = 0.14).
+##### 39 markdown c39 None
+## `supp8e-calb1-evoked-reduced`
+
+Claim: Evoked dopamine release in the dorsomedial striatum from Calb1+ neuron stimulation is reduced in G2019S mice at each of four powers (56 against 40 stimulations per power, p from 6.45e-05 to 0.001).
+[... 294 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; tail -c +30000 $D/b9w1j0pus.txt
+```
+
+```
+r g in ("WT", "GS") for c in "+-"}
+        s2, df = L.pooled(list(cells.values()))
+        for c in "+-":
+            diff, p = L.sidak_contrast(cells["GS", c], cells["WT", c], s2, df, 2)
+            ok = diff * better > 0 and p < 0.05 if c == "+" else p >= 0.05
+            holds.setdefault(name, []).append(bool(ok))
+            print("  %-7s Aldh1a1%s: n WT %d, GS %d, means %.4f, %.4f, difference %.2f SD, Sidak p = %.4f (df %d)  %s" % (measure, c, len(cells["WT", c]), len(cells["GS", c]),
+                  cells["WT", c].mean(), cells["GS", c].mean(), diff / s2 ** 0.5, p, df, ok))
+g = L.source_data()["Fig. 5g-h"]
+for name, (a, b), sign in (("5G, Anxa1 density", (2, 3), -1), ("5H, Anxa1 volume", (7, 8), 1)):
+    w, x = L.column(g, 2, len(g), a), L.column(g, 2, len(g), b)
+    p = ttest(name, w, x)
+    for k in holds:
+        holds[k].append(bool((x.mean() - w.mean()) * sign > 0 and p < 0.05))
+print("parts that hold:", {k: sum(v) for k, v in holds.items()}, "of 6")
+print("5H GS volumes in ascending order:", bool((np.diff(x) >= 0).all()), " (5G GS:", bool((np.diff(L.column(g, 2, len(g), 3)) >= 0).all()), ")")
+print(A[~dup].groupby(["group", "mouse"])[values].mean().round(4).to_string())
+files = pd.DataFrame([x["path"].split("/")[1:3] for x in L.image_list("S-BIAD2071")], columns=["folder", "name"])
+files["mouse"] = files.name.str.extract(r"-(\d{3,4})-")[0]
+files["genotype"] = files.name.str.extract(r"(WT|GS)")[0]
+[... 53 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; head -c 27000 $D/bvl3pyhai.txt
+```
+
+```
+##### 1 None
+27 files
+
+##### 3 ['sanity']
+ mouse line group sex  age d  minutes  dF/F min  dF/F max  NaN  max dt  camera ms  trains  raw  powers per power  on ms  off ms  V rises with mW
+  3742 anxa    GS   M    216  24.8490  -31.6859  149.1260    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  3743 anxa    GS   F    216  24.7507  -57.8594  553.4860    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4004 anxa    GS   F    212  22.3795   -9.9911  116.1777    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4005 anxa    GS   F    212  23.0450   -5.8249   76.0384    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4007 anxa    GS   M    212  21.8971   -6.8482  117.2135    0    0.01        1.0      64   64       8       [8]   16.0     9.5             True
+  4651 anxa    GS   F    195  21.0563  -28.2593  313.3605    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4652 anxa    GS   M    202  22.1433  -38.3815  356.6055    0    0.01        1.0      64   65       8       [8]    9.5     9.5             True
+  4885 anxa    GS   F    202  23.4984  -14.0345  248.6798    0    0.01        1.0      64   64       8       [8]    9.5     9.0             True
+  3947 anxa    WT   M    205  24.2982  -46.2139  567.8917    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  3948 anxa    WT   M    205  25.4796  -56.6020  693.0701    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4253 anxa    WT   F    213  21.5649  -37.4046  485.1931    0    0.01        1.0      64   64       8       [8]   11.5     9.5             True
+  4398 anxa    WT   M    214  20.8508  -44.7688  677.5347    0    0.01        1.0      64   64       8       [8]    9.5     9.5             True
+  4401 anxa    WT   M    191  21.8568  -78.4497  597.0455    0    0.01   
+[... 326 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+D=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results; tail -c +27000 $D/bvl3pyhai.txt; ls -la executed/chen-2026; cat executed/chen-2026/*.json | head -40
+```
+
+```
+dropped  mean GS   mean WT           p       d
+0.10  64.0  56.0      0.0  31.5995   73.6137  1.9298e-13  1.4954
+0.25  64.0  56.0      0.0  28.1788   66.9732  8.8645e-23  2.2194
+0.50  64.0  56.0      0.0  54.3102  127.9660  1.3103e-20  2.0518
+1.00  64.0  56.0      0.0  60.5279  143.2415  7.2140e-20  1.9948
+1.50  64.0  56.0      0.0  35.0300   81.7064  6.3016e-16  1.6907
+2.00  64.0  56.0      0.0  36.0352   83.0042  2.1970e-15  1.6485
+3.00  64.0  56.0      0.0  36.5480   85.3461  3.6931e-16  1.7087
+4.00  64.0  56.0      0.0  73.5797  172.0218  2.7836e-17  1.7956
+code
+      n GS  n WT  dropped   mean GS   mean WT           p       d
+0.10  64.0  56.0      0.0   51.8918  127.0701  2.5278e-14  1.5653
+0.25  64.0  56.0      0.0   54.1199  136.5000  1.6170e-21  2.1218
+0.50  64.0  56.0      0.0   81.2200  199.4165  1.1648e-19  1.9788
+1.00  64.0  56.0      0.0   88.2571  211.1841  4.5339e-17  1.7792
+1.50  64.0  56.0      0.0   60.0655  138.9785  5.1105e-10  1.2145
+2.00  64.0  56.0      0.0   62.1278  139.0978  1.1427e-09  1.1846
+3.00  64.0  56.0      0.0   62.1034  142.9128  4.5690e-11  1.3028
+4.00  64.0  55.0      1.0  107.7786  257.5890  2.2508e-15  1.6577
+the paper's four powers: 0.1, 0.5, 1 and 4 mW, p from 1.29e-15 to 1.10e-20; the others are in the files only
+[... 359 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; date -u; PY=$(ls -d ../../executed/chen-2026/.venv/bin/python); echo $PY; mkdir -p $TMPDIR/w; cat > $TMPDIR/w/load.py <<'E'
+import sys,time,pickle,os
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L
+t=time.time()
+T=os.environ['TMPDIR']+'/w/'
+S=L.load_all(); pickle.dump(S,open(T+'S.pkl','wb')); print(len(S),time.time()-t)
+try:
+    P={k:L.published_traces(k) for k in L.PUBLISHED_TRACES}; 
+    pickle.dump((P,L.source_data()),open(T+'P.pkl','wb')); print('src ok',time.time()-t)
+except Exception as e: print('SRC',repr(e)[:300])
 E
-cat README.md
+$PY $TMPDIR/w/load.py; curl -sS "https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/05/PXD065006/" | sed 's/<[^>]*>/ /g' | grep -v '^ *$'; curl -sS "https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD065006" | head -c 6000
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; curl -sSL -o code.tgz https://codeload.github.com/DombeckLab/lrrk2_photometry_analysis/tar.gz/1b551d1; ls -la code.tgz; mkdir -p code && tar xzf code.tgz -C code; find code -type f | head -50; f=$(find code -name 'chunking_index.m'); cat "$f"; cat "$(find code -name transient_by_threshold.m)"
+```
+
+**Agent calls Bash**
+
+```bash
+cat tools/entry.py | head -80; grep -n "verifications" -r schemas | head; ls attempts | wc -l; grep -ln "round: 1" attempts/*.yaml | tail -3; grep -n -i "normaliz\|MLi-2 treat\|vehicle" paper/*.txt | cut -c1-600 | head -60
+```
+
+Result: the fetched text is not kept.
+
+Result: the fetched text is not kept.
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/calb.py <<'E'
+import sys,os,pickle,numpy as np,pandas as pd
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L
+T=os.environ['TMPDIR']+'/w/'
+S={s['mouse']:s for s in pickle.load(open(T+'S.pkl','rb'))}
+P,src=pickle.load(open(T+'P.pkl','rb')); d=P['S8D']
+ma=lambda x:np.convolve(x,np.ones(20)/20,'same')
+rows=[]
+for r in d.itertuples():
+    s=S[r.mouse]; o=L.onsets(s); idx=np.flatnonzero(np.isclose(s['epochs'].power_in_mW,r.power)); i=o[idx[r.rank]]
+    raw=ma(np.nan_to_num(s['binned470'],nan=np.nanmedian(s['binned470'])))
+    x=s['dff'][i-100:i+150]
+    c=lambda a,b:np.corrcoef(a,b)[0,1]
+    al=[c(s['dff'][k-100:k+150],r.trace) for k in o if k+150<=len(s['dff'])]
+    ar=[c(raw[k-100:k+150],r.trace) for k in o if k+150<=len(raw)]
+    # all calb mice trains
+    best=max(((c(q['dff'][k-100:k+150],r.trace),q['mouse'],j) for q in S.values() for j,k in enumerate(L.onsets(q)) if k+150<=len(q['dff'])))
+    sl,ic=np.polyfit(x,r.trace,1)
+    rows.append(dict(mouse=r.mouse,power=r.power,rank=r.rank,r=c(x,r.trace),rraw=c(raw[i-100:i+150],r.trace),bestown=max(al),at=int(np.argmax(al)),matched=idx[r.rank],bestraw=max(ar),atraw=int(np.argmax(ar)),bestany=best[0],bm=best[1],bj=best[2],slope=sl))
+R=pd.DataFrame(rows);R.to_pickle(T+'R.pkl')
+pd.set_option('display.width',220,'display.max_columns',30)
+print(R.groupby('mouse')[['r','rraw','bestown','bestraw','bestany','slope']].median().round(3))
+print(R.groupby('mouse').apply(lambda x:pd.Series({'at==matched':(x['at']==x.matched).mean(),'raw at==':(x.atraw==x.matched).mean(),'anysame':(x.bm==x.mouse).mean()})))
+print(R[R['rank']<3].head(40).round(3).to_string())
+E
+time timeout 200 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/calb.py
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 2615,2700p paper/10.1038-s41467-026-75194-3.txt; sed -n 2125,2160p paper/10.1038-s41467-026-75194-3.txt; cat $TMPDIR/w/code/*/README.md $TMPDIR/w/code/*/triggered_analysis.m $TMPDIR/w/code/*/preprocess_and_binning.m
+```
+
+**Agent calls Bash**
+
+```bash
+curl -sS -m 60 "https://www.ebi.ac.uk/pride/ws/archive/v2/files/byProject?accession=PXD065006" | python -c "
+import json,sys
+for f in json.load(sys.stdin): print(f['fileName'],f['fileSizeBytes'],f['fileCategory']['value'],[p['value'][:120] for p in f['publicFileLocations']][:1])" | head -40; curl -sS -m 60 "https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD065006" | python -c "
+import json,sys; j=json.load(sys.stdin); print(j['dataProcessingProtocol']); print({k:v for k,v in j.items() if 'ample' in k and k!='sampleProcessingProtocol'})"; curl -sS -m 60 "https://zenodo.org/api/records/19930567" | python -c "
+import json,sys; j=json.load(sys.stdin); [print(f['key'],f['size']) for f in j['files']]"
 ```
 
 ```
-archives.py:359:def read_synaptosome_image(path, size=None):
-archives.py:479:        img, md5, px = read_synaptosome_image(path, size)
-lrrk2.py:186:def spontaneous_trace(s, exclusion="methods"):
-lrrk2.py:196:def spontaneous_transients(s, exclusion="methods"):
-lrrk2.py:199:    x = spontaneous_trace(s, exclusion)
-=== 0
-# Reproducing Chen, He et al. (2026) from dandiset 001933
-
-Paper: Chen C, He Q, Tombesi G, et al. (2026). Leucine-rich repeat kinase 2 impairs the release sites of
-Parkinson's disease vulnerable dopamine axons. Nature Communications.
-[doi:10.1038/s41467-026-75194-3](https://doi.org/10.1038/s41467-026-75194-3). This attempt used the open access
-full text (CC BY) and its Supplementary Information.
-
-Dandiset: [DANDI:001933](https://dandiarchive.org/dandiset/001933/0.260825.1457), version 0.260825.1457. This version
-was asked for: it is the version of the earlier attempt, `001933-chen-2026-01`, and the dandiset has not changed since
-(the data check shows the version and the draft hold the same files). It is also the only published version, and the
-paper names neither the dandiset nor a version (its data statement points to Zenodo, PRIDE and the BioImage Archive).
-
-This is attempt `001933-chen-2026-02`, under protocol pilot-7. The data are the same as in attempt -01; the protocol
-changed. Pilot-7 adds a kind of claim, `data: elsewhere`, for a claim whose data the paper deposited in another public
-[... 271 more lines not kept]
+Exit code 1
+           r   rraw  bestown  bestraw  bestany  slope
+mouse                                                
+302    0.932  0.936    0.984    0.985    0.996  0.398
+306    0.766  0.772    0.930    0.928    0.993  0.722
+671    0.973  0.973    0.994    0.993    0.997  0.305
+673    0.883  0.883    0.974    0.975    0.983  0.619
+688    0.971  0.969    0.996    0.996    0.999  0.495
+740    0.761  0.755    0.938    0.938    0.967  0.650
+741    0.922  0.923    0.986    0.986    0.995  0.293
+848    0.954  0.955    0.993    0.993    0.996  0.721
+852    0.969  0.968    0.994    0.995    0.997  0.435
+935    0.943  0.940    0.983    0.980    0.996  0.448
+966    0.972  0.974    0.991    0.992    0.995  0.747
+1803   0.988  0.990    0.997    0.998    0.998  0.210
+Traceback (most recent call last):
+  File "/tmp/claude-1001/w/calb.py", line 23, in <module>
+    print(R.groupby('mouse').apply(lambda x:pd.Series({'at==matched':(x['at']==x.matched).mean(),'raw at==':(x.atraw==x.matched).mean(),'anysame':(x.bm==x.mouse).mean()})))
+          ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "executed/chen-2026/.venv/lib/python3.13/site-packages/pandas/core/groupby/groupby.py", line 1420, in apply
+[... 18 more lines not kept]
 ```
+
+Result: not kept, because it reads the paper's text.
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/calb2.py <<'E'
+import sys,os,pickle,time,numpy as np,pandas as pd
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L
+from concurrent.futures import ProcessPoolExecutor
+T=os.environ['TMPDIR']+'/w/'
+S={s['mouse']:s for s in pickle.load(open(T+'S.pkl','rb'))}
+P,_=pickle.load(open(T+'P.pkl','rb'))
+raw={m:np.convolve(np.nan_to_num(s['binned470'],nan=np.nanmedian(s['binned470'])),np.ones(20)/20,'same') for m,s in S.items()}
+c=lambda a,b:np.corrcoef(a,b)[0,1]
+def one(a):
+    line,m,tr,k0=a; s=S[m]
+    f=[q for q in S.values() if q['line']==line]
+    own=L.best_match(s['dff'],tr); ownr=L.best_match(raw[m],tr)
+    anyr=max((L.best_match(raw[q['mouse']],tr)[0],q['mouse']) for q in f) if k0 is not None and line=='calb' else (np.nan,0)
+    return own[0],own[1],ownr[0],ownr[1],*anyr
+if __name__=='__main__':
+    t=time.time(); out=[]
+    for pan,line in (('S8D','calb'),('S7B','anxa')):
+        d=P[pan]; js=[]
+        for r in d.itertuples():
+            s=S[r.mouse];o=L.onsets(s);i=o[np.flatnonzero(np.isclose(s['epochs'].power_in_mW,r.power))[r.rank]]
+            x=s['dff'][i-100:i+150]
+            if len(x)<250: continue
+            js.append((line,r.mouse,r.trace,i)); same=[c(s['dff'][k-100:k+150],r.trace) for k in o if k!=i and k+150<=len(s['dff'])]
+            out.append(dict(line=line,mouse=r.mouse,power=r.power,r_dff=c(x,r.trace),r_raw=c(raw[r.mouse][i-100:i+150],r.trace),r_iso=c(x-s['iso'][i-100:i+150],r.trace),other=np.median(same),othermax=max(same),ctrl=c(x,raw[r.mouse][i-100:i+150]),onset=i))
+        with ProcessPoolExecutor(4) as ex: res=list(ex.map(one,js,chunksize=8))
+        for a,b in zip(out[-len(js):],res): a.update(zip(('own','at','ownraw','atraw','anyraw','anym'),b))
+        print(pan,time.time()-t)
+    R=pd.DataFrame(out);R.to_pickle(T+'R2.pkl');pd.set_option('display.width',220,'display.max_columns',30)
+    print(R.groupby(['line','mouse'])[['r_dff','r_raw','r_iso','other','othermax','ctrl','own','ownraw','anyraw']].median().round(4))
+    print(R.groupby('line')[['r_dff','r_raw','ctrl','own','ownraw','anyraw']].describe(percentiles=[.01,.05,.5]).T.to_string())
+E
+time timeout 280 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/calb2.py
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat fiji.py; cat > $TMPDIR/w/ph.py <<'E'
+import sys,os,pickle,numpy as np,pandas as pd,io
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L
+T=os.environ['TMPDIR']+'/w/'
+_,src=pickle.load(open(T+'P.pkl','rb'))
+for sh,rs in (("Fig. 1c-d",range(0,5)),("Fig. 2b-c",range(0,4)),("Fig. 2d-f",range(0,37)),("Fig. 4d-e",range(0,6)),("Fig. 4f-J",range(18,31)),("Fig. 4k-l ",range(14,26)),("Fig. 5d-e",range(0,15)),("Fig. 5g-h",range(0,5)),("Fig. 5j",range(0,14))):
+    print('==',sh,len(src[sh]))
+    for i in rs:
+        if i<len(src[sh]): print(i,[(j,str(x)[:28]) for j,x in enumerate(src[sh][i][:42]) if x!=''][:26])
+b=L.get(L.PHOSPHO).content; open(T+'phos.xlsx','wb').write(b)
+ws=L.sheets(b); print({k:len(v) for k,v in ws.items()})
+rows=next(iter(ws.values())); ph=pd.DataFrame(rows[1:],columns=rows[0]); print(list(ph.columns))
+names=[c for c in ph if str(c).startswith('Abundance:')]
+raw=np.log2(ph[names].apply(pd.to_numeric,errors='coerce').where(lambda x:x>0)); x=raw-raw.median()
+acc=ph['Modifications in Master Proteins'].astype(str)
+for n,a in {'LRRK2':'Q5S006','RAB12':'P35283','RAB10':'P61027','RAB8A':'P55258','RAB8B':'P61028','RAB35':'Q6PHN9','RAB43':'Q8CG50','RAB29':'Q63481','RAB3A':'P63011','RAB3B':'Q9CZT8','RAB3C':'P62823','RAB3D':'P35276','RAB5':'Q9CQD1'}.items():
+    for i in np.flatnonzero(acc.str.contains(a)|ph.astype(str).apply(lambda c:c.str.contains(a)).any(axis=1)):
+        print(n,ph['Annotated Sequence'][i],acc[i][:70],x.loc[i].round(2).tolist())
+E
+time timeout 250 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/ph.py
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; (curl -sS -m 240 -o sup.zip "https://zenodo.org/api/records/19930567/files/Supplementary%20files.zip/content"; ls -la sup.zip; unzip -l sup.zip) & (curl -sS -m 60 "https://www.ebi.ac.uk/pride/ws/archive/v2/projects/PXD065006/files?pageSize=100" | head -c 3000; curl -sS -m 60 "https://www.ebi.ac.uk/pride/ws/archive/v3/projects/PXD065006/files/all" | head -c 6000); wait; awk '/Active zone\/|rolling|Rolling/{print NR": "substr($0,1,3000)}' paper/*.txt | grep -o ".\{900\}olling.\{1600\}" | head -3
+```
+
+```
+S8D 22.313480138778687
+S7B 27.614410877227783
+             r_dff   r_raw   r_iso   other  othermax    ctrl     own  ownraw  anyraw
+line mouse                                                                          
+anxa 3742   0.5899  0.5913  0.5807  0.7405    1.0000  0.9994  1.0000  0.9991     NaN
+     3743   1.0000  1.0000  1.0000  0.9421    0.9956  1.0000  1.0000  1.0000     NaN
+     3947   1.0000  0.9999  1.0000  0.9356    0.9971  0.9999  1.0000  0.9999     NaN
+     3948   1.0000  0.9999  0.9999  0.9350    0.9932  0.9999  1.0000  0.9999     NaN
+     4004   1.0000  1.0000  0.9999  0.9311    0.9939  1.0000  1.0000  1.0000     NaN
+     4005   1.0000  1.0000  0.9996  0.9394    0.9936  1.0000  1.0000  1.0000     NaN
+     4007   1.0000  1.0000  0.9999  0.9576    0.9951  1.0000  1.0000  1.0000     NaN
+     4253   1.0000  1.0000  1.0000  0.9482    0.9932  1.0000  1.0000  1.0000     NaN
+     4398   1.0000  0.9997  1.0000  0.9586    0.9963  0.9997  1.0000  0.9997     NaN
+     4401   1.0000  1.0000  1.0000  0.9577    0.9971  1.0000  1.0000  1.0000     NaN
+     4558   1.0000  1.0000  1.0000  0.9513    0.9969  1.0000  1.0000  1.0000     NaN
+     4561   1.0000  1.0000  1.0000  0.9563    0.9972  1.0000  1.0000  1.0000     NaN
+     4651   1.0000  1.0000  0.9999  0.9442    0.9976  1.0000  1.0000  1.0000     NaN
+     4652   1.0000  1.0000  0.9999  0.9614    0.9963  1.0000  1.0000  1.0000     NaN
+     4885   0.9469  0.9455  0.9456  0.9681    1.0000  1.0000  1.0000  1.0000     NaN
+calb 302    0.9320  0.9357  0.9313  0.9135    0.9843  1.0000  0.9888  0.9887  0.9970
+[... 64 more lines not kept]
+```
+
+```
+/bin/bash: line 1: cd: entries/chen-2026: No such file or directory
+"""The synaptosome image analysis of Figure 4D and 4E, ported from ImageJ's Java source to numpy and scipy.
+
+The Methods ("Synaptosome analysis") name the FIJI steps and their parameters: rolling ball background subtraction,
+radius 33 pixels; "default threshold"; Analyze Particles with a size and a circularity range; ROI Manager AND; and
+"more than twice the average intensity of all pixels in the image" for a positive ROI. The functions here follow the
+code that FIJI runs for these commands (github.com/imagej/ImageJ, version 1.54), with each dialog's defaults:
+
+  subtract_background   ij/plugin/filter/BackgroundSubtracter.java (dark background, smoothing on, rolling ball)
+  default_threshold     ij/process/AutoThresholder.java, method Default, dark background, on the 256-bin histogram
+  particles             ij/plugin/filter/ParticleAnalyzer.java and ij/gui/PolygonRoi.java (holes not counted in the
+                        area, 8-connected, particles at the edge kept; the ROI is the outline with its holes)
+"""
+
+from __future__ import annotations
+
+import io
+import re
+
+import numpy as np
+[... 314 more lines not kept]
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+R= cd $R/entries/chen-2026; cat > $TMPDIR/w/img.py <<'E'
+import sys,os,time,pickle,re,numpy as np,pandas as pd
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L, fiji
+from concurrent.futures import ThreadPoolExecutor,ProcessPoolExecutor
+def an(c):
+    r=fiji.analyse(c)
+    ch,px=fiji.read_channels(c); img={k:fiji.subtract_background(v) for k,v in ch.items()}
+    lev={k:fiji.default_threshold(v) for k,v in img.items()}
+    out={'percent':r['percent']}
+    v=fiji.particles(img['VAMP2'],lev['VAMP2'],fiji.VAMP2_SIZE,px)
+    for nm,im in (('sub',img),('raw',ch)):
+        m={k:x.mean() for k,x in im.items()}
+        pos=lambda b,k,p:im[p][b][k].mean()>2*m[p]
+        d=[(b,k) for b,k,_ in v if pos(b,k,'VAMP2') and pos(b,k,'TH')]
+        out[nm+'_n']=len(d); out[nm+'_pct']=100*np.mean([pos(b,k,'BSN') for b,k in d]) if d else np.nan
+    bs=np.zeros(ch['BSN'].shape,bool)
+    for b,k,_ in fiji.particles(img['BSN'],lev['BSN'],fiji.BSN_SIZE,px): bs[b]|=k
+    d=[(b,k) for b,k,_ in v if all(img[p][b][k].mean()>2*img[p].mean() for p in('VAMP2','TH'))]
+    out['roi_pct']=100*np.mean([(bs[b]&k).any() for b,k in d]) if d else np.nan
+    return out
+if __name__=='__main__':
+    t=time.time(); fs=[f for f in L.image_list('S-BIAD2074') if f['path'].split('/')[1]=='BSN']; print(len(fs),time.time()-t,flush=True)
+    rows=[]
+    with ThreadPoolExecutor(12) as net,ProcessPoolExecutor(3) as cpu:
+        for f,r in net.map(lambda f:(f,cpu.submit(an,L._image(f)).result()),fs):
+            m=re.match(r'Export_(ki|wt)(\d+)_BSN(\d+)',f['path'].split('/')[2],re.I); rows.append({'g':m[1].lower(),'mouse':int(m[2]),'area':int(m[3]),**r})
+    D=pd.DataFrame(rows);D.to_pickle(os.environ['TMPDIR']+'/w/img.pkl');print(time.time()-t);print(D.groupby(['g','mouse']).mean().round(1).to_string())
+    print(D.groupby('g').mean().round(1).to_string())
+E
+(time timeout 600 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/img.py) > $TMPDIR/w/img.log 2>&1 &
+cat > $TMPDIR/w/sup.py <<'E'
+import sys,os,zipfile,pickle
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L,requests
+T=os.environ['TMPDIR']+'/w/'
+z=zipfile.ZipFile(T+'sup.zip')
+for n in ('Supplementary file 1.xlsx',):
+    for k,v in L.sheets(z.read(n)).items():
+        print('==',k,len(v)); [print([str(x)[:45] for x in r[:30]]) for r in v[:3]]
+        for r in v:
+            if any('YRTITTAYYR' in str(x) for x in r): print('RAB3',[str(x)[:30] for x in r])
+fs=[]
+j=requests.get('https://www.ebi.ac.uk/pride/ws/archive/v3/projects/PXD065006/files/all',timeout=60).json()
+for f in sorted(j,key=lambda f:f['fileName']): print(f['fileName'],f['fileSizeBytes'],f['fileCategory']['value'])
+P,src=pickle.load(open(T+'P.pkl','rb')); f=src['Fig. 4d-e']
+print([(i,r[0],r[1],r[2],r[3]) for i,r in enumerate(f) if r[0]!='' ]); print([(i,r[6]) for i,r in enumerate(f) if len(r)>6 and r[6]!=''])
+E
+timeout 100 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/sup.py
+grep -n -i -A45 "^.*Synaptosome analysis" $R/paper/*.txt | cut -c1-200 | head -5; grep -o -i "synaptosome analysis.\{2600\}" $R/paper/*.txt | head -2
+wait; cat $TMPDIR/w/img.log
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; curl -sS -m 40 "https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/05/PXD065006/PXD065006_community_annotated.sdrf.tsv" -o sdrf.tsv; python - <<'E'
+import csv
+r=list(csv.reader(open('sdrf.tsv'),delimiter='\t')); print(r[0])
+for x in r[1:]: print(x)
+E
+U="https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif"
+for i in 1 2 3; do curl -sS -m 25 -o t.tif -w '%{http_code} %{size_download} %{time_total}\n' "$U"; done
+curl -sS -m 25 -r 0-1000000 -o t2.tif -w 'range %{http_code} %{size_download} %{time_total}\n' "$U"
+curl -sSI -m 20 "$U" | head -12; ls entries/chen-2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 395,480p schemas/attempt.schema.json; grep -ln "^verifications" attempts/*.yaml | tail -2; f=$(grep -ln "^verifications" attempts/*.yaml | tail -1); grep -n -A30 "^verifications" $f; grep -n "Figure 5\|Fig. 5d\|section" questions/chen-2026.yaml | head -3; grep -o "Violin.\{300\}normalized integral.\{300\}" paper/*.txt | head -5; grep -o ".\{300\}factor of 0.01.\{300\}" paper/*.txt | head
+```
+
+Result: the fetched text is not kept.
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/head.py <<'E'
+import sys,os,requests,time
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L
+from urllib.parse import quote
+from concurrent.futures import ThreadPoolExecutor
+fs=L.image_list('S-BIAD2074')
+A="https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/"; B="https://www.ebi.ac.uk/biostudies/files/S-BIAD2074/"
+def h(a):
+    u,f=a
+    for k in range(3):
+        try:
+            r=requests.get(u+quote(f['path']),stream=True,timeout=15); n=r.headers.get('Content-Length'); c=r.status_code; r.close(); return c,n,f['Size'],f['path']
+        except Exception as e: err=repr(e)[:80]; time.sleep(1)
+    return 'ERR',err,f['Size'],f['path']
+for n,u,g in (('ftp',A,fs),('biostudies',B,fs)):
+    with ThreadPoolExecutor(6) as ex: R=list(ex.map(h,[(u,f) for f in g]))
+    bad=[r for r in R if str(r[1])!=str(r[2])]; print(n,len(R),'bad',len(bad)); print(*bad[:8],sep='\n')
+E
+time timeout 170 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/head.py &
+for i in 1 2 3 4 5 6; do curl -sS -m 20 "https://ftp.pride.ebi.ac.uk/pride/data/archive/2026/05/PXD065006/PXD065006_community_annotated.sdrf.tsv" -o $TMPDIR/w/sdrf.tsv && break; sleep 3; done; cut -f1-40 $TMPDIR/w/sdrf.tsv
+wait
+```
+
+Result: the fetched text is not kept.
 
 **Agent**
 
-Now the helper edits.
+The SDRF covers only the six protein runs, not the phospho runs. It repeats the names, so it can't settle the direction. Now a small, bounded check of the image endpoints.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001933-chen-2026; python - <<'E'
-p='lrrk2.py'; s=open(p).read()
-old='''def spontaneous_trace(s, exclusion="methods"):
-    x = s["dff"]
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = (on - 100, on + 150) if exclusion == "methods" else (on + 100, on + 350)
-'''
-new='''def spontaneous_trace(s, exclusion="methods"):
-    """The dF/F with the stimulation windows removed. ``exclusion`` is "methods", "code_as_written"
-    or a pair (samples before onset, samples after onset)."""
-    x = s["dff"]
-    pre, post = {"methods": (100, 150), "code_as_written": (-100, 350)}.get(exclusion, exclusion)
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = on - pre, on + post
-'''
-assert old in s; s=s.replace(old,new)
-old='''    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    in time order."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-    runs = double_threshold(z)
-    auc = np.array([np.trapezoid(x[a:b + 1]) / FS for a, b in runs])
-    peaks = np.array([x[a:b + 1].max() for a, b in runs])
-    means = np.array([x[a:b + 1].mean() for a, b in runs])
-    return auc, peaks, means
-'''
-new='''    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    and the integral divided by the duration (% dF/F; the trapezoid integral in samples over the
-    number of samples), in time order. The published values of Figure 6F and Supplementary
-    Figure 8C are 0.005 times the last of these."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-    runs = double_threshold(z)
-    auc = np.array([np.trapezoid(x[a:b + 1]) / FS for a, b in runs])
-    peaks = np.array([x[a:b + 1].max() for a, b in runs])
-    means = np.array([x[a:b + 1].mean() for a, b in runs])
-    per_duration = np.array([np.trapezoid(x[a:b + 1]) / (b - a + 1) for a, b in runs])
-    return auc, peaks, means, per_duration
-'''
-assert old in s; s=s.replace(old,new)
-old='''  dropped as the code does, and the integral is the trapezoid integral of the unscaled
-  dF/F over the run.
-'''
-new='''  dropped as the code does, and the integral is the trapezoid integral of the unscaled
-  dF/F over the run. The paper's published values are not this integral but 0.005 times
-  the integral divided by the run's duration; that measure is returned as well.
-'''
-assert old in s; s=s.replace(old,new)
-open(p,'w').write(s)
+cd $TMPDIR/w; P1=synaptosome/BSN/Export_ki2_BSN15.ome.tif; P2=synaptosome/BSN/Export_ki1_BSN1.ome.tif
+A=https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files; B=https://www.ebi.ac.uk/biostudies/files/S-BIAD2074
+(for p in $P1; do for i in 1 2; do curl -sSL -m 40 -o b$i.tif -w "biostudies $p %{http_code} %{size_download} %{time_total} %{url_effective}\n" $B/$p; done; done) &
+(for i in 1 2 3 4; do curl -sS -m 20 -o /dev/null -w "ftp %{http_code} %{size_download} %{time_total} %{remote_ip}\n" $A/$P1; sleep 2; done) &
+(curl -sSL -m 40 -o c.tif -w "bioimage-archive %{http_code} %{size_download} %{time_total} %{url_effective}\n" https://www.ebi.ac.uk/bioimage-archive/files/S-BIAD2074/$P1) & 
+wait; ls -la *.tif; file b1.tif t.tif
+```
 
-p='archives.py'; s=open(p).read()
-old='''    """One synaptosome image of S-BIAD2074 (three channels), its md5 and pixel size in um."""
-    import tifffile
+**Agent calls Bash**
 
-    content, md5 = fetch(BIA.format(n="074") + requests.utils.quote(path), size)
-    with tifffile.TiffFile(io.BytesIO(content)) as tf:
-        img = tf.asarray().astype(float)
-        m = re.search(r'PhysicalSizeX="([0-9.]+)"', tf.ome_metadata or "")
-    return img, md5, float(m.group(1)) if m else np.nan
-'''
-new='''    """One synaptosome image of S-BIAD2074 (three channels), its md5, pixel size in um and the
-    excitation wavelengths of its channels in order, from its OME metadata."""
-    import tifffile
-
-    content, md5 = fetch(BIA.format(n="074") + requests.utils.quote(path), size)
-    with tifffile.TiffFile(io.BytesIO(content)) as tf:
-        img = tf.asarray().astype(float)
-        m = re.search(r'PhysicalSizeX="([0-9.]+)"', tf.ome_metadata or "")
-        excitation = "/".join(re.findall(r'<Channel [^>]*ExcitationWavelength="([0-9.]+)"', tf.ome_metadata or ""))
-    return img, md5, float(m.group(1)) if m else np.nan, excitation
-'''
-assert old in s; s=s.replace(old,new)
-old='''    bsn, th, vamp = (rolling_ball(img[c]) for c in channels)
-    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {"vamp2_particles": 0, "th_vamp2": 0, "bassoon_th_vamp2": 0, "percent": np.nan}
-'''
-new='''    from skimage.measure import label
-
-    bsn, th, vamp = (rolling_ball(img[c]) for c in channels)
-    objects = {f"{n}_objects": int(label(ch >= ij_default_threshold(ch), connectivity=2).max())
-               for n, ch in (("bassoon", bsn), ("th", th), ("vamp2", vamp))}  # before the size and shape limits
-    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {**objects, "vamp2_particles": 0, "th_vamp2": 0, "bassoon_th_vamp2": 0, "percent": np.nan}
-'''
-assert old in s; s=s.replace(old,new)
-old='''    return {"vamp2_particles": int(len(present)), "vamp2_pos"'''
-new='''    return {**objects, "vamp2_particles": int(len(present)), "vamp2_pos"'''
-assert old in s; s=s.replace(old,new)
-old='''        img, md5, px = read_synaptosome_image(path, size)'''
-new='''        img, md5, px, excitation = read_synaptosome_image(path, size)'''
-assert old in s; s=s.replace(old,new)
-old='''               "mouse": int(m.group(2)), "image": int(m.group(3)), "md5": md5, "pixel_um": px,'''
-new='''               "mouse": int(m.group(2)), "image": int(m.group(3)), "md5": md5, "pixel_um": px, "excitation_nm": excitation,'''
-assert old in s; s=s.replace(old,new)
-open(p,'w').write(s)
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/head2.py <<'E'
+import sys,os,time
+sys.path.insert(0,os.path.abspath('.'))
+import lrrk2 as L,requests
+from urllib.parse import quote
+from concurrent.futures import ThreadPoolExecutor,wait
+fs=L.image_list('S-BIAD2074'); A="https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/"
+def h(f):
+    for k in range(4):
+        try: return f['path'],int(requests.head(A+quote(f['path']),timeout=(4,6)).headers['Content-Length']),f['Size']
+        except Exception as e: err=repr(e)[:60]
+    return f['path'],err,f['Size']
+t=time.time()
+ex=ThreadPoolExecutor(12); R=[ex.submit(h,f) for f in fs]; wait(R,timeout=60); d=[r.result() for r in R if r.done()]
+print(len(d),'checked of',len(fs),time.time()-t); bad=[x for x in d if x[1]!=x[2]]; print(len(bad),*bad[:20],sep='\n',flush=True); os._exit(0)
 E
-sed -n 186,200p lrrk2.py
+timeout 80 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/head2.py
+```
+
+Result: the fetched text is not kept.
+
+```
+168 checked of 168 9.571552515029907
+1
+('synaptosome/BSN/Export_ki2_BSN15.ome.tif', 4096, 6429081)
+```
+
+**Agent calls Bash**
+
+```bash
+cd $OLDPWD 2>/dev/null; cd entries/chen-2026; sed -i "s/if f\['path'\].split('\/')\[1\]=='BSN'\]/if f['path'].split('\/')[1]=='BSN' and 'ki2_BSN15' not in f['path']]/" $TMPDIR/w/img.py; grep -c ki2_BSN15 $TMPDIR/w/img.py
+(time timeout 280 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/img.py) > $TMPDIR/w/img.log 2>&1 &
+cat > $TMPDIR/w/f45.py <<'E'
+import os,pickle,numpy as np,pandas as pd
+from scipy import stats
+P,src=pickle.load(open(os.environ['TMPDIR']+'/w/P.pkl','rb'))
+f=src['Fig. 4d-e']; num=lambda x:x if isinstance(x,float) else np.nan
+for c0,(a,b,c,d) in (('4D',(0,1,2,3)),('4E',(6,7,8,9))):
+    t=pd.DataFrame([[num(r[k]) if k<len(r) else np.nan for k in (a,b,c,d)] for r in f[2:]],columns=['rep','area','WT','GS']); t['rep']=t.rep.ffill()
+    print(c0,t.groupby('rep')[['WT','GS']].agg(['count','mean']).round(3)); 
+f=src['Fig. 5g-h']; print([(i,r[0],r[5]) for i,r in enumerate(f) if r[0]!='' or r[5]!='']); print(f[2:])
+E
+../../executed/chen-2026/.venv/bin/python $TMPDIR/w/f45.py; wait; cat $TMPDIR/w/img.log
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -o "Fig. 5G.\{0,900\}" paper/*.txt | head -3 | cut -c1-900; sed -n 1025,1050p paper/*.txt; python - <<'E'
+import re
+t=open('paper/10.1038-s41467-026-75194-3.txt').read()
+for k in ('Significantly altered phospho','vehicle relative','relative to MLi-2','volcano plot','biological replicate','normalized integral'):
+    for m in list(re.finditer(k,t))[:6]: print(k,'>>',t[max(0,m.start()-250):m.end()+250].replace('\n',' '),'\n')
+E
+```
+
+```
+1
+4D        WT            GS        
+    count    mean count    mean
+rep                            
+1.0    14  19.410    14   9.389
+2.0    11  16.419    11   4.877
+3.0    14  27.257    10  23.518
+4E        WT           GS       
+    count   mean count   mean
+rep                          
+1.0    14  0.066    14  0.080
+2.0    12  0.060    12  0.069
+3.0     9  0.095    15  0.090
+4.0     8  0.090    10  0.110
+[(0, 'Fig. 5G', 'Fig. 5H'), (1, 'animal #', 'animal #'), (2, 1024.0, 1024.0), (8, 1028.0, 1028.0), (14, 1021.0, 1021.0)]
+[[1024.0, 1.0, 0.270374, 0.262486, '', 1024.0, 1.0, 0.011567, 0.010197], ['', 2.0, 0.271636, 0.085281, '', '', 2.0, 0.009289, 0.011165], ['', 3.0, 0.430802, 0.208115, '', '', 3.0, 0.009816, 0.0113171], ['', 4.0, 0.157105, 0.228722, '', '', 4.0, 0.010056, 0.011421], ['', 5.0, 0.304662, 0.223629, '', '', 5.0, 0.0104, 0.0125635], ['', 6.0, 0.196167, 0.086178, '', '', 6.0, 0.010647, 0.0126525], [1028.0, 7.0, 0.176134, 0.281, '', 1028.0, 7.0, 0.01119, 0.012924367], ['', 8.0, 0.087389, 0.276071, '', '', 8.0, 0.011417, 0.01308], ['', 9.0, 0.248783, 0.093152, '', '', 9.0, 0.011806, 0.01336585], ['', 10.0, 0.328893, 0.201825, '', '', 10.0, 0.012596, 0.0134444], ['', 11.0, 0.313245, 0.236611, '', '', 11.0, 0.012927, 0.013456767], ['', 12.0, 0.386563, 0.197742, '', '', 12.0, 0.012974, 0.0136773], [1021.0, 13.0, 0.215183, 0.068649, '', 1021.0, 13.0, 0.012985, 0.013943833], ['', 14.0, 0.222593, 0.249849, '', '', 14.0, 0.0126786, 0.0143278], ['', 15.0, 0.135487, 0.161819, '', '', 15.0, 0.013914, 0.0144581], ['', 16.0, 0.264221, 0.254408, '', '', 16.0, 0.01499, 0.014534267], ['', 17.0, '', 0.190245, '', '', 17.0, '', 0.0145878], ['', 18.0, '', 0.116086, '', '', 18.0, '', 0.015353867]]
+74 1.502168893814087
+171.56227087974548
+          area  percent  sub_n  sub_pct  raw_n  raw_pct  roi_pct
+g  mouse                                                        
+[... 14 more lines not kept]
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/w/q.py <<'E'
+import os,pickle,numpy as np,pandas as pd
+from scipy import stats
+T=os.environ['TMPDIR']+'/w/'
+R=pd.read_pickle(T+'R2.pkl'); D=pd.read_pickle(T+'img.pkl')
+for l,x in R.groupby('line'):
+    sh=x.atraw+100-x.onset
+    print(l,len(x),'best raw stretch within 5 samples of matched onset',(sh.abs()<=5).mean().round(3),'| r_raw>.999',(x.r_raw>.999).mean().round(3),'ownraw>.999',(x.ownraw>.999).mean().round(3),'anyraw>.999',(x.anyraw>.999).mean().round(3),'ctrl>.999',(x.ctrl>.999).mean().round(3),'matched beats median other',(x.r_dff>x.other).mean().round(3))
+_,src=pickle.load(open(T+'P.pkl','rb')); f=src['Fig. 4d-e']
+for g,c in (('wt',2),('ki',3)):
+    v=pd.DataFrame([(r[0],r[1],r[c]) for r in f[2:41]],columns=['m','a','v']).replace('',np.nan); v['m']=v.m.ffill()
+    print(g,v.groupby('m').a.apply(lambda a:a.tolist()).to_dict())
+    d=D[D.g==g].sort_values(['mouse','area']); print(d.groupby('mouse').area.apply(list).to_dict())
+    for k in ('percent','roi_pct'):
+        for m in (1,): 
+            a=v[v.m==m].v.dropna().to_numpy(); b=d[d.mouse==m][k].to_numpy(); print(k,m,len(a),len(b),stats.spearmanr(a,b,nan_policy='omit') if len(a)==len(b) else '')
+for k in ('percent','raw_pct','roi_pct'):
+    a,b=(D[D.g==g][k].dropna() for g in('wt','ki')); print(k,len(a),len(b),a.mean(),b.mean(),stats.ttest_ind(a,b).pvalue)
+E
+executed/chen-2026/.venv/bin/python $TMPDIR/w/q.py
+curl -sSI -m 15 https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif | grep -i length
+C=$(ls -d $TMPDIR/w/code/*); grep -n "power\|ttest2\|tail" $C/plot_results.m | head -40; grep -n "auc\|0.01\|trapz" $C/*.m | head -30
+python - <<'E'
+t=open('paper/10.1038-s41467-026-75194-3.txt').read()
+i=t.find('pulldown'); import re
+for m in re.finditer(r'paired two-sided|limma|Fig\. 3 |marked preference',t): print(m.start(),t[max(0,m.start()-500):m.end()+400].replace('\n',' '),'\n---')
+E
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/edit.py <<'E'
+import json,re
+p='lrrk2.py'; t=open(p).read()
+def rep(t,a,b,n=1):
+    assert t.count(a)>=1,a[:60]; return t.replace(a,b) if n==0 else t.replace(a,b,n)
+t=rep(t,'''def _image(f: dict) -> bytes:''','''class TruncatedOnServer(Exception):
+    """The server's own copy of a file is shorter than the archive's file list says."""
+
+
+def _image(f: dict) -> bytes:''')
+t=rep(t,'''    why = ""
+    for k in range(15):''','''    why, short = "", 0
+    for k in range(15):''')
+t=rep(t,'''            why = f"status {r.status_code}, {len(r.content)} of {f['Size']} bytes"
+''','''            why = f"status {r.status_code}, {len(r.content)} of {f['Size']} bytes"
+            # a complete answer (its length is the one the server announces) that is too short: a broken copy
+            short += r.ok and int(r.headers.get("Content-Length", -1)) == len(r.content) < f["Size"]
+            if short == 4:
+                raise TruncatedOnServer(f"{f['path']}: {why}")
+''')
+t=rep(t,'''    """fiji.analyse on every image: 12 downloads at once (the server refuses many more), 4 processes."""
+    rows = []''','''    """fiji.analyse on every image: 12 downloads at once (the server refuses many more), 4 processes. An image whose
+    copy on the server is cut short is left out and named in .attrs["truncated"]; any other failure raises."""
+    rows, truncated = [], []''')
+t=rep(t,'''            return f, cpu.submit(fiji.analyse, _image(f)).result()
+        for f, r in net.map(one, files):
+''','''            try:
+                content = _image(f)
+            except TruncatedOnServer as e:
+                truncated.append(str(e))
+                return f, None
+            return f, cpu.submit(fiji.analyse, content).result()
+        for f, r in net.map(one, files):
+            if r is None:
+                continue
+''')
+t=rep(t,'''                         "area": int(m[3]), **r})
+    return pd.DataFrame(rows)''','''                         "area": int(m[3]), **r})
+    out = pd.DataFrame(rows)
+    out.attrs["truncated"] = truncated
+    return out''')
+t=rep(t,'''PRIDE = "https://ftp''','''PAPER_CODE = "https://raw.githubusercontent.com/DombeckLab/lrrk2_photometry_analysis/1b551d1/"
+PRIDE = "https://ftp''')
+t=rep(t,'''LIMMA = PRIDE''','''SDRF = PRIDE + "PXD065006/PXD065006_community_annotated.sdrf.tsv"
+LIMMA = PRIDE''')
+t=rep(t,'''def best_match(''','''def smooth470(s: dict) -> np.ndarray:
+    """The raw 470 nm signal binned at the camera triggers and smoothed as the dF/F is (20-sample moving mean): the
+    recording without the baseline correction."""
+    x = np.nan_to_num(s["binned470"], nan=np.nanmedian(s["binned470"]))
+    return np.convolve(x, np.ones(20) / 20, "same")
+
+
+def best_match(''')
+open(p,'w').write(t)
+
+p='fiji.py'; t=open(p).read()
+t=rep(t,'''    def positive(box, mask, protein):
+        return img[protein][box][mask].mean() > POSITIVE * mean[protein]
+''','''    def positive(box, mask, protein, images=img, means=mean):
+        return images[protein][box][mask].mean() > POSITIVE * means[protein]
+''')
+t=rep(t,'''    bsn = particles(img["BSN"]''','''    # Variant 1: intensities and image means from the image before background subtraction.
+    raw_mean = {k: v.mean() for k, v in channels.items()}
+    raw = [[positive(b, m, k, channels, raw_mean) for k in ("VAMP2", "TH", "BSN")] for b, m, _ in vamp]
+    raw_bsn = [c for a, b, c in raw if a and b]
+
+    bsn = particles(img["BSN"]''')
+t=rep(t,'''    overlap, whole = [], []''','''    # Variant 2, not in the Methods: a synaptosome contains bassoon when it touches a segmented bassoon particle.
+    bsn_mask = np.zeros(img["BSN"].shape, bool)
+    for b, m, _ in bsn:
+        bsn_mask[b] |= m
+    touching = [(m & bsn_mask[b]).any() for b, m in double]
+    overlap, whole = [], []''')
+t=rep(t,'''            "bsn_particles"''','''            "percent_unsubtracted": 100 * float(np.mean(raw_bsn)) if raw_bsn else np.nan,
+            "percent_touching": 100 * float(np.mean(touching)) if touching else np.nan,
+            "bsn_particles"''')
+open(p,'w').write(t)
+
+p='reproduce_chen_2026.ipynb'; nb=json.load(open(p)); C=nb['cells']
+def at(i): return next(k for k,c in enumerate(C) if c['id']==i)
+def src(i): return ''.join(C[at(i)]['source'])
+def put(i,s): C[at(i)]['source']=s.splitlines(True)
+def edit(i,*prs):
+    s=src(i)
+    for a,b in prs: s=rep(s,a,b)
+    put(i,s)
+def add(after,i,s,tags=None,kind='code'):
+    c={'cell_type':kind,'id':i,'metadata':{'tags':tags} if tags else {},'source':s.splitlines(True)}
+    if kind=='code': c.update(execution_count=None,outputs=[])
+    C.insert(at(after)+1,c)
+add('c04','c04b','''# Train duration (stop minus start, s) by mouse and power, all 27 files. The light-on integral runs over it.
+d = pd.concat([s["epochs"].assign(mouse=s["mouse"], line=s["line"], group=s["group"], train_s=s["epochs"].stop_time - s["epochs"].start_time) for s in sessions])
+g = d.groupby(["line", "group", "mouse", "power_in_mW"]).train_s
+print(g.median().unstack().round(3).to_string())
+print("largest spread of the eight durations within a mouse and power: %.3f s" % (g.max() - g.min()).max())
+paper = d[d.power_in_mW.isin(L.POWERS)]
+print("at the paper's four powers:", {k: (round(x.train_s.min(), 3), round(x.train_s.max(), 3)) for k, x in paper.groupby("line")})''',['sanity'])
+s=src('c07')
+s=s.replace("# The Calb1 recordings in the dandiset are not the ones behind Supplementary Figure 8D.","# The published Calb1 traces (Supplementary Figure 8D) are not in the dandiset's files, and do not follow the raw signal of the trains\n# they are matched to either. In the Anxa1 files the published traces are found exactly.")
+put('c07',s+'''
+for panel, mouse in (("S8D", 671), ("S8D", 848), ("S7B", 4558)):
+    s, p = L.load_mouse(mouse), L.published_traces(panel).query("mouse == @mouse")
+    o, power, raw = L.onsets(s), s["epochs"].power_in_mW.to_numpy(), L.smooth470(s)
+    at = [o[np.flatnonzero(np.isclose(power, q))[k]] for q, k in zip(p.power, p["rank"])]
+    r = [np.corrcoef(raw[i - 100:i + 150], x)[0, 1] for i, x in zip(at, p.trace)]
+    own = [np.corrcoef(raw[i - 100:i + 150], s["dff"][i - 100:i + 150])[0, 1] for i in at]
+    print(mouse, "median correlation with the raw 470 nm signal at the matched trains: published trace %.4f, the file's own dF/F %.4f" % (np.median(r), np.median(own)))''')
+add('c12','c12b','''# Other recordings, or the same ones processed differently? Each published trace against the train it is matched to, in the dF/F and
+# in the raw 470 nm signal (binned and smoothed, without the baseline correction). "own": the file's dF/F against its raw signal at
+# the same train, which is what the paper's processing alone does to a trace.
+raw470 = {m: L.smooth470(s) for m, s in S.items()}
+cor = lambda a, b: np.corrcoef(a, b)[0, 1]
+rows = []
+for panel in ("S8D", "S7B"):
+    for r in panels[panel].itertuples():
+        s, raw = S[r.mouse], raw470[r.mouse]
+        o = L.onsets(s)
+        o = o[o + 150 <= len(s["dff"])]
+        idx = np.flatnonzero(np.isclose(s["epochs"].power_in_mW, r.power))[r.rank]
+        if idx >= len(o):
+            continue                                            # the last train of 4398, cut by the end of the file
+        i = o[idx]
+        best, start = L.best_match(raw, r.trace)
+        rows.append({"line": s["line"], "mouse": r.mouse, "dF/F, matched": cor(s["dff"][i - 100:i + 150], r.trace), "raw, matched": cor(raw[i - 100:i + 150], r.trace),
+                     "dF/F, other trains": np.median([cor(s["dff"][k - 100:k + 150], r.trace) for k in o if k != i]),
+                     "raw, best stretch": best, "best is matched": abs(start - (i - 100)) <= 5, "own": cor(s["dff"][i - 100:i + 150], raw[i - 100:i + 150])})
+same = pd.DataFrame(rows)
+print("median correlation by mouse")
+print(same.groupby(["line", "mouse"]).agg({c: "mean" if c == "best is matched" else "median" for c in same.columns[2:]}).round(4).to_string())
+shown = ["dF/F, matched", "raw, matched", "raw, best stretch", "own"]
+print("traces:", same.groupby("line").size().to_dict(), " share with a correlation above 0.999:")
+print((same[shown] > 0.999).groupby(same.line).mean().round(3).to_string())
+print("medians over traces:")
+print(same.groupby("line")[[*shown, "dF/F, other trains"]].median().round(4).to_string())
+print("share whose best raw stretch is the matched train:", same.groupby("line")["best is matched"].mean().round(3).to_dict())
+r = [max(L.best_match(x470, x)[0] for x470 in raw470.values()) for x in first.trace]
+print("first Calb1 trace of each mouse and power, best stretch of the raw signal of any of the 27 files: %.4f to %.4f, median %.4f" % (min(r), max(r), np.median(r)))''',['claim:source-data-link'])
+add('c28','c28b','''# The lines of the paper's code that the notebook relies on (commit 1b551d1).
+for name, words in {"snippets/chunking_index.m": ("num_points =", "starting_idx =", "end_idx ="), "triggered_analysis.m": ("chunking_index(opto_idx, 100, -1, 1.5)", "spontaneous(idx)=[]", "_thresh = "),
+                    "snippets/transient_by_threshold.m": ("sig = zscore", "low = sig", "high = sig", "y = transient", "auc(1,i)"), "group_tables.m": ("evoked", "trapz"),
+                    "plot_results.m": ("power_filter =", "ttest2("), "preprocess_and_binning.m": ("smoothdata(dff470", "for k = 1:height(t)")}.items():
+    print(name)
+    for k, line in enumerate(L.get(L.PAPER_CODE + name).text.splitlines(), 1):
+        if any(w in line for w in words) and not line.strip().startswith("%"):
+            print("  %4d  %s" % (k, line.strip()))''')
+s=src('c28')
+i=s.index('A reader was asked')
+put('c28',s[:i]+'''The legends of Figure 6F and Supplementary Figure 8C call the measure the "normalized integral of GRAB-DA3m ΔF/F during significant dopamine transients". They do not say what it is normalized by, and the legends of Figure 6E and Supplementary Figure 8E use the same words for the evoked integral over the light-on period. The Methods say "the integral was calculated using the original (non-z-scored) ΔF/F signal and scaled to the same unit as evoked integrals", and for those "integral values were scaled by a factor of 0.01 for plotting", a constant.
+
+A reader was asked whether the division belongs in the claims (`questions/chen-2026.yaml`). The answer: "The claims file did not change. [...] Nothing in the Methods or the legends divides an integral by the transient's duration. [...] transient_by_threshold.m [...] computes auc as trapz of the unscaled dF/F over the transient, with no division by its length". So the plain integral decides. The published values show that the authors did divide, and three outcomes depend on it: `source-data-link`, `fig6f-anxa1-spontaneous-per-mouse` and `supp8c-calb1-spontaneous-not-reduced`. Their conclusions say what the other measure gives.
+
+The next cell prints the lines of the code that this notebook relies on.''')
+add('c48','c48b','''# Columns of the source data are read by position. Their header rows, and the number of values under each:
+blocks = {"1D": ("Fig. 1c-d", 2, range(10, 14), 3, 19), "2E, 2G": ("Fig. 2d-f", 25, [0, 1, 2, 3, 9, 10, 11, 12], 26, 36), "4D, 4E": ("Fig. 4d-e", 1, [0, 1, 2, 3, 6, 7, 8, 9], 2, None),
+          "4I": ("Fig. 4f-J", 23, range(8, 11), 24, 30), "4J": ("Fig. 4f-J", 23, range(12, 15), 24, 30), "4L": ("Fig. 4k-l ", 18, range(0, 3), 19, 25),
+          "5G, 5H": ("Fig. 5g-h", 1, [0, 1, 2, 3, 5, 6, 7, 8], 2, None), "5J": ("Fig. 5j", 0, range(0, 4), 1, None)}
+for panel, (sheet, head, cols, a, b) in blocks.items():
+    f = L.source_data()[sheet]
+    title = [str(x) for k in range(max(head - 1, 0), head + 1) for x in f[k] if str(x).startswith("Fig")]
+    print("%-7s sheet %-12r titles on the rows above: %s" % (panel, sheet, title))
+    print("        ", {f"{c}: {f[head][c]}": len(L.column(f, a, b or len(f), c)) for c in cols})
+f = L.source_data()["Fig. 5d-e"]
+for k in (0, 1, 2, 4, 5, 8, 9, 10, 12, 13):                    # 5D and 5E run along rows
+    print("5D, 5E  row", k, [(j, x) for j, x in enumerate(f[k][:41]) if x != ""][:9])''')
+edit('c54')
+add('c54','c54b','''# Which side has the labels reversed? What the deposits say about the samples.
+import io
+sdrf = pd.read_csv(io.BytesIO(L.get(L.SDRF).content), sep="\\t")
+print("PXD065006 sample annotation:")
+print(sdrf[["comment[data file]", "factor value[treatment]"]].to_string(index=False))
+import zipfile
+supp1 = L.sheets(zipfile.ZipFile(io.BytesIO(L.get(L.SUPPLEMENT).content)).read("Supplementary file 1.xlsx"))
+print("Supplementary Data 1, sheets:", {k: len(x) - 1 for k, x in supp1.items()})
+g = pd.DataFrame(supp1["PeptideGroups"][1:], columns=supp1["PeptideGroups"][0])
+cols = [c for c in g if str(c).startswith("Abundance:")]
+print(cols)
+x = np.log2(g[cols].apply(pd.to_numeric, errors="coerce")).to_numpy(float)
+print("its abundances equal those of PRIDE:", bool(np.allclose(np.nan_to_num(x), np.nan_to_num(raw), atol=1e-6)))
+# RAB10 T73 is another site phosphorylated by LRRK2: median-normalised log2 abundance, by the column names
+rab10 = seq.str.contains("FHTITTSYYR").to_numpy()
+y = variants["median normalised"][rab10]
+print("RAB10 T73 rows:", rab10.sum(), y.round(2).tolist(), " vehicle minus MLi-2 %.2f, p = %.2f" % (keep["median normalised"][0][rab10][0], keep["median normalised"][1][rab10][0]))''',['claim:fig2b-rab3-phosphorylation','finding-volcano-direction'])
+edit('c65',('print("images", len(images)','print("cut short on the server and left out:", images.attrs["truncated"] or "none")\nprint("images", len(images)'),
+ ('for folder, c in (("BSN", "percent"),','for folder, c in (("BSN", "percent"), ("BSN", "percent_unsubtracted"), ("BSN", "percent_touching"),'))
+add('c65','c65b','''# Published and recomputed percentages by mouse. The source data give one column of replicate numbers for both genotypes.
+f = L.source_data()["Fig. 4d-e"]
+pub = pd.DataFrame([r[:4] for r in f[2:]], columns=["mouse", "area", "WT", "GS"]).replace("", np.nan)
+pub["mouse"] = pub.mouse.ffill()
+pub = pub.melt(["mouse", "area"], ["WT", "GS"], "group", "published").dropna()
+bsn = images[images.folder == "BSN"].sort_values(["group", "mouse", "area"])
+names4 = ["percent", "percent_unsubtracted", "percent_touching"]
+print(pub.groupby(["group", "mouse"]).published.agg(["size", "mean"]).join(bsn.groupby(["group", "mouse"])[names4].agg("mean").join(bsn.groupby(["group", "mouse"]).size().rename("images"))).round(1).to_string())
+print("all areas:", pub.groupby("group").published.mean().round(1).to_dict(), {c: bsn.groupby("group")[c].mean().round(1).to_dict() for c in names4})
+# image by image, where a mouse has as many images as published areas (paired in order of the area number)
+for k, a in pub.groupby(["group", "mouse"]):
+    b = bsn[(bsn.group == k[0]) & (bsn.mouse == k[1])]
+    if len(a) == len(b):
+        print(k, "rank correlation with the published values:", {c: round(float(stats.spearmanr(a.published.astype(float), b[c]).statistic), 2) for c in names4})''',['claim:fig4d-fewer-active-zones'])
+add('c71','c71b','''# Over mouse means, for Figures 5D and 5E, whose sections carry a mouse in both genotypes.
+m = A[~dup].groupby(["group", "mouse"])[values].mean()
+for c in values:
+    ttest(f"{c}, mouse means", m.loc["WT", c].dropna(), m.loc["GS", c].dropna())
+print("5G, 5H animal column:", [(k, r[0], r[5]) for k, r in enumerate(g) if k > 1 and (r[0] != "" or r[5] != "")], " (WT has 3 mice and 16 sections, GS 4 mice and 18: one column cannot label both)")''',['claim:fig5-bassoon-vulnerable-axons'])
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+cp -r . $TMPDIR/w/backup; python $TMPDIR/w/edit.py; rm -rf __pycache__
+curl -sSI -m 15 https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif | grep -i length
+cat > $TMPDIR/w/dev.py <<'E'
+# runs the changed cells against cached data
+import sys,os,json,pickle,time
+sys.path.insert(0,os.path.abspath('.')); sys.dont_write_bytecode=True
+import matplotlib; matplotlib.use('Agg')
+import lrrk2 as L
+T=os.environ['TMPDIR']+'/w/'
+S0=pickle.load(open(T+'S.pkl','rb')); src=pickle.load(open(T+'P.pkl','rb'))[1]
+L.load_all=lambda:S0; L.source_data=lambda:src; L.load_mouse=lambda m,v=None:next(s for s in S0 if s['mouse']==m)
+G={}
+nb=json.load(open('reproduce_chen_2026.ipynb')); want=sys.argv[1].split(','); show=sys.argv[2].split(',')
+for c in nb['cells']:
+    if c['cell_type']=='code' and c['id'] in want:
+        t=time.time()
+        out=sys.stdout
+        if c['id'] not in show: sys.stdout=open(os.devnull,'w')
+        try: 
+            print('#####',c['id']); exec(''.join(c['source']),G)
+        finally: sys.stdout=out
+        print(c['id'],'%.1fs'%(time.time()-t),flush=True)
+E
+PY=../../executed/chen-2026/.venv/bin/python
+timeout 200 $PY $TMPDIR/w/dev.py c01,c04b,c07,c12,c12b,c28b c04b,c07,c12b,c28b > $TMPDIR/w/d1.log 2>&1 &
+timeout 200 $PY $TMPDIR/w/dev.py c01,c48b,c53,c54,c54b,c64,c71,c71b c48b,c54b,c71b > $TMPDIR/w/d2.log 2>&1 &
+wait; cat $TMPDIR/w/d1.log $TMPDIR/w/d2.log
+```
+
+Result: the fetched text is not kept.
+
+**Agent**
+
+Everything in the changed cells works. The MATLAB `chunking_index` lines and the SDRF contents are as described. I'll get the Part B numbers from the cached image results, then write the text.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; date -u; cat > $TMPDIR/w/s.py <<'E'
+import os,pandas as pd
+from scipy import stats
+D=pd.read_pickle(os.environ['TMPDIR']+'/w/img.pkl')
+for k in ('percent','raw_pct','roi_pct'):
+    a,b=(D[D.g==g][k].astype(float).dropna() for g in('wt','ki')); print(k,len(a),len(b),round(a.mean(),1),round(b.mean(),1),stats.ttest_ind(a,b).pvalue)
+E
+../../executed/chen-2026/.venv/bin/python $TMPDIR/w/s.py
+for i in 1 2 3; do curl -sSI -m 8 https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif | grep -i length && break; sleep 2; done
+python - <<'E'
+import re
+t=open('paper/10.1038-s41467-026-75194-3.txt').read()
+for k in ('volcano plot 60',' D Volcano','D Volcano plot','limma','LIMMA'):
+    for m in re.finditer(k,t): print(k,'>>',t[max(0,m.start()-200):m.end()+500].replace('\n',' '),'\n')
+E
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/edit2.py <<'E'
+import json,re
+def rep(t,a,b):
+    assert t.count(a)==1,(t.count(a),a[:70]); return t.replace(a,b)
+p='lrrk2.py'; t=open(p).read()
+t=rep(t,'''class TruncatedOnServer(Exception):
+    """The server's own copy of a file is shorter than the archive's file list says."""
+
+
+''','')
+t=rep(t,'    why, short = "", 0\n','    why = ""\n')
+i=t.index('            # a complete answer (its'); j=t.index('        except requests.RequestException as e:',i); t=t[:i]+t[j:]
+t=rep(t,''', 4 processes. An image whose
+    copy on the server is cut short is left out and named in .attrs["truncated"]; any other failure raises."""
+    rows, truncated = [], []''',''', 4 processes."""
+    rows = []''')
+t=rep(t,'''            try:
+                content = _image(f)
+            except TruncatedOnServer as e:
+                truncated.append(str(e))
+                return f, None
+            return f, cpu.submit(fiji.analyse, content).result()
+        for f, r in net.map(one, files):
+            if r is None:
+                continue
+''','''            return f, cpu.submit(fiji.analyse, _image(f)).result()
+        for f, r in net.map(one, files):
+''')
+t=rep(t,'''    out = pd.DataFrame(rows)
+    out.attrs["truncated"] = truncated
+    return out''','''    return pd.DataFrame(rows)''')
+open(p,'w').write(t)
+p='reproduce_chen_2026.ipynb'; nb=json.load(open(p)); C=nb['cells']
+at=lambda i: next(k for k,c in enumerate(C) if c['id']==i)
+def edit(i,*prs):
+    s=''.join(C[at(i)]['source'])
+    for a,b in prs: s=rep(s,a,b)
+    C[at(i)]['source']=s.splitlines(True)
+edit('c65',('print("cut short on the server and left out:", images.attrs["truncated"] or "none")\n',''))
+edit('c48b',('range(max(head - 1, 0), head + 1)','range(max(head - 2, 0), head + 1)'))
+edit('c05',('- The dF/F follows the raw','- Trains at the paper\'s four powers last 0.49 to 0.52 s in every file, so the light-on integral covers the same time in every mouse. The four other powers last 0.33 s in the Anxa1 mice and 0.51 s in the Calb1 mice. The paper\'s claims do not use them.\n- The dF/F follows the raw'))
+edit('c15',
+('The dandiset\'s Calb1 recordings are not the ones behind that figure.','The published traces do not follow the raw 470 nm signal either: at the train each is matched to, the median correlation is 0.941, no better than the dF/F gives with the other trains of the file (0.935). The paper\'s processing leaves a trace and its own raw signal correlated at 0.9999 (median), and the Anxa1 traces follow the raw signal of their trains that closely. The best stretch anywhere in the mouse\'s raw signal is the matched train for 1.3% of the Calb1 traces, against 85% of the Anxa1 ones. So a change in the paper\'s processing does not explain the difference, and other recordings are the likelier cause. The paper\'s code allows for several recordings per animal (`for k = 1:height(t)`). The files cannot prove it, and which recordings were used is a question for the authors.'),
+('by the dandiset\'s labels, which the trigger voltage supports.','by the dandiset\'s labels, which the trigger voltage supports. The claims file\'s opening comment says that 4885\'s traces match epochs labelled 0.5 mW. That holds for the older version 0.260825.1457, not for this one.'),
+('the difference is in the recordings or the measure, not in the test.','the difference is in the signals or the measure, not in the test. The four Calb1 results therefore test other signals than the published ones, and a mismatch there does not point to an error in the paper\'s arithmetic.'))
+edit('c35',('so it decides the outcome.','so it decides the outcome. The outcome rests on this choice: by the published measure the claim would be reproduced.'))
+edit('c38',('**Result: reproduced, narrowly.**','**Result: reproduced, but only just.**'),('The absence depends on the measure.','A p of 0.051 against a threshold of 0.05 is weak support for an absence. The GS mean is the lower one, whereas in the published values it is the higher one (0.151 against 0.146). The code\'s window as written gives p = 1.8e-5. The absence also depends on the measure.'),('where the published values give p = 0.99.','where the published values give p = 0.99. By that measure the claim would not be reproduced.'))
+edit('c41',('These are not the recordings of the published figure.','The signals differ from the published ones (`source-data-link`).'))
+edit('c44',('so the difference comes from the recordings.','so the difference comes from the signals, which differ from the published ones (`source-data-link`), not from the paper\'s arithmetic.'))
+edit('c47',('so the difference comes from the Calb1 recordings, which are not those of the published figure.','so the difference comes from the Calb1 signals, which differ from the published ones (`source-data-link`), not from the paper\'s arithmetic.'))
+edit('c51',('so the legend seems to name the wrong test. Over the three mouse means p = 0.0008 unpaired and 0.016 paired.','and also what an unpaired test on the three mouse means gives (0.00082). Neither is the test the legend describes, an unpaired one over 16 sections, and the data cannot tell which was used. A paired test on the mouse means gives 0.016.'))
+edit('c55',('so either the column names in PRIDE or the direction of the volcano plot is reversed. These data cannot tell which.','so either the column names or the direction of the volcano plot is reversed.\n\nThe deposits do not settle which. The authors state the direction in the peer review file: "log2FC is shown for LRRK2G2019S vehicle relative to LRRK2G2019S + MLi-2. Thus, phosphopeptides on the right side of the plot are increased in vehicle-treated LRRK2G2019S samples". The paper\'s own Supplementary Data 1 holds the same abundances under the same column names as PRIDE, so it contradicts its own volcano sheet. The sample annotation in PXD065006 covers the six protein runs only, not the phosphopeptide runs, and repeats the names in the file names. RAB10 T73, another LRRK2 site, does not differ between the groups (p = 0.77). If the column names are the ones reversed, RAB3 T86 is higher with vehicle, as the paper says, and both parts of the claim hold.\n\n'))
+s=''.join(C[at('c55')]['source']).replace('\n\n The volcano table has 254','\n\nThe volcano table has 254'); C[at('c55')]['source']=s.splitlines(True)
+edit('c62',('That pattern supports the claim:','That pattern supports the claim, and the partial outcome comes from the test the criterion names, not from evidence against the claim. The paper reports the paired test for RIM2 and RILPL1 only (Figure 3E, 3F); RIM1 and RILPL2 rest on the linear model of Figure 3D. A reader is asked about this (`questions/chen-2026.yaml`). By the deposited table of that model all four comparisons hold (p at most 4.1e-4). The imputation agrees:'))
+edit('c66',('The percentages here are more than twice the paper\'s, so some step differs from what was done.','Part B does not recover the published level. In the source data 21.4% (WT) and 12.0% (GS) of synaptosomes contain bassoon, less than half of the percentages found here, and in the WT mouse and GS mouse with as many images as published areas the values do not follow the published ones image by image. So the null result shows that the written procedure does not regenerate the published values. It is weak evidence against the effect itself.\n\nMeasuring intensities on the image before background subtraction changes little (@UW against @UG, p = @UP). A reading that is not in the Methods, that a synaptosome contains bassoon when it touches a segmented bassoon particle, comes nearer to the published level (@TW against @TG) but does not find the effect either (p = @TP). It was tried after the main result was known and decides nothing. How positivity was scored is a question for the authors.\n\n'))
+edit('c72',('with 21 sections against the legend\'s 20.','with 21 sections against the legend\'s 20. The deposited counts give the paper\'s p-values.\n\nSections of one mouse are not independent. Over mouse means (4 WT and 4 GS mice) the Aldh1a1+ differences keep their direction but not their significance: density p = 0.13, volume p = 0.071. The Anxa1 values cannot be tested this way, because their animal column labels 3 mice and the GS sections come from 4.\n\n'))
+s=''.join(C[at('c72')]['source']).replace('\n\n Two more','\n\nTwo more'); C[at('c72')]['source']=s.splitlines(True)
+edit('c76',('| reproduced | p = 0.051, d = 0.08 |','| reproduced, only just | p = 0.051, d = 0.08; not reproduced if divided by duration |'),('| 5 of 8, paper 6 |','| 5 of 8, paper 6; 6 of 8 if divided by duration |'),
+('| 3 of 4; RILPL2 has no pairs |','| 3 of 4; RILPL2 is found only with p-RAB3A, so has no pairs |'),
+('| deposited values yes, images no |','| deposited values yes; the images do not give the published level or the effect |'),
+('the Calb1 recordings are not those behind Supplementary Figure 8;','the published Calb1 traces of Supplementary Figure 8 are not in the files and do not follow their raw signal, so they probably come from other recordings;'))
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+python $TMPDIR/w/edit2.py && diff $TMPDIR/w/backup/lrrk2.py lrrk2.py; cat > $TMPDIR/w/one.py <<'E'
+import sys,os,pandas as pd; sys.path.insert(0,os.path.abspath('.')); sys.dont_write_bytecode=True
+import lrrk2 as L,fiji
+from scipy import stats
+f=[f for f in L.image_list('S-BIAD2074') if 'ki2_BSN15' in f['path']][0]; r=fiji.analyse(L._image(f)); print({k:v for k,v in r.items() if 'perc' in k})
+D=pd.read_pickle(os.environ['TMPDIR']+'/w/img.pkl')
+for k,n in (('percent','percent'),('raw_pct','percent_unsubtracted'),('roi_pct','percent_touching')):
+    a,b=(D[D.g==g][k].astype(float).dropna().tolist() for g in('wt','ki')); b+= [r[n]]; print(n,len(a),len(b),sum(a)/len(a),sum(b)/len(b),stats.ttest_ind(a,b).pvalue)
+E
+timeout 60 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/one.py
+```
+
+```
+242a243
+> PAPER_CODE = "https://raw.githubusercontent.com/DombeckLab/lrrk2_photometry_analysis/1b551d1/"
+245a247
+> SDRF = PRIDE + "PXD065006/PXD065006_community_annotated.sdrf.tsv"
+335a338,344
+> 
+> 
+> def smooth470(s: dict) -> np.ndarray:
+>     """The raw 470 nm signal binned at the camera triggers and smoothed as the dF/F is (20-sample moving mean): the
+>     recording without the baseline correction."""
+>     x = np.nan_to_num(s["binned470"], nan=np.nanmedian(s["binned470"]))
+>     return np.convolve(x, np.ones(20) / 20, "same")
+{'percent': 14.814814814814815, 'percent_unsubtracted': 14.814814814814813, 'percent_touching': 5.555555555555555}
+percent 39 35 51.68718710264778 46.15668517982191 0.24077490058443557
+percent_unsubtracted 39 35 51.751688728551194 46.734059799875695 0.28537473264233787
+percent_touching 39 35 23.956624901808564 18.86824508119961 0.13313167099681664
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python - <<'E'
+p='entries/chen-2026/reproduce_chen_2026.ipynb'; t=open(p).read()
+for a,b in {'@UW':'51.8%','@UG':'46.7%','@UP':'0.29','@TW':'24.0%','@TG':'18.9%','@TP':'0.13'}.items():
+    assert t.count(a)==1; t=t.replace(a,b)
+open(p,'w').write(t)
+p='entries/chen-2026/README.md'; t=open(p).read()
+def r(a,b):
+    global t; assert t.count(a)==1,a; t=t.replace(a,b)
+r('the Anxa1 recordings match, the Calb1 ones do not |','the Anxa1 traces match, the Calb1 ones do not |')
+r('| Partially reproduced: 5 of 8 |','| Partially reproduced: 5 of 8, or the paper\'s 6 with the integral divided by duration |')
+r('| Reproduced, narrowly (p = 0.051) |','| Reproduced, only just (p = 0.051); not with the integral divided by duration |')
+r('| Partially reproduced: 3 of 4 |','| Partially reproduced: 3 of 4; RILPL2 is found only with p-RAB3A, so the paired test cannot be run |')
+i=t.index('- The Calb1 recordings in the dandiset'); j=t.index('- Version 0.260825')
+t=t[:i]+'''- The published Calb1 traces (Supplementary Figure 8) are not in the dandiset's files and do not follow the raw
+  signal of the trains they are matched to, so they probably come from other recordings. The published values give
+  the paper's statistics. The Calb1 differences come from the signals, not from the paper's arithmetic.
+'''+t[j:]
+r('''opposite sign. The Methods state no normalisation.''','''opposite sign. The paper's Supplementary Data 1 has the same conflict between its column names and its
+  volcano sheet. The Methods state no normalisation.''')
+open(p,'w').write(t)
+E
+grep -n "opposite sign" -B2 -A4 entries/chen-2026/README.md; rm -rf entries/chen-2026/__pycache__; date -u
+time python tools/entry.py all entries/chen-2026 2>&1 | tail -25
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat > $TMPDIR/w/rec.py <<'E'
+import re
+p='attempts/chen-2026-03.yaml'; t=open(p).read()
+def r(a,b,n=1):
+    global t; assert t.count(a)==n,(t.count(a),a); t=t.replace(a,b)
+r('''so the differences come from the dandiset's recordings and labels, not from the tests.
+''','''so the differences come from the dandiset's signals and labels, not from the tests.
+    The published Calb1 traces do not follow the raw 470 nm signal either (median correlation 0.941 at the
+    matched train, against 0.9999 between a file's own dF/F and its raw signal), so a change in the paper's
+    processing does not explain them and other recordings are the likelier cause.
+''')
+r('''whether the claims file should use that measure was asked''','''whether the claims file should use that measure was asked''',0) if False else None
+r('''The recordings are not those of the published figure
+    (source-data-link). A reader''','''In the published values the
+    G2019S mean is the higher one. The code's exclusion window as written gives p = 1.8e-5. Over mouse means
+    p = 0.41. The signals differ from the published ones (source-data-link). A reader''')
+r('''are larger (6.45e-5 to 0.001). The recordings are not those of the published figure.''','''are larger (6.45e-5 to 0.001). The signals differ from the published ones (source-data-link).''')
+r('''so the difference comes from the recordings, which are not those of
+    the published figure.''','''so the difference comes from the signals, which differ from the
+    published ones (source-data-link), not from the paper's arithmetic.''')
+r('''so the difference comes
+    from the Calb1 recordings, which are not those of the published figure.''','''so the difference comes
+    from the Calb1 signals, which differ from the published ones (source-data-link), not from the paper's
+    arithmetic.''')
+i=t.index('Open for the paper\'s\n    authors is how the abundances'); j=t.index('  deviations:',i)
+t=t[:i]+'''Open for the paper's
+    authors is how the abundances were normalised, and whether the column names or the direction of
+    Figure 2B is reversed. The peer review file gives the direction as vehicle relative to MLi-2. Supplementary
+    Data 1 has the same column names and abundances as PXD065006, and the deposit's sample annotation covers the
+    protein runs only. If the column names are the ones reversed, both parts of the claim hold.
+'''+t[j:]
+r('''no RAB3A value, so the paired test cannot be run; this absence agrees with the claim.''','''no RAB3A value, so the paired test cannot be run; this absence agrees with the claim. The paper reports the
+    paired test for RIM2 and RILPL1 only, and whether the criterion should use the linear model of Figure 3D for
+    the others is asked of a reader (questions/chen-2026.yaml).''')
+r('''The percentages are more
+    than twice the paper's, so some step of the procedure differs.''','''The percentages are more
+    than twice the published ones (21.4 and 12.0%), so the written procedure does not regenerate the published
+    values, and its null result is weak evidence against the effect. Intensities measured before background
+    subtraction give 51.8 against 46.7% (p = 0.29). Counting a synaptosome that touches a segmented bassoon
+    particle, a reading not in the Methods, gives 24.0 against 18.9% (p = 0.13).''')
+r('''legend's, except the Aldh1a1+ volume in G2019S, 21 against the legend's 20.''','''legend's, except the Aldh1a1+ volume in G2019S, 21 against the legend's 20. Over mouse means (4 and 4) the
+    Aldh1a1+ density has p = 0.13 and the volume p = 0.071.''')
+r('''A paired test gives 0.00076,
+    the paper's 0.0008. Mouse means give p = 0.0008 unpaired and 0.016 paired.''','''A paired test gives 0.00076
+    and an unpaired one on mouse means 0.00082, and both round to the paper's 0.0008. A paired test on mouse
+    means gives 0.016.''')
+r('''    p of 0.0008 is that of a paired test (0.00076).''','''    p of 0.0008 is that of a paired test (0.00076) or of an unpaired test on the three mouse means (0.00082).
+    Question for the authors - which test was used?''')
+i=t.index('  statement: The Calb1 recordings are not the ones'); j=t.index('- kind: metadata_error',i)
+t=t[:i]+'''  statement: The published Calb1 traces (Supplementary Figure 8D) are not in the dandiset. None of the 384 is in the
+    file of its mouse, and the number of spontaneous transients differs in 11 of 12 mice, while the published
+    Anxa1 traces are in the files exactly. The Calb1 traces do not follow the raw 470 nm signal of the matched
+    trains (median correlation 0.941, against 0.9999 for the files' own dF/F), so they probably come from other
+    recordings than the ones deposited, which the files cannot prove. Cohen's d of the evoked reduction at 0.5 mW
+    is 1.40 from the files and 0.76 from the published values. The dF/F of the two mice compared is the same in
+    both versions of the dandiset. Question for the owners - which recordings are behind the figure?
+'''+t[j:]
+r('''mice the four extra powers use 32 pulses at a 10 ms period (0.33 s)''','''mice the four extra powers use 32 pulses at a 10 ms period (0.33 s)''')
+r('''MLi-2 as the columns are named. By those names RAB3 T86 phosphorylation is higher, not lower, with
+    MLi-2.''','''MLi-2 as the columns are named. By those names RAB3 T86 phosphorylation is higher, not lower, with
+    MLi-2. Supplementary Data 1 names its columns the same way, against its own volcano sheet, while the
+    authors' reply in the peer review file says that the plot shows vehicle relative to MLi-2.''')
+r('''The legend of Figure 4E gives 57 G2019S areas. The source data hold 51 and the image folder 50.''','''The legend of Figure 4E gives 57 G2019S areas. The source data hold 51 and the image folder 50. The Figure
+    4D percentages are not regenerated by the Methods' procedure on the deposited images (51.7 and 46.2%, against
+    21.4 and 12.0% in the source data). Question for the authors - how was a synaptosome scored as containing
+    bassoon?''')
+V={}
+def v(c,o,reason,resp): V[c]=(o,reason,resp)
+R,P,N='reproduced','partially_reproduced','not_reproduced'
+cal='Problem 2. The conclusion and notes now say that the signals differ from the published ones and that the difference does not point to the paper\'s arithmetic.'
+v('source-data-link',N,'Cell 13: parts 1 to 3 match at 1.00, 0.527 and 0.527. Part 4 on the plain integral, the claims file\'s measure, matches 0 of 27 mice, and the criterion needs at least 50% in every part. If the integral is divided by duration, part 4 is 15/27 (0.556) and the outcome becomes partially_reproduced.',
+ 'Outcome unchanged. Problems 1 to 3 and 9, and request C1. Added the correlation of each published trace with the dF/F and the raw 470 nm signal at its matched train, with the files\' own dF/F against raw as the reference. The Calb1 traces do not follow the raw signal (0.941 against 0.9999). The finding, its cell\'s heading and the conclusions now say that the traces are not in the files and probably come from other recordings, not that this is shown. The remark on mouse 4885 is corrected in the conclusion.')
+v('fig6e-anxa1-evoked-reduced',R,'Cell 19: 64 and 56 stimulations, mean 54.3 against 128.0, p = 1.3e-20 (paper 1.10e-20). It also holds over mouse means (p = 0.00086).','Outcome unchanged. Request C2. Added the train durations for all 27 files; at the paper\'s powers they are 0.49 to 0.52 s in every mouse.')
+v('fig6e-anxa1-evoked-per-mouse',R,'Cell 21: 7 of 8 under all four readings, and 3743 is the exception.','No change.')
+v('supp7c-anxa1-evoked-all-powers',R,'Cell 23: G2019S is lower at all four powers, p from 1.9e-13 to 1.3e-20.','No change.')
+v('fig6f-anxa1-spontaneous-reduced',R,'Cell 27: 1064 and 798 transients exactly, 57 to 285 per mouse, p = 4.8e-72.','No change.')
+v('fig6f-anxa1-spontaneous-per-mouse',P,'Cell 29: 5 of 8 on the integral under every reading; 4652 fails as well as 3743 and 4651. The duration-normalised measure gives the paper\'s 6 of 8 and its exact exceptions under the Student readings (see B1).',
+ 'Outcome unchanged. Problem 1 and request C5. The measures section now quotes the legends\' "normalized integral", the Methods and the reader\'s answer, prints the lines of the code, and names the three outcomes that depend on the measure. The conclusion says what the other measure gives.')
+v('supp8c-calb1-spontaneous-not-reduced',R,'Reproduced, marginally. Cell 31: p = 0.0509, d = 0.08, counts 896 and 635, both within tolerance. The G2019S mean is lower, whereas in the published values it is higher (cell 14). p = 0.0509 against 0.05, and the code\'s window as written gives 1.8e-5. Over mouse means p = 0.41. "Reproduced" should carry this caveat.',
+ 'Outcome unchanged. Problems 1, 2 and 8. The conclusion, the summary and the README now carry the caveat, the direction in the published values, the code\'s window and the dependence on the measure.')
+v('supp8e-calb1-evoked-reduced',R,'Cell 33: 56 and 40 stimulations, p from 4.4e-7 to 6.3e-10 at the four powers.','Outcome unchanged. '+cal)
+v('supp8e-calb1-few-mice-reduced',P,'Cell 35, 0.5 mW: 7, 6, 4 and 4 of 7 under readings a to d. The best reading gives 4, which the criterion scores as partial.','Outcome unchanged. '+cal)
+v('cohens-d-anxa1-larger',N,'Cell 37: Anxa1 d = 2.05 is within tolerance. Calb1 d = 1.40 is not (paper 0.76), and the ratio of 1.47 is below 2.','Outcome unchanged. '+cal)
+v('fig1d-lrrk2-enriched-vulnerable',R,'Cell 40: 16 sections, Aldh1a1+ higher, unpaired p = 4.65e-6 (paper 0.0008). The paired test over sections (0.00076) and the unpaired test on mouse means (0.00082) both round to it.','Outcome unchanged. Problem 11. The conclusion and the finding no longer say that the paper\'s p is that of a paired test, and name both tests.')
+v('fig2b-rab3-phosphorylation',P,'Cell 42: 282 altered peptides (median normalised, reading b) is within 289 ± 28.9. RAB3 T86 is altered in the wrong direction, higher with MLi-2 (difference -0.69, p = 0.024). This depends on B4. I find the normalisation reasonable. As deposited, 1694 or 1810 peptides are altered and the outcome would be not_reproduced.',
+ 'Outcome and assumption unchanged. Problem 5 and request C6. Added the sample annotation of PXD065006, which covers the six protein runs only and repeats the file names, the column names of Supplementary Data 1, which equal PRIDE\'s, and RAB10 T73, which does not differ. The conclusion quotes the direction the authors state in the peer review file. Which side is reversed stays open. The note about a failed clean run is removed, as the entry has since run cleanly.')
+v('fig2eg-prab3-increased',R,'Cell 45: all four comparisons hold. The adjusted p-values 0.0202, 0.0069, 0.0036 and 0.0415 equal the paper\'s, with n = 10 and 7.','No change.')
+v('fig3d-rim-binds-unphosphorylated',P,'Cell 47: RIM1, RIM2 and RILPL1 hold. RILPL2 has no value in any of the six RAB3A runs, so the paired test cannot be computed and 3 of 4 hold. The partial outcome comes from the test chosen.','Outcome unchanged. Problem 6. The conclusion says that the partial outcome comes from the test the criterion names, and that all four hold in the deposited limma table. A question for a reader is added to questions/chen-2026.yaml.')
+v('fig4d-fewer-active-zones',P,'Part A holds for both effects (cell 50: p = 6.4e-5 and 0.0301). Part B holds for neither (cell 51: p = 0.24 for the percentage, 0.56 and 0.20 for the area readings). It is weak evidence against the effect.','Outcome unchanged. Problem 7 and request C4. Added the published and recomputed percentages by mouse, the percentages with positivity measured on the unsubtracted image (51.8 against 46.7%, p = 0.29), and one reading not in the Methods (24.0 against 18.9%, p = 0.13). The conclusion compares the levels and says that the null result is weak evidence against the effect.')
+v('fig4i-rim1-reduced',R,'Cell 53: synaptosomes p = 0.0245, S1 p = 0.90, SNc p = 0.94, n = 6 per genotype.','Outcome unchanged. Request C3. Added the header rows of every source data block read by position. They name the panels and columns used.')
+v('fig5-bassoon-vulnerable-axons',P,'Cell 55: 5 of 6 parts hold with the duplicated WT section counted once. Aldh1a1+ density then has p = 0.058. As deposited, all 6 hold.','Outcome unchanged. Problems 10 and 12. Added tests over mouse means for Figures 5D and 5E (Aldh1a1+ density p = 0.13, volume p = 0.071). The Anxa1 sections cannot be assigned to G2019S mice in the source data. The conclusion says that the deposited counts give the paper\'s p-values.')
+v('fig5j-no-axon-loss',R,'Cell 57: 12 and 12 sections, p = 0.117, d = 0.67.','Outcome unchanged. Request C3. The header row of the block is printed.')
+import yaml
+d=yaml.safe_load(t); assert [o['claim'] for o in d['outcomes']]==list(V),'order'
+assert all(o['outcome']==V[o['claim']][0] for o in d['outcomes'])
+ver={'verifications':[{'date':'2026-12-28','kind':'agent','by':'Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)',
+ 'reviewed':'The first executed notebook with the conclusion cells and the summary removed, the helper modules and the claims file, with the paper\'s full text. The verifier ran the helpers on synthetic inputs and fiji.py against ImageJ 1.54f on six synthetic images, and checked the archive\'s file list. Cell numbers are those of the notebook it was given. Its report is transcripts/chen-2026/verifier-1-report.md.',
+ 'results':[{'claim':c,'agrees':True,'outcome':o,'reason':a,'response':b} for c,(o,a,b) in V.items()]}]}
+class D(yaml.SafeDumper):
+    def increase_indent(s,flow=False,indentless=False): return super().increase_indent(flow,True)
+t=t.rstrip('\n')+'\n'+yaml.dump(ver,Dumper=D,sort_keys=False,allow_unicode=True,width=112)
+open(p,'w').write(t); yaml.safe_load(t)
+q='questions/chen-2026.yaml'; s=open(q).read().rstrip('\n')+'''
+- claim: fig3d-rim-binds-unphosphorylated
+  asked: 2026-12-28
+  question: The criterion judges RIM1, RIM2, RILPL1 and RILPL2 by the paired t-test of Figure 3E and 3F. The
+    paper reports that test for RIM2 and RILPL1 only. Its evidence for RIM1 and RILPL2 is the volcano plot of
+    Figure 3D, made with a linear model. Should RIM1 and RILPL2, or all four, be judged by that model? Raised
+    by the round 1 verifier.
+  passage: Figure 3D legend, "Data were fit to a linear model, with eBayes correction to compute moderated
+    t-statistics and false-discovery rate controlled by Benjamini-Hochberg correction"; Figure 3E and 3F legend,
+    "Violin plots showing the relative protein abundances of RIM2 and RILPL1 ... Univariate statistical testing
+    conducted via paired two-sided Student's t-test"; Results, "p-RAB3A preferentially associated with RILPL1 and
+    RILPL2 (Fig. 3D, F)".
+  why: RILPL2 has a value in all six p-RAB3A runs and in no RAB3A run, so the paired test has no pairs and the
+    claim is partially reproduced (3 of 4). In the deposited table of the linear model all four hold, which would
+    make it reproduced.
+'''
+yaml.safe_load(s); open(q,'w').write(s)
+E
+cp attempts/chen-2026-03.yaml questions/chen-2026.yaml $TMPDIR/w/; python $TMPDIR/w/rec.py && grep -c "agrees" attempts/chen-2026-03.yaml; grep -n "status\|answered" schemas/question*.json | head
+```
+
+```
+42-  Methods nor the paper's code describes.
+43-- The published phosphopeptide volcano plot fits the deposited abundances, median normalised, with the
+44:  opposite sign. The paper's Supplementary Data 1 has the same conflict between its column names and its
+45-  volcano sheet. The Methods state no normalisation. Without it about 1700 peptides are altered, not 289.
+46-
+47-Checks made on the data (in the notebook's data check): subjects, genotypes and fiber locations; units,
+48-gaps and sampling of the dF/F; its times against the camera triggers; train times and powers against the
+Mon Dec 28 12:39:33 UTC 2026
+[32m    403[39m     [38;5;28;01mfinally[39;00m:
+[32m    404[39m         [38;5;66;03m# Break a reference cycle with the exception in self._exception[39;00m
+[32m    405[39m         [38;5;28mself[39m = [38;5;28;01mNone[39;00m
+
+[36mFile [39m[32m/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/thread.py:59[39m, in [36m_WorkItem.run[39m[34m(self)[39m
+[32m     56[39m     [38;5;28;01mreturn[39;00m
+[32m     58[39m [38;5;28;01mtry[39;00m:
+[32m---> [39m[32m59[39m     result = [30;43mself[39;49m[30;43m.[39;49m[30;43mfn[39;49m[30;43m([39;49m[30;43m*[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43margs[39;49m[30;43m,[39;49m[30;43m [39;49m[30;43m*[39;49m[30;43m*[39;49m[30;43mself[39;49m[30;43m.[39;49m[30;43mkwargs[39;49m[30;43m)[39;49m
+[32m     60[39m [38;5;28;01mexcept[39;00m [38;5;167;01mBaseException[39;00m [38;5;28;01mas[39;00m exc:
+[32m     61[39m     [38;5;28mself[39m.future.set_exception(exc)
+
+[36mFile [39m[32m~/work/encore-registry/encore-registry/entries/chen-2026/lrrk2.py:301[39m, in [36msynaptosome_images.<locals>.one[39m[34m(f)[39m
+[... 17 more lines not kept]
 ```
 
 ```
 Traceback (most recent call last):
-  File "<stdin>", line 49, in <module>
-AssertionError
-def spontaneous_trace(s, exclusion="methods"):
-    x = s["dff"]
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = (on - 100, on + 150) if exclusion == "methods" else (on + 100, on + 350)
-        drop[max(a, 0):min(b, len(x))] = True
-    kept = x[~drop]
-    return kept[~np.isnan(kept)]
-
-
-def spontaneous_transients(s, exclusion="methods"):
-    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    in time order."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; grep -n "unscaled" -A2 lrrk2.py
-```
-
-```
-28:  are dropped as the code does, and the integral is the trapezoid integral of the unscaled
-29-  dF/F over the run.
-30-"""
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; sed -i 's/^old=.*  dropped as the code does.*$//' /dev/null; python - <<'E'
-p='lrrk2.py'; s=open(p).read()
-reps=[('''def spontaneous_trace(s, exclusion="methods"):
-    x = s["dff"]
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = (on - 100, on + 150) if exclusion == "methods" else (on + 100, on + 350)
-''','''def spontaneous_trace(s, exclusion="methods"):
-    """The dF/F with the stimulation windows removed. ``exclusion`` is "methods", "code_as_written"
-    or a pair (samples before onset, samples after onset)."""
-    x = s["dff"]
-    pre, post = {"methods": (100, 150), "code_as_written": (-100, 350)}.get(exclusion, exclusion)
-    drop = np.zeros(len(x), bool)
-    for on in s["onset"]:
-        a, b = on - pre, on + post
-'''),('''    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    in time order."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-    runs = double_threshold(z)
-    auc = np.array([np.trapezoid(x[a:b + 1]) / FS for a, b in runs])
-    peaks = np.array([x[a:b + 1].max() for a, b in runs])
-    means = np.array([x[a:b + 1].mean() for a, b in runs])
-    return auc, peaks, means
-''','''    """Integrals (% dF/F times seconds), peaks and means (% dF/F) of the spontaneous transients,
-    and the integral divided by the duration (% dF/F; the trapezoid integral in samples over the
-    number of samples), in time order. The published values of Figure 6F and Supplementary
-    Figure 8C are 0.005 times the last of these."""
-    x = spontaneous_trace(s, exclusion)
-    z = (x - x.mean()) / x.std(ddof=1)
-    runs = double_threshold(z)
-    auc = np.array([np.trapezoid(x[a:b + 1]) / FS for a, b in runs])
-    peaks = np.array([x[a:b + 1].max() for a, b in runs])
-    means = np.array([x[a:b + 1].mean() for a, b in runs])
-    per_duration = np.array([np.trapezoid(x[a:b + 1]) / (b - a + 1) for a, b in runs])
-    return auc, peaks, means, per_duration
-'''),('''the integral is the trapezoid integral of the unscaled
-  dF/F over the run.
-''','''the integral is the trapezoid integral of the unscaled
-  dF/F over the run. The paper's published values are not this integral but 0.005 times
-  the integral divided by the run's duration; that measure is returned as well.
-''')]
-for o,n in reps:
-    assert o in s; s=s.replace(o,n)
-open(p,'w').write(s)
-p='archives.py'; s=open(p).read()
-reps=[('''    """One synaptosome image of S-BIAD2074 (three channels), its md5 and pixel size in um."""
-    import tifffile
-
-    content, md5 = fetch(BIA.format(n="074") + requests.utils.quote(path), size)
-    with tifffile.TiffFile(io.BytesIO(content)) as tf:
-        img = tf.asarray().astype(float)
-        m = re.search(r'PhysicalSizeX="([0-9.]+)"', tf.ome_metadata or "")
-    return img, md5, float(m.group(1)) if m else np.nan
-''','''    """One synaptosome image of S-BIAD2074 (three channels), its md5, pixel size in um and the
-    excitation wavelengths of its channels in order, from its OME metadata."""
-    import tifffile
-
-    content, md5 = fetch(BIA.format(n="074") + requests.utils.quote(path), size)
-    with tifffile.TiffFile(io.BytesIO(content)) as tf:
-        img = tf.asarray().astype(float)
-        m = re.search(r'PhysicalSizeX="([0-9.]+)"', tf.ome_metadata or "")
-        excitation = "/".join(re.findall(r'<Channel [^>]*ExcitationWavelength="([0-9.]+)"', tf.ome_metadata or ""))
-    return img, md5, float(m.group(1)) if m else np.nan, excitation
-'''),('''    bsn, th, vamp = (rolling_ball(img[c]) for c in channels)
-    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {"vamp2_particles": 0, "th_vamp2": 0, "bassoon_th_vamp2": 0, "percent": np.nan}
-''','''    from skimage.measure import label
-
-    bsn, th, vamp = (rolling_ball(img[c]) for c in channels)
-    objects = {f"{n}_objects": int(label(ch >= ij_default_threshold(ch), connectivity=2).max())
-               for n, ch in (("bassoon", bsn), ("th", th), ("vamp2", vamp))}  # before the size and shape limits
-    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {**objects, "vamp2_particles": 0, "th_vamp2": 0, "bassoon_th_vamp2": 0, "percent": np.nan}
-'''),('''    return {"vamp2_particles": int(len(present)), "vamp2_pos"''','''    return {**objects, "vamp2_particles": int(len(present)), "vamp2_pos"'''),
-('''        img, md5, px = read_synaptosome_image(path, size)''','''        img, md5, px, excitation = read_synaptosome_image(path, size)'''),
-('''               "mouse": int(m.group(2)), "image": int(m.group(3)), "md5": md5, "pixel_um": px,''','''               "mouse": int(m.group(2)), "image": int(m.group(3)), "md5": md5, "pixel_um": px, "excitation_nm": excitation,''')]
-for o,n in reps:
-    assert o in s, o[:60]; s=s.replace(o,n)
-open(p,'w').write(s)
-E
-git diff --stat
-```
-
-```
-sed: couldn't edit /dev/null: not a regular file
- entries/001933-chen-2026/archives.py | 18 ++++++++++++------
- entries/001933-chen-2026/lrrk2.py    | 15 +++++++++++----
- 2 files changed, 23 insertions(+), 10 deletions(-)
-```
-
-**Agent**
-
-Now the notebook code cells.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/edit_nb.py <<'PYEOF'
-import json
-p='reproduce_chen_2026.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,o,n):
-    s=get(i); assert o in s,(i,o[:70]); put(i,s.replace(o,n))
-
-# cell 21: channel order per image, counts before and after the particle limits, an overlay
-s=get(21)+'''
-print("\\nExcitation wavelengths (nm) of channels 0, 1 and 2 in each image's OME metadata:", syn.excitation_nm.value_counts().to_dict(),
-      "; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)")
-print("\\nBSN folder: objects above the Default threshold before the size and circularity limits, and VAMP2 particles after them,",
-      "per image (the legend: about 1000 synaptosomes per area):")
-print(frac[["bassoon_objects", "th_objects", "vamp2_objects", "vamp2_particles", "th_vamp2", "bassoon_th_vamp2"]]
-      .describe().loc[["min", "25%", "50%", "75%", "max"]].round(0).to_string())
-cols = ["group", "mouse", "image", "bassoon_objects", "th_objects", "vamp2_objects", "vamp2_particles", "th_vamp2", "bassoon_th_vamp2", "percent"]
-print("Three images per genotype:")
-print(frac.sort_values(["group", "mouse", "image"]).groupby("group").head(3)[cols].to_string(index=False, float_format=lambda v: f"{v:.1f}"))
-
-# One image at the median VAMP2 particle count, with the VAMP2 segmentation drawn on it.
-from skimage.segmentation import find_boundaries
-
-row = frac.iloc[(frac.vamp2_particles - frac.vamp2_particles.median()).abs().argsort().iloc[0]]
-img, _, px, _ = archives.read_synaptosome_image(row.path)
-vamp = archives.rolling_ball(img[2])
-thr = archives.ij_default_threshold(vamp)
-kept = archives.particles(vamp, px, (0.04, 0.40))
-fig, ax = plt.subplots(1, 2, figsize=(12, 6))
-hi = np.percentile(vamp, 99.5)
-for a, title in zip(ax, ("VAMP2 (647 nm) after background subtraction", "the same, with the segmentation")):
-    a.imshow(np.clip(vamp, 0, hi), cmap="gray", vmin=0, vmax=hi)
-    a.set_title(title, fontsize=9)
-    a.axis("off")
-ax[1].contour(vamp >= thr, levels=[0.5], colors="tab:orange", linewidths=0.4)
-ax[1].contour(find_boundaries(kept), levels=[0.5], colors="tab:cyan", linewidths=0.6)
-fig.suptitle(f"{row.path.split('/')[-1]}: orange, above the Default threshold; cyan, the {int(row.vamp2_particles)} particles kept", fontsize=9)
-plt.show()
-print(f"Shown: {row.path}; intensities clipped at the 99.5th percentile, {hi:.0f}; {100 * (vamp > hi).mean():.2f} % of pixels above it;",
-      f"Default threshold {thr:.0f}; {100 * (vamp >= thr).mean():.2f} % of pixels above the threshold")
-'''
-put(21,s)
-
-# cell 24, part 4: the integral divided by the duration, and every candidate at 1e-4
-rep(24,'''            auc, peaks, means = measures[ex][m]
-            row[f"n_{ex}"] = len(auc)
-            for name, v in (("integral", auc), ("mean", means)):''','''            auc, peaks, means, per_duration = measures[ex][m]
-            row[f"n_{ex}"] = len(auc)
-            for name, v in (("integral", auc), ("mean", means), ("per_duration", per_duration)):''')
-rep(24,'''    for name in ("integral", "mean"):
-        f4 = np.nanmedian(part4[f"{name}_ratio_{ex}"])''','''    for name in ("integral", "mean", "per_duration"):
-        f4 = np.nanmedian(part4[f"{name}_ratio_{ex}"])''')
-rep(24,'''                v = measures[ex][r.mouse][0 if name == "integral" else 2]''','''                v = measures[ex][r.mouse][{"integral": 0, "mean": 2, "per_duration": 3}[name]]''')
-rep(24,'''print("Variant, part (4) with the mean dF/F of each transient, within 1%:",
-      round(float(max(part4.match_mean_methods.mean(), part4.match_mean_code_as_written.mean())), 3), "; within 1e-4:",
-      round(float(max(part4["match_mean_methods_1e-4"].mean(), part4["match_mean_code_as_written_1e-4"].mean())), 3))''','''print("Variant, part (4) with the mean dF/F of each transient, within 1%:",
-      round(float(max(part4.match_mean_methods.mean(), part4.match_mean_code_as_written.mean())), 3), "; within 1e-4:",
-      round(float(max(part4["match_mean_methods_1e-4"].mean(), part4["match_mean_code_as_written_1e-4"].mean())), 3))
-
-# (4b) Which measure the published values are: for each candidate, the spread of published / ours within each mouse
-# (transients in time order, Methods exclusion), and the mice that match at a relative 1e-4.
-rows = []
-for name in ("integral", "mean", "per_duration"):
-    for line, g in part4.groupby("line"):
-        rows.append({"measure": name, "line": line, "common_factor": float(np.nanmedian(part4[f"{name}_ratio_methods"])),
-                     "largest_within_mouse_cv": float(g[f"{name}_ratio_cv_methods"].max()),
-                     "median_within_mouse_cv": float(g[f"{name}_ratio_cv_methods"].median()),
-                     "mice_matched_1e-4": f"{int(g[f'match_{name}_methods_1e-4'].sum())} of {len(g)}",
-                     "mice_matched_1%": f"{int(g[f'match_{name}_methods'].sum())} of {len(g)}"})
-print("\\n(4b) Candidate measures of the published spontaneous values (per_duration: the trapezoid integral divided by the",
-      "number of samples in the transient, % dF/F):")
-print(pd.DataFrame(rows).to_string(index=False, float_format=lambda v: f"{v:.6g}"))
-score_pd = dict(score, **{"spontaneous integrals (best window)": float(max(part4["match_per_duration_methods_1e-4"].mean(),
-                                                                          part4["match_per_duration_code_as_written_1e-4"].mean()))})
-print("Variant, part (4) with the integral divided by the duration, at 1e-4; the four parts:", {k: round(v, 3) for k, v in score_pd.items()})''')
-rep(24,'''    print(f"Anxa1 mouse {r.mouse} fails the 1% match on the mean''','''    print(f"Anxa1 mouse {r.mouse} fails the 1% match on the mean''')
-
-# cell 42
-rep(42,'''        auc, peaks, means = lrrk2.spontaneous_transients(s, exclusion)
-        rows += [{"mouse": s["mouse"], "line": s["line"], "group": s["group"], "value": a, "peak": p, "mean": m}
-                 for a, p, m in zip(auc, peaks, means)]''','''        auc, peaks, means, per_duration = lrrk2.spontaneous_transients(s, exclusion)
-        rows += [{"mouse": s["mouse"], "line": s["line"], "group": s["group"], "value": a, "peak": p, "mean": m, "per_duration": d}
-                 for a, p, m, d in zip(auc, peaks, means, per_duration)]''')
-
-# cell 44
-put(44,get(44)+'''r = group_test(sa.assign(value=0.005 * sa["per_duration"]))
-print("Variant, 0.005 times the integral divided by the duration (the published values, see source-data-link (4b)):",
-      {k: (f"{x:.3g}" if isinstance(x, float) else x) for k, x in r.items()})
-print(f"   one-tailed p = {r['p_one_tailed']:.4g} (paper 2.75e-177)")
-''')
-# cell 47
-rep(47,'''v = per_mouse_tests(spont["code_as_written"].query("line == 'Anxa1'"), 0.05 / 8)''','''v = per_mouse_tests(sa.assign(value=0.005 * sa["per_duration"]), 0.05 / 8)
-print("\\nVariant, 0.005 times the integral divided by the duration (the published values):",
-      {c[4:]: int(v[c].sum()) for c in v.columns if c.startswith("sig_")},
-      "not significant (d, Student one-tailed):", v.loc[~v.sig_d_student_1t, "mouse"].tolist())
-print(v[["mouse", "mean", "WT_mean", "p_a_welch_1t", "p_d_student_1t"]].to_string(index=False, float_format=lambda x: f"{x:.3g}"))
-v = per_mouse_tests(spont["code_as_written"].query("line == 'Anxa1'"), 0.05 / 8)''')
-# cell 50
-put(50,get(50)+'''r4 = group_test(sc.assign(value=0.005 * sc["per_duration"]))
-print("Variant, 0.005 times the integral divided by the duration:", {k: (f"{x:.3g}" if isinstance(x, float) else x) for k, x in r4.items()})
-
-# How the main test moves with the exclusion window: 1 s before to 1.5 s after onset (100 and 150 samples), each end
-# moved by up to 10 samples in steps of 2.
-cal = [s for s in sessions if s["line"] == "Calb1"]
-rows = []
-for pre in range(90, 111, 2):
-    for post in range(140, 161, 2):
-        vals = {"GS": [], "WT": []}
-        for s in cal:
-            vals[s["group"]].append(lrrk2.spontaneous_transients(s, (pre, post))[0])
-        gs, wt = np.concatenate(vals["GS"]), np.concatenate(vals["WT"])
-        rows.append({"before": pre, "after": post, "n_GS": len(gs), "n_WT": len(wt), "p": lrrk2.one_tailed_less(gs, wt)[1]})
-grid = pd.DataFrame(rows)
-print("\\nOne-tailed p (G2019S lower) by exclusion window, samples before (rows) and after (columns) onset:")
-print(grid.pivot(index="before", columns="after", values="p").to_string(float_format=lambda v: f"{v:.3f}"))
-print(f"p from {grid.p.min():.3g} to {grid.p.max():.3g}; below 0.05 in {int((grid.p < 0.05).sum())} of {len(grid)} windows;",
-      f"transients GS {grid.n_GS.min()} to {grid.n_GS.max()}, WT {grid.n_WT.min()} to {grid.n_WT.max()}")
-''')
-# cell 66: exact agreement with the volcano table under both label assignments
-put(66,get(66)+'''
-# The table's difference and p-value recomputed exactly, under both assignments of the labels, on the peptides with all
-# six values. A per-sample normalisation adds one constant to every difference, so the difference is compared up to
-# a common offset; the p-value does not depend on the direction.
-iv = [ab.index(c) for c in ab if "Vehicle" in c]
-im = [ab.index(c) for c in ab if "MLi2" in c]
-full = np.isfinite(L).all(axis=1)
-for name, M in (("as deposited", L), ("median-centred", L - np.nanmedian(L, axis=0))):
-    x = pp[["Annotated Sequence", "Modifications"]].copy()
-    x["full"] = full
-    x["veh_minus_mli"] = np.nanmean(M[:, iv], axis=1) - np.nanmean(M[:, im], axis=1)
-    x["mlog10p_student"] = -np.log10(np.asarray(stats.ttest_ind(M[:, iv], M[:, im], axis=1).pvalue, float))
-    x["mlog10p_welch"] = -np.log10(np.asarray(stats.ttest_ind(M[:, iv], M[:, im], axis=1, equal_var=False).pvalue, float))
-    m_ = vol.merge(x, on=["Annotated Sequence", "Modifications"], how="inner")
-    m_ = m_[m_.full]
-    for label, sign in (("as labelled, vehicle - MLi-2", 1), ("labels swapped, MLi-2 - vehicle", -1)):
-        gap = m_.Difference - sign * m_.veh_minus_mli
-        off = gap.median()
-        print(f"{name}, {label}: {len(m_)} peptides with all six values; table difference - ours = {off:.4f} + residual,",
-              f"largest |residual| {(gap - off).abs().max():.2g}")
-    for t in ("student", "welch"):
-        g_ = (m_.mlog10p - m_[f"mlog10p_{t}"]).abs()
-        print(f"   -log10 p, {t} test: median gap {g_.median():.3g}, largest {g_.max():.3g}, within 1e-3 for {int((g_ < 1e-3).sum())}")
-''')
-# cell 72: the criterion's decision, and the imputation as a variant
-rep(72,'''      "; the paired test has no pair, so RILPL2 is decided by the Methods' imputation below")''','''      "; the paired test has no pair, so the criterion's test does not find RILPL2 higher with p-RAB3A")''')
-rep(72,'''print("Holds (RIMs higher with RAB3A, RILPLs higher with p-RAB3A, p < 0.05):", holds, "->", sum(holds.values()), "of 4")''','''print("Holds under the criterion's paired test (RIMs higher with RAB3A, RILPLs higher with p-RAB3A, p < 0.05):", holds, "->",
-      sum(holds.values()), "of 4")''')
-rep(72,'''rilpl2 = imp[imp.Genes == "Rilpl2"].iloc[0]
-holds["Rilpl2"] = bool(rilpl2.log2FC < 0 and rilpl2.p < 0.05)
-print("Decision with RILPL2 from the imputation:", holds, "->", sum(holds.values()), "of 4")''','''rilpl2 = imp[imp.Genes == "Rilpl2"].iloc[0]
-holds_imp = dict(holds, Rilpl2=bool(rilpl2.log2FC < 0 and rilpl2.p < 0.05))
-print("Variant, RILPL2 from the imputation:", holds_imp, "->", sum(holds_imp.values()), "of 4")''')
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-PYEOF
-git show HEAD:entries/001933-chen-2026/reproduce_chen_2026.ipynb | head -c 300; tail -c 100 reproduce_chen_2026.ipynb | od -c | tail -3; python $TMPDIR/edit_nb.py && git diff --stat
-```
-
-```
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "c3a6642e",
-   "metadata": {},
-   "source": [
-    "# Reproducing Chen, He et al. (2026) from dandiset 001933\n",
-    "\n",
-    "Paper: Chen C, He Q, Tombesi G, et al. (2026). Leucine-rich repeat kinase 2 impairs the release sites of\n",
-    "Par0000120   b   f   o   r   m   a   t   _   m   i   n   o   r   "   :    
-0000140   5  \n   }  \n
-0000144
- entries/001933-chen-2026/archives.py               |  18 ++-
- entries/001933-chen-2026/lrrk2.py                  |  15 ++-
- entries/001933-chen-2026/reproduce_chen_2026.ipynb | 126 ++++++++++++++++++---
- 3 files changed, 134 insertions(+), 25 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git diff entries/001933-chen-2026/reproduce_chen_2026.ipynb | head -30; time python tools/entry.py all entries/001933-chen-2026 2>&1 | tail -30
-```
-
-```
-diff --git a/entries/001933-chen-2026/reproduce_chen_2026.ipynb b/entries/001933-chen-2026/reproduce_chen_2026.ipynb
-index bffcb7b..2691f09 100644
---- a/entries/001933-chen-2026/reproduce_chen_2026.ipynb
-+++ b/entries/001933-chen-2026/reproduce_chen_2026.ipynb
-@@ -726,7 +726,37 @@
-     "      \"(median\", int(frac.vamp2_particles.median()), \"); TH+ VAMP2+ per image\", int(frac.th_vamp2.min()), \"to\", int(frac.th_vamp2.max()),\n",
-     "      \"; images with none:\", int((frac.th_vamp2 == 0).sum()), \"(the legend: about 1000 synaptosomes per area)\")\n",
-     "print(\"BSN-area folder: bassoon and TH overlaps per image\", int(area.overlaps.min()), \"to\", int(area.overlaps.max()),\n",
--    "      \"; VAMP2+ overlaps\", int(area.vamp2_pos.min()), \"to\", int(area.vamp2_pos.max()), \"; images with none:\", int((area.vamp2_pos == 0).sum()))"
-+    "      \"; VAMP2+ overlaps\", int(area.vamp2_pos.min()), \"to\", int(area.vamp2_pos.max()), \"; images with none:\", int((area.vamp2_pos == 0).sum()))\n",
-+    "print(\"\\nExcitation wavelengths (nm) of channels 0, 1 and 2 in each image's OME metadata:\", syn.excitation_nm.value_counts().to_dict(),\n",
-+    "      \"; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)\")\n",
-+    "print(\"\\nBSN folder: objects above the Default threshold before the size and circularity limits, and VAMP2 particles after them,\",\n",
-+    "      \"per image (the legend: about 1000 synaptosomes per area):\")\n",
-+    "print(frac[[\"bassoon_objects\", \"th_objects\", \"vamp2_objects\", \"vamp2_particles\", \"th_vamp2\", \"bassoon_th_vamp2\"]]\n",
-+    "      .describe().loc[[\"min\", \"25%\", \"50%\", \"75%\", \"max\"]].round(0).to_string())\n",
-+    "cols = [\"group\", \"mouse\", \"image\", \"bassoon_objects\", \"th_objects\", \"vamp2_objects\", \"vamp2_particles\", \"th_vamp2\", \"bassoon_th_vamp2\", \"percent\"]\n",
-+    "print(\"Three images per genotype:\")\n",
-+    "print(frac.sort_values([\"group\", \"mouse\", \"image\"]).
+  File "/tmp/claude-1001/w/rec.py", line 101, in <module>
+    open(p,'w').write(t); yaml.safe_load(t)
+                          ~~~~~~~~~~~~~~^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/__init__.py", line 125, in safe_load
+    return load(stream, SafeLoader)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/__init__.py", line 81, in load
+    return loader.get_single_data()
+           ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/constructor.py", line 49, in get_single_data
+    node = self.get_single_node()
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 36, in get_single_node
+    document = self.compose_document()
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 55, in compose_document
+    node = self.compose_node(None, None)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 84, in compose_node
+    node = self.compose_mapping_node(anchor)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/composer.py", line 127, in compose_mapping_node
+    while not self.check_event(MappingEndEvent):
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
 [... 24 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 364,420p tools/entry.py; grep -n "001933" transcripts/001933/*.md | grep -i "entry.py\|error" | head
+sed -n 343,360p attempts/chen-2026-03.yaml
+U=/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif
+getent ahosts ftp.ebi.ac.uk; for i in 1 2 3 4 5 6 7 8; do curl -sSI -m 6 "https://ftp.ebi.ac.uk$U" -w '%{remote_ip}\n' 2>&1 | grep -i -E "length|etag|^[0-9]|curl|modified" | tr '\r\n' '  '; echo; done
+echo; curl -sSI -m 8 "https://ftp.ebi.ac.uk$U?v=2" | grep -i length; curl -sSI -m 8 "http://ftp.ebi.ac.uk$U" | grep -i -E "length|HTTP|location"; curl -sSI -m 10 "ftp://ftp.ebi.ac.uk$U" 2>&1 | head -4; curl -sSI -m 8 "https://ftp.ebi.ac.uk/pub/databases/biostudies/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif" | head -8
 ```
 
-```
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["lock", "check", "run", "all", "handover"])
-    parser.add_argument("entry", type=Path, help="the entry directory, e.g. entries/000582-sargolini-2006")
-    parser.add_argument("--output-dir", type=Path, help="where executed notebooks go")
-    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
-    parser.add_argument("--max-minutes", type=float, default=30,
-                        help="a notebook that takes longer than this fails")
-    args = parser.parse_args()
-
-    entry_dir = args.entry.resolve()
-    if not (entry_dir / "entry.yaml").is_file():
-        parser.error(f"{args.entry} has no entry.yaml")
-    output_dir = args.output_dir or ROOT / "executed" / entry_dir.name
-
-    if args.command == "lock":
-        return lock(entry_dir)
-    if args.command == "handover":
-        return handover(entry_dir, output_dir)
-[... 22 more lines not kept]
-```
-
-**Agent**
-
-The check stops on errors in the earlier record `-01` (left unchanged by the original author too), so I'll run the notebook step directly.
+Result: the fetched text is not kept.
 
 **Agent calls Bash**
 
 ```bash
-cd  time python tools/entry.py run entries/001933-chen-2026 2>&1 | tail -30
-```
-
-```
-per = sa.groupby(["group", "mouse"]).agg(n=("value", "size"), mean=("value", "mean"), median=("value", "median"),
-                                          max=("value", "max"), mean_peak=("peak", "mean"))
-print("\nPer mouse:")
-print(per.round(2).to_string())
-print("Transients per mouse from", per.n.min(), "to", per.n.max(), "(paper 57 to 285; criterion 51.3 to 313.5)")
-v = spont["code_as_written"].query("line == 'Anxa1'")
-r = group_test(v)
-print("\nVariant, the code's exclusion window as written:", {k: (f"{x:.3g}" if isinstance(x, float) else x) for k, x in r.items()})
-print("Variant, one value per mouse (mouse means), Welch one-tailed p =",
-      f"{lrrk2.one_tailed_less(per.loc['GS', 'mean'], per.loc['WT', 'mean'], False)[1]:.3g}")
-print("Variant, transient peaks in place of integrals: one-tailed p =",
-      f"{lrrk2.one_tailed_less(sa[sa.group == 'GS'].peak, sa[sa.group == 'WT'].peak)[1]:.3g}")
-r = group_test(sa.assign(value=sa["mean"]))
-print("Variant, the mean dF/F over each transient (the measure the source data hold, see source-data-link):",
-      {k: (f"{x:.3g}" if isinstance(x, float) else x) for k, x in r.items()})r = group_test(sa.assign(value=0.005 * sa["per_duration"]))
-print("Variant, 0.005 times the integral divided by the duration (the published values, see source-data-link (4b)):",
-      {k: (f"{x:.3g}" if isinstance(x, float) else x) for k, x in r.items()})
-print(f"   one-tailed p = {r['p_one_tailed']:.4g} (paper 2.75e-177)")
-
-------------------
-[... 14 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; python - <<'E'
-import json
-p='reproduce_chen_2026.ipynb'; nb=json.load(open(p)); C=nb['cells']
-for i,anchor in ((44,'r = group_test(sa.assign(value=0.005'),(50,'r4 = group_test(')):
-    s=''.join(C[i]['source']); assert ')'+anchor in s; s=s.replace(')'+anchor,')\n'+anchor); C[i]['source']=s.splitlines(keepends=True)
-s=''.join(C[44]['source']); s=s.replace("(the measure the source data hold, see source-data-link)","(close to the published values, see source-data-link)"); C[44]['source']=s.splitlines(keepends=True)
-for i in (21,66):
-    assert ''.join(C[i]['source']).count('\n\n')>=1
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+python - <<'E'
+import os
+p='entries/chen-2026/lrrk2.py'; t=open(p).read()
+a="    for k in range(15):                                     # the server drops some connections at random\n"
+assert t.count(a)==1
+t=t.replace(a,"    # The server drops some connections at random, and for minutes at a time serves a copy cut to 4096 bytes of some\n    # images. A short copy is never used: it is asked for again for about ten minutes, and then the run fails.\n    for k in range(45):\n")
+open(p,'w').write(t)
+p=os.environ['TMPDIR']+'/w/rec.py'; t=open(p).read()
+i=t.index('class D('); j=t.index("t=t.rstrip",i); t=t[:i]+t[j:]
+t=t.replace("Dumper=D,","Dumper=yaml.SafeDumper,"); open(p,'w').write(t)
 E
-grep -n "r4 = group_test\|^    \"r = group_test(sa.assign(value=0.005" reproduce_chen_2026.ipynb | head; cd ../..; python tools/entry.py run entries/001933-chen-2026 2>&1 | tail -15
-```
-
-```
-1414:    "r = group_test(sa.assign(value=0.005 * sa[\"per_duration\"]))\n",
-1525:    "r4 = group_test(sc.assign(value=0.005 * sc[\"per_duration\"]))\n",
-Installed kernelspec registry-001933-chen-2026 in executed/001933-chen-2026/.venv/share/jupyter/kernels/registry-001933-chen-2026
-pass  reproduce_chen_2026.ipynb  (558 s)
+cp $TMPDIR/w/chen-2026-03.yaml attempts/chen-2026-03.yaml; cp $TMPDIR/w/chen-2026.yaml questions/chen-2026.yaml
+python $TMPDIR/w/rec.py && sed -n 345,372p attempts/chen-2026-03.yaml && python tools/entry.py check entries/chen-2026 | tail; ls tools | head -40
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import json
-nb=json.load(open('executed/001933-chen-2026/reproduce_chen_2026.ipynb'))
-for i in [21,24,44,47,50,66,72]:
-    c=nb['cells'][i]
-    out=''.join(''.join(o.get('text','')) for o in c.get('outputs',[]) if o.get('output_type')=='stream')
-    if i in (24,): out=out[-6000:]
-    if i==44 or i==47: out=out[-2500:]
-    if i==66: out=out[-3500:]
-    if i==72: out=out[-1200:]
-    print(f"===== {i}\n{out}")
-E
+date -u; rm -rf entries/chen-2026/__pycache__; (time python tools/entry.py all entries/chen-2026) > $TMPDIR/w/run.log 2>&1; tail -c 900 $TMPDIR/w/run.log; date -u
 ```
 
 ```
-===== 21
-168 images streamed and measured in 131 s; shapes {'3x1024x1024': 167, '3x512x512': 1}; pixel sizes (um) [np.float64(0.030753), np.float64(0.031074), np.float64(0.061507)]
-Images with the same content as another: 0 ; pairs within one folder: 0
-Series([], )
-
-BSN folder: VAMP2 particles per image 1 to 417 (median 183 ); TH+ VAMP2+ per image 0 to 143 ; images with none: 1 (the legend: about 1000 synaptosomes per area)
-BSN-area folder: bassoon and TH overlaps per image 1 to 140 ; VAMP2+ overlaps 0 to 74 ; images with none: 1
-
-Excitation wavelengths (nm) of channels 0, 1 and 2 in each image's OME metadata: {'488/561/640': 165, '488/488/488': 3} ; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)
-
-BSN folder: objects above the Default threshold before the size and circularity limits, and VAMP2 particles after them, per image (the legend: about 1000 synaptosomes per area):
-     bassoon_objects  th_objects  vamp2_objects  vamp2_particles  th_vamp2  bassoon_th_vamp2
-min            262.0        29.0           10.0              1.0       0.0               0.0
-25%           1134.0       634.0          236.0             56.0      15.0               5.0
-50%           1493.0      1005.0         1186.0            183.0      52.0              28.0
-75%           1703.0      1671.0         1546.0            320.0     104.0              44.0
-max           2446.0      3168.0         2765.0            417.0     143.0              71.0
-Three images per genotype:
-group  mouse  image  bassoon_objects  th_objects  vamp2_objects  vamp2_particles  th_vamp2  bassoon_th_vamp2  percent
-   GS      1      1           1192.0       281.0           17.0              6.0       1.0               1.0    100.0
-[... 205 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; python - <<'E'
-import json
-s=open('archives.py').read()
-o='''    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {**objects,'''
-n='''    objects["vamp2_size_only"] = int(len(np.unique(particles(vamp, pixel_um, (0.04, 0.40), (0.0, 1.0))))) - 1
-    lab = particles(vamp, pixel_um, (0.04, 0.40))
-    present = np.unique(lab[lab > 0])
-    if len(present) == 0:
-        return {**objects,'''
-assert o in s; s=s.replace(o,n); open('archives.py','w').write(s)
-p='reproduce_chen_2026.ipynb'; nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[21]['source'])
-o='''      "; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)")'''
-n='''      "; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)")
-print("Images whose metadata give another order:", syn[syn.excitation_nm != "488/561/640"].path.tolist())'''
-assert o in s; s=s.replace(o,n)
-o='''print("\\nBSN folder: objects above the Default threshold before the size and circularity limits, and VAMP2 particles after them,",
-      "per image (the legend: about 1000 synaptosomes per area):")
-print(frac[["bassoon_objects", "th_objects", "vamp2_objects", "vamp2_particles", "th_vamp2", "bassoon_th_vamp2"]]'''
-n='''print("\\nBSN folder: objects above the Default threshold before the size and circularity limits, VAMP2 objects within the",
-      "size limits alone, and VAMP2 particles after both, per image (the legend: about 1000 synaptosomes per area):")
-print(frac[["bassoon_objects", "th_objects", "vamp2_objects", "vamp2_size_only", "vamp2_particles", "th_vamp2", "bassoon_th_vamp2"]]'''
-assert o in s; s=s.replace(o,n)
-s=s.replace('''cols = ["group", "mouse", "image", "bassoon_objects", "th_objects", "vamp2_objects", "vamp2_particles",''','''cols = ["group", "mouse", "image", "bassoon_objects", "th_objects", "vamp2_objects", "vamp2_size_only", "vamp2_particles",''')
-C[21]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-nb=json.load(open('../../executed/001933-chen-2026/reproduce_chen_2026.ipynb'))
-import base64
-for o in nb['cells'][21]['outputs']:
-    if 'data' in o and 'image/png' in o['data']:
-        open(__import__('os').environ['TMPDIR']+'/ov.png','wb').write(base64.b64decode(o['data']['image/png']))
-E
-grep -c vamp2_size_only reproduce_chen_2026.ipynb
-```
-
-```
-2
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/ov.png"
-}
-```
-
-Result: no output.
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py run entries/001933-chen-2026 2>&1 | tail -2; python - <<'E'
-import json
-nb=json.load(open('executed/001933-chen-2026/reproduce_chen_2026.ipynb'))
-c=nb['cells'][21]
-out=''.join(''.join(o.get('text','')) for o in c.get('outputs',[]) if o.get('output_type')=='stream')
-print(out)
-print(''.join(nb['cells'][22]['source']))
-E
-```
-
-```
-Installed kernelspec registry-001933-chen-2026 in executed/001933-chen-2026/.venv/share/jupyter/kernels/registry-001933-chen-2026
-pass  reproduce_chen_2026.ipynb  (587 s)
-168 images streamed and measured in 141 s; shapes {'3x1024x1024': 167, '3x512x512': 1}; pixel sizes (um) [np.float64(0.030753), np.float64(0.031074), np.float64(0.061507)]
-Images with the same content as another: 0 ; pairs within one folder: 0
-Series([], )
-
-BSN folder: VAMP2 particles per image 1 to 417 (median 183 ); TH+ VAMP2+ per image 0 to 143 ; images with none: 1 (the legend: about 1000 synaptosomes per area)
-BSN-area folder: bassoon and TH overlaps per image 1 to 140 ; VAMP2+ overlaps 0 to 74 ; images with none: 1
-
-Excitation wavelengths (nm) of channels 0, 1 and 2 in each image's OME metadata: {'488/561/640': 165, '488/488/488': 3} ; the procedure reads them as bassoon (488), TH (568) and VAMP2 (647)
-Images whose metadata give another order: ['synaptosome/BSN-area/Export_ki4_BSN2.ome.tif', 'synaptosome/BSN-area/Export_ki4_BSN3.ome.tif', 'synaptosome/BSN-area/Export_ki4_BSN4.ome.tif']
-
-BSN folder: objects above the Default threshold before the size and circularity limits, VAMP2 objects within the size limits alone, and VAMP2 particles after both, per image (the legend: about 1000 synaptosomes per area):
-     bassoon_objects  th_objects  vamp2_objects  vamp2_size_only  vamp2_particles  th_vamp2  bassoon_th_vamp2
-min            262.0        29.0           10.0              1.0              1.0       0.0               0.0
-25%           1134.0       634.0          236.0             57.0             56.0      15.0               5.0
-50%           1493.0      1005.0         1186.0            193.0            183.0      52.0              28.0
-75%           1703.0      1671.0         1546.0            326.0            320.0     104.0              44.0
-max           2446.0      3168.0         2765.0            428.0            417.0     143.0              71.0
-Three images per genotype:
-[... 16 more lines not kept]
-```
-
-**Agent**
-
-Code is final and the run passes. All numbers are in, so next I'll update the conclusions, summary, README and attempt record.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; cat > $TMPDIR/md.py <<'PYEOF'
-import json
-p='reproduce_chen_2026.ipynb'; nb=json.load(open(p)); C=nb['cells']
-def get(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.rstrip('\n').splitlines(keepends=True)
-def rep(i,o,n):
-    s=get(i); assert o in s,(i,o[:80]); put(i,s.replace(o,n))
-
-put(22, get(22).rstrip('\n') + '''
-
-The OME metadata of 165 images give excitation at 488, 561 and 640 nm for channels 0, 1 and 2, the order the archive
-annotates (bassoon, TH, VAMP2). Three images of GS mouse 4 in the BSN-area folder (BSN2, BSN3 and BSN4) give 488 nm
-for all three channels; they are read in the same order as the others. Before the size and circularity limits, the
-Default threshold gives a median of 1186 VAMP2 objects per image, near the legend's "about 1000"; the size limit of
-0.04 to 0.40 um2 alone leaves 193, and the circularity limit 183. The figure shows that the kept particles are the
-brighter puncta and that many dimmer puncta fall below the threshold. Which step differs from the paper's FIJI run
-cannot be told from these outputs.''')
-
-put(28, '''**Result: not reproduced.** All 27 mice in the source data are in the dandiset with the same genotype and line. For
-Anxa1 the link holds: 120 of 120 triggered traces of Figure 6C and 479 of 480 of Supplementary Figure 7B equal the
-dandiset's dF/F from 1 s before onset (largest difference among matched traces 5.7e-13 in each table), the published evoked integrals equal
-the code's measure times 0.0001 for all Anxa1 records except one (119 of 120 at 4 mW), and the transient counts match
-for 15 of 15 mice. The two Anxa1 misses are the last 4 mW stimulation of mouse 4398, whose processed series ends 0.8 s
-after onset. For Calb1 none of the 384 traces and none of the 384 integrals match, and the transient counts match for
-1 of 12 mice. dF/F recomputed from the raw signal with the code's processing reproduces the stored Calb1 series (largest
-difference 1.47 % dF/F) but not the published traces (median differences 66 to 519 % dF/F at the code's background
-fraction, and 22 to 88 at the best fraction for each mouse). The published spontaneous values are not integrals:
-they are 0.005 times the trapezoid integral divided by the number of samples in the transient (part 4b: within-mouse
-spread of the ratio at most 2.2e-15, 15 of 15 Anxa1 mice matched at 1e-4). Part (4) as the criterion fixed it, with
-integrals, matches for no mouse. Scored as the criterion sets out, the four parts match for 1.0, 0.609, 0.609 and 0
-of their records, so the outcome is not reproduced. With the published measure in part (4) the parts give 1.0, 0.609,
-0.609 and 0.556 (15 of 27 mice, no Calb1 mouse), which would be partially reproduced; the criterion fixed integrals,
-so this is a variant. The Figure 6E integrals match the 0.5 mW epochs (120 of 120) and none of the 4 mW ones, so the
-figure uses the power its legend states. The published values reproduce the paper's statistics (Figure 6E
-p = 1.1e-20, Figure 6F p = 2.75e-177, Supplementary Figure 8C p = 0.989, Cohen's d 2.06 and 0.765).
-
-Part (4) scores 0 with integrals at either tolerance, 1% or the 1e-4 of part (3). The mean dF/F over each transient
-comes close (13 of 15 Anxa1 mice within 1%, none within 1e-4, per-mouse factor 0.004994 to 0.004999), as it differs
-from the published measure only in weighting the two end samples.
-
-The Calb1 mismatch is not one of epoch or power labels. Against the matched epochs the published S8D traces have
-per-mouse median correlations of 0.76 to 0.99, median slopes of 0.21 to 0.75 and median offsets of -13.8 to 16.2
-% dF/F. Searched over all 64 epochs and all 8 powers of each mouse, no epoch is within 1e-6 of any of the 384 traces;
-the closest differs by 15.7 to 150.8 % dF/F (median 47.1). Correlation does not single out an epoch: the epoch with
-the highest correlation is the matched one for 7 of 384 traces and has the labelled power for 86. The published Calb1
-traces are smaller and differently shaped versions of the dandiset's responses, which points to processing; the
-dandiset does not hold that processing.''')
-
-put(45, '''**Result: reproduced.** The Methods' detection gives 1064 GS and 798 WT transients, the paper's counts, with 57 to 285
-per mouse, the paper's range. Mean integrals are 131.9 against 302.9 % dF/F x s, one-tailed p = 4.85e-72 (paper
-2.75e-177). The published values are 0.005 times the integral divided by the duration of each transient (see
-`source-data-link`, part 4b); with that measure p = 2.747e-177, the paper's value. With one value per mouse the
-difference gives Welch p = 0.0318, and the code's exclusion window as written gives p = 1.3e-68 on 648 and 363
-transients.''')
-
-put(48, '''**Result: partially reproduced.** By the integral, the measure the criterion fixed, 5 of 8 GS mice are below the WT
-group under every reading. The exceptions are 3743 (Welch one-tailed p = 0.431), 4651, whose mean (417) is above the
-WT mean (303), and 4652 (p = 0.0128). With the published measure, 0.005 times the integral divided by the duration,
-reading (d), the one-tailed Student test of the legend, gives 6 of 8 with 3743 and 4651 as the exceptions, and the
-legend's p-values (3742 5.28e-88, 3743 0.965 against 0.97, 4004 1.24e-95, 4005 4.13e-109, 4007 5e-107, 4651 0.00844
-against 0.008, 4652 6.21e-13, 4885 1.44e-49). The Welch readings give 7 there, as 4651 reaches p = 1.61e-05, so the
-paper's count follows the one-tailed Student test of its legend, not the Welch test of its Methods. The difference
-from the paper comes from the measure, not the data.''')
-
-put(51, '''**Result: reproduced.** By the paper's test, GS transients are not significantly smaller: one-tailed p = 0.0509 on 896
-GS and 635 WT transients (both within tolerance of 970 and 682), difference of means 21.1 % dF/F x s, Cohen's d 0.085.
-The result sits at the threshold and is fragile: moving either end of the exclusion window by up to 10 samples gives
-p from 0.0403 to 0.0792, below 0.05 in 59 of 121 windows. With the published measure (0.005 times the integral divided
-by the duration) GS are lower at p = 2.45e-09 (d = 0.305), with the mean dF/F over each transient at p = 2.25e-09, and
-with the code's exclusion window as written at p = 1.81e-05; with one value per mouse, Welch p = 0.402. The dandiset's
-Calb1 dF/F is not the trace the paper analysed (see `source-data-link`), and the published values give p = 0.989.''')
-
-rep(67, '''The paper's own volcano table equals the median-centred MLi-2 minus vehicle difference (slope -1.002;
-178 of 4770 peptides share the sign of vehicle minus MLi-2), holds 254 peptides at the legend's thresholds, and gives
-RAB3 T86 +0.688, which the legend reads as higher with vehicle.''', '''The paper's own volcano table holds MLi-2 minus vehicle as the samples are labelled: on the 4340 peptides
-with all six values its difference equals that difference plus a constant (-0.0043 after median-centring, -0.624 as
-deposited) to within 1.6e-06, while against vehicle minus MLi-2 the residual reaches 13. Its p-values are close to
-those of a t-test on the median-centred values but not equal (median gap in -log10 p 0.0088 for Welch, 0.0161 for
-Student), so its test or normalisation differs in a way that does not affect the difference. The table holds 254
-peptides at the legend's thresholds and gives RAB3 T86 +0.688, which the legend reads as higher with vehicle.''')
-
-put(73, '''**Result: partially reproduced.** In the PRIDE pulldown matrix, RIM1 (Q99NE5-7) and RIM2 are higher with RAB3A (log2
-differences 2.42 and 2.17, paired p = 0.00361 and 0.0124) and RILPL1 is higher with p-RAB3A (-6.02, p = 9.8e-05).
-RILPL2 is detected in all six p-RAB3A pulldowns and in none of the RAB3A ones, so the criterion's paired test has no
-pair and does not find it higher with p-RAB3A: three of four comparisons hold. The data point the way of the claim for
-RILPL2: with the Methods' imputation, a variant, it is higher with p-RAB3A (log2 difference -7.92, p = 1.21e-08), and
-the deposited limma table gives logFC -7.58. The other two RIM1 groups agree (paired p = 0.0196 and 0.00984). The
-paper's p-values for RIM2 and RILPL1 (0.011 and 0.002) are those of the paired test on intensities without the log
-(0.0109 and 0.0022). The deposited limma table agrees in direction for every group. At the text's p-value < 0.05 and
-|log2FC| >= 1 it gives 121 and 32 proteins; the paper's 69 and 16 are the counts at adjusted p < 0.05.''')
-
-rep(76, '''The
-re-implementation finds far fewer synaptosomes than the paper (median 183 VAMP2 particles per image against about
-1000) and percentages more than twice the paper's, so part B may fail because of this attempt's segmentation.''', '''The
-re-implementation keeps far fewer synaptosomes than the paper (median 183 VAMP2 particles per image against about
-1000; the threshold alone gives a median of 1186 objects, and the size limit removes most of them) and finds
-percentages more than twice the paper's. Part B may therefore fail because of this attempt's segmentation, and its
-null result is weak evidence against the claim.''')
-
-s=get(86)
-for o,n in [
-('''| `fig3d-rim-binds-unphosphorylated` | elsewhere | reproduced | blocked, data missing |''','''| `fig3d-rim-binds-unphosphorylated` | elsewhere | partially reproduced | blocked, data missing |'''),
-('''| `supp8c-calb1-spontaneous-not-reduced` | dandiset | reproduced (p = 0.0509, at the threshold) | reproduced |''','''| `supp8c-calb1-spontaneous-not-reduced` | dandiset | reproduced (p = 0.0509, at the threshold; 0.040 to 0.079 as the window moves) | reproduced |'''),
-('''- Spontaneous transients are measured by their integral, as the Methods state; the paper's published values are 0.005
-  times the mean dF/F over each transient. Both are shown.''','''- Spontaneous transients are measured by their integral, as the Methods state; the paper's published values are 0.005
-  times the integral divided by the duration of each transient. Both are shown; the published measure gives the
-  paper's Figure 6F p-value and per-mouse count exactly.'''),
-('''Figure 3 uses log2 intensities, where the paper's p-values are on intensities without the log, and decides
-  RILPL2, which has no pair for the paired test, with the Methods' imputation.''','''Figure 3 uses log2 intensities, where the paper's p-values are on intensities without the log; RILPL2 has no
-  pair for the paired test, so it does not hold under the criterion, and the Methods' imputation is shown as a variant.'''),
-('''- In PRIDE PXD065006 and Supplementary data 1, the RAB3 T86 phosphopeptide is higher in the samples labelled MLi-2,
-  and the paper's volcano table is MLi-2 minus vehicle, while the legend reads a positive difference as higher with
-  vehicle.''','''- In PRIDE PXD065006 and Supplementary data 1, the RAB3 T86 phosphopeptide is higher in the samples labelled MLi-2,
-  and the paper's volcano table is MLi-2 minus vehicle (to within 1.6e-06 after a constant), while the legend reads a
-  positive difference as higher with vehicle.'''),
-('''The photometry outcomes are those of attempt -01: the data, the code and the numbers are the same.''','''The photometry outcomes are those of attempt -01: the data, the code and the numbers are the same. After the first
-verification round, `fig3d-rim-binds-unphosphorylated` was changed from reproduced to partially reproduced, as its
-criterion's paired test cannot score RILPL2.'''),
-('''  sections), without saying which images the figures used.''','''  sections), without saying which images the figures used. The OME metadata of three synaptosome images of
-  S-BIAD2074 give 488 nm for all three channels.'''),
-]:
-    assert o in s, o[:80]; s=s.replace(o,n)
-put(86,s)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-PYEOF
-python $TMPDIR/md.py && git diff --stat
-```
-
-```
-entries/001933-chen-2026/archives.py               |  19 +-
- entries/001933-chen-2026/lrrk2.py                  |  15 +-
- entries/001933-chen-2026/reproduce_chen_2026.ipynb | 244 ++++++++++++++++-----
- 3 files changed, 208 insertions(+), 70 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001933-chen-2026; python - <<'E'
-s=open('README.md').read()
-o='''On the data in other archives, counted apart: LRRK2 higher in Aldh1a1+ neurons, p-RAB3A and p-RAB3C raised in G2019S,
-RIM1/2 and RILPL1/2 binding, RIM1 lower in synaptosomes and no TH fibre loss are reproduced; fewer bassoon+
-synaptosomes and the bassoon changes in vulnerable axons are partially reproduced;'''
-n='''On the data in other archives, counted apart: LRRK2 higher in Aldh1a1+ neurons, p-RAB3A and p-RAB3C raised in G2019S,
-RIM1 lower in synaptosomes and no TH fibre loss are reproduced; RIM1/2 and RILPL1/2 binding (three of four
-comparisons, as RILPL2 is found only in the p-RAB3A pulldowns), fewer bassoon+ synaptosomes and the bassoon changes
-in vulnerable axons are partially reproduced;'''
-assert o in s; s=s.replace(o,n)
-o='''| Calb1 spontaneous transients not reduced | Reproduced (p = 0.051, at the threshold) |'''
-n='''| Calb1 spontaneous transients not reduced | Reproduced (p = 0.051, at the threshold; 0.040 to 0.079 as the window moves) |'''
-assert o in s; s=s.replace(o,n)
-open('README.md','w').write(s)
-E
-grep -rn "—\|rather" README.md lrrk2.py archives.py | head; python -c "
-import json;nb=json.load(open('reproduce_chen_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if '—' in s or 'rather' in s: print(i)
-"
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent**
-
-Now the attempt record.
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-p='attempts/001933-chen-2026-02.yaml'; s=open(p).read()
-R=[
-# source-data-link
-('''traces, 0 of 384 integrals and the transient counts of 1 of 12 mice match. dF/F recomputed from the raw signal
-    with the code's processing reproduces the stored Calb1 series (largest difference 1.47 % dF/F) but not the
-    published traces (median differences 66 to 519 % dF/F; 22 to 88 at the best background fraction per mouse). The
-    published spontaneous values are 0.005 times the mean dF/F over each transient (ratio 0.004994 to 0.004999), so
-    part (4) as fixed, with integrals, matches for no mouse; with the transient mean it matches for 13 of 27 mice
-    within 1% (Anxa1 13 of 15; 4398 and 4007 each fail by one sorted value, 1.03% and 1.67%), and for none within the
-    1e-4 of part (3); integrals match for none at either tolerance. The four parts match for 1.0, 0.609, 0.609 and 0
-    of their records (0.481 with the transient mean), so the outcome is not reproduced under either measure. The''',
-'''traces, 0 of 384 integrals and the transient counts of 1 of 12 mice match. dF/F recomputed from the raw signal
-    with the code's processing reproduces the stored Calb1 series (largest difference 1.47 % dF/F) but not the
-    published traces (median differences 66 to 519 % dF/F; 22 to 88 at the best background fraction per mouse). The
-    published spontaneous values are 0.005 times the trapezoid integral of each transient divided by its number of
-    samples (within-mouse spread of the ratio at most 2.2e-15; 15 of 15 Anxa1 mice and 0 of 12 Calb1 mice match at
-    1e-4), so part (4) as fixed, with integrals, matches for no mouse at either tolerance. The four parts match for
-    1.0, 0.609, 0.609 and 0 of their records, so the outcome is not reproduced. With the published measure in part
-    (4) they match for 1.0, 0.609, 0.609 and 0.556, which would be partially reproduced; the criterion fixed
-    integrals, so this is a variant. The mean dF/F over each transient comes close (13 of 15 Anxa1 mice within 1%,
-    none within 1e-4). The'''),
-('''epochs (120 of 120)
-    and none of the 4 mW ones. The published values reproduce the paper's statistics (Figure 6E p = 1.1e-20, Cohen's d
-    2.06 and 0.765), so the Calb1 differences come from the data, not from the paper's computation on them.
-  deviations:
-  - The criterion fixed the integral of each spontaneous transient; the published values turned out to be the mean
-    dF/F over the transient. The mean is shown as a variant and does not change the outcome.''',
-'''epochs (120 of 120)
-    and none of the 4 mW ones. The published values reproduce the paper's statistics (Figure 6E p = 1.1e-20, Figure 6F
-    p = 2.75e-177, Cohen's d 2.06 and 0.765), so the Calb1 differences come from the data, not from the paper's
-    computation on them.
-  deviations:
-  - The criterion fixed the integral of each spontaneous transient; the published values turned out to be 0.005 times
-    the integral divided by the duration of the transient. That measure, and the mean dF/F, are shown as variants and
-    do not change the outcome.'''),
-# fig6f reduced
-('''Integrals GS 131.9
-    against WT 302.9 % dF/F x s, one-tailed p = 4.85e-72 (paper 2.75e-177). With the mean dF/F over each transient, the
-    measure of the published values, p = 2.23e-177. With mouse means, Welch p = 0.0318.
-  deviations:
-  - The integral of each transient is used, as the Methods state; the paper's values are 0.005 times the mean dF/F over
-    the transient, shown as a variant.''',
-'''Integrals GS 131.9
-    against WT 302.9 % dF/F x s, one-tailed p = 4.85e-72 (paper 2.75e-177). With the measure of the published values,
-    0.005 times the integral divided by the duration, p = 2.747e-177, the paper's value. With mouse means, Welch
-    p = 0.0318.
-  deviations:
-  - The integral of each transient is used, as the Methods state; the paper's values are 0.005 times the integral
-    divided by the duration of the transient, shown as a variant.'''),
-# fig6f per mouse
-('''With the transient mean, the paper's
-    measure, the one-tailed Student test gives 6 of 8 with 3743 and 4651 as the exceptions and p-values close to the
-    legend's (4651 0.00819 against 0.008, 3742 5.38e-88 against 5.28e-88); the Welch tests give 7 there. The difference
-    from the paper comes from the measure; the paper's count follows the Student test of its legend.''',
-'''With the paper's measure, 0.005 times the
-    integral divided by the duration, the one-tailed Student test gives 6 of 8 with 3743 and 4651 as the exceptions and
-    the legend's p-values (3742 5.28e-88, 4004 1.24e-95, 4652 6.21e-13, 4885 1.44e-49; 4651 0.00844 against 0.008);
-    the Welch tests give 7 there. The difference from the paper comes from the measure; the paper's count follows the
-    Student test of its legend.'''),
-# supp8c
-('''The paper's test does not find the effect, one-tailed p = 0.0509, difference of means 21.1 % dF/F x s, Cohen's
-    d 0.085; the result sits at the threshold. With the transient mean GS are lower at p = 2.25e-09 (d 0.306), with the
-    code's exclusion window as written at p = 1.81e-05, and with mouse means Welch p = 0.402.''',
-'''The paper's test does not find the effect, one-tailed p = 0.0509, difference of means 21.1 % dF/F x s, Cohen's
-    d 0.085; the result sits at the threshold and is fragile. Moving either end of the exclusion window by up to 10
-    samples gives p from 0.0403 to 0.0792, below 0.05 in 59 of 121 windows. With the published measure (0.005 times
-    the integral divided by the duration) GS are lower at p = 2.45e-09 (d 0.305), with the transient mean at
-    p = 2.25e-09, with the code's exclusion window as written at p = 1.81e-05, and with mouse means Welch p = 0.402.'''),
-# fig2b
-('''The paper's
-    volcano table equals the median-centred MLi-2 minus vehicle difference (slope -1.002; 178 of 4770 peptides share
-    the sign of vehicle minus MLi-2), gives 254 peptides at the legend's thresholds, and gives RAB3 T86 +0.688, which
-    the legend reads as higher with vehicle.''',
-'''The paper's
-    volcano table holds MLi-2 minus vehicle as the samples are labelled; on the 4340 peptides with all six values its
-    difference equals that difference plus a constant to within 1.6e-06, and against vehicle minus MLi-2 the residual
-    reaches 13. Its p-values are near those of a t-test on median-centred values but not equal (median gap in -log10 p
-    0.0088 Welch, 0.0161 Student). It gives 254 peptides at the legend's thresholds, and RAB3 T86 +0.688, which the
-    legend reads as higher with vehicle.'''),
-# fig3d
-('''- claim: fig3d-rim-binds-unphosphorylated
-  outcome: reproduced''','''- claim: fig3d-rim-binds-unphosphorylated
-  outcome: partially_reproduced'''),
-('''RILPL2 is detected in all six p-RAB3A and in none of the RAB3A
-    pulldowns, so the paired test has no pair; with the Methods' imputation (seeded) it is higher with p-RAB3A (-7.92,
-    p = 1.21e-08), four of four. Without that step the count is three of four, which would be partially reproduced.''',
-'''RILPL2 is detected in all six p-RAB3A and in none of the RAB3A
-    pulldowns, so the criterion's paired test has no pair and does not find it higher with p-RAB3A; three of four
-    comparisons hold. With the Methods' imputation (seeded), a variant, it is higher with p-RAB3A (-7.92,
-    p = 1.21e-08), and the limma table gives logFC -7.58, so the data point the way of the claim for RILPL2.'''),
-('''  - The criterion cannot decide RILPL2, for which the paired test has no pair; it is decided by the Methods'
-    imputation followed by an unpaired t-test, and the result without it (three of four) is shown.''',
-'''  - RILPL2 has no pair for the criterion's paired test and is counted as not holding; the Methods' imputation followed
-    by an unpaired t-test, which gives four of four, is shown as a variant.'''),
-# fig4d
-('''The re-implementation finds a median of 183 VAMP2 particles per image against the legend's about 1000, and
-    percentages more than twice the paper's, so part B may fail because of this attempt's segmentation.''',
-'''The re-implementation keeps a median of 183 VAMP2 particles per image against the legend's about 1000; the
-    Default threshold alone gives a median of 1186 objects, of which the size limit keeps 193 and the circularity limit
-    183. Its percentages are more than twice the paper's, so part B may fail because of this attempt's segmentation,
-    and its null result is weak evidence against the claim. The OME metadata of 165 of 168 images confirm the channel
-    order.'''),
-# findings
-('''Still present from attempt -01. The Methods and transient_by_threshold.m give the integral of dF/F over
-    each spontaneous transient; the published values of Figure 6F and Supplementary Figure 8C are 0.005 times the mean
-    dF/F over each transient, and the code that computes them is not in the repository.''',
-'''Still present from attempt -01, and made more exact. The Methods and transient_by_threshold.m give the
-    integral of dF/F over each spontaneous transient; the published values of Figure 6F and Supplementary Figure 8C are
-    0.005 times the trapezoid integral divided by the number of samples in the transient (exact to 2.2e-15 in every
-    Anxa1 mouse; attempt -01 described them as about 0.005 times the mean dF/F), and the code that computes them is not
-    in the repository.'''),
-('''difference vehicle minus MLi-2 of -0.693, p = 0.0238), and the paper's volcano table holds MLi-2 minus vehicle
-    (slope -1.002 against vehicle minus MLi-2), while''',
-'''difference vehicle minus MLi-2 of -0.693, p = 0.0238), and the paper's volcano table holds MLi-2 minus vehicle
-    (equal to it up to a constant within 1.6e-06 on 4340 peptides), while'''),
-]
-for o,n in R:
-    assert s.count(o)==1, o[:90]; s=s.replace(o,n)
-s=s.rstrip('\n')+'''
-- kind: metadata_error
-  statement: New. In BioImage Archive S-BIAD2074, the OME metadata of three images (BSN-area Export_ki4_BSN2, BSN3 and
-    BSN4) give an excitation of 488 nm for all three channels, where the other 165 images give 488, 561 and 640 nm and
-    the archive annotates bassoon, TH and VAMP2.
-'''
-open(p,'w').write(s)
-E
-echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;s=json.load(open('schemas/attempt.schema.json'));import pprint
-d=s.get('\$defs',s.get('definitions',{}));pprint.pprint(s['properties']['verifications']);[pprint.pprint((k,v)) for k,v in d.items() if 'verif' in k.lower() or 'result' in k.lower()]"
-```
-
-```
-{'items': {'additionalProperties': False,
-           'properties': {'by': {'type': 'string'},
-                          'date': {'format': 'date', 'type': 'string'},
-                          'kind': {'enum': ['agent', 'person', 'paper_author']},
-                          'results': {'items': {'additionalProperties': False,
-                                                'properties': {'agrees': {'type': 'boolean'},
-                                                               'claim': {'type': 'string'},
-                                                               'outcome': {'description': 'The '
-                                                                                          'outcome '
-                                                                                          'the '
-                                                                                          'verifier '
-                                                                                          'would '
-                                                                                          'give.',
-                                                                           'enum': ['reproduced',
-                                                                                    'partially_reproduced',
-                                                                                    'not_reproduced',
-                                                                                    'blocked']},
-                                                               'reason': {'description': 'The '
-                                                                                         "verifier's "
-                                                                                         'reason, '
-[... 29 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat >> attempts/001933-chen-2026-02.yaml <<'E'
+21.4 and 12.0% in the source data). Question for the authors - how was a synaptosome scored as containing
+    bassoon?
 verifications:
-- date: 2026-10-15
+- date: '2026-12-28'
   kind: agent
   by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The executed notebook of the first run with the conclusion cells and the summary removed, the helper
-    modules and the claims file, with the paper. The verifier tested double_threshold, evoked_integrals, cohens_d,
-    twoway_anova and sidak_within on synthetic inputs, checked the column labels of the Figure 1D sheet and the OME
-    metadata of one synaptosome image. Report in transcripts/001933/verifier-1-report.md.
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper modules and
+    the claims file, with the paper's full text. The verifier ran the helpers on synthetic inputs and fiji.py against
+    ImageJ 1.54f on six synthetic images, and checked the archive's file list. Cell numbers are those of the notebook
+    it was given. Its report is transcripts/chen-2026/verifier-1-report.md.
   results:
   - claim: source-data-link
     agrees: true
     outcome: not_reproduced
-    reason: 'Cell 24: mice match 100%, traces 60.9% and evoked integrals 60.9%, because Calb1 S8D/S8E is 0/384 for
-      both. Spontaneous integrals match 0% under either window, so part 4 is below 50% and the claim fails. Fig 6E
-      matches the 0.5 mW labels (120/120) and not the 4 mW labels (0/120). It found that the Calb1 dF/F is not the
-      trace behind Supplementary Fig. 8 (problem 1), that the scaled spontaneous values equal about 0.005 times the
-      mean dF/F of each transient, not the trapezoid integral the criterion prescribes (problem 2), and that the 6E
-      records are assigned power 0.5 by the loader, confirmed only indirectly (problem 9). It asked for an output that
-      fits candidate scalings at 1e-4, and for the deposited Calb1 processing parameters or a raw-to-dF/F
-      recomputation that matches even one S8D trace.'
-    response: Added part (4b), which fits the integral, the mean and the integral divided by the duration. The
-      published values are 0.005 times the trapezoid integral divided by the number of samples in the transient, exact
-      to 2.2e-15 in all 15 Anxa1 mice and matching none of the 12 Calb1 mice. The outcome is kept, as the criterion
-      fixed integrals; with the published measure part (4) is 0.556, which would be partially reproduced, and the notes
-      say so. The code_mismatch finding is corrected to this measure. The dandiset holds no Calb1 processing parameters
-      beyond those already used, and no recomputation from raw matched a published Calb1 trace (cells 26 and 27 as
-      before), so that point stays open. The 6E power is still assigned by the loader, as the sheet gives none.
-  - claim: fig6e-anxa1-evoked-reduced
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 32: 64 vs 56 stimulations, GS 48.8 vs WT 128, one-tailed p = 1.16e-22 (paper 1.10e-20). The code
-      window gives 1.1e-20 exactly. Tests on one mean per mouse are much weaker (p = 4e-4) and mice 3742 and 4885
-      received 0.33 s trains; excluding them still gives p = 4e-17 (problems 8 and 11, not affecting a conclusion).'
-    response: No change; both points were already in the notes.
-  - claim: fig6e-anxa1-evoked-per-mouse
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 34: 7 of 8 significant under all four readings, and 3743 is the exception.'
-    response: No change.
-  - claim: supp7c-anxa1-evoked-all-powers
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 36: G2019S is lower at all 4 powers (p from 3.1e-15 to 1.2e-22). Code-window p-values equal the
-      paper''s at 0.1, 0.5 and 1 mW.'
-    response: No change.
-  - claim: fig6f-anxa1-spontaneous-reduced
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 40: counts are exactly 1064 and 798, and per-mouse counts run 57 to 285. One-tailed p = 4.85e-72
-      (paper 2.75e-177; the per-transient-mean variant gives 2.2e-177).'
-    response: Added the published measure (0.005 times the integral divided by the duration) as a variant; it gives
-      p = 2.747e-177, the paper's value. Outcome unchanged.
-  - claim: fig6f-anxa1-spontaneous-per-mouse
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 42: 5 of 8 under every reading, with 3743, 4651 and 4652 not significant. The per-transient-mean
-      variant under Student one-tailed gives the paper''s 6, with exactly 3743 and 4651 as the exceptions. The
-      mismatch of the measure makes this claim partial (problem 2).'
-    response: Added the published measure as a variant; under the one-tailed Student test it gives 6 of 8 with 3743
-      and 4651 as the exceptions and the legend's p-values. The outcome is kept, as the criterion fixed integrals, and
-      the notes say the difference comes from the measure.
-  - claim: supp8c-calb1-spontaneous-not-reduced
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 44: p = 0.0509, which is at least 0.05. Counts are 896 and 635, both within tolerance. The margin is
-      very thin and the Calb1 signal is not the paper''s (problems 1 and 6). Two variants reach p < 0.05 and would
-      reverse the outcome: the code''s window as written (1.8e-05) and the per-transient mean (2.2e-09). It asked how
-      sensitive the result is to changes of 1 to 10 samples in the exclusion window.'
-    response: Added p over the exclusion window with each end moved by up to 10 samples. p runs from 0.0403 to 0.0792
-      and is below 0.05 in 59 of 121 windows; the notes, conclusion, summary and README say the result is fragile.
-      Outcome kept, as the criterion fixes the Methods' window.
-  - claim: supp8e-calb1-evoked-reduced
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 46: 56 vs 40 stimulations, G2019S lower at all 4 powers (p from 6.3e-10 to 4.4e-07). With one mean
-      per mouse p = 0.04 to 0.09, not significant at 1 and 4 mW (problem 8, not affecting a conclusion).'
-    response: No change; the mouse-mean p-values were already in the notes.
-  - claim: supp8e-calb1-few-mice-reduced
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 48: at 0.5 mW the readings give 7, 6, 4 and 4. The best reading is 4, which the criterion counts as
-      partial. Two of 7 appears only at the variant powers 0.1 and 1 mW under the Student readings. The partial most
-      likely comes from the Calb1 trace, not from the biology (problem 1).'
-    response: No change; the notes already say the dandiset's Calb1 dF/F is not the paper's.
-  - claim: cohens-d-anxa1-larger
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Cell 50: Anxa1 d = 2.21 (in tolerance) but Calb1 d = 1.40 (tolerance 0.684 to 0.836). The ratio is 1.58,
-      below 2. The paper''s own source values give 2.06 and 0.765, so the gap comes from the dandiset''s Calb1 trace.'
-    response: No change; the notes already say so.
-  - claim: fig1d-lrrk2-enriched-vulnerable
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 53: 16 sections, Aldh1a1+ higher, unpaired p = 4.65e-06 (paper 0.0008). It confirmed the column
-      labels in the sheet. The paper''s p matches a paired test over sections (0.00076) or an unpaired test on mouse
-      means (0.00082), not the legend''s test (problem 10, not affecting a conclusion).'
-    response: No change; this is already recorded as a paper_inconsistency finding.
-  - claim: fig2b-rab3-phosphorylation
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Cell 55: under both readings 1694 and 1810 peptides are altered (tolerance 260 to 318). RAB3 T86 is
-      altered but with difference -1.31, higher in the samples labelled MLi-2, the opposite of the direction required.
-      The deposited abundances are not normalized; median-centring gives 282, inside the tolerance. Either the sample
-      labels or the paper''s Difference are inverted relative to the legend (problem 3). It asked for an output that
-      recomputes the volcano table''s Difference and p with normalization, under both label assignments, and reports
-      exact agreement.'
-    response: Added that output. On the 4340 peptides with all six values, the table's difference equals MLi-2 minus
-      vehicle as labelled plus a constant to within 1.6e-06, with or without median-centring; against vehicle minus
-      MLi-2 the residual reaches 13. The p-values are close but not equal (median gap in -log10 p 0.0088 Welch, 0.0161
-      Student), so the paper's test or normalisation differs in a way that does not affect the difference. Which of
-      the labels or the figure is swapped still cannot be told from the data. Outcome unchanged.
-  - claim: fig2eg-prab3-increased
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 57: all 4 comparisons hold. F values and Sidak p-values equal the legend''s (8.593/0.0202,
-      11.33/0.0069, 14.76/0.0036, 7.398/0.0415). GS+MLi-2 does not differ from WT.'
-    response: No change.
-  - claim: fig3d-rim-binds-unphosphorylated
-    agrees: false
-    outcome: partially_reproduced
-    reason: 'Cell 59: RIM1, RIM2 and RILPL1 hold under the paired test. RILPL2 has no values in the RAB3A pulldowns, so
-      the paired test is undefined: 3 of 4. The closing decision replaces the criterion''s paired test with the
-      imputation variant for RILPL2, turning 3 of 4 into 4 of 4. RILPL2 is present in 6 of 6 p-RAB3A pulldowns and 0
-      of 6 RAB3A pulldowns, which supports the claim qualitatively, but the criterion''s test cannot score it
-      (problem 4).'
-    response: Changed from reproduced to partially reproduced. The criterion names the paired test and lists the
-      imputation as a variant, so the variant cannot decide the outcome; the tie-break rule of the protocol is for two
-      candidates tied, not for a test that has no pair. The notebook now decides on the paired test (3 of 4) and
-      shows the imputation as a variant; the notes, summary and README are updated.
-  - claim: fig4d-fewer-active-zones
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 61: (A) holds for both measures (4D p = 6.4e-05 lower; 4E p = 0.030 higher). (B) on the images finds
-      neither effect (p = 0.46, 0.81 and 0.21). The re-implementation finds a median of 183 VAMP2 particles per image
-      against the legend''s about 1000 and a WT bassoon+ percentage of 52% against 21%, so part B''s null result is
-      weak evidence; the channel order is taken from the archive annotation, not read per image (problem 5). It asked
-      for a per-image overlay or particle counts for a few images.'
-    response: Added the excitation wavelengths of every image from its OME metadata (165 of 168 confirm the order;
-      three give 488 nm for all channels, recorded as a new metadata_error finding), per-image counts before and after
-      the size and circularity limits (median 1186 objects above the threshold, 193 within the size limit, 183 kept),
-      a table for three images per genotype, and an overlay of one image. The conclusion and notes say part B is weak
-      evidence. Outcome unchanged.
-  - claim: fig4i-rim1-reduced
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 63: synaptosome RIM1 is lower in GS, p = 0.0245, the paper''s value exactly. S1 p = 0.90 and SNc
-      p = 0.94. n is 6 per genotype.'
-    response: No change.
-  - claim: fig5-bassoon-vulnerable-axons
-    agrees: true
-    outcome: partially_reproduced
-    reason: 'Cell 65: with the duplicated WT section counted once, Aldh1a1+ density Sidak p = 0.058, so 5 of 6 parts
-      hold. As deposited, all 6 hold and the legend''s F and p values are reproduced exactly; the paper''s analysis
-      evidently counted the section twice (problem 7, not affecting a conclusion).'
-    response: No change.
-  - claim: fig5j-no-axon-loss
-    agrees: true
-    outcome: reproduced
-    reason: 'Cell 67: 12 vs 12 sections, p = 0.117, difference -0.071, d = -0.67.'
-    response: No change.
+    reason: 'Cell 13: parts 1 to 3 match at 1.00, 0.527 and 0.527. Part 4 on the plain integral, the claims file''s
+      measure, matches 0 of 27 mice, and the criterion needs at least 50% in every part. If the integral is divided
+      by duration, part 4 is 15/27 (0.556) and the outcome becomes partially_reproduced.'
+    response: Outcome unchanged. Problems 1 to 3 and 9, and request C1. Added the correlation of each published trace
+      with the dF/F and the raw 470 nm signal at its matched train, with the files' own dF/F against raw as the reference.
+      The Calb1 traces do not follow the raw signal (0.941 against 0.9999). The finding, its cell's heading and the
+[... 49 more lines not kept]
+```
+
+```
+Mon Dec 28 12:50:49 UTC 2026
+072:"[39m, vol.str.extract([33mr"(C57|GSHom)-(\d+)"[39m).value_counts().to_dict())
+
+[36mFile [39m[32m~/work/encore-registry/encore-registry/entries/chen-2026/lrrk2.py:274[39m, in [36mimage_list[39m[34m(accession)[39m
+[32m    272[39m r.raise_for_status()
+[32m    273[39m j = r.json()
+[32m--> [39m[32m274[39m out += [30;43mj[39;49m[30;43m[[39;49m[30;43m"[39;49m[30;43mdata[39;49m[30;43m"[39;49m[30;43m][39;49m
+[32m    275[39m [38;5;28;01mif[39;00m [38;5;28mlen[39m(out) >= j[[33m"[39m[33mrecordsTotal[39m[33m"[39m] [38;5;129;01mor[39;00m [38;5;129;01mnot[39;00m j[[33m"[39m[33mdata[39m[33m"[39m]:
+[32m    276[39m     [38;5;28;01massert[39;00m [38;5;28mlen[39m(out) == j[[33m"[39m[33mrecordsTotal[39m[33m"[39m]
+
+[31mKeyError[39m: 'data'
+
+
+0 error(s)
+FAIL  reproduce_chen_2026.ipynb  (450 s)
+
+real	7m47.260s
+user	3m57.405s
+sys	0m12.278s
+Mon Dec 28 12:58:37 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la executed/chen-2026; python - <<'E'
+import json
+nb=json.load(open('executed/chen-2026/reproduce_chen_2026.ipynb'))
+for c in nb['cells']:
+    if c.get('id') in ('c12b','c37','c50','c54','c54b','c65','c65b','c71','c71b','c48b'):
+        o=''.join(''.join(x.get('text','')) for x in c.get('outputs',[]) if x.get('output_type')=='stream'); print('###',c['id'],len(o)); print(o if c['id'] in('c65','c65b') else o[:300])
 E
 python - <<'E'
-import yaml;d=yaml.safe_load(open('attempts/001933-chen-2026-02.yaml'));print(len(d['verifications'][0]['results']), [o['outcome'] for o in d['outcomes'] if o['claim'].startswith('fig3d')])
-E
-grep -n "—\|rather" attempts/001933-chen-2026-02.yaml | head
-```
-
-```
-18 ['partially_reproduced']
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py check entries/001933-chen-2026 2>&1 | grep -v "chen-2026-01.yaml"; python - <<'E'
-import re
-lines=open('attempts/001933-chen-2026-02.yaml').read().splitlines()
-for i,l in enumerate(lines,1):
-    st=l.strip()
-    if st.startswith("'") : continue
-    body=re.sub(r'^\s*-?\s*[a-z_]+: ','',l) if re.match(r'^\s*-?\s*[a-z_]+: ',l) else l
-    if ': ' in body and not body.strip().startswith("'"): print(i,l)
-E
-```
-
-```
-8 error(s)
-491       reverse the outcome: the code''s window as written (1.8e-05) and the per-transient mean (2.2e-09). It asked how
-546       the paired test is undefined: 3 of 4. The closing decision replaces the criterion''s paired test with the
-```
-
-**Agent**
-
-Only the 8 pre-existing errors in the `-01` record remain. Final run so the executed copy matches the committed notebook:
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py run entries/001933-chen-2026 2>&1 | tail -1; python - <<'E'
 import json
-nb=json.load(open('executed/001933-chen-2026/reproduce_chen_2026.ipynb'))
-def out(i): return ''.join(''.join(o.get('text','')) for o in nb['cells'][i].get('outputs',[]) if o.get('output_type')=='stream')
-import re
-for i,pat in ((24,r"Variant, part \(4\) with the integral.*"),(44,r"one-tailed p = 2\.\d+e-177.*"),(50,r"p from .*"),(66,r"as deposited, labels swapped.*"),(72,r"Holds under.*\n.*"),(21,r"50%.*")):
-    print(i, re.findall(pat,out(i)))
-print(sum(1 for c in nb['cells'] if c['cell_type']=='code' and any(o.get('output_type')=='error' for o in c.get('outputs',[]))))
+def rep(t,a,b,n=1):
+    assert t.count(a)==n,(t.count(a),a); return t.replace(a,b)
+p='entries/chen-2026/lrrk2.py'; t=open(p).read()
+t=rep(t,'''            if r.ok:
+                break
+            time.sleep(2 * (k + 1))
+        r.raise_for_status()
+        j = r.json()
+''','''            if r.ok and "data" in r.json():                 # now and then the service answers without the list
+                break
+            time.sleep(4 * (k + 1))
+        r.raise_for_status()
+        j = r.json()
+''')
+t=rep(t,'''# --- the dandiset ---''','''_AHEAD: dict = {}
+
+
+def fetch_ahead(*urls: str) -> None:
+    """Start downloading files that later cells use, all at once. content() waits for them, and raises if one failed."""
+    pool = ThreadPoolExecutor(len(urls))
+    _AHEAD.update({u: pool.submit(get, u) for u in urls})
+
+
+def content(url: str) -> bytes:
+    return (_AHEAD[url].result() if url in _AHEAD else get(url)).content
+
+
+# --- the dandiset ---''')
+t=rep(t,'sheets(get(SOURCE_DATA).content)','sheets(content(SOURCE_DATA))')
+open(p,'w').write(t)
+p='entries/chen-2026/reproduce_chen_2026.ipynb'; t=open(p).read()
+for u in ('PHOSPHO','PULLDOWN','LIMMA','SDRF','SUPPLEMENT'): t=rep(t,f'L.get(L.{u}).content',f'L.content(L.{u})')
+nb=json.loads(t); c=next(c for c in nb['cells'] if c['id']=='c01')
+c['source']=rep(''.join(c['source']),'sessions = L.load_all()\n','sessions = L.load_all()\nL.fetch_ahead(L.SOURCE_DATA, L.SUPPLEMENT, L.PHOSPHO, L.PULLDOWN, L.LIMMA, L.SDRF)\n').splitlines(True)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
 E
-git status --short
+grep -n "content = \|, content" entries/chen-2026/lrrk2.py; python tools/entry.py check entries/chen-2026 | tail -2
 ```
 
 ```
-pass  reproduce_chen_2026.ipynb  (578 s)
-24 ["Variant, part (4) with the integral divided by the duration, at 1e-4; the four parts: {'mice': 1.0, 'traces': 0.609, 'evoked integrals': 0.609, 'spontaneous integrals (best window)': 0.556}"]
-44 ['one-tailed p = 2.747e-177 (paper 2.75e-177)']
-50 ['p from 0.0403 to 0.0792; below 0.05 in 59 of 121 windows; transients GS 878 to 905, WT 620 to 648']
-66 ['as deposited, labels swapped, MLi-2 - vehicle: 4340 peptides with all six values; table difference - ours = -0.6243 + residual, largest |residual| 1.6e-06']
-72 ["Holds under the criterion's paired test (RIMs higher with RAB3A, RILPLs higher with p-RAB3A, p < 0.05): {'Rims1': True, 'Rims2': True, 'Rilpl1': True, 'Rilpl2': False} -> 3 of 4\nVariant, paired t-test on linear intensities (the first group of each gene): {'Rims2': 0.0109, 'Rilpl1': 0.0022}"]
-21 ['50%           1493.0      1005.0         1186.0            193.0            183.0      52.0              28.0']
-0
- M attempts/001933-chen-2026-02.yaml
- M entries/001933-chen-2026/README.md
- M entries/001933-chen-2026/archives.py
- M entries/001933-chen-2026/lrrk2.py
- M entries/001933-chen-2026/reproduce_chen_2026.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-[... 4 more lines not kept]
+total 256
+drwxr-xr-x 3 runner runner   4096 Dec 28 12:51 .
+drwxr-xr-x 3 runner runner   4096 Dec 28 12:14 ..
+drwxr-xr-x 5 runner runner   4096 Dec 28 12:51 .venv
+-rw-r--r-- 1 runner runner 243183 Dec 28 11:35 reproduce_chen_2026.ipynb
+-rw-r--r-- 1 runner runner   3872 Dec 28 12:58 result.json
+### c37 916
+                                         n GS   n WT  dropped   mean GS    mean WT           p       d
+Methods' window, integral               896.0  635.0      0.0  322.8509   343.9365  5.0882e-02  0.0849
+Methods' window, per_duration           896.0  635.0      0.0   30.5744    33.7047  2.4501e-09
+### c50 451
+16 sections; means Aldh1a1+ 1.049, Aldh1a1- 0.973; higher in 15 sections
+unpaired t(30) = 5.57, p = 4.65e-06, d = 1.97; paired t(15) = 4.21, p = 0.000759; paper p = 0.0008
+          pos     neg  sections
+mouse                          
+2275   1.0363  0.9769         6
+2650   1.0476  0.9709         5
+
+### c54 1284
+volcano table: 6157 peptides, 254 altered (paper 289), higher on the positive side 135
+[... 38 more lines not kept]
+```
+
+**Agent**
+
+The failed run saved no copy, so I'll quickly test the one new cell I haven't run yet, using cached image results, and then do the full run.
+
+**Agent calls Bash**
+
+```bash
+cd entries/chen-2026; cat > $TMPDIR/w/t65.py <<'E'
+import sys,os,json,pickle; sys.path.insert(0,os.path.abspath('.')); sys.dont_write_bytecode=True
+import numpy as np,pandas as pd; from scipy import stats
+import lrrk2 as L
+T=os.environ['TMPDIR']+'/w/'; src=pickle.load(open(T+'P.pkl','rb'))[1]; L.source_data=lambda:src
+D=pd.read_pickle(T+'img.pkl'); images=D.rename(columns={'raw_pct':'percent_unsubtracted','roi_pct':'percent_touching'}).assign(folder='BSN',group=D.g.map({'wt':'WT','ki':'GS'}))
+pd.set_option('display.width',200,'display.max_columns',30)
+exec(''.join(next(c for c in json.load(open('reproduce_chen_2026.ipynb'))['cells'] if c['id']=='c65b')['source']))
+print(len(L.image_list('S-BIAD2072')))
+E
+timeout 60 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/t65.py; rm -rf __pycache__; cd ../..
+(time python tools/entry.py all entries/chen-2026) > $TMPDIR/w/run.log 2>&1; tail -c 700 $TMPDIR/w/run.log; date -u
+```
+
+```
+size       mean  percent  percent_unsubtracted  percent_touching  images
+group mouse                                                                          
+GS    1.0      14   9.388581     63.8                  64.1              17.7      14
+      2.0      11   4.877031     26.6                  28.5               8.0       9
+      3.0      10  23.517627     44.3                  44.3              29.4      12
+WT    1.0      14  19.410049     59.0                  59.4              23.0      14
+      2.0      11  16.419295     49.0                  49.4              17.2      10
+      3.0      14  27.257046     46.6                  46.2              29.3      15
+all areas: {'GS': 12.0, 'WT': 21.4} {'percent': {'GS': 47.1, 'WT': 51.7}, 'percent_unsubtracted': {'GS': 47.7, 'WT': 51.8}, 'percent_touching': {'GS': 19.3, 'WT': 24.0}}
+('GS', 1.0) rank correlation with the published values: {'percent': nan, 'percent_unsubtracted': nan, 'percent_touching': nan}
+('WT', 1.0) rank correlation with the published values: {'percent': 0.09, 'percent_unsubtracted': 0.05, 'percent_touching': -0.37}
+336
+Installed kernelspec registry-chen-2026 in executed/chen-2026/.venv/share/jupyter/kernels/registry-chen-2026
+0 error(s)
+pass  reproduce_chen_2026.ipynb  (454 s)
+
+real	7m51.507s
+user	3m56.457s
+sys	0m12.388s
+Mon Dec 28 13:07:11 UTC 2026
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001933-chen-2026; sed -i 's/runtime_minutes: 9$/runtime_minutes: 10/' entry.yaml; sed -i 's/It takes about nine minutes/It takes about ten minutes/' README.md; grep -n runtime entry.yaml; grep -n "ten minutes" README.md; python -c "
-import json;nb=json.load(open('reproduce_chen_2026.ipynb'));print(sum(len(c.get('outputs',[])) for c in nb['cells']))"
+cat > $TMPDIR/w/show.py <<'E'
+import json
+nb=json.load(open('executed/chen-2026/reproduce_chen_2026.ipynb'))
+O={c['id']:''.join(''.join(x.get('text','')) for x in c.get('outputs',[]) if x.get('output_type')=='stream') for c in nb['cells'] if c['cell_type']=='code'}
+for i in ('c07','c12','c12b','c37','c54b','c65','c65b','c71b'): print('###',i); print(O[i][-3300:])
+print('stderr/warn', [(c['id'],''.join(x['text'])[:200]) for c in nb['cells'] if c['cell_type']=='code' for x in c['outputs'] if x.get('name')=='stderr'])
+D=[l for c in nb['cells'] if c['cell_type']=='markdown' and '@' in ''.join(c['source']) for l in c['source'] if '@' in l]; print(D)
+E
+python $TMPDIR/w/show.py
+python - <<'E'
+import json
+nb=json.load(open('entries/chen-2026/reproduce_chen_2026.ipynb'))
+for i in ('c15','c28','c55','c62','c66','c72'): print('---',i); print(''.join(next(c for c in nb['cells'] if c['id']==i)['source']))
+E
 ```
 
 ```
-15:  runtime_minutes: 10
-42:- `reproduce_chen_2026.ipynb`: the analysis. It takes about ten minutes, most of it streaming the NWB files and
-0
+### c07
+671 Calb1: 32 published traces, found in the file: 0  largest difference from the most similar stretch: 40.5 to 596.8 % dF/F
+   same dF/F in version 0.260825.1457 True
+848 Calb1: 32 published traces, found in the file: 0  largest difference from the most similar stretch: 21.0 to 269.3 % dF/F
+   same dF/F in version 0.260825.1457 True
+4558 Anxa1, for comparison: 32 published traces, found in the file: 32
+671 median correlation with the raw 470 nm signal at the matched trains: published trace 0.9727, the file's own dF/F 0.9999
+848 median correlation with the raw 470 nm signal at the matched trains: published trace 0.9545, the file's own dF/F 0.9999
+4558 median correlation with the raw 470 nm signal at the matched trains: published trace 1.0000, the file's own dF/F 1.0000
+
+### c12
+(1) mice in the source data 27  in the dandiset with the same genotype 27
+(2) traces equal at the matched train:
+       sum  size
+panel           
+6C     104   120
+S7B    415   480
+S8D      0   384 
+ total 519 of 984 0.527
+Anxa1 traces that differ, and the train of the same file they equal:
+[... 183 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,re,os
+D='/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/bvl3pyhai.txt'
+old=open(D).read(); nb=json.load(open('executed/chen-2026/reproduce_chen_2026.ipynb'))
+norm=lambda l:re.sub(r'\s+',' ',l).strip()
+ol={norm(l) for l in old.splitlines()}
+for c in nb['cells']:
+    if c['cell_type']!='code' or c['id'] in('c04b','c12b','c28b','c48b','c54b','c65b','c71b'): continue
+    t=''.join(''.join(x.get('text','')) for x in c['outputs'] if x.get('output_type')=='stream')
+    d=[l for l in t.splitlines() if norm(l) and norm(l) not in ol]
+    if d: print(c['id'],len(d)); print('\n'.join(d[:6]))
+E
+grep -n "—\|rather" entries/chen-2026/README.md attempts/chen-2026-03.yaml questions/chen-2026.yaml entries/chen-2026/reproduce_chen_2026.ipynb | cut -c1-200
+```
+
+```
+c07 3
+671 median correlation with the raw 470 nm signal at the matched trains: published trace 0.9727, the file's own dF/F 0.9999
+848 median correlation with the raw 470 nm signal at the matched trains: published trace 0.9545, the file's own dF/F 0.9999
+4558 median correlation with the raw 470 nm signal at the matched trains: published trace 1.0000, the file's own dF/F 1.0000
+c65 4
+BSN, percent_unsubtracted                  n WT 39, GS 35  means 51.75, 46.73  t(72) = -1.08  p = 0.285  d (WT - GS) = 0.25
+   over mouse means                        n WT 3, GS 3  means 51.66, 45.16  t(4) = -0.57  p = 0.599  d (WT - GS) = 0.47
+BSN, percent_touching                      n WT 39, GS 35  means 23.96, 18.87  t(72) = -1.52  p = 0.133  d (WT - GS) = 0.35
+   over mouse means                        n WT 3, GS 3  means 23.19, 18.29  t(4) = -0.68  p = 0.531  d (WT - GS) = 0.56
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+p='entries/chen-2026/reproduce_chen_2026.ipynb'; nb=json.load(open(p))
+def e(i,a,b):
+    c=next(c for c in nb['cells'] if c['id']==i); s=''.join(c['source']); assert s.count(a)==1,a; c['source']=s.replace(a,b).splitlines(True)
+e('c65b','stats.spearmanr(a.published.astype(float), b[c]).statistic','stats.spearmanr(a.published.astype(float), b[c].astype(float), nan_policy="omit").statistic')
+e('c15','no better than the dF/F gives','little better than the dF/F gives')
+e('c66','\n\n `fiji.py` is','\n\n`fiji.py` is')
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+cd entries/chen-2026; timeout 60 ../../executed/chen-2026/.venv/bin/python $TMPDIR/w/t65.py | grep rank; rm -rf __pycache__; cd ../..
+```
+
+```
+('GS', 1.0) rank correlation with the published values: {'percent': -0.07, 'percent_unsubtracted': -0.06, 'percent_touching': -0.46}
+('WT', 1.0) rank correlation with the published values: {'percent': 0.09, 'percent_unsubtracted': 0.05, 'percent_touching': -0.37}
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+p='entries/chen-2026/reproduce_chen_2026.ipynb'; nb=json.load(open(p))
+c=next(c for c in nb['cells'] if c['id']=='c66'); s=''.join(c['source'])
+a='and in the WT mouse and GS mouse with as many images as published areas the values do not follow the published ones image by image.'; assert a in s
+c['source']=s.replace(a,'and in the one WT and one GS mouse with as many images as published areas (mouse 1 of each) the values do not follow the published ones image by image (rank correlation 0.09 and -0.07).').splitlines(True)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+E
+date -u; (time python tools/entry.py all entries/chen-2026) > $TMPDIR/w/run.log 2>&1; tail -c 300 $TMPDIR/w/run.log; date -u
+python $TMPDIR/w/show.py | grep -E "rank corr|stderr|p = 0.241|^\[" ; grep -A9 '"claim:source' executed/chen-2026/.clean-run.json | head -3
+rm -rf entries/chen-2026/__pycache__; ls -A entries/chen-2026
+ls tests | grep -i -E "claim|entry|attempt" | head; for f in "tools/claims_check.py chen-2026"; do python $f 2>&1 | tail -3; done
+```
+
+```
+Mon Dec 28 13:07:38 UTC 2026
+39;00m[33m"[39m)
+
+[31mOSError[39m: synaptosome/BSN/Export_ki2_BSN15.ome.tif: ReadTimeout(ReadTimeoutError("HTTPSConnectionPool(host='ftp.ebi.ac.uk', port=443): Read timed out. (read timeout=20)"))
+
+
+0 error(s)
+FAIL  reproduce_chen_2026.ipynb  (985 s)
+
+real	16m42.182s
+user	4m2.488s
+sys	0m12.592s
+Mon Dec 28 13:24:20 UTC 2026
+['Abundance: F1: Sample, Vehicle, 1', 'Abundance: F2: Sample, Vehicle, 2', 'Abundance: F3: Sample, Vehicle, 3', 'Abundance: F4: Sample, MLi2, 1', 'Abundance: F5: Sample, MLi2, 2', 'Abundance: F6: Sample, MLi2, 3']
+BSN, percent                               n WT 39, GS 35  means 51.69, 46.16  t(72) = -1.18  p = 0.241  d (WT - GS) = 0.28
+('GS', 1.0) rank correlation with the published values: {'percent': nan, 'percent_unsubtracted': nan, 'percent_touching': nan}
+('WT', 1.0) rank correlation with the published values: {'percent': 0.09, 'percent_unsubtracted': 0.05, 'percent_touching': -0.37}
+stderr/warn []
+[]
+grep: executed/chen-2026/.clean-run.json: No such file or directory
+[... 10 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+U=ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074/Files/synaptosome/BSN/Export_ki2_BSN15.ome.tif
+for i in 1 2 3; do for s in https http ftp; do (curl -sS -m 18 -o $TMPDIR/w/x_$s.tif -w "$s %{http_code} %{size_download} %{time_total}s\n" $s://$U 2>&1 | tail -1) & done; wait; echo --; done; sha256sum $TMPDIR/w/x_*.tif
+python - <<'E'
+import json,urllib.request
+r=json.load(urllib.request.urlopen("https://www.ebi.ac.uk/biostudies/api/v1/studies/S-BIAD2074/info",timeout=20)); print(json.dumps(r)[:900])
+E
+```
+
+```
+https 000 0 0.253336s
+http 200 6429081 12.807396s
+ftp 150 2095056 18.001070s
+--
+https 000 0 0.250616s
+http 200 6429081 9.472977s
+ftp 150 3932160 18.001208s
+--
+https 000 0 0.242122s
+ftp 150 3932160 18.001346s
+http 200 3920854 18.002667s
+--
+f0d2a98c5710c6ed53bcdd2700e210d8e75a9e3806cab66ca410ad5183bd5eef  /tmp/claude-1001/w/x_ftp.tif
+47a2ac42c0a57b445a1380884e25c9fb5be0b1b7d37fb3138869475a08dc2d1d  /tmp/claude-1001/w/x_http.tif
+{"columns": [{"name": "Name", "title": "Name", "visible": true, "searchable": true, "data": "Name", "defaultContent": ""}, {"name": "Size", "title": "Size", "visible": true, "searchable": false, "data": "Size", "defaultContent": ""}, {"name": "Section", "title": "Section", "visible": true, "searchable": true, "data": "Section", "defaultContent": ""}, {"name": "Channel 568", "title": "Channel 568", "visible": true, "searchable": true, "data": "Channel_568", "defaultContent": ""}, {"name": "Channel 647", "title": "Channel 647", "visible": true, "searchable": true, "data": "Channel_647", "defaultContent": ""}, {"name": "Channel 488", "title": "Channel 488", "visible": true, "searchable": true, "data": "Channel_488", "defaultContent": ""}], "files": 168, "httpLink": "https://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIAD2074", "ftpLink": "ftp://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/S-BIA
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+p='entries/chen-2026/lrrk2.py'; t=open(p).read()
+def r(a,b):
+    global t; assert t.count(a)==1,a; t=t.replace(a,b)
+r('''    url = f"https://ftp.ebi.ac.uk/biostudies''','''    url = f"://ftp.ebi.ac.uk/biostudies''')
+r('''    # images. A short copy is never used: it is asked for again for about ten minutes, and then the run fails.
+    for k in range(45):
+''','''    # images. A short copy is never used: the file is asked for again, by https and http in turn (one of the two often
+    # answers when the other does not), and after 30 tries the run fails.
+    for k in range(30):
+''')
+r('r = requests.get(url, timeout=(20, 40))','r = requests.get(("https", "http")[k % 2] + url, timeout=(20, 40))')
+open(p,'w').write(t)
+E
+sed -n '/^def _image/,/^def syn/p' entries/chen-2026/lrrk2.py
+cd entries/chen-2026; time timeout 100 ../../executed/chen-2026/.venv/bin/python -B -c "
+import lrrk2 as L
+f=[f for f in L.image_list('S-BIAD2074') if 'ki2_BSN15' in f['path']][0]; print(len(L._image(f)),f['Size'])"; cd ../..
+date -u; (time python tools/entry.py all entries/chen-2026) > $TMPDIR/w/run.log 2>&1; tail -c 300 $TMPDIR/w/run.log; date -u
+python $TMPDIR/w/show.py | grep -E "rank corr|stderr|p = 0\.(241|285|133|556|203)"; cat executed/chen-2026/.clean-run.json
+```
+
+```
+def _image(f: dict) -> bytes:
+    acc = "S-BIAD2074"
+    url = f"://ftp.ebi.ac.uk/biostudies/fire/S-BIAD/074/{acc}/Files/{quote(f['path'])}"
+    why = ""
+    # The server drops some connections at random, and for minutes at a time serves a copy cut to 4096 bytes of some
+    # images. A short copy is never used: the file is asked for again, by https and http in turn (one of the two often
+    # answers when the other does not), and after 30 tries the run fails.
+    for k in range(30):
+        try:
+            r = requests.get(("https", "http")[k % 2] + url, timeout=(20, 40))
+            if r.ok and len(r.content) == f["Size"]:
+                return r.content
+            why = f"status {r.status_code}, {len(r.content)} of {f['Size']} bytes"
+        except requests.RequestException as e:
+            why = repr(e)
+        time.sleep(min(2 * (k + 1), 15))
+    raise IOError(f"{f['path']}: {why}")
+
+
+def synaptosome_images(files: list[dict], workers: int = 4) -> pd.DataFrame:
+[... 35 more lines not kept]
 ```
 
 **Agent**
 
-I changed one outcome. I answered every point in the report and added each output the verifier asked for except the Calb1 processing parameters, which I couldn't supply. The entry was re-run from a clean environment (pass, 578 s). Round 1 is recorded under `verifications` in `attempts/001933-chen-2026-02.yaml`. Nothing is committed.
+The clean run passes in 395 s. Last checks: compare the outputs with the previous copy again, look over the record, and run the repository's checks.
 
-**Outcome changed**
-- `fig3d-rim-binds-unphosphorylated` goes from reproduced to partially reproduced, as the verifier said. RILPL2 is found only in the p-RAB3A pulldowns, so the paired test the criterion names has no pairs and cannot score it: 3 of 4 comparisons hold. The criterion lists the imputation as a variant, so it can't decide the outcome. The notebook now decides on the paired test and shows the imputation (4 of 4) as a variant.
-- The verifier agreed with the other 17 outcomes and they stay as they were.
+**Agent calls Bash**
 
-**Added or corrected**
-- **Spontaneous transient values:** The new fit (part 4b) shows the published 6F/S8C values are exactly 0.005 × the trapezoid integral ÷ the number of samples in the transient. They are not the transient mean, as the record said before. This holds to 2.2e-15 in all 15 Anxa1 mice and matches none of the 12 Calb1 mice.
-  - With this measure, Anxa1 gives p = 2.747e-177, the paper's value. The per-mouse panel gives the paper's 6 of 8 (3743 and 4651 not significant) with the legend's p-values.
-  - Outcomes stay as they were because the criteria fixed integrals. With this measure, `source-data-link` would score 0.556 on part 4, which would make it partially reproduced; the notes say so.
-  - I corrected the `code_mismatch` finding to describe this measure.
-- **Calb1 spontaneous (supp8c):** I printed p with each end of the exclusion window moved by up to 10 samples. p runs from 0.040 to 0.079 and is below 0.05 in 59 of 121 windows. The outcome stays reproduced, and the notes, summary and README now say it is fragile.
-- **Fig 2B volcano table:** On the 4340 peptides with all six values, the table's Difference equals MLi-2 minus vehicle, as the samples are labelled, plus a constant (to 1.6e-06). Its p-values are close to a t-test's but not equal. The data still can't tell whether the labels or the figure's direction are swapped.
-- **Fig 4D synaptosome images:**
-  - I now read each image's channel order from its own metadata: 165 of 168 confirm the order. Three images give 488 nm for all channels, recorded as a new `metadata_error` finding.
-  - The threshold alone gives a median of 1186 VAMP2 objects per image, near the paper's "about 1000". The size limit cuts this to 193, and 183 particles are kept after the shape limit.
-  - I added a per-image table and an overlay of one image. Part B's null result is now described as weak evidence.
-- I updated the notebook conclusions and summary, the README and the record notes to the new numbers. I also set the runtime to 10 minutes.
+```bash
+python - <<'E'
+import json,re,yaml
+D='/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7e4cc5c4-7e9a-4ed5-b61f-4bfe4462ab62/tool-results/bvl3pyhai.txt'
+norm=lambda l:re.sub(r'\s+',' ',l).strip(); ol={norm(l) for l in open(D)}
+nb=json.load(open('executed/chen-2026/reproduce_chen_2026.ipynb')); src=json.load(open('entries/chen-2026/reproduce_chen_2026.ipynb'))
+for c in nb['cells']:
+    if c['cell_type']!='code' or c['id'] in('c04b','c12b','c28b','c48b','c54b','c65b','c71b','c07'): continue
+    d=[l for x in c['outputs'] if x.get('output_type')=='stream' for l in ''.join(x['text']).splitlines() if norm(l) and norm(l) not in ol]
+    if d: print(c['id'],d)
+assert all(not c.get('outputs') for c in src['cells'] if c['cell_type']=='code')
+d=yaml.safe_load(open('attempts/chen-2026-03.yaml')); tags={t for c in src['cells'] for t in c['metadata'].get('tags',[])}
+print(all(o['output'] in tags for o in d['outcomes']), all(f.get('output') is None or f['output'] in tags for f in d['findings']), len(d['verifications'][0]['results']), [k for k in d])
+from collections import Counter; print(Counter(o['outcome'] for o in d['outcomes']))
+E
+diff $TMPDIR/w/chen-2026-03.yaml attempts/chen-2026-03.yaml | sed '/^> verifications/,$d' | cut -c1-170
+python tools/entry.py check entries/chen-2026 | tail -2; python tools/claims_check.py claims/chen-2026.yaml 2>&1 | tail -4
+grep -n -i "failed\|refused\|predates" attempts/chen-2026-03.yaml; tail -22 questions/chen-2026.yaml | head -6; date -u
+```
 
-**Not done**
-- The dandiset holds no further Calb1 processing parameters, and no recomputation from the raw signal matched a published Calb1 trace. The cause of the Calb1 difference stays open.
-- `tools/entry.py all` stops at the check step on 8 errors, all in the earlier record `001933-chen-2026-01.yaml`. That record must stay as it was, so I ran the notebook with `tools/entry.py run`. The check reports no errors for the `-02` attempt.
-- I did not rebuild a handover, because round 2 reviews the full executed notebook in `executed/001933-chen-2026/`.
+```
+c65 ['BSN, percent_unsubtracted                  n WT 39, GS 35  means 51.75, 46.73  t(72) = -1.08  p = 0.285  d (WT - GS) = 0.25', '   over mouse means                        n WT 3, GS 3  means 51.66, 45.16  t(4) = -0.57  p = 0.599  d (WT - GS) = 0.47', 'BSN, percent_touching                      n WT 39, GS 35  means 23.96, 18.87  t(72) = -1.52  p = 0.133  d (WT - GS) = 0.35', '   over mouse means                        n WT 3, GS 3  means 23.19, 18.29  t(4) = -0.68  p = 0.531  d (WT - GS) = 0.56']
+True True 18 ['schema_version', 'id', 'datasets', 'paper', 'date', 'entry', 'provenance', 'inputs', 'outcomes', 'findings', 'verifications']
+Counter({'reproduced': 10, 'partially_reproduced': 6, 'not_reproduced': 2})
+51c51,54
+<     statistics, so the differences come from the dandiset's recordings and labels, not from the tests.
+---
+>     statistics, so the differences come from the dandiset's signals and labels, not from the tests.
+>     The published Calb1 traces do not follow the raw 470 nm signal either (median correlation 0.941 at the
+>     matched train, against 0.9999 between a file's own dF/F and its raw signal), so a change in the paper's
+>     processing does not explain them and other recordings are the likelier cause.
+112,113c115,117
+<     effect. The published values give p = 0.99. The recordings are not those of the published figure
+<     (source-data-link). A reader confirmed the plain integral as the measure (questions/chen-2026.yaml),
+---
+>     effect. The published values give p = 0.99. In the published values the
+>     G2019S mean is the higher one. The code's exclusion window as written gives p = 1.8e-5. Over mouse means
+>     p = 0.41. The signals differ from the published ones (source-data-link). A reader confirmed the plain integral as the measure (questions/chen-2026.yaml),
+123c127
+<     are larger (6.45e-5 to 0.001). The recordings are not those of the published figure.
+---
+[... 93 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,re
+p='entries/chen-2026/reproduce_chen_2026.ipynb'; nb=json.load(open(p))
+def e(i,a,b):
+    c=next(c for c in nb['cells'] if c['id']==i); s=''.join(c['source']); assert s.count(a)==1,a; c['source']=s.replace(a,b).splitlines(True)
+e('c12','# and to any stretch of any file, for the first trace','''# an exact copy of a trace, at any place of any of the 27 files
+def copies(x):
+    return sum(np.abs(s["dff"][i:i + 250] - x).max() < 1e-6 for s in sessions for i in np.flatnonzero(np.abs(s["dff"][:-249] - x[0]) < 1e-6))
+print("traces with an exact copy anywhere in the 27 files:", {k: "%d of %d" % (sum(copies(x) > 0 for x in panels[k].trace), len(panels[k])) for k in ("S7B", "S8D")})
+# the closest stretch of any file, for the first trace''')
+e('c15',"is in the mouse's file, and none of the 48 tested against all 27 files is in any of them.","has an exact copy anywhere in the 27 files, against 479 of the 480 Anxa1 traces.")
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+p='attempts/chen-2026-03.yaml'; t=open(p).read()
+def r(a,b):
+    global t; assert t.count(a)==1,a; t=t.replace(a,b)
+r('None of the 384 is in the\n    file of its mouse, and the','None of the 384 has\n    an exact copy in any of the 27 files, and the')
+i=t.index('None of the\n    384 Calb1 traces'); j=t.index('The traces of Anxa1',i); print(t[i:j])
+t=t[:i]+'None of the\n    384 Calb1 traces has an exact copy in any of the 27 files. '+t[j:]
+r('Added the correlation of each published trace with','Added a search for exact copies of all\n      384 Calb1 traces in all 27 files (none), and the correlation of each published trace with')
+open(p,'w').write(t)
+E
+cd entries/chen-2026; timeout 100 ../../executed/chen-2026/.venv/bin/python -B $TMPDIR/w/dev.py c01,c12 c12 | grep -E "exact|closest|first|c12"; cd ../..
+```
+
+```
+None of the
+    384 Calb1 traces is in the mouse's file, and none of 48 tested is in any file. 
+Traceback (most recent call last):
+  File "<stdin>", line 18, in <module>
+  File "<stdin>", line 14, in r
+AssertionError: Added the correlation of each published trace with
+##### c12
+traces with an exact copy anywhere in the 27 files: {'S7B': '479 of 480', 'S8D': '0 of 384'}
+first Calb1 trace of each mouse and power: 48  highest correlation with any stretch of any of the 27 files: 0.95239 to 0.99926
+c12 16.1s
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import re,yaml
+p='attempts/chen-2026-03.yaml'; t=open(p).read()
+def r(a,b):
+    global t
+    pat=r'\s+'.join(map(re.escape,a.split())); assert len(re.findall(pat,t))==1,a; t=re.sub(pat,lambda m:b,t)
+r('None of the 384 is in the file of its mouse, and the','None of the 384 has\n    an exact copy in any of the 27 files, and the')
+r("None of the 384 Calb1 traces is in the mouse's file, and none of 48 tested is in any file.",'None of the\n    384 Calb1 traces has an exact copy in any of the 27 files.')
+r('Added the correlation of each published trace with','Added a search for exact copies of\n      all 384 Calb1 traces in all 27 files (none), and the correlation of each published trace with')
+open(p,'w').write(t); yaml.safe_load(t)
+E
+(time python tools/entry.py all entries/chen-2026) > $TMPDIR/w/run.log 2>&1; tail -c 200 $TMPDIR/w/run.log
+python $TMPDIR/w/show.py | grep -E "exact|rank corr|stderr|p = 0.241|share whose"; python tools/entry.py check entries/chen-2026 | tail -1; rm -rf entries/chen-2026/__pycache__; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+timeout 60 python tools/claims_check.py claims/chen-2026.yaml > $TMPDIR/w/cc.log 2>&1; echo "exit $?"; head -c 600 $TMPDIR/w/cc.log; diff -q $TMPDIR/w/backup/requirements.lock.txt entries/chen-2026/requirements.lock.txt && echo lock same; ls -la --time-sort claims/chen-2026.yaml 2>/dev/null || ls -la claims/chen-2026.yaml
+```
+
+```
+work/encore-registry/encore-registry/executed/chen-2026/.venv/share/jupyter/kernels/registry-chen-2026
+0 error(s)
+pass  reproduce_chen_2026.ipynb  (400 s)
+
+real	6m56.861s
+user	3m55.160s
+sys	0m12.563s
+traces with an exact copy anywhere in the 27 files: {'S7B': '479 of 480', 'S8D': '0 of 384'}
+share whose best raw stretch is the matched train: {'anxa': 0.85, 'calb': 0.013}
+BSN, percent                               n WT 39, GS 35  means 51.69, 46.16  t(72) = -1.18  p = 0.241  d (WT - GS) = 0.28
+('GS', 1.0) rank correlation with the published values: {'percent': -0.07, 'percent_unsubtracted': -0.06, 'percent_touching': -0.46}
+('WT', 1.0) rank correlation with the published values: {'percent': 0.09, 'percent_unsubtracted': 0.05, 'percent_touching': -0.37}
+stderr/warn []
+0 error(s)
+Mon Dec 28 13:42:07 UTC 2026
+```
+
+```
+exit 1
+Check a claims file against the full text of its paper.
+
+    python tools/claims_check.py claims/<dandiset>/<doi>.yaml paper/<text>.txt [more texts ...]
+
+Validates the file against schemas/claims.schema.json, checks every quote word for word
+(fragments split on "...", found in order) and looks for every recorded p-value and
+confidence-interval bound in the text. The text may be plain text, HTML or JATS XML; several
+files (a paper and its supplement) are searched together. A value printed in a form the
+checker does not know (a garbled PDF glyph, "p = 0.04, 0.05 and 0.16") is reported, to be
+conlock same
+-rw-r--r-- 1 runner runner 36407 Dec 28 11:57 claims/chen-2026.yaml
+```
+
+**Agent**
+
+The round 1 revision of `chen-2026-03` is done, and no outcome changed. The verifier gave the same outcome as the record on all 18 claims: 10 reproduced, 6 partially reproduced, 2 not reproduced. The entry's clean run passes in 400 s with 0 check errors, and all earlier results came out the same.
+
+**Corrected**
+- **Calb1 recordings:** the text said the dandiset's Calb1 recordings "are not the ones behind" Supplementary Figure 8, which was more than had been shown. It now says the published traces are not in the files and probably come from other recordings, which the files cannot prove.
+- **Spontaneous measure:** the notebook now quotes the legends' "normalized integral". It says which three outcomes depend on not dividing by duration.
+- **`supp8c-calb1-spontaneous-not-reduced`:** "reproduced" now carries its caveats, mainly that p is 0.051 against a threshold of 0.05.
+- **`fig4d-fewer-active-zones`:** the image re-analysis gives more than twice the published percentages. The text now calls its null result weak evidence against the effect.
+- **`fig1d-lrrk2-enriched-vulnerable`:** two different tests round to the paper's p = 0.0008, and both are now named.
+- **Stale note:** I removed the remark about a failed clean run.
+
+**Added output**
+- **Calb1 traces:** 0 of 384 have an exact copy in any file, against 479 of 480 for Anxa1. Their median correlation with the raw signal at the matched train is 0.941, against 0.9999 for the files' own dF/F.
+- **Other requests:**
+  - train durations for all 27 files
+  - source-data header rows
+  - the lines of the paper's code the notebook relies on
+  - Figure 4D percentages by mouse and on unsubtracted images
+  - mouse-level tests for Figures 5D and 5E
+- **Reader question:** I added one on whether RIM1 and RILPL2 in Figure 3D should be judged by the paper's linear model.
+
+**Still open**
+- **Vehicle and MLi-2 labels:** I could not tell whether the column names or the plot is reversed. PRIDE's sample annotation covers only the protein runs. The paper's own Supplementary Data 1 has the same conflict.
+- **Figures 5G and 5H:** there is no mouse-level test, because the source data do not say which G2019S mouse each section came from.
+- **Which Calb1 recordings were used:** only the authors can say.
+
+**Re-run risk:** the BioImage Archive server sometimes sends a cut-off copy of one Figure 4 image, which failed two of my runs. The download now retries over both HTTPS and HTTP and checks the file size. If the full file never arrives, the run still fails.
 
 ## End of run
 
-43 turns, 51 minutes, result: success.
+57 turns, 88 minutes, $4.59 at API prices, result: success.
