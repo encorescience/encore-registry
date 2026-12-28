@@ -7,7 +7,7 @@ episodic future thinking (EFT) cues, and the patients' lesion maps.
 
 | Claim | Outcome |
 |---|---|
-| Patients and controls are matched | Reproduced |
+| Patients and controls are matched | Reproduced, on an assumption: ages are known only by decade |
 | Hyperbolic fits are worse in the EFT condition | Partially reproduced, on an assumption |
 | Patients' EFT curves are often not monotonic | Reproduced |
 | AuC: magnitude effect, its interaction with group, and the four post hoc tests (six claims) | Reproduced |
@@ -24,7 +24,8 @@ reasoning and the differences from the paper's method.
 
 Checks made: file digests; counts by group, site, condition and amount; ranges and missing values; money against
 fractions; the deposited AuC, inconsistent choices and R2 against values computed from the curves; the participant
-sheets against the summary sheets; repeated curves; the grid of the adjusting procedure; the 12 lesions against the overlap map.
+sheets against the summary sheets; repeated curves; the grid of the adjusting procedure; the 12 lesions against the overlap map;
+the lesion volumes with P3 mirrored, as its side does not fit the paper.
 AuC, inconsistent choices, sheets and counts agree; the notebook shows the problems.
 
 - `reproduce_ciaramelli_2021.ipynb`: the analysis, under a minute.
