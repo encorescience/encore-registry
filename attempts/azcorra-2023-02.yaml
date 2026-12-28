@@ -1,0 +1,1269 @@
+schema_version: 3
+id: azcorra-2023-02
+datasets:
+- archive: dandi
+  id: 001038
+  version: 0.261209.0921
+  doi: 10.48324/dandi.001038/0.261209.0921
+  relation: primary
+paper: doi:10.1038/s41593-023-01401-9
+date: 2026-12-28
+entry: azcorra-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52270313974
+inputs:
+- what: Analysis procedures and parameters (running and artifact detection, cross-correlation, selection
+    of accelerations, response windows, k-means matching, circle centers of the overlap region), ported
+    to Python from the paper's MATLAB code.
+  source: https://github.com/DombeckLab/Azcorra2023 at commit fad12b2
+- what: snRNA-seq count matrices of the two samples (GSM6926026, male, and GSM6926027, female), the paper's
+    own deposit, checked by SHA-256.
+  source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE222558
+outcomes:
+- claim: recording-counts-locomotion
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:recording-counts-locomotion
+  measured:
+  - 42
+  - 22
+  - 43
+  - 64
+  - 73
+  notes: With running time and artifact share recomputed by the published code's rule, 42 Vglut2, 22 Calb1,
+    43 Anxa1, 64 DAT and 73 Aldh1a1 recordings pass, from 12, 6, 9, 13 and 14 mice; DAT is outside tolerance.
+    The Methods' rule, each recording's own 405 nm trace with the maximum noise as the bound, gives 50,
+    28, 81, 93 and 85, none within tolerance. The code's bound on each recording's own trace gives 50,
+    28, 81, 89 and 85. The files' stored running time and artifact flag, with the first fiber's flag,
+    give 42, 22, 47, 74 and 75 from 12, 6, 9, 14 and 14 mice, the legend counts exactly and the Methods'
+    mouse counts (the legend has 10 Anxa1 mice). Recomputing with the maximum noise and the first fiber's
+    flag gives 42, 22, 47, 73 and 74. What the answer to the question in questions/azcorra-2023.yaml changed.
+    The reader kept the claim and the rule it is judged by, so the outcome is as before. The stored values
+    stay a variant, since preferring them because they give the paper's counts would rest on a result.
+    Judging a second fiber by the first fiber's flag is now stated in the claims file, so the outcome
+    is no longer marked as resting on an assumption. The Methods' rule, which the claims file now names
+    as a variant, was added. Open for the paper's authors is whether second fibers were meant to be judged
+    by the first fiber's flag (see the findings). The published artifact code does not reproduce the stored
+    flags. It marks more than 5% of samples in 42 of 832 recordings, and the stored flag marks 1. With
+    the first fiber's trace, correcting only the code's edge conditions gives 42, 22, 43, 66 and 73, and
+    taking only the maximum as the bound gives 8, 2, 4, 14 and 11; both together give 42, 22, 47, 73 and
+    74. Of the 16 recordings that the stored selection has and the judged one lacks (4 Anxa1, 10 DAT,
+    2 Aldh1a1), 14 fail on the artifact share and 2 on the running time. The claims file's stated reason
+    for its rule, that the code's selection is what the legends count, therefore does not hold for the
+    published code; the rule stands, as the reader decided knowing these counts. Counting the 5 s after
+    stimuli as running gives 42, 22, 43, 65 and 74.
+  deviations:
+  - The rule judged is that of the published code, as the claims file sets, and it departs from the Methods
+    in two places. A second fiber is judged by the first fiber's artifact flag, and fails when the first
+    fiber has none because its signal-to-noise ratio is not above 10 (LocomotionAnalysis.m line 68 with
+    flipRG.m), where the Methods judge the 405 nm traces "from each recording". The noise bound is the
+    99.5th percentile (exclusionCriteria_allFigs.m line 210), where the Methods take "the maximum absolute
+    value of this noise trace" (Criteria for recording inclusion, paragraph 3).
+  - The artifact share includes the code's two inverted edge conditions (exclusionCriteria_allFigs.m lines
+    237 and 240), as the claims file asks for the code's procedure.
+- claim: recording-counts-stimuli
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:recording-counts-stimuli
+  measured:
+  - 28
+  - 17
+  - 51
+  - 63
+  - 29
+  - 17
+  - 57
+  - 69
+  notes: All eight counts equal the paper's, and so do the mouse counts (11, 8, 8, 11 for rewards; 12,
+    8, 8, 11 for air puffs). Recordings dropped for fewer than 3 consumed rewards are 1 Vglut2, 6 Anxa1
+    and 10 DAT, the first two as the Methods state. The counts are the same under both artifact bounds.
+- claim: fig2f-xcorr-direction
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig2f-xcorr-direction
+  notes: Mean integral over lags 0 to 1 s, Vglut2 -0.0340 (n=42, p x3 = 5e-9), Calb1 -0.0306 (n=22, 3e-5),
+    Anxa1 +0.0170 (n=43, 8e-5). DAT is -0.0106 and Aldh1a1 +0.0153. The 405 nm control gives +0.0053,
+    +0.0062 and 0.0000 (p x3 = 2e-6, 0.012 and 1.7), of the opposite sign to the Vglut2 and Calb1 signals.
+    By mouse, 12 of 12 Vglut2 and 5 of 6 Calb1 means are negative and 7 of 9 Anxa1 means positive. The
+    reader's answer on recording-counts-locomotion left the selection judged as it was, so the numbers
+    and the outcome are unchanged; it added the Methods' rule for the selection as a variant, which gives
+    Vglut2 -0.0333 (n=50), Calb1 -0.0364 (n=28) and Anxa1 +0.0143 (n=81), each with p x3 below 1e-5, the
+    same outcome. Over means per mouse (12, 6 and 9 mice) the uncorrected p is 5e-4, 0.09 and 0.07.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: fig2i-trough-lag
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig2i-trough-lag
+  measured:
+  - 0.414
+  - 0.152
+  notes: Vglut2 0.414 s and Calb1 0.152 s, p = 1e-6, x3 = 3e-6. Calb1 is 0.001 s below its tolerance (0.153
+    to 0.187). Reported as the code does, 0.02 s later, the means are 0.434 and 0.172 s, both within tolerance.
+    With the seconds after stimuli kept, the Methods' artifact bound and the code's report they are 0.421
+    and 0.171 s. The effect is the paper's; the outcome turns on the lag convention. The reader's answer
+    on recording-counts-locomotion left the selection judged as it was, so the numbers and the outcome
+    are unchanged; it added the Methods' rule for the selection as a variant, which gives 0.417 s (n=50)
+    and 0.142 s (n=28), p x3 = 2e-8, with Calb1 again below tolerance, the same outcome. Over means per
+    mouse, 0.384 against 0.211 s, p = 0.022.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: fig2jk-pca-variance
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig2jk-pca-variance
+  measured:
+  - 61.0
+  - 20.3
+  notes: PC1 61.0% and PC2 20.3% over 107 recordings (81.3% together). All variants are within tolerance
+    (PC1 58.3 to 65.0%, PC2 19.3 to 21.8%). With the stored selection and the 5 s after stimuli kept,
+    64.2% and 20.2%, together 84.3%, the paper's total. Leaving out one mouse at a time gives 59.4 to
+    62.7% and 18.7 to 21.2%. Shuffling lags within recordings gives 5.6 and 5.1%. The reader's answer
+    on recording-counts-locomotion left the selection judged as it was, so the numbers and the outcome
+    are unchanged; it added the Methods' rule for the selection as a variant, which gives 58.3 and 21.8%
+    (n=159), the same outcome. The paper's own variances therefore appear to include the 5 s after stimuli,
+    against its Methods. The code leaves out 5 s after consumed rewards only.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: fig2l-pc-angles
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig2l-pc-angles
+  measured:
+  - 138.4
+  - 207.1
+  - 234.3
+  notes: p x3 = 1e-7 (Vglut2 against Calb1), 2e-11 (Vglut2 against Anxa1) and 2e-4 (Calb1 against Anxa1).
+    The stored selection gives 140.0, 208.6 and 240.0 degrees, and each recording's own artifact share
+    140.0, 208.6 and 232.5. The reader's answer on recording-counts-locomotion left the selection judged
+    as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 140.0, 208.6 and 232.5 degrees, with the three tests at p x3 of 1e-5 or
+    below, the same outcome. Over means per mouse, with angles below 45 degrees counted from 360 as in
+    the claim's test, p = 1e-4 (Vglut2 against Calb1), 0.02 (Vglut2 against Anxa1) and 0.78 (Calb1 against
+    Anxa1, with the order reversed). Without that count they are 0.053, 0.095 and 0.46.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: fig2g-event-counts
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig2g-event-counts
+  measured:
+  - 135.3
+  - 136.9
+  notes: 135.3 +/- 78.0 accelerations and 136.9 +/- 102.3 decelerations per recording (s.d. in the paper
+    77 and 101), over 244 recordings, none with fewer than 3 events. The other selections give 131.0 to
+    135.4 and 128.7 to 137.6. The reader's answer on recording-counts-locomotion left the selection judged
+    as it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 131.0 accelerations and 128.7 decelerations per recording, the same outcome.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+- claim: ed7f-prob-transient-after-event
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed7f-prob-transient-after-event
+  measured:
+  - 62.49
+  - 62.24
+  - 57.79
+  notes: Above 50% by a signed-rank test in each group (p = 2e-6, 1e-4, 2e-5). After the opposite event
+    the percentages are 39.2, 45.3 and 37.8%. The other selections and the Methods' artifact bound are
+    within tolerance. The reader's answer on recording-counts-locomotion left the selection judged as
+    it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 61.78, 63.95 and 55.70%, the same outcome. Over means per mouse, p = 5e-4,
+    0.16 (Calb1, 6 mice) and 0.008.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+- claim: ed6f-dec-peak-timing
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed6f-dec-peak-timing
+  measured:
+  - 0.46
+  - 0.315
+  notes: Vglut2 peaks are later (p = 0.0035 without correction) but both means exceed the paper's 0.35
+    and 0.23 s, in every selection and with either artifact bound (Vglut2 0.446 to 0.476 s, Calb1 0.315
+    to 0.320 s). Medians are 0.43 and 0.24 s. With the search limited to 0.5 s the means are 0.356 and
+    0.252 s, but the Methods do not give that limit. Peaks after 0.75 s occur in 5 Vglut2 recordings and
+    1 Calb1 recording. The reader's answer on recording-counts-locomotion left the selection judged as
+    it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives 0.476 and 0.320 s, p = 0.001, the same outcome. The peak time of every recording
+    is now printed. The paper may have exchanged the printed means of two panels. The next panel, Extended
+    Data Figure 6g, times the deceleration peak before dF/F transients and prints 0.47 (Vglut2) and 0.34
+    s (Calb1). That measure, computed in the notebook, gives 0.327 and 0.228 s (p = 0.0014), within 10%
+    of the means printed for panel f, and the values here for panel f are within 10% of those printed
+    for panel g. Each measure is 30% or more from the means printed for its own panel. With each recording
+    judged by its own artifact share, Calb1 in panel g is 0.194 s, and with the code's window and report
+    0.258 s, both more than 10% from 0.23. The outcome follows the criterion, which uses the means printed
+    for panel f. Whether they were exchanged is a question for the paper's authors (see the findings).
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+- claim: fig5ab-transient-scaling
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig5ab-transient-scaling
+  measured:
+  - 214
+  - 243
+  - 197
+  notes: Vglut2 214% (n=42, p x3 = 0.012), Calb1 243% (n=22, 9e-4), Anxa1 197% (n=42, 0.004; one recording
+    without enough events is dropped). The stored selection gives 214, 243 and 206% (p x3 = 0.012, 9e-4,
+    0.001). By the Methods' rule for the selection, or with the code's bound on each recording's own trace,
+    the ratios are 241, 246 and 243%, all significant, and the claim would be partially reproduced. With
+    the maximum in place of the largest excursion of either sign they are 206, 212 and 156%, all with
+    p x3 below 0.01. The reader's answer on recording-counts-locomotion left the selection judged as it
+    was, so the outcome is unchanged. The first fiber's flag is now stated in the claims file, so the
+    outcome is no longer marked as resting on an assumption; it still depends on that choice. The Methods'
+    rule was added as a variant. Over means per mouse, the largest minus the smallest quintile gives p
+    = 0.027, 0.44 (Calb1, 6 mice) and 0.016.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share,
+    as the claims file sets (see recording-counts-locomotion). The files' stored values give the same
+    outcome. The Methods' rule and the code's bound on each recording's own trace give a different one,
+    as the notes say.
+  - Artifact samples are not removed from the traces, as in AccDecSizeAnalysis.m, although they are for
+    the other measures.
+- claim: fig4g-reward-response
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4g-reward-response
+  measured:
+  - 8.77
+  - 13.73
+  - 6.69
+  notes: Vglut2 8.77 (n=28, p x4 = 3e-8), Calb1 13.73 (n=17, 2e-4), DAT 6.69 (n=63, 5e-7); each mean is
+    11 to 13% above the printed one. With the code's windows 7.90, 12.40 and 5.88, all within tolerance,
+    so the printed values come from the code's windows. The 405 nm control gives -0.11, -0.26 and 0.00.
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: fig4g-anxa1-no-reward
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4g-anxa1-no-reward
+  notes: Mean -0.42 (paper -0.5), p x4 = 0.12, n=51; code's windows -0.39, p x4 = 0.14. 37% of recordings
+    respond positively. The uncorrected p is 0.030, for a decrease.
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: fig4g-airpuff-response
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4g-airpuff-response
+  measured:
+  - 16.77
+  - 5.41
+  - -3.66
+  - 2.69
+  notes: Vglut2, Calb1 and Anxa1 are within tolerance (p x4 = 2e-8, 0.003, 9e-8). DAT increases (p x4
+    = 0.009, n=69) but its mean is about half the printed 5.3; the code's windows give 2.46 and the Methods'
+    artifact bound 2.57 (2.34 with both). The printed DAT p-value of 0.02 fits this response (0.016 and
+    0.024 with the Methods' artifact bound), and the printed DAT mean equals the Calb1 mean, so it may
+    be a repeated number. With the code's windows the other three are 15.78, 5.31 and -3.66, the printed
+    values. The DAT response of every recording is now printed. The paper's source data for Figure 4 could
+    not be fetched for comparison.
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: fig4h-reward-vs-airpuff
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4h-reward-vs-airpuff
+  notes: Air puff minus reward, Vglut2 +8.03 (n=28, p x4 = 9e-6), Calb1 -8.32 (n=17, p x4 = 0.003). Code's
+    windows +7.90 and -7.09, both significant. Over means per mouse, p = 0.001 for Vglut2 and 0.08 for
+    Calb1 (8 mice).
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: fig4i-reward-size
+  outcome: partially_reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4i-reward-size
+  measured:
+  - 4.51
+  - 2.43
+  notes: Large minus small, Calb1 +4.51 (n=14, p x4 = 0.005), DAT +2.43 (n=50, 2e-6), Vglut2 +1.28 (n=25,
+    0.18), Anxa1 +0.26 (n=37, 3.2). Directions and tests are as claimed; the two differences are outside
+    tolerance. With the code's windows 4.03 and 1.93, within tolerance, with Vglut2 and Anxa1 not significant.
+    With rewards split by pulse length, Vglut2 is significant under the Methods' windows (+1.54, n=28,
+    p x4 = 0.033) and not under the code's (0.11), so its absence is fragile. The paper has 42 Anxa1 and
+    55 DAT recordings; the files' tags give 37 and 50, and pulse length 44 and 51. Over means per mouse,
+    p = 0.06 for Calb1 (6 mice) and for DAT (10 mice).
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+  - Small and large rewards are the files' `short` and `long` tags, which follow the threshold of selectSignals_paper.m
+    (long above 5.5 samples, and above 2.5 from 2022-02-23). The split by pulse length, shown as a variant,
+    is this attempt's own (see the findings).
+- claim: ed8f-rest-reward-same
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed8f-rest-reward-same
+  notes: Rest minus not at rest, Vglut2 +0.45 (n=8, p x4 = 3.4), Calb1 -0.15 (n=8, 3.8); Anxa1 -1.39 (n=36,
+    0.43), DAT -1.13 (n=33, 0.40). With 8 recordings the smallest corrected p possible is 0.031, so the
+    test has little power for Vglut2 and Calb1.
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+  - Rewards at rest are those the files tag `rest`.
+- claim: fig6c-kmeans
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig6c-kmeans
+  measured:
+  - 90.0
+  notes: Median accuracy over 100 starts 90.0% under the claim's seed and under the four others (range
+    over the five seeds 90.0 to 90.0). The most frequent result gets 14 of 16 Vglut2, 10 of 11 Calb1 and
+    12 of 13 Anxa1 recordings right. The stored selection has the paper's 16, 11 and 16 recordings and
+    a median of 90.7%; other variants give 87.5 to 92.5%. With shuffled labels the median is 35.0% (95th
+    percentile 43.8%). The reader's answer on recording-counts-locomotion left the selection judged as
+    it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives a median accuracy of 92.5% over 67 recordings, the same outcome.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+  - scikit-learn's k-means in place of MATLAB's, which adds an online update phase after the batch phase.
+    The random stream cannot be the same.
+- claim: fig7f-soma-axon-correlation
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig7f-soma-axon-correlation
+  measured:
+  - 0.65
+  - 0.672
+  - 0.54
+  - 0.365
+  notes: Pairs number 11, 5, 43 and 35, as in the paper. Each subtype exceeds DAT, p x3 = 2.2e-4, 2.6e-4
+    and 2.5e-4 (uncorrected 7e-5, 9e-5, 8e-5). Requiring an unset artifact flag in the files, as SNcVsStrAnalysis.m
+    does, gives the same pairs. Excluding pairs by the recomputed artifact share gives 0.650, 0.672, 0.530
+    and 0.377, with p x3 below 0.002. Aldh1a1 is 0.478 (n=30) and does not differ from DAT (p x3 = 0.075).
+    Over means per mouse against DAT (5 mice), p = 0.016, 0.10 (Calb1, 2 mice) and 0.048.
+  deviations:
+  - '"No artifact exclusion" in the criterion is read as keeping every pair; artifact samples are still
+    removed from the traces, as the code does. The other reading gives the same outcome.'
+- claim: ed9c-snc-stimulus-responses
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed9c-snc-stimulus-responses
+  notes: Rewards, Vglut2 +10.20 (n=25, p x4 = 2e-7), Calb1 +12.34 (n=10, 0.008), Anxa1 +0.52 (n=22, 1.6),
+    DAT +8.16 (n=39). Air puffs, Vglut2 +14.72 (n=25, 2e-7), Calb1 +4.68 (n=10, 0.008), Anxa1 -0.95 (n=25),
+    DAT +3.50 (n=47). Counts equal the legend's except Anxa1 rewards (22 against 23, and 23 with the Methods'
+    artifact bound). The code's windows give the same outcome. Over means per mouse, p = 0.004 for Vglut2
+    and 0.06 for Calb1 (5 mice, the smallest p possible).
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: ed9k-snc-variance-explained
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed9k-snc-variance-explained
+  measured:
+  - 74.5
+  notes: PC1 48.1% and PC2 26.4% over 61 SNc recordings, within 10% of both readings (legend 52.4 and
+    25.2, Methods 53.2 and 24.3). The stored selection gives 50.0 and 25.2% (n=68), and with the 5 s after
+    stimuli kept 52.1 and 25.7%, 77.7% together. The most that any two components could explain of these
+    curves is 81.0%. The reader's answer on recording-counts-locomotion left the selection judged as it
+    was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection as
+    a variant, which gives 49.8 and 26.2%, 76.0% together (n=69), within 10% of both readings, the same
+    outcome. With all five groups the split is 44.3 and 27.9%, 72.2% together (n=129), which would be
+    partially reproduced. With Aldh1a1 but not DAT it is 47.4 and 27.1%, within 10% of the legend. With
+    the stored selection and the 5 s after stimuli kept, the three subtypes (52.1 and 25.7%) and all five
+    groups (50.4 and 26.0%) both match, so the data do not say which was used. Question for the paper's
+    authors, whether the printed percentages are of the three subtypes or of all five groups (see the
+    findings).
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+  - Assumed that the percentages are of the SNc recordings of Vglut2, Calb1 and Anxa1 mice. The Methods
+    decompose "all recordings of all subtypes" (Analysis of signaling during locomotion, paragraph 16),
+    and the legend of Extended Data Figure 9h lists all five groups. The code (LocomotionAnalysis.m, lines
+    137 to 155) removes Aldh1a1 and DAT before it computes them, and is the only source for how the number
+    was computed.
+  - The percentages are of the total SNc variance, where the code divides by the variance within the striatal
+    components it keeps. The difference is below 0.001.
+  assumed: true
+- claim: ed1h-aldh1a1-depth
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed1h-aldh1a1-depth
+  notes: Spearman rho -0.61, p = 9e-9, n=73. The mean integral is +0.0237 above 2.5 mm (n=51) and -0.0006
+    below 3 mm (n=4 from 3 mice, two positive and two negative). The negative ventral part is therefore
+    weak; with the one recording at 3 mm included the mean is 0.0000. Within mice with 4 or more depths,
+    rho is -0.95 to -0.14 in five and +0.10 in one. The reader's answer on recording-counts-locomotion
+    left the selection judged as it was, so the numbers and the outcome are unchanged; it added the Methods'
+    rule for the selection as a variant, which gives rho -0.57, p = 1e-8 (n=85), with the same signs of
+    the mean integral, the same outcome. The mean below 3 mm cannot be told from zero, so the data support
+    a loss of the acceleration signal with depth and not the reversal the statement describes. Over means
+    per mouse rho is -0.34 (14 mice, p = 0.24).
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: ed1i-aldh1a1-reward-locomotion
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:ed1i-aldh1a1-reward-locomotion
+  notes: Spearman rho -0.52, p = 0.023, n=19 from 7 mice; -0.55 with the code's windows, -0.59 (n=21)
+    with the stored selection and -0.52 (n=24) with each recording's own artifact share, all with p <
+    0.05. With the 5 s after stimuli kept rho is -0.56 (p = 0.013). Over means per mouse it is -0.50 (7
+    mice, p = 0.25). The integral is negative in 3 of 9 recordings with responses above the median and
+    1 of 10 below it. The reader's answer on recording-counts-locomotion left the selection judged as
+    it was, so the numbers and the outcome are unchanged; it added the Methods' rule for the selection
+    as a variant, which gives rho -0.52, p = 0.0096 (n=24), the same outcome. The mean integral of the
+    recordings with larger responses is still positive (+0.0045, against +0.0235 for the others), so the
+    statement's "deceleration-correlated" is not shown; the criterion tests only the correlation.
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: fig3a-overlap-locomotion
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig3a-overlap-locomotion
+  notes: Calb1 -0.0269 (16 recordings, 4 mice), Anxa1 +0.0239 (9 recordings, 5 mice), p = 8e-4. The mouse
+    counts match the legend; its recording counts (5 Calb1, 16 Anxa1) do not. Circles of 0.4 and 0.6 mm
+    and the other selections agree (p 1.6e-4 to 0.0011). Three Calb1 recordings have no coordinates. The
+    reader's answer on recording-counts-locomotion left the selection judged as it was, so the numbers
+    and the outcome are unchanged; it added the Methods' rule for the selection as a variant, which gives
+    Calb1 -0.0269 (17 recordings) and Anxa1 +0.0091 (19 recordings), p = 1.6e-4, the same outcome. The
+    recordings behind the legend's counts are not recovered. The coordinates of each recording in the
+    region are now printed; the circle at AP +0.50 alone holds 5 Calb1 recordings, all from one mouse.
+    Over means per mouse, p = 0.063 (4 and 5 mice).
+  deviations:
+  - Recordings are selected with the published code's rule on recomputed running time and artifact share
+    (see recording-counts-locomotion). The Methods' rule, the code's bound on each recording's own trace,
+    and the files' stored values give the same outcome.
+  - Running excludes the 5 s after a stimulus, as the Methods say (Analysis of signaling during locomotion,
+    paragraph 1, "All times within a 5-s window after any stimulus was delivered (reward, air puff) were
+    excluded"). Keeping them is a variant.
+- claim: fig4l-overlap-stimuli
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:fig4l-overlap-stimuli
+  notes: Rewards, Calb1 +14.35 (n=9) and Anxa1 +0.94 (n=13), p = 5e-4. Air puffs, Anxa1 -2.06 (n=17; against
+    0, p = 0.04). Recording and mouse counts equal the paper's. The code's windows agree. The Anxa1 reward
+    mean includes a positive mean in one mouse (J074, +5.7, 4 recordings).
+  deviations:
+  - Response windows follow the Methods (+0.05 to +0.55 s minus -0.5 to 0 s), as the claims file sets.
+    The paper's code integrates 0 to +0.5 s minus -0.55 to -0.05 s, shown as a variant.
+- claim: snrna-nuclei-qc
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:snrna-nuclei-qc
+  measured:
+  - 12065
+  - 3435.8
+  - 1684.1
+  notes: 6,556 nuclei in GSM6926026 and 5,509 in GSM6926027 have 500 or more genes. No nucleus has exactly
+    500, so the direction of the cut does not matter.
+- claim: snrna-anxa1-within-aldh1a1
+  outcome: reproduced
+  notebook: reproduce_azcorra_2023.ipynb
+  output: claim:snrna-anxa1-within-aldh1a1
+  notes: Anxa1 with Aldh1a1 in 397 nuclei, Anxa1 alone in 119, Aldh1a1 alone in 3,334, neither in 8,215.
+    Odds ratio 8.2, p = 2e-107. 76.9% of Anxa1 nuclei have Aldh1a1 and 10.6% of Aldh1a1 nuclei have Anxa1.
+    With 1 UMI as the threshold the two samples agree (77.7 and 76.2%). With 2 or more UMIs the odds ratio
+    is 6.4 and the shares 55.0% and 3.9%, and in GSM6926026 the first share is 47.7%, below one half.
+- claim: snrna-clusters
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The method is Seurat 4.0.2 with the SCTransform V2 pipeline, R packages that cannot be installed
+    in the entry's locked Python environment; R is not installed on the runner either. No Python port
+    of the pipeline was tried, since cluster numbers and P values depend on it. The data are public, and
+    the counts behind this claim were read for snrna-nuclei-qc. Whether Anxa1 lies within Aldh1a1 nuclei
+    is tested without clusters in snrna-anxa1-within-aldh1a1. The block is a limit of the environment,
+    not of the data or the methods, and an attempt that can run R could test the claim. The claims file
+    gives no criterion for it.
+- claim: scrna-meta-integration
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: The method is Seurat 3.2.0 with the earlier SCTransform pipeline, R packages that cannot be installed
+    in the entry's locked Python environment; R is not installed on the runner either. No Python port
+    of the pipeline was tried, since cluster numbers and P values depend on it. LIGER, also used for this
+    claim, is an R package too. The block is a limit of the environment, not of the data or the methods,
+    and an attempt that can run R could test the claim. The claims file gives no criterion for it. Of
+    the four published datasets it combines, two are on GEO (GSE116138 and GSE115070). The paper gives
+    dropviz.org and the Bioconductor package scRNAseq as the sources of the other two. Both pages answered
+    on 2026-12-28, and the data files were not opened.
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In 18 of the 1190 files with a raw 100 Hz fluorescence series, the starting_time of the processed
+    series is wrong with respect to the raw series, by 5.13 to 299.51 s. The processed dF/F matches the
+    raw fluorescence at r of 0.99 or more, but at another time. The processed velocity is off by the same
+    amount in all 18 files (r with the raw velocity at least 0.995 at the shifted time and at most 0.44
+    at the stated one), and so are the reward events in the 14 files that have them (318 rewards, within
+    0.02 s). The processed traces and events of these files therefore share a clock with each other, and
+    analyses that use only those are not affected. The stated starting time is 0 in 14 of the 18 files.
+    The descriptions and comments of the series do not mention it. One file gives a sign of it, sub-Anxa-2559_ses-20221030-0001,
+    whose processed series would end 88 s after the raw recording.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-raw-clock-offset
+- kind: metadata_insufficient
+  severity: major
+  statement: On 19 dates from 2022-05-09 to 2022-10-30, small rewards are often tagged `long`. In files
+    with two clearly different pulse lengths, 547 of 773 small rewards (1 to 5 samples of 10 ms) on these
+    dates have the tag `long`, the same as the 8 to 9 sample rewards; on other dates none of 1,947 has.
+    The tags follow the threshold of the paper's code (selectSignals_paper.m), long above 5.5 samples
+    and above 2.5 from 2022-02-23, in all 7,713 consumed rewards of the 459 files with stimuli, and that
+    threshold puts 3-sample pulses with those of 8 to 9 samples. The files do not state the threshold.
+    In 48 of the 85 files fewer than 3 rewards are left with the tag `short`, so a comparison of small
+    and large rewards by tag loses these recordings and mixes the two sizes in the others. The stored
+    pulse lengths show the true size.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-reward-size-tags
+- kind: data_missing
+  severity: minor
+  statement: Eight files hold only 3 to 22 s of processed traces (dF/F, velocity, acceleration) for raw
+    recordings of 740 to 1,050 s. Seven hold the last 3 to 13 s. They are sub-Calb-2319_ses-20220516-0001,
+    sub-Calb-2320_ses-20220503-0001 and -0002, sub-Anxa-A003_ses-20220901-0001, and sub-Dat-D002_ses-20220504-0001,
+    -0002 and -0006. The eighth, sub-VGlut-2440_ses-20220810-0001, holds the first 22 s. None has a signal-to-noise
+    ratio above 10, so none enters the paper's analyses.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-truncated-processed-series
+- kind: metadata_insufficient
+  severity: minor
+  statement: The column running_time_in_s counts running in the 5 s after stimuli. The Methods exclude
+    these seconds from all locomotion analysis, and the column's description does not say they are kept.
+    In 287 of 303 recordings where the two differ by more than 1 s the stored value equals running with
+    these seconds, and in none the value without them. The largest gap is 388 s.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-running-time-includes-stimuli
+- kind: metadata_insufficient
+  severity: minor
+  statement: The raw 4 kHz air puff and velocity voltages contain infinite values, which no description
+    mentions. In a sample of every 15th file, all 30 air puff series have 891 to 13,053 infinite samples,
+    94% of them within 0.15 s of an air puff, which suggests that they mark a voltage above the range
+    of the recorder. 15 of 83 velocity series have 4 to 520.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-infinite-raw-voltages
+- kind: data_missing
+  severity: minor
+  statement: 48 of 1238 files have no raw 100 Hz fluorescence series, 46 of them from four Calb1 mice
+    (1789 to 1792) and 2 from VGlut-A997.
+  notebook: reproduce_azcorra_2023.ipynb
+  output: finding-missing-raw-series
+- kind: code_mismatch
+  statement: The published code judges the second fiber of a dual recording by the first fiber's artifact
+    result. LocomotionAnalysis.m, AccDecSizeAnalysis.m and RewardPuffAnalysis.m test Bad405All(:,1), and
+    flipRG.m, which moves the second fiber into the first place, does not move Bad405All. A second fiber
+    is therefore left out of the locomotion analysis when the first has a signal-to-noise ratio of 10
+    or below, which the Methods do not say. The files' stored values give the paper's five counts with
+    this rule. Each recording's own recomputed share would add 89 striatal second fibers that pass every
+    criterion.
+- kind: code_mismatch
+  statement: The published artifact procedure (exclusionCriteria_allFigs.m) does not reproduce the artifact
+    flags stored in the files. Its noise bound is the 99.5th percentile of the absolute noise (line 210),
+    where the Methods say "A maximum noise value was calculated as the maximum absolute value of this
+    noise trace". Its two edge conditions (lines 237 and 240) are inverted against its own comment, so
+    the samples after the last artifact and before the first one are marked in recordings where they should
+    not be. The code as published marks more than 5% of samples in 42 of 832 recordings, and the stored
+    flag marks 1. The maximum as the bound with the edges as the comment describes them marks that same
+    recording and no other; with the published edges it would mark 697.
+- kind: code_mismatch
+  statement: Response windows and lags differ between the Methods and the code, and the printed values
+    follow the code. The Methods integrate +0.05 to +0.55 s minus -0.5 to 0 s and the code 0 to +0.5 s
+    minus -0.55 to -0.05 s; the code's windows give the printed reward means (7.90, 12.40, 5.88) and the
+    Methods' windows 8.77, 13.73 and 6.69. The code reports the cross-correlation trough 0.02 s after
+    its lag, which gives the printed Calb1 lag of 0.17 s.
+- kind: paper_inconsistency
+  statement: The Methods say that the 5 s after any stimulus were excluded from all locomotion analysis,
+    but the printed PCA variances (64.2 and 20.1%, together 84.3%) are recovered when these seconds are
+    kept (64.2 and 20.2%, together 84.3%), and not when they are excluded (60.1 and 21.5% with the same
+    recordings). The running time stored in the files includes them too. The paper's locomotion numbers
+    therefore appear to include these seconds. Keeping these seconds changes no outcome in the claims
+    where it was run, which are those on the cross-correlations (Figures 2f, 2i, 2j-l, 3a and 6c, Extended
+    Data Figures 1h, 1i and 9k) and the locomotion counts. It was not run for the claims on accelerations
+    and decelerations. The published code leaves out 5 s after consumed rewards only.
+- kind: paper_inconsistency
+  statement: The mean DAT air puff response is printed as 5.3, the same as the Calb1 value. The data give
+    2.3 to 2.7 under every variant, with a p-value that fits the printed 0.02, while the other printed
+    air puff means are recovered. The authors could confirm whether the Calb1 value was repeated.
+- kind: paper_inconsistency
+  statement: The legend of Figure 3a gives 5 Calb1 and 16 Anxa1 recordings in the overlap region. The
+    region defined in the paper's code holds 16 Calb1 and 9 Anxa1 recordings (10 with the files' stored
+    selection values), from the 4 and 5 mice the legend states.
+- kind: paper_inconsistency
+  statement: The Figure 2f legend gives 10 Anxa1 mice in the locomotion analysis and the Methods 9. The
+    data give 9.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Were second fibers meant to be judged by the first fiber's
+    artifact result (see the finding on Bad405All), and were the running time and artifact flags of the
+    final analysis those stored in the files? The claims file sets the code's rule on recomputed values.
+    By the Methods' rule, each recording's own 405 nm trace with the maximum noise as the bound, recording-counts-locomotion
+    would not be reproduced and fig5ab-transient-scaling would be partially reproduced.
+- kind: paper_inconsistency
+  statement: Question for the paper's authors. Were the printed mean peak times of Extended Data Figures
+    6f and 6g exchanged? Panel f (the dF/F peak after decelerations) prints 0.35 s for Vglut2 and 0.23
+    s for Calb1, and panel g (the deceleration peak before transients) 0.47 and 0.34 s. With the definitions
+    in the Methods, the dataset gives 0.460 and 0.315 s for panel f and 0.327 and 0.228 s for panel g.
+    Each pair is within 10% of the means printed for the other panel and 30% or more from those printed
+    for its own.
+- kind: methods_unavailable
+  statement: Question for the paper's authors. Are the percentages of SNc variance explained by the striatal
+    PCs (Extended Data Figure 9k) computed over the Vglut2, Calb1 and Anxa1 recordings, as LocomotionAnalysis.m
+    does, or over all five groups? The Methods say "all recordings of all subtypes" and the legend of
+    panel h lists all five. The attempt assumes the three subtypes, which gives 48.1 and 26.4%. All five
+    give 44.3 and 27.9%, and ed9k-snc-variance-explained would then be partially reproduced.
+- kind: code_mismatch
+  statement: The published code sets the signal-to-noise ratio to 0 in recordings with fewer than 0.0222
+    transients per sample (selectSignals_paper.m, line 399). All 832 recordings with a stored ratio of
+    10 or more fall below that rate, so the published rule would exclude every one of them. Without the
+    rule the paper's procedure gives the stored ratio in 826 of the 832, and differs by at most 0.21 in
+    the others. The files' ratios were therefore made with another minimum, which neither the Methods
+    nor the code gives.
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-6-subjects-and-ages
+  statement: The age is the same range, P8W/P16W, in all 1238 files, so the age of a mouse at a recording cannot
+    be read from them. The Methods give 2 to 4 months as the age at virus injection and place the recordings four
+    weeks or more later. The recordings of one mouse span up to 28 days with the age unchanged.
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7-archive-metadata
+  statement: The archive's asset summary lists measurementTechnique "analytical technique" and variableMeasured
+    "ProcessingModule" only, and no approach, so nothing in it says that the dataset is fiber photometry.
+- kind: metadata_insufficient
+  severity: major
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-8-missing-coordinates
+  statement: 1281 of 2137 fibers have no coordinates (NaN), 785 of 790 in SNc and 496 of 1347 in striatum, and the
+    column's description does not say why. They include 27 of the 260 striatal recordings that pass the paper's
+    locomotion selection on the stored values, 11 of 42 in Vglut2, 9 of 74 in DAT, 4 of 75 in Aldh1a1 and 3 of 22
+    in Calb1. The five SNc fibers with coordinates, of sub-Raldh-1849 on 2021-06-23, are placed at AP +0.50, a reference
+    slice of the striatum.
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules and the claims file, with the paper's full text. The verifier compared the helper with
+    the paper's MATLAB code, tested functions on synthetic inputs and checked the archives for the blocked
+    claims. It did not download data or re-run the notebook. Cell numbers are those of the copy it was
+    given. Its report is transcripts/azcorra-2023/verifier-1-report.md. Two further points concern no
+    single claim. Problem 10, the low correlation of the stored acceleration in one file, is answered
+    in the data check, which names the six files below 0.9, none with running or in a selection. Problem
+    11, tests that treat recordings as independent, is answered by a section of tests across mice.
+  results:
+  - claim: recording-counts-locomotion
+    agrees: true
+    outcome: partially_reproduced
+    reason: Under the judged code rule the counts are 42, 22, 43, 64, 73 (cell 16). DAT 64 is below 66.6,
+      so 4 of 5 are within tolerance. The stored flags give 5 of 5; the Methods rule gives 0 of 5. (Problem
+      1) The published artifact code does not reproduce the authors' stored flags. It marks 42 recordings
+      above 5%, while the stored flag marks 1, and this alone moves the claim from 5 of 5 to 4 of 5. The
+      judged rule comes from the claims file, so the outcome stands; the file's reason for it, "its selection
+      is what the legends count", is not borne out. (Problem 2) The effect of the noise bound is confounded
+      with a third code departure, the inverted edge conditions, and `bad_edges` is computed but never
+      printed. (C) A list of the recordings that differ between the `code` and `stored` selections is
+      needed.
+    response: Outcome unchanged. The notebook now names the inverted edges as a third departure, crosses
+      the two bounds with the two edge conditions for the first fiber's and each fiber's own trace, and
+      lists the 16 recordings that differ with their four artifact shares, running times and stored flag.
+      The conclusion no longer puts the shortfall on the bound alone, since the bound and the edges only
+      recover the counts together, and it says that the claims file's reason is not borne out. No question
+      was added, because the reader had these counts when answering the earlier one and kept the rule.
+  - claim: recording-counts-stimuli
+    agrees: true
+    outcome: reproduced
+    reason: All eight counts and all eight mouse counts equal the legends (cell 18).
+    response: No change.
+  - claim: fig2f-xcorr-direction
+    agrees: true
+    outcome: reproduced
+    reason: Integrals are Vglut2 −0.034, Calb1 −0.031, Anxa1 +0.017, all p×3 < 1e-4, under every selection
+      (cell 20). The 405 nm integrals are small, though significantly positive for Vglut2 and Calb1.
+    response: Added tests over means per mouse (Problem 11); see the notes.
+  - claim: fig2i-trough-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: Vglut2 is 0.414 s (in) and Calb1 0.152 s, just under the 0.153 s bound; p×3 = 3e-6 (cell 23).
+      The code's +0.02 s convention would pass.
+    response: Added tests over means per mouse (Problem 11); see the notes.
+  - claim: fig2jk-pca-variance
+    agrees: true
+    outcome: reproduced
+    reason: PC1 61.0% and PC2 20.3%, both within tolerance (cell 25). (Problem 7) The stored selection
+      with stimuli kept gives PC1 64.2%, PC2 20.2% and 84.3% together, almost exactly the paper's values.
+      The paper's locomotion numbers appear to include the 5 s after stimuli, contrary to its Methods;
+      the notebook prints this but does not state the implication.
+    response: The conclusion, the data check and the summary now state the implication, and the finding
+      does too. They also say that the code leaves out time after consumed rewards only, while the Methods
+      and this attempt use every reward.
+  - claim: fig2l-pc-angles
+    agrees: true
+    outcome: reproduced
+    reason: Means are 138, 207 and 234 degrees, with all three tests p×3 ≤ 2e-4 (cell 27).
+    response: No change.
+  - claim: fig2g-event-counts
+    agrees: true
+    outcome: reproduced
+    reason: 135.3 ± 78.0 accelerations and 136.9 ± 102.3 decelerations (cell 30).
+    response: No change.
+  - claim: ed7f-prob-transient-after-event
+    agrees: true
+    outcome: reproduced
+    reason: 62.5%, 62.2% and 57.8% (cell 32).
+    response: No change.
+  - claim: ed6f-dec-peak-timing
+    agrees: true
+    outcome: partially_reproduced
+    reason: Vglut2 0.460 s against Calb1 0.315 s, p = 0.0035. The order holds but both means are out of
+      tolerance (cell 34). The code's 0.01 s offset does not help. (C) The peak times do not match under
+      any convention in the paper or its code; per-recording peak times are needed to compare with the
+      source data.
+    response: Added the peak time of every recording under both artifact masks. The paper's Figure 2 source
+      data, read outside the notebook, do not give the printed means by the same definition either. Outcome
+      unchanged.
+  - claim: fig5ab-transient-scaling
+    agrees: true
+    outcome: reproduced
+    reason: 214%, 243% and 197%, all p×3 ≤ 0.012 (cell 36). With the Methods' "maximum" amplitude only
+      1 of 3 is within tolerance. (Problem 9) Artifact samples are not removed in `quintile_amplitudes`.
+      This matches AccDecSizeAnalysis.m, but cell 13 says artifact samples are removed without naming
+      the exception.
+    response: The exception is now stated in the notebook, the helper and the deviations. Added tests
+      over means per mouse (Problem 11); see the notes.
+  - claim: fig4g-reward-response
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the judged Methods windows, 8.77, 13.73 and 6.69 are all significant and all out of tolerance
+      (cell 40). The code's windows give 7.90, 12.40 and 5.88.
+    response: No change.
+  - claim: fig4g-anxa1-no-reward
+    agrees: true
+    outcome: reproduced
+    reason: Mean −0.42, p×4 = 0.12 (cell 42). Uncorrected p is 0.03, so the absence depends on the ×4
+      factor, as in the paper.
+    response: No change.
+  - claim: fig4g-airpuff-response
+    agrees: true
+    outcome: partially_reproduced
+    reason: Vglut2, Calb1 and Anxa1 meet the full criterion. DAT is +2.69 against 5.3, significant but
+      out under every variant (cell 44). (C) The count matches the paper (69) but the mean is half; the
+      per-recording DAT values are needed to compare with the paper's source data.
+    response: Added the DAT response of every recording. The source data for Figure 4 could not be fetched
+      (the publisher's site returned an error and the Europe PMC archive arrived incomplete), so the comparison
+      is not made.
+  - claim: fig4h-reward-vs-airpuff
+    agrees: true
+    outcome: reproduced
+    reason: Air puff minus reward is +8.03 for Vglut2 (p×4 = 9e-6) and −8.32 for Calb1 (p×4 = 0.003) (cell
+      46).
+    response: Added tests over means per mouse (Problem 11); see the notes.
+  - claim: fig4i-reward-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: Calb1 +4.51 (p×4 = 0.005) and DAT +2.43 are significant but out of tolerance; Vglut2 and Anxa1
+      are not significant (cell 48). The code's windows with the files' tags would pass in full. (Problem
+      8) The reward-tag "problem" lacks its cause. selectSignals_paper.m sets the long/short threshold
+      at 2.5 samples from 2022-02-23, so 3-sample pulses are tagged `long` by the authors' own rule. The
+      split by pulse length is the notebook author's own. Under it Vglut2 becomes significant (p×4 = 0.033),
+      but the outcome stays partial.
+    response: The cause is now given in the notebook and the finding, with a check that the tags follow
+      the code's threshold in every reward, and the split by pulse length is called the notebook's own.
+      The finding is now `metadata_insufficient`, not `metadata_error`. Added tests over means per mouse
+      (Problem 11); see the notes.
+  - claim: ed8f-rest-reward-same
+    agrees: true
+    outcome: reproduced
+    reason: p×4 is 3.4 and 3.8 (cell 50). With n = 8 each, the smallest possible p×4 is 0.031, so this
+      is weak evidence of absence.
+    response: No change.
+  - claim: fig6c-kmeans
+    agrees: true
+    outcome: reproduced
+    reason: Median accuracy 90.0% over 100 seeds, against 35% for shuffled labels and the paper's 33%
+      chance level (cell 52).
+    response: No change.
+  - claim: fig7f-soma-axon-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 0.650, 0.672 and 0.540 against DAT 0.365, all within tolerance, p×3 < 3e-4 (cell 54).
+    response: Added tests over means per mouse (Problem 11); see the notes.
+  - claim: ed9c-snc-stimulus-responses
+    agrees: true
+    outcome: reproduced
+    reason: 'All five parts hold: Vglut2 and Calb1 are positive with p×4 ≤ 0.0078, and the Anxa1 reward
+      test gives p×4 = 1.6 (cell 57).'
+    response: Added tests over means per mouse (Problem 11); see the notes.
+  - claim: ed9k-snc-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: 48.1 + 26.4 = 74.5%, within 10% of both readings (cell 59). This uses the three pure subtypes;
+      see Problem 3. (Problem 3) The result rests on one of two readings. The Methods say recordings "of
+      all subtypes" were decomposed, and the code uses only Vglut2, Calb1 and Anxa1. With all five groups
+      the result is 44.3 + 27.9 = 72.2%, where only the total is within 10%, which would be partially
+      reproduced. The code reading is supported by Extended Data Figure 9h, whose 28 + 6 + 34 = 68 recordings
+      match the stored selection. `snc_variance` divides by total SNc variance, while the code divides
+      by the variance within the retained striatal components; the difference is expected to be very small
+      but is not stated.
+    response: The outcome is kept and marked as resting on an assumption, with the readings of four and
+      five groups shown and a question for the paper's authors added to the findings. The support is the
+      code; the legend of Extended Data Figure 9h also lists Aldh1a1 (42) and DAT (31), so it does not
+      settle the reading. The code's denominator is printed and differs by less than 0.001.
+  - claim: ed1h-aldh1a1-depth
+    agrees: true
+    outcome: reproduced
+    reason: rho = −0.61, p = 9e-9, and the literal sign conditions hold (cell 61). The "negative below
+      3 mm" part is weak; see Problem 4. (Problem 4) The mean below 3 mm is −0.0006 from four recordings,
+      two positive and two negative. Including the recording at 3 mm gives −0.0000, or slightly positive
+      in two variants. Only the depth correlation is well supported.
+    response: The conclusion and notes now say that the ventral mean cannot be told from zero and that
+      a reversal is not shown. A signed-rank test of the four recordings was added. Outcome unchanged,
+      as the criterion's sign conditions hold.
+  - claim: ed1i-aldh1a1-reward-locomotion
+    agrees: true
+    outcome: reproduced
+    reason: rho = −0.52, p = 0.023, n = 19 (cell 63). The high-reward half still has a positive mean integral
+      (+0.0045, negative in 3 of 9), so the "deceleration-correlated" wording is not shown.
+    response: The conclusion and notes now say that the "deceleration-correlated" wording is not shown.
+  - claim: fig3a-overlap-locomotion
+    agrees: true
+    outcome: reproduced
+    reason: Calb1 −0.027 and Anxa1 +0.024, p = 0.0008 (cell 66). The counts are 16 and 9, not the legend's
+      5 and 16; see Problem 5. (Problem 5) The count mismatch is not explained. The circle conversion
+      is correct, and the same region gives exact counts for Figure 4l, so the locomotion subset in the
+      legend is not recovered. (C) The coordinates and slice of each recording inside the circles are
+      needed.
+    response: Added the coordinates, slice and distance from the center of each recording in the region,
+      and the counts per circle. The mismatch remains and is now stated as unexplained. Added tests over
+      means per mouse (Problem 11); see the notes.
+  - claim: fig4l-overlap-stimuli
+    agrees: true
+    outcome: reproduced
+    reason: Rewards are 14.35 against 0.94, p = 0.0005, and the Anxa1 air puff mean is −2.06 (cell 68).
+      The counts 9, 13 and 17 match the legend.
+    response: No change.
+  - claim: snrna-nuclei-qc
+    agrees: true
+    outcome: reproduced
+    reason: 12,065 nuclei, 3,435.8 UMIs and 1,684.1 genes (cell 70).
+    response: No change.
+  - claim: snrna-anxa1-within-aldh1a1
+    agrees: true
+    outcome: reproduced
+    reason: Odds ratio 8.2, p = 2e-107; 76.9% of Anxa1 nuclei have Aldh1a1, and 10.6% the reverse (cell
+      72).
+    response: No change.
+  - claim: snrna-clusters
+    agrees: true
+    outcome: blocked
+    reason: Needs Seurat and SCTransform in R, which the environment lacks. The input data exist; see
+      Problem 6. Blocked, other. (Problem 6) The reason is environmental and should not be read as missing
+      data or an underspecified method; the claims file gives neither blocked claim a criterion. GSE222558
+      holds both samples' matrices, but no cluster labels. The paper gives 30 PCs and resolution 0.5,
+      and the authors' R script gives the workflow, so it could be run in an R environment. A Python clustering
+      could test part of it, but not the count of 15 or the cluster numbers.
+    response: The header and notes now say that the environment is the reason and that the data and method
+      are available. `not_runnable` is kept as the reason in place of `other`, since the protocol gives
+      it for software that cannot be installed in a locked environment. No Python clustering was made,
+      because the claims file gives no criterion to judge it by.
+  - claim: scrna-meta-integration
+    agrees: true
+    outcome: blocked
+    reason: Same software reason; see Problem 6. Blocked, other. (Problem 6) The reason is environmental.
+      GSE116138 and GSE115070 both have files on GEO. dropviz.org and the Bioconductor La Manno dataset
+      were not checked.
+    response: The header and notes now say that the environment is the reason. `not_runnable` is kept
+      in place of `other`, as for snrna-clusters.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the first revision, with its conclusions and summary,
+    the helper modules, the claims file, the README and the attempt record, with the paper's full text.
+    The verifier agreed with all 28 outcomes. Cell numbers are those of the copy it was given. Its report
+    is transcripts/azcorra-2023/verifier-2-report.md. It also noted that the claims file's opening comment
+    names two departures of the code from the Methods and not the inverted edge conditions, and says of
+    the dropped claim histology-anxa1-cre "Its section remains in the notebook", which is not so for this
+    notebook. Neither is a misreading of the paper by a claim, so no question was added.
+  results:
+  - claim: recording-counts-locomotion
+    agrees: true
+    outcome: partially_reproduced
+    reason: The counts are 42, 22, 43, 64 and 73; DAT is out (cell 16). The claims file's reason for the
+      judged rule, "its selection is what the legends count", is not borne out (cell 16); the record says
+      so. The counts depend on the first-fiber rule and on the published artifact code. This is disclosed
+      and is a question for the authors. "Its noise bound and its inverted edge conditions both differ
+      from the Methods" is not supported, since the Methods say nothing about edges; the edges differ
+      from the code's own comment.
+    response: Outcome unchanged. The summary and the README now say that the bound differs from the Methods
+      and that the edges are inverted against the code's comment. The count with the 5 s after stimuli
+      taken as running was added.
+  - claim: recording-counts-stimuli
+    agrees: true
+    outcome: reproduced
+    reason: All eight counts are equal (cell 19). "Every selection for stimuli gives the paper's counts"
+      (cell 102) is true only of the striatal reward and air puff selections. SNc Anxa1 rewards number
+      22 against 23 (cell 75), and the reward-size counts are 37 and 50 against 42 and 55 (cell 62).
+    response: The sentence in the summary is limited to the striatal reward and air puff selections and
+      names the counts that differ.
+  - claim: fig2f-xcorr-direction
+    agrees: true
+    outcome: reproduced
+    reason: The integrals are −0.034, −0.031 and +0.017, all p×3 < 1e-4 (cell 22).
+    response: No change.
+  - claim: fig2i-trough-lag
+    agrees: true
+    outcome: partially_reproduced
+    reason: Calb1 is 0.152 s against a bound of 0.153 s (cell 26).
+    response: No change.
+  - claim: fig2jk-pca-variance
+    agrees: true
+    outcome: reproduced
+    reason: 61.0% and 20.3% (cell 29). The round-1 response says that the conclusion, data check and summary
+      "also say that the code leaves out time after consumed rewards only". Cells 5 and 13 say it. The
+      conclusion (cell 30) and the summary (cell 102) do not.
+    response: Correct, and the round-1 response was wrong on this. The conclusion, the summary and the
+      notes now say it.
+  - claim: fig2l-pc-angles
+    agrees: true
+    outcome: reproduced
+    reason: 138.4, 207.1 and 234.3 degrees (cell 32). Cell 100 does not test it across mice, so the sentence
+      "Every effect the claims state keeps its direction in the means over mice" (cell 101) is overstated.
+    response: A test across mice was added. The order of Calb1 and Anxa1 is not kept when angles below
+      45 degrees are counted from 360, as the claim's test does. Cell 101 now says so.
+  - claim: fig2g-event-counts
+    agrees: true
+    outcome: reproduced
+    reason: 135.3 and 136.9 (cell 36).
+    response: No change.
+  - claim: ed7f-prob-transient-after-event
+    agrees: true
+    outcome: reproduced
+    reason: 62.49, 62.24 and 57.79% (cell 39). Cell 100 does not test it across mice, which overstates
+      the sentence in cell 101.
+    response: A test across mice was added; the direction holds, and Calb1 does not reach p = 0.05.
+  - claim: ed6f-dec-peak-timing
+    agrees: true
+    outcome: partially_reproduced
+    reason: '0.460 and 0.315 s, p = 0.0035 (cell 42). The paper may have swapped two printed pairs of
+      means. Extended Data Figure 6g prints Vglut2 0.47, Calb1 0.34 and p = 0.005, and both pairs of values
+      here (0.460 and 0.315, or 0.470 and 0.325 with the code''s 0.01 s offset) are within 10% of panel
+      g''s numbers. The outcome stays partial under the criterion, but the conclusion and the question
+      to the authors should mention this. Computing panel g''s measure would test it: a result near 0.35
+      and 0.23 s would support a swap. No output shows the sentence on the paper''s Figure 2 source data
+      (cell 43), so a conclusion rests on work outside the notebook.'
+    response: The measure of panel g was added to the claim's cell. It gives 0.327 and 0.228 s, within
+      10% of the means printed for panel f, which supports a swap. The conclusion, the notes, the README
+      and the question to the authors (finding 15) say so. The outcome is kept, as the criterion uses
+      the means printed for panel f. The sentence on the source data was removed from the conclusion,
+      the notes and the finding, and the one in the round-1 response is withdrawn.
+  - claim: fig5ab-transient-scaling
+    agrees: true
+    outcome: reproduced
+    reason: 214, 243 and 197% (cell 45); depends on the first-fiber rule. This is disclosed and is a question
+      for the authors.
+    response: No change.
+  - claim: fig4g-reward-response
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three significant, all out of tolerance (cell 50).
+    response: No change.
+  - claim: fig4g-anxa1-no-reward
+    agrees: true
+    outcome: reproduced
+    reason: p×4 = 0.12 (cell 53).
+    response: No change.
+  - claim: fig4g-airpuff-response
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three groups meet the full criterion; DAT is 2.69 (cell 56). The gap in the DAT mean is unexplained.
+      A repeated number is a plausible guess, and it is worded as one.
+    response: No change.
+  - claim: fig4h-reward-vs-airpuff
+    agrees: true
+    outcome: reproduced
+    reason: +8.03 and −8.32 (cell 59).
+    response: No change.
+  - claim: fig4i-reward-size
+    agrees: true
+    outcome: partially_reproduced
+    reason: +4.51 and +2.43, both out of tolerance (cell 62).
+    response: No change to the claim. The check of the reward tags now reads every file with stimuli (finding
+      2).
+  - claim: ed8f-rest-reward-same
+    agrees: true
+    outcome: reproduced
+    reason: p×4 = 3.4 and 3.8; low power (cell 65). Cell 100 does not test it across mice, which overstates
+      the sentence in cell 101.
+    response: A test across mice was added (3 and 4 mice). It finds no difference, with little power.
+  - claim: fig6c-kmeans
+    agrees: true
+    outcome: reproduced
+    reason: 90.0% (cell 68). Cell 100 does not test it across mice, which overstates the sentence in cell
+      101.
+    response: Cells 99 and 101 now say that the k-means accuracy is not tested across mice.
+  - claim: fig7f-soma-axon-correlation
+    agrees: true
+    outcome: reproduced
+    reason: All four means are in, p×3 < 3e-4 (cell 71).
+    response: No change.
+  - claim: ed9c-snc-stimulus-responses
+    agrees: true
+    outcome: reproduced
+    reason: All five parts hold (cell 75).
+    response: No change.
+  - claim: ed9k-snc-variance-explained
+    agrees: true
+    outcome: reproduced
+    reason: '48.1 + 26.4% (cell 78). The assumption is stated and reasonable: the code computes the percentages
+      that way, and the alternatives are shown. Adding Aldh1a1 alone still reproduces the claim; only
+      adding DAT as well makes it partial. My support from Extended Data Figure 9h is correctly answered:
+      that legend also lists Aldh1a1 (42) and DAT (31).'
+    response: No change.
+  - claim: ed1h-aldh1a1-depth
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on the letter of the criterion (cell 81). Cell 100 does not test it across mice,
+      which overstates the sentence in cell 101.
+    response: The correlation over means per mouse was added (rho -0.34, p = 0.24).
+  - claim: ed1i-aldh1a1-reward-locomotion
+    agrees: true
+    outcome: reproduced
+    reason: rho −0.52, p = 0.023 (cell 84). The deviations say "Keeping them is a variant", but cell 84
+      runs no variant with the 5 s after stimuli kept, so "The difference changes no outcome" (finding
+      10) is not shown for this claim.
+    response: The variant was added (rho -0.56, p = 0.013, the same outcome), and so was the correlation
+      over means per mouse. Finding 10 now names the claims for which the difference was run.
+  - claim: fig3a-overlap-locomotion
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.00076 (cell 88). The recordings behind the legend's counts are not recovered.
+    response: No change; the notebook states the mismatch as unexplained.
+  - claim: fig4l-overlap-stimuli
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.00052, signs hold (cell 91).
+    response: No change.
+  - claim: snrna-nuclei-qc
+    agrees: true
+    outcome: reproduced
+    reason: 12,065, 3,435.8 and 1,684.1 (cell 94).
+    response: No change.
+  - claim: snrna-anxa1-within-aldh1a1
+    agrees: true
+    outcome: reproduced
+    reason: Odds ratio 8.22; 76.9% and 10.6% (cell 97). "The two samples agree" holds at 1 UMI. At 2 UMIs,
+      GSM6926026 gives 47.7%, below the claim's one-half threshold.
+    response: The conclusion and the notes now limit the agreement to 1 UMI and give the value at 2.
+  - claim: snrna-clusters
+    agrees: true
+    outcome: blocked
+    reason: Needs R; the reason code is reasonable. "Need Seurat 4 with SCTransform v2" (cell 0) holds
+      for this claim only.
+    response: The header, the summary, the README and the notes now give the versions for each claim apart.
+  - claim: scrna-meta-integration
+    agrees: true
+    outcome: blocked
+    reason: Needs R; the reason code is reasonable. The paper integrated the four published datasets with
+      Seurat 3.2.0 and the earlier SCTransform pipeline. The README's "their GEO data are public, so an
+      attempt that can run R could test them" is incomplete. Two of the four inputs (dropviz.org and the
+      Bioconductor La Manno data) are not on GEO and were not checked.
+    response: The versions and the four sources are now stated. The pages of dropviz.org and of the Bioconductor
+      package answer, and their data files were not opened, which the README and the notes say.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: 'The outputs show its main statement, and `critical` is the right rating. Limits to state:
+      "Nothing in the files says so" is not printed, and Anxa-2559 is a partial exception, since its processed
+      series runs past the end of the raw one. 1181 is the number of files tested; 9 of 1190 files with
+      a raw series were not. "Processed traces and events share a clock with each other" is checked directly
+      in one of the 18 files. Velocity was compared in 2 of the 18 files. Anyone combining raw and processed
+      series would get wrong results without warning, which fits "signals on different clocks". It does
+      not affect this attempt''s outcomes.'
+    response: Rating kept. The nine files are now tested and agree with the stated time, so the count
+      is 18 of 1190. The cell compares the velocity in all 18 files and the reward events in the 14 that
+      have them, and prints the descriptions and comments of the series. The statement gives these limits
+      and names Anxa-2559 as the exception.
+  - finding: 2
+    agrees: true
+    reason: 'Reasonable as `major`: it changes the recordings in the reward-size analysis, and the stored
+      pulse lengths reveal it (cells 8 and 62). "In all 4,885 rewards" and "on other dates none has" cover
+      only the 255 files with rewards that were read. Cell 5 counts 459 files with stimuli. The limit
+      is not stated.'
+    response: The cell now reads all 459 files with stimuli. The tags follow the threshold in all 7,713
+      rewards, and the finding covers 19 dates and 547 of 773 small rewards, where it had 11 dates and
+      230 of 323.
+  - finding: 3
+    agrees: false
+    severity: minor
+    reason: 'I would rate it `minor`: the short length is evident from the values, and none of the seven
+      enters the paper''s analyses (cell 9).'
+    response: Severity changed to `minor`. An eighth file, with 22 s, was found when the untested files
+      were checked, and was added.
+reconciliation:
+  earlier: azcorra-2023-01
+  date: '2026-12-28'
+  blind: false
+  blind_note: The author read the start of the archive's release notes for version 0.261209.0921, which say the
+    data were re-converted with fixes for problems found by a reproduction attempt of the paper, and their first
+    item, that fiber coordinates are now (AP, ML, DV) and were (ML, AP, DV) before. That is finding 1 of azcorra-2023-01.
+    By its report it stopped there and opened neither the linked issue nor the pull request. A file listing in author-revise-2
+    also showed the name of summaries/azcorra-2023-01.md, and the transcripts show no command that opened it. No
+    outcome or measured value of the earlier attempt appears in the transcripts, which cut long command outputs.
+  findings:
+  - finding: 1
+    status: fixed
+    note: The first value is now AP. It takes only the AP positions of the paper's reference slices, -1.34 to 0.86,
+      in all 856 fibers with coordinates, and the second runs from 0.82 to 3.16, as the description (AP, ML, DV)
+      says (earlier_findings.ipynb, finding 1).
+  - finding: 2
+    status: fixed
+    note: The description now says the column holds the peak of the 405 nm control and is NaN at 100 s of running
+      or less. The 405 nm trace gives the stored value within 0.005 in 554 of 557 fibers, and all 940 missing values
+      are at 100 s or less (earlier_findings.ipynb, finding 2).
+  - finding: 3
+    status: fixed
+    note: The descriptions of the dF/F series and of normalized_fluorescence now state the normalization and how
+      to undo it, and normalized_fluorescence holds one value per table row in all 1238 files. The unit is still
+      n.a. (earlier_findings.ipynb, finding 3).
+  - finding: 4
+    status: fixed
+    note: The files now hold running_time_in_s and has_isosbestic_artifacts, and with the first fiber's flag, as
+      the paper's code applies it, the stored values give the paper's counts, 42, 22, 47, 74 and 75. No column lists
+      the recordings of each figure, and that a second fiber is judged by the first fiber's flag is known only from
+      the code, which finding 7 of azcorra-2023-02 reports (earlier_findings.ipynb, finding 4).
+  - finding: 5
+    status: fixed
+    note: The Events table now has 10784 RewardAll rows, every delivery, beside 7713 Reward rows for the consumed
+      ones. Leaving out 5 s after every reward gives back all 99951 stored acceleration and 99531 stored deceleration
+      onsets with none extra (earlier_findings.ipynb, finding 5).
+  - finding: 6
+    status: partly_fixed
+    now: 18
+    note: The left-hemisphere recordings are now under the mouse's own id, 102 subjects with no id ending in L.
+      The age is still P8W/P16W in all 1238 files (earlier_findings.ipynb, finding 6).
+  - finding: 7
+    status: partly_fixed
+    now: 19
+    note: The link to the paper is now https://doi.org/10.1038/s41593-023-01401-9. The asset summary still lists
+      "analytical technique" and "ProcessingModule" only (earlier_findings.ipynb, finding 7).
+  - finding: 8
+    status: still_present
+    now: 20
+    note: The counts are the same, 785 of 790 SNc fibers and 1281 of 2137 fibers without coordinates (earlier_findings.ipynb,
+      finding 8).
+  - finding: 9
+    status: still_present
+    now: 9
+    note: Finding 9 of azcorra-2023-02 reports the same windows and the same means, 7.90, 12.40 and 5.88 with the
+      code's windows. The DAT air puff mean that neither set of windows gives is its finding 11.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 of azcorra-2023-02 reports the trough given 0.02 s after its lag. It does not mention the 0.01
+      s of the triggered averages or the uncorrected p-values, which the published code still prints for Figures
+      2i (LocomotionAnalysis.m, lines 576 to 578) and 7f (SNcVsStrAnalysis.m, line 91).
+  - finding: 11
+    status: still_present
+    now: 8
+    note: Finding 8 of azcorra-2023-02 reports the same two edge conditions (exclusionCriteria_allFigs.m, lines
+      237 and 240). It adds that they are inverted against the code's own comment and that the noise bound differs
+      from the Methods.
+  - finding: 12
+    status: still_present
+    now: 13
+    note: Finding 13 of azcorra-2023-02 reports the 10 against 9 Anxa1 mice. The other two parts, which it does
+      not report, are still in the paper's text, the reward P-values of Calb1 and Vglut2 exchanged between the Results
+      and the Figure 4g legend, and 52.4 and 25.2% against 53.2 and 24.3% for Extended Data Figure 9k (its finding
+      16 asks which recordings those percentages cover).
+  outcomes:
+  - claim: recording-counts-locomotion
+    earlier: not_reproduced
+    cause: reading
+    note: The earlier attempt judged each fiber by its own 405 nm artifact share (azcorra.py, recordings_table and
+      bad_405) and got 50, 28, 82, 89 and 85. This one judged a second fiber by the first fiber's share, as LocomotionAnalysis.m
+      line 68 does after flipRG.m, and got 42, 22, 43, 64 and 73; judged by each fiber's own share, its code gives
+      50, 28, 81, 89 and 85. The one Anxa1 recording between 82 and 81 (Anxa-J078, 2022-03-11) falls to 100 s of
+      running or less when the 5 s after unconsumed rewards, stored only in the newer version, are also left out.
+    choice: Is the second fiber of a dual-fiber recording excluded by its own 405 nm artifacts, as the Methods'
+      "from each recording" reads (earlier attempt), or by the artifact result of the first fiber, as the published
+      code does (this attempt, confirmed for the claims file by a reader)?
+    confidence: high
+  - claim: fig5ab-transient-scaling
+    earlier: partially_reproduced
+    cause: reading
+    note: The difference is the recordings selected in recording-counts-locomotion and not the measure. The earlier
+      attempt's 50, 28 and 82 recordings give 241.3, 246.2 and 231.9%, with Vglut2 and Anxa1 outside tolerance,
+      and its own per-recording values over this attempt's 42, 22 and 43 recordings give 213.8, 243.5 and 196.7%,
+      this attempt's 214, 243 and 197%. The files' stored flags, applied as the code does, give 214, 243 and 206%,
+      the paper's three numbers.
+    choice: Is the second fiber of a dual-fiber recording excluded by its own 405 nm artifacts (earlier attempt),
+      or by the artifact result of the first fiber, as the published code does (this attempt)?
+    supports: reproduced
+    confidence: high
+  - claim: ed1h-aldh1a1-depth
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: The criterion asks for a negative mean integral below 3 mm, and the earlier notebook (cell 76, the band
+      `depth >= 3.0`) counts a recording at exactly 3.0 mm (Raldh-2221, integral +0.0023) among its "5 recordings
+      below 3 mm", which gives +0.0001. Its other four, the same four this attempt uses, average -0.0005 in its
+      own values and -0.0006 here, so it would have met the criterion. The sign rests on four recordings, two positive
+      and two negative, so the criterion is met by a mean that cannot be told from zero.
+    supports: reproduced
+    confidence: high
+  protocol: The changes from pilot-7 to pilot-20 altered how the attempt was made and did not cause any of the three
+    changed outcomes, since the earlier record and notebook apply the same tolerances and conditions to those claims
+    as the present claims file. The checkout holds no older copy of the claims file to compare word for word. Pilot-10
+    gave claims to a reader, and its question route is how the second-fiber rule was put to a reader, who kept the
+    rule judged and corrected the claims file's comment, so two outcomes stopped being marked as assumed. Pilot-12
+    made the attempt blind, and it found the first-fiber rule that the earlier attempt had missed. Repeating random
+    results under five seeds left fig6c-kmeans at 90.0% under all five. Rating findings and giving each data finding
+    its own cell (pilot-18 to pilot-20) shaped the record and no result. The pilot notes describe versions up to
+    pilot-14, and what is said of later ones is from docs/protocol.md.

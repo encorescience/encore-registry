@@ -1,0 +1,1335 @@
+schema_version: 3
+id: camp-2013-01
+datasets:
+- archive: figshare
+  id: '695021'
+  version: '5'
+  doi: 10.6084/m9.figshare.695021.v5
+  relation: primary
+paper: doi:10.12688/f1000research.2-127.v1
+date: 2026-12-26
+entry: camp-2013
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51922769299
+inputs:
+- what: The paper's confocal images (confocal_images.zip, version 3, MD5 c9e2bd0a1c469873cb58b8b5488b0cf2), deposited
+    by its author for this paper. Used for fig8-gaba-colocalization and fig3-dye-coupling.
+  source: doi:10.6084/m9.figshare.695020.v3
+outcomes:
+- claim: fig3-dye-coupling
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig3-dye-coupling
+  notes: The image deposit has 40x images of five cases. It has no list of injections, no image of the singly stained
+    neuron of Figure 2 and none of the whole-brain stacks of Figure 3, so neither "every injection" nor the exception
+    can be judged. A part can be looked at. n90122ri shows two stained somata in one image at every limit tried. The
+    two soma images of n90122b show one each at the limit used, and the files do not say whether it is the same cell.
+    n90127 shows one, n90120ri one at the limit used and more at lower ones, and n80108 has no image of somata. n80108,
+    n90120ri and n90122b have images with several stained neurites. Read literally, "more than one stained soma or neurite"
+    therefore holds in four of the five brains, all but n90127, but neurites can be branches of one neuron, and only
+    n90122ri shows two cells beyond doubt. The reason is recorded as other, since docs/protocol.md (Author, step 1.4)
+    says that a claim whose data are in another archive is blocked for the reason that applies and "never data_missing".
+- claim: fig8-gaba-colocalization
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig8-gaba-colocalization
+  measured:
+  - 4
+  assumed: true
+  deviations:
+  - Assumption. A dye-filled profile is colocalized when its median antibody signal is at least 1.5 times that of the
+    tissue 2 to 11 um around it. The paper gives no limit; 1.2 to 2 are shown.
+  - For n80108 the deposit has no image of somata, so its neurites are used.
+  - n90120ri and n90122ri are judged on GAD, as the deposit has no GABA channel for them.
+  notes: Four of the five cases have a dye-filled cell (for n80108, a neurite) with at least 1.5 times the antibody signal
+    around it. The exception is n90120ri (1.14). The count is 4 for limits from 1.2 to 1.5 and 3 from 1.75. The case
+    that decides it is n90122ri, at 1.56. As a control the dye masks were moved to 200 random places. Over five seeds,
+    the mask of a single soma then reaches 1.5 in at most 5% of the moves, and the better of the two of n90122ri in 4
+    to 10%. For n80108 the best of its 54 profiles reaches 1.5 in 35 to 39% of the moves, so passing on the best profile
+    means little there; its largest profile alone (2.49) does not in any move under the claim's seed. Judged on the largest
+    profile of each image, the count is still 4. The moves land anywhere in the image, so they do not show how often
+    a cell among other GABA cells would pass. For n90120ri and n90122ri the deposit has the GAD staining only. The limit
+    is an assumption. The case of n80108 is weak in two more ways. Which of its channels is the dye rests on little evidence,
+    as the deposit's dye JPEG correlates 0.59 with one and 0.56 with the other; its largest profile also passes with
+    the channels exchanged (2.49). Its two channels look nearly alike and correlate at 0.66 over the pixels, the highest
+    of all the images, so bleed-through is a real concern there and cannot be excluded in the others. Without n80108
+    the count is 3 of 4. The outcome is fragile. The outcome itself uses no random numbers.
+- claim: fig5-multiple-units
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig5-multiple-units
+  measured:
+  - 1
+  - 2
+  - 1
+  - 1
+  - 1
+  - 3
+  - 1
+  - 10
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. Clusters count as separated when the density along their discriminant axis dips below half of the lower
+    peak. The paper says that only separated scatterplots in the 3D space are units (Methods, Spike sorting and statistics)
+    and gives no measure. Limits from 0.3 to 0.9 are shown.
+  notes: 'With the paper''s rule that only separated clusters are units, five of the seven dye-coupled recordings give
+    one unit, n90122b gives 2 and n90127ri gives 3, 10 in all against 23. "Not reproduced" here means that this measure
+    finds no gap. On synthetic normal clusters it separates two units of equal size from 3.5 SD apart, and a unit of
+    300 spikes beside one of 5000 from 5 SD, so nearer units are missed. It is stricter than the author''s own practice
+    in one case that can be checked: the sort left in the file of the singly stained neuron divides the spikes into two
+    large codes with no dip between them. The count is 10 to 12 for limits from 0.3 to 0.9 and 10 under all five seeds.
+    The information criterion, which asks for no gap, picks 2 to 6 clusters in every recording and would give a partial
+    match, but it also picks 4 in the singly stained neuron. The outcome rests on the assumed measure of separation,
+    as the paper gives none. The five seeds give the same outcome (10 units in all under each). The threshold, templates
+    and clustering are a question for the paper''s author (see findings).'
+- claim: fig5-antisynchrony-every-recording
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig5-antisynchrony-every-recording
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: 'Six of the seven recordings have a pair below -0.15 on one of the two scales under s1, and five under s2. On
+    the 1 s scale alone it is five. n90122ri has none. The outcome depends on the sort: the three variants that sort
+    by height alone, and the sort cut to the counts of Table 1, give seven. A negative coefficient does not show two
+    units. The singly stained neuron, one cell by the paper''s account, also gives pairs down to -0.52 on the 1 s scale
+    when its spikes are cut into two to five clusters in the same way. Under s1 the coefficient depends on the spike
+    counts alone, so this says nothing about spiking together within milliseconds. The outcome rests on the assumed sort.
+    The five seeds give the same outcome (6 recordings under each). The threshold, templates and clustering are a question
+    for the paper''s author (see findings).'
+- claim: table1-long-timescale-rho
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-long-timescale-rho
+  measured:
+  - 0.83
+  - 0.03
+  - -0.11
+  - -0.6
+  - -0.46
+  - -0.72
+  - -0.32
+  - 0.02
+  - 0.06
+  - 0.18
+  - -0.13
+  - 0.82
+  - 0.53
+  - 0.12
+  - 0.68
+  - -0.17
+  - -0.34
+  - -0.28
+  - -0.75
+  - -0.69
+  - -0.42
+  - 0.05
+  - 0.21
+  - -0.14
+  - -0.38
+  - -0.79
+  - 0.08
+  - 0.01
+  - 0.13
+  - 0.06
+  - 0.06
+  - 0.65
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  notes: 5 of the 32 values are within tolerance, where 17 are needed for a partial match, and 24 have the printed sign.
+    The values correlate with the paper's (0.77), and all 6 signs of n90120ri and 9 of 10 of n90127ri agree. 15 of the
+    32 are negative (the paper has 21). No variant puts more than 8 within tolerance, and the sort cut to the spike counts
+    that Table 1 implies also gives 5. Leaving out the seconds with artefacts moves no value of n90127le or n90122ri
+    by more than 0.02. Some pairs look like one unit of the paper cut in two (n90127ri u3u5 at 0.82 against 0.23, n90122ri
+    u1u2 at 0.65 against 0.26). A difference from the paper can therefore come from the units and not from the correlation.
+    The outcome rests on the assumed sort. The five seeds give the same outcome (5 values within tolerance under each).
+    The threshold, templates and clustering are a question for the paper's author (see findings).
+- claim: table1-short-timescale-rho
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-short-timescale-rho
+  measured:
+  - 0.811
+  - 0.921
+  - 0.655
+  - 0.066
+  - -0.677
+  - -0.345
+  - -0.361
+  - 0.843
+  - 0.769
+  - 0.037
+  - -0.336
+  - -0.349
+  - 0.296
+  - -0.406
+  - 0.696
+  - 0.253
+  - -0.306
+  - -0.689
+  - -0.748
+  - -0.728
+  - -0.526
+  - 0.844
+  - 0.92
+  - 0.963
+  - -0.557
+  - -0.4
+  - 0.258
+  - -0.315
+  - -0.386
+  - 0.344
+  - -0.448
+  - 0.899
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: 3 of 32 values are within tolerance under s1 and 1 under s2, and nine of the ten variants of the sort give 0
+    to 4 under s1. The exception is the sort cut to the counts that Table 1 implies, which gives all 32 because it was
+    made to; it shows that one set of counts per recording explains the whole column, not that the claim holds. Replacing
+    every spike time by a random one leaves s1 unchanged, so under this reading the coefficient measures the units' spike
+    counts and not simultaneous spiking. Under s2 no coefficient is larger than 0.018 in size. The values of n90122ri
+    and n80108 depend on which of several nearly equal sorts k-means reaches (n90122ri u1u2 is 0.90 here and 0.71 to
+    1.00 in the others), and none of those sorts changes the outcome. The outcome rests on the assumed sort. The five
+    seeds give the same outcome (3 values within tolerance under each). The threshold, templates and clustering are a
+    question for the paper's author (see findings).
+- claim: table1-short-antisynchrony-rule
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-short-antisynchrony-rule
+  measured:
+  - 16
+  - 14
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: 'Under s1, 16 pairs are antisynchronous and 14 synchronous (paper 18 and 9), and 16 of 32 coefficients are negative,
+    one short of a majority. Under s2 all 32 are negative but none passes 0.15, which alone would be a partial match.
+    s1 is adopted, as the claims file says. The outcome depends on the sort: six of the ten variants give a partial or
+    full match, one of them (the counts of Table 1) by construction. Under s1 the coefficient depends on the spike counts
+    alone, so this says nothing about spiking together within milliseconds. The outcome rests on the assumed sort. The
+    five seeds give the same outcome (16 and 14 pairs under each). The threshold, templates and clustering are a question
+    for the paper''s author (see findings).'
+- claim: table1-antisynchrony-both-most-frequent
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-antisynchrony-both-most-frequent
+  measured:
+  - 10
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: Under s1 antisynchrony on both scales is the most frequent combination, with 10 pairs (paper 8) against 8 for
+    the next. Under s2 no pair is in it. Among the ten variants of the sort, two give 8 pairs and the lead, and four
+    lose the lead, one of them by a tie. Under s1 the coefficient depends on the spike counts alone, so this says nothing
+    about spiking together within milliseconds. The outcome rests on the assumed sort. The five seeds give the same outcome
+    (10 pairs under each). The threshold, templates and clustering are a question for the paper's author (see findings).
+- claim: table1-opposite-signs
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-opposite-signs
+  measured:
+  - 1
+  - 1
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: One pair is synchronous on the short and antisynchronous on the long scale (paper 7), and one is the reverse
+    (paper 6). Under s2 there is none. One variant gives 6 for the second count; no other count matches in any variant.
+    Under s1 the coefficient depends on the spike counts alone, so this says nothing about spiking together within milliseconds.
+    The outcome rests on the assumed sort. The five seeds give the same outcome (1 and 1 under each). The threshold,
+    templates and clustering are a question for the paper's author (see findings).
+- claim: table1-one-timescale-only
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-one-timescale-only
+  measured:
+  - 1
+  - 5
+  - 1
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: 'One of the three counts matches under s1, one pair that is synchronous on the 1 s scale only. One pair is antisynchronous
+    on the long scale only and five on the short scale only (paper 4 and 4). Under s2 none matches. The match is fragile:
+    six of the ten variants of the sort match no count. Under s1 the coefficient depends on the spike counts alone, so
+    this says nothing about spiking together within milliseconds. The outcome rests on the assumed sort. The five seeds
+    give the same outcome (1, 5 and 1 under each). The threshold, templates and clustering are a question for the paper''s
+    author (see findings).'
+- claim: table1-synchrony-both-rare
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:table1-synchrony-both-rare
+  measured:
+  - 5
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - Assumption. The paper does not say how unbinned spike lists of different length were paired. Reading s1 (columns
+    padded with zeros) is adopted as the claims file says, with s2 (presence in 1 ms bins) shown.
+  notes: Five pairs are synchronous on both scales under s1 and none under s2, against two in the paper. The variants
+    give 3 to 8 under s1, except the sort cut to the counts of Table 1, which gives 2 (its short scale matches by construction).
+    Under s1 the coefficient depends on the spike counts alone, so this says nothing about spiking together within milliseconds.
+    The outcome rests on the assumed sort. The five seeds give the same outcome (5 pairs under each). The threshold,
+    templates and clustering are a question for the paper's author (see findings).
+- claim: fig6-7-11-spikelet-amplitude
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig6-7-11-spikelet-amplitude
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+  - Assumption. The first reading of the criterion is adopted, peak minus the baseline 3 to 1.5 ms before it, with the
+    median over units as the typical value. The spans are standard choices.
+  - The amplitudes are in the millivolts stored in the files, which cannot be right for the two 5000 Hz files (see findings).
+  - Assumption. The claim counts as partially reproduced when only one of its two parts holds (all units smaller than
+    the single neuron, and about 10 mV), which the criterion does not spell out for a deposit that has the single neuron.
+  notes: 'In the millivolts of the files every dye-coupled unit is smaller than the singly stained neuron (3.1 to 43.3
+    against 89.4 mV). "About 10 mV" does not hold. The units of n90127le and n90127ri have a median of 7.0 and a mean
+    of 8.0 mV, and the units of n80108 are at 36 to 43 mV, over the 20 mV limit. One of the two parts holds, which is
+    a partial match. The choice of measure matters: with peak to trough the mean of the cited units is 9.5 mV, inside
+    9 to 11, and the claim would be reproduced, while the median, 8.1, is not inside. The comparison with the single
+    neuron depends on the scale of the two 5000 Hz files, which their baselines contradict. The paper draws the same
+    scale: the 25 spikes of Figure 11C are 93 mV high in the file, and about 100 mV by the figure''s 50 mV bar. So the
+    file and the paper agree, and an error in the scale would be in both. Were these two files ten times too large, the
+    single neuron would be at 8.9 mV, below n90122b at 15 to 19 mV, and the comparison would fail. Only n80108 (up to
+    43.3 mV) and the single neuron (89.4 mV) are on the same scale, and there the order holds. The five seeds give the
+    same outcome. The threshold, templates and clustering are a question for the paper''s author (see findings).'
+- claim: fig11-single-neuron-one-unit
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig11-single-neuron-one-unit
+  assumed: true
+  deviations:
+  - Assumption. Threshold in the valley between noise and spike heights, k-means and normal mixtures on three principal
+    components, and separation as in fig5-multiple-units.
+  - The author's sort left in the file as a deleted channel (nw-2) is shown and not used for the outcome. Figure 11A
+    shows another channel (nw-1), and its two large codes have no dip between them.
+  - The recording is sampled at 5000 Hz, where the paper says 20 000 Hz.
+  notes: 'One unit separates and fires through the recording (spikes in 99% of the 10 s bins). The only events unlike
+    it over the threshold are 50 between 24.8 and 58.5 s, in the first 150 s. The result does not set this neuron apart:
+    the same rule also gives one unit in five of the seven dye-coupled recordings. It also depends on the threshold.
+    At 6.7 and 8.0 mV, half and 0.6 of the one used, a second separated cluster of events about 10 mV high appears, and
+    it runs through the recording. The draft sort left in the file splits the spikes into two codes that both last to
+    the end, with no dip between them. The outcome rests on the assumed threshold and measure of separation. The five
+    seeds give the same outcome. The threshold, templates and clustering are a question for the paper''s author (see
+    findings).'
+- claim: fig6-no-odour-response
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig6-no-odour-response
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: For both units the mean rate during the stimulus lies within the range of the five rates before it, under r1
+    and r2, and in every variant. The change is +2.0 and -0.6 Hz for unit 1 and +0.95 and +1.7 Hz for unit 2 (r1 and
+    r2). The test is weak for unit 2, whose rate before the stimulus runs from 0.5 to 31 Hz. The outcome rests on the
+    assumed sort. The five seeds give the same outcome. The threshold, templates and clustering are a question for the
+    paper's author (see findings).
+- claim: fig6-unit2-rate-increases
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig6-unit2-rate-increases
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - Stretches with electrical artefacts at the converter's limits (9.6 s of n90127le, 8.6 s of n90122ri) are left out;
+    the paper does not mention them.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: 'The rate before the stimulus is 2.5, 0.5, 2, 15.5 and 31 Hz in trials 1 to 5: higher at the end, but with a
+    fall from trial 1 to 2. All variants but the sort cut to the counts of Table 1, which rises at every step, agree.
+    Over the whole recording the rate rises from 2 to 35 Hz. The outcome rests on the assumed sort. The five seeds give
+    the same outcome. The threshold, templates and clustering are a question for the paper''s author (see findings).'
+- claim: fig7-units-respond-differently
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig7-units-respond-differently
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: 'Four of the five units behave as stated under both readings: units 1 and 2 increase, unit 3 decreases and unit
+    4 is silent during the stimulus. Unit 5 decreases slightly (-1.5 and -0.5 Hz) where the paper has an increase. With
+    thresholds 0.85 times as high, and with templates from the spikes labelled in Figure 7F, all five behave as stated.
+    With the 220 Hz filter fewer than three do. The outcome rests on the assumed sort. The five seeds give the same outcome.
+    The threshold, templates and clustering are a question for the paper''s author (see findings).'
+- claim: fig7-response-trends-over-trials
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig7-response-trends-over-trials
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  - Assumption. Response strength is not defined; the claim counts as reproduced when one of the four readings of the
+    criterion gives it, as the criterion says.
+  - Assumption. A reading in which a unit has no positive mean response counts as failed, since there is then no response
+    that could weaken or grow. The paper and the criterion do not treat this case.
+  notes: 'One of the four readings meets the criterion, the rate from 0.1 to 0.6 s: the slope over the mean response
+    is -0.285 for unit 1, 0.2 for unit 2 and 0.625 for unit 5. For the rate from 0 to 4 s only the signs hold. For the
+    change in rate, unit 5 has a negative mean (-1.5 and -0.5 Hz), so there is no response that could grow, and both
+    of those readings fail. The result is fragile. The trend of unit 5 rests on 0, 0, 1, 1 and 2 spikes. Three of the
+    ten variants do not reproduce it (normal mixtures and the 220 Hz filter not at all, height with a lower threshold
+    in part). The outcome rests on the assumed sort. The five seeds give the same outcome. The threshold, templates and
+    clustering are a question for the paper''s author (see findings).'
+- claim: fig7c-unit3-suppression
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig7c-unit3-suppression
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  - Assumption. Reading (b) of "no spikes", with the 10% limit of the criterion; the strict reading (a) does not hold.
+  notes: 'The rate of unit 3 outside the stimulus grows from 3 to 18.5 Hz over the trials. It fires at 0.93 Hz from 0.5
+    to 2 s against 10 Hz before, just under the 1 Hz limit of reading (b). Read strictly (a), it is not silent in the
+    first 2 s. The result is fragile: six of the ten variants of the sort miss one of the two conditions. The outcome
+    rests on the assumed sort. The five seeds give the same outcome. The threshold, templates and clustering are a question
+    for the paper''s author (see findings).'
+- claim: fig7-phasic-tonic
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig7-phasic-tonic
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: Units 1 and 2 have both a phasic and a tonic increase, and unit 2 fires more from 4 to 5 s (9.6 Hz) than just
+    before (7 Hz). Unit 5 has no phasic increase in this sort (-0.5 Hz). With a threshold 0.85 times as high all three
+    conditions hold; with the 220 Hz filter none does. The outcome rests on the assumed sort. The five seeds give the
+    same outcome. The threshold, templates and clustering are a question for the paper's author (see findings).
+- claim: fig7d-unit4-when-others-quiet
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig7d-unit4-when-others-quiet
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: The other units fire at 8.8 Hz in the bins with unit 4 and at 24.0 Hz in the others, but 2 of the 19 bins with
+    unit 4 are above that mean. Two variants that sort by height alone have no such bin and reproduce the claim; with
+    the 220 Hz filter it is not reproduced. The outcome rests on the assumed sort. The five seeds give the same outcome.
+    The threshold, templates and clustering are a question for the paper's author (see findings).
+- claim: fig9-antagonistic-linalool
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig9-antagonistic-linalool
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: 'Both units increase to linalool, in every one of the four trials: +9.0 and +9.9 Hz under r1, +14.2 and +16.9
+    Hz under r2 (units 1 and 2). Exchanging the unit numbers changes nothing. The strong rise of unit 2 is what Figure
+    9B draws, against its legend. One of the ten variants has unit 1 falling and unit 2 rising. The outcome rests on
+    the assumed sort. The five seeds give the same outcome. The threshold, templates and clustering are a question for
+    the paper''s author (see findings).'
+- claim: fig9-other-odours
+  outcome: not_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig9-other-odours
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    With the later peak kept the outcome would be partially reproduced; eight random orders give the recorded outcome.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: To heptanal unit 1 decreases (-6.1 Hz) and unit 2 increases (+15.1 Hz) under r1. To hexanol unit 2 decreases
+    (-11.3 Hz) and unit 1 changes by +0.25 Hz. The signs are the same under r2. The hexanol part hangs on one spike.
+    Unit 1 fires no spike before that trial and one during it, and a spike on the border between the units would turn
+    its change to -0.25 Hz and the outcome to partially reproduced. That happens when the later of two equally high peaks
+    is kept, and not when the earlier is (the main sort) or in any of eight random orders. The heptanal part fails in
+    every one of them. To octanone, reported and not judged, both increase. Figure 9B also draws the rise of unit 2 in
+    the heptanal trials and its fall to hexanol. One of the ten variants gives a partial match. The outcome rests on
+    the assumed sort. The five seeds give the same outcome. The threshold, templates and clustering are a question for
+    the paper's author (see findings).
+- claim: fig9-unit2-lower-baseline-higher-peak
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig9-unit2-lower-baseline-higher-peak
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  notes: 'Unit 2 has the lower baseline (11.3 against 14.9 Hz). The highest bins are equal (35.6 Hz), so the second condition
+    fails by a tie. The outcome depends on the sort: six of the ten variants give unit 2 the higher peak as well and
+    reproduce the claim. The outcome rests on the assumed sort. The five seeds give the same outcome. The threshold,
+    templates and clustering are a question for the paper''s author (see findings).'
+- claim: fig10-unit2-multisensory
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig10-unit2-multisensory
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  - Assumption. The stimuli are those named by the recording's own markers and not those of the legend of Figure 10,
+    which names sugar water, touch and cineole. The legend's order is shown as a variant and gives a reproduced outcome.
+  notes: 'By the recording''s own markers there are odour and light trials and no sugar or touch. Unit 2 increases to
+    both groups (odour +3.8, light +2.2 Hz under r1), two of the four judged. The light response is weak: one of its
+    three trials decreases. The criterion''s literal wording, the order of the legend, would give a rise in all four
+    groups and a reproduced outcome, but the markers name those trials linalool. The outcome rests on the assumed sort
+    and on trusting the markers. The five seeds give the same outcome. The threshold, templates and clustering are a
+    question for the paper''s author (see findings).'
+- claim: fig10-unit1-first-sugar-only
+  outcome: partially_reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig10-unit1-first-sugar-only
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The paper names no test or window for responses; those of the criterion are used.
+  - Assumption. The stimuli are those named by the recording's own markers, which call the first one linalool, and not
+    those of the legend of Figure 10, which has sugar water. The legend's order is shown as a variant and gives a reproduced
+    outcome.
+  notes: Unit 1 has more spikes in the first trial (256) than in any later one, with or without the three pulses that
+    Figure 10 leaves out, and its rate rises there by 15.8 Hz (r1) and 22.5 Hz (r2). The recording's markers name that
+    stimulus linalool and no stimulus sugar, so a response to sugar is not shown, and one of the two conditions holds.
+    In the order of the legend, where the first stimulus is sugar water, the claim would be reproduced. The same rule,
+    the markers, is used for the claim on unit 2. Trial 2 still has 188 spikes; over trials 3 to 18 the unit fires at
+    1.2 Hz, and at 59 Hz in the last 12 s of the recording. All variants agree. The outcome rests on the assumed sort
+    and on trusting the markers. The five seeds give the same outcome. The threshold, templates and clustering are a
+    question for the paper's author (see findings).
+- claim: fig10-opposite-rate-trends
+  outcome: reproduced
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig10-opposite-rate-trends
+  assumed: true
+  deviations:
+  - Assumption. The paper gives no thresholds, templates or clustering method, so the recordings were sorted again. Filter
+    - the author's own filtered trace left in the files (Methods, Spike sorting and statistics, "high pass 220 Hz, transition
+    gap 150 Hz, in most cases"), and 100 Hz with a gap of 50 for n90127le and n90127ri (legends of Figures 6 and 7).
+    Threshold - 1.32 mV and 2.14 mV for those two, printed on the threshold lines of Figures 6C and 7F, and the valley
+    between noise and spike heights for the others. Clusters - k-means on three principal components, the nearest counterpart
+    of template matching. The outcome under ten other sorts is in the notebook.
+  - Assumption. The number of units of Figure 5 is imposed, as most recordings do not separate into it, and the units
+    are numbered by the rows of Figure 5 that their time courses match best.
+  - Of two equally high peaks within 1 ms the earlier is kept, as a trigger that runs forward in time would. The paper
+    does not say, and the filtered traces have few levels, so ties are common. k-means keeps the best of 1000 starts.
+    The outcome is the same with the later peak kept and in eight random orders.
+  - The seed of the shared sort is that of fig5-multiple-units, for every claim that uses it. The outcome is the same
+    under all five seeds.
+  - The trials are the 18 pulses with DigMark 2, the number of traces in Figure 10. The Results and the legend disagree
+    on which unit rises; the legend's reading holds.
+  notes: Unit 2 rises (+1.4 and +1.3 Hz per trial) and unit 1 falls (-0.9 and -0.7), before and during the stimulus.
+    This is reading (b), the legend of Figure 10, and the reverse of the sentence in the Results. With all 21 pulses
+    the signs are the same. All variants agree. The outcome rests on the assumed sort. The five seeds give the same outcome.
+    The threshold, templates and clustering are a question for the paper's author (see findings).
+- claim: fig9-10-oscillatory-activity
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_camp_2013.ipynb
+  output: claim:fig9-10-oscillatory-activity
+  notes: The paper names no frequency, measure or test for an oscillation, and nothing in it favours one. The rasters
+    and the counts of the named trial are shown for a reader to judge. What pattern counts as oscillatory, at what frequency
+    and by what measure is a question for the paper's author (see findings).
+findings:
+- kind: data_missing
+  statement: No recording has its sorted spikes. The live channels are the raw trace, stimulus markers and typed texts,
+    while every result of the paper on units rests on spike sorting done in Spike2, for which it gives no thresholds
+    or templates. Channels that were deleted in Spike2 are still inside the files and can be recovered - the high pass
+    filtered trace of every recording, lists of event times for four, and a draft sort of the singly stained neuron (n80117li).
+  severity: major
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-no-sorted-spikes
+- kind: metadata_error
+  statement: The stimuli of n90122bre.smr differ from those the paper gives for it. Its markers name 13 linalool, 2 linalool
+    with green light, 1 green, 2 white and 3 octanone trials (21). The legends of Figures 5B and 10 give 2 ipsilateral
+    and 1 contralateral sugar water, 1 touch, 5 cineole, 4 octanone, 2 octanone with white light, 1 white and 1 green
+    (17). That list is exactly the one in the markers of n90122re.smr. The pulse codes support the markers. The first
+    12 pulses all have code 2, and sugar and touch have code 1 in both recordings that name them (five pulses). Code
+    1 is not reserved for them, as two hexanol trials of n90120re.smr have it too. The files cannot prove it, as one
+    typed text covers those 12 pulses. The paper's claim that a unit responds to sugar and touch rests on it.
+  severity: major
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-n90122b-stimuli
+- kind: metadata_error
+  statement: The voltage scale of n80108repre.smr and n80117li.smr does not give membrane potentials. Their baselines
+    have medians of +124 and -297 mV, against -13 to -36 mV in the other six files, and their spikes are 39 and 89 mV
+    high against 3 to 19 mV. An amplifier gain that was not divided out would explain it, but none is stated in the files
+    or the paper. Figure 11C draws the same scale, with a bar of 50 mV beside spikes that are 93 mV high in the file.
+    The paper compares the spike height of n80117li with that of the other files.
+  severity: major
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-amplitude-scale
+- kind: metadata_error
+  statement: n80108repre.smr and n80117li.smr are sampled at 5000 Hz. The dataset's description and the paper say 20000
+    Hz for all recordings.
+  severity: minor
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-sampling-rate
+- kind: metadata_insufficient
+  statement: The stimuli of n80108repre.smr and n80117li.smr are single letters without a key, with no offsets and no
+    texts. For n80108repre the runs of letters follow the list in the legend of Figure 5G, except for two onsets of the
+    letter of linalool that the legend lacks (40 onsets against 38). For n80117li the letters m, h and n appear in no
+    legend.
+  severity: minor
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-stimulus-letters
+- kind: other
+  statement: n90122re.smr (8.6 s in 12 stretches before 102 s) and n90127li.smr (9.6 s in 12 stretches between 73 and
+    170 s) have electrical artefacts that reach the converter's limits of -5000 and 5000 mV. No file or text mentions
+    them, and a spike threshold counts them as spikes.
+  about: data
+  severity: minor
+  versions:
+  - '4'
+  - '5'
+  notebook: reproduce_camp_2013.ipynb
+  output: finding-artefacts
+- kind: methods_unavailable
+  statement: Question for the author. Which thresholds, templates and clustering method were used to sort each recording,
+    and can the sorted spike times be shared? The text gives only the filter. Figures 6C and 7F print 1.32 and 2.14 on
+    the threshold lines of n90127le and n90127ri. The filtered traces left in those two files were made with about 220
+    Hz, where the legends say 100 Hz, and those of n90120ri and n90122ri with about 150 and 175 Hz. This attempt assumed
+    thresholds in the valley between noise and spikes and k-means on three principal components.
+- kind: methods_unavailable
+  statement: Question for the author. How were the unbinned spike times of two units, lists of different length, paired
+    for Spearman's Rho? The Methods say only that original spike times were used. If the shorter list was padded with
+    zeros, as the values of Table 1 suggest, the coefficient depends on the number of spikes alone. Replacing all spike
+    times by random ones leaves it unchanged, and it does not measure simultaneous spiking on the millisecond timescale.
+- kind: methods_unavailable
+  statement: Question for the author. By what measure, frequency or test was spiking judged to be oscillatory (legends
+    of Figures 7, 9 and 10)?
+- kind: other
+  statement: The rule of the Methods that only separated clusters are units was not met by most of the paper's units
+    in this attempt. Five of the seven dye-coupled recordings form one cluster in the space of three principal components,
+    as the singly stained neuron does, and spike height drifts within each recording. When the paper's number of units
+    is imposed, the units are not the paper's. Spike height separates them in part (17 to 71% of its variance lies between
+    the units), they overlap widely in height in n90127ble and n90127le, and their time courses match Figure 5 only in
+    part, in n90122ri and n80108 little better than units firing evenly. The singly stained neuron cut into two to five
+    clusters in the same way also gives antisynchronous pairs, so a negative coefficient does not show that there are
+    several units. This may be a limit of the sorting used here.
+  about: paper
+- kind: paper_inconsistency
+  statement: The text and the figures disagree in several places. The Results say that unit 1 of n90122b rises and unit
+    2 falls, and the legend of Figure 10 the reverse, which the data support. The legend of Figure 9 has unit 2 of n90127b
+    decreasing to linalool, and both the drawn histogram and the data show a strong increase. The legend of Figure 10
+    announces 18 traces and names 17 stimuli.
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper module and the
+    claims file, with the paper. The verifier tested the separation measure on synthetic clusters and simulated the effect
+    of the masked artefact time, and checked the file lists on the Figshare API. It did not open the recordings or the
+    image archive. Its report is transcripts/camp-2013/verifier-1-report.md.
+  results:
+  - claim: fig3-dye-coupling
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). The image deposit has 5 cases. It has no list of injections and no folder for the
+      singly stained neuron. (B12) The block is right for "every injection" and for the exception, but part could be
+      tested. The criterion accepts more than one stained soma or neurite in each of the five deposited brains. Cell
+      74 counts somata only, on single images with a half-maximum threshold, and finds one in most.
+    response: 'Outcome unchanged. (B12) The part that can be looked at is now shown: the full file list, and the stained
+      profiles of every dye image at three limits. More than one stained soma or neurite is seen in four of the five
+      brains, two cells beyond doubt in one (n90122ri). The claim stays blocked, as the injections and the exception
+      are not in the deposit. The reason stays "other" and not data_missing, because the protocol does not allow data_missing
+      for a claim whose data are in another archive.'
+  - claim: fig8-gaba-colocalization
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, resting on an assumption. 4 of 5 cases at ratio limits 1.2 to 1.5, but 3 of 5 at 1.75 and 2.
+      (B11) The count is fragile. A case passes on its best profile, n80108 has 54 profiles and no soma image, so it
+      has many chances, and n90122ri passes at 1.56 against a limit of 1.5. There is no control, such as shifted or rotated
+      dye masks, to show how often a case passes by chance.
+    response: Outcome unchanged. (B11) Added a control with the dye masks moved to 200 random places, under five seeds,
+      overlays of masks and antibody, and the evidence for the channel assignment of n80108 and n90127. The best of the
+      54 profiles of n80108 passes by chance in 35 to 39% of the moves, its largest alone in none under the claim's seed.
+      Judged on the largest profile of each image the count is still 4. The conclusion names n90122ri as the case that
+      decides it.
+  - claim: fig5-multiple-units
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced, resting on an assumption. Separated units are 1, 2, 1, 1, 1, 3, 1, total 10 against 23. Only
+      N90122bri matches, and five recordings have fewer than two. (B2) The separation rule is the author's own, and it
+      decides the claim. On synthetic Gaussian clusters it finds two equal clusters only from about 4 SD apart, and a
+      5000:300 pair only from about 5 SD. It is stricter than the paper's practice, as the author's stored sort of the
+      single neuron divided a cloud with no gap. "Not reproduced" therefore means "no gap by this measure".
+    response: Outcome unchanged. (B2) Added the test on synthetic clusters (3.5 SD for equal clusters and 5 SD for 5000
+      and 300 spikes in the notebook's own run), and the conclusion now says that the outcome means no gap by this measure,
+      from what distance it sees one, and that the stored sort is laxer. The rule is kept as the assumption, since the
+      paper asks for separated clusters. (B13) The docstring of `separation` now says that it uses the pair's own spikes.
+  - claim: fig5-antisynchrony-every-recording
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 7 recordings under s1 and 5 of 7 under s2. N90122ri has none. (B3) k-means on height alone is nearer
+      to Figure 5 in six of seven recordings and changes this outcome to reproduced. (B10) Outcomes under s1 say nothing
+      about millisecond synchrony, and any conclusion should say so.
+    response: 'Outcome unchanged. (B3, B4) The notebook now compares the sort with the author''s in four ways: 28 spikes
+      labelled in Figures 6C and 7F (18 agree, 12 under height alone), the spike counts Table 1 implies, the margin of
+      the numbering and the drift of spike height. k-means on three components is kept as the main sort because it agrees
+      best with the author''s labels, and the conclusion says that this outcome depends on the sort. (B10) It also says
+      that s1 depends on spike counts alone. Added a control: the singly stained neuron cut into two to five clusters
+      gives antisynchronous pairs too.'
+  - claim: table1-long-timescale-rho
+    agrees: true
+    outcome: not_reproduced
+    reason: 5 of 32 within tolerance, 25 of 32 with the same sign. No variant exceeds 7. (B4) The imposed units are often
+      not the paper's units, and some pairs look like one unit split in two, N90127ri u3u5 (l = 0.82, paper 0.23) and
+      N90122ri u1u2 (0.66, paper 0.26). The notebook never compares its counts with those Table 1 implies. (B9) Masked
+      artefact time counts as zero spikes for all units and pushes rho upward, too little to change any outcome.
+    response: 'Outcome unchanged. (B4) Added the table of implied and sorted counts and a sort cut to the implied counts,
+      which also puts 5 values within tolerance. The conclusion names the two pairs. (B9) Added the values without the
+      seconds that touch an artefact, which move by at most 0.02. The highest count of a variant is now 8. (Corrected
+      in round 2: this response first said that the number of matching signs was corrected from 24 to 25. It differed
+      between runs, and is 24 in the final one.)'
+  - claim: table1-short-timescale-rho
+    agrees: true
+    outcome: not_reproduced
+    reason: 3 of 32 under s1, 1 of 32 under s2. (B4) Table 1 under s1 implies a longest unit of about 4800, 5500 and
+      800 spikes for N90120ri, N80108ri and N90122ri, where the notebook has 4019, 3452 and 522. (B10) s1 is a function
+      of spike counts only, so outcomes under s1 say nothing about millisecond synchrony.
+    response: 'Outcome unchanged. (B4) The implied counts are now fitted and printed beside those of the sort. The totals
+      are close and the division into units is not. A sort cut to them gives all 32 values by construction, which is
+      said not to be evidence for the claim. (Corrected in round 2: this response first said that running k-means to
+      full convergence made the numbers hardly depend on the machine, and gave a count of 2. That was wrong; see round
+      2.) (B10) The conclusion keeps the statement on spike counts.'
+  - claim: table1-short-antisynchrony-rule
+    agrees: true
+    outcome: not_reproduced
+    reason: s1 gives 16 antisynchronous, 14 synchronous and 16 negative. Partial needs more than 16 negative, so it misses
+      by one pair. s2 alone would give partial. (B3) k-means on height alone changes the outcome to partial.
+    response: 'Outcome unchanged. The conclusion now says that it misses by one pair, that s2 alone would be partial,
+      that six of the ten variants of the sort give a partial or full match, and (B10) that s1 depends on spike counts
+      alone. (Corrected in round 2: the count of synchronous pairs differed between runs, 13 or 14, and is 14 in the
+      final one.)'
+  - claim: table1-antisynchrony-both-most-frequent
+    agrees: true
+    outcome: partially_reproduced
+    reason: Most frequent, with 10 pairs instead of 8; the next combination has 8 (s1).
+    response: 'Outcome unchanged. (Corrected in round 2: the count of the next combination differed between runs, 7 or
+      8, and is 8 in the final one.) (B10) The conclusion says that s1 depends on spike counts alone.'
+  - claim: table1-opposite-signs
+    agrees: true
+    outcome: not_reproduced
+    reason: 1 and 1 against 7 and 6.
+    response: Outcome unchanged. (B10) The conclusion says that s1 depends on spike counts alone.
+  - claim: table1-one-timescale-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1, 5, 1 against 4, 4, 1. Only the single-pair count matches.
+    response: Outcome unchanged. (B10) The conclusion says that s1 depends on spike counts alone, and that most variants
+      of the sort match no count (six of the ten in the final run).
+  - claim: table1-synchrony-both-rare
+    agrees: true
+    outcome: not_reproduced
+    reason: 5 pairs against 2.
+    response: Outcome unchanged. (B10) The conclusion says that s1 depends on spike counts alone.
+  - claim: fig6-7-11-spikelet-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: All units are below the single neuron. On peak minus baseline, (a) fails (median 7.0, mean 8.0 mV) and (b)
+      fails (n80108 at 43 mV). (B5) The claim depends on file scales that cannot be right. If the scale of the two 5000
+      Hz files is ten times too large, the single neuron is 8.9 mV and "all units smaller" would fail. Only n80108 against
+      the single neuron is a like-for-like comparison, and that ordering holds. Peak-to-trough with a mean gives 9.5
+      mV and would meet (a), so the choice of median or mean matters. Cell 38 prints no outcome or rule for combining
+      the readings.
+    response: Outcome unchanged. (B5) The cell now prints the rule and the outcome under each of the four readings, the
+      outcome with the two files ten times smaller, and the like-for-like comparison. The stretch of Figure 11C was found
+      in the recording. Its spikes are 93 mV high in the file and about 100 mV by the 50 mV bar of the figure, so the
+      paper used the scale of the file, and an error would be in both.
+  - claim: fig11-single-neuron-one-unit
+    agrees: true
+    outcome: reproduced
+    reason: One unit fires throughout; the 50 set-aside events lie at 24.8 to 58.5 s, inside the 150 s limit. (B6) The
+      one-unit result is not specific. The same rule also gives one unit in five of the seven dye-coupled recordings,
+      and at thresholds of 6.7 and 8.0 mV a second separated cluster of small events (about 10 mV) appears through the
+      whole recording.
+    response: Outcome unchanged. (B6) The conclusion now says both, and the units of the other recordings by the same
+      rule are printed in this section.
+  - claim: fig6-no-odour-response
+    agrees: true
+    outcome: reproduced
+    reason: Both units are inside the pre-stimulus range under r1 and r2. The test is weak, as unit 2's range is 0.5
+      to 31 Hz.
+    response: Outcome unchanged. The conclusion calls the test weak for unit 2. (B13) A 220 Hz variant for n90127le was
+      added and gives the same outcome.
+  - claim: fig6-unit2-rate-increases
+    agrees: true
+    outcome: partially_reproduced
+    reason: '2.5, 0.5, 2, 15.5, 31 Hz: trial 5 exceeds trial 1, but the rate drops from trial 1 to 2.'
+    response: Outcome unchanged. (B13) A 220 Hz variant for n90127le was added and gives the same outcome.
+  - claim: fig7-units-respond-differently
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 5 units behave as stated; unit 5 does not increase (-1.5 and -0.5 Hz). (B8) Unit numbering uses hand-read
+      rows of Figure 5 that include stimulus-locked activity, which favours the claimed response pattern for the Figure
+      7 units. The margin over the next-best numbering is not shown.
+    response: Outcome unchanged. (B8) The margin is now shown for every recording (5.00 against 5.35 Hz here), and numbering
+      n90127ri without the seconds around the stimuli gives the same numbers. A variant sorted with the spikes labelled
+      in Figure 7F as templates reproduces the claim, and the conclusion says so.
+  - claim: fig7-response-trends-over-trials
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but fragile. Both r2 readings meet the criterion; r1 gives partial and not reproduced. (B7) It
+      rests on very few spikes. Unit 5's r2 rates are 0, 0, 1, 1 and 2 spikes. Its mean r2 change is negative, so a response
+      that is absent on average is scored as "growing". The code divides by the absolute mean, which hides this. The
+      outcome is N under mixture and 220 Hz, and P under height x0.85.
+    response: Outcome unchanged. (B7) A reading in which a unit has no positive mean response now fails, so the change
+      in rate under r2 no longer meets the criterion. The rate under r2 still does, and the criterion asks for one reading.
+      The mean responses and the number of spikes by trial are printed, and the conclusion calls the result fragile.
+  - claim: fig7c-unit3-suppression
+    agrees: true
+    outcome: reproduced
+    reason: 'Reproduced, but fragile. The outside rate grows from 3 to 18.5 Hz. Silence holds only under reading (b):
+      0.93 Hz against a limit of 1.0 Hz. (B3) k-means on height alone changes the outcome to partial.'
+    response: Outcome unchanged. The limit is printed, and the conclusion calls the result fragile and says that six
+      of the ten variants of the sort miss one of the two conditions.
+  - claim: fig7-phasic-tonic
+    agrees: true
+    outcome: partially_reproduced
+    reason: Conditions 1 and 3 hold; unit 5 has no positive phasic part.
+    response: No change of outcome. The conclusion now names the variants that differ.
+  - claim: fig7d-unit4-when-others-quiet
+    agrees: true
+    outcome: partially_reproduced
+    reason: Mean 8.8 against 24.0 Hz, but 2 of 19 bins lie above the mean. (B3) k-means on height alone changes the outcome
+      to reproduced.
+    response: Outcome unchanged. (B3) The conclusion says which variants of the sort change it.
+  - claim: fig9-antagonistic-linalool
+    agrees: true
+    outcome: not_reproduced
+    reason: Both units increase under r1 and r2, in every trial. Swapping the unit order cannot change this. The paper's
+      own Figure 9B also shows unit 2 rising.
+    response: No change.
+  - claim: fig9-other-odours
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Heptanal: unit 2 rises (+14.75, +31 Hz). Hexanol: opposite signs.'
+    response: No change of outcome. The conclusion now says that r2 gives the same signs.
+  - claim: fig9-unit2-lower-baseline-higher-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: The baseline is lower (11.4 against 14.8 Hz), but the peaks tie exactly at 35.56 Hz. (B3) k-means on height
+      alone changes the outcome to reproduced.
+    response: Outcome unchanged. (B3) The conclusion says that the second condition fails by a tie and that six of the
+      ten variants of the sort reproduce the claim.
+  - claim: fig10-unit2-multisensory
+    agrees: true
+    outcome: partially_reproduced
+    reason: By the file's markers only odour and light can be tested, and both rise. The criterion's literal wording
+      (legend order) gives reproduced. (B1) Stimulus identity in n90122b is handled inconsistently, and one rule should
+      apply to both claims, with the other shown as a reading. Labels are carried forward from the last typed text (14
+      texts for 21 pulses), so some may be stale. The notebook does not discuss this.
+    response: Outcome unchanged. (B1) The markers are used for both claims on n90122b and the legend order is shown for
+      both. The times of the texts, the keys and the pulses are printed. One text covers the first 12 pulses, but all
+      12 have DigMark code 2, and sugar and touch have code 1 wherever a recording names them, so the labels are not
+      simply stale. The notebook now says this, and the finding on these labels does too.
+  - claim: fig10-unit1-first-sugar-only
+    agrees: false
+    outcome: partially_reproduced
+    reason: The first trial has the most spikes (256, then 188). The file labels that stimulus linalool, so a sugar response
+      is not shown. In legend order it is reproduced. (B1) The notebook keeps the legend order here, although it prints
+      that the "first sugar" pulse is labelled LinOl. One rule should apply to both claims. (B13) The three DigMark 1
+      light pulses are left out of the "any later trial" and slope tests without a check.
+    response: Outcome changed from reproduced to partially_reproduced. (B1) The recording's markers now name the stimulus
+      here as they do for unit 2, so the condition on sugar is not met and the one on the first trial is. The legend
+      order is shown as the other reading and gives reproduced. (B13) With all 21 pulses the first trial still has the
+      most spikes.
+  - claim: fig10-opposite-rate-trends
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (b): unit 2 rises (+1.38, +1.32) and unit 1 falls (-0.94, -0.65). (B13) The three DigMark 1 light
+      pulses are left out of the slope tests without a check.'
+    response: Outcome unchanged. (B13) The slopes over all 21 pulses are now shown and have the same signs.
+  - claim: fig9-10-oscillatory-activity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). The paper gives no measure or test. The notebook draws the rasters but
+      states no defensible measure.
+    response: No change.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the round 1 revision with its conclusions and summary, the helper module, the
+    README, the claims file and this record, with the paper. It did not open the recordings or the image archive. It
+    agreed with all 27 outcomes and found the assumptions stated and reasonable, no misreading in the claims file that
+    changes an outcome, and no finding rated critical or that it would raise to critical (findings 2 and 3 are major,
+    which it called right and defensible). It also called two general statements overstated, that the sort is near the
+    author's in total and time course (text of the notebook on the sort) and that the units have time courses close to
+    Figure 5 (finding 10). Both are rewritten, with the comparison to units firing evenly now printed. Its report is
+    transcripts/camp-2013/verifier-2-report.md.
+  results:
+  - claim: fig3-dye-coupling
+    agrees: true
+    outcome: blocked
+    reason: No injection list and no image of the exception. The reason `other` replaces my `data_missing`. The record
+      cites a protocol rule I cannot see.
+    response: Outcome unchanged. The notes now quote the rule and where it is (docs/protocol.md, Author, step 1.4).
+  - claim: fig8-gaba-colocalization
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 5 cases at limits 1.2 to 1.5, and 3 of 5 from 1.75. Still fragile. n90122ri decides the count at 1.56
+      against 1.5. The n80108 channel assignment rests on weak evidence, the dye JPEG correlating 0.59 with one channel
+      and 0.56 with the other, and the conclusion does not say so. The n80108 dye and GABA images look nearly alike,
+      so bleed-through is a real concern there. Without n80108 the count would be 3.
+    response: Outcome unchanged. The conclusion now says all of this and calls the outcome fragile. Added the correlation
+      between the two channels of every image (0.66 for n80108, the highest), the result for n80108 with the channels
+      exchanged (it still passes) and the count without it (3 of 4).
+  - claim: fig5-multiple-units
+    agrees: true
+    outcome: not_reproduced
+    reason: 1, 2, 1, 1, 1, 3, 1, total 10 against 23.
+    response: Outcome unchanged. The range of the information criterion is corrected to 2 to 6 clusters, from the new
+      run.
+  - claim: fig5-antisynchrony-every-recording
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 7 under s1, 5 of 7 under s2.
+    response: No change.
+  - claim: table1-long-timescale-rho
+    agrees: true
+    outcome: not_reproduced
+    reason: 5 of 32. The text says that 25 have the printed sign, that half are negative (16 of 32) and that n90122ri
+      u1u2 is at 0.66, where 24, 15 of 32 and 0.68 are printed. The measured values of n90122ri also differ from the
+      printed ones.
+    response: Outcome unchanged. The text and the outputs came from runs on different machines. Two causes were found
+      and removed. Equal peaks in the filtered traces were dropped in an order that depends on the processor, and k-means
+      with 10 starts stopped in different local optima. The earlier of two equal peaks is now kept, k-means keeps the
+      best of 1000 starts, and the printed numbers are the same with and without the AVX-512 instructions of the processor.
+      The text and the measured values are taken from the new run (24 signs, 15 negative, n90122ri u1u2 at 0.65).
+  - claim: table1-short-timescale-rho
+    agrees: true
+    outcome: not_reproduced
+    reason: 2 of 32 under s1, 1 of 32 under s2. "The variants of the sort give 0 to 5 under s1" should be 0 to 4, apart
+      from the Table 1 counts. The response that k-means to full convergence makes the numbers hardly depend on the machine
+      is contradicted by the n90122ri values (u1u2 is 0.941 in the record and 0.461 in the output). The n90122ri sort
+      should be made stable, or its instability stated.
+    response: Outcome unchanged. Both were done. The text and the outputs came from runs on different machines. Two causes
+      were found and removed. Equal peaks in the filtered traces were dropped in an order that depends on the processor,
+      and k-means with 10 starts stopped in different local optima. The earlier of two equal peaks is now kept, k-means
+      keeps the best of 1000 starts, and the printed numbers are the same with and without the AVX-512 instructions of
+      the processor. Five seeds now give one sort in six recordings, and sorts that differ by two spikes in n80108. The
+      values of n90122ri are still loose, as other sorts cost almost the same (u1u2 0.90, and 0.71 to 1.00 in those),
+      and the conclusion says so. No claim changes its outcome under any of them. The count is now 3 of 32 under s1,
+      and the range of the variants 0 to 4.
+  - claim: table1-short-antisynchrony-rule
+    agrees: true
+    outcome: not_reproduced
+    reason: 16 antisynchronous, 13 synchronous, 16 negative. The text says 14 synchronous. "Six of the ten variants give
+      a partial or full match" should be seven.
+    response: Outcome unchanged. In the new run 14 pairs are synchronous under every seed, and six of the ten variants
+      give a partial or full match, so both sentences now agree with the output.
+  - claim: table1-antisynchrony-both-most-frequent
+    agrees: true
+    outcome: partially_reproduced
+    reason: 10 pairs, next 7. The text says 8 for the next, and that two variants lose the lead, where three do.
+    response: Outcome unchanged. In the new run the next combination has 8 pairs, and four variants lose the lead, one
+      of them by a tie. The text says so.
+  - claim: table1-opposite-signs
+    agrees: true
+    outcome: not_reproduced
+    reason: 1 and 1.
+    response: No change.
+  - claim: table1-one-timescale-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: 1, 5, 1. "Seven of the ten variants of the sort match no count" should be five.
+    response: Outcome unchanged. It is six in the new run, and the text says six.
+  - claim: table1-synchrony-both-rare
+    agrees: true
+    outcome: not_reproduced
+    reason: '5.'
+    response: No change.
+  - claim: fig6-7-11-spikelet-amplitude
+    agrees: true
+    outcome: partially_reproduced
+    reason: All units are below the single neuron; (a) and (b) both fail.
+    response: Outcome unchanged. The largest unit is 43.3 mV in the new run (43.2 before).
+  - claim: fig11-single-neuron-one-unit
+    agrees: true
+    outcome: reproduced
+    reason: One unit; 50 other events from 24.8 to 58.5 s.
+    response: No change.
+  - claim: fig6-no-odour-response
+    agrees: true
+    outcome: reproduced
+    reason: Weak test for unit 2.
+    response: No change. The conclusion already calls the test weak for unit 2.
+  - claim: fig6-unit2-rate-increases
+    agrees: true
+    outcome: partially_reproduced
+    reason: 2.5, 0.5, 2, 15.5, 31 Hz.
+    response: No change.
+  - claim: fig7-units-respond-differently
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 5 units. The round-1 response "numbering without the seconds around the stimuli gives the same numbers"
+      is true for n90127ri and false for n90122ri, where the best order becomes (2, 1, 3). The sentence should name the
+      recording.
+    response: Outcome unchanged. The round-1 response now names n90127ri. Added every claim judged with units 1 and 2
+      of n90122ri exchanged, and with units 2 and 3 of n80108 exchanged. No outcome changes.
+  - claim: fig7-response-trends-over-trials
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. One of four readings. The new rule, that a unit with no positive mean response fails
+      the reading, is reasonable.
+    response: No change.
+  - claim: fig7c-unit3-suppression
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, fragile. 0.93 Hz against a limit of 1 Hz.
+    response: No change.
+  - claim: fig7-phasic-tonic
+    agrees: true
+    outcome: partially_reproduced
+    reason: Conditions 1 and 3 hold.
+    response: No change.
+  - claim: fig7d-unit4-when-others-quiet
+    agrees: true
+    outcome: partially_reproduced
+    reason: 8.8 against 24.0 Hz; 2 of 19 bins above.
+    response: No change.
+  - claim: fig9-antagonistic-linalool
+    agrees: true
+    outcome: not_reproduced
+    reason: Both units rise in all trials. The text gives +9.1 and +9.8 Hz under r1 and +14.4 and +16.8 Hz under r2,
+      where +9.00 and +9.88, and +14.25 and +16.88 are printed.
+    response: Outcome unchanged. The text is corrected to the printed values.
+  - claim: fig9-other-odours
+    agrees: true
+    outcome: not_reproduced
+    reason: Not reproduced by the printed output. The text gives -5.9 and +14.9 Hz, where -6 and +15 are printed.
+    response: Outcome unchanged. The new run gives -6.1 and +15.1 Hz, and the text says so. Making the sort stable showed
+      that the hexanol part hangs on one spike on the border between the units. If the later of two equal peaks is kept
+      the outcome is partially reproduced. The first version of this revision kept the later one. The earlier is kept
+      now, because a trigger that runs forward in time takes it, and eight random orders agree with it. No change of
+      outcome is proposed; all orders are printed and the conclusion says that it is this close.
+  - claim: fig9-unit2-lower-baseline-higher-peak
+    agrees: true
+    outcome: partially_reproduced
+    reason: Lower baseline, tied peak. The text gives 11.4 against 14.8 Hz, where 11.28 against 14.89 is printed.
+    response: Outcome unchanged. The text is corrected to 11.3 against 14.9 Hz.
+  - claim: fig10-unit2-multisensory
+    agrees: true
+    outcome: partially_reproduced
+    reason: Odour and light rise; no sugar or touch trials by the markers. The pulse-code argument for n90122b has a
+      limit the text omits. Code 1 is not reserved for sugar, touch and light, as two hexanol trials of n90120ri also
+      have code 1. The argument that sugar and touch never have code 2 still holds, but on five pulses in two recordings.
+    response: Outcome unchanged. The limit is now stated in the notebook and in finding 2.
+  - claim: fig10-unit1-first-sugar-only
+    agrees: true
+    outcome: partially_reproduced
+    reason: First trial has the most spikes; its label is LinOl.
+    response: No change. The limit of the pulse-code argument is stated, as for unit 2.
+  - claim: fig10-opposite-rate-trends
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b), also with all 21 pulses.
+    response: No change.
+  - claim: fig9-10-oscillatory-activity
+    agrees: true
+    outcome: blocked
+    reason: No measure in the paper.
+    response: No change.
