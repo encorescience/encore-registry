@@ -1,0 +1,1180 @@
+# Claims for Reichmann, Pilic, Trajanoski & Norton (2022), BMC Biology, doi:10.1186/s12915-022-01298-z,
+# on EBRAINS VTP5-8J9 ("Fighting the mirror: Brain transcriptome of high and low mirror aggression
+# zebrafish").
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-08, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, as served by Europe PMC (PMC9059464, JATS
+# flattened to paper/10.1186-s12915-022-01298-z.txt): main text, figure legends, Methods,
+# Declarations. Supplement read: Additional file 1 (MOESM1 docx, legends of Figs. S1 to S9 and
+# Tables 4 to 7 and 11) and Additional files 3 to 8 (MOESM3 to MOESM8 xlsx, Tables 1 to 3 and 8 to
+# 10; Tables 9 and 10 are stored beside the text as spreadsheets and list the genes of WGCNA module
+# magenta against the cohort 2 DEGs: column A the 2788 magenta genes, column B the paper's full
+# cohort 2 DEG lists, 549 female and 494 male Ensembl IDs, whose first ten are the genes of Figs.
+# S6 and S7 in the same order; Table 1 lists 28 IDs, Table 2 394 and Table 3 372). No PDF was supplied, so values printed only inside figure
+# panels (the Pearson r and p of Fig. 2k and 2l, the star level of each panel of Figs. 1 and 2,
+# the gene counts in the Venn diagrams of Fig. 5 a to g, the module sizes and p values of Fig. 8a)
+# could not be read. Not supplied: Additional file 2 (MOESM2, "Supporting data underlying Fig. 1-9
+# and Fig. S1-9"), which holds the behavioural, morphometric and qPCR values and the per-fish
+# aggression durations. The claims on those data name it as where the data are.
+#
+# Code read: none. The paper links no analysis code. Reads were processed on a private Galaxy
+# instance (Trim Galore 0.4.3.1, RNA STAR 2.7.2b on GRCz11, HTSeq 0.9.1 on Ensembl 99 with
+# "standard settings"), then DESeq2 1.26 in R 3.6.3, DAVID 6.8 and the WGCNA R package following
+# the developers' step-by-step tutorial; behaviour statistics in SPSS 26 and GraphPad Prism 6.
+# Every method below comes from the Methods, the figure legends or the supplement legends.
+#
+# Data the paper used. Zebrafish (AB wild type, Leicester colony). F0: forty 4 to 7 month old fish
+# (22 females, 18 males) tested for 5 min mirror-induced aggression (MIA); the 3 most and 3 least
+# aggressive of each sex founded the high (HAZ) and low (LAZ) mirror aggression lines. F1 to F4:
+# juveniles (1 month) tested in an automatic 5 min MIA setup (n 34 to 100 per group); the 20 most
+# aggressive HAZ and 20 least aggressive LAZ retested as adults (3 months) in MIA (5 min, manual
+# scoring of biting and tail thrashing) and the next day in the novel tank diving test (5 min,
+# time in the top third). F4 adults also in open field, shoaling (9 shoals of 5), visually
+# mediated social preference and novel object boldness tests. 30 F4 HAZ (13 males, 17 females)
+# and 30 F4 LAZ (14 males, 16 females) were exposed to the mirror for 1 h (time interacting with
+# the mirror, distance travelled, time immobile; Ethovision XT12), killed, photographed for body
+# features (standard length, height at nape, stripe and interstripe widths and grayscale, fin
+# areas) and their brains collected. RNAseq (whole brain, NEBNext Single Cell/Low Input, paired
+# end 2 x 150 bp, Illumina, 48 samples): F0 founders (3 HAZ, 3 LAZ, unexposed), F4 unexposed (3
+# HAZ, 3 LAZ), F4 cohort 1 (6 HAZ and 6 LAZ with similar aggression after 1 h mirror; 3 to 4
+# females and 2 to 3 males per group), F4 cohort 2 (the 6 most aggressive female and male HAZ and
+# the 6 least aggressive female and male LAZ; 6 per group, 24 fish). A separate set of 1 h mirror
+# exposed HAZ and LAZ (n 6 per group) was used for qPCR of 6 genes. The EBRAINS dataset is
+# described as the RNAseq data of this study ("RNAseq data ... are available in the ebrains data
+# repository", Availability of data and materials); whether it holds counts, reads, sample sex,
+# cohort and per-fish aggression duration is the author's to find. Claims on RNAseq use the
+# dataset; claims on behaviour, body features and qPCR use Additional file 2 (data elsewhere or
+# with_inputs).
+#
+# Method details the paper leaves open, with the readings each criterion names.
+# 1. Counts. Use the deposited count tables when the dataset holds them. If counts must be made
+#    from reads, HTSeq "standard settings" leaves strandedness open (htseq-count default
+#    stranded=yes, or no, as the NEBNext low input kit is unstranded); readings (a) no, (b) yes.
+# 2. DESeq2 design. Not stated. Readings (a) one DESeq2 run per pairwise comparison on the
+#    samples of the two groups only; (b) one run per experiment (F0; F4 unexposed; cohort 1;
+#    cohort 2) with a group factor (HAZ, LAZ, or HAZf, HAZm, LAZf, LAZm in the cohorts) and
+#    contrasts. DESeq2 1.26 defaults are used otherwise (Wald test, Benjamini-Hochberg padj with
+#    independent filtering, unshrunken log2 fold changes), as no other setting is named.
+# 3. DEG threshold. Stated as padj < 0.05 and LFC > |2|. Main reading, padj < 0.05 from the
+#    default test of LFC = 0 and |log2FC| > 2 as a filter; variant, results() with
+#    lfcThreshold = 2. Whether a count is of protein-coding genes only (Ensembl 99 biotype
+#    protein_coding) is stated for cohorts 1 and 2 and F0, not for F4 unexposed, the sex
+#    comparisons or Fig. 5; for those the readings are (a) protein-coding only, (b) all genes.
+# 4. PCA. "top 200 most variable genes" on each comparison's samples; the transformation is not
+#    stated. Readings (a) vst, (b) rlog (DESeq2 plotPCA with ntop = 200 in either case).
+# 5. Hierarchical clustering of heat maps. Distance, linkage and scaling not stated. Standard
+#    choice (pheatmap defaults, Euclidean distance and complete linkage) on vst values of the
+#    comparison's DEGs; readings with and without row z-scoring.
+# 6. "Most significant" DEGs. Ranked by padj, ties by raw p, within the DEG set.
+# 7. WGCNA. The Results say cohort 2 was used; the Methods say the input was "50% of most variable
+#    normalized genes" with soft power 8 and otherwise standard parameters of the step-by-step
+#    tutorial (unsigned network, minimum module size 30, dynamic tree cut deepSplit 2, merging of
+#    eigengenes at 0.25 dissimilarity, Pearson correlation of eigengenes with traits and
+#    corPvalueStudent). The Results also say "the differentially expressed genes of cohort 2"
+#    were used; a module of 5093 genes cannot come from roughly 800 DEGs, so the main reading is
+#    the 24 cohort 2 samples with the 50% most variable genes. Normalization readings (a) vst,
+#    (b) rlog, (c) log2 of DESeq2 normalized counts plus 1. Whether genes with zero counts are
+#    dropped before taking the top 50% is open (readings, all genes; genes with any count).
+#    Group traits are coded as 0/1 indicators. Module colours are arbitrary labels, so a
+#    reproduced module is matched to the paper's by its trait pattern and, for magenta, by gene
+#    overlap with the lists in Additional files 7 and 8.
+# 8. DAVID. Version 6.8 is no longer served; the current DAVID release is the only one that can be
+#    run, so DAVID claims rest on that assumption. Input list, background and categories are not
+#    stated. Readings (a) all DEGs of the comparison (up and down together) against the default
+#    zebrafish background, (b) the same against the genes expressed in the cohort 2 samples.
+#    Functional annotation clustering at default (medium) stringency and default categories.
+schema_version: 2
+paper: doi:10.1186/s12915-022-01298-z
+claims:
+- id: sequencing-depth
+  statement: The 48 samples gave 3.48E+09 raw reads, on average 42.9 million reads per sample after
+    trimming (14.2 to 125.0 million), of which on average 67.5% mapped uniquely to GRCz11.
+  source: Methods, Bioinformatics, paragraph 1
+  quote: The generated paired-end raw sequence data with 3.48 E+09 total number of reads ... We
+    reached on average 42.9 (stdev 20.3) Million reads (min 14.2 and max 125.0) over all 48 samples
+    after Trim Galore!. On average 67.5% (stdev 0.06%) of the reads could be successfully uniquely
+    mapped
+  expected:
+  - quantity: samples sequenced
+    value: 48
+    tolerance: 0
+  - quantity: total raw reads
+    value: 3.48e+09
+    tolerance: 3.48e+08
+  - quantity: mean reads per sample after trimming
+    value: 42.9
+    tolerance: 20.3
+    unit: million
+  - quantity: mean fraction of reads uniquely mapped
+    value: 67.5
+    tolerance: 6.75
+    unit: percent
+  criterion: Counts reads per sample in the deposited raw files (each pair counted as the paper
+    counts them; readings, read pairs or single reads, since 3.48E+09 over 48 samples is 7.25E+07,
+    the stated raw mean). The trimmed mean has the paper's stdev as tolerance. The mapping rate is
+    tested only if the dataset holds alignments or STAR logs, or the author can run STAR 2.7.2b on
+    GRCz11 within the run's limits; otherwise that value is blocked as not runnable. Reproduced
+    when every value tested is within tolerance.
+- id: f0-few-degs
+  statement: In the F0 founders without mirror exposure, only 6 protein-coding genes (ptgr1,
+    si:ch211-213a13.2, scg5, si:dkey-238k10.1, lonrf1 and si:ch211-76m11.3) are differentially
+    expressed between HAZ and LAZ, and the samples do not cluster by group in a PCA.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 1; Additional file 1, Fig. S2
+  quote: only 6 protein-coding genes ( prostaglandin reductase 1 ( ptgr1 ), si:ch211-213a13.2 ,
+    secretogranin V ( scg5 ), si:dkey-238k10.1 , LON peptidase N-terminal domain and ring finger 1 (
+    lonrf1 ) and si:ch211-76m11.3 ) were differentially expressed (padj < 0.05 and LFC > |2|). In
+    addition, no clustering of the HAZ and LAZ samples was evident by principal component analysis
+  expected:
+  - quantity: protein-coding DEGs, F0 HAZ against LAZ
+    value: 6
+    tolerance: 0.6
+  criterion: DESeq2 on the 6 F0 samples (3 HAZ, 3 LAZ), DEGs at padj < 0.05 and |log2FC| > 2,
+    protein-coding genes (Methods; legend of Fig. S2). Reproduced when the count is 6 and at least
+    5 of the 6 named genes are among them, and the PCA of the 200 most variable genes (Fig. S2b)
+    does not separate the groups, judged as no PC1 or PC2 threshold placing all 3 HAZ on one side
+    and all 3 LAZ on the other. Partially reproduced when the count is within 3 to 9 and at least
+    4 named genes are found. Readings for design, LFC test and transformation as in the header
+    (items 2 to 4).
+- id: fig3a-f4-baseline-pca
+  statement: In F4 fish not exposed to the mirror, a PCA of the 200 most variable genes separates
+    HAZ from LAZ along PC1, which explains 46% of the variance.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 2; Fig. 3a
+  quote: PCA revealed a clear separation of HAZ and LAZ along PC1 of the plot explaining 46% of the
+    total variance (Fig. 3 a)
+  expected:
+    quantity: variance explained by PC1, F4 unexposed
+    value: 46
+    tolerance: 4.6
+    unit: percent
+  criterion: PCA as in the legend of Fig. 3a (top 200 most variable genes, n = 3 per group).
+    Reproduced when the 3 HAZ and the 3 LAZ fall on opposite sides of a PC1 threshold and PC1
+    explains 46% within tolerance under the vst or the rlog reading (header, item 4).
+- id: fig3b-f4-baseline-degs
+  statement: At baseline, 85 genes are differentially expressed between F4 HAZ and LAZ, 22
+    upregulated and 63 downregulated in HAZ.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 2; Fig. 3b
+  quote: differential expression analysis showed 85 differentially expressed genes (DEGs) between
+    the two groups. Twenty-two of these DEGs were upregulated in HAZ compared to LAZ, while 63 DEGs
+    were downregulated (Fig. 3 b)
+  expected:
+  - quantity: DEGs, F4 unexposed HAZ against LAZ
+    value: 85
+    tolerance: 8.5
+  - quantity: DEGs up in HAZ
+    value: 22
+    tolerance: 2.2
+  - quantity: DEGs down in HAZ
+    value: 63
+    tolerance: 6.3
+  criterion: DESeq2 on the 6 F4 unexposed samples, padj < 0.05 and |log2FC| > 2 (legend of Fig.
+    3b). The text does not say whether only protein-coding genes are counted; readings (a)
+    protein-coding, (b) all genes, crossed with the LFC readings of the header (item 3).
+    Reproduced when, under one reading, all three counts are within tolerance.
+- id: fig3c-f4-baseline-clustering
+  statement: Hierarchical clustering on the baseline DEGs separates F4 HAZ from LAZ samples.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 2; Fig. 3c
+  quote: Hierarchical clustering of samples also revealed a clear separation between HAZ and LAZ
+    indicating similar transcriptional patterns within the 2 lines (Fig. 3 c)
+  depends_on:
+  - fig3b-f4-baseline-degs
+  criterion: Clustering of the 6 samples on the DEGs of fig3b-f4-baseline-degs, as in header item
+    5. Reproduced when the first split of the sample dendrogram puts the 3 HAZ on one side and the
+    3 LAZ on the other, under either scaling reading.
+- id: figs3-cohort1-similar-aggression
+  statement: The cohort 1 HAZ and LAZ chosen for RNAseq do not differ in time spent interacting
+    with the mirror during the 1 h test (LAZ 608.9 ± 108.2 s, HAZ 429.5 ± 91.58 s), distance
+    travelled or time immobile.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraphs 4 and 7; Additional file 1, Fig. S3
+  quote: Fish from the first cohort did not show any significant difference in behaviour during MIA
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  expected:
+  - quantity: cohort 1 LAZ mean time interacting with the mirror
+    value: 608.9
+    tolerance: 108.2
+    unit: s
+  - quantity: cohort 1 HAZ mean time interacting with the mirror
+    value: 429.5
+    tolerance: 91.58
+    unit: s
+  criterion: A claim of absence, judged on the paper's test, the Mann-Whitney U test at P < 0.05
+    (legend of Fig. S3; Methods, Statistics), n = 6 per group, for each of the three measures.
+    Reproduced when none of the three tests is significant and both means are within their SEM;
+    not reproduced when any test is significant. Effect sizes are reported.
+- id: fig3d-cohort1-pca
+  statement: In cohort 1, PCA separates HAZ from LAZ along PC1, with no separate clusters for
+    males and females.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 4; Fig. 3d
+  quote: PCA again revealed a clear separation between HAZ and LAZ along PC1 of the plot, but no
+    separate clusters for male and female fish from the respective lines (Fig. 3 d)
+  criterion: PCA of the 12 cohort 1 samples on the 200 most variable genes (legend of Fig. 3d).
+    Reproduced when a PC1 threshold puts all HAZ on one side and all LAZ on the other, and within
+    each line the sexes are not separated by a PC1 or PC2 threshold; partially reproduced when at
+    most one sample is on the wrong side of the PC1 split. Readings vst and rlog (header, item 4).
+- id: fig3g-cohort1-female-degs
+  statement: In cohort 1, female HAZ have 243 protein-coding DEGs against female LAZ, 110
+    upregulated and 133 downregulated.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 4; Fig. 3g
+  quote: female high aggression zebrafish (HAZf) had 243 protein-coding DEGs (110 upregulated and
+    133 downregulated) compared to female low aggression zebrafish (LAZf) from this cohort (Fig. 3
+    g)
+  expected:
+  - quantity: protein-coding DEGs, cohort 1 HAZf against LAZf
+    value: 243
+    tolerance: 24.3
+  - quantity: up in HAZf
+    value: 110
+    tolerance: 11
+  - quantity: down in HAZf
+    value: 133
+    tolerance: 13.3
+  criterion: DESeq2, padj < 0.05 and |log2FC| > 2, protein-coding genes, cohort 1 females (3 to 4
+    per group, legend of Fig. 3g). Reproduced when, under one reading of the design and LFC test
+    (header, items 2 and 3), all three counts are within tolerance.
+- id: fig3h-cohort1-male-degs
+  statement: In cohort 1, male HAZ have 209 protein-coding DEGs against male LAZ, 97 upregulated and
+    112 downregulated.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 4; Fig. 3h
+  quote: male high aggression zebrafish (HAZm) had 209 protein-coding DEGs (97 upregulated and 112
+    downregulated) compared to male low aggression zebrafish (LAZm) (Fig. 3 h)
+  expected:
+  - quantity: protein-coding DEGs, cohort 1 HAZm against LAZm
+    value: 209
+    tolerance: 20.9
+  - quantity: up in HAZm
+    value: 97
+    tolerance: 9.7
+  - quantity: down in HAZm
+    value: 112
+    tolerance: 11.2
+  criterion: As fig3g-cohort1-female-degs, on the cohort 1 males (2 to 3 per group). Reproduced
+    when, under one reading, all three counts are within tolerance.
+- id: fig3ef-cohort1-clustering
+  statement: In cohort 1, hierarchical clustering on the DEGs separates HAZ from LAZ samples, for
+    females and for males.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 4; Fig. 3e and 3f
+  quote: hierarchical clustering revealed a clear separation of HAZ and LAZ samples for both male
+    and female fish (Fig. 3 e, f)
+  depends_on:
+  - fig3g-cohort1-female-degs
+  - fig3h-cohort1-male-degs
+  criterion: Per sex, clustering of that sex's cohort 1 samples on that comparison's DEGs (header,
+    item 5). Reproduced when, for both sexes, the first split of the dendrogram separates HAZ
+    from LAZ; partially reproduced for one sex.
+- id: figs4-cohort1-sex-degs
+  statement: In cohort 1, only 4 genes differ between female and male HAZ and 12 between female and
+    male LAZ.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 4; Additional file 1, Fig. S4
+  quote: only 4 genes were differentially expressed between HAZf and HAZm and 12 genes between LAZf
+    and LAZm indicating only minor sex-specific effects within the groups
+  expected:
+  - quantity: DEGs, cohort 1 HAZf against HAZm
+    value: 4
+    tolerance: 0.4
+  - quantity: DEGs, cohort 1 LAZf against LAZm
+    value: 12
+    tolerance: 1.2
+  criterion: DESeq2, padj < 0.05 and |log2FC| > 2 (legend of Fig. S4). Readings protein-coding or
+    all genes, crossed with the design and LFC readings (header, items 2 and 3). Reproduced when
+    both counts match under one reading; partially reproduced when both are below 20 (the paper's
+    point, few sex DEGs against hundreds between lines) but the counts differ.
+- id: figs5-cohort2-behaviour
+  statement: The cohort 2 fish differ extremely in mirror interaction between HAZ and LAZ (main
+    effect F(1,20) = 110.487, P < 0.001), with no sex difference; HAZ spent on average 1117.95 s in
+    the mirror zone and LAZ 3.93 s, half of the LAZ not interacting at all.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 5; Additional file 1, Fig. S5
+  quote: we detected extreme differences in mirror interaction between HAZ and LAZ (main effect
+    ... but no sex differences. HAZ spent on average 1117.95 s in the mirror zone during the testing
+    period, whereas LAZ interacted with the mirror for an average of only 3.93 s with half of the
+    LAZ fish not interacting with the mirror at all
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: HAZ against LAZ, time interacting with the mirror
+    test: two-way ANOVA, main effect of phenotype
+    statistic: F(1,20) = 110.487
+    p: 0.001
+    p_relation: "<"
+    n: 6 fish per group (HAZf, HAZm, LAZf, LAZm)
+  expected:
+  - quantity: HAZ mean time in the mirror zone
+    value: 1117.95
+    tolerance: 111.8
+    unit: s
+  - quantity: LAZ mean time in the mirror zone
+    value: 3.93
+    tolerance: 0.39
+    unit: s
+  - quantity: LAZ fish not interacting with the mirror
+    value: 6
+    tolerance: 0.6
+  criterion: Two-way ANOVA (phenotype by sex) on time interacting with the mirror, n = 6 per group
+    (legend of Fig. S5; Methods, Statistics). Reproduced when the phenotype effect has P < 0.001,
+    the sex effect has P >= 0.05, and the means and the count of LAZ with zero time are within
+    tolerance.
+- id: fig4a-cohort2-pca
+  statement: In cohort 2, PCA separates HAZ from LAZ along PC1, which explains 48% of the variance,
+    and males and females do not form separate clusters.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 5; Fig. 4a
+  quote: PCA revealed a clear separation of HAZ and LAZ along PC1 of the plot explaining 48% of the
+    total variance. In contrast, male and female zebrafish did not form separate clusters (Fig. 4
+    a)
+  expected:
+    quantity: variance explained by PC1, cohort 2
+    value: 48
+    tolerance: 4.8
+    unit: percent
+  criterion: PCA of the 24 cohort 2 samples on the 200 most variable genes (legend of Fig. 4a).
+    Reproduced when a PC1 threshold separates all HAZ from all LAZ, PC1 explains 48% within
+    tolerance, and within each line the sexes are not separated by a PC1 or PC2 threshold, under
+    the vst or the rlog reading (header, item 4).
+- id: fig4bc-cohort2-female-degs
+  statement: In cohort 2, female HAZ have 549 protein-coding DEGs against female LAZ, 266
+    upregulated and 283 downregulated, and clustering on them separates HAZ from LAZ.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 5; Fig. 4b and 4c
+  quote: female mirror fighters (HAZf) of this cohort had 549 protein-coding DEGs (266 upregulated
+    and 283 downregulated) compared to the least aggressive female LAZ (LAZf) ... Hierarchical
+    clustering of samples revealed a clear separation between HAZ and LAZ
+  expected:
+  - quantity: protein-coding DEGs, cohort 2 HAZf against LAZf
+    value: 549
+    tolerance: 54.9
+  - quantity: up in HAZf
+    value: 266
+    tolerance: 26.6
+  - quantity: down in HAZf
+    value: 283
+    tolerance: 28.3
+  criterion: DESeq2, padj < 0.05 and |log2FC| > 2, protein-coding genes, 6 HAZf and 6 LAZf (legend
+    of Fig. 4b). Reproduced when, under one reading of design and LFC test (header, items 2 and
+    3), all three counts are within tolerance and the first split of the sample dendrogram on
+    these DEGs separates HAZf from LAZf (item 5); partially reproduced when only one of the two
+    parts holds.
+- id: fig4de-cohort2-male-degs
+  statement: In cohort 2, male HAZ have 494 protein-coding DEGs against male LAZ, 251 upregulated
+    and 243 downregulated, and clustering on them separates HAZ from LAZ.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 5; Fig. 4d and 4e
+  quote: male mirror fighters (HAZm) of this cohort had 494 protein-coding DEGs compared to LAZm
+    (251 upregulated and 243 downregulated; Fig. 4 d, e) and hierarchical clustering of samples
+    also revealed a clear separation between HAZ and LAZ (Fig. 4 d)
+  expected:
+  - quantity: protein-coding DEGs, cohort 2 HAZm against LAZm
+    value: 494
+    tolerance: 49.4
+  - quantity: up in HAZm
+    value: 251
+    tolerance: 25.1
+  - quantity: down in HAZm
+    value: 243
+    tolerance: 24.3
+  criterion: As fig4bc-cohort2-female-degs, on 6 HAZm and 6 LAZm.
+- id: figs6-s7-top-degs-as3mt
+  statement: The most significant DEG between HAZ and LAZ of cohort 2 is as3mt in both sexes; the
+    10 most significant DEGs are as3mt, slc4a1ap, arl4ab, ptgr1, sccpdha.1, wdr1, dgcr2, ublcp1,
+    st6galnac3 and aacs in females, and as3mt, ptgr1, arl4ab, sccpdha.1, slc4a1ap, ublcp1, dgcr2,
+    fbxo31, aacs and st6galnac3 in males.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 6; Additional file 1, Figs. S6 and S7
+  quote: Strikingly, the most significant DEGs between conditions in both males and females is
+    as3mt indicating an important role during mirror fights independent of sex
+  depends_on:
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  criterion: Ranking as in header item 6. The gene-level overlap of the reproduced DEG sets with
+    the paper's lists (Additional files 7 and 8, column B) is reported. Reproduced when as3mt ranks first in both sexes and at
+    least 8 of each sex's 10 named genes are in that sex's reproduced top 10; partially reproduced
+    when as3mt is first in one sex or within the top 3 in both, or when 6 or 7 of the named genes
+    are found per sex.
+- id: fig4f-cohort2-sex-overlap
+  statement: Most cohort 2 DEGs are shared between the sexes, 313 genes being DEGs in both HAZf
+    against LAZf and HAZm against LAZm; of the 25 and 100 most significant DEGs, 21 and 71 are
+    shared.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 6; Fig. 4f
+  quote: most DEGs between HAZf and LAZf (313 genes) of this cohort are also differentially
+    expressed between HAZm and LAZm and vice versa (Fig. 4 f). This overlap is also very high when
+    analysing, for example, the 25 most significant (21 differentially expressed in HAZf vs. LAZf
+    and HAZm vs. LAZm) or the 100 most significant DEGs in both comparisons (71 differentially
+    expressed
+  depends_on:
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  expected:
+  - quantity: DEGs shared by the female and male cohort 2 comparisons
+    value: 313
+    tolerance: 31.3
+  - quantity: shared among the 25 most significant
+    value: 21
+    tolerance: 2.1
+  - quantity: shared among the 100 most significant
+    value: 71
+    tolerance: 7.1
+  criterion: Intersection of the DEG sets of the two claims named in depends_on. The text leaves
+    open how the top 25 and 100 are compared; readings (a) genes in both top-N lists, (b) genes of
+    one sex's top N that are DEGs in the other sex (either sex). On the paper's own lists
+    (Additional files 7 and 8, column B, in their printed order) the overlap is 313, and the top
+    25 and 100 give 22 and 71 under (a), 23 and 80 or 84 under (b); the order of those lists
+    beyond the first ten is not stated to be by padj. Reproduced when the 313 overlap and, under
+    one reading, both top-N counts are within tolerance.
+- id: fig4ghi-cohort2-sex-degs
+  statement: Within cohort 2, female HAZ have 7 DEGs against male HAZ (5 up, 2 down) and female LAZ
+    5 against male LAZ (3 up, 2 down); three of them (f13a1a.1, iodothyronine deiodinase 2 and
+    phosphate cytidylyltransferase 1B, choline b) are shared by both comparisons.
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 6; Fig. 4g to 4i
+  quote: HAZf zebrafish had 7 DEGs (5 upregulated and 2 downregulated) compared to HAZm (Fig. 4 g)
+    and LAZf showed 5 DEGs (3 upregulated and 2 downregulated) compared to LAZm (Fig. 4 h). Three of
+    these DEGs
+  expected:
+  - quantity: DEGs, cohort 2 HAZf against HAZm
+    value: 7
+    tolerance: 0.7
+  - quantity: DEGs, cohort 2 LAZf against LAZm
+    value: 5
+    tolerance: 0.5
+  - quantity: DEGs shared by both sex comparisons
+    value: 3
+    tolerance: 0.3
+  criterion: DESeq2, padj < 0.05 and |log2FC| > 2, 6 per group (legends of Fig. 4g, 4h). Readings
+    protein-coding or all genes, crossed with design and LFC readings (header, items 2 and 3).
+    Reproduced when, under one reading, the three counts match and the three named genes are
+    the shared ones; partially reproduced when both counts are below 20 and f13a1a.1 is a DEG in
+    both comparisons.
+- id: fig5-stable-breeding-degs
+  statement: The DEGs between HAZ and LAZ without mirror exposure overlap by 32 to 42 genes with
+    each mirror-exposed comparison, with a core of 28 genes present in all comparisons; removing
+    ptgr1 and lonrf1, already DEGs in F0, leaves 26 genes changed by selective breeding (Table 1).
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 7; Fig. 5a to 5e; Additional file 3, Table 1
+  quote: These comparisons revealed an overlap of 32-42 DEGs (Fig. 5 a–d) with a core set of 28
+    genes present in all comparisons (Fig. 5 e). When subtracting genes that were already
+    differentially expressed in the F0 generation ( ptgr1 and lonrf1 ), 26 genes remained
+  depends_on:
+  - f0-few-degs
+  - fig3b-f4-baseline-degs
+  - fig3g-cohort1-female-degs
+  - fig3h-cohort1-male-degs
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  expected:
+  - quantity: overlap of baseline DEGs with each mirror-exposed comparison (range)
+    value: 37.5
+    tolerance: 8.7
+  - quantity: core DEGs in all comparisons
+    value: 28
+    tolerance: 2.8
+  - quantity: core DEGs after removing F0 DEGs
+    value: 26
+    tolerance: 2.6
+  criterion: Intersections of the baseline DEG set with each of the four cohort 1 and cohort 2 DEG
+    sets (Fig. 5 a to d; the range 32 to 42 widened by 10% of each bound gives 28.8 to 46.2, encoded
+    above as 37.5 plus or minus 8.7), and the core of Fig. 5e. The text calls the core "present in
+    all comparisons" and the legend of Fig. 5e names only the four mirror-exposed comparisons, so
+    the readings are (a) the intersection of all five sets, (b) that of the four mirror-exposed
+    sets only.
+    Additional file 3, Table 1 lists 28 gene IDs, among them ptgr1 and lonrf1 (both also in
+    Additional files 7 and 8), so it holds the core of Fig. 5e before the F0 genes are removed,
+    though the text cites it for the 26. Reproduced when each pairwise overlap is in range, the
+    core count is within tolerance and at least 24 of the 28 genes of Table 1 are in the
+    reproduced core.
+- id: mirror-induced-degs
+  statement: Removing the stable breeding DEGs and the cohort 1 against cohort 2 overlap from the
+    cohort 2 DEG lists leaves 395 DEGs in females and 372 in males, most likely induced by mirror
+    fighting (Tables 2 and 3).
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 7; Fig. 5f and 5g; Additional files 4 and 5
+  quote: This results in two lists of genes of 395 and 372 DEGs ... for females and males
+    respectively, which are most likely induced by mirror fighting
+  depends_on:
+  - fig5-stable-breeding-degs
+  expected:
+  - quantity: mirror-induced DEGs, females
+    value: 395
+    tolerance: 39.5
+  - quantity: mirror-induced DEGs, males
+    value: 372
+    tolerance: 37.2
+  criterion: Per sex, the cohort 2 DEGs minus the stable genes (the reproduced core of
+    fig5-stable-breeding-degs; Additional file 3, Table 1 lists 28 genes) and minus the DEGs shared
+    by cohort 1 and cohort 2 of that sex (Fig. 5f, 5g). The core genes are DEGs of cohort 1 and
+    cohort 2, so the second subtraction already removes them and 26 or 28 gives the same list.
+    Additional file 4 lists 394 gene IDs, one fewer than the 395 of the text; Additional file 5
+    lists 372. Reproduced when both counts are within tolerance and at least 80% of the genes in
+    Additional files 4 and 5 are in the reproduced lists.
+- id: figs8-qpcr-validation
+  statement: RNAseq and qPCR log2 fold changes of 6 DEGs between HAZm and LAZm correlate positively
+    (Pearson r = 0.869, p = 0.02).
+  source: Results, Selective breeding and mirror exposure strongly alter the brain transcriptome,
+    paragraph 8; Additional file 1, Fig. S8
+  quote: There was a significant positive correlation between the RNAseq and qPCR expression changes
+    (Pearson correlation coefficient of 0.869, p = 0.02)
+  data: with_inputs
+  depends_on:
+  - fig4de-cohort2-male-degs
+  statistics:
+  - test: Pearson correlation
+    statistic: r = 0.869
+    p: 0.02
+    n: 6 genes (as3mt, npy8br, cd164, ptgr1, fzd4, col12a1b)
+  expected:
+    quantity: Pearson r, RNAseq against qPCR log2 fold change
+    value: 0.869
+    tolerance: 0.087
+  criterion: The qPCR log2 fold changes (HAZm against LAZm, ddCq calibrated on the LAZm mean,
+    Methods, qPCR validation) come from Additional file 2 (publisher supplementary file
+    12915_2022_1298_MOESM2_ESM), measured on separate fish. The RNAseq log2 fold changes of the
+    6 genes come from the dataset, cohort 2 HAZm against LAZm (readings of header item 2).
+    Reproduced when r is within tolerance and p < 0.05.
+- id: fig6-david-female
+  statement: DAVID analysis of the cohort 2 HAZf against LAZf DEGs gives 8 enriched annotation
+    clusters (enrichment score at least 1.3); the top cluster (score 4.35) contains immune
+    response, with immunoglobulin (2.56) and chemokine (1.89) clusters also enriched.
+  source: Results, Pathway analysis reveals an enrichment of immune-related pathways, paragraph 1;
+    Fig. 6a
+  quote: 'revealing 8 significantly enriched annotation clusters (enrichment score ≥1.3) in HAZf
+    animals compared to LAZf from this cohort (Fig. 6 ). The most enriched annotation cluster for
+    the HAZf vs LAZf comparison (cluster 1, enrichment score: 4.35) contains the GO term “immune
+    response”'
+  depends_on:
+  - fig4bc-cohort2-female-degs
+  expected:
+  - quantity: enriched clusters, HAZf against LAZf
+    value: 8
+    tolerance: 0.8
+  - quantity: enrichment score of the immune response cluster
+    value: 4.35
+    tolerance: 0.435
+  - quantity: enrichment score of the immunoglobulin cluster
+    value: 2.56
+    tolerance: 0.256
+  - quantity: enrichment score of the chemokine cluster
+    value: 1.89
+    tolerance: 0.189
+  criterion: DAVID functional annotation clustering of the DEGs, cutoff enrichment score 1.3
+    (Methods, Bioinformatics); version and input readings as in header item 8, so the outcome
+    rests on the current DAVID release. Reproduced when the top cluster contains immune response
+    and, under one input reading, a cluster with immunoglobulin terms and one with chemokine terms
+    reach 1.3 or more; the counts and scores are reported against the expected values, which are
+    matched when within tolerance. Partially reproduced when an immune cluster is enriched but
+    not first.
+- id: fig7-david-male
+  statement: DAVID analysis of the cohort 2 HAZm against LAZm DEGs gives 5 enriched clusters,
+    including an immunoglobulin and immune response cluster (score 1.66) and a TNFR cytokine
+    cluster (score 1.48).
+  source: Results, Pathway analysis reveals an enrichment of immune-related pathways, paragraph 2;
+    Fig. 7a
+  quote: 'in male animals when comparing HAZm with LAZm (cluster 4, enrichment score: 1.66, Fig. 7
+    a). In addition, this comparison showed another enriched cluster (cluster 5, enrichment score:
+    1.48) related to cytokine action'
+  depends_on:
+  - fig4de-cohort2-male-degs
+  expected:
+  - quantity: enriched clusters, HAZm against LAZm
+    value: 5
+    tolerance: 0.5
+  - quantity: enrichment score of the immunoglobulin cluster
+    value: 1.66
+    tolerance: 0.166
+  - quantity: enrichment score of the TNFR cluster
+    value: 1.48
+    tolerance: 0.148
+  criterion: As fig6-david-female, on the male DEGs. Reproduced when, under one input reading, a
+    cluster with immunoglobulin or immune response terms and a cluster with TNFR terms reach 1.3
+    or more.
+- id: fig67-david-oxidoreductase-membrane
+  statement: Both cohort 2 comparisons have an enriched oxidoreductase cluster (scores 2.71 in
+    females, 2.57 in males) and an enriched membrane cluster (1.99 and 2.13).
+  source: Results, Pathway analysis reveals an enrichment of immune-related pathways, paragraphs 3
+    and 4; Figs. 6a and 7a
+  quote: 'both comparisons (HAZf vs LAZf and HAZm vs LAZm) revealed an enriched cluster (enrichment
+    score: 2.71 and 2.57, respectively) containing the GO terms “oxidoreductase activity” ...
+    (enrichment score: 1.99 and 2.13, respectively) in both HAZf vs LAZf and HAZm vs LAZm'
+  depends_on:
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  expected:
+  - quantity: oxidoreductase cluster score, females
+    value: 2.71
+    tolerance: 0.271
+  - quantity: oxidoreductase cluster score, males
+    value: 2.57
+    tolerance: 0.257
+  - quantity: membrane cluster score, females
+    value: 1.99
+    tolerance: 0.199
+  - quantity: membrane cluster score, males
+    value: 2.13
+    tolerance: 0.213
+  criterion: As fig6-david-female. Reproduced when, under one input reading, both comparisons have
+    an oxidoreductase cluster and a membrane cluster at 1.3 or more; scores are compared with the
+    expected values.
+- id: david-sex-none
+  statement: DAVID finds no enriched pathway for HAZf against HAZm or LAZf against LAZm.
+  source: Results, Pathway analysis reveals an enrichment of immune-related pathways, paragraph 5
+  quote: As expected, due to the low number of DEGs, pathway analysis did not show any enriched
+    pathways for HAZf vs HAZm and LAZf vs LAZm
+  depends_on:
+  - fig4ghi-cohort2-sex-degs
+  criterion: A claim of absence, judged on the paper's test, DAVID functional annotation
+    clustering with cutoff 1.3 (Methods, Bioinformatics). Reproduced when no cluster reaches 1.3
+    in either comparison; not reproduced when one does.
+- id: immune-genes-up-in-haz
+  statement: Three of the 4 differentially expressed chemokine receptors (xcr1a.1, xcr1b.1 and
+    ccr11.1) and both chemokine ligands (cxcl12b and ccl35.2) are more highly expressed in male and
+    female HAZ than in LAZ, while ptgr1 is downregulated.
+  source: Discussion, paragraph 5; Figs. 6b to 6g and 7b to 7g
+  quote: 3 out of 4 differentially expressed chemokine receptors ( xcr1a.1 , xcr1b.1 , ccr11.1 ) and
+    both chemokine receptor ligands ( cxcl12b , ccl35.2 ) show higher expression in male and female
+    HAZ samples compared to respective LAZ samples
+  depends_on:
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  criterion: Cohort 2 DESeq2 log2 fold changes, HAZ against LAZ, per sex. The text and Figs. 6
+    and 7 do not show every gene in both sexes (xcr1a.1 and cxcl12b in Fig. 6 only, ccl35.2 in
+    Fig. 7 only), so the sign is judged in both sexes and significance only where the figure
+    shows the gene. Reproduced when all five genes have positive log2FC in both sexes and ptgr1
+    negative in both, and each gene shown in a figure is a DEG there; partially reproduced when
+    four of the five do.
+- id: fig8a-wgcna-modules
+  statement: WGCNA on cohort 2 finds 18 co-expression modules of 41 to 5093 genes, of which 12 are
+    significantly associated with aggression duration or experimental group.
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraph 1; Fig. 8a
+  quote: were able to identify 18 co-expression gene modules containing between 41 and 5093 genes
+    (Fig. 8 a) ... yielding 12 gene co-expression modules that were significantly associated with
+    aggression duration and/or the experimental groups
+  data: with_inputs
+  expected:
+  - quantity: modules
+    value: 18
+    tolerance: 1.8
+  - quantity: smallest module
+    value: 41
+    tolerance: 4.1
+    unit: genes
+  - quantity: largest module
+    value: 5093
+    tolerance: 509.3
+    unit: genes
+  - quantity: modules associated with duration or a group
+    value: 12
+    tolerance: 1.2
+  criterion: WGCNA as in header item 7 (Methods, Bioinformatics; soft power 8; 50% most variable
+    normalized genes of the 24 cohort 2 samples). Whether the grey (unassigned) module is among
+    the 18 is open; readings with and without it. Association is the Pearson correlation of
+    module eigengenes with the four 0/1 group indicators and with aggression duration, p < 0.05
+    (corPvalueStudent, as in the tutorial). Aggression duration per fish (time interacting with
+    the mirror in the 1 h test) is in Additional file 2 (publisher supplementary file
+    12915_2022_1298_MOESM2_ESM) unless the dataset holds it. Reproduced when, under one reading,
+    the module count and the associated count are within tolerance; the size range is reported.
+- id: fig8b-magenta-module
+  statement: One module (magenta) is associated with aggression duration and all four groups,
+    correlating strongly with aggression duration (r = 0.93), positively with HAZm and HAZf (r =
+    0.57 each) and negatively with LAZm (r = -0.59) and LAZf (r = -0.56).
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraphs 1 and 2; Fig. 8a and 8b
+  quote: This is most obvious for module magenta that shows a very strong positive correlation with
+    aggression duration ( r p = 0.93), moderate positive correlations with HAZm ( r p = 0.57) and
+    HAZf ( r p = 0.57), but also moderate negative correlations with LAZm ( r p = − 0.59) and LAZf
+    ( r p = − 0.56)
+  data: with_inputs
+  depends_on:
+  - fig8a-wgcna-modules
+  expected:
+  - quantity: magenta eigengene against aggression duration, r
+    value: 0.93
+    tolerance: 0.093
+  - quantity: magenta against HAZm, r
+    value: 0.57
+    tolerance: 0.057
+  - quantity: magenta against HAZf, r
+    value: 0.57
+    tolerance: 0.057
+  - quantity: magenta against LAZm, r
+    value: -0.59
+    tolerance: 0.059
+  - quantity: magenta against LAZf, r
+    value: -0.56
+    tolerance: 0.056
+  criterion: The reproduced module matched to magenta is the one sharing the most genes with the
+    magenta gene lists of Additional files 7 and 8 (under paper/; 2788 genes, against which its
+    size and overlap are reported). Reproduced when, under one
+    reading of header item 7, its five correlations are significant (p < 0.05) with the signs
+    given and within tolerance; partially reproduced when all five are significant with the right
+    signs but some r fall outside tolerance.
+- id: magenta-deg-overlap
+  statement: 42.6% of the HAZf against LAZf DEGs (234 genes) and 49.8% of the HAZm against LAZm DEGs
+    (246 genes) are in module magenta, as are all 10 most significant DEGs and 90 and 85 of the 100
+    most significant DEGs of females and males.
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraph 2; Additional files 7 and 8
+  quote: 42.6% of the DEGs (234 genes) between HAZf and LAZf and 49.8% of the DEGs (246 genes)
+    between HAZm and LAZm are part of this module ... Strikingly, all of the 10 most significant
+    DEGs from DESeq2 differential expression analysis are part of module magenta. In addition, 85
+    of the 100 most significant DEGs between HAZm and LAZm and 90 of the 100 most significant DEGs
+    between HAZf and LAZf are part of module magenta as well
+  data: with_inputs
+  depends_on:
+  - fig8b-magenta-module
+  - fig4bc-cohort2-female-degs
+  - fig4de-cohort2-male-degs
+  - figs6-s7-top-degs-as3mt
+  expected:
+  - quantity: female DEGs in magenta
+    value: 234
+    tolerance: 23.4
+  - quantity: male DEGs in magenta
+    value: 246
+    tolerance: 24.6
+  - quantity: top 100 female DEGs in magenta
+    value: 90
+    tolerance: 9
+  - quantity: top 100 male DEGs in magenta
+    value: 85
+    tolerance: 8.5
+  criterion: Intersections of the reproduced DEG sets with the reproduced magenta module (the
+    percentages are 234 of 549 and 246 of 494 DEGs, so the counts are the expected values).
+    Additional files 7 and 8 give 234 and 246 and all ten first-listed DEGs of each sex in
+    magenta, but 85 female and 87 male of the first 100 listed, against 90 and 85 in the text;
+    the text's values stay expected, as the order of the lists beyond ten is not stated. Reproduced when all four counts are within tolerance and the
+    10 most significant DEGs of each sex are all in the module; partially reproduced when the
+    counts hold but up to two of the top 10 fall outside.
+- id: fig8cd-darkred-lightyellow
+  statement: Module dark red correlates negatively with aggression duration (r = -0.69) and HAZm
+    (r = -0.52) and positively with LAZf (r = 0.65); module light yellow correlates positively
+    with aggression duration (r = 0.57) and HAZf (r = 0.61) and negatively with LAZm (r = -0.45).
+    They overlap less with the DEGs (dark red 17 male and 28 female DEGs, light yellow 8 and 15).
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraphs 1 and 2; Fig. 8a, 8c and 8d
+  quote: Module dark red, which is negatively correlated with aggression duration ( r p = − 0.69)
+    and HAZm ( r p = − 0.52), but positively correlated with LAZf ( r p = 0.65) ... module light
+    yellow, which positively correlated with aggression duration ( r p = 0.57) and HAZf ( r p =
+    0.61), but negatively correlated with LAZm ( r p = − 0.45)
+  data: with_inputs
+  depends_on:
+  - fig8a-wgcna-modules
+  expected:
+  - quantity: dark red against aggression duration, r
+    value: -0.69
+    tolerance: 0.069
+  - quantity: dark red against HAZm, r
+    value: -0.52
+    tolerance: 0.052
+  - quantity: dark red against LAZf, r
+    value: 0.65
+    tolerance: 0.065
+  - quantity: light yellow against aggression duration, r
+    value: 0.57
+    tolerance: 0.057
+  - quantity: light yellow against HAZf, r
+    value: 0.61
+    tolerance: 0.061
+  - quantity: light yellow against LAZm, r
+    value: -0.45
+    tolerance: 0.045
+  - quantity: male DEGs in dark red
+    value: 17
+    tolerance: 1.7
+  - quantity: female DEGs in dark red
+    value: 28
+    tolerance: 2.8
+  - quantity: male DEGs in light yellow
+    value: 8
+    tolerance: 0.8
+  - quantity: female DEGs in light yellow
+    value: 15
+    tolerance: 1.5
+  criterion: No gene lists are published for these modules, so each is matched by its trait
+    pattern, the reproduced module other than magenta whose significant correlations have the
+    signs given (dark red, negative with duration and HAZm, positive with LAZf; light yellow,
+    positive with duration and HAZf, negative with LAZm). Reproduced when both patterns are found,
+    significant at p < 0.05, with r within tolerance; the DEG overlaps are reported against the
+    expected values. Partially reproduced when one pattern is found.
+- id: wgcna-duration-modules
+  statement: Seven modules are associated with aggression duration, ivory, magenta and light yellow
+    positively and dark slate blue, dark red, dark green and light cyan1 negatively.
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraph 2; Fig. 8a
+  quote: Aggression duration was significantly associated with seven gene modules. Gene modules
+    ivory ... magenta and light yellow were positively correlated with mirror interaction, whereas
+    gene modules dark slate blue, dark red, dark green and light cyan1 were negatively correlated
+    with this behaviour
+  data: with_inputs
+  depends_on:
+  - fig8a-wgcna-modules
+  expected:
+  - quantity: modules associated with aggression duration
+    value: 7
+    tolerance: 0.7
+  - quantity: positively associated
+    value: 3
+    tolerance: 0.3
+  - quantity: negatively associated
+    value: 4
+    tolerance: 0.4
+  criterion: Count of reproduced modules whose eigengene correlates with aggression duration at p
+    < 0.05, by sign. Reproduced when, under one reading of header item 7, the counts match;
+    partially reproduced when the total is 5 to 9 with both signs present.
+- id: fig8el-unique-modules
+  statement: Most experimental groups have modules associated with them alone. HAZf correlates
+    positively with violet and negatively with dark turquoise; LAZm correlates positively with
+    dark slate blue, dark green and light cyan1; LAZf correlates negatively with light green and
+    positively with dark orange2 and plum2.
+  source: Results, Weighted gene co-expression network analysis reveals unique gene modules
+    associated with high and low mirror aggression, paragraph 1; Fig. 8a and 8e to 8l
+  quote: Most experimental groups were also characterized by a significant association with at
+    least one unique gene module that was not associated with the other experimental groups ...
+    Moreover, LAZm and LAZf were characterized by a significant association with three unique gene
+    modules each
+  data: with_inputs
+  depends_on:
+  - fig8a-wgcna-modules
+  criterion: Module eigengene correlations with the four 0/1 group indicators at p < 0.05, as in
+    fig8a-wgcna-modules (header item 7). Module colours are arbitrary, so modules are matched by
+    pattern. A module is unique to a group when its only significant group correlation is with
+    that group (correlation with aggression duration is not counted, as dark slate blue, dark
+    green and light cyan1 also correlate with it). Reproduced when, under one reading, HAZf has
+    one positive and one negative unique module, LAZm three positive, and LAZf one negative and two
+    positive; partially reproduced when the pattern holds for two of the three groups. Modules
+    unique to HAZm, which the text does not name, are reported. The r and p values are printed
+    in Fig. 8a only and were not read.
+- id: fig1b-f0-variation
+  statement: F0 fish vary widely in mirror aggression, from 0 to 178.06 s in the 5 min test, with
+    no difference between males and females.
+  source: Results, High mirror-induced aggression phenotype is heritable over generations,
+    paragraph 1; Fig. 1b
+  quote: These zebrafish exhibited a large variation in aggression ranging from 0 to 178.06 s during
+    a standard 5 min observation period with no differences between males and females
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  expected:
+  - quantity: maximum F0 aggression time
+    value: 178.06
+    tolerance: 17.8
+    unit: s
+  - quantity: minimum F0 aggression time
+    value: 0
+    tolerance: 0
+    unit: s
+  criterion: The sex comparison is a claim of absence; its test is not named in the text, and the
+    Methods give the Mann-Whitney U test for two-group differences at P < 0.05 (Statistics).
+    Reproduced when the range matches and that test finds no sex difference among the 40 F0 fish.
+- id: fig1c-f0-extremes
+  statement: The 10 most aggressive F0 fish spend significantly more time in aggressive display than
+    the 10 least aggressive.
+  source: Fig. 1c
+  quote: The 10 most aggressive F0 zebrafish spent significantly more time in aggressive display
+    than the 10 least aggressive F0 zebrafish
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 10 fish per group
+  criterion: Mann-Whitney U test (legend of Fig. 1), top 10 against bottom 10 F0 fish by aggression
+    time. Reproduced when P < 0.05 with the top 10 higher.
+- id: fig1dg-juvenile-heritability
+  statement: Juvenile HAZ are more aggressive than LAZ in the F1, F3 and F4 generations, but not in
+    F2.
+  source: Results, High mirror-induced aggression phenotype is heritable over generations,
+    paragraph 1; Fig. 1d to 1g
+  quote: F1 HAZ are on average more aggressive towards their mirror image than F1 LAZ at 1 month of
+    age (i.e. juvenile zebrafish, Fig. 1 d). Although F2 juvenile HAZ and LAZ did not show
+    differences in mirror aggression (Fig. 1 e), F3 and F4 juvenile fish did, again with HAZ being
+    on average more aggressive than LAZ (Fig. 1 f, g)
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: F1, F3 and F4 juveniles, HAZ against LAZ
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 85 to 96 (F1), 38 to 98 (F3), 34 to 90 (F4) fish per group
+  criterion: Mann-Whitney U test per generation at P < 0.05 (legend of Fig. 1). F2 is a claim of
+    absence on the same test (n = 100 per group). Reproduced when F1, F3 and F4 are significant
+    with HAZ higher and F2 is not significant; partially reproduced when three of the four
+    generations agree.
+- id: fig1hk-adult-heritability
+  statement: Preselected adult HAZ are more aggressive than preselected adult LAZ in every
+    generation from F1 to F4.
+  source: Results, High mirror-induced aggression phenotype is heritable over generations,
+    paragraph 1; Fig. 1h to 1k
+  quote: these preselected adult HAZ were more aggressive than the preselected LAZ in all
+    generations investigated
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 19 to 20 (F1), 14 to 20 (F2), 17 to 19 (F3), 15 to 19 (F4) fish per group
+  criterion: Mann-Whitney U test per generation at P < 0.05 (legend of Fig. 1). Reproduced when all
+    four are significant with HAZ higher; partially reproduced for three.
+- id: fig1-haz-increase-over-generations
+  statement: Mean aggression of HAZ, especially preselected adults, appears to increase over
+    generations, while juvenile LAZ stay stable and adult LAZ tend to increase.
+  source: Results, High mirror-induced aggression phenotype is heritable over generations,
+    paragraph 1; Fig. 1d to 1k
+  quote: it appears that HAZ (especially preselected adult fish) became more aggressive over
+    generations as suggested by increasing average times spent in an aggressive display. In
+    contrast, LAZ remained stable (juvenile fish) or tended to increase in average aggression
+    levels (adult fish)
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  criterion: The paper reports no test; it reads group means. Readings of "increasing" (a) the
+    means rise from each generation to the next, (b) the F4 mean exceeds the F1 mean. Reproduced
+    when, under one reading, the adult HAZ means increase and the juvenile HAZ means increase, and
+    the juvenile LAZ F4 mean is within 25% of the F1 mean (a standard choice for "stable", which
+    the paper does not define; the outcome rests on it), and the adult LAZ F4 mean exceeds the F1
+    mean ("tended to increase"). Means per group and generation are reported.
+- id: fig1ln-prolonged-mirror
+  statement: In the 1 h mirror test, adult F4 HAZ are more aggressive than LAZ, with no difference
+    in distance travelled or time immobile.
+  source: Results, High mirror-induced aggression phenotype is heritable over generations,
+    paragraph 1; Fig. 1l to 1n
+  quote: HAZ were significantly more aggressive than LAZ without changes to locomotor activity (Fig.
+    1 l–n)
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: time interacting with the mirror, HAZ against LAZ
+    test: Mann-Whitney U test
+    p: 0.05
+    p_relation: "<"
+    n: 30 fish per group
+  criterion: Mann-Whitney U test at P < 0.05 (legend of Fig. 1). Reproduced when mirror time
+    differs with HAZ higher and distance travelled and time immobile do not differ (absence judged
+    on the same test).
+- id: fig2ad-anxiety
+  statement: Preselected adult HAZ and LAZ do not differ in time in the top zone of the novel tank
+    in F1 and F2, but in F3 and F4 HAZ spend more time in the top zone, indicating lower anxiety.
+  source: Results, Selective breeding for mirror aggression co-selects for anxiety, paragraph 1;
+    Fig. 2a to 2d
+  quote: Although these fish did not show differences in anxiety-like behaviour in the F1 and F2
+    generations (Fig. 2 a, b), further selective breeding led to changes in anxiety-like behaviour
+    between the groups. Specifically, in the F3 and F4 generations HAZ spent on average more time in
+    the top compartment of the NTD than LAZ
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: F3 and F4, HAZ against LAZ
+    test: Mann-Whitney U test
+    p: 0.01
+    p_relation: "<"
+    n: 13 to 21 fish per group
+  criterion: Mann-Whitney U test per generation (legend of Fig. 2; stars *** and ** are given for
+    F3 and F4, which panel has which is in the figure only, so P < 0.01 is the bound for both). F1
+    and F2 are claims of absence on the same test at P < 0.05. Reproduced when F3 and F4 have P <
+    0.01 with HAZ higher and F1 and F2 are not significant; partially reproduced when three of the
+    four agree.
+- id: fig2el-aggression-anxiety-correlation
+  statement: Aggression duration and time in the top zone correlate negatively in HAZ in F3 and F4,
+    with no correlation in F1 and F2.
+  source: Results, Selective breeding for mirror aggression co-selects for anxiety, paragraph 1;
+    Fig. 2e to 2l
+  quote: there was no correlation between aggression and anxiety in the F1 and F2 generations ...
+    However, analysis of the F3 and F4 generation revealed a significant negative correlation
+    between aggression duration and time in the top zone for HAZ (Fig. 2 k, l)
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: HAZ, F3 and F4
+    test: Pearson correlation
+    p: 0.05
+    p_relation: "<"
+    n: 18 to 20 HAZ per generation
+  criterion: Pearson correlation per line and generation at P < 0.05 (legend of Fig. 2; Methods,
+    Statistics). The r and p of Fig. 2k and 2l are printed in the panels only, which were not
+    available. Reproduced when the HAZ correlation is negative and significant in F3 and F4 and
+    no correlation is significant in F1 or F2 for either line (absence on the same test); LAZ in
+    F3 and F4 are reported (the legend says significant correlations are shown in the panels, so
+    any LAZ result is shown in Fig. 2g, 2h).
+- id: figs1-other-behaviour-similar
+  statement: F4 HAZ and LAZ do not differ in open field locomotion (distance, velocity, time
+    immobile, angular velocity), shoaling, social interaction or novel object boldness.
+  source: Results, Selective breeding for mirror aggression co-selects for anxiety, paragraph 2;
+    Additional file 1, Fig. S1
+  quote: We did not observe any other differences in behaviour including locomotor activity in the
+    open field test (distance moved, velocity, time spent immobile, and angular velocity), social
+    behaviour (shoaling and social interaction) and novel object boldness
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  criterion: A claim of absence. The legend of Fig. S1 names no test; the Methods (Statistics)
+    give the Mann-Whitney U test at P < 0.05 for two groups. Reproduced when none of the eight
+    measures (n = 12, 9 shoals, 12, 11 to 12 per group) differs on that test; not reproduced when
+    any does; effect sizes reported.
+- id: fig9ab-body-size
+  statement: HAZ used for RNAseq (cohort 2) are slightly bigger than LAZ independent of sex, in
+    standard length (F(1,20) = 9.269, p = 0.006) and height at nape (F(1,20) = 8.371, p = 0.009).
+  source: Results, HAZ and LAZ display morphometric differences, paragraph 1; Fig. 9a and 9b
+  quote: aggressive HAZ are slightly bigger than non-aggressive LAZ independent of sex as assessed by
+    standard length
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: standard length, phenotype main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 9.269
+    p: 0.006
+    n: 6 fish per group (HAZf, HAZm, LAZf, LAZm)
+  - about: height at nape, phenotype main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 8.371
+    p: 0.009
+    n: 6 fish per group
+  criterion: Two-way ANOVA (phenotype by sex) per measure (legend of Fig. 9; Methods, Statistics).
+    Reproduced when both phenotype main effects have p < 0.05 with HAZ larger and F within 10% of
+    the reported values; partially reproduced for one measure.
+- id: fig9df-stripes
+  statement: HAZ have darker 2D stripes (F(1,20) = 20.508, p < 0.001) and wider X1V interstripes
+    (F(1,20) = 10.195, p = 0.005), and female HAZ have narrower X1D interstripes than male HAZ and
+    female LAZ (sex by phenotype interaction F(1,20) = 10.674, p = 0.004); other coloration and
+    stripe widths are similar between lines.
+  source: Results, HAZ and LAZ display morphometric differences, paragraph 1; Fig. 9c to 9f;
+    Additional file 1, Fig. S9
+  quote: Body coloration as well as stripe and interstripe width was largely similar for HAZ and LAZ
+    ... but HAZ had darker 2D stripes
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: 2D stripe grayscale, phenotype main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 20.508
+    p: 0.001
+    p_relation: "<"
+  - about: X1V interstripe width, phenotype main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 10.195
+    p: 0.005
+  - about: X1D interstripe width, sex by phenotype interaction
+    test: two-way ANOVA followed by Tukey post hoc test
+    statistic: F(1,20) = 10.674
+    p: 0.004
+  criterion: Two-way ANOVA (phenotype by sex), Tukey post hoc test when the interaction is
+    significant (legend of Fig. 9). For X1D the text names female HAZ against male HAZ and female
+    LAZ, while the legend of Fig. 9 marks "bb, P <0.01 vs. LAZ male; ccc, P <0.001 vs. HAZ male";
+    readings for the second contrast, (a) female LAZ (text), (b) male LAZ (legend). Reproduced
+    when the three effects have p < 0.05 with the stated directions (Tukey female HAZ below male
+    HAZ, and below female LAZ or male LAZ, for X1D) and no other stripe,
+    interstripe, fin or grayscale measure has a significant phenotype main effect.
+- id: figs9-sex-morphology
+  statement: Females have wider 1V and 2V stripes, narrower X0 and X1V interstripes and smaller anal
+    fins than males, and differ in 1V and 2V stripe colour, independent of mirror aggression
+    phenotype.
+  source: Results, HAZ and LAZ display morphometric differences, paragraph 1; Additional file 1,
+    Fig. S9; Fig. 9e
+  quote: females displaying larger 1V ... and 2V ... stripes than males independently of mirror
+    aggression phenotype, but smaller X0 ... and X1V ... interstripes
+  data: elsewhere
+  where: Additional file 2 of the paper (publisher supplementary file 12915_2022_1298_MOESM2_ESM,
+    doi:10.1186/s12915-022-01298-z), not supplied under paper/
+  statistics:
+  - about: 1V stripe width, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 4.956
+    p: 0.038
+  - about: 2V stripe width, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 28.687
+    p: 0.001
+    p_relation: "<"
+  - about: X0 interstripe width, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 43.685
+    p: 0.001
+    p_relation: "<"
+  - about: X1V interstripe width, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 10.827
+    p: 0.004
+  - about: anal fin area, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 15.313
+    p: 0.001
+    p_relation: "<"
+  - about: 1V stripe grayscale, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 5.002
+    p: 0.037
+  - about: 2V stripe grayscale, sex main effect
+    test: two-way ANOVA
+    statistic: F(1,20) = 6.806
+    p: 0.017
+  criterion: Two-way ANOVA (phenotype by sex) per measure, n = 6 per group (legend of Fig. S9).
+    Reproduced when all seven sex main effects have p < 0.05 with the stated directions (the
+    direction of the grayscale effects is not stated and is reported); partially reproduced for
+    five or six.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - Sources of the claims in Results, Selective breeding and mirror exposure, renumbered from
+    paragraph 3 on (fig3d, fig3g, fig3h, fig3ef, figs4 to 4; figs5, fig4a, fig4bc, fig4de to 5;
+    figs6-s7, fig4f, fig4ghi to 6; fig5, mirror-induced to 7; figs8 to 8). The old numbers were off
+    by one and gave the same paragraph two numbers (figs3 called it 4, fig3d called it 5).
+  - figs3-cohort1-similar-aggression source now names paragraph 7, where the cohort 1 means of the
+    statement are printed.
+  - fig5-stable-breeding-degs criterion said Additional file 3, Table 1 holds 26 genes; it lists 28
+    IDs, ptgr1 and lonrf1 among them, so the gene check is now at least 24 of those 28. The old
+    readings (a) and (b) of the Fig. 5e core were the same set; reading (b) is now the four
+    mirror-exposed sets only, as the legend of Fig. 5e names them.
+  - mirror-induced-degs criterion subtracted "the 26 stable genes of Table 1"; now the reproduced
+    core (Table 1 lists 28), noting that the cohort 1 and cohort 2 overlap already removes them,
+    and that Additional file 4 lists 394 IDs against 395 in the text.
+  - Header notes that Additional files 7 and 8 also hold the paper's full cohort 2 DEG lists (549
+    and 494, first ten as in Figs. S6 and S7) and the 2788 magenta genes; figs6-s7, fig4f,
+    magenta-deg-overlap and fig8b-magenta-module now report against them. No outcome rule changed
+    by this beyond reporting.
+  - magenta-deg-overlap criterion records that the printed order of Additional files 7 and 8 puts
+    85 female and 87 male of the first 100 DEGs in magenta, against 90 and 85 in the text; the
+    text's values stay expected (both lie within tolerance).
+  - fig4f-cohort2-sex-overlap criterion records the counts the paper's own lists give (313; top 25
+    and 100, 22 and 71 under reading (a), 23 and 80 or 84 under (b)).
+  - fig9df-stripes criterion added the reading the legend of Fig. 9 gives for the X1D post hoc
+    contrast (vs. LAZ male) beside the text's female LAZ.
+  - fig1-haz-increase-over-generations criterion now tests the adult LAZ trend the statement
+    contains.
+  - immune-genes-up-in-haz statement reworded so that ccr11.1 and the others read as three of the
+    four receptors, as in the Discussion.
+  - Added claim fig8el-unique-modules (Fig. 8e to 8l), the group-specific WGCNA modules, a finding
+    of the WGCNA paragraph that had no claim.
+  - Open, not settled. The WGCNA input (the Results say the cohort 2 DEGs, the Methods the 50%
+    most variable genes; a 2788 gene magenta module confirms the latter), its normalization and
+    the DESeq2 design remain readings in the header.
+  - Open, not settled. The tolerance of 25% for "stable" juvenile LAZ in
+    fig1-haz-increase-over-generations is a choice the paper does not make; the outcome rests on it.
+  - Open, not settled. Module GO and KEGG enrichments (Additional file 6, Table 8) have no claim; the
+    Methods do not say how they were computed.
+  - Open, not settled. Values printed only in figure panels (Fig. 2k, 2l r and p; Fig. 8a r and p;
+    Fig. 5 Venn counts) could not be read without the PDF.

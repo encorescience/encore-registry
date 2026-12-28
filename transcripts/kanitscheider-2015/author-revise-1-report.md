@@ -1,0 +1,22 @@
+No outcome changed. The verifier agreed with all 27 outcomes, and after the changes below every one is the same: 15 reproduced, 2 partially reproduced, 1 not reproduced and 9 blocked. I re-ran the entry with `python tools/entry.py all entries/kanitscheider-2015`; all three notebooks pass and the checks give 0 errors. The record's numbers come from that run.
+
+**What I fixed:**
+- **Decoder start (problem 1):** the main runs now start from small random weights, as the Methods say, where the deposited code starts from zero. The scale isn't given anywhere, so it's stated as an assumption. The code's zero start and a large random start also run, under the main seed, for every claim that uses the decoder. The old variant gave a validation value of 7.6 at T = 50 because its scale was undefined when there are fewer training trials than units; the new scale doesn't have that problem.
+  - **fig6-decoder-gap-7deg:** 18.01% (17.90% from zero). A large start gives 24.57%, which would be partially reproduced, so this outcome is now marked as resting on the assumption.
+  - **fig1b-decoder-underestimates:** the crossing is T/N = 21.26 from the small start, 20.55 from zero and 30.61 from the large start. None falls in 22.5 to 27.5, so it stays partially reproduced under every start.
+  - **The other decoder claims:** they give the same outcome under all three starts. The measured values in the record are updated (fig2a now 12.14%, 25.67%, T = 955; the gap across all conditions 9.47% to 81.97%; S7 timings 1.22 to 1.97).
+- **s5-shuffle-diag-cortical (problem 2):** the I_diag decoder's training value is now its weights applied to the original (unshuffled) training trials. The I_diag ground truth is the mean of its two values at T = 900, with the other readings shown. Test (ii) still holds in the 7 deg no-noise condition (96.61 against 62.73 at T = 150), under all seeds and starts, and test (i) still fails.
+- **fig7c-50ms-low-counts (problem 3):** the notebook, summary and notes now say that its one testable part, the share of silent trials at 250 ms, does not match. They give the three shares, note that 2/2700 = 0.074% would have matched, and note that the missing 52nd unit may explain part of the gap.
+- **Seed sensitivity (problem 4):** fig6-bc-100-trials-7deg now prints the spread and standard error of the BC estimate at T = 75 and 100. Whether the first T is 75 or 100 is decided within about two standard errors. The fig5 conclusion now names the value that fails under seed +1000.
+- **fig2a-relative-error-250 (problem 5):** the notebook shows the all-trials truth as a variant. It gives 12.08%, which would pass, but the outcome stays not reproduced because the claims file fixes the deposited truth.
+- **Gap range (problem 6):** the notebook now prints the mean-of-100-runs range (8.53% to 93.14%), the one comparable with the paper. The record's measured value stays the first reading the criterion lists, as the protocol asks.
+- **S7 timing (problem 7):** added a check that times the four methods in one process alone. Its ratios are close to the shared run's, and the conclusion says the pass is a range check on Python ports.
+- **Could-not-check items:** the V1 notebook now prints the relevant lines of the deposited MATLAB code, including `EarlyStopping.m`, `FI2Pcorrect.m` and both main scripts.
+
+**Record:** I recorded round 1 under `verifications` for all 27 claims (all agreed), with the verifier's reasons and my responses. I updated findings 6 (the zero start) and 9 (the question to the authors), keeping their order. No finding is rated critical, and I added no reader questions because the verifier reported no misreading of the claims file.
+
+**Not done:**
+- **Problem 8, simulating the model:** I did not regenerate the model's responses to test fig2bcd, s2 and the g = 1 case of fig7ab. A regenerated population has its own random amplitudes, and the paper's "LogNormal(0.25)" doesn't say which parameter 0.25 is, so it would test a re-implementation of the model, not the data set. The runs also didn't fit this revision's time, which went into re-running every decoder claim. Those claims stay blocked (`data_missing`), and their notes say why.
+- **Files I left alone:**
+  - `tools/build_site.py` and `tools/site_assets/app.css` were already modified when the run started.
+  - Untracked dotfiles and folders (`.bashrc`, `.vscode`, `scripts` and others) appeared in the repository root. They're not from this work.

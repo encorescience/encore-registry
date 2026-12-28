@@ -1,34 +1,23 @@
-I've worked through all eleven points in the verifier's round-1 report, re-run the entry (it passes check and runs clean in 173 s), and recorded the round under `verifications`. Every conclusion matches the final run's numbers. Nothing is committed.
+The round-1 revision of `mantas-2024-02` is done: one outcome changed, and every point in the verifier's report is fixed or answered. The entry ran from a clean environment in 172 s, its check gives 0 errors, and the conclusions match the new numbers. Nothing was committed or pushed.
 
-**Outcome changes**
-- **fig3e** goes from partially reproduced to not reproduced, as the verifier said. The dCP part is the point of the claim and fails in every reading (ANOVA p = 0.21 to 0.76).
-- **fig3fg** goes from blocked (`methods_underspecified`) to partially reproduced, as the verifier said. It holds with the baseline z-score and fails with the session z-score. The notebook no longer picks the session z-score as the main reading. The text now says the third window is stronger than the second, which is the reverse of the paper's legend.
-- **fig4c, fig4e, fig4f, fig4h, fig5g, fig5i** become blocked (`data_missing`). The dandiset's 42-label VAME set is not the paper's 37 motifs, and the claims file says only the paper's labels can decide these claims. The analyses stay in the notebook, marked as not deciding.
-- **fig5h, both fig5j claims and fig5m** stay blocked, now as `data_missing` to match fig4c, which they depend on.
-- **Kept, with the disagreement recorded:**
-  - **fig4b-dcp** stays partially reproduced. Anxa1 has the claimed sign in 9 of 10 recordings but p = 0.07 to 0.08.
-  - **fig6j** stays partially reproduced. Arch accuracy on day 4 is below the controls' in all eight main readings, but never significantly.
-  - **fig1b** stays blocked as `other`, not the verifier's `data_missing`, because the checker does not allow `data_missing` on a claim whose data are in another archive.
+## Outcomes
+The record now has 5 reproduced, 6 partially reproduced, 1 not reproduced and 26 blocked.
 
-The totals are now 4 reproduced, 3 partially reproduced, 3 not reproduced and 28 blocked.
+- **`fig3d-anxa1-ramp-to-touch`** changes from partially to not reproduced, as the verifier said. Neither half of the criterion is met in any of the 8 readings.
+- **`fig1b-anxa1-downregulated-rnaseq`** stays blocked as `other`, although the verifier asked for `data_missing`. The protocol and the entry's check don't allow `data_missing` for a claim whose data are in another archive. The notes explain this.
 
-**Added or corrected**
-- **Motif label timing (the verifier's problem 2):** this check turned up something real. Kinematics and labels both start at t = 0, and the kinematics line up with the pose. But the labels explain speed best when moved 15 to 21 frames later (median 18, about 0.6 s), so stored motif onsets come early. I recorded this as a new finding. The motif-onset numbers change a lot with the shift, which supports blocking those claims.
-- **Start times:** a table per file of where kinematics, labels and photometry start.
-- **What each file kind holds:** no nosepoke, reward, end-zone or trial objects anywhere.
-- **GEO:** its supplementary files are only the MitoPark counts and RPKM tables, so there are no cMfn2KO counts.
-- **Maze pixel scale:** the arena covers the same pixel range every day, so the scale is stable.
-- **figs2 baseline:** the trace is flat before each train, so the previous train does not raise the 2 s baseline.
-- **Mouse 687662 (conflicting genotype):** fig3d still fails without it; fig4b's Anxa1 result weakens to p = 0.21.
-- **fig6j:** the Arch day-1 laser label is now stated as a departure from the paper's protocol.
-- **Text fixes:**
-  - The edgeR docstring now says it is not edgeR's default route.
-  - The fig3d notes wrongly said neither part ever held.
-  - The README's blocked count was 16 where it should be 15.
-  - The README and `entry.yaml` now match the new outcomes.
+## Added or corrected
+- **Maze counts:** the low counts come from the claims file's definition of a transition.
+  - Counting every move between end zones, as rewarded when it ends at a drop, comes close to Figure S6 (group F 17.06 against 17).
+  - With that definition, every part of `fig6d-maze-preference-learning` holds. I found it by comparing definitions with the figure, so the outcome stays partial and a reader is asked.
+- **Maze efficiency:** distance now uses the tail base and 60 px zones, and the claim stays reproduced. It is fragile: it fails with the six-point distance, and without smoothing.
+- **Clock drift:** the dLight-cCP response peaks at about 0.2 s in both halves of the sessions, so there is no sign of drift in that group.
+- **Sensitivity checks:** I added other z-score baselines, random recording subsets, varied pose settings, single-mouse exclusions for all 8 reaching readings, and the RNA-seq library variant.
+- **Reaching mice:** the left-paw fractions agree with Figure S6C, and one Arch mouse in the figure has no files.
+- **My errors:** the module docstring wrongly said the pose settings change no result. A note that one open field session lasts 150 s was also wrong.
+- **New finding (major):** in eight sessions the pose has twice as many frames as its linked video.
+- **Reader questions:** `questions/mantas-2024.yaml` asks four, on the transition definition and on Figures S1I, S2 and S5H.
 
-**Not done**
-- I did not check event times against the reaching videos. They are external mp4 files, the environment has no video decoder, and judging a touch means looking at the frames.
-- I did not add smoothing to the maze speeds. The claims file leaves smoothing open and gives no reading, so the notes say the not-reproduced outcome rests on noisy, unsmoothed speeds.
-- The post hoc tests still use separate t-tests instead of Prism's pooled error term; this stays stated as a deviation.
-- The preferred limb is still taken over all of a mouse's sessions. That is the claims file's reading (i) as written, and the per-session reading is also run.
+## Not done
+- **Drift in the other photometry groups:** it can't be ruled out for single recordings, because their touch responses are too weak to test.
+- **Unseen or unavailable material:** the Figure 3D window edges and main-figure panels were not supplied, and I did not check the Zenodo code record again.

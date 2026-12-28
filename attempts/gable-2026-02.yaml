@@ -1,0 +1,1139 @@
+schema_version: 3
+id: gable-2026-02
+datasets:
+- archive: dandi
+  id: "000010"
+  version: 0.220126.1905
+  doi: 10.48324/dandi.000010/0.220126.1905
+  relation: reuses
+paper: doi:10.1523/jneurosci.0974-26.2026
+date: 2026-12-13
+entry: gable-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/49062249827
+inputs:
+- what: The printed output of the paper's FigureS4.ipynb as the claims file's opening comment
+    describes it (20 sessions of 18 to 25 neurons each, 771 same-range pairs). It was used only to
+    choose among the readings of which units enter a selected session (O1), never to set a value.
+  source: https://github.com/kerlin-lab/Gable_2026 at commit 688e662767ed32b6ea60a2827c3483408edf6deb
+outcomes:
+- claim: figs4-session-selection
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-session-selection
+  measured: [8, 14, 417, 4414]
+  assumed: true
+  notes: No reading of the 64 run gives the paper's 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice, and none
+    puts all four values, or the mice and the sessions together, within tolerance. Counting each
+    unit once, the most is 6 Sim1 and 2 Tlx mice in 14 or 15 sessions; with the duplicate units
+    kept, 7 and 3 mice in 17 or 18 sessions, which needs the Ai32 crosses and the sessions without a
+    photostimulation record (without the crosses at most 1 Tlx mouse; without those sessions at most
+    4 + 1 mice). Measured values are those of the adopted reading (Da O1b O2b O3a Ga Pa), 6 + 2
+    mice, 14 sessions, 417 same-range and 4,414 different-range pairs, against 753 and 6,586 (771
+    same-range in the code's output). Single counts fall within tolerance only in some readings, the
+    same-range count in five readings with all units (O1 a, 684 to 803), the different-range count in
+    some O1 a readings, and 18 sessions in two readings with duplicates kept. The candidate pool is
+    32 sessions of 13 mice (Sim1 or Tlx line, at least 18 units in the file); under the adopted
+    reading the Sim1 mice never selected are 210861 (12 units above 0.5 Hz), 219030 (its one
+    candidate session falls below 18 units once its duplicate and near-duplicate units are counted
+    once), 219033 (no session of 18 units) and 219037 (at most 16 units above 0.5 Hz). Of the 9
+    Sim1_KJ18-Cre mice in the pool only 5 have a photostimulation record, so at least 3 of the
+    paper's 8 are mice without one. Every reading with the units above 0.5 Hz (O1 b) gives 18 to 25
+    units per session, as the code prints; with all units (O1 a) up to 34. The shared clock of spikes
+    and trial events was shown by decoding the instructed direction (median balanced accuracy 0.501
+    before sample onset, 0.774 at 3.0 to 3.5 s, labels moved one trial 0.51 to 0.55); in session
+    210862_20130626 the accuracy stayed below 0.6, so the clock is not established there. That
+    session is one of the adopted reading's 14; without it (13 sessions, 5 + 2 mice) each pair claim
+    keeps its outcome (bin 1 0.0577; bins 57.14 to 100% 0.0019, 0.0239 and 0.0499; middle bins Holm
+    p 0.36 or more). Session 218453_20131014 has 18 units above 0.5 Hz as deposited and 16 with each
+    unit once.
+  deviations:
+  - The paper does not fix which units enter a selected session (O1), how the session-wide rate is
+    measured (O2), or which trials are kept (O3); every reading the claims file names was run.
+  - Whether the Ai32 crosses (chr2-eyfp x sim1-cre, chr2-eyfp x tlx-cre) count as Sim1_KJ18-Cre and
+    Tlx_PL56-Cre mice is not said (Methods, Secondary analysis of electrophysiology dataset, "eight
+    Sim1_KJ18-Cre mice and three Tlx_PL56-Cre mice"); both readings were run (G).
+  - The paper excludes photostimulation trials (same paragraph, "Trials with photostimulation were
+    excluded"), but 13 candidate files hold no photostimulation record (6 of mice 210861 to 210863,
+    which declare stimulation sites, and 7 of the Ai32 crosses, which declare none) and the trials
+    tables have no photostimulation column. Using them as having no such trials, and leaving them
+    out, were both run (P).
+  - The dataset holds every phototagged unit twice, and session 219030_20130829 holds two more
+    pairs of units that share about 98% of their spikes within 0.5 ms. Each unit counted once
+    (protocol, author step 1.2; of a near pair the copy with fewer spikes left out) and the units as
+    deposited were both run (D); the adopted reading counts each once.
+  - Trials whose window from sample onset to GO + 2 s runs past the units' observation interval are
+    dropped, as the code drops trials holding a NaN (claims file E3), and kept trials share the
+    shortest window from sample onset, 4.6 s (O5). Smoothing is within each trial (O4).
+  - The adopted reading rests on these assumptions. O1 b, as the code prints 18 to 25 neurons per
+    session, which every O1 b reading gives, while all units give up to 34. O2 b, as the paper uses
+    "session-wide" for measures over all trials of a session within the analysed window, for the
+    neurons (SA, "estimated session-wide from activity recorded between the tactile stimulus onset
+    and 2 s after the GO signal") and for the synapses, imaged only in a 2.5 s window per trial
+    (Methods, Pairwise correlation, "session-wide Θ(dF/dt) TSA timecourses"); O2 a is also
+    plausible and the unit counts do not separate them. O3 a, as TSA is defined for CL, CR, IL and
+    IR (Methods, Activity extraction) and the claims file's O3 names early-lick and no-response
+    trials as outside them. G a, as the pool holds only two Cre-only Tlx_PL56-Cre mice. P a, as at
+    least 3 of the paper's 8 Sim1_KJ18-Cre mice must be mice without a photostimulation record. D a,
+    by the protocol's rule, although D b comes closer to the paper's mice (7 + 3 against 6 + 2), so
+    the paper may have kept the duplicates.
+- claim: figs4-lowest-couplers-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-lowest-couplers-correlated
+  measured: 0.0566
+  assumed: true
+  notes: Under the adopted reading (Da O1b O2b O3a Ga Pa; 14 sessions, 277 units) the lowest-bin
+    pairs correlate at 0.0346 within the bin and -0.0186 with other bins, mean difference 0.0566
+    (tolerance 0.054 to 0.066), Holm-corrected one-tailed p 0.0007 (raw 0.0001), 55 same-range and
+    661 different-range pairs. Over the five seeds the difference is 0.0565 to 0.0566 and p 0.0007
+    each time. The size depends on the reading. Two other defensible choices put it below tolerance
+    (partially reproduced), the duplicates kept (0.0507) and the whole-recording rate (O2 a, 0.0496);
+    keeping the photostimulation trials of the recorded sessions gives 0.0549, and the round 1
+    version of the adopted reading, which kept the near-duplicate units, 0.0547. Over the 64 readings
+    the difference is 0.0041 to 0.0663; 8 give reproduced, 46 partially reproduced and 10 not
+    reproduced, all 10 with the sessions without a photostimulation record left out. In all 32
+    readings that use those sessions bin 1 is positive (0.034 to 0.066) with Holm p 0.0007, except
+    Da O1a O2b O3b Ga Pa, where it is 0.0020. Without 210862_20130626, the session where the clock
+    could not be established, the adopted reading gives 0.0577 (Holm p 0.0007). With the sessions
+    held fixed, putting the duplicates back into the adopted reading's 14 sessions gives 0.0541, and
+    counting each unit once in the 17 sessions selected with the duplicates gives 0.0607. The
+    selection does not rebuild the paper's sessions (see figs4-session-selection), so this compares
+    the paper's 20 sessions with 14 others in part. The statement's parallel with the synapses rests
+    on the imaging, which is not tested here.
+  deviations:
+  - Run under every reading, as figs4-session-selection matched under none; the outcome rests on
+    the adopted reading, stated in figs4-session-selection.
+  - Acceptance rule of the bootstrap as in the claims file (E8), about half the draws kept; 10,000
+    kept draws per group. The seed is the claim's, a standard choice the paper does not give.
+- claim: figs4-high-couplers-correlated
+  outcome: not_reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-high-couplers-correlated
+  measured: [0.0051, 0.0187, 0.0483]
+  assumed: true
+  notes: Under the adopted reading the mean differences in bins 57.14 to 71.43%, 71.43 to 85.71% and
+    85.71 to 100% are 0.0051 (Holm p 0.28), 0.0187 (p 0.0007) and 0.0483 (p 0.0007). Two of three
+    are significant and none is within tolerance (the top bin just below 0.05), so not reproduced;
+    the five seeds give the same (bin 5 p 0.28 to 0.29). With the duplicates kept the same reading
+    gives 0.0227, 0.0224 and 0.1297, all significant, bin 6 below tolerance, partially reproduced;
+    there 11 of the top bin's same-range pairs and 1 of bin 5's are a unit and its own duplicate
+    (r = 1). No reading of the 64 gives reproduced (40 not reproduced, 24 partially); bin 71.43 to
+    85.71% is 0.0097 to 0.0479 in every reading, below the paper's 0.06, while the top bin is
+    significant in every reading (0.0448 to 0.1674). The 0.1297 and the 0.0483 come from different
+    sessions. With the sessions held fixed, the duplicates raise the top-bin difference from 0.0483
+    to 0.1209 in the adopted reading's 14 sessions (bin 5 still not significant, not reproduced),
+    and from 0.0685 to 0.1297 in the 17 sessions selected with them. Those 17 sessions with each unit
+    once give 0.0102, 0.0221 and 0.0685, all significant, partially reproduced; this selects
+    sessions with the duplicates and counts units without them, so it is a check, not a reading.
+    Without 210862_20130626 the adopted reading gives 0.0019 (Holm p 1.0), 0.0239 and 0.0499, not
+    reproduced.
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+- claim: figs4-middle-couplers-not-correlated
+  outcome: reproduced
+  notebook: reproduce_gable_2026.ipynb
+  output: claim:figs4-middle-couplers-not-correlated
+  assumed: true
+  notes: Under the adopted reading bins 14.29 to 28.57%, 28.57 to 42.86% and 42.86 to 57.14% give mean
+    differences 0.0040, -0.0027 and 0.0014, Holm-corrected one-tailed p 0.29, 0.88 and 0.55 (0.26
+    to 0.88 over the five seeds). The outcome depends on the reading. With the duplicates kept, bin
+    14.29 to 28.57% is significant (0.0080, p 0.0057); with the photostimulation trials of the
+    recorded sessions kept, bins 14.29 to 28.57% and 42.86 to 57.14% are (0.0091 and 0.0087, p
+    0.016 each); either would make the claim not reproduced. The second bears on the sessions
+    without a photostimulation record, used as having no photostimulation trials. Over the 64
+    readings, 41 give reproduced and 23 not reproduced (15 and 17 of the 32 readings that use those
+    sessions); the three differences range from -0.0080 to 0.0109. Without 210862_20130626, the
+    session where the clock could not be established, the adopted reading gives Holm p 0.36, 1.0
+    and 1.0, reproduced; the adopted reading's 14 sessions with the duplicates put back give 0.33,
+    0.87 and 0.33, reproduced.
+  deviations:
+  - As for figs4-lowest-couplers-correlated.
+- claim: fig2f-sd-input-elevated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2j-tsa-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2i-tsa-extended-kinetics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1-controls-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2n-abrupt-input-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2m-abrupt-input-fast-kinetics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: table1-both-sexes
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1l-multibranch-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs2ab-correlation-declines-with-distance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig2c-dendrite-correlation-bimodal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs1c-tuft-spikes-rare
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3c-coupling-distribution
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3-coupling-rank-robust
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3f-coupling-not-from-early-response
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3d-high-couplers-correlated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3d-lowest-couplers-correlated
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3e-spontaneous-lowest-couplers
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3f-sc-most-active-at-spike
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig3f-dendrite-specific-every-group
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs3g-dff-groups-less-distinct
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: figs2c-no-coupling-clustering
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4df-group-timing
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-go-mode-sc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-outcome-nc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig4h-response-similar
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5b-spike-go-mode-sc-wc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5d-spike-outcome-nc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5b-go-mode-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig5d-outcome-not-dendrite-specific
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+- claim: fig1efg-task-selective-synapses
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the paper's own two-photon imaging (iGluSnFR3 and jRGECO1a in ALM tufts), which
+    is not in DANDI:000010 (the Li et al. 2015 recordings) and is not deposited in any public archive
+    the paper names; the repository of Code and data availability (kerlin-lab/Gable_2026 at 688e662)
+    holds notebooks that load processed data from the lab's servers, and no data.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Every phototagged unit is deposited twice. Each of the 72 units labelled PT (45) or IT
+    (27), in 50 of the 99 extracellular files, has a second unit in the same file labelled Pyr with
+    an identical spike-time array; nothing in the files marks the pair. An analysis that takes the
+    units as given counts these neurons twice, inflates unit counts (one Tlx_PL56-Cre session
+    reaches 18 units only through them), and gets pairs correlated at r = 1. In the Figure S4
+    analysis both copies get nearly the same population coupling and fall in the same bin, mostly
+    the top one; with the sessions held fixed, they raise that bin's same-range excess from 0.048
+    to 0.121 (the 14 sessions selected with each unit once) and from 0.069 to 0.130 (the 17 sessions
+    selected with the duplicates).
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-duplicate-units
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Ten files declare photostimulation sites but hold no photostimulation record (no
+    photostim events, no laser traces), the nine of mice 210861, 210862 and 210863 (sites left ALM
+    and left pons) and one of mouse 219253. Whether those sessions had
+    photostimulation trials cannot be told, so such trials cannot be excluded, as the reanalysed
+    paper and Li et al. (2015) do; six of these sessions hold at least 18 units and are
+    candidates for the Figure S4 selection.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-photostim-unrecorded
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The trials tables give the task of all 31,439 trials in the 99 extracellular files as
+    "audio delay" (task_protocol 1), while the files' experiment description and Li et al. (2015)
+    describe an object location (tactile) discrimination task.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-task-label
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The photostimulation events do not say which of a file's declared sites (for example
+    left ALM and left pons) was stimulated, and their `control` column holds codes (2) whose meaning
+    is not given (control_description lists only "1" and "2"); the series is described as "no
+    description" and its data value (82) is not explained. The site can be inferred only from which laser traces a file holds.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-photostim-site
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Spikes are deposited only within each trial's first 5.5 s (the units' observation
+    intervals), though trials last up to 17.7 s. In trials with early licks the delay is prolonged,
+    so their response epoch is not covered; in sub-210862 ses-20130626, GO + 2 s falls after the end
+    of the observed interval in 96 of 262 trials, all with early licks, and the GO cue itself in 23.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-obs-window
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were the 8 Sim1_KJ18-Cre and 3 Tlx_PL56-Cre mice
+    and the 20 sessions of Figure S4 selected from DANDI:000010? In particular, (1) did the analysis
+    keep all units of a session with at least 18 units above 0.5 Hz, or only those units; (2) was
+    the session-wide rate taken over the whole recording or over the windows from sample onset to
+    GO + 2 s; (3) were early-lick and no-response trials kept; (4) were the Ai32 (ChR2) crosses
+    counted as Sim1_KJ18-Cre and Tlx_PL56-Cre mice; (5) how were photostimulation trials identified
+    in the sessions of mice 210861 to 210863, which hold no photostimulation record; (6) were the
+    duplicated phototagged units, and the two near-duplicate pairs of session 219030_20130829,
+    counted once? None of the 64 combinations run here gives 8 + 3 mice and 20 sessions (at most
+    7 + 3 mice in 17 or 18 sessions with the duplicates kept, 6 + 2 with each unit once), and the
+    outcomes of the pair claims depend on the combination. This attempt assumed each-unit-once,
+    units above 0.5 Hz, window rate, CL/CR/IL/IR trials, crosses counted and unrecorded sessions
+    used.
+- kind: other
+  about: paper
+  statement: The paper's own imaging data, on which 30 of its 34 findings rest, are not public. The
+    Code and data availability statement points to github.com/kerlin-lab/Gable_2026, whose notebooks
+    load processed data from the lab's servers and which holds no data.
+- kind: paper_inconsistency
+  statement: The supplement's legends refer to Table 8 for the statistics of Figure S4 (and to Tables
+    6 and 7 for Figures S1 and S3E) where the main text gives them in Table 5 (and Tables 2 and 4).
+- kind: other
+  about: data
+  severity: critical
+  statement: In sub-219030 ses-20130829 two pairs of units hold nearly the same spikes, units 6 and
+    10 (both Pyr, 2,962 and 3,100 spikes) and units 7 and 9 (both FS, 5,854 and 8,290 spikes); 97.6%
+    and 98.1% of the smaller unit's spikes lie within 0.5 ms of a spike of the other, though almost
+    none are at exactly the same time, while no other pair of units in the 32 sessions examined
+    shares more than 21%. Nothing in the files marks them. Taken as given, each pair counts one
+    neuron's spikes twice; their correlations are 0.95 and 0.85, and in the Figure S4 analysis both
+    pairs fall in the top coupling bins. Counting each once takes the session below the paper's 18
+    units.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-near-duplicate-units
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Of the trials in the trials tables of the 32 candidate sessions, 906 have no sample,
+    delay or GO event, so they cannot be aligned to the task; 559 are marked non-performing and 347
+    hit (in sub-219030 ses-20130829, 36 of 308 trials, 19 of them hits). Nothing in the files says
+    why the events are missing.
+  notebook: reproduce_gable_2026.ipynb
+  output: finding-trials-without-events
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The units' quality column holds the single value "good" for all 1,441 units of the 99
+    extracellular files, so it does not separate the high-quality units that the paper's selection
+    keeps ("Only high-quality units, as labeled in the original dataset") from others.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-quality
+  found: on_prompt
+- kind: format_error
+  about: data
+  severity: minor
+  statement: In the BehavioralEvents series of the 99 extracellular files, 140 photostimulation onsets
+    (in 29 files) have a NaN timestamp, and 126 sample, 121 delay, 130 GO and 41 photostimulation
+    events have a timestamp outside every trial, so these events cannot be placed in a trial.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-events
+  found: on_prompt
+- kind: format_error
+  about: data
+  severity: minor
+  statement: Ten units in four files store spike times out of order (seven in sub-214429 ses-20130806,
+    one each in sub-219030 ses-20130829, sub-219030 ses-20130831 and sub-219247 ses-20130920), and two
+    files hold spikes outside their units' observation intervals (10,895 in sub-214429 ses-20130806,
+    4,665 in sub-219031 ses-20131024).
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-spike-times
+  found: on_prompt
+verifications:
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module alm_coupling.py and the claims file, with the paper's full text. The verifier tested
+    the helpers on synthetic inputs and checked the DANDI:000010 asset list through the archive API. It
+    had no attempt record. Its report is transcripts/gable-2026/verifier-1-report.md.
+  results:
+  - claim: figs4-session-selection
+    agrees: true
+    outcome: not_reproduced
+    reason: None of the 64 readings gets 8 Sim1 + 3 Tlx mice; the best is 7 + 3. No reading has both
+      mice and sessions within tolerance, so even partially is ruled out. The adopted reading gives 7 + 2
+      mice, 15 sessions, 452 same-range and 4,650 different-range pairs, against 753 and 6,586 in the
+      paper (771 same-range in the authors' code).
+    response: Outcome unchanged. The near-duplicate units the verifier found (problem 2) are now counted
+      once under D a, which takes session 219030_20130829 below 18 units; the adopted reading now gives
+      6 + 2 mice, 14 sessions, 417 and 4,414 pairs. Added the outputs it asked for. The trials-table
+      columns (no photostimulation column). The adopted reading's sessions, mice, units per session,
+      pairs per bin and bin edges, beside the same reading with duplicates kept. Units per session for
+      every O1 b reading, all within the code's 18 to 25, against up to 34 with all units. The candidate
+      mice by line, cross and photostimulation record, which shows that at least 3 of the paper's 8
+      Sim1_KJ18-Cre mice must be mice without a record. A per-session table of the 906 trials without
+      events (559 non-performing, 347 hit, none with early licks, 3 photostimulation events among them),
+      now also a finding. On problem 3 (G and P added on the author's own authority), protocol author
+      step 1.6 asks for every reading of a detail the paper leaves open to be run; the notes now give
+      the evidence for G a and P a from the candidate pool. Problem 4 is noted in the reading's
+      justification.
+  - claim: figs4-lowest-couplers-correlated
+    agrees: false
+    outcome: partially_reproduced
+    reason: Bin 1 is positive with Holm p = 0.0007 in every reading that keeps the sessions without a
+      photostimulation record, but its size is mostly below the 0.054 to 0.066 tolerance (within it in 6
+      of 64 readings). The adopted reading's 0.0547 is only 0.0007 inside the lower edge, and the same
+      reading falls outside with duplicates kept (0.0507) or with the whole-recording rate (O2 a, 0.048).
+      The verifier did not accept reproduced as robust. It also questioned three of the six choices of
+      the adopted reading. O2 b, since "session-wide" in the paper qualifies the coupling estimate, not
+      the firing rate, and O2 a is the more literal reading. D, since D b alone reaches the paper's 3 Tlx
+      mice and gives a top-bin difference closer to the paper's, which suggests the paper kept the
+      duplicates. And the adopted reading was the only Da O1b reading putting bin 1 inside tolerance
+      under G a.
+    response: Outcome kept as reproduced, resting on the adopted reading, and the disagreement recorded.
+      With the near-duplicate units counted once (problem 2) the adopted reading now gives 0.0566, in the
+      middle of the tolerance, as does the same reading with O3 b (0.0586); keeping the photostimulation
+      trials of the recorded sessions gives 0.0549. The verifier's point stands for D b (0.0507) and O2 a
+      (0.0496), both partially reproduced, and the notes and the notebook now say so. O2 b is kept, as
+      the paper uses "session-wide" for measures over all trials within the analysed window both for the
+      neurons and for the synapses, whose imaging covers only 2.5 s of each trial; O2 a is stated as
+      plausible, and the units per session do not separate the two. D a is kept by the protocol's rule
+      (author step 1.2), and the notes now say that D b comes closer to the paper's mice, so the paper
+      may have kept the duplicates. Over the 64 readings the outcome counts are now 8 reproduced, 46
+      partially and 10 not reproduced.
+  - claim: figs4-high-couplers-correlated
+    agrees: true
+    outcome: not_reproduced
+    reason: Bin 6 is 0.0096 to 0.048 in all 64 readings and never inside 0.054 to 0.066. Under the
+      adopted reading bin 5 is not significant (Holm p = 0.54), so neither partial condition holds.
+      Readings that keep the duplicate units give partially (21 of 32).
+    response: Outcome unchanged. With the near-duplicate units counted once the adopted reading gives
+      0.0051 (Holm p 0.28), 0.0187 and 0.0483, none within tolerance; over the 64 readings 40 give not
+      reproduced and 24 partially, 21 of the latter with the duplicates kept.
+  - claim: figs4-middle-couplers-not-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but it depends on the reading. Under the adopted reading bins 2 to 4 have Holm
+      p of 0.56, 0.92 and 0.56, with mean differences of about 0.004 either way. This holds in 45 of 64
+      readings. It fails in 19, including the adopted reading with duplicates kept (bin 2 p = 0.0057)
+      and 7 of the 16 "Da Pa" readings.
+    response: Outcome unchanged; the notes now state the dependence. With the near-duplicate units
+      counted once the adopted reading gives Holm p 0.29, 0.88 and 0.55, and 41 of 64 readings give
+      reproduced. A new check keeps the photostimulation trials of the recorded sessions, which makes
+      bins 2 and 4 significant (p 0.016 each); the notes say this bears on using the sessions without a
+      photostimulation record as having none.
+  - claim: fig2f-sd-input-elevated
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig2j-tsa-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig2i-tsa-extended-kinetics
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs1-controls-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig2n-abrupt-input-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig2m-abrupt-input-fast-kinetics
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: table1-both-sexes
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs1l-multibranch-specific
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs2ab-correlation-declines-with-distance
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig2c-dendrite-correlation-bimodal
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs1c-tuft-spikes-rare
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig3c-coupling-distribution
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs3-coupling-rank-robust
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs3f-coupling-not-from-early-response
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig3d-high-couplers-correlated
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig3d-lowest-couplers-correlated
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs3e-spontaneous-lowest-couplers
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig3f-sc-most-active-at-spike
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig3f-dendrite-specific-every-group
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs3g-dff-groups-less-distinct
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: figs2c-no-coupling-clustering
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig4df-group-timing
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig4h-go-mode-sc
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig4h-outcome-nc
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig4h-response-similar
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig5b-spike-go-mode-sc-wc
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig5d-spike-outcome-nc
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig5b-go-mode-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig5d-outcome-not-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+  - claim: fig1efg-task-selective-synapses
+    agrees: true
+    outcome: blocked
+    reason: Blocked, data_missing. The verifier checked the archive API itself. Of 158 assets, 59 are
+      behavior+ophys files with PlaneSegmentation, Li et al. 2015 somatic imaging from 2013 sessions; none
+      is the paper's iGluSnFR3/jRGECO1a tuft and synapse imaging, so no part of the claim can be tested.
+    response: No change.
+- date: '2026-12-13'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and
+    summary, the helper module alm_coupling.py, the claims file and the attempt record, with the
+    paper's full text. Its report is transcripts/gable-2026/verifier-2-report.md.
+  results:
+  - claim: figs4-session-selection
+    agrees: true
+    outcome: not_reproduced
+    reason: All 64 readings fail; the best is 7 + 3 mice under D b and 6 + 2 under D a. The measured
+      values match the adopted reading, where 8 is the total of 6 + 2 mice, against the claims file's
+      11. The assumption is stated; the outcome holds under every reading, so only the measured values
+      depend on it. The record's notes say the clock is not established in 210862_20130626, which is
+      in the adopted reading, and neither the notes nor the notebook test the results without it.
+    response: Outcome unchanged. Added a run of the adopted reading without 210862_20130626 (13
+      sessions, 5 + 2 mice); every pair-claim outcome stays the same, and the notes, the notebook's
+      conclusions, the summary and the README now say so. Also printed directly that 218453_20131014
+      has 18 units above 0.5 Hz as deposited and 16 with each unit once.
+  - claim: figs4-lowest-couplers-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, conditional on the adopted reading. It gives 0.0566 with Holm p 0.0007 under all
+      five seeds. The result is not robust; 8 of 64 readings give reproduced, 46 partially and 10 not
+      reproduced, and the two neighbouring defensible choices give partially reproduced (D b 0.0507,
+      O2 a 0.0496). The assumption is stated and reasonable; D a is the right test of the claim about
+      neurons, and O2 b is defensible but not clearly better than O2 a, the more literal reading. The
+      statement that in every P a reading bin 1 has Holm p 0.0007 is wrong for Da O1a O2b O3b Ga Pa
+      (p 0.0020). The pair-claim outcomes are not the same under all readings, so the claims file's
+      rule is not met, and the adopted reading depends on author step 1.6, which the verifier could
+      not check. With bin 1 only 0.0026 above the tolerance's lower edge, the session whose clock
+      was not established could matter.
+    response: Outcome unchanged. Corrected the P a statement in the notebook and the notes (p 0.0007
+      in all but Da O1a O2b O3b Ga Pa, 0.0020), now also printed. Added the run without
+      210862_20130626, which gives 0.0577 (Holm p 0.0007), reproduced, and two runs that hold the
+      sessions fixed (0.0541 in the adopted 14 sessions with the duplicates put back, 0.0607 in the 17
+      sessions selected with them, each unit once). On the readings, protocol author step 1.6 says that
+      when the readings give different outcomes the author may adopt the choice best supported by the
+      paper, recorded as an assumption with assumed true, the result shown under every reading; this
+      is what the record does, and the dependence is stated in the notes.
+  - claim: figs4-high-couplers-correlated
+    agrees: true
+    outcome: not_reproduced
+    reason: Bin 5 gives 0.0051 (p 0.28), bin 6 0.0187 and bin 7 0.0483. Bin 6 is 0.0097 to 0.0479 in
+      every reading, so it never reaches its tolerance. The assumption is stated and reasonable;
+      under D b, 21 of 32 readings give partially reproduced. The comparison of 0.130 with 0.048 comes
+      from different session sets (17 sessions with 340 units against 14 with 277, with different bin
+      edges), so the notebook does not separate the effect of the duplicates from the change of
+      sessions.
+    response: Outcome unchanged. Added runs that hold the sessions fixed. The duplicates raise the
+      top-bin difference from 0.0483 to 0.1209 in the adopted 14 sessions, and from 0.0685 to 0.1297
+      in the 17 sessions selected with them; of the gap between 0.0483 and 0.1297, 0.0612 comes from
+      the duplicates and 0.0202 from the change of sessions. The conclusion, the notes, finding 1 and
+      the README now give these numbers. The 17 sessions with each unit once give partially
+      reproduced; this is recorded as a check, not a reading, as it selects sessions with the
+      duplicates and counts units without them. Without 210862_20130626 the outcome is the same.
+  - claim: figs4-middle-couplers-not-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, conditional. Holm p is 0.29, 0.88 and 0.55. It fails with the duplicates kept (bin
+      2 p 0.0057) and when the recorded photostimulation trials are kept (bins 2 and 4 at p 0.0156).
+      P a is reasonable for using the sessions without a record, as at least 3 of the paper's 8 Sim1
+      mice must be such mice, but treating those sessions as having no photostimulation trials cannot
+      be checked, and 4 of the 14 adopted sessions come from mice 210862 and 210863.
+    response: Outcome unchanged. The dependence on P a is already stated in the notes and is one of
+      the questions to the paper's authors (the methods_unavailable finding); the dataset holds nothing
+      that would identify such trials (finding 2), so no further check is possible here. Added the run
+      without 210862_20130626 (Holm p 0.36, 1.0 and 1.0) and the adopted sessions with the duplicates
+      put back (0.33, 0.87 and 0.33), both reproduced.
+  - claim: fig2f-sd-input-elevated
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig2j-tsa-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig2i-tsa-extended-kinetics
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs1-controls-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig2n-abrupt-input-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig2m-abrupt-input-fast-kinetics
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: table1-both-sexes
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs1l-multibranch-specific
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs2ab-correlation-declines-with-distance
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig2c-dendrite-correlation-bimodal
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs1c-tuft-spikes-rare
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig3c-coupling-distribution
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs3-coupling-rank-robust
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs3f-coupling-not-from-early-response
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig3d-high-couplers-correlated
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig3d-lowest-couplers-correlated
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs3e-spontaneous-lowest-couplers
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig3f-sc-most-active-at-spike
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig3f-dendrite-specific-every-group
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs3g-dff-groups-less-distinct
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: figs2c-no-coupling-clustering
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig4df-group-timing
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig4h-go-mode-sc
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig4h-outcome-nc
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig4h-response-similar
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig5b-spike-go-mode-sc-wc
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig5d-spike-outcome-nc
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig5b-go-mode-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig5d-outcome-not-dendrite-specific
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  - claim: fig1efg-task-selective-synapses
+    agrees: true
+    outcome: blocked
+    reason: Agrees, blocked as data_missing, with no assumption.
+    response: No change.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: The named cell shows identical spike arrays for three PT/Pyr pairs, 72 exact pairs in 50
+      of 99 files, 72 tagged units and no tagged unit without a twin. The effects in the analysis are
+      in other cells, not the named one, and the claim that one Tlx session reaches 18 units only
+      through the duplicates is inferred, not printed directly; the 0.130 against 0.048 comparison is
+      confounded by the change of sessions. Critical is right; this is one unit deposited as two,
+      and nothing in the files marks the pair. Neither critical finding gives versions or fixed_in.
+    response: Severity kept. The statement now gives the effect with the sessions held fixed (0.048
+      to 0.121 and 0.069 to 0.130), and the 18 against 16 units of 218453_20131014 are printed
+      directly in the checks of round 2. No versions or fixed_in, as 0.220126.1905 is the only
+      published version of DANDI:000010 (the other is the draft).
+  - finding: 9
+    agrees: true
+    reason: The named cell shows shares of 0.976 and 0.981 within 0.5 ms, almost no exactly equal
+      spike times, and the stated spike counts; no other pair above 21% is shown in another cell (next
+      highest 0.214), as are the correlations and top bins and the drop below 18 units, none in the
+      named cell. Critical is right; each of these spike trains holds another unit's spikes, unmarked
+      in the files.
+    response: Severity kept. No versions or fixed_in, as 0.220126.1905 is the only published version.
+reconciliation:
+  earlier: gable-2026-01
+  date: 2026-12-13
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Both report the same units stored twice with identical spike trains, 72 extra rows in 50 of
+      the 99 extracellular files; gable-2026-02 adds that each pair is a PT or IT unit and a copy
+      labelled Pyr.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: Finding 6 of gable-2026-02 reports the same shortfall from the paper's 8 Sim1_KJ18-Cre and 3
+      Tlx_PL56-Cre mice and 20 sessions under every reading (at most 7 + 3 mice in 17 or 18 sessions
+      with the duplicates kept, 6 + 2 with each unit once), as part of its question to the authors.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Both find every trial labelled "audio delay" while the files' experiment description and the
+      paper describe a tactile task; gable-2026-02 counts 31,439 trials in the 99 files.
+  - finding: 4
+    status: still_present
+    now: 11
+    note: In earlier_findings.ipynb (cell earlier-finding-quality) all 1,441 units of version
+      0.220126.1905 hold the single quality label "good".
+  - finding: 5
+    status: still_present
+    now: 12
+    note: In earlier_findings.ipynb (cell earlier-finding-events) the counts are the earlier ones, 140
+      photostimulation onsets with a NaN timestamp and 126 sample, 121 delay, 130 GO and 41
+      photostimulation events outside every trial. Finding 10 of gable-2026-02, trials with no sample,
+      delay or GO event, is a different problem.
+  - finding: 6
+    status: still_present
+    now: 5
+    note: Finding 5 of gable-2026-02 reports the same 5.5 s observation intervals starting at each trial
+      and the parts of trials they leave without spikes. The earlier count of 574 trials with a sample
+      time and no observation interval is not restated there and was not checked separately.
+  - finding: 7
+    status: still_present
+    now: 13
+    note: In earlier_findings.ipynb (cell earlier-finding-spike-times) ten units in four files hold
+      spike times out of order, and sub-214429 ses-20130806 and sub-219031 ses-20131024 hold 10,895
+      and 4,665 spikes outside their units' observation intervals, as before.
+  - finding: 8
+    status: not_checked
+    note: This finding records no problem (severity none) but checks that passed, a shared clock of
+      spikes and events, the photostimulation onsets against the laser traces, and the same 158 assets
+      in the draft; pilot-20 no longer records such checks as findings. The blind attempt repeated the
+      clock check in its notebook and could not establish the clock in sub-210862 ses-20130626, where
+      decoding stayed below 0.6.
+  - finding: 9
+    status: still_present
+    now: 6
+    note: Both ask the authors which units, which session-wide rate, which trials and whether the units
+      stored twice entered the Figure S4 selection; gable-2026-02 also asks about the Ai32 crosses, the
+      sessions without a photostimulation record and the near-duplicate pairs of sub-219030
+      ses-20130829.
+  - finding: 10
+    status: still_present
+    now: 7
+    note: Both report that the paper's imaging data, behind 30 of its 34 claims, are not public, the
+      repository named under Code and data availability holding code that loads data from the lab's
+      servers.
+  - finding: 11
+    status: still_present
+    now: 2
+    note: Both report sessions of mice 210862 and 210863 that declare photostimulation but hold no laser
+      trace and no onsets; gable-2026-02 counts ten such files. The earlier finding's Ai32 crosses,
+      with no record and no optogenetics metadata, appear in gable-2026-02 only as a deviation of
+      figs4-session-selection.
+  outcomes:
+  - claim: figs4-lowest-couplers-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether the session-wide firing rate of the 18-unit filter is the rate over the whole
+      recording or within the windows from sample onset to GO + 2 s; the earlier attempt found no
+      defensible basis for either and blocked the claim, this attempt adopted the window rate.
+    note: Under matching readings the attempts agree, with the window rate 0.0548 (earlier, bba) and
+      0.0566 (here), both within 0.054 to 0.066 and reproduced, and with the whole-recording rate 0.0479
+      and 0.0496, both partially reproduced. The earlier attempt blocked the claim as
+      methods_underspecified because the outcome turns on that rate, while this attempt took the
+      window rate as an assumption from the Methods' use of "session-wide" for measures within the
+      analysed window.
+    confidence: high
+  - claim: figs4-high-couplers-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether early-lick and no-response trials enter the trial-specific activity; the earlier
+      attempt found no defensible basis and blocked the claim, this attempt kept only CL, CR, IL and IR
+      trials, as TSA is defined on them.
+    note: With units counted once, seven of the earlier attempt's eight readings give not reproduced and
+      only bab, with all trials, gives partially reproduced (0.012, 0.019 and 0.069); this attempt's
+      adopted reading, with the four trial types, gives 0.0051 (Holm p 0.28), 0.0187 and 0.0483, not
+      reproduced, as the earlier readings with the four types do. In both attempts the 71.43 to 85.71%
+      bin is below the paper's 0.06 under every reading (0.014 to 0.035 earlier, 0.0097 to 0.0479 here)
+      and no reading gives reproduced.
+    supports: not_reproduced
+    confidence: high
+  - claim: figs4-middle-couplers-not-correlated
+    earlier: blocked
+    cause: reading
+    choice: Whether early-lick and no-response trials enter, and whether the session-wide rate is taken
+      over the whole recording or within the analysed windows; the earlier attempt found no defensible
+      basis and blocked the claim, this attempt adopted the four trial types and the window rate.
+    note: With units counted once, the earlier readings with the four trial types (baa, bba) give
+      reproduced (smallest Holm p 0.54 under baa) and those with all trials give not reproduced (bin
+      14.29 to 28.57% 0.008, Holm p 0.041 and 0.020); this attempt's adopted reading, the counterpart of
+      bba, gives Holm p 0.29, 0.88 and 0.55, reproduced. The attempts agree under matching readings,
+      and this attempt's notes show that keeping the duplicates (0.0080, p 0.0057) or the
+      photostimulation trials would also make it not reproduced.
+    confidence: high
+  protocol: Between pilot-18 and pilot-20 the protocol changed only how findings are recorded. pilot-19
+    asks each critical or major finding about the data for the notebook and the tagged cell that show
+    it, and each finding for the versions it was seen in; pilot-20 no longer records a check that passed
+    as a finding (severity none). So gable-2026-02 names a cell for each finding about the data and
+    records no passing check, which is why earlier finding 8 has no counterpart; neither change bears on
+    an outcome, and no outcome differs because of them. docs/pilot-notes.md has no section for pilot-19
+    or pilot-20; these changes are read from docs/protocol.md and tools/entry.py.

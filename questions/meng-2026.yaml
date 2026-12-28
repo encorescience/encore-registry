@@ -1,0 +1,60 @@
+# Questions from attempt meng-2026-01 (author revisions after verifier rounds 1 and 2) about
+# the claims file claims/meng-2026.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+paper: doi:10.1016/j.isci.2026.117712
+questions:
+- claim: fig5e-m1-onset-bursting
+  asked: 2026-12-27
+  question: Entry O of the opening comment gives the sweeps of the code reading as "those above 1.5
+    times rheobase (code)". That is the rule of the V1 script. The M1 script also has an upper limit
+    of 4 times rheobase for the sweeps whose p is used. Should entry O name that limit for M1, for
+    this claim, fig5f-m1-pv-ob-rate-small and fig5-m1-chandelier?
+  passage: The paper's code at commit ca91850, EphysCode/Allen_M1_getrheo_no1stAP_06062025.py, line 656,
+    "legit_sweeps= (Inj_vec>rheo1st*1.5) & (Inj_vec<rheo1st*4) & (dAdap_vec>-0.2) &  (LastSpike_vec>0.5)",
+    from which the script takes the lowest p. The Methods, Electrophysiological measurements, say "The
+    significance of a cell is determined by the minimum adjusted p-value of all the recorded sweeps".
+  why: The median M1 cell reaches 17 times rheobase, so the limit decides the result. With it the
+    script's rules give 21.3% of PV, 13.3% of SST and 12.3% of pyramidal cells, near Table S5 (18.7,
+    12.4 and 13.0%). Without it they gave 37.5, 39.8 and 28.6%, and all recorded sweeps under the
+    Methods give 51.4, 42.2 and 30.0%. The claim is partially reproduced under the main reading, all
+    recorded sweeps.
+- claim: fig2l-onset-bursting-abundance
+  asked: 2026-12-27
+  question: The criterion corrects the p-values over the cells of a cell type, as the pie chart script
+    does, and calls the correction within a T-type a variant. The Methods state the correction within
+    the T-type. Where the Methods and the code disagree the claims file takes the Methods as the main
+    reading. Should the two be exchanged here, as fig5e-m1-onset-bursting already has them?
+  passage: STAR Methods, Electrophysiological measurements, "The OB abundance is determined by the number
+    of cells showing a significant q-value q < 0.05 that is adjusted by the cell number of the
+    corresponding T-type."
+  why: Both were run and the outcome is the same. Corrected over a cell type, 1.2% of PV and 16.3% of
+    SST cells have onset bursting; within T-types, 2.9% and 16.6%. The PV value is within tolerance
+    only under the first.
+- claim: fig1a-sst-adapt-more-than-pv
+  asked: 2026-12-28
+  question: Entry E of the opening comment says "failed sweeps dropped (code, ipfx)". The function of
+    ipfx that the script calls removes only sweeps with a tag, and marks those that fail the limits on
+    noise and drift without removing them. Should entry E say that sweeps failing those limits stay in?
+  passage: The paper's code at commit ca91850, EphysCode/Allen_V1_general_nowaring.py, line 196,
+    "drop_failed_sweeps(data_set)", and the function of that name in ipfx/utilities.py. The Methods do
+    not mention sweeps that fail.
+  why: It bears on every V1 claim on half-width or dAdap. With the failing sweeps kept 242 PV and 1193
+    SST cells meet the criteria, near Table S1 (277 or 258, and 1145). Without them 187 and 604 do. The
+    outcomes that change are marked as resting on an assumption.
+- claim: figs1b-no-laminar-difference
+  asked: 2026-12-28
+  question: The criterion says that the printed accuracies and counts "give p near 3e-5" under the
+    chi-squared test. That is the value without the continuity correction (3.4e-5). With it, the default
+    of the function used here, the same numbers give 7.1e-5. Should the criterion say which is meant?
+  passage: Figure S1B prints an accuracy of 88.56 with 33 PV and 168 SST cells in layer 2/3 and 96.26 with
+    95 PV and 546 SST cells in layer 5.
+  why: The conclusion is the same, as the printed numbers differ between the layers under either value.
+- claim: figs1a-marker-gene-agreement
+  asked: 2026-12-28
+  question: The criterion defines when the claim is reproduced and no partial outcome. Should it say
+    which outcome applies when the counts of cells are within tolerance and the agreement is not?
+  passage: Results, "we identified a significant population of Pvalb+/Sst+ cells, resulting in an 89.6%
+    agreement with the multi-gene classification". Figure S1A gives the counts.
+  why: The three counts are within tolerance (1025, 1602 and 188) and the agreement is 86.80%, just below
+    the lower limit of 86.82. The attempt records it as partially reproduced, and the verifier found that
+    fair.
