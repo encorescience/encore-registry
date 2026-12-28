@@ -9,7 +9,7 @@ doi:10.1371/journal.pcbi.1006694 and its repository Hartoyo-et-al-2019-DATA-n-CO
 those of the claims file.
 - Spectra [S]: Oz, one minute, 160 Hz, Welch with a 4 s Hamming window and 50% overlap (ref 33, Methods, Spectral
   analysis of EEG data), bins from 2 to 20 Hz (Paper, EEG data), sum of 1. The window is Matlab's (symmetric), the
-  language of the code; the choice moves no value by more than 0.1%.
+  language of the code; the choice moves D_JS by at most 0.2%.
 - D_JS [J]: Eqs 10 and 11, natural logarithm.
 - Model: Eqs 1 to 7, ranges of Table 1. Fixed points as FindSingularPoints.m finds them: roots between neighbouring
   points of a grid of 2000 values of h_e from -90 to 0 mV, the first stable one is used (CheckSolution.m).
@@ -162,6 +162,9 @@ EC = np.array([NAMES.index(n) for n in DISTINCT])  # eyes-closed values among th
 LO1, HI1 = (np.array([RANGES[n][k] for n in NAMES]) for k in (0, 1))
 LO, HI = np.r_[LO1, LO1[EC]], np.r_[HI1, HI1[EC]]
 EXAMPLES = [34, 25, 66, 80, 54]
+# The 82 subjects, from the panel labels of S1 Appendix, Fig A
+FIG_A = "1-4 6-11 14-18 20 21 23-31 34 35 38 40-44 47 48 50 52 54-57 59-62 64-66 70-72 74-82 84-87 89-98 100 104-109"
+SUBJECTS = [s for part in FIG_A.split() for s in range(int(part.split("-")[0]), int(part.split("-")[-1]) + 1)]
 
 JIT = dict(nogil=True, error_model="numpy")
 W, LF = 2 * np.pi * FREQ / 1000, np.log(FREQ)
@@ -418,6 +421,12 @@ def fit_single(spectrum, eta, seeds, swarm):
     return cost[0], (par[0] - lo) / (hi - lo)
 
 
+def fit_seeds(plus, k):
+    """k seeds for each of the 82 subjects, from the seed of claim fig4-pei-slope plus `plus`. The claims on the joint
+    fits share them, and every lambda uses the same ones, as in the authors' code."""
+    return np.random.default_rng(seed("fig4-pei-slope", plus)).integers(1, 2**62, size=(len(SUBJECTS), k))
+
+
 def ranked(cost, par):
     order = np.argsort(cost, 1)
     return np.take_along_axis(cost, order, 1), np.take_along_axis(par, order[:, :, None], 1)
@@ -463,6 +472,11 @@ def scaled(model, data):
 def misfit(par, pair):
     """The first two terms of Eq 12."""
     return sum(0.5 * np.sum((scaled(model_psd(par, k == 1), pair[k]) - pair[k]) ** 2) for k in (0, 1))
+
+
+def misfits(fits, spectra):
+    """misfit of every fit, (subjects, fits)"""
+    return np.array([[misfit(p, pair) for p in par] for par, pair in zip(fits[1], spectra)])
 
 
 def cost_of(par, pair, lam):
