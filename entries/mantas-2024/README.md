@@ -1,42 +1,37 @@
 # Mantas, Contestabile, Skara et al. (2024) from dandiset 001828
 
-Tests the findings of [Mantas et al. (2024)](https://doi.org/10.1101/2024.12.22.629963), a bioRxiv
-preprint, on [DANDI:001828](https://dandiarchive.org/dandiset/001828/0.261020.1002). The dandiset
-holds the paper's behaviour and fiber photometry: open field pose, kinematics and VAME motif labels
-(some sessions with photometry), optogenetically evoked dLight release, water drop and forelimb
-reaching sessions with annotated events, and arrow maze pose. The histology, RNA-seq, qPCR and
-nosepoke data of Figures 1 to 3 are not in it. The MitoPark RNA-seq counts are read from GEO
-GSE282753, which lacks the cMfn2KO counts the same claim needs.
+Tests the findings of [Mantas et al. (2024)](https://doi.org/10.1101/2024.12.22.629963) that can
+be tested on [DANDI:001828](https://dandiarchive.org/dandiset/001828/0.261203.1528), which holds
+photometry, pose, open field kinematics and reaching events of 181 mice.
 
 | Claim | Outcome |
 |---|---|
-| Evoked dLight release is larger in dCP than in cCP (Figure S2) | Reproduced |
-| Anxa1 and DAT axons in dCP ramp to the water drop and drop after it (Figure 3D) | Not reproduced |
-| dLight in dCP follows them, cCP has a reward profile (Figure 3E) | Not reproduced (cCP holds, dCP does not) |
-| AUC changes from baseline (Figure 3F-G) | Partially reproduced (holds with one of two z-scorings) |
-| Anxa1 and dLight-dCP signals correlate with speed (Figure 4B) | Not reproduced (dLight-dCP holds, Anxa1 misses p < 0.05 in every reading) |
-| dLight-cCP correlates negatively with speed (Figure 4B) | Reproduced |
-| Anxa1-TeTx mice are slower in the open field (Figure 5C-E) | Reproduced |
-| Their phenotype resembles the early PD models (Figure 5C-F) | Reproduced |
-| Arrow maze speed lower on day 4 (Figure 6C) | Not reproduced |
-| Reaching accuracy (Figure 6J) | Partially reproduced (controls and TeTx hold, Arch lower but not significantly) |
-| VAME motifs, motif-onset signals, motif PCA and per-motif changes (Figure 4C-H, 5G-J, 5M; ten claims) | Blocked: data missing (the paper's motif labelling is not in the dandiset) |
-| Arrow maze preference and efficiency (Figure 6D; two claims) | Blocked: data missing |
-| RNA-seq (Figure 1B) | Blocked: GSE282753 lacks the cMfn2KO data (Anxa1 is down in MitoPark) |
-| Histology, qPCR, self-stimulation and ratio tasks (15 claims) | Blocked: data missing |
+| Evoked dopamine release in dCP, lower in cCP | Reproduced, on an assumption |
+| Anxa1+ and DAT+ axons peak at the water touch, then fall | Partially reproduced |
+| Dopamine in dCP follows the axons; in cCP it follows reward | Partially reproduced |
+| AUC changes from baseline, only dLight-cCP second window significant | Partially reproduced |
+| Anxa1+ axon activity and dCP dopamine rise with speed | Partially reproduced |
+| cCP dopamine falls with speed | Reproduced |
+| Anxa1-TeTx mice move slower, with more immobility | Reproduced |
+| Anxa1-TeTx locomotion is like the early PD models | Reproduced |
+| Small speed deficit on maze day 4, no change in immobility | Partially reproduced, on an assumption |
+| Controls learn the rewarded arm, Anxa1-TeTx mice do not | Partially reproduced |
+| Controls gain efficiency, Anxa1-TeTx mice do not | Reproduced, on an assumption |
+| Reaching improves in controls, not in silenced mice | Partially reproduced |
+| Anxa1 is down in both mitochondrial PD models (RNA-seq) | Blocked: other (no cMfn2KO data public; the MitoPark half agrees) |
+| Histology, cell counts, tracing and RT-qPCR (twelve claims) | Blocked: data missing |
+| Nosepoke tasks (three claims) | Blocked: data missing |
+| Open field motifs (ten claims) | Blocked: data missing (the files hold other motif labels) |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning
 and the differences from the paper's method.
 
-Groups, cohorts and days are given only in the free text of each file's `session_description`, 86
-open field sessions are labelled as `tmaze` sessions, subject genotypes conflict across files, and
-the VAME labels are not the paper's motifs and are stored about 18 frames early. The attempt record, with the reasons
-and the differences from the paper's method, is
-[`attempts/mantas-2024-01.yaml`](../../attempts/mantas-2024-01.yaml); the questions for
-a reader, and their answers, are in [`questions/001828.yaml`](../../questions/001828.yaml).
+Two outcomes rest on an assumption about a detail the paper leaves open that decides them (evoked
+release and maze efficiency), and the maze speed outcome on the choice of tracked point. The
+attempt record, with the reasons, the differences from the paper's method and the problems found
+in the dataset, is [`attempts/mantas-2024-02.yaml`](../../attempts/mantas-2024-02.yaml).
 
-- `reproduce_mantas_2024.ipynb`: the analysis. It takes about 2.5 minutes (printed at its end), most of it streaming the
-  516 NWB files and the two DESeq2 fits.
-- `anxa1.py`: listing and loading the four kinds of file, parsing the groups from the descriptions,
-  the peri-event, AUC and ANOVA measures, and reading the GEO counts with the DESeq2 and edgeR
-  readings. Other notebooks on this dandiset can import it.
+- `reproduce_mantas_2024.ipynb`: the analysis. It takes about three minutes, most of it streaming
+  the files and the RNA-seq test.
+- `anxa1.py`: loading and reducing the files, the ANOVAs, and the photometry, maze and reaching
+  measures. Other notebooks on this dandiset can import it.

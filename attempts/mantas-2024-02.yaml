@@ -1,0 +1,551 @@
+schema_version: 3
+id: mantas-2024-02
+datasets:
+- archive: dandi
+  id: 001828
+  version: 0.261203.1528
+  doi: 10.48324/dandi.001828/0.261203.1528
+  relation: primary
+paper: doi:10.1101/2024.12.22.629963
+date: 2026-12-28
+entry: mantas-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52266657771
+inputs:
+- what: Gene counts per library of the MitoPark RNA-seq experiment (GSE282753_counts_mitopark.txt.gz,
+    sha256 8ccfc714b8f73d190c46d7d1aef94e9502b63456928f4c9e91cf86883956bb2a), used for the MitoPark
+    half of fig1b-anxa1-downregulated-rnaseq.
+  source: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE282753
+outcomes:
+- claim: fig1b-anxa1-downregulated-rnaseq
+  outcome: blocked
+  blocked_by: other
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig1b-anxa1-downregulated-rnaseq
+  notes: GEO GSE282753 is public but holds only the MitoPark experiment, as counts, with no differential
+    expression results and no cMfn2KO data, and the paper names no other deposit, so the claim stays
+    blocked as its criterion says. The MitoPark half agrees with the claim. With the libraries summed
+    per mouse (5 MitoPark, 7 control), Anxa1 has a log2 fold change of -1.02 with DESeq2 (FDR 3.0e-05)
+    and -1.02 with edgeR (FDR 0.00011).
+  deviations:
+  - DESeq2 and edgeR are run through their Python ports (PyDESeq2 and InMoose), as the environment
+    is locked in Python.
+- claim: fig1c-anxa1-aldh1a1-overlap
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig1e-ventral-snc-location
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig1h-mp-early-anxa1-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig1j-ipsc-anxa1-reduced
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The RT-qPCR values this claim rests on are not in the dandiset, which holds NWB files of
+    behaviour, photometry and pose and the behaviour videos, and the paper names no other deposit
+    for them.
+- claim: fig1m-6ohda-anxa1-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: figs1-6ohda-partial-th-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig1p-catg7ko-anxa1-loss
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: figs1-vta-no-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig2c-snr-dendrites
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig2f-dorsal-cp-projection
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: figs2-evoked-da-dcp-ccp
+  outcome: reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:figs2-evoked-da-dcp-ccp
+  notes: 'Reading (a), all powers pooled with the session as unit, gives a peak minus baseline of
+    1.38 z in dCP and 0.71 to 0.72 z in cCP (10 sessions each, unpaired t-test p = 0.0017 to 0.0021
+    over both windows and both baselines). dCP is above baseline in 10 of 10 sessions. Without 0.1
+    mW, which Figure S2L does not show, p = 0.0006 to 0.0008. Reading (b), each power alone, gives
+    p = 0.002 to 0.038 at 0.1, 0.2, 0.5 and 1 mW, and p = 0.157 to 0.169 at 2 mW, where dCP is also
+    higher (1.81 against 1.25 z). There are two mice per site, so sessions are not independent mice;
+    both dCP mice exceed both cCP mice at every power. No mouse holds both sites, so no paired test
+    applies. Question to the paper''s authors: which powers, unit and test does the comparison of
+    dCP and cCP rest on?'
+  deviations:
+  - Assumed that the claim is about all powers pooled, reading (a). The claim speaks of release at
+    varying intensities, and each power alone has two mice per site. Figure S2O shows one trace per
+    mouse and power and names no test.
+  - The z-score is over the session, computed here from the deposited dF/F.
+  assumed: true
+- claim: fig2i-striosomal-features
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig2n-6ohda-axon-ablation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The histology, images and counts this claim rests on are not in the dandiset, which holds
+    NWB files of behaviour, photometry and pose and the behaviour videos, and the paper names no other
+    deposit for them.
+- claim: fig3d-anxa1-ramp-to-touch
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig3d-anxa1-ramp-to-touch
+  notes: 'The mean signal of both groups peaks 0.05 s after the touch, and the second window exceeds
+    the third in all eight readings in both groups. The tests hold in part. The Anxa1 ANOVA has p
+    < 0.05 in the four readings with 2 s windows (p = 0.0071 to 0.0191; with 1 s windows 0.0586 to
+    0.1335). Second above third at Sidak p < 0.05 holds in one reading (1 s, every contact, session
+    z, p = 0.0426), whose ANOVA has p = 0.0586. The DAT ANOVA never reaches p < 0.05 (0.0778 to 0.2020),
+    with the second window above the first in all eight. The paper has p = 0.0006 and 0.0421 for the
+    two ANOVAs. Without the recordings whose video and photometry lengths differ by over 5%, the DAT
+    ANOVA gives p = 0.0405 (5 recordings, 3 mice, 1 s, correct, session z). The window edges, the
+    touch events and the recordings used are not given in the text; every reading the criterion names
+    was run and none meets it in full. Question to the paper''s authors: which edges, events and recordings
+    enter Figure 3D to 3G?'
+  deviations:
+  - The files hold unnormalised dF/F, so the signal is z-scored here, (a) over the session and (b)
+    against 6 to 4 s before the touch. The paper gives no baseline for (b); it is set here to lie
+    before the earliest window.
+  - All recordings of a group are used (16 Anxa1, 7 DAT, 21 dLight-dCP, 15 dLight-cCP), where the
+    legend has 10, 4, 13 and 11; nothing in the files marks the paper's.
+- claim: fig3e-dlight-dcp-ccp-reward
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig3e-dlight-dcp-ccp-reward
+  notes: 'The cCP half holds. The dLight-cCP ANOVA has p = 0.0002 to 0.0013 in all eight readings
+    and the third window exceeds the first in all (Sidak p = 0.0004 to 0.0017). The second exceeds
+    the first at p < 0.05 with 1 s windows and correct touches (p = 0.0445 and 0.0370) and not in
+    the other six readings (p = 0.0570 to 0.2185). The dCP half does not. The dLight-dCP ANOVA has
+    p = 0.2729 to 0.6452, and the second window exceeds the third in every reading without reaching
+    significance (Sidak p = 0.3382 to 0.9014). The mean dCP signal does peak 0.15 s after the touch
+    and falls within 0.45 s. The window edges, the touch events and the recordings used are not given
+    in the text; every reading the criterion names was run and none meets it in full. Question to
+    the paper''s authors: which edges, events and recordings enter Figure 3D to 3G?'
+  deviations:
+  - The files hold unnormalised dF/F, so the signal is z-scored here, (a) over the session and (b)
+    against 6 to 4 s before the touch. The paper gives no baseline for (b); it is set here to lie
+    before the earliest window.
+  - All recordings of a group are used (16 Anxa1, 7 DAT, 21 dLight-dCP, 15 dLight-cCP), where the
+    legend has 10, 4, 13 and 11; nothing in the files marks the paper's.
+- claim: fig3fg-auc-change-from-baseline
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig3fg-auc-change-from-baseline
+  notes: 'All three listed changes are positive in all eight readings. With correct touches and 1
+    s windows, the dLight-cCP second-window change has raw p = 0.0151 (session z) and 0.0125 (pre-event
+    z), against 0.0028 in the paper. After Bonferroni over four tests these are 0.0602 and 0.0499,
+    and over eight 0.120 and 0.100. It is thus significant in one of eight readings, by a margin of
+    0.0001 and only for the pre-event z-score, and the claims file asks for both z-scores to be met.
+    The dLight-cCP third-window change is the larger and more reliable one here (raw p = 0.0001 to
+    0.0006, against 0.0148), and the DAT second-window change has raw p = 0.1928 to 0.8263 (paper
+    0.0308). Of the other five tests, the Anxa1 third window is below baseline with 2 s windows (raw
+    p = 0.0058 to 0.0079). The window edges, the touch events and the recordings used are not given
+    in the text; every reading the criterion names was run and none meets it in full. Question to
+    the paper''s authors: which edges, events and recordings enter Figure 3D to 3G?'
+  deviations:
+  - The files hold unnormalised dF/F, so the signal is z-scored here, (a) over the session and (b)
+    against 6 to 4 s before the touch. The paper gives no baseline for (b); it is set here to lie
+    before the earliest window.
+  - All recordings of a group are used (16 Anxa1, 7 DAT, 21 dLight-dCP, 15 dLight-cCP), where the
+    legend has 10, 4, 13 and 11; nothing in the files marks the paper's.
+- claim: fig3i-dat-not-anxa1-self-stimulation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The nosepoke task sessions (active and inactive pokes, ports, days) are not in the dandiset,
+    whose protocols are open field, arrow maze, water drop reaching or licking, and evoked release,
+    and the paper names no other deposit for them.
+- claim: fig3kl-reversal-dat-only
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The nosepoke task sessions (active and inactive pokes, ports, days) are not in the dandiset,
+    whose protocols are open field, arrow maze, water drop reaching or licking, and evoked release,
+    and the paper names no other deposit for them.
+- claim: fig3o-tetx-no-motivation-deficit
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The nosepoke task sessions (active and inactive pokes, ports, days) are not in the dandiset,
+    whose protocols are open field, arrow maze, water drop reaching or licking, and evoked release,
+    and the paper names no other deposit for them.
+- claim: fig4b-speed-correlation-dcp
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig4b-speed-correlation-dcp
+  notes: Anxa1 axons have a mean r of 0.041 (10 recordings, 8 mice, 9 positive) and dLight-dCP 0.045
+    (8 recordings, 5 mice, 6 positive). Against permuted samples, dLight-dCP passes under all five
+    seeds (p = 0.0192 to 0.0292) and Anxa1 under none (t-test p = 0.1496 to 0.1672, Wilcoxon 0.0645
+    to 0.0840). Against a circular shift, Anxa1 has p = 0.0778 to 0.3685 and dLight-dCP p = 0.0111
+    to 0.5591. One Anxa1 recording is strongly negative (842430, r = -0.161); without it the mean
+    is 0.063 and differs from 0 at p = 0.0058. The outcome is the same under every seed. The paper
+    has 9 Anxa1 recordings from 9 mice, and its p of 0.0039 is the Wilcoxon p when all nine are positive.
+    DAT axons have a mean r of 0.030 (6 recordings, p = 0.1030 to 0.1356 against permuted samples).
+  deviations:
+  - Speed is the files' linear velocity, taken from the body centre; the photometry (60 fps) is averaged
+    onto the 30 fps frames.
+  - z-scoring does not change Pearson's r, so the deposited dF/F gives the paper's value.
+  - Seven open field recordings have photometry and video of unequal length. The part both cover is
+    used, on the session clock of the files' timestamps, which could not be checked independently
+    for them.
+  - 10 Anxa1 recordings from 8 mice are used, where the legend has 9 from 9 mice.
+- claim: fig4b-speed-correlation-ccp-negative
+  outcome: reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig4b-speed-correlation-ccp-negative
+  notes: The mean r is -0.116, negative in 7 of 7 recordings (6 mice). It is below the shuffle under
+    both readings and all five seeds (permuted samples p = 0.0024 to 0.0033, circular shift p = 0.0042
+    to 0.0250). The Wilcoxon p is 0.0156 throughout, the paper's printed 0.016.
+  deviations:
+  - Speed is the files' linear velocity, taken from the body centre; the photometry (60 fps) is averaged
+    onto the 30 fps frames.
+  - z-scoring does not change Pearson's r, so the deposited dF/F gives the paper's value.
+  - Seven open field recordings have photometry and video of unequal length. The part both cover is
+    used, on the session clock of the files' timestamps, which could not be checked independently
+    for them.
+- claim: fig4c-vame-motifs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. The deposited labels are 42 in all, 39 without one session
+    that has labels of its own.
+- claim: fig4e-anxa1-high-speed-motifs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give a dLight-cCP onset AUC that falls with motif speed when no
+    baseline is subtracted (R = -0.69) and not when it is (R = -0.13).
+- claim: fig4f-auc-correlations
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give R = 0.39 (no baseline) to 0.67 (baseline subtracted) for Anxa1
+    against dLight-dCP, and -0.21 to -0.41 against dLight-cCP, the signs of the paper's 0.70 and -0.52.
+- claim: fig4h-auc-motif-speed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give R = 0.17 to 0.22 for Anxa1 onset AUC against motif speed (p
+    = 0.18 to 0.29), where the paper has 0.83.
+- claim: fig5c-tetx-locomotion
+  outcome: reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig5c-tetx-locomotion
+  notes: 'Mean linear speed is 3.93 cm/s in 18 controls and 2.81 in 14 Anxa1-TeTx mice (-28.5%, p
+    = 0.0036), and mean angular speed 35.4 and 22.8 deg/s (-35.5%, p < 0.0001). Immobility is higher
+    at every threshold (p = 0.0002 to 0.0033; below 1 cm/s 28.5% and 47.0% of the session). The rise
+    in immobility is large (36% to 101% of the control value) where the paper calls it slight. One
+    Anxa1-TeTx session (741415) is 150 s long, half of the others. Question to the paper''s authors:
+    which threshold defines immobility?'
+  deviations:
+  - The files and the paper give no immobility threshold. Immobility is the share of frames below
+    0.25, 0.5, 1 and 2 cm/s, and the outcome is the same at all four.
+- claim: fig5e-early-models-locomotion
+  outcome: reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig5e-early-models-locomotion
+  notes: Change against own control for linear speed, angular speed and immobility (below 1 cm/s)
+    is -28.5, -35.5 and +64.5% for Anxa1-TeTx, -20.4, -19.5 and +49.8% for 6OHDA-low, -27.5, -14.1
+    and +35.1% for MP-early, and -66.7, -61.0 and +145.8% for MP-middle. Anxa1-TeTx lies outside the
+    span of the two early models in every measure, and is closer to them than to MP-middle in all
+    three, at every immobility threshold and also without the slowest 6-OHDA mouse. The change in
+    the acceleration density is nearer to the early models' (distance 0.057 and 0.054) than to MP-middle's
+    (0.174).
+  deviations:
+  - The files and the paper give no immobility threshold. Immobility is the share of frames below
+    0.25, 0.5, 1 and 2 cm/s, and the outcome is the same at all four.
+  - 12 6-OHDA mice are used, where the legend has 11.
+- claim: fig5g-pc1-stage
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give mean PC1 scores (standardised usage) of 3.40 for Anxa1-TeTx,
+    between the early models (-0.27 and -0.48) and MP-middle (5.26), as the paper has it.
+- claim: fig5h-walk-stationary-loadings
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. Without categories, walk and stationary motifs cannot be told
+    apart.
+- claim: fig5i-pc1-motif-speed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give R = -0.79 for PC1 and -0.15 (p = 0.369) for PC2 against motif
+    speed with standardised usage, near the paper's -0.762 and -0.1494; centred usage gives -0.44
+    and -0.47.
+- claim: fig5j-tetx-five-motifs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give nine labels used less by Anxa1-TeTx mice (mean speeds 4.2 to
+    12.5 cm/s) and three used more.
+- claim: fig5j-shared-and-stage-motifs
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. As a variant that decides nothing, the deposited labels (39
+    labels, one session left out) give one label reduced in 6OHDA-low, none in MP-early and 14 in
+    MP-middle; five labels are used more in MP-middle only or with Anxa1-TeTx.
+- claim: fig5m-walk-motif-network
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim needs the paper's own motif label per frame (claims file, header). The files hold
+    a different VAME segmentation, with labels 0 to 41 where the paper's 37 motifs are numbered up
+    to 46, and no mapping or category. The walk motifs 0, 16 and 34 of the paper cannot be identified
+    in the files.
+- claim: fig6c-maze-locomotion
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig6c-maze-locomotion
+  notes: 'With the tail base, Anxa1-TeTx mice are slower (group effect F(1,26) = 6.45, p = 0.0174;
+    the paper has F = 6.198, p = 0.0195). The post hoc difference reaches p < 0.05 on day 1 (p = 0.0451)
+    and not on day 4 (p = 0.0817), the reverse of the claim. The mean of six points shows no group
+    effect (p = 0.5625), and the body point p = 0.0579. Immobility is not judged, as no threshold
+    is given. Below 7.5, 15 and 30 px/s it shows no group effect (p = 0.8947, 0.5463 and 0.1400) and
+    no difference on day 4; below 30 px/s day 1 differs (p = 0.0455), and the interaction has p =
+    0.0298 to 0.0440. Question to the paper''s authors: which point gives the maze speed, and which
+    threshold immobility?'
+  deviations:
+  - Assumed that the tail base, the claims file's reading (a), gives the speed. The six-point mean
+    includes the paws and snout, and rises by 36% in controls and 87% in Anxa1-TeTx mice from day
+    1 to day 4 where the tail base and body point rise by 11 to 22%, which suggests tracking jumps.
+  - Speed is in px/s, as the files give no spatial scale for the maze; the tests do not depend on
+    it.
+  assumed: true
+- claim: fig6d-maze-preference-learning
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig6d-maze-preference-learning
+  notes: 'Every part but the interaction holds in all six variants (body or snout, zones of 60, 90
+    or 120 px). Controls rise from day 1 to day 4 (Sidak p = 0.0065 to 0.0223; body, 90 px, from -0.28
+    to 3.78 transitions), Anxa1-TeTx mice do not (p = 0.9670 to 0.9929), and controls exceed them
+    on day 4 (p = 0.0120 to 0.0276). The group by day interaction has p = 0.0916 to 0.1560 (paper
+    0.0166). Rewarded transitions alone resemble Figure S6A (group F(1,26) = 14.60 against 17, day
+    F = 5.96 against 6.554, controls from day 1 to 4 p = 0.0036 against 0.0025). Question to the paper''s
+    authors: how are the end zones and a transition defined in Bonsai, and can the logged entries
+    be shared?'
+  deviations:
+  - The files hold no end-zone entries, so transitions are rebuilt from pose. The Methods say Bonsai
+    was "used to detect entries into the corridor end zones from a live video feed" (Arrow maze choice
+    task) and do not give the zones; discs of 60, 90 and 120 px around each corridor end and two tracked
+    points are run, and the outcome is the same in all.
+- claim: fig6d-maze-efficiency
+  outcome: reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig6d-maze-efficiency
+  notes: 'Under reading (b), all drops, with the body point and a zone of 90 px, the interaction is
+    F(1,26) = 4.94, p = 0.0352 (paper 6.065, 0.0207), controls rise (3.03 to 4.30 drops per 10,000
+    px, Sidak p = 0.0002), Anxa1-TeTx mice do not (1.46 to 1.71, p = 0.7417), and controls exceed
+    them on day 4 (p < 0.0001) and on day 1 (p = 0.0008), as the legend implies. The interaction is
+    fragile. It has p < 0.05 in 5 of 12 variants (p = 0.0297 to 0.0806 over two readings, two points
+    and three zone sizes; under reading (a), lateral rewards only, in one of six). The other three
+    parts hold in all 12. Question to the paper''s authors: do the central drops count as rewards,
+    and how large are the end zones?'
+  deviations:
+  - The files hold no end-zone entries, so transitions are rebuilt from pose. The Methods say Bonsai
+    was "used to detect entries into the corridor end zones from a live video feed" (Arrow maze choice
+    task) and do not give the zones; assumed that the body point entering a disc of 90 px, the middle
+    of the three sizes run, counts as an entry. Tracking an animal from live video usually follows
+    its body. With 60 px the criterion is met under both readings and with 120 px under neither.
+  - Distance is that of the body point, in px, as the files give no spatial scale for the maze.
+  - Rewards are inferred from the transitions, as no reward delivery is in the files.
+  assumed: true
+- claim: fig6j-reaching-accuracy
+  outcome: partially_reproduced
+  notebook: reproduce_mantas_2024.ipynb
+  output: claim:fig6j-reaching-accuracy
+  notes: 'The best reading (within 0.2 cm, every reach, preferred limb per mouse) meets four of the
+    five parts. The interaction is F(2,13) = 4.42, p = 0.0343 (paper F(2,14) = 5.301, p = 0.0181).
+    Controls rise from 0.338 to 0.650 (Sidak p = 0.0164). Anxa1-TeTx mice match controls on day 1
+    (p = 0.9997) and are below them on day 4 (p = 0.0020). Anxa1-Arch mice are below controls on day
+    4 by 0.222 without reaching significance (p = 0.1929, raw p = 0.0351). The Arch difference reaches
+    p < 0.05 in one of eight readings (within 0.1 cm, every reach, limb per session, p = 0.0341),
+    where the interaction has p = 0.1205. Leaving out one mouse at a time meets all five parts for
+    one mouse (828027). With mice recorded after the preprint added, every part holds within 0.2 cm
+    (interaction p = 0.0030 and 0.0093, Arch p = 0.0183 and 0.0040). Question to the paper''s authors:
+    which threshold, limb rule and mice does Figure 6J use?'
+  deviations:
+  - 17 mice recorded before the preprint have both days (8 Ctrl, 4 Anxa1-TeTx, 5 Anxa1-Arch, where
+    the legend has 6), and one Arch mouse (842433) drops out of the per-mouse limb reading, with no
+    day 1 reach by its preferred limb.
+  - The files' test1 and test4 are taken as days 1 and 4. On day 1 the Arch sessions are labelled
+    as laser on after the first reach, where the paper has the laser off.
+  - Post hoc p are adjusted over the six group comparisons of both days; other families are shown.
+findings:
+- kind: data_missing
+  statement: The motif labels are not the paper's. The files hold a VAME segmentation with labels
+    0 to 41 (42 in all) and no category, while the paper's 37 motifs are numbered up to 46 (Figures
+    S3 and S5), and motif 42, reduced in every PD model in the paper, does not occur. No mapping between
+    the two is given, which blocks the ten motif claims.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-motif-labels
+- kind: other
+  about: data
+  statement: The motif labels of sub-816510_ses-oft-2024-06-10T12-49-11 come from another segmentation
+    than those of the other 160 open field sessions. It uses only ten labels, 72% of its frames carry
+    labels 11, 28 and 40, which occur in no other session, and its mean bout is 72 ms against a median
+    of 151 ms elsewhere.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-motif-session
+- kind: data_missing
+  statement: The 168 arrow maze files hold pose only. The end-zone entries that Bonsai detected, the
+    trials and the rewards are absent, and no spatial scale or zone position is given, so choices
+    and rewards can only be estimated from the tracked position.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-maze-events
+- kind: metadata_error
+  statement: The four mice of the evoked-release experiment (776769, 776770, 802369, 802372) have
+    genotype WT, while their virus is a Flp-dependent ChRmine described in the same files as injected
+    in Anxa1-Flp mice.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-opto-genotype
+- kind: metadata_error
+  statement: The evoked-release sessions are described as self-stimulation in which the mouse nosepoked
+    to trigger the laser. The trains follow a fixed schedule, with 87.8% of intervals at 4 s and 12.2%
+    at 32 s, as in the protocol of Figure S2L.
+  severity: minor
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-opto-schedule
+- kind: other
+  about: data
+  statement: In sub-776769_ses-oft-2024-03-06T14-58-22 (0.1 mW) the evoked dLight response reaches
+    half its height 0.80 s after train onset, in each third of the session, against 0.05 to 0.15 s
+    in the other 19 sessions. Its photometry and laser clocks may be offset by about 0.7 s; the files
+    do not settle it.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-opto-lag
+- kind: other
+  about: data
+  statement: Photometry and video differ in length by more than 5% in 12 of 90 sessions. In five water
+    sessions (661507 twice, 687662, 821709, 842395) the video runs 9 to 41% longer than the photometry.
+    The timestamps put both on one clock, and the files do not say whether the photometry stopped
+    early or the video's frame rate is off, so the alignment of touches to the signal cannot be confirmed
+    there. In seven open field sessions photometry covers a part of the video or outlasts it.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-lengths
+- kind: selection_undocumented
+  about: data
+  statement: The files hold more water drop recordings than the paper reports (16, 7, 21 and 15 for
+    Anxa1, DAT, dLight-dCP and dLight-cCP, against 10, 4, 13 and 11), and nothing marks which entered
+    Figure 3. The open field recordings also differ slightly (10 Anxa1 recordings from 8 mice against
+    9 from 9, 6 DAT against 7).
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-recording-counts
+- kind: other
+  about: data
+  statement: The day 1 reaching sessions of all 17 Arch cohort mice are labelled light_condition on_after_first_reach,
+    and described as silencing after the first reach, while the paper applies the laser only during
+    the last three training sessions, so day 1 may not be a laser-off baseline.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-arch-light
+- kind: data_missing
+  statement: Five Anxa1-Arch mice were recorded before the preprint, where the legend of Figure 6J
+    has six.
+  severity: minor
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-arch-light
+- kind: data_missing
+  statement: The nosepoke tasks (self-stimulation, reversal, FR and PR), the histology and cell counts,
+    the images and the RT-qPCR values are not in the dandiset, which blocks 15 claims. The sanity
+    cell lists the tasks the files hold.
+  severity: major
+  notebook: reproduce_mantas_2024.ipynb
+  output: sanity
+- kind: metadata_error
+  statement: Every subject is described as aged 2 to 6 months at the experiment, while 94 of 516 sessions
+    with a date of birth, from 33 mice, were recorded at more than 6 months, up to 10.4.
+  severity: minor
+  notebook: reproduce_mantas_2024.ipynb
+  output: finding-age
+- kind: methods_unavailable
+  statement: Figure 3D to 3G. The text gives neither the edges of the three AUC windows, nor which
+    touch events enter, nor which recordings were used or excluded. No reading reaches the printed
+    statistics. Which were they?
+- kind: methods_unavailable
+  statement: Evoked release (Figure S2). No measure, unit or test is given for the lower amplitude
+    in cCP. All powers pooled, with the session as unit, was assumed. Is that the comparison meant?
+- kind: methods_unavailable
+  statement: Immobility is reported in Figures 5 and 6 without the speed threshold that defines it,
+    and the body point used for speed is not named. Which were used?
+- kind: methods_unavailable
+  statement: Arrow maze. The end zones used by Bonsai, the definition of a transition, and whether
+    the central drops count as rewards in the efficiency measure are not given. The interaction for
+    efficiency has p from 0.030 to 0.081 depending on them. Which were used?
+- kind: methods_unavailable
+  statement: The Key Resource Table is cited at Zenodo, doi 10.5281/zenodo.14138011, which is not
+    registered (404 at doi.org), and no analysis code was found through the paper.
+- kind: paper_inconsistency
+  statement: The accuracy threshold for reaching is < 0.2 cm in the Results and < 0.1 cm in the legend
+    of Figure 6J, and the legend's 18 mice do not fit the printed F(2,14), which needs 17. Which threshold
+    and mice were used?
+- kind: paper_inconsistency
+  statement: The Results say PC4 and motif speed are not significantly correlated (Figure S5), while
+    the legend of Figure S5H gives R = 0.347, p < 0.05.
+- kind: other
+  about: paper
+  statement: GEO GSE282753, the paper's only deposit for its RNA-seq data, holds the MitoPark counts
+    and no cMfn2KO data, so half of Figure 1B cannot be checked.
