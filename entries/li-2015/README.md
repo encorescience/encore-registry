@@ -48,6 +48,6 @@ open; the other readings are shown beside them. The attempt record, with the rea
 differences from the paper's method, is
 [`attempts/li-2015-03.yaml`](../../attempts/li-2015-03.yaml).
 
-- `reproduce_li_2015.ipynb`: the analysis. It takes about eleven minutes, most of it streaming the files.
+- `reproduce_li_2015.ipynb`: the analysis. It takes twelve to sixteen minutes, most of it streaming the files.
 - `alm.py`: loading each deposit into one form, the comparison of the deposits, and the measures of the
   paper. Other notebooks on these datasets can import it.

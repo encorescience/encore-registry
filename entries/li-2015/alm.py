@@ -54,6 +54,12 @@ def dandi_assets():
     return sorted((a["path"], a["asset_id"]) for a in res)
 
 
+def dandi_count(version):
+    """Number of files DANDI lists for a version of the dandiset."""
+    url = f"{API}/dandisets/{DANDISET}/versions/{version}/assets/?page_size=1"
+    return json.load(urllib.request.urlopen(url))["count"]
+
+
 def crcns_keys(prefix):
     xml = urllib.request.urlopen(f"{BUCKET}?list-type=2&prefix={prefix}").read().decode()
     return sorted(k for k in re.findall(r"<Key>(.*?)</Key>", xml) if not k.endswith("/"))
@@ -346,7 +352,7 @@ def load_crcns_ophys(_=None):
                      right=mat["HitR"] | mat["ErrR"] | mat["NoLickR"],
                      left=mat["HitL"] | mat["ErrL"] | mat["NoLickL"],
                      hit=mat["HitR"] | mat["HitL"], err=mat["ErrR"] | mat["ErrL"],
-                     nolick=mat["NoLickR"] | mat["NoLickL"], first=roi.valueMatrix[:, 0].copy())
+                     nolick=mat["NoLickR"] | mat["NoLickL"], trial_info=[str(k) for k in (*o.trialTypeStr, *o.trialPropertiesHash.keyNames)], first=roi.valueMatrix[:, 0].copy())
             out.append(_align(d))
     for d in out:
         d["meta"] = meta.get(d["name"])
@@ -374,7 +380,7 @@ def load_dandi_ophys(asset):
              start=t["start_time"][()], pole_in=ev["sample/timestamps"][()],
              pole_out=ev["delay/timestamps"][()], cue=ev["go/timestamps"][()],
              right=ins == "right", left=ins == "left", hit=out == "hit", err=out == "miss",
-             nolick=out == "ignore", first=F[:, 0].copy())
+             nolick=out == "ignore", light="general/optogenetics" in f or len(f["stimulus/presentation"]) > 0, first=F[:, 0].copy())
     f.close()
     return _align(d)
 
@@ -558,7 +564,7 @@ def shuffle_same_type(fields, rng, across=False, n=10000):
 BIN = 0.01  # s
 T0, T1 = -3.4, 1.9  # s from the go cue, the span of the binned spike counts
 MIN_TRIALS = 15  # the authors' script keeps units with more than 15 correct trials of each type for
-#                  time courses (analysis_ALM_population_selectivity.m)
+#                  time courses (analysis_ALM_population_selectivity.m, line 396; analysis_compile_all_data.m, line 352)
 
 
 def spike_width(w, fine=100):
