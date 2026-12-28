@@ -25,7 +25,7 @@ counts once.
 | IT neurons have less jitter after a second pulse | Reproduced, on an assumption |
 | PT and IT neurons have preparatory and movement activity | Reproduced |
 | PT neurons are mostly contra-preferring, IT neurons not | Reproduced |
-| Contra-selectivity emerges in PT neurons only | Not reproduced |
+| Contra-selectivity emerges in PT neurons only | Not reproduced, on an assumption |
 | Reaction time 61.1 ms | Blocked: methods underspecified |
 | 58% (2,740) of 4,706 imaged cells are task-related | Reproduced |
 | 57% (1,575) of them are selective | Reproduced |
@@ -48,6 +48,6 @@ open; the other readings are shown beside them. The attempt record, with the rea
 differences from the paper's method, is
 [`attempts/li-2015-03.yaml`](../../attempts/li-2015-03.yaml).
 
-- `reproduce_li_2015.ipynb`: the analysis. It takes about eight minutes, most of it streaming the files.
+- `reproduce_li_2015.ipynb`: the analysis. It takes about eleven minutes, most of it streaming the files.
 - `alm.py`: loading each deposit into one form, the comparison of the deposits, and the measures of the
   paper. Other notebooks on these datasets can import it.

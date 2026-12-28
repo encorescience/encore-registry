@@ -40,9 +40,10 @@ outcomes:
   - 14.0
   notes: Mean over the 19 electrophysiology mice, trials without light, no-lick trials kept (readings
     a, i, x), 75.8% correct and 14.0% early licks. Pooled trials match too (76.8% and 12.6%). The mean
-    over sessions does not (76.3% and 10.9%). DANDI gives 77.1% and 14.0%. Early licks range from 2.2%
-    to 73.1% between mice. The four imaging mice perform at 77.9% to 84.3%; lick early trials are not
-    marked there, so that part is untested on them. All 23 mice together, 76.9% correct.
+    over sessions does not (76.3% and 10.9%). DANDI gives 77.1% and 14.0%. The early part rests on uneven
+    mice, with a median of 8.7% and a mean of 10.7% without the highest mouse. Early licks range from
+    2.2% to 73.1% between mice. The four imaging mice perform at 77.9% to 84.3%; lick early trials are
+    not marked there, so that part is untested on them. All 23 mice together, 76.9% correct.
   deviations:
   - The deposits hold 23 of the paper's 42 task mice.
   - The paper does not say how the mean is taken or which trials enter; the readings are shown and several
@@ -51,8 +52,9 @@ outcomes:
   outcome: blocked
   blocked_by: data_missing
   notes: No deposit has mice with photoinhibition of ALM. The light in the 99 electrophysiology sessions
-    is for tagging axons, or is test light without a description, and the imaging sessions have none.
-    The paper's data statement gives doi:10.6080/K0RF5RZT, which is not the DOI of alm-1 or alm-2.
+    is for tagging axons, or is test light without a description (checked in the light traces of all 99),
+    and the imaging sessions have none. The paper's data statement gives doi:10.6080/K0RF5RZT, which is
+    not the DOI of alm-1 or alm-2.
 - claim: fig1d-sample-inhibition-smaller
   outcome: blocked
   blocked_by: data_missing
@@ -72,8 +74,9 @@ outcomes:
     and 39 unclassified units, exactly the paper's counts. Trough-to-peak widths of the deposited mean
     waveforms give 158 units under 0.35 ms, 9 from 0.35 to 0.45 and 1,241 over 0.45. 34 of the 39 unclassified
     units have widths under 0.35 ms and 4 pyramidal ones lie just under 0.45. The fast-spiking units end
-    at 0.282 ms, so a limit near 0.28 ms, not 0.35, would separate them. DANDI has 1,369 units, without
-    the 39. Measured values are by width.
+    at 0.282 ms, so a limit near 0.28 ms, not 0.35, would separate them (123 and 44 units at 0.28 ms).
+    One sample added to every width, 0.051 ms, gives 149 and 9, so a shift of one sample does not explain
+    the gap. DANDI has 1,369 units, without the 39. Measured values are by width.
   deviations:
   - Widths are measured on a cubic spline through the deposited mean waveforms; on the sample points alone
     the counts are 158, 5 and 1,245.
@@ -165,8 +168,8 @@ outcomes:
   - 427
   - 485
   notes: 427 contra-preferring and 485 ipsi-preferring, the paper's counts; bootstrap P = 0.97 for a contra
-    majority. The two-sided binomial test, a variant, gives P = 0.059, and below 0.05 in some other readings,
-    towards ipsi.
+    majority. The two-sided binomial test, a variant, gives P = 0.059, and 0.004 to 0.039 in 6 of 16 readings
+    of alm-1, always towards ipsi. The deciding test is one-tailed and looks only for a contra majority.
   deviations:
   - Lick early trials are left out, trials with light are left out, the response epoch is 1.3 s, and only
     trials between a unit's first and last spike count, as in the authors' script (alm-1, analysis_compile_all_data.m).
@@ -231,10 +234,12 @@ outcomes:
   output: claim:antidromic-latencies
   notes: First pulses, spikes in the evoked peak (a, iii), collisions left out. Mean latency PT 2.67 and
     IT 4.56 ms, rank-sum P = 5e-08, both within tolerance. Mean jitter PT 0.13 and IT 0.26 ms with a peak
-    1 ms each side, 0.12 and 0.22 at 0.75 ms (within tolerance). With the first spike within 10 ms (i)
-    latencies are 2.77 and 4.50 and jitters 0.63 and 0.89; within 20 ms (ii) 5.29 and 6.45. The four values
-    of the groups that failed the collision test cannot be tested, as these neurons are not labelled.
-    Question for the authors, which pulses and spikes the latency and jitter are taken from.
+    1 ms each side, 0.12 and 0.22 at 0.75 ms (within tolerance), 0.20 and 0.43 at 2 ms. The width is a
+    free choice that largely sets the jitter, so the widths that match are no independent support. Spikes
+    at random times in the 1 ms window give 0.59 and 0.60. With the first spike within 10 ms (i) latencies
+    are 2.77 and 4.50 and jitters 0.63 and 0.89; within 20 ms (ii) 5.29 and 6.45. The four values of the
+    groups that failed the collision test cannot be tested, as these neurons are not labelled. Question
+    for the authors, which pulses and spikes the latency and jitter are taken from.
   deviations:
   - Assumed that only spikes in the evoked peak count (reading iii), as the other readings give jitters
     several times the paper's. Peak of the latency histogram taken as 1 ms each side of its highest 0.25
@@ -247,15 +252,22 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_li_2015.ipynb
   output: claim:ed5g-it-second-pulse-jitter
-  notes: Evoked peak (iii), mean jitter 0.277 ms after the first and 0.226 after the second pulse, lower
-    in 17 of 23 IT neurons (Wilcoxon P = 0.065); with at least 10 evoked spikes 0.281 and 0.207, 15 of
-    19 (P = 0.018). It holds for peaks of 0.5 to 2 ms each side. First spike within 10 ms (i), 0.918 and
-    1.150, lower in 14 of 25, so partially by that reading. 7 of the 17 neurons are from one mouse.
+  notes: Evoked peak (iii), mean jitter 0.277 ms after the first and 0.216 after the second pulse, lower
+    in 17 of 23 IT neurons (Wilcoxon P = 0.020); with at least 10 evoked spikes 0.281 and 0.206, 15 of
+    19 (P = 0.012). It holds for peaks of 0.5 to 2 ms each side and with collisions kept (0.278 and 0.215,
+    17 of 23). With only second pulses whose first pulse evoked a spike, 0.277 and 0.156, 18 of 21. First
+    spike within 10 ms (i), 0.918 and 1.154, lower in 14 of 25, so partially by that reading. 7 of the
+    17 neurons are from one mouse. Of 6 neurons with latencies above 5.5 ms, 3 have fewer than 10 evoked
+    spikes after the second pulse. In 9 of 25 neurons the second peak is more than 1 ms earlier than the
+    first.
   deviations:
   - Assumed that jitter is taken over spikes in the evoked peak (reading iii), because reading (i) gives
     0.89 ms where the paper reports 0.2 ms. Peak of the latency histogram taken as 1 ms each side of its
     highest 0.25 ms bin, a choice made here; other widths are shown.
   - 4 of the 27 IT neurons have fewer than 2 evoked spikes after one of the pulses and are left out.
+  - Only spontaneous spikes count as collisions, as the criterion says. Spikes inside the evoked peak
+    of the first pulse are not counted. The first version of the notebook counted them, which removed
+    second pulses in neurons with long latencies.
   assumed: true
 - claim: fig3e-pt-it-both-activity-types
   outcome: reproduced
@@ -273,12 +285,17 @@ outcomes:
   output: claim:fig3f-pt-contra-preferring
   notes: PT 24 of 38 (63.2%), bootstrap P = 0.031; IT 10 of 23 (43.5%), P = 0.74. The bars of the insets
     are 0.632 and 0.435. The PT result is not robust. A two-sided binomial test gives P = 0.14, all 45
-    PT neurons give P = 0.087, a 1.5 s response epoch gives P = 0.072, and one of eight mice has 2 contra
-    and 7 ipsi.
+    PT neurons give P = 0.087, a 1.5 s response epoch gives P = 0.072, mice resampled in place of neurons
+    give P = 0.10, and one of eight mice has 2 contra and 7 ipsi. It also depends on limiting trials to
+    those between a unit's first and last spike. With that rule 7 of 8 readings hold, without it 1 of
+    8 (lick early and light trials kept, P = 0.041), and the main reading then gives P = 0.30.
   deviations:
   - Lick early trials are left out, trials with light are left out, the response epoch is 1.3 s, and only
     trials between a unit's first and last spike count, as in the authors' script (alm-1, analysis_compile_all_data.m).
     The paper does not give these details; the other readings are shown.
+  - The limit to trials between a unit's first and last spike is a rule of the authors' script (analysis_compile_all_data.m,
+    lines 125 and 126, quoted in the notebook). Neither the paper nor the claims file mentions it, and
+    this outcome depends on it.
 - claim: fig3f-pt-contra-selectivity
   outcome: not_reproduced
   notebook: reproduce_li_2015.ipynb
@@ -291,19 +308,33 @@ outcomes:
   notes: The PT part holds and the contrast with all task-selective neurons does not. Selective neurons,
     570 ms before the cue to the cue. PT P = 0.027 with 37%, 35% and 33% modulation (denominators x, y,
     z); IT P = 0.055 with -22%, -20% and -22%; all 912 task-selective neurons P = 0.024 with 9%, 10% and
-    10%, where the paper has 8% and P = 0.13. That P is 0.022 to 0.041 in this window under every reading.
-    In window (ii), to the end of the response, it is not significant but PT is not either (P = 0.068).
-    None of the 64 combinations on alm-1 gives the three tests. Two of the four on DANDI do, but there
-    trials with unmarked test light count as control trials, and the PT modulation is 23% to 26%. By the
-    strict rule the onset is 310 ms before the cue (window centre); with gaps of up to 50 ms allowed it
-    is 570 ms. A window from -0.57 s to about 0.5 s after the cue gives P = 0.011, 0.27 and 0.15. Question
-    for the authors, the window and the denominator of the modulation and test, and the rule for the onset.
+    10%, where the paper has 8% and P = 0.13. That P is 0.021 to 0.041 in this window under every reading
+    the claims file names. In window (ii), to the end of the response, it is not significant but PT is
+    not either (P = 0.068). None of the 64 combinations on alm-1 gives the three tests. Two of the four
+    on DANDI as it is do (PT P = 0.035 and 0.036). The unmarked test light is not the cause, as P stays
+    0.036 without those trials. In session 214429 of 20130806 the clock restarts, the loader gives spikes
+    to the wrong trials, and one ipsi-preferring PT neuron shows -2.0 spikes/s where alm-1 has -8.4. With
+    the trials taken from alm-1, DANDI gives P = 0.068 and none of four holds. Without the two restarted
+    sessions alm-1 gives P = 0.029 in window (ii), so the PT result there hangs on that neuron. With the
+    neurons of the authors' script for Fig. 3f (all PT, all IT, task-selective with more than 15 trials
+    of each type) window (i) gives P = 0.027, 0.113 and 0.041. With lick early trials kept, which the
+    script does not do, the last is 0.051 and the three tests hold in that one combination. By the strict
+    rule the onset is 310 ms before the cue (window centre); with gaps of up to 50 ms allowed it is 570
+    ms. A window from -0.57 s to about 0.5 s after the cue gives P = 0.011, 0.27 and 0.15. Question for
+    the authors, the neurons and trials, the window and the denominator of the modulation and test, and
+    the rule for the onset.
   deviations:
   - Lick early trials are left out, trials with light are left out, the response epoch is 1.3 s, and only
     trials between a unit's first and last spike count, as in the authors' script (alm-1, analysis_compile_all_data.m).
     The paper does not give these details; the other readings are shown.
   - The paper does not give the window of the test, the denominator of the modulation or the rule for
     the onset; the claims file's readings are all shown.
+  - Assumed the trials of the authors' script, lick early trials out. The combination that keeps them
+    and also takes the script's minimum of 15 trials gives the three tests, at P = 0.051 for the task-selective
+    neurons; it mixes that script's rule with trials the script leaves out, so it is not adopted.
+  - DANDI is shown as it is and with the trials of alm-1. A session whose clock restarts cannot be read
+    correctly from DANDI alone.
+  assumed: true
 - claim: reaction-time
   outcome: blocked
   blocked_by: methods_underspecified
@@ -373,33 +404,42 @@ outcomes:
   output: claim:fig4f-nearest-neighbour-not-clustered
   notes: With the script's cells, probability 0.558 against 0.532 shuffled within fields among selective
     cells (P = 0.035) and 0.235 against 0.218 among all cells (P = 0.043); shuffled across fields P =
-    0.018 and 0.020. Paper P = 0.34. The effect is small and comes mainly from one mouse (an022, P = 0.003
-    and 0.006; the others 0.14 to 0.44). Of 14 other cell sets whose counts match the paper's within tolerance,
-    10 give P < 0.05 within fields for each version. Question for the authors, which cells and which shuffle
-    the test used.
+    0.018 and 0.020. Paper P = 0.34. The effect is small and rests on one mouse (an022, P = 0.003 and
+    0.006; the others 0.14 to 0.44). Without an022 P is 0.26 and 0.19 within fields and 0.23 and 0.16
+    across; without any one other mouse it is 0.007 to 0.053. Of 14 other cell sets whose counts match
+    the paper's within tolerance, 10 give P < 0.05 within fields for each version. Question for the authors,
+    which cells and which shuffle the test used.
   deviations:
   - Trials, frames, F0 and bins follow the authors' script (alm-2, fcn_analyzeROI.m), one combination
     of the details the Methods leave open; the claims file's readings are shown beside it.
   - Assumed that the cells are those of the authors' script, which match the paper's counts to within
     one; no script for this test is in alm-2. Under 4 of 14 other sets the test within fields is not significant.
-  - Distances are in pixels. The field size (400 or 600 um) is in neither deposit, so fields of different
-    size are pooled in pixels.
+  - Distances are in um. The processed files do not give the field size, so it was taken from the zoom
+    in the headers of two raw images of alm-2 per imaging day (2.5, 2 or 1.6), with width going as 1/zoom
+    and 2.5 taken as the paper's 400 um. The zoom is assumed the same for all fields of a day, and the
+    size of the cells at 450 um or deeper agrees with the conversion. The other zooms make 500 and 625
+    um, where the paper gives 600. The unit does not change which neighbour is nearest.
   assumed: true
 - claim: fig4f-nearest-same-type-distance-chance
   outcome: not_reproduced
   notebook: reproduce_li_2015.ipynb
   output: claim:fig4f-nearest-same-type-distance-chance
-  notes: With the script's cells, mean distance 64.9 pixels against 66.2 shuffled within fields (P = 0.041)
-    and median 53.9 against 55.5 (P = 0.040); across fields P = 0.017 and 0.023. Paper P = 0.61. The difference
-    is 2% to 3%, and the P values are close to the limit. Of 14 other matching cell sets, 8 give P < 0.05
-    for the mean and 3 for the median. The question to the authors is that of fig4f-nearest-neighbour-not-clustered.
+  notes: With the script's cells, mean distance 59.8 um against 61.1 shuffled within fields (P = 0.029)
+    and median 50.1 against 51.7 (P = 0.029); across fields P = 0.010 and 0.018. Paper P = 0.61. In pixels
+    P = 0.041 and 0.040 within fields. With each field scaled by its own cell spacing, 0.036 for the mean
+    and 0.14 for the median. The difference is 2% to 3%. Without mouse an022 P is 0.094 and 0.19 within
+    fields. Of 14 other matching cell sets, 8 give P < 0.05 for the mean and 11 for the median. The question
+    to the authors is that of fig4f-nearest-neighbour-not-clustered.
   deviations:
   - Trials, frames, F0 and bins follow the authors' script (alm-2, fcn_analyzeROI.m), one combination
     of the details the Methods leave open; the claims file's readings are shown beside it.
   - Assumed that the cells are those of the authors' script, as in fig4f-nearest-neighbour-not-clustered.
-    Most other sets give no significant difference in the median.
-  - Distances are in pixels. The field size (400 or 600 um) is in neither deposit, so fields of different
-    size are pooled in pixels.
+    6 of 14 other sets give no significant difference in the mean and 3 none in the median.
+  - Distances are in um. The processed files do not give the field size, so it was taken from the zoom
+    in the headers of two raw images of alm-2 per imaging day (2.5, 2 or 1.6), with width going as 1/zoom
+    and 2.5 taken as the paper's 400 um. The zoom is assumed the same for all fields of a day, and the
+    size of the cells at 450 um or deeper agrees with the conversion. The other zooms make 500 and 625
+    um, where the paper gives 600.
   assumed: true
 - claim: fig4g-quarter-selective
   outcome: reproduced
@@ -413,7 +453,8 @@ outcomes:
   notes: At 450 to 700 um, 509 PT cells with 178 selective and 518 IT cells with 173 selective. The script's
     rule, deeper than 450 um, gives 530, 182, 526 and 174; the two selective counts are the paper's. The
     fractions are 33% to 35%, a third and not a quarter. DANDI has no depth; its labelled cells at all
-    depths are 530 PT and 843 IT.
+    depths are 530 PT and 843 IT. 23 ROIs labelled pn and 9 labelled in are left out, as in the script;
+    at this depth they hold 10 and 2 selective cells.
   deviations:
   - Trials, frames, F0 and bins follow the authors' script (alm-2, fcn_analyzeROI.m), one combination
     of the details the Methods leave open; the claims file's readings are shown beside it.
@@ -483,7 +524,9 @@ outcomes:
   blocked_by: data_missing
   notes: The claim needs 2 mice, 8 sessions and 91 neurons with sample epoch stimulation of PT neurons.
     The deposits have one mouse with ChR2 in PT neurons by breeding (ANM218693, 3 sessions, 59 units),
-    and no description of its light.
+    and no description of its light. Its trace in the MATLAB files has light only in trials without a
+    code, pairs of 1 ms pulses 11 ms apart, which is a tagging pattern and not the stimulation of the
+    claim.
 - claim: ed3-anatomy-it-pt-separate
   outcome: blocked
   blocked_by: data_missing
@@ -515,14 +558,18 @@ findings:
     lists of alm-2 (all 5,215 ROIs).
 - kind: metadata_insufficient
   statement: DANDI:000010 has no imaging depth, so the layer 5 selection of Fig. 4g and h cannot be made
-    from it. Neither 000010 nor alm-2 says which fields are 400 and which 600 um wide.
+    from it. Neither its files nor the processed files and description of alm-2 give the width of each
+    field. The headers of the raw images of alm-2 give three zooms (2.5, 2 and 1.6, for 26, 27 and 6 fields),
+    where the paper gives two sizes, 400 and 600 um.
 - kind: format_error
   statement: Two sessions (sub-214429_ses-20130806 and sub-219031_ses-20131024) restart their clock half
-    way, so trial times overlap. alm-1 gives a trial number for every spike; in 000010 the spikes of the
-    overlapping times cannot be assigned with certainty.
+    way, so trial times overlap. alm-1 gives a trial number for every spike. In 000010 the spikes and
+    the pole and cue times of the overlap cannot be assigned with certainty; taking the latest trial that
+    has started puts 7,637 of 32,224 and 1,824 of 18,711 spikes in the wrong trial, and changes the result
+    of one test of Fig. 3f.
 - kind: data_missing
-  statement: In alm-1 the NWB files of six mice (ANM210861 to 210863, 218453, 218457, 218693) have no
-    light trace. The MATLAB files of the three opened here (ANM210862, 218453, 218457) have it.
+  statement: In alm-1 the NWB files of six mice (ANM210861 to 210863, 218453, 218457, 218693; 23 sessions)
+    have no light trace. Their MATLAB files have it.
 - kind: metadata_insufficient
   statement: PhotostimulationType in the alm-1 MATLAB files has codes 3, 4 and 5 (ANM218453 and ANM218457)
     that the description, which lists 0, 1, 2 and NaN, does not give.
@@ -549,19 +596,21 @@ findings:
   statement: The Results call the selective labelled neurons approximately a quarter; the printed counts
     (182 of 534 and 174 of 542) and the data are a third.
 - kind: methods_unavailable
-  statement: Question for the authors on Fig. 3f, j. Over which window were the spike rate modulation
-    and its t-test taken, by which rate was the difference divided, and by which rule does selectivity
-    start 570 ms before the cue? In the 570 ms before the cue all task-selective neurons are contra-selective
-    at P = 0.024, where the paper has P = 0.13.
+  statement: Question for the authors on Fig. 3f, j. Which neurons and trials entered the tests, over
+    which window were the spike rate modulation and its t-test taken, by which rate was the difference
+    divided, and by which rule does selectivity start 570 ms before the cue? In the 570 ms before the
+    cue all task-selective neurons are contra-selective at P = 0.024, or 0.041 with the more than 15 trials
+    of each type that the script for the figure asks for, where the paper has P = 0.13.
 - kind: methods_unavailable
   statement: Question for the authors on the reaction time of 61.1 ms. How was movement onset detected
     in the photodiode trace (threshold, filtering), in which mice, and is each mouse's value a mean or
     a median?
 - kind: methods_unavailable
   statement: Question for the authors on the spatial tests of Fig. 4f. Among which cells is the nearest
-    neighbour sought, are labels shuffled within fields or across them, and are distances in um? The test
-    is not in the scripts of alm-2, and with the script's cells it gives P = 0.035 to 0.043 (paper 0.34)
-    for the neighbours and 0.040 to 0.041 (paper 0.61) for the distances.
+    neighbour sought, are labels shuffled within fields or across them, how are fields of different size
+    put together, and how wide were the fields at each zoom? The test is not in the scripts of alm-2,
+    and with the script's cells it gives P = 0.035 to 0.043 within fields (paper 0.34) for the neighbours
+    and 0.029 (paper 0.61) for the distances.
 - kind: methods_unavailable
   statement: Question for the authors on antidromic latency and jitter. Which pulses of a pair and which
     spikes count, and how was the evoked peak delimited? The assumption here is spikes within 1 ms of
@@ -569,3 +618,321 @@ findings:
 - kind: methods_unavailable
   statement: Question for the authors on Extended Data Fig. 1. Does less selective, for fast-spiking neurons,
     refer to selectivity relative to the firing rate? In spikes/s they are more selective.
+- kind: metadata_insufficient
+  statement: In alm-2 23 ROIs are labelled pn and 9 in, codes its description does not give. DANDI:000010
+    names them Pyr and interneuron. The authors' script for Fig. 4g, h leaves them out.
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper. The verifier listed the files of the three deposits
+    for the blocked claims and tested helper functions on synthetic inputs. It did not open the authors'
+    scripts. It gave its own outcome for each claim, and all 38 agree with the record. Its report is transcripts/li-2015/verifier-1-report.md.
+  results:
+  - claim: behaviour-performance
+    agrees: true
+    outcome: reproduced
+    reason: 'alm-1, no light, mean over mice: 75.8% correct and 14.0% early, both in tolerance (cell 14).
+      This covers 19 of the 42 mice; the early part is untested for the 4 imaging mice. Problem 10. [does
+      not affect a conclusion] Cell 14: the 14.0% early rate is a mean over very uneven mice (2% to 73%).
+      The mean over sessions is 10.9%, outside tolerance.'
+    response: Added the median over mice (8.7%) and the mean without the highest mouse (10.7%), and the
+      text now says that the early part rests on uneven mice. Outcome kept, as the claims file names the
+      mean over mice as a reading.
+  - claim: fig1d-delay-inhibition-ipsi-bias
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) No deposit holds a photoinhibition mouse.'
+    response: No change of outcome. The light was checked in the MATLAB files of all six mice without
+      a trace in the NWB files.
+  - claim: fig1d-sample-inhibition-smaller
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Same.'
+    response: No change needed.
+  - claim: units-classification
+    agrees: true
+    outcome: partially_reproduced
+    reason: '1,408 units, 99 sessions, 19 mice and 1,241 to 1,245 wide units match. The criterion applies
+      the 0.35 and 0.45 ms limits to measured widths, which gives 158 fast-spiking and 9 intermediate
+      units, not 124 and 39 (cell 16). Only the deposited labels match exactly. Problem 7. [does not affect
+      a conclusion] Cell 16: the gap between labels and widths is systematic. A limit near 0.28 ms would
+      give 123 fast-spiking and 44 intermediate units. The paper''s own histogram also sits about 0.05
+      ms, or one sample, to the right of these widths, which suggests a different width convention.'
+    response: Added the counts with every width one sample longer (149 fast-spiking, 9 intermediate),
+      which does not close the gap, and the text calls the gap systematic and names another width convention
+      as a possible cause.
+  - claim: fig2-selective-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 912 of 1,245 (0.733), and in tolerance under every reading. Shuffled labels give 0.128 (cell
+      18).
+    response: No change needed. The lines of the authors' script that give the trial selection and the
+      epochs are now quoted in the notebook, and the main counts are shown without ANM210862_20130627
+      (899 of 1,226) and without its trials with light (910 of 1,245).
+  - claim: fig2d-preparatory-perimovement
+    agrees: true
+    outcome: reproduced
+    reason: 219, 389 both and 304 peri-movement only. This is reading (b), Fig. 2d, never the text's reading
+      (cell 20).
+    response: No change needed. The script lines are quoted, and the counts without the trials with light
+      are 218, 388 and 304.
+  - claim: fig2c-selectivity-time-course
+    agrees: true
+    outcome: reproduced
+    reason: Both measures hold, in 10 of 10 random draws, with maxima near 0.2 s (cell 22).
+    response: No change needed.
+  - claim: fig2c-population-dynamics
+    agrees: true
+    outcome: reproduced
+    reason: Holds in 24 of 24 readings in each deposit. Selectivity stays at or above 0.97 spikes/s (cell
+      24).
+    response: No change needed.
+  - claim: ed2c-error-trials-predict-choice
+    agrees: true
+    outcome: reproduced
+    reason: 'With at least 5 error trials of each type: r = -0.098, -0.480, -0.443, all P < 0.05. Opposite
+      signs in 58% (delay) and 64% (response) of neurons (cell 26).'
+    response: No change needed.
+  - claim: fig2e-equal-contra-ipsi
+    agrees: true
+    outcome: reproduced
+    reason: '427 and 485, bootstrap P = 0.97 (cell 28). Problem 9. [does not affect a conclusion] Claims
+      file, fig2e: the one-tailed test only looks for a contra majority, so it cannot detect an ipsi majority.
+      The two-sided binomial test is significant in 6 of 16 alm-1 t-test readings (P = 0.004 to 0.039),
+      always towards ipsi. It is 0.059 in the main reading.'
+    response: The text now says that the deciding test looks only for a contra majority, and the notebook
+      counts the readings where the two-sided test is below 0.05 (6 of 16, all towards ipsi). No question
+      to a reader was added, as this is a limit of the test the criterion takes from the paper and not
+      a misreading of the paper.
+  - claim: ed1-no-population-contra-bias
+    agrees: true
+    outcome: reproduced
+    reason: The three-epoch window decides, and P is 0.37 to 0.69 for both neuron sets. The 570 ms window
+      to the cue is significant (P = 0.016 to 0.038) (cell 30).
+    response: No change needed.
+  - claim: contra-ipsi-selectivity-forms
+    agrees: true
+    outcome: reproduced
+    reason: '(reproduced, weakly) Contra share of large differences is 53.5% (top quarter) and 52.2% (top
+      tenth), not distinguishable from half (P = 0.32, 0.76). Suppression is clear: 74% against 62% (cell
+      32).'
+    response: No change needed.
+  - claim: ed1-fast-spiking-properties
+    agrees: true
+    outcome: reproduced
+    reason: (reproduced, on an assumption) Baseline is higher (8.97 against 3.95 Hz). The normalized index
+      is lower (0.138 against 0.230), also at matched rates. The absolute difference goes the other way
+      (2.29 against 1.53 Hz), so this rests on choosing index (i), which Extended Data Fig. 1b, d supports
+      (cell 34).
+    response: No change needed.
+  - claim: tagging-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 45 PT and 27 IT match. The failed groups carry no label (cell 36).
+    response: No change needed.
+  - claim: antidromic-latencies
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Latencies are 2.67 and 4.56 ms. The failed groups cannot be tested. IT jitter is 0.26 ms
+      at the default peak width, just outside tolerance (cell 38). Problem 1. [affects a conclusion] `antidromic`
+      / `last_before`, used in cells 38 and 40: the collision rule removes the wrong pulses. For second
+      pulses, the spike evoked by the first pulse counts as a "spontaneous" spike. With pulses 11 ms apart,
+      any neuron with a latency above about 5.5 ms loses every second pulse that followed a first-pulse
+      antidromic spike. In my synthetic test, 0 of 85 to 92 conditioned pairs survived at 5.8, 6.5 and
+      8.8 ms. Nearly all survived at 5.0 ms or less. IT latencies reach 9.27 ms, and mice 219247 and 221977
+      average 5.9 and 8.8 ms. For such neurons cell 40 does not test the conditioning effect. The criterion
+      excludes only spontaneous spikes, and cell 40 has no "collisions kept" variant. This could change
+      the ed5g counts; it also touches the "both pulses" rows of cell 38. Problem 6. [does not affect
+      a conclusion] `evoked_peak`: the chosen half-width largely sets the jitter. IT jitter runs from
+      0.18 to 0.43 ms as the half-width goes from 0.5 to 2 ms (cell 38). Pure noise gives about 0.44 ms
+      at the 1 ms default in my test. The rows that match on jitter come from varying this free parameter,
+      so they are not independent support.'
+    response: The second pulses of the rows for both pulses no longer lose spikes to the first pulse's
+      evoked spike; the IT latency and jitter in those rows change by about 0.01 to 0.02 ms and no row
+      changes its match. Added the jitter of spikes at random times for each half-width, and the text
+      says that the width largely sets the jitter and that the matching widths are no independent support.
+  - claim: ed5g-it-second-pulse-jitter
+    agrees: true
+    outcome: reproduced
+    reason: '(reproduced, provisional) Evoked-peak reading: 0.277 to 0.226 ms, lower in 17 of 23 neurons.
+      The 10 ms reading gives only a partial result, but its jitter (about 0.9 ms) is far from the paper''s
+      0.2 ms. Problem 1 affects this claim (cell 40). Problem 1. [affects a conclusion] `antidromic` /
+      `last_before`, used in cells 38 and 40: the collision rule removes the wrong pulses. For second
+      pulses, the spike evoked by the first pulse counts as a "spontaneous" spike. With pulses 11 ms apart,
+      any neuron with a latency above about 5.5 ms loses every second pulse that followed a first-pulse
+      antidromic spike. In my synthetic test, 0 of 85 to 92 conditioned pairs survived at 5.8, 6.5 and
+      8.8 ms. Nearly all survived at 5.0 ms or less. IT latencies reach 9.27 ms, and mice 219247 and 221977
+      average 5.9 and 8.8 ms. For such neurons cell 40 does not test the conditioning effect. The criterion
+      excludes only spontaneous spikes, and cell 40 has no "collisions kept" variant. This could change
+      the ed5g counts; it also touches the "both pulses" rows of cell 38.'
+    response: Corrected. Only spikes outside the first pulse's evoked peak now count as collisions. The
+      result holds, 0.277 to 0.216 ms, 17 of 23 neurons. Added rows with collisions kept and with only
+      the pairs whose first pulse evoked a spike (0.277 to 0.156 ms, 18 of 21), and a table of each neuron's
+      latency, pairs and conditioned pairs.
+  - claim: fig3e-pt-it-both-activity-types
+    agrees: true
+    outcome: reproduced
+    reason: PT 7/16/15 and IT 5/13/5, equal to the paper's bars (cell 42).
+    response: No change needed.
+  - claim: fig3f-pt-contra-preferring
+    agrees: true
+    outcome: reproduced
+    reason: 'PT 24 of 38, P = 0.031; IT 10 of 23, P = 0.74 (cell 44). See problem 5. Problem 5. [does
+      not affect a conclusion] `trial_masks(stable=True)`: limiting trials to a unit''s first-to-last
+      spike is not a reading in the claims file. It is attributed to the authors'' script. It matters
+      for fig3f-pt-contra-preferring. Without it only 1 of 8 readings holds (e2,t1,r1, P = 0.041), and
+      the main reading gives P = 0.30. One passing combination is enough for the criterion, but the result
+      is fragile.'
+    response: The rule on the first and last spike is now quoted from the script, given as a deviation
+      of this claim, and the notes say that 7 of 8 readings hold with it and 1 of 8 without. Added the
+      test with mice resampled (P = 0.10). Outcome kept, as the criterion asks for one combination.
+  - claim: fig3f-pt-contra-selectivity
+    agrees: true
+    outcome: not_reproduced
+    reason: 'None of the 64 alm-1 rows gives all three tests. In the 570 ms window PT matches (37%, P
+      = 0.027) and IT matches (-22%, P = 0.055), but all task-selective neurons are significant (P = 0.024;
+      paper 0.13). See problem 2 for the two DANDI rows that pass (cell 46). Problem 2. [affects a conclusion]
+      Cell 46: the only 2 of 68 rows where all three tests pass are DANDI rows (PT P = 0.035 and 0.036).
+      DANDI includes 1,443 test-light trials as controls (cell 3), and the alm-1 description says such
+      trials should not be analysed. The matching alm-1 rows give PT P = 0.068. Counting the DANDI rows
+      would make the claim partially reproduced under the letter of the criterion. I do not count them.
+      The 570 ms onset appears only with an added rule allowing 50 ms gaps. The criterion''s strict rule
+      gives 20 to 310 ms.'
+    response: Outcome kept, with another reason for the DANDI rows. Leaving out the test light trials
+      by alm-1's marks does not remove them (PT P = 0.036). They come from a session whose clock restarts,
+      where DANDI's spikes fall in the wrong trials; with the trials of alm-1 P is 0.068 and no row passes.
+      Added the neurons of the authors' script for Fig. 3f (P = 0.041 for all task-selective). One combination
+      that also keeps lick early trials passes at 0.051, so the outcome is now marked as resting on an
+      assumption. The text calls the gap rule an addition.
+  - claim: reaction-time
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: methods_underspecified) The mean runs from 38 to 165 ms depending on a threshold
+      the paper never gives. Matching thresholds exist (about 2 to 6 s.d.), but nothing in the paper selects
+      them (cell 48).'
+    response: No change needed.
+  - claim: imaging-task-related
+    agrees: true
+    outcome: reproduced
+    reason: 4,706 cells; 2,741 task-related (0.582) (cell 52).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: imaging-trial-type-selective
+    agrees: true
+    outcome: reproduced
+    reason: 1,574 (0.574) (cell 54).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: imaging-overall-contra-majority
+    agrees: true
+    outcome: reproduced
+    reason: 970 (0.616) (cell 56).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: fig4f-both-types-every-fov
+    agrees: true
+    outcome: reproduced
+    reason: 59 of 59 fields, 4 mice, under the script. Other combinations give 54 to 59 (cell 58).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: fig4f-nearest-neighbour-not-clustered
+    agrees: true
+    outcome: not_reproduced
+    reason: Script cells give P = 0.018 to 0.043 in all four versions. Within fields, 10 of 14 other cell
+      sets are also below 0.05 for each neighbour definition. The effect is small (0.558 against 0.532)
+      and comes mainly from mouse an022 (cell 60).
+    response: Added the test without each mouse. Without an022 it is not significant (P = 0.26 and 0.19
+      within fields), and the text says the result rests on that mouse. The script lines for the cell
+      set are quoted.
+  - claim: fig4f-nearest-same-type-distance-chance
+    agrees: true
+    outcome: not_reproduced
+    reason: '(not_reproduced, borderline) Script cells give P = 0.017 to 0.041 in all four versions. Other
+      within-field sets are mixed: 8 of 14 (mean) and 3 of 14 (median) below 0.05 (cell 62). See problem
+      3. Problem 3. [affects a conclusion] Cells 8 and 62: distances are in pixels, although fields are
+      400 or 600 µm wide. Pooling pixel distances changes the weight of each field in the mean and median.
+      With P near 0.04 this could cross 0.05. The nearest-neighbour probability is unaffected. The notebook
+      says field size is in neither deposit. It does not say whether the `alm-2/live/raw_images` archives,
+      which might record it, were checked.'
+    response: The headers of the raw images were read. They give the zoom, 2.5, 2 or 1.6, and distances
+      are now in um. P is 0.029 for the mean and the median (0.041 and 0.040 in pixels), so the outcome
+      is kept. Added a version with each field scaled by its own cell spacing (0.036 and 0.14) and the
+      test without each mouse.
+  - claim: fig4g-quarter-selective
+    agrees: true
+    outcome: reproduced
+    reason: 'At 450 to 700 µm: PT 178 of 509 and IT 173 of 518 (cell 64). Problem 8. [does not affect
+      a conclusion] Cells 7 and 50: 23 ROIs labelled `pn` and 9 labelled `in` are left out of the PT and
+      IT groups without comment. The alm-2 description does not define these codes.'
+    response: The labels pn and in are now reported, with their counts, as left out by the script's own
+      comparison, and as a finding about the dataset.
+  - claim: fig4h-pt-contra-preferring
+    agrees: true
+    outcome: reproduced
+    reason: 120 of 178 (0.674), P = 3.9e-6 (cell 66).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: fig4h-it-no-bias
+    agrees: true
+    outcome: reproduced
+    reason: 82 of 173 (0.474), P = 0.54 (cell 68).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: fig4h-pt-more-contra-than-it
+    agrees: true
+    outcome: reproduced
+    reason: P = 1.5e-4 with script cells and P < 0.001 in 4 of 14 other sets; the rest give 0.002 to 0.006
+      (cell 70).
+    response: No change of outcome. The script lines behind the imaging settings are now quoted in the
+      notebook.
+  - claim: fig5b-pt-delay-activation-contra-bias
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) No behavioural photoactivation data.'
+    response: No change needed.
+  - claim: fig5b-pt-sample-activation-contra-bias
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Same.'
+    response: No change needed.
+  - claim: ed6b-pt-dose-response
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Same.'
+    response: No change needed.
+  - claim: ed6d-it-activation-inconsistent
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Same.'
+    response: No change needed.
+  - claim: ed3e-high-power-contra-licking
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Same; no untrained mice either.'
+    response: No change needed.
+  - claim: ed3g-vm1-whisker-not-licking
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) No whisker tracking.'
+    response: No change needed.
+  - claim: ed7-pt-activation-persistent
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) Needs two PT transgenic mice and 8 sessions. The deposits hold one
+      such mouse, ANM218693, with 3 sessions. See problem 4. Problem 4. [does not affect a conclusion]
+      Cells 1 and 9: light was not checked in every session. 23 sessions from six mice have no light trace
+      in the NWB files. MATLAB traces were loaded for only three of those mice, so ANM210861, ANM210863
+      and ANM218693 (9 sessions) were not checked. The statement in cell 10 that the only light is tagging
+      or test light is therefore unverified for them, including the one PT transgenic mouse. In ANM210862_20130627,
+      43 trials coded as no light have light, and 44 coded otherwise have none. This looks like a label
+      misalignment. Those trials are not excluded.'
+    response: The MATLAB files of ANM210861, ANM210863 and ANM218693 were read. No trial of theirs coded
+      as without light has light, and ANM218693 has only 1 ms pulse pairs in trials without a code. The
+      main counts without ANM210862_20130627 are added. Outcome kept.
+  - claim: ed3-anatomy-it-pt-separate
+    agrees: true
+    outcome: blocked
+    reason: '(blocked: data_missing) No histology.'
+    response: No change needed.

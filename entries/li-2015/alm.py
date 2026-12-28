@@ -341,7 +341,7 @@ def load_crcns_ophys(_=None):
             d = dict(name=key, mouse=key[:5], depth=float(roi.depth),
                      ct=np.array([c if isinstance(c, str) else "" for c in roi.cellType]),
                      xy=np.array([[(p // 512).mean(), (p % 512).mean()] for p in px]),
-                     F=roi.valueMatrix, N=neu.valueMatrix, Fmean=roi.valueMatrix.mean(1), t=roi.time,
+                     npix=np.array([len(p) for p in px]), F=roi.valueMatrix, N=neu.valueMatrix, Fmean=roi.valueMatrix.mean(1), t=roi.time,
                      start=st, pole_in=st + pin, pole_out=st + pout, cue=st + cue,
                      right=mat["HitR"] | mat["ErrR"] | mat["NoLickR"],
                      left=mat["HitL"] | mat["ErrL"] | mat["NoLickL"],
@@ -377,6 +377,38 @@ def load_dandi_ophys(asset):
              nolick=out == "ignore", first=F[:, 0].copy())
     f.close()
     return _align(d)
+
+
+RAW = "alm-2/live/raw_images/"
+
+
+def raw_zoom(key):
+    """Zoom factor of the microscope in the header of the first two raw images of one imaging day.
+    Returns the day as in the field names (an019_2013_08_15), the image names and the zoom factors."""
+    f = fsspec.open(BUCKET + key, block_size=2 ** 22).open()
+    names, zoom = [], []
+    with tarfile.open(fileobj=f, mode="r|gz") as tf:
+        for m in tf:
+            if m.isfile() and m.name.endswith(".tif"):
+                head = tf.extractfile(m).read(200000)
+                zoom.append(float(re.search(rb"SI4\.scanZoomFactor = ([\d.]+)", head).group(1)))
+                names.append(m.name.split("/")[-1])
+                if len(names) == 2:
+                    break
+    return key[len(RAW):-7].replace("/", "_"), names, zoom
+
+
+def um_per_pixel(zoom):
+    """The scanned width goes as 1/zoom. The paper gives fields of 400 or 600 um and 512 pixels; the
+    highest zoom, 2.5, is taken as 400 um, which makes 2 and 1.6 500 and 625 um. A factor common to all
+    fields changes no test."""
+    return 1000 / zoom / 512
+
+
+def script_lines(key, numbers):
+    """Lines of one of the authors' scripts, by number."""
+    txt = urllib.request.urlopen(BUCKET + key).read().decode("latin1").replace("\r", "").split("\n")
+    return [(i, txt[i - 1].strip()) for i in numbers]
 
 
 # ---------------------------------------------------------------- imaging measures
@@ -473,7 +505,7 @@ def shuffle_same_type(fields, rng, across=False, n=10000):
 
     prob_a, prob_b: probability that the nearest neighbour of a typed cell has its type, the
     neighbour sought among typed cells (a) or among all included cells (b, an untyped one does not
-    match). mean, median: distance (pixels) from a typed cell to the nearest cell of its own type."""
+    match). mean, median: distance (in the unit of xy) from a typed cell to the nearest cell of its own type."""
     lab, near_a, near_b, orders, dists, size = [], [], [], [], [], []
     base = 0
     for typ, xy, inc in fields:
@@ -832,17 +864,38 @@ def pulse_times(s, unit_kind, mat=None):
             np.concatenate([x[~f] for x, f in zip(on, first)]))
 
 
-def antidromic(t, onsets, spikes="iii", half=0.001, drop_collisions=True):
+def antidromic(t, onsets, spikes="iii", half=0.001, drop_collisions=True, first=None):
     """Latency (ms) of the antidromic spike after each pulse, NaN when none. Readings of the claim:
-    i first spike within 10 ms, ii within 20 ms, iii first spike inside the evoked peak."""
+    i first spike within 10 ms, ii within 20 ms, iii first spike inside the evoked peak.
+
+    first: for second pulses, the onsets of the first pulses. Only a spontaneous spike makes a
+    collision (criterion of antidromic-latencies), so the spikes the first pulse evoked, those inside
+    its own evoked peak, are not counted as one. They run down the axon ahead of the second."""
     lo, hi, _ = evoked_peak(t, onsets, half=half)
     if spikes == "iii":
         x = light_response(t, onsets + lo, hi - lo) + lo
     else:
         x = light_response(t, onsets, 0.010 if spikes == "i" else 0.020)
     if drop_collisions:  # a spontaneous spike within the antidromic latency before the pulse
-        x = np.where(last_before(t, onsets) < (lo + hi) / 2, np.nan, x)
+        spont = t if first is None else t[~evoked_by(t, first, half)]
+        x = np.where(last_before(spont, onsets) < (lo + hi) / 2, np.nan, x)
     return x * 1e3
+
+
+def evoked_by(t, onsets, half=0.001):
+    """True for the spikes inside the evoked peak after one of the pulses."""
+    lo, hi, _ = evoked_peak(t, onsets, half=half)
+    q = np.sort(onsets)
+    i = np.searchsorted(q, t, side="right") - 1
+    d = np.where(i >= 0, t - q[np.maximum(i, 0)], np.inf)
+    return (d >= lo) & (d <= hi)
+
+
+def conditioned(t, first, second, half=0.001):
+    """True for the second pulses whose first pulse, less than 50 ms earlier, evoked a spike."""
+    hit = np.isfinite(antidromic(t, first, "iii", half, False))
+    i = np.searchsorted(first, second) - 1
+    return (i >= 0) & (second - first[np.maximum(i, 0)] < 0.05) & hit[np.maximum(i, 0)]
 
 
 def movement_time(L, k, hold=1, start=1000, base=(500, 1000)):
@@ -868,3 +921,32 @@ def imaging_readings(fov):
 def shuffle_job(a):
     fields, across, seed, n = a
     return shuffle_same_type(fields, np.random.default_rng(seed), across=across, n=n)
+
+
+def dandi_with_alm1_trials(d, c, marks=True, spikes=True):
+    """A DANDI session with what alm-1 adds to it. marks: its trials with undescribed test light are
+    left out. spikes: when the clock of the session restarts, the trials take the pole and cue times of
+    alm-1, and each spike the trial number of the spike of alm-1 at the same time (1.5 ms or less apart)
+    in the unit that shares most spike times."""
+    z = dict(d)
+    if marks:
+        z["stim"] = np.where(c["stim"] == 9, 9, d["stim"])
+    if spikes and d["clock_restarts"]:
+        same = [np.nan_to_num(np.abs(c[k] - d[k]), nan=9.0) < 0.01 for k in ("pole_in", "pole_out", "cue")]
+        z["events_moved"] = int((~np.all(same, 0) & np.isfinite(c["cue"])).sum())
+        z.update({k: c[k] for k in ("pole_in", "pole_out", "cue")})
+        z["units"] = []
+        for u in d["units"]:
+            best = None
+            for v in c["units"]:
+                if len(v["t"]) < 2:
+                    continue
+                o = np.argsort(v["t"], kind="stable")
+                i = np.clip(np.searchsorted(v["t"][o], u["t"]), 1, len(o) - 1)
+                i = np.where(np.abs(v["t"][o[i - 1]] - u["t"]) <= np.abs(v["t"][o[i]] - u["t"]), i - 1, i)
+                ok = np.abs(v["t"][o[i]] - u["t"]) <= 0.0015
+                if best is None or ok.mean() > best[0]:
+                    best = ok.mean(), np.where(ok, v["trial"][o[i]], len(d["start"])), ok
+            _, tr, ok = best
+            z["units"].append(dict(u, t=u["t"][ok], trial=tr[ok], moved=int((tr[ok] != u["trial"][ok]).sum())))
+    return z
