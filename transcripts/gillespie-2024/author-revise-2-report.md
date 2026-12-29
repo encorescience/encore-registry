@@ -1,25 +1,26 @@
-I've worked through every point in the round-2 report. The re-run passes (`python tools/entry.py all`, 467 s), and `entry.py check` reports 0 errors. Nothing is committed.
+The round-2 revision of `gillespie-2024-02` is finished and no outcome changed: 20 reproduced, 9 partially reproduced, 1 not reproduced, 6 blocked. The verifier agreed with all 36, so nothing is written under `proposed`. The entry was re-run in full (38 minutes, passed) and every earlier result came out the same. Its conclusions match the new outputs, and `entry.py check` gives 0 errors.
 
-**Outcomes:** none changed. The verifier agreed with every outcome except fig1s1c-prereward-dwell-matched.
-- **fig1s1c:** it stays `partially_reproduced`, with a `proposed` change to `not_reproduced` for a third round. The verifier is right that fig5b is judged by the rule "the criterion names no partial level", and that rule gives `not_reproduced` here. Bernard differs by 10.2%, or 16.1% with the other pre-reward start. The proposal uses existing outputs, and the conclusion cell now states it.
+**Text corrected for the verifier's points**
+- **README:** the pre-reward SWR rate is higher on neurofeedback trials in every rat: 1.8 to 2.1 times in three rats, 4.4 in bernard, and about twice over the cohort. The sentence on what the files hold is also fixed.
+- **fig2s1g:** the conclusion now says it also rests on the one-bin rule, and that judged on the mean of the curve it would be partial. My round-1 reply wrongly said the argument against reading (b) was gone. It is now removed everywhere, and the record says so.
+- **Other conclusions:** the wording is corrected in fig2s1a, fig2s1b, fig2s1c-swr-size, fig2b-manipulation and control-cohort-trial-counts.
+- **Blocked claims:** the notes now give the one reading time the notebook prints, 4.3 hours in this run.
 
-**Outputs added:**
-- **Size estimate cell:** it now prints the one-epoch-per-rat estimate (0.8 h of reading in four processes), the 60 min notebook limit, and the 16.8 TB of 000629.
-- **fig5s1:** the correlations are re-run without the 8 epochs whose first goal was carried over. r stays positive in all four rats under both readings (0.116 to 0.357).
-- **fig3a-speed-below-immobility:** the largest neurofeedback-cohort median is now printed for every reading. It is 2.19 cm/s at most (2.17 under the adopted reading), still below 4 cm/s with the scale 80% larger.
+**Outputs added**
+- Raw-speed rows for fig2s1a, fig2s1b and fig2b-control-timecourse. All three claims hold, so "four outcomes would change" now covers every claim.
+- A check of all 171 files behind the findings that had rested on a few.
 
-**Corrections:**
-- **Head-position range:** 000629 has a smaller median but a wider spread and larger maximum than 000115. Fixed in cells 14 and 43 and in finding 5, which no longer says the scale "gives the same maze size".
-- **Streaming size:** the summary now says 1 to 17 TB, not 1 to 9.
-- **Electrode groups:** the counts now match cell 9 (ca1 23, bad_ca1 4, empty 3, can1ref 1, lost 1). Fixed in finding 1, the fig2s1c notes, the header and the summary.
-- **fig2e deviation:** it no longer points at fig2s1h for the leaving reading.
-- **fig2s1h:** `assumed: true` is restored, with a deviation about the trial parser.
-- **fig5b:** the notes now say gus's matched plateau is 5 days, below the Methods' 7 to 10. That reading is kept because it matches the paper's trial counts within 1%.
-- **Unshown statement removed:** the claim that "a run of one session did not finish within 60 min" had no output behind it, so I removed it.
-- **Summary tables:** the README and the notebook header and summary now list the 000115 claims (9, 5 tested) and the 000629 claims (26, 7 tested) under separate headings.
+**What the full check found**
+- **Spurious pulses:** they are in 27 of remy's 29 files and in four gus files. The record had said other rats have none.
+- **Epochs named "bad":** the files name 10 gus epochs "bad" without explanation, which I had missed. None is in the stable period, and leaving them out changes no outcome.
+- **Slow timestamps:** only the two known epochs are affected. The bernard epoch's tag was wrong in the record and is fixed.
+- **Confirmed for every file:** the zero position conversion and "pretraining" descriptions in the neurofeedback cohort, and the NaN position times in the control cohort.
 
-Round 2 is recorded under `verifications`. No finding is rated critical, and the verifier would raise none, so the round has no `findings` entries.
+**Round-2 record:** it holds a result for all 36 claims. No finding is rated `critical`, so there were no finding reviews to record.
 
-**Not done:**
-- **fig2s1f and fig2b stay blocked.** One epoch per rat is now estimated at 0.8 h of reading. With the roughly 8 min the rest of the notebook takes, plus detection, that is at the 60 min limit. The read rate also varies between runs (97 s and 110 s for the same excerpt). The protocol leaves a change that needs a new analysis to a new attempt.
-- **Nothing added to `questions/gillespie-2024.yaml`.** The verifier found no place where the claims file misreads the paper.
+**Not done**
+- **Replay decoding:** still blocked, as it needs 6 TB of voltage.
+- **Extra SWRs in remy and gus:** the cause of the 17 to 30% excess is still unknown.
+- **The 14 gus epochs in Figure 5:** the files do not identify them, and fig5b depends on which they were.
+- **Comparison with statsmodels:** still not run in the notebook, as the text says.
+- **Questions for a reader:** none added, as the verifier found no new misreading of the paper.

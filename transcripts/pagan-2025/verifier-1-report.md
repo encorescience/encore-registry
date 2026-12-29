@@ -1,55 +1,91 @@
-**A. Outcome per claim** (23 claims in the claims file)
+# Verification report, round 1: Pagan et al. 2025 on DANDI:001550 v0.261214.1353
+
+I did not download the dataset or re-run the notebook. Checks marked **[my check]** were run on the paper's own GitHub files at the pinned commits, using the notebook's helper functions. `docs/protocol.md` and `docs/archives/` were not in my materials.
+
+## A. Outcomes
+
+The claims file has 23 claims. My outcomes are 17 reproduced, 3 partially reproduced, 2 not reproduced and 1 blocked.
 
 | Claim | Outcome | Reason |
 |---|---|---|
-| session-link | reproduced | Cells 11–12: 0.9999 of the paper's sessions with valid trials are in the dandiset (one missing, P189 TaskSwitch6-210516a). Valid-trial count and fraction correct are equal in all 15,277 matched sessions. In the 20-session sample, the per-trial fields and position in block agree on 100% of trials and the 10 ms pulse bins on 99.996%. Per-rat counts match `numsessions_all_rats` for 23 of 26 rats; the 3 differences are explained by 6 extra dandiset sessions and 1 session where the selection differs. |
-| subjects | partially_reproduced | Cells 3 and 14: 26 subjects, all male, all Long Evans. Only 0.913 of selected sessions fall in 5.4–26.4 months (minimum age 3.0, maximum 39.1), which is ≥0.90 but below "every session". |
-| trials-per-session | reproduced | Cell 16: valid trials per selected session average 551.8, and per task session 494.2. Both are inside 487.8–596.2. |
-| blocks-per-session | reproduced | Cell 16: blocks over all task sessions average 13.90, and switches over selected sessions 15.98. Both are inside 13.14–16.06. |
-| session-duration | reproduced | Cell 16: median 2.50 h (selected) and 2.57 h (all), inside 1.8–4.4 h. Only about 56% of sessions last 2–4 h. |
-| block-min-30 | reproduced | Cell 19: 100% of non-final blocks have ≥30 trials when all trials are counted (81.7% when only valid trials are counted). |
-| fig1c-20-rats | reproduced | Cell 21: exactly 20 rats have more than 120,000 valid trials in selected sessions. |
-| fig1c-context-selection | reproduced | Cell 22: in all 20 rats both relative weights are above 0.5; the lowest is 0.724. |
-| ed1e-switch-four-trials | reproduced | Cell 24 (main selection): at position 4 the relevant weight reaches 0.91 of plateau for one switch direction and 0.963 for the other, so both pass the 0.9 threshold. The margin is thin: the 0.91 is the switch from frequency to location. Position 1 is 0.50/0.56. |
-| ed2g-learning-2-5-months | reproduced | Cell 26: three of the four readings have more than half of rats in 1.8–5.5 months (17, 19 and 17 of 26). Reading (ii)(a) gives exactly 13 of 26, which is not more than half. |
-| fig4-converging | reproduced | Cell 30: all 36 slope indices are negative, median −0.432. 35 of 36 lie in −0.8 to −0.15 (P189 location is −0.097). |
-| fig4-loc-frq-uncorrelated | reproduced | Cell 33: r = 0.18 (95% CI −0.31 to 0.60), p = 0.475. |
-| ed3g-halfsplit | reproduced | Cell 35: r = 0.552 against a tolerance of 0.522–0.638, p = 4.7e-5. The fixed-200 variant gives 0.577. |
-| ed4-bilateral-fof-impairs | partially_reproduced | Cell 37: full-trial bilateral epochs lower accuracy significantly in P116 and P131. P124 is higher (+2.5 points, p = 0.17), and P127 shows no significant change. The result is the same under every reading. |
-| neural-link | not_reproduced | Cell 40: only 67.8% of cells match one session as a contiguous run, against the 80% needed. Even the gap-tolerant variant (93.5%) finds 110–112 distinct sessions against 199 ± 19.9. |
-| units-per-rat | reproduced | Cell 39: per-rat and per-region counts equal the paper's (FOF 2047/832/258/94/54, mPFC 112/98). |
-| fig3h-neural-uncorrelated | reproduced | Cell 42: r = −0.18 across 7 rats, p = 0.70. I checked `neural_slopes` line by line against `get_neural_slope.m` and it matches. |
-| fig5d-behaviour-neural | reproduced | Cell 45 (main): r = −0.697, inside −0.803 to −0.657, with p = 0.0056 < 0.01. Single features: location −0.675, frequency −0.772. |
-| choice-axes-parallel | not_reproduced | Cell 43: mean angle 40.3°, against 1.6°. The port is wrong (problem 1), but the paper's code done correctly gives 4.73° by my run, still outside 1.44–1.76. |
-| fig1e-choice-axis | blocked (methods_underspecified) | Not in the dandiset (no ecephys; `variableMeasured` is empty). `Figure1e.m` in the paper's code repository only plots and never computes the 81.3% or 73.3%, so the inputs exist but the definition of the variance fraction does not. |
-| fig1f-irrelevant-encoded | blocked (other: qualitative, MATLAB mbtdr pipeline not ported) | The data are not in the dandiset. The inputs (`Arrays_Pagan`, `Figure1f.m`) exist on GitHub, so a port is possible in principle. |
-| fig3a-trained-rnn-svm | blocked (other) | RNN results are not in the dandiset and live only in the RNN repository. Correct to block for this dandiset. |
-| fig5c-engineered-rnn | blocked (other) | Same as fig3a. |
+| session-link | reproduced | All 15,278 published sessions with valid trials are found, with equal trial counts and fraction correct. In the 20 sampled sessions the lowest agreement is 1.0 per trial and 0.99983 for pulse bins (cell 15). |
+| subjects | partially_reproduced | There are 26 male Long Evans rats, but only 91.3% of selected sessions fall in 5.4 to 26.4 months (cell 18). The criterion wants all for reproduced and at least 90% for partial. |
+| trials-per-session | reproduced | The mean is 551.8 (reading b) and 493.8 (reading d), against 542 ± 54.2 (cell 20). |
+| blocks-per-session | reproduced | The mean is 13.89 blocks over all task sessions and 15.97 switches over selected sessions, against 14.6 ± 1.46 (cell 22). |
+| session-duration | reproduced | The medians are 2.50 h and 2.57 h (cell 24). Only about 56% of sessions last 2 to 4 h, so "sessions lasted 2–4 h" holds for the median only. |
+| block-min-30 | reproduced | 100.0% of blocks have at least 30 trials counting all trials, and 81.7% counting valid trials (cell 26). The 80% correct part does not decide: 60% of blocks reach it. |
+| fig1c-20-rats | reproduced | Exactly 20 rats exceed 120,000 valid trials (cell 28). |
+| fig1c-context-selection | reproduced | Both relative weights exceed 0.5 in 20 of 20 rats; the lowest is 0.724 (cell 30). |
+| ed1e-switch-four-trials | reproduced | At position 4 the weight is 92.2% (to LOC) and 96.3% (to FRQ) of plateau (cell 32). Only 14 of 26 rats individually reach 90% to LOC. |
+| ed2g-learning-2-5-months | reproduced | Three of four pairings exceed half of the rats: 0.615, 0.692 and 0.615 (cell 34). See B6. |
+| fig4-converging | reproduced | 36 of 36 indices are negative with median -0.425, and this holds in every seed and variant (cell 38). |
+| fig4-loc-frq-uncorrelated | reproduced | r = 0.085, p = 0.74. No seed or variant has p below 0.47 (cell 40). The interval is wide (-0.40 to 0.53). |
+| ed3g-halfsplit | reproduced | r = 0.599, p = 6.8e-6, inside 0.522 to 0.638. All seeds and penalty 200 (0.578) agree (cell 42). See B1. |
+| ed4-bilateral-fof-impairs | partially_reproduced | Accuracy is lower with p < 0.05 in P116 and P131. It is not lower in P124 (+0.025, p = 0.17 for full trial), under either epoch reading (cell 44). |
+| neural-link | not_reproduced | Under the criterion's contiguous-run rule, 67.8% of cells match one session, over 177 sessions (cell 46). The rule causes this, not the data; see B3. |
+| units-per-rat | reproduced | All seven per-rat counts and regions match (cell 49). |
+| fig3h-neural-uncorrelated | reproduced | r = -0.18, p = 0.70 (cell 51). With n = 7 this is weak evidence of absence (interval -0.82 to 0.66). |
+| fig5d-behaviour-neural | reproduced | r = -0.741, p = 0.0024, within -0.73 ± 0.073 (cell 53). The result is fragile; see B1 and B2. |
+| fig1e-choice-axis | reproduced (low confidence) | The kernel reading gives 78.3% and 76.9%, both in tolerance. The TDR reading gives 98.8% and 88.3%, both outside (cell 55). See B5. |
+| choice-axes-parallel | not_reproduced | The average angle is 4.73°, against 1.6 ± 0.16. The full-space variant is 29.4° (cell 57). The function matches `ExtDataFigure5ag.m` line by line. |
+| fig1f-irrelevant-encoded | reproduced | Held-out slopes are positive with p < 0.05 for both features in both contexts, in all five seeds (cell 59). See B4. |
+| fig5c-engineered-rnn | partially_reproduced | In the code's base network, location gives r = -0.916 and frequency gives r = 0.112, p = 0.55 (cell 61). See B7. |
+| fig3a-trained-rnn-svm | blocked (data_missing) | The claim concerns 1,000 trained networks and the repository holds three. See B8. |
 
-Chance levels: the paper gives one only for the feature selection index (the dashed line in Extended Data Fig. 2g). No claim's selection depends on it, so there was nothing to compare.
+**Archive check for blocked and "elsewhere" claims.** The API lists 16,116 NWB assets, all behavioural sessions of the 11 protocols. No path contains "ephys" and there is no RNN file. Cell 7 finds units, electrodes or an ElectricalSeries in none of them. The dandiset therefore cannot test any part of fig3a.
 
-**B. Problems**
+## B. Problems
 
-1. [affects a conclusion, the reason but not the outcome] `taskswitch.choice_axis_angle` (cell 43) ports only the first angle in `ExtDataFigure5ag.m`. The code then overwrites `ango` with a different angle: the two context PC1s projected onto the first 3 PCs of the stacked, norm-scaled choice kernels of both contexts, folded to ≤90°. That projected angle is the one in the histogram. I recomputed it from `combined_kernels_per_context.mat`: per rat 1.1, 4.5, 1.8, 5.5, 4.2, 8.0 and 7.9°, mean 4.73°. The claims file's statement that "the code takes the angle without folding" is also wrong.
-2. [affects a conclusion, possibly] `fit_rat` and cell 45 use the Methods selection for P049 and P059, which leaves only about 23–26k trials each. Their location slopes (+0.13, +1.29) disagree in sign with the code-selection fits (−0.43, −0.61). The main fig5d r (−0.697) lands inside tolerance despite this, and only 0.04 from its upper edge, so the outcome is fragile.
-3. [affects a conclusion, possibly] Cell 40 searches only TaskSwitch4, TaskSwitch4new and TaskSwitch6 sessions. P100 has 13 TaskSwitch4repeat sessions (asset listing) that were never searched, and P100 has most of the unmatched cells (835 contiguous, 189 with gaps). The search also requires contiguous runs, while the gap variant shows the paper's cells skip trials. The session count would still be far from 199.
-4. [affects a conclusion, possibly] Cell 37 never uses `opto_connected` or `opto_type`, although `load_session` reads both. If epochs were logged on trials with the laser disconnected, the stimulation and control groups would be mixed. The decision rests on P124.
-5. [does not affect a conclusion] Cell 11: the relative weights agree with the paper's `bdir`/`bfreq` in only 89.8% of sessions, and the notebook does not explain this. The P059 row (1.1119 here, 1.0 in the paper) suggests the paper clips relative weights to at most 1. That clipping alone causes the one session selected here and not by the paper, and the 213-trial difference for P059.
-6. [does not affect a conclusion] `fit_cv` draws its folds at random over trials, not sessions, so correlated trials share folds. This only affects which penalty is chosen. The fixed-200 variant gives the same outcomes everywhere.
-7. [does not affect a conclusion] `switch_curves` (cell 24) silently drops rat × position cells with fewer than 30 trials, a threshold the criterion does not state. Relative weights are unbounded when weights are small, so the across-rat mean at k = 1–4 is not robust, which matters given the 0.91 margin.
-8. [does not affect a conclusion] Cell 14: 18 rats have selected sessions below 5.4 months and one is at 3.0 months. The `date_of_birth` metadata is never checked for plausibility, for example against the age at the first ProAnti session.
-9. [does not affect a conclusion] Cell 19 has an unused variable `nxt`. Trials-per-session readings (c) and (d) leave out the 13 unreadable sessions, a negligible effect.
+1. **[affects a conclusion]** `rat_kernels`, cells 42 and 53. The Methods say "ridge regression" with a cross-validated regulariser. The main fit uses the code's smoothness penalty, as the claims file directs. The plain ridge is fitted, but shown only for the two Figure 4 claims, not for ed3g or fig5d, where it changes the outcome.
+   - **fig5d [my check]:** plain ridge gives r = -0.59 with cross-validated weights and about -0.62 at fixed weights from 0.001 to 10, with p from 0.017 to 0.028. That is partially reproduced. Frequency alone falls to about -0.2 to -0.28. The code's penalty of 200 gives -0.73 on the same trials.
+   - **ed3g [my check]:** plain ridge gives r = 0.643 to 0.659 over 24 rats. That is just above the tolerance, so partially reproduced. Penalty 200 gives 0.584.
 
-Checks that passed:
-- On synthetic inputs: `bin_pulses` (bin edges, pulse at 1.3 s), `relative_weights` (recovers 0.80/0.75), `slope_index` (ramp gives −0.8), `fit_logistic` with the smooth penalty (agrees with an independent BFGS to 3e-5) and `opto_trials`.
-- The half-split order is chronological for every rat: sorting by session name gives date order.
+2. **[affects a conclusion]** Cell 53. The fig5d outcome depends on the fold seed. Seed + 2000 gives r = -0.567, p = 0.034, which is partially reproduced; the other four seeds are in tolerance. Frequency alone ranges from -0.82 to +0.18. The cause is the three-value penalty grid, whose choice changes between seeds in 22 of 26 rats (cell 36). The conclusion should state this.
 
-**C. What I could not check, and the output that would settle it**
+3. **[affects a conclusion]** Claims file, neural-link; `match_cells`. The contiguous-run rule has no source in the paper, and it fails because 1,073 cells skip valid trials (median 9).
+   - Matching by centre-poke time links 97.7% of cells to one session (194 sessions). With TaskSwitch4repeat added it links 100% (197 sessions). Context, strengths and choice agree on every trial.
+   - "Not reproduced" should be reported as a failure of the rule, not of the link.
+   - fig5d matches by rat only, so it is unaffected.
 
-- Whether the neural sessions sit in other protocols, or whether 199 counts something else. Matching cells against all TaskSwitch* sessions, plus a per-rat table of matched and unmatched cells with their trial counts and dates, would show this.
-- Whether laser-disconnected trials contaminate ed4. A crosstab of `opto_connected` and `opto_type` against epoch labels per rat, and the ED4g result with connected trials only, would answer it.
-- Which three rats the paper means for ed4. The dandiset has 4 rats with epochs and labels none.
-- How robust ed1e is. The per-rat relative weight and n at positions 1–5, and a bootstrap interval for the position-4 fraction of plateau, would show this.
-- Whether clipping explains the 10.2% relative-weight mismatch. A list of those sessions with both values would show it.
-- Whether the ages are real. Each rat's date of birth and age at its first dandiset session would show it.
-- Whether the paper's per-trial fields equal the dandiset beyond the 20-session sample. Only the per-session aggregates were compared outside the sample.
+4. **[does not affect a conclusion]** `heldout_separation`, cell 59. The claim is about FOF, but the test pools 163 sessions that include the mPFC rats P101 and P102. P055 is absent from the array file, and this is not stated.
+   - **FOF only [my check]:** 118 sessions, three seeds. Three of the four tests stay at p < 0.0001. Location in LOC gives p = 0.002, 0.018 and 0.069.
+   - **FOF without P100 [my check]:** location in LOC is not significant (p = 0.08 to 0.49). The result rests largely on one rat.
+   - The test and its decision rule are the author's own, and the notebook says so.
+
+5. **[affects a conclusion]** Cell 54. The notebook says the paper does not say what the percentages are of. The paper attributes the 81.3% subspace to "model-based TDR analysis", and that reading is outside tolerance. The 98.8% is a share of an already rank-3 fit, so it is not a clean test either. The outcome depends on accepting the kernel reading, and the claims file gives no criterion to decide it.
+
+6. **[does not affect a conclusion]** Claims file, ed2g; cell 34. The paper's code averages the index over about 14 sessions before comparing it with 0.7. The criterion takes the first single session, which one noisy session can trigger.
+   - **[my check]** With smoothing, the median rises from 2.0 to 3.6 months from the first session, and from 1.8 to 3.4 from the first TaskSwitch session. The fractions in range are 0.654 and 0.577, so the claim still holds.
+
+7. **[affects a conclusion]** `network_indices`, cell 61.
+   - The paper does not say whether Figure 5c pools features. The notebook tests each separately and never pools. **[my check]** One 30-network set pooled over features gives r = -0.55, p = 5e-6. That is negative and significant, though not "tight".
+   - `pulse_response` starts from the original network's fixed point. The code re-selects it with the engineered read-out. **[my check]** This shifts single neural indices by up to 1.35, but r stays at -0.95 (location) and 0.29 (frequency), so the outcome holds.
+   - The decision rule is the author's own, and the notebook says so.
+
+8. **[does not affect a conclusion]** Cells 62 and 63. "Shown not to fit" is argued only for all 1,000 networks. The notebook's own figure (9 ms per batch, 120,000 batches) is about 18 minutes of forward passes per network. A smaller sample could have tested the direction of the claim. The three public networks do not settle it: SVM is the largest share in only 3 of 6 network-feature pairs.
+
+9. **[does not affect a conclusion]** `RIDGE_LAMBDAS`, cell 38. All 36 plain-ridge choices sit at the top of the grid (0.01). **[my check]** The cross-validated optimum in the seven recorded rats is 1 to 10. The kernels barely change, and the full-stimulus slopes of the four Figure 4 rats among them stay negative.
+
+10. **[does not affect a conclusion]** Cell 44. `read_session` loads the epochs' `stimulation_on` and `power_in_mW`, but neither is printed or used. The legend specifies 25 mW. Epochs with the laser off or at another power would be counted as silencing, which could matter for P124.
+
+11. **[does not affect a conclusion]** Cell 51. The Methods say differential pulse responses had only positive or zero slope indices. The port gives -0.221 for P049 location, plus -0.045 and -0.007. The notebook does not mention this.
+
+12. **[does not affect a conclusion]** Cell 53. The 14-point correlation treats two features of one rat as independent, as the paper does. Its p value is therefore optimistic.
+
+13. **[does not affect a conclusion]** Claims file header. It says 16,115 sessions, which is the count of version 0.260916.0811. The pinned version has 16,116.
+
+**No fault found in:**
+- `logit_newton`, `smoothness_penalty`, `slope_index`, `relative_weights`, `position_in_block`, `pulse_counts` and `epoch_types`, all tested on synthetic inputs.
+- `neural_slopes`, `context_axis_angles`, `engineer` and `components`, read against the MATLAB code.
+- Units and cross-validation leakage.
+
+The paper states no chance level for a selection that would need comparing.
+
+## C. What I could not check
+
+1. **Optogenetic epochs.** I could not tell whether every epoch had the laser on at 25 mW. Counts of epochs by `stimulation_on` and power, per rat, and accuracy restricted to 25 mW would settle it.
+2. **Which three rats the paper used for ed4.** The paper does not name them in its text. Extended Data Figure 3 colours the optogenetic rats' labels, which the text file does not show.
+3. **Plain ridge on the dandiset's own trials.** My check used the paper's tables, which session-link shows to be equivalent. Plain-ridge rows in cells 42 and 53, on a grid reaching at least 10, would settle B1.
+4. **The 1.6° angle.** Neither the code's reading nor the full-space reading gives it. Per-rat angles from the panels of Extended Data Figure 5a–g, set beside cell 57, would show whether the published kernels differ from those in the figure.
+5. **The test of each angle against 0.** This is the "6 of 7 rats" part of choice-axes-parallel. It needs per-neuron refits on shuffled labels and was not run.
+6. **First-half pulses for the neural index.** The paper says the neural measure in Figure 5d uses pulses from the first half of the stimulus. The notebook takes the published kernels as given and does not confirm this.
