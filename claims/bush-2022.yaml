@@ -1,0 +1,1046 @@
+# Claims for Bush et al. (2022), eLife 11, e80206, "Non-rapid eye movement sleep determines
+# resilience to social stress". Its data are in DRYAD:x0k6djhn4 (doi:10.5061/dryad.x0k6djhn4).
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-29, protocol as stated in docs/protocol.md, reader role.
+#
+# Text read: the version of record in PubMed Central (PMC9586557, JATS flattened,
+# paper/10.7554-elife.80206.txt), with Methods and the legends of all figures and figure
+# supplements. No PDF was supplied. The published images of Figures 1 to 6 and of the
+# supplements to Figures 3, 4 and 5 were viewed on eLife's image server (article version 3),
+# because axes, bins and the p-values of Figure 6B are only there. "Panel" in a criterion means
+# read from the image. Of the dataset, only the title and description on Dryad were read.
+#
+# Code: the paper links none. It names Igor Pro 8 (FilterIIR, DSPPeriodogram and custom
+# functions, not deposited as far as the paper says), Sirenia Sleep, Ethovision and GraphPad
+# Prism 7. No criterion takes a detail from code.
+#
+# Data the paper used. Male C57BL/6J mice, seven weeks old at the start, 12:12 light cycle
+# (ZT 0 lights on, ZT 12 lights off). Social defeat was three 5 min sessions a day for 10 days at
+# ZT 12 to 14, then a social avoidance test.
+# - Figure 1: 8 sleep-replete and 7 sleep-restricted mice (ZT 0 to 8 on each defeat day);
+#   interaction ratios before and after, distance moved; fecal corticosterone in another cohort.
+# - Figure 2: CNO daily at ZT 1 to 2; 6 EGFP control (DREADD-) and 9 hM3D(Gq) (DREADD+) mice; sleep
+#   at baseline and days 1, 5 and 10; interaction ratio and distance after defeat; a validation
+#   cohort with one CNO injection at ZT 10.
+# - Figure 3: 24 h EEG/EMG before and after defeat; the panel plots 5 resilient, 5 susceptible and
+#   4 excluded mice (the legend says n=12); 10 mice in the novel cage control.
+# - Figure 4: 24 h baseline and a day with 6 h restriction (ZT 0 to 6), before and after defeat;
+#   frontal and parietal EEG; 13 mice (7 resilient and 6 susceptible in the panel), 4 excluded.
+# - Figures 5 and 6: infralimbic and prelimbic LFP with EEG/EMG at 2 kHz; baseline and 6 h
+#   restriction before defeat, and a recording after it; 12 mice (5 resilient and 7 susceptible
+#   in the panels), 3 excluded.
+# Sleep was scored by eye in 10 s epochs as wake, NREM or REM. EEG alone was sampled at 400 Hz.
+#
+# Tests: one- or two-way ANOVA, repeated measures "when appropriate", Holm-Sidak post hoc,
+# Student's t, significance at P < 0.05 (Methods, Data analysis).
+#
+# Details the paper leaves open, with the readings named in the criteria:
+# - how the day (before, after) enters the ANOVAs (Figures 2C, 3C, 3E, 5B), and ordinary against
+#   repeated measures ANOVA (Figures 4E, 5A);
+# - one- or two-sided t tests (Figures 2D, 2E, 4-S1A), and paired or not (3-S1B, 4C);
+# - which days form the sleep changes of the Results (2B); the session of the distance (1E);
+# - the EEG lead (3E), the normalizing baseline (4F), the test of 4G, the time points of the
+#   percentage recovered (4C);
+# - the definitions of a NREM bout and a brief arousal (4-S1);
+# - the recordings that set the 70th percentile wave threshold (5E, 5F);
+# - the frequencies or hours tested (5A EEG, 5-S1), the unit of the coherence ANOVA (6A) and
+#   the recovery window (6B).
+#
+# Printed statistics that do not agree with each other, computed from the paper's own numbers, are
+# noted in the criteria: fig2d, fig2e, fig3d-resilient, fig4d, fig4s1a, fig6a-prelimbic and
+# fig6b-infralimbic.
+# No claim is made for Figure 1-figure supplement 1 (aggressive encounters) or Figure 2-figure
+# supplement 1 (histology), which describe methods and state no test.
+schema_version: 2
+paper: doi:10.7554/elife.80206
+claims:
+- id: fig1c-sleep-replete-half-resilient
+  statement: Without sleep restriction, half of the mice are resilient after ten days of social defeat
+    (4 of 8, with 2 susceptible and 2 undefined), and the group's interaction ratio does not change
+    significantly.
+  source: Results, paragraph 1; Figure 1C and its legend
+  quote: half of these mice were resilient (interaction ratio >1.1) to the effects of social-defeat
+    stress (4 of 8 mice were resilient; Figure 1B and C ; two susceptible
+  statistics:
+  - test: Student's paired t
+    statistic: t(7)=1.54
+    p: 0.17
+    n: 8 mice
+  expected:
+  - quantity: resilient mice, sleep replete
+    value: 4
+    tolerance: 0
+    unit: mice
+  - quantity: susceptible mice, sleep replete
+    value: 2
+    tolerance: 0
+    unit: mice
+  - quantity: undefined mice, sleep replete
+    value: 2
+    tolerance: 0
+    unit: mice
+  criterion: The interaction ratio is the time within 15 cm of the cage holding the novel CD1 mouse
+    (second session) over the time within 15 cm of the empty cage (first session), resilient above
+    1.1 and susceptible below 0.9 (Methods, Social defeat and social avoidance test; the axis of
+    the panel agrees, the legend of Figure 1C prints the inverse). Reproduced when the three counts
+    match and Student's paired t test of the ratio before against after defeat (Figure 1C legend)
+    has p of 0.05 or more. Partially reproduced when only the counts or only the test agree. The
+    Results give the susceptible cutoff here as below 1, with 0.9 to 1.1 undefined; the Methods cutoff
+    is used.
+- id: fig1c-sleep-restriction-no-resilience
+  statement: With 8 h of sleep restriction on each day of social defeat, no mouse is resilient (5
+    susceptible and 2 undefined of 7), every mouse's social interaction decreases, and the group's
+    interaction ratio falls significantly.
+  source: Results, paragraph 1; Figure 1C and its legend
+  quote: no sleep-restricted mice were resilient; furthermore, all sleep-restricted mice showed decreased
+    social interaction after social-defeat stress ( Figure 1B and C ; five susceptible, two undefined
+  statistics:
+  - test: Student's paired t
+    statistic: t(6) =4.02
+    p: 0.007
+    n: 7 mice
+  expected:
+  - quantity: resilient mice, sleep restriction
+    value: 0
+    tolerance: 0
+    unit: mice
+  - quantity: susceptible mice, sleep restriction
+    value: 5
+    tolerance: 0
+    unit: mice
+  - quantity: undefined mice, sleep restriction
+    value: 2
+    tolerance: 0
+    unit: mice
+  criterion: The interaction ratio is the time within 15 cm of the cage holding the novel CD1 mouse
+    (second session) over the time within 15 cm of the empty cage (first session), resilient above
+    1.1 and susceptible below 0.9 (Methods, Social defeat and social avoidance test; the axis of
+    the panel agrees, the legend of Figure 1C prints the inverse). Reproduced when the three counts
+    match, the ratio is lower after defeat than before in all 7 mice, and Student's paired t test
+    (Figure 1C legend) has p < 0.05 with the lower mean after defeat. Partially reproduced when no
+    mouse is resilient and the paired test holds but another part does not.
+- id: fig1d-corticosterone-unchanged
+  statement: Fecal corticosterone is not significantly altered by sleep restriction, with or without
+    social defeat.
+  source: Figure 1D and its legend; Results, paragraph 1
+  quote: Neither the stress response (D; indicated by fecal corticosterone) nor the distance moved
+    during behavioral testing ( E ) was significantly altered by sleep deprivation
+  statistics:
+  - test: ANOVA
+    statistic: F(4,19)=1.12
+    p: 0.37
+    n: n=8 in the legend; the degrees of freedom imply 24 samples
+  criterion: A claim of absence, judged on the paper's ANOVA (Figure 1D legend). One-way over the
+    five groups the panel shows (sleep replete without stress; resilient and susceptible mice, each
+    with sleep restriction alone and with sleep restriction and stress), which the 4 and 19 degrees
+    of freedom fit; duplicates averaged (Methods, Corticosterone). Reproduced when p is 0.05 or more,
+    not reproduced when below. Group means are reported.
+- id: fig1e-distance-unchanged
+  statement: The distance moved in the social interaction test does not differ between sleep-replete
+    and sleep-restricted mice.
+  source: Figure 1E and its legend; Results, paragraph 1
+  quote: Differences in social interaction were not due to changes in ambulatory activity, as all
+    treatment-groups showed similar levels of activity during the social-interaction testing
+  statistics:
+  - test: Student's t
+    statistic: t(14)=0.74
+    p: 0.47
+  criterion: A claim of absence, judged on the paper's unpaired Student's t test (Figure 1E legend),
+    two-sided, as the printed p fits. Reproduced when p is 0.05 or more, not reproduced when below;
+    the difference of the means is reported. The paper does not say which test session the distance
+    is from. The readings are (a) the test after defeat, session with the CD1 mouse present; (b)
+    both sessions after defeat; the first is taken as the main one. The reported 14 degrees of freedom
+    imply 16 mice, against 15 in Figure 1C.
+- id: fig2b-sleep-amount-change
+  statement: Daily CNO in mice expressing the excitatory DREADD raises total sleep by 79.3 min and
+    NREM sleep by 114.6 min per day over control mice, and lowers REM sleep by 31.6 min per day.
+  source: Results, paragraph 2 (on Figure 2); Figure 2B
+  quote: enhanced total sleep by 79.3±12.5 (mean ± SEM) min per day over control mice, ( Figure 2B
+    ) including 114.6±14.2 min per day of NREM sleep. Part of this NREM increase occurred at the
+    expense of rapid eye movement (REM) sleep; REM sleep was reduced by 31.6±4.7 min per day
+  expected:
+  - quantity: increase in total sleep
+    value: 79.3
+    tolerance: 12.5
+    unit: min per day
+  - quantity: increase in NREM sleep
+    value: 114.6
+    tolerance: 14.2
+    unit: min per day
+  - quantity: change in REM sleep
+    value: -31.6
+    tolerance: 4.7
+    unit: min per day
+  criterion: Minutes per 24 h of each state, DREADD+ against DREADD- (EGFP) mice given CNO, on the
+    CNO days the panel shows (days 1, 5 and 10). The paper does not say how days are combined. The
+    readings are (a) the group difference of each mouse's mean over the three days; (b) the same
+    after subtracting each mouse's baseline day; (c) the difference on day 10. Tolerances are the
+    paper's SEMs. Reproduced when all three values are within tolerance under one reading. Partially
+    reproduced when NREM and total sleep are higher and REM lower in DREADD+ mice but no reading
+    gives all three values.
+- id: fig2b-cno-dreadd-sleep-anova
+  statement: During social defeat, daily CNO increases NREM sleep and decreases REM sleep in mice
+    expressing the excitatory DREADD but not in control mice; the groups do not differ at baseline.
+  source: Figure 2B and its legend
+  quote: NREM sleep was significantly increased by daily injections of CNO in mice expressing the
+    excitatory DREADD, but not in mice expressing the control DREADD
+  statistics:
+  - about: NREM, main effect of CNO
+    test: repeated measures ANOVA
+    statistic: F(1, 35)=83.37
+    p: 0.0001
+    p_relation: <
+    n: 6 DREADD- and 9 DREADD+ mice
+  - about: NREM, interaction
+    test: repeated measures ANOVA
+    statistic: F(3, 35)=13.43
+    p: 0.0001
+    p_relation: <
+  - about: REM, main effect of CNO
+    test: repeated measures ANOVA
+    statistic: F(1, 29)=72.92
+    p: 0.0001
+    p_relation: <
+  - about: REM, interaction
+    test: repeated measures ANOVA
+    statistic: F(3, 29)=10.5
+    p: 0.0001
+    p_relation: <
+  criterion: For NREM and REM minutes per day, a two-way repeated measures ANOVA with group (DREADD+
+    or DREADD-) and day (the panel's baseline and days 1, 5 and 10, which the 3 degrees of freedom
+    fit), then Holm-Sidak comparisons of the groups on each day (Figure 2B legend; Methods, Data
+    analysis). The legend calls the one degree of freedom factor CNO; the panel compares the groups,
+    so it is read as group. Reproduced when, for both states, the group effect and the interaction
+    have p < 0.05, NREM is higher and REM lower in DREADD+ mice on all three CNO days after correction,
+    and baseline does not differ. Partially reproduced when this holds for NREM only. The change
+    of the control mice from their own baseline is reported, as the legend's sentence speaks of it.
+- id: fig2c-cno-nrem-six-hours
+  statement: In a validation cohort, one CNO injection at ZT 10 increases NREM sleep for about 6
+    h over the previous undisturbed day.
+  source: Figure 2C and its legend; Results, paragraph 2
+  quote: chemogenetic activation of the POA significantly increased NREM sleep for six hours (compared
+    to undisturbed sleep on the previous day) following a single injection of the agonist CNO at
+    zeitgeber time 10
+  statistics:
+  - about: main effect of CNO
+    test: repeated measures ANOVA
+    statistic: F(1, 8)=12.82
+    p: 0.008
+  - about: interaction
+    test: repeated measures ANOVA
+    statistic: F(5, 40)=8.04
+    p: 0.0001
+    p_relation: <
+  criterion: NREM minutes in the panel's six 2 h bins labelled ZT 10 to 20, CNO day against the previous
+    day; two-way repeated measures ANOVA and Holm-Sidak comparisons per bin (Figure 2C legend). The
+    paper does not say how day enters. The readings are (a) time repeated and day between sets of
+    mice; (b) both repeated within mouse; the 1 and 8, 5 and 40 degrees of freedom fit five mice
+    under (a) or nine under (b). Reproduced when the day effect and the interaction have p < 0.05,
+    NREM is higher after CNO, and the bins that differ after correction span about 6 h (the three
+    starred in the panel, at ZT 12, 14 and 16, give or take one bin). Partially reproduced when the
+    ANOVA holds but the span does not. When the readings give different outcomes, the first is the
+    one the paper best supports and the outcome rests on it as an assumption.
+- id: fig2d-distance-unchanged
+  statement: Activating the preoptic area does not significantly change the distance moved in the
+    behavioral test.
+  source: Figure 2D and its legend
+  quote: The distance moved during behavioral testing was not significantly affected by POA activation
+  statistics:
+  - test: Student's t
+    statistic: t(11)=1.82
+    p: 0.087
+  criterion: A claim of absence, judged on the paper's unpaired Student's t test, DREADD+ against
+    DREADD- (Figure 2D legend). Whether it was one- or two-sided is not stated, and the printed p
+    (0.087) fits neither for t(11)=1.82 (0.096 two-sided, 0.048 one-sided). The two-sided test, closer
+    to the print, decides; the one-sided p is reported. Reproduced when p is 0.05 or more, not reproduced
+    when below.
+- id: fig2e-increased-sleep-resilience
+  statement: After social defeat, mice with increased sleep (active DREADD) have higher interaction
+    ratios than CNO-treated EGFP controls; all of them are resilient, against half of the controls.
+  source: Results, paragraph 2 (on Figure 2); Figure 2E and its legend
+  quote: Mice expressing the active DREADD (increased sleep) had significantly increased interaction
+    ratios (increased resilience) after social-defeat stress, when compared to CNO-treated control
+    mice expressing EGFP ( Figure 2E ). Notably, all mice expressing active-DREADD (increased sleep)
+    were resilient (interaction ratio >1.1), whereas only half of DREADD-control mice were resilient
+  statistics:
+  - test: Student's t
+    statistic: t(11)=2.157
+    p: 0.027
+    n: 6 DREADD- and 9 DREADD+ mice in the legend of B; the degrees of freedom imply 13
+  expected:
+  - quantity: fraction of DREADD+ mice resilient
+    value: 1.0
+    tolerance: 0
+  - quantity: fraction of control mice resilient
+    value: 0.5
+    tolerance: 0.05
+  criterion: The interaction ratio is the time within 15 cm of the cage holding the novel CD1 mouse
+    (second session) over the time within 15 cm of the empty cage (first session), resilient above
+    1.1 and susceptible below 0.9 (Methods, Social defeat and social avoidance test; the axis of
+    the panel agrees, the legend of Figure 1C prints the inverse). Unpaired Student's t test of the
+    ratios (Figure 2E legend). Whether it was one- or two-sided is not stated; the printed p of 0.027
+    for t(11)=2.157 is the one-sided value (two-sided 0.054). The readings are (a) one-sided, DREADD+
+    higher, as the print implies; (b) two-sided. Reproduced when the fractions match and p < 0.05
+    under both; when only (a) is significant the outcome rests on the one-sided reading as an assumption.
+    Partially reproduced when only the fractions or only the test agree.
+- id: fig3c-resilient-sleep-reorganized
+  statement: In resilient mice, NREM and REM sleep are redistributed over the day after social defeat,
+    with more of both in the dark period than at baseline.
+  source: Results, paragraph 3 (on Figure 3); Figure 3C, top row
+  quote: Both the REM and NREM sleep of resilient mice were increased throughout the active/dark
+    period following defeat, when compared to baseline sleep
+  statistics:
+  - about: NREM, main effect of day
+    test: repeated measures ANOVA
+    statistic: F (1, 8)=11.71
+    p: 0.009
+  - about: NREM, interaction
+    test: repeated measures ANOVA
+    statistic: F (11,88)=8.02
+    p: 0.0001
+  - about: REM, main effect of day
+    test: repeated measures ANOVA
+    statistic: F (1, 8)=0.95
+    p: 0.358
+  - about: REM, interaction
+    test: repeated measures ANOVA
+    statistic: F (11,88)=6.7
+    p: 0.0001
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Percent of each 2 h interval in NREM and in REM over 24 h (panel axis), before against after
+    defeat; two-way repeated measures ANOVA on time and day (Figure 3C legend). The paper does not
+    say how day enters the ANOVA. The readings are (a) time as the repeated factor and day as a factor
+    between two sets of mice, which the reported degrees of freedom (1 and 8, 11 and 88) imply for
+    the five mice the panel plots; (b) time and day both repeated within mouse. Reproduced when the
+    time by day interaction has p < 0.05 for both NREM and REM and the mean over the dark period
+    (ZT 12 to 24) is higher after defeat for both. Partially reproduced when this holds for one state.
+    When the readings give different outcomes, the first is the one the paper best supports and the
+    outcome rests on it as an assumption.
+- id: fig3c-susceptible-sleep-unchanged
+  statement: In susceptible mice, NREM sleep amount and its distribution over the day change little
+    after social defeat.
+  source: Figure 3C, bottom row, and its legend
+  quote: Animals identified as susceptible ( B ) showed little change in sleep architecture or amount
+  statistics:
+  - about: NREM, main effect of day
+    test: repeated measures ANOVA
+    statistic: F (1, 8)=2.925
+    p: 0.1256
+  - about: NREM, interaction
+    test: repeated measures ANOVA
+    statistic: F (11, 88)=1.429
+    p: 0.1742
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    A claim of absence, judged on the paper's two-way repeated measures ANOVA of NREM sleep in 2
+    h intervals on time and day, day entering as the degrees of freedom imply (time repeated, day
+    between sets of mice). Reproduced when neither the day effect nor the interaction has p < 0.05,
+    not reproduced when either has. The ANOVA with both factors within mouse, and the same test on
+    REM sleep (no statistics printed, and one bin starred in the panel for each state), are shown
+    as variants.
+- id: fig3d-resilient-total-sleep
+  statement: In resilient mice, total sleep over 24 h increases after social defeat, through a decrease
+    in the light period and a larger increase in the dark period.
+  source: Figure 3D, top row, and its legend
+  quote: This change in resilient mice included a significant decrease in total sleep during the
+    light period and increased total sleep during the dark period
+  statistics:
+  - about: total sleep
+    test: Student's paired t
+    statistic: t(5) =5.09
+    p: 0.007
+  - about: light period
+    test: Student's paired t
+    statistic: t(5) =14.62
+    p: 0.0001
+  - about: dark period
+    test: Student's paired t
+    statistic: t(5) =8.15
+    p: 0.0012
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Total sleep (NREM and REM minutes) over 24 h, the light period (ZT 0 to 12) and the dark period
+    (ZT 12 to 24), before against after defeat, by Student's paired t test (Figure 3D legend). The
+    legend prints t(5), but its p-values fit 4 degrees of freedom, the five mice of the panel. Reproduced
+    when all three tests have p < 0.05 with total sleep up, light down and dark up. Partially reproduced
+    when two of the three hold.
+- id: fig3d-susceptible-total-sleep-unchanged
+  statement: In susceptible mice, total sleep does not change significantly after social defeat,
+    over 24 h or in the light or dark period.
+  source: Figure 3D, bottom row (marked n.s.); Results, paragraph 3
+  quote: Analysis of sleep before and after social-defeat stress revealed dramatic changes in post-defeat
+    sleep, but only in resilient mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    A claim of absence, judged on the test the legend gives for the resilient mice in the same panel,
+    Student's paired t, on total sleep over 24 h, light and dark. Reproduced when none of the three
+    has p < 0.05, not reproduced when any has. The mean changes are reported. The paper prints no
+    statistics for these mice.
+- id: fig3e-resilient-swa-theta
+  statement: In resilient mice, the daily curve of NREM slow-wave activity flattens after social
+    defeat, and NREM theta activity rises in the day and falls in the night.
+  source: Figure 3E, left, and its legend
+  quote: Sleep changes in resilient animals included a flattening of the normal curve in sleep intensity
+    ... theta activity was increased during the day and decreased during the night
+  statistics:
+  - about: SWA, interaction
+    test: repeated measures ANOVA
+    statistic: F (11, 84)=6.47
+    p: 0.0001
+  - about: SWA, main effect printed as susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 8)=2.84
+    p: 0.14
+  - about: theta, main effect printed as susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 89)=5.04
+    p: 0.027
+  - about: theta, interaction
+    test: repeated measures ANOVA
+    statistic: F (11, 89)=4.39
+    p: 0.0001
+    p_relation: <
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    NREM slow-wave activity is EEG power at 0.5 to 4 Hz in NREM epochs, artifact epochs excluded,
+    from an FFT at 0.1 Hz resolution (Methods, Data analysis), averaged in 2 h bins and normalized
+    to each animal's 24 h baseline value. The FFT window is not stated; a standard choice is used
+    and named. Theta activity is the same at 6 to 10 Hz (Results, paragraph 3). Which EEG lead was
+    used is not stated; the readings are (a) frontal and (b) parietal. Two-way repeated measures
+    ANOVA on time and day (Figure 3E legend, where the day factor is printed as susceptibility).
+    The paper does not say how day enters the ANOVA. The readings are (a) time as the repeated factor
+    and day as a factor between two sets of mice, which the reported degrees of freedom (1 and 8,
+    11 and 88) imply for the five mice the panel plots; (b) time and day both repeated within mouse.
+    Reproduced when the interaction has p < 0.05 for both bands, the range of the mean SWA curve
+    over the 12 bins is smaller after defeat, and mean theta is higher in the light and lower in
+    the dark after defeat. Partially reproduced when the interaction holds for one band. When the
+    readings give different outcomes, the first is the one the paper best supports and the outcome
+    rests on it as an assumption.
+- id: fig3e-susceptible-swa-theta-unchanged
+  statement: In susceptible mice, neither NREM slow-wave activity nor NREM theta activity changes
+    after social defeat.
+  source: Figure 3E, right, and its legend
+  quote: no significant change in either NREM slow-wave or theta activity was observed in susceptible
+    animals
+  statistics:
+  - about: main effect printed as susceptibility, band not named
+    test: repeated measures ANOVA
+    statistic: F(1, 8)=0.64
+    p: 0.45
+  - about: interaction, band not named
+    test: repeated measures ANOVA
+    statistic: F (11, 83)=1.31
+    p: 0.23
+  depends_on:
+  - fig3e-resilient-swa-theta
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    NREM slow-wave activity is EEG power at 0.5 to 4 Hz in NREM epochs, artifact epochs excluded,
+    from an FFT at 0.1 Hz resolution (Methods, Data analysis), averaged in 2 h bins and normalized
+    to each animal's 24 h baseline value. The FFT window is not stated; a standard choice is used
+    and named. Theta is the same at 6 to 10 Hz. A claim of absence, judged on the two-way repeated
+    measures ANOVA on time and day of Figure 3E, day entering as the 1 and 8 degrees of freedom imply
+    (time repeated, day between sets of mice), on the lead adopted in fig3e-resilient-swa-theta.
+    Reproduced when neither the day effect nor the interaction has p < 0.05 in either band, not reproduced
+    when any has. The legend prints one set of statistics without naming the band; its degrees of
+    freedom match those of SWA.
+- id: fig3s1-novel-cage-control
+  statement: Ten daily exposures to a novel cage slightly increase total sleep, with no significant
+    change in the light or dark period taken separately.
+  source: Figure 3-figure supplement 1B and its legend
+  quote: Total sleep was slightly increased after 10 daily exposures to a novel cage ( B ); however,
+    no significant differences were detected in the light period or dark period separately
+  statistics:
+  - about: total sleep
+    test: Student's t
+    statistic: t(9) = 2.65
+    p: 0.026
+    n: n=10
+  - about: light period
+    test: Student's t
+    statistic: t(9) = 0.493
+    p: 0.643
+  - about: dark period
+    test: Student's t
+    statistic: t(9) = 1.86
+    p: 0.1
+  criterion: Total sleep minutes over 24 h, light and dark, before against after the exposures. The
+    legend says Student's t with 9 degrees of freedom and n=10, without saying paired. The readings
+    are (a) paired, as n=10 with 9 degrees of freedom and the joined points of the panel imply; (b)
+    unpaired. Reproduced when total sleep is higher after exposure with p < 0.05 and neither the
+    light nor the dark test has p < 0.05 under (a); (b) is shown. Partially reproduced when only
+    the total or only the light and dark parts hold. The Results describe a modest increase in the
+    dark period, which the legend's test does not support.
+- id: fig4c-susceptible-more-recovery-before-defeat
+  statement: Before any social defeat, mice later found susceptible recover more NREM, REM and total
+    sleep after 6 h of sleep restriction than mice later found resilient.
+  source: Results, paragraph 4 (on Figure 4); Figure 4C, top row
+  quote: Prior to social-defeat stress exposure, mice later identified as susceptible showed increased
+    sleep-recovery to six-hours of sleep restriction (B; C, top row) when compared to mice identified
+    as resilient (B; C, top row). This pattern was present for both NREM and REM sleep
+  statistics:
+  - about: total sleep, interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 80)=5.14
+    p: 0.0001
+    p_relation: <
+    n: 13 mice; the degrees of freedom imply 12
+  - about: NREM, interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 80)=4.77
+    p: 0.0001
+    p_relation: <
+  - about: REM, interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 80)=3.32
+    p: 0.0025
+    p_relation: <
+  - about: total sleep, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=2.05
+    p: 0.18
+  - about: NREM, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=1.92
+    p: 0.19
+  - about: REM, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=2.73
+    p: 0.13
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Sleep recovered is plotted in the panel as a cumulative curve in minutes at 2 h steps from ZT
+    8 to 24 (nine points, as the 8 degrees of freedom fit), after restriction from ZT 0 to 6. The
+    paper does not define it; its size (about 60 to 130 min over 18 h) allows only sleep gained over
+    the same clock hours of the baseline day, summed from ZT 6, which is used. Two-way repeated measures
+    ANOVA, phenotype between and time within mice (Figure 4C legend). Reproduced when the interaction
+    has p < 0.05 for total, NREM and REM sleep and the susceptible mean at ZT 24 is the higher in
+    each. Partially reproduced when this holds for NREM but not all three.
+- id: fig4c-similar-sleep-lost
+  statement: Susceptible and resilient mice lose similar amounts of NREM and REM sleep during the
+    6 h restriction before defeat.
+  source: Figure 4C, bottom left, and its legend
+  quote: Susceptible and resilient mice lost similar amounts of NREM and REM sleep during sleep-restriction
+  statistics:
+  - about: NREM
+    test: Student's paired t
+    statistic: t(7) =0.99
+    p: 0.36
+  - about: REM
+    test: Student's paired t
+    statistic: t(7) =0.92
+    p: 0.37
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Sleep lost is taken as baseline minutes in ZT 0 to 6 minus minutes in ZT 0 to 6 of the restriction
+    day; the paper gives no formula, and this is the plain sense of its words. A claim of absence.
+    The legend names Student's paired t, which cannot compare two groups of different mice, so the
+    unpaired test is used, two-sided as the printed p for NREM fits. Reproduced when neither NREM
+    nor REM has p < 0.05, not reproduced when either has. The group means are reported.
+- id: fig4c-percent-recovered
+  statement: The larger recovery of susceptible mice persists when the NREM sleep recovered is expressed
+    as a percentage of the NREM sleep lost.
+  source: Figure 4C, bottom middle, and its legend; Results, paragraph 4
+  quote: the increased recovery response for susceptible mice persisted when NREM sleep recovered
+    was normalized to the amount of sleep lost
+  statistics:
+  - about: interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 80)=3.27
+    p: 0.0029
+  - about: main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=1.58
+    p: 0.24
+  depends_on:
+  - fig4c-susceptible-more-recovery-before-defeat
+  - fig4c-similar-sleep-lost
+  criterion: NREM recovered divided by NREM lost for each mouse, both as in fig4c-susceptible-more-recovery-before-defeat
+    and fig4c-similar-sleep-lost. Two-way repeated measures ANOVA on phenotype and time. The readings
+    of the time factor are (a) the nine 2 h points, as the 8 and 80 degrees of freedom imply; (b)
+    the 6 h and 18 h points the panel plots. Reproduced when the interaction has p < 0.05 and the
+    susceptible mean at 18 h is the higher. When the readings give different outcomes, the first
+    is the one the paper best supports and the outcome rests on it as an assumption.
+- id: fig4d-recovery-after-defeat
+  statement: After social defeat, susceptible mice still recover more NREM sleep than resilient mice,
+    but not more REM sleep.
+  source: Figure 4D, top row, and its legend
+  quote: After social-defeat stress, susceptible animals continued to show increased NREM-sleep recovery,
+    but not REM-sleep recovery
+  statistics:
+  - about: NREM, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 7)=3.96
+    p: 0.049
+  - about: NREM, interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 56)=1.86
+    p: 0.23
+  - about: REM, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 7)=0.02
+    p: 0.87
+  - about: REM, interaction
+    test: repeated measures ANOVA
+    statistic: F (8, 56)=0.48
+    p: 0.86
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Sleep recovered is plotted in the panel as a cumulative curve in minutes at 2 h steps from ZT
+    8 to 24 (nine points, as the 8 degrees of freedom fit), after restriction from ZT 0 to 6. The
+    paper does not define it; its size (about 60 to 130 min over 18 h) allows only sleep gained over
+    the same clock hours of the baseline day, summed from ZT 6, which is used. Two-way repeated measures
+    ANOVA, phenotype between and time within mice (Figure 4D legend). Reproduced when the phenotype
+    effect on NREM has p < 0.05 with the susceptible higher and, for REM, neither the phenotype effect
+    nor the interaction has p < 0.05. Partially reproduced when only one part holds. The printed
+    p of 0.049 does not follow from F(1, 7)=3.96, which gives 0.087; the test's own p decides, and
+    the F and p found are reported beside the printed ones.
+- id: fig4e-swa-baseline-before-defeat
+  statement: Before social defeat, NREM slow-wave activity over the undisturbed baseline day is higher
+    in mice later found susceptible, in the parietal EEG.
+  source: Figure 4E, top row, and its legend
+  quote: Sleep intensity (NREM slow-wave activity, SWA) was higher in susceptible animals prior to
+    social-defeat stress during both baseline and following sleep restriction
+  statistics:
+  - about: parietal baseline, main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 95)=4.21
+    p: 0.043
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    NREM slow-wave activity is EEG power at 0.5 to 4 Hz in NREM epochs, artifact epochs excluded,
+    from an FFT at 0.1 Hz resolution (Methods, Data analysis), averaged in 2 h bins and normalized
+    to each animal's 24 h baseline value. The FFT window is not stated; a standard choice is used
+    and named. Two-way ANOVA on phenotype and time for the parietal lead (Figure 4E legend). The
+    readings are (a) an ordinary two-way ANOVA, which the 1 and 95 degrees of freedom imply; (b)
+    time repeated within mouse. Reproduced when the phenotype effect has p < 0.05 with the susceptible
+    higher. The frontal lead (n.s. in the panel) and the curves after sleep restriction (n.s. in
+    both leads) are reported beside it. When the readings give different outcomes, the first is the
+    one the paper best supports and the outcome rests on it as an assumption.
+- id: fig4g-swa-after-restriction-before-defeat
+  statement: Before social defeat, relative NREM slow-wave activity after 6 h of sleep restriction
+    is higher in mice later found susceptible, in the frontal EEG.
+  source: Figure 4G, right; Results, paragraph 4 (which cites it as Figure 3G)
+  quote: mice later identified as susceptible showed increased sleep-recovery ( Figure 4B, C , top
+    row), and increased NREM SWA ( Figure 3G ), after 6-hr of sleep restriction
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Power at 0.5 to 4 Hz as a percentage of total power (0.5 to 30 Hz) in NREM (Methods, Data analysis;
+    panel axis), over the 18 h after restriction (Methods, Sleep restriction). The panel stars the
+    frontal lead and marks the parietal n.s., and the paper names no test for it. The readings are
+    (a) an unpaired two-sided Student's t test per lead; (b) a two-way ANOVA on phenotype and lead
+    with Holm-Sidak comparisons per lead, the paper's post hoc method. Reproduced when the frontal
+    value is higher in susceptible mice with p < 0.05. When the readings give different outcomes,
+    the first is the one the paper best supports and the outcome rests on it as an assumption.
+- id: fig4f-swa-after-defeat
+  statement: After social defeat, the daily course of NREM slow-wave activity differs between phenotypes,
+    higher in susceptible mice, at baseline and after sleep restriction.
+  source: Figure 4F and its legend
+  quote: This increased sleep intensity in susceptible mice persisted and was more prominent after
+    social-defeat stress
+  statistics:
+  - about: frontal baseline, interaction
+    test: repeated measures ANOVA
+    statistic: F(11, 75)=2.13
+    p: 0.028
+  - about: frontal after sleep restriction, interaction
+    test: repeated measures ANOVA
+    statistic: F(8, 63)=2.13
+    p: 0.028
+  - about: parietal after sleep restriction, interaction
+    test: repeated measures ANOVA
+    statistic: F(8, 63)=2.84
+    p: 0.009
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    NREM slow-wave activity is EEG power at 0.5 to 4 Hz in NREM epochs, artifact epochs excluded,
+    from an FFT at 0.1 Hz resolution (Methods, Data analysis), averaged in 2 h bins and normalized
+    to each animal's 24 h baseline value. The FFT window is not stated; a standard choice is used
+    and named. Which baseline day normalizes the recordings after defeat is not stated; the readings
+    are (a) the baseline day after defeat and (b) the one before. Two-way repeated measures ANOVA
+    on phenotype and time (Figure 4F legend) for the frontal baseline, and for the frontal and parietal
+    leads in the 18 h after restriction. Reproduced when the interaction has p < 0.05 in all three
+    and the susceptible mean over the dark period is the higher in each. Partially reproduced when
+    one or two hold. The parietal baseline (n.s. in the panel) is reported. When the readings give
+    different outcomes, the first is the one the paper best supports and the outcome rests on it
+    as an assumption.
+- id: fig4s1a-longer-nrem-bouts-resilient
+  statement: On undisturbed days, NREM bouts in the light period are slightly longer in resilient
+    than in susceptible mice, both before and after social defeat.
+  source: Figure 4-figure supplement 1A and its legend
+  quote: slightly longer NREM-bout duration in resilient animals both before and after social-defeat
+    stress, but only in the 12 hr light period
+  statistics:
+  - about: before social defeat
+    test: Student's t
+    statistic: t(10) =1.87
+    p: 0.046
+    n: 13 mice
+  - about: after social defeat
+    test: Student's t
+    statistic: t(10) =2.52
+    p: 0.03
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    The paper gives no rule for a NREM bout. The readings, on its 10 s epochs, are (a) any run of
+    consecutive NREM epochs; (b) runs of at least two. Mean NREM bout duration per mouse in the light
+    period, resilient against susceptible, by unpaired Student's t test (legend). Sidedness is not
+    stated; the p before defeat (0.046) is the one-sided value for t(10)=1.87 (two-sided 0.091) and
+    the p after defeat (0.03) the two-sided value for t(10)=2.52. Each comparison is therefore judged
+    on the sidedness its printed p implies, and both p-values are shown. Reproduced when resilient
+    bouts are longer with p < 0.05 at both times; partially reproduced when at one. The dark period
+    and the 24 h means, which the paper finds not different, are reported. When the readings give
+    different outcomes, the first is the one the paper best supports and the outcome rests on it
+    as an assumption.
+- id: fig4s1b-more-fragmentation-after-defeat
+  statement: In the recovery from 6 h of sleep restriction, NREM bout number, stage shifts and brief
+    arousals are higher after social defeat than before, in both phenotypes and mainly in the dark
+    period.
+  source: Figure 4-figure supplement 1B and its legend
+  quote: An overall increase in NREM bout number, stage shifts and brief arousals occurred in both
+    resilient and susceptible animals after social-defeat stress
+  statistics:
+  - about: bout number, 24 h, main effect of stress
+    test: ANOVA
+    statistic: F(1, 18)=39.99
+    p: 0.0001
+    p_relation: <
+  - about: bout number, dark, main effect of stress
+    test: ANOVA
+    statistic: F(1, 17)=14.43
+    p: 0.0047
+  - about: stage shifts, dark, main effect of stress
+    test: ANOVA
+    statistic: F(1, 17)=32.65
+    p: 0.0001
+    p_relation: <
+  - about: brief arousals, dark, main effect of stress
+    test: ANOVA
+    statistic: F(1, 7)=30.82
+    p: 0.0001
+    p_relation: <
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    The paper gives no rule for a NREM bout. The readings, on its 10 s epochs, are (a) any run of
+    consecutive NREM epochs; (b) runs of at least two. A stage shift is a change of scored state
+    between epochs. A brief arousal is not defined; the readings are a wake run of (a) one epoch
+    or (b) one or two epochs between sleep epochs. Two-way ANOVA on stress (before, after) and phenotype
+    over the 18 h recovery (legend; panel title). Reproduced when the stress effect has p < 0.05,
+    higher after defeat, for bout number over the whole period and in the dark, and for stage shifts
+    and brief arousals in the dark. Partially reproduced when two or three of the four hold. When
+    the readings give different outcomes, the first is the one the paper best supports and the outcome
+    rests on it as an assumption.
+- id: fig5a-lfp-slow-wave-power
+  statement: Before social defeat, NREM power density in the slow-wave range is higher in mice later
+    found resilient than in those later found susceptible, in the prelimbic and the infralimbic LFP,
+    most clearly in the prelimbic.
+  source: Results, paragraph 5 (on Figure 5); Figure 5A, bottom row
+  quote: a significant increase in baseline LFP power density in the slow-wave range (≤5 Hz) before
+    social-defeat stress ( Figure 5A ). This SWA in baseline NREM sleep was found at both major vmPFC
+    subregions targeted by our LFP-electrodes. The difference was most prominent in the PrL cortex
+    and also detected in the IL cortex
+  statistics:
+  - about: prelimbic, interaction
+    test: ANOVA
+    statistic: F (294, 2950)=4.55
+    p: 0.0001
+    p_relation: <
+    n: 12 mice
+  - about: infralimbic, printed as main effect of susceptibility
+    test: ANOVA
+    statistic: F (294, 2950)=4.22
+    p: 0.0001
+    p_relation: <
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Power spectra at 0.1 Hz resolution, artifact epochs excluded, as a percentage of total power
+    from 0.5 to 30 Hz per animal (Methods, Data analysis; panel axis), over the 24 h recording. Two-way
+    ANOVA on phenotype and frequency (0.5 to 30 Hz) per site, with Holm-Sidak comparisons per frequency
+    (Figure 5A legend). The readings are (a) an ordinary two-way ANOVA, which the 2950 error degrees
+    of freedom imply; (b) frequency repeated within mouse. Reproduced when the phenotype by frequency
+    interaction has p < 0.05 at both sites, the resilient mean over 0.5 to 5 Hz is the higher at
+    both, and the difference is larger in the prelimbic. Partially reproduced when this holds for
+    one site. The legend calls the infralimbic result a main effect but prints the degrees of freedom
+    of an interaction, and gives the range as above 4 Hz where the Results and the panel show 5 Hz
+    and below; the Results are followed. When the readings give different outcomes, the first is
+    the one the paper best supports and the outcome rests on it as an assumption.
+- id: fig5a-eeg-power-no-difference
+  statement: NREM power density in the EEG recorded with the LFP does not differ between phenotypes
+    before social defeat.
+  source: Results, paragraph 5; Figure 5A, bottom right
+  quote: Notably, no power differences were found in our EEG recordings
+  statistics:
+  - about: interaction
+    test: ANOVA
+    statistic: F (144, 1450)=0.9175
+    p: 0.74
+    n: 12 mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Power spectra at 0.1 Hz resolution, artifact epochs excluded, as a percentage of total power
+    from 0.5 to 30 Hz per animal (Methods, Data analysis; panel axis), over the 24 h recording. A
+    claim of absence, judged on the paper's two-way ANOVA on phenotype and frequency for the EEG,
+    ordinary as its 1450 error degrees of freedom imply. Reproduced when the interaction has p of
+    0.05 or more, not reproduced when below. The 144 degrees of freedom imply 145 frequencies, half
+    of those of the LFP, and the paper does not say which; 0.5 to 14.9 Hz at 0.1 Hz (about the panel's
+    range) is the main reading, and 0.5 to 30 Hz is shown as a variant.
+- id: fig5b-faster-recovery-resilient
+  statement: After 6 h of sleep restriction before defeat, cumulative NREM slow-wave energy returns
+    to baseline at once in the prelimbic LFP and EEG of resilient mice and within 2 h in their infralimbic
+    LFP, while susceptible mice take up to 8 h.
+  source: Results, paragraph 6 (on recovery responses); Figure 5B
+  quote: Slow-wave energy returned to baseline levels immediately after sleep restriction in the
+    PrL LFP and EEG of resilient mice, and within 2-hr in the IL LFP. Susceptible mice, in comparison,
+    were not fully recovered for up to 8 hr
+  statistics:
+  - about: susceptible, infralimbic, interaction
+    test: repeated measures ANOVA
+    statistic: F(17, 187)=11.13
+    p: 0.0001
+    p_relation: <
+  - about: susceptible, prelimbic, interaction
+    test: repeated measures ANOVA
+    statistic: F(17, 187)=5.71
+    p: 0.0001
+    p_relation: <
+  - about: susceptible, EEG, interaction
+    test: repeated measures ANOVA
+    statistic: F(17, 187)=6.75
+    p: 0.0001
+    p_relation: <
+  - about: resilient, infralimbic, interaction
+    test: repeated measures ANOVA
+    statistic: F(17, 136)=3.71
+    p: 0.0001
+    p_relation: <
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Slow-wave energy is the sum over NREM epochs of power at 0.5 to 4 Hz times time (Methods, Data
+    analysis), accumulated hourly from ZT 0 (panel). Within each phenotype and site, the restriction
+    day against the baseline day at the 18 hourly points from ZT 7 to 24 (as the 17 degrees of freedom
+    fit), by two-way repeated measures ANOVA and Holm-Sidak comparisons per hour (Figure 5B legend).
+    The recovery time is the end of the last hour after ZT 6 that differs with p < 0.05, zero when
+    none does. How day enters the ANOVA is not stated; the readings are (a) day and time both within
+    mouse; (b) time repeated and day between. Reproduced when the recovery time is shorter in resilient
+    than in susceptible mice at all three sites and no more than 2 h in every site of the resilient.
+    Partially reproduced when it is shorter at one or two sites. The recovery times are compared
+    with the paper's (0, 0 and 2 h; up to 8 h). When the readings give different outcomes, the first
+    is the one the paper best supports and the outcome rests on it as an assumption.
+- id: fig5f-wave-incidence-rises-resilient
+  statement: After sleep restriction before defeat, the incidence of large 2 to 6 Hz waves in the
+    waking LFP, a marker of sleep pressure, increases in resilient mice.
+  source: Results, paragraph 6; Figure 5F
+  quote: waking sleep-pressure, was increased in resilient mice after sleep-restriction
+  statistics:
+  - about: infralimbic (site from the star in the panel)
+    test: Student's paired t
+    p: 0.03
+    n: 5 resilient mice plotted
+  - about: prelimbic (site from the stars in the panel)
+    test: Student's paired t
+    p: 0.0008
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Signals band-pass filtered at 2 to 6 Hz with a fourth-order Butterworth filter; peaks are negative
+    deflections between two zero crossings; those in the upper 30% of amplitude (70th percentile
+    threshold) in wake epochs are counted per minute (Methods, Data analysis; Figure 5C and D legend),
+    in the hour just before and the hour just after restriction (legend of E and F). The recordings
+    from which the percentile is taken are not stated. The readings are (a) the mouse's wake peaks
+    of both hours pooled; (b) those of the hour before, applied to both. A threshold set within each
+    hour separately would fix the counted share and is not a reading. Student's paired t test per
+    site (legend). Reproduced when incidence rises with p < 0.05 in both the infralimbic and the
+    prelimbic LFP; partially reproduced when in one. The legend says the increase occurred in LFP
+    and EEG, but the panel marks the EEG n.s.; the EEG result is reported and does not decide. When
+    the readings give different outcomes, the first is the one the paper best supports and the outcome
+    rests on it as an assumption.
+- id: fig5e-wave-incidence-unchanged-susceptible
+  statement: In susceptible mice, the incidence of large 2 to 6 Hz waves in the waking LFP does not
+    change after sleep restriction.
+  source: Results, paragraph 6; Figure 5E
+  quote: Susceptible mice showed no significant change in I 2–6 within the awake LFP
+  depends_on:
+  - fig5f-wave-incidence-rises-resilient
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Signals band-pass filtered at 2 to 6 Hz with a fourth-order Butterworth filter; peaks are negative
+    deflections between two zero crossings; those in the upper 30% of amplitude (70th percentile
+    threshold) in wake epochs are counted per minute (Methods, Data analysis; Figure 5C and D legend),
+    in the hour just before and the hour just after restriction (legend of E and F). The recordings
+    from which the percentile is taken are not stated. The readings are (a) the mouse's wake peaks
+    of both hours pooled; (b) those of the hour before, applied to both. A threshold set within each
+    hour separately would fix the counted share and is not a reading. A claim of absence, judged
+    on the paper's paired t test in the infralimbic and prelimbic LFP, under the threshold reading
+    adopted in fig5f-wave-incidence-rises-resilient. Reproduced when neither has p < 0.05, not reproduced
+    when either has. The mean changes and the EEG (n.s. in the panel) are reported.
+- id: fig5s1a-rem-power-no-difference
+  statement: Before social defeat, REM power density does not differ between resilient and susceptible
+    mice in the LFP or EEG.
+  source: Figure 5-figure supplement 1A and its legend
+  quote: REM power density before social-defeat stress was not significantly different between resilient
+    (blue) and susceptible (red) mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Power spectra at 0.1 Hz resolution, artifact epochs excluded, as a percentage of total power
+    from 0.5 to 30 Hz per animal (Methods, Data analysis; panel axis), over the 24 h recording. REM
+    epochs. A claim of absence, judged on the repeated measures ANOVA the legend names, phenotype
+    between and frequency within mice, per site. Reproduced when neither the phenotype effect nor
+    the interaction has p < 0.05 at any of the three sites, not reproduced when any has. The frequency
+    range tested is not stated; 0.5 to 30 Hz, the paper's total range, is used, and the plotted 0.5
+    to 14 Hz is shown as a variant.
+- id: fig5s1b-power-after-defeat
+  statement: After social defeat, resilient mice have higher NREM power density than susceptible
+    mice at 4 Hz and below in the LFP and EEG, and higher REM power density around 4 to 8 Hz.
+  source: Figure 5-figure supplement 1B and its legend
+  quote: After social-defeat stress, resilient animals had increased NREM power density over susceptible
+    animals in frequencies ≤4 Hz for both LFP and EEG leads
+  statistics:
+  - about: interaction, starred panels
+    test: repeated measures ANOVA
+    p: 0.05
+    p_relation: <
+    n: 12 mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Power spectra at 0.1 Hz resolution, artifact epochs excluded, as a percentage of total power
+    from 0.5 to 30 Hz per animal (Methods, Data analysis; panel axis), over the 24 h recording. Repeated
+    measures ANOVA on phenotype and frequency per site (legend). The range tested is not stated;
+    the readings are (a) 0.5 to 30 Hz and (b) the plotted 0.5 to 14 Hz. Reproduced when the interaction
+    has p < 0.05 at all three sites in NREM with the resilient mean over 0.5 to 4 Hz the higher,
+    and in the prelimbic LFP and the EEG in REM (the sites the panel stars) with the resilient mean
+    over 4 to 8 Hz the higher. Partially reproduced when the NREM part holds at two or more sites.
+    When the readings give different outcomes, the first is the one the paper best supports and the
+    outcome rests on it as an assumption.
+- id: fig5s1c-more-slow-wave-energy-susceptible
+  statement: After 6 h of sleep restriction before defeat, susceptible mice accumulate more NREM
+    slow-wave energy than resilient mice.
+  source: Figure 5-figure supplement 1C and its legend
+  quote: After 6-hr of sleep restriction, conducted before exposure to social-stress, susceptible
+    animals accumulated significantly more NREM slow-wave energy
+  statistics:
+  - about: interaction, infralimbic, prelimbic and EEG
+    test: repeated measures ANOVA
+    p: 0.05
+    p_relation: <
+    n: 12 mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Slow-wave energy is the sum over NREM epochs of power at 0.5 to 4 Hz times time (Methods, Data
+    analysis), accumulated hourly from ZT 0 (panel). Repeated measures ANOVA on phenotype and hour,
+    per site (legend). The hours tested are not stated; the readings are (a) ZT 7 to 24, as in Figure
+    5B, and (b) ZT 1 to 24. Reproduced when the interaction has p < 0.05 at all three sites with
+    the susceptible higher at ZT 24; partially reproduced when at one or two. When the readings give
+    different outcomes, the first is the one the paper best supports and the outcome rests on it
+    as an assumption.
+- id: fig6a-infralimbic-coherence-higher-resilient
+  statement: On the undisturbed baseline day, coherence below 8 Hz between the infralimbic LFP and
+    the EEG is higher in resilient than in susceptible mice.
+  source: Figure 6A, top, and its legend; Results, paragraph 6
+  quote: Coherence below 8 Hz between the infralimbic (IL) LFP and EEG was significantly increased
+    across the 24 hr day in undisturbed, resilient mice
+  statistics:
+  - about: main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=19.81
+    p: 0.0024
+    n: 12 mice
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Coherence of each LFP with the EEG by the formula in the Methods (Data analysis), from 300 successive
+    2 s chunks per 10 min bin with a Hanning window, real and imaginary parts squared and summed.
+    All vigilance states (panel title), mean coherence from 0.5 to 8 Hz per bin over 24 h; repeated
+    measures ANOVA, phenotype between and time within mice (Figure 6A legend). The Methods give 0.5
+    Hz resolution, as 2 s chunks do, and the legend 0.1 Hz; the Methods are followed. What was averaged
+    for the ANOVA is not stated; the readings are (a) the band mean per 10 min bin; (b) frequency
+    as the repeated factor on the 24 h mean. Reproduced when the phenotype effect has p < 0.05 with
+    the resilient higher. The conditions the paper describes as similar without showing them (recovery
+    from restriction, after defeat) are reported. When the readings give different outcomes, the
+    first is the one the paper best supports and the outcome rests on it as an assumption.
+- id: fig6a-prelimbic-coherence-no-difference
+  statement: Coherence between the prelimbic LFP and the EEG does not differ significantly between
+    phenotypes.
+  source: Figure 6A, bottom, and its legend
+  quote: This increased coherence with the EEG below 10 Hz was also visible in the prelimbic (PrL)
+    LFP, but this effect was reduced and not significant
+  statistics:
+  - about: main effect of susceptibility
+    test: repeated measures ANOVA
+    statistic: F(1, 10)=0.188
+    p: 0.09
+    n: 12 mice
+  depends_on:
+  - fig6a-infralimbic-coherence-higher-resilient
+  criterion: Phenotypes from the interaction ratio after defeat, resilient above 1.1 and susceptible
+    below 0.9, with mice from 0.9 to 1.1 excluded (Methods, Social defeat and social avoidance test).
+    Coherence of each LFP with the EEG by the formula in the Methods (Data analysis), from 300 successive
+    2 s chunks per 10 min bin with a Hanning window, real and imaginary parts squared and summed.
+    A claim of absence, judged as fig6a-infralimbic-coherence-higher-resilient on its adopted reading,
+    with the band the legend gives here, below 10 Hz. Reproduced when the phenotype effect has p
+    of 0.05 or more, not reproduced when below. The size of the difference is reported. The printed
+    p of 0.09 does not follow from F(1, 10)=0.188, which gives 0.67; both are not significant.
+- id: fig6b-infralimbic-coherence-predicts-ratio
+  statement: Slow-wave coherence (0.5 to 4 Hz) between the infralimbic LFP and the EEG correlates
+    positively with the social interaction ratio at baseline, in recovery from sleep restriction
+    and after social defeat.
+  source: Figure 6B, top, and its legend; Results, paragraph 6
+  quote: IL-coherence (averaged over 24 hr) predicted social interaction ratios (B, top) both before
+    (B, left) and after (B, middle) social-defeat stress and during recovery from six-hours of sleep
+    restriction
+  statistics:
+  - about: baseline (p from the plot)
+    test: non-zero slope, least-squares regression
+    statistic: F(1, 10)=8.87
+    p: 0.014
+  - about: sleep restriction (p from the plot)
+    test: non-zero slope, least-squares regression
+    statistic: F(1, 10)=10.99
+    p: 0.011
+  - about: after social defeat (p from the plot)
+    test: non-zero slope, least-squares regression
+    statistic: F(1, 10)=9.83
+    p: 0.012
+  expected:
+  - quantity: R2, infralimbic, baseline
+    value: 0.47
+    tolerance: 0.047
+  - quantity: R2, infralimbic, sleep restriction
+    value: 0.58
+    tolerance: 0.058
+  - quantity: R2, infralimbic, after social defeat
+    value: 0.52
+    tolerance: 0.052
+  criterion: Coherence of each LFP with the EEG by the formula in the Methods (Data analysis), from
+    300 successive 2 s chunks per 10 min bin with a Hanning window, real and imaginary parts squared
+    and summed. Per mouse, NREM coherence averaged from 0.5 to 4 Hz (panel axis) over the 24 h day,
+    or over the recovery after restriction, against the interaction ratio after defeat; least-squares
+    line and F test of a non-zero slope (Figure 6B legend). Mice with ratios from 0.9 to 1.1 are
+    excluded (Methods). The recovery window is read as (a) ZT 6 to 24, the 18 h of the Methods, or
+    (b) the whole restriction day. Reproduced when the slope is positive with p < 0.05 in all three
+    conditions and each R2 is within tolerance. Partially reproduced when the slope is positive and
+    significant in at least one condition. The R2 and p-values are printed only in the plots. For
+    sleep restriction and after defeat they fit 8 and 9 error degrees of freedom (10 and 11 mice),
+    not the 10 the legend prints.
+- id: fig6b-prelimbic-coherence-no-correlation
+  statement: Slow-wave coherence between the prelimbic LFP and the EEG does not correlate with the
+    social interaction ratio in any condition.
+  source: Figure 6B, bottom, and its legend; Results, paragraph 6
+  quote: These correlations were not observed for the PrL cortex
+  statistics:
+  - about: baseline (p from the plot)
+    test: non-zero slope, least-squares regression
+    p: 0.82
+  - about: sleep restriction (p from the plot)
+    test: non-zero slope, least-squares regression
+    p: 0.99
+  - about: after social defeat (p from the plot)
+    test: non-zero slope, least-squares regression
+    p: 0.57
+  criterion: Coherence of each LFP with the EEG by the formula in the Methods (Data analysis), from
+    300 successive 2 s chunks per 10 min bin with a Hanning window, real and imaginary parts squared
+    and summed. Per mouse, NREM coherence averaged from 0.5 to 4 Hz (panel axis) over the 24 h day,
+    or over the recovery after restriction, against the interaction ratio after defeat; least-squares
+    line and F test of a non-zero slope (Figure 6B legend). Mice with ratios from 0.9 to 1.1 are
+    excluded (Methods). A claim of absence, judged on this slope test. Reproduced when p is 0.05
+    or more in all three conditions, not reproduced when any is below. The recovery window is ZT
+    6 to 24. The R2 found are reported beside those printed in the plots (below 0.01, below 0.01
+    and 0.03).
