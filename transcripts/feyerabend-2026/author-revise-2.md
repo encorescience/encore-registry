@@ -1,108 +1,168 @@
-# feyerabend-2026 · author-revise-2 · run 48505589413
+# feyerabend-2026 · author-revise-2 · run 52455617349
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; ls; ls entries/feyerabend-2026 transcripts/feyerabend-2026; cat transcripts/feyerabend-2026/verifier-2-report.md
-```
-
-```
-Thu Dec 10 08:45:17 UTC 2026
-LICENSE
-LICENSE-data
-README.md
-attempts
-bunfig.toml
-claims
-docs
-entries
-executed
-n-desk.png
-n-phone.png
-n-phone2.png
-node_modules
-ov-papers-rows.png
-package-lock.json
-package.json
-paper
-papers
-pnpm-lock.yaml
-[... 122 more lines not kept]
+date -u; cat transcripts/feyerabend-2026/verifier-2-report.md; ls -R entries/feyerabend-2026 paper questions transcripts/feyerabend-2026 | head -80
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n '/^## Author/,/^## Verif/p' docs/protocol.md | head -400; grep -n "step 6\|Hand over" docs/protocol.md
+cat docs/protocol.md
 ```
 
 ```
-## Author
+Tue Dec 29 05:32:09 UTC 2026
+**Round 2 verification: DANDI:001776, Feyerabend, Pommer et al. (2026)**
 
-The workflow puts the paper under `paper/`, as for the reader. Read it to
-understand the claims, their data and their figures. The claims file still
-decides what is tested: do not change a claim's statement, expected values or
-criterion. A method detail the claims file lacks is taken from the paper
-(step 6).
+The claims file has 39 claims. The attempt record has 39 outcomes: 17 reproduced, 10 partially reproduced, 8 not reproduced, 4 blocked. The README and the Summary (cell 147) give the same counts. I worked from the printed outputs, `marmo.py`, the claims file and the paper's text. I did not re-run anything.
 
-**Time.** An author run is stopped five hours after it starts, and whatever
-is not recorded by then is lost. The prompt says when the run started and the
-time by which to finish. Check the clock (`date -u`) between steps. When that
-time comes, stop analysing and finish: record each claim not yet tested as
-blocked, `too_large` where the computation is what stopped it, saying how far
-it got, then write the attempt record and run the entry's checks. A record
-with some claims blocked for time is worth more than a run that is cut off.
+## 1. Outcomes and assumptions
 
-### 1. Establish what can be tested
+**I agree with all 39 outcomes.** Those that need a comment:
 
-Do this before any analysis.
-
-[... 387 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 600,760p docs/protocol.md
+| Claim | Recorded outcome | Comment |
+|---|---|---|
+| etype-labels | partially reproduced | I said reproduced in round 1 and now accept partial. No identifier matches, so the criterion requires the new classification. That gives FSI 19 and 11 against 22 and 16 (cell 43). The feature match is still the better evidence for the link. |
+| sfig2-amplifier-ap-height | reproduced | My round-1 table had no row for this claim, so this is my first stated outcome. AP height interval is 0.657 to 0.986 with HEKA higher. The half-width interval is -0.521 to 0.287 and includes zero (cell 130). |
+| sfig4c, fig5c, fsi-burst-latency-ahp, fig6b length, fig6b endings | not reproduced | Changed to my round-1 outcomes. I agree. |
+| table1-fsi-rin-rheobase | partially reproduced | This is a weak partial. Neither half holds in full: Rin fails its test and rheobase fails its V1 median. The partial rests on the direction of rheobase and on the Rin medians. |
+| fig5d | partially reproduced | It holds only with adaptation reading (b). fig5b is reproduced only with (d), which the author takes to be the paper's measure. With (d), V1 EXC rho is 0.503, below the 0.509 limit (cell 107). The criterion allows "one reading", but the record should say the two claims rest on different measures. |
+| fig4d | reproduced | It also needs RinSS, while the Table 1 Rin medians fit only RinHD. With RinHD the interaction just misses. The criterion allows this. |
+| fig3d-ppv | partially reproduced | It depends on the
+[... 183 more lines not kept]
 ```
 
 ```
-passed in the newer version is not a finding of its own; it is the
-  `fixed_in` of the finding it settles. With several datasets, give such a
-  finding the one dataset its versions are of.
+<persisted-output>
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b1gf6qayj.txt
 
-  A wrong unit is `minor` however large the factor, because the values show
-  it. When a finding lists several problems, rate the worst. When the data
-  could not settle whether something is wrong (a clock that could not be
-  established, say), rate what was shown, at most `major`.
+Preview (first 2KB):
+# Protocol for an attempt
 
-  A `critical` rating is a public statement about someone's data, so the
-  verifier reviews each one in round 2. The revision records what it said
-  under that round's `findings`: the finding's number in the record (from 1),
-  `agrees`, the `severity` the verifier would give where it differs, and its
-  `reason`. Where the verifier did not agree, the revision changes the rating
-  to the verifier's, or keeps it and says why under `response`. Findings keep
-  their order from then on, and a new one goes at the end. The site presents
-  a critical finding as one only when a verifier agreed.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-  Attempts made before `pilot-20` could also record a check that passed, as
-  a finding rated `none`. Such a finding stays in its record and is not
-[... 141 more lines not kept]
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+
+An attempt has three roles, each a separate run with a separate context:
+
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts | grep feyer; wc -l attempts/feyerabend-2026-01.yaml; cat attempts/feyerabend-2026-01.yaml | head -150; ls questions | grep feyer
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b1gf6qayj.txt; head -c 27000 $F | tail -c 25000
 ```
 
 ```
-feyerabend-2026-01.yaml
-1328 attempts/feyerabend-2026-01.yaml
+when the last of these proposes changes of outcome, `verifier-3` and `author-revise-3`. Each run's
+transcript and final report are kept in
+[`transcripts/<paper>/`](https://github.com/encorescience/encore-registry/tree/main/transcripts). Records are filed under the paper's
+key, its first author's surname and year (`tingley-2021`; papers/keys.yaml),
+and the datasets it is tested on are listed in `papers/datasets/<paper>.yaml`
+([paper-first.md](paper-first.md)). A dataset's folder name is its identifier
+on DANDI and `<archive>-<id>` otherwise ([archives.md](archives.md)). The
+pipeline is described in [pipeline.md](pipeline.md).
+
+## Reader
+
+### 1. Get the paper
+
+The workflow puts the paper's full text, and its PDF where there is one, under
+`paper/`: the main text, the Methods, and the supplement. Read the text; open
+the PDF only to read a figure or a table the text garbles. If the full text is
+not there, or lacks the Methods or a supplement the results rest on, stop:
+write no claims, and end with a report that names what is missing, so that it
+can be supplied. Never write claims from the abstract. Do not copy figures.
+Do not look at the dataset's data: its title and description on the archive
+[... 379 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b1gf6qayj.txt; tail -c +27000 $F
+```
+
+```
+load from the archive can be slower there; that margin is not for
+  using. If the analysis
+  runs many small model fits, limit linear-algebra threads to one.
+- **Keep it within memory.** The runner has 16 GB of memory and 4 CPUs, shared
+  with the agent itself. Read a large file as a stream (decompress and iterate
+  over it, or read the slices needed), not whole into memory; hold one large
+  file's contents at a time; and run in parallel only as many as fit. A run
+  that exhausts the memory ends the whole job, with nothing saved: on
+  2026-11-06 an author run was killed nine times this way, each time on its
+  full run, by a helper that read four sequencing libraries at once into
+  lists of lines. The runner now ends the largest Python process when
+  almost no memory is free: a command that stops with `Terminated` or
+  `Killed` was using too much, so read less at once before running it again.
+- **Develop on a subset.** Build and debug each analysis on one or two
+  sessions, or a few units, and run it on the whole dataset once, when it
+  works; do not re-run whole notebooks to test a change. Time the subset and
+  measure its peak memory (`resource.getrusage(resource.RUSAGE_SELF).ru_maxrss`,
+  in kilobytes on Linux), and estimate the whole. If the estimate is over the
+  notebook limit, over the time left (see "Time" above), or over 12 GB of
+  memory, record the claim as blocked, `too_large`, with the estimate, and do
+[... 368 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls transcripts/feyerabend-2026 registry attempts records 2>/dev/null | head -50; grep -rl "feyerabend" --include=*.yaml --include=*.md --include=*.json . | head -30; wc entries/feyerabend-2026/*; cat questions/feyerabend-2026.yaml; nproc; free -g | head -2; df -h . | tail -1; python --version
+```
+
+```
+attempts:
+abramson-2023-01.yaml
+adams-2017-01.yaml
+agarwal-2018-01.yaml
+aimon-2019-01.yaml
+aksenov-2026-01.yaml
+alagapan-2016-01.yaml
+alasfour-2024-01.yaml
+ali-2023-01.yaml
+allen-2026-01.yaml
+alonso-2020-01.yaml
+alvarez-estevez-2022-01.yaml
+amjad-2025-01.yaml
+amjad-2025-02.yaml
+ammann-2025-01.yaml
+anderson-2025-01.yaml
+andreassen-2022-01.yaml
+andrews-2024-01.yaml
+arbabi-2023-01.yaml
+arbabi-2023-02.yaml
+[... 121 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/feyerabend-2026-02.yaml | head -c 60000; ls -la executed/feyerabend-2026
+```
+
+```
+<persisted-output>
+Output too large (58.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b9flpbgrf.txt
+
+Preview (first 2KB):
 schema_version: 3
-id: feyerabend-2026-01
+id: feyerabend-2026-02
 datasets:
 - archive: dandi
   id: '001776'
@@ -110,7 +170,103 @@ datasets:
   doi: 10.48324/dandi.001776/0.261007.1914
   relation: primary
 paper: doi:10.1038/s41467-026-73734-5
-date: '2026-12-10'
+date: '2026-12-28'
+entry: feyerabend-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 28 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/dump.py <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1]))
+for i,c in enumerate(nb['cells']):
+    print(f"\n##### {i} {c['cell_type']} {c.get('id')} {c['metadata'].get('tags','')}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        t=''.join(o.get('text',[])) or ''.join(o.get('data',{}).get('text/plain',[]))
+        if t: print('--- out\n'+t[:6000])
+E
+python $TMPDIR/dump.py executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb > $TMPDIR/nb.txt; wc $TMPDIR/nb.txt; cat executed/feyerabend-2026/.clean-run.json | head -c 600; cat executed/feyerabend-2026/result.json | head -c 600
+```
+
+```
+2934  32157 219281 /tmp/claude-1001/nb.txt
+{
+ "entry": "feyerabend-2026",
+ "hash": "1a0e57ce6d1da257244b0ad66ba45275df07c9fbdec9d69022efc9f38e85f3d4",
+ "finished": 1798519806,
+ "results": [
+  {
+   "notebook": "reproduce_feyerabend_2026.ipynb",
+   "ok": true,
+   "seconds": 1245,
+   "sha256": "8e64131d34d6842c3ca2bf88781aef18543ffcabd3dc68b76ff3b50ee2fbb47c"
+  }
+ ]
+}
+{
+ "entry": "feyerabend-2026",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_feyerabend_2026.ipynb",
+[... 6 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/feyerabend-2026/README.md; cat transcripts/feyerabend-2026/author-revise-1-report.md
+```
+
+```
+# Feyerabend, Pommer et al. (2026) from dandiset 001776
+
+Tests the findings of [Feyerabend, Pommer et al. (2026)](https://doi.org/10.1038/s41467-026-73734-5) on
+[DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), which holds patch-clamp recordings of 483 neurons from the
+lateral prefrontal cortex (LPFC) and V1 of 51 marmosets, with 24 reconstructions. EXC are excitatory cells, FSI fast-spiking
+interneurons and NFSI other interneurons.
+
+| Claim | Outcome |
+|---|---|
+| Cells can be given the paper's cell type and area | Partially reproduced (on an assumption) |
+| 483 neurons passed quality control, 269 in LPFC and 214 in V1 | Reproduced |
+| 33 male and 18 female animals, median age 5.08 years | Reproduced |
+| In the shared UMAP, spiny cells lie with mouse EXC and aspiny cells form two groups | Reproduced (on an assumption) |
+| UMAP features classify marmoset cells better than raw features | Not reproduced (on an assumption) |
+| Raw features classify mouse cells better than UMAP features | Reproduced (on an assumption) |
+| Human cells are classified less well, equally by both feature sets | Not reproduced (on an assumption) |
+| High predictive value for FSI and EXC, lower for NFSI | Partially reproduced (on an assumption) |
+| Predicted FSI are aspiny, EXC spiny, 20% of NFSI spiny | Partially reproduced |
+| 450 cells in layers I to III | Reproduced |
+| 8, 8 and 5 of 13 features differ between areas in EXC, FSI and NFSI | Not reproduced |
+[... 79 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b9flpbgrf.txt; head -c 29500 $F
+```
+
+```
+schema_version: 3
+id: feyerabend-2026-02
+datasets:
+- archive: dandi
+  id: '001776'
+  version: 0.261007.1914
+  doi: 10.48324/dandi.001776/0.261007.1914
+  relation: primary
+paper: doi:10.1038/s41467-026-73734-5
+date: '2026-12-28'
 entry: feyerabend-2026
 provenance:
   kind: agent
@@ -118,169 +274,562 @@ provenance:
     name: CatalystNeuro
   agent:
     harness: Claude Code
-    model: claude-opus-5-5
-[... 133 more lines not kept]
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+[... 485 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd attempts; grep -n "^[a-z_]*:\|^- claim:\|^  outcome:\|^  proposed\|^  assumed" feyerabend-2026-01.yaml
-```
-
-```
-1:schema_version: 3
-2:id: feyerabend-2026-01
-3:datasets:
-9:paper: doi:10.1038/s41467-026-73734-5
-10:date: '2026-12-10'
-11:entry: feyerabend-2026
-12:provenance:
-23:inputs:
-31:outcomes:
-32:- claim: etype-labels
-33:  outcome: reproduced
-60:  assumed: true
-61:- claim: cohort-qc
-62:  outcome: reproduced
-72:- claim: cohort-subjects
-73:  outcome: reproduced
-84:- claim: fig2b-aspiny-two-clusters
-85:  outcome: blocked
-93:- claim: fig3b-marmoset-umap-better
-94:  outcome: blocked
-[... 93 more lines not kept]
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b9flpbgrf.txt; tail -c +29501 $F
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 199,292p attempts/feyerabend-2026-01.yaml; sed -n 372,392p attempts/feyerabend-2026-01.yaml
+sed -n 1,520p $TMPDIR/nb.txt
 ```
 
 ```
-- claim: table1-exc-rin-rheobase
+<persisted-output>
+Output too large (30.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/bof5twyud.txt
+
+Preview (first 2KB):
+tes. The index on the sweep nearest 65% is shown as a variant.
+- claim: fig5b-adaptation
+  outcome: reproduced
+  notebook: reproduce_feyerabend_2026.ipynb
+  output: claim:fig5b-adaptation
+  measured:
+  - 0.775
+  - 0.68
+  - 0.46
+  - 0.585
+  assumed: true
+  notes: As 1 minus the ratio of last to first bin, adaptation is 0.775 in LPFC and 0.68 in V1 for EXC
+    (corrected p = 0.0080), 0.46 and 0.585 for FSI (p = 0.011), and does not differ in NFSI (0.50 and
+    0.50, p = 0.42). None of the three readings the criterion lists meets it. (a) is 0.225, 0.32, 0.54
+    and 0.415 with the same p-values and the opposite directions, (b) shows no difference, and (c) has
+    the opposite direction in EXC and no difference in FSI. With the labels of the new classification
+[... 15 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (31.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/bh0gqja1d.txt
+
+Preview (first 2KB):
+##### 0 markdown c000 
+# Reproducing Feyerabend, Pommer et al. (2026) from DANDI:001776
+
+Paper: Feyerabend, Pommer et al. (2026), "Intrinsic neuronal diversity as a substrate for cortical area specialization in
+primate vision", Nature Communications, [doi:10.1038/s41467-026-73734-5](https://doi.org/10.1038/s41467-026-73734-5).
+
+Dataset: [DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), version 0.261007.1914. The paper cites no
+version. This is the only published one, so it is pinned.
+
+Claims: `claims/feyerabend-2026.yaml`, written from the version of record, its supplement and the paper's code before
+anyone looked at the data. Each claim below is judged by the criterion in that file.
+
+Outside data: The paper's Source Data file (PubMed Central copy, PMC13402634, version 1) supplies the cell-type labels,
+the dendritic types the files lack, and the mouse and human features of the classification. The feature code is ported from
+[MATFX](https://github.com/mfeyerab/MATFX) at commit b825115519819d559fd941ffe24e8b7a54cff964.
+
+[... 15 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/feyerabend-2026/marmo.py | sed -n 1,600p
+```
+
+```
+"""Loading and measures for DANDI:001776 (Feyerabend, Pommer et al. 2026).
+
+Everything the notebook reuses is here: listing and streaming the files, the sweep quality control
+and electrophysiological features of the paper's pipeline, the paper's Source Data file, matching
+its cells to the dataset's, the classification, the statistics and the morphology.
+
+Where the parameters come from
+------------------------------
+MATFX = github.com/mfeyerab/MATFX at commit b825115519819d559fd941ffe24e8b7a54cff964, the code the
+paper links. Its functions are ported line by line: SweepwiseQC.m, BetweenSweepQC.m, int4APs.m,
+estimatePeak.m, getSpikeParameter.m, getAPTrainParams.m, subThresFeatures.m, getRin.m, getRect.m and
+LPsummary.m, with the values of Example_loadParams.m. Where Supplementary Table 2 words a feature differently
+(hero sweep, time constant, fast trough), its wording is computed beside the code's, as a variant. Comments name the function a block ports.
+The claims file names these files in its opening comment. Two things of the pipeline cannot be
+ported. (1) The manual review of test pulses (Methods, "sweeps were flagged by manual curation"),
+whose tables are not published. (2) MATLAB's own optimiser start points and robustfit; the same
+models are fitted here (bisquare weights with MATLAB's documented tuning constant 4.685).
+"""
+import io
+import json
+[... 579 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/ff76c345-8ba6-4838-a305-4702da5a53bc/tool-results/b9flpbgrf.txt; tail -c +31400 $F | head -c 28500
+```
+
+```
+burst firing and adaptation, paragraph
+    1) also fits it, as the correlation in V1 EXC is 0.503 with it and -0.503 with (a). "Low adaptation"
+    for V1 FSI (Discussion) fits (a) better.
+- claim: fig5d-burst-adaptation-correlation
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
-  output: claim:table1-exc-rin-rheobase
+  output: claim:fig5d-burst-adaptation-correlation
   measured:
-  - 207.1
-  - 471.7
-  - 90
-  - 30
-  notes: 'Main cell set, RinHD: LPFC EXC median Rin 207.1 against 471.7 MOhm in V1, rheobase 90 against 30 pA, corrected
-    p < 1e-4 for both in the stated directions, 93 LPFC and 97 V1 cells. Three medians are within tolerance; the
-    V1 rheobase median 30 is outside 25 plus or minus 2.5. RinSS gives Rin medians 172.9 and 390.8, outside. The
-    criterion has no partial rule; the effects hold in full and one reported value is out, so the outcome is partial.
-    With the ''Table 1'' labels (86 and 91 cells) all four medians are within tolerance (199.9, 464.5, 90, 27);
-    the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5, 85
-    and 25.'
-  deviations:
-  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
-    since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
-  - Labels are those of the paper's cross-area analysis (Source Data sheet 'Figure 4', whose counts equal Supplementary
-[... 95 more lines not kept]
+  - 0.612
+  - 0.212
+  - 0.524
+  - 0.059
+  notes: With the Methods' burst index and reading (b) of the adaptation, V1 EXC have rho 0.612 (p = 1.3e-09,
+    n = 81) and LPFC EXC 0.212 (p = 0.078, n = 70), the claimed pattern. In FSI the correlation is larger
+    in LPFC (tau 0.524, p = 0.00043, n = 22) than in V1 (0.059, p = 0.75, n = 16), as claimed, but it
+    is significant. With the hero sweep nearest 65% of the maximal rate the EXC pattern fails; with (b)
+    LPFC EXC are significant too (0.345, p = 0.003), and with 1 minus (a) V1 EXC have rho 0.487, below
+    the tolerance. The criterion names the code's hero sweep, so this does not decide; a reader is asked
+    about it. With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC EXC
+    -0.105.
+[... 446 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls claims | grep feyer; grep -n -A25 "id: table1-exc-rin-rheobase\|id: fig4b-exc-length-rin\|id: fig5f-residual-burst" claims/feyerabend-2026.yaml | head -120
+head -c 29000 $TMPDIR/nb.txt | tail -c 27000
 ```
 
 ```
-feyerabend-2026.yaml
-366:- id: table1-exc-rin-rheobase
-367-  statement: LPFC EXC cells had lower input resistance (205.3 against 463.5 MOhm) and higher
-368-    rheobase (85 against 25 pA) than V1 EXC cells.
-369-  source: Results, Features of e-types, paragraph 2; Table 1; Figure 4A
-370-  quote: Compared to V1, LPFC EXC cells had a significantly lower R in (205.3 vs. 463.5 MΩ, adj.
-371-    p < 0.001) and higher rheobase (85 pA vs. 25 pA, adj. p < 0.001).
-372-  statistics:
-373-  - about: Rin, LPFC against V1
-374-    test: two-sided Wilcoxon rank-sum
-375-    statistic: rank-biserial r = 0.679
-376-    p: 1.6e-20
-377-    corrected: Benjamini-Hochberg
-378-    ci:
-379-      level: 0.95
-380-      low: 0.593
-381-      high: 0.753
-382-    n: 94 LPFC and 99 V1 EXC cells
-383-  - about: rheobase, LPFC against V1
-384-    test: two-sided Wilcoxon rank-sum
-[... 61 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 392,410p claims/feyerabend-2026.yaml; sed -n 594,600p claims/feyerabend-2026.yaml; sed -n 1010,1328p attempts/feyerabend-2026-01.yaml
-```
-
-```
-n: 94 LPFC and 99 V1 EXC cells
-  expected:
-  - quantity: LPFC EXC median Rin
-    value: 205.3
-    tolerance: 20.53
-    unit: MOhm
-  - quantity: V1 EXC median Rin
-    value: 463.5
-    tolerance: 46.35
-    unit: MOhm
-  - quantity: LPFC EXC median rheobase
-    value: 85
-    tolerance: 8.5
-    unit: pA
-  - quantity: V1 EXC median rheobase
-    value: 25
-    tolerance: 2.5
-    unit: pA
-  data: with_labels
-    Benjamini-Hochberg over the Figure 4 correlations are both shown. Reproduced when, under one
-[... 325 more lines not kept]
+predictive value for FSI and EXC, lower for NFSI | tested |
+| `fig3e-dendritic-type-by-prediction` | Predicted FSI are aspiny, EXC spiny, 20% of NFSI spiny | tested |
+| `layer-selection-450` | 450 cells in layers I to III | tested |
+| `table1-feature-counts` | 8, 8 and 5 of 13 features differ between areas in EXC, FSI and NFSI | tested |
+| `table1-exc-rin-rheobase` | LPFC EXC have lower input resistance and higher rheobase | tested |
+| `table1-fsi-rin-rheobase` | LPFC FSI have higher input resistance and lower rheobase | tested |
+| `table1-nfsi-rin` | V1 NFSI have higher input resistance | tested |
+| `fig4c-exc-ap-width` | LPFC EXC have wider action potentials | tested |
+| `fig4f-fsi-ap-width` | LPFC FSI have wider action potentials | tested |
+| `fig4f-nfsi-ap-width-no-difference` | NFSI action potential width does not differ | tested |
+| `fig4b-exc-length-rin` | EXC dendritic length falls with input resistance | tested |
+| `fig4e-exc-surface-correlations` | EXC dendritic surface rises with action potential width and capacitance | tested |
+| `fig4d-ap-width-mixed-model` | Mixed model of EXC action potential width | tested |
+| `fig4h-fsi-rin-ap-width` | FSI input resistance and action potential width correlate | tested |
+| `fig4g-nfsi-rin-ap-width-no-correlation` | In NFSI they do not | tested |
+| `table1-sag-ratio-v1-higher` | Sag ratio is higher in V1 for all three types | tested |
+| `fig5a-burst-index` | Burst index is higher in LPFC for EXC and FSI | tested |
+| `fig5a-burst-order` | Burst index falls from EXC to NFSI to FSI | tested |
+| `fig5b-adaptation` | Adaptation ratio is higher in LPFC for EXC and in V1 for FSI | tested |
+| `fig5d-burst-adaptation-correlation` | Burst index and adaptation correlate in V1 EXC, not in LPFC EXC or in FSI | tested |
+[... 420 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls schemas; grep -n -B2 -A30 "proposed" schemas/attempt*.json | head -80
+head -c 57000 $TMPDIR/nb.txt | tail -c 28000
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 85000 $TMPDIR/nb.txt | tail -c 28000
 ```
 
 ```
+markdown c014 
+**Result: reproduced.** 483 neurons, 269 in LPFC and 211 in V1, from 51 animals. 3 files have the location 'NA'; the paper has them in V1, which makes 214. The dataset holds only cells that passed, so the 535 recorded cells cannot be checked. Rerunning the quality control keeps a passing sweep in all 483 cells, and 482 also have a resting potential at or below -55 mV.
+
+##### 17 markdown c015 
+> **cohort-subjects**. The 51 marmosets were 33 male and 18 female, with a median age of 5.08 years (minimum 1.52, maximum
+> 18.06).
+
+##### 18 code c016 ['claim:cohort-subjects']
+a = d.groupby("subject_id").agg(sex=("sex", "first"), sexes=("sex", "nunique"), age=("age_y", "min"), age_max=("age_y", "max"),
+                                institution=("institution", "first"))
+print("animals with two sexes recorded:", int((a.sexes > 1).sum()), " largest change of age between an animal's files (years):",
+      round((a.age_max - a.age).max(), 3))
+ok = [check("male", (a.sex == "M").sum(), 33), check("female", (a.sex == "F").sum(), 18), check("median age", a.age.median(), 5.08),
+      check("minimum age", a.age.min(), 1.52), check("maximum age", a.age.max(), 18.06)]
+print("all within tolerance:", all(ok))
+w = a.institution.str.contains("Western")
+print("animals at Western:", int(w.sum()), "and Goettingen:", int((~w).sum()), "(paper 26 and 25)")
+print("interquartile range of age:", round(a.age.quantile(.75) - a.age.quantile(.25), 2), "(paper 4.81)")
+--- out
+animals with two sexes recorded: 0  largest change of age between an animal's files (years): 0.0
+[... 367 more lines not kept]
+```
+
+```
+splits with UMAP higher)
+    as above: 75.0, 82.4; 0%
+    missing values as the training median: 75.0, 80.9; 0%
+    components fitted without the test cells: 76.5, 82.4; 2%
+    5 cells per leaf: 75.0, 82.4; 0%
+    no class weights: 75.0, 82.4; 0%
+    bagged trees, all features at each split: 73.5, 77.9; 18%
+    the paper's named split, features computed here (50 forests): 74.3, 82.4; 2%
+    the paper's named split, the paper's own feature values (50 forests): 76.5, 82.4; 0%
+the paper's own human accuracies times 68: largest distance from a whole number 0.0 (its test sets also hold 68 cells); medians in %: [76.5, 76.5]
+
+
+##### 38 markdown c036 
+**Result: not reproduced, on an assumption.** Median accuracy 75.0% on UMAP features and 80.9% on raw features. Both are within tolerance of 76.5% and below the marmoset UMAP median (84.3%). The claimed absence of a difference does not hold, as raw features are better (p = 2.8e-82, UMAP lower in 98% of splits). The finding is that the two feature sets do equally well, and a claim of absence is judged on its test, so the outcome is not reproduced although human cells are classified less well than marmoset cells, as claimed. The test cells are the same 68 in every repetition, so the p-value reflects repeated fits, not new cells; the paper's own human accuracies are also multiples of 1/68. The further seeds give 75.0% each time and 80.9 to 82.4%.
+
+##### 39 markdown c037 
+> **fig3d-ppv**. In marmoset test data the classifier's positive predictive value was high for FSI (98.3%) and EXC (97.2%)
+> and lower for NFSI (72.0%); 21.9% of cells predicted NFSI (2871 of 13113, summed over test sets) were true EXC.
+
+##### 40 code c038 ['claim:fig3d-ppv']
+[... 390 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 113000 $TMPDIR/nb.txt | tail -c 28000
+```
+
+```
+Ohm, n 21 and 16, corrected p 0.089
+
+--- out
+  without the second: 248.9 and 177 MOhm, n 22 and 15, corrected p 0.023
+  with the paper's Rin for the two: 248.9 and 184.3 MOhm, n 22 and 16, corrected p 0.032
+
+
+##### 56 markdown c053 
+**Result: partially reproduced.** Rin (RinHD) medians 248.9 and 184.3 MOhm are within tolerance, but the corrected p is 0.060. Rheobase 77.5 and 145 pA differs in the stated direction (corrected p = 0.035); the V1 median is outside 175 ± 17.5 pA. The failed Rin test depends on two cells. One LPFC cell has 1117 MOhm here and 448 in the Source Data, and one V1 cell 591 and 269. In both, every passing step is beyond the code's limits on current or deflection, so the code falls back to the single smallest step. The paper's two values for the first cell are exactly those of a line through the origin and the steps of -90 and 10 pA, both of which the published code would leave out (-90 pA for its current and deflection, 10 pA for its deflection), so the paper's value was not made with the published limits. The second was not traced. Without the two cells the corrected p is 0.034, and with the paper's Rin for them 0.032; leaving out only one gives 0.089 or 0.023. On one median per animal neither Rin (p = 0.31) nor rheobase (p = 0.16) differs. With RinSS the corrected p is 0.074. With the labels of the new classification, Rin differs (p = 0.0087).
+
+##### 57 markdown c054 
+> **table1-nfsi-rin**. NFSI had higher input resistance in V1 than in LPFC (576.0 against 467.2 MOhm).
+
+##### 58 code c055 ['claim:table1-nfsi-rin']
+for f in ("RinHD", "RinSS"):
+    t = area(f, ["NFSI"])
+    check("LPFC", t.LPFC["NFSI"], 467.2); check("V1", t.V1["NFSI"], 576.0); print("  corrected p < 0.05, V1 higher:", bool(t.p_bh["NFSI"] < .05 and t.r_paper["NFSI"] > 0))
+--- out
+Rin at the peak (RinHD, MOhm)
+      LPFC    V1  n_LPFC  n_V1        p      p_bh  r_paper    r_rb
+[... 362 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 141000 $TMPDIR/nb.txt | tail -c 28000
+```
+
+```
+inSS"):
+        for a in ("AdaRatB1BLast", "AdaIdx", "AdaRatB1B2"):
+            s_, e_, rb = count(T, r, b, a); rows.append([b, r, a] + [len(s_[k]) for k in M.TYPES] + [e_[k] for k in M.TYPES] + [rb[k] for k in M.TYPES])
+print(pd.DataFrame(rows, columns=["burst", "Rin", "adaptation", "EXC", "NFSI", "FSI", "sum EXC", "sum NFSI", "sum FSI", "r_rb EXC", "r_rb NFSI", "r_rb FSI"]).round(2).to_string(index=False))
+print("paper: EXC 8, NFSI 5, FSI 8; sums 3.08, 1.11, 3.51. Reading (d) of the adaptation gives the same tests as (a).")
+s_, e_, _ = count(T, "RinHD", "burst", "AdaRatB1BLast"); print("\nsignificant features, first reading:", s_)
+print("corrected p for FSI:", {f: float(f"{T[f].p_bh['FSI']:.2g}") for f in fixed + ["RinHD", "burst", "AdaRatB1BLast"]})
+check("EXC sum", e_["EXC"], 3.08); check("FSI sum", e_["FSI"], 3.51); check("NFSI sum", e_["NFSI"], 1.11)
+T2 = {f: M.compare_areas(B, f) for f in NAMES}; s_, _, _ = count(T2, "RinHD", "burst", "AdaRatB1BLast"); print("with the paper's Rin for the two discrepant FSI (not a reading, does not decide):", {k: len(v) for k, v in s_.items()})
+s_, e_, _ = count(V, "RinHD", "burst", "AdaRatB1BLast"); print("with the new labels:", {k: len(v) for k, v in s_.items()}, {k: round(v, 2) for k, v in e_.items()})
+--- out
+      burst   Rin    adaptation  EXC  NFSI  FSI  sum EXC  sum NFSI  sum FSI  r_rb EXC  r_rb NFSI  r_rb FSI
+      burst RinHD AdaRatB1BLast    8     5    6     3.16      1.06     2.67      3.65       1.24      3.12
+      burst RinHD        AdaIdx    7     5    5     2.94      1.06     2.23      3.40       1.24      2.60
+      burst RinHD    AdaRatB1B2    8     6    5     3.17      1.21     2.23      3.65       1.42      2.60
+      burst RinSS AdaRatB1BLast    8     4    6     3.11      0.86     2.67      3.58       1.01      3.12
+      burst RinSS        AdaIdx    7     4    5     2.89      0.86     2.23      3.33       1.01      2.60
+      burst RinSS    AdaRatB1B2    8     5    5     3.11      1.01     2.23      3.59
+[... 303 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 169000 $TMPDIR/nb.txt | tail -c 28000
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 197000 $TMPDIR/nb.txt | tail -c 28000
+```
+
+```
+1, n 15
+V1 alone: width tau -0.105, p 0.8, n 5; capacitance tau 0.600, p 0.23, n 5
+time constant as the largest over the steps, 63%; RinHD: capacitance tau 0.505, p 0.0014, n 20; with the paper's EXC label 0.582, p 0.00046, n 18
+time constant as the largest over the steps, 63%; RinSS: capacitance tau 0.442, p 0.0059, n 20; with the paper's EXC label 0.516, p 0.0022, n 18
+time constant as the largest over the steps, 66%: Supplementary Table 2; RinHD: capacitance tau 0.505, p 0.0014, n 20; with the paper's EXC label 0.582, p 0.00046, n 18
+time constant as the largest over the steps, 66%: Supplementary Table 2; RinSS: capacitance tau 0.453, p 0.0047, n 20; with the paper's EXC label 0.529, p 0.0017, n 18
+corrected over the five correlations of Figure 4: {'4E width': 0.0011, '4E capacitance': 0.0014}
+widTP_LP tau with one animal left out: 0.488 to 0.647
+C tau with one animal left out: 0.451 to 0.567
+
+
+##### 96 markdown c091 
+**Result: partially reproduced.** Surface correlates with AP half-width (tau 0.557, p = 0.00064) and with capacitance (tau 0.516, p = 0.0011) over 20 cells, with RinHD. Both taus are within tolerance, but the second p is just above 0.001. With RinSS the second is 0.474 (p = 0.003). With the time constant as Supplementary Table 2 words it (the maximum over steps, at 66% of the drop) the second is 0.505 (p = 0.0014) with RinHD and 0.453 (p = 0.0047) with RinSS, so the outcome is the same. In LPFC alone the width correlation is 0.325 (p = 0.092, 15 cells).
+
+##### 97 markdown c092 
+> **fig4h-fsi-rin-ap-width**. FSI with higher input resistance had broader action potentials (Kendall's tau 0.450, n = 38).
+
+##### 98 code c093 ['claim:fig4h-fsi-rin-ap-width']
+for r in ("RinHD", "RinSS"):
+    t, p, k = kt(F_[r], F_.widTP_LP); print(f"{r}: tau {t:.3f}, p {p:.2g}, n {k}; p < 0.001: {p < .001}"); check("tau", t, .450)
+[... 321 more lines not kept]
+```
+
+```
+plementary Table 2)", "fTrgh15"), ("latency at the hero sweep", "heroLat_65" if b == "burst_65" else "heroLat"),
+                                             ("fast trough above rest", "fast_rel"), ("slow trough above rest", "slow_rel"))}
+    print(NAMES[b])
+    for n_, v in r.items():
+        print(f"  {n_}: rho {v[0]:.3f}, p {v[1]:.2g}, n {v[2]}", end="; "); check("rho", v[0], .456 if "latency" in n_ else .413)
+    for q in ("fast trough", "slow trough"):
+        print(f"  corrected over latency and {q}:", M.bh([r["latency at rheobase"][1], r[q][1]]).round(4).tolist())
+for a in ("LPFC", "V1"):
+    x = F_[F_.area == a]; print(a, "alone, Methods index: latency rho %.3f, p %.2g, n %d;" % sp(x.burst, x.lat), "fast trough rho %.3f, p %.2g, n %d" % sp(x.burst, x.fTrghLP))
+rs = [sp(y.burst, y.lat)[0] for y in (F_[F_.subject_id != i] for i in F_.subject_id.unique())]; print("latency, one animal left out: rho %.3f to %.3f" % (min(rs), max(rs)))
+print("the paper's own values: latency rho %.3f, p %.2g, n %d;" % sp(P[P.label == "FSI"].burst, P[P.label == "FSI"].lat), "AHP rho %.3f, p %.2g, n %d" % sp(P[P.label == "FSI"].burst, P[P.label == "FSI"].ahp))
+--- out
+burst index (Methods, hero sweep of the code)
+  latency at rheobase: rho 0.337, p 0.039, n 38;   rho: 0.3365 (paper 0.456, tolerance 0.0456) OUTSIDE
+  fast trough: rho 0.314, p 0.055, n 38;   rho: 0.3137 (paper 0.413, tolerance 0.0413) OUTSIDE
+  slow trough: rho 0.231, p 0.16, n 38;   rho: 0.2314 (paper 0.413, tolerance 0.0413) OUTSIDE
+  fast trough within 1.5 ms of the return to threshold (Supplementary Table 2): rho 0.314, p 0.055, n 38;   rho: 0.3137 (paper 0.413, tolerance 0.0413) OUTSIDE
+  latency at the hero sweep: rho 0.156, p 0.35, n 38;   rho: 0.1559 (paper 0.456, tolerance 0.0456) OUTSIDE
+  fast trough above rest: rho 0.349, p 0.032, n 38;   rho: 0.3491 (paper 0.413, tolerance 0.0413) OUTSIDE
+  slow trough above rest: rho 0.318, p 0.052, n 38;   rho: 0.3177 (paper 0.413, tolerance 0.0413) OUTSIDE
+[... 331 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +197001 $TMPDIR/nb.txt
+```
+
+```
+[c_]))
+--- out
+columns of processing/misc/histology: ['DendriticType', 'PyrID', 'SomaLayerLoc', 'id']
+objects with 'depth', 'pia' or 'soma' in the name: ['processing/misc/histology/SomaLayerLoc']
+soma y (um below 0) against the paper's depth: rho 0.228, p 0.36, n 18; median difference 147 um
+
+reconstructed FSI: {'V1': 2, 'LPFC': 1} (paper 10 LPFC and 4 V1)
+                                                path  area  axon_len  axon_ends  axon_path  axon_seg  basal_len  basal_ends  basal_path
+3  sub-A12W/sub-A12W_ses-20210804T134829_icephys.nwb  LPFC   19306.6        283      308.5      23.2     1517.0          17       103.9
+7  sub-A23W/sub-A23W_ses-20220620T200055_icephys.nwb    V1   15318.0        190      260.0      26.8     4528.2          30       184.2
+9  sub-A24W/sub-A24W_ses-20220629T173537_icephys.nwb    V1   19036.7        231      224.4      27.3     2779.2          31        79.1
+smallest p an exact rank-sum test can give with 1 and 2 cells: 0.667
+
+with the depths of the Source Data: median 390 um in LPFC (14 cells) and 300 in V1 (4), uncorrected p 0.22 (paper 371 and 191)
+  normalized depth and basal_len: tau 0.020, p 0.94, n 18
+  normalized depth and apical_len: tau -0.072, p 0.71, n 18
+  normalized depth and apical_ends: tau -0.192, p 0.27, n 18
+  normalized depth and basal_ends: tau -0.176, p 0.32, n 18
+
+
+[... 261 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 600,1032p entries/feyerabend-2026/marmo.py
+```
+
+```
+def bh(p):
+    """Benjamini-Hochberg adjusted p-values (Methods, Statistical analysis)."""
+    p = np.asarray(p, float)
+    o = np.argsort(p)
+    a = np.minimum.accumulate((p[o] * len(p) / np.arange(1, len(p) + 1))[::-1])[::-1]
+    r = np.empty(len(p))
+    r[o] = np.minimum(a, 1)
+    return r
+
+
+def ranksum(a, b, exact=False):
+    """Two-sided rank-sum test of a (LPFC) against b (V1), as MATLAB's ranksum: normal
+    approximation with tie and continuity correction, or exact. Returns p, and two effect sizes,
+    positive when b is higher. r_paper is the correlation of the ranks with the group, which is what
+    the paper's table holds (Supplementary Table 1, Rin of EXC: z = 9.404, n = 193, r = 0.679 =
+    z / sqrt(n - 1)); r_rb is the rank-biserial correlation 2U/(n1 n2) - 1."""
+    from scipy import stats
+    a, b = (np.asarray(x, float) for x in (a, b))
+    a, b = a[np.isfinite(a)], b[np.isfinite(b)]
+    if len(a) < 2 or len(b) < 2:
+[... 412 more lines not kept]
+```
+
+**Agent**
+
+I've read the report, notebook and helper. Next I'm checking the rest of the record, the round-1 report and the record format for round 2.
+
+**Agent calls Bash**
+
+```bash
+date -u; F=attempts/feyerabend-2026-02.yaml; grep -n "^verifications" $F; tail -c 13500 $F; ls transcripts/feyerabend-2026
+```
+
+```
+Tue Dec 29 05:32:35 UTC 2026
+876:verifications:
+ stands. The criterion asks for labels
+      from a new classification when no identifier matches, and those counts miss the 10% for FSI, as
+      the verifier also finds. The notebook now says that the matched counts equal the paper's only because
+      its labels are copied, lists the 7 weakly matched cells, and repeats the comparisons without them;
+      none that a claim tests changes.
+  - claim: cohort-qc
+    agrees: true
+    outcome: reproduced
+    reason: 483 cells, 269 LPFC, 211 V1 (214 with three "NA" cells) and 51 animals, all within tolerance.
+      The archive API also gives 483 files and 51 subjects. The 535 recorded neurons cannot be tested.
+    response: No change.
+  - claim: cohort-subjects
+    agrees: true
+    outcome: reproduced
+    reason: 33 male, 18 female; ages 5.08, 1.52 and 18.06 match. I confirmed the sex counts through the
+      API.
+    response: No change.
+  - claim: fig2b-aspiny-two-clusters
+[... 247 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/feyerabend-2026/verifier-1-report.md
+```
+
+```
+**Round 1 verification: DANDI:001776, Feyerabend, Pommer et al. (2026)**
+
+The claims file has 39 claims. My outcomes are 18 reproduced, 9 partially reproduced, 8 not reproduced and 4 blocked. Where a criterion does not define "partial", I used it when a separable part of the claim holds, and I say so.
+
+## A. Outcomes
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| etype-labels | reproduced | Matching on feature values links 464 of 464 paper cells (median 17 of 18 features equal, 3 for the next best). Amplifier (464/464), dendritic type (104/104) and age (70/70) agree independently. The group counts equal the paper's, but only because its labels are copied. The criterion's own fallback, reclassification, gives only partial: FSI 18 and 11 against 22 and 16 (cell 32). |
+| cohort-qc | reproduced | 483 cells, 269 LPFC, 211 V1 (214 with three "NA" cells) and 51 animals, all within tolerance. The archive API also gives 483 files and 51 subjects. The 535 recorded neurons cannot be tested. |
+| cohort-subjects | reproduced | 33 male, 18 female; ages 5.08, 1.52 and 18.06 match. I confirmed the sex counts through the API. |
+| fig2b-aspiny-two-clusters | reproduced | At 15 neighbours, 75% of spiny cells lie near mouse EXC (57.5 to 75% over seeds). Aspiny cells split 50/50 between FSI and NFSI. |
+| fig3b-marmoset-umap-better | not_reproduced | Both medians are within tolerance, but the direction is reversed: UMAP 84.3%, raw 88.6%, p = 2.3e-43. This holds for all seeds and forest variants. |
+| fig3b-mouse-features-better | reproduced | UMAP 89.4%, raw 96.0%, p = 2.3e-83. |
+| sfig4c-human-accuracy | not_reproduced | Medians 75.0% and 80.9% are within tolerance and below marmoset, but the required absence of a difference fails (p = 3.7e-81). |
+| fig3d-ppv | partially_reproduced | The three PPVs are within tolerance (99.4, 93.8, 67.4). The EXC share of predicted NFSI is 24.5%, above the limit of 24.09%. "Partial" is my reading. |
+| fig3e-dendritic-type-by-prediction | partially_reprodu
+[... 77 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -ln "Round 2" attempts/*.yaml | tail -5; ls schema* tools; python - <<'E'
+import yaml,glob
+for f in ['attempts/bakker-2025-02.yaml','attempts/azcorra-2023-02.yaml']:
+    v=yaml.safe_load(open(f)).get('verifications')
+    if v and len(v)>1:
+        r=v[1]; print(f,{k:(x if k!='results' else x[:3]) for k,x in r.items()})
+E
+grep -n "verifications" -A60 tools/entry.py | head -150
+```
+
+```
+attempts/zhai-2025-03.yaml
+attempts/zhang-2022-01.yaml
+attempts/zheng-2022-01.yaml
+attempts/zhong-2026-01.yaml
+attempts/zhu-2022-01.yaml
+schemas:
 attempt.schema.json
 claims.schema.json
 entry.schema.json
 paper-match.schema.json
 record.schema.json
-315-            "description": "True when the outcome is not the same under all five seeds the protocol asks for (docs/protocol.md, Author, step 3)."
-316-          },
-317:          "proposed": {
-318-            "description": "A change of outcome found after the last verification round, held until a further round agrees with it.",
-319-            "type": "object",
-320-            "additionalProperties": false,
-321-            "required": [
-322-              "outcome",
-323-              "reason"
-324-            ],
-325-            "properties": {
-326-              "outcome": {
-327-                "enum": [
-328-                  "reproduced",
-329-                  "partially_reproduced",
-[... 18 more lines not kept]
+
+tools:
+__pycache__
+agent_run.py
+api_schemas
+archive_transcripts.sh
+archives
+author_notes.py
+authors.py
+[... 119 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import json;s=json.load(open('schemas/attempt.schema.json'))
-v=s['properties']['verifications']; print(json.dumps(v,indent=1)[:5000])"
+cat claims/feyerabend-2026.yaml | head -c 29000
 ```
 
 ```
+# Claims for Feyerabend, Pommer et al. (2026), "Intrinsic neuronal diversity as a substrate for
+# cortical area specialization in primate vision", Nature Communications,
+# doi:10.1038/s41467-026-73734-5, tested on DANDI:001776.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md. No data of the dataset were seen;
+# only its title and description on DANDI were read.
+#
+# Text read: the version of record, open access through Europe PMC (PMC13402634, JATS flattened):
+# main text, figure legends, Table 1 and Methods. The Supplementary Information PDF
+# (41467_2026_73734_MOESM1_ESM.pdf, Supplementary Figures 1 to 6 and Supplementary Tables 1 to 5)
+# was read from its extracted text. The Source Data file, the Reporting Summary and the peer
+# review file were not under paper/ and were not read.
+#
+# Code read: MATFX (github.com/mfeyerab/MATFX), branch main, commit b825115519819d559fd941ffe24e8b7a54cff964
+# (branch dev, c7f4f0e, has the same feature formulas used here). It holds the quality control and
+# the extraction of the electrophysiological features from NWB files (runPipeline.m; LPsummary.m,
+# getAPTrainParams.m, subThresFeatures.m, getRin.m; parameters in Example_loadParams.m; feature
+# definitions in utilities/FeatureTable.csv). It does not hold the PPCA, UMAP, random forest
+# classification, the statistics, or the morphology analysis; the paper calls these "custom
+[... 584 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import yaml
+c={x['id']:x for x in yaml.safe_load(open('claims/feyerabend-2026.yaml'))['claims']}
+for k in ['fig4e-exc-surface-correlations','fig4d-ap-width-mixed-model','fig5a-burst-index','fig5b-adaptation','fig5d-burst-adaptation-correlation','fig5f-residual-burst-correlation','fsi-burst-latency-ahp','sfig2-amplifier-ap-height','fig6b-exc-dendrite-length','fig6b-exc-soma-depth','fig6c-soma-depth-basal-length']:
+    print(k,yaml.dump(c[k],width=160,sort_keys=False))
+E
+grep -n -i -E "burst ind[a-z]+ (were|was)? ?(correlat|assoc)|0\.0106|0\.0167|manual|curat|layer border|pia|white matter|normalized depth" paper/*.txt | cut -c1-700 | head -30
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import yaml
+a=yaml.safe_load(open('attempts/feyerabend-2026-02.yaml'))
+print(a['verifications'][0].keys(), len(a['verifications'][0]['results']), [ (i+1,f['kind'],f.get('severity'),f.get('output')) for i,f in enumerate(a['findings'])])
+print([o['claim'] for o in a['outcomes'] if o.get('assumed')])
+E
+python - <<'E'
+import json
+s=json.load(open('schemas/attempt.schema.json'))
+print(json.dumps(s['properties']['verifications'],indent=1)[:4500])
+E
+ls executed/feyerabend-2026/.venv/bin | head -5; ls -a executed/feyerabend-2026
+```
+
+```
+dict_keys(['date', 'kind', 'by', 'reviewed', 'results']) 39 [(1, 'data_missing', 'major', 'finding-histology-missing'), (2, 'data_missing', 'major', 'finding-reconstructions-missing'), (3, 'identifier_missing', 'major', 'finding-no-cell-identifier'), (4, 'data_missing', 'major', 'finding-no-soma-depth'), (5, 'metadata_error', 'minor', 'finding-location-missing'), (6, 'metadata_insufficient', 'minor', 'finding-swc-types'), (7, 'metadata_error', 'minor', 'finding-bridge-units'), (8, 'metadata_error', 'minor', 'finding-bias-current-units'), (9, 'metadata_insufficient', 'minor', 'finding-stimulus-holding'), (10, 'metadata_error', 'minor', 'finding-step-scale'), (11, 'metadata_error', 'minor', 'finding-metadata-errors'), (12, 'paper_inconsistency', None, None), (13, 'methods_unavailable', None, None), (14, 'selection_undocumented', None, None), (15, 'methods_unavailable', None, None), (16, 'methods_unavailable', None, None), (17, 'methods_unavailable', None, None), (18, 'paper_inconsistency', None, None), (19, 'methods_unavailable', None, None), (20, 'code_mismatch', None, None), (21, 'code_mismatch', None, None), (22, 'code_mismatch', None, None)]
+['etype-labels', 'fig2b-aspiny-two-clusters', 'fig3b-marmoset-umap-better', 'fig3b-mouse-features-better', 'sfig4c-human-accuracy', 'fig3d-ppv', 'fig4d-ap-width-mixed-model', 'fig5b-adaptation', 'sfig2-amplifier-ap-height']
 {
  "type": "array",
  "items": {
@@ -299,2038 +848,1082 @@ v=s['properties']['verifications']; print(json.dumps(v,indent=1)[:5000])"
    },
    "kind": {
     "enum": [
-     "agent",
-     "person",
-[... 89 more lines not kept]
+[... 102 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E'
-import json
+cd  echo $TMPDIR; grep -rn "rather" tools/*.py docs/*.md | head -5
+cat > $TMPDIR/load.py <<'E'
+import sys,pickle,time
+sys.path.insert(0,'entries/feyerabend-2026')
+import marmo as M
+t=time.time()
+if __name__=="__main__":
+    a=M.list_assets(); r=M.extract_all(a,4); sd=M.load_source_data()
+    pickle.dump((a,r,sd),open(sys.argv[1],'wb')); print(time.time()-t)
+E
+time executed/feyerabend-2026/.venv/bin/python $TMPDIR/load.py $TMPDIR/st.pkl; ls -la $TMPDIR/st.pkl
+```
+
+```
+/tmp/claude-1001
+tools/build_osf_targets.py:6:course pages rather than data, so the list is chosen, not crawled. Give each dataset as its GUID, its OSF DOI
+tools/build_osf_targets.py:42:# Storage add-ons that hold code rather than data.
+tools/build_site.py:6719:                        help="link executed notebooks under this site (e.g. the published one) rather than this "
+docs/design.md:133:tolerance, and the check is done in CI rather than by judgment.
+docs/paper-first.md:73:  a CRCNS mirror) adds its dataset to that paper rather than starting a new one.
+371.15318632125854
+
+real	6m12.767s
+user	19m3.997s
+sys	0m43.108s
+-rw-r--r-- 1 runner runner 82356692 Dec 29 05:39 /tmp/claude-1001/st.pkl
+```
+
+**Agent**
+
+The data took 6 minutes to load and are now cached. The remaining checks can run from the cache in parallel, each in well under a minute.
+
+**Agent calls Bash**
+
+```bash
+cd 
+cat > $TMPDIR/base.py <<'E'
+import sys,pickle,json,io,contextlib
+sys.path.insert(0,'entries/feyerabend-2026')
+import marmo as M
 nb=json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source']).replace('\n',' | ')
-    print(i,c['cell_type'][0],c['metadata'].get('tags',''),s[:110])
+src={i:''.join(c['source']) for i,c in enumerate(nb['cells'])}
+G=globals()
+def run(i,quiet=True):
+    with contextlib.redirect_stdout(io.StringIO() if quiet else sys.stdout): exec(src[i],G)
+import matplotlib; matplotlib.use('Agg')
+run(1)
+assets,records,sd=pickle.load(open('/tmp/claude-1001/st.pkl','rb'))
+d=M.cell_table(records); S=pd.concat([r["sweeps"].assign(path=r["path"], institution=r["meta"]["institution"]) for r in records], ignore_index=True)
+P=M.paper_cells(sd)
+run(11); 
+want=None
+L["rerun"]=L.etype; L["rerun_all"]=L.forest
+run(49)
+fixed = ["sagRat", "Rheo", "widTP_LP", "tau", "Vrest", "lat", "medInstaRt", "DFR_P90", "DFR_IQR", "fIslope"]
+run(90)
+exec(src[92].split("for n_, x in sets.items()")[0],G)
+exec(src[107].split("for b in")[0],G)
 E
-ls executed/feyerabend-2026/
-```
-
-```
-0 m  # Reproducing Feyerabend, Pommer et al. (2026) from dandiset 001776 |  | **Paper.** Feyerabend M, Pommer S, et
-1 c  import time | import warnings |  | import numpy as np | import pandas as pd | import statsmodels.api as sm | i
-2 m  ## Data check |  | What the files hold, the counts, units and ranges of every variable used, and the checks of
-3 c ['sanity'] c = cells | print("files:", len(c), " subjects:", c.subject_id.nunique(), " cells with one electrode each:", l
-4 m  Every file holds one cell, and the 51 subjects match the archive's summary. The pulse is 1 s in every | file, 
-5 c ['sanity'] num = ["Vrest", "RinHD", "RinSS", "tau", "Rheo", "widTP_LP", "htTP_LP", "thresLP", "lat", "sagRat", |        "
-6 m  The voltage series are in volts as labelled (resting potentials of -80 to -55 mV once converted), | and the cu
-7 c ['sanity'] print("Duplicate recordings: files sharing the fingerprint of their first three long pulse sweeps:", |       i
-8 m  No recording is deposited twice: the fingerprints, the cell identifiers and the feature vectors are | all dist
-9 m  ### Problems in the data |  | Each cell below shows one problem and loads only what it needs.
-10 c ['finding-area-missing'] na_area = cells[cells.location.isin(["NA", None])] | print("files whose electrode location is not PFC or V1:",
-11 c ['finding-histology-sparse'] sd = me.load_source_data() | fig1 = me.sheet_table(sd, "Figure 1", 6, 8, header_row=1) | fig1.columns = ["Cell
-12 c ['finding-layer-code'] odd = cells[~cells.SomaLayerLoc.isin(["NA", "1", "2", "2_3", "3", "4", "5", "5_6", "6"])] | print("SomaLayerLo
-13 c ['finding-pyrid-description'] import h5py, io, requests | a = next(x for x in assets if x["path"] == cells.path[0]) | f = me.open_asset(a["a
-14 c ['finding-swc-count'] swc = cells[cells.has_swc] | print("files with processing/morphology/SWC:", len(swc), "; by area:", swc.locati
-15 c ['finding-amplifier-unnamed'] print("Amplifier descriptions per institution:") | print(pd.crosstab(cells.amplifie
-[... 109 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/show.py <<'E'
-import json,sys
-nb=json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-for a in sys.argv[1:]:
-    i=int(a); c=nb['cells'][i]
-    print(f"===== {i} {c['cell_type']} {c['metadata'].get('tags','')}")
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--\n'+''.join(o['text']))
-        elif 'data' in o and 'text/plain' in o['data']: print('--OUT--\n'+''.join(o['data']['text/plain']))
+cat > $TMPDIR/a1.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+import itertools
+by={r["path"]:r for r in records}
+v=M.iv_points(by[L.path[95]]); print(v.to_string())
+print("target",P.RinHD[95],P.RinSS[95])
+def srch(v,hd_t,ss_t,tol=.06):
+    x=v.amp.to_numpy(); hd=v.defl.to_numpy(); ss=np.where(x<0,hd+v["sag"],hd-v["sag"]); n=0; hits=[]
+    for k in range(1,len(x)+1):
+        for c in itertools.combinations(range(len(x)),k):
+            c=list(c)
+            for nm in ("origin point","free","forced"):
+                if nm=="free" and k<2: continue
+                if nm=="origin point": f=lambda y:np.polyfit(np.r_[x[c],0],np.r_[y[c],0],1)[0]*1000
+                elif nm=="free": f=lambda y:np.polyfit(x[c],y[c],1)[0]*1000
+                else: f=lambda y:(x[c]@y[c])/(x[c]@x[c])*1000
+                n+=1
+                a,b=f(hd),f(ss)
+                if abs(a-hd_t)<=tol and abs(b-ss_t)<=tol: hits.append((nm,x[c].tolist(),round(a,2),round(b,2),v.passed.to_numpy()[c].tolist()))
+    return n,hits
+for i in (22,95): print(i,srch(M.iv_points(by[L.path[i]]),P.RinHD[i],P.RinSS[i]))
+print("sweeps proto",by[L.path[95]]["sweeps"][["sweep","proto","amp","nsp","vpre","defl"]].query("proto=='LP'").to_string())
 E
-python3 $TMPDIR/show.py 0 3 4
-```
-
-```
-===== 0 markdown 
-# Reproducing Feyerabend, Pommer et al. (2026) from dandiset 001776
-
-**Paper.** Feyerabend M, Pommer S, et al. (2026). Intrinsic neuronal diversity as a substrate for
-cortical area specialization in primate vision. *Nature Communications*.
-[doi:10.1038/s41467-026-73734-5](https://doi.org/10.1038/s41467-026-73734-5). The claims file
-(`claims/feyerabend-2026.yaml`) was written from the version of record (Europe PMC, PMC13402634),
-with its Supplementary Information.
-
-**Dandiset.** [DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), version
-0.261007.1914. The paper cites no version of the dandiset. This is the only published version and
-the most recent; its release notes say that it changes metadata only ("Minor Metadata updates.
-Files unchanged") against the draft, which holds the same 483 files.
-
-**Outside input.** The paper's Source Data file (Supplementary Information,
-`41467_2026_73734_MOESM4_ESM.xlsx`, fixed by its SHA-256 checksum in the helper), which holds the
-classifier's e-type label of each marmoset cell (sheet "Table 1") and the label of each cell of the
-paper's cross-area analysis (sheet "Figure 4"). The labels are linked to the dataset's cells
-through their feature values (claim `etype-labels`); the analyses run on the dataset's traces.
-
-[... 103 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 20 21 22 40 41 43 44 46 47
-```
-
-```
-===== 20 code ['claim:etype-labels']
-# The paper's cross-area set: the 450 rows of Source Data sheet "Figure 4" (Rin, AP width and label of
-# the cells of Figure 4A), each assigned to the "Table 1" row with the same Rin and AP width.
-F4 = me.sheet_table(sd, "Figure 4", 2, 4)
-F4["label"] = F4.Label.map({"pEXC": "EXC", "NFSI": "NFSI", "FSI": "FSI"})
-key = lambda d: d.Rin.astype(float).round(1).astype(str) + "|" + d.AP_half_width.astype(float).round(2).astype(str)
-T["key"], F4["key"] = key(T), key(F4)
-T["label_f4"] = None
-taken = set()
-for _, r in F4.iterrows():
-    cand = sorted((j for j in T.index[T.key == r.key] if j not in taken), key=lambda j: T.label_t1[j] != r.label)
-    if cand:
-        T.loc[cand[0], "label_f4"] = r.label
-        taken.add(cand[0])
-T["in_fig4"] = T.label_f4.notna()
-print("'Figure 4' rows:", len(F4), "; assigned to a 'Table 1' row:", int(T.in_fig4.sum()),
-      "; 'Table 1' rows sharing Rin and AP width with another row:", int(T.key.duplicated(keep=False).sum()))
-f4t = T[T.in_fig4]
-print("\n'Figure 4' label (rows) against 'Table 1' label (columns) of the same cells:")
-print(pd.crosstab(f4t.label_f4, f4t.label_t1).to_string())
-[... 150 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 64 65 67 68 115 117 119 120
-```
-
-```
-===== 64 code ['sanity']
-S = cells[cells.has_swc].copy()
-for k in ("apical_length", "basal_length", "axon_length", "apical_surface", "basal_surface",
-          "apical_endings", "basal_endings", "axon_endings", "apical_median_segment", "basal_median_segment",
-          "axon_median_segment", "axon_median_path_to_endings", "basal_median_path_to_endings",
-          "apical_median_path_to_endings"):
-    S[k] = S.swc.map(lambda d: d[k])
-S["dend_length"] = S.apical_length + S.basal_length
-S["dend_surface"] = S.apical_surface + S.basal_surface
-S["dend_endings"] = S.apical_endings + S.basal_endings
-S["has_apical"] = S.apical_length > 0
-S["has_axon"] = S.axon_length > 0
-for c_ in ("RinHD", "RinSS"):
-    S["cap_" + c_] = S.tau / S[c_]
-print(S[["path", "area", "label", "DendriticType", "SomaLayerLoc", "has_apical", "has_axon", "dend_length",
-         "dend_surface", "RinHD", "widTP_LP", "tau"]].round(2).to_string(index=False))
-print("\nreconstructed cells by e-type label and area:")
-print(pd.crosstab(S.label.fillna("unlinked"), S.area).to_string())
-f6 = me.sheet_table(sd, "Figure 6", 2, 8)
-f4b = me.sheet_table(sd, "Figure 4", 7, 12)
-[... 292 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; grep -n "def \|SOURCE\|sha" marmoset_ephys.py | head -60; ls ~/.cache 2>/dev/null; ls ../../executed/feyerabend-2026/
-```
-
-```
-76:SOURCE_DATA_URL = ("https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-026-73734-5/"
-78:SOURCE_DATA_SHA256 = "d40697610fd50dc2f1db93a5997b549ded0778e65f04b44e4b2b248dd8a4ed0d"
-99:def list_assets():
-110:def version_info():
-114:def open_asset(asset_id):
-126:def _s(ds):
-133:def metadata(f):
-160:def long_pulse_sweeps(f):
-201:def lowpass(x, rate):
-213:def _rmse(x):
-217:def sweep_qc(sw):
-231:def detect_spikes(v, rate, on, off):
-296:def _exp_off(x, a, tau, c):
-300:def subthreshold(sw):
-345:def rin(sub, passed):
-357:    def slope(x, y):
-380:def _prctile(x, q):
-384:def _robust_slope(x, y):
-393:def cell_features(sweeps):
-564:def swc_measures(f):
-[... 16 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; ls -a; ls ../../.venv* 2>/dev/null | head; which python; python -c "import pandas, openpyxl, requests; print('ok')"
-```
-
-```
-Exit code 1
-.
-..
-.claude
-README.md
-entry.yaml
-marmoset_ephys.py
-reproduce_feyerabend_2026.ipynb
-requirements.in
-requirements.lock.txt
-/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import pandas, openpyxl, requests; print('ok')
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'pandas'
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "venv\|def cmd_run\|def run" tools/entry.py | head -30; ls $TMPDIR; ls ~/.cache 2>/dev/null
-```
-
-```
-Exit code 2
-609:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-645:    venv = (output_dir / ".venv").resolve()
-646:    python = venv / "bin" / "python"
-650:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-653:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-667:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
--home-runner-work--temp
--home-runner-work-encore-registry-encore-registry
-bash-edit-diff
-show.py
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep python entries/feyerabend-2026/entry.yaml; time (uv venv --quiet --python $(grep '^python' entries/feyerabend-2026/entry.yaml | awk '{print $2}' | tr -d "'\"") $TMPDIR/v && uv pip install --quiet --python $TMPDIR/v/bin/python -r entries/feyerabend-2026/requirements.lock.txt) 2>&1 | tail -5
-```
-
-```
-python: "3.13"
-
-real	0m1.649s
-user	0m1.080s
-sys	0m1.810s
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; sed -n 685,765p marmoset_ephys.py
-```
-
-```
-with ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(process_asset, assets, chunksize=1))
-
-
-def load_source_data():
-    """The paper's Source Data workbook, checked against its pinned checksum."""
-    b = requests.get(SOURCE_DATA_URL, timeout=120).content
-    h = hashlib.sha256(b).hexdigest()
-    if h != SOURCE_DATA_SHA256:
-        raise ValueError(f"Source Data checksum {h} differs from the pinned one")
-    return pd.read_excel(io.BytesIO(b), sheet_name=None, header=None)
-
-
-def sheet_table(sheets, name, first_col, last_col, header_row=0):
-    """A block of columns of a Source Data sheet as a table, with quotes stripped from strings."""
-    x = sheets[name].iloc[:, first_col:last_col + 1]
-    t = x.iloc[header_row + 1:].copy()
-    t.columns = [str(c) for c in x.iloc[header_row]]
-    t = t.dropna(how="all").reset_index(drop=True)
-    for c in t.columns:
-[... 60 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; cat > $TMPDIR/sd.py <<'E'
-import sys; sys.path.insert(0,'.')
-import marmoset_ephys as me, pickle, os
-p=os.environ['TMPDIR']+'/sd.pkl'
-sd=me.load_source_data(); pickle.dump(sd,open(p,'wb'))
-print(list(sd))
-T=sd['Table 1']; print(T.iloc[:3,:20].to_string())
-f=sd['Figure 3']; print(f.shape); print(f.iloc[:3,1085:1100].to_string())
+cat > $TMPDIR/a2.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+# families
+F_=A[A.etype=="FSI"]; Q=P[P.label=="FSI"]
+print("paper FSI cols",Q[["burst","lat","ahp","residual","adaptation"]].notna().sum().to_dict())
+pv={"lat":sp(Q.burst,Q.lat),"ahp":sp(Q.burst,Q.ahp),"resid":sp(Q.burst,Q.residual)}
+for a in ("LPFC","V1"): q=Q[Q.area==a]; pv["ad "+a]=kt(q.burst,q.adaptation)
+print(pv)
+print("two",M.bh([pv["lat"][1],pv["ahp"][1]])); print("five",M.bh([x[1] for x in pv.values()])); print("three",M.bh([x[1] for x in list(pv.values())[:3]]))
+# reconstruction
+f6=sd["fig6"]; print(f6.to_string())
+o=m[~m.pyramid]; print(o[["path","area","basal_len","axon_len","basal_ends"]].to_string())
 E
-$TMPDIR/v/bin/python $TMPDIR/sd.py
-```
-
-```
-['Figure 1', 'Figure 2', 'Figure 3', 'Figure 4', 'Figure 5', 'Figure 6', 'Table 1', 'Suppl. Figure 1', 'Suppl. Figure 2', 'Suppl. Figure 3', 'Suppl. Figure 4', 'Suppl. Figure 5', 'Suppl. Table 1', 'Suppl. Table 3', 'Suppl. Table 4', 'Suppl. Table 5']
-        0   1                     2                3      4      5         6     7              8      9           10               11                        12       13                             14          15         16        17
-0  Table 1 NaN               Species  ClassifierLabel   Area    Rin  SagRatio  Rheo  AP_half_width    Tau  BurstIndex  AdaptationIndex  RestingMembranePotential  latency  MedianInstantaneousFiringRate      DFRP90     DFRIQR  fI_slope
-1      NaN NaN  'Callithrix jacchus'             pEXC  'PFC'  112.5      1.12   230           0.68   14.6      0.8771         0.056389                    -72.97    77.82                      21.030001       28.41       5.92     0.047
-2      NaN NaN  'Callithrix jacchus'            NFSpI  'PFC'  307.7      1.05    70            0.4  36.02         NaN              NaN                    -58.11     10.5                     138.889999  220.669998  75.120003     0.023
-(2775, 1094)
-                     1085                    1086                    1087  1088    1089  1090                  1091            1092              1093
-0  Classifierlabel Rep498  Classifierlabel Rep499  Classifierlabel Rep500   NaN  Fig 3E   NaN               Species  dendritic Type  Classifier Label
-1                  'pEXC'                  'pEXC'                  'FSpI'   NaN     NaN   NaN  'Callithrix jacchus'             'S'              pEXC
-2                 'NFSpI'                  'FSpI'                  'FSpI'   NaN     NaN   NaN  'Callithrix jacchus'             'A'             NFSpI
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; cat > $TMPDIR/sd2.py <<'E'
-import sys,os; sys.path.insert(0,'.')
-import marmoset_ephys as me, pickle, pandas as pd
-sd=pickle.load(open(os.environ['TMPDIR']+'/sd.pkl','rb'))
-T=me.sheet_table(sd,"Table 1",2,17); print(len(T), T.Species.unique())
-f3e=me.sheet_table(sd,"Figure 3",1091,1093); f3e.columns=["Species","dt","label"]
-m=f3e[f3e.Species.astype(str).str.contains("Callithrix")].reset_index(drop=True)
-print(len(m), "label sequences equal:", (m.label.values==T.ClassifierLabel.values).all() if len(m)==len(T) else None)
-print(pd.crosstab(m.label, m.dt))
-# Figure 4 assignment as in cell 20
-F4=me.sheet_table(sd,"Figure 4",2,4); F4["label"]=F4.Label.map({"pEXC":"EXC","NFSI":"NFSI","FSI":"FSI"})
-T["label_t1"]=T.ClassifierLabel.map({"pEXC":"EXC","NFSpI":"NFSI","FSpI":"FSI"})
-key=lambda d: d.Rin.astype(float).round(1).astype(str)+"|"+d.AP_half_width.astype(float).round(2).astype(str)
-T["key"],F4["key"]=key(T),key(F4); T["label_f4"]=None; taken=set()
-for _,r in F4.iterrows():
-    cand=sorted((j for j in T.index[T.key==r.key] if j not in taken), key=lambda j: T.label_t1[j]!=r.label)
-    if cand: T.loc[cand[0],"label_f4"]=r.label; taken.add(cand[0])
-T["dt"]=m.dt.values
-d=T[T.label_f4.notna()&(T.label_f4!=T.label_t1)]
-print(pd.crosstab(d.label_t1+"->"+d.label_f4, d.dt.astype(str)))
-s=T[T.label_f4.notna()]
-print(pd.crosstab([s.label_t1,s.label_f4], s.dt.astype(str)))
+cat > $TMPDIR/a3.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+num=lambda c: pd.to_numeric(sd["fig6"].iloc[:31][c],errors="coerce")
+r=[r for r in records if "M13G_ses-20220405T105116" in r["path"]][0]
+w={k.split("/")[-1]:np.asarray(v[0]).astype(float) for k,v in r["swc"].items()}
+ty=w["Type"].astype(int); X=np.c_[w["X"],w["Y"],w["Z"]]
+s=X[ty==1]; print("soma",s.mean(0),s.min(0),s.max(0))
+c=pyr[pyr.path==r["path"]].iloc[0]; j=int(np.nanargmin(abs(num("TotalApicalLength")-c.apical_len)+abs(num("TotalBasalLength")-c.basal_len))); print(sd["fig6"].iloc[j].to_dict(), c.layer)
+for t in (2,3,4): print(t,X[ty==t].min(0),X[ty==t].max(0))
+sx=s.mean(0)
+for t in (18,19,20):
+    k=ty==t; dist=np.linalg.norm(X[k][:,:2]-sx[:2],axis=1); print(t,"min 2D dist to soma",dist.min().round(1))
+    for z in np.unique(X[k,2]):
+        q=X[k][X[k,2]==z]; q=q[np.argsort(q[:,0])]; print("  z",z,len(q),"x",q[0,0].round(),q[-1,0].round(),"y ends",q[0,1].round(),q[-1,1].round(),"y at soma x",np.interp(sx[0],q[:,0],q[:,1]).round(1), "in file order start/end",X[k][X[k,2]==z][[0,-1],:2].round().tolist(), "slope",np.polyfit(q[:,0],q[:,1],1).round(2))
 E
-$TMPDIR/v/bin/python $TMPDIR/sd2.py
+cat > $TMPDIR/a4.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+# animal medians
+rows=[]
+for f in NAMES:
+    for k in M.TYPES:
+        x=A[A.etype==k]; q=x.groupby(["area","subject_id"])[f].median().dropna(); a=M.ranksum(q["LPFC"],q["V1"]); t=M.compare_areas(A,f)
+        rows.append((f,k,t.p_bh[k],a["p"]))
+r=pd.DataFrame(rows,columns=["f","t","cells","animals"]); x=r[(r.cells<.05)]; print(x.assign(lost=x.animals>=.05).to_string())
+# match without neighbours
+from scipy import optimize
+Am=np.zeros((len(P),len(d)))
+for c,t in M.SAME.items(): Am+=abs(P[c].to_numpy(float)[:,None]-d[c].to_numpy(float)[None])<=t
+i,j=optimize.linear_sum_assignment(-Am); diff=np.flatnonzero(j!=row); print("first pass differs in",len(diff),diff.tolist(),"amp agree",int((d.amplifier.iloc[j].to_numpy()==P.amplifier).sum()),"area",int((d.area.iloc[j].to_numpy()==P.area).sum()))
+W=L.score-L.second<3; print("weak rows",np.flatnonzero(W).tolist())
+for q in sorted(set(diff)|set(np.flatnonzero(W))): print(q,"score",L.score[q],"second",L.second[q],"first-pass file",d.path[j[q]],Am[q,j[q]],"final",L.path[q],P.amplifier[q],d.amplifier[j[q]],P.area[q],d.area[j[q]], "same" if j[q]==row[q] else "DIFF", "subject share amp", round(np.mean(d.amplifier==P.amplifier[q]),2))
+B=A[A.score-A.second>=3]
+for f in NAMES: print(f,M.compare_areas(A,f).p_bh.round(4).tolist(),M.compare_areas(B,f).p_bh.round(4).tolist())
+print(m[m.path.isin(L.path[W])].path.tolist())
+E
+V=executed/feyerabend-2026/.venv/bin/python
+for i in 1 2 3 4; do $V $TMPDIR/a$i.py > $TMPDIR/a$i.out 2>&1 & done; time wait; for i in 1 2 3 4; do echo "=== $i"; cat $TMPDIR/a$i.out | head -c 11000; done
 ```
 
 ```
-464 <StringArray>
-['Callithrix jacchus']
-Length: 1, dtype: str
-464 label sequences equal: True
-dt      A   NA    S
-label              
-FSpI   22   14    0
-NFSpI  61  162   18
-pEXC    0   85  102
-dt         A   S
-row_0           
-NFSI->EXC  0  14
-NFSI->FSI  2   0
-dt                  A   NA   S
-label_t1 label_f4             
-EXC      EXC        0   85  94
-FSI      FSI       22   14   0
-NFSI     EXC        0    0  14
-         FSI        2    0   0
-         NFSI      58  161   0
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 901,1009p attempts/feyerabend-2026-01.yaml
-```
-
-```
-findings:
-- kind: metadata_error
-  about: data
-  severity: minor
-  statement: Three files of subject M24G (sessions 20240917T134019, 141100 and 145215) give the electrode location
-    as NA. The dataset therefore counts 211 V1 cells against the paper's 214; the paper's Source Data place all
-    three in V1.
-  notebook: reproduce_feyerabend_2026.ipynb
-  output: finding-area-missing
-- kind: data_missing
-  about: data
-  severity: major
-  statement: 'The histology is missing for most cells: DendriticType is given for 110 of 483 files and SomaLayerLoc
-    for 131, against 212 dendritic types and 179 layers in the paper''s Source Data (Figure 1). None of the 278
-    Göttingen files has a dendritic type or layer, including 11 with a reconstruction. The layer selection of the
-    cross-area analysis, the dendritic-type comparisons and the amplifier comparison in aspiny cells cannot be made
-    from the files.'
-  notebook: reproduce_feyerabend_2026.ipynb
-  output: finding-histology-sparse
-- kind: metadata_error
-[... 89 more lines not kept]
+real	0m24.733s
+user	1m32.880s
+sys	0m1.330s
+=== 1
+     sweep    amp       defl        sag       vpre  hold  passed       fails  fitted
+0  Sweep_0 -200.0 -55.778825  13.631226 -56.485415   0.0   False  long_noise   False
+1  Sweep_1 -180.0 -53.203637  12.994182 -55.799454   0.0   False  long_noise   False
+2  Sweep_2 -160.0 -49.795517  11.004671 -55.126341   0.0    True               False
+3  Sweep_3 -140.0 -46.214413  10.129403 -55.847212   0.0    True               False
+4  Sweep_4 -120.0 -42.108006   8.154110 -55.707171   0.0    True               False
+5  Sweep_5 -100.0 -37.736348   5.798698 -55.871523   0.0    True               False
+6  Sweep_6  -80.0 -31.636058   3.880005 -56.145543   0.0   False  long_noise   False
+7  Sweep_7  -60.0 -25.639597   1.754606 -56.311992   0.0    True               False
+8  Sweep_8  -40.0 -19.351219   1.888900 -56.343120   0.0    True               False
+9  Sweep_9  -20.0 -11.811109   1.384399 -56.668509   0.0    True               False
+target 268.5 195.0
+22 (374, [('origin point', [-90.0, 10.0], np.float64(448.41), np.float64(290.57), [True, True])])
+95 (3059, [('origin point', [-200.0, -180.0, -140.0, -120.0, -100.0, -60.0, -40.0, -20.0], np.float64(268.45), np.float64(195.02), [False, False, True, True, True, True, True, True]), ('origin point', [-200.0, -180.0, -160.0, -140.0, -120.0, -100.0, -60.0, -40.0, -20.0], np.float64(268.54), np.float64(195.0), [False, False, True, True, True, True, True, True, True])])
+sweeps proto        sweep proto    amp  nsp       vpre       defl
+0    Sweep_0    LP -200.0    0 -56.485415 -55.778825
+[... 159 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls paper; f=$(ls paper/*.md paper/*.txt 2>/dev/null | head -1); echo $f; sed -n 470,482p "$f"
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd  cat questions/feyerabend-2026.yaml; head -30 claims/feyerabend-2026.yaml
-```
-
-```
-# Questions from attempt feyerabend-2026-01 (revision after verification round 1, 2026-12-10) about
-# the claims file claims/feyerabend-2026.yaml. Each is asked under docs/protocol.md, Author, step 1.6,
-# and "Hand over for verification". The attempt applied the criteria as written and showed the
-# reading the question proposes as a variant.
-dandiset: "001776"
-paper: doi:10.1038/s41467-026-73734-5
-questions:
-- claim: fig5b-adaptation
-  asked: 2026-12-10
-  question: The expected medians (EXC 0.775 and 0.67, FSI 0.46 and 0.585) are those of the Source
-    Data's Figure 5 "AdaptationRate", which equals 1 minus MATFX's AdaRatB1BLast (for all 51 marmoset
-    cells of the Source Data sheet "Figure 3", against that sheet's own AdaRatB1BLast). The criterion's
-    reading (a) is AdaRatB1BLast itself, "the spike count of the last non-empty of 13 bins over that
-    of the first bin", on which the medians are about 0.23 to 0.54 and the area differences run the
-    other way. Supplementary Table 2 says only that the ratio "is calculated by first bin and last
-    bin with non-zero value". Should reading (a) be 1 minus AdaRatB1BLast, the scale of the expected
-    values and of the stated directions? The same reading would apply to fig5d-burst-adaptation-correlation
-    and table1-feature-counts.
-  passage: Results, Differences in burst firing and adaptation, paragraph 1, "we also computed the
-    adaptation ratio, which captures changes beyond the first interspike interval ... adaptation ratios
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -i "majority\|label" claims/feyerabend-2026.yaml | head -30
-```
-
-```
-35:# Outside data: the e-type labels (EXC, FSI, NFSI) come from a random forest classifier trained
-38:# per-cell labels and processed features are said to be in the paper's Source Data file (Data
-39:# availability). The cross-area claims need those labels (claim etype-labels); the classifier
-58:#   paragraph 1), each with its majority e-type label (Figure 3E legend).
-87:- id: etype-labels
-94:  data: with_labels
-95:  criterion: Labels come from the paper's Source Data file, matched to the dataset's cells by
-96:    cell identifier. If the Source Data hold no identifier that matches, the labels are made by
-101:    with SST, VIP and NGF cells in the ratio 2 to 2 to 1, 500 repetitions, majority label); the forest's
-170:    as the majority class of their 15 nearest mouse neighbours, and the aspiny marmoset cells
-171:    fall into two groups whose majority mouse classes are FSI and NFSI, each holding at least a
-196:  - etype-labels
-197:  criterion: The classification of Methods (see etype-labels) with AIBS data, 500 repetitions;
-303:  data: with_labels
-305:  - etype-labels
-306:  criterion: Majority e-type per cell (Figure 3E legend) crossed with the dendritic type in the
-354:  data: with_labels
-356:  - etype-labels
-410:  data: with_labels
-412:  - etype-labels
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 33,60p claims/feyerabend-2026.yaml; sed -n 87,110p claims/feyerabend-2026.yaml
+cd 
+sed -i 's/if "M13G_ses-20220405T105116" in r\["path"\]\]\[0\]/if "M13G_ses-20220405T105116" in r["path"] and r["swc"]][0]/' $TMPDIR/a3.py
+cat > $TMPDIR/b1.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+import itertools
+by={r["path"]:r for r in records}
+def lines(v):
+    x=v.amp.to_numpy(); hd=v.defl.to_numpy(); ss=np.where(x<0,hd+v["sag"],hd-v["sag"]); o=[]
+    for k in range(1,len(x)+1):
+        for c in itertools.combinations(range(len(x)),k):
+            c=list(c); o.append((c,)+tuple(np.polyfit(np.r_[x[c],0],np.r_[y[c],0],1)[0]*1000 for y in (hd,ss)))
+    return x,o
+for i in (22,95):
+    x,o=lines(M.iv_points(by[L.path[i]])); ab=np.array([q[1:] for q in o]); t=np.array([P.RinHD[i],P.RinSS[i]])
+    h=[(x[q[0]].tolist(),round(q[1],2),round(q[2],2)) for q in o if abs(q[1]-t[0])<=.06 and abs(q[2]-t[1])<=.06]
+    g=np.random.default_rng(1); u=t*(1+g.uniform(-.1,.1,(20000,2)))
+    dd=ab[np.random.default_rng(2).integers(len(ab),size=20000)]
+    n=np.mean([np.any((abs(ab-w)<=.06).all(1)) for w in u]); 
+    # targets near the cloud: a random subset's ss with hd shifted by up to 2 MOhm
+    w=dd+g.uniform(-2,2,dd.shape); n2=np.mean([np.any((abs(ab-z)<=.06).all(1)) for z in w])
+    print(i,len(o),h,"chance +-10%",n,"chance near cloud",n2)
+for nm,ix in (("both",[22,95]),("first",[22]),("second",[95])):
+    B=A.copy(); B.loc[ix,"RinHD"]=P.RinHD[ix]; t=M.compare_areas(B,"RinHD").loc["FSI"]; print(nm,t.LPFC,t.V1,t.p_bh)
+E
+cat > $TMPDIR/b2.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+W=L.score-L.second<3; Lw=L[~W]; Aw=A[A.score-A.second>=3]
+def out(L_,A_):
+    o={}
+    F1,N1=A_[A_.etype=="FSI"],A_[A_.etype=="NFSI"]
+    o["4h"]=kt(F1.RinHD,F1.widTP_LP); o["4g"]=kt(N1.RinHD,N1.widTP_LP); o["4g ss"]=kt(N1.RinSS,N1.widTP_LP)
+    x=A_[A_.etype=="EXC"]; x=x.assign(g=x.amp_desc+" | "+x.experimenter,lc=np.log(x.tau/x.RinSS)).dropna(subset=["lc","widTP_LP"]); t,q=M.mixed_model(x.widTP_LP,x.lc,x.area=="V1",x.g); o["4d"]=(t.beta.round(4).tolist(),t.p.round(5).tolist(),q["n"],q["levels"],round(q["adj_R2"],3))
+    for a in ("adaptation","AdaIdx"):
+        for w in ("V1","LPFC"): y=A_[(A_.etype=="EXC")&(A_.area==w)]; o["5d EXC "+w+a]=sp(y.burst,y[a]); y=A_[(A_.etype=="FSI")&(A_.area==w)]; o["5d FSI "+w+a]=kt(y.burst,y[a])
+    for s_,la in ((A_,"etype"),(L_,"forest")):
+        for k in ("EXC","FSI"):
+            x=s_[s_[la]==k].assign(x=lambda q:(q.thresLP-q.Vrest)/q.RinHD).dropna(subset=["x","Rheo"]); r=smf.ols("Rheo ~ x",x).fit(); o["5f "+la+k]=(round(r.rsquared_adj,4),)+sp(r.resid,x.burst)
+    o["lat"]=sp(F1.burst,F1.lat); o["ahp"]=sp(F1.burst,F1.fTrghLP); o["order"]=M.compare_areas(A_,"burst")[["LPFC","V1"]].round(4).to_dict()
+    x=L_[(L_.area=="LPFC")&(L_.paper_dend=="A")]; o["sfig2"]=(x.amplifier.value_counts().to_dict())
+    o["med"]={f:M.compare_areas(A_,f)[["LPFC","V1"]].round(3).to_numpy().tolist() for f in ("RinHD","Rheo","widTP_LP","sagRat","adaptation","burst","medInstaRt","fIslope","lat","Vrest","DFR_P90","DFR_IQR")}
+    return o
+a,b=out(L,A),out(Lw,Aw)
+for k in a: print(k,"\n  ",a[k],"\n  ",b[k])
+print(L[W][["path","dend","paper_dend","forest","etype"]].to_string())
+E
+cat > $TMPDIR/b3.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+# NaN/other claims: is tie at DFR_P90 etc
+q=pd.to_numeric(sd["fig6"].iloc[:31]["TotalBasalLength"]); ax=pd.to_numeric(sd["fig6"].iloc[33:,3],errors="coerce"); dn=pd.to_numeric(sd["fig6"].iloc[33:,0],errors="coerce")
+for _,r in m.iterrows():
+    print(r.path[-45:],r.etype,"EXC",round(np.min(abs(q-r.basal_len)),1),"FSI dend",round(np.min(abs(dn-r.basal_len)),1),"axon",round(np.nanmin(abs(ax-r.axon_len)),1))
+E
+V=executed/feyerabend-2026/.venv/bin/python
+for i in a3 b1 b2 b3; do $V $TMPDIR/$i.py > $TMPDIR/$i.out 2>&1 & done; time wait; for i in a3 b1 b2 b3; do echo "=== $i"; cat $TMPDIR/$i.out | head -c 9000; done; date -u
 ```
 
 ```
-# subjects.
-#
-# Outside data: the e-type labels (EXC, FSI, NFSI) come from a random forest classifier trained
-# on mouse cells of the Allen Institute (AIBS) Cell Types Database (celltypes.brain-map.org), in a
-# UMAP space built with AIBS mouse (1909) and human (401) cells and the marmoset cells. The
-# per-cell labels and processed features are said to be in the paper's Source Data file (Data
-# availability). The cross-area claims need those labels (claim etype-labels); the classifier
-# claims need the AIBS data.
-#
-# Method details fixed from the paper and its code, for all claims below unless a claim says
-# otherwise:
-# - Features (Supplementary Table 2, MATFX LPsummary.m). Rheobase is the current step of the
-#   rheobase sweep; AP half-width is the width at half amplitude (threshold to peak) of the first
-#   AP of the rheobase sweep; latency is stimulus onset to threshold of the first AP of the
-#   rheobase sweep; sag ratio is the highest deflection over the steady-state deflection at the
-#   sag sweep (subThresFeatures.m); median instantaneous rate, DFRP90 and DFRIQR come from the ISIs
-#   pooled across sweeps; fI-slope is a robust linear fit of the f-I curve up to the maximal rate;
-#   tau and RMP as in Supplementary Table 2. QC criteria are in Methods, Analysis of
-#   electrophysiological features, and Example_loadParams.m.
-# - Area comparisons (Methods, Statistical analysis; Table 1 legend): two-sided Wilcoxon rank-sum
-[... 32 more lines not kept]
+real	0m24.754s
+user	1m32.684s
+sys	0m1.246s
+=== a3
+soma [ 650.83198661 -358.51260402  -69.02935118] [  279.155 -2850.995   -71.5  ] [1785.975 -339.057  -66.5  ]
+{'TotalApicalLength': 2728.41393790038, 'ApicalEndings': 23, 'TotalBasalLength': 1419.57828564938, 'BasalEndings': 18, 'SomaDepth': 'NaN', 'NormalizedDepth': 'NaN', 'Area': 'PFC'} NA
+2 [ 483.26 -561.02  -82.5 ] [1131.872 -180.18    -4.   ]
+3 [ 538.245 -445.975  -82.5  ] [ 765.968 -275.599  -31.   ]
+4 [ 541.036 -407.898  -77.   ] [ 822.246 -158.371  -10.   ]
+18 min 2D dist to soma 28.8
+  z -89.5 31 x -36.0 1140.0 y ends -486.0 -271.0 y at soma x -300.7 in file order start/end [[14.0, -460.0], [-36.0, -486.0]] slope [ 1.8000e-01 -5.2257e+02]
+  z -79.5 29 x -34.0 1142.0 y ends -485.0 -355.0 y at soma x -426.9 in file order start/end [[-34.0, -485.0], [-32.0, -585.0]] slope [ 2.3000e-01 -5.3322e+02]
+  z -59.5 16 x -178.0 1140.0 y ends -591.0 -397.0 y at soma x -334.4 in file order start/end [[-76.0, -526.0], [-178.0, -591.0]] slope [ 2.4000e-01 -5.6049e+02]
+  z -49.5 26 x -33.0 1134.0 y ends -724.0 -418.0 y at soma x -474.6 in file order start/end [[-32.0, -492.0], [-32.0, -604.0]] slope [ 2.3000e-01 -5.8044e+02]
+  z -39.5 15 x -30.0 1125.0 y ends -505.0 -239.0 y at soma x -297.9 in file order start/end [[-30.0, -505.0], [-28.0, -691.0]] slope [ 2.500e-01 -5.607e+02]
+  z -29.5 31 x -32.0 1148.0 y ends -751.0 -314.0 y at soma x -493.9 in file order start/end [[-30.0, -599.0], [-30.0, -605.0]] slope [ 2.5000e-01 -6.2032e+02]
+  z -19.5 37 x -35.0 1148.0 y ends -604.0 -426.0 y at soma x -514.4 in file order start/end [[-25.0, -593.0], [-35.0, -604.0]] slope [ 2.4000e-01 -6.2755e+02]
+  z -9.5 42 x -35.0 1145.0 y ends -742.0 -307.0 y at soma x -474.0 in file order start/end [[-32.0, -597.0], [-32.0, -660.0]] slope [ 2.8000e-01 -6.5258e+02]
+19 min 2D dist to soma 72.2
+  z -89.5 31 x -33.0 1140.0 y ends -632.0 -411.0 y at soma x -531.8 in file order start/end [[12.0, -614.0], [-33.0, -632.0]] slope [ 2.2000e-01 -6.6301e+
+[... 120 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 $TMPDIR/show.py 111 113 114 116 121 | grep -v "^--OUT"
+cd 
+cat > $TMPDIR/c1.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+f6=sd["fig6"].iloc[:31]; num=lambda c: pd.to_numeric(f6[c],errors="coerce")
+at={k:int(np.nanargmin(abs(num("TotalApicalLength")-a)+abs(num("TotalBasalLength")-b))) for k,a,b in zip(pyr.path,pyr.apical_len,pyr.basal_len)}
+R=[]
+for r in records:
+    if not r["swc"]: continue
+    w={k.split("/")[-1]:np.asarray(v[0]).astype(float) for k,v in r["swc"].items()}; ty=w["Type"].astype(int); idx=w["Index"].astype(int); par=w["Parent"].astype(int)
+    X=np.c_[w["X"],w["Y"],w["Z"]]; k=ty==1
+    if not k.any(): continue
+    pos={q:i for i,q in enumerate(idx)}
+    # components of soma points
+    comp=np.arange(len(idx)); root=np.empty(len(idx),int)
+    for i in range(len(idx)):
+        q=i; 
+        while par[q] in pos and ty[pos[par[q]]]==ty[q]: q=pos[par[q]]
+        root[i]=q
+    rs,cn=np.unique(root[k],return_counts=True); med=np.median(X[k],0)
+    dend=X[(ty==3)|(ty==4)]; 
+    # soma centre: roots of dendrites
+    dr=[i for i in np.flatnonzero((ty==3)|(ty==4)) if par[i] not in pos or ty[pos[par[i]]]==1]
+    c=np.median(X[dr],0)
+    far=np.linalg.norm(X[k][:,:2]-c[:2],axis=1)
+    print(r["path"][4:40],"soma pts",k.sum(),"comps",len(rs),sorted(cn.tolist())[-6:],"dend-root centre",c.round(0),"soma pts >50um",int((far>50).sum()),"max",far.max().round(0),"mean y",X[k,1].mean().round(0),"med y",med[1].round(0),"range y",X[k,1].min().round(),X[k,1].max().round(),"depth",f6.SomaDepth.iloc[at[r["path"]]] if r["path"] in at else None)
+    if (far>50).any():
+        for q,n in zip(rs,cn):
+            z=X[(root==q)&k]
+            if np.linalg.norm(z.mean(0)[:2]-c[:2])>50 and n>20: print("      far comp",n,"x",z[:,0].min().round(),z[:,0].max().round(),"y",z[:,1].min().round(),z[:,1].max().round(),"z",np.unique(z[:,2])[:3])
+E
+executed/feyerabend-2026/.venv/bin/python $TMPDIR/c1.py > $TMPDIR/c1.out 2>&1; head -c 14000 $TMPDIR/c1.out; grep -c "far comp" $TMPDIR/c1.out
 ```
 
 ```
-===== 111 markdown 
-**Claims `fig6b-exc-soma-depth` and `fig6c-soma-depth-basal-length`.** These need the soma depth
-from the pia. The histology table holds no depth. The SWC tables hold coordinates: the cell below
-prints the soma position and the range of the coordinates of each reconstruction with an apical
-dendrite, beside the soma depth the Source Data's Figure 6 sheet gives for the same cell (matched by
-total apical length within 1 um), to see whether the coordinates are referenced to the pia.
-===== 113 markdown 
-**Result: blocked (data missing).** The SWC coordinates are not referenced to the pia: minus the
-soma's y coordinate is within 10% of the paper's soma depth for 2 of 18 cells (Kendall tau 0.19),
-and the distance from the soma to the highest node for 4 (tau 0.40). The files hold no pia position,
-cortical thickness or depth, so the soma depth and its normalized form cannot be computed.
-===== 114 markdown 
-**Claims `fig6f-fsi-axon` and `fig6e-fsi-dendrite-no-difference`.** These compare reconstructed FSI
-between LPFC (9 or 10 cells in the paper) and V1 (4). The reconstructions in the dataset with an
-FSI label are counted here.
-===== 116 markdown 
-## Amplifier and AP waveform (Supplementary Figure 2)
+A10W/sub-A10W_ses-20210602T162346_ic soma pts 1442 comps 11 [136, 138, 138, 144, 148, 150] dend-root centre [ 309. -268.  -17.] soma pts >50um 0 max 12.0 mean y -263.0 med y -263.0 range y -270.0 -256.0 depth 230.32
+A11W/sub-A11W_ses-20210607T222507_ic soma pts 603 comps 18 [40, 41, 42, 43, 46, 48] dend-root centre [ 798. -420.  -69.] soma pts >50um 0 max 12.0 mean y -423.0 med y -423.0 range y -431.0 -417.0 depth 806
+A11W/sub-A11W_ses-20210608T014410_ic soma pts 268 comps 14 [22, 24, 25, 26, 26, 27] dend-root centre [ 404. -262.  -63.] soma pts >50um 0 max 13.0 mean y -264.0 med y -264.0 range y -274.0 -255.0 depth 228
+A12W/sub-A12W_ses-20210804T134829_ic soma pts 14 comps 1 [14] dend-root centre [ 842. -348.  -26.] soma pts >50um 0 max 5.0 mean y -345.0 med y -345.0 range y -346.0 -344.0 depth None
+A13W/sub-A13W_ses-20210923T185048_ic soma pts 322 comps 16 [25, 26, 28, 28, 28, 30] dend-root centre [ 308. -275.  -56.] soma pts >50um 0 max 11.0 mean y -277.0 med y -277.0 range y -286.0 -268.0 depth 611
+A19W/sub-A19W_ses-20220324T203500_ic soma pts 340 comps 20 [22, 23, 23, 26, 29, 29] dend-root centre [ 410. -426.  -44.] soma pts >50um 0 max 16.0 mean y -420.0 med y -420.0 range y -427.0 -410.0 depth 438.15
+A23W/sub-A23W_ses-20220620T200055_ic soma pts 19 comps 1 [19] dend-root centre [ 416. -358.  -33.] soma pts >50um 0 max 5.0 mean y -361.0 med y -361.0 range y -362.0 -359.0 depth None
+A23W/sub-A23W_ses-20220620T204034_ic soma pts 181 comps 10 [16, 19, 22, 22, 24, 24] dend-root centre [ 277. -240. -115.] soma pts >50um 0 max 11.0 mean y -239.0 med y -239.0 range y -247.0 -232.0 depth 467
+A24W/sub-A24W_ses-20220629T173537_ic soma pts 16 comps 1 [16] dend-root centre [ 434. -351.  -27.] soma pts >50um 0 max 1.0 mean y -351.0 med y -351.0 range y -351.0 -350.0 depth None
+A25W/sub-A25W_ses-20220803T142740_ic soma pts 274 comps 12 [26, 26, 29, 30, 32, 34] dend-root centre [ 289. -393.  -48.] soma pts >50um 0 max 10.0 mean y -392.0 med y -392.0 range y -396.0 -386.0 dep
+[... 14 more lines not kept]
+```
 
-**Claim `sfig2-amplifier-ap-height`.** Recordings with the HEKA amplifier gave higher AP amplitudes in
-aspiny cells than those with the npi amplifier, while AP half-width showed no amplifier effect. The
+**Agent calls Bash**
+
+```bash
+cd 
+python - <<'E'
+p='entries/feyerabend-2026/marmo.py'; s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a)); s=s.replace(a,b)
+r('''def _spikes(v, on, off, sr):
+    """processSpikes.m, int4APs.m, estimatePeak.m and getSpikeParameter.m. v in mV."""''','''def _spikes(v, on, off, sr, keep_close=False):
+    """processSpikes.m, int4APs.m, estimatePeak.m and getSpikeParameter.m. v in mV. keep_close leaves out one rule of
+    int4APs.m, the removal of events under 1 ms after the one before (to show what the rule changes)."""''')
+r('''np.diff(a0) < 1 / dt]                 # PS.minISI: events under 1 ms after the one before
+''','''np.diff(a0) < 1 / dt]                 # PS.minISI: events under 1 ms after the one before
+    if keep_close:
+        close[:] = False
+''')
+r('def process_url(url, spike_times=True):\n    """Stream one file and reduce it to its metadata, one row per sweep, and its spikes."""','def process_url(url, keep_close=False):\n    """Stream one file and reduce it to its metadata, one row per sweep, and its spikes (keep_close: see _spikes)."""')
+r('sp = _spikes(v, on, off, sr) if amps[r] > 0 else None','sp = _spikes(v, on, off, sr, keep_close) if amps[r] > 0 else None')
+r('''def extract_all(assets, workers=4):
+    """process_url over every file, in parallel.''','''def extract_all(assets, workers=4, keep_close=False):
+    """process_url over every file, in parallel.''')
+r('list(zip(assets.path, assets.url)), chunksize=2)','[(p_, u, keep_close) for p_, u in zip(assets.path, assets.url)], chunksize=2)')
+r('r = process_url(a[1])','r = process_url(a[1], a[2])')
+r('''def match_cells(P, d):''','''def match_cells(P, d, neighbours=True):''')
+r('''dataset row, the score without those points, and the best score of any other cell."""''','''dataset row, the score without those points, and the best score of any other cell. With neighbours=False
+    the match stops after the first pass and rests on feature values alone."""''')
+r('''    B[i, j] = -1
+    sure =''','''    B[i, j] = -1
+    if not neighbours:
+        return j, A[i, j].astype(int), B.max(1).astype(int)
+    sure =''')
+open(p,'w').write(s)
+E
+cat > $TMPDIR/c2.py <<'E'
+import time
+if __name__=="__main__":
+    exec(open('/tmp/claude-1001/base.py').read())
+    t=time.time(); q=S[S.n_close>0].path.unique(); old=M.extract_all(assets[assets.path.isin(q)],4,keep_close=True); print("extract",time.time()-t)
+    o={r["path"]:r for r in old}; d0=M.cell_table([o.get(r["path"],r) for r in records])
+    nc=[c for c in d.columns if d[c].dtype.kind in "fiu"]; print(len(nc))
+    ch=(d0[nc].fillna(-9e9).astype(float)!=d[nc].fillna(-9e9).astype(float)); print(int(ch.to_numpy().sum()),ch.sum()[lambda x:x>0].to_dict(),"cells",int(ch.any(axis=1).sum()))
+    F=M.UMAP_FEATURES; print("umap feats",int(ch[[c for c in F if c in ch]].to_numpy().sum()),"cells",int(ch[[c for c in F if c in ch]].any(axis=1).sum()))
+    r0=M.match_cells(P,d0)[0]; print("match same",(r0==row).all()); r1,s1,_=M.match_cells(P,d,neighbours=False); print("first pass diff",np.flatnonzero(r1!=row))
+    A0=A.copy()
+    for c in ch.columns[ch.any()]:
+        if c in A0: A0[c]=d0[c].to_numpy()[A.row]
+    fs=[f for f in NAMES if f!="adaptation"]
+    for f in fs:
+        a,b=M.compare_areas(A,f).p_bh,M.compare_areas(A0,f).p_bh
+        if (abs(a-b)>1e-12).any(): print(f,a.round(4).tolist(),b.round(4).tolist())
+    from sklearn.neighbors import NearestNeighbors
+    dd,_,_=M.classifier_data(sd,P,d0,r0); 
+    for x in EXTRA:
+        t=time.time(); e=M.embed(dd["Y"],np.arange(len(dd["Y"])),np.array([],int),2,.2,seed("fig2b-aspiny-two-clusters")+x)
+        nn=NearestNeighbors(n_neighbors=15).fit(e[dd["mouse_labelled"]]).kneighbors(e[dd["marmoset"]],return_distance=False); tr=dd["truth"][dd["mouse_labelled"]]
+        near=np.array([np.bincount(tr[i],minlength=3).argmax() for i in nn]); dn=d0.dend.iloc[dd["keep"]].to_numpy(); print(x,(near[dn=="S"]==0).mean(),(near[dn=="A"]==2).mean(),time.time()-t)
+E
+cat > $TMPDIR/c3.py <<'E'
+exec(open('/tmp/claude-1001/base.py').read())
+f6=sd["fig6"].iloc[:31]; num=lambda c: pd.to_numeric(f6[c],errors="coerce")
+j=[int(np.nanargmin(abs(num("TotalApicalLength")-a)+abs(num("TotalBasalLength")-b))) for a,b in zip(pyr.apical_len,pyr.basal_len)]
+swc={r["path"]:{k.split("/")[-1]:np.asarray(v[0]).astype(float) for k,v in r["swc"].items()} for r in records if r["swc"]}
+y=pyr.assign(y=[-np.median(swc[k]["Y"][swc[k]["Type"]==1]) for k in pyr.path],depth=num("SomaDepth").to_numpy()[j],w=pyr.institution.str.contains("Western"))
+for n,x in y.groupby("w"): print(n,sp(x.y,x.depth),(x.y-x.depth).describe().round(0).to_dict(),x[["area","y","depth"]].dropna().round(0).to_string())
+k=[p for p in swc if "M13G" in p][0]; w=swc[k]; q=(w["Type"]==1); X=np.c_[w["X"],w["Y"],w["Z"]]; far=q&(np.hypot(X[:,0]-648,X[:,1]+347)>50); print(X[far].round(0).tolist(),w["Parent"][far].tolist(),w["Index"][far].tolist())
+o=m[(m.dend=="S")&~m.pyramid].iloc[0]; T=num("TotalApicalLength")+num("TotalBasalLength"); print("odd total",o.length,abs(T-o.length).min(),abs(num("TotalBasalLength")-o.basal_len).min())
+E
+V=executed/feyerabend-2026/.venv/bin/python
+($V $TMPDIR/c2.py > $TMPDIR/c2.out 2>&1)& $V $TMPDIR/c3.py > $TMPDIR/c3.out 2>&1 & time wait; cat $TMPDIR/c2.out $TMPDIR/c3.out
+```
+
+```
+real	0m50.055s
+user	1m14.147s
+sys	0m2.214s
+extract 11.242982149124146
+54
+34 {'maxRt': 1, 'medInstaRt': 6, 'DFR_P90': 7, 'DFR_P10': 6, 'DFR_IQR': 8, 'fIslope': 1, 'cvISI_65': 1, 'heroLat_65': 1, 'burst_matfx_65': 1, 'burst_65': 1, 'AdaIdx_65': 1} cells 8
+umap feats 28 cells 8
+match same True
+first pass diff [377]
+medInstaRt [0.0104, 0.097, 0.0399] [0.0104, 0.097, 0.0399]
+DFR_P90 [0.6505, 0.0044, 0.0665] [0.6505, 0.0043, 0.0665]
+DFR_IQR [0.5445, 0.0004, 0.5445] [0.5445, 0.0004, 0.5445]
+AdaIdx_65 [0.4551, 0.2296, 0.7562] [0.4551, 0.2323, 0.7562]
+0 0.75 0.5 4.687603950500488
+1000 0.7125 0.5 3.0270447731018066
+2000 0.7 0.5 3.0558998584747314
+3000 0.575 0.5 3.0291950702667236
+4000 0.6 0.5 3.073040008544922
+False (np.float64(0.6848484848484847), np.float64(0.028882797506732765), 10) {'count': 10.0, 'mean': 163.0, 'std': 99.0, 'min': 65.0, '25%': 96.0, '50%': 155.0, '75%': 178.0, 'max': 411.0}     area      y  depth
+13  LPFC  398.0  333.0
+[... 20 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd 
+cp entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb $TMPDIR/orig.ipynb
+cat > $TMPDIR/edit.py <<'E'
+import nbformat, re
+p='entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
+nb=nbformat.read('/tmp/claude-1001/orig.ipynb',4); C={c.id:c for c in nb.cells}
+def sub(i,a,b):
+    s=C[i].source; assert s.count(a)==1,(i,s.count(a),a[:80]); C[i].source=s.replace(a,b)
+def after(i,kind,id,src,tags=()):
+    f=nbformat.v4.new_code_cell if kind=="code" else nbformat.v4.new_markdown_cell
+    c=f(src.strip("\n")); c.id=id
+    if tags: c.metadata["tags"]=list(tags)
+    k=[x.id for x in nb.cells].index(i); nb.cells.insert(k+1,c); C[id]=c
+
+# ---- the match
+sub("c008","dataset's cell that shares the most feature values.","dataset's cell that shares the most feature values. The paper's rows run animal by animal, so in a second pass a candidate also gets 2 points for\nbeing of the animal of the nearest clearly matched row above or below; the match without those points is shown too.")
+C["c009"].source+='''
+one, _, _ = M.match_cells(P, d, neighbours=False); weak = np.flatnonzero(score - second < 3); amp = d.amplifier.to_numpy()
+print("\\non feature values alone, without the points for neighbouring rows: another file for", int((one != row).sum()), "cell(s); amplifier agrees in", int((amp[one] == P.amplifier).sum()), "of", len(P))
+for q in np.flatnonzero(one != row):
+    print(f"  {L.path[q]} ({P.area[q]} in the paper) would be {d.path[one[q]]} ({d.area[one[q]]})")
+print("the cells whose lead is under 3: same file on feature values alone", int((one[weak] == row[weak]).sum()), "of", len(weak), "; amplifier agrees in", int((amp[one[weak]] == P.amplifier[weak]).sum()),
+      "; share of the dataset's cells with each amplifier:", d.amplifier.value_counts(normalize=True).round(2).to_dict())'''
+sub("c011","Area, amplifier, dendritic type and the age of the named cells, which the match did not\nuse, agree wherever both sides have them.","The feature values are not all it rests on, as a candidate of the same animal as\nthe neighbouring rows gets 2 points. Without those points one cell goes to another file. Area, amplifier, dendritic type and the age of the named cells, which the match did not\nuse, agree wherever both sides have them.")
+sub("c011","The seven cells whose lead over the next best cell is under 3 are listed above;\nthe amplifier agrees for all of them, and the area comparisons are repeated without them below.","The seven cells whose lead over the next best cell is under 3 are listed above.\nFor six of them feature values alone give the same file. The seventh, in M24G, is placed by its neighbours, and on feature values alone it would be a cell of another\nanimal and area. The amplifier agrees for all seven, which is weak evidence, as there are only three amplifiers and the points for the animal favour it. The claims are repeated without these cells below.")
+
+# ---- the 1 ms rule
+after("c025","code","c025a",'''
+# What the removal of events under 1 ms apart changes: the files it acts on, streamed again without it
+loose = {r["path"]: r for r in M.extract_all(assets[assets.path.isin(S[S.n_close > 0].path)], keep_close=True)}
+d_loose = M.cell_table([loose.get(r["path"], r) for r in records])
+ch = d_loose[M.UMAP_FEATURES].astype(float).fillna(-1e9) != d[M.UMAP_FEATURES].astype(float).fillna(-1e9)
+print("files the rule acts on:", len(loose), "; values it changes among the 29 features of the classification:", int(ch.to_numpy().sum()), "in", int(ch.any(axis=1).sum()), "cells;", ch.sum()[ch.sum() > 0].to_dict())
+r_ = M.match_cells(P, d_loose)[0]; print("the match to the paper's cells is the same:", bool((r_ == row).all()))
+t_ = M.classifier_data(sd, P, d_loose, r_)[0]; q = t_["mouse_labelled"]; dn = d_loose.dend.iloc[t_["keep"]].to_numpy()
+for x in EXTRA:
+    e_ = M.embed(t_["Y"], np.arange(len(t_["Y"])), np.array([], int), 2, .2, seed("fig2b-aspiny-two-clusters") + x)
+    nn = NearestNeighbors(n_neighbors=15).fit(e_[q]).kneighbors(e_[t_["marmoset"]], return_distance=False)
+    near = np.array([np.bincount(t_["truth"][q][i], minlength=3).argmax() for i in nn])
+    print(f"  without the rule, seed +{x}: spiny near EXC {np.mean(near[dn == 'S'] == 0):.3f}, aspiny near FSI {np.mean(near[dn == 'A'] == 2):.3f} and near NFSI {np.mean(near[dn == 'A'] == 1):.3f}")
+''')
+after("c025a","markdown","c025b",'''
+The embedding moves with small changes of its input. The rule on spikes under 1 ms apart acts in 11 files and changes 28 of the feature values, in 8 cells.
+Without it the share of spiny cells near mouse EXC is 75.0% under the claim's seed and 57.5 to 75.0% over the five seeds; with it 68.8% and 66.2 to 75.0%.
+The aspiny shares are the same. The claim holds either way.
+''')
+s=C["c026"].source; k=s.index("The embedding also moves with small changes of its input."); C["c026"].source=s[:k].rstrip()
+
+# ---- FSI Rin
+C["c052a"].source+='''
+B1, B2 = A.copy(), A.copy(); B1.loc[22, "RinHD"], B2.loc[95, "RinHD"] = P.RinHD[22], P.RinHD[95]
+for n_, x in (("the first only", B1), ("the second only", B2)):
+    print(f"  with the paper's Rin for {n_}: corrected p {M.compare_areas(x, 'RinHD').loc['FSI'].p_bh:.3f}")
+# Which steps give the paper's two values? Every set of steps, with a line through them and the origin as in getRin.m
+from itertools import combinations
+def lines(v):
+    x = v.amp.to_numpy(); y = np.c_[v.defl, np.where(x < 0, v.defl + v["sag"], v.defl - v["sag"])]
+    sets_ = [list(c) for k in range(1, len(x) + 1) for c in combinations(range(len(x)), k)]
+    return [x[c].tolist() for c in sets_], np.array([np.polyfit(np.r_[x[c], 0], np.r_[y[c], [[0, 0]]], 1)[0] * 1000 for c in sets_])
+print("\\nsets of steps whose line through the origin gives both of the paper's values, to their rounding")
+g = np.random.default_rng(seed("table1-fsi-rin-rheobase"))
+for i in (22, 95):
+    st, R_ = lines(M.iv_points(by[L.path[i]])); w = np.array([P.RinHD[i], P.RinSS[i]]); hit = lambda t: (abs(R_ - t) <= .06).all(1)
+    print(f"  {L.path[i]}: {len(st)} sets, paper {w.tolist()}:", [(st[k], R_[k].round(2).tolist()) for k in np.flatnonzero(hit(w))])
+    far = np.mean([hit(t).any() for t in w * (1 + g.uniform(-.1, .1, (20000, 2)))]); close = np.mean([hit(t).any() for t in R_[g.integers(len(R_), size=20000)] + g.uniform(-2, 2, (20000, 2))])
+    print(f"    chance that some set fits a random pair: {far:.2%} for pairs within 10% of the paper's, {close:.2%} for pairs within 2 MOhm of a value some set gives")'''
+s=C["c053"].source
+a=s.index("The failed Rin test depends on two cells."); b=s.index("On one median per animal neither Rin")
+C["c053"].source=s[:a]+"""This is a weak partial result, as neither half holds in full. It rests on the direction of rheobase and on the Rin medians. The failed Rin test depends on one V1 cell, which has 591 MOhm here and 269 in the Source Data. Without it the corrected p is 0.023, and with the paper's Rin for it alone 0.032. An LPFC cell differs as much (1117 MOhm here, 448 in the Source Data) but works against the failure. Without it the p rises to 0.089, and with the paper's Rin for it alone it is 0.065. Without both cells it is 0.034. In both, every passing step is beyond the code's limits on current or deflection, so the code falls back to the single smallest step. The paper's two values for the LPFC cell are those of a line through the origin and the steps of -90 and 10 pA. Those for the V1 cell are those of a line through the origin and all its hyperpolarising steps but -80 pA, and also of the same set without -160 pA. The published code would leave out every one of these steps but the -20 pA one that it falls back to, for its current, its deflection or its noise. A random pair of values would fit some set of steps in at most 3% of cases for the V1 cell and 0.2% for the LPFC cell. So the paper's values are consistent with a choice of steps that the published limits do not make; why those steps were used is not known. """+s[b:]
+
+# ---- weak cells and animals
+sub("c083a","# The area comparisons without the seven weakly matched cells, and with the holding limit applied in pA","# The area comparisons without the seven weakly matched cells, and with the holding limit applied in pA (every feature and reading)")
+sub("c083a","for f in fixed + [\"RinHD\", \"burst\"]}).T","for f in NAMES}).T")
+C["c083a"].source+='''
+for n_, x in (("all", A), ("without the 7", A[A.score - A.second >= 3]), ("holding in pA", H_)):
+    s_, e_, _ = count({f: M.compare_areas(x, f) for f in NAMES}, "RinHD", "burst", "AdaRatB1BLast"); print(f"features that differ, first reading, {n_}:", {k: len(v) for k, v in s_.items()}, "sums", {k: round(float(v), 2) for k, v in e_.items()})'''
+C["c083b"].source='''The unit of the holding limit changes no comparison. Without the seven weakly matched cells two comparisons of NFSI cross the threshold, the median instantaneous rate
+(corrected p = 0.097 with them and 0.046 without) and reading (c) of the adaptation (0.045 and 0.080). The first is part of `table1-feature-counts`. NFSI would then
+differ in 6 features, where the paper has 5. FSI stay at 6 against 8, so the outcome is the same. The correlations and models are repeated without these cells further down.'''
+after("c083b","code","c083c",'''
+# Every comparison that is significant over cells, on one median per animal
+q = []
+for f in ["RinHD"] + fixed + ["burst", "adaptation"]:
+    t = M.compare_areas(A, f)
+    for k in M.TYPES:
+        x = A[A.etype == k].groupby(["area", "subject_id"])[f].median().dropna(); q.append((NAMES[f], k, t.p_bh[k], M.ranksum(x["LPFC"], x["V1"])["p"]))
+q = pd.DataFrame(q, columns=["feature", "type", "corrected p, cells", "p, animal medians"]); q = q[q["corrected p, cells"] < .05]
+print(q.assign(lost=q["p, animal medians"] >= .05).to_string(index=False, float_format=lambda x: f"{x:.2g}")); print("significant over cells:", len(q), "; not on animal medians:", int((q["p, animal medians"] >= .05).sum()))
+''')
+after("c083c","markdown","c083d",'''
+On one median per animal, 5 of the 19 significant comparisons are lost: the input resistance, sag ratio and resting potential of NFSI, the rheobase of FSI and the
+adaptation of EXC. The input resistance of FSI is significant neither way. The tests over animals are not corrected, and they have less power, so a lost difference is not evidence of none.
+''')
+after("c115","code","c115a",'''
+# The claims that use the matched labels, without the seven weakly matched cells: every value judged above, and whether it changes side
+def judged(L_, A_):
+    o = {}
+    near_ = lambda v, w: abs(v - w) <= .1 * abs(w) + 1e-9
+    for f, k, a, b in (("RinHD", "EXC", 205.3, 463.5), ("RinHD", "NFSI", 467.2, 576), ("RinHD", "FSI", 243.5, 184.3), ("Rheo", "EXC", 85, 25), ("Rheo", "FSI", 77.5, 175), ("widTP_LP", "EXC", .92, .8),
+                       ("widTP_LP", "FSI", .34, .27), ("sagRat", "EXC", 1.13, 1.22), ("sagRat", "NFSI", 1.3, 1.4), ("sagRat", "FSI", 1.1, 1.13), ("burst", "EXC", .74, .643), ("burst", "FSI", .433, .33),
+                       ("burst", "NFSI", .482, .457), ("adaptation", "EXC", .775, .67), ("adaptation", "FSI", .46, .585), ("medInstaRt", "EXC", 19.5, 22.3), ("medInstaRt", "FSI", 113, 127.6),
+                       ("fIslope", "EXC", .06, .12), ("lat", "FSI", 34.16, 14.3), ("Vrest", "NFSI", -65.2, -66), ("DFR_P90", "NFSI", 74.2, 87.3), ("DFR_IQR", "NFSI", 21.5, 28.6)):
+        t = M.compare_areas(A_, f)
+        for w, e_ in (("LPFC", a), ("V1", b)): o[f"median {f} {k} {w}"] = (t[w][k], near_(t[w][k], e_))
+        o[f"corrected p {f} {k}"] = (t.p_bh[k], t.p_bh[k] < .05)
+    F1, N1 = A_[A_.etype == "FSI"], A_[A_.etype == "NFSI"]
+    v = kt(F1.RinHD, F1.widTP_LP); o["4H tau"], o["4H p"] = (v[0], near_(v[0], .45)), (v[1], v[1] < .001)
+    v = kt(N1.RinHD, N1.widTP_LP); o["4G p"] = (v[1], v[1] >= .05)
+    q = A_[A_.etype == "EXC"]; q = q.assign(lc=np.log(q.tau / q.RinSS), g=q.amp_desc + " | " + q.experimenter).dropna(subset=["lc", "widTP_LP"]); t, z = M.mixed_model(q.widTP_LP, q.lc, q.area == "V1", q.g)
+    for c, e_, l_ in (("log C", .118, .001), ("V1", -.354, .05), ("V1 x log C", -.109, .05)): o["4D " + c], o["4D p " + c] = (t.beta[c], near_(t.beta[c], e_)), (t.p[c], t.p[c] < l_)
+    o["4D adjusted R2"] = (z["adj_R2"], near_(z["adj_R2"], .304))
+    for a in ("AdaIdx", "adaptation"):
+        g = lambda k, w: A_[(A_.etype == k) & (A_.area == w)]
+        x, y, l_, v = sp(g("EXC", "V1").burst, g("EXC", "V1")[a]), sp(g("EXC", "LPFC").burst, g("EXC", "LPFC")[a]), kt(g("FSI", "LPFC").burst, g("FSI", "LPFC")[a]), kt(g("FSI", "V1").burst, g("FSI", "V1")[a])
+        o[f"5D {a} V1 EXC rho"], o[f"5D {a} V1 EXC p"], o[f"5D {a} LPFC EXC p"], o[f"5D {a} LPFC FSI p"], o[f"5D {a} V1 FSI p"] = (x[0], near_(x[0], .566)), (x[1], x[1] < .001), (y[1], y[1] >= .05), (l_[1], l_[1] >= .05), (v[1], v[1] >= .05)
+    for c, e_ in (("lat", .456), ("fTrghLP", .413)): v = sp(F1.burst, F1[c]); o["5E rho " + c], o["5E p " + c] = (v[0], near_(v[0], e_)), (v[1], v[1] < .05)
+    for n_, s_, lab in (("layers I to III", A_, "etype"), ("all", L_, "forest")):
+        for k, r2, e_, l_ in (("EXC", .774, .352, .001), ("FSI", .798, -.462, .008)):
+            x, r_ = fit_rheo(s_[s_[lab] == k]); v = sp(x.resid, x.burst); o[f"5F {n_} {k} adjusted R2"], o[f"5F {n_} {k} rho"], o[f"5F {n_} {k} p"] = (r_.rsquared_adj, near_(r_.rsquared_adj, r2)), (v[0], near_(v[0], e_)), (v[1], v[1] < l_)
+    t = pd.crosstab(L_.forest, L_.dend)
+    o["3E NFSI spiny %"] = (100 * t.S["NFSI"] / (t.S["NFSI"] + t.A["NFSI"]), near_(100 * t.S["NFSI"] / (t.S["NFSI"] + t.A["NFSI"]), 20.3))
+    return pd.DataFrame(o, index=["value", "meets"]).T
+j1, j2 = judged(L, A), judged(L[L.score - L.second >= 3], A[A.score - A.second >= 3])
+tab = pd.DataFrame({"all": j1.value.astype(float), "without the 7": j2.value.astype(float), "meets, all": j1.meets.astype(bool), "meets, without": j2.meets.astype(bool)})
+print("values compared:", len(tab), "; that change side:"); print(tab[tab["meets, all"] != tab["meets, without"]].to_string(float_format=lambda x: f"{x:.4g}"))
+print("\\nthe correlations and models"); print(tab[tab.index.str.match(r"\\d")].to_string(float_format=lambda x: f"{x:.3g}"))
+print("reconstructed cells among the seven:", int(m.path.isin(L.path[L.score - L.second < 3]).sum()))
+''')
+after("c115a","markdown","c115b",'''
+@@WEAK@@
+''')
+
+# ---- burst texts
+sub("c077","so the outcome rests on (d).","so the outcome rests on (d). `fig5d-burst-adaptation-correlation` is judged on (b), another measure (see there).")
+sub("c103","With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC EXC -0.105.","With 1 minus reading (a), which `fig5b-adaptation` rests on and which is taken to be the paper's measure, V1 EXC have rho 0.503, just under the tolerance (0.509), and LPFC EXC -0.105. So the two claims rest on different measures. The criterion asks for one reading of this claim and allows that, but no single measure gives both outcomes.")
+sub("c106","and picks other cells than the paper.","and picks one of the paper's three cells and two others (rows 17, 22 and 238 above; the paper's are 17, 78 and 219).")
+C["c108"].source+='''
+q = P[P.label == "FSI"]; print("the paper's own raw p corrected over these two:", M.bh([sp(q.burst, q.lat)[1], sp(q.burst, q.ahp)[1]]).round(4).tolist(), "(it prints 0.0106 and 0.0167, and does not state the family)")'''
+sub("c109","corrected over the two correlations, as the paper does, both p-values are 0.055.","corrected over the two correlations both p-values are 0.055. The paper does not state its family. Its own values corrected over these two would be 0.008 and 0.010, not the printed 0.0106 and 0.0167, so its family is another one.")
+sub("c091","**Result: partially reproduced.**","**Result: partially reproduced, on an assumption.** The surface is the sum of frustum areas from the node radii, as the paper does not give Neurolucida's computation.")
+
+# ---- depth
+sub("c128",'x = m[m.etype == "FSI"]; print("\\nreconstructed FSI:"','''w_ = pyr.institution.str.contains("Western").to_numpy()
+for n_, k in (("Western", w_), ("Goettingen", ~w_), ("Goettingen, LPFC only", ~w_ & (pyr.area == "LPFC").to_numpy())):
+    e_ = (y_ - de)[k]; print(f"  {n_}: rho %.3f, p %.2g, n %d;" % sp(pd.Series(y_[k]), pd.Series(de[k])), f"y minus depth {np.nanmin(e_):.0f} to {np.nanmax(e_):.0f} um")
+x = m[m.etype == "FSI"]; print("\\nreconstructed FSI:"''')
+C["c128a"].source="@@DEPTH@@"
+C["c131"].source+='''
+ex, fs = f6.iloc[:31], f6.iloc[33:]; n_ = lambda t, c: pd.to_numeric(t.iloc[:, c], errors="coerce").to_numpy()
+hit_e = [bool(np.min(abs(n_(ex, 0) - a) + abs(n_(ex, 2) - b)) < 1) for a, b in zip(m.apical_len, m.basal_len)]
+hit_f = [bool(((n_(fs, 2) == b) & (n_(fs, 5) == a)).any()) for a, b in zip(m.axon_ends, m.basal_ends)]
+print("files whose apical and basal lengths are those of one of the paper's 31 EXC:", sum(hit_e), "; whose dendrite and axon endings are those of one of its 14 FSI:", sum(hit_f), "; reconstructions of the paper without a file:", 45 - sum(hit_e) - sum(hit_f))
+x = m[[not (a or b) for a, b in zip(hit_e, hit_f)]].iloc[0]
+print("in neither list:", x.path, x.dend, f"dendritic length {x.length:.0f} um; closest total of the 31 differs by {np.min(abs(n_(ex, 0) + n_(ex, 2) - x.length)):.0f} um and closest basal length by {np.min(abs(n_(ex, 2) - x.basal_len)):.0f} um")'''
+C["c135"].source+='''
+# M13G: the course of types 18 to 20, and the points typed soma that are far from the soma
+r = next(r for r in records if r["swc"] and "M13G" in r["path"]); w = {k.split("/")[-1]: np.asarray(v[0], float) for k, v in r["swc"].items()}; k1 = w["Type"] == 1
+c = np.array([np.median(w[k][k1]) for k in "XY"]); print("\\n" + r["path"], "soma at x, y:", c.round().tolist(), "; its depth in the Source Data:", sd["fig6"].SomaDepth.iloc[int(np.nanargmin(abs(pd.to_numeric(sd["fig6"].TotalApicalLength.iloc[:31]) - REC[r["path"]]["apical_len"])))])
+for t in (18, 19, 20):
+    q = [np.polyfit(w["X"][k], w["Y"][k], 1) for z in np.unique(w["Z"][w["Type"] == t]) for k in [(w["Type"] == t) & (w["Z"] == z)]]
+    print(f"  type {t}: a line fitted at each of the {len(q)} z levels has slope {min(a for a, _ in q):.2f} to {max(a for a, _ in q):.2f} and is at y {min(a * c[0] + b for a, b in q):.0f} to {max(a * c[0] + b for a, b in q):.0f} at the x of the soma")
+far = k1 & (np.hypot(w["X"] - c[0], w["Y"] - c[1]) > 50); print("  points of type 1 (soma) more than 50 um from it:", int(far.sum()), ", x", w["X"][far].min().round(), "to", w["X"][far].max().round(), ", y", w["Y"][far].min().round(), "to", w["Y"][far].max().round())'''
+nbformat.write(nb,p)
+E
+python -c "import nbformat" 2>&1; PY=python; python -c "import nbformat" 2>/dev/null || PY=executed/feyerabend-2026/.venv/bin/python; echo $PY; $PY $TMPDIR/edit.py
+# test edited cells against cached data
+cat > $TMPDIR/t.py <<'E'
+if __name__=="__main__":
+    import sys,re
+    s=open('/tmp/claude-1001/base.py').read(); exec(s.split("run(11);")[0])
+    ids={c['id']:''.join(c['source']) for c in nb['cells']}
+    def go(*k):
+        for i in k:
+            print("#####",i); exec(ids[i],G)
+    q=lambda *k:[contextlib.redirect_stdout(io.StringIO()).__enter__()]
+    def quiet(*k):
+        with contextlib.redirect_stdout(io.StringIO()):
+            for i in k: exec(ids[i],G)
+    go("c009"); L["rerun"]=L.etype; L["rerun_all"]=L.forest; quiet("c047")
+    if sys.argv[1]=="a": go("c052a"); quiet("c079"); go("c083a","c083c")
+    if sys.argv[1]=="b":
+        quiet("c085","c087","c093"); F_=A[A.etype=="FSI"]; exec(ids["c102"].split("for b in")[0]); print("---"); go("c108"); quiet("c111"); go("c115a"); quiet("c118"); go("c128","c131","c135")
+    if sys.argv[1]=="c":
+        from sklearn.neighbors import NearestNeighbors; go("c025a")
+E
+V=executed/feyerabend-2026/.venv/bin/python
+for i in a b c; do $V $TMPDIR/t.py $i > $TMPDIR/t$i.out 2>&1 & done; time wait; head -c 14000 $TMPDIR/ta.out; echo; echo =====C; tail -n +2 $TMPDIR/tc.out | tail -9
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "the paper's own raw p" $TMPDIR/tb.out; sed -n '/##### c115a/,$p' $TMPDIR/tb.out | cut -c1-330; date -u
+```
+
+```
+python
+
+real	0m51.986s
+user	1m43.510s
+sys	0m2.685s
+##### c009
+matched 464 of 464 paper cells to 464 files; files left over: 19
+features equal within rounding, of 18: median 17  5th percentile 9.0  for the best other cell: median 3
+cells whose lead over the next best cell is under 3: 7
+
+agreement on what the match did not use
+  area: 461 of 464 ; the rest are 'NA' in the dataset: 3
+  amplifier: 464 of 464
+  dendritic type, where both have one: 104 of 104
+  age of the 70 named test cells: 70 of 70
+
+share of cells whose feature equals the paper's within rounding
+RinHD           0.80
+RinSS           0.80
+sagRat          0.94
+[... 118 more lines not kept]
+```
+
+```
+81:the paper's own raw p corrected over these two: [0.008, 0.01] (it prints 0.0106 and 0.0167, and does not state the family)
+##### c115a
+values compared: 103 ; that change side:
+                            all  without the 7  meets, all  meets, without
+median burst NFSI V1      0.508          0.498       False            True
+5D adaptation V1 EXC rho 0.5034         0.5136       False            True
+
+the correlations and models
+                                        all  without the 7  meets, all  meets, without
+4H tau                                0.436          0.436        True            True
+4H p                               0.000211       0.000211        True            True
+4G p                                  0.579          0.604        True            True
+4D log C                               0.11          0.112        True            True
+4D p log C                          0.00015       0.000134        True            True
+4D V1                                -0.336         -0.335        True            True
+4D p V1                            0.000667       0.000749        True            True
+4D V1 x log C                        -0.105         -0.105        True            True
+4D p V1 x log C                      0.0159         0.0164        True            True
+4D adjusted R2                        0.327          0.327        True            True
+5D AdaIdx V1 EXC rho                  0.612          0.617        True            True
+[... 102 more lines not kept]
+```
+
+**Agent**
+
+All the new cells work on the cached data. Now I'll write the remaining text (weak cells, depth, summary, README) and check the wording rules before the full run.
+
+**Agent calls Bash**
+
+```bash
+cd 
+cat > $TMPDIR/edit2.py <<'E'
+s=open('/tmp/claude-1001/edit.py').read()
+s=s.replace('float_format=lambda x: f"{x:.2g}")); print("significant over cells:"','float_format=lambda x: f"{x:.3g}")); print("significant over cells:"')
+s=s.replace("The published code would leave out every one of these steps but the -20 pA one that it falls back to, for its current, its deflection or its noise.","The published code would leave out every one of these steps, for its current, its deflection or its noise, except the one it then falls back to (10 and -20 pA).")
+s=s.replace("@@WEAK@@","""Two of the 103 values change side without the seven cells. The median burst index of V1 NFSI falls from 0.508 to 0.498, inside its tolerance (limit 0.503), so `fig5a-burst-order`
+would then meet its criterion in full. With reading (d) of the adaptation the correlation of V1 EXC in `fig5d-burst-adaptation-correlation` rises from 0.503 to 0.514, also inside,
+so that the pattern of EXC would hold with (d) as well as with (b); the correlation of LPFC FSI stays significant, so that claim stays partial. With the count of NFSI features
+above (6 for 5) these are the only judged values on the matched labels that depend on the seven cells. The outcomes are those over all matched cells, as the criteria do not provide for leaving cells out. None of the
+seven is reconstructed. The classification was not repeated without them.""")
+s=s.replace('"@@DEPTH@@"','''"""The files give no depth of the soma, and the reconstructions do not supply one. Over all 18 cells the y coordinate of the soma does not follow the depths of the Source Data
+(rho 0.228, p = 0.36). It does in the Goettingen files (rho 0.685, p = 0.029, 10 cells), where it is 65 to 411 um larger than the depth, and not in the Western ones (0.214, 8 cells).
+Splitting by institution was tried after seeing the values. The files do not say where y is zero, and only one of the ten Goettingen cells is in V1, so the areas could not be compared on it.
+
+The unexplained point types (`finding-swc-types`, below) are not identified. Types 23 to 29 with many points branch from the axon, or continue such a branch. In one LPFC cell, M13G,
+types 18 to 20 are three sets of lines about 1300 um wide, at 8 levels of z and one below the other, at y values below the soma. That could be the borders of layers, but nothing in the file
+says so, and the Source Data have no depth for this cell to test it on. One cell would not make the claims testable, so they stay blocked."""''')
+s=s.replace("nbformat.write(nb,p)",'''
+sub("c127","The last check asks whether the soma's y coordinate could be one.","The check below asks whether the soma's y coordinate could be one.")
+sub("c141","| `fig4e-exc-surface-correlations` | EXC dendritic surface rises with action potential width and capacitance | Partially reproduced |","| `fig4e-exc-surface-correlations` | EXC dendritic surface rises with action potential width and capacitance | Partially reproduced (assumption) |")
+sub("c141","With the ratio as the supplement and code give it, the directions of Figure 5B are reversed.","With the ratio as the supplement and code give it, the directions of Figure 5B are reversed.\\n  Figure 5D is judged on another reading, the adaptation index of the hero sweep, because the correlation of V1 EXC with 1 minus the ratio is just below its tolerance.\\n- The match of labels is weak for 7 cells. Without them NFSI differ in 6 features and not 5, and the burst index of V1 NFSI comes within tolerance, so that the claim on the order of the burst indices\\n  would be met in full. No other outcome would change.")
+sub("c141","On one median per animal the input resistance and rheobase of FSI and the input resistance of NFSI do not differ between areas.","On one median per animal, 5 of the 19 significant differences are lost:\\n  the input resistance, sag ratio and resting potential of NFSI, the rheobase of FSI and the adaptation of EXC. The input resistance of FSI differs neither way.\\n- The input resistance of FSI fails its test because of one V1 cell, for which the paper's value fits a set of steps that the published code would leave out.")
+sub("c141","21 of 45 reconstructions are missing;","22 of the paper's 45 reconstructions are missing;")
+sub("c141","some reconstruction codes are not explained;","some reconstruction codes are not identified;")
+sub("c141","The recordings themselves are complete and consistent with the paper.","The number of cells, animals and areas is the paper's. Whether every sweep\\nof each cell is there was not tested. Most features computed from the recordings equal the paper's, but the input resistance does in 80% of cells and the resting potential in 58%.")
+for c in nb.cells:
+    for w in ("\\u2014","@@"," rather "): assert w not in c.source or w=="@@" and c.cell_type=="code",(c.id,w)
+nb.cells=[c for c in nb.cells]
+nbformat.write(nb,p)''')
+exec(s)
+r=open('entries/feyerabend-2026/README.md').read()
+def rr(a,b):
+    global r
+    assert r.count(a)==1,a; r=r.replace(a,b)
+rr("| EXC dendritic surface rises with action potential width and capacitance | Partially reproduced |","| EXC dendritic surface rises with action potential width and capacitance | Partially reproduced (on an assumption) |")
+rr("The mixed model of\nAP width is reproduced with the code's time constant and not with the supplement's.","The mixed model of\nAP width is reproduced with the code's time constant and not with the supplement's. The adaptation claim and the claim on its correlation with the burst index\nrest on different measures of adaptation. The label match is weak for 7 cells, and the claims are repeated without them: only the claim on the order of the burst indices\nwould then have another outcome (reproduced).")
+open('entries/feyerabend-2026/README.md','w').write(r)
+E
+cp entries/feyerabend-2026/README.md $TMPDIR/README.orig; python $TMPDIR/edit2.py && python tools/entry.py check entries/feyerabend-2026 | tail -5
+python - <<'E'
+import json
+for f in ('/tmp/claude-1001/orig.ipynb','entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'):
+    n=json.load(open(f)); print(len(n['cells']),{k:n[k] for k in n if k!='cells'}, [c for c in n['cells'] if c.get('outputs')][:1])
+E
+grep -c "" .gitignore; python - <<'E'
+import yaml
+c={x['id']:x for x in yaml.safe_load(open('claims/feyerabend-2026.yaml'))['claims']}; print(c['fig5a-burst-order']['criterion'])
+E
+```
+
+```
+0 error(s)
+148 {'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}, 'language_info': {'name': 'python'}}, 'nbformat': 4, 'nbformat_minor': 5} []
+154 {'metadata': {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}, 'language_info': {'name': 'python'}}, 'nbformat': 4, 'nbformat_minor': 5} []
+49
+Layer I to III cells, burst index readings as fig5a-burst-index; the EXC and FSI medians are those of fig5a-burst-index, the NFSI medians from Supplementary Table 1. The paper reports no test for the order. Reproduced when, under one reading, the medians are ordered EXC above NFSI above FSI in both areas and the NFSI medians are within tolerance; partially reproduced when the order holds in one area.
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; python tools/entry.py all entries/feyerabend-2026 > $TMPDIR/run.log 2>&1; echo exit $?; tail -8 $TMPDIR/run.log; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd 
+cp attempts/feyerabend-2026-02.yaml $TMPDIR/rec.orig.yaml
+cat > $TMPDIR/rec.py <<'E'
+import yaml
+src=open('/tmp/claude-1001/rec.orig.yaml').read(); a=yaml.safe_load(src)
+best=min(range(90,125),key=lambda w:sum(x!=y for x,y in zip(src.split('\n'),yaml.safe_dump(a,sort_keys=False,allow_unicode=True,width=w).split('\n'))))
+print("width",best,"roundtrip same",yaml.safe_dump(a,sort_keys=False,allow_unicode=True,width=best)==src)
+O={o['claim']:o for o in a['outcomes']}; F=a['findings']; R1=a['verifications'][0]; V1={r['claim']:r for r in R1['results']}
+def sub(d,k,x,y):
+    assert d[k].count(x)==1,(k,x,d[k].count(x)); d[k]=d[k].replace(x,y)
+add=lambda c,t:O[c].__setitem__('notes',O[c]['notes'].rstrip()+' '+t)
+sub(O['etype-labels'],'notes','without them no comparison that a claim tests\n changes.'.replace('\n',''),"without them NFSI differ in 6 features and not 5 (table1-feature-counts, same outcome), the V1 NFSI burst index comes within tolerance (fig5a-burst-order would be reproduced) and V1 EXC rho with 1 minus reading (a) does too (fig5d, same outcome). No other judged value on the matched labels changes side. The classification was not repeated without them.")
+O['etype-labels']['deviations'].append("The match does not rest on feature values alone. In a second pass a candidate gets 2 points for being of the animal of the nearest clearly matched rows, as the paper's rows run animal by animal. Without those points 463 of 464 cells go to the same file and the amplifier still agrees in 464. The other cell, one of the 7 weakly matched, would go to another animal and area.")
+add('table1-feature-counts',"Without the 7 weakly matched cells NFSI differ in 6 features, as the median instantaneous rate then does (corrected p = 0.046 against 0.097); EXC stay at 8 and FSI at 6.")
+n=O['table1-fsi-rin-rheobase']
+i=n['notes'].index('The failed Rin test depends on these two cells.'); j=n['notes'].index('On one median per animal')
+n['notes']=n['notes'][:i]+"This is a weak partial, as neither half holds in full; it rests on the direction of rheobase and on the Rin medians. The failed Rin test depends on the V1 cell alone. Without it the corrected p is 0.023, and with the paper's Rin for it alone 0.032. The LPFC cell works against the failure; without it p is 0.089, and with the paper's Rin for it alone 0.065. Without both it is 0.034. In both, every passing step is beyond the code's limits on current or deflection, and the code falls back to the smallest step alone. The paper's two values for the LPFC cell (448.4 and 290.6) are those of a line through the origin and the steps of -90 and 10 pA. Those for the V1 cell (268.5 and 195.0) are those of a line through the origin and all its hyperpolarising steps but -80 pA, with or without -160 pA. The published code would leave out all of these but its fallback step. The sets were found by trying every set of steps; a random pair of values would fit one in at most 3% of cases for the V1 cell and 0.2% for the LPFC cell. Why the paper used those steps is not known. "+n['notes'][j:]
+add('table1-sag-ratio-v1-higher',"On one median per animal the difference in NFSI is not significant (p = 0.071).")
+add('table1-other-area-differences',"On one median per animal the resting potential of NFSI does not differ (p = 0.067); the other six do.")
+add('fig5b-adaptation',"On one median per animal EXC do not differ (p = 0.10) and FSI do (p = 0.016). fig5d-burst-adaptation-correlation is judged on reading (b), another measure.")
+sub(O['fig5d-burst-adaptation-correlation'],'notes',"With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC EXC -0.105.","With 1 minus reading (a), which fig5b-adaptation rests on, V1 EXC have rho 0.503, just under the tolerance (0.509), and LPFC EXC -0.105. So the two claims rest on different measures of adaptation. The criterion needs one reading of this claim, which allows it, but no single measure gives both outcomes. Without the 7 weakly matched cells rho is 0.514 with 1 minus (a), within tolerance; the FSI correlation in LPFC stays significant, so the outcome would be the same.")
+add('fig5a-burst-order',"Without the 7 weakly matched cells the V1 NFSI median is 0.498, within tolerance, and the claim would be reproduced. The outcome is that over all matched cells, as the criterion does not provide for leaving cells out.")
+sub(O['fsi-burst-latency-ahp'],'notes',"Corrected over the two, as the paper corrects, both are at 0.055,","Corrected over the two, both are at 0.055 (the paper does not state its family, and its own values corrected over the two give 0.008 and 0.010, not the printed 0.0106 and 0.0167),")
+sub(O['fig5c-lpfc-fsi-rheobase-bursts'],'notes',"and picks other cells than the paper.","and picks one of the paper's three cells and two others.")
+O['fig4e-exc-surface-correlations']['assumed']=True
+o=O['fig4e-exc-surface-correlations']; O['fig4e-exc-surface-correlations'].clear() if False else None
+sub(O['fig6b-exc-soma-depth'],'notes',"The y coordinate of the soma does not follow the Source Data's depths (rho 0.228, p = 0.36, 18 cells), and the unexplained point types of the reconstructions give no surface to measure from.","Over all 18 cells the y coordinate of the soma does not follow the Source Data's depths (rho 0.228, p = 0.36). It does in the Goettingen files (rho 0.685, p = 0.029, 10 cells, a split tried after seeing the values), but is 65 to 411 um larger, the files do not say where y is zero, and one of these cells is in V1. The unexplained point types of the reconstructions are not identified. In one LPFC cell types 18 to 20 are sets of lines below the soma that could be layer borders; one cell would not make the claim testable.")
+# key order: assumed after measured, as elsewhere
+for c in ('fig4e-exc-surface-correlations',):
+    o=O[c]; new={}
+    for k,v in list(o.items()):
+        if k=='assumed': continue
+        if k=='notes': new['assumed']=True
+        new[k]=v
+    o.clear(); o.update(new)
+# findings
+F[0]['statement']=F[0]['statement'].replace("and layer in 74 of the 205 Western files.","and in the 205 Western files the dendritic type is 'NA' in 95 and the layer in 74.")
+assert "in 95" in F[0]['statement']
+F[1]['statement']="24 files hold a reconstruction. 23 of them are among the 45 the paper reports, 20 of 31 EXC (15 of 20 LPFC, 5 of 11 V1) and 3 of 14 FSI (1 LPFC, 2 V1), so 22 are missing. The other is a spiny cell (sub-A19W_ses-20220324T134829) whose dendritic lengths are those of none of the 31 EXC in the Source Data. The comparisons of FSI axons and dendrites cannot be made."
+sub(F[5],'statement',"In one cell, sub-M13G_ses-20220405T105116, codes 18 to 20 are outlines at 8 levels of z.","In one cell, sub-M13G_ses-20220405T105116, codes 18 to 20 are three sets of lines about 1300 um wide, at 8 levels of z and one below the other, below the soma. They could be layer borders, which the file does not say. In the same cell 14 points typed as soma lie 1.2 to 2.5 mm from the soma.")
+F[21]['statement']="The published code cannot give the input resistances the Source Data have for two FSI. For a V1 cell (sub-A22W_ses-20220617T152721, 268.5 and 195.0 MOhm) they are those of a line through the origin and all its hyperpolarising steps but -80 pA, with or without -160 pA. For an LPFC cell (sub-A12W_ses-20210804T134829, 448.4 and 290.6 MOhm) they are those of a line through the origin and the steps of -90 and 10 pA. The code leaves these steps out for their current, their deflection or their noise, uses the smallest step alone, and gives 591 and 1117 MOhm. The V1 cell decides the test. As computed, the input resistance of FSI does not differ between areas (corrected p = 0.060); with the paper's value for the V1 cell alone it does (0.032), and with that for the LPFC cell alone it does not (0.065). Question for the authors: which sweeps and which version of the code made the published values?"
+# round 1 corrections
+sub(R1,'reviewed',"it drops 150 events in 23 sweeps and changes 28 feature values in 11 files. No outcome changes because of it, but the shared UMAP is sensitive to its input, so the classifier numbers and the new labels moved a little. The first version run again on this machine gave its old embedding shares, so the processor is not the cause.","it drops 150 events in 23 sweeps of 11 files and changes 28 feature values, in 8 cells. No outcome differs between the two versions of the record because of it, but the shared UMAP is sensitive to its input. The notebook now also makes the embedding without the rule, which gives the first version's share of spiny cells near mouse EXC (75.0% against 68.8%), so the rule is the cause of that change (added after round 2).")
+sub(V1['etype-labels'],'response',"and repeats the comparisons without them; none that a claim tests changes.","and repeats the comparisons without them. This response first said that none that a claim tests changes, which round 2 found wrong; see the response there.")
+sub(V1['fig6b-exc-soma-depth'],'response',"Neither holds a depth.","The columns hold no depth, and the point types are not identified.")
+V1['fig4b-exc-length-rin']['reason']="RinHD tau -0.653, p = 1.7e-5, with n = 20 ..."
+V1['fig4b-exc-length-rin']['response']="No change. The reason is the report's own words up to the count of cells; it goes on to set this against the 23 of the paper."
+V1['sfig2-amplifier-ap-height']['reason']="My round-1 table had no row for this claim, so this is my first stated outcome. AP height interval is 0.657 to 0.986 with HEKA higher. The half-width interval is -0.521 to 0.287 and includes zero (cell 130)."
+V1['sfig2-amplifier-ap-height']['response']="No change. The round-1 report gave only a total that implied this outcome. The reason here is the one its round-2 report gives, at its request."
+# round 2
+AG="I agree with all 39 outcomes."
+rows={
+'etype-labels':("I said reproduced in round 1 and now accept partial. No identifier matches, so the criterion requires the new classification. That gives FSI 19 and 11 against 22 and 16 (cell 43). The feature match is still the better evidence for the link. The note \"without them no comparison that a claim tests changes\" is contradicted by cell 87, where the NFSI median instantaneous rate crosses 0.05 without the seven cells; no outcome changes, because FSI stays at 6. `match_cells` also gives 2 points for belonging to the same subject as neighbouring rows, so agreement on amplifier is not fully independent evidence for the seven weak cells.",
+ "Outcome unchanged. The sentence is corrected in the notebook, the notes and the round-1 response. All features and readings, the counts, the correlations and the models are now repeated without the seven cells. Two more judged values change side, which the verifier had not seen, as the notebook did not show them. The V1 NFSI burst index comes within tolerance (see fig5a-burst-order), and so does rho of V1 EXC with 1 minus reading (a) (fig5d). The points for the animal are now described, and the match is shown without them. One cell changes file, one of the seven, and the amplifier agrees in all 464."),
+'cohort-qc':(AG,"No change of outcome. The summary's sentence that the recordings are complete is replaced (completeness was not tested), and it now gives the 80% and 58% for input resistance and resting potential."),
+'fig2b-aspiny-two-clusters':(AG+" The assumption is stated and reasonable. The \"28 feature values\" are printed nowhere, and the earlier runs in cells 28 and 41 cannot be checked.","Outcome unchanged. The notebook now streams the 11 files again without the rule on spikes under 1 ms apart. It prints the 28 changed values, which are in 8 cells and not in 11 files as was written, and makes the embedding without the rule: 75.0% of spiny cells near mouse EXC, 57.5 to 75.0% over the seeds."),
+'fig3b-marmoset-umap-better':(AG+" The assumption is stated and reasonable. The marmoset result is not a clean refutation, because the forest settings and scaling are unknown; the notebook says so. The sentence that the removed spikes changed \"the classifier numbers by about a point\" is contradicted, as the marmoset medians recorded in round 1 (84.3 and 88.6) are unchanged and the PPVs moved by 0.1.","Outcome unchanged. The sentence is removed."),
+'fig3b-mouse-features-better':(AG+" The assumption is stated and reasonable.","No change."),
+'sfig4c-human-accuracy':("Changed to my round-1 outcome. I agree.","No change."),
+'fig3d-ppv':("It depends on the seed, and the record marks it so. The earlier run in the fig3d note cannot be checked, and the note says so.","No change. The note still says that the earlier run is not in the notebook; it decides nothing."),
+'table1-feature-counts':(AG+" Without the seven weakly matched cells NFSI would go from 5 to 6 significant features. No outcome changes, because FSI stays at 6.","Outcome unchanged. The counts without the seven cells are now printed (EXC 8, NFSI 6, FSI 6), and the notes give them."),
+'table1-fsi-rin-rheobase':("This is a weak partial. Neither half holds in full: Rin fails its test and rheobase fails its V1 median. The partial rests on the direction of rheobase and on the Rin medians. \"The failed Rin test depends on two cells\" is misleading: cell 55 shows it depends on the V1 cell alone. Without that cell p = 0.023; without the LPFC cell p rises to 0.089. The LPFC cell, the only one traced, works against the failure. The untraced V1 cell causes it.",
+ "Outcome unchanged. The conclusion, the notes and the last finding now say that the V1 cell decides the test and that the partial is weak. The test with the paper's Rin for each cell alone was added (V1 cell 0.032, LPFC cell 0.065). The V1 cell was looked into by trying every set of its steps. The paper's two values are those of a line through the origin and all hyperpolarising steps but -80 pA, with or without -160 pA, which the published code would leave out. How often a random pair would fit is shown. Why those steps were used is a question for the authors."),
+'table1-nfsi-rin':(AG,"No change. The loss of the difference on animal medians was already stated."),
+'table1-sag-ratio-v1-higher':(AG+" NFSI sag ratio (0.071, cell 70) also loses significance on animal medians, and the list in cell 147 leaves it out.","Outcome unchanged. A table of all 19 significant differences on animal medians was added; 5 are lost. The summary lists them and the notes give the p-value."),
+'table1-other-area-differences':(AG+" NFSI resting potential (0.067, cell 85) also loses significance on animal medians, and the list in cell 147 leaves it out.","Outcome unchanged. The summary and the notes now say so."),
+'fig4e-exc-surface-correlations':("Minor inconsistency: it rests on the criterion's frustum-area assumption but is not marked, while fig2b and sfig2 are marked for assumptions of the same kind.","Outcome unchanged, and now marked as resting on an assumption, in the record, the notebook and the README."),
+'fig4d-ap-width-mixed-model':("It also needs RinSS, while the Table 1 Rin medians fit only RinHD. With RinHD the interaction just misses. The criterion allows this. The code's time constant matches 87.2% of cells against 1.8% (cell 104). The outcome would fail with the supplement's definition, and this is stated. It depends on which time constant the paper used.","No change. The notes already give both, and the time constant is a question to a reader and to the authors."),
+'fig5a-burst-index':(AG+" With the 65% wording of the hero sweep the EXC burst difference is lost (p = 0.056).","No change. The notes already say so, and the definition is a question to a reader."),
+'fig5a-burst-order':(AG,"Outcome unchanged. The added run without the seven weakly matched cells puts the V1 NFSI median at 0.498, within tolerance, so the claim would then be reproduced. No change is proposed, because the criterion gives no ground for leaving matched cells out. The notes say so."),
+'fig5b-adaptation':("Reading (d) is well supported, matching 78.7% of cells against at most 12.2% for the listed readings (cell 79). It is reproduced only with (d), while fig5d holds only with (b). On animal medians EXC adaptation loses significance (p = 0.10, cell 79), and the list in cell 147 leaves it out.","Outcome unchanged. The conclusion and the notes now say that the two claims rest on different measures, and the summary lists the loss on animal medians."),
+'fig5d-burst-adaptation-correlation':("It holds only with adaptation reading (b). fig5b is reproduced only with (d), which the author takes to be the paper's measure. With (d), V1 EXC rho is 0.503, below the 0.509 limit (cell 107). The criterion allows \"one reading\", but the record should say the two claims rest on different measures. With the 65% wording of the hero sweep the EXC pattern fails.","Outcome unchanged. The conclusion, the notes, the summary and the README now say so. Without the seven weakly matched cells rho with (d) is 0.514, within tolerance, and the outcome would be the same."),
+'fig5c-lpfc-fsi-rheobase-bursts':("Changed to my round-1 outcome. I agree. That the 20 ms rule \"picks other cells than the paper\" is misleading: it picks rows 17, 22 and 238, and row 17 is one of the paper's three (cell 110).","Outcome unchanged. The sentence now says that the rule picks one of the paper's three cells and two others."),
+'fsi-burst-latency-ahp':("Changed to my round-1 outcome. I agree. \"Corrected over the two correlations, as the paper does\" is not supported. The paper does not state the family, and its own raw values corrected over two give 0.008 and 0.010, not the printed 0.0106 and 0.0167. No outcome changes.","Outcome unchanged. The sentence is corrected in the notebook and the notes, and the paper's values corrected over the two are now printed."),
+'fig5f-residual-burst-correlation':(AG+" It depends on the hero-sweep definition.","No change. The notes already say so, and the definition is a question to a reader."),
+'fig6b-exc-dendrite-length':("Changed to my round-1 outcome. I agree.","No change."),
+'fig6b-exc-dendrite-endings':("Changed to my round-1 outcome. I agree.","No change."),
+'fig6b-exc-soma-depth':("\"Nor do the unexplained point types give a surface that a depth could be measured from\" is overstated. Cell 141 shows types 18 to 20 in M13G as three sets of lines about 1300 um wide, at successively different y ranges, on 8 z levels. That pattern could be layer or pial borders. The supported statement is \"not identified\". This is one LPFC cell, so the claims stay blocked.","Still blocked. The notebook and the notes now say that the types are not identified. Their course against the soma was added: the lines lie below it, and the Source Data give no depth for this cell to compare with. The comparison of the soma's y coordinate with the paper's depths is now also split by institution, and it does follow them in the Goettingen files. It is no depth, as the files do not say where y is zero, and only one of those cells is in V1."),
+'fig6c-soma-depth-basal-length':("The unexplained point types are \"not identified\". This is one LPFC cell, so the claims stay blocked.","Still blocked. See fig6b-exc-soma-depth."),
+'fig4b-exc-length-rin':(AG+" In the record of round 1 the wording of my reason was changed. The meaning is the same.","No change of outcome. The round-1 reason is now the report's own words, cut before the comparison with 23."),
+'sfig2-amplifier-ap-height':("My round-1 table had no row for this claim, so this is my first stated outcome. AP height interval is 0.657 to 0.986 with HEKA higher. The half-width interval is -0.521 to 0.287 and includes zero (cell 130).","No change of outcome. The round-1 entry now has this reason in place of the count sentence."),
+}
+res=[]
+for o in a['outcomes']:
+    t,rp=rows.pop(o['claim'],(AG,"No change."))
+    res.append(dict(claim=o['claim'],agrees=True,outcome=o['outcome'],reason=t,response=rp))
+assert not rows,rows
+a['verifications']=[R1,dict(date='2026-12-29',kind='agent',by=R1['by'],reviewed="Round 2. The full executed notebook after the first revision, with its conclusions and summary, the helper module marmo.py, the claims file, the README and the attempt record, with the paper's full text. The verifier re-ran nothing. It agreed with all 39 outcomes and found every assumption stated and reasonable. Its report is transcripts/feyerabend-2026/verifier-2-report.md, and the cell numbers are those of the notebook it was given. No finding is rated critical, and it would raise none; it found the four major ratings right. It asked for the count of reconstructions in finding 2 to be corrected (23 of the paper's 45 are in the files, 22 are missing) and for the 95 Western files without a dendritic type to be added to finding 1. Both are done, and the notebook now checks each reconstruction against both of the paper's lists. It found no new misreading in the claims file, so no question was added; those on the hero sweep, the time constant and the fast trough remain open.",results=res)]
+new=yaml.safe_dump(a,sort_keys=False,allow_unicode=True,width=best)
+assert '\u2014' not in new and ' rather ' not in new.lower()
+open('attempts/feyerabend-2026-02.yaml','w').write(new)
+E
+python $TMPDIR/rec.py; diff $TMPDIR/rec.orig.yaml attempts/feyerabend-2026-02.yaml | grep -c '^[<>]'; diff $TMPDIR/rec.orig.yaml attempts/feyerabend-2026-02.yaml | grep '^<' | head -80; grep -n "um from it" -r $TMPDIR/tb.out | tail -1
+```
+
+```
+Tue Dec 29 05:47:24 UTC 2026
+exit 0
+Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
+0 error(s)
+pass  reproduce_feyerabend_2026.ipynb  (2015 s)
+Tue Dec 29 06:21:20 UTC 2026
+```
+
+```
+width 100 roundtrip same True
+430
+<     over the next best cell is under 3 features for 7 cells; without them no comparison that a claim tests
+<     changes.
+<     for two discrepant FSI. Neither is a reading of the paper, so neither decides.
+<     = 0.0087). The failed Rin test depends on these two cells. In both, every passing step is beyond the
+<     code's limits on current or deflection, and the code falls back to the smallest step alone. The paper's
+<     two values for the first cell (448.4 and 290.6) are exactly those of a line through the origin and
+<     the steps of -90 and 10 pA, both of which the published code would leave out. The second was not traced.
+<     Without the two cells the corrected p is 0.034, with the paper's Rin for them 0.032, and without only
+<     one of them 0.089 or 0.023. On one median per animal neither Rin (p = 0.31) nor rheobase (p = 0.16)
+<     differs.
+<     FSI at 0.043.
+<     the Methods and does not decide.
+<     of every reading with the paper's per-cell values was added.
+<     about it. With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC EXC
+<     -0.105.
+<     is in neither paper nor criterion, and picks other cells than the paper. The three cells the Source
+<     Data mark have 5, 2 and 2 spikes at rheobase. Question for the authors: what defines a burst at rheobase?'
+<     as the paper corrects, both are at 0.055, and no reading brings both within tolerance with p < 0.05.
+[... 38 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd 
+python - <<'E'
+p='/tmp/claude-1001/rec.py'; s=open(p).read()
+x="No outcome differs between the two versions of the record because of it, but the shared UMAP is sensitive to its input. The notebook now also makes the embedding without the rule,"
+assert s.count(x)==1
+s=s.replace(x,"The shared UMAP is sensitive to its input. The notebook now also makes the embedding of fig2b-aspiny-two-clusters without the rule, where the claim holds as well,").replace("so the rule is the cause of that change (added after round 2).","so the rule is the cause of that change (added after round 2). The other claims were not run without the rule in the notebook.")
+open(p,'w').write(s)
+E
+python $TMPDIR/rec.py
+python $TMPDIR/dump.py executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb > $TMPDIR/nb2.txt
+python - <<'E'
+import json,re
+def outs(path):
+    n=json.load(open(path)); return {c['id']:''.join(''.join(o.get('text',[])) for o in c.get('outputs',[])) for c in n['cells']}
+new=outs('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb')
+old=open('/tmp/claude-1001/nb.txt').read()
+oldL=set(l.strip() for l in old.split('\n'))
+C={'c025a','c083c','c115a'}
+for k,t in new.items():
+    if k in C: continue
+    m=[l for l in t.split('\n') if l.strip() and l.strip() not in oldL]
+    if m: print('##',k,len(m)); print('\n'.join(x[:230] for x in m[:14]))
+for k in C: print('##',k,new[k][:1500])
+E
+date -u
+```
+
+```
+width 100 roundtrip same True
+## c009 3
+on feature values alone, without the points for neighbouring rows: another file for 1 cell(s); amplifier agrees in 464 of 464
+  sub-M24G/sub-M24G_ses-20240917T121247_icephys.nwb (V1 in the paper) would be sub-M26G/sub-M26G_ses-20241128T124247_icephys.nwb (LPFC)
+the cells whose lead is under 3: same file on feature values alone 6 of 7 ; amplifier agrees in 7 ; share of the dataset's cells with each amplifier: {'MC700B': 0.42, 'NPI': 0.3, 'HEKA': 0.27}
+## c027 3
+500 repetitions, 9.9 min
+with the four further seeds, 22.2 min
+with the named split, 24.6 min
+## c052a 7
+  with the paper's Rin for the first only: corrected p 0.065
+  with the paper's Rin for the second only: corrected p 0.032
+sets of steps whose line through the origin gives both of the paper's values, to their rounding
+  sub-A12W/sub-A12W_ses-20210804T134829_icephys.nwb: 127 sets, paper [448.4, 290.6]: [([-90.0, 10.0], [448.41, 290.57])]
+    chance that some set fits a random pair: 0.02% for pairs within 10% of the paper's, 0.15% for pairs within 2 MOhm of a value some set gives
+  sub-A22W/sub-A22W_ses-20220617T152721_icephys.nwb: 1023 sets, paper [268.5, 195.0]: [([-200.0, -180.0, -140.0, -120.0, -100.0, -60.0, -40.0, -20.0], [268.45, 195.02]), ([-200.0, -180.0, -160.0, -140.0, -120.0, -100.0, -60.0, -40
+    chance that some set fits a random pair: 0.39% for pairs within 10% of the paper's, 3.19% for pairs within 2 MOhm of a value some set gives
+## c083a 25
+RinHD         1.4e-20  0.0044    0.06       6.7e-21 0.0052    0.06       1.4e-20  0.0048    0.06
+RinSS         1.2e-17    0.16   0.074         5e-18   0.16   0.074       1.2e-17    0.18   0.074
 [... 72 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  date -u; cat entries/feyerabend-2026/README.md; python3 $TMPDIR/show.py 15 | head -20
-```
-
-```
-Thu Dec 10 08:47:36 UTC 2026
-# Feyerabend, Pommer et al. (2026) from dandiset 001776
-
-Tests the findings of [Feyerabend, Pommer et al. (2026)](https://doi.org/10.1038/s41467-026-73734-5)
-on [DANDI:001776](https://dandiarchive.org/dandiset/001776/0.261007.1914), which holds whole-cell
-current-clamp recordings of 483 neurons from 51 marmosets, in lateral prefrontal cortex (LPFC) and
-V1, with histology for some cells and 24 reconstructions. The electrophysiological features are
-computed from the traces following the paper's MATFX code. The e-type labels (EXC, FSI, NFSI) are not
-in the files; they come from the paper's Source Data, linked to the files through the cells' feature
-values.
-
-| Claim | Outcome |
-|---|---|
-| The paper's e-type labels can be linked to the files (link) | Reproduced (assumed) |
-| Cohort: 483 cells, 269 LPFC and 214 V1, 51 marmosets; their sex and age | Reproduced |
-| 450 cells in layers I to III for the cross-area analysis | Reproduced |
-| Numbers of features that differ between areas per e-type | Not reproduced |
-| EXC: lower Rin and higher rheobase in LPFC | Partially reproduced |
-| FSI: higher Rin and lower rheobase in LPFC | Reproduced (assumed) |
-| NFSI: higher Rin in V1 | Reproduced |
-[... 56 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 13; grep -n "stim_baseline_pA\|stim_vs_table" entries/feyerabend-2026/marmoset_ephys.py
-```
-
-```
-===== 13 code ['finding-pyrid-description']
-import h5py, io, requests
-a = next(x for x in assets if x["path"] == cells.path[0])
-f = me.open_asset(a["asset_id"])
-h = f["processing/misc/histology"]
-for k in ("DendriticType", "PyrID", "SomaLayerLoc"):
-    print(k, "description:", h[k].attrs["description"], "| value:", h[k][0])
-print("\nPyrID by DendriticType across files:")
-print(pd.crosstab(cells.DendriticType, cells.PyrID).to_string())
---OUT--
-DendriticType description: Dendritic type of the cell: either aspiny or spiny | value: b'A'
-PyrID description: Dendritic type of the cell: either aspiny or spiny | value: b'0'
-SomaLayerLoc description: Home layer of the cell soma | value: b'2'
-
-PyrID by DendriticType across files:
-PyrID           0   1   NA
-DendriticType             
-A              24   1    0
-NA              0   1  372
-S               3  76    6
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; sed -n 95,130p marmoset_ephys.py; sed -n 655,685p marmoset_ephys.py
-```
-
-```
-MAX_DIFF_BEGIN_END = 2.5
-BW_SWEEP_MAX = 6.0
-
-
-def list_assets():
-    """Paths and asset ids of the pinned version."""
-    url = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000"
-    out = []
-    while url:
-        page = requests.get(url, timeout=60).json()
-        out += [{"path": a["path"], "asset_id": a["asset_id"], "size": a["size"]} for a in page["results"]]
-        url = page.get("next")
-    return out
-
-
-def version_info():
-    return requests.get(f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/info/", timeout=60).json()
-
-
-def open_asset(asset_id):
-[... 47 more lines not kept]
-```
-
-**Agent**
-
-Let me test a small finding cell on one Göttingen file.
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; cat > $TMPDIR/t.py <<'E'
-import sys; sys.path.insert(0,'.')
-import marmoset_ephys as me
-A=me.list_assets()
-a=next(x for x in A if "M02G" in x["path"])
-f=me.open_asset(a["asset_id"])
-st=f["stimulus/presentation"]; k=sorted(st)[0]; s=st[k]
-print(a["path"], k, dict((kk, s.attrs[kk]) for kk in s.attrs))
-print(list(s), s["data"].attrs.get("unit"), s["data"].attrs.get("conversion"), s["data"][:5])
+cd 
+(python tools/entry.py check entries/feyerabend-2026 2>&1 | tail -3) & (python tools/entry.py run entries/feyerabend-2026 2>&1 | tail -3) & (python tools/entry.py --help | tail -20) & wait
+python - <<'E'
+import yaml,collections,re,json
+a=yaml.safe_load(open('attempts/feyerabend-2026-02.yaml')); o=yaml.safe_load(open('/tmp/claude-1001/rec.orig.yaml'))
+print(collections.Counter(x['outcome'] for x in a['outcomes']), [x['outcome'] for x in a['outcomes']]==[x['outcome'] for x in o['outcomes']], sum(bool(x.get('assumed')) for x in a['outcomes']))
+print(len(a['verifications'][1]['results']), [f.get('severity') for f in a['findings']]==[f.get('severity') for f in o['findings']])
+import jsonschema
+jsonschema.validate(json.loads(json.dumps(a,default=str)),json.load(open('schemas/attempt.schema.json'))); print('schema ok')
+for f in ('attempts/feyerabend-2026-02.yaml','entries/feyerabend-2026/README.md','entries/feyerabend-2026/marmo.py','entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'):
+    t=open(f).read(); print(f,'—' in t or '\\u2014' in t, len(re.findall(r'\brather\b',t)))
 E
-time $TMPDIR/v/bin/python $TMPDIR/t.py
+git status --short 2>/dev/null | head; sed -n '/##### [0-9]* markdown c115b/,/#####.*c116/p;/markdown c053 /,/##### /p' $TMPDIR/nb2.txt; grep -n "How the analysis differs" -A46 $TMPDIR/nb2.txt
 ```
 
 ```
-sub-M02G/sub-M02G_ses-20220125T140118_obj-1lqrbci_icephys.nwb Sweep_0 {'comments': 'no comments', 'description': 'Current applied during current clamp. Trace is generated from the protocol settings and not recorded from respective channel', 'namespace': 'core', 'neurodata_type': 'CurrentClampStimulusSeries', 'object_id': '41a1424f-9504-4559-b53a-73be14022dea', 'stimulus_description': 'Long Pulse', 'sweep_number': np.uint64(0)}
-['data', 'electrode', 'gain', 'starting_time'] amperes 1.0 [0. 0. 0. 0. 0.]
+script itself. The entry's own dependencies come only from its lock file.
 
-real	0m3.984s
-user	0m1.:00s
-sys	0m0.268s
-```
+positional arguments:
+  {lock,check,run,all,handover,upgrade-python,hash}
+  entry                 the entry directory, e.g.
+                        entries/000582-sargolini-2006; `check` takes several
 
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 18 | head -30
-```
-
-```
-===== 18 code ['claim:etype-labels']
-T = me.sheet_table(sd, "Table 1", 2, 17)
-T["label_t1"] = T.ClassifierLabel.map({"pEXC": "EXC", "NFSpI": "NFSI", "FSpI": "FSI"})
-print("Source Data sheet 'Table 1': classifier label by area, all", len(T), "rows")
-print(pd.crosstab(T.label_t1, T.Area).to_string())
-M = me.match_rows(T, cells)
-print("\nSource Data rows:", len(T), "; dataset cells:", len(cells))
-print("rows linked:", len(M), "; by pass:", M["pass"].value_counts().sort_index().to_dict())
-print("features agreeing per linked pair (of 9):", M.n_agree.value_counts().sort_index().to_dict())
-tm = T.iloc[M.t_row].reset_index(drop=True)
-dm = cells.iloc[M.d_row].reset_index(drop=True)
-print("\nagreement of each feature over the linked pairs:")
-rows = []
-for a, b, kind, tol in me.MATCH_STRICT + [("BurstIndex", "burst", "abs", 0.0015),
-                                          ("AdaptationIndex", "AdaIdx", "abs", 0.00015),
-                                          ("DFRP90", "DFR_P90", "abs", 0.015), ("DFRIQR", "DFR_IQR", "abs", 0.015)]:
-    x, y = tm[a].astype(float), dm[b].astype(float)
-    ok = x.notna() & y.notna()
-    d = (x - y).abs()[ok]
-    lim = tol * x.abs()[ok] if kind == "rel" else tol
-[... 10 more lines not kept]
-```
-
-**Agent**
-
-Now the notebook edits.
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/edit.py <<'PYEOF'
-import json
-P = 'entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
-nb = json.load(open(P))
-C = nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i, s): C[i]['source'] = s.splitlines(keepends=True)
-def rep(i, old, new):
-    s = src(i); assert old in s, (i, old[:60]); setsrc(i, s.replace(old, new))
-def code(s, tag): return {"cell_type": "code", "execution_count": None, "metadata": {"tags": [tag]}, "outputs": [], "source": s.splitlines(keepends=True)}
-def md(s): return {"cell_type": "markdown", "metadata": {}, "source": s.splitlines(keepends=True)}
-
-# cell 0: the FSI block
-rep(0, "| blocked: no LPFC FSI reconstruction in the dataset |",
-       "| blocked: one LPFC FSI reconstruction in the dataset (and 2 in V1), too few for a test |")
-# cell 4: the stimulus difference
-rep(4, "(the Göttingen stimulus series are recorded currents,\nnot generated ones, hence a difference under 1 pA)",
-       "(largest difference 5.15 pA; the Göttingen stimulus series are\nrecorded currents, not generated ones, see the cell finding-stimulus-holding-current)")
-# cell 65
-rep(65, "The lengths, RinHD and AP widths of 18 reconstructions equal the paper's values.",
-        "The total dendritic lengths and AP widths of the 18 reconstructions matched to Figure 4B equal the\npaper's values, and RinHD does for 16 of them (M08G 312.5 against 271.6 MOhm, M13G 298.2 against\n350.2).")
-rep(65, "the others differ through tau.", "the others differ through tau, and for\nM08G and M13G through Rin too. The 3 reconstructions labelled FSI and the A19W cell without an\napical dendrite match no Figure 4B or Figure 6 row and are not checked against the paper.")
-# cell 41 and 68: verified outcome kept, change proposed
-rep(41, "**Result: partially reproduced.**",
-        "**Result: partially reproduced (the verified outcome); a change to not reproduced is proposed.**")
-s = src(41).rstrip() + (" The criterion has no partial rule: under it, with the main labels, the V1 rheobase median 30 is"
-    " outside 25 plus or minus 2.5, so the claim is not reproduced on the labels assumed here and reproduced on the"
-    " \"Table 1\" labels. The record proposes not reproduced, as for `fig5f-residual-burst-correlation`.\n")
-setsrc(41, s)
-rep(68, "**Result: partially reproduced.**",
-        "**Result: partially reproduced (the verified outcome); a change to not reproduced is proposed.**")
-setsrc(68, src(68).rstrip() + (" The criterion has no partial rule: with the main labels tau is outside the"
-    " tolerance, so the claim is not reproduced on the labels assumed here and reproduced on the \"Table 1\""
-    " labels. The record proposes not reproduced, as for `fig5f-residual-burst-correlation`.\n"))
-# cell 44: why the main set and the paper's set differ
-setsrc(44, src(44).rstrip() + (" The main set and the paper's 450 cells differ in their FSI because the dataset's"
-    " histology places 3 of the paper's 38 linked FSI (2 LPFC, 1 V1) in layer 4 or deeper, and the main set drops"
-    " them (cell after the link, \"cells of the paper's 450 that the dataset places in layer 4 or deeper\"); with them"
-    " the Rin test fails.\n"))
-# Summary
-rep(121, "| `table1-exc-rin-rheobase` | partially reproduced |", "| `table1-exc-rin-rheobase` | partially reproduced (change to not reproduced proposed) |")
-rep(121, "| `fig4b-exc-length-rin` | partially reproduced |", "| `fig4b-exc-length-rin` | partially reproduced (change to not reproduced proposed) |")
-rep(121, "| `fig3e-dendritic-type-by-prediction` | not reproduced |", "| `fig3e-dendritic-type-by-prediction` | not reproduced (assumed) |")
-rep(121, "The files hold 24 of the paper's 45\nreconstructions, one of them of an LPFC FSI,",
-         "The files hold 24 reconstructions\nagainst the paper's 45, 18 of them matched to Figure 4B and 20 to Figure 6 by length, and one of an LPFC FSI,")
-rep(121, "and its Source Data give 16 cells one e-type in the classifier's table and another in the\ncross-area analysis, which the paper does not mention.",
-         "and its Source Data give 16 cells one e-type in the classifier's table and another in the\ncross-area analysis: the 14 that become EXC are all spiny, as the Methods' rule \"Cells that had a spiny\ndendritic type were considered EXC\" would make them, and the 2 that become FSI are aspiny, which no\npassage explains.")
-rep(121, "(Table 1 Rin and rheobase of EXC and FSI, the other Table 1 differences, Figure 4B).",
-         "(Table 1 Rin and rheobase of EXC and FSI, the other Table 1 differences, Figure 4B). The \"Figure 4\"\nlabels are supported by the Source Data: every cell they make EXC is spiny there.")
-rep(121, "One amplifier is\ndescribed only", "The stimulus series of 105 files are\ndescribed as generated but hold recorded currents with a holding current. One amplifier is\ndescribed only")
-
-# new cells, inserted from the end so that indices hold
-C.insert(118, md("**Result: blocked (metadata insufficient).** No LPFC cell recorded with the HEKA or the unnamed\n"
-    "amplifier has a dendritic type (0 of 40 and 0 of 115), so the aspiny cells the criterion compares\n"
-    "cannot be selected. The variant with interneuron labels, not used to judge, gives a higher AP height\n"
-    "with HEKA (83.70 against 59.98 mV, p = 2.2e-12) and no difference in AP half-width (p = 0.068).\n"))
-C.insert(116, md("**Result: blocked (data missing).** The dataset holds 3 reconstructions labelled FSI, 1 in LPFC\n"
-    "and 2 in V1, against the paper's 9 or 10 and 4. One LPFC cell gives no comparison between areas, so\n"
-    "neither the axon nor the dendrite claim can be tested.\n"))
-C.insert(22, code(
-"""# The label sheets against the dendritic type. The marmoset rows of the Source Data's Figure 3E
-# (species, dendritic type, classifier label) are taken to be in the order of sheet 'Table 1', as
-# their 464 labels follow the same sequence.
-f3e_ = me.sheet_table(sd, "Figure 3", 1091, 1093)
-f3e_.columns = ["Species", "dendriticType", "label"]
-f3e_ = f3e_[f3e_.Species.astype(str).str.contains("Callithrix")].reset_index(drop=True)
-print("Figure 3E marmoset rows:", len(f3e_), "; same label sequence as 'Table 1':",
-      len(f3e_) == len(T) and bool((f3e_.label.values == T.ClassifierLabel.values).all()))
-T["dt_f3e"] = f3e_.dendriticType.astype(str).values
-s4 = T[T.in_fig4]
-print("\\nCells of 'Figure 4': 'Table 1' label and 'Figure 4' label (rows) against the Source Data's dendritic type:")
-print(pd.crosstab([s4.label_t1, s4.label_f4], s4.dt_f3e).to_string())
-rl = cells[cells.label.notna() & (cells.label != cells.label_t1)]
-print("\\nlinked cells relabelled in 'Figure 4', against the dataset's DendriticType:")
-print(pd.crosstab(rl.label_t1 + " to " + rl.label, rl.DendriticType).to_string())
-dp = cells[cells.in_fig4 & cells.deep]
-print("\\ncells of the paper's 450 that the dataset places in layer 4 or deeper (dropped from the main set):")
-print(dp[["path", "area", "label", "label_t1", "SomaLayerLoc"]].to_string(index=False))
-""", "claim:etype-labels"))
-C.insert(16, code(
-"""off = cells[cells.stim_baseline_pA > 1]
-print("files whose stimulus series sits more than 1 pA off zero before the pulse:", len(off),
-      "; by institution:", off.institution.value_counts().to_dict())
-print("largest offset (pA):", round(cells.stim_baseline_pA.max(), 1),
-      "; largest difference between the table's amplitude and the step in the stimulus (pA):", round(cells.stim_vs_table_pA.max(), 2))
-r = cells.loc[cells.stim_baseline_pA.idxmax()]
-f = me.open_asset(next(x for x in assets if x["path"] == r.path)["asset_id"])
-st = f["stimulus/presentation"]
-print(r.path, "; its stimulus series' description:", st[sorted(st)[0]].attrs["description"])
-f.close()
-""", "finding-stimulus-holding-current"))
-json.dump(nb, open(P, 'w'), indent=1, ensure_ascii=False)
-open(P, 'a').write("\n")
-PYEOF
-python3 $TMPDIR/edit.py && git diff --stat
-```
-
-```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/edit.py", line 21, in <module>
-    rep(65, "the others differ through tau.", "the others differ through tau, and for\nM08G and M13G through Rin too. The 3 reconstructions labelled FSI and the A19W cell without an\napical dendrite match no Figure 4B or Figure 6 row and are not checked against the paper.")
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/edit.py", line 8, in rep
-    s = src(i); assert old in s, (i, old[:60]); setsrc(i, s.replace(old, new))
-                       ^^^^^^^^
-AssertionError: (65, 'the others differ through tau.')
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-import json
-nb=json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-for i in (41,68,121):
-    s=''.join(nb['cells'][i]['source']); print(repr(s[:300]))
-s=''.join(nb['cells'][121]['source'])
-for k in ["The files hold 24 of the paper's 45","Source Data give 16 cells","One amplifier is","(Table 1 Rin and rheobase"]:
-    j=s.find(k); print(repr(s[j:j+200]))
-E
-```
-
-```
-'**Result: partially reproduced.** Both differences are strong and in the stated directions (corrected p < 1e-4 for Rin and rheobase). With RinHD, LPFC EXC have a median Rin of 207.1 against 471.7 MOhm in V1, within 10% of 205.3 and 463.5, and a rheobase of 90 against 30 pA: the LPFC median is within'
-"**Result: partially reproduced.** Over the 19 reconstructed cells with the EXC label of the cross-area analysis, Kendall's tau between total dendritic length and Rin is -0.614 (p = 1.1e-4; corrected over the five Figure 4 correlations, 2.8e-4) with RinHD and -0.591 with RinSS, under both cell sets. "
-'## Summary\n\n| Claim | Outcome |\n|---|---|\n| `etype-labels` (link) | reproduced (assumed) |\n| `cohort-qc` | reproduced |\n| `cohort-subjects` | reproduced |\n| `layer-selection-450` | reproduced |\n| `table1-feature-counts` | not reproduced |\n| `table1-exc-rin-rheobase` | partially reproduced |\n| `table'
-'The files hold 24 of the paper\'s 45\nreconstructions, one of them of an LPFC FSI, and no soma depth or pia position. One amplifier is\ndescribed only as "Patch clamp amplifier", so the npi recordings ar'
-"Source Data give 16 cells one e-type in the classifier's table and another in the\ncross-area analysis, which the paper does not mention."
-'One amplifier is\ndescribed only as "Patch clamp amplifier", so the npi recordings are named only in the SWC file\nnames of reconstructed cells. No identifier links the files to the paper\'s per-cell Sou'
-'(Table 1 Rin and rheobase of EXC and FSI, the other Table 1 differences, Figure 4B). The mixed\nmodel has the 7 amplifier levels the device metadata allow, not 9.\n\n**What was found about the dataset.**'
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -i 's/rep(65, "the others differ through tau.", "the others differ through tau, and for\\nM08G/rep(65, "the others differ\\nthrough tau.", "the others differ through tau, and for\\nM08G/' $TMPDIR/edit.py
-sed -i 's/ (cell after the link, \\"cells of the paper.s 450 that the dataset places in layer 4 or deeper\\")//' $TMPDIR/edit.py
-grep -n 'rep(65\|cell after' $TMPDIR/edit.py; python3 $TMPDIR/edit.py && git diff --stat
-```
-
-```
-19:rep(65, "The lengths, RinHD and AP widths of 18 reconstructions equal the paper's values.",
-21:rep(65, "the others differ\nthrough tau.", "the others differ through tau, and for\nM08G and M13G through Rin too. The 3 reconstructions labelled FSI and the A19W cell without an\napical dendrite match no Figure 4B or Figure 6 row and are not checked against the paper.")
- .../reproduce_feyerabend_2026.ipynb                | 110 ++++++++++++++++++---
- 1 file changed, 94 insertions(+), 16 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git diff entries/ | head -60
-```
-
-```
-diff --git a/entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb b/entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb
-index a6b7b2f..c664439 100644
---- a/entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb
-+++ b/entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb
-@@ -37,7 +37,7 @@
-     "| `fig6b-exc-dendrite-length`, `fig6b-exc-dendrite-endings` | tested |\n",
-     "| `fig3e-dendritic-type-by-prediction` | tested |\n",
-     "| `fig6b-exc-soma-depth`, `fig6c-soma-depth-basal-length` | blocked: no soma depth or pia position in the dataset (the SWC coordinates are printed) |\n",
--    "| `fig6f-fsi-axon`, `fig6e-fsi-dendrite-no-difference` | blocked: no LPFC FSI reconstruction in the dataset |\n",
-+    "| `fig6f-fsi-axon`, `fig6e-fsi-dendrite-no-difference` | blocked: one LPFC FSI reconstruction in the dataset (and 2 in V1), too few for a test |\n",
-     "| `sfig2-amplifier-ap-height` | blocked: no dendritic type for the HEKA and npi cells |\n",
-     "| `fig2b-aspiny-two-clusters`, `fig3b-marmoset-umap-better`, `fig3b-mouse-features-better`, `sfig4c-human-accuracy`, `fig3d-ppv` | not attempted (recorded as blocked, `other`): nothing in the data blocks them |\n",
-     "\n",
-@@ -124,8 +124,8 @@
-    "source": [
-     "Every file holds one cell, and the 51 subjects match the archive's summary. The pulse is 1 s in every\n",
-     "file, as the Methods state, and the current amplitude in the recordings table agrees with the\n",
--    "stimulus series within the printed difference (the Göttingen stimulus series are recorded currents,\n",
--    "not generated ones, hence a difference under 1 pA). Sampling is 50 kHz, with 20 kHz sweeps in some\n",
-+    "stimulus series within the printed difference (largest difference 5.15 pA; the Göttingen stimulus series are\n",
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; time python tools/entry.py all entries/feyerabend-2026 2>&1 | tail -30
-```
-
-```
-Thu Dec 10 08:48:46 UTC 2026
-/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
-Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
-0 error(s)
-pass  reproduce_feyerabend_2026.ipynb  (437 s)
-
-real	7m31.669s
-user	13m49.912s
-sys	0m39.234s
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 16 22 23 | grep -v "^print\|^#"
-```
-
-```
-===== 16 code ['finding-stimulus-holding-current']
-off = cells[cells.stim_baseline_pA > 1]
-      "; by institution:", off.institution.value_counts().to_dict())
-      "; largest difference between the table's amplitude and the step in the stimulus (pA):", round(cells.stim_vs_table_pA.max(), 2))
-r = cells.loc[cells.stim_baseline_pA.idxmax()]
-f = me.open_asset(next(x for x in assets if x["path"] == r.path)["asset_id"])
-st = f["stimulus/presentation"]
-f.close()
-
---OUT--
-files whose stimulus series sits more than 1 pA off zero before the pulse: 105 ; by institution: {'Institute for Neuroanatomy UMG': 105}
-largest offset (pA): 433.6 ; largest difference between the table's amplitude and the step in the stimulus (pA): 5.15
-
---OUT--
-sub-M17G/sub-M17G_ses-20220425T115256_icephys.nwb ; its stimulus series' description: Current applied during current clamp
-
-===== 22 code ['claim:etype-labels']
-cells["label_t1"] = None
-cells.loc[cells.index[M.d_row], "label_t1"] = tm.label_t1.values
-cells["in_fig4"] = False
-[... 92 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/feyerabend-2026; cat > $TMPDIR/t2.py <<'E'
-import sys; sys.path.insert(0,'.')
-import marmoset_ephys as me, numpy as np, collections
-A=me.list_assets()
-subs=collections.OrderedDict()
-for a in A:
-    s=a["path"].split("/")[0]
-    if s.endswith("G") and len(subs.setdefault(s,[]))<1: subs[s].append(a)
-for s,(a,) in list(subs.items())[:12]:
-    f=me.open_asset(a["asset_id"])
-    inst=f["general/institution"][()] if "general/institution" in f else None
-    st=f["stimulus/presentation"]; k=sorted(st)[0]
-    d=st[k]["data"][:2000]
-    print(s, inst, "|", st[k].attrs["description"][:60], "| first values pA:", np.round(d[:3]*1e12,1))
-    f.close()
-E
-$TMPDIR/v/bin/python $TMPDIR/t2.py
-```
-
-```
-sub-M02G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M03G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M04G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M05G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M06G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M07G b'Institute for Neuroanatomy UMG' | Current applied during current clamp | first values pA: [-0.4 -0.4 -0.4]
-sub-M08G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M09G b'Institute for Neuroanatomy UMG' | Current applied during current clamp | first values pA: [-0.4 -0.4 -0.5]
-sub-M12G b'Institute for Neuroanatomy UMG' | Current applied during current clamp | first values pA: [-24.5 -24.6 -24.9]
-sub-M13G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M14G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-sub-M15G b'Labor Neurophysik, CIDBN' | Current applied during current clamp. Trace is generated fro | first values pA: [0. 0. 0.]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 24 | head -3; cat > $TMPDIR/edit2.py <<'PYEOF'
-import json
-P = 'entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
-nb = json.load(open(P)); C = nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i, s): C[i]['source'] = s.splitlines(keepends=True)
-def rep(i, old, new):
-    s = src(i); assert old in s, (i, old[:60]); setsrc(i, s.replace(old, new))
-assert C[16]['metadata']['tags'] == ['finding-stimulus-holding-current']
-setsrc(16, '''off = cells[cells.stim_baseline_pA > 1]
-print("files whose stimulus series sits more than 1 pA off zero before the pulse:", len(off),
-      "; by institution:", off.institution.value_counts().to_dict(), "; files per institution:", cells.institution.value_counts().to_dict())
-print("largest offset (pA):", round(cells.stim_baseline_pA.max(), 1),
-      "; largest difference between the table's amplitude and the step in the stimulus (pA):", round(cells.stim_vs_table_pA.max(), 2))
-for r in (cells.loc[cells.stim_baseline_pA.idxmax()], cells[cells.institution == "Labor Neurophysik, CIDBN"].iloc[0]):
-    f = me.open_asset(next(x for x in assets if x["path"] == r.path)["asset_id"])
-    st = f["stimulus/presentation"]
-    s0 = st[sorted(st)[0]]
-    print(f"\\n{r.path} ({r.institution}), offset {r.stim_baseline_pA:.1f} pA")
-    print("  stimulus series description:", s0.attrs["description"])
-    print("  first values (pA):", np.round(s0["data"][:3] * s0["data"].attrs.get("conversion", 1.0) * 1e12, 1))
-    f.close()
-''')
-rep(4, "(largest difference 5.15 pA; the Göttingen stimulus series are\nrecorded currents, not generated ones, see the cell finding-stimulus-holding-current)",
-       "(largest difference 5.15 pA). The stimulus series of 105 of the 147 files of the Institute for\nNeuroanatomy sit off zero before the pulse, by up to 433.6 pA, which their description does not explain\n(cell finding-stimulus-holding-current)")
-i = next(k for k, c in enumerate(C) if src(k).startswith("**Result: reproduced (the link holds)"))
-rep(i, "The assumptions are the value link",
-    "The \"Figure 4\" labels follow the dendritic type the Source Data give the same cells (Figure 3E rows, in the order of \"Table 1\", whose 464 labels they repeat): the 14 \"Table 1\" NFSI that are EXC there are all spiny, no spiny cell stays NFSI, and the 2 that are FSI are aspiny, so the relabelling to EXC is the Methods' rule \"Cells that had a spiny dendritic type were considered EXC\" (Methods, UMAP and cross-species classification). Four of the 450 cells, 3 FSI and 1 NFSI, are in layer 4 or deeper in the files and are left out of the main set. The assumptions are the value link")
-json.dump(nb, open(P, 'w'), indent=1, ensure_ascii=False); open(P, 'a').write("\n")
-PYEOF
-python3 $TMPDIR/edit2.py && echo ok
-```
-
-```
-===== 24 markdown 
-**Result: reproduced (the link holds), resting on two assumptions.** No identifier is shared, so labels were linked through the values: 456 of the Source Data's 464 rows were assigned one-to-one to a file, 448 of them with at least 3 of 9 features equal within rounding. The linked pairs agree on area in 453 cases (the other 3 are the files with location NA), including all 17 pairs linked on only 3 features. Seven reconstructions name their source file in the SWC table, and the Source Data sheet "Figure 3" lists these 7 cells by name: the value link picks the same file for all 7, and the "Table 1" row linked to each has the same Rin and rheobase. The sheet "Figure 4" gives the label of each of the 450 cells of the paper's cross-area analysis; its label differs from the "Table 1" classifier label for 16 of them (14 "Table 1" NFSI are EXC there, 2 are FSI), and its counts equal Supplementary Table 1 exactly. With these labels, the cross-area cells with Rin number 437 against 450, and all six e-type and area counts are within 10% (LPFC FSI 20 against 22). With the "Table 1" labels five of six are (LPFC FSI 18). The 8 rows left unlinked are all among the 450 of Figure 4. The assumptions are the value link and the "Figure 4" label for the cross-area claims.
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-import json
-P='entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
-nb=json.load(open(P)); C=nb['cells']
-i=[k for k,c in enumerate(C) if ''.join(c['source']).startswith('## Summary')][0]
-s=''.join(C[i]['source'])
-old="The stimulus series of 105 files are\ndescribed as generated but hold recorded currents with a holding current."
-assert old in s
-s=s.replace(old,"The stimulus series of 105 files of the\nInstitute for Neuroanatomy sit off zero before the pulse (up to 433.6 pA), which their description\ndoes not explain.")
-C[i]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(P,'w'),indent=1,ensure_ascii=False); open(P,'a').write("\n")
-E
-date -u; python tools/entry.py all entries/feyerabend-2026 2>&1 | tail -3
-```
-
-```
-Thu Dec 10 08:57:15 UTC 2026
-Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
-0 error(s)
-pass  reproduce_feyerabend_2026.ipynb  (446 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 $TMPDIR/show.py 16 | sed -n '/--OUT/,$p'; python3 - <<'E'
-import json
-nb=json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-# compare all code outputs with the previous run's key numbers: print outputs of claim cells for the two disputed claims
-for i,c in enumerate(nb['cells']):
-    t=c['metadata'].get('tags',[])
-    if t and t[0] in ('claim:table1-exc-rin-rheobase','claim:table1-fsi-rin-rheobase','claim:table1-nfsi-rin'):
-        print(i,t); print(''.join(o.get('text','') for o in c['outputs'])[:1800])
-E
-```
-
-```
-Exit code 1
---OUT--
-files whose stimulus series sits more than 1 pA off zero before the pulse: 105 ; by institution: {'Institute for Neuroanatomy UMG': 105} ; files per institution: {'University of Western Ontario': 205, 'Institute for Neuroanatomy UMG': 147, 'Labor Neurophysik, CIDBN': 131}
-largest offset (pA): 433.6 ; largest difference between the table's amplitude and the step in the stimulus (pA): 5.15
-
---OUT--
-
-sub-M17G/sub-M17G_ses-20220425T115256_icephys.nwb (Institute for Neuroanatomy UMG), offset 433.6 pA
-  stimulus series description: Current applied during current clamp
-  first values (pA): [-49.4 -49.3 -49.3]
-
---OUT--
-
-sub-M02G/sub-M02G_ses-20220125T140118_obj-1lqrbci_icephys.nwb (Labor Neurophysik, CIDBN), offset 0.0 pA
-  stimulus series description: Current applied during current clamp. Trace is generated from the protocol settings and not recorded from respective channel
-  first values (pA): [0. 0. 0.]
-
-42 ['claim:table1-exc-rin-rheobase']
-Traceback (most recent call last):
-  File "<stdin>", line 7, in <module>
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git status --short; python3 - <<'E'
-import json,subprocess
-old=json.loads(subprocess.check_output(['git','show','HEAD:executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb']))
-new=json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-def outs(nb):
-    d={}
-    for c in nb['cells']:
-        if c['cell_type']!='code': continue
-        k=''.join(c['source'])[:200]
-        d[k]=''.join(''.join(o.get('text','')) if isinstance(o.get('text',''),str) else ''.join(o['text']) for o in c.get('outputs',[]) if 'text' in o)
-    return d
-o,n=outs(old),outs(new)
-for k in o:
-    if k in n and o[k]!=n[k]: print("DIFF:",k[:80])
-print(len(o),len(n))
-E
-```
-
-```
-Exit code 1
- M entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
-fatal: path 'executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb' exists on disk, but not in 'HEAD'
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 473, in check_output
-    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
-           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-               **kwargs).stdout
-[... 5 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - > $TMPDIR/out.txt <<'E'
-import json
-nb=json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f"##### {i} {c['metadata'].get('tags','')}")
-    if c['cell_type']=='markdown': print(''.join(c['source'])); continue
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        print(''.join(t) if isinstance(t,list) else t)
-E
-for s in "207.10      471.7" "0.0473 0.0473" "-0.614 0.000111" "481.8     605.15" "0.0352" "10 of 22\|NFSI spiny n.: 10" "0.616" "0.765" "notebook ran"; do echo "== $s: $(grep -c -- "$s" $TMPDIR/out.txt)"; done; grep "notebook ran" $TMPDIR/out.txt
-```
-
-```
-== 207.10      471.7: 2
-== 0.0473 0.0473: 2
-== -0.614 0.000111: 4
-== 481.8     605.15: 2
-== 0.0352: 1
-== 10 of 22\|NFSI spiny n.: 10: 2
-== 0.616: 3
-== 0.765: 2
-== notebook ran: 1
-notebook ran in 7.3 min
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 129,198p attempts/feyerabend-2026-01.yaml
-```
-
-```
-- claim: fig3e-dendritic-type-by-prediction
-  outcome: not_reproduced
-  notebook: reproduce_feyerabend_2026.ipynb
-  output: claim:fig3e-dendritic-type-by-prediction
-  measured:
-  - 100.0
-  - 100.0
-  - 45.5
-  - 10
-  - 22
-  notes: With the classifier's labels (Source Data sheet 'Table 1', whose label names and counts are those of the
-    Source Data's Figure 3E), 103 labelled cells have a dendritic type in the dataset. All 12 predicted FSI are
-    aspiny and all 69 predicted EXC spiny (within tolerance of 100% and 99.0%), but 10 of 22 predicted NFSI (45.5%)
-    are spiny, against 15 of 74 (20.3%); the cross-area reading gives 7 of 18 (38.9%). The NFSI values are outside
-    tolerance under both readings. All 103 typed cells are from Western; the dataset gives no Göttingen cell a dendritic
-    type, while the Source Data's Figure 3E has 203 typed cells, so the tested subset is not the paper's (finding
-    2). With the 'Figure 4' labels 3 of 15 predicted NFSI are spiny (20.0%), as 7 spiny 'Table 1' NFSI are EXC there.
-  deviations:
-  - The e-type labels come from the paper's Source Data, linked to the files through feature values (claim etype-labels),
-    since no identifier is shared; the claim's results rest on that link, which assigned 456 of 464 rows to files.
+options:
+  -h, --help            show this help message and exit
+  --output-dir OUTPUT_DIR
+                        where executed notebooks go
+  --timeout TIMEOUT     seconds allowed per cell
+  --max-minutes MAX_MINUTES
+                        a notebook that takes longer than this fails
+  --fresh               run: execute even when the executed copies were made
+                        from the entry as it is now
+  --python PYTHON       lock: the Python version to lock for (default: the
+                        entry's); upgrade-python: the version to move to
+  --before BEFORE       upgrade-python: the executed notebooks to compare with
+                        (default: executed/<entry>)
 [... 50 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "NFSI tau\|0.0385\|0.039" $TMPDIR/out.txt | head; grep -n "^\*\*Result: not reproduced.\*\* In the main cell set" -A0 $TMPDIR/out.txt
-```
-
-```
-538:                                        tau  NFSI     100    69      16.8900    20.5800 0.0128 0.0385  0.2257  True
-1411:   paper's 450 cells burst_code       rheobase latency 38 0.335 0.039806
-674:**Result: not reproduced.** In the main cell set with RinHD and adaptation (a), EXC differ in 8 features (paper 8), FSI in 6 (paper 8) and NFSI in 5 (paper 5), with summed effect sizes of 3.64, 3.10 and 1.28 (paper 3.08, 3.51, 1.11). The FSI count is out by two (burst index and median instantaneous rate are not significant), so the partial rule (each count within one) is not met. No reading in any cell set meets it: EXC differ in 7 or 8, FSI in 4 to 6 and NFSI in 3 to 6. The paper's own per-cell values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5, so even they do not give 8, 8 and 5 under the claims file's readings.
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 520,560p $TMPDIR/out.txt
-```
-
-```
-Main cell set (layer from the dataset's histology, the paper's labels):
-                                       name label  n_LPFC  n_V1  median_LPFC  median_V1      p   p_BH    r_rb   sig
-                                Rin (RinHD)   EXC      93    97     207.1000   471.7000 0.0000 0.0000  0.7947  True
-                                Rin (RinHD)  NFSI     124    88     481.8000   605.1500 0.0010 0.0015  0.2655  True
-                                Rin (RinHD)   FSI      20    15     239.5000   177.0000 0.0473 0.0473 -0.4000  True
-                                Rin (RinSS)   EXC      93    97     172.9000   390.8000 0.0000 0.0000  0.7337  True
-                                Rin (RinSS)  NFSI     124    88     393.1000   418.6000 0.0669 0.0669  0.1479 False
-                                Rin (RinSS)   FSI      20    15     199.2500   156.9000 0.0372 0.0558 -0.4200 False
-                                  sag ratio   EXC      91    97       1.1300     1.2300 0.0000 0.0000  0.4554  True
-                                  sag ratio  NFSI     123    89       1.2900     1.4000 0.0024 0.0036  0.2443  True
-                                  sag ratio   FSI      20    14       1.1000     1.1300 0.0474 0.0474  0.4071  True
-                                   rheobase   EXC      93    97      90.0000    30.0000 0.0000 0.0000 -0.7756  True
-                                   rheobase  NFSI     125    89      30.0000    28.0000 0.3725 0.3725 -0.0712 False
-                                   rheobase   FSI      20    15      85.0000   160.0000 0.0167 0.0250  0.4800  True
-                              AP half-width   EXC      93    97       0.9200     0.8000 0.0000 0.0000 -0.3849  True
-                              AP half-width  NFSI     125    89       0.6000     0.6400 0.1666 0.1666  0.1110 False
-                              AP half-width   FSI      20    15       0.3400     0.2600 0.0003 0.0004 -0.7267  True
-                                        tau   EXC      91    90      24.
-[... 23 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "tau.*NFSI" $TMPDIR/out.txt | head -20
-```
-
-```
-538:                                        tau  NFSI     100    69      16.8900    20.5800 0.0128 0.0385  0.2257  True
-580:       tau, Supplementary Table 2 (variant)  NFSI     100    69      19.1700    24.0600 0.0298 0.0893  0.1971 False
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-import json
-P='entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
-nb=json.load(open(P)); C=nb['cells']
-def find(p): return [k for k,c in enumerate(C) if ''.join(c['source']).startswith(p)]
-def rep(i,old,new):
-    s=''.join(C[i]['source']); assert old in s,(i,old); C[i]['source']=s.replace(old,new).splitlines(keepends=True)
-i,=find("**Result: not reproduced.** In the main cell set with RinHD and adaptation (a)")
-s=''.join(C[i]['source']).rstrip()+(" The NFSI tau difference, one of the 5 NFSI features, is significant only with MATFX's tau"
-  " (corrected p = 0.0385); with the Supplementary Table 2 tau it is not (0.089). The outcome does not depend on it.\n")
-C[i]['source']=s.splitlines(keepends=True)
-i,=find("**Result: not reproduced.** Among the 103 classified cells")
-rep(i,"**Result: not reproduced.**","**Result: not reproduced, resting on the value link of the labels.**")
-json.dump(nb,open(P,'w'),indent=1,ensure_ascii=False); open(P,'a').write("\n")
+cd 
+python - <<'E'
+import nbformat
+p='entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'; nb=nbformat.read(p,4); C={c.id:c for c in nb.cells}
+def sub(i,a,b): assert C[i].source.count(a)==1,(i,a); C[i].source=C[i].source.replace(a,b)
+sub("c053","in at most 3% of cases for the V1 cell and 0.2% for the LPFC cell","in about 3% of cases for the V1 cell and 0.2% for the LPFC cell, when it lies as close to the values the sets give")
+sub("c115b","The classification was not repeated without them.","The classification was not repeated without them, so its claims are not covered.")
+sub("c141","would be met in full. No other outcome would change.","would be met in full. No other outcome on the matched labels would change; the classification was not repeated without them.")
+sub("c141","The number of cells, animals and areas is the paper's. Whether","The numbers of animals and of cells per area are the paper's, with the 3 files\nwithout an area counted in V1. Whether")
+nbformat.write(nb,p)
+def f(p,ps):
+    t=open(p).read()
+    for a,b in ps: assert t.count(a)==1,(p,a,t.count(a)); t=t.replace(a,b)
+    open(p,'w').write(t)
+f('entries/feyerabend-2026/README.md',[("only the claim on the order of the burst indices\nwould then have another outcome (reproduced).","of those on\nthe matched labels, only the claim on the order of the burst indices would then have another outcome (reproduced). The classification was not repeated without them.")])
+f('/tmp/claude-1001/rec.py',[("in at most 3% of cases for the V1 cell and 0.2% for the LPFC cell.","in about 3% of cases for the V1 cell and 0.2% for the LPFC cell, when it lies as close to the values the sets give.")])
 E
-echo done
-```
-
-```
-done
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    outside (5 of 6). The 8 rows left unlinked are all among the 450 of Figure 4.'",
- "new_string": "    outside (5 of 6). The 8 rows left unlinked are all among the 450 of Figure 4. The ''Figure 4'' labels follow\n    the dendritic type the Source Data give the same cells (Figure 3E rows, whose 464 labels repeat the sequence\n    of sheet ''Table 1''): the 14 relabelled EXC are all spiny, no spiny cell of the 450 stays NFSI, and the 2 relabelled\n    FSI are aspiny, so the change to EXC is the Methods'' rule that spiny cells are EXC. In the files, 7 of the 13\n    linked cells relabelled EXC are spiny and 6 have no type. Four of the 450 (3 FSI, 1 NFSI) are in layer 4 or\n    deeper in the files and are left out of the main set.'"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "  - Prediction is the classifier's label of sheet 'Table 1'; the 'Figure 4' labels are a variant.\n- claim: layer-selection-450",
- "new_string": "  - Prediction is the classifier's label of sheet 'Table 1'; the 'Figure 4' labels are a variant.\n  assumed: true\n- claim: layer-selection-450"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5. Measured is the main set with RinHD and\n    (a), the first listed.'",
- "new_string": "    values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5. Measured is the main set with RinHD and\n    (a), the first listed. The NFSI tau difference, one of the 5 NFSI features, is significant only with MATFX''s\n    tau (corrected p 0.0385), not with the Supplementary Table 2 tau (0.089); the outcome does not depend on it.'"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5, 85\n    and 25.'",
- "new_string": "    the paper''s 450 cells give the main set''s values; the paper''s own per-cell values give 205.25, 463.5, 85\n    and 25. The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced;\n    the verified outcome is kept and that change is proposed. The outcome rests on the label source: not reproduced\n    with the ''Figure 4'' labels, reproduced with the ''Table 1'' labels.'"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.\n  assumed: true\n- claim: table1-fsi-rin-rheobase",
- "new_string": "    readings are variants. Per-cell agreement with the Source Data is printed in the etype-labels cells.\n  assumed: true\n  proposed:\n    outcome: not_reproduced\n    reason: The criterion has no partial rule, and with the labels assumed here (sheet 'Figure 4') the V1 EXC rheobase\n      median is 30 pA, outside 25 plus or minus 2.5 (cell claim:table1-exc-rin-rheobase), so the criterion as written\n      gives not reproduced, as it did for fig5f-residual-burst-correlation. The verifier of round 2 gives the same.\n      With the 'Table 1' labels all four medians are within tolerance and the claim would be reproduced.\n- claim: table1-fsi-rin-rheobase"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    p 0.025 to 0.042). The paper''s own values give 0.037 and 0.031.'",
- "new_string": "    p 0.025 to 0.042). The paper''s own values give 0.037 and 0.031. The main set and the paper''s 450 cells differ\n    in their FSI because the files place 3 of the 38 FSI of the 450 (2 LPFC, 1 V1) in layer 4 or deeper, and the\n    main set drops them; the outcome rests on that layer choice.'"
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    Every cell set gives the same with RinHD (corrected p 0.0004 to 0.0021); RinSS does not (corrected p 0.035 to\n    0.082, medians outside).",
- "new_string": "    Every cell set gives the same with RinHD (corrected p 0.0004 to 0.0021). RinSS fails in every set, in the main\n    set and the paper's 450 cells on the test (corrected p 0.067 and 0.082) and the medians, with the 'Table 1'\n    labels on the medians only (356.2 and 420.65, corrected p 0.035)."
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "    The paper's own values for its 23 cells give -0.715. The dataset holds 24 reconstructions in all (finding 5).",
- "new_string": "    The paper's own values for its 23 cells give -0.715. The dataset holds 24 reconstructions in all (finding 5).\n    The verifier of round 2 judged that, without a partial rule, the criterion makes this not reproduced; the verified\n    outcome is kept and that change is proposed. The outcome rests on the label source."
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "old_string": "  - Total length is summed over SWC segments, not Neurolucida Explorer; the lengths equal the paper's for 18 cells.\n  assumed: true",
- "new_string": "  - Total length is summed over SWC segments, not Neurolucida Explorer; the lengths equal the paper's for 18 cells.\n  assumed: true\n  proposed:\n    outcome: not_reproduced\n    reason: The criterion has no partial rule and asks for tau within -0.715 plus or minus 0.0715 under one reading;\n      with the labels assumed here (sheet 'Figure 4') tau is -0.614 with RinHD and -0.591 with RinSS (cell claim:fig4b-exc-length-rin),\n      both outside, so the criterion as written gives not reproduced, as it did for fig5f-residual-burst-correlation.\n      The verifier of round 2 gives the same. With the 'Table 1' labels tau is -0.662 and the claim would be reproduced."
-}
-```
-
-```
-The file attempts/feyerabend-2026-01.yaml has been updated successfully.
+python $TMPDIR/rec.py; sed -n 55,75p entries/feyerabend-2026/README.md; date -u
+python tools/entry.py all entries/feyerabend-2026 > $TMPDIR/run2.log 2>&1; echo exit $?; tail -3 $TMPDIR/run2.log; date -u
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -A8 "^- claim: fig6f-fsi-axon\|^- claim: fig6e-fsi\|^- claim: sfig2" attempts/feyerabend-2026-01.yaml | head -40
-```
-
-```
-904:- claim: fig6f-fsi-axon
-905-  outcome: blocked
-906-  blocked_by: data_missing
-907-  notebook: reproduce_feyerabend_2026.ipynb
-908-  output: claim:fig6f-fsi-axon
-909-  notes: The dataset holds 24 of the paper's 45 reconstructions; 3 carry an FSI label, 1 in LPFC (a cell the classifier's
-910-    'Table 1' labels NFSI) and 2 in V1, against 9 or 10 and 4 in the paper. With 1 and 2 cells no rank-sum test
-911-    can reach p < 0.05, so the area comparison cannot be made.
-912:- claim: fig6e-fsi-dendrite-no-difference
-913-  outcome: blocked
-914-  blocked_by: data_missing
-915-  notebook: reproduce_feyerabend_2026.ipynb
-916-  output: claim:fig6f-fsi-axon
-917-  notes: 'As fig6f-fsi-axon: 1 reconstructed LPFC FSI and 2 V1 FSI in the dataset.'
-918:- claim: sfig2-amplifier-ap-height
-919-  outcome: blocked
-920-  blocked_by: metadata_insufficient
-921-  notebook: reproduce_feyerabend_2026.ipynb
-922-  output: claim:sfig2-amplifier-ap-height
-923-  notes: The criterion takes aspiny cells from the dataset's histology; no LPFC cell recorded with the HEKA amplifier
-[... 3 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "24 of the paper" attempts/feyerabend-2026-01.yaml entries/feyerabend-2026/README.md entries/feyerabend-2026/*.ipynb entries/feyerabend-2026/*.py
-```
-
-```
-attempts/feyerabend-2026-01.yaml:909:  notes: The dataset holds 24 of the paper's 45 reconstructions; 3 carry an FSI label, 1 in LPFC (a cell the classifier's
-entries/feyerabend-2026/README.md:48:most cells and for all the Göttingen cells; 24 of the paper's 45 reconstructions are present, with no
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-s=s.replace("notes: The dataset holds 24 of the paper's 45 reconstructions; 3 carry","notes: The dataset holds 24 reconstructions against the paper's 45; 3 carry",1)
-open(p,'w').write(s)
-p='entries/feyerabend-2026/README.md'; s=open(p).read()
-old="24 of the paper's 45 reconstructions are present, with no\nsoma depth or pia position;"
-assert old in s
-s=s.replace(old,"24 reconstructions are present against the paper's 45\n(18 matched by length to the cells of Figure 4B and 20 to those of Figure 6; the 3 FSI and one cell\nwithout an apical dendrite are not checked), with no soma depth or pia position; the stimulus series of\n105 Göttingen files sit off zero before the pulse, which their description does not explain;")
-for a,b in (("| EXC: lower Rin and higher rheobase in LPFC | Partially reproduced |","| EXC: lower Rin and higher rheobase in LPFC | Partially reproduced (change to not reproduced proposed) |"),
-            ("| Dendritic length against Rin in EXC | Partially reproduced |","| Dendritic length against Rin in EXC | Partially reproduced (change to not reproduced proposed) |"),
-            ("| Dendritic type of the predicted e-types | Not reproduced |","| Dendritic type of the predicted e-types | Not reproduced (assumed) |"),
-            ("About the paper: its Source Data give 16 cells different e-types in two sheets,","About the paper: its Source Data give 16 cells different e-types in two sheets (the\n14 made EXC are all spiny, as the Methods' rule for spiny cells would make them),")):
-    assert a in s, a; s=s.replace(a,b)
-open(p,'w').write(s)
-E
-sed -n 40,56p entries/feyerabend-2026/README.md
-```
-
-```
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
-
-Checks made on the data: one cell per file and no recording deposited twice; subjects, sex and age
-against the paper; the 1 s pulse and its timing in the recordings table against the voltage traces;
-the table's current amplitudes against the stimulus series; units and ranges of every feature; the
-features computed here against the paper's per-cell Source Data values; the SWC coordinates against
-the paper's soma depths. What was found: the area is missing in 3 files; the histology is missing for
-most cells and for all the Göttingen cells; 24 reconstructions are present against the paper's 45
-(18 matched by length to the cells of Figure 4B and 20 to those of Figure 6; the 3 FSI and one cell
-without an apical dendrite are not checked), with no soma depth or pia position; the stimulus series of
-105 Göttingen files sit off zero before the pulse, which their description does not explain; the e-type labels are absent and no identifier in the metadata links the
-files to the paper's per-cell data (the SWC file names give one for 7 cells); one amplifier is
-unnamed. About the paper: its Source Data give 16 cells different e-types in two sheets (the
-14 made EXC are all spiny, as the Methods' rule for spiny cells would make them), and its
-tau, burst index and adaptation ratio follow definitions other than those its text gives.
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-old="""- kind: metadata_error
-  about: data
-  severity: minor
-  statement: The stimulus series are described as generated from the protocol settings, but in 105 files (the Göttingen
-    recordings) they are recorded currents that include a holding current, offset by up to 434 pA before the pulse.
-    The step sizes agree with the recordings table within 5 pA.
-"""
-new="""- kind: metadata_insufficient
-  about: data
-  severity: minor
-  statement: In 105 of the 147 files of the Institute for Neuroanatomy (Göttingen), the stimulus series sit off zero
-    before the pulse, by up to 433.6 pA, and their description ('Current applied during current clamp') does not
-    say what the offset is or whether the trace was recorded; the other files' stimulus series start at zero and
-    are described as generated from the protocol settings. The step sizes agree with the recordings table within
-    5.15 pA.
-  notebook: reproduce_feyerabend_2026.ipynb
-  output: finding-stimulus-holding-current
-"""
-assert old in s; s=s.replace(old,new)
-old="""(14 classifier NFSI
-    are EXC there and 2 are FSI). The cross-area counts of Supplementary Table 1 follow 'Figure 4'. The paper
-    does not say that any label was changed for the cross-area analysis, or why.'"""
-new="""(14 classifier NFSI
-    are EXC there and 2 are FSI). The cross-area counts of Supplementary Table 1 follow 'Figure 4'. The 14 made EXC
-    are all spiny in the Source Data''s Figure 3E, as the Methods'' rule ''Cells that had a spiny dendritic type were
-    considered EXC'' would make them, but that sentence is given for the ground truth of the classifier, and the
-    paper does not say that it overrode the classifier''s labels in the cross-area analysis. The 2 made FSI are
-    aspiny, and no passage explains them.'"""
-assert old in s; s=s.replace(old,new)
-open(p,'w').write(s)
-E
-echo ok
-```
-
-```
-Traceback (most recent call last):
-  File "<stdin>", line 30, in <module>
-AssertionError
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n -A6 "statement: 'The Source Data give 16" attempts/feyerabend-2026-01.yaml | cat -A | cut -c1-130
-```
-
-```
-1023:  statement: 'The Source Data give 16 marmoset cells two e-types: the classifier''s label in sheet ''Table 1'' (also$
-1024-    used in Figure 3E) and another in sheet ''Figure 4'', the cells of the cross-area analysis (14 classifier NFSI$
-1025-    are EXC there and 2 are FSI). The cross-area counts of Supplementary Table 1 follow ''Figure 4''. The paper$
-1026-    does not say that any label was changed for the cross-area analysis, or why.'$
-1027-- kind: paper_inconsistency$
-1028-  about: paper$
-1029-  notebook: reproduce_feyerabend_2026.ipynb$
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-old="""- kind: metadata_error
-  about: data
-  severity: minor
-  statement: The stimulus series are described as generated from the protocol settings, but in 105 files (the Göttingen
-    recordings) they are recorded currents that include a holding current, offset by up to 434 pA before the pulse.
-    The step sizes agree with the recordings table within 5 pA.
-"""
-new="""- kind: metadata_insufficient
-  about: data
-  severity: minor
-  statement: In 105 of the 147 files of the Institute for Neuroanatomy (Göttingen), the stimulus series sit off zero
-    before the pulse, by up to 433.6 pA, and their description ('Current applied during current clamp') does not
-    say what the offset is or whether the trace was recorded; the other files' stimulus series start at zero and
-    are described as generated from the protocol settings. The step sizes agree with the recordings table within
-    5.15 pA.
-  notebook: reproduce_feyerabend_2026.ipynb
-  output: finding-stimulus-holding-current
-"""
-assert old in s; s=s.replace(old,new)
-old="""follow ''Figure 4''. The paper
-    does not say that any label was changed for the cross-area analysis, or why.'"""
-new="""follow ''Figure 4''. The 14 made EXC
-    are all spiny in the Source Data''s Figure 3E, as the Methods'' rule ''Cells that had a spiny dendritic type were
-    considered EXC'' would make them, but that sentence is given for the ground truth of the classifier, and the
-    paper does not say that it overrode the classifier''s labels in the cross-area analysis. The 2 made FSI are
-    aspiny, and no passage explains them.'"""
-assert old in s; s=s.replace(old,new)
-open(p,'w').write(s)
-E
-echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-old="""whether the trace was recorded; the other files' stimulus series start at zero and
-    are described as generated from the protocol settings."""
-new="""whether the trace was recorded. No file of the other two institutions has an offset
-    over 1 pA, and the Labor Neurophysik file printed for comparison is described as generated from the protocol
-    settings."""
-assert old in s; open(p,'w').write(s.replace(old,new))
-E
-echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "import yaml; print(yaml.__version__)"; $TMPDIR/v/bin/python -c "import yaml; print(yaml.__version__)"; tail -5 attempts/feyerabend-2026-01.yaml; date -u
-```
-
-```
-6.0.4
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import yaml; print(yaml.__version__)
-    ^^^^^^^^^^^
-ModuleNotFoundError: No module named 'yaml'
-    reason: 'Blocked: other (not attempted). No data reason: the AIBS data are public and the marmoset features
-      exist. Fully testable. Problem 12: the five classifier claims are recorded as blocked, but nothing in the
-      data blocks them; they should be recorded as not attempted.'
-    response: Kept as blocked, other, since the outcomes have no 'not attempted'; the notes, the notebook header
-      and the summary now say that the claim was not attempted and that nothing in the data blocks it.
-Thu Dec 10 09:06:43 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/ver.py <<'PYEOF'
+cd 
+python - <<'E'
 import yaml
-ALL_AGREE = ("Agreed (report, section 1: 'The 5 blocked claims and the 5 not-attempted claims, and the remaining "
-             "outcomes: I agree with all of them'). Its text check found every other Result sentence, the Summary, "
-             "the README and the record's notes to match the printed numbers.")
-LABELS = ("The label choice ('Figure 4' labels, assumed) is reasonable: the 'Figure 4' counts equal Supplementary Table 1 "
-          "exactly (cell 20), the Methods say 'Cells that had a spiny dendritic type were considered EXC', and cell 119 "
-          "shows that the 7 typed 'Table 1' NFSI that are EXC in 'Figure 4' are all spiny.")
-R = []
-def add(claim, agrees, outcome, reason, response):
-    R.append({"claim": claim, "agrees": agrees, "outcome": outcome, "reason": reason, "response": response})
-add("etype-labels", True, "reproduced",
-    "The value link is now well supported: the 7 cells named in their SWC tables all link to the same file (cell 19), "
-    "and area agrees in 453 of 456 pairs (cell 18). Under the 'Figure 4' labels the count check is close to circular, "
-    "because those labels define the 450 cells. The record says the outcome rests on that assumption. " + LABELS +
-    " Recommended check: whether all 16 relabelled cells are spiny or aspiny in the Source Data.",
-    "Outcome kept. The check it recommended is added (new etype-labels cell): the Source Data's Figure 3E rows repeat "
-    "the 464 labels of sheet 'Table 1' in order, and over the 450 cells of 'Figure 4' the 14 'Table 1' NFSI made EXC "
-    "are all spiny, no spiny cell stays NFSI, and the 2 made FSI are aspiny. The result, the notes and finding 12 now "
-    "say so. The claims file's reading of the label is asked of a reader (questions/feyerabend-2026.yaml).")
-for c, o, r in (("cohort-qc", "reproduced", None), ("cohort-subjects", "reproduced", None), ("layer-selection-450", "reproduced", None)):
-    add(c, True, o, ALL_AGREE, "No change.")
-add("fig2b-aspiny-two-clusters", True, "blocked", ALL_AGREE, "No change.")
-add("fig3b-marmoset-umap-better", True, "blocked", ALL_AGREE, "No change.")
-add("fig3b-mouse-features-better", True, "blocked", ALL_AGREE, "No change.")
-add("sfig4c-human-accuracy", True, "blocked", ALL_AGREE, "No change.")
-add("fig3d-ppv", True, "blocked", ALL_AGREE, "No change.")
-add("fig3e-dendritic-type-by-prediction", True, "not_reproduced",
-    "Agreed with the outcome. fig3e-dendritic-type-by-prediction rests on the value link, as its own deviation states, "
-    "but lacks assumed: true.",
-    "assumed: true added; the result now says the outcome rests on the value link of the labels.")
-add("table1-feature-counts", True, "not_reproduced",
-    ALL_AGREE + " What remains: NFSI tau is still significant only under MATFX tau (corrected p 0.0385, cell 36). It "
-    "contributes to the NFSI count of 5 in table1-feature-counts, which is not reproduced anyway.",
-    "Outcome kept. The result and the notes now say that the NFSI tau difference holds only with MATFX's tau (0.0385, "
-    "0.089 with the Supplementary Table 2 tau) and that the outcome does not depend on it.")
-add("table1-exc-rin-rheobase", False, "not_reproduced",
-    "Neither criterion has a partial rule, and the record says so in both notes. For fig5f-residual-burst-correlation it "
-    "took the same situation as making the outcome not reproduced. The three claims should be treated alike. On the "
-    "criteria as written, these two are not_reproduced under the main labels: EXC, the V1 rheobase median is 30 against "
-    "25 plus or minus 2.5 (cell 40). Under the 'Table 1' labels both are reproduced. That should be said as the dependency it is.",
-    "Agreed. In round 2 the outcome may not change, so the verified partially_reproduced is kept and not_reproduced is "
-    "written under proposed, with the reason. The result, the notes, the summary and the README say that the change "
-    "is proposed and that the outcome depends on the label source (not reproduced with the 'Figure 4' labels, "
-    "reproduced with the 'Table 1' labels).")
-add("table1-fsi-rin-rheobase", True, "reproduced",
-    "It meets the criterion in the main set (cell 43, Rin corrected p 0.047), but it is fragile: on the paper's own 450 "
-    "cells (22 and 16 FSI) the Rin test fails (corrected p 0.061). The main set drops 3 of those FSI because the files "
-    "place them in layer 4 or deeper (cells 20 and 21). The notes report the failure in the variants. They do not say "
-    "why the main set and the paper's set differ.",
-    "Outcome kept. The new etype-labels cell lists the 4 cells of the 450 that the files place in layer 4 or deeper "
-    "(3 FSI, 2 LPFC and 1 V1, and 1 NFSI); the result and the notes now say that the main set drops these 3 FSI and "
-    "that the outcome rests on that layer choice.")
-add("table1-nfsi-rin", True, "reproduced",
-    ALL_AGREE + " Except, in the notes: 'RinSS does not (corrected p 0.035 to 0.082...)'. With the 'Table 1' labels the "
-    "RinSS corrected p is 0.035, which is significant (cell 46). The claim fails there only on the medians, so the "
-    "sentence should say that.",
-    "The notes are corrected: RinSS fails in the main set and the paper's 450 cells on the test (0.067, 0.082) and the "
-    "medians, and with the 'Table 1' labels on the medians only (corrected p 0.035).")
-for c in ("fig4c-exc-ap-width", "fig4f-fsi-ap-width", "fig4f-nfsi-ap-width-no-difference"):
-    add(c, True, "reproduced", ALL_AGREE, "No change.")
-add("fig4b-exc-length-rin", False, "not_reproduced",
-    "Neither criterion has a partial rule, and the record says so in both notes. For fig5f-residual-burst-correlation it "
-    "took the same situation as making the outcome not reproduced. The three claims should be treated alike. On the "
-    "criteria as written, these two are not_reproduced under the main labels: fig4b, tau is -0.614 against -0.715 plus "
-    "or minus 0.0715 (cell 67). Under the 'Table 1' labels both are reproduced. That should be said as the dependency it is.",
-    "Agreed. The verified partially_reproduced is kept and not_reproduced is written under proposed, with the reason; "
-    "the result, the notes, the summary and the README say so and state the dependency on the label source.")
-add("fig4e-exc-surface-correlations", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig4d-ap-width-mixed-model", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig4h-fsi-rin-ap-width", True, "reproduced", ALL_AGREE, "No change.")
-add("fig4g-nfsi-rin-ap-width-no-correlation", True, "reproduced", ALL_AGREE, "No change.")
-add("table1-sag-ratio-v1-higher", True, "reproduced", ALL_AGREE, "No change.")
-add("fig5a-burst-index", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig5a-burst-order", True, "partially_reproduced", ALL_AGREE, "No change.")
-add("fig5b-adaptation", True, "not_reproduced",
-    "Correct under the claims file's readings. Cell 88 shows that the paper's measure is 1 minus AdaRatB1BLast (51 of 51 "
-    "'Figure 3' cells). The claims file's reading (a) has the scale inverted: this is a claims-file gap, which the record "
-    "correctly puts to a reader.", "No change.")
-add("fig5d-burst-adaptation-correlation", True, "partially_reproduced",
-    "Under reading (b) the EXC pattern holds and the FSI part fails (cell 91). This is the criterion's partial rule.",
-    "No change.")
-add("fig5c-lpfc-fsi-rheobase-bursts", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fsi-burst-latency-ahp", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig5f-rheobase-model-fit", True, "reproduced",
-    "The 'all classified cells' reading is one the criterion names (cell 100).", "No change.")
-add("fig5f-residual-burst-correlation", True, "not_reproduced", ALL_AGREE, "No change.")
-add("table1-other-area-differences", True, "partially_reproduced",
-    "4 of 7 comparisons hold (cell 61), which meets the criterion's partial rule.", "No change.")
-add("fig6b-exc-dendrite-length", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig6b-exc-dendrite-endings", True, "not_reproduced", ALL_AGREE, "No change.")
-add("fig6b-exc-soma-depth", True, "blocked",
-    "Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement "
-    "is missing, not a description.", "No change.")
-add("fig6c-soma-depth-basal-length", True, "blocked",
-    "Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement "
-    "is missing, not a description.", "No change.")
-add("fig6f-fsi-axon", True, "blocked",
-    "Agreed. Cell 0 (the claims table) says 'blocked: no LPFC FSI reconstruction in the dataset', but cell 115 prints "
-    "{'V1': 2, 'PFC': 1}, and the Summary says 'one of them of an LPFC FSI'. The block itself still stands, because 1 "
-    "and 2 cells are too few for any test. No Result cell after cell 115.",
-    "The header table now says one LPFC FSI reconstruction (and 2 in V1), too few for a test, and a Result cell is added "
-    "after the claim's cell.")
-add("fig6e-fsi-dendrite-no-difference", True, "blocked",
-    "As fig6f-fsi-axon: the header's 'no LPFC FSI reconstruction' contradicts cell 115; the block stands; no Result cell.",
-    "As fig6f-fsi-axon.")
-add("sfig2-amplifier-ap-height", True, "blocked",
-    ALL_AGREE + " No Result cell after cell 117.", "A Result cell is added after the claim's cell.")
-claims = [l.split(": ", 1)[1].strip() for l in open("attempts/feyerabend-2026-01.yaml") if l.startswith("- claim: ")][:39]
-assert sorted(claims) == sorted(r["claim"] for r in R), set(claims) ^ set(r["claim"] for r in R)
-R.sort(key=lambda r: claims.index(r["claim"]))
-v = {"date": "2026-12-10", "kind": "agent",
-     "by": "Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)",
-     "reviewed": ("The full executed notebook after the round 1 revision (its cell numbers are those quoted here; the "
-                  "revision since inserted cells), the helper module, the claims file and the attempt record, with the "
-                  "paper's full text. No finding is rated critical, so none was reviewed as such; the verifier agreed "
-                  "that none should be, and that the ratings of findings 1 to 7 and 11 are appropriate. Its report is "
-                  "transcripts/feyerabend-2026/verifier-2-report.md."),
-     "results": R}
-txt = yaml.safe_dump([v], sort_keys=False, allow_unicode=True, width=115)
-txt = "\n".join(l for l in txt.splitlines()) + "\n"
-open("attempts/feyerabend-2026-01.yaml", "a").write(txt)
-PYEOF
-python3 $TMPDIR/ver.py && tail -30 attempts/feyerabend-2026-01.yaml
-```
-
-```
-reason: Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement
-      is missing, not a description.
-    response: No change.
-  - claim: fig6c-soma-depth-basal-length
-    agrees: true
-    outcome: blocked
-    reason: Now data_missing. I accept this. Cell 112 shows the SWC coordinates are not referenced to the pia, so a measurement
-      is missing, not a description.
-    response: No change.
-  - claim: fig6f-fsi-axon
-    agrees: true
-    outcome: blocked
-    reason: 'Agreed. Cell 0 (the claims table) says ''blocked: no LPFC FSI reconstruction in the dataset'', but cell
-      115 prints {''V1'': 2, ''PFC'': 1}, and the Summary says ''one of them of an LPFC FSI''. The block itself still
-      stands, because 1 and 2 cells are too few for any test. No Result cell after cell 115.'
-    response: The header table now says one LPFC FSI reconstruction (and 2 in V1), too few for a test, and a Result cell
-      is added after the claim's cell.
-  - claim: fig6e-fsi-dendrite-no-difference
-    agrees: true
-    outcome: blocked
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-old="Its report is\n    transcripts/feyerabend-2026/verifier-2-report.md."
-i=s.rfind("transcripts/feyerabend-2026/verifier-2-report.md")
-print(repr(s[i-200:i+60]))
+a=yaml.safe_load(open('attempts/feyerabend-2026-02.yaml'))
+for c in ('etype-labels','table1-fsi-rin-rheobase','fig5d-burst-adaptation-correlation','fig6b-exc-soma-depth','fig4e-exc-surface-correlations'):
+    print(next(o for o in a['outcomes'] if o['claim']==c),'\n')
+for i in (0,1,5,21): print(i+1,a['findings'][i],'\n')
+print(a['verifications'][0]['reviewed']); print(a['verifications'][1]['reviewed'])
 E
 ```
 
 ```
-'s full text. No\n    finding is rated critical, so none was reviewed as such; the verifier agreed that none should be, and that the ratings\n    of findings 1 to 7 and 11 are appropriate. Its report is transcripts/feyerabend-2026/verifier-2-report.md.\n  results:'
-```
+width 100 roundtrip same True
+[`attempts/feyerabend-2026-02.yaml`](../../attempts/feyerabend-2026-02.yaml).
 
-**Agent calls Bash**
+Checks of the data made in the notebook: counts, sexes and ages; units, sampling rates and pulse lengths; onset and size of the
+current pulse in the table against the stimulus trace; the direction of the response to each hyperpolarising step; recordings deposited twice; and, for
+each matched cell, area, amplifier, dendritic type and age against the paper's. Two rules of the paper's code are tested on the values as well,
+the removal of spikes under 1 ms apart and the limit on the holding current.
 
-```bash
-cd  python3 - <<'E'
-p='attempts/feyerabend-2026-01.yaml'; s=open(p).read()
-old="are appropriate. Its report is transcripts/feyerabend-2026/verifier-2-report.md.\n"
-new=("are appropriate. Its report is transcripts/feyerabend-2026/verifier-2-report.md.\n"
-"    In reply, besides the claims below, the revision corrected the data-check text on the stimulus difference (5.15\n"
-"    pA), the text on the reconstructions matched to the paper (RinHD equal for 16 of 18; 3 FSI and one cell not checked)\n"
-"    and the README's reconstruction count, and gave finding 11 a cell of its own, finding-stimulus-holding-current,\n"
-"    whose output showed that the Göttingen stimulus series are not described as generated, so the finding's statement\n"
-"    and kind were corrected. Finding 12 now says that the 14 cells made EXC are spiny.\n")
-assert s.count(old)==1; open(p,'w').write(s.replace(old,new))
-E
-cat >> questions/feyerabend-2026.yaml <<'E'
-- claim: etype-labels
-  asked: 2026-12-10
-  question: The claims file's opening comment gives each cell of the cross-area analysis "its majority
-    e-type label (Figure 3E legend)", the classifier's label. The Source Data hold two label sheets for
-    the same cells, the classifier's (sheet "Table 1") and that of the cross-area analysis (sheet
-    "Figure 4", whose counts equal Supplementary Table 1). They differ for 16 cells, and the 14 that
-    are NFSI in "Table 1" and EXC in "Figure 4" are all spiny, as the Methods' rule "Cells that had a
-    spiny dendritic type were considered EXC" would make them. Should the cross-area claims use the
-    classifier's majority label with spiny cells taken as EXC (the "Figure 4" labels), as the paper's
-    counts do, in place of the majority label alone?
-  passage: Methods, UMAP and cross-species classification, "Cells that had a spiny dendritic type
-    were considered EXC"; Figure 3E legend (majority label); Supplementary Table 1 (n per e-type and
-    area, which equal the counts of Source Data sheet "Figure 4").
-  why: The attempt used the "Figure 4" labels, as an assumption, and ran the majority labels as a
-    variant. The choice decides six outcomes. With the majority labels the link has LPFC FSI 18
-    against 22 (outside 10%), table1-exc-rin-rheobase and fig4b-exc-length-rin are within tolerance,
-    table1-fsi-rin-rheobase fails (Rin corrected p 0.10), table1-other-area-differences and
-    fig5d-burst-adaptation-correlation change. The verifier of round 2 noted that the claims file's
-    reading seems to miss this morphology override.
-E
-$TMPDIR/v/bin/python -c "print()" ; python3 -c "import yaml; yaml.safe_load(open('questions/feyerabend-2026.yaml')); yaml.safe_load(open('attempts/feyerabend-2026-01.yaml')); print('yaml ok')"
-```
+Where the paper's supplement and its code define a feature differently (the hero sweep, the time constant, the fast trough), both are run. The mixed model of
+AP width is reproduced with the code's time constant and not with the supplement's. The adaptation claim and the claim on its correlation with the burst index
+rest on different measures of adaptation. The label match is weak for 7 cells, and the claims are repeated without them: of those on
+the matched labels, only the claim on the order of the burst indices would then have another outcome (reproduced). The classification was not repeated without them.
 
-```
-yaml ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-p='questions/feyerabend-2026.yaml'; s=open(p).read()
-old="""table1-fsi-rin-rheobase fails (Rin corrected p 0.10), table1-other-area-differences and
-    fig5d-burst-adaptation-correlation change."""
-new="""table1-fsi-rin-rheobase fails (Rin corrected p 0.10), and table1-other-area-differences (3 of 7
-    comparisons) and fig5d-burst-adaptation-correlation (V1 EXC rho 0.638, outside) are not reproduced."""
-assert old in s; open(p,'w').write(s.replace(old,new))
-E
-grep -n "0.638\|3 of 7\|3 of the 7\|three of seven" $TMPDIR/out.txt | head
-```
-
-```
-825:                Table 1 labels                             fI-slope   FSI      18    15       0.6385     0.7010 0.6001 0.6001  0.1111
-895:comparisons that hold: 3 of 7
-1058:     all reconstructed EXC capacitance, RinSS  PFC 15 0.638 0.000532
-1067:            layer I to III capacitance, RinSS  PFC 15 0.638 0.000532
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 880,900p $TMPDIR/out.txt; grep -n "claim:fig5d" $TMPDIR/out.txt;
-```
-
-```
-FSI           latency  37.210  14.580  34.16 / 14.3                True 0.0090       True   True
-  NFSI               RMP -65.230 -65.950 -65.2 / -66.0                True 0.0777       True  False
-  NFSI            DFRP90  76.045  86.075   74.2 / 87.3                True 0.0109       True   True
-  NFSI            DFRIQR  21.680  28.355   21.5 / 28.6                True 0.0005       True   True
-comparisons that hold: 4 of 7
-
-Table 1 labels:
-e-type           feature    LPFC      V1      expected  medians within 10%   p_BH  direction  holds
-   EXC median inst. rate  19.180  22.235   19.5 / 22.3                True 0.0033       True   True
-   EXC          fI-slope   0.050   0.123   0.06 / 0.12               False 0.0000       True  False
-   FSI median inst. rate 113.510 126.900 113.0 / 127.6                True 0.1737       True  False
-   FSI           latency  40.250  14.580  34.16 / 14.3               False 0.0020       True  False
-  NFSI               RMP -65.235 -65.760 -65.2 / -66.0                True 0.2671       True  False
-  NFSI            DFRP90  77.210  86.075   74.2 / 87.3                True 0.0423       True   True
-  NFSI            DFRIQR  22.515  28.355   21.5 / 28.6                True 0.0043       True   True
-comparisons that hold: 3 of 7
-
-paper's 450 cells:
-e-type           feature    LPFC      V1      expected  medians within 10%   p_BH  direction  holds
-   EXC median inst. rate  19.500  22.345   19.5 / 22.3                True 0.0129       True   True
+- `reproduce_feyerabend_2026.ipynb`: the analysis. It takes about 30 minutes, most of it for the classification.
+- `marmo.py`: streaming the files, the quality control and features of the paper's code, the match to the Source Data, the
+  classification, the statistics and the measures of the reconstructions. Other notebooks on this dandiset can import it.
+Tue Dec 29 06:22:11 UTC 2026
+exit 0
+Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
+0 error(s)
 [... 2 more lines not kept]
 ```
 
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1295,1345p $TMPDIR/out.txt | grep -i "table 1\|V1 EXC\|EXC.*V1" | head -20
 ```
-
-```
-burst           AdaRatB1BLast    EXC   V1 spearman 84 -0.504 1.045835e-06
-     burst                  AdaIdx    EXC   V1 spearman 80  0.616 1.192470e-09
-     burst              AdaRatB1B2    EXC   V1 spearman 84 -0.484 3.114770e-06
-     burst one_minus_AdaRatB1BLast    EXC   V1 spearman 84  0.504 1.045835e-06
-burst_code           AdaRatB1BLast    EXC   V1 spearman 84 -0.502 1.144252e-06
-burst_code                  AdaIdx    EXC   V1 spearman 80  0.615 1.248075e-09
-burst_code              AdaRatB1B2    EXC   V1 spearman 84 -0.482 3.480862e-06
-burst_code one_minus_AdaRatB1BLast    EXC   V1 spearman 84  0.502 1.144252e-06
-e-type                                 EXC          FSI         V1 EXC rho EXC pattern FSI both p >= 0.05
-**Result: partially reproduced.** With reading (b), AdaIdx, the EXC pattern holds: V1 rho 0.616 (p = 1.2e-9, within 0.566 plus or minus 0.057) and LPFC rho 0.215 (p = 0.076, not significant). The FSI part fails: the LPFC correlation is significant (tau 0.474, p = 0.003; V1 0.134, p = 0.49). This is the criterion's partial rule. With AdaRatB1BLast the V1 EXC correlation is negative (-0.504); on the paper's scale, 1 minus AdaRatB1BLast, it is 0.504, just outside tolerance, with the same FSI result. With AdaRatB1B2 both EXC correlations are significant.
+{'claim': 'etype-labels', 'outcome': 'partially_reproduced', 'notebook': 'reproduce_feyerabend_2026.ipynb', 'output': 'claim:etype-labels', 'assumed': True, 'notes': "No identifier in the Source Data matches the files (0 of 70 named cells). By 18 feature values, 464 of 464 paper cells match one file each, with a median of 17 equal features against 3 for the next best cell. Area agrees in 461 of 464 (the other 3 are 'NA' in the files), amplifier in 464 of 464, dendritic type in 104 of 104 and the age of 70 named cells in 70. The matched labels give exactly the paper's counts (EXC 94 and 99, NFSI 128 and 91, FSI 22 and 16; 450 in all). 19 of the 483 files have no label. The criterion's fallback, a new classification, gives EXC 91 and 99, NFSI 133 and 96, FSI 19 and 11, which is partial because FSI is outside 10%. It agrees with the paper's label in 90.6% of cells. The outcome is the fallback's; the area claims use the matched labels and show the new ones as a variant. The dataset has no layer for 338 of the 450 cells and puts 4 of them below layer III. The counts of the matched labels say little on their own, as the labels are the paper's. The lead over the next best cell is under 3 features for 7 cells; without them NFSI differ in 6 features and not 5 (table1-feature-counts, same outcome), the V1 NFSI burst index comes within tolerance (fig5a-burst-order would be reproduced) and V1 EXC rho with 1 minus reading (a) does too (fig5d, same outcome). No other judged value on the matched labels changes side. The classification was not repeated without them.", 'deviations': ['The labels used for the other claims come from a match on feature values, which the protocol allows (Author, step 4) and the criterion does not name.', "The set of layer I to III cells is the paper's, as the files give a layer for 130 of the 483 cells.", "The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's defaults (scikit-learn), since the Methods na
+[... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E'
-p='questions/feyerabend-2026.yaml'; s=open(p).read()
-old="""and table1-other-area-differences (3 of 7
-    comparisons) and fig5d-burst-adaptation-correlation (V1 EXC rho 0.638, outside) are not reproduced."""
-new="""and table1-other-area-differences holds for 3 of 7
-    comparisons, below its partial rule; in round 1, on these labels, fig5d-burst-adaptation-correlation
-    was not reproduced."""
-assert old in s; open(p,'w').write(s.replace(old,new))
-import yaml; yaml.safe_load(open(p)); print("ok")
-E
+cd 
+python -c "
+import math
+q=[(308,-2103),(425,-1941),(560,-1800),(752,-1694),(923,-1639),(1358,-1570),(1535,-1556),(1735,-1563),(1786,-2473),(1423,-2483),(1203,-2544),(760,-2732),(578,-2851),(279,-2190)]
+r=[math.hypot(a-649,b+346) for a,b in q]; print(min(r),max(r))"
+sed -i 's/lie 1.2 to 2.5 mm from the soma/lie 1.3 to 2.5 mm from the soma/' $TMPDIR/rec.py && python $TMPDIR/rec.py
+grep -c "1.3 to 2.5" attempts/feyerabend-2026-02.yaml
+python $TMPDIR/dump.py executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb > $TMPDIR/nb3.txt; diff $TMPDIR/nb2.txt $TMPDIR/nb3.txt | grep '^[<>]' | cut -c1-160
+(python tools/entry.py check entries/feyerabend-2026 | tail -2) & (python tools/entry.py run entries/feyerabend-2026 2>&1 | tail -1) & wait
+cmp <(python -c "
+import json;print([''.join(c['source']) for c in json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))['cells']][-1])") <(python -c "
+import json;print([''.join(c['source']) for c in json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))['cells']][-1])") && echo same-summary
+python -c "
+import json;print(any(c.get('outputs') for c in json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))['cells']))"; date -u
 ```
 
 ```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git diff -U0 | grep "^+" | grep -n "—\|rather" ; echo "---"; date -u; python tools/entry.py all entries/feyerabend-2026 2>&1 | tail -3
-```
-
-```
----
-Thu Dec 10 09:07:51 UTC 2026
-Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
-0 error(s)
-pass  reproduce_feyerabend_2026.ipynb  (454 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls tools; python tools/entry.py check entries/feyerabend-2026 2>&1 | tail -5
-```
-
-```
-__pycache__
-agent_run.py
-api_schemas
-archive_transcripts.sh
-archives
-author_notes.py
-authors.py
-backfill_summaries.py
-blind.sh
-build_dryad_targets.py
-build_ebrains_targets.py
-build_figshare_targets.py
-build_openneuro_targets.py
-build_osf_targets.py
-build_physionet_targets.py
-build_reuse_targets.py
-build_site.py
-build_sparc_targets.py
-build_targets.py
-build_zenodo_targets.py
-[... 37 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import json;nb=json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'));print(sum('id' in c for c in nb['cells']),len(nb['cells']),nb['nbformat'],nb['nbformat_minor'])"; git stash -q; python3 -c "
-import json;nb=json.load(open('entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'));print(sum('id' in c for c in nb['cells']),len(nb['cells']))"; git stash pop -q; git status --short | head
-```
-
-```
-123 127 4 5
-123 123
- M attempts/feyerabend-2026-01.yaml
- M entries/feyerabend-2026/README.md
- M entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb
- M questions/feyerabend-2026.yaml
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - <<'E'
-import json,uuid
-P='entries/feyerabend-2026/reproduce_feyerabend_2026.ipynb'
-nb=json.load(open(P))
-for c in nb['cells']:
-    if 'id' not in c:
-        c['id']=uuid.uuid4().hex[:8]
-        # place id after cell_type like nbformat does
-json.dump(nb,open(P,'w'),indent=1,ensure_ascii=False); open(P,'a').write("\n")
-print(sum('id' in c for c in nb['cells']))
-E
-date -u; python tools/entry.py all entries/feyerabend-2026 2>&1 | tail -3
-```
-
-```
-127
-Thu Dec 10 09:16:00 UTC 2026
-Installed kernelspec registry-feyerabend-2026 in executed/feyerabend-2026/.venv/share/jupyter/kernels/registry-feyerabend-2026
-0 error(s)
-pass  reproduce_feyerabend_2026.ipynb  (451 s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 - > $TMPDIR/out2.txt <<'E'
-import json
-nb=json.load(open('executed/feyerabend-2026/reproduce_feyerabend_2026.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print(f"##### {i} {c['metadata'].get('tags','')}")
-    if c['cell_type']=='markdown': print(''.join(c['source'])); continue
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        print(''.join(t) if isinstance(t,list) else t)
-E
-diff <(grep -v "notebook ran" $TMPDIR/out.txt) <(grep -v "notebook ran" $TMPDIR/out2.txt) | head -30
-```
-
-```
-43c43
-< read and reduced 483 files in 413 s
----
-> read and reduced 483 files in 420 s
-674c674,675
-< **Result: not reproduced.** In the main cell set with RinHD and adaptation (a), EXC differ in 8 features (paper 8), FSI in 6 (paper 8) and NFSI in 5 (paper 5), with summed effect sizes of 3.64, 3.10 and 1.28 (paper 3.08, 3.51, 1.11). The FSI count is out by two (burst index and median instantaneous rate are not significant), so the partial rule (each count within one) is not met. No reading in any cell set meets it: EXC differ in 7 or 8, FSI in 4 to 6 and NFSI in 3 to 6. The paper's own per-cell values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5, so even they do not give 8, 8 and 5 under the claims file's readings.
----
-> **Result: not reproduced.** In the main cell set with RinHD and adaptation (a), EXC differ in 8 features (paper 8), FSI in 6 (paper 8) and NFSI in 5 (paper 5), with summed effect sizes of 3.64, 3.10 and 1.28 (paper 3.08, 3.51, 1.11). The FSI count is out by two (burst index and median instantaneous rate are not significant), so the partial rule (each count within one) is not met. No reading in any cell set meets it: EXC differ in 7 or 8, FSI in 4 to 6 and NFSI in 3 to 6. The paper's own per-cell values, tested the same way with RinHD and AdaIdx, give 7, 7 and 5, so even they do not give 8, 8 and 5 under the claims file's readings. The NFSI tau difference, one of the 5 NFSI features, is significant only with MATFX's tau (corrected p = 0.0385); with the Supplementary Table 2 tau it is not (0.089). The outcome does not depend on it.
+1321.712903772979 2506.0059856273288
+width 100 roundtrip same True
+1
+< on feature values alone, without the points for neighbouring rows: another file for 1 cell(s); amplifier agrees in 464 of 464
+> on feature values alone, without the points for neighbouring rows: another file for
+> --- out
+>  1 cell(s); amplifier agrees in 464 of 464
+< 500 repetitions, 9.9 min
+> 500 repetitions, 9.8 min
 > 
-1012d1012
+> --- out
 < 
-1038d1037
+< --- out
+< **Result: partially reproduced.** Rin (RinHD) medians 248.9 and 184.3 MOhm are within tolerance, but the corrected p is 0.060. Rheobase 77.5 and 145 pA differ
+> **Result: partially reproduced.** Rin (RinHD) medians 248.9 and 184.3 MOhm are within tolerance, but the corrected p is 0.060. Rheobase 77.5 and 145 pA differ
+> --- out
+> 
 < 
-1619d1617
-< 
-1635c1633
-< **Result: not reproduced.** Among the 103 classified cells with a dendritic type, all 12 predicted FSI are aspiny and all 69 predicted EXC spiny (paper 100% and 99.0%), but 10 of 22 predicted NFSI (45.5%) are spiny, against 15 of 74 (20.3%); the cross-area cells give 7 of 18 (38.9%). All 103 typed cells are from Western: the dataset gives no dendritic type 
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  git diff --stat; date -u
-```
-
-```
-attempts/feyerabend-2026-01.yaml                   | 362 ++++++++++++++++++++-
- entries/feyerabend-2026/README.md                  |  15 +-
- .../reproduce_feyerabend_2026.ipynb                | 125 +++++--
- questions/feyerabend-2026.yaml                     |  20 ++
- 4 files changed, 484 insertions(+), 38 deletions(-)
-Thu Dec 10 09:23:50 UTC 2026
+< --- out
+> --- out
+[... 23 more lines not kept]
 ```
 
 **Agent**
 
-I've answered every point in the round-2 report. No outcome changed: the verifier disagreed with two, and I've written the change it asked for under `proposed` on each, for a third round to settle. The entry passes `python tools/entry.py all entries/feyerabend-2026` with 0 errors in 7.5 minutes, and every number in the new run matches the one before.
+The round-2 revision is finished. The verifier agreed with all 39 outcomes, and none changed: 17 reproduced, 10 partially reproduced, 8 not reproduced and 4 blocked. I propose no changes, so no third round is needed.
 
-**Outcomes**
-- **`table1-exc-rin-rheobase` and `fig4b-exc-length-rin`:** both stay partially reproduced, with not reproduced proposed. I agree with the verifier: neither criterion has a partial rule, and on the labels this attempt assumes, both miss tolerance (V1 rheobase median 30 against 25 ± 2.5; tau −0.614 against −0.715 ± 0.0715). With the classifier's own labels both would be reproduced. The notebook, record, summary and README now state this dependency.
-- **`fig3e-dendritic-type-by-prediction`:** now marked as resting on an assumption (`assumed: true`), as the verifier pointed out.
+`python tools/entry.py all entries/feyerabend-2026` passed in 34 minutes with 0 check errors. All earlier results came out the same.
 
-**Added**
-- **The label check the verifier recommended.** The Source Data's Figure 3E gives each cell a dendritic type, in the same row order as the classifier's sheet (all 464 labels line up). The 14 cells relabelled from NFSI to EXC are all spiny, no spiny cell stays NFSI, and the 2 relabelled to FSI are aspiny. This backs the Methods rule that spiny cells count as EXC, so the label choice is better supported than before.
-- **Why the FSI result differs between cell sets.** The files place 4 of the paper's 450 cells in layer 4 or deeper, and the main set drops them. Three are FSI (2 LPFC, 1 V1). Dropping them is what keeps `table1-fsi-rin-rheobase` reproduced.
-- **A cell of its own for finding 11** (`finding-stimulus-holding-current`).
-- **The missing Result cells** for the three blocked claims (the two FSI morphology claims and the amplifier claim).
-- **The round-2 entry under `verifications`:** all 39 claims, with the verifier's reasons and my responses. No finding is rated critical, so none needed its review.
-- **A question for a reader** in `questions/feyerabend-2026.yaml`: the claims file gives each cell its majority classifier label and seems to miss the rule that spiny cells are EXC. The claim itself is unchanged.
+## Corrected
+- **FSI input resistance:** the failed test depends on one V1 cell, not two cells. With the paper's value for that cell alone, corrected p is 0.032 against 0.060.
+- **Reconstructions (finding 2):** 23 of the paper's 45 are in the files and 22 are missing. The 24th file matches none of the paper's cells.
+- **Dendritic type (finding 1):** it now adds that 95 Western files have no dendritic type.
+- **`fig4e-exc-surface-correlations`:** now marked as resting on an assumption.
+- **Adaptation claims:** the record now says `fig5b-adaptation` and `fig5d-burst-adaptation-correlation` rest on different measures.
+- **Other wording:** I fixed the other sentences the report listed, plus the two round-1 reasons it wanted corrected.
 
-**Corrected**
-- **Finding 11 was wrong as worded.** The new cell shows that the Göttingen stimulus series with the offset (105 of 147 files, up to 433.6 pA) are not described as "generated"; that description belongs to another lab's files. The finding now says the offset is unexplained, and its kind is now `metadata_insufficient` in place of `metadata_error`, still rated minor.
-- **Finding 12** now says the 14 cells made EXC are all spiny, in line with the Methods rule. The paper still doesn't say it overrode the classifier's labels, and nothing explains the 2 cells made FSI.
-- **The text points the verifier raised:**
-  - The header now says the dataset has one LPFC FSI reconstruction, not none.
-  - The data-check text now gives the largest stimulus difference as 5.15 pA, not under 1 pA.
-  - The reconstruction text now says Rin matches the paper for 16 of 18 cells, not all 18, and that 4 reconstructions are not checked.
-  - The README's "24 of the paper's 45" is now "24 against the paper's 45".
-  - The `table1-nfsi-rin` notes now say where the RinSS reading fails.
-  - The notes for `table1-feature-counts` now say that the NFSI tau difference is significant only with MATFX's tau, which does not change that outcome.
+## Added
+- **The untraced V1 cell:** the paper's two values fit a line through steps the published code would leave out. A random pair would fit about 3% of the time, so this is suggestive, not proof.
+- **Seven weakly matched cells:** I repeated the claims that use the matched labels without them. `fig5a-burst-order` would then be reproduced. I kept the verified outcome, because the criterion gives no ground for dropping matched cells.
+- **Animal medians:** a full table shows that 5 of the 19 significant differences are lost.
+- **Spikes under 1 ms apart:** the notebook now shows that this rule changes 28 values in 8 cells, not 11 files as written before.
+- **Soma position:** it follows the paper's depths in the Goettingen files but not in the Western ones. The depth claims stay blocked, because the files don't say where zero is and only one of those cells is in V1.
 
-**Not done:** I didn't run a new analysis. All the changes are new outputs, corrected text and the `proposed` entries. I also didn't commit, as instructed.
+## Not done
+- The classification was not repeated without the seven weak cells or without the 1 ms rule. Only the `fig2b-aspiny-two-clusters` embedding was run without that rule.
+- The earlier run mentioned in the `fig3d-ppv` note is still not in the notebook. The note says so, and it decides nothing.
+- The M13G outlines could be layer borders but remain unidentified.
+- I added no reader questions, since the verifier found no new misreading of the paper. The three on the hero sweep, time constant and fast trough are still open.
+- No finding is rated critical, so round 2 has no `findings` review.
 
 ## End of run
 
-80 turns, 39 minutes, $3.69 at API prices, result: success.
+44 turns, 85 minutes, $4.47 at API prices, result: success.
