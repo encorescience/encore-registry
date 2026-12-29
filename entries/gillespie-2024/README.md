@@ -1,14 +1,16 @@
 # Neurofeedback of sharp-wave ripples in rats (Gillespie et al. 2024)
 
 Tests the claims in `claims/gillespie-2024.yaml` on DANDI:000629 (neurofeedback cohort, version
-0.240627.0646) and DANDI:000115 (control cohort, version 0.210914.1732). The files hold raw voltage and
-behaviour logs only, so `neurofeedback.py` builds the trials from the logs and detects sharp-wave ripples
-(SWRs) in the parts of the voltage recorded at the center ports. The notebook streams about 0.75 TB and
+0.240627.0646) and DANDI:000115 (control cohort, version 0.210914.1732). The files hold raw
+voltage, port events, position and the behaviour logs, and no trial table, ripple times, spikes or decoded
+position. `neurofeedback.py` builds the trials from the logs and detects sharp-wave ripples (SWRs) in the
+parts of the voltage recorded at the center ports. The notebook streams about 0.75 TB and
 takes most of an hour.
 
 20 of the 36 claims are reproduced, 9 partially and 1 not. 6 are blocked, as decoding replay would need 6 TB
-of raw voltage. The main result holds. Before reward, SWR rates are about twice as high on neurofeedback
-as on delay trials in every rat, and higher than in the control cohort. The clearest difference from the
+of raw voltage. The main result holds. Before reward, SWR rates are higher on neurofeedback than on
+delay trials in every rat, by median 1.8 to 2.1 times in three rats and 4.4 times in bernard, and about twice
+over the cohort. They are also higher than in the control cohort. The clearest difference from the
 paper is that neurofeedback trials keep a higher SWR rate than control trials over the whole time at the
 port.
 
@@ -39,6 +41,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - The pre-reward period is within 50 ms of the time the behaviour programme logs on over 99% of
   neurofeedback trials.
 - Two epochs read in full give SWR counts within 5% of those from the sampled reading.
+- The timestamps of the voltage keep to 30 kHz in every epoch but two (gus session 18, bernard session 26).
 - No recording was found twice.
 
 Run with `python tools/entry.py run entries/gillespie-2024`.

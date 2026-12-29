@@ -281,6 +281,8 @@ def load_behaviour(row):
                     start=f["session_start_time"][()].decode()[:10], first_epoch=pd.Timestamp(a[0], unit="s").date().isoformat())
         ge = f["general/extracellular_ephys"]
         info["ca1"] = sum(ge[k].attrs.get("location") in ("ca1", "Cornu ammonis 1 (CA1)") for k in ge if k != "electrodes")
+        tk = f["processing/tasks"]
+        task = {int(e): tk[k]["task_name"][0].decode() for k in tk for e in tk[k]["task_epochs"][()].ravel()}
         af = f["processing/associated_files"]
         logs = {k: (str(af[k].attrs["content"]), str(af[k].attrs["task_epochs"])) for k in af if re.search(r"_r\d$", k, re.I)}
     T, E = [], []
@@ -299,7 +301,7 @@ def load_behaviour(row):
         t["trial"] = np.arange(len(t))
         t["ep"] = n
         T.append(t)
-        E.append(dict(ep=n, t0=a[i], t1=b[i], nf_cue=nf, nf_port=int(t[(t.cue == nf) & (t.port > 0)].port.mode().iloc[0]) if nf else 0, n_trig=len(trig),
+        E.append(dict(ep=n, tag=str(tag[i]), task=task.get(n, ""), t0=a[i], t1=b[i], nf_cue=nf, nf_port=int(t[(t.cue == nf) & (t.port > 0)].port.mode().iloc[0]) if nf else 0, n_trig=len(trig),
                       program=(re.findall(r"^#<(.*?)>", text, re.M) or [""])[0], prox=(re.findall(r"^#int proxTime *= *(\d+)", text, re.M) or [""])[0],
                       thresh_lines=sorted({x.strip()[:90] for x in re.findall(r"^.*thresh.*$", text, re.M | re.I)}), state_lines=int((st[:, 2] > 0).any() and len(re.findall(r'^\d+ \d+ \d+[ \r]*$', text[:300000], re.M)) > 20), **q, **info))
     T, E = pd.concat(T, ignore_index=True), pd.DataFrame(E)
@@ -311,6 +313,30 @@ def load_behaviour(row):
     T["nolock"] = T.valid & T.lock.isna()
     T["pre"], T["post"], T["post1"] = pre, T.leaveRW - T.RWend, T.leave1 - T.RWend
     return T, E
+
+
+def survey(row):
+    """what one file says of itself: epoch tags, task descriptions, conversion of the position series, NaN position
+    timestamps, and event series in which over half the intervals are below 1 ms (of those with over 100 events)"""
+    with open_nwb(row["asset"]) as f:
+        ep = f["intervals/epochs"]
+        tag, a = ep["tags"][()].astype(str), ep["start_time"][()]
+        tk = f["processing/tasks"]
+        task = {int(e): f"{tk[k]['task_name'][0].decode()}, {tk[k]['task_description'][0].decode()}" for k in tk for e in tk[k]["task_epochs"][()].ravel()}
+        run = [t for t in tag if re.search(r"_r\d", t, re.I)]
+        ps = f["processing/behavior/position"]
+        conv, nans = {}, []
+        for k in ps:
+            t = ps[k]["timestamps"][()]
+            nans.append(int(np.isnan(t).sum()))
+            e = tag[np.abs(a - np.nanmin(t)).argmin()]
+            conv.setdefault("run" if e in run else "sleep", set()).add(float(ps[k]["data"].attrs["conversion"]))
+        be = f["processing/behavior/behavioral_events"]
+        ev = {k: be[k]["timestamps"][()] for k in be}
+        short = [float((np.diff(t) < 0.001).mean()) for t in ev.values() if len(t) > 100]
+        return dict(rat=row["rat"], ses=row["ses"], first_tag=str(tag[0]), tags=" ".join(tag), run_tasks=sorted({task.get(int(t[:2]), "none") for t in run}),
+                    conv_run=sorted(conv.get("run", ())), conv_sleep=sorted(conv.get("sleep", ())), nan_series=sum(n > 0 for n in nans), nan_max=max(nans),
+                    home_events=len(ev["homebeam"]), short_series=sum(v > 0.5 for v in short), series=len(short))
 
 
 # ---------------------------------------------------------------- raw voltage by range requests
@@ -537,7 +563,19 @@ def open_voltage(row):
                 lo, hi = (m, hi) if stamp(m) <= t else (lo, m)
             i, e = lo, t - stamp(lo)
         return i, abs(e)
+    sample.anchors = s_i, s_t
     return pool, rd, f, volt, sample
+
+
+def timestamp_rates(f, anchors):
+    """seconds of timestamps per 60 s of samples at 30 kHz, for every epoch of a file: the median over the steps
+    between timestamps read at regular sample counts"""
+    (i, t), ep, out = anchors, f["intervals/epochs"], []
+    for tag, a, b in zip(ep["tags"][()].astype(str), ep["start_time"][()], ep["stop_time"][()]):
+        k = (t >= a) & (t <= b)
+        step = np.diff(t[k]) / (np.diff(i[k]) / FS) * 60
+        out.append(dict(tag=tag, steps=len(step), span=float(np.median(step)) if len(step) else np.nan))
+    return pd.DataFrame(out)
 
 
 def load_swrs(job):
@@ -609,13 +647,14 @@ def load_swrs(job):
         eps.append(dict(ep=e.ep, full=full[e.ep], n_ca1=n_ca1, n_used=len(chans), read_s=sum(b - a for a, b in iv), port_s=t_port,
                         mean=st["sum"][1], sd=st["sum"][2], mean_still=st["immobile"][1], sd_still=st["immobile"][2], clock_err=clock_err, gap_s=gaps,
                         speed_cover=float((min(g[-1], e.t1) - max(g[0], e.t0)) / (e.t1 - e.t0))))
+    rates = timestamp_rates(f, sample.anchors)
     f.close()
     pool.shutdown()
     S, P, R = pd.DataFrame(swr, columns=["ep", "det", "t0", "t1", "size", "still0", "still", "still25"]), pd.DataFrame(eps), pd.concat(trs)
-    for x in (S, P, R):
+    for x in (S, P, R, rates):
         x.insert(0, "rat", row["rat"])
         x.insert(1, "ses", row["ses"])
-    return S, P, R, nbytes, time.time() - t_run
+    return S, P, R, nbytes, rates
 
 
 def full_epoch(row, T, e, rank=0):
