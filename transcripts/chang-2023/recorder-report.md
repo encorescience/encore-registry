@@ -1,88 +1,11 @@
-I added the README row for 000232 (19 reproduced, 7 partially, 2 not reproduced, 1 blocked) and appended the subsection below to the end of `docs/pilot-notes.md`. Nothing is committed.
+# chang-2023, Chang et al. 2023, second attempt
 
-The `catalystneuro` field for this dandiset lists two contributors, Luiz Tauffer and Benjamin Dichter, and names no repository. So the opening sentence names the contributors, as the 000226 subsection does, in place of a repository.
+Forty claims reproduced on the dataset, eight partially and one not reproduced; none is blocked and no outcome rests on an assumption. Ten are marked seed sensitive. Both verification rounds agreed with all 49 outcomes and nothing was proposed after the second, so there was no third round. It pins version 0.240510.2038, the version the paper cites. The paper, Chang, Finkel, Xu and O'Connor, "Rule-based modulation of a sensorimotor transformation across cortical areas" (eLife 12:RP92620), records S1, S2 and the motor areas MM and ALM in 12 mice that switch between a respond-to-touch and a respond-to-light rule, and reports that activity before the stimulus encodes the rule more in MM and ALM than in S1 and S2, that this state shapes the response to touch and follows the rule switches, and that inhibiting MM or ALM before the stimulus lowers tactile sensitivity. The claims were written from the version of record and the authors' code (commit 227631e), without the legends of the figure supplements. Every claim could be tested; only the reading of the Figure 1d claims that keeps some trials with early licks could not, as those trials are not in the files. Mouse, session and neuron counts match the paper exactly. Performance is 73.6% and 74.8% correct under the two rules (p = 0.561, paper 0.56), the rule is discriminated before the stimulus by 4.5, 1.9, 20.7 and 9.8% of neurons in S1, S2, MM and ALM, and it is decoded robustly in MM and ALM and to a limited degree in S1 and S2. Inhibiting MM (-0.39) or ALM (-0.37) before the stimulus lowers tactile sensitivity in the rule-switching task, and inhibiting S1/S2, MM or ALM then leaves it unchanged in the simple detection task, where the MM and ALM intervals do not exclude falls of about 0.3. The one claim not reproduced, `fig6s1b-prestim-hit-rate`, fails under the claim's own seed because the ALM interval ends at 0.005 and the S1/S2 interval at -0.006; the other four seeds and 10000 bootstraps reproduce it, and the record calls it sampling noise and no evidence against the paper. Three partial outcomes also move with the seed: `fig1h-thit-tcr-discriminability` (MM 37.1% against 32.9 plus or minus 3.3), `fig2e-stimulus-discriminability-after` (MM 17.9% against 15 plus or minus 1.5) and `fig3s1b-random-forest-rule-decoding` (ALM 0.004 below its tolerance), the last of which would be reproduced with ten-fold cross-validation in place of the code's out-of-bag score. Two follow the paper's text where its code gives the printed result: `fig4c-prestim-distance-predicts-poststim` has p = 0.009 with the constant of the Methods and 0.0007 without it, and in `fig5e-motor-light-to-touch` the ALM interval includes 0 for the fraction of trials classified (-0.025 to 0.435) but not for the posterior probability the code ranks (0.026 to 0.513). In `fig4e-subspace-overlap-lower` the tCR overlap is lower in all four areas, but no value is within tolerance; in `fig4s1e-stimulus-cd-aligned` S1 and S2 are aligned and MM is not (0.38, paper 0.48); and in `fig1g-alm-gating` light evokes a small response in ALM from 90 ms on. Round 1 found that the failure of fig6s1b was noise, that the authors' own computation of Figure 6j had not been run, and that values carried over between areas in the authors' script could explain the printed MM alignment; in reply that computation became the main reading, with 10000 bootstraps giving the printed intervals to two digits, and the carry-over was run as a variant, which changed no outcome. Round 2 found sentences the outputs did not support, among them the wrong area named for a seed of `fig2c-rule-discriminability`, which were corrected. The reconciliation with `chang-2023-01` found the attempt blind; of the 13 earlier findings 12 are still present and one, on the clock of three sessions, is marked fixed because the earlier check was too weak, not because the files changed. The claims were rewritten since, and the only one with the same id in both, `fig2f-prestim-predicts-touch-response`, reproduced both times. The author's session ran from 19:16 to 20:17 UTC and the full run took about 12 minutes; with the notebook added in the reconciliation it took 18 min 41 s. A compiler error in the helper, the Zenodo reader refusing data held in memory, two verdict lines that counted wrongly and a malformed first attempt record were fixed before the final run.
 
-### 000232, Chang et al. 2023
+The dataset was converted by CatalystNeuro (Luiz Tauffer and Benjamin Dichter of CatalystNeuro are contributors). The recordings lack the trials the paper removed, the last 20 of a session and those with a lick from 1 s before to 0.1 s after the stimulus, and nothing in the files says so (major): row ids are consecutive, the original trial numbers are absent, and gaps in time (1419 over 11980 rows) are the only trace, so rates of early licking, trial counts and the trial of the first hit after a switch cannot be computed exactly. The trials present are those the paper analysed, as their counts equal those of the authors' arrays on Zenodo in all 49 recordings. The other findings on the data are minor. In the simple detection task the trialType column labels trials without any stimulus Stim_Vis_NoCue (1943) or Stim_Vis (816), and 369 cross-modal trials with a type otherwise used for trials with light have no laser time; this finding was rated major and lowered to minor in round 2. In session YT080_190503 the 31 short laser-only trials are timed from the laser's onset where all other sessions use its offset, and three other sessions hold four laser trains of another onset or duration. In all 130 behavior files start_time equals the stimulus onset, so 57178 lick onsets come before the start of their own trial, and stop_time falls after the next trial's stimulus in 18410 of 39211 rows. Only 6 of the 22 or 36 columns of the trial table are described, and the location of every electrode is unknown, the recorded area being given only in free text. The units table holds only spike times and observation intervals, with row numbers as ids, so no unit can be traced to the authors' sorting, and 12 of 845 units exceed the paper's limit of 0.5% on inter-spike interval violations. In the paper, the 88 and 91 switches of Figure 5b equal the number of all blocks, while 64 and 75 follow a switch; the intervals printed for Figure 6i match the long laser trains counted from laser onset, not the licks after laser offset that the legend describes; the Methods give 1000 bootstraps for Figure 6 where the code runs 10000 and leaves the false alarm trials unresampled; and some printed intervals of Figure 6 are given by no variant, among them the ALM hit rate bound of -0.07 (here -0.004). The questions put to the paper's authors include whether the fraction of trials or the posterior was ranked in Figure 5d and 5e, which constant and smoothing were used in Figure 4c, whether the data of Figure 4e were centered and which split is shown, which sessions gave the MM coding dimensions, and which laser trains Figure 6i shows. The author asked a reader no questions.
 
-Nineteen claims reproduced, seven partially, two not reproduced and one
-blocked, all on the dandiset. Round 1 gave its own outcome for each claim
-from the notebook with its conclusions removed and agreed with 28 of the 29;
-it gave not reproduced for `fig5b-first-hit-switches`, where both block counts
-fail, and the author changed that claim from partially reproduced to not
-reproduced, as the criterion allows a partial outcome only when one condition
-fails. Round 2 agreed with all 29 and nothing was proposed, so there was no
-third round. The paper reports that in mice switching between a
-respond-to-touch and a respond-to-light rule, neurons and populations in MM
-and ALM encode the rule before the stimulus more than those in S1 and S2,
-that this pre-stimulus state shapes the touch response and tracks rule
-switches, and that inhibiting MM or ALM before the stimulus lowers tactile
-sensitivity. The recording and optogenetic session counts, task performance,
-the fractions of selective neurons, rule and stimulus decoding with LDA, SVMs
-and random forests, trajectory distances, subspace overlap, coding
-dimensions, the first hits after a switch, state tracking across transitions
-and the optogenetic effects on sensitivity, hit rate and laser-only licks were
-tested; the claim on the histological probe locations is blocked as
-`data_missing`. Some outcomes rest on weak ground: `fig1h-thit-tcr-selective`
-and `fig2c-rule-prestim-units` are judged on the main seed, and on the means
-over five seeds all four areas of both would be within tolerance, while on
-single seeds fig1h MM is within tolerance in 3 of 5 and fig2c S1 in none; in
-`fig6c-pre-inhibition-tactile` the ALM upper bound is 0.005, averages -0.001
-(SD 0.003) over ten other seeds and is below 0 in 7 of 10, and the code's
-resampling gives the paper's interval; `fig4c-prestim-distance-predicts-divergence`
-gives p = 0.004 with the Methods' normalization and p = 0.001 with the
-code's, and the units of the offset are not stated; in
-`figs4h-choice-right-left` S2 is 0.422 against 0.32 and within tolerance in 1
-of 5 seeds; the absence in `figs5-sensory-states-no-tracking` rests on wide
-intervals; and in `fig6ij-laser-only-licks` the one failing interval, detection
-task, MM, short laser, [0.045, 0.483], excludes 0 in all ten other seeds, but
-the paper's detection intervals match none of the short, long or pooled rows.
-The author read the full text of preprint version 2 from eLife's copy of the
-reviewed preprint, as bioRxiv refused the download, and read the paper's
-analysis code at commit 227631e for method choices the Methods leave open,
-taking no data from it.
+The author's points on the protocol: it does not say whether each area counts as another random generator, and every area was started from the claim's seed; the rule that the claim's own seed decides makes `fig6s1b-prestim-hit-rate` not reproduced although four of five seeds reproduce it; that claim's criterion does not say what applies when only one of MM and ALM is significant, which was read as not reproduced; there is no seed rule for claims that use another claim's neurons, and the parent claim's seed was used; the authors' Zenodo deposit is not in `papers/datasets/chang-2023.yaml` and was listed under `inputs`; the MATLAB reader needs a file, so 5 MB of Zenodo data pass through a temporary one despite the rule against downloads to disk; the clock check has no rule for recordings with very few units, and the shared clock of YT085_200322 (2 units) could not be established; and the attempt was numbered `-02` as asked, although no `-01` record was in the checkout.
 
-The dandiset was converted by CatalystNeuro (Luiz Tauffer and Benjamin
-Dichter of CatalystNeuro are contributors). Sessions, mice and units per area
-match the paper exactly, as do all 24 optogenetic session and mouse counts,
-but the ephys files hold only the trials and units the paper analysed: no
-trial has a lick between -1 and 0.1 s of the stimulus, gaps of 8 to 64 per
-session remain in the trial times, the units are those passing the quality
-filter and the 50 Hz cut, and the dandiset does not say that trials or units
-were removed. Units carry only spike times and observation intervals, with no
-quality metrics, waveforms, channel or depth, and ids that run from 0, so
-units the paper names by cluster number cannot be identified; electrode x, y
-and z are NaN in all 49 ephys files, locations are "unknown", and the
-histology of Figure 1E is not deposited. The trials table columns have no
-descriptions, and `response`, `blockType` ("Change" for the cue trial), the
-opto trial types and the indicator columns are explained only by the paper's
-code. In the 130 behaviour files `start_time` equals the stimulus onset, so
-trial intervals overlap, and in the tactile detection files trials without a
-whisker stimulus are labelled "Stim_Vis" and "Stim_Vis_NoCue" with a visual
-stimulus type. Figure 5B's 88 and 91 switches equal the touch and light
-blocks of the 40 recording sessions when each session's first block is
-counted, against 63 and 75 non-first blocks with a hit. Other findings: the
-Methods' soft normalization differs from the code's in the trajectory
-distance, subspace overlap, coding dimensions and decoding, and the Methods
-exclude sessions with fewer than ten units from the subspace analysis where
-the code requires more than ten; the code's optogenetic bootstrap resamples
-only hits; the coding-dimension code keeps 8, 7, 5 and 11 sessions where
-Figure S4 reports 10, 8, 9 and 13; two laser trials start 1.6 and 2.7 s
-before the reference time and one lasts 9.5 s; the stimulus-decoding check
-could not establish a shared clock for three sessions, YT084 2020-02-02 and
-2020-02-03 (AMM, 2 and 5 units) and YT086 2020-03-20 (MM, 5 units), which are
-kept; and one of the 28 cross-modal sham sessions fails the code's own
-performance check as ported here. The draft version has identical files and
-differs only in contributor metadata.
+---
 
-Two test runs before the final one failed or gave wrong values, from a
-pandas duplicate-index error, a string column in a median and a light-block
-mask bug, all fixed before the final run. Untracked files in the repository
-root that the author did not create were left alone. The author's points on
-the protocol: a paper download that bioRxiv refused; a Methods rule that
-leads the analysis although the reported numbers fit the code; no guidance
-for a Methods step that may already have been applied to the files; a
-criterion that could not decide, whose tie was broken after one area's result
-had been seen; a reading not listed before the analysis that matches the
-paper's numbers; an absence claim whose test in the paper is ambiguous; no
-slot for code that is read but supplies no data; and no rule on whether the
-main seed or the spread over seeds decides a bootstrap result.
+Most of the paper's main findings held up in this data, and all could be tested. Before the stimulus, activity in the motor areas MM and ALM encoded the current rule more strongly than in S1 and S2, and inhibiting either motor area then lowered tactile sensitivity. Rule switches were tracked in both motor areas, except that the shift in ALM on entering respond-to-touch blocks was not significant, most likely because the paper's code uses a different measure from its text. Touch responses occupied different activity subspaces under the two rules, but the sizes differed from those printed, and the paper leaves the method partly open. The one failed claim, a supplementary hit-rate result, reflects sampling noise.
