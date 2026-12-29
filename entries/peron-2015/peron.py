@@ -38,7 +38,9 @@ Encoding model (claims M5; EP, Model-Based Encoding Analysis)
 - Standard choices that cannot change a result by themselves: three iterations; folds are the trials
   dealt in random order.
 - ASSUMED: responses are scaled to unit SD so that one penalty scale serves all neurons. Before the
-  whisker video of a trial starts, curvature is taken as 0 and angle as its first value.
+  whisker video of a trial starts, curvature is taken as 0 and angle as its first value, and after it ends as 0
+  and its last value. Trials with less than 500 video samples (1 s) have a design of zeros. The frames outside the
+  video enter only the fits with all imaged frames, on which the outcome of fig6h-days-different rests.
 """
 import io
 import time
@@ -1051,7 +1053,7 @@ def learning_checks(name, lam, day, six=False, ref=False, realign=None, red=None
               (and the same with the events of the main reading, for comparison)
     own       the same as loose, with the penalty scale chosen for each neuron and the events of the main reading;
               classes only of neurons with a touch Rfit above 0.1
-    readings  Rfit with all frames, with the first 6 s of a trial and with tents at quantiles, and Rfit in halves of the
+    readings  Rfit with all frames, with the first 6 s of a trial (its frames with whisker video) and with tents at quantiles, and Rfit in halves of the
               reference days (ref) for these three, the looser events and the penalty per neuron"""
     s = load(name)
     if realign:

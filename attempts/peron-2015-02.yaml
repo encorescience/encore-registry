@@ -329,8 +329,8 @@ outcomes:
     them one too high (see findings). The result with the session as deposited is shown and leads to the same outcome.
   - '"Single trial responses" are taken as event amplitudes at their onsets, from trial start to the reward cue.'
   - The measured values are over all ROIs, where the claim is on L2/3 excitatory neurons. ROIs with a red nucleus
-    (index above 3, 64 to 74% of the neurons of a mouse) stand for these and are shown beside them, with the same
-    outcome.
+    (index above 3, 64 to 74% of the neurons of a mouse) stand for these and are shown beside them. Under the
+    claim's seed they meet the tolerance, which all neurons miss by 0.02 points in the final mean.
   assumed: true
   seed_sensitive: true
 - claim: fig6d-psychometric-improves
@@ -379,52 +379,55 @@ outcomes:
     outcome.
   assumed: true
 - claim: fig6h-days-different
-  outcome: not_reproduced
-  notebook: reproduce_peron_2015_learning.ipynb
-  output: claim:fig6h-days-different
+  outcome: reproduced
+  notebook: reproduce_peron_2015_detector.ipynb
+  output: context-days-different-readings
   measured:
-  - 41
-  - 5
-  - 41
+  - 61
+  - 10
+  - 50
   - 20
-  notes: All neurons, halves by consecutive pairs of trials. Touch 41 ± 33% from day 1 and 5 ± 10% from f-5; whisking
-    41 ± 40% and 20 ± 23%. Both fall, and three values are within tolerance; touch from day 1 is below the 51% needed.
-    Random halves give 45, 5, 41 and 20. The four other seeds give touch 43, 42, 43 and 47 and whisking 45, 43,
-    40 and 41 from day 1, so the outcome holds. With neurons above the 99th percentile, touch 96 and 55, whisking
-    86 and 95. Neurons with a red nucleus give 30, 5, 41 and 20, and the session as deposited 39, 5, 38 and 20.
-    With all imaged frames in the fit, 61, 10, 50 and 20, all within tolerance, under the four other seeds too;
-    with events up to 1.5 sigma, 66, 15, 60 and 40; with the first 6 s of a trial, 40, 5, 40 and 15 (detector notebook).
-    A change to reproduced is proposed on this. Question for the authors, which neurons and which frames enter the
-    vectors and how were the 25 splits made?
+  notes: Weak support, and the outcome depends on which frames are fitted. With all imaged frames, on all neurons,
+    halves by consecutive pairs of trials, touch is 61 ± 19% from day 1 and 10 ± 20% from f-5, and whisking 50 ± 39%
+    and 20 ± 28%. All four are within tolerance and both fall. The four other seeds of the splits give touch 53, 55,
+    61 and 61 and then 25, 25, 20 and 20, and whisking 50 to 51 and 20, so the outcome holds under each. By mouse
+    (an194181, an194672, an197522, an198503) touch is 44, 46, 81 and 73 from day 1 and 40, 0, 0 and 0 from f-5, and
+    whisking 0, 38, 69 and 91 and then 20, 60, 0 and 0, so whisking rises in two mice. Other readings fail on touch
+    from day 1, where 51% is needed. The frames with whisker video, the main reading of the learning notebook, which
+    the claims file does not list, give 41, 5, 41 and 20. On all neurons touch from day 1 is 40 with the first 6 s
+    of a trial, 47 with tents at quantiles and 4 with a penalty per neuron. The first 6 s are fitted only where
+    there is whisker video, so that reading is close to the main one. With all frames, neurons with a red nucleus
+    give 46, 10, 54 and 30. Events up to 1.5 sigma give 66, 15, 60 and 40, which meets the criterion, but that
+    reading is not in the claims file. With the video frames and only the neurons above the 99th percentile, touch
+    is 96 and 55 and whisking 86 and 95. The readings were compared after the main one had failed. Question for the
+    authors, which neurons and which frames enter the vectors and how were the 25 splits made?
   deviations:
-  - The paper does not give the penalty scale, the tent positions or the fitted frames of the encoding model (Model-Based
-    Encoding Analysis). Assumed, one penalty for all neurons, set on 100 random neurons of each of eight sessions
-    ("cross-validated inspection of a random subset of ROIs"), curvature tents over -0.003 to 0.003 per mm (the
-    axis of Figure 8B), angle tents over the data range, and the frames with whisker video. All frames, the first
-    6 s, tents at quantiles, a penalty per neuron and looser events are shown on all neurons in the detector notebook;
-    tents over the data range were not run for this claim.
+  - The paper does not give the penalty scale, the tent positions or the fitted frames of the encoding model
+    (Model-Based Encoding Analysis). Assumed, all imaged frames of the trials, the first reading of the frames in
+    the claims file (M5, open point c), one penalty for all neurons, set on 100 random neurons of each of eight
+    sessions ("cross-validated inspection of a random subset of ROIs"), curvature tents over -0.003 to 0.003 per mm
+    (the axis of Figure 8B), and angle tents over the data range. The outcome rests on the choice of frames. The
+    frames with whisker video are shown in the learning notebook, and the first 6 s, tents at quantiles, a penalty
+    per neuron and looser events in the detector notebook; tents over the data range were not run for this claim.
+  - Outside the whisker video of a trial, curvature is taken as 0 and the angle is held at its first or last value.
+    In a trial with less than 500 video samples (1 s) the design is zero. About 2% of the trials of the four mice
+    have no video.
   - The files hold no calcium events. They were detected again from the archived dF/F with the template method of
     Calcium Imaging Analysis, step 5. The paper does not give the Savitzky-Golay window (11 frames, order 3 used),
     the size of a "large" second derivative, or the span over which the match is judged; these are assumptions,
     stated in peron.py. On sign-inverted traces the detector finds a median of 0.02 events per s, against the 0.01
     Hz the paper states.
   - In an194672_2013_01_31 (day 1) the imaging trials before 163 are moved one trial earlier, as the files label
-    them one too high (see findings). The result with the session as deposited is shown and leads to the same outcome.
-  - Assumed, all neurons imaged on both days enter the vector, the first reading of the criterion. The other reading
-    is shown.
+    them one too high (see findings). The session as deposited was run only with the frames with whisker video,
+    where it gives 39, 5, 38 and 20, and not with all frames.
+  - Assumed, all neurons imaged on both days enter the vector, the first reading of the criterion. The other
+    reading, neurons above the 99th percentile, is shown only with the frames with whisker video.
+  - The four other seeds draw the splits and their folds again. The fits to whole days use the folds of the claim's
+    own seed.
   - The measured values are over all ROIs, where the claim is on L2/3 excitatory neurons. ROIs with a red nucleus
-    (index above 3, 64 to 74% of the neurons of a mouse) stand for these and are shown beside them, with the same
-    outcome.
+    (index above 3, 64 to 74% of the neurons of a mouse) stand for these and are shown beside them. With all frames
+    they give 46% for touch from day 1, below the 51% needed, so they would not lead to the same outcome.
   assumed: true
-  proposed:
-    outcome: reproduced
-    reason: The criterion asks that the four values are within tolerance and fall under one reading. The main reading
-      fits the frames with whisker video, which the claims file does not list; it lists all imaged frames and the
-      first 6 s (M5, open point c). With all imaged frames, on all neurons, touch is 61% from day 1 and 10% from
-      f-5 and whisking 50% and 20%, all within tolerance and falling, and the four other seeds agree (touch 53 to
-      61% and 20 to 25%, whisking 50 to 51% and 20%). Against it, the first 6 s give 40% for touch from day 1, below
-      the 51% needed, neurons with a red nucleus give 46% with all frames, and the readings were compared after
-      the main one had failed. The analysis is in reproduce_peron_2015_detector.ipynb, cell context-days-different-readings.
 - claim: fig7-touch-declines-surround
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -1391,3 +1394,38 @@ verifications:
       places the file-number change at trial 164, not 163, and the 7% and 13% come from a fixed third of the neurons.
       Critical is right. Imaging is silently paired with the wrong trial's behaviour and video.
     response: Both details are corrected in the finding and in the notebook.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 3. The one proposed change of outcome, fig6h-days-different, with the code and stored outputs of
+    the detector and learning notebooks, the claims file and this record. The verifier re-ran nothing. In reply the
+    outcome is changed and the notebooks, README and record are edited to match. The sentence of this record and of
+    the learning notebook that neurons with a red nucleus lead to the same outcome is also corrected for
+    fig6d-neurometric-flat, where they meet the tolerance. All six notebooks were then run again from clean
+    environments with tools/entry.py, in five parts and with the entry's files as they are now, as one run of the
+    whole entry takes longer than a single command may. Apart from the added lines and the run times, the printed
+    results are those of the run reviewed.
+  results:
+  - claim: fig6h-days-different
+    agrees: true
+    outcome: reproduced
+    reason: Yes, with weak support. The criterion asks for one reading in which all four values are within tolerance
+      and both fall. Fitting all imaged frames, on all neurons, does this (D[10]), touch 61% to 10%, whisking 50% to
+      20%. The claims file lists both choices. It holds under all five split seeds. The choice was made after the
+      main reading had failed, but it was not invented for the purpose. The main reading, frames with whisker video,
+      is not in the claims file's list. Why the support is weak. With all frames, neurons with a red nucleus give
+      touch from day 1 of 46%, below the 51% needed. The first 6 s, tents at quantiles and a penalty per neuron do
+      not pass. "First 6 s" is not run as listed, as the code uses frames that have video and fall before 6 s. All
+      frames includes frames without whisker data. The five seeds vary only the half-day splits and their folds.
+      Whisking rises in an194181 and an194672. The split-half correlations for all frames are not printed.
+    response: Changed to reproduced, with the support called weak and the outcome kept as resting on an assumption,
+      the frames that are fitted. The measured values, the output and the deviations now belong to the fit with all
+      frames. The record says that neurons with a red nucleus would not lead to the same outcome, that the session
+      as deposited was run with the video frames alone, that the first 6 s also require video, how frames outside
+      the video are treated, and that the penalty per neuron and the tents at quantiles fail. The conclusions,
+      summaries and README are changed to match. The median r between the halves of a day is now printed for all
+      frames. For touch on day 1 it is 0.14, 0.17, 0.17 and 0.32 in the four mice, against 0.12, 0.20, 0.16 and 0.30
+      with the video frames, while the mean r of the first two days with later days falls from 0.168 to 0.136. The
+      change thus comes more from the lower r between days than from the r within a day. The first 6 s without the
+      need for video, the deposited session with all frames, and other fold seeds for the full-day fits were not
+      run, as they need a new analysis.
