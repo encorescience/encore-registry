@@ -1,0 +1,736 @@
+schema_version: 3
+id: brands-2024-01
+datasets:
+- archive: openneuro
+  id: ds004194
+  version: 3.0.0
+  doi: 10.18112/openneuro.ds004194.v3.0.0
+  relation: primary
+paper: doi:10.1371/journal.pcbi.1012161
+date: 2026-12-29
+entry: brands-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52598031218
+inputs:
+- what: The definitions of the two-channel models, start values and bounds of the fits, epoch and stimulus
+    sample indices, the window of the area under the curve, and the code's variants of the selection and
+    metrics. Read as code; no data were taken from it.
+  source: https://github.com/ABra1993/tAdaptation_ECoG at commit 09cd778fac545d406cba39ba408f0f00fbe39975
+- what: The recipe of the broadband computation (bands, filter, geometric mean), used to check the dataset's
+    broadband on one run. Read as code.
+  source: https://github.com/WinawerLab/ECoG_utils at commit 1dd4ea481ff56f1f77db75aa886017ea30eaf940
+outcomes:
+- claim: electrodes-visually-responsive
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:electrodes-visually-responsive
+  measured:
+  - 80
+  - 17
+  - 15
+  - 48
+  notes: With the Methods' threshold of 0.85 SD and the z-score taken over trials (reading (b)), 74 atlas-labelled
+    electrodes pass (16, 11 and 47). With the six electrodes assigned by hand the counts are 80, 17, 15
+    and 48, against 79, 17, 15 and 47, all within 10%. The atlas-labelled total is also within 10% of
+    the paper's 73, and 72 of the 74 are in the authors' list. The z-score "across time samples", as the
+    Methods word it (reading (a)), gives 97 or 111 atlas-labelled electrodes and does not match. The onset
+    threshold (0.85 or 1.036 SD) and the baseline (100 or 200 ms) change the total by at most one with
+    reading (b). With the code's 200 ms baseline the 73 electrodes are exactly the paper's per patient
+    (38, 5, 7, 23), and all are in the authors' list. The shares of atlas-labelled electrodes included
+    (38, 67, 100 and 74%) do not match the 14 to 57% the Methods report. No electrode labelled PHC or
+    IPS passes, so the unclear place of these areas does not matter.
+  deviations:
+  - The six electrodes assigned by hand are taken from the authors' list, as the criterion allows for
+    reading (a); the 74 others come from the rule.
+  - The z-score that matches is the code's, over trials (reading (b)). The Methods word it as across time
+    samples ("computed across time samples"), which gives 97 or 111 atlas-labelled electrodes.
+- claim: electrodes-category-selective
+  outcome: partially_reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:electrodes-category-selective
+  measured:
+  - 26
+  - 8
+  - 1
+  notes: 'Within the 79 visually responsive electrodes, d'' over time samples without scrambled images
+    (readings (a) and (i)) gives 26, 8 and 1 electrodes at the three thresholds, against 26, 12 and 6.
+    Only the first is within 10%. Counting scrambled images among the other categories (reading (ii))
+    changes nothing. No combination with d'' over trials, or outside the 79, matches any of the three
+    counts. This rests on an assumption: that the selection is made within the 79, because the Data summary
+    calls these electrodes "a subset of these electrodes". Without that limit the Methods'' rule gives
+    55 atlas-labelled electrodes at 0.5, or 104 of all, and no count matches. The code''s rule, a variant,
+    gives the authors'' three lists exactly: 36, 19 and 8 electrodes, and 26, 12 and 6 once those that
+    prefer scrambled images are left out. It takes d'' over trials, tests the onset on the least preferred
+    category, and asks for a z-score above 0.2 there. The paper''s numbers are therefore recovered from
+    the data, but not by the rule its Methods state. Only 14 electrodes are common to the two selections
+    of 26. One of the authors'' 26, G03 of sub-p12, is not among the 79. Open question for the authors:
+    which rule gave 26, 12 and 6, since the Methods'' does not.'
+  deviations:
+  - Assumed that the selection is made within the 79 visually responsive electrodes, because the Data
+    summary says "A subset of these electrodes". The Methods' rule does not state it, and without it no
+    count matches.
+  - The onset is tested on the response averaged over categories (Methods). The code's rule, which tests
+    the least preferred category, was run as a variant.
+  assumed: true
+- claim: fig3c-category-scaling
+  outcome: reproduced
+  notebook: cross_validation.ipynb
+  output: claim:fig3c-category-scaling
+  notes: Cross-validated R2 of the DN model rises with category scaling from 0.36 to 0.52 in V1-V3, from
+    0.11 to 0.31 in VOTC and from 0.30 to 0.43 in LOTC (residual vector), and from 0.35 to 0.47, 0.11
+    to 0.28 and 0.29 to 0.38 with the summed residual. The latter are close to the values the authors
+    stored (0.352 to 0.462, 0.098 to 0.255, 0.282 to 0.382). Both residuals, both electrode sets and all
+    five seeds agree. Scaling helps in 78 of 79 electrodes with the residual vector and in all 79 with
+    the summed one. By the sign test with electrodes drawn separately for the two models, as in the code,
+    the gain is significant at 0.05 in V1-V3 and LOTC and not in VOTC with the residual vector (p 0.000,
+    0.066, 0.035), and only in V1-V3 with the summed residual. With the same electrodes drawn for both
+    it is significant everywhere (p 0.000). Over five draws of the folds the gain is 0.147 to 0.153, 0.203
+    to 0.206 and 0.125 to 0.131 (residual vector); the summed residual was run with one draw.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The folds are drawn from the claim's seed and are the same for both models. The authors' folds are
+    not recoverable.
+- claim: s1a-dn-against-two-channel
+  outcome: partially_reproduced
+  notebook: cross_validation.ipynb
+  output: claim:s1a-dn-against-two-channel
+  notes: 'The DN model predicts significantly better than the L+Q model in V1-V3 (R2 0.52 against 0.31,
+    p 0.000) and in LOTC (0.43 against 0.25, p 0.005), but not better than the A+S model in V1-V3 (0.52
+    against 0.53, p 0.437). Two of the three comparisons hold, under both residuals, both levels, both
+    electrode sets and all seeds. With the summed residual, as in the code, the DN model is ahead of the
+    A+S model in V1-V3 (0.47 against 0.39), as in the figure, but not significantly (p 0.109; p 0.034
+    with the same electrodes drawn for both, still above 0.01). That advantage comes from the fitting:
+    fitted with the residual vector, the A+S model gains more than the DN model. In VOTC and LOTC the
+    two do not differ (p 0.381 to 0.450), which agrees with "nearly on par". The comparison with L+Q depends
+    on the code''s version of that model, which has no quadratic channel. With a squared transient channel
+    its R2 is 0.42 in V1-V3 and 0.31 in LOTC, and the DN model is no longer significantly ahead at 0.01
+    (p 0.025 and 0.017), though it is better in the median. Without category scaling no comparison is
+    significant. Over five draws of the folds the DN minus A+S difference in V1-V3 is -0.022 to -0.002
+    (residual vector); the summed residual was run with one draw.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The two-channel models are those of the paper's code, as the criterion asks. The code's L+Q model
+    has no quadratic channel; a version with a squared transient channel was run as a variant.
+  - The paper does not state the test. The code's sign test on bootstrap medians, with electrodes drawn
+    separately for each model, was used at 0.01 and 0.008.
+- claim: fig4a-transient-sustained
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4a-transient-sustained
+  notes: For the 533 ms stimulus the level at stimulus offset is 0.21 of the peak in V1-V3, 0.41 in VOTC
+    and 0.44 in LOTC, and over the second half of the stimulus 0.29, 0.58 and 0.59. It is below the peak
+    everywhere and lowest in V1-V3, under both readings of the level, both electrode sets and all five
+    seeds. By patient, the level in LOTC is above that of V1-V3 in sub-p13 (0.43 against 0.27, second
+    half) and equal to it in sub-p14 (0.24 against 0.23), the only two patients with electrodes in V1-V3.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The paper defines no sustained level; the two readings of the criterion were run.
+- claim: fig4b-time-to-peak
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4b-time-to-peak
+  notes: Time-to-peak is 0.106 s in V1-V3, 0.131 s in VOTC and 0.168 s in LOTC, the values of the figure.
+    V1-V3 differs from both (p 0.000 under the claim's seed, at most 0.002 over the five). VOTC and LOTC
+    do not differ (p 0.094), as in the figure. The atlas-labelled electrodes alone and the 200 ms baseline
+    give the same outcome. The V1-V3 electrodes come from two patients and 34 of the 47 LOTC electrodes
+    from a third. Within sub-p14 (14 V1-V3 and 6 LOTC electrodes) the two areas peak at the same time
+    (0.100 s), while in sub-p13 LOTC is later (0.133 against 0.109 s). VOTC is later than V1-V3 in both.
+    Over the five seeds the medians do not change.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+- claim: fig4c-fwhm
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4c-fwhm
+  notes: The width is larger in VOTC and in LOTC than in V1-V3 at all six durations. LOTC differs significantly
+    at all six (p 0.000) and VOTC at three (33, 267 and 533 ms, those starred in the figure). Over the
+    five seeds VOTC is significant at two to four durations. The code's definition of half and the 200
+    ms baseline agree. This rests on using the authors' list of 79 electrodes. With the 11 atlas-labelled
+    VOTC electrodes alone, VOTC reaches significance at only one duration under three of the five seeds,
+    which would be partial. The list is taken as the paper's selection because the paper counts 15 VOTC
+    electrodes. Within sub-p14 the LOTC response is no wider than that of V1-V3 at 533 ms (0.104 against
+    0.111 s).
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - Assumed that the authors' list is the paper's selection, since the paper counts 15 VOTC electrodes
+    and the rule finds 11. With the 11 alone the outcome would be partial under the claim's seed.
+  assumed: true
+- claim: fig4c-fwhm-grows-with-duration
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4c-fwhm-grows-with-duration
+  notes: 'The width in excess of V1-V3 grows from 17 to 533 ms in LOTC (0.053 to 0.203 s) and in VOTC
+    (0.020 to 0.221 s), and averaged over durations it is larger in LOTC (0.131 against 0.073 s). Both
+    readings of growth, both electrode sets and all seeds agree. The words "to a lesser degree for VOTC"
+    hold for the average difference and for the rank correlation (0.70 against 0.94), but not for the
+    growth itself: from 17 to 533 ms VOTC gains more (0.20 against 0.15 s), and LOTC gains more in only
+    18% of the resamples.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The paper does not say how growth is measured; the two readings of the criterion were run.
+- claim: fig4c-lotc-more-sustained-than-votc
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4c-lotc-more-sustained-than-votc
+  notes: The width in LOTC exceeds that in VOTC by 0.058 s averaged over durations, by 0.080 s at 67 ms
+    (p 0.005) and by 0.100 s at 267 ms (p 0.000). Both readings hold, also with the atlas-labelled electrodes
+    alone. At 533 ms the two areas do not differ (p 0.343), as in the figure. The result at 67 ms is close
+    to the threshold of 0.008. Over the five seeds p is 0.003 to 0.011, and one seed gives a partial reproduction,
+    so the outcome depends on the seed. Under seeds +0, +1000, +2000, +3000 and +4000 the outcomes are
+    reproduced, partial, reproduced, reproduced, reproduced; the difference at 67 ms is 0.080 to 0.082
+    s and at 267 ms 0.100 to 0.102 s.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The paper does not say at how many durations the difference must hold; both readings were run.
+  seed_sensitive: true
+- claim: fig4-dn-predicts-response-shape
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig4-dn-predicts-response-shape
+  notes: The fitted DN model's time-to-peak is 0.096, 0.127 and 0.174 s (residual vector) or 0.092, 0.125
+    and 0.193 s (the code's summed residual) in V1-V3, VOTC and LOTC. The width is in the same order at
+    all six durations, and LOTC differs significantly from V1-V3 in both metrics at every duration. All
+    readings, both electrode sets, the authors' stored fits and all seeds agree. At 533 ms the model is
+    much wider than the data in LOTC (0.53 against 0.31 s).
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: s2-single-stimulus-independent-of-preference
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:s2-single-stimulus-independent-of-preference
+  notes: For preferred and for non-preferred categories, time-to-peak and the width at 533 ms are larger
+    in VOTC and LOTC than in V1-V3, and time-to-peak differs between V1-V3 and LOTC (p 0.000 in both).
+    This holds for three definitions of the preferred category, both electrode sets and all seeds, and
+    for the DN model as well. One detail differs from S2 Fig, where VOTC differs from V1-V3 only for non-preferred
+    stimuli. Here time-to-peak differs for both kinds (p 0.000 and 0.002). With the code's d' as the definition
+    only the non-preferred difference is significant (p 0.013 and 0.005), as in the figure.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The preferred category is the one with the largest maximum of the mean response (Results, "eliciting
+    the maximum response"). The largest mean and the code's d' were run beside it.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: fig5a-repetition-suppression
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig5a-repetition-suppression
+  notes: In every area median recovery is below 100% at all six intervals. The largest value is 85% in
+    V1-V3, 70% in VOTC and 72% in LOTC, at 533 ms. The slope of the fitted log curve is 0.134, 0.101 and
+    0.114, with 68% intervals above zero. All readings and seeds agree. The slope is positive in every
+    patient and area.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+- claim: fig5b-second-response-shape
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig5b-second-response-shape
+  notes: 'At 533 ms ISI the second response peaks at 0.83 of the first in V1-V3, 0.77 in VOTC and 0.75
+    in LOTC. The area after the peak, relative to the first response (reading (a)), is 0.86, 0.68 and
+    0.80, highest in V1-V3. The outcome rests on reading (a). By the time from peak to half of the peak
+    (reading (b)) LOTC is not below V1-V3 (1.12 against 1.09), and only the peak holds, which would be
+    partial. Reading (a) is adopted because the gap between the two responses after the peak is what the
+    arrows of the figure and the shading in the authors'' review reply mark. The differences are small
+    against their spread. No comparison of V1-V3 with VOTC or LOTC reaches the Methods'' level of 0.008
+    (the smallest p is 0.013). Open question for the authors: what measure of decay the sentence rests
+    on.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The paper gives no measure of the decay. Assumed reading (a), the area after the peak relative to
+    the first response, because the arrows of Figure 5B and the shading in Additional Figure 8 of the
+    review reply mark the gap between the two responses after the peak. Reading (b), the time from peak
+    to half, would give a partial reproduction.
+  assumed: true
+- claim: fig6a-recovery-at-longest-isi
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig6a-recovery-at-longest-isi
+  measured:
+  - 84.8
+  - 69.8
+  - 71.9
+  notes: Recovery at 533 ms is 84.8% in V1-V3, 69.8% in VOTC and 71.9% in LOTC, against 88, 71 and 73%
+    read from the figure, all within 10%. V1-V3 is above both (p 0.003 and 0.000). With all of the code's
+    choices the values are 88.1, 71.3 and 72.6%. All readings and seeds agree. Over the five seeds the
+    values are 84.7 to 85.0, 69.6 to 70.0 and 71.9 to 72.1%.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The expected values are read from the figure, as the claims file says.
+- claim: fig6b-average-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig6b-average-recovery
+  notes: 'Average recovery is 60.0% in V1-V3, 51.2% in VOTC and 47.5% in LOTC, significantly higher in
+    V1-V3 than in VOTC (p 0.003) and LOTC (p 0.000). The comparison with VOTC is close to the threshold
+    of 0.008. Over the five seeds p is 0.003 to 0.008, and one seed gives a partial reproduction. The
+    outcome also rests on the authors'' list of electrodes: with the atlas-labelled electrodes alone VOTC
+    does not differ significantly (p 0.016, partial under all seeds). The running average for the first
+    response, reading (b), gives p 0.005 and partial under three of the five seeds. The size of the difference
+    is about 9 points in every reading. With all of the code''s choices it is 11 points and significant
+    under every seed. VOTC varies most between patients, from 34% to 73%. Under seeds +0, +1000, +2000,
+    +3000 and +4000 the outcomes are reproduced, reproduced, partial, reproduced, reproduced; the medians
+    are 60.0 to 60.1% (V1-V3), 51.0 to 51.3% (VOTC) and 47.4 to 47.6% (LOTC).'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - Assumed the authors' list, for the reason given under fig4c-fwhm. With the atlas-labelled electrodes
+    alone the outcome would be partial.
+  assumed: true
+  seed_sensitive: true
+- claim: fig6c-long-term-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig6c-long-term-recovery
+  notes: 'Long-term recovery is 91.4% in V1-V3, 74.9% in VOTC and 74.5% in LOTC (figure: 94, 76, 75%),
+    significantly higher in V1-V3 than in both (p 0.000). All readings, both electrode sets and all seeds
+    agree. By patient, LOTC is below V1-V3 in sub-p13 (73 against 88%) but above it in sub-p14 (102 against
+    93%). VOTC is below V1-V3 in both. Over the five seeds the values are 91.3 to 91.5, 74.9 and 74.4
+    to 74.6%.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+- claim: fig6-dn-predicts-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig6-dn-predicts-recovery
+  notes: The DN model's average recovery is higher in V1-V3 than in LOTC (61.8 against 55.7%, p 0.000),
+    and its long-term recovery is higher in V1-V3 (95.5%) than in VOTC (80.0%, p 0.001) and LOTC (77.1%,
+    p 0.000). With the summed residual the values are 64.9 and 56.1%, and 97.5, 82.7 and 76.7%. Both give
+    the outcome under all five seeds, as do the authors' stored fits. With the atlas-labelled electrodes
+    alone it holds under the claim's seed, and one or two of the other seeds give a partial reproduction.
+    As in the figure, the model's average recovery in VOTC does not differ significantly from that in
+    V1-V3 (p 0.039).
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The model's first response is its prediction for one 134 ms stimulus, which equals the mean of the
+    conditions up to the second onset.
+- claim: fig6b-dn-underestimates-suppression
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig6b-dn-underestimates-suppression
+  notes: The DN model's average recovery is above that of the data in VOTC (5.3 points with the residual
+    vector, 8.7 with the summed residual) and in LOTC (8.2 and 8.6 points), under all readings and seeds.
+    The 68% intervals over resamples are above zero. The excess in LOTC is largest at 17 and 33 ms (11
+    to 15 points), in line with the paper's suggestion of over-predicted recovery at short intervals.
+    In VOTC it is about as large at 134 and 533 ms as at 17 and 33 ms, so the suggestion fits less well
+    there.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: s4-s5-area-differences-by-preference
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:s4-s5-area-differences-by-preference
+  notes: In the data, V1-V3 exceeds VOTC and LOTC in average recovery by 17 and 22 points for preferred
+    stimuli and by 5 and 9 for non-preferred, and in long-term recovery by 33 and 36 against 11 and 11
+    points. The model shows the same (14 and 12 against 1 and 4 points, and 28 and 27 against 9 and 16).
+    All readings and seeds agree.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - Preferred category as under s2-single-stimulus-independent-of-preference.
+- claim: fig7ab-slower-normalization
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig7ab-slower-normalization
+  notes: In the fitted model the drive reaches half of its maximum after 0.088 s in V1-V3, 0.139 s in
+    VOTC and 0.154 s in LOTC, and the normalization pool after 0.191, 0.301 and 0.285 s. At the second
+    onset, 533 ms ISI, 0.07 of the pool's maximum remains in V1-V3, 0.56 in VOTC and 0.58 in LOTC. With
+    the summed residual the lingering values are 0.03, 0.34 and 0.45, near the 0.17, 0.35 and 0.5 of the
+    figure in the higher areas and lower in V1-V3. Both residuals, both measures of the rise and both
+    electrode sets agree.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The paper defines no measure of the rise. The time to half of the maximum and to 90% were run.
+- claim: fig7c-tau1
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig7c-tau1
+  notes: The median tau1 is 0.026 s in V1-V3, 0.038 s in VOTC and 0.047 s in LOTC with the residual vector,
+    and 0.017, 0.048 and 0.080 s with the summed residual. The 68% intervals of VOTC and LOTC do not overlap
+    that of V1-V3. All readings and seeds agree. Within sub-p14 LOTC is 0.039 against 0.029 s in V1-V3
+    with the residual vector, and 0.027 against 0.015 s with the summed one.
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: fig7c-exponent
+  outcome: partially_reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig7c-exponent
+  notes: 'The two readings of the residual differ, so the outcome rests on an assumption. With the code''s
+    summed residual, adopted because the linked code settles what the Methods leave open, the median n
+    is 1.04 in V1-V3, 1.05 in VOTC and 0.96 in LOTC: higher in VOTC only, by 0.01, and with overlapping
+    68% intervals in all three areas. The parameters the authors stored give the same picture (1.00, 1.03,
+    0.97). With the residual vector, the usual least squares, n is 1.06, 0.77 and 0.70, lower in both
+    higher areas. That would be not reproduced, and it agrees in direction with Figure 7C and not with
+    the text. No reading supports the text''s sentence that n is higher in both areas. The other parameters
+    bear on the doubt about the figure. Its "tau2" of 30, 30 and 41 looks like the shift: in the authors''
+    stored fits the shift is 30 samples for every electrode, because the code truncates it to whole samples
+    and so never moves it. The fitted tau2 is below 0.5 s with the summed residual and reaches its upper
+    bound of 2 s in VOTC with the vector. The medians of sigma are 0.17 to 0.37, far from its bound of
+    1. Open question for the authors: which fits Figure 7C shows, whether its panels carry the right names,
+    and whether the text or the figure is right about n.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples. Assumed the
+    code's, because the linked code settles a detail the Methods leave open (protocol, reader, step 2).
+    With the errors at all samples the outcome would be not reproduced.
+  assumed: true
+- claim: fig8-preferred-long-term-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig8-preferred-long-term-recovery
+  notes: 'Over the authors'' 26 category-selective electrodes long-term recovery is 59.7% for preferred
+    and 77.4% for non-preferred categories (p 0.000; figure: about 62 and 78%). Average recovery is lower
+    too (40.6 against 49.8%, p 0.000). The electrodes selected by the Methods'' rule give a larger difference
+    (47.8 against 76.5%). All readings and seeds agree. Of the patients, three show the effect and sub-p13,
+    with one electrode, does not. Over the five seeds the values are 59.6 to 59.7 and 76.9 to 77.5%.'
+  deviations:
+  - The electrodes and preferred categories are those of the authors' lists, which the Methods' rule does
+    not recover. The Methods' rule within the 79 electrodes was run beside them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+- claim: fig8c-difference-at-long-isi
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig8c-difference-at-long-isi
+  notes: Recovery for non-preferred exceeds that for preferred stimuli by 15.4 points at 267 and 533 ms
+    on average, against 5.8 at the four shorter intervals (reading (a)), and by 11.3 against 6.8 points
+    for the three longer against the three shorter (reading (b)). Both selections and all seeds agree.
+    Most of it is the 20.6 points at 533 ms.
+  deviations:
+  - The electrodes and preferred categories are those of the authors' lists, which the Methods' rule does
+    not recover. The Methods' rule within the 79 electrodes was run beside them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - Longer is not defined; both readings were run.
+- claim: fig8-dn-predicts-preference-effect
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig8-dn-predicts-preference-effect
+  notes: 'The DN model''s long-term recovery is 68.3% for preferred and 81.5% for non-preferred categories
+    (p 0.000) with the residual vector, and 66.3 and 81.0% with the summed residual (figure: about 68
+    and 80%). Both selections, the authors'' stored fits and all seeds agree. When the category factors
+    scale the prediction in place of the stimulus, the code''s last setting, the difference is 1.3 points
+    and not significant (p 0.263).'
+  deviations:
+  - The electrodes and preferred categories are those of the authors' lists, which the Methods' rule does
+    not recover. The Methods' rule within the 79 electrodes was run beside them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The category factors scale the stimulus, as in the text. The code's last setting scales the prediction
+    and was run as a variant with the authors' stored parameters.
+- claim: fig8c-dn-overestimates-nonpreferred-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig8c-dn-overestimates-nonpreferred-recovery
+  notes: For non-preferred stimuli the model's recovery is above that of the data by 12.0 points on average
+    over the four intervals up to 133 ms (reading (a)) and by 10.1 up to 67 ms (reading (b)). With the
+    summed residual it is 14.5 and 13.5 points. The 68% intervals are above zero, and all readings and
+    seeds agree. At 267 and 533 ms the excess is 6.4 and 2.6 points. "Slightly" is the paper's word; the
+    excess is a quarter to a third of the measured recovery at these intervals.
+  deviations:
+  - The electrodes and preferred categories are those of the authors' lists, which the Methods' rule does
+    not recover. The Methods' rule within the 79 electrodes was run beside them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - Shorter is not defined; both readings were run.
+- claim: s7-s8-preference-effect-by-threshold
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:s7-s8-preference-effect-by-threshold
+  notes: The difference in long-term recovery is 17.4, 16.9 and 24.0 points in the data at thresholds
+    0.5, 0.75 and 1, and 13.1, 15.2 and 21.0 in the model, significant at each (p 0.000). It is larger
+    at 1 than at 0.5 in both (reading (a)). In the data it does not rise at each step (reading (b)), as
+    in the figures. All readings and seeds agree. The highest threshold has six electrodes from three
+    patients. The Methods' rule leaves one electrode there, so this claim is judged on the authors' lists
+    only. At 0.75 that rule gives 8 electrodes and a difference of 40.7 points.
+  deviations:
+  - The electrodes are those of the authors' lists. The Methods' rule leaves one electrode at a threshold
+    of 1 and cannot be judged there.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: fig9-lingering-normalization-preferred
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:fig9-lingering-normalization-preferred
+  notes: At the second onset, 533 ms ISI, the lingering normalization is 2.7 times sigma^n for preferred
+    and 0.8 times for non-preferred stimuli (residual vector), or 2.4 and 0.7 (summed residual). The 68%
+    interval of the difference is above zero in all readings and seeds. The input drive is 2.8 times larger
+    for preferred stimuli. With the least preferred category alone, as in the code, the ratios are 2.7
+    and 0.38, close to the 2.5 and 0.4 of the figure.
+  deviations:
+  - The electrodes and preferred categories are those of the authors' lists, which the Methods' rule does
+    not recover. The Methods' rule within the 79 electrodes was run beside them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+- claim: s1bc-two-channel-response-shape
+  outcome: partially_reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:s1bc-two-channel-response-shape
+  notes: 'The narrower widths hold. At 533 ms the A+S model''s VOTC response is 0.21 s wide against 0.32
+    s in the data, and closer to its own V1-V3 width (0.11 s) than the neural widths are to each other.
+    The offset response does not hold as the criterion reads it. After the 533 ms stimulus the model has
+    a local maximum above the level at offset in every area with the residual vector (0.03, 0.07 and 0.23
+    of the peak in V1-V3, VOTC and LOTC), but the data have a small one in every area too (0.03, 0.01
+    and 0.02). In LOTC the model''s is about 14 times that of the data, so an offset response the data
+    lack in size is there. The outcome rests on taking the 533 ms stimulus, the first reading of the criterion
+    and the longest one. After the 267 ms stimulus the data have no such maximum, and the model has one
+    of 0.01 to 0.03 of the peak in one area, which would be a reproduction. That small effect vanishes
+    under one of the five seeds and in the authors'' stored fits. Open question for the authors: how an
+    offset response is to be told from the small bump the data also show after 533 ms.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - The paper defines no offset measure. Assumed the 533 ms stimulus, the first reading of the criterion
+    and the longest stimulus, as the text speaks of longer durations. After the 267 ms stimulus the outcome
+    would be reproduced under the claim's seed.
+  assumed: true
+- claim: s1d-two-channel-recovery
+  outcome: reproduced
+  notebook: reproduce_brands_2024.ipynb
+  output: claim:s1d-two-channel-recovery
+  notes: 'The A+S model''s average recovery is 83, 78 and 78% in V1-V3, VOTC and LOTC against 60, 51 and
+    47% in the data. With the residual vector its area medians span 5.3 points at 17 ms and 5.0 at 533
+    ms, and with the summed residual 22.0 and 1.1. The excess recovery is clear under every reading. The
+    second part is not: with the residual vector the two ranges are almost equal, one of the five seeds
+    reverses them, and with the atlas-labelled electrodes alone they are reversed (3.7 against 5.7 points),
+    which would be partial. The outcome therefore depends on the seed and rests on the authors'' list
+    of electrodes. With the code''s residual, and in the authors'' stored fits (22.4 against 0.1 points),
+    the areas differ at short intervals only, as the paper says. Under seeds +0, +1000, +2000, +3000 and
+    +4000 the outcomes are reproduced, reproduced, reproduced, partial, reproduced; the range over areas
+    is 5.1 to 5.5 points at 17 ms and 5.0 to 5.4 at 533 ms. Open question for the authors: what the residual
+    was, since the ranges are almost equal with the errors at all samples.'
+  deviations:
+  - The electrodes are the 79 of the authors' own list in the dataset (reading (a) of the claims file,
+    (V)), as six were assigned to an area by hand. The atlas-labelled electrodes alone were run beside
+    them.
+  - The first response is the plain mean of the conditions available at each sample (reading (a) of (S));
+    the code's running average (b) was run beside it. The 300-sample window for the area is from the code
+    (time_window.txt), as the Methods give none.
+  - The Methods do not say what the residual of the fit is. Both readings were run, the errors at all
+    samples and the code's summed squared error with the shift truncated to whole samples.
+  - Assumed the authors' list, for the reason given under fig4c-fwhm. With the atlas-labelled electrodes
+    alone and the residual at every sample the outcome would be partial.
+  assumed: true
+  seed_sensitive: true
+findings:
+- kind: metadata_error
+  severity: critical
+  statement: In electrodes_visuallyResponsive_manuallyAssigned.txt (Brands et al. derivatives), 33 of
+    85 rows carry the x, y, z of another electrode (14 of 38 in sub-p11, 3 of 15 in sub-p13, 16 of 25
+    in sub-p14), up to 142 mm from their own. The columns equal the row electrode_idx of coordinates.txt,
+    which in these patients lists the electrodes in another order. The entry with the electrode's name
+    agrees with the BIDS electrodes.tsv, through a fitted affine map, to 1.4 to 4.3 mm in the median,
+    the listed one only to 7.0 to 15.6 mm. Nothing in the file shows it. The area labels are not affected.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-coordinates
+- kind: other
+  about: data
+  severity: minor
+  statement: The model input files model_fit/*/data.txt leave out trials that belong to their electrode,
+    20 in the median (3 to 49). Besides the electrode's own excluded trials they drop those of the electrode
+    whose row number is this electrode's position in the list, which reproduces the files to 1e-5 in all
+    85 electrodes. The correlation with the correct time courses is 0.992 in the median and 0.937 at worst,
+    and the claims tested with the authors' stored parameters have the same outcomes as with new fits
+    to the correct input. The README does not mention it.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-fit-input
+- kind: other
+  about: data
+  severity: major
+  statement: The stored model values of Figure 8 and S7 and S8 Figs (data_figures/*/intercept_avg_model.npy)
+    are not those of the figures. They are 0.54 and 0.55 for preferred and non-preferred stimuli, where
+    Figure 8D shows about 0.68 and 0.80. The authors' stored parameters give 0.67 and 0.81 as the paper
+    describes the analysis, and 0.547 and 0.555 when the factors scale the prediction and the first response
+    is taken from the 267 ms stimulus, as mkFigure8.py does. The README says the folder holds the data
+    used for plotting.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-stored-figure8
+- kind: metadata_error
+  severity: minor
+  statement: TaskName is "prf" in the sidecars of 13 six-category runs (6 sixcatloctemporal, 7 sixcatlocdiffisi)
+    and "n/a" in the other 14, in the raw data and in the ECoGCAR and ECoGBroadband derivatives. The file
+    names have the right task.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-task-names
+- kind: metadata_insufficient
+  severity: minor
+  statement: The README of the Brands et al. derivatives does not say that the visually responsive list
+    holds six electrodes with varea "none" that are not among the paper's 79, or that the category-selective
+    lists hold 10, 7 and 2 electrodes that prefer scrambled images and are not among the paper's 26, 12
+    and 6. It also misspells the folder visuallyResponsive.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-electrode-lists
+- kind: format_error
+  severity: minor
+  statement: data_subjects/sub-p11/epochs_b/ holds a stray file, epochs_b_channel32-Amber’s MacBook Pro.txt,
+    of 12,638,776 bytes that are all zero. The proper file of channel 32 is beside it.
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-zero-file
+- kind: metadata_error
+  severity: minor
+  statement: 'Three electrodes in the coordinates.txt files have the placeholder position (-90, 126, 72),
+    the corner of a brain volume: GB005 and GB034 in sub-p11 and DAM04 in sub-p12. GB034 is in the visually
+    responsive list with it. Nothing marks the value as missing.'
+  notebook: reproduce_brands_2024.ipynb
+  output: finding-coordinates
+- kind: paper_inconsistency
+  statement: The Results say that the exponent n is higher in VOTC and LOTC than in V1-V3, and Figure
+    7C shows it lower (about 1.5, 0.7, 0.5). The parameters stored in the dataset have medians of 1.00,
+    1.03 and 0.97. The panel named tau2 shows 30, 30 and 41, outside the bounds of tau2 and equal to the
+    start value of the shift, so the panels may be mislabelled. Which is right is a question for the authors.
+- kind: code_mismatch
+  statement: In the paper's code the shift of every model is truncated to whole samples before the prediction
+    is made, so its gradient is zero and it keeps its start value of 30 samples in all stored fits, though
+    the Methods list it as fitted. The residual passed to least_squares is the summed squared error, one
+    number, and 79 of 81 DN fits made this way stop at the limit of 500 evaluations. With the errors at
+    all samples the fit is better in 76 of 79 electrodes and tau1, n, sigma and tau2 differ.
+- kind: code_mismatch
+  statement: The numbers of category-selective electrodes (26, 12, 6) come from the code's rule and not
+    from the Methods'. The code takes d' over trials with scrambled images among the other categories,
+    tests onset and z-score on the least preferred category, and drops electrodes that prefer scrambled
+    images. The Methods take d' over time and test the onset on the average response, which gives 26,
+    8 and 1 within the 79 electrodes and 55, 26 and 8 over all atlas-labelled ones.
+- kind: code_mismatch
+  statement: The code differs from the Methods in the baseline (200 against 100 ms), the onset threshold
+    (1.036 SD after smoothing against 0.85 SD), the half-maximum (half way between minimum and maximum)
+    and the first response (it takes in the pairs of different images that three patients saw, which the
+    paper does not mention). Together these move average recovery by 1 to 3 points and change no outcome.
+- kind: code_mismatch
+  statement: The code's L+Q model (Models_TTC17.py) has no quadratic channel, only a weighted sum of a
+    monophasic and a biphasic response. With the transient channel squared its cross-validated R2 rises
+    from 0.31 to 0.42 in V1-V3 and from 0.25 to 0.31 in LOTC, and the DN model's advantage over it is
+    no longer significant at 0.01. In the A+S model (Models_TTC19.py) the decay restarts at the interval
+    of the condition before, not the condition's own; correcting it changes R2 by less than 0.01.
+- kind: code_mismatch
+  statement: mkFigure8.py takes the prediction for the 267 ms stimulus as the model's first response where
+    the 134 ms one is meant, and scales the prediction, not the stimulus, by category. mkFigure9.py uses
+    the least preferred category alone for non-preferred stimuli. The text describes neither.
+- kind: paper_inconsistency
+  statement: The Figure 2C legend gives 15 electrodes in V1-V3 and 17 in VOTC, the reverse of the text,
+    S3 Table and the authors' list. The share of atlas-labelled electrodes included is given as 37% on
+    average (14 to 57%), but the paper's own 73 electrodes are 38, 56, 100 and 74% of those labelled in
+    the dataset. The category-selective electrodes are called a subset of the 79, but one of the 26, G03
+    of sub-p12, is not among them.
+- kind: methods_unavailable
+  statement: 'The Methods do not say what the residual of the model fits is (the errors at every sample,
+    or one summed error) or whether the shift was meant to be fitted. The outcome for n depends on it.
+    The code''s summed error was assumed for that claim. Question for the authors: which fits were intended,
+    and which are in Figure 7C?'
+- kind: methods_unavailable
+  statement: 'The Methods take the mean and SD of the z-score and of d'' "across time samples" and "over
+    time", which does not give the paper''s electrode counts, while the code takes them over trials. Whether
+    category-selective electrodes are chosen among the 79 is not stated and was assumed. Question for
+    the authors: which rules gave the 79 and the 26, 12 and 6 electrodes?'
+- kind: methods_unavailable
+  statement: 'The first response to a pair is an average over conditions whose weights the Methods do
+    not give. The plain mean was used and the code''s running average, which weights the longest intervals
+    most, was run beside it. Under the claim''s seed they give the same outcomes; the comparison of V1-V3
+    with VOTC in average recovery is near its threshold in both. Question for the authors: is the running
+    average intended?'
+- kind: methods_unavailable
+  statement: 'The faster decay of the second response in higher areas (Figure 5B) and the offset response
+    of the A+S model (S1B Fig) are stated without a measure. By the time from peak to half the decay in
+    LOTC does not differ from V1-V3, and after the 533 ms stimulus the data have a small offset bump too.
+    The area after the peak and the 533 ms stimulus were assumed. Question for the authors: what measures
+    are meant?'
+- kind: other
+  about: paper
+  statement: Area and patient are partly confounded. The V1-V3 electrodes come from two patients (14 of
+    17 from sub-p14) and 34 of the 47 LOTC electrodes from sub-p11, who has none in V1-V3, while the bootstrap
+    treats electrodes as independent. In sub-p14 LOTC (6 electrodes) and V1-V3 (14) have the same time-to-peak
+    (0.100 s) and similar width at 533 ms (0.104 and 0.111 s), and long-term recovery is higher in LOTC
+    (102 against 93%). In sub-p13 (3 and 3 electrodes) the differences go the paper's way.
