@@ -37,6 +37,8 @@ from scipy.fft import irfft, next_fast_len, rfft
 DATASET = "ds005340"
 VERSION = "1.0.4"
 API = "https://openneuro.org/crn/graphql"
+CODE = ("https://raw.githubusercontent.com/polonenkolab/peaky_pitchshift/"
+        "052235eaf000754ef1899ab59ad8398b0d439568/")
 
 STIMULI = ["clicks", "male", "female"]
 F0S = ["low", "mid", "high"]
@@ -76,10 +78,16 @@ def _get(url, headers=None, tries=6):
     raise RuntimeError(f"{url}: {err}")
 
 
-def list_files():
-    """Every file of the pinned snapshot, by name: size, id (checksum) and pinned address."""
+def read_code(name):
+    """A file of the paper's code at the pinned commit, as a list of lines."""
+    return _get(CODE + name).decode("utf-8-sig").splitlines()
+
+
+def list_files(version=VERSION):
+    """Every file of the pinned snapshot, by name: size, id (checksum) and pinned address. Another
+    version is listed only to compare the two."""
     query = ('{ snapshot(datasetId: "%s", tag: "%s") { files(recursive: true) '
-             "{ filename size directory id urls } } }" % (DATASET, VERSION))
+             "{ filename size directory id urls } } }" % (DATASET, version))
     for k in range(6):
         try:
             r = requests.post(API, json={"query": query}, timeout=120)
@@ -345,6 +353,23 @@ def pick_checks(w, lo=6.5, hi=10.0, end=12.0):
         i = x[k].argmax()
         rest = np.delete(prom, i)
         rows.append((len(k), prom[i] >= prom.max(), rest.max() / prom[i] if len(rest) else 0.0))
+    return np.array(rows, float).reshape(w.shape[:-1] + (3,))
+
+
+def trough_checks(w, lo=6.5, hi=10.0, end=12.0):
+    """Which trough does B3 take? For each waveform: the latency of the lowest point from the picked
+    peak to `end` (B3), the latency of the first local minimum after the peak, and the amplitude from
+    the peak to that first minimum, in the units of `w`. If there is no local minimum before `end`,
+    the lowest point stands in for it."""
+    i, j = between(lo, hi), between(lo, end)
+    rows = []
+    for v in w.reshape(-1, w.shape[-1]):
+        top = i[v[i].argmax()]
+        after = np.arange(top, j[-1] + 1)
+        low = after[v[after].argmin()]
+        dips = [n for n in after[1:] if v[n - 1] > v[n] <= v[n + 1]]
+        first = dips[0] if dips else low
+        rows.append((T_MS[low], T_MS[first], v[top] - v[first]))
     return np.array(rows, float).reshape(w.shape[:-1] + (3,))
 
 
