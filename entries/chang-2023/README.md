@@ -83,5 +83,7 @@ found in the files are in the attempt record,
   [Zenodo](https://doi.org/10.5281/zenodo.11176244), which hold trial numbers the dandiset lacks. The
   other two notebooks read them only to check the trials.
 - `3_inhibition.ipynb`: Figure 6.
+- `earlier_findings.ipynb`: written by the reconcile step, not by the author. It checks four findings of
+  the earlier attempt `chang-2023-01` that this one, made blind, did not report or reported in part. It tests no claim.
 - `cross_modal.py`: loading, binning, trial types, and the measures. Other notebooks on this
   dandiset can import it.

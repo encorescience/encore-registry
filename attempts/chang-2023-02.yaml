@@ -925,6 +925,27 @@ findings:
       MM and 0.31 in S2 against 0.22 printed in both, which is inside the range over last samples (0.17
       to 0.33 and 0.20 to 0.30). The authors' MATLAB code was not run, so this is a hypothesis. Were the
       printed values made this way, and is MM aligned when its own sessions alone are averaged?
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The units cannot be traced to the authors' sorting. In all 49 recordings the units table
+      holds only spike times and observation intervals, the unit ids are row numbers from 0, and no unit
+      points at an electrode. A unit therefore has no cluster number, waveform, channel or depth, and a
+      unit named by the authors' cluster number cannot be found.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-2
+  - kind: code_mismatch
+    about: paper
+    found: on_prompt
+    statement: The Methods normalize all population analyses as (response - mean) / (range + 5), and the
+      code does this only for the reference half in the subspace overlap (CM_Subspace_overlap.m). The
+      trials projected there and the coding dimensions use range + 0.01, the decoders divide by the standard
+      deviation + 0.01, and the trajectory distance is finding 10. The Methods also leave out sessions
+      with less than 10 units from the subspace analysis, and the code keeps those with more than 10,
+      which drops one more ALM session (11, not 12). Which constants and which rule were used?
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-9
 verifications:
   - date: '2026-12-28'
     kind: agent
@@ -1747,3 +1768,93 @@ verifications:
         reason: 'Laser-only alignment in YT080_190503 (minor): I agree. The recorded laser times reveal
           it (nb3 [3], [8]).'
         response: No change.
+reconciliation:
+  earlier: chang-2023-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same removed trials, with nothing in the files saying so, and the same 8 to 64 gaps
+      per session (1419 in all). That the units are also a filtered set is not repeated there; its finding 5 adds that
+      12 of the 845 units exceed the paper's limit of interval violations.
+  - finding: 2
+    status: still_present
+    now: 21
+    note: In earlier_findings.ipynb the units tables of all 49 recordings hold only spike times and observation intervals,
+      with ids from 0 (0 to 26 in YT084_200201) and no link to an electrode. Finding 5 reports the missing quality measures,
+      so finding 21 is added for the units that cannot be identified.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports the unknown location of every electrode in the same 49 files. Electrode x, y and z are still
+      NaN in all 49 (earlier_findings.ipynb, earlier-finding-2).
+  - finding: 4
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same columns without a description (response, blockType, trialType and TTT to VVN) and
+      counts 6 of 22 or 36 columns that have one. Response 3 is not mentioned there.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same start_time equal to the stimulus onset in all 130 behavior files, with 57178 lick onsets
+      before the start of their own trial and overlapping trials in 18410 of 39211 rows.
+  - finding: 6
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same labels in the simple tactile detection task, Stim_Vis_NoCue in 1943 trials and Stim_Vis
+      in 816, with no visual stimulus given.
+  - finding: 7
+    status: still_present
+    now: 6
+    note: The same three trains are among the four that finding 6 places in YT053_181121 (9.5 s long), YT083_191219 (onset
+      2.7 s before the reference time) and YT092_201209 (1.6 s before).
+  - finding: 8
+    status: still_present
+    now: 17
+    note: Finding 17 reports that the printed 88 and 91 equal the number of all blocks, a session's first included. It counts
+      64 and 75 blocks after a switch, of which 63 and 75 have a hit, the earlier counts.
+  - finding: 9
+    status: still_present
+    now: 10
+    note: Finding 10 reports the trajectory distance, whose code adds nothing to the range. The other parts are unchanged
+      in the code at commit 227631e (earlier_findings.ipynb, earlier-finding-9) and are added as finding 22.
+  - finding: 10
+    status: still_present
+    now: 13
+    note: Finding 13 reports the same false alarm trials left without resampling in the code's bootstrap for Figure 6, and
+      adds that the code runs 10000 bootstraps where the Methods say 1000.
+  - finding: 11
+    status: still_present
+    now: 12
+    note: Finding 12 reports the mismatch for MM, 9 sessions in the paper and 5 with more than 10 units, and finding 20 gives
+      the code's counts for all four areas (8, 7, 5 and 11).
+  - finding: 12
+    status: fixed
+    note: The files are the same, and it was the earlier check that was too weak. In earlier_findings.ipynb the units of all
+      three sessions tell lick from no lick (largest p 0.015 over five seeds), and their spike counts around the stimulus differ
+      from the authors' own arrays at Zenodo in at most 0.12% of bins, by one spike. Decoding the stimulus still does not reach
+      p < 0.05 under every seed in any of the three.
+  - finding: 13
+    status: still_present
+    now: 6
+    note: The failing sham session is YT080_190503, and it fails only because its short laser-only trials are timed from the
+      laser's onset, the problem finding 6 reports. With them realigned all 101 cross-modal sessions pass the check
+      (earlier_findings.ipynb, earlier-finding-13).
+  outcomes: []
+  protocol: >-
+    The earlier attempt followed pilot-7 and the blind one pilot-20. docs/pilot-notes.md has sections for pilot-8, 9, 10, 12,
+    13 and 14 and none for pilot-11 or pilot-15 to 20. The largest effect is on the claims. The earlier attempt wrote its own
+    29 from the preprint, which is why it is deprecated, and under pilot-10 a reader wrote 49 new ones from the eLife version, each
+    with the paper's words (pilot-8) and with methods taken from the paper or its code (pilot-9). Only
+    fig2f-prestim-predicts-touch-response has the same id in both, and it is reproduced in both, so it is the only outcome
+    compared by id, and an empty list does not mean that the attempts agree on everything. The switch counts of Figure 5b show the effect.
+    Both attempts count 88 and 91 blocks in all, and 63 and 75 blocks after a switch with a hit. The earlier criterion took only the
+    latter and gave not reproduced, and the new one also allows all blocks and gives reproduced. pilot-9 has every open reading
+    run, and the blind attempt reports such variants in its notes and asks the paper's authors about them in its findings about
+    the paper. pilot-12 made this attempt blind and added this block. pilot-13 raised the notebook limit to 60 minutes and
+    pilot-14 files records by paper, and neither affects the comparison. From docs/protocol.md, pilot-18 has the attempt rate
+    its findings about the data, where the earlier ones were rated in a later review, pilot-19 has it name the cell that shows
+    them, and pilot-20 no longer records checks that passed. The rules now also take each seed from the claim's id and repeat random
+    results under four more seeds, which marks the outcomes that depend on the draw.
