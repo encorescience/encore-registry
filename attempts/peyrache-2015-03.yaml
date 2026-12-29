@@ -1069,6 +1069,58 @@ findings:
   severity: critical
   notebook: reproduce_peyrache_2015.ipynb
   output: finding-split-units-th1
+- kind: metadata_error
+  statement: In Mouse12-120808 the open_field epochs and the wake state (22297 to 25036 s, sub-recordings 09
+    to 11) are the second environment. The same intervals are also tagged second_environment, and the red LED
+    covers up to 129.9 by 97.4 cm there, against 57.7 to 92.0 by 55.2 to 83.0 cm in the wake of the 38 other
+    sessions with position. Sub-recording 03, the open field (6666.5 to 8582.2 s), is in no epoch. The description
+    of the epochs says so, and the paper's Methods count a radial maze as waking in one session.
+  found: on_prompt
+  datasets:
+  - '000056'
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-wake-epoch
+- kind: format_error
+  statement: In Mouse17-130201 the head direction has one sample more than the LED positions (767646 against
+    767645). The two line up sample by sample before position sample 100,000, and after sample 100,400 the
+    head direction is one sample (25.6 ms) behind. Two malformed lines of the lab's .pos file lie between (100196
+    and 100221). In the 38 other sessions the lengths are equal.
+  found: on_prompt
+  datasets:
+  - '000056'
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-one-sample
+- kind: methods_unavailable
+  statement: The Methods do not say how the angular speed of the decoded head direction was computed for Figure
+    2e. Question for the authors. Over which time step was it taken, and was it a median or a mean? With the
+    decoder of the Methods (1 degree and 10 ms bins) the median speed at 10 ms steps is 0 deg/s in waking and
+    100 deg/s in SWS in all 27 ADn ensembles. Located between the bins it gives a median SWS to waking ratio
+    of 4.90, at the smoothing window 6.31, and from mean speeds 13.77 to 14.09, against about 10 in the paper.
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-decoded-speed
+- kind: data_missing
+  statement: In Mouse20-130515, Mouse20-130516 and Mouse20-130517 the position and head direction end 665,
+    4905 and 6538 s before the recording (at 21351.3, 19742.3 and 19731.4 s, against 22016.6, 24647.5 and 26269.4
+    s). The second_environment epoch of 130515 and the wake_opto and rest_opto epochs of 130516 and 130517
+    have no position. The open field has it in all three.
+  found: on_prompt
+  datasets:
+  - '000056'
+  severity: minor
+  notebook: earlier_findings.ipynb
+  output: finding-position-ends
+- kind: methods_unavailable
+  statement: No analysis code is linked by the paper, by DANDI:000056, whose only related resource is the paper,
+    or by the files of CRCNS:th-1, which hold none. The paper says only that the analyses were run in Matlab,
+    and its reporting checklist answers N/A for code. The von Mises fit, the spike waveform's wavelet, the
+    estimate of angular speed from cross-correlograms and the coherence measure cannot be checked against the
+    authors' code.
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-no-code
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1582,3 +1634,198 @@ verifications:
       a copy, and the statement now says this of the unit table. It names the section that shows the SWS
       peaks. CRCNS:th-1 was tested for the same three pairs. It has them with identical spike trains,
       which is recorded as finding 18.
+reconciliation:
+  earlier: peyrache-2015-02
+  date: '2026-12-29'
+  blind: false
+  blind_note: The author read the release notes of DANDI:000056 version 0.261106.1949, shown when the versions
+    are listed. They say that the conversion fixes problems found by a reproduction attempt, and list known
+    gaps. Among them are that the paper's selection of sessions of Mouse24, 25 and 28 cannot be recovered,
+    that Mouse32-140820 has no head direction, epochs or states, that the spikes of Mouse17-130130 run 1,101
+    s past the end, and that 8 Mouse20 units are on shanks labelled post-subiculum. The author read this before
+    finding those problems, so findings 1, 5, 6 and 10 are not fully independent. No outcome of an earlier
+    attempt was seen. The author also saw the names of earlier summaries and of the transcripts folder in listings
+    and did not open them.
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the missing head direction in the same three sessions and the missing epochs of
+      Mouse32-140820, and CRCNS:th-1 now supplies the head direction of two of them. It does not mention the
+      LFP, which is still absent from Mouse28-140314 and Mouse32-140822 (earlier_findings.ipynb, cell finding-no-lfp).
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the missing sleep_states of Mouse25-140131 and Mouse25-140204 among five sessions
+      without it, and that CRCNS:th-1 has the scoring of both.
+  - finding: 3
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same 8 units labelled Postsubiculum in Mouse20. The lab's recording description
+      in the three files lists only a thalamic probe and CA1 wires, as the paper and the th-1 table do, against
+      the labels taken from GeneralInfo.mat (earlier_findings.ipynb, cell check-mouse20).
+  - finding: 4
+    status: still_present
+    now: 10
+    note: Finding 10 reports that the files do not mark the thalamic sessions the paper kept. It also finds
+      that the table's counts with the three day rule single out 29 sessions, two pairs fitting Mouse24 equally.
+  - finding: 5
+    status: still_present
+    now: 6
+    note: Finding 6 reports the same spikes, which continue to 23802.4 s, 1101 s after the last sub-recording
+      ends.
+  - finding: 6
+    status: still_present
+    now: 19
+    note: The open_field epochs of Mouse12-120808 are the same three intervals as its second_environment epochs,
+      and the wake extent is up to 129.9 by 97.4 cm. The description of the epochs says that the lab's wake
+      is the second environment, so the earlier finding's doubt is settled.
+  - finding: 7
+    status: still_present
+    now: 20
+    note: The head direction of Mouse17-130201 has 767646 samples and the LED positions 767645. The two are
+      one sample apart after two malformed lines near sample 100,200.
+  - finding: 8
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same missing description of the optimal linear estimates and asks the authors
+      the same question.
+  - finding: 9
+    status: still_present
+    now: 10
+    note: Finding 10 covers the same question, which sessions of Mouse24, 25 and 28 were kept. It answers it
+      in part from the table's counts, and nothing in the files or the paper confirms the 29 sessions.
+  - finding: 10
+    status: still_present
+    now: 21
+    note: The paper gives no step or summary for the speed of the decoded direction, and the choice still sets
+      the result. In 27 ADn ensembles the SWS to waking ratio is 4.90 or 6.31 from medians and 13.77 to 14.09
+      from means.
+  - finding: 11
+    status: still_present
+    now: 22
+    note: The position and head direction of the three Mouse20 sessions still end 665, 4905 and 6538 s before
+      the recording.
+  - finding: 12
+    status: still_present
+    now: 23
+    note: The dandiset's only related resource is the paper, and the 71 files listed by CRCNS:th-1 include
+      no code.
+  outcomes:
+  - claim: recording-sample
+    earlier: partially_reproduced
+    cause: data_used
+    supports: reproduced
+    confidence: high
+    note: The earlier attempt follows the files' region labels, which put 8 post-subicular units in three Mouse20
+      sessions, and counts 24 sessions in 4 mice with both structures, where this one sets those units aside
+      (`load_session` in thhd.py, from the th-1 session table) and counts 21 in 3. The lab's recording description
+      in those three files names only a thalamic probe and CA1 wires, which supports 21 in 3 (earlier_findings.ipynb,
+      cell check-mouse20).
+  - claim: supptable1-per-animal
+    earlier: partially_reproduced
+    cause: error
+    error_in: this
+    supports: partially_reproduced
+    confidence: high
+    note: Under (hd-b) this attempt has 8 of 10 counts within tolerance and the earlier one 5. Its least-squares
+      fit (`hd_fit`, thhd.py line 351, one starting point) stops at a local minimum in 8 PoS and 2 ADn cells,
+      and at the lowest minimum, on the same 29 thalamic sessions, PoS of m25 is 61 and of m28 55, both outside,
+      so 6 of 10 are within (earlier_findings.ipynb, cell check-hd-counts). The rest of the gap is the thalamic
+      sample, since over the earlier attempt's sessions the lowest minimum gives 5 of 10.
+  - claim: hd-cell-fraction
+    earlier: not_reproduced
+    cause: error
+    error_in: this
+    supports: not_reproduced
+    confidence: high
+    note: This attempt's outcome needs both its 29 thalamic sessions (256 HD cells, against 312 over the earlier
+      attempt's sessions) and its PoS count of 117. The fit behind that count (`hd_fit`, thhd.py line 351,
+      one starting point) stops at a local minimum in 8 PoS cells, and at the lowest minimum there are 125
+      PoS HD cells, a fraction of 0.350, outside 99.9 to 122.1 and 0.279 to 0.341. As (hd-a) gives 88, no reading
+      then has all values within tolerance.
+  - claim: ensemble-sizes
+    earlier: partially_reproduced
+    cause: data_used
+    supports: not_reproduced
+    confidence: high
+    note: The earlier PoS mean of 5.22 counts three Mouse20 sessions with units labelled Postsubiculum and
+      no HD cell among them, and is 6.00 without them, while this attempt leaves them out and has 5.57, which
+      would be 4.88 with them. The lab's recording description gives Mouse20 no post-subicular probe, which
+      supports leaving them out. At the least-squares minimum the mean over the 21 sessions is 5.95, also outside
+      4.5 to 5.5.
+  - claim: adn-pos-peak-rate
+    earlier: partially_reproduced
+    cause: data_used
+    supports: reproduced
+    confidence: high
+    note: The earlier attempt uses every thalamic session with head direction and has ratios of 3.76 and 3.51,
+      and this one uses the 29 sessions whose counts give Supplementary Table 1 and has 3.10 (hd-b), against
+      3.74 and 3.44 with all sessions. At the least-squares minimum the ratio on the 29 sessions is 3.22, still
+      within 2.5 to 3.3. The support rests on the inferred sessions being the paper's.
+  - claim: supfig2a-unimodality
+    earlier: reproduced
+    cause: error
+    error_in: both
+    confidence: medium
+    note: Under (hd-b) the PoS fraction with a second peak is 0.292 in the earlier attempt and 0.214 here.
+      Both fits start from one point (`vm_fit_b`, earlier hd.py line 279, and `hd_fit`, thhd.py line 351) and
+      miss the least-squares minimum, here in 8 PoS cells with a second peak that are left out, and there in
+      1 that is let in, and at the minimum the fraction is 0.264 here and 0.286 there, both below 0.288. The
+      ADn fraction, 0.137 against 0.122, depends on the thalamic sessions, so the evidence speaks against full
+      reproduction and does not choose between the other two outcomes.
+  - claim: fig3a-adn-stronger-than-pos
+    earlier: reproduced
+    cause: reading
+    confidence: high
+    note: Both attempts ran both rate rules and decided on different ones. With 0.5 Hz in at least one state
+      (hd-a) the earlier one has p of 1.9e-7, 4.6e-8 and 1.7e-6, and with 0.5 Hz in each state (hd-b) this
+      one has 2.6e-05, 1.3e-05 and 4.1e-05, below 0.05 and above the text's 1e-05. With the earlier rule this
+      attempt has p of at most 1.9e-06 for pairs on all shanks.
+    choice: Whether a cell had to fire at 0.5 Hz in each of the three brain states (this attempt) or in at
+      least one of them (the earlier attempt) to enter the pairs of Figure 3a.
+  - claim: fig5b-adn-decoded-tuning
+    earlier: reproduced
+    cause: reading
+    supports: partially_reproduced
+    confidence: high
+    note: The outcomes part on REM, p = 0.039 in the earlier attempt and 0.12 to 0.65 here. Smoothing the two
+      histograms before the ratio gives Mouse28-140310 a sixth (hd-a) PoS cell, so it decodes 10 more ADn cells,
+      and with this attempt's code over all sessions REM then has p = 0.0543 and 0.0235 (the two bin widths),
+      against 0.268 and 0.123 without that session. The earlier attempt ran (hd-a) only, and under (hd-b) at
+      the least-squares minimum REM fails over all sessions with either smoothing (p = 0.0906 to 0.541).
+    choice: Whether the 6 degree Gaussian smooths the ratio of the spike and time histograms (this attempt)
+      or each histogram before the ratio is taken (the earlier attempt).
+  - claim: fig5e-adn-predicts-pos
+    earlier: reproduced
+    cause: reading
+    confidence: high
+    note: The outcomes part on REM, p = 0.020 in the earlier attempt and 0.36 or more here, where only assemblies
+      of at least 6 HD cells are used (the cell that defines `XE`, not listed among the deviations) and the
+      model has no constant. For (hd-a) cells, all sessions and predicted targets, this attempt's code gives
+      REM p = 0.011 with assemblies of any size and a constant, 0.092 with at least 6 cells, and 0.36 with
+      any size and no constant. With at least 6 cells REM fails in all 8 variants run (earlier_findings.ipynb,
+      cell check-prediction).
+    choice: Whether an assembly needs at least 6 HD cells to predict the other structure's spike trains, a
+      rule the Methods give for the Bayesian decoder (this attempt), or may have any size (the earlier attempt),
+      and whether the model has a constant term (the earlier attempt) or none (this attempt).
+  - claim: fig7e-interneurons-no-difference
+    earlier: reproduced
+    cause: reading
+    confidence: high
+    note: The two wavelet measures of spike duration class different cells as interneurons, 158 here and 67
+      in the earlier attempt, against 92 in the paper. With the same connections and (hd-a), this attempt's
+      classes give 41 driven and 117 others with p = 0.0316 and the earlier ones 9 and 58 with p = 0.491, and
+      under (hd-b) neither finds a difference (p = 0.109 and 0.806). Neither set of classes matches the paper's
+      counts, so the evidence does not settle the outcome.
+    choice: Whether the frequency of maximum power of the spike's wavelet transform is taken at the single
+      highest point in time and frequency (this attempt) or from the power summed over time (the earlier attempt).
+  protocol: docs/pilot-notes.md has no heading after pilot-14, so the changes are taken from docs/protocol.md,
+    tools/entry.py and the header of the claims file. No change is described for pilot-16. From pilot-17 an
+    attempt names the notes it used from the paper's authors, and there are none here. From pilot-18 an attempt
+    rates each finding about the data, from pilot-19 a critical or major one names the cell that shows it,
+    and from pilot-20 a check that passed is not a finding. These shaped the findings and no outcome. The claims
+    file was written again under pilot-20 with the same ids, statements and expected values, and names CRCNS:th-1
+    beside DANDI:000056. This attempt therefore read head direction or sleep scoring from th-1 for four sessions,
+    and used its session table for Mouse20 and for the choice of thalamic sessions. No outcome differs because
+    of a changed criterion.

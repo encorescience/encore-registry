@@ -50,6 +50,8 @@ The attempt record, with the numbers, the assumptions and the differences from t
 [`attempts/peyrache-2015-03.yaml`](../../attempts/peyrache-2015-03.yaml).
 
 - `reproduce_peyrache_2015.ipynb`: the analysis, about 50 minutes on 4 CPUs. It streams all data.
+- `earlier_findings.ipynb`: written after the attempt, when it was reconciled with `peyrache-2015-02`. It checks the
+  earlier findings that this attempt did not report, and the choices behind the outcomes that differ. It tests no claim.
 - `thhd.py`: loading both archives, and the measures (tuning, HD classification, information, speed fit,
   decoders, coherence, spike train prediction, jittered correlograms, connections).
 
