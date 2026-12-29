@@ -216,6 +216,7 @@ class Behaviour:
         s.G = np.einsum('alft,blft->flab', x, x, dtype='f8', optimize=True)       # second moments per fly and lag
 
 # ---------------------------------------------------------------- linear models
+WALK = ('Wa', 'Wb', 'Wc')                                 # definitions of walking (behaviours, above)
 ALPHAS = (0.1, 1.0, 10.0)                                 # scikit-learn's RidgeCV defaults, as in the code
 MODELS = {'all': (0, 1, 2, 3), 'fwd': (0,), 'zpos': (1,), 'zneg': (2,), 'walk': (3,),
           'no_fwd': (1, 2, 3), 'no_zpos': (0, 2, 3), 'no_zneg': (0, 1, 3), 'no_walk': (0, 1, 2)}
@@ -345,10 +346,11 @@ class Pass:
 
     def run(s, planes=None, log=print):
         """All planes. Returns voxel sums {z: (pixel index, array)}, supervoxel records, and the mean activity of the
-        functional regions (unique contribution of fwd, zpos, zneg at or above 0.01) under two accuracies."""
+        functional regions (unique contribution of fwd, zpos, zneg at or above 0.01), under each definition of walking
+        (WALK) and each accuracy of glm_scores: reg[walking, accuracy, region, time]."""
         Z = planes or [z for z in range(0, SHAPE[2], 2) if s.mask[:, :, z].any()]
         pairs = [(z,) for z in Z]; t0 = time.time(); nf = len(s.F)
-        s.reg = np.zeros((2, 3, s.n)); s.regn = np.zeros((2, 3)); s.regz = np.zeros((2, 3, nf)); s.p3 = {}
+        s.reg = np.zeros((3, 3, 3, s.n)); s.regn = np.zeros((3, 3, 3)); s.regz = np.zeros((3, 3, 3, nf)); s.p3 = {}
         nxt = s.fetch(pairs[0])
         for j, zs in enumerate(pairs):
             fut = nxt; ix, B, px, proj, p3 = s.load(zs, fut)
@@ -356,11 +358,11 @@ class Pass:
             for z in zs: s.vox[z] = (ix[z], s.voxels(z, ix[z], B[z]))
             for z in p3: s.p3[z] = p3[z].astype('f2')
             r, A = s.supervoxels(zs, ix, B, px, proj); del B, proj
-            r['r2'] = {w: glm_scores(*glm_moments(s.B, r, w)) for w in ('Wa', 'Wb', 'Wc')}
-            u, _ = unique(r['r2']['Wa'])                                        # accuracy, supervoxel, variable
-            for a, k in enumerate((0, 2)):
-                for b in range(3):
-                    w = r['n'] * (u[k, :, b] >= .01); s.reg[a, b] += w @ A; s.regn[a, b] += w.sum(); s.regz[a, b] += r['z0'] @ w
+            r['r2'] = {w: glm_scores(*glm_moments(s.B, r, w)) for w in WALK}
+            for i, k in enumerate(WALK):
+                u, _ = unique(r['r2'][k])                                       # accuracy, supervoxel, variable
+                w = r['n'][:, None] * (u[:, :, :3] >= .01).transpose(1, 0, 2).reshape(len(A), 9).astype(float)
+                s.reg[i] += (w.T.astype('f4') @ A).reshape(3, 3, -1); s.regn[i] += w.sum(0).reshape(3, 3); s.regz[i] += (w.T @ r['z0'].T).reshape(3, 3, nf)
             s.sup.append(r); del A
             if j % 5 == 0: log(f'plane {zs[0]}: {len(r["keep"])} supervoxels, {time.time()-t0:.0f} s', flush=True)
         s.pool.shutdown(); s.cpu.shutdown()
@@ -456,10 +458,20 @@ def video_yaw(name, mbytes=5, nmax=600):
 TIME = -LAGS[:500][::-1]                                      # s; negative: the activity comes first
 _x = np.arange(50); GCAMP = (1 - np.exp(-_x / 4)) * np.exp(-_x / 8)        # impulse response in 20 ms steps (code; sign as in the code)
 
-def clean(H, Q=30, deconv=True, f0=1.8):
-    """Filters (..., 500 lags) as the paper cleans them: notch at 1.8 Hz, time flipped to run forwards, least squares
+RATE = 1.8797144377676087                                     # volumes per s, starting_time.rate of all nine files (checked in the notebook)
+
+def notch_gain(f, Q, f0):
+    """Gain at frequency f of the notch run forwards and backwards, as in clean."""
+    from scipy.signal import iirnotch, freqz
+    return float(np.abs(freqz(*iirnotch(f0, Q, FPS), worN=[f], fs=FPS)[1][0])**2)
+
+def clean(H, Q=30, deconv=True, f0=RATE):
+    """Filters (..., 500 lags) as the paper cleans them: notch, time flipped to run forwards, least squares
     deconvolution, Gaussian of 3 steps, first and last 5 samples set to the next one (code, deconvolution.py).
-    Q, the notch's quality factor, is given nowhere. Returned in the order of TIME."""
+    The notch removes "a power peak in the frequency spectrum at exactly the volume imaging rate (1.8 Hz)" (Methods,
+    Cross-Correlation Analysis). ASSUMPTION. That rate is 1.8797 Hz in the files, so the notch is put there; 1.8 Hz as
+    printed is a variant. The code does not define its notch, and Q, its quality factor, is given nowhere. Returned
+    in the order of TIME."""
     from scipy.signal import iirnotch, filtfilt
     from scipy.linalg import toeplitz
     from scipy.ndimage import gaussian_filter1d
