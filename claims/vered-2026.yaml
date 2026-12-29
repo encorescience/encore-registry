@@ -1,0 +1,1264 @@
+# Claims for Vered et al. (2026), "Electroencephalography-Based Clustering Reveals Robust
+# Neurophysiological Subtypes in Parkinson's Disease", Movement Disorders,
+# doi:10.1002/mds.70348, tested on OPENNEURO:ds007526.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-26, protocol as stated in docs/protocol.md.
+#
+# Text read. The version of record as open access JATS from Europe PMC (PMC13518290), in
+# paper/10.1002-mds.70348.txt: abstract, Introduction, Methods, Results, Table 1, figure
+# legends, Discussion and the text of the supplement (MDS-41-2107-s001.docx: Supplementary
+# Clustering analysis, Tables S1 to S11, figure legends). No PDF was supplied, so the main
+# figures (1 to 4) were not seen. Of the supplementary figures only Figure S7 was viewed. The
+# plotted values of the others are not known here, and the meaning of the asterisks in Figures
+# 4 and S8 is known only from their legends.
+#
+# Code read. Two repositories the paper links, neither cited at a commit.
+# - github.com/DanielVered/EEG-based-PD-Subtyping at e8c6780629c56360123ce0f0dc44e7af41780667.
+#   Read in full: README.md, EEGLABIO.py, ClusteringUtilz.py, requirements.txt, the parameter
+#   file "EEG Data/EEGFeaturesParameters.txt" and the source cells of the three clustering
+#   notebooks. FeatureExtraction.py was read except its classes for event-related and epoched
+#   data. The repository also holds the paper's per-electrode feature table
+#   ("EEG Data/EEGFeatures.csv"), its cluster assignments (Models/*_clusters.csv, columns
+#   Subject and clusterID) and its fitted pipelines (Models/UMAP_*.pkl). Only the header lines of
+#   two CSV files were read, no values, and no notebook results were read. No notebook or script
+#   there runs the clinical, robustness or feature-importance analyses; only their functions
+#   are given.
+# - github.com/RonMon1994/EEG-Preprocessing-Toolkit at
+#   ce581702def5bb04ca8b92b9622dcd1f44989690 (MATLAB, EEGLAB). Read: README.md, main.m,
+#   process_files.m, remove_chans.m, perform_ica.m, flag_and_remove_artifacts.m. Its later
+#   steps (GO and NOGO epochs, ERPs) belong to another task.
+#
+# Data the paper used. 116 patients with Parkinson's disease (PD) and 30 healthy controls (HC),
+# from Tel Aviv Sourasky Medical Center. PD patients aged 40 to 90, Hoehn and Yahr 2 or less,
+# MoCA 21 or higher, tested ON medication. EEG from 64 scalp electrodes in two conditions, 4 min
+# seated rest with eyes open and 4 min walking on a treadmill. Clinical variables: age, sex,
+# disease duration, age at onset, MDS-UPDRS total and part III, TD and PIGD scores, LEDD, MoCA,
+# Color Trails Test parts 1 and 2 (CTT1, CTT2), number of serial-7 subtractions while walking,
+# over-ground gait speed (single and dual task), and genetic status (73 idiopathic, 25 LRRK2,
+# 18 GBA1). The paper cites version 1.0.0 of the dataset (openneuro.ds007526.v1.0.0). All claims
+# are on the data the paper describes recording.
+#
+# Method fixed by the paper and its code, cited by the criteria as M1 to M7.
+# M1 Preprocessing. Methods: 0.5 to 40 Hz bandpass, channel rejection, average reference, ICA,
+#    artifact correction, in EEGLAB. The toolkit fixes the rest: pop_eegfiltnew 0.5 to 40 Hz;
+#    pop_clean_rawdata with ChannelCriterion 0.8 and LineNoiseCriterion 4, all other criteria
+#    off; average reference leaving out EOG1 to EOG4, E61 to E64 and VREF; extended runica with
+#    stop 1e-10 and rng(42); ICLabel components removed at probability 0.8 or more for muscle,
+#    heart, line noise and channel noise and 0.5 or more for eye; then EOG1 to EOG4 and E61 to
+#    E64 dropped. Rejected channels are not interpolated. If the deposited files are already
+#    preprocessed, these steps are not repeated.
+# M2 Features, seven per electrode and condition, on the whole recording as one segment.
+#    Relative power in theta (4 to 8 Hz), alpha (8 to 13), beta (13 to 30) and gamma (30 to 40);
+#    the aperiodic exponent (FOOOF); LZC; PermEn (Methods, Feature Engineering; README). From the
+#    code: 250 Hz sampling, scipy Welch with 1000-sample segments, frequencies strictly between
+#    4 and 40 Hz, relative power as the trapezoid integral over the band divided by that over
+#    4 to 40 Hz (band edges included on both sides), specparam (version not listed) with aperiodic mode fixed, peak width limits 1 to 12 Hz, minimum peak
+#    height 0 and no limit on peaks; LZC on the signal binarised at its mean, normalised; PermEn
+#    with embedding dimension 3 and delay 1. The Methods say PermEn came from Antropy and LZC
+#    from EntropyHub; the code does the opposite (EntropyHub PermEn, last element of its
+#    normalised output; antropy lziv_complexity). The PermEn of 1.01 in Table S9 is above the
+#    ceiling of 1 of an entropy normalised by its maximum, so the scale of Table S9 is taken to
+#    be the code's. In the source of the versions the code lists (EntropyHub 2.0, antropy 0.1.6),
+#    EntropyHub's normalised output is the entropy in bits over the dimension minus 1, so the two
+#    PermEn functions differ only by a constant factor, which the z-scoring removes, and
+#    EntropyHub has no Lempel-Ziv function. The Methods are therefore read as having the two
+#    names swapped, and the code is followed.
+# M3 Matrix. Each feature z-scored, electrodes averaged in the 13 regions of Table S1, missing
+#    values replaced by the mean (Methods, Feature Engineering). From the code: the first z-score
+#    is over all electrodes, conditions and participants, HC included; then region means; then
+#    PD patients only; then mean imputation and a second z-score per column over patients. Both
+#    conditions enter together, so the matrix is 7 features by 2 conditions by 13 regions, 182
+#    columns.
+# M4 Final models (Table S4). K-Means, K 3, on UMAP with 3 components and 5 neighbours. GMM, 3
+#    components, tied covariance, reg_covar 2.98e-7, kmeans initialisation, on UMAP with 3
+#    components and 5 neighbours. DBSCAN, eps 1.07, min_samples 20, on UMAP with 6 components
+#    and 18 neighbours. From the code: random_state 42 for UMAP, K-Means and GMM; n_init 3 for
+#    GMM; Euclidean distance for DBSCAN; all else at library defaults. requirements.txt lists
+#    "umap 0.1.1", which is not the package the code imports (umap-learn, as umap.umap_), so the
+#    UMAP version is open. As UMAP results change with version and seed, the outcome is that of
+#    seed 42 with a pinned version, and its spread over other seeds is shown.
+# M5 Cluster names. PD-0, PD-1 and PD-2 are labels the algorithm gave, and the paper gives no
+#    rule to find them again in a new fit. Two readings: (a) the one-to-one matching of new to
+#    published clusters with the smallest summed squared difference of the six cluster means of
+#    Table S9 (S10 for GMM, S11 for DBSCAN), each scaled by the mean of the published cluster
+#    SDs; (b) the matching with the largest overlap with the assignments in Models/*_clusters.csv,
+#    where subject identifiers allow it. Both are run. If they differ, (a) is adopted.
+# M6 Statistics (Methods, Statistical Testing; ClusteringUtilz.py, StatsUtilz). One-way ANOVA
+#    for numerical variables, participants with a missing value left out of that test; Tukey HSD
+#    after a significant ANOVA; chi-squared without continuity correction for categorical ones;
+#    alpha 0.05; Benjamini-Hochberg within each family. Families: demographic (age, sex); motor
+#    (MDS-UPDRS total, part III, single-task and dual-task gait speed, TD, PIGD); cognitive
+#    (MoCA, CTT1, CTT2, serial-7 subtractions); genetic; disease characteristics (age at onset,
+#    disease duration, LEDD). Eta squared and Cramer's V are the effect sizes. Tests between
+#    clusters are on PD patients only. The p-values printed for clusters are corrected ones
+#    (Table S6 gives both).
+# M7 Assignments. The main result of each cluster claim uses clusters recomputed from the
+#    dataset's EEG with M1 to M5. The published assignments (Models/*_clusters.csv) are shown as
+#    a variant, to tell a difference in the clustering from one in the clinical or EEG data.
+#
+# Tolerances. The SD printed beside resampled scores (Table S5, ARI) is the spread of the score
+# and is used as the tolerance. The SD beside clinical and EEG means (Tables 1, S6, S9) describes
+# the participants, not the uncertainty of the mean, so 10% of the value is used there.
+#
+# Inconsistencies in the paper, for the author. The genetic difference is called significant at
+# P = 0.055. Tables S7 and S8 are captioned mean and standard error, but the values are of the
+# size of the SDs of Table S6. Table S5 prints the same CH spread (22.33) for K-Means and DBSCAN.
+# The README describes PD-0 as "intermediate", where the paper puts it at one extreme. The legend
+# of Figure S8 says lower ARI means higher stability, the reverse of the index and of the text. The
+# text calls the exponent of PD-2 higher than or comparable to HC in both conditions, while Table S9
+# gives 0.57 against 0.73 during walking.
+schema_version: 2
+paper: doi:10.1002/mds.70348
+claims:
+- id: table1-pd-older
+  statement: The PD group is older than the control group (65.97 against 60.82 years).
+  source: Results, Participants' Characteristics; Table 1
+  quote: the PD group was older than the HC group, demonstrated lower cognitive performance as
+    measured by the MOCA, CTT1, and CTT2, and had lower gait speed
+  statistics:
+  - test: one-way ANOVA
+    p: 0.006
+    n: 116 PD and 30 HC
+  expected:
+  - quantity: mean age, PD
+    value: 65.97
+    tolerance: 6.6
+    unit: years
+  - quantity: mean age, HC
+    value: 60.82
+    tolerance: 6.08
+    unit: years
+  criterion: >-
+    One-way ANOVA of age between PD and HC (M6; the Methods name this test for numerical group
+    differences). Whether Table 1 prints raw or FDR-corrected p-values is open; both are
+    computed. Reproduced when PD are older with p < 0.05 under either and both means are within
+    tolerance; partially reproduced when only the test holds.
+- id: table1-pd-lower-cognition
+  statement: The PD group performs worse than controls on MoCA, CTT1 and CTT2.
+  source: Results, Participants' Characteristics; Table 1
+  quote: demonstrated lower cognitive performance as measured by the MOCA, CTT1, and CTT2
+  statistics:
+  - about: MoCA, PD against HC
+    test: one-way ANOVA
+    p: 0.002
+    n: 116 PD and 30 HC
+  - about: CTT1, PD against HC
+    test: one-way ANOVA
+    p: 0.006
+    n: 116 PD and 30 HC
+  - about: CTT2, PD against HC
+    test: one-way ANOVA
+    p: 0.006
+    n: 116 PD and 30 HC
+  expected:
+  - quantity: mean MoCA, PD
+    value: 25.17
+    tolerance: 2.52
+  - quantity: mean MoCA, HC
+    value: 27.44
+    tolerance: 2.74
+  - quantity: mean CTT1, PD
+    value: 65.93
+    tolerance: 6.59
+    unit: s
+  - quantity: mean CTT1, HC
+    value: 45.61
+    tolerance: 4.56
+    unit: s
+  - quantity: mean CTT2, PD
+    value: 116.14
+    tolerance: 11.61
+    unit: s
+  - quantity: mean CTT2, HC
+    value: 84.84
+    tolerance: 8.48
+    unit: s
+  criterion: >-
+    One-way ANOVA per measure between PD and HC (M6), with raw and FDR-corrected p-values, as
+    the paper does not say which Table 1 prints. Reproduced when PD have the lower MoCA and the
+    longer CTT1 and CTT2 times, each with p < 0.05 under either, and the means are within
+    tolerance; partially reproduced when the three tests hold but a mean is outside, or when
+    one or two of the tests hold. The serial-7 count, which Table 1 gives as not different
+    (P = 0.510), is reported beside them.
+- id: table1-pd-slower-gait
+  statement: The PD group walks more slowly than controls, in single-task (1.05 against 1.25
+    m/s) and dual-task walking (0.88 against 1.15 m/s).
+  source: Results, Participants' Characteristics; Table 1
+  quote: the PD group was older than the HC group ... and had lower gait speed
+  statistics:
+  - about: single-task gait speed, PD against HC
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 116 PD and 30 HC
+  - about: dual-task gait speed, PD against HC
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 116 PD and 30 HC
+  expected:
+  - quantity: mean single-task gait speed, PD
+    value: 1.05
+    tolerance: 0.105
+    unit: m/s
+  - quantity: mean single-task gait speed, HC
+    value: 1.25
+    tolerance: 0.125
+    unit: m/s
+  - quantity: mean dual-task gait speed, PD
+    value: 0.88
+    tolerance: 0.088
+    unit: m/s
+  - quantity: mean dual-task gait speed, HC
+    value: 1.15
+    tolerance: 0.115
+    unit: m/s
+  criterion: >-
+    One-way ANOVA per condition between PD and HC (M6), raw and FDR-corrected. Reproduced when
+    PD are slower in both conditions with p < 0.05 and the means are within tolerance; partially
+    reproduced when the tests hold but a mean is outside, or one condition only holds.
+- id: table1-pd-higher-updrs
+  statement: The PD group has higher MDS-UPDRS scores than controls, in total (40.16 against
+    3.14) and in part III (24.7 against 1.33).
+  source: Results, Participants' Characteristics; Table 1
+  quote: As expected, they had higher MDS-UPDRS scores compared with the HC
+  statistics:
+  - about: MDS-UPDRS total, PD against HC
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 116 PD and 30 HC
+  - about: MDS-UPDRS part III, PD against HC
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    n: 116 PD and 30 HC
+  expected:
+  - quantity: mean MDS-UPDRS total, PD
+    value: 40.16
+    tolerance: 4.02
+  - quantity: mean MDS-UPDRS total, HC
+    value: 3.14
+    tolerance: 0.314
+  - quantity: mean MDS-UPDRS part III, PD
+    value: 24.7
+    tolerance: 2.47
+  - quantity: mean MDS-UPDRS part III, HC
+    value: 1.33
+    tolerance: 0.133
+  criterion: >-
+    One-way ANOVA per score between PD and HC (M6), raw and FDR-corrected. Reproduced when both
+    scores are higher in PD with p < 0.05 and the means are within tolerance; partially
+    reproduced when the tests hold but a mean is outside.
+- id: umap-best-reduction
+  statement: For all three clustering algorithms, UMAP gives better clustering scores than PCA
+    or no dimensionality reduction.
+  source: Results, Clustering Performance; Supplement, Clustering Analysis, paragraph after Table S3
+  quote: In all clustering algorithms, UMAP reduction provided better results compared with PCA or
+    vanilla
+  criterion: >-
+    On the matrix of M3, the nine pipelines of the supplement (K-Means, GMM, DBSCAN by vanilla,
+    PCA, UMAP) are tuned over the grids of Tables S2 and S3 by leave-one-out resampling with a
+    randomised search (100 draws, code). The score is the silhouette for K-Means and DBSCAN,
+    fitted and scored on the same 115 patients in the reduced space, and for GMM the
+    log-likelihood of the left-out patient (Supplement, Clustering Analysis). For vanilla and
+    PCA DBSCAN the grid of Table S3 does not suit the scale of the space, so the code's eps
+    ranges are used (Euclidean, 10 to 16 and 11 to 20), as are the code's rules for a valid
+    DBSCAN solution (2 to 4 clusters of 10 or more, at most 20% noise, any other solution scored
+    -1, noise left out of the silhouette). For PCA before DBSCAN the code's grid of components
+    (0.8, 0.85, 0.9, 0.95) differs from Table S2, which is followed; the code's grid is a
+    variant, as is its search with cosine distance, which the paper does not mention. K-Means and
+    GMM vanilla have no reduction to tune. The code scores GMM by
+    the default log-likelihood in tuning, as the supplement says. Reproduced when the best UMAP
+    pipeline has the higher mean score than the best PCA and vanilla pipelines for all three
+    algorithms; partially reproduced when it does for two. Scores taken in spaces of different
+    dimension are not on one scale; this is the paper's comparison and is judged as it stands.
+- id: kmeans-three-clusters
+  statement: For K-Means a three-cluster solution performs best, with 41, 40 and 35 patients.
+  source: Results, Clustering Performance; Table S4
+  quote: "For K-Means and GMM, a three-cluster solution yielded the best performance (K-Means: n 0 =
+    41 , n 1 = 40 , n 2 = 35"
+  expected:
+  - quantity: patients in PD-0, K-Means
+    value: 41
+    tolerance: 4.1
+  - quantity: patients in PD-1, K-Means
+    value: 40
+    tolerance: 4
+  - quantity: patients in PD-2, K-Means
+    value: 35
+    tolerance: 3.5
+  criterion: >-
+    K-Means on UMAP is tuned for K 2 and K 3 (the only values searched, Table S3) by
+    leave-one-out silhouette as in the supplement, over UMAP components 3 to 21 in steps of 3
+    and neighbours 5 to 20 in steps of 5 (Table S2). The final model of M4 is then fitted to
+    all patients. Reproduced when the best K 3 pipeline has a higher mean silhouette than the
+    best K 2 pipeline and the three cluster sizes, matched by M5, are within tolerance;
+    partially reproduced when one of the two holds.
+- id: gmm-three-clusters
+  statement: For GMM a three-cluster solution performs best, with 47, 36 and 33 patients.
+  source: Results, Clustering Performance; Table S4
+  quote: "For K-Means and GMM, a three-cluster solution yielded the best performance ... GMM: n 0 = 47
+    , n 1 = 36 , n 2 = 33"
+  expected:
+  - quantity: patients in PD-0, GMM
+    value: 47
+    tolerance: 4.7
+  - quantity: patients in PD-1, GMM
+    value: 36
+    tolerance: 3.6
+  - quantity: patients in PD-2, GMM
+    value: 33
+    tolerance: 3.3
+  criterion: >-
+    GMM on UMAP is tuned for 2 and 3 components over the grids of Tables S2 and S3 by the
+    log-likelihood of the left-out patient (Supplement, Clustering Analysis). The final model of
+    M4 is then fitted to all patients. Reproduced when the best 3-component pipeline has the
+    higher mean log-likelihood and the three sizes, matched by M5, are within tolerance;
+    partially reproduced when one of the two holds. The code chooses the number of components by
+    leave-one-out BIC, which is shown as a variant.
+- id: dbscan-two-clusters
+  statement: DBSCAN gives two clusters, of 83 and 26 patients, with seven patients labelled as
+    noise.
+  source: Results, Clustering Performance; Table S4
+  quote: whereas DBSCAN converged to two clusters ( n 0 = 83 , n 1 = 26 ) with seven subjects
+    classified as noise
+  expected:
+  - quantity: patients in PD-0, DBSCAN
+    value: 83
+    tolerance: 8.3
+  - quantity: patients in PD-1, DBSCAN
+    value: 26
+    tolerance: 2.6
+  - quantity: patients labelled noise, DBSCAN
+    value: 7
+    tolerance: 0.7
+  criterion: >-
+    The final DBSCAN model of M4 is fitted to all patients. Reproduced when it gives two
+    clusters and the two sizes and the noise count are within tolerance; partially reproduced
+    when it gives two clusters of other sizes.
+- id: table-s5-kmeans-best-validity
+  statement: K-Means gives the best separation of the three final models, with the highest
+    Silhouette (0.45) and Calinski-Harabasz (153.8) scores and the lowest Davies-Bouldin index
+    (0.77).
+  source: Results, Clustering Performance; Table S5
+  quote: Among the models, K-Means achieved the strongest overall separation, with superior
+    Silhouette and CH scores and a lower DBI
+  expected:
+  - quantity: Silhouette, K-Means
+    value: 0.45
+    tolerance: 0.03
+  - quantity: Calinski-Harabasz index, K-Means
+    value: 153.8
+    tolerance: 22.33
+  - quantity: Davies-Bouldin index, K-Means
+    value: 0.77
+    tolerance: 0.09
+  - quantity: Silhouette, GMM
+    value: 0.42
+    tolerance: 0.03
+  - quantity: Calinski-Harabasz index, GMM
+    value: 133.57
+    tolerance: 26.35
+  - quantity: Davies-Bouldin index, GMM
+    value: 0.80
+    tolerance: 0.07
+  - quantity: Silhouette, DBSCAN
+    value: 0.40
+    tolerance: 0.02
+  - quantity: Calinski-Harabasz index, DBSCAN
+    value: 82.95
+    tolerance: 22.33
+  - quantity: Davies-Bouldin index, DBSCAN
+    value: 0.87
+    tolerance: 0.04
+  criterion: >-
+    Each final model of M4 is refitted on every leave-one-out subsample and the three indices
+    are computed on the same patients in the UMAP space of that fit, DBSCAN noise points left
+    out, then averaged over the 116 subsamples (Table S5 caption; ClusterEval.get_intrinsic_metrics).
+    Tolerances are the printed SDs. Reproduced when K-Means is best on all three indices and its
+    own three values are within tolerance; partially reproduced when only the ranking holds. The
+    values of GMM and DBSCAN are reported against theirs.
+- id: kmeans-most-stable
+  statement: Under leave-one-out resampling K-Means is the most stable model (ARI 0.77), followed
+    by DBSCAN (0.72) and GMM (0.57).
+  source: Results, Clustering Robustness
+  quote: Within-model robustness was highest for K-Means ( ARI = 0.77 ± 0.15 ), followed by DBSCAN (
+    ARI = 0.72 ± 0.23 ) and GMM ( ARI = 0.57 ± 0.17
+  expected:
+  - quantity: within-model ARI, K-Means
+    value: 0.77
+    tolerance: 0.15
+  - quantity: within-model ARI, DBSCAN
+    value: 0.72
+    tolerance: 0.23
+  - quantity: within-model ARI, GMM
+    value: 0.57
+    tolerance: 0.17
+  criterion: >-
+    For each leave-one-out subsample and each of 50 trials (5800 trials), two copies of the final
+    model (M4) are fitted with two different random seeds and their assignments compared by ARI
+    (Supplement, Clustering Analysis, last paragraph; ClusterEval.test_stability). DBSCAN noise
+    counts as a label of its own, as in the code. The mean over trials is the value, and the
+    tolerances are the printed SDs. Reproduced when K-Means has the highest mean ARI, the order
+    K-Means, DBSCAN, GMM holds and the three values are within tolerance; partially reproduced
+    when K-Means is highest but the order of the others or a value fails.
+- id: model-agreement
+  statement: K-Means and GMM agree most in their patient assignments (ARI 0.69), while agreement
+    is weaker between GMM and DBSCAN (0.38) and between K-Means and DBSCAN (0.37).
+  source: Results, Clustering Robustness; Figure S1
+  quote: Agreement was highest between K-Means and GMM ( ARI = 0.69 ± 0.15 ), whereas agreement was
+    weaker between GMM and DBSCAN ( ARI = 0.38 ± 0.12 ) and between K-Means and DBSCAN ( ARI = 0.37
+    ± 0.1
+  expected:
+  - quantity: ARI between K-Means and GMM
+    value: 0.69
+    tolerance: 0.15
+  - quantity: ARI between GMM and DBSCAN
+    value: 0.38
+    tolerance: 0.12
+  - quantity: ARI between K-Means and DBSCAN
+    value: 0.37
+    tolerance: 0.1
+  criterion: >-
+    For each leave-one-out subsample and each of 50 trials, the three final models (M4) are
+    fitted with one shared random seed, new in every trial, and compared pairwise by ARI, DBSCAN
+    noise as a label of its own (Supplement, Clustering Analysis, last paragraph;
+    ClusterEval.test_agreement). Tolerances are the printed SDs. Reproduced when the K-Means and
+    GMM pair has the highest mean ARI and the three values are within tolerance; partially
+    reproduced when only the ranking holds.
+- id: clusters-same-age-sex
+  statement: The K-Means clusters do not differ in age or sex distribution.
+  source: Results, Clinical Profiles, paragraph 1; Table S6
+  quote: No significant differences were observed between clusters in age ... sex distribution
+  statistics:
+  - about: age
+    test: one-way ANOVA
+    statistic: F = 1.34
+    p: 0.532
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: sex
+    test: chi-squared test
+    statistic: chi2 = 0.1
+    p: 0.952
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence, judged on the paper's tests (M6) at corrected p < 0.05, on the K-Means
+    clusters (M4, M7), with age and sex as the demographic family. Reproduced when neither is
+    significant; not reproduced when either is. Eta squared and Cramer's V are given.
+- id: clusters-same-disease-characteristics
+  statement: The K-Means clusters do not differ in disease duration, age at onset or LEDD.
+  source: Results, Clinical Profiles, paragraph 1; Table S6
+  quote: No significant differences were observed between clusters in ... disease duration ... and age
+    at onset ... No significant differences were found in LEDD
+  statistics:
+  - about: disease duration
+    test: one-way ANOVA
+    statistic: F = 1.25
+    p: 0.325
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: age at onset
+    test: one-way ANOVA
+    statistic: F = 1.14
+    p: 0.325
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: LEDD
+    test: one-way ANOVA
+    statistic: F = 1.37
+    p: 0.325
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence, judged on one-way ANOVAs at FDR-corrected p < 0.05 with the three
+    measures as one family (M6), on the K-Means clusters (M4, M7). Reproduced when none is
+    significant; not reproduced when any is. Eta squared is given.
+- id: clusters-same-motor-severity
+  statement: The K-Means clusters do not differ in motor severity, measured by MDS-UPDRS total and
+    part III, tremor-dominance (TD) and postural instability and gait difficulty (PIGD) scores.
+  source: Results, Clinical Profiles, paragraph 1; Table S6; Figure 1
+  quote: No significant differences were found in LEDD ... MDS-UPDRS-Total ... MDS-UPDRS-III ... In
+    addition, both TD ... and PIGD ... were comparable between clusters
+  statistics:
+  - about: MDS-UPDRS total
+    test: one-way ANOVA
+    statistic: F = 2.15
+    p: 0.364
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: MDS-UPDRS part III
+    test: one-way ANOVA
+    statistic: F = 2.32
+    p: 0.364
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: TD score
+    test: one-way ANOVA
+    statistic: F = 0.09
+    p: 0.915
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: PIGD score
+    test: one-way ANOVA
+    statistic: F = 0.26
+    p: 0.915
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence, judged on one-way ANOVAs at FDR-corrected p < 0.05 in the motor family
+    of six measures (M6), on the K-Means clusters (M4, M7). TD and PIGD scores follow the
+    framework the paper cites (its reference 37) if the dataset gives items and not scores.
+    Reproduced when none of the four is significant; not reproduced when any is. If a family
+    member is missing from the data, the correction is over those present, and the raw p-values
+    are shown.
+- id: clusters-same-gait-speed
+  statement: The K-Means clusters do not differ in gait speed, in single-task or dual-task walking.
+  source: Results, Clinical Profiles, paragraph 1; Table S6
+  quote: No significant differences were found in ... gait speed in both single ... and dual task ...
+    conditions
+  statistics:
+  - about: single-task gait speed
+    test: one-way ANOVA
+    statistic: F = 0.13
+    p: 0.915
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  - about: dual-task gait speed
+    test: one-way ANOVA
+    statistic: F = 0.23
+    p: 0.915
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence, judged on one-way ANOVAs at FDR-corrected p < 0.05 in the motor family
+    (M6), on the K-Means clusters (M4, M7). Reproduced when neither is significant; not
+    reproduced when either is. Eta squared is given.
+- id: clusters-differ-moca
+  statement: MoCA scores differ between the K-Means clusters (24.62, 24.7 and 26.36 in PD-0, PD-1
+    and PD-2).
+  source: Results, Clinical Profiles, paragraph 2; Table S6; Figure 1
+  quote: cognitive measures across different domains differed between the clusters. Differences were
+    observed in MoCA
+  statistics:
+  - test: one-way ANOVA
+    statistic: F = 3.62
+    p: 0.04
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  expected:
+  - quantity: mean MoCA, PD-0
+    value: 24.62
+    tolerance: 2.46
+  - quantity: mean MoCA, PD-1
+    value: 24.7
+    tolerance: 2.47
+  - quantity: mean MoCA, PD-2
+    value: 26.36
+    tolerance: 2.64
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    One-way ANOVA on the K-Means clusters (M4, M7), FDR-corrected in the cognitive family (M6).
+    Reproduced when corrected p < 0.05 and the means are within tolerance; partially reproduced
+    when the test holds but a mean is outside. The Tukey pairs are reported; Table S6 marks PD-0
+    against PD-2.
+- id: clusters-differ-ctt1
+  statement: CTT1 times differ between the K-Means clusters (69.96, 76.8 and 49.39 s in PD-0, PD-1
+    and PD-2).
+  source: Results, Clinical Profiles, paragraph 2; Table S6; Figure 1
+  quote: "Differences were observed in MoCA ... CTT Part 1 and 2 (CTT1: F = 5.86 ; P = 0.008"
+  statistics:
+  - test: one-way ANOVA
+    statistic: F = 5.86
+    p: 0.008
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  expected:
+  - quantity: mean CTT1, PD-0
+    value: 69.96
+    tolerance: 7.0
+    unit: s
+  - quantity: mean CTT1, PD-1
+    value: 76.8
+    tolerance: 7.68
+    unit: s
+  - quantity: mean CTT1, PD-2
+    value: 49.39
+    tolerance: 4.94
+    unit: s
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    One-way ANOVA on the K-Means clusters (M4, M7), FDR-corrected in the cognitive family (M6).
+    Reproduced when corrected p < 0.05 and the means are within tolerance; partially reproduced
+    when the test holds but a mean is outside. The Tukey pairs are reported; Table S6 marks PD-2
+    against both others.
+- id: clusters-differ-ctt2
+  statement: CTT2 times differ between the K-Means clusters (115.27, 138.36 and 92.98 s in PD-0,
+    PD-1 and PD-2).
+  source: Results, Clinical Profiles, paragraph 2; Table S6; Figure 1
+  quote: "Differences were observed in MoCA ... CTT2: F = 6.94 ; P = 0.006"
+  statistics:
+  - test: one-way ANOVA
+    statistic: F = 6.94
+    p: 0.006
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  expected:
+  - quantity: mean CTT2, PD-0
+    value: 115.27
+    tolerance: 11.53
+    unit: s
+  - quantity: mean CTT2, PD-1
+    value: 138.36
+    tolerance: 13.84
+    unit: s
+  - quantity: mean CTT2, PD-2
+    value: 92.98
+    tolerance: 9.3
+    unit: s
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    One-way ANOVA on the K-Means clusters (M4, M7), FDR-corrected in the cognitive family (M6).
+    Reproduced when corrected p < 0.05 and the means are within tolerance; partially reproduced
+    when the test holds but a mean is outside. The Tukey pairs are reported; Table S6 marks PD-1
+    against PD-2 only.
+- id: clusters-differ-serial7
+  statement: The number of serial-7 subtractions during walking differs between the K-Means
+    clusters (11.16, 11.58 and 15.41 in PD-0, PD-1 and PD-2).
+  source: Results, Clinical Profiles, paragraph 2; Table S6; Figure 1
+  quote: Differences were observed in MoCA ... and in the number of serial-7 subtractions during
+    walking ( F = 3.32 ; P = 0.04
+  statistics:
+  - test: one-way ANOVA
+    statistic: F = 3.32
+    p: 0.04
+    corrected: Benjamini-Hochberg FDR
+    n: 41, 40 and 35 patients
+  expected:
+  - quantity: mean serial-7 subtractions, PD-0
+    value: 11.16
+    tolerance: 1.12
+  - quantity: mean serial-7 subtractions, PD-1
+    value: 11.58
+    tolerance: 1.16
+  - quantity: mean serial-7 subtractions, PD-2
+    value: 15.41
+    tolerance: 1.54
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    One-way ANOVA on the K-Means clusters (M4, M7), FDR-corrected in the cognitive family (M6).
+    Reproduced when corrected p < 0.05 and the means are within tolerance; partially reproduced
+    when the test holds but a mean is outside. The Tukey pairs are reported; Table S6 marks none.
+- id: pd2-best-cognition
+  statement: Cluster PD-2 performs better than the other two clusters on all four cognitive
+    measures (MoCA, CTT1, CTT2, serial-7 subtractions).
+  source: Results, Clinical Profiles, paragraph 2; Table S6; Figure 1
+  quote: Cluster PD-2 exhibited better cognitive performance across all measures compared with the
+    other clusters
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Cluster means of each measure on the K-Means clusters (M4, M5, M7). Better is a higher MoCA
+    and serial-7 count and a shorter CTT1 and CTT2 time. The paper gives no test for the
+    statement as a whole, and its Tukey marks in Table S6 cover only some pairs, so it is judged
+    on the means. Reproduced when PD-2 has the best mean on all four measures; partially
+    reproduced when it does on three. Tukey pairs are reported.
+- id: pd0-pd1-same-cognition-distinct-eeg
+  statement: Clusters PD-0 and PD-1 have similar cognitive performance but clearly different EEG
+    profiles.
+  source: Discussion, Clinical and Genetic Correlates of Neurophysiological Subtypes, paragraph 1;
+    Tables S6 and S9
+  quote: despite their similar cognitive profiles, PD-0 and PD-1 exhibited distinct
+    electrophysiological patterns
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    On the K-Means clusters (M4, M5, M7), Tukey HSD (M6) between PD-0 and PD-1 for the four
+    cognitive measures, and for the seven EEG features averaged over all electrodes (Methods,
+    Neurophysiological Profile) in each condition. Table S6 marks no cognitive measure as
+    different between the two. The first half is a claim of absence and holds when no cognitive
+    pair has p < 0.05. How many EEG features must differ is not stated. The readings are (a) all
+    seven features differ in at least one condition; (b) the features whose direction the paper
+    contrasts between the two clusters (theta, beta and gamma power, LZC, PermEn and exponent;
+    Results, Neurophysiological Profiles; Discussion, Neuropsychological Characteristics) differ
+    at rest. Alpha is left out of (b) because the paper calls it reduced in both clusters.
+    Reproduced when the first half holds and either reading does; partially reproduced when the
+    first half holds and only some of the features of (b) differ; not reproduced when a
+    cognitive pair differs or no feature does.
+- id: genetic-composition-differs
+  statement: Genetic composition (idiopathic, LRRK2, GBA1) differs between the K-Means clusters
+    (chi-squared 9.22, P = 0.055), which the paper calls significant.
+  source: Results, Clinical Profiles, paragraph 2; Table S6
+  quote: Genetic composition differed significantly across clusters (χ 2 = 9.22, P = 0.055
+  statistics:
+  - test: chi-squared test
+    statistic: chi2 = 9.22, V = 0.2
+    p: 0.055
+    corrected: Benjamini-Hochberg FDR (one test in its family)
+    n: 73 idiopathic, 25 LRRK2 and 18 GBA1 patients
+  expected:
+  - quantity: chi-squared, genetic status by cluster
+    value: 9.22
+    tolerance: 0.92
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Chi-squared test on the 3 by 3 table of cluster by genetic status (M6), on the K-Means
+    clusters (M4, M7). The counts of Table S6 give the printed 9.22 with 4 degrees of freedom,
+    and p = 0.0558, which the paper prints as 0.055.
+    The paper's own p-value is above its threshold of 0.05, so what counts as differing is open.
+    The readings are (a) p below 0.056, the printed value with its cut third decimal allowed for;
+    (b) p < 0.05. Reproduced when (a) holds; the notes say whether (b) does. Partially reproduced
+    when p is 0.056 or more but the statistic is within tolerance. Table S6 marks PD-1 against
+    PD-2, with no test named for the pair; this is reported only.
+- id: lrrk2-highest-in-pd2
+  statement: The proportion of LRRK2 mutation carriers is highest in PD-2, intermediate in PD-0
+    and lowest in PD-1 (37.1%, 19.5% and 10%).
+  source: Results, Clinical Profiles, paragraph 2; Table S6
+  quote: with the highest proportion of LRRK2 mutation carriers observed in PD-2, intermediate
+    representation in PD-0, and the lowest in PD-1
+  expected:
+  - quantity: LRRK2 carriers in PD-2
+    value: 37.1
+    tolerance: 3.71
+    unit: "%"
+  - quantity: LRRK2 carriers in PD-0
+    value: 19.5
+    tolerance: 1.95
+    unit: "%"
+  - quantity: LRRK2 carriers in PD-1
+    value: 10
+    tolerance: 1
+    unit: "%"
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    LRRK2 carriers over all patients of each K-Means cluster (M4, M5, M7). The paper reports no
+    test for this order. Reproduced when the order PD-2, PD-0, PD-1 holds and the three
+    percentages are within tolerance; partially reproduced when PD-2 is highest but the order of
+    the others or a percentage fails.
+- id: gba1-comparable
+  statement: The proportion of GBA1 mutation carriers is similar across the K-Means clusters (six
+    in each; 14.6%, 15% and 17.1%).
+  source: Results, Clinical Profiles, paragraph 2; Table S6
+  quote: The proportion of GBA1 mutation carriers was comparable across clusters
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence for which the paper prints no test. Its test for categorical variables is
+    the chi-squared test at alpha 0.05 (M6), applied here to GBA1 carriers against all other
+    patients by K-Means cluster (M4, M7). Reproduced when p is 0.05 or more; not reproduced when
+    it is below. The three percentages are given.
+- id: relative-power-differs
+  statement: Relative power in theta, alpha, beta and gamma differs between the K-Means clusters,
+    at rest and during walking (P < 0.001).
+  source: Results, Neurophysiological Profiles, paragraph 1; Figure S4
+  quote: Spectral power distributions differed significantly between clusters across all relative
+    canonical frequency bands under both behavioral conditions ( P < 0.001
+  statistics:
+  - test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR, per condition
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Relative band power (M2) averaged over all electrodes per participant (Methods,
+    Neurophysiological Profile), one-way ANOVA per band and condition, FDR-corrected within
+    each condition (Methods, Statistical Testing). Whether controls are a fourth group is not
+    said. The readings are (a) the three K-Means clusters; (b) the three clusters and HC.
+    Which features share a correction family is not said either; the seven EEG features of a
+    condition are taken as one, with the four bands alone as the other reading. Reproduced when
+    all eight tests have corrected p < 0.001 under one reading; partially reproduced when all
+    have p < 0.05. The clusters were formed from these features, so the test is not independent
+    of them; it is judged as the paper made it.
+- id: fig2a-pd1-slowing
+  statement: At rest, cluster PD-1 shows spectral slowing, with higher theta and lower alpha and
+    beta power than the other clusters and controls.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figures 2A and 3A
+  quote: Cluster PD-1 showed pronounced spectral slowing, characterized by elevated theta and reduced
+    alpha and beta power compared with the other clusters and HC
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Power per band at rest, averaged over all electrodes per participant, then the mean of PD-0,
+    PD-1, PD-2 and HC (M2, M4, M5). The sentence says "absolute frequency bands" (Figure 2A, a
+    power spectral density) but also cites Figure 3A, which is relative power, so the readings
+    are (a) absolute power, the integral of the density over the band; (b) relative power. No
+    test is reported for the direction, so it is judged on the means, with Tukey pairs shown.
+    Reproduced when, under one reading, PD-1 has the highest theta and the lowest alpha and beta
+    of the four groups; partially reproduced when two of the three hold. The same paragraph also
+    gives PD-0 low alpha against the other clusters, so PD-1 and PD-0 cannot both be lowest in
+    alpha; if PD-1 is below PD-2 and HC only, this is said and counts as partial.
+- id: fig2a-pd2-alpha
+  statement: At rest, cluster PD-2 has low theta and high alpha power.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figures 2A and 3A
+  quote: Cluster PD-2 displayed low theta and high alpha power
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Group means of band power at rest under the same two readings, absolute and relative, as
+    fig2a-pd1-slowing. The comparison is "compared with the other clusters and HC" (end of the
+    sentence). As PD-0 is also said to have low theta, low theta is read as below PD-1 and HC.
+    Reproduced when, under one reading, PD-2 has the highest alpha of the four groups and a theta
+    below PD-1 and HC; partially reproduced when one of the two holds. Tukey pairs are shown.
+- id: fig2a-pd0-beta-gamma
+  statement: At rest, cluster PD-0 has low theta and alpha but higher beta and gamma power than the
+    other clusters and controls.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figures 2A and 3A
+  quote: Cluster PD-0 demonstrated low theta and alpha but elevated beta and gamma power, compared
+    with the other clusters and HC
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Group means of band power at rest under the same two readings, absolute and relative, as
+    fig2a-pd1-slowing. As PD-2 is also said to have low theta and PD-1 reduced alpha, low theta
+    is read as below PD-1 and HC, and low alpha as below PD-2 and HC. Reproduced when, under one
+    reading, PD-0 has the highest beta and gamma of the four groups and both low values hold;
+    partially reproduced when beta and gamma hold but a low value does not. Tukey pairs are
+    shown.
+- id: fig2b-walking-relative-beta
+  statement: During walking, relative beta power is higher than in controls in PD-0 and PD-2 and
+    lower in PD-1.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figures 2B and 3B
+  quote: both PD-0 and PD-2 exhibited higher beta power compared with HC, whereas PD-1 showed lower
+    beta power
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Relative beta power during walking (M2), averaged over all electrodes per participant, then
+    the mean of each cluster and HC (M4, M5). No pairwise test is reported, so it is judged on
+    the means, with Tukey pairs shown. PD-1 is read as lower than HC, the comparison of the
+    sentence. Reproduced when PD-0 and PD-2 are above HC and PD-1 is below; partially reproduced
+    when two of the three hold.
+- id: fig2b-walking-absolute-same
+  statement: During walking the clusters differ only in relative power, not in absolute power.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figure 2B
+  quote: During walking, differences were observed only in relative power
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    A claim of absence for which the paper prints no test. Its test for numerical variables is
+    the one-way ANOVA with FDR at 0.05 within a condition (M6), applied here to absolute power in
+    the four bands during walking (integral of the Welch density, all-electrode mean per
+    participant). Whether power is taken on a linear or logarithmic scale is open; linear is the
+    main result, as the code computes linear power, and logarithmic is shown. The three clusters
+    are the main groups, with HC as a fourth group shown. Reproduced when no band has corrected
+    p < 0.05; not reproduced when any does.
+- id: fig3-power-shifts-global
+  statement: The spectral differences between clusters are global shifts in power, with similar
+    scalp distributions in all clusters.
+  source: Results, Neurophysiological Profiles, paragraph 1; Figure 3
+  quote: these effects reflected global power shifts ... with broadly similar scalp distributions
+    across clusters
+  depends_on:
+  - kmeans-three-clusters
+  - relative-power-differs
+  criterion: >-
+    The paper judged this by "topographical inspection" and names no measure or test, so how to
+    judge it is open. Two readings of the sentence, both on cluster means of relative power per
+    band and condition: (a) a global shift means that the clusters with the highest and the
+    lowest whole-scalp mean are also highest and lowest in most of the 13 regions of Table S1
+    (7 or more); (b) similar distributions means that the electrode maps of each pair of
+    clusters are positively correlated. "Most" and "positively" are the reader's wording of
+    "global" and "broadly similar", not the paper's thresholds, and the outcome rests on that
+    assumption. Reproduced when both hold for all four bands in both conditions; partially
+    reproduced when both hold for more than half of the eight combinations.
+- id: exponent-differs
+  statement: The aperiodic exponent differs between the K-Means clusters at rest and during walking
+    (P < 0.001).
+  source: Results, Neurophysiological Profiles, paragraph 2; Table S9
+  quote: Analysis of the aperiodic exponent revealed significant differences between the clusters
+    across conditions ( P < 0.001
+  statistics:
+  - test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR, per condition
+  expected:
+  - quantity: mean exponent at rest, PD-0
+    value: 0.84
+    tolerance: 0.084
+  - quantity: mean exponent at rest, PD-1
+    value: 1.64
+    tolerance: 0.164
+  - quantity: mean exponent at rest, PD-2
+    value: 1.28
+    tolerance: 0.128
+  - quantity: mean exponent, walking, PD-0
+    value: 0.37
+    tolerance: 0.037
+  - quantity: mean exponent, walking, PD-1
+    value: 1.05
+    tolerance: 0.105
+  - quantity: mean exponent, walking, PD-2
+    value: 0.57
+    tolerance: 0.057
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Exponent (M2) averaged over all electrodes per participant, one-way ANOVA per condition with
+    FDR correction, under the readings of groups and family named in relative-power-differs.
+    Reproduced when both conditions have corrected p < 0.001 under one reading and the six means
+    are within tolerance; partially reproduced when both have p < 0.05 but a mean is outside or
+    p is not below 0.001.
+- id: exponent-pd0-below-hc
+  statement: In both conditions the aperiodic exponent is lower than in controls in PD-0, and
+    higher or comparable in PD-1 and PD-2.
+  source: Results, Neurophysiological Profiles, paragraph 2; Table S9
+  quote: In both conditions, Cluster PD-0 exhibited lower aperiodic exponent values relative to HC,
+    whereas Clusters PD-1 and PD-2 showed higher or comparable values
+  expected:
+  - quantity: mean exponent at rest, HC
+    value: 1.20
+    tolerance: 0.12
+  - quantity: mean exponent, walking, HC
+    value: 0.73
+    tolerance: 0.073
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    All-electrode mean exponent per participant (M2), compared between the clusters (M4, M5) and
+    HC with Tukey HSD after a one-way ANOVA on the four groups (M6), per condition. The paper
+    does not say how comparable is judged; it is read as not significantly lower than HC by that
+    test. During walking Table S9 puts PD-2 (0.57) below HC (0.73), so the means alone would
+    contradict the sentence. Reproduced when in both conditions the PD-0 mean is below HC and neither PD-1 nor PD-2
+    is significantly below HC, with the two HC means within tolerance; partially reproduced when
+    this holds in one condition, or in both with an HC mean outside. Whether PD-0 is
+    significantly below HC is reported.
+- id: complexity-differs
+  statement: Lempel-Ziv complexity (LZC) and permutation entropy (PermEn) differ between the
+    K-Means clusters in both conditions (P < 0.001).
+  source: Results, Neurophysiological Profiles, paragraph 3; Table S9
+  quote: Both LZC and PermEn revealed significant group effects across behavioral conditions ( P <
+    0.001
+  statistics:
+  - test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR, per condition
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    LZC and PermEn (M2) averaged over all electrodes per participant, one-way ANOVA per measure
+    and condition with FDR correction, under the readings of groups and family named in
+    relative-power-differs. Reproduced when all four tests have corrected p < 0.001 under one
+    reading; partially reproduced when all have p < 0.05.
+- id: complexity-order
+  statement: PD-1 has the lowest temporal complexity, PD-0 the highest and PD-2 intermediate
+    values, for LZC and PermEn, at rest and during walking.
+  source: Results, Neurophysiological Profiles, paragraph 3; Table S9
+  quote: Cluster PD-1 consistently exhibited the lowest complexity values, Cluster PD-0 the highest,
+    and Cluster PD-2 intermediate. This relative ordering was observed across conditions
+  expected:
+  - quantity: mean LZC at rest, PD-0
+    value: 0.44
+    tolerance: 0.044
+  - quantity: mean LZC at rest, PD-1
+    value: 0.36
+    tolerance: 0.036
+  - quantity: mean LZC at rest, PD-2
+    value: 0.41
+    tolerance: 0.041
+  - quantity: mean PermEn at rest, PD-0
+    value: 0.97
+    tolerance: 0.097
+  - quantity: mean PermEn at rest, PD-1
+    value: 0.91
+    tolerance: 0.091
+  - quantity: mean PermEn at rest, PD-2
+    value: 0.92
+    tolerance: 0.092
+  - quantity: mean LZC, walking, PD-0
+    value: 0.49
+    tolerance: 0.049
+  - quantity: mean LZC, walking, PD-1
+    value: 0.40
+    tolerance: 0.04
+  - quantity: mean LZC, walking, PD-2
+    value: 0.48
+    tolerance: 0.048
+  - quantity: mean PermEn, walking, PD-0
+    value: 1.01
+    tolerance: 0.101
+  - quantity: mean PermEn, walking, PD-1
+    value: 0.98
+    tolerance: 0.098
+  - quantity: mean PermEn, walking, PD-2
+    value: 1.00
+    tolerance: 0.1
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Cluster means of the all-electrode LZC and PermEn per participant (M2, M4, M5), on the
+    code's scale. Reproduced when the order PD-1, PD-2, PD-0 from low to high holds for both
+    measures in both conditions and the twelve means are within tolerance; partially reproduced
+    when the order holds in three of the four cases, or in all with a mean outside. A tolerance
+    of 10% is wider than the differences in PermEn between clusters, so the order carries the
+    claim. Reading (a) of M5 uses these means to name the clusters, so the order is also shown
+    under reading (b).
+- id: complexity-effect-smaller-walking
+  statement: The differences in temporal complexity between clusters are slightly smaller during
+    walking than at rest.
+  source: Results, Neurophysiological Profiles, paragraph 3
+  quote: This relative ordering was observed across conditions, with slightly attenuated effect sizes
+    during walking
+  depends_on:
+  - complexity-differs
+  criterion: >-
+    Eta squared, the effect size the code computes for an ANOVA (StatsUtilz.anova), for LZC and
+    PermEn in each condition, under the group readings of relative-power-differs. The paper
+    prints no values and does not bound "slightly", so only the direction is judged. Reproduced
+    when eta squared is lower during walking than at rest for both measures under one reading;
+    partially reproduced when it is for one measure.
+- id: figs7-aperiodic-complexity-global
+  statement: The cluster differences in aperiodic exponent, LZC and PermEn are global, not tied to
+    distinct scalp distributions.
+  source: Results, Neurophysiological Profiles, paragraphs 2 and 3; Figure S7
+  quote: Topographical maps indicated that these differences reflected global shifts in the spectral
+    slope ... Topographical patterns indicated that these effects reflected global variations in
+    signal complexity
+  depends_on:
+  - exponent-differs
+  - complexity-differs
+  criterion: >-
+    As in fig3-power-shifts-global, the paper judged this by looking at the maps and names no
+    measure, so the same two readings are used, on the same assumption, for the exponent, LZC and
+    PermEn. Reproduced when both hold for the three measures in both conditions; partially
+    reproduced when both hold for more than half of the six combinations.
+- id: importance-higher-sitting
+  statement: Features from the sitting condition matter more to cluster separation than those from
+    walking (mean silhouette drop 0.036 against 0.02 after permutation).
+  source: Results, Feature Importance; Figure 4
+  quote: Permutation analysis revealed higher overall feature importance during the sitting condition,
+    reflected by a greater mean separation drop ( ΔSilhouette = 0.036 ± 0.014
+  expected:
+  - quantity: mean silhouette drop, sitting
+    value: 0.036
+    tolerance: 0.014
+  - quantity: mean silhouette drop, walking
+    value: 0.02
+    tolerance: 0.016
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    From FeatureImportance.calc_feature_importance. In each trial the K-Means pipeline (M4) is
+    fitted with a new seed drawn from a generator seeded with 42; then, for each of the seven
+    features in each condition, its 13 region columns are permuted across patients, each column
+    on its own, the permuted data are passed through the fitted pipeline without refitting, and
+    the drop is the silhouette of the original data minus that of the permuted data, each in the
+    UMAP space. The value of a condition is the mean over its seven features and all trials. The
+    number of trials is given nowhere; 100 is used as a standard choice, and the standard error
+    over trials is shown. Tolerances are the printed spreads; what they are taken over is not
+    said. Reproduced when the sitting mean is above the walking mean and both are within
+    tolerance; partially reproduced when only the order holds.
+- id: importance-stability-similar
+  statement: Permuting sitting or walking features leaves the cluster assignments about equally
+    stable (ARI 0.86 against 0.88).
+  source: Results, Feature Importance; Figure S8
+  quote: but similar stability ( ARI = 0.86 ± 0.05 ) (Fig. S8 ) compared with walking ( ΔSilhouette =
+    0.02 ± 0.016 ; ARI = 0.88 ± 0.05
+  expected:
+  - quantity: mean ARI after permutation, sitting
+    value: 0.86
+    tolerance: 0.05
+  - quantity: mean ARI after permutation, walking
+    value: 0.88
+    tolerance: 0.05
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    The permutation analysis of importance-higher-sitting, with the ARI between the assignments
+    of the original and permuted data (same function), averaged over features and trials.
+    Similar is not tied to a test in the text. Figure S8 carries asterisks whose comparison and
+    test are not named. It is read as a difference between the two means no larger than the
+    printed spread of 0.05. Reproduced when both means are within tolerance and differ by 0.05
+    or less; partially reproduced when they differ by 0.05 or less but one is outside.
+- id: importance-order-sitting
+  statement: For sitting, relative theta, alpha and beta power matter most to the separation, then
+    signal complexity and gamma power, and the aperiodic exponent least.
+  source: Results, Feature Importance; Figure 4
+  quote: During sitting, the greatest importance was observed for relative band power in the theta,
+    alpha, and beta bands, followed by signal-complexity measures and gamma power, whereas the
+    aperiodic exponent contributed least to the separation
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Mean silhouette drop per feature for sitting, from the permutation analysis of
+    importance-higher-sitting. The order within the first group (theta, alpha, beta) and within
+    the second (LZC, PermEn, gamma) is not fixed by the sentence. Reproduced when theta, alpha
+    and beta take the three highest places and the exponent the lowest; partially reproduced when
+    one of the two holds.
+- id: importance-order-walking
+  statement: For walking, beta power has the largest effect on the separation, followed by theta
+    and alpha.
+  source: Results, Feature Importance; Figure 4
+  quote: During walking, overall importance values were reduced and the ordering shifted, with beta
+    band power showing the largest effect, followed by theta and alpha
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    Mean silhouette drop per feature for walking, from the permutation analysis of
+    importance-higher-sitting. "Followed by theta and alpha" may be read as (a) theta second and
+    alpha third; (b) the two in the next two places in either order. Reproduced when beta is
+    first and either reading holds; partially reproduced when beta is first only.
+- id: importance-same-across-regions
+  statement: Feature importance is even across cortical regions, with no systematic regional
+    differences (SD of the silhouette drop below 0.001).
+  source: Results, Feature Importance
+  quote: Across both conditions, feature-importance values were consistent across cortical regions,
+    showing no systematic regional differences ( SD ΔSilhouette < 0.001
+  depends_on:
+  - kmeans-three-clusters
+  criterion: >-
+    The permutation analysis of importance-higher-sitting with the columns also split by region
+    (split_regions in calc_feature_importance), so that one column is permuted at a time. What
+    the SD is taken over is not said. The readings are (a) the SD over the 13 regions of the
+    drop averaged over features, conditions and trials; (b) the same within each condition; (c)
+    the SD over regions for each feature and condition, averaged. Reproduced when the SD is
+    below 0.001 under one reading; not reproduced when it is not under any. The number of trials
+    (100, a standard choice) adds noise to the SD, so its value with twice as many is shown.
+- id: gmm-clinical-profile
+  statement: The GMM clusters repeat the clinical picture of the K-Means clusters, differing in the
+    four cognitive measures and not in demographic, motor or disease measures; their genetic
+    composition does not differ (P = 0.271).
+  source: Table S7; Figure S2
+  inferred: Read from the p-values of Table S7; the text only points to the table for the complete
+    GMM results.
+  statistics:
+  - about: MoCA
+    test: one-way ANOVA
+    p: 0.019
+    corrected: Benjamini-Hochberg FDR
+    n: 47, 36 and 33 patients
+  - about: CTT1
+    test: one-way ANOVA
+    p: 0.01
+    corrected: Benjamini-Hochberg FDR
+    n: 47, 36 and 33 patients
+  - about: CTT2
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR
+    n: 47, 36 and 33 patients
+  - about: serial-7 subtractions during walking
+    test: one-way ANOVA
+    p: 0.042
+    corrected: Benjamini-Hochberg FDR
+    n: 47, 36 and 33 patients
+  - about: genetic status
+    test: chi-squared test
+    p: 0.271
+    corrected: Benjamini-Hochberg FDR
+    n: 47, 36 and 33 patients
+  depends_on:
+  - gmm-three-clusters
+  criterion: >-
+    The tests and families of M6 on the GMM clusters (M4, M7). Reproduced when the four cognitive
+    measures have corrected p < 0.05 and no demographic, motor, disease or genetic measure does;
+    partially reproduced when at least two cognitive measures do and none of the others.
+- id: dbscan-clinical-profile
+  statement: The two DBSCAN clusters differ in MoCA, CTT1, CTT2, MDS-UPDRS part III and genetic
+    composition, but not in serial-7 subtractions.
+  source: Table S8; Figure S3
+  inferred: Read from the p-values of Table S8; the text only points to the table for the complete
+    DBSCAN results.
+  statistics:
+  - about: MoCA
+    test: one-way ANOVA
+    p: 0.029
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  - about: CTT1
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  - about: CTT2
+    test: one-way ANOVA
+    p: 0.001
+    p_relation: "<"
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  - about: serial-7 subtractions during walking
+    test: one-way ANOVA
+    p: 0.085
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  - about: MDS-UPDRS part III
+    test: one-way ANOVA
+    p: 0.036
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  - about: genetic status
+    test: chi-squared test
+    p: 0.043
+    corrected: Benjamini-Hochberg FDR
+    n: 83 and 26 patients
+  depends_on:
+  - dbscan-two-clusters
+  criterion: >-
+    The tests and families of M6 on the two DBSCAN clusters, noise patients left out (Table S8,
+    note, "Significant differences are only considered between PD-0 & PD-1"; its counts give the
+    printed genetic p-value without the noise group). Reproduced when MoCA, CTT1, CTT2, part III
+    and genetic status have corrected p < 0.05 and the serial-7 count does not; partially
+    reproduced when the three cognitive tests hold but another part fails.
+- id: gmm-neurophysiology
+  statement: The GMM clusters show the same ordering of aperiodic exponent and LZC as the K-Means
+    clusters, with PD-0 having the flattest spectrum and highest LZC and PD-1 the steepest
+    spectrum and lowest LZC, in both conditions.
+  source: Table S10; Figure S5
+  inferred: Read from the means of Table S10; the text only points to the table and figure.
+  depends_on:
+  - gmm-three-clusters
+  criterion: >-
+    Cluster means of the all-electrode exponent and LZC per participant (M2) on the GMM clusters
+    (M4, M5 with Table S10). No test is reported. Reproduced when, in both conditions, the
+    exponent is lowest in PD-0 and highest in PD-1, and LZC is highest in PD-0 and lowest in PD-1;
+    partially reproduced when this holds in one condition. PermEn, tied between PD-1 and PD-2 at
+    rest in the table (0.91), is reported only.
+- id: dbscan-neurophysiology
+  statement: Of the two DBSCAN clusters, PD-1 has a steeper aperiodic exponent and lower LZC and
+    PermEn than PD-0, in both conditions.
+  source: Table S11; Figure S6
+  inferred: Read from the means of Table S11; the text only points to the table and figure.
+  depends_on:
+  - dbscan-two-clusters
+  criterion: >-
+    Means of the all-electrode exponent, LZC and PermEn per participant (M2) on the two DBSCAN
+    clusters (M4), noise left out. PD-0 is the larger cluster (83 against 26), which names the
+    clusters without using these features. No test is reported. Reproduced when the six
+    differences (three measures, two conditions) have the stated direction; partially reproduced
+    when four or five do.
+checks:
+- date: 2026-12-26
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - genetic-composition-differs. Reading (a) asked for p at or below 0.055, but the counts of Table S6 give chi-squared 9.2207 and p = 0.0558, so an exact match with the paper would have failed it. The bound is now p below 0.056. The PD-1 against PD-2 mark of Table S6 is noted.
+  - pd0-pd1-same-cognition-distinct-eeg. Reading (b) listed alpha and left out gamma. The paper calls alpha reduced in both PD-0 and PD-1 and gives PD-0 elevated gamma (Results, Neurophysiological Profiles, paragraph 1; Discussion, Neuropsychological Characteristics), so (b) now has gamma and not alpha. The case where only some or no features differ had no outcome and now has one.
+  - umap-best-reduction. The code's PCA grid for DBSCAN (0.8, 0.85, 0.9, 0.95) differs from Table S2 and was not named; Table S2 is followed and the code's grid is a variant. The score of an invalid DBSCAN solution (-1), the noise left out of its silhouette and the code's cosine search are now stated (DBSCAN notebook).
+  - exponent-pd0-below-hc. The criterion now says that Table S9 puts PD-2 below HC during walking (0.57 against 0.73), which bears on the reading of "comparable".
+  - Header M2. Added that the band edges are included on both sides (FrequencyAnalysis.get_powerbands) and that requirements.txt lists no version of specparam.
+  - Header, inconsistencies. Added the legend of Figure S8, which reverses the meaning of the ARI, and the PD-2 exponent during walking.
+  - Open. Whether Table 1 prints raw or corrected p-values. From the printed means and SDs with full groups, age gives a raw p of 0.0066, near the printed 0.006, while MoCA, CTT1 and CTT2 give raw values below the printed ones. The table may mix the two, or values may be missing.
+  - Open. The paper gives no rule to match new clusters to PD-0, PD-1 and PD-2 (M5), and the version of UMAP is not known. Every cluster claim rests on both.
+  - Open. The number of permutation trials, what the printed spreads of the feature importance are over, and the measure behind "global" and "broadly similar" scalp maps are not given. The criteria say so, and the thresholds used there are the reader's.
+  - Open. Main Figures 1 to 4 were not available, so claims read from them rest on the text and legends.

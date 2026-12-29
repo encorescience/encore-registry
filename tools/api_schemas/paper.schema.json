@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://encorescience.org/api/schemas/paper.schema.json",
+  "title": "Encore registry API: a paper",
+  "description": "api/papers/<key>.json: one paper, with its claims, the outcome of each claim in each attempt, and its badges.",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The paper's key, the last part of its page's address."
+    },
+    "doi": {
+      "type": "string",
+      "description": "The paper's DOI, in lower case."
+    },
+    "title": {
+      "type": "string",
+      "description": "The paper's title."
+    },
+    "byline": {
+      "type": "string",
+      "description": "A short name for the paper, for example \"Senzai et al. 2017\"."
+    },
+    "journal": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The journal, or `null` when it is not recorded."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "The paper's page."
+    },
+    "status": {
+      "$ref": "common.schema.json#/$defs/paper_status",
+      "description": "How far the registry has got with the paper."
+    },
+    "generated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the registry's records last changed before this build, in UTC: the time of the latest commit to the registry. Every file of one build has the same value."
+    },
+    "caution": {
+      "type": "string",
+      "description": "A sentence to show next to any outcome: a failure to reproduce is not a finding that the paper is wrong."
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Author of a paper",
+        "description": "One author.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The author's name."
+          },
+          "orcid": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/orcid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The author's ORCID iD, or `null`."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The author's page, or `null` without an ORCID iD."
+          }
+        },
+        "required": [
+          "name",
+          "orcid",
+          "url"
+        ]
+      },
+      "description": "The paper's authors, in order."
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Dataset of a paper",
+        "description": "One dataset of a paper.",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The dataset's key."
+          },
+          "label": {
+            "type": "string",
+            "description": "The dataset's label."
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The dataset's page, or `null` when it has no attempt yet."
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "url"
+        ]
+      },
+      "description": "The paper's datasets: those that hold its data and those it reuses."
+    },
+    "outcome_counts": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/outcome_counts"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The outcomes of all the paper's claims, wherever their data are, over its current attempts. `null` when it has none."
+    },
+    "tier": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/tier"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The verification tier of the least verified of its current attempts, or `null`."
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Current attempt of a paper",
+        "description": "One current attempt.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The attempt's id."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the attempt."
+          },
+          "tier": {
+            "$ref": "common.schema.json#/$defs/tier",
+            "description": "How far the attempt has been verified."
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The key of every dataset the attempt used."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The page that shows the attempt."
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "tier",
+          "datasets",
+          "url"
+        ]
+      },
+      "description": "The paper's current attempts: for each of its datasets, the latest attempt, each attempt once."
+    },
+    "badge": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/badge"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The paper's badge, or `null` when it has none."
+    },
+    "badges": {
+      "$ref": "common.schema.json#/$defs/badges",
+      "description": "The address of each badge image."
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/claims_file"
+      },
+      "description": "The paper's claims as read from it, one entry for each claims file."
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "title": "Result",
+        "description": "How one attempt judged a paper's claims.",
+        "properties": {
+          "attempt": {
+            "type": "string",
+            "description": "The attempt's id."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the attempt."
+          },
+          "tier": {
+            "$ref": "common.schema.json#/$defs/tier",
+            "description": "How far the attempt has been verified."
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether the attempt is one of the paper's current attempts."
+          },
+          "deprecated": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The reason the attempt was set aside. Empty or `null` for an attempt that stands."
+          },
+          "outcome_counts": {
+            "$ref": "common.schema.json#/$defs/outcome_counts",
+            "description": "The outcomes of all the claims the attempt tested."
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "title": "Short outcome",
+              "description": "One claim's outcome, in short.",
+              "properties": {
+                "claim": {
+                  "type": "string",
+                  "description": "The claim's id."
+                },
+                "outcome": {
+                  "$ref": "common.schema.json#/$defs/outcome",
+                  "description": "The outcome."
+                },
+                "blocked_by": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/blocked_by"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "For a blocked claim, the reason."
+                },
+                "data": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/claim_data"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What the test uses."
+                },
+                "kind": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/claim_kind"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "`finding` or `link`."
+                }
+              },
+              "required": [
+                "claim",
+                "outcome",
+                "blocked_by",
+                "data",
+                "kind"
+              ]
+            },
+            "description": "Each claim's outcome. The attempt's own file has the notes."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The page that shows the attempt."
+          },
+          "api": {
+            "type": "string",
+            "format": "uri",
+            "description": "The attempt's JSON file."
+          }
+        },
+        "required": [
+          "attempt",
+          "date",
+          "tier",
+          "current",
+          "deprecated",
+          "outcome_counts",
+          "outcomes",
+          "url",
+          "api"
+        ]
+      },
+      "description": "Every attempt on the paper, current or replaced, oldest first."
+    }
+  },
+  "required": [
+    "key",
+    "doi",
+    "title",
+    "byline",
+    "journal",
+    "url",
+    "status",
+    "generated",
+    "caution",
+    "authors",
+    "datasets",
+    "outcome_counts",
+    "tier",
+    "attempts",
+    "badge",
+    "badges",
+    "claims",
+    "results"
+  ]
+}

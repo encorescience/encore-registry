@@ -1,287 +1,301 @@
-# 000045 · recorder · run 39876409392
+# ibl-2021 · recorder · run 48990549947
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls attempts/000045* claims/000045/ transcripts/000045/; python tools/readme_row.py 000045; python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-items=d if isinstance(d,list) else d.get('dandisets',d)
-import sys
-for x in (items if isinstance(items,list) else items.values()):
-  if '000045' in json.dumps(x)[:200]: print(json.dumps(x,indent=1))
-"
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/ibl-2021/; python tools/readme_row.py ibl-2021; ls docs/pilot-notes | grep ibl
 ```
 
 ```
-docs/pilot-notes/001828-mantas-2024-01.md
-docs/pilot-notes/000037-gillon-2023-01.md
-docs/pilot-notes/000036-mayner-2022-01.md
-docs/pilot-notes/000003-senzai-2017-01.md
-docs/pilot-notes/000004-chandravadia-2020-01.md
-attempts/000045-ibl-2021-01.yaml
-
-claims/000045/:
-10.7554-elife.63711.yaml
-
-transcripts/000045/:
-answer-report.md
-answer.md
-author-answers-report.md
-author-answers.md
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
 author-revise-2-report.md
 author-revise-2.md
-[... 10 more lines not kept]
+author-revise-3-report.md
+author-revise-3.md
+author.md
+reconcile-report.md
+reconcile.md
+verifier-1-report.md
+verifier-1.md
+verifier-2-report.md
+verifier-2.md
+[... 7 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in docs/pilot-notes/001828-mantas-2024-01.md docs/pilot-notes/000037-gillon-2023-01.md docs/pilot-notes/000036-mayner-2022-01.md docs/pilot-notes/000003-senzai-2017-01.md docs/pilot-notes/000004-chandravadia-2020-01.md docs/pilot-notes/001754-knierim-2000-02.md; do echo "=== $f"; cat $f; done; grep -n -B2 -A12 '"000045"' targets/dandisets.json | head -40; grep -n "Claims\|^|" README.md | head -5
+cd docs/pilot-notes; for f in adams-2017-01.md alasfour-2024-01.md allen-2026-01.md alonso-2020-01.md alvarez-estevez-2022-01.md knierim-2000-02.md ibl-2021-01.md; do echo "=== $f"; cat $f; done; cd ../..; head -30 tools/readme_row.py; ls transcripts/ibl-2021/attempt-01
 ```
 
 ```
 <persisted-output>
-Output too large (31.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/6fe147b6-3455-4bd7-9998-0fd65cba2af6/tool-results/bi7ezk2eg.txt
+Output too large (44.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/b6g65x8pm.txt
 
 Preview (first 2KB):
-=== docs/pilot-notes/001828-mantas-2024-01.md
-# 001828, Mantas et al. 2024
+=== adams-2017-01.md
+# adams-2017, Adams et al. 2017
 
-Four claims reproduced, two partially, four not reproduced and 27 blocked on
-the dandiset, with one more, on the RNA-seq counts at GEO, also blocked. It
-pins version 0.261020.1002, the only published version; the paper cites none.
-The paper, the bioRxiv preprint "Anxa1+ dopamine neuron vulnerability defines
-prodromal Parkinson's disease bradykinesia and procedural motor learning
-impairment", reports that Anxa1+ dopamine neurons of the ventral SNc are lost
-early in mouse Parkinson's disease models, that their axons in dorsal CP
-carry speed-related signals, and that silencing them with TeTx slows
-locomotion and impairs procedural motor learning in an arrow maze and a
-forelimb reaching task. The claims were written from the preprint's text
-without its figures or supplement, and the paper's code, listed in a Zenodo
-record whose DOI returned 404, was not read. The evoked release in dCP and
-cCP, the water drop photometry of Figure 3, the speed correlations of Figure
-[... 14 more lines not kept]
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/ibl-2021-02.yaml claims/ibl-2021.yaml; python -c "
+import json;d=json.load(open('targets/dandisets.json'))
+items=d if isinstance(d,list) else d.get('dandisets',d)
+import sys
+for x in (items if isinstance(items,list) else items.values()):
+  if '000045' in json.dumps(x)[:300]: print(json.dumps(x,indent=1))
+"
+```
+
+```
+<persisted-output>
+Output too large (150KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/bzjf6ynke.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: ibl-2021-02
+datasets:
+- archive: dandi
+  id: '000045'
+  version: 0.211209.1413
+  doi: 10.48324/dandi.000045/0.211209.1413
+  relation: primary
+paper: doi:10.7554/elife.63711
+date: '2026-12-12'
+entry: ibl-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+[... 32 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/6fe147b6-3455-4bd7-9998-0fd65cba2af6/tool-results/bi7ezk2eg.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/b6g65x8pm.txt"
 }
 ```
 
 ```
-1	=== docs/pilot-notes/001828-mantas-2024-01.md
-2	# 001828, Mantas et al. 2024
+1	=== adams-2017-01.md
+2	# adams-2017, Adams et al. 2017
 3	
-4	Four claims reproduced, two partially, four not reproduced and 27 blocked on
-5	the dandiset, with one more, on the RNA-seq counts at GEO, also blocked. It
-6	pins version 0.261020.1002, the only published version; the paper cites none.
-7	The paper, the bioRxiv preprint "Anxa1+ dopamine neuron vulnerability defines
-8	prodromal Parkinson's disease bradykinesia and procedural motor learning
-9	impairment", reports that Anxa1+ dopamine neurons of the ventral SNc are lost
-10	early in mouse Parkinson's disease models, that their axons in dorsal CP
-11	carry speed-related signals, and that silencing them with TeTx slows
-12	locomotion and impairs procedural motor learning in an arrow maze and a
-13	forelimb reaching task. The claims were written from the preprint's text
-14	without its figures or supplement, and the paper's code, listed in a Zenodo
-15	record whose DOI returned 404, was not read. The evoked release in dCP and
-16	cCP, the water drop photometry of Figure 3, the speed correlations of Figure
-17	4B, the open field locomotion of the TeTx and early model mice, the arrow
-18	maze speed and reaching accuracy were tested. Twelve histology and qPCR
-19	claims and three nosepoke claims are blocked as `data_missing`, as the
-20	dandiset holds behaviour and fiber photometry only, as are the two Figure 6D
-[... 464 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 676,700p targets/dandisets.json; head -3 README.md; grep -n "^| Dandiset\|^| ---" README.md | head; cat attempts/000045-ibl-2021-01.yaml
-```
-
-```
-<persisted-output>
-Output too large (63KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/6fe147b6-3455-4bd7-9998-0fd65cba2af6/tool-results/bvkxzd9uw.txt
-
-Preview (first 2KB):
-    "behavioral approach",
-    "electrophysiological approach"
-   ],
-   "papers": [
-    {
-     "doi": "10.7554/elife.63711",
-     "title": null,
-     "relation": "IsDescribedBy",
-     "resource_type": null,
-     "preprint": false
-    }
-   ],
-   "catalystneuro": []
-  },
-  {
-   "dandiset": "000053",
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -c attempts/000045-ibl-2021-01.yaml claims/000045/*.yaml transcripts/000045/*-report.md; grep -n "^| Dandiset" README.md
-```
-
-```
-63531 attempts/000045-ibl-2021-01.yaml
- 66553 claims/000045/10.7554-elife.63711.yaml
-  2655 transcripts/000045/answer-report.md
-  6149 transcripts/000045/author-answers-report.md
-  6260 transcripts/000045/author-report.md
-  3592 transcripts/000045/author-revise-1-report.md
-  2350 transcripts/000045/author-revise-2-report.md
-  3115 transcripts/000045/claims-check-report.md
-  3988 transcripts/000045/claims-report.md
- 11631 transcripts/000045/verifier-1-report.md
-  6281 transcripts/000045/verifier-2-report.md
-176105 total
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 654 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/000045-ibl-2021-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/bzjf6ynke.txt"
 }
 ```
 
 ```
-1	schema_version: 2
-2	id: 000045-ibl-2021-01
-3	dataset:
-4	  archive: dandi
-5	  id: "000045"
+1	schema_version: 3
+2	id: ibl-2021-02
+3	datasets:
+4	- archive: dandi
+5	  id: '000045'
 6	  version: 0.211209.1413
 7	  doi: 10.48324/dandi.000045/0.211209.1413
-8	paper: doi:10.7554/elife.63711
-9	date: 2026-10-22
-10	entry: 000045-ibl-2021
-11	provenance:
-12	  kind: agent
-13	  accountable:
-14	    name: CatalystNeuro
-15	  agent:
-16	    harness: Claude Code (GitHub Actions)
-17	    model: claude-opus-5-5
-18	    protocol: pilot-10
-19	  runner:
-20	    platform: GitHub Actions
-[... 859 more lines not kept]
+8	  relation: primary
+9	paper: doi:10.7554/elife.63711
+10	date: '2026-12-12'
+11	entry: ibl-2021
+12	provenance:
+13	  kind: agent
+14	  accountable:
+15	    name: CatalystNeuro
+16	  agent:
+17	    harness: Claude Code
+18	    model: claude-opus-5-5
+19	    protocol: pilot-20
+20	  runner:
+[... 903 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/000045-ibl-2021-01.yaml",
- "offset": 879
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/bzjf6ynke.txt",
+ "offset": 924,
+ "limit": 500
 }
 ```
 
 ```
-879	  - claim: fig2-abs-bias-threshold-during-training
-880	    agrees: true
-881	    outcome: reproduced
-882	    reason: "Agrees; the outcome matches round 1 and the re-executed outputs support it."
-883	    response: "No change of outcome."
-884	  - claim: fig2s2-variability-decreases
-885	    agrees: true
-886	    outcome: partially_reproduced
-887	    reason: "Agrees. Cell 34 and the record say the two means are within tolerance under most readings; cell
-888	      33 shows both means within tolerance under every reading, all 20 rows, so the sentence understates the
-889	      result."
-890	    response: "No change of outcome. The conclusion and the record now say the means are within tolerance
-891	      under every reading (cell 33, all 20 rows)."
-892	  - claim: early-sessions-predict-slow-learners
-893	    agrees: true
-894	    outcome: blocked
-895	    reason: "Agrees; the outcome matches round 1 and the re-executed outputs support it."
-896	    response: "No change of outcome."
-897	  - claim: fig3c-easy-errors-basic
-898	    agrees: true
-[... 176 more lines not kept]
+924	  - claim: full-task-training-time
+925	    agrees: true
+926	    outcome: partially_reproduced
+927	    reason: 'Cell 77 (n=61): mean days 29.89 and mean trials 19896 are in tolerance. Both s.d.s and all min/max values are
+928	      out (max 64 days and 43500 trials against 81 and 61316).'
+929	    response: Outcome unchanged (29.89 days, 19905 trials).
+930	  - claim: fig4cd-biasshift-largest-at-zero
+931	    agrees: true
+932	    outcome: reproduced
+933	    reason: 'Cell 79: mean shift at 0% is 28.50, and each of the 7 lab means is highest at 0%.'
+934	    response: Outcome unchanged.
+935	  - claim: fig4de-biasshift-no-lab-difference
+936	    agrees: true
+937	    outcome: reproduced
+938	    reason: 'Cell 81: F(6,54)=1.76, p=0.124.'
+939	    response: Outcome unchanged.
+940	  - claim: fig4f-threshold-unchanged-by-block
+941	    agrees: true
+942	    outcome: reproduced
+943	    reason: 'Cell 83: p=0.91.'
+[... 480 more lines not kept]
+```
+
+**Agent**
+
+I have the attempt record. Next I'm reading the dataset entry, the author's report and the verifier reports.
+
+**Agent calls Bash**
+
+```bash
+grep -n -B3 -A25 '"000045"' targets/dandisets.json | head -60; wc -l transcripts/ibl-2021/*-report.md
+```
+
+```
+717-   ]
+718-  },
+719-  {
+720:   "dandiset": "000045",
+721-   "name": "IBL behavioral data",
+722-   "published_version": "0.211209.1413",
+723-   "asset_count": 6615,
+724-   "size_gb": 97.84,
+725-   "data_standards": [
+726-    "Neurodata Without Borders (NWB)"
+727-   ],
+728-   "species": [
+729-    "House mouse"
+730-   ],
+731-   "approaches": [
+732-    "behavioral approach",
+733-    "electrophysiological approach"
+734-   ],
+735-   "papers": [
+736-    {
+[... 18 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd transcripts/000045; for f in author-report.md verifier-1-report.md author-revise-1-report.md verifier-2-report.md author-revise-2-report.md claims-report.md claims-check-report.md answer-report.md author-answers-report.md; do echo "=== $f"; cat $f; done; ls -la --time-style=full-iso
+cd transcripts/ibl-2021; for f in author-report.md author-revise-1-report.md author-revise-2-report.md author-revise-3-report.md reconcile-report.md verifier-1-report.md verifier-2-report.md verifier-3-report.md; do echo "=== $f"; cat $f; done
 ```
 
 ```
 <persisted-output>
-Output too large (46.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/6fe147b6-3455-4bd7-9998-0fd65cba2af6/tool-results/bwi1166lb.txt
+Output too large (41.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/b2cyxeo4o.txt
 
 Preview (first 2KB):
 === author-report.md
-I finished steps 1 to 5 of the Author section and built the handover (step 6). The entry passes `tools/entry.py all` and runs in 18.3 minutes. Nothing is committed. I did not verify my own work.
+I've finished the attempt; the record is `attempts/ibl-2021-02.yaml` and the entry is `entries/ibl-2021`. The entry passes `check` and a clean run (`all`, 1736 s), and the handover package is built. Of 39 claims, 18 were reproduced, 14 partially reproduced and 6 not reproduced; 1 is blocked as too large. Nothing is committed.
 
-I pinned version 0.211209.1413. The paper cites no version of the dandiset, and the two published versions (.1412 and .1413, made a minute apart) hold the same files.
+I saw no earlier attempt's results. The claims file does mention attempt ibl-2021-01 twice: the lab-link claim says that attempt's author added it, and the file cites "answers of 2026-10-22". That reveals the earlier attempt's existence and some method choices, but no results.
 
-**1. Outcome per claim** (38 findings, plus one link claim I added)
+**1. Outcomes**
 
 | Claim | Outcome |
 |---|---|
-| cohort-counts | not reproduced |
-| fig2g-days-to-proficiency | partially reproduced |
-| fig2g-days-differ-across-labs | not reproduced |
+| cohort-counts | not reproduced (178 / 115 / 79 mice against 206 / 140 / 98) |
+| fig2g-days-to-proficiency | partially reproduced (mean 19.3, s.d. 12.0 and max 57 match; min 4 against 3) |
+| fig2g-days-differ-across-labs | partially reproduced (p = 0.016, not < 0.001) |
 | fig2s1-trials-to-proficiency | partially reproduced |
-| fig2h-proportion-learned-40-days | blocked: methods_underspecified |
-| fig2bc-threshold-bias-iqr | partially reproduced |
+| fig2h-proportion-learned-40-days | reproduced (0.74) |
+| fig2bc-threshold-bias-iqr | partially reproduced (4 of 8 bounds) |
 | fig2-abs-bias-threshold-during-training | reproduced |
-[... 21 more lines not kept]
+[... 13 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/6fe147b6-3455-4bd7-9998-0fd65cba2af6/tool-results/bwi1166lb.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/12580cf3-9843-4b22-8e04-458fbe471058/tool-results/b2cyxeo4o.txt"
 }
 ```
 
 ```
 1	=== author-report.md
-2	I finished steps 1 to 5 of the Author section and built the handover (step 6). The entry passes `tools/entry.py all` and runs in 18.3 minutes. Nothing is committed. I did not verify my own work.
+2	I've finished the attempt; the record is `attempts/ibl-2021-02.yaml` and the entry is `entries/ibl-2021`. The entry passes `check` and a clean run (`all`, 1736 s), and the handover package is built. Of 39 claims, 18 were reproduced, 14 partially reproduced and 6 not reproduced; 1 is blocked as too large. Nothing is committed.
 3	
-4	I pinned version 0.211209.1413. The paper cites no version of the dandiset, and the two published versions (.1412 and .1413, made a minute apart) hold the same files.
+4	I saw no earlier attempt's results. The claims file does mention attempt ibl-2021-01 twice: the lab-link claim says that attempt's author added it, and the file cites "answers of 2026-10-22". That reveals the earlier attempt's existence and some method choices, but no results.
 5	
-6	**1. Outcome per claim** (38 findings, plus one link claim I added)
+6	**1. Outcomes**
 7	
 8	| Claim | Outcome |
 9	|---|---|
-10	| cohort-counts | not reproduced |
-11	| fig2g-days-to-proficiency | partially reproduced |
-12	| fig2g-days-differ-across-labs | not reproduced |
+10	| cohort-counts | not reproduced (178 / 115 / 79 mice against 206 / 140 / 98) |
+11	| fig2g-days-to-proficiency | partially reproduced (mean 19.3, s.d. 12.0 and max 57 match; min 4 against 3) |
+12	| fig2g-days-differ-across-labs | partially reproduced (p = 0.016, not < 0.001) |
 13	| fig2s1-trials-to-proficiency | partially reproduced |
-14	| fig2h-proportion-learned-40-days | blocked: methods_underspecified |
-15	| fig2bc-threshold-bias-iqr | partially reproduced |
+14	| fig2h-proportion-learned-40-days | reproduced (0.74) |
+15	| fig2bc-threshold-bias-iqr | partially reproduced (4 of 8 bounds) |
 16	| fig2-abs-bias-threshold-during-training | reproduced |
-17	| fig2s2-variability-decreases | partially reproduced |
-18	| early-sessions-predict-slow-learners | blocked: methods_underspecified |
-19	| fig3c-easy-errors-basic | reproduced |
-20	| fig3de-threshold-bias-basic | reproduced |
-[... 386 more lines not kept]
+17	| fig2s2-variability-decreases | reproduced |
+18	| early-sessions-predict-slow-learners | not reproduced |
+19	| fig3c-easy-errors-basic | partially reproduced |
+20	| fig3de-threshold-bias-basic | reproduced (rests on an assumption) |
+[... 361 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  head -60 claims/000045/10.7554-elife.63711.yaml; grep -n "^  - id:\|^- id:" claims/000045/10.7554-elife.63711.yaml | head -50
+cd  sed -n 1,80p claims/ibl-2021.yaml
 ```
 
 ```
@@ -305,29 +319,49 @@ cd  head -60 claims/000045/10.7554-elife.63711.yaml; grep -n "^  - id:\|^- id:" 
 # psychometric fit itself is brainbox.behavior.pyschofit (ibllib), which the repository imports.
 # The code for the Random Forest prediction of slow learners (Results, Training succeeded,
 # paragraph 4) and for Figure 5, figure supplement 1c statistics is not in the repository.
-[... 79 more lines not kept]
+[... 60 more lines not kept]
+```
+
+**Agent**
+
+Writing the two files now.
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "docs/pilot-notes/ibl-2021-02.md",
+ "content": "# ibl-2021, International Brain Laboratory et al. 2021 (second attempt)\n\nTwenty-one claims reproduced on the dataset, nine partially, seven not\nreproduced and one blocked, `early-sessions-predict-slow-learners`, as\n`methods_underspecified`; the link claim `lab-link`, which the first attempt's\nauthor added, is counted apart and reproduced. One outcome,\n`fig3de-threshold-bias-basic`, rests on an assumption, that only the\ncomplete-history mice are used: with all 92 mice its threshold s.d. is 4.28,\noutside tolerance. The attempt was made blind to ibl-2021-01; its author saw\nonly the claims file, which names that attempt and its answers but none of its\nresults. The first verification round agreed with 33 of the 39 outcomes; the\nauthor took its outcomes for `fig2g-days-differ-across-labs`,\n`fig2bc-threshold-bias-iqr` and `fig3s2a-trial-duration` (not reproduced) and\n`early-sessions-predict-slow-learners` (blocked), ran\n`fig3s3-other-classifiers`, which round 1 found testable in part, on fewer\nsubsamples and moved it from blocked as too large to reproduced, and kept\n`fig3s1bc-choice-consistency-full` as partially reproduced where round 1 gave\nnot reproduced. Round 2 agreed with every outcome but\n`fig2s2-variability-decreases`, which the author had moved to partially\nreproduced after taking the code's day count and filter and which round 2 gave\nas reproduced on the criterion's days 14 and 39; the author proposed that\nchange, and a third round, reviewing that claim alone, agreed. The match is\nfragile, with 12 mice left at day 39 and the day-14 s.d. 0.11 above its bound.\nIt pins version 0.211209.1413. The paper, The International Brain Laboratory,\n\"Standardized and reproducible measurement of decision-making in mice\" (eLife\n10:e63711), trains mice in seven laboratories on a basic and a full visual\ndecision task and reports that the laboratories differ in how fast mice learn\nbut not in performance, psychometric parameters or use of block priors at\nproficiency, so that classifiers cannot tell them apart. Every claim was tested\nbut the Random Forest prediction of slow learners, whose code is not in the\npaper's repository and whose readings disagree (bottom-quartile recall 0.524\nunder one, 0.190 to 0.429 under the others). The training claims rest on the\n136 mice whose history starts at the first training stage, 82 of them reaching\nbasic proficiency: the proportion proficient by day 40 (0.758) and the mean\ntraining times match, but the lab difference in days to proficiency gives p =\n0.05013 against p < 0.001, and the Figure 2 threshold and bias ranges fail. The\nlab comparisons at proficiency, the Naive Bayes classifiers (accuracy 0.144\nagainst a null mean of 0.106 in the basic task), the time-zone positive\ncontrol, the block effects of Figure 4 and the GLM weights and accuracy of\nFigure 5 reproduce, the lapse and bias-shift p values only as far as 61 mice\nallow; the first full-task sessions differ across labs in three of seven tests,\nand the visual GLM weights in 6 of 19. A blind reconciliation with ibl-2021-01\nfound all ten of its findings on the files still present (its finding on the\npaper's text not checked) and traced the six outcomes that differ to choices of\ndata, reading or label, not to a rule; it also found that the\n`fig5cf-glm-weights` test of rising visual weights leaves out the 50% weight,\nso the outcome rests on reading (b). The author's session ran from 00:43 to\n03:56 UTC, and the notebook took 1736 s at first and 2534 s at the end; in both\nof the reconciliation's full runs it finished without errors but took 66\nminutes, over the 60-minute limit, so the run marked it failed, while the new\n`earlier_findings.ipynb` passed in 319 s and 335 s.\n\nOne session is deposited under two mice (critical): the CSHL_015 and CSHL_013\nsessions of 2019-07-15 have the same rig start time to the microsecond and\nidentical trial tables (562 trials) apart from missing feedback times, and the\nneighbouring sessions show it is CSHL_015's. Sessions before 2019-06-11 are not\nin the dataset (major): 40 of its 178 mice start mid-training, and it holds\n6615 sessions against the 10,903 of the paper's session-end analysis and 178\nmice against the 206 that started training. The files carry no training status\n(major), so proficiency was recomputed from the trials, giving 113 and 79\nproficient mice of the paper's 176 where the paper counts 140 and 98. In 807\nfiles the wheel position data and its timestamps differ in length, 16 files\nhave no wheel series, and in the first five sessions of ibl_witten_07 the wheel\nmoves the opposite way to the recorded choice on every trial but at most one\n(major). stimOn_times is missing on 243636 of the 4162616 trials of the paper's\nmice (5.9%), from 0.4% in Lab 7 to 14.7% in Lab 2, and 1554 trials in 229\nsessions have a response before the stimulus onset. session_start_time holds\neach rig's local clock labelled +00:00; probabilityLeft varies from 0 to 1 in\nall 3502 basic-task sessions, which have no blocks; nine sessions have trial\nstop times of 4.1e11 to 1.3e13 s and six have no end_time; in 16 sessions the\nrig's end-status trial lies beyond the last trial; ZM_1367's session of\n2019-06-11 uses contrasts of 4% and 8%; and the metadata do not say which of\nthe 178 mice are the paper's, with SWC_029 and SWC_030 outside its project by\ntheir subject records. One question is put to the paper's authors: the\nfeatures, labels, accuracy measure and cross-validation of the slow-learner\ndecoder.\n\nThe author's points on the protocol: the claims file of a blind repeat carries\nthe earlier author's link claim and answers; a `too_large` estimate must come\nfrom the notebook though the computation is not to be run, so a few subsamples\nwere timed and extrapolated; five seeds multiply the cost of heavy random\nanalyses, with no rule for checking seed sensitivity on a reduced run; \"count\neach recording once\" does not say which copy to keep when the subject is\nunknown; `measured` is defined only for readings that match; `assumed` covers\nmethod choices, not a selection forced by missing data; many criteria define\nonly reproduced, so the protocol's general definitions decided between partial\nand not reproduced; and the entry's README is part of the run hash, so editing\nit after a run forces another run of about 30 minutes.\n"
+}
+```
+
+```
+File created successfully at: docs/pilot-notes/ibl-2021-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/000045-ibl-2021-01.md",
- "content": "# 000045, International Brain Laboratory et al. 2021\n\nNineteen claims reproduced, thirteen partially, five not reproduced and one\nblocked, all on the dandiset, with the link claim `lab-link`, which the\nauthor added, also reproduced. It pins version 0.211209.1413; the paper cites\nno version, and the two published versions, made a minute apart, hold the\nsame files. The paper, \"Standardized and reproducible measurement of\ndecision-making in mice\" in eLife, trains mice in seven laboratories on a\nbasic and a full visual decision task and reports that learning rates differ\nacross laboratories but that performance, psychometric parameters and the use\nof block priors at proficiency do not, so that a classifier cannot tell the\nlaboratories apart. The cohort counts, days and trials to proficiency, the\nFigure 2 psychometric ranges, the lab tests and classifiers of Figures 3 and\n4, the GLM weights and accuracy of Figure 5, win-stay/lose-switch, updating\nby contrast and the session end criteria were tested. Only\n`early-sessions-predict-slow-learners` is blocked, as\n`methods_underspecified`: the paper gives no code or method for its Random\nForest, and the criterion's readings disagree, 3 of 20 accuracy values within\n0.53 +- 0.053 and the others from 0.143 to 0.667. The author put seven\nquestions to a reader; the answers, mostly from the paper's code and the\nIBL-pipeline code it imports, changed how basic proficiency (P1) is computed\n(each session and the two before it, all trials counted, 1a or 1b at any\ndate) and let the classifiers run with 5 mice per lab, the lowest lab count,\nagainst the code's 8, which moved `fig2h-proportion-learned-40-days`,\n`fig3cde-no-lab-difference-medians`, `fig3f-classifier-chance-basic`,\n`fig3f-positive-control` and `fig4j-classifier-chance-full` from blocked to\nreproduced and `fig3c-easy-errors-basic` from reproduced to partially\nreproduced. Round 1 gave its own outcome for each claim without the\nconclusions and summary and agreed with 33 of 39; the author took its\noutcomes for `fig2g-days-differ-across-labs`, `fig3s2a-trial-duration` and\n`fig3s4-looser-criterion` (from not reproduced to partially reproduced) and\nfor `fig5s2-glm-accuracy` (from blocked to reproduced, dropping the\nnotebook's own rule that readings of an open detail must agree), moved\n`fig3s3-other-classifiers` from blocked as `not_runnable` to reproduced, where\nround 1 gave partially reproduced, by running the Random Forest in 4\nprocesses on the first 50 of the criterion's 2000 subsamples (2.5th\npercentile 0.035, bootstrap 95% interval 0.029 to 0.057, against a shuffled\nmean of 0.100), and kept `fig5dg-history-weights-higher-full` as reproduced\nwhere round 1 gave partially reproduced. Round 2 agreed with all 39, so there\nwas no third round; it found statements the outputs did not support, among\nthem a run of 100 Random Forest subsamples that no output printed, wheel\ntimestamps called not monotonic and a loading time of about six minutes\nagainst 3.4 printed, and these were corrected. Some outcomes rest on weak\nground: `fig3s2a-trial-duration` has a median of 420.45 ms, just outside 468\n+- 46.8; `fig4i-bias-shifts-with-block` is partial because the paper's p <\n1e-16 cannot be reached by a Wilcoxon test with 60 mice (smallest p\n1.6e-11); and `fig5dg-history-weights-higher-full` holds on the code's\nsessions while its unrewarded difference is not significant on the sessions\nof reading (b) (p = 0.10 to 0.39). Streaming the 6,615 files with h5py in\nthreads took 108 minutes, and processes brought it to about 5 minutes; the\nentry ran in 18.3 minutes at first and 1607 s in the last run, beyond the\nprotocol's aim of ten.\n\nThe dandiset holds only part of the paper's data: 178 mice and 6,615\nsessions from 2019-06-11 to 2020-03-23, while the paper's mice began training\nin January 2019 (206 mice, 10,903 sessions), so 41 mice of the project begin\nmid-training in the dandiset, only 136 have their whole training in it, and\n83 reach basic and 60 full task proficiency against 140 and 98. The training\nstatus of each session, on which every analysis of the paper selects\nsessions, is not in the files and had to be recomputed from the trials, which\nleaves open details of the criteria, and the metadata do not say which of the\n178 mice are the paper's; one mouse (SWC_029) belongs to another project by\nits subject record. probabilityLeft is described as the probability of a left\nstimulus for the current block, but in every basic-task session it varies\nfrom trial to trial between 0 and 1 (24% of basic-task trials are not 0.5),\nwith the stimulus side following it. session_start_time is stated in UTC\n(+00:00) but holds local clock times, as all seven labs, from London to\nBerkeley, have median start hours between 11.0 and 14.4 h, so the start times\ncannot confirm the time zones `fig3f-positive-control` takes from the code.\nOther findings: in 807 files the wheel position data and its timestamps\ndiffer in length (for example 181,623 samples against 340,799 timestamps), 16\nfiles have no wheel series, and in one session checked (ibl_witten_07) the\nwheel moves the opposite way to the choice on every trial; 257,021 trials\n(6%) have no stimulus onset time, 185 sessions have none, and 1,541 trials in\n220 sessions have a response time before the stimulus onset (down to -5,638\ns), though no proficiency window fails for the missing onsets alone; one\nrecording is deposited twice, under two mice (CSHL_013 and CSHL_015,\n2019-07-15); one session (ZM_1367, 2019-06-11) uses contrasts of 4% and 8%,\nwhich the paper does not describe; and the Methods give the 1a/1b\nperformance criterion on easy trials and the lapse criterion as a maximum of\n0.2 for the sum of the lapses, while Appendix 1, table 1d gives performance on\n100% contrast and a bound on each lapse rate, which with performance on 100%\ncontrast only gives 84 mice at P1 against 83.\n\nThe author's points on the protocol: it does not say what to do when the\nclaims file's own readings disagree on a claim of absence; it has no rule for\npartial outcomes when only some expected values match; `other` was used for\ntoo few units under the claim's own rule; the clock check had no streams to\ncheck, as the claims use only the trial table, so the wheel was checked\nagainst it; a criterion that cannot be met, p < 1e-16 with 60 mice, was\napplied as written; the schema forbids `inferred` on a link claim, so the\nnote went into its criterion; and the aim of under ten minutes was not met.\n"
+ "file_path": "summaries/ibl-2021-02.md",
+ "content": "The paper's central result holds up in this data: once proficient, mice in the different laboratories show no lab differences in performance, psychometric threshold and bias, or the bias shift with block priors, and classifiers cannot tell the laboratories apart. The learning-phase results hold only in part: the proportion of mice that learn and the mean training times match, but the lab difference in days to proficiency did not reproduce, most likely because the dataset lacks the sessions before mid-2019, leaving 82 mice with a full training history against the paper's 140 proficient mice. The model of choice history reproduces, though in a supplementary test its visual weights differ across labs. Whether early sessions predict slow learners could not be tested, as the paper does not describe its decoder.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/000045-ibl-2021-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/ibl-2021-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  git status --short; grep -nE "—|rather|\*\*" docs/pilot-notes/000045-ibl-2021-01.md
+cd  sed -i 's/lacks the sessions before mid-2019,/lacks the earliest training sessions,/' summaries/ibl-2021-02.md; wc -w summaries/ibl-2021-02.md; grep -c '—\|rather' summaries/ibl-2021-02.md docs/pilot-notes/ibl-2021-02.md; git status --short
 ```
 
 ```
+129 summaries/ibl-2021-02.md
+summaries/ibl-2021-02.md:0
+docs/pilot-notes/ibl-2021-02.md:0
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -338,109 +372,53 @@ cd  git status --short; grep -nE "—|rather|\*\*" docs/pilot-notes/000045-ibl-2
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/000045-ibl-2021-01.md
+?? docs/pilot-notes/ibl-2021-02.md
 ?? scripts
+?? summaries/ibl-2021-02.md
+```
+
+**Agent calls Write**
+
+```json
+{
+ "file_path": "summaries/ibl-2021-02.md",
+ "content": "The paper's central result holds up in this data: proficient mice show no lab differences in performance, psychometric threshold and bias, or the bias shift with block priors, and classifiers cannot tell the laboratories apart. The learning results hold in part: the proportion of mice that learn and mean training times match, but the lab difference in days to proficiency did not reproduce, most likely because the dataset lacks the earliest training sessions, leaving 82 mice with a full training history against the paper's 140. The choice-history model reproduces, though in a supplementary test its visual weights differ across labs. Whether early sessions predict slow learners could not be tested, as the paper does not describe its decoder.\n"
+}
+```
+
+```
+The file summaries/ibl-2021-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+
+**Agent calls Bash**
+
+```bash
+wc -w summaries/ibl-2021-02.md
+```
+
+```
+118 summaries/ibl-2021-02.md
 ```
 
 **Agent**
 
-I've written `docs/pilot-notes/000045-ibl-2021-01.md` and changed no other file. Nothing is committed. `git status` also lists dotfiles and a `scripts` entry at the repository root as untracked. I didn't create them, and the author's reports say the same of theirs, so I left them alone.
+I wrote both files and committed nothing. The notes are in `docs/pilot-notes/ibl-2021-02.md` and the summary is in `summaries/ibl-2021-02.md` (118 words). Two things you should know:
 
-For the heading I used "International Brain Laboratory et al. 2021". The paper's first author is the consortium, as the claims file names it. `tools/readme_row.py` prints the shorter "Ibl et al. 2021", so change the heading if you'd rather match that. The counts below don't include the `lab-link` claim, because `readme_row.py` doesn't count it.
+- **Overrun:** the reconciliation's full runs of `ibl_2021.ipynb` took 66 minutes, over the 60-minute limit, so the run marked the notebook failed. The notes say so.
+- **Other files:** `git status` lists some untracked files (dotfiles, `.idea`, `.vscode`, `scripts`) that I did not create, so I left them alone.
 
-# 000045, International Brain Laboratory et al. 2021
+# ibl-2021, International Brain Laboratory et al. 2021 (second attempt)
 
-Nineteen claims reproduced, thirteen partially, five not reproduced and one
-blocked, all on the dandiset, with the link claim `lab-link`, which the
-author added, also reproduced. It pins version 0.211209.1413; the paper cites
-no version, and the two published versions, made a minute apart, hold the
-same files. The paper, "Standardized and reproducible measurement of
-decision-making in mice" in eLife, trains mice in seven laboratories on a
-basic and a full visual decision task and reports that learning rates differ
-across laboratories but that performance, psychometric parameters and the use
-of block priors at proficiency do not, so that a classifier cannot tell the
-laboratories apart. The cohort counts, days and trials to proficiency, the
-Figure 2 psychometric ranges, the lab tests and classifiers of Figures 3 and
-4, the GLM weights and accuracy of Figure 5, win-stay/lose-switch, updating
-by contrast and the session end criteria were tested. Only
-`early-sessions-predict-slow-learners` is blocked, as
-`methods_underspecified`: the paper gives no code or method for its Random
-Forest, and the criterion's readings disagree, 3 of 20 accuracy values within
-0.53 +- 0.053 and the others from 0.143 to 0.667. The author put seven
-questions to a reader; the answers, mostly from the paper's code and the
-IBL-pipeline code it imports, changed how basic proficiency (P1) is computed
-(each session and the two before it, all trials counted, 1a or 1b at any
-date) and let the classifiers run with 5 mice per lab, the lowest lab count,
-against the code's 8, which moved `fig2h-proportion-learned-40-days`,
-`fig3cde-no-lab-difference-medians`, `fig3f-classifier-chance-basic`,
-`fig3f-positive-control` and `fig4j-classifier-chance-full` from blocked to
-reproduced and `fig3c-easy-errors-basic` from reproduced to partially
-reproduced. Round 1 gave its own outcome for each claim without the
-conclusions and summary and agreed with 33 of 39; the author took its
-outcomes for `fig2g-days-differ-across-labs`, `fig3s2a-trial-duration` and
-`fig3s4-looser-criterion` (from not reproduced to partially reproduced) and
-for `fig5s2-glm-accuracy` (from blocked to reproduced, dropping the
-notebook's own rule that readings of an open detail must agree), moved
-`fig3s3-other-classifiers` from blocked as `not_runnable` to reproduced, where
-round 1 gave partially reproduced, by running the Random Forest in 4
-processes on the first 50 of the criterion's 2000 subsamples (2.5th
-percentile 0.035, bootstrap 95% interval 0.029 to 0.057, against a shuffled
-mean of 0.100), and kept `fig5dg-history-weights-higher-full` as reproduced
-where round 1 gave partially reproduced. Round 2 agreed with all 39, so there
-was no third round; it found statements the outputs did not support, among
-them a run of 100 Random Forest subsamples that no output printed, wheel
-timestamps called not monotonic and a loading time of about six minutes
-against 3.4 printed, and these were corrected. Some outcomes rest on weak
-ground: `fig3s2a-trial-duration` has a median of 420.45 ms, just outside 468
-+- 46.8; `fig4i-bias-shifts-with-block` is partial because the paper's p <
-1e-16 cannot be reached by a Wilcoxon test with 60 mice (smallest p
-1.6e-11); and `fig5dg-history-weights-higher-full` holds on the code's
-sessions while its unrewarded difference is not significant on the sessions
-of reading (b) (p = 0.10 to 0.39). Streaming the 6,615 files with h5py in
-threads took 108 minutes, and processes brought it to about 5 minutes; the
-entry ran in 18.3 minutes at first and 1607 s in the last run, beyond the
-protocol's aim of ten.
+Twenty-one claims reproduced on the dataset, nine partially, seven not reproduced and one blocked, `early-sessions-predict-slow-learners`, as `methods_underspecified`; the link claim `lab-link`, which the first attempt's author added, is counted apart and reproduced. One outcome, `fig3de-threshold-bias-basic`, rests on an assumption, that only the complete-history mice are used: with all 92 mice its threshold s.d. is 4.28, outside tolerance. The attempt was made blind to ibl-2021-01; its author saw only the claims file, which names that attempt and its answers but none of its results. The first verification round agreed with 33 of the 39 outcomes; the author took its outcomes for `fig2g-days-differ-across-labs`, `fig2bc-threshold-bias-iqr` and `fig3s2a-trial-duration` (not reproduced) and `early-sessions-predict-slow-learners` (blocked), ran `fig3s3-other-classifiers`, which round 1 found testable in part, on fewer subsamples and moved it from blocked as too large to reproduced, and kept `fig3s1bc-choice-consistency-full` as partially reproduced where round 1 gave not reproduced. Round 2 agreed with every outcome but `fig2s2-variability-decreases`, which the author had moved to partially reproduced after taking the code's day count and filter and which round 2 gave as reproduced on the criterion's days 14 and 39; the author proposed that change, and a third round, reviewing that claim alone, agreed. The match is fragile, with 12 mice left at day 39 and the day-14 s.d. 0.11 above its bound. It pins version 0.211209.1413. The paper, The International Brain Laboratory, "Standardized and reproducible measurement of decision-making in mice" (eLife 10:e63711), trains mice in seven laboratories on a basic and a full visual decision task and reports that the laboratories differ in how fast mice learn but not in performance, psychometric parameters or use of block priors at proficiency, so that classifiers cannot tell them apart. Every claim was tested but the Random Forest prediction of slow learners, whose code is not in the paper's repository and whose readings disagree (bottom-quartile recall 0.524 under one, 0.190 to 0.429 under the others). The training claims rest on the 136 mice whose history starts at the first training stage, 82 of them reaching basic proficiency: the proportion proficient by day 40 (0.758) and the mean training times match, but the lab difference in days to proficiency gives p = 0.05013 against p < 0.001, and the Figure 2 threshold and bias ranges fail. The lab comparisons at proficiency, the Naive Bayes classifiers (accuracy 0.144 against a null mean of 0.106 in the basic task), the time-zone positive control, the block effects of Figure 4 and the GLM weights and accuracy of Figure 5 reproduce, the lapse and bias-shift p values only as far as 61 mice allow; the first full-task sessions differ across labs in three of seven tests, and the visual GLM weights in 6 of 19. A blind reconciliation with ibl-2021-01 found all ten of its findings on the files still present (its finding on the paper's text not checked) and traced the six outcomes that differ to choices of data, reading or label, not to a rule; it also found that the `fig5cf-glm-weights` test of rising visual weights leaves out the 50% weight, so the outcome rests on reading (b). The author's session ran from 00:43 to 03:56 UTC, and the notebook took 1736 s at first and 2534 s at the end; in both of the reconciliation's full runs it finished without errors but took 66 minutes, over the 60-minute limit, so the run marked it failed, while the new `earlier_findings.ipynb` passed in 319 s and 335 s.
 
-The dandiset holds only part of the paper's data: 178 mice and 6,615
-sessions from 2019-06-11 to 2020-03-23, while the paper's mice began training
-in January 2019 (206 mice, 10,903 sessions), so 41 mice of the project begin
-mid-training in the dandiset, only 136 have their whole training in it, and
-83 reach basic and 60 full task proficiency against 140 and 98. The training
-status of each session, on which every analysis of the paper selects
-sessions, is not in the files and had to be recomputed from the trials, which
-leaves open details of the criteria, and the metadata do not say which of the
-178 mice are the paper's; one mouse (SWC_029) belongs to another project by
-its subject record. probabilityLeft is described as the probability of a left
-stimulus for the current block, but in every basic-task session it varies
-from trial to trial between 0 and 1 (24% of basic-task trials are not 0.5),
-with the stimulus side following it. session_start_time is stated in UTC
-(+00:00) but holds local clock times, as all seven labs, from London to
-Berkeley, have median start hours between 11.0 and 14.4 h, so the start times
-cannot confirm the time zones `fig3f-positive-control` takes from the code.
-Other findings: in 807 files the wheel position data and its timestamps
-differ in length (for example 181,623 samples against 340,799 timestamps), 16
-files have no wheel series, and in one session checked (ibl_witten_07) the
-wheel moves the opposite way to the choice on every trial; 257,021 trials
-(6%) have no stimulus onset time, 185 sessions have none, and 1,541 trials in
-220 sessions have a response time before the stimulus onset (down to -5,638
-s), though no proficiency window fails for the missing onsets alone; one
-recording is deposited twice, under two mice (CSHL_013 and CSHL_015,
-2019-07-15); one session (ZM_1367, 2019-06-11) uses contrasts of 4% and 8%,
-which the paper does not describe; and the Methods give the 1a/1b
-performance criterion on easy trials and the lapse criterion as a maximum of
-0.2 for the sum of the lapses, while Appendix 1, table 1d gives performance on
-100% contrast and a bound on each lapse rate, which with performance on 100%
-contrast only gives 84 mice at P1 against 83.
+One session is deposited under two mice (critical): the CSHL_015 and CSHL_013 sessions of 2019-07-15 have the same rig start time to the microsecond and identical trial tables (562 trials) apart from missing feedback times, and the neighbouring sessions show it is CSHL_015's. Sessions before 2019-06-11 are not in the dataset (major): 40 of its 178 mice start mid-training, and it holds 6615 sessions against the 10,903 of the paper's session-end analysis and 178 mice against the 206 that started training. The files carry no training status (major), so proficiency was recomputed from the trials, giving 113 and 79 proficient mice of the paper's 176 where the paper counts 140 and 98. In 807 files the wheel position data and its timestamps differ in length, 16 files have no wheel series, and in the first five sessions of ibl_witten_07 the wheel moves the opposite way to the recorded choice on every trial but at most one (major). stimOn_times is missing on 243636 of the 4162616 trials of the paper's mice (5.9%), from 0.4% in Lab 7 to 14.7% in Lab 2, and 1554 trials in 229 sessions have a response before the stimulus onset. session_start_time holds each rig's local clock labelled +00:00; probabilityLeft varies from 0 to 1 in all 3502 basic-task sessions, which have no blocks; nine sessions have trial stop times of 4.1e11 to 1.3e13 s and six have no end_time; in 16 sessions the rig's end-status trial lies beyond the last trial; ZM_1367's session of 2019-06-11 uses contrasts of 4% and 8%; and the metadata do not say which of the 178 mice are the paper's, with SWC_029 and SWC_030 outside its project by their subject records. One question is put to the paper's authors: the features, labels, accuracy measure and cross-validation of the slow-learner decoder.
 
-The author's points on the protocol: it does not say what to do when the
-claims file's own readings disagree on a claim of absence; it has no rule for
-partial outcomes when only some expected values match; `other` was used for
-too few units under the claim's own rule; the clock check had no streams to
-check, as the claims use only the trial table, so the wheel was checked
-against it; a criterion that cannot be met, p < 1e-16 with 60 mice, was
-applied as written; the schema forbids `inferred` on a link claim, so the
-note went into its criterion; and the aim of under ten minutes was not met.
+The author's points on the protocol: the claims file of a blind repeat carries the earlier author's link claim and answers; a `too_large` estimate must come from the notebook though the computation is not to be run, so a few subsamples were timed and extrapolated; five seeds multiply the cost of heavy random analyses, with no rule for checking seed sensitivity on a reduced run; "count each recording once" does not say which copy to keep when the subject is unknown; `measured` is defined only for readings that match; `assumed` covers method choices, not a selection forced by missing data; many criteria define only reproduced, so the protocol's general definitions decided between partial and not reproduced; and the entry's README is part of the run hash, so editing it after a run forces another run of about 30 minutes.
+
+---
+
+The paper's central result holds up in this data: proficient mice show no lab differences in performance, psychometric threshold and bias, or the bias shift with block priors, and classifiers cannot tell the laboratories apart. The learning results hold in part: the proportion of mice that learn and mean training times match, but the lab difference in days to proficiency did not reproduce, most likely because the dataset lacks the earliest training sessions, leaving 82 mice with a full training history against the paper's 140. The choice-history model reproduces, though in a supplementary test its visual weights differ across labs. Whether early sessions predict slow learners could not be tested, as the paper does not describe its decoder.
 
 ## End of run
 
-13 turns, 2 minutes, result: success.
+16 turns, 2 minutes, $1.22 at API prices, result: success.

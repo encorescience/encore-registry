@@ -1,0 +1,975 @@
+schema_version: 3
+id: garavaglia-2021-01
+datasets:
+  - archive: physionet
+    id: rr-interval-healthy-subjects
+    version: 1.0.0
+    doi: 10.13026/51yd-d219
+    relation: primary
+paper: doi:10.1371/journal.pone.0255894
+date: '2026-12-28'
+entry: garavaglia-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52333504220
+inputs:
+  - what: Beat annotations, ages and sexes of the 54 recordings of the Normal Sinus Rhythm RR Interval Database
+      (nsr2db, version 1.0.0), the paper's reference 55. Decides fig23-rise-in-old-age; a variant elsewhere.
+    source: https://doi.org/10.13026/C2S881
+  - what: Beat annotations, ages and sexes of the 18 recordings of the MIT-BIH Normal Sinus Rhythm Database (nsrdb,
+      version 1.0.0), the paper's reference 56. Decides fig23-rise-in-old-age; a variant elsewhere.
+    source: https://doi.org/10.13026/C2NK5R
+outcomes:
+  - claim: fig1a-rr-monotonic
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig1a-rr-monotonic
+    notes: Mean RR rises with age up to 12 years (exponent 0.123, p = 3.4e-39, 121 people) and over 12 (0.072, 15
+      people, p = 0.27, which the criterion does not require). Without those aged 12 the lower exponent is 0.114.
+      The single line over all volunteers is 509 x^0.128, against Eq 3's 505 x^0.122. With the PhysioNet comparison
+      series added the exponent over 12 is -0.004 (p = 0.89), so mean RR no longer rises there, and judged on that
+      pool the claim would be partially reproduced. The criterion judges it on the volunteers alone. The statement
+      is about all 195 newly analysed series, so whether the criterion should include the comparison series is asked
+      of a reader.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+      - The equations leave out age 12 exactly; both readings (12 in the lower group, or left out) are run and agree.
+  - claim: fig1bcd-change-at-12
+    outcome: partially_reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig1bcd-change-at-12
+    notes: All three indices rise up to 12 years (SDRR exponent 0.235, rMSSD 0.236, pNN50 0.821, all p below 1e-10)
+      and fall over 12, significantly for rMSSD (-0.40, p = 0.049) but not for SDRR (-0.20, p = 0.14) or pNN50 (-0.65,
+      p = 0.085). Only 15 volunteers aged 13 to 55 are over 12, where the paper had 23. With the duplicated recording
+      counted at 13 years rMSSD has p = 0.068. With 32 comparison series added rMSSD (p = 0.0034) and pNN50 (p =
+      3.5e-05) fall significantly and SDRR does not (slope -0.098, p = 0.22); with all 72, SDRR has p = 0.026 too.
+      With 15 people the test would find the paper's pooled exponent in 31% of samples for SDRR, 64% for rMSSD and
+      82% for pNN50, and the 95% interval of each slope includes it. For SDRR the missed significance therefore
+      says little against a fall. For pNN50 low power is not the reason, and only the interval (-1.41 to 0.10) keeps
+      a fall possible.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+      - The equations leave out age 12 exactly; both readings (12 in the lower group, or left out) are run and agree.
+  - claim: eq3-rr-power-law
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. The 136 volunteers and 32 comparison series alone give 508 x^0.121 (p = 1.1e-70). This does
+      not decide the claim.
+  - claim: rr-law-unchanged-through-life
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. In the volunteers alone separate lines at 12 years do not fit mean RR better (p = 0.16)
+      and do fit the other three (p below 1e-3); with the comparison series they also fit mean RR better (p = 2.1e-04).
+      Without those aged exactly 12 separate lines fit mean RR better in the volunteers too (p = 0.023). This does
+      not decide the claim.
+  - claim: rr-gender-independent
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. In the volunteers alone there is no gender effect (male to female ratio 1.004, p = 0.81),
+      nor with the comparison series (1.016, p = 0.31). With an age by gender product the joint test gives p = 0.006
+      and 0.002. This does not decide the claim.
+  - claim: eq4-sdrr-below-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. The volunteers alone give 79.5 x^0.235 (p = 4.9e-32), within tolerance, and 78.9 x^0.226
+      without those aged 12, whose exponent is just below it. This does not decide the claim.
+  - claim: eq4-sdrr-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. The volunteers alone give 291 x^-0.200 (15 people, p = 0.14), close to the paper's 290 x^-0.20,
+      and 204 x^-0.098 with the comparison series (47, p = 0.22). This does not decide the claim.
+  - claim: eq5-rmssd-below-12
+    outcome: partially_reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:eq5-rmssd-below-12
+    measured:
+      - 36.7
+      - 0.236
+    notes: rMSSD is 36.7 x^0.236 (p = 7.6e-14, R = 0.61, 121 people), or 36.3 x^0.221 without those aged 12. It
+      rises as a power law, but both values are outside tolerance and the prefactor is about twice the paper's 18.6.
+      The fitted values are 2.6 times the paper's at 1 month, 2.0 at 1 year and 1.5 at 12 years. Beat-to-beat jumps
+      of more than 20% are a median 0.75% of the differences and carry 56% of the sum of squares; without them the
+      fit is 22.6 x^0.300, still outside. The paper describes no such filter, and none tried recovers its prefactor,
+      so the difference is unexplained. pNN50, from the same differences, does match.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+      - The equations leave out age 12 exactly; both readings (12 in the lower group, or left out) are run and agree.
+      - The paper's fit has N = 116, fewer than its 131 volunteers up to 12 years, and does not say who was left
+        out. Every usable series is included.
+  - claim: eq5-rmssd-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. The volunteers alone give 172 x^-0.398 (15 people, p = 0.049), and 160 x^-0.375 with the
+      comparison series (47, p = 0.0034). This does not decide the claim.
+  - claim: eq6-pnn50-below-12
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:eq6-pnn50-below-12
+    measured:
+      - 0.0374
+      - 0.821
+    notes: pNN50 is 0.0374 x^0.821 (p = 2.6e-25, R = 0.77, 121 people), and 0.0368 x^0.802 without those aged 12.
+      Both values are within tolerance under both readings. Nobody had a pNN50 of 0.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+      - The equations leave out age 12 exactly; both readings (12 in the lower group, or left out) are run and agree.
+  - claim: eq6-pnn50-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. The volunteers alone give 1.35 x^-0.654 (15 people, p = 0.085), and 8.68 x^-1.24 with the
+      comparison series (47, p = 3.5e-05). This does not decide the claim.
+  - claim: sdrr-threshold-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. In the volunteers alone the best cut is 6 years by squared error and 13 by mean R; with
+      the comparison series 6 and 29. Every cut from 5 to 30 years was tried, with at least 8 people over it. This
+      does not decide the claim.
+  - claim: table8-two-laws-beat-quadratic
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. In the volunteers alone the summed squared error of two laws is below the quadratic's for
+      SDRR (1.29 against 1.46), rMSSD (4.49 against 4.97) and pNN50 (21.7 against 24.6). The mean squared error,
+      which allows for the extra parameter, agrees (0.0098 against 0.0109, 0.034 against 0.037, 0.164 against 0.185),
+      as it does with the comparison series and without those aged 12. This does not decide the claim.
+  - claim: weaker-fits-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its references 2, 33 and 34, which it does not list.
+      They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. In the volunteers alone the absolute R is lower over 12 years for SDRR (0.40 against 0.83),
+      rMSSD (0.52 against 0.61) and pNN50 (0.46 against 0.77). By gender it is higher over 12 in the 6 female volunteers
+      (0.85 to 0.95), and lower in both genders with the comparison series. This does not decide the claim.
+  - claim: gender-independent-below-12
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:gender-independent-below-12
+    notes: The common-slope ANCOVA finds no gender effect up to 12 years (62 males, 56 females). The male to female
+      ratio is 1.008 for SDRR (p = 0.85), 1.013 for rMSSD (p = 0.87) and 0.978 for pNN50 (p = 0.90). The 95% interval
+      for pNN50 is wide, 0.69 to 1.39. Without those aged 12, p is 0.59 or more. The variant with an age by gender
+      product has p = 0.024 for SDRR without those aged 12, and 0.17 or more otherwise.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+      - The equations leave out age 12 exactly; both readings (12 in the lower group, or left out) are run and agree.
+  - claim: table9-gender-sdrr-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its reference 33 (and 35 by Table 9's note), which it
+      does not list. They were looked for in the paper (no supplement; its data statement says all data are in the
+      manuscript), at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite;
+      the notebook shows the search. The volunteers alone have 6 males and 6 females of known sex over 12 years
+      (male to female ratio 1.38, p = 0.002); with the comparison series, 44 people, 1.13, p = 0.11. The volunteers
+      give 322 x^-0.177 for males and 554 x^-0.424 for females, and 350 x^-0.224 and 122 x^0.027 with the comparison
+      series. This does not decide the claim.
+  - claim: table9-gender-rmssd-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its reference 33 (and 35 by Table 9's note), which it
+      does not list. They were looked for in the paper (no supplement; its data statement says all data are in the
+      manuscript), at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite;
+      the notebook shows the search. In the volunteers alone (12 people) p = 0.12, and with the comparison series
+      (44) p = 0.76. With an age by gender product p is 0.074 and 0.79. The volunteers give 122 x^-0.253 for males
+      and 754 x^-0.854 for females, and 251 x^-0.502 and 135 x^-0.325 with the comparison series. This does not
+      decide the claim.
+  - claim: table9-gender-pnn50-above-12
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim pools values the paper extracted from its reference 33 (and 35 by Table 9's note), which it
+      does not list. They were looked for in the paper (no supplement; its data statement says all data are in the
+      manuscript), at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite;
+      the notebook shows the search. In the volunteers alone (12 people) p = 0.18, and with the comparison series
+      (44) p = 0.67. With an age by gender product p = 0.019 in the volunteers and 0.84 with the comparison series.
+      The volunteers give 0.42 x^-0.211 for males and 217 x^-2.16 for females, and 35.8 x^-1.63 and 15.3 x^-1.37
+      with the comparison series. This does not decide the claim.
+  - claim: fig1-agreement-with-literature
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim compares the new series with values the paper extracted from its references 2, 33 and 34, which
+      it does not list. They were looked for in the paper (no supplement; its data statement says all data are in
+      the manuscript), at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite;
+      the notebook shows the search.
+  - claim: fig2-beta-minimum-near-one-year
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig2-beta-minimum-near-one-year
+    assumed: true
+    notes: 'Two joined lines turn at 0.81 years (95% range 0.53 to 1.41), falling before (p = 2.2e-05) and rising
+      after (p = 7.0e-08); the quadratic has its minimum at 1.24 years (p = 1.4e-05). With the range in Hz the vertices
+      are 0.83 and 1.05 years. With the upper limit chosen per participant the quadratic gives 1.51 years but the
+      joined lines 2.17, just outside 0.5 to 2, which would be partially reproduced, and with the comparison series
+      added its joined lines turn at 50.6 years, which would be not reproduced. The outcome rests on the first two
+      ranges. Question for the paper''s authors: which frequency range was used for each participant, and by what
+      rule?'
+    deviations:
+      - Assumption. Beta is fitted from 2e-4 to 5e-2 per beat for everyone. The Procedure says only "the optimal
+        range for each participant (roughly in the range 2 x 10-4 - 5 x 10-2 Hz)", and gives no rule. The claims
+        file finds this reading best supported, as the lowest frequency of a 4096-beat segment is 2.4e-4 per beat.
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: fig3b-alpha1-minimum-near-one-year
+    outcome: partially_reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig3b-alpha1-minimum-near-one-year
+    assumed: true
+    notes: 'alpha1 has a minimum under both ways of locating it, but only one places it near one year. Two joined
+      lines turn at 1.75 years (95% range 0.97 to 8.55), falling before (p = 3.9e-08) and rising after (p = 0.006,
+      up to 0.12 with the vertex elsewhere in that range), which alone would be reproduced. The quadratic has its
+      minimum (p = 1.0e-05) at 3.62 years, outside 0.5 to 2, which is partially reproduced. The two fit equally
+      well (AIC differs by 0.5), and the medians by age group are flat from 1 to 12 years (0.92 to 0.97). On synthetic
+      values each way misplaces the other''s minimum. For joined lines that turn at 1.0 years the quadratic gives
+      2.16, and for a smooth curve with its minimum at 3.62 years the joined lines give 1.55. With alpha1''s scatter
+      the pattern seen here (lines at most 2 years, quadratic over 3) comes up in 5 to 6% of samples of the first
+      curve and 43 to 46% of the second, over five seeds. Changed from reproduced after verification round 1. Whether
+      the claims file''s joined-line reading misreads the paper is asked of a reader (questions/garavaglia-2021.yaml).
+      Question for the paper''s authors: how was the minimum of alpha1 located?'
+    deviations:
+      - Assumption. Neither way of locating the minimum is preferred, and the outcome is what both support. The
+        paper names no method. The Procedure's last paragraph proposes no functional form for the exponents, and
+        approximates by line segments only beta ("in Fig 2") and alpha2 ("in Fig 3"), so it does not favour the
+        joined lines for alpha1. The claims file bases its reading (a) on this passage, and whether it misreads
+        it is asked of a reader.
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: fig3c-alpha2-minimum-near-one-year
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig3c-alpha2-minimum-near-one-year
+    notes: Two joined lines turn at 0.72 years (95% range 0.51 to 0.94), falling before (p = 2.2e-07) and rising
+      after (p = 5.0e-15). The quadratic has its minimum at 0.89 years (p = 7.7e-07). Both readings agree, also
+      with 20 log-spaced scales in place of every integer and with the comparison series added. Both slopes stay
+      significant wherever in its 95% range the vertex is placed.
+    deviations:
+      - The paper names no method to locate the minimum; both readings of the claims file are run and agree.
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: fig23-rise-in-old-age
+    outcome: partially_reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig23-rise-in-old-age
+    assumed: true
+    notes: 'From 30 years on (35 people, 8 of them volunteers) beta (slope 0.57, p = 0.008) and alpha2 (0.33, p
+      = 0.005) rise, and alpha1 rises without significance (0.26, p = 0.095). From 40 years (22 people) only beta
+      is significant (p = 0.029; alpha2 p = 0.068, alpha1 p = 0.56). With all 72 comparison series the grade is
+      partial at both starting ages, and so it is with beta''s two other frequency ranges. The 8 volunteers alone
+      show no significant rise (from 30 years, beta 0.059, p = 0.91, and alpha2 0.191, p = 0.68). The rise cannot
+      be attributed to age. All 13 comparison series over 60 years come from one database (nsr2db), and with a separate
+      level for each source no exponent rises significantly (from 30 years, p = 0.49 for beta, 0.36 for alpha1 and
+      0.26 for alpha2). Source explains 70% of the variance of log age there, so that test has little power. The
+      rise depends on cutting out gaps. With gaps defined as intervals above 2, 2.5, 3 or 4 s the grade is the same;
+      with 5 s it is partial from 30 years and not reproduced from 40, and with 10 s not reproduced from either.
+      Question for the paper''s authors: which recordings were used, and how were their gaps treated?'
+    deviations:
+      - Assumption. A gap is an interval between beats above 3 s, borrowed from the clinical criterion "Nighttime
+        pauses< 3s" of the paper's Table 1, as the paper gives no rule for these recordings. A longer interval is
+        a break in a healthy person's recording and not a heartbeat. The paper does not list its 41 comparison series.
+        Those with at most 8% of time in gaps and no interval over 20 s are used (32 of 72, the same number with
+        2 to 10 s). They match Table 3 at 20 to 40 years (14) and 40 to 60 (5), not above 60 (13 against 22), and
+        they are 20 females and 12 males where the paper says 50% were female, so they are a different set. Using
+        all 72 gives the same outcome.
+      - The paper names no test and no starting age; 30 and 40 years are both run and agree.
+      - The variant with the values of the paper's reference 34 is not run, as they are not public as data.
+  - claim: fig3a-alpha0-dispersed
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig3a-alpha0-dispersed
+    notes: The standard deviation over people is 0.191 for alpha0, 0.125 for alpha1 and 0.079 for alpha2 (ratios
+      1.52 and 2.42). About a quadratic in log10(age) it is 0.163, 0.113 and 0.068 (ratios 1.44 and 2.41). alpha0
+      is also the most dispersed with the comparison series added.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: alpha-beta-gender-independent
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:alpha-beta-gender-independent
+    notes: Male minus female, at the same age, is -0.017 for beta (95% interval -0.059 to 0.025, p = 0.42) and -0.006
+      for alpha2 (-0.032 to 0.020, p = 0.66), in 68 males and 62 females. Beta's two other frequency ranges give
+      p = 0.78 and 0.42, a quadratic age term 0.33 or more, and the comparison series added 0.21 or more.
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: fig23-agreement-with-pikkujamsa
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim compares the new series with values the paper extracted from its reference 34, a thesis, which
+      it does not list. They were looked for in the paper (no supplement; its data statement says all data are in
+      the manuscript), at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite;
+      the notebook shows the search. The thesis could not be opened from the runner (HTTP 403).
+  - claim: shiogai-more-dispersed-and-steeper
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim compares the new series with values of the paper's reference 35, which the paper neither lists
+      nor plots. They were looked for in the paper (no supplement; its data statement says all data are in the manuscript),
+      at PhysioNet, in Europe PMC (references 2, 33 and 35, none with a supplement) and in DataCite; the notebook
+      shows the search. Reference 35 can be read in full in PubMed Central (PMC2853263). None of its eight tables
+      gives a DFA exponent and it has no supplement; the values of its 118 people, aged 16 to 82 and recorded for
+      30 minutes, are only points in its Fig. 11, and the protocol allows no values read off a figure. Its text
+      says the exponent from 10 to 50 s rises with age (rho 0.27 in males, 0.42 in females).
+  - claim: high-frequency-alpha-sensitive-to-m
+    outcome: partially_reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:high-frequency-alpha-sensitive-to-m
+    notes: Part (i) holds. From m = 1 to m = 2 the median absolute change is 0.126 for alpha0, 0.058 for alpha1
+      and 0.031 for alpha2. Part (ii) holds for alpha1, whose residual spread grows (0.120 to 0.178) and whose slope
+      becomes more negative (-0.043 to -0.065), and fails for alpha0, whose spread shrinks (0.188 to 0.162) and
+      whose slope becomes more positive (0.038 to 0.143).
+    deviations:
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+  - claim: alpha2-correlates-best-with-beta
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:alpha2-correlates-best-with-beta
+    notes: Over 146 distinct recordings R with beta is 0.84 for alpha2, 0.60 for alpha1 and 0.34 for alpha0. alpha2
+      is also highest under beta's two other frequency ranges (0.89 and 0.58), in the 136 people with an age, and
+      with the comparison series added.
+    deviations:
+      - No age is needed, so the nine series without one are used, and the duplicated recording is counted once.
+  - claim: fig4-q-deviates-at-young-ages
+    outcome: reproduced
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: claim:fig4-q-deviates-at-young-ages
+    assumed: true
+    notes: Of 38 volunteers older than 5, 92.1% have q from 0.8 to 1.2 (median 1.05). In 98 up to 5 years the mean
+      q is 1.18 (p = 3.6e-29) and the median distance from 1 is 0.176, against 0.063 in the older. With the range
+      in Hz 97.4% of the older lie in the band. With the upper limit chosen per participant 81.6% do, which would
+      be partially reproduced. With the 32 comparison series added it is 90.0% of 70, and with all 72 it is 88.2%
+      of 110, which would also be partial. The outcome rests on the first two ranges. The question on beta's frequency
+      range is the one under fig2-beta-minimum-near-one-year.
+    deviations:
+      - Assumption. Beta is fitted from 2e-4 to 5e-2 per beat for everyone. The Procedure says only "the optimal
+        range for each participant (roughly in the range 2 x 10-4 - 5 x 10-2 Hz)", and gives no rule. The claims
+        file finds this reading best supported, as the lowest frequency of a 4096-beat segment is 2.4e-4 per beat.
+      - 136 volunteers, where the paper had 154. The deposit's 147 files are 146 distinct recordings. Nine have
+        no age, and the one deposited as both 403 and 404 (ages 13 and 5) is left out; counting it at either age
+        gives the same outcome. The deposit's people are not simply the paper's 154 with some left out.
+verifications:
+  - date: '2026-12-28'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook). Round
+      1 reviewed the executed notebook without the conclusions and the summary, the helper module and the claims
+      file.
+    results:
+      - claim: fig1a-rr-monotonic
+        agrees: true
+        outcome: reproduced
+        reason: The slope up to 12 y is 0.123 (p = 3e-39), and 0.114 under strict < 12. Above 12 it is positive,
+          0.072 (p = 0.27, n = 15), and the criterion says that p does not decide. With the PhysioNet series added
+          it is flat (-0.004).
+        response: No change needed.
+      - claim: fig1bcd-change-at-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: All three indices rise, then fall. Above 12 only rMSSD is significant (p = 0.049); SDRR has p =
+          0.14 and pNN50 p = 0.085 (n = 15). With 403/404 at 13 y none is significant, and the grade is still partial.
+          The non-significant slopes may reflect low power and are not evidence against the change.
+        response: Added the 95% interval of each slope over 12 and the power to find the paper's exponent with 15
+          people, and the conclusion now says that the sample is small (point 3).
+      - claim: eq3-rr-power-law
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values.
+        response: The notebook now shows the search for the literature values (point C5). The summary of the variants
+          was rewritten to give results for and against each blocked claim (point 4).
+      - claim: rr-law-unchanged-through-life
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values. With the PhysioNet series, separate lines fit mean RR better than one
+          line (p = 2e-4), which goes against the claim, and the summary omitted it.
+        response: The summary now states it, and that the same holds in the volunteers without those aged 12 (p
+          = 0.023), a variant added for point 5. The notebook now shows the search for the literature values (point
+          C5).
+      - claim: rr-gender-independent
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values.
+        response: The notebook now shows the search for the literature values (point C5). The ANCOVA with an age
+          by gender product was added (p = 0.006 and 0.002).
+      - claim: eq4-sdrr-below-12
+        agrees: true
+        outcome: blocked
+        reason: Same pool, or reference 33 at least. No blocked claim can be decided from the archive, which holds
+          no literature values.
+        response: The notebook now shows the search for the literature values (point C5).
+      - claim: eq4-sdrr-above-12
+        agrees: true
+        outcome: blocked
+        reason: Same pool, or reference 33 at least. No blocked claim can be decided from the archive, which holds
+          no literature values. Volunteers alone over 12 give SDRR 291 x^-0.200, almost exactly Eq 4, though p =
+          0.14; only the pooled 204 x^-0.098 is quoted in the summary.
+        response: The summary now quotes both. The notebook now shows the search for the literature values (point
+          C5).
+      - claim: eq5-rmssd-below-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: 36.7 x^0.236 (36.3 x^0.221 under O1 b), p < 1e-10. The slope is positive, but both values are outside
+          18.6 ± 1.86 and 0.34 ± 0.034. The prefactor is about twice the paper's. The jump filters are the author's
+          own exploration, none recovers the prefactor, and the twofold difference is unexplained.
+        response: The conclusion now says that the difference is not explained, that the filters are explorations,
+          and that pNN50 from the same differences matches (point 11).
+      - claim: eq5-rmssd-above-12
+        agrees: true
+        outcome: blocked
+        reason: Same pool, or reference 33 at least. No blocked claim can be decided from the archive, which holds
+          no literature values.
+        response: The notebook now shows the search for the literature values (point C5).
+      - claim: eq6-pnn50-below-12
+        agrees: true
+        outcome: reproduced
+        reason: 0.0374 x^0.821 (O1 a) and 0.0368 x^0.802 (O1 b), p < 1e-20. All values are within 0.037 ± 0.0037
+          and 0.78 ± 0.078.
+        response: No change needed.
+      - claim: eq6-pnn50-above-12
+        agrees: true
+        outcome: blocked
+        reason: Same pool, or reference 33 at least. No blocked claim can be decided from the archive, which holds
+          no literature values.
+        response: The notebook now shows the search for the literature values (point C5).
+      - claim: sdrr-threshold-12
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values. The best SDRR cut by mean R is 29 y once the PhysioNet series are added;
+          only the volunteers' 6 and 13 are quoted. Cuts leaving four or fewer people above are skipped, so the
+          volunteers' search does not cover the full 5 to 30 y.
+        response: The summary now quotes both samples (point 4). On point 6 the code had such a condition, but it
+          never applied, as 8 volunteers are over 30, so every cut was already covered. The condition was removed
+          and the number of people over each cut is printed. The best cuts are unchanged.
+      - claim: table8-two-laws-beat-quadratic
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values. Reading (b), the pooled MSE, is missing. From the printed SSE two laws
+          have the lower MSE in all three indices.
+        response: Added the MSE for both samples and both readings of age 12; it agrees with the verifier's values
+          (point 5). The notebook now shows the search for the literature values (point C5).
+      - claim: weaker-fits-above-12
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values. Per-gender power laws over 12 y, and their R, are missing from the volunteers-only
+          variant.
+        response: Added the fits per gender with their R and residual sd (point 5). The notebook now shows the search
+          for the literature values (point C5).
+      - claim: gender-independent-below-12
+        agrees: true
+        outcome: reproduced
+        reason: Under O4 (a) p = 0.85, 0.87, 0.90, and 0.59, 0.86, 0.92 under O1 (b). The product variant gives
+          p = 0.024 for SDRR under strict < 12, but the criterion does not judge on it. The 95% interval for pNN50
+          is wide (ratio 0.69 to 1.39).
+        response: No change of outcome. The conclusion now says why the recording shared by 403 and 404 cannot enter
+          the test (point 8).
+      - claim: table9-gender-sdrr-above-12
+        agrees: true
+        outcome: blocked
+        reason: They need reference 33, with or without 35. No blocked claim can be decided from the archive, which
+          holds no literature values. SDRR over 12 differs by gender in the volunteers (ratio 1.38, p = 0.002, n
+          = 12), which the summary omits. Per-gender power laws over 12 y and ANCOVA model O4 (b) are missing from
+          the volunteers-only variant.
+        response: Added the power law of each gender and ANCOVA model O4 (b), for the volunteers alone and with
+          the comparison series (point 5), and the summary now states the difference in the volunteers (point 4).
+          The notebook now shows the search for the literature values (point C5).
+      - claim: table9-gender-rmssd-above-12
+        agrees: true
+        outcome: blocked
+        reason: They need reference 33, with or without 35. No blocked claim can be decided from the archive, which
+          holds no literature values. Per-gender power laws over 12 y and ANCOVA model O4 (b) are missing from the
+          volunteers-only variant.
+        response: Added the power law of each gender and ANCOVA model O4 (b), for the volunteers alone and with
+          the comparison series (point 5). The notebook now shows the search for the literature values (point C5).
+      - claim: table9-gender-pnn50-above-12
+        agrees: true
+        outcome: blocked
+        reason: They need reference 33, with or without 35. No blocked claim can be decided from the archive, which
+          holds no literature values. Per-gender power laws over 12 y and ANCOVA model O4 (b) are missing from the
+          volunteers-only variant.
+        response: Added the power law of each gender and ANCOVA model O4 (b), for the volunteers alone and with
+          the comparison series (point 5). The notebook now shows the search for the literature values (point C5).
+      - claim: fig1-agreement-with-literature
+        agrees: true
+        outcome: blocked
+        reason: They pool values from references 2, 33 and 34. No blocked claim can be decided from the archive,
+          which holds no literature values.
+        response: The notebook now shows the search for the literature values (point C5).
+      - claim: fig2-beta-minimum-near-one-year
+        agrees: true
+        outcome: reproduced
+        reason: Under O5 (a) the joined-line vertex is 0.81 y, slopes -0.176 and +0.115, both significant. Quadratic
+          vertex 1.24 y, p = 1e-5. O5 (b) agrees. O5 (c) is partial under joined lines (vertex 2.17 y) and reproduced
+          under the quadratic. The conclusions need to say they rest on O5 (a) and (b).
+        response: The conclusion now says so, and gives the vertex of 50.6 y under (c) with the PhysioNet series
+          (point 2). Added the distribution of the upper limit under (c) and of the fit quality under (a) (C2, C3),
+          and the largest p of each slope over the 95% range of the vertex (point 10). minimum_grade now allows
+          only one failure for a partial grade (point 12); no grade changed.
+      - claim: fig3b-alpha1-minimum-near-one-year
+        agrees: false
+        outcome: partially_reproduced
+        reason: The two O8 readings disagree. Joined lines pass (vertex 1.75 y, interval 0.97 to 8.5). The quadratic
+          has a significant minimum at 3.6 y, outside 0.5 to 2. In a synthetic test with a true vertex at 1.0 y
+          and unequal slopes, `quadratic` put it at 1.70 y and `vertex_lines` at 0.97 y. The quadratic's position
+          is therefore biased for asymmetric curves, which favours the joined lines, but their interval still reaches
+          8.5 y. The minimum is real, but its position is poorly determined.
+        response: Agreed and changed to partially reproduced. The first version adopted the joined lines because
+          the paper approximates its exponent curves by line segments, but that passage names only beta and alpha2.
+          An added comparison shows that the two forms fit alpha1 equally well, and the later slope loses significance
+          within the vertex's 95% range.
+      - claim: fig3c-alpha2-minimum-near-one-year
+        agrees: true
+        outcome: reproduced
+        reason: Vertex 0.72 y (interval 0.51 to 0.94) and quadratic vertex 0.89 y, all p < 1e-6. This holds in every
+          sample and scale variant.
+        response: No change of outcome. Added the largest p of each slope over the 95% range of the vertex (point
+          10).
+      - claim: fig23-rise-in-old-age
+        agrees: true
+        outcome: partially_reproduced
+        reason: Under O9 (a), from 30 y, beta p = 0.008 and alpha2 p = 0.005 rise, alpha1 does not (p = 0.095).
+          From 40 y only beta is significant (alpha2 p = 0.068). O9 (b) gives the same grade. The 3 s gap rule comes
+          from a clinical pause criterion and no other threshold was tried.
+        response: Outcome kept, now marked as resting on an assumption. Added the list of comparison recordings
+          and the selection and grades with gaps of 2 to 10 s (point 7, C4). The same number of recordings pass
+          at each, but the grade holds only up to 4 s; with 5 s it fails from 40 y and with 10 s from both ages.
+      - claim: fig3a-alpha0-dispersed
+        agrees: true
+        outcome: reproduced
+        reason: The sd of alpha0 is 0.191, against 0.125 and 0.079. About the quadratic it is 0.163, against 0.113
+          and 0.068.
+        response: No change of outcome. Rerun with the shared recording at 5 and at 13 years and with the comparison
+          series; the order is the same (point 8).
+      - claim: alpha-beta-gender-independent
+        agrees: true
+        outcome: reproduced
+        reason: p = 0.42 for beta (a) and 0.66 for alpha2. No variant is below 0.05.
+        response: No change of outcome. The conclusion now says why the recording shared by 403 and 404 cannot enter
+          the test (point 8).
+      - claim: fig23-agreement-with-pikkujamsa
+        agrees: true
+        outcome: blocked
+        reason: They need the values of reference 34 and of reference 35. No blocked claim can be decided from the
+          archive, which holds no literature values. The archive page links reference 34 as an open PDF; I did not
+          check whether it or the other sources contain values or plots that could be digitised.
+        response: The notebook now shows the search. The linked PDF refuses requests from the runner (HTTP 403),
+          so whether the thesis tabulates values remains unchecked, and the notebook says so.
+      - claim: shiogai-more-dispersed-and-steeper
+        agrees: true
+        outcome: blocked
+        reason: They need the values of reference 34 and of reference 35. No blocked claim can be decided from the
+          archive, which holds no literature values.
+        response: The notebook now shows the search for the literature values (point C5).
+      - claim: high-frequency-alpha-sensitive-to-m
+        agrees: true
+        outcome: partially_reproduced
+        reason: Part (i) holds (median change 0.126 and 0.058, against 0.031). Part (ii) holds for alpha1 but fails
+          for alpha0, whose residual sd falls (0.188 to 0.162) and whose slope becomes more positive (0.038 to 0.143).
+        response: No change of outcome. Rerun with the shared recording at 5 and at 13 years, with the same result
+          (point 8).
+      - claim: alpha2-correlates-best-with-beta
+        agrees: true
+        outcome: reproduced
+        reason: R = 0.84 for alpha2, against 0.60 and 0.36. It is highest under every beta reading and sample.
+        response: No change needed.
+      - claim: fig4-q-deviates-at-young-ages
+        agrees: true
+        outcome: reproduced
+        reason: Under O5 (a) 92.1% of people over 5 y are in the band. At 5 y or less the mean q is 1.18 (p = 4e-29),
+          and the median deviation is 0.176 against 0.063. O5 (b) agrees. O5 (c) is partial (81.6% in the band).
+          The conclusions need to say they rest on O5 (a) and (b).
+        response: The conclusion now says so (point 2). It also gives the 88.2% in the band with all 72 comparison
+          series, which would be partial and which the first version left out.
+  - date: '2026-12-28'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook). Round
+      2 reviewed the full executed notebook with its conclusions and summary, the helper module, the README, the
+      attempt record and the claims file.
+    results:
+      - claim: fig1a-rr-monotonic
+        agrees: true
+        outcome: reproduced
+        reason: Agree, with a caveat. With the comparison series added, the slope over 12 years is -0.004. Under
+          the claim's own criterion that would be partially reproduced. The notebook gives the number but not its
+          consequence. The claim states a finding about "the newly analysed series", which the file's header defines
+          as 195 series, PhysioNet included, but the criterion tests volunteers only.
+        response: The conclusion, the summary and the notes now give the consequence. The mismatch between statement
+          and criterion is a question for a reader in questions/garavaglia-2021.yaml.
+      - claim: fig1bcd-change-at-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. "The two slopes that miss significance say little against a fall" fits SDRR (31% power).
+          For pNN50 the printed power is 82%, so only the confidence interval supports it. With 32 comparison series
+          the slope of SDRR is -0.098 (p = 0.22), so it does not fall significantly.
+        response: The conclusion, the summary and the notes now treat SDRR and pNN50 apart, and say that SDRR does
+          not fall significantly.
+      - claim: eq3-rr-power-law
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: rr-law-unchanged-through-life
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: rr-gender-independent
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: eq4-sdrr-below-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. SDRR up to 12 years is within tolerance of 80 x^0.26 with age 12 included (0.235). Without
+          it the exponent is 0.226, below the limit of 0.234. The sentence should say so.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The sentence now says so.
+      - claim: eq4-sdrr-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: eq5-rmssd-below-12
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. "rMSSD below 12 years is about twice the paper's" is true of the prefactor, at 1 year. From
+          the two fits the ratio is about 2.6 at 1 month and 1.5 at 12 years.
+        response: The ratio at 1 month, 1 year and 12 years is now printed, and the texts give it.
+      - claim: eq5-rmssd-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: eq6-pnn50-below-12
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: eq6-pnn50-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: sdrr-threshold-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: table8-two-laws-beat-quadratic
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: weaker-fits-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. The README's row drops the claim's second sentence.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The README's row now gives the whole claim.
+      - claim: gender-independent-below-12
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: table9-gender-sdrr-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: table9-gender-rmssd-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. "rMSSD and pNN50 do not differ" holds only for the common-slope model.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The sentence now gives the two models apart; rMSSD differs under neither (p =
+          0.12 and 0.074).
+      - claim: table9-gender-pnn50-above-12
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. "rMSSD and pNN50 do not differ" holds only for the common-slope model, as the 0.019 for
+          pNN50 with the product is below 0.05.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The sentence now says that pNN50 differs with the product.
+      - claim: fig1-agreement-with-literature
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index.
+      - claim: fig2-beta-minimum-near-one-year
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The assumption on the beta range is stated and reasonable. The conclusions say that reading
+          (c) gives a lower grade.
+        response: No change needed.
+      - claim: fig3b-alpha1-minimum-near-one-year
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. This was my round-1 grade. The assumption is stated and reasonable, and the outcome is what
+          both readings support. The record leaves out my synthetic test, which favours the joined lines, and the
+          notebook says "There is no good ground for preferring the joined lines here" without mentioning it. The
+          grade can stand, because the joined lines' own range reaches 8.55 y, but the evidence should be stated.
+        response: The test is now in the round-1 reason above, and the notebook runs one with the ages and scatter
+          of alpha1. It confirms the bias of the quadratic for a broken line, and shows that the joined lines are
+          biased too when the true curve is smooth (1.55 years for a true 3.62). The conclusion states both. O8
+          (a), which calls the joined lines the paper's own approximation of these curves, is a question for a reader.
+      - claim: fig3c-alpha2-minimum-near-one-year
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: fig23-rise-in-old-age
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree on the grade. What it shows about age is weak. All 13 passing recordings over 60 y come from
+          nsr2db. With a separate level for each source no exponent rises significantly from 30 y (beta p = 0.49,
+          alpha1 p = 0.36, alpha2 p = 0.26). Age and source overlap heavily, so this test has little power, but
+          the rise cannot be attributed to age. The 32 used are 20 female and 12 male, where the paper says half
+          of its 41 were female, further evidence that they are a different set. "The 8 volunteers alone show no
+          rise" should say no significant rise. The 3 s gap rule is stated and reasonable; the grade holds from
+          2 to 4 s and weakens at 5 s and 10 s.
+        response: The notebook now prints the fit with a level for each source, the sources of those over 60 and
+          the sexes, with the verifier's values. The conclusion, the summary and the notes say that the rise cannot
+          be attributed to age, and the note on the volunteers is corrected.
+      - claim: fig3a-alpha0-dispersed
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: alpha-beta-gender-independent
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: fig23-agreement-with-pikkujamsa
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. Whether the thesis (reference 34) tabulates values is not known, since the request returned
+          HTTP 403.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The thesis still refuses the request, so this stays unchecked, and the notebook
+          says so.
+      - claim: shiogai-more-dispersed-and-steeper
+        agrees: true
+        outcome: blocked
+        reason: Agree. The claim is blocked with its data missing. The notebook does not show the check of the paper
+          or any wider PhysioNet search, and the supplied paper text has no data statement, so that part could not
+          be confirmed. The search is incomplete. This claim needs only reference 35, which is in PubMed Central
+          (PMC2853263), and whether its tables or figures give usable values is not reported.
+        response: The search now prints the paper's data statement, read from the journal's page, and a search of
+          PhysioNet's whole index. The notebook now reads the article's full text. None of its tables gives a DFA
+          exponent and it has no supplement; the values are only plotted (Fig. 11). The claim stays blocked.
+      - claim: high-frequency-alpha-sensitive-to-m
+        agrees: true
+        outcome: partially_reproduced
+        reason: Agree. The README's row drops the claim's second sentence, on dispersion and decrease with age.
+          That is the part that fails, so "Partially reproduced" appears against the part that holds.
+        response: The README's row now gives the whole claim.
+      - claim: alpha2-correlates-best-with-beta
+        agrees: true
+        outcome: reproduced
+        reason: Agree.
+        response: No change needed.
+      - claim: fig4-q-deviates-at-young-ages
+        agrees: true
+        outcome: reproduced
+        reason: Agree. The assumption on the beta range is stated and reasonable. The conclusions say that reading
+          (c) gives a lower grade.
+        response: No change needed.
+    findings:
+      - finding: 1
+        agrees: true
+        reason: The outputs show it. The cell prints identical series, equal SHA-256, and ages 13 and 5 with unknown
+          sex for both. `critical` is right. One recording is deposited as two people, and at least one age is wrong.
+          Nothing in the files flags it; only comparing the files or their checksums reveals it. The effect here
+          is small, as no outcome changes. The count of 105,037 intervals is not in that cell.
+        response: No change of rating. The cell now prints the number of intervals too.
+      - finding: 2
+        agrees: true
+        reason: Supported by the outputs. I agree with the rating.
+        response: No change needed.
+      - finding: 3
+        agrees: false
+        severity: minor
+        reason: The outputs support the numbers. I would rate it `minor`. The intervals under 200 ms are evident
+          from the values and barely change rMSSD (36.6 against 36.7). The larger effect comes from jumps over 20%,
+          which are not shown to be artifacts. The archive keeps nonsinus beats and joins segments, and both can
+          produce such jumps.
+        response: Agreed. Rated minor, was major, and the statement and the notebook now say that the jumps are
+          not shown to be artifacts.
+      - finding: 4
+        agrees: true
+        reason: Supported by the outputs, and I agree. Its output tag, `sanity`, is shared by several cells, so
+          it does not identify the cell.
+        response: It now has a cell of its own, finding-people-missing.
+      - finding: 5
+        agrees: true
+        reason: Supported by the outputs, and I agree. Its output tag, `sanity`, is shared by several cells, so
+          it does not identify the cell.
+        response: It now has a cell of its own, finding-stray-character.
+findings:
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: 403.txt and 404.txt are the same file, byte for byte (105,037 intervals), listed in patient-info.csv
+      as a person of 13 years and one of 5, both of unknown sex. One recording is deposited as two people, and nothing
+      in the files says which age is right or whose recording is missing.
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: finding-duplicate-recording
+  - kind: identifier_missing
+    about: data
+    severity: major
+    statement: Nine series have no row in patient-info.csv, so no age or sex (425, 4023, 4036, 4044, 4057, 4071,
+      4074, 4078, 4079), and nine rows have no series (12, 417, 4063, 4073, 4080, 4104, 4105, 4122, 4123). Nothing
+      says whether these are the same nine people under other numbers. 138 of 147 series can be placed by age.
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: finding-unlinked-files
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: The archive says the time series do not contain artifacts, but 85 of 147 series hold intervals under
+      200 ms (804 in all, 388 of them in 4064.txt, down to 7 ms), too short to be heartbeats. Successive intervals
+      that jump by more than 20% are a median 0.75% of the differences up to 12 years and carry 56% of their sum
+      of squares, so rMSSD depends on how they are treated. These jumps are not shown to be artifacts, as the archive
+      keeps nonsinus beats and joins the segments on either side of a cut, and both can produce them. rMSSD below
+      12 years is 36.7 x^0.236 from the files, against the paper's 18.6 x^0.34. The intervals under 200 ms alone
+      do not explain this (36.6 x^0.236 without them).
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: finding-remaining-artifacts
+  - kind: data_missing
+    about: data
+    severity: minor
+    statement: patient-info.csv lists 147 people where the paper analysed 154 volunteers. By the age groups of its
+      Table 2 the largest gap is between 12 and 30 years, 9 people against 15. From 0.67 to 1 year the table has
+      more people than the paper, 14 against 12, so it is not the 154 with some left out, unless ages differ. The
+      deposit does not say who was left out.
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: finding-people-missing
+  - kind: format_error
+    about: data
+    severity: minor
+    statement: 008.txt ends with a line holding the character @, which a numeric reader rejects.
+    notebook: reproduce_garavaglia_2021.ipynb
+    output: finding-stray-character
+  - kind: methods_unavailable
+    statement: 'Question for the authors: which frequency range was used to fit beta in each participant, and by
+      what rule was it chosen? The Procedure gives only "the optimal range for each participant (roughly in the
+      range 2 x 10-4 - 5 x 10-2 Hz)". A fixed range reproduces the minimum near one year and q close to 1 after
+      5 years; an upper limit chosen by the best linear fit gives both only in part. The unit is also unclear, as
+      Eq 1 is in 1/beat.'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: how was the minimum of alpha1 near one year located? The paper names no
+      method. Two joined lines put it at 1.75 years and a quadratic in log10(age) at 3.62. The Procedure says only
+      beta and alpha2 were approximated by line segments.'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: were successive intervals filtered before rMSSD was computed, and which
+      116 people are in its fit below 12 years (Table 7), when 131 volunteers were that young? From the deposited
+      series the prefactor is about twice the paper''s.'
+  - kind: methods_unavailable
+    statement: 'Question for the authors: can the values taken from references 2, 33, 34 and 35, and the list of
+      the 41 PhysioNet recordings used, be shared? The paper lists neither and does not say how the values were
+      extracted, nor how gaps in those recordings were treated, on which the rise of beta and alpha2 after 30 years
+      depends. Sixteen of the 30 claims tested here rest on them.'
+  - kind: paper_inconsistency
+    statement: The Procedure takes 13 series from reference 55 and 28 from reference 56, but reference 56 (MIT-BIH
+      Normal Sinus Rhythm Database) has 18 recordings and reference 55 (Normal Sinus Rhythm RR Interval Database)
+      has 54. The two counts may be swapped.
+  - kind: paper_inconsistency
+    statement: Table 7's note names references 2, 33 and 34 as the data added to the fits, and Table 9's note names
+      33 and 35 for the same indices above 12 years. Table 8 gives the quadratic fit of pNN50 on linear scales a
+      model mean square (56) above the total sum of squares (46).
+  - kind: paper_inconsistency
+    statement: The Results say that the data of reference 35 "decrease more rapidly with age, reaching values close
+      to 0.5 for young adults". Reference 35 reports the opposite direction over its ages (16 to 82 years), a DFA
+      exponent from 10 to 50 s that rises with age (rho = 0.27 in males, 0.42 in females). Its recordings last 30
+      minutes and its series are interpolated to 10 Hz, so its exponents are not measured as alpha0 and alpha1 are.

@@ -1,0 +1,4 @@
+Both papers are `primary`, and `papers/match/ebrains-7njq-anh.yaml` passes validation.
+
+- **doi:10.1016/j.cub.2021.01.005** (Current Biology, 2021): `primary`, `by: checks`. I left the script's verdict as it was. The deciding evidence is the paper's Data and code availability section: "The behavioral and place cell data datasets generated in this study are available online at: EBRAINS: https://doi.org/10.25493/7NJQ-ANH." Its Methods also match the dataset: five male Lister-Hooded rats, tetrodes in dorsal CA1, and a four-room maze with lockable doors.
+- **doi:10.1101/2020.10.20.346130** (bioRxiv, 2020): `primary`, `by: agent`. The deciding evidence is the bioRxiv record, which says this preprint was published as 10.1016/j.cub.2021.01.005. It has the same authors, and its abstract describes the same experiment. There was no local text, and I couldn't download the preprint's full text, so I didn't check its own data statement. The reason field in the file says so.

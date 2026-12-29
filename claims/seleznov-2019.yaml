@@ -1,0 +1,612 @@
+# Claims for Seleznov, Zyma, Kiyono, Tukaev, Popov, Chernykh & Shpenkov (2019), Front. Hum.
+# Neurosci. 13:270, tested on PhysioNet eegmat.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-20, protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access JATS from Europe PMC (PMC6694837), flattened to
+# paper/10.3389-fnhum.2019.00270.txt: main text, Methods and figure legends. The paper has no
+# supplement. It links no code; it says only that the analysis was written in Python 3.6 and the
+# tests run with SciPy (Methods, EEG Recordings and Preprocessing; Statistical Analysis). The
+# PDF was not needed. The data are described in more detail in Zyma et al. (2019), cited by the
+# paper and not read here.
+#
+# Data, as the paper reports them (Methods, Participants to Experiment Design): 36 healthy
+# right-handed students (of 66 recorded; 30 rejected for poor task performance or EEG quality).
+# Monopolar EEG, Neurocom 23-channel system, 19 sites of the 10-20 scheme (Fp1, Fp2, F3, F4, Fz,
+# F7, F8, C3, C4, Cz, P3, P4, Pz, O1, O2, T3, T4, T5, T6), linked-ear reference, 500 Hz. Two
+# conditions per subject: the last minute of a 3 min eyes-closed rest ("Background") and the
+# first minute of a 4 min serial subtraction task ("Count"). Behaviour: the number of
+# subtractions; subjects are split into group B (task difficult, 12) and group G (task managed,
+# 24). Frequency subbands: theta1 4.1 to 5.8 Hz, theta2 5.9 to 7.4 Hz, beta1 13 to 19.9 Hz,
+# beta2 20 to 25 Hz. Figure 3 shows theta and Figure 4 beta maps of PSD, DFA exponent and
+# coherence per group and state; Figure 5 shows coherence changes from rest to count.
+#
+# Shared methods, cited from the paper, with the details it leaves open. Criteria refer to them.
+#
+# PSD (Methods, Power Spectral Density Maps): Welch PSD per channel, condition and subject; band
+# power from the bins inside the subband (sum or mean of bins differ by a constant and cannot
+# change any test). Open, could change the outcome: the Welch segment length and window.
+# Readings: (a) scipy.signal.welch defaults (Hann, 256 samples); (b) 10 s Hamming segments, as
+# for the DFA spectrogram. The paper normalizes PSD "to the maximum value for count and
+# background" to plot the maps. Readings: (a) tests on raw band power, normalization only for
+# maps (the Methods tie it to plotting); (b) each subject's band power divided by its maximum
+# over the 19 channels and both states before the test.
+#
+# DFA (Methods, Detrended Fluctuation Analysis): per channel, a spectrogram with 10 s Hamming
+# windows; for each subband the time series of band power; DFA of order 2 (second-order
+# detrending) on that series; the crossover between short and long scales found by the Akaike
+# information criterion between a line fitted with and without a crossover; alpha is the slope
+# of log F(n) against log n above the crossover. Open: "0.1 s overlap". Readings: (a) windows
+# advanced by 0.1 s (9.9 s overlap, about 500 points per minute); (b) a literal 0.1 s overlap,
+# which leaves about 6 points per minute, too few for DFA; so only (a) is workable. Open, could
+# change the outcome: the set of window sizes n; a standard choice, log-spaced from 4 samples to
+# a quarter of the series length, with half the length as a variant; and the crossover fit
+# (taken here as a two-segment continuous line against one line, AIC from the residual sum of
+# squares; when one line has the lower AIC, the whole range is used).
+#
+# Coherence (Methods, Coherence): magnitude-squared coherence (Bendat and Piersol) for each of
+# the 171 channel pairs, on the whole one-minute record, averaged over the subband bins. Open:
+# the segment length (scipy.signal.coherence default, 256 samples, or 10 s segments). Validity
+# per subject, pair, band and state: 100 phase-randomized surrogates of one signal (a uniform
+# random phase from minus pi to pi added to each harmonic); coherence kept when a t-test finds
+# it different from the surrogates at p < 0.05. Open: the t-test; reading, a one-sample t-test of
+# the 100 surrogate values against the observed value, with the observed value higher. Open:
+# how an invalid value enters the group test. Readings: (a) the subject is left out of that
+# pair's test; (b) the value is set to 0. Changes were grouped into low (0.3 to 0.49), middle
+# (0.5 to 0.69) and high (0.7 to 1.0) coherence; which value is classed is open (the count
+# median, or the larger of the rest and count medians); pairs below 0.3 are not drawn.
+#
+# Tests (Methods, Statistical Analysis and Validation): within each group, rest against count,
+# Wilcoxon signed-rank test for paired samples (SciPy, two-sided by default), per channel for
+# PSD and DFA at p < 0.05 uncorrected, per channel pair for coherence; the direction is the sign
+# of the difference of the group medians (count minus rest). For coherence the Methods divide
+# 0.05 by 4 (Bonferroni over the four bands) while the Figure 5 legend says p < 0.05. Readings:
+# (a) p < 0.0125; (b) p < 0.05. The paper names no test between groups G and B. Where a claim
+# compares the groups, the readings are a comparison of group medians and, as a variant, a
+# Mann-Whitney U test per channel at p < 0.05 (not in the paper). Values the Results give for a
+# group ("scaling exponent > 0.8") are read as the median over the group's subjects (the
+# Methods compare medians), with the mean as a second reading (the Results once say "mean
+# values"). The Methods keep for further analysis the DFA channels where count differs from
+# rest; whether the maps show only those channels is open, and a "p < 0.05" printed beside a
+# DFA value is read as that channel's rest against count Wilcoxon test.
+#
+# Thresholds for topographic statements: the paper gives no count of sites that must agree.
+# Fixed here: a statement naming sites is reproduced when more than half of the named sites
+# show it and none shows a significant change the other way; partially reproduced when at least
+# one does but not more than half; otherwise not reproduced. A value with no stated spread has a
+# tolerance of 10% of the value; a bound ("> 0.8") is met within 10% of the bound.
+schema_version: 2
+paper: doi:10.3389/fnhum.2019.00270
+claims:
+- id: groups-task-performance
+  statement: Ranked by the number of arithmetic operations, the 36 subjects form a group for whom
+    the task was difficult (B, 12 subjects, mean 7 operations, SD 3.6) and a group who managed it
+    (G, 24 subjects, mean 21 operations, SD 7.4).
+  source: Methods, Behavioral Data Analysis, paragraph 2
+  quote: Based on the number of arithmetic operations per minute, we divided the sample (36
+    subjects) into two groups ... (group “B,” 12 subjects, M number operations = 7, Standard
+    Deviation (SD) = 3.6), the second group effectively managed with the task (group “G,” 24
+    subjects, M number operations = 21, SD = 7.4)
+  expected:
+  - quantity: subjects in group B
+    value: 12
+    tolerance: 0
+  - quantity: subjects in group G
+    value: 24
+    tolerance: 0
+  - quantity: group B mean number of operations
+    value: 7
+    tolerance: 0.7
+  - quantity: group B SD of operations
+    value: 3.6
+    tolerance: 0.36
+  - quantity: group G mean number of operations
+    value: 21
+    tolerance: 2.1
+  - quantity: group G SD of operations
+    value: 7.4
+    tolerance: 0.74
+  criterion: The paper gives no cut point, only that subjects were ranked by their operations.
+    Readings for the grouping are (a) a count-quality label held with the data, if any; (b) the
+    12 lowest-ranked subjects as B. Readings for the count are (a) operations over the 4 min task;
+    (b) operations per minute, as the sentence says. Reproduced when, under one pair of readings,
+    the group sizes match and all four mean and SD values are within tolerance; partially
+    reproduced when the sizes and both means match but an SD does not.
+- id: dfa-orders-converge
+  statement: For the band-power series, the log-log DFA plots of orders 1, 2 and 3 converge to
+    the same slope at large window sizes, so the long-range exponent is estimated consistently by
+    second-order DFA.
+  source: Methods, Detrended Fluctuation Analysis, paragraph 3; Figure 2
+  quote: after some point on horizontal axes, all plots for larger values of log(n) in different
+    orders of DFA are converging to the same slope line of the log-log plots
+  criterion: The paper shows one example and no measure. Fixed here, using the DFA method of the
+    header with detrending orders 1, 2 and 3 and the order-2 crossover for all three; reproduced
+    when, over all subjects, channels, bands and states, the median of the long-range alpha of
+    DFA1 and of DFA3 are each within 10% of that of DFA2.
+- id: rest-psd-g-theta
+  statement: At rest, group G shows marked theta power in fronto-central regions, mainly in
+    theta2, with high theta2 power at T3 and T6, while in group B theta power in both subbands is
+    not prominent.
+  source: Results, paragraph 2; Figure 3 (PSD, Background)
+  quote: Resting state in group “G” was characterized by a distinct level of cortico-hippocampal
+    networks activity and significant activation processes in both fronto-central regions,
+    primarily expressed in θ2- subband, where exaltation of oscillations was already observed in
+    temporal areas (T3, T6; Figure 3 , PSD, Background). However, in group “B” the power of
+    oscillations in both θ subbands during resting state was not expressed prominently.
+  criterion: PSD method of the header. The paper names no test between groups and shows this as
+    maps normalized within each group over both states. Readings are (a) absolute power, the G
+    median of resting theta2 power above the B median at T3, T6 and the fronto-central sites (F3,
+    Fz, F4, C3, Cz, C4); (b) the normalized maps, where in G the resting theta2 values at those
+    sites are at least as high as the count values and in B the resting theta1 and theta2 values
+    are below the count values at most sites. Reproduced under either reading by the site rule
+    of the header; a Mann-Whitney U test per site is shown as a variant.
+- id: rest-psd-beta-groups
+  statement: At rest, group G has significantly higher beta1 and beta2 power (read as higher than
+    group B) in both hemispheres,
+    beta1 prevailing in left frontal, posterior frontal and occipital areas and beta2 in the right
+    hemisphere; in group B beta1 forms a focus in left posterior parieto-temporal and both
+    occipital regions and beta2 is spread over central and right frontal regions.
+  source: Results, paragraph 3; Figure 4 (PSD, Background)
+  quote: “G” group was characterized by significantly higher power of β1 and β2 frequency
+    subbands in both hemispheres of the brain with a prevalence of β1 in left frontal, posterior
+    frontal and occipital cortical areas ... Prevalence of β2-subband oscillations was well
+    expressed in the right hemisphere. ... formation of a pronounced β1-oscillations focus in left
+    posterior parieto-temporal and both occipital regions and generalized distribution of
+    β2-oscillations in central and right frontal cortical regions
+  criterion: PSD method of the header. The paper does not say what G's power is higher than;
+    read as group B, the paragraph's other group. "Significantly" is printed with no test or p;
+    the paper names no between-group test. Level, read as (a) G resting median above B at more than half of
+    the 19 sites in both beta subbands; (b) the same by a Mann-Whitney U test per site at p <
+    0.05 (not in the paper). Topography, within each group's resting median map, the sites of
+    highest power are among F3, F7, Fp1, C3, O1, O2 for G beta1; the right sites exceed their left
+    mirror sites at most pairs for G beta2; among T5, P3, O1, O2 for B beta1; among Cz, C3, C4, F4,
+    F8, Fp2 for B beta2. Reproduced when the level holds under one reading and three of the four
+    topographic parts hold; partially reproduced when the level holds alone.
+- id: rest-coherence-groups-similar
+  statement: Coherence topography is similar (read as similar between groups G and B) in both
+    theta and beta bands, with no significant difference between the groups.
+  source: Results, paragraph 4; Figures 3 and 4 (Coherence)
+  quote: The processes associated with distant synchronization represented by coherence were ...
+    similar in both theta- and beta-bands. No significant differences were observed in groups of
+    subjects in terms of distribution topography.
+  criterion: The words "similar in both theta- and beta-bands" are read from the next sentence as similar
+    between the groups in each band, not as theta similar to beta. A claim of absence, but the
+    paper names no between-group test; this is open and the
+    author may block it as methods_underspecified. Coherence method of the header. The reading
+    nearest the paper, a Mann-Whitney U test per channel pair and band (the unpaired counterpart
+    of its Wilcoxon test) at its Bonferroni level 0.05/4, on valid coherences. Which states are
+    meant is open, readings (a) rest; (b) rest and count, as Figures 3 and 4 show both. Fixed
+    here, reproduced when in every band the number of pairs that differ is no more than 5% of the
+    171 pairs; not reproduced otherwise. The number of differing pairs is given either way.
+- id: rest-dfa-g-near-half
+  statement: At rest, group G has DFA exponents close to 0.5 (no long-range correlation) in the
+    theta subbands, in all bands as the paper words it, most clearly in right fronto-temporal areas, with a similar pattern in the
+    beta band.
+  source: Results, paragraph 5; Figures 3 and 4 (DFA, Background)
+  quote: within θ subbands resting state in subjects of “G” group was described by the fact that
+    values of DFA scaling exponent in all EEG bands were close to 0.5, which indicated the lack of
+    long-range correlation in neural activity processes, particularly in right fronto-temporal
+    cortical areas ... Relatively similar pattern of changes in DFA scaling exponent was observed
+    in this group in the range of β-band
+  expected:
+  - quantity: group G resting DFA exponent, right fronto-temporal sites
+    value: 0.5
+    tolerance: 0.05
+  criterion: DFA method of the header, group G at rest. Right fronto-temporal sites read as (a)
+    F4, F8, T4; (b) those with Fp2, C4 and T6 ("medial area of right hemisphere"). Reproduced
+    when, in theta1 and theta2, the group value is within 0.45 to 0.55 at those sites by the site
+    rule of the header and at more than half of the 19 sites (fixed here, as the paper gives the
+    values near 0.5 in general and only most clearly at those sites), and in beta1 and beta2 the
+    same holds; partially reproduced when it holds for theta
+    only.
+- id: rest-dfa-b-theta
+  statement: At rest, group B has DFA exponents near 0.75 in both theta subbands in right
+    temporo-parietal and left inferior frontal regions, 0.85 or more in the left occipital area,
+    and close to 0.5 in the right occipital area.
+  source: Results, paragraph 6; Figure 3 (DFA, Background)
+  quote: Resting state here was accompanied by a significant increase in temporally stable
+    long-range correlation of EEG fluctuations (scaling exponent = 0.75, p < 0.05) in both θ
+    subbands in temporal-parietal regions of the right hemisphere and left inferior frontal
+    regions of the cortex. In the left occipital cortical area, DFA scaling exponent values
+    reached 0.85 and higher ( p < 0.05). Interestingly, in the right occipital area close to 0.5
+    DFA scaling exponent values were observed
+  statistics:
+  - about: right temporo-parietal and left inferior frontal exponent
+    test: not named
+    p: 0.05
+    p_relation: "<"
+  - about: left occipital exponent
+    test: not named
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: group B resting theta exponent, right temporo-parietal and left inferior frontal
+    value: 0.75
+    tolerance: 0.075
+  - quantity: group B resting theta exponent at O1 (at least)
+    value: 0.85
+    tolerance: 0.085
+  - quantity: group B resting theta exponent at O2
+    value: 0.5
+    tolerance: 0.05
+  criterion: DFA method of the header, group B at rest, theta1 and theta2. Sites read as T4, T6,
+    P4 (right temporo-parietal) and F7 (left inferior frontal), O1 and O2. What the increase and
+    its p < 0.05 compare is open. Readings are (a) the B rest against B count Wilcoxon test at the
+    site (the only DFA test in the Methods); (b) B rest against G rest, by medians and a
+    Mann-Whitney U test (not in the paper). Reproduced when the three values hold in both
+    subbands by the site rule of the header and the increase is significant under one reading;
+    partially reproduced when the values hold without the test.
+- id: rest-dfa-b-beta
+  statement: At rest, group B has similar beta1 and beta2 DFA topographies, with exponents up to
+    0.85 in posterior regions (Pz, O1, O2, T5), a mean of 0.78 in frontal sites (Fp1, Fp2, F8) in
+    beta1, and no more than 0.7 elsewhere.
+  source: Results, paragraph 7; Figure 4 (DFA, Background)
+  quote: Topography of the DFA scaling exponent values distribution within the range of
+    β-oscillations in the “B” group was characterized by similarity in both subbands which
+    consisted in a significant increase (up to 0.85) in the posterior regions of the neocortex
+    (Pz, O1–O2, T5), alongside with mean values of DFA scaling exponent reaching 0.78 in frontal
+    areas (Fp1, Fp2, F8) in β1-subband. However, DFA scaling exponent values in all other cortical
+    areas did not exceed 0.7 ( p < 0.05; Figure 4 ).
+  statistics:
+  - test: not named
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: group B resting beta exponent, highest of Pz, O1, O2, T5
+    value: 0.85
+    tolerance: 0.085
+  - quantity: group B resting beta1 exponent, mean of Fp1, Fp2, F8
+    value: 0.78
+    tolerance: 0.078
+  - quantity: group B resting beta exponent, other sites (upper bound)
+    value: 0.7
+    tolerance: 0.07
+  criterion: DFA method of the header, group B at rest. Reproduced when, in beta1 and beta2, the
+    highest of Pz, O1, O2, T5 is within 0.765 to 0.935, the beta1 mean over Fp1, Fp2, F8 is within
+    tolerance, and the remaining 12 sites are at most 0.77; partially reproduced when the
+    posterior and frontal values hold and some other sites exceed 0.77. The p < 0.05 is read as in
+    rest-dfa-b-theta and reported.
+- id: count-psd-g-theta1
+  statement: During the task, group G increases theta1 power only in orbito-frontal and central
+    areas of both hemispheres and in the left temporal region (F7, T3, T5).
+  source: Results, paragraph 9; Figure 3 (PSD)
+  quote: Execution of mental arithmetic task in subjects of “G” group was characterized by an
+    increase in the magnitude of oscillatory power density of θ1-subband exclusively in
+    orbito-frontal and central areas of either hemispheres and left temporal region (F7, T3, T5)
+  criterion: PSD method and tests of the header, group G, count against rest, theta1. Named sites
+    read as (a) Fp1, Fp2, C3, Cz, C4, F7, T3, T5; (b) those with F3, F4, Fz as frontal. Reproduced
+    by the site rule of the header, with no significant increase at more than two sites outside
+    the named ones ("exclusively"; the allowance of two is fixed here).
+- id: count-psd-g-theta2
+  statement: During the task, theta2 power decreases in group G.
+  source: Results, paragraph 9; Figure 3 (PSD)
+  quote: while θ2-subband demonstrated a certain decrease in power
+  criterion: PSD method and tests of the header, group G, count against rest, theta2. No sites are
+    named. Reproduced when the count median is below the rest median at more than half of the 19
+    sites, at least one site has a significant decrease and none a significant increase;
+    partially reproduced when the medians fall at most sites without a significant site.
+- id: count-psd-g-beta1
+  statement: During the task, group G forms a centre of increased beta1 power in posterior
+    regions (O1, T5, P3 and T6).
+  source: Results, paragraph 9; Figure 4 (PSD)
+  quote: in β1-frequency subband, formation of the PSD amplification center was observed in the
+    posterior regions of the cortex (O1-T5-P3 and T6; p < 0.05; Figure 4 )
+  statistics:
+  - test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+    n: 24 subjects of group G
+  criterion: PSD method and tests of the header, group G, count against rest, beta1, at O1, T5,
+    P3, T6, judged by the site rule of the header.
+- id: count-coh-g-theta1
+  statement: During the task, group G shows theta1 coherence increases centred on T3 and O2.
+  source: Results, paragraph 10; Figure 5A
+  quote: performance of a cognitive task in the participants of “G” group in the θ1-subbands was
+    accompanied by formation of amplification focus with center in left temporal (T3) and right
+    occipital areas (O2; Figure 5 )
+  criterion: Coherence method and tests of the header, group G, theta1, count against rest.
+    Reproduced when, under one reading of the threshold and of invalid values, the significant
+    increases outnumber decreases and T3 and O2 are the two sites (or among the three sites) with
+    the most significantly increased pairs; partially reproduced when one of T3 and O2 is.
+- id: count-coh-g-theta2
+  statement: During the task, group G shows significant theta2 coherence decreases between frontal
+    sites and for F3 and Fz with T5.
+  source: Results, paragraph 10; Figure 5A
+  quote: within the range of θ2-subband, a significant decrease in functional interactions between
+    frontal areas was observed, as well as a decrease in COH levels within frontal and F3, Fz–T5
+  criterion: Coherence method and tests of the header, group G, theta2. Frontal sites are Fp1,
+    Fp2, F3, F4, Fz, F7, F8. Reproduced when, under one reading, at least one frontal-frontal pair
+    and at least one of F3-T5 and Fz-T5 decrease significantly and no frontal-frontal pair
+    increases significantly; partially reproduced when only one of the two parts holds.
+- id: count-coh-g-beta1
+  statement: During the task, group G shows beta1 coherence increases between the right occipital
+    area and parietal, temporal and frontal sites of both hemispheres, and decreases within
+    frontal sites and between T5 and frontal sites.
+  source: Results, paragraph 11; Figure 5B
+  quote: As for the β1-frequency oscillations, an increase of the functional association between
+    cortical regions, such as the right occipital area parietal, temporal and frontal segments of
+    both hemispheres was observed. Additionally, a significant decrease in the intrafrontal COH
+    levels and functional connections of the left posterior temporal zone (T5) with frontal
+    regions ( Figure 5 ) were detected.
+  criterion: Coherence method and tests of the header, group G, beta1. Reproduced when, under one
+    reading, O2 has significant increases with at least one parietal, one temporal and one frontal
+    site, these partners including sites of both hemispheres, and at least one frontal-frontal pair and one T5-frontal pair decrease significantly;
+    partially reproduced when one of the two parts holds.
+- id: count-coh-g-beta2
+  statement: During the task, the only beta2 coherence change in group G is a decrease between Fp1
+    and Fz.
+  source: Results, paragraph 11; Figure 5B
+  quote: In β2-subband only decrease in Fp1-Fz interaction was observed.
+  criterion: Coherence method and tests of the header, group G, beta2. Reproduced when, under one
+    reading, Fp1-Fz decreases significantly and no more than one other pair changes (allowance
+    fixed here); partially
+    reproduced when Fp1-Fz decreases among more changes.
+- id: count-dfa-g-theta
+  statement: During the task, group G has similar DFA topographies in theta1 and theta2, with
+    middling exponents at Fp1, F4, F8 and T3 and the highest, above 0.8, at Pz, P4, T4 and T6.
+  source: Results, paragraph 12; Figure 3 (DFA, Count)
+  quote: Topography of the DFA scaling exponent values under cognitive activation within the range
+    of θ1, 2-subbands was to a certain extent similar to each other. ... Average values of scaling
+    exponent were observed in Fp1, F4, F8 and T3, while maximum values were measured for Pz, P4,
+    T4, T6 locations (scaling exponent > 0.8; p < 0.05).
+  statistics:
+  - test: Wilcoxon signed-rank test for paired samples (rest against count, as read here)
+    p: 0.05
+    p_relation: "<"
+    n: 24 subjects of group G
+  expected:
+  - quantity: group G count theta exponent at Pz, P4, T4, T6 (lower bound)
+    value: 0.8
+    tolerance: 0.08
+  criterion: DFA method and tests of the header, group G, count, theta1 and theta2. Reproduced
+    when, in both subbands, by the site rule of the header, Pz, P4, T4, T6 are at least 0.72 and
+    differ from rest at p < 0.05, and their mean exceeds the mean of Fp1, F4, F8, T3; partially
+    reproduced when this holds in one subband.
+- id: count-dfa-g-beta
+  statement: During the task, group G has beta1 exponents above 0.8 and around 0.7 across left
+    frontal, right parieto-temporal and right frontal areas, and in beta2 the highest exponent only
+    at T4.
+  source: Results, paragraph 12; Figures 3 and 4 (DFA, Count)
+  quote: There were sustainably high (scaling exponent > 0.8; p < 0.05) and average (scaling
+    exponent = 0.7; p < 0.05) values of DFA scaling exponent measured in left frontal, right
+    parieto-temporal and right frontal areas within β1-subband, respectively ( Figures 3 , 4 ).
+    However, β2-subband was characterized by the maximum regularity of oscillations only in the
+    right temporal location (T4).
+  statistics:
+  - about: high beta1 exponent
+    test: Wilcoxon signed-rank test for paired samples (rest against count, as read here)
+    p: 0.05
+    p_relation: "<"
+  - about: average beta1 exponent
+    test: Wilcoxon signed-rank test for paired samples (rest against count, as read here)
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: group G count beta1 exponent, high sites (lower bound)
+    value: 0.8
+    tolerance: 0.08
+  - quantity: group G count beta1 exponent, average sites
+    value: 0.7
+    tolerance: 0.07
+  criterion: DFA method and tests of the header, group G, count. "Respectively" pairs two values
+    with three areas. Readings are (a) above 0.8 in left frontal (Fp1, F3, F7) and right
+    parieto-temporal (P4, T4, T6), 0.7 in right frontal (Fp2, F4, F8); (b) above 0.8 in left
+    frontal, 0.7 in right parieto-temporal and right frontal. Beta1 holds under one reading by the
+    site rule of the header, with p < 0.05 against rest. Beta2 holds when T4 has the highest
+    group exponent of the 19 sites. Reproduced when both hold; partially when one does.
+- id: count-psd-b-theta
+  statement: During the task, read as group B, theta1 power rises with a dominance of left
+    hemispheric and central areas, and theta2 activation is focused on right central sites (F4, C4,
+    Fz).
+  source: Results, paragraph 13; Figure 3 (PSD)
+  quote: In the θ1-subband PSD (compared to the resting state), exaltation was observed with a
+    dominance of the left hemispheric regions and central areas of the cortex. Within the range of
+    θ2-subband, the focus of activation was expressed in the right central hemispheric regions
+    (F4-C4-Fz; Figure 3 ).
+  criterion: The paragraph names no group; it is read as group B from its place between the G
+    and B DFA paragraphs, with group G as a second reading. PSD method and tests of the header,
+    count against rest. Theta1 holds when significant increases are more frequent at the left
+    (Fp1, F3, F7, C3, T3, P3, T5, O1) and midline (Fz, Cz, Pz) sites than at the right ones; theta2
+    holds when F4, C4, Fz show the largest increases (count minus rest medians) or significant
+    increases by the site rule. Reproduced when both hold; partially when one does.
+- id: count-psd-b-beta
+  statement: During the task, read as group B, beta1 power falls significantly in frontal areas
+    and is highest in parieto-occipital areas with a left dominance, and beta2 power rises with
+    maxima at C3 and T6 and minima in inferior frontal and right occipital sites (F7, Fp1, F8, Fp2,
+    O2).
+  source: Results, paragraph 13; Figures 4 and 5
+  quote: Wherein, the significant decrease of β1 frequency oscillations power ( p < 0.05) was
+    registered in the frontal areas. In the posterior areas (parietal-occipital; Figure 5 ),
+    maximum values of power ( p < 0.05) were recorded with a certain topographic dominance of the
+    left-side cortical areas. In the topography of PSD distribution of the β2-subband against
+    increased levels of activation processes were observed with maxima in C3 and T6, while minimum
+    values were measured in the inferior frontal areas and right occipital zone (F7, Fp1-F8, Fp2,
+    O2; Figure 4 ).
+  statistics:
+  - about: frontal beta1 decrease
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  - about: posterior beta1 maximum
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  criterion: Group read as in count-psd-b-theta. PSD method and tests of the header, count against
+    rest. Beta1, significant decreases at frontal sites (Fp1, Fp2, F3, F4, Fz, F7, F8) by the site
+    rule, and the largest count values or increases at P3, Pz, P4, O1, O2 with the left sites above
+    their right mirrors. Beta2, increases at most sites, with C3 and T6 among the three largest
+    increases and F7, Fp1, F8, Fp2, O2 among the six smallest (ranks fixed here); whether "maxima" and "minima" refer
+    to the change or to the count map is open, both are read. Reproduced when both bands hold;
+    partially when one does.
+- id: count-dfa-b-theta
+  statement: During the task, group B shows theta1 exponents rising above 0.75 at Fp2, F8, Cz, P3
+    and T5 and falling below 0.7 at T3, F7 and Fp1, with a similar theta2 pattern and a fall to
+    0.65 at T3 and F7.
+  source: Results, paragraph 14; Figure 3 (DFA)
+  quote: in the θ1-subband cognitive task execution was accompanied by an increase of scaling
+    exponent values in the frontal right-hemispheric (Fp2, F8) and central left-hemispheric (Cz,
+    P3, T5) areas to the level >0.75 ( p < 0.05), as well as a decrease in scaling exponent values
+    in T3-F7-Fp1 locations to level <0.7 ( p < 0.05). In the θ2-subband, a similar distribution of
+    scaling exponent values was noted. However, a substantial decrease in the scaling exponent
+    values to 0.65 ( p < 0.05; Figure 3 ) was observed in T3-F7 locations.
+  statistics:
+  - about: theta1 increase at Fp2, F8, Cz, P3, T5
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  - about: theta1 decrease at T3, F7, Fp1
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  - about: theta2 decrease at T3, F7
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: group B count theta1 exponent at Fp2, F8, Cz, P3, T5 (lower bound)
+    value: 0.75
+    tolerance: 0.075
+  - quantity: group B count theta1 exponent at T3, F7, Fp1 (upper bound)
+    value: 0.7
+    tolerance: 0.07
+  - quantity: group B count theta2 exponent at T3, F7
+    value: 0.65
+    tolerance: 0.065
+  criterion: DFA method and tests of the header, group B, count against rest. Reproduced when, by
+    the site rule, the increase sites are at least 0.675 with significant increases, the decrease
+    sites at most 0.77 with significant decreases, and theta2 T3 and F7 are within tolerance of
+    0.65 with significant decreases; partially reproduced when the theta1 part holds alone.
+- id: count-dfa-b-beta
+  statement: During the task, group B shifts the beta1 DFA maximum from occipito-frontal to
+    fronto-occipital with higher exponents at central sites (Fz, Cz, Pz, P4); in beta2 the area of
+    exponents above 0.75 shrinks to O1 and O2 while frontal sites, except Fp1 and F3, rise to 0.75
+    or more.
+  source: Results, paragraph 14; Figure 4 (DFA)
+  quote: Analysis of β1-range oscillations revealed a change of occipito-frontal pole of dominance
+    during resting state to the fronto-occipital one during cognitive activation ( p < 0.05; Figure
+    4 ) with increasing scaling exponent values in the central areas (Fz-Cz-Pz, P4) ... Within the
+    β2-subband, a decrease (compared to resting state) of the area of maximum scaling exponent
+    values (>0.75) to occipital areas (O1–O2) was observed, alongside with increased scaling
+    exponent values to the average level (≥0.75) in frontal areas (except Fp1, F3; p < 0.05;
+    Figure 4 ).
+  statistics:
+  - about: beta1 change
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  - about: beta2 frontal increase
+    test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+  expected:
+  - quantity: group B count beta2 exponent, O1 and O2 and frontal sites except Fp1, F3 (lower
+      bound)
+    value: 0.75
+    tolerance: 0.075
+  criterion: DFA method and tests of the header, group B, count against rest. Beta1 holds when Fz,
+    Cz, Pz, P4 increase significantly by the site rule. The pole shift has no stated measure and is
+    reported only. Beta2 holds when fewer sites exceed 0.75 at count than at rest, O1 and O2 are at
+    least 0.675, and the frontal sites Fp2, F4, Fz, F7, F8 are at least 0.675 with significant
+    increases by the site rule. Reproduced when both hold; partially when one does.
+- id: count-coh-b-theta
+  statement: During the task, group B shows a marked decrease of frontal theta coherence in both
+    subbands, mainly left prefrontal and strongest in theta2, with foci at Fp1 and T5.
+  source: Results, paragraph 15; Figure 5A
+  quote: Performing a cognitive task in subjects of this group was accompanied by a prominent
+    decrease in frontal distant synchronization processes in both θ subbands focused mainly in
+    left prefrontal area, but more prominently in θ2 range oscillations, with foci in left anterior
+    frontal (Fp1) and posterior temporal (T5) cortical areas ( p < 0.05).
+  statistics:
+  - test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+    n: 12 subjects of group B
+  criterion: Coherence method and tests of the header, group B. Reproduced when, under one
+    reading, significant decreases of pairs with a frontal site outnumber increases in theta1 and
+    theta2, theta2 has more such decreases than theta1, and Fp1 and T5 are among the three sites
+    with the most decreased pairs in theta2; partially reproduced when the decreases hold without
+    the ranking.
+- id: count-coh-b-beta
+  statement: During the task, group B shows beta coherence decreases only in the left
+    fronto-temporal region, and in beta2 significant increases of interhemispheric fronto-temporal
+    coherence and among right anterior sites (Fp2, F8, T4).
+  source: Results, paragraph 15; Figure 5B
+  quote: Thus, the decrease in distant synchronization processes was observed only in the left
+    fronto-temporal region. In contrast, changes of COH in “B” group, compared to “G” group, in the
+    range of β2 oscillations had a significant increase of interhemispheric fronto-temporal
+    functional connections, alongside with functional association in anterior regions of the right
+    hemisphere (Fp2-F8-T4; p < 0.05; Figure 5 ).
+  statistics:
+  - test: Wilcoxon signed-rank test for paired samples
+    p: 0.05
+    p_relation: "<"
+    n: 12 subjects of group B
+  criterion: Coherence method and tests of the header, group B, count against rest. "Compared to
+    G group" is open. Readings are (a) a contrast with G's beta2 changes, as Figure 5 shows only
+    changes within each group, so B's increases are tested count against rest; (b) the B change
+    larger than the G change per pair, for which the paper names no test (median of changes, with
+    a Mann-Whitney U test on the changes as a variant). Left fronto-temporal sites are Fp1, F3, F7, T3, T5. Reproduced when, under one reading, every
+    significant beta1 and beta2 decrease joins two of those sites, and beta2 has significant
+    increases in at least one pair joining a frontal and a temporal site of opposite hemispheres
+    and in at least one of Fp2-F8, F8-T4, Fp2-T4; partially reproduced when one of the two parts
+    holds.
+- id: dfa-largest-during-count
+  statement: DFA topographies are comparable across theta and beta bands, and DFA exponents are
+    largest during the task in both groups.
+  source: Discussion, paragraph 12
+  quote: Topographical distributions of the DFA scaling exponent were comparable for θ and β
+    frequency bands, demonstrating the largest values of DFA scaling exponent during cognitive
+    activation in both groups of subjects.
+  criterion: DFA method of the header. The paper gives no measure. Largest during the task,
+    readings (a) the highest group exponent over the 19 sites is higher at count than at rest;
+    (b) the median over sites of the group exponents is higher at count. Comparable topographies,
+    fixed here, a positive mean Pearson correlation over the 19 sites between the theta and beta
+    subband maps of each group and state. Reproduced when, under one reading, count exceeds rest
+    in at least three of the four subbands in each group and the correlation is positive;
+    partially reproduced when that holds in one group.
+- id: dfa-g-stronger-theta-right
+  statement: Long-term temporal correlations during the task are stronger in group G than in group
+    B, especially in theta, mainly in right temporal, parietal and occipital regions.
+  source: Discussion, paragraph 12
+  quote: The long-term temporal correlations were stronger in the “G” group especially in θ-band
+    and involved mainly right temporal, parietal and occipital regions
+  criterion: DFA method of the header. The state is not named; read as count, from the
+    preceding sentence on values during cognitive activation (at rest the Results give B the
+    higher exponents). The paper names no between-group test; read
+    as group medians, with a Mann-Whitney U test per site as a variant. Reproduced when the G
+    median exceeds the B median in theta1 and theta2 at more than half of T4, T6, P4, O2;
+    partially reproduced when it holds in one theta subband.
+- id: rest-low-correlation-most-areas
+  statement: At rest the brain shows low long-range temporal correlation in most cortical areas
+    in both groups, though group B has high exponents in posterior and partly anterior regions in
+    theta and beta.
+  source: Discussion, paragraph 11
+  quote: studies of the initial resting state show that the resting brain works on the threshold
+    of dynamic instability, which is expressed in a low scale of time correlations in the vast
+    majority of cortical areas, regardless of the typology of emotional response to cognitive
+    activity. ... in “B” group during resting state high scaling exponent values were observed in
+    the posterior and partially anterior regions of the neocortex in both θ and β-bands
+  criterion: DFA method of the header. "Low" has no stated level. Readings are (a) the resting
+    group exponent below the count exponent at more than half of the sites; (b) the resting group
+    exponent within 0.4 to 0.6 at more than half of the sites (fixed here, from the paper's 0.5
+    for uncorrelated signals). Reproduced when, under one reading, this holds in both groups in
+    at least three of four subbands and in group B the resting exponents at O1, O2, Pz, T5 exceed
+    the median over all sites; partially reproduced when the first part holds alone.
+checks:
+- date: 2026-12-20
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - rest-psd-beta-groups, the paper does not say what G's beta power is higher than; the statement and criterion now mark "than group B" as a reading.
+  - rest-coherence-groups-similar, the statement read "similar in the theta and beta bands" as theta like beta, which the criterion does not test; it now says similar between the groups in each band, named as the reading taken from the next sentence.
+  - rest-dfa-g-near-half, the paper gives values near 0.5 in general and most clearly at right fronto-temporal sites, but the criterion tested only those sites; it now also requires more than half of the 19 sites, marked as fixed here.
+  - count-psd-g-theta1, the allowance of two sites outside the named ones for "exclusively" is not from the paper; marked as fixed here.
+  - count-coh-g-beta1, the criterion dropped "of both hemispheres" from the paper; added.
+  - count-coh-g-beta2, the allowance of one other changed pair for "only" marked as fixed here.
+  - count-psd-b-beta, the rank cut-offs (three largest, six smallest) are not from the paper; marked as fixed here.
+  - count-coh-b-beta, the statement and criterion left out "compared to G group"; named as open with its two readings.
+  - dfa-g-stronger-theta-right, the Discussion sentence names no state; the criterion now says count is a reading and why.
+  - open, the paper names no between-group test and gives most topographic findings only as maps, so the site rule, tolerances and between-group readings are fixed in the file, not taken from the paper.
+  - open, Figure 2 (DFA orders) is one example; the 10% agreement rule of dfa-orders-converge is fixed in the file.
+  - open, the group of Results paragraph 13 (count-psd-b-theta, count-psd-b-beta) is not named; read as B from the paragraph order, with G as a second reading.

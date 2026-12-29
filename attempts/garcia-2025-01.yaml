@@ -1,0 +1,411 @@
+schema_version: 3
+id: garcia-2025-01
+datasets:
+- archive: dandi
+  id: "001344"
+  version: 0.250521.2349
+  doi: 10.48324/dandi.001344/0.250521.2349
+  relation: primary
+- archive: dandi
+  id: "001345"
+  version: 0.250521.2344
+  doi: 10.48324/dandi.001345/0.250521.2344
+  relation: primary
+- archive: dandi
+  id: "001346"
+  version: 0.250521.2344
+  doi: 10.48324/dandi.001346/0.250521.2344
+  relation: primary
+- archive: dandi
+  id: "001353"
+  version: 0.250521.2344
+  doi: 10.48324/dandi.001353/0.250521.2344
+  relation: primary
+paper: doi:10.1038/s41467-025-61020-9
+date: 2026-12-09
+entry: garcia-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/48345092167
+inputs:
+- what: Auditory cortex linear probe recordings (units with layer labels per channel, trial tables,
+    trial-averaged CSD and LFP), the data of the claims marked data elsewhere for 001419. A dataset
+    the paper's authors deposited for this paper (Data availability) that the registry does not list
+    for it.
+  source: 10.48324/dandi.001419/0.250521.2343
+- what: Inferior colliculus linear probe recordings, read for their channel labels, spike times and
+    subjects. Deposited by the authors for this paper and not listed for it in the registry.
+  source: 10.48324/dandi.001420/0.250521.2343
+- what: MGN linear probe recordings (units with division labels per channel, mean waveforms, spike
+    counts). Deposited by the authors for this paper and not listed for it in the registry.
+  source: 10.48324/dandi.001421/0.250521.2343
+outcomes:
+- claim: fig1g-csd-latency-l6-before-l4
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_garcia_2025.ipynb
+  output: claim:fig1g-csd-latency-l6-before-l4
+  notes: Over 37 A1 and 8 A2 mice (one click session each), the layer-averaged click CSD sink
+    crosses 3 SD of baseline at 4.78 ms in A1 L6 and 8.20 ms in A1 L4, 4.83 ms in A2 L6 and 10.53 ms
+    in A2 L4 (means). Two-way ANOVA, layer F = 68.4; Tukey HSD gives A1 L4 against A1 L6 and A2 L4
+    against A2 L6 at p below 0.0001, A1 L4 against A2 L4 at p = 0.038 and A1 L6 against A2 L6 at
+    p = 0.9999. All four parts of the criterion hold. Five mice have a crossing below 2 ms (one L4,
+    four L6), likely at sound onset; without them the four parts still hold (A1 L4 against A2 L4
+    p = 0.0128). The paper reports 31 A1 and 16 A2 mice; 001419 holds 37 A1 and 8 A2 mice, four of
+    them recorded in both areas.
+  deviations:
+  - L6 is all channels labelled L6 (the criterion's reading b). Reading a, L6a, cannot be run, as the
+    files label L6 only and the L6a-L6b border is given nowhere.
+  - The CSD is the trial-averaged trace stored in each file (CSDAnalysis/CSDtrace), aligned to the
+    file's StimulusEvent (50 ms into the trace); Neuropixels traces have one row per depth, and an
+    electrode's row is taken as the rank of its depth.
+  - The baseline is the 50 ms before the click, an assumption; the Methods say "3 x standard
+    deviation of the baseline period" without its length.
+  - The sample (37 A1 and 8 A2 mice) is what 001419 holds, not the paper's 31 and 16.
+- claim: fig1pq-l6-preference
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_garcia_2025.ipynb
+  output: claim:fig1pq-l6-preference
+  notes: Only the CSD half can be run; the spike times are whole seconds. Over 37 A1 and 8 A2 mice
+    the CSD index is -0.505 (A1 clicks), -0.518 (A1 tones), -0.300 (A2 clicks) and -0.404 (A2
+    tones). A2 is higher but the area effect is not significant (two-way ANOVA p = 0.1076 with the
+    interaction, 0.1060 without; with negative sink values set to 0, 0.0926 and 0.0911), and clicks
+    are not above tones (sound p = 0.64 to 0.70 over the four models). The criterion needs area and
+    sound at p < 0.05 for the CSD, so the claim fails whatever the spike half would give. The paper
+    reports area p = 1.95e-5 and sound p = 0.0213 for the CSD.
+  deviations:
+  - The tone CSD is the files' trace "at the best frequency"; the criterion's reading (BF and its two
+    neighbours) cannot be built, as the files hold no CSD per frequency.
+  - The sample is all mice with both sessions in 001419 (37 A1, 8 A2); neither of the paper's samples
+    (20 and 9, or 31 and 16) can be rebuilt.
+  - Above baseline is read as the sink minus its mean over the 50 ms before the sound, averaged over
+    the 5 ms window (main) or with negative values set to 0 (variant); the ANOVA is run with and
+    without the area by sound interaction. These are assumptions; all four give the same outcome.
+- claim: figs5-mgv-amplitude-rate
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_garcia_2025.ipynb
+  output: claim:figs5-mgv-amplitude-rate
+  notes: One value per channel, as the Supplementary Fig. 5 legend analyses them ("analyzed by
+    individual channels"), with 313 MGv, 33 MGd, 59 MGm, 32 BIC, 14 SG and 29 MZMG channels against
+    the legend's 356, 41, 81, 48, 19 and 30. MGv has the larger median amplitude (0.158 against
+    0.107, 0.111 and 0.0977, in the files' units) and the higher median rate (13.0 against 6.64,
+    5.66 and 4.41 Hz) in all six comparisons. With Bonferroni over the 15 pairs of six divisions, 5
+    of 6 are significant and MGv against BIC for rate is not (corrected p = 0.0565); with a factor
+    of 3 all 6 are. Kilosort units (948, 96, 143, 81) give 6 of 6 at either factor; good units alone
+    give 2 of 6 at 15. In 15 mice with MGv and other channels, the MGv median amplitude is higher in
+    12 and the rate in 13.
+  deviations:
+  - The rate is the spike count over the whole session, including the click responses; the spike
+    times are whole seconds, so the spontaneous periods cannot be isolated. An assumption.
+  - The amplitude is the depth of the trough of the files' mean waveform below the median of its
+    first 20 samples; a channel's amplitude is the spike-weighted mean over its units. The paper does
+    not define spike amplitude. An assumption.
+  - The Bonferroni factor is taken as 15, all pairs of the six divisions of the legend's panels; 3
+    is shown as a variant and would make the outcome reproduced.
+- claim: figs8-no-cre-control
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_garcia_2025.ipynb
+  output: claim:figs8-no-cre-control
+  notes: The detector finds 36 labelled nuclei in all IC images of MG240910 and 5 in MG240913, against
+    2302 to 5388 in the five EGFP TRIO mice (0.88% and 0.12% of their mean). Over the 18 threshold
+    settings the controls keep 24 to 78 and 1 to 43 detections, never none, while the TRIO mice keep
+    1200 or more. Only 2 of the 41 control detections are also bright in the 594 channel, so they are
+    not broad-spectrum autofluorescence; in the gallery they are round nuclei like the TRIO ones,
+    spread over 10 sections of MG240910. As a claim of absence, it is not reproduced because labelled
+    nuclei are found, but the controls are near zero on the scale of the TRIO counts, as
+    Supplementary Fig. 8b shows them.
+  deviations:
+  - Cells are counted with an automatic detector (difference of Gaussians, blob shape and contrast
+    thresholds, tracing.py), not the paper's semi-automatic QuPath count, whose parameters are not
+    given. The outcome holds over a grid of thresholds. An assumption.
+- claim: figs8-cn-sparse
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_garcia_2025.ipynb
+  output: claim:figs8-cn-sparse
+  measured: 1.248
+  notes: In the four TRIO mice with cochlear nucleus images, contralateral CN inputs are 0.695%,
+    0.835%, 2.997% and 0.463% of all IC inputs (MG240214, MG240609, MG240903, MG240920). Reading a
+    (mean of per-mouse ratios) gives 1.248% (SEM 0.588), reading b (pooled) 0.984%; with the
+    ipsilateral IC only, 1.397% and 1.154%. Over the threshold grid the four readings span 0.928% to
+    1.823%, never inside 0.2 to 0.4%. The no-Cre controls have no contralateral CN detection at the
+    default thresholds, and 0 to 7 over the grid. The IC counts here (2302 to 5388 per EGFP mouse) are
+    lower than those Supplementary Fig. 8b plots (read by eye from the PDF, about 5000 to 14000), so
+    the dataset may hold fewer IC sections than were counted, or the detector misses cells the
+    paper counted; either would raise the ratio. The CN input is sparse, about 1% of IC, as the
+    statement says, but three to four times the stated value.
+  deviations:
+  - Four of the six TRIO mice; HK210102 and MG240607 have no CN images in 001353.
+  - Cells are counted with the automatic detector of tracing.py, an assumption (see
+    figs8-no-cre-control).
+  - The paper does not say whether the IC count covers both colliculi; both are run (all IC images;
+    the ipsilateral images and the heavier half of whole sections), with the same outcome.
+- claim: fig1i-spike-latency-l6-before-l4
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Every spike time in the 133 files of 001419, 001420 and 001421 is a whole number of seconds
+    (data check), so no PSTH, response test or first-spike latency can be computed. The layer labels
+    the claim needs are in the files.
+- claim: fig1jm-tone-latency
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The spike half cannot be run (spike times are whole seconds). The CSD half, shown in the
+    notebook without deciding the outcome, gives L6 before L4 for tones in both areas (median A1 7.38
+    against 9.63 ms, A2 6.50 against 11.55 ms) and tone minus click differences of medians of 1.23
+    (A1 L4), 2.03 (A1 L6), 1.75 (A2 L4) and 1.00 ms (A2 L6), mean 1.50 ms; reading b holds for A1 L6
+    alone. The tone CSD is the files' best-frequency trace, not BF and its two neighbours.
+- claim: fig2-l6-broad-tuning
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The spike half needs PSTH responses per frequency, which whole-second spike times do not
+    allow. The CSD half cannot be run either, as the files hold the CSD at the best frequency only,
+    not per frequency.
+- claim: fig2dg-intensity
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Spike responses per intensity cannot be computed from whole-second spike times, and the
+    files hold no CSD per intensity (only at the best frequency).
+- claim: figs2-l6-waveform-clusters
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The mean waveforms are in the files, but the comparison is of first-spike latencies and PSTH
+    onsets, which whole-second spike times do not allow.
+- claim: figs3-rs-fs-broad
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Tuning widths need spike responses per frequency, which whole-second spike times do not allow.
+- claim: fig4d-mgn-latencies
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Spike times are whole seconds. The division labels are in the files (MGv, MGd, MGm, SG, BIC,
+    MZMG), so the claim can be tested once the spike times are restored.
+- claim: fig4e-caudal-mgv-slower
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Spike times are whole seconds. The claim also needs the rostrocaudal position of each MGv
+    channel (the -3.30 mm border); the files label MGv without splitting it and give no position
+    relative to bregma (metadata insufficient as well).
+- claim: latency-5th-percentile
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: First-spike latencies cannot be computed from whole-second spike times.
+- claim: fig4fi-mgm-two-populations
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The waveform part could be run on the files' mean waveforms; the PSTH onset part cannot. As
+    shown in the notebook without deciding the outcome, the P-T interval of the smoothed mean
+    waveforms has a median of 0.40 ms in MGm, 48% of 143 units above 0.4 ms.
+- claim: figs6-bic-mgv-mgd-waveforms
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: The BIC cluster onsets need spike timing. The part on P-T intervals, shown in the notebook
+    without deciding the outcome, holds on the mean waveforms, with 83% of 948 MGv units and 97% of
+    96 MGd units above 0.4 ms.
+- claim: fig6d-ic-latencies
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Spike times are whole seconds. The IC division labels (ICc, ICd, ICe) are in the files; 001420
+    holds 12 mice (the paper 13), with ICc channels in 6, ICe in 9 and ICd in 4 (Fig. 6d 7, 10, 4).
+- claim: fig6g-rostral-ic-faster
+  outcome: blocked
+  blocked_by: data_unreadable
+  notes: Spike times are whole seconds, and no file gives the rostrocaudal position of its channels
+    or splits the IC labels at -4.9 mm (metadata insufficient as well).
+- claim: fig3bd-a1-l4-rostral-mgv
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 001344 holds MGN section images only. It gives no cell counts, no MGN division borders and no
+    position of a section relative to bregma, which the -3.30 mm split needs, and its README does not
+    say which A1 mice had L4 and which L6 injections. The paper drew the borders by hand from DAPI and
+    neuropil against calbindin and SMI-32 references; no code or annotation for them is published.
+- claim: fig3ce-a2-l4-caudal-mgv
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig3bd-a1-l4-rostral-mgv; the A2 mice are not split into L4 and L6 either.
+- claim: fig3de-a2-l4-more-mgd
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MGd borders and the L4 groups, neither of which 001344 gives.
+- claim: fig3f-mgv-border
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs each section's position relative to bregma and MGv borders; the files give slide and
+    section numbers only.
+- claim: fig3be-l6-medial-inputs
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MGN division borders and the L6 groups, neither of which 001344 gives.
+- claim: fig3g-l6-overlap-caudal-bias
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs section positions relative to bregma, MGm/SG/BIC borders and the L6 groups.
+- claim: disc-a2-l4-five-times-mgd
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs MGv and MGd borders, section positions and the L4 groups.
+- claim: fig5c-rostral-mgv-cic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 001345 holds IC and MGN section images with the injection groups in its README, but no cell
+    counts and no CIC, DCIC or ECIC borders; the paper assigned cells by hand against the Allen CCF and
+    Nos1.
+- claim: fig5c-mgd-shell
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig5c-rostral-mgv-cic.
+- claim: fig5c-caudal-mgv-like-mgd
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig5c-rostral-mgv-cic; it also depends on the two claims above.
+- claim: fig5g-mgd-cmgv-dcic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs DCIC and ECIC borders, which 001345 does not give.
+- claim: fig5e-starters-mgm-bic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 001353 holds four-channel MGN images for all six TRIO mice, so starter cells could be found,
+    but it gives no MGm, SG or BIC borders and no section positions, which the criterion's "most lie
+    in MGm/SG or rostral BIC" needs.
+- claim: fig5f-trio-shell-input
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Input neurons are counted in 001353 (figs8 claims), but there are no CIC, DCIC or ECIC
+    borders to assign them.
+- claim: fig5g-mgm-l6-ecic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs DCIC and ECIC borders.
+- claim: fig5g-rostral-bias
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs each IC section's position relative to bregma (-4.90 mm) and the shell borders; the
+    files give slide and section numbers only.
+- claim: fig7-cn-to-all-ic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: 001346 holds cochlear nucleus images with the injection groups and tracer colours in its
+    README, but no AVCN, PVCN or DCN borders and no counts; the paper assigned cells by hand.
+- claim: fig7c-cic-avcn
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig7-cn-to-all-ic.
+- claim: fig7c-dcic-cecic-dcn
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig7-cn-to-all-ic.
+- claim: fig7b-vcn-margins
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Needs the borders of the ventral cochlear nucleus on each section.
+- claim: fig7c-rostral-ecic-more-avcn
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: As fig7-cn-to-all-ic.
+- claim: figs4-rostral-bic-thalamic
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notes: Five MGN recording mice in 001421 are described as having the TRN injection of the
+    Methods, and their files hold histology images, but no BIC borders or section positions; the
+    Allen calbindin images also need BIC borders. Not attempted beyond this.
+findings:
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  datasets:
+  - "001344"
+  - "001345"
+  - "001346"
+  - "001353"
+  statement: The tracing dandisets hold section images only. No file gives cell counts, the division
+    borders the paper drew (MGv, MGd, MGm, SG, BIC; CIC, DCIC, ECIC; AVCN, PVCN, DCN), or the position
+    of a section relative to bregma; sections are named by slide and section number only. The
+    paper's division and rostrocaudal results (Figs. 3, 5 and 7) cannot be computed from them.
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-no-annotations
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  datasets:
+  - "001344"
+  statement: The README of 001344 lists 9 A1 and 10 A2 mice but does not say which had an L4 and
+    which an L6 injection, which every claim of Fig. 3 needs. It holds 19 mice where the paper
+    reports 18 (4 A1 L4, 5 A1 L6, 4 A2 L4, 5 A2 L6).
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-readme-groups
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - "001353"
+  statement: Two of the six TRIO mice (HK210102 and MG240607) have no cochlear nucleus images, though
+    Supplementary Fig. 8b plots cochlear nucleus counts for all six.
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-cn-missing
+- kind: other
+  about: data
+  severity: minor
+  datasets:
+  - "001353"
+  statement: 52 of the 215 IC and CN images of 001353 are small crops (under one megapixel, some a few
+    pixels wide) with nothing in the file names or metadata to say what they show or why they were
+    cut.
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-small-crops
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - "001344"
+  - "001345"
+  - "001346"
+  - "001353"
+  statement: Every JSON sidecar that gives a SliceThickness gives 45 um; the Methods say the sections
+    were cut at 40 um.
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-slice-thickness
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - "001344"
+  - "001345"
+  - "001346"
+  - "001353"
+  statement: In 001344 the sidecar PixelSize of four 10x images (2.49 um) is 3.7 to 7.4 times the
+    TIFF's calibration (0.669 or 0.334 um), and two 20x images have no micron calibration. Seven
+    images have no sidecar (in 001345, 001346 and 001353), and the 4x images of 001345 and 001346
+    have no calibration in the TIFF.
+  notebook: reproduce_garcia_2025.ipynb
+  output: finding-pixel-size
+- kind: methods_unavailable
+  statement: Question for the authors on the cell counts of Supplementary Fig. 8b. The Methods say
+    cells were counted semi-automatically in QuPath but give no detection settings, and do not say
+    whether the IC count covers both colliculi. This attempt used an automatic nuclear detector and
+    finds 2302 to 5388 IC inputs per EGFP mouse, fewer than the figure plots, 36 and 5 labelled
+    nuclei in the two no-Cre controls, and contralateral CN at about 1% of IC. Were all IC sections
+    counted deposited, and what settings and curation gave the counts?
+- kind: methods_unavailable
+  statement: Question for the authors on the recording analyses. The first criterion for a
+    responsive unit ("PSTH had to exceed a fixed threshold at the same time bin for more than
+    one-third of trials") does not say the bin, the threshold or the baseline period, and the length
+    of the baseline for the 3 SD layer latencies is not given. Spike amplitude (Supplementary Fig.
+    5e) and the window of the spontaneous rate (5f) are not defined, nor the number of comparisons
+    behind the Bonferroni correction. This attempt took a 50 ms baseline, trough depth of the mean
+    waveform, the whole-session rate and 15 comparisons.
+- kind: methods_unavailable
+  statement: Question for the authors on the L6 preference index (Fig. 1p, q). The Results give n = 20
+    A1 and 9 A2 mice and the legend 31 and 16; which mice were used, whether the tone index uses the
+    best frequency alone or with its neighbours, and whether "above baseline" subtracts the baseline
+    mean. The CSD stored in 001419 for tones is at the best frequency only.

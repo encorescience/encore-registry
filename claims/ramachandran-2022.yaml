@@ -1,0 +1,433 @@
+# Claims for Ramachandran, Niu, Yu & He (2022) on dandiset 000173.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md.
+# Source: the author manuscript as served by PubMed Central (PMC9514023), full text flattened from
+# JATS: Abstract, Introduction, Methods, Results, Discussion, Conclusions and figure legends. No
+# PDF was supplied, so the figures themselves (the neuron and pair counts printed under each
+# violin in Figures 3B, 4A and 5B to 5D, the layer depths of Figure 1B, the bars of Figure 4B)
+# were not read. The paper cites no supplement. It links no analysis code ("custom code in
+# MATLAB (R2019a)", Methods, Electrophysiological Preprocessing and Analysis), so no code was read.
+# Its Data availability statement says only that the data will be made public; the dandiset
+# description names this paper.
+#
+# Data the paper used, as it reports them (Methods, Setup and Experimental Design). Thirty adult
+# male Wistar rats under isoflurane (2% during recording). A 32-channel single-shank
+# three-column probe (A1x32-Poly3-10mm-50-177) in S1HL, inserted at 30 degrees. Peripheral
+# electrical stimulation (TENS, 65 us pulses, 5 to 11 mA) of the right hind limb once every 5 s;
+# stimulus onsets taken from the artifact on needle EMG electrodes. Each session is 30 min of
+# peripheral stimulation (about 360 trials), 5 min of ultrasound, then 60 min of peripheral
+# stimulation (about 720 trials). Ultrasound f0 0.5 MHz, PRF 3 kHz, tone burst 200 us, total duty
+# cycle 36%, 114 kPa peak-to-peak through the skull, delivered at an SRF of 10, 50, 75, 100 or
+# 125 Hz. Each animal had two ultrasound sessions and a sham session (collimator moved 3 to 4 mm
+# laterally) in random order: 15 sessions each at 50 and 100 Hz, 10 each at 10, 75 and 125 Hz.
+# In three animals, five additional baseline (control) sessions had no active ultrasound; the
+# text does not say whether five is the total or per animal. Statistical Analysis speaks of "the
+# thirty sessions analyzed", which conflicts with the 60 ultrasound and 30 sham sessions above;
+# two further sessions were excluded for quality loss. Measured variables are spike times of
+# Kilosort 2.0 units curated in Phy2 (300 Hz to 6 kHz band), unit depth along the probe, and
+# the peripheral stimulus onset times. The dandiset is titled "Neural Spiking Data in Primary
+# Somatosensory Cortex before and after Transcranial Focused Ultrasound Stimulation in Rats".
+#
+# Methods shared by the claims. Where the paper leaves a detail open, the readings it allows are
+# named with a label; a reading that could change an outcome is run in all its forms.
+#  - Conditions. Seven groups: 10, 50, 75, 100 and 125 Hz, sham, control (Results, Spiking
+#    Response). Units are every curated unit of a session; the paper states no responsiveness
+#    or quality selection. U1, all units the dataset holds; U2, if the dataset marks units as
+#    noise or multi-unit, those are left out.
+#  - Windows (Methods; Figure 4F to 4H legend). "Before" is the 10 min (120 trials) ending at
+#    ultrasound onset and "after" the 10 min (120 trials) starting at ultrasound offset.
+#  - Elicited spikes (Methods, paragraph 1). Per neuron and window, a PSTH of spikes around each
+#    stimulus divided by 120; the baseline is the mean of the bins in the 0.5 s before the
+#    stimulus (the mean of a fitted normal distribution is the sample mean); the baseline is
+#    subtracted from each bin and the bins in the 0.5 s after the stimulus are summed. The
+#    response change is after minus before. The bin width is not given; as the bins tile both
+#    0.5 s windows, the sum does not depend on it, and 10 ms is used as a standard choice. The
+#    same measure in 5-min bins gives the time course (Figure 3C, 3D).
+#  - Correlation (Methods, paragraph 2). STTC of Cutts and Eglen (2014), equation (1), with
+#    delta t = 50 ms (a spike's tile is +-50 ms), for every pair of units in a session, on the
+#    continuous spike trains of each window. The change is STTC after minus before. Time courses
+#    use 10-min bins (Methods) or 5-min bins (Figure 4C to 4E legend); both are shown, the
+#    Methods' 10 min is the main one.
+#  - Significant correlation change (Results, Correlation Change, paragraph 1). A pair's change
+#    exceeds 0.1 in size and also exceeds "the standard deviation of the baseline correlation for
+#    the specific recording", which the paper does not define further. S1, the SD over the
+#    baseline time bins of that pair's STTC; S2, the SD over the baseline time bins of the
+#    session's mean STTC over pairs; S3, the SD over pairs of the session's STTC in the before
+#    window. Each with 10-min and 5-min baseline bins over the 30 min before ultrasound.
+#  - Group tests (Methods, Statistical Analysis). Kruskal-Wallis across the seven groups, then
+#    Wilcoxon tests with Bonferroni correction. The groups hold different sessions, so the
+#    Wilcoxon test is the two-sided rank-sum. Observations are neurons (firing) or pairs
+#    (correlation), pooled over sessions (Figure 3B and 4A legends). Open, the Bonferroni
+#    family: B1, all 21 pairs of the seven groups; B2, only the pairs the claim tests. The level
+#    of significance is not stated; 0.05 after correction is used, and whether each corrected p
+#    is also below the bound the paper prints is reported.
+#  - Layers (Methods, paragraph 3; Figure 5). Units are placed in L2/3, L4 or L5 by their depth
+#    along the probe, with the instantaneous firing rate profile during spontaneous activity
+#    used to check that the highest rates fall in L5 (Figure 5A). The layer boundaries are in
+#    Figure 1B, which the text does not give in numbers. L1, boundaries read from Figure 1B of
+#    the published paper; L2, per session, L5 placed at the band of highest instantaneous firing
+#    rate and L4 and L2/3 above it in order, with the same widths as L1. Open, the depth: D1,
+#    along-probe distance converted to vertical depth with the 30 degree insertion angle; D2,
+#    along-probe distance as depth. Layer pairs are pairs of units in the same layer; the layers
+#    are compared "using the same process" (Kruskal-Wallis, then rank-sum tests with Bonferroni
+#    correction over the three layer pairs).
+schema_version: 2
+dataset:
+  archive: dandi
+  id: "000173"
+paper: doi:10.1088/1741-2552/ac889f
+claims:
+- id: fig3a-psth-shape
+  statement: After peripheral electrical stimulation, S1HL neurons fire a burst, then fall quiet,
+    then fire a second lower but longer wave of activity before returning to baseline.
+  source: Results, Spiking Response, paragraph 1; Figure 3A
+  quote: After electrical stimulation, there is a burst of neuronal activities followed by a quiet
+    period and then a second lower but longer wave of activity before a return to normal levels
+  criterion: Figure 3A shows one characteristic neuron, not named. Over the before window of all
+    sessions, the PSTH of each unit averaged over units, baseline from the 0.5 s before the
+    stimulus. The bin width is not given and can change whether a quiet period shows; 5, 10 and
+    20 ms are each run. Reproduced when the average shows, within 0.5 s after the
+    stimulus, a first peak above baseline, then bins at or below baseline, then a second peak
+    lower than the first and wider (more bins above baseline), before returning to baseline. The
+    fraction of units with this shape is reported.
+- id: fig3b-ultrasound-increase-vs-sham
+  statement: After ultrasound at every SRF the response to peripheral stimulation increases on
+    average, and each SRF group differs significantly from sham.
+  source: Results, Spiking Response, paragraph 1; Figure 3B
+  quote: Following ultrasound stimulation, all frequencies on average resulted in an increase in
+    firing in response to electrical stimulation ( Figures 3B – D ) that was statistically
+    significantly different compared to the sham condition ( p < 1 x 10 −13 )
+  statistics:
+  - about: each SRF against sham
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 1.0e-13
+    p_relation: "<"
+    corrected: Bonferroni
+    n: neurons pooled over sessions per condition (counts shown only in Figure 3B)
+  criterion: The header's elicited spikes and group tests (readings U1/U2, B1/B2). Reproduced when,
+    under one reading, the mean response change of each of the five SRF groups is above 0 and
+    above the sham mean, and each differs from sham at corrected p < 0.05. Partially reproduced
+    when this holds for three or four SRFs. Whether each p is below 1e-13 is reported.
+- id: fig3b-sham-no-increase
+  statement: In sham sessions the response either does not change or decreases, the decreases
+    coming from outlier neurons in several recordings while most neurons do not change.
+  source: Results, Spiking Response, paragraph 1; Figure 3B
+  quote: In sham sessions, either no change or a decrease in response was observed. Decreases were
+    not isolated to any single animal or recording session ... instead existed as outlier neurons
+    present in several of the recordings alongside a majority of neurons responding with no
+    significant change
+  criterion: The paper gives no test for this and does not define an outlier neuron. O1, below the
+    sham 1st percentile (the end of the violin, Figure 3B legend); O2, below the sham first
+    quartile minus 1.5 times the interquartile range (the box of Figure 3B, standard box-plot
+    rule). Reproduced when, under one reading of U1/U2 and O1/O2, the sham group's mean response
+    change is at or below 0 and the outlier neurons with a decrease come from more than one
+    session. The sham median, and the number of sham sessions holding outlier neurons, are
+    reported. The paper does not define a significant change for one neuron, so the majority
+    with no significant change is not judged; the fraction of sham neurons with a change under
+    readings F1 and F2 of large-correlation-change-with-firing-change is reported.
+- id: fig3b-10hz-highest
+  statement: The 10 Hz condition gives the largest increase in response, significantly more than
+    125 Hz and 75 Hz.
+  source: Results, Spiking Response, paragraph 1; Figure 3B
+  quote: The 10 Hz condition showed the highest increase, significantly ( p < 0.002) more than
+    those in 125 Hz and 75 Hz conditions
+  statistics:
+  - about: 10 Hz against 125 Hz and against 75 Hz
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 0.002
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The header's elicited spikes and group tests. Reproduced when, under one reading, 10
+    Hz has the highest mean response change of the seven groups and is above 125 Hz and above 75
+    Hz at corrected p < 0.05. Partially reproduced when both tests hold but another SRF has a
+    higher mean.
+- id: fig3b-75hz-least
+  statement: Among ultrasound conditions 75 Hz gives the least change in response, and it differs
+    significantly only from sham and 10 Hz.
+  source: Results, Spiking Response, paragraph 1; Figure 3B
+  quote: 75 Hz showed the least change, although only significantly distinct from sham and 10 Hz
+  criterion: The header's elicited spikes and group tests. Reproduced when, under one reading, 75
+    Hz has the lowest mean response change of the five SRFs, differs from sham and from 10 Hz at
+    corrected p < 0.05, and does not differ at that level from 50, 100 or 125 Hz. Whether 75 Hz
+    differs from control is the subject of fig3b-control.
+- id: fig3b-control
+  statement: The no-ultrasound control differs significantly from every ultrasound condition
+    except 75 Hz.
+  source: Results, Spiking Response, paragraph 1; Figure 3B
+  quote: The control condition was significantly different from all ultrasound conditions ( p <
+    0.0005) except for 75 Hz ( p = 0.14)
+  statistics:
+  - about: control against 10, 50, 100 and 125 Hz
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 0.0005
+    p_relation: "<"
+    corrected: Bonferroni
+  - about: control against 75 Hz
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 0.14
+    corrected: Bonferroni
+  criterion: The header's elicited spikes and group tests. Reproduced when, under one reading,
+    control differs from 10, 50, 100 and 125 Hz at corrected p < 0.05 and not from 75 Hz.
+    Partially reproduced when three of the four differences hold and 75 Hz does not differ.
+- id: control-vs-sham-firing
+  statement: The response change in the control condition does not differ significantly from sham
+    (p = 0.99).
+  source: Discussion, Excitatory effects in response to electrical stimulation following
+    ultrasound, paragraph 1
+  quote: the difference between the two conditions is not statistically significant ( p = 0.99)
+  statistics:
+  - test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 0.99
+    corrected: Bonferroni
+  criterion: A claim of absence, judged on the paper's test, the rank-sum test of control against
+    sham response changes after Kruskal-Wallis, with Bonferroni correction (B1), at 0.05.
+    Reproduced when it does not find a difference; the means and the uncorrected p are reported.
+- id: fig3c-increase-duration
+  statement: The increase in response after ultrasound generally lasts 10 to 20 minutes, and
+    occasionally for the rest of the session.
+  source: Results, Spiking Response, paragraph 1; Figure 3C
+  quote: Increased firing rates generally lasted for 10-20 minutes in true ultrasound conditions,
+    although occasionally it lasted for the remainder of the session
+  expected:
+  - quantity: typical duration of the increase
+    value: 15.5
+    tolerance: 6.5
+    unit: min
+  criterion: The range 10 to 20 min widened by 10% of each bound gives 9 to 22 min, written as 15.5
+    plus or minus 6.5. Per ultrasound session, the session mean over neurons of the elicited spikes
+    in 5-min bins (Figure 3C legend). The paper does not say when an increase has ended. E1, the
+    session mean is above the mean of the six pre-ultrasound bins plus their SD; E2, it is above
+    the mean of the pre-ultrasound bins. The duration is the time from ultrasound offset to the
+    first post-ultrasound bin that is not elevated. Reproduced when, under one reading, the
+    median duration over the ultrasound sessions with an elevated first bin falls in 9 to 22 min
+    and at least one session stays elevated to the end of the recording.
+- id: fig4a-correlation-vs-sham
+  statement: Every SRF except 10 Hz gives a significant average change in pairwise correlation
+    compared with sham.
+  source: Results, Correlation Change, paragraph 1; Figure 4A
+  quote: it was observed that every frequency resulted in a significant average correlation change
+    compared to sham besides 10 Hz ( p < 1 x 10 −4 )
+  statistics:
+  - about: 50, 75, 100 and 125 Hz against sham
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 1.0e-4
+    p_relation: "<"
+    corrected: Bonferroni
+    n: neuron pairs pooled over sessions per condition (counts shown only in Figure 4A)
+  criterion: The header's correlation and group tests on pair STTC changes. Reproduced when, under
+    one reading, 50, 75, 100 and 125 Hz each differ from sham at corrected p < 0.05 and 10 Hz
+    does not. Partially reproduced when three of the four differ and 10 Hz does not.
+- id: fig4a-control-only-100hz
+  statement: The correlation change in the control condition differs significantly only from the
+    100 Hz condition, its values lying close to 0 like sham.
+  source: Results, Correlation Change, paragraph 1; Figure 4A
+  quote: The control condition was only significantly different from the 100 Hz condition,
+    although visibly the values are all close to 0 like the sham condition
+  criterion: The header's correlation and group tests. Reproduced when, under one reading, control
+    differs from 100 Hz at corrected p < 0.05 and from none of sham, 10, 50, 75 and 125 Hz.
+    Partially reproduced when control differs from 100 Hz and from one other group.
+- id: fig4a-100hz-highest
+  statement: The correlation change at 100 Hz is significantly higher than in every other
+    condition.
+  source: Results, Correlation Change, paragraph 1; Figure 4A
+  quote: The 100 Hz condition was significantly higher than all other conditions ( p < 1 x 10 −7 )
+  statistics:
+  - test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 1.0e-7
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The header's correlation and group tests. "Higher" is read as (a) a higher mean or (b)
+    a higher median pair change. Reproduced when, under one reading, 100 Hz is higher than each
+    of the six other groups and differs from each at corrected p < 0.05. Partially reproduced
+    when this holds for four or five of them.
+- id: fig4a-50hz-lowest
+  statement: The correlation change at 50 Hz is significantly lower than in every other condition
+    except 10 Hz.
+  source: Results, Correlation Change, paragraph 1; Figure 4A
+  quote: the 50 Hz condition was significantly lower than all except the 10 Hz condition ( p < 1 x
+    10 −5 )
+  statistics:
+  - test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 1.0e-5
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The header's correlation and group tests. The quote can be read as (a) 50 Hz does not
+    differ from 10 Hz, or (b) the comparison with 10 Hz is not claimed either way. Reproduced
+    when, under one reading, 50 Hz has a lower mean change than, and differs at corrected p <
+    0.05 from, each of sham, control, 75, 100 and 125 Hz (and, under (a), does not differ from 10
+    Hz). Partially reproduced when three or four of those five hold.
+- id: fig4a-direction-by-srf
+  statement: Correlation changes are generally positive at 75 Hz and above (75, 100 and 125 Hz)
+    and generally negative at 50 Hz and below (50 and 10 Hz).
+  source: Figure 4A legend; Results, Correlation Change, paragraph 1
+  quote: 75 Hz and above show generally positive correlation changes, while 50Hz and below show
+    generally negative correlation changes
+  criterion: The header's correlation method. "Generally" is not defined. Reproduced when, under
+    one reading, the mean pair change is above 0 at 75, 100 and 125 Hz and below 0 at 50 and 10
+    Hz. Partially reproduced when four of the five signs hold. The median and the fraction of
+    pairs above 0 are reported for each group.
+- id: fig4b-significant-change-ratio
+  statement: Among significant correlation changes, 125, 100 and 75 Hz show more positive than
+    negative changes, and 50 and 10 Hz more negative than positive.
+  source: Results, Correlation Change, paragraph 1; Figure 4B
+  quote: When examining the percent of significant correlation changes broken down into positive
+    and negative changes, 125 Hz, 100 Hz, and 75 Hz all show more positive changes than
+    negative, while 50 Hz and 10 Hz show more negative changes than positive
+  criterion: The header's significant correlation change (readings S1 to S3, each with 10-min and
+    5-min baseline bins). The paper does not say how sessions are combined; P1, pairs pooled over
+    the sessions of each SRF; P2, the mean over sessions of each session's positive and negative
+    fractions. Reproduced when, under one
+    reading, the five SRFs all have the stated majority. Partially reproduced when four do. The
+    same counts over all pairs, without the threshold, are shown as a variant.
+- id: fig4-mixed-changes
+  statement: In most sessions of every condition there is a mix of positive and negative
+    correlation changes.
+  source: Results, Correlation Change, paragraph 1; Discussion, Correlation changes following
+    ultrasound stimulation, paragraph 1
+  quote: Interestingly, in most sessions at all conditions there are a mix of positive and negative
+    correlation changes
+  criterion: The sentence comes before the paper turns to significant changes ("To look further
+    into this, we investigated those correlation changes appeared to be significant"), so the
+    changes are read as (a) the header's significant correlation changes or (b) all pair
+    changes, any nonzero change counting. Reading (b) is close to certain to hold and tests
+    little; both are shown. Reproduced when, under one reading, in each of the seven conditions
+    more than half of the sessions have at least one positive and one negative pair change.
+    Partially reproduced when this holds in five or six conditions.
+- id: fig4ce-correlation-duration
+  statement: Correlation changes last for the rest of the session in about half of the cases and
+    for only 10 to 20 minutes in the others.
+  source: Results, Correlation Change, paragraph 1; Figures 4C to 4E
+  quote: In about half of the cases these correlation changes appear to last for the remainder of
+    the session time, although in others the change only lasts for 10-20 minutes much like the
+    firing rate changes
+  expected:
+  - quantity: fraction of cases lasting to the end of the session
+    value: 0.5
+    tolerance: 0.05
+  - quantity: duration of the shorter-lived changes
+    value: 15.5
+    tolerance: 6.5
+    unit: min
+  criterion: The fraction's tolerance is 10% of 0.5 by the protocol's rule; as "about half" is
+    loose, the fraction between 0.35 and 0.65 is reported as partially reproduced. The duration
+    range 10 to 20 min widened by 10% of each bound gives 9 to 22 min. "These" follows a sentence
+    on 50 Hz; the cases are read as (a) the 50 Hz sessions or (b) all ultrasound sessions. A case
+    is a session's group of significantly increased or decreased pairs (header readings S1 to
+    S3), its mean STTC in 5-min bins (Figure 4C to 4E legend, 10-min bins as a variant). The
+    paper does not say when a change has ended; it has ended at the first post-ultrasound bin
+    whose mean is (E1) back within the mean plus or minus SD of the pre-ultrasound bins of the
+    same group, or (E2) back to or past the mean of those bins. Reproduced when, under one reading, the fraction lasting to the last bin is within
+    0.45 to 0.55 and the median duration of the others falls in 9 to 22 min.
+- id: fig4fh-few-neurons-drive-changes
+  statement: A few neurons account for most of the significant correlation changes; some neurons
+    change their correlation strongly (STTC change above 0.1) with about 90% of the other
+    neurons.
+  source: Results, Correlation Change, paragraph 1; Figures 4F to 4H; Discussion, Correlation
+    changes following ultrasound stimulation, paragraph 1
+  quote: there appear to be a few neurons which are responsible for the majority of the
+    significant correlation changes ( Figures 4F – H )
+  expected:
+  - quantity: fraction of other neurons with which a hub neuron's STTC changes by more than 0.1
+    value: 0.9
+    tolerance: 0.09
+  criterion: Figures 4F to 4H show characteristic sessions, not named. Per ultrasound session, a
+    hub neuron is one whose absolute STTC change exceeds 0.1 with at least 81% of the session's
+    other neurons (the Discussion's "change in STTC metric > 0.1 with about 90% of other
+    neurons"). Reproduced when, under one reading of the significant change (S1 to S3), at least
+    one 100 Hz and one 50 Hz session have a hub neuron and, in those sessions, the significant
+    pairs that include a hub neuron are more than half of the session's significant pairs. The
+    number of sessions per condition with a hub neuron, and the hubs' share of the session's
+    neurons, are reported.
+- id: correlation-75hz-least
+  statement: The 75 Hz condition gives both the least average change in firing response and the
+    least correlation change.
+  source: Discussion, Correlation changes following ultrasound stimulation, paragraph 1
+  quote: it was observed that the 75 Hz condition resulted in both the least average change in
+    firing response and correlation change
+  depends_on:
+  - fig3b-75hz-least
+  criterion: Among the five SRFs. "Least correlation change" is read as (a) the smallest absolute
+    mean pair change, or (b) the smallest mean of absolute pair changes. Reproduced when 75 Hz
+    has the lowest mean firing response change of the SRFs (as in fig3b-75hz-least) and, under
+    one reading, the least correlation change. Partially reproduced when only one of the two
+    holds.
+- id: large-correlation-change-with-firing-change
+  statement: Neurons with large correlation changes generally also had significant changes in
+    firing response.
+  source: Discussion, Correlation changes following ultrasound stimulation, paragraph 1
+  quote: Neurons with large correlation changes generally also had significant firing response
+    changes
+  criterion: The paper defines neither term for a neuron. A neuron with a large correlation change
+    is read as one in at least one significant pair (header readings S1 to S3). A significant
+    firing response change is not defined anywhere; the readings the paper's own thresholds
+    allow are F1, the neuron's response change exceeds the SD of its elicited spikes over the
+    six pre-ultrasound 5-min bins (the analogue of the correlation threshold); F2, the change
+    lies outside three SD of the sham group's mean (the line drawn in Figure 4A, applied to
+    firing). Reproduced when, under one reading, more than half of the neurons in a significant
+    pair in ultrasound sessions have a significant firing change, and that fraction is higher
+    than among the other neurons of the same sessions.
+- id: fig5-condition-levels-kept
+  statement: Within layers, the differences in correlation change between 100 Hz, 50 Hz and sham
+    seen in the whole population remain.
+  source: Results, Correlation Change, paragraph 2; Figures 5B to 5D
+  quote: Overall, among 100 Hz, 50 Hz, and sham, the level differences from the previous
+    correlation analysis remained ( Figures 5B – D )
+  criterion: The header's layer method (L1/L2, D1/D2). Reproduced when, under one reading, in
+    each of L2/3, L4 and L5 the mean pair change is higher at 100 Hz than at sham and lower at 50
+    Hz than at sham. Partially reproduced when this order holds in two layers. Rank-sum tests of
+    the three conditions within each layer are reported.
+- id: fig5b-100hz-l3-above-l5
+  statement: At 100 Hz, L2/3 has more increases in correlation than L4 or L5, but it is
+    significantly higher only than L5.
+  source: Results, Correlation Change, paragraph 2; Figure 5B
+  quote: At 100 Hz, L3 stands out as having more increases in correlation than L4 or L5, although
+    it is only significantly higher than L5 with p < 1 x 10 −7
+  statistics:
+  - about: L2/3 against L5 at 100 Hz
+    test: post hoc Wilcoxon after Kruskal-Wallis
+    p: 1.0e-7
+    p_relation: "<"
+    corrected: Bonferroni
+  criterion: The header's layer method (L1/L2, D1/D2), 100 Hz sessions. "More increases" is read
+    as a higher mean pair change. Reproduced when, under one reading, L2/3 has the highest mean
+    of the three layers, is above L5 at corrected p < 0.05, and does not differ from L4 at that
+    level. Partially reproduced when L2/3 is above L5 significantly but also above L4.
+- id: fig5c-50hz-no-layer-difference
+  statement: At 50 Hz the layers do not differ significantly in correlation change; L4 shows the
+    largest variance, as it does at 100 Hz.
+  source: Results, Correlation Change, paragraph 2; Figure 5C
+  quote: At 50 Hz there is no significant difference between the layers, although L4 shows the
+    highest variance in response, as it did at 100Hz
+  criterion: A claim of absence for the layer test. The paper's test, Kruskal-Wallis across L2/3,
+    L4 and L5 of the 50 Hz pair changes, then rank-sum tests with Bonferroni correction over the
+    three pairs, at 0.05 (header's layer method). The absence part is reproduced when no pair of
+    layers differs; it is judged on this test alone. The variance part is reproduced when L4
+    has the largest variance of the three layers at 50 Hz and at 100 Hz. The claim is reproduced
+    when both parts hold and partially reproduced when one does.
+- id: fig5d-sham-l5-not-significant
+  statement: In sham, L5 shows a decrease in correlation, but it does not differ significantly
+    from the other layers.
+  source: Results, Correlation Change, paragraph 2; Figure 5D
+  quote: The sham condition interestingly shows a decrease in level correlation in L5, however it
+    is not a significant difference
+  criterion: The header's layer method, sham sessions. The absence part is judged on the paper's
+    test, Kruskal-Wallis across the three layers, then rank-sum tests with Bonferroni correction,
+    at 0.05; it holds when L5 differs from neither other layer. Reproduced when it holds and, under
+    one reading, the L5 mean change is below 0 and below the means of L2/3 and L4. Partially
+    reproduced when the test finds no difference but the L5 mean is not the lowest.
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - fig3a-psth-shape. The 10 ms bin was called a standard choice, but the bin width can change whether the quiet period and the second wave show; the Methods give none, so 5, 10 and 20 ms are now each run.
+  - fig3b-sham-no-increase. The quote stopped before the outlier neurons and the majority with no change that the statement rests on; extended with "..." (Results, Spiking Response, paragraph 1). The median at or below 0 was required, which is more than "no change or a decrease" says; it is now reported. The 1st-percentile outlier rule was the only reading of an undefined term; added O2, the box-plot rule on the quartiles of the Figure 3B legend. The majority with no significant change is named as not judged, as the paper does not define a significant change for one neuron.
+  - fig3c-increase-duration and fig4ce-correlation-duration. Expected 15 plus or minus 7 min gives 8 to 22 min, not the 9 to 22 min that the protocol's widening of 10 to 20 min gives; now 15.5 plus or minus 6.5.
+  - fig4ce-correlation-duration. When a change has ended is open and could change the outcome, but only one rule was given; added E2 (back to the pre-ultrasound mean), as fig3c-increase-duration does.
+  - fig4a-100hz-highest. Required both the highest mean and the highest median, more than "significantly higher than all other conditions" says; now a higher mean or a higher median, as two readings, with the significance against each group.
+  - fig4b-significant-change-ratio. Pooling pairs over sessions was used without saying the paper leaves it open (Figure 4B legend gives only "ratio of positive and negative correlation changes at each SRF"); added P1 pooled pairs and P2 mean of session fractions.
+  - fig4-mixed-changes. The sentence comes before the paper defines significant changes ("To look further into this, we investigated those correlation changes appeared to be significant"), so all pair changes are a reading of the paper, not only a variant; now readings (a) significant and (b) all changes, with the note that (b) tests little.
+  - Open, large-correlation-change-with-firing-change. The paper never defines a significant firing response change for a neuron; F1 and F2 are analogies to the paper's correlation threshold and Figure 4A line, not readings the text states. Left as they are; an outcome on them rests on an assumption.
+  - Open, header. The significance level after Bonferroni correction, the Bonferroni family (B1, B2), the layer boundaries of Figure 1B (no PDF supplied) and the conflict between "the thirty sessions analyzed" and the 60 ultrasound and 30 sham sessions of the Methods are not settled by the text.
+  - Not added. Two Discussion remarks have no claim (more and larger decreases in sham than in ultrasound sessions; neurons with correlation increases and decreases both showed excitation). Both are side observations without a test, and the main findings all have claims.

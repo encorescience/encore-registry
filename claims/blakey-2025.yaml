@@ -1,0 +1,749 @@
+# Claims for Blakey, Rafetseder, Melis, Veit & Viranyi (2025), Child Development,
+# doi:10.1111/cdev.70020, tested on OSF:qr6ne.
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-21,
+# protocol pilot-20 as stated in docs/protocol.md.
+#
+# Text read: the version of record, open access, from Europe PMC (PMC12598444, JATS), with its
+# Supporting Information (Data S1, cdev70020-sup-0001-supinfo.docx: supplementary methods, Tables
+# S1 to S7, legends of Figures S1 to S6), both in paper/10.1111-cdev.70020.txt. Figures 1 and 2
+# are drawings of the setup; Figures 3 and 4 and S2 to S6 are model predictions whose values are
+# printed only in the code.
+#
+# Code read: the paper's analysis script on OSF:qr6ne, Analysis/ARED_analysis_kids_dogs_pigs_MODELS_OSF.R
+# (OSF file z9wth, modified 2025-03-05, sha256 9ddc9a76bb886987148dbb21eb7f0504351e0828e1dbb05634896ad832dc2e29).
+# OSF has no commits; the file is pinned by its hash. It fits every model of the paper (lme4 glmer
+# and lmerTest lmer, bobyqa, 2e5 evaluations), prints their outputs as comments, and draws the
+# figures. It starts from the deposited workspace ARED_analysis_kids_dogs_pigs_MODELS_OSF.RData:
+# the data objects ared (included subjects, Demonstration trials with the Reliable and Unreliable
+# informants), first_exposures (first trial with each informant in each action), ared.c1 (the
+# latency data) and aredt (Transfer trials) are built before the script and are not made in it.
+# It calls helper functions of R. Mundry (fe.re.tab, drop1p, glmm.model.stab, boot.glmm.pred) that
+# are not in the deposit. The task code (PsychoPy, Materials/Task code) was not needed.
+# The dataset was not opened. Its title is "Assessing reflective belief revision in children,
+# dogs and pigs"; its file list names one combined trial table for the three species, a data
+# dictionary, the R script and workspace, the task code, and the video coding definitions.
+#
+# Data the paper used. Subjects who met the inclusion criterion (followed the Demonstrator in at
+# least three of the first four crouching trials): 36 children aged 25 to 36 months (Scotland,
+# 2022 to 2023), 39 companion dogs (Vienna, 2022) and 21 Kune Kune pigs (Haidlhof, 2022); the
+# code's descriptives list 43 children, 54 dogs and 35 pigs in the data before that criterion.
+# One session per subject. Demonstration phase, 44 trials in fixed order (Table 1): crouching,
+# lifting and sound actions, each opened by the Demonstrator (not analysed), then 6 Reliable and
+# 6 Unreliable trials for crouching and lifting (Reliable 4, Unreliable 6, Reliable 2) and 4 and 4
+# for sound (Unreliable first). The Reliable informant's action always indicated the reward; the
+# Unreliable informant's did so in 50% of trials, and its first trial in each action misled.
+# Variables per trial, as the paper and code name them: subject (runID), species, informant role,
+# action (coded -1 crouching, 0 lifting, 1 sound), action side, choice (left, right, none),
+# evidence following (follow_cue), choice latency (log, log_hes_len), peeking, colour dyad of the
+# informants (6 levels). Transfer phase: Screen Choice (4 trials, 2 for children), Pointing (2),
+# Begging (2), Unsolvable (1, after 3 solvable), with the preferred informant per trial.
+#
+# Method fixed here from the paper and its code, for all model claims: the random effects are
+# those of the code, a random intercept and slopes for subject and for colour dyad, with the
+# correlations removed where the code removes them (evidence following, all trials: removed for
+# colour dyad only; first trials: removed for both; latency, all trials: all correlations kept;
+# latency, first trials: removed for colour dyad only; Transfer: removed for colour dyad only).
+# Dummy variables in the random slopes are centred; action enters as a number -1, 0, 1. Effects in
+# GLMMs are tested by likelihood ratio tests of nested models; in LMMs by F tests with the
+# Satterthwaite approximation on a REML fit, while the full against null comparison of LMMs uses
+# ML fits (REML=F in the code). Where these structures fail to converge on refitting, the author
+# reduces them as the Methods say (removing correlations estimated near one) and records it.
+schema_version: 2
+paper: doi:10.1111/cdev.70020
+claims:
+- id: sample-inclusion
+  statement: After exclusions the analysed samples were 36 children, 39 dogs and 21 pigs; 7
+    children, 15 dogs and 14 pigs were excluded for not reaching the evidence following
+    criterion.
+  source: Method, Subjects, paragraphs 1 and 2; Method, Procedure, paragraph 1
+  quote: 'The final child sample included 36 children aged 25 to 36 months ... not reaching the
+    criterion of evidence following (children: n = 7, dogs: n = 15, pigs: n = 14, see Procedure)'
+  expected:
+  - quantity: children included
+    value: 36
+    tolerance: 0
+  - quantity: dogs included
+    value: 39
+    tolerance: 0
+  - quantity: pigs included
+    value: 21
+    tolerance: 0
+  - quantity: children failing the evidence following criterion
+    value: 7
+    tolerance: 0
+  - quantity: dogs failing the evidence following criterion
+    value: 15
+    tolerance: 0
+  - quantity: pigs failing the evidence following criterion
+    value: 14
+    tolerance: 0
+  criterion: Counts of subjects are exact, so the tolerance is zero. The criterion is the one the
+    Procedure states, following the evidence in at least three of the first four crouching
+    trials with the Demonstrator (the code reads it from a per-subject flag, c4follow, and its
+    descriptives show 43 children, 54 dogs and 35 pigs before it). Reproduced when the counts
+    of subjects meeting and failing it match for all three species, counted from the flag or,
+    where the flag is not usable, from the first four crouching trials with the Demonstrator. The children excluded for other reasons (losing interest,
+    errors, task interference) are not expected in the data; their absence is not a failure.
+- id: sample-demographics
+  statement: Included children were 13 girls with mean age 30.4 months (SD 3.6); dogs were 18
+    females with mean age 6.2 years (SD 3, range 1.2 to 12.1); pigs were 9 females with mean
+    age 7.3 years (SD 0.6, range 6.7 to 8.9).
+  source: Method, Subjects, paragraph 1; Supporting Information, Tables S1 and S2
+  quote: The final child sample included 36 children aged 25 to 36 months (13 females; M age =
+    30.4 months, SD = 3.6 months)
+  expected:
+  - quantity: female children
+    value: 13
+    tolerance: 0
+  - quantity: children mean age
+    value: 30.4
+    tolerance: 3.04
+    unit: months
+  - quantity: female dogs
+    value: 18
+    tolerance: 0
+  - quantity: dogs mean age
+    value: 6.2
+    tolerance: 0.62
+    unit: years
+  - quantity: female pigs
+    value: 9
+    tolerance: 0
+  - quantity: pigs mean age
+    value: 7.3
+    tolerance: 0.73
+    unit: years
+  criterion: Counts are exact; ages use the default 10%. Ages of dogs and pigs are listed per
+    subject in Tables S1 and S2, so they can be checked against the dataset's subject records
+    where it holds them. Reproduced when every value present in the dataset matches; claims on
+    values the dataset does not hold are reported as not testable.
+- id: follow-full-null
+  statement: In the Demonstration phase, the GLMM of evidence following with informant, species,
+    action and their interactions fits significantly better than the null model without them.
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1; Table S3A
+  quote: The full model was significantly better than the null equivalent that removed only the
+    variables of interest and had the same random effect structure ( χ 2 (11) = 59.72, p < 0.001)
+  statistics:
+  - test: likelihood ratio test, full against null GLMM
+    statistic: χ2(11) = 59.72
+    p: 0.001
+    p_relation: "<"
+    n: 36 children, 39 dogs, 21 pigs
+  expected:
+  - quantity: likelihood ratio chi-square, full against null
+    value: 59.72
+    tolerance: 5.97
+  criterion: Binomial GLMM (logit) of follow_cue on informant x species x action (numeric -1, 0,
+    1) plus action side, over all Reliable and Unreliable Demonstration trials of included
+    subjects, trials without a choice set to missing (code); random effects as in the opening
+    comment (code, full.cue2.wpc); null model keeps action side and the same random effects.
+    Reproduced when the chi-square on 11 df is within tolerance and p < 0.001.
+- id: follow-no-informant-effect
+  statement: Evidence following did not differ between the Reliable and Unreliable informants;
+    there was no three-way interaction of informant, action and species, no two-way interaction
+    involving informant, and no main effect of informant.
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1; Tables S3A, S3B, S3C
+  quote: There was no evidence of a three‐way interaction between informant, action, and species,
+    and comparison with a reduced model without the interaction showed no significant difference
+    ( χ 2 (2) = 1.33, p = 0.513). Examination of all two‐way interactions revealed a significant
+    interaction between species and action ( χ 2 (2) = 14.77, p = 0.001), but none involving the
+    informant ( p ≥ 0.121)
+  statistics:
+  - about: informant x species x action
+    test: likelihood ratio test
+    statistic: χ2(2) = 1.33
+    p: 0.513
+  - about: informant x species, in the model without the three-way interaction
+    test: likelihood ratio test
+    statistic: χ2(2) = 4.218
+    p: 0.121
+  - about: informant x action, in the model without the three-way interaction
+    test: likelihood ratio test
+    statistic: χ2(1) = 0.142
+    p: 0.706
+  - about: informant main effect, final model
+    test: likelihood ratio test
+    statistic: χ2(1) = 0.177
+    p: 0.674
+  criterion: A claim of absence, judged on the paper's tests. Each term is tested by dropping it
+    from the model and a likelihood ratio test (Methods; code drop1p), in the sequence of Tables
+    S3A to S3C, the full model, then the model without the three-way term, then the model with
+    informant as a main effect only plus species x action. Reproduced when none of these four
+    tests has p < 0.05; not reproduced when any does. The estimates of the informant terms and
+    their bootstrap intervals are reported either way.
+  depends_on:
+  - follow-full-null
+- id: follow-species-action-interaction
+  statement: The decline of evidence following across actions differed between species (species
+    x action interaction).
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1; Tables S3B and S3C
+  quote: The final model showed a significant interaction between species and action ( χ 2 (2) =
+    14.64, p = 0.001)
+  statistics:
+  - about: model without the three-way interaction
+    test: likelihood ratio test
+    statistic: χ2(2) = 14.77
+    p: 0.001
+  - about: final model
+    test: likelihood ratio test
+    statistic: χ2(2) = 14.64
+    p: 0.001
+  expected:
+  - quantity: chi-square, species x action, model without three-way term
+    value: 14.77
+    tolerance: 1.48
+  - quantity: chi-square, species x action, final model
+    value: 14.64
+    tolerance: 1.46
+  criterion: Tests by dropping the term, as in follow-no-informant-effect. Reproduced when both
+    chi-squares are within tolerance and p < 0.05, the paper's significance level (Statistical
+    Analysis).
+  depends_on:
+  - follow-full-null
+- id: follow-decline-per-species
+  statement: Evidence following declined across actions in children (b = -1.22) and dogs (b =
+    -0.30), significantly, and in pigs (b = -0.27) marginally (p = 0.053).
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1; Figure 3
+  quote: Post hoc analyses showed a reduction in evidence following across actions that was
+    significant in children ( b = −1.22, SE = 0.14, z = −8.74, p < 0.001) and dogs ( b = −0.30,
+    SE = 0.14, z = −2.13, p = 0.033), and marginally significant in pigs ( b = −0.27, SE = 0.14,
+    z = −1.93, p = 0.053)
+  statistics:
+  - about: children slope
+    test: post hoc trend (emtrends)
+    statistic: z = -8.74
+    p: 0.001
+    p_relation: "<"
+  - about: dogs slope
+    test: post hoc trend (emtrends)
+    statistic: z = -2.13
+    p: 0.033
+  - about: pigs slope
+    test: post hoc trend (emtrends)
+    statistic: z = -1.93
+    p: 0.053
+  expected:
+  - quantity: children slope over action (logit)
+    value: -1.22
+    tolerance: 0.14
+  - quantity: dogs slope over action (logit)
+    value: -0.30
+    tolerance: 0.14
+  - quantity: pigs slope over action (logit)
+    value: -0.27
+    tolerance: 0.14
+  criterion: Tolerance is the paper's stated SE of each slope. The slopes are emtrends of action
+    per species, averaged over informant and action side. The Methods name emtrends but not the
+    model it is applied to; the Results text places it after the final model, while the code
+    applies it to the full model with the three-way interaction (full.cue2.wpc), and its printed
+    output (-1.215, -0.297, -0.269) is the reported one. Main reading, the full model (code);
+    variant, the final reduced model (Table S3C). Reproduced when, under the main reading, the
+    three slopes are within tolerance, children and dogs have p < 0.05 and pigs have a negative
+    slope with 0.05 <= p < 0.10 or p < 0.05; the variant is reported.
+  depends_on:
+  - follow-species-action-interaction
+- id: follow-decline-species-contrasts
+  statement: Children's decline in evidence following was stronger than that of dogs and of
+    pigs; dogs and pigs did not differ in their decline.
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1; Figure 3
+  quote: The post hoc species comparisons with regard to their change of evidence following over
+    the course of the three actions revealed significant differences between children and dogs
+    ( b = 0.92, SE = 0.19, z = 4.90, p < 0.001), and children and pigs ( b = −0.95, SE = 0.19, z
+    = −4.94, p < 0.001), with a stronger decrease in evidence following in children compared to
+    both dogs and pigs ... We found no significant difference between dogs and pigs in their
+    change of evidence following across actions ( b = −0.03, SE = 0.19, z = −0.15, p = 0.988)
+  statistics:
+  - about: dogs minus children slope
+    test: post hoc pairwise comparison of trends, Tukey adjusted
+    statistic: z = 4.90
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+  - about: children minus pigs slope
+    test: post hoc pairwise comparison of trends, Tukey adjusted
+    statistic: z = -4.94
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+  - about: dogs minus pigs slope
+    test: post hoc pairwise comparison of trends, Tukey adjusted
+    statistic: z = -0.15
+    p: 0.988
+    corrected: Tukey
+  expected:
+  - quantity: dogs minus children slope difference
+    value: 0.92
+    tolerance: 0.19
+  - quantity: children minus pigs slope difference
+    value: -0.95
+    tolerance: 0.19
+  - quantity: dogs minus pigs slope difference
+    value: -0.03
+    tolerance: 0.19
+  criterion: Tolerance is the paper's stated SE. Pairwise contrasts of the emtrends slopes with
+    Tukey adjustment for three comparisons (code, full.cue2.wpc; the Methods name emtrends but
+    not the adjustment). Signs follow the code's contrasts (dog - human, human - pig, dog - pig).
+    Reproduced when the three differences are within tolerance, the two children contrasts have
+    p < 0.05 and the dogs and pigs contrast does not. The same readings of the model as in
+    follow-decline-per-species apply; the final-model variant is reported.
+  depends_on:
+  - follow-decline-per-species
+- id: follow-dogs-pigs-level
+  statement: Dogs and pigs differed in their average estimated probability to follow the
+    evidence, 90.9% in dogs and 57.6% in pigs.
+  source: Results, Demonstration Phase, Evidence Following, paragraph 1
+  quote: However, dogs and pigs differed considerably in their average estimated probability to
+    follow the evidence, 90.9% ± 1.3% in dogs and 57.6% ± 4.0% in pigs (mean ± SE)
+  expected:
+  - quantity: dogs estimated probability to follow the evidence
+    value: 0.909
+    tolerance: 0.013
+  - quantity: pigs estimated probability to follow the evidence
+    value: 0.576
+    tolerance: 0.040
+  criterion: Tolerance is the paper's stated SE. Estimated marginal means on the response scale
+    per species, averaged over informant and action side, at the mean of action, from the full
+    model (code, emmeans(full.cue2.wpc, ~ species, type = "response"), printed 0.909 and 0.576).
+    The paper reports no test of this difference; the code's Tukey contrast is shown. Reproduced
+    when both values are within tolerance. The final model's values are a variant.
+  depends_on:
+  - follow-full-null
+- id: follow-sound-chance
+  statement: By the sound action children and pigs no longer followed the evidence above
+    chance, while dogs still followed it in over 75% of sound trials.
+  source: Discussion, paragraphs 4 and 5; Figure 3
+  quote: If subjects had generalized to such an undermining defeater, we would expect them to stop
+    relying on the informants' indications, meaning that following the evidence would no longer
+    be different from chance. Indeed, this is what we found in both children and pigs ... they
+    still followed the evidence in over 75% of sound trials
+  criterion: The paper reads this from Figure 3, the full model's predicted probabilities per
+    species and action with 95% confidence intervals, averaged over informant and action side
+    (code, emmeans(full.cue2.wpc, ~ species | action_num) at action 1). "No longer different
+    from chance" is read as the 95% interval at sound containing 0.5. "Over 75% of sound trials"
+    for dogs can be read as (a) the model's predicted probability at sound, or (b) the raw
+    proportion of dogs' Reliable and Unreliable sound trials with a choice in which they
+    followed. Reproduced when the children's and pigs' intervals at sound contain 0.5, the dogs'
+    does not, and the dogs' value exceeds 0.75 under one reading; both readings are shown.
+  depends_on:
+  - follow-full-null
+- id: first-follow-full-null
+  statement: For the first trial with each informant in each action, the GLMM of evidence
+    following with informant, species and action fits significantly better than its null.
+  source: Results, Demonstration Phase, Evidence Following, First Trials, paragraph 1; Table S4A
+  quote: When the full model was compared to the null equivalent model, we found a significant
+    difference ( χ 2 (11) = 33.45, p < 0.001)
+  statistics:
+  - test: likelihood ratio test, full against null GLMM
+    statistic: χ2(11) = 33.45
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: likelihood ratio chi-square, full against null, first trials
+    value: 33.45
+    tolerance: 3.35
+  criterion: As in follow-full-null, on the first trial with each informant in each action (six
+    trials per subject; the code's model data have 548 rows), with all correlations among random
+    effects removed (code, full.cue1.2.woc). Which trial is first is not built in the code (the
+    object first_exposures comes from the workspace); the reading is the first Reliable and the
+    first Unreliable trial of crouching, lifting and sound in the fixed order of Table 1, and the
+    workspace object, if the dataset holds it, is used to check it. Reproduced when the
+    chi-square is within tolerance and p < 0.001.
+- id: first-follow-no-informant-effect
+  statement: In the first trials there were no significant interactions and no main effect of
+    informant on evidence following.
+  source: Results, Demonstration Phase, Evidence Following, First Trials, paragraph 1; Tables S4A,
+    S4B, S4C
+  quote: The model results showed no significant effects for any of the possible interactions ...
+    There were again no significant interactions or main effects involving informant
+  statistics:
+  - about: informant x species x action
+    test: likelihood ratio test
+    statistic: χ2(2) = 1.558
+    p: 0.459
+  - about: informant x species
+    test: likelihood ratio test
+    statistic: χ2(2) = 0.297
+    p: 0.862
+  - about: informant x action
+    test: likelihood ratio test
+    statistic: χ2(1) = 0.029
+    p: 0.864
+  - about: species x action
+    test: likelihood ratio test
+    statistic: χ2(2) = 5.401
+    p: 0.067
+  - about: informant main effect, final model
+    test: likelihood ratio test
+    statistic: χ2(1) = 1.738
+    p: 0.187
+  criterion: A claim of absence, judged on the paper's tests, the drop-one likelihood ratio tests
+    of Tables S4A to S4C in that sequence (full model; without the three-way term; main effects
+    only, model red3 in the code). Reproduced when none of the five tests has p < 0.05; not
+    reproduced when any does. Effect sizes are reported either way.
+  depends_on:
+  - first-follow-full-null
+- id: first-follow-action-decline
+  statement: In the first trials evidence following decreased significantly over actions.
+  source: Results, Demonstration Phase, Evidence Following, First Trials, paragraph 1; Figure 4A;
+    Table S4C
+  quote: there was a significant decrease of evidence following over actions ( b = −0.44, SE =
+    0.14, χ 2 (1) = 7.85, p = 0.005; Figure 4A )
+  statistics:
+  - test: likelihood ratio test
+    statistic: χ2(1) = 7.85
+    p: 0.005
+  expected:
+  - quantity: action estimate, first trials (logit)
+    value: -0.44
+    tolerance: 0.14
+  - quantity: chi-square for action
+    value: 7.85
+    tolerance: 0.79
+  criterion: Tolerance of the estimate is its stated SE. From the main-effects model (Table S4C;
+    code red3.cue1.2.woc, informant + species + action + action side), tested by dropping action.
+    Reproduced when both values are within tolerance and p < 0.05.
+  depends_on:
+  - first-follow-full-null
+- id: first-follow-species
+  statement: In the first trials evidence following differed between species; dogs followed
+    more than children, and both more than pigs.
+  source: Results, Demonstration Phase, Evidence Following, First Trials, paragraph 1; Figure 4B
+  quote: a significant main effect of species ( χ 2 (2) = 16.67, p < 0.001; Figure 4B ). Post hoc
+    pairwise comparisons revealed a significant difference in evidence following between children
+    and pigs ( b = 1.04, SE = 0.40, z = 2.62, p = 0.024), dogs and pigs ( b = 1.83, SE = 0.41, z =
+    4.48, p < 0.001), and children and dogs ( b = 0.79, SE = 0.29, z = 2.70, p = 0.019)
+  statistics:
+  - about: species main effect
+    test: likelihood ratio test
+    statistic: χ2(2) = 16.67
+    p: 0.001
+    p_relation: "<"
+  - about: children against pigs
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: z = 2.62
+    p: 0.024
+    corrected: Tukey
+  - about: dogs against pigs
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: z = 4.48
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+  - about: children against dogs
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: z = 2.70
+    p: 0.019
+    corrected: Tukey
+  expected:
+  - quantity: chi-square for species
+    value: 16.67
+    tolerance: 1.67
+  - quantity: children minus pigs (logit)
+    value: 1.04
+    tolerance: 0.40
+  - quantity: dogs minus pigs (logit)
+    value: 1.83
+    tolerance: 0.41
+  - quantity: dogs minus children (logit)
+    value: 0.79
+    tolerance: 0.29
+  criterion: Tolerance of each contrast is its stated SE. The chi-square is from dropping
+    species from the main-effects model (Table S4C). The pairwise contrasts are emmeans on the
+    logit scale with Tukey adjustment from the full first-trial model (code,
+    emmeans(full.cue1.2.woc, pairwise ~ species); printed 0.794, 1.834, 1.039); the paper does
+    not say which model, and the main-effects model is a variant. Reproduced when all values are
+    within tolerance, each with p < 0.05, in the order dogs > children > pigs.
+  depends_on:
+  - first-follow-full-null
+- id: latency-full-null
+  statement: Informant, action and species did not significantly affect choice latency over all
+    Demonstration trials; the LMM did not differ from its null.
+  source: Results, Demonstration Phase, Choice Latencies, paragraph 1; Table S5
+  quote: There was no significant difference between the full model and its null equivalent ( χ 2
+    (11) = 19.48, p = 0.053), indicating that the predictor variables (informant, action and
+    species) did not have a significant effect on the latency to make a choice
+  statistics:
+  - test: likelihood ratio test, full against null LMM
+    statistic: χ2(11) = 19.48
+    p: 0.053
+  expected:
+  - quantity: likelihood ratio chi-square, latency full against null
+    value: 19.48
+    tolerance: 1.95
+  criterion: A claim of absence, judged on the paper's test. LMM (ML fit, code REML=F) of log
+    choice latency on informant x species x action plus action side and peeking, random effects
+    with all correlations kept (code, full.hes2), against the null with action side and peeking
+    only, likelihood ratio test at 0.05. The trials are those of the code's object ared.c1, which
+    the script does not build. Readings - (a) Reliable and Unreliable Demonstration trials with a
+    choice, no-choice trials excluded, as the code does explicitly for the first-trial latencies;
+    (b) all those trials. The workspace object, if held by the dataset, decides. Reproduced when p
+    >= 0.05 under the reading used; the chi-square and the species and species x action F tests
+    the code prints are reported.
+- id: latency-peeking
+  statement: Peeking lengthened choice latencies.
+  source: Results, Demonstration Phase, Choice Latencies, paragraph 2; Table S5
+  quote: As expected, the control predictor peeking had a significant effect ( b = 0.80, SE = 0.10,
+    F (1,4.09) = 50.88, p = 0.002) reflecting that it took longer to make a choice when subjects
+    peeked
+  statistics:
+  - test: F test with Satterthwaite approximation (lmerTest, REML)
+    statistic: F(1, 4.09) = 50.88
+    p: 0.002
+  expected:
+  - quantity: peeking estimate (log latency)
+    value: 0.80
+    tolerance: 0.10
+  criterion: Tolerance is the stated SE. From the full latency LMM of latency-full-null, the
+    estimate from the ML fit (Table S5) and the F test from the REML fit (code, anova of
+    full.hes2.reml). Reproduced when the estimate is within tolerance and p < 0.05.
+  depends_on:
+  - latency-full-null
+- id: peeking-counts
+  statement: Peeking was rare, recorded in 111 trials of 27 of 39 dogs, 25 trials of 13 of 21
+    pigs and one trial of a child; 44% of these trials were with the Unreliable informant.
+  source: Results, Demonstration Phase, Choice Latencies, paragraph 2
+  quote: Peeking was rare and was only recorded in 111 trials with dogs (27/39), 25 trials with pigs
+    (13/21), and one trial with children; of these, 44% were with the Unreliable informant
+  expected:
+  - quantity: dog trials with peeking
+    value: 111
+    tolerance: 11.1
+  - quantity: dogs that peeked
+    value: 27
+    tolerance: 2.7
+  - quantity: pig trials with peeking
+    value: 25
+    tolerance: 2.5
+  - quantity: pigs that peeked
+    value: 13
+    tolerance: 1.3
+  - quantity: child trials with peeking
+    value: 1
+    tolerance: 0
+  - quantity: proportion of peeking trials with the Unreliable informant
+    value: 0.44
+    tolerance: 0.044
+  criterion: The paper does not say which trials were counted. Readings - (a) the Reliable and
+    Unreliable Demonstration trials of included subjects (the latency model's data); (b) the
+    same with the Demonstrator's trials added, in which case the 44% has all peeking trials as
+    denominator. The child count is exact (one trial). Reproduced when all values are within
+    tolerance under one reading; both are shown.
+- id: first-latency-full-null
+  statement: For the first trials, the LMM of choice latency with informant, action and species
+    fits significantly better than its null.
+  source: Results, Demonstration Phase, Choice Latencies, First Trials, paragraph 1; Table S6A
+  quote: Here, we found a significant difference between the model and its null equivalent ( χ 2
+    (11) = 36.90, p < 0.001)
+  statistics:
+  - test: likelihood ratio test, full against null LMM
+    statistic: χ2(11) = 36.90
+    p: 0.001
+    p_relation: "<"
+  expected:
+  - quantity: likelihood ratio chi-square, first-trial latency
+    value: 36.90
+    tolerance: 3.69
+  criterion: LMM (ML fit) of log choice latency on informant x species x action plus action side
+    and peeking, first trials with a choice (no-choice trials excluded, code
+    first_exposures.c1, 549 rows), correlations removed for colour dyad only (code
+    full.hes1.2.wpc1), against its null. Reproduced when the chi-square is within tolerance and
+    p < 0.001.
+- id: first-latency-no-informant-effect
+  statement: In the first trials, choice latency showed no three-way or two-way interactions of
+    informant, action and species, and no effect of informant.
+  source: Results, Demonstration Phase, Choice Latencies, First Trials, paragraph 1; Tables S6A,
+    S6B, S6C
+  quote: The three‐way interaction between informant, action, and species was again not
+    significant F (2,185.45) = 1.47, p = 0.232. Neither were any of the two‐way interactions
+    between these predictors
+  statistics:
+  - about: informant x species x action
+    test: F test with Satterthwaite approximation
+    statistic: F(2, 185.45) = 1.47
+    p: 0.232
+  - about: informant x species
+    test: F test with Satterthwaite approximation
+    statistic: F = 2.032, df 2
+    p: 0.133
+  - about: informant x action
+    test: F test with Satterthwaite approximation
+    statistic: F = 1.482, df 1
+    p: 0.227
+  - about: species x action
+    test: F test with Satterthwaite approximation
+    statistic: F = 1.909, df 2
+    p: 0.153
+  - about: informant main effect
+    test: F test with Satterthwaite approximation
+    statistic: F = 0.077, df 1
+    p: 0.79
+  criterion: A claim of absence, judged on the paper's tests, the Satterthwaite F tests on REML
+    fits of the full, two-way and main-effects models of Tables S6A to S6C (code
+    full.hes1.2.wpc1.reml, red1, red2). Reproduced when none has p < 0.05; not reproduced when any
+    does. Effect sizes are reported.
+  depends_on:
+  - first-latency-full-null
+- id: first-latency-species
+  statement: In the first trials dogs chose faster than children and pigs; children and pigs
+    differed only as a trend.
+  source: Results, Demonstration Phase, Choice Latencies, First Trials, paragraph 1; Figure S5;
+    Table S6C
+  quote: We did, however, find a significant effect of species ( χ 2 (2) = 35.90, p < 0.001). Post
+    hoc pairwise comparisons revealed significant differences between dogs and children ( b =
+    −0.47, SE = 0.10, t (6.56) = −4.50, p = 0.008), and dogs and pigs ( b = −0.87, SE = 0.12, t
+    (5.90) = −7.20, p = 0.001), but only a trend for children and pigs ( b = −0.41, SE = 0.13, t
+    (5.07) = −3.21, p = 0.052)
+  statistics:
+  - about: species main effect
+    test: F test with Satterthwaite approximation, printed in the text as chi-square
+    statistic: F = 35.90, df 2 (Table S6C)
+    p: 0.001
+    p_relation: "<"
+  - about: dogs against children
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: t(6.56) = -4.50
+    p: 0.008
+    corrected: Tukey
+  - about: dogs against pigs
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: t(5.90) = -7.20
+    p: 0.001
+    corrected: Tukey
+  - about: children against pigs
+    test: post hoc pairwise comparison, Tukey adjusted
+    statistic: t(5.07) = -3.21
+    p: 0.052
+    corrected: Tukey
+  expected:
+  - quantity: species F, main-effects model
+    value: 35.90
+    tolerance: 3.59
+  - quantity: dogs minus children (log latency)
+    value: -0.47
+    tolerance: 0.10
+  - quantity: dogs minus pigs (log latency)
+    value: -0.87
+    tolerance: 0.12
+  - quantity: children minus pigs (log latency)
+    value: -0.41
+    tolerance: 0.13
+  criterion: The text prints the species test as chi-square(2) = 35.90, but Table S6C and the
+    code give it as the Satterthwaite F of the main-effects REML model (code red2.hes1.2.wpc1.reml,
+    F = 35.8978, denominator df 24.24); that F is the value checked. Contrasts are emmeans of the
+    full first-trial model (ML fit, code full.hes1.2.wpc1), Kenward-Roger df, Tukey adjusted,
+    averaged over informant, action side and peeking. Tolerance of contrasts is the stated SE.
+    Reproduced when all values are within tolerance, dogs against children and pigs have p <
+    0.05, and children against pigs has p >= 0.05.
+  depends_on:
+  - first-latency-full-null
+- id: transfer-no-preference
+  statement: In the Transfer tasks the species did not differ in preference for the Reliable
+    informant and the preference did not change over tasks; the full GLMM did not differ from its
+    null.
+  source: Results, Transfer Phase, paragraph 1; Table S7; Figure S6
+  quote: The full model was not significantly different from the null model ( χ 2 (5) = 0.78, p =
+    0.978), indicating that the species did not differ in their preference for the Reliable
+    informant, and that there was no overall change in choosing one or the other informant over
+    the different Transfer tasks
+  statistics:
+  - test: likelihood ratio test, full against null GLMM
+    statistic: χ2(5) = 0.78
+    p: 0.978
+  expected:
+  - quantity: likelihood ratio chi-square, Transfer full against null
+    value: 0.78
+    tolerance: 0.078
+  criterion: A claim of absence, judged on the paper's test. Binomial GLMM of preferred informant
+    (Unreliable 0, Reliable 1) on species x task (0 to 3) plus trial within task and Reliable
+    side, random effects with correlations removed for colour dyad (code full.pi.rc), against the
+    null with the two controls; likelihood ratio test at 0.05. Preferred informant per trial as
+    the code builds it - Screen Choice and Pointing, the informant chosen; Begging, the informant
+    chosen (children) or first approached (dogs, pigs); Unsolvable, the informant with greater
+    proximity or gaze (children, the data's own coded variable) or first touched (dogs, pigs);
+    trials without a preferred informant dropped. Reproduced when p >= 0.05; the chi-square and
+    the intercept are reported.
+- id: transfer-reliable-rate
+  statement: Across all subjects and Transfer tasks the Reliable informant was chosen in 49.78% of
+    trials; of 88 subjects, four chose the Reliable and four the Unreliable informant in more
+    than 80% of trials.
+  source: Results, Transfer Phase, paragraph 2
+  quote: Across all subjects and tasks, the Reliable informant was chosen in 49.78% of trials. Of
+    the 88 subjects that completed the Transfer tasks, only four subjects (1 dog, 1 pig, and 2
+    children) chose the Reliable informant in more than 80% of trials. Conversely, four subjects
+    (1 dog and 3 children) chose the Unreliable informant in more than 80% of trials
+  expected:
+  - quantity: proportion of Transfer trials with the Reliable informant preferred
+    value: 0.4978
+    tolerance: 0.0498
+  - quantity: subjects completing the Transfer tasks
+    value: 88
+    tolerance: 0
+  - quantity: subjects choosing Reliable in more than 80% of trials
+    value: 4
+    tolerance: 0
+  - quantity: subjects choosing Unreliable in more than 80% of trials
+    value: 4
+    tolerance: 0
+  criterion: Preferred informant as in transfer-no-preference. The 49.78% can be read as (a) the
+    pooled proportion of trials (the code's per-species binomial tests, 162/326 dogs, 91/179
+    children, 90/184 pigs, sum to 343/689 = 49.78%) or (b) the mean of per-subject proportions
+    (code, mean of summarySE by runID). Counts of subjects are exact, with the species split as
+    quoted; "more than 80%" is a per-subject proportion above 0.8 (code, tres > 0.8 and < 0.2).
+    Reproduced when the proportion is within tolerance under one reading and the counts match.
+  depends_on:
+  - transfer-no-preference
+- id: coding-reliability
+  statement: Inter-rater agreement was excellent for choice latencies (ICC 0.983 children, 0.997
+    dogs, 0.999 pigs) and very good for choice (kappa 1, 0.983, 0.989); for peeking it was
+    excellent in dogs (kappa 0.902) and very good in pigs (0.866). For the Transfer measures it
+    ranged from moderate (Begging approach in pigs, kappa 0.597) to excellent (Unsolvable body
+    contact, ICC 0.959 to 0.999).
+  source: Supporting Information, Video Coding; Method, Video Coding, paragraph 2
+  quote: 'Intra-class correlation coefficients (Koo & Li, 2016) were used to assess rater agreement
+    for choice latencies indicating excellent agreement (ICC: children = .983, dogs = .997, pigs =
+    .999). Ratings of choice – assessed using Fleiss kappa (Koo & Li, 2016; McHugh, 2012) –
+    demonstrated very good agreement (kappa: children = 1, dogs = .983, pigs = .989) ... rater
+    agreement was excellent in dogs (kappa = .902) and very good in pigs (kappa = .866). The
+    approach measure in the Begging task showed very good agreement in dogs (kappa = 1) and
+    moderate agreement in pigs (kappa = .597)'
+  expected:
+  - quantity: ICC choice latency, children
+    value: 0.983
+    tolerance: 0.017
+  - quantity: ICC choice latency, dogs
+    value: 0.997
+    tolerance: 0.003
+  - quantity: ICC choice latency, pigs
+    value: 0.999
+    tolerance: 0.001
+  - quantity: Fleiss kappa choice, dogs
+    value: 0.983
+    tolerance: 0.017
+  - quantity: Fleiss kappa choice, pigs
+    value: 0.989
+    tolerance: 0.011
+  - quantity: Fleiss kappa peeking, dogs
+    value: 0.902
+    tolerance: 0.090
+  - quantity: Fleiss kappa peeking, pigs
+    value: 0.866
+    tolerance: 0.087
+  criterion: Tolerance is 10% capped at the distance to 1, as these indices cannot exceed 1. The
+    irr package is named (Methods) but not the ICC form; readings are ICC two-way agreement and
+    two-way consistency, single rater. Raters - three for every child session, two for 12 dogs
+    and 10 pigs. Testable only if the dataset holds the second raters' codings; whether it does
+    is the author's to find.
+checks:
+- date: 2026-12-21
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - follow-sound-chance. Source said Discussion paragraphs 3 and 4; the chance sentence is in paragraph 4 and the "over 75% of sound trials" sentence in paragraph 5. Corrected to 4 and 5.
+  - coding-reliability. The statement said agreement was very good for the transfer measures, but the Supporting Information (Video Coding) gives moderate agreement for the Begging approach in pigs (kappa .597). The statement now gives the range, moderate to excellent, and the quote adds that sentence.
+  - follow-species-action-interaction. The criterion required p < 0.01, a threshold the paper does not use; it now uses p < 0.05, the paper's significance level (Statistical Analysis).
+  - sample-inclusion. The criterion said counts were "computed from the trials where the flag is not usable", which reads backwards; it now says counted from the flag, or from the first four crouching trials with the Demonstrator where the flag is not usable (Procedure).
+  - Code checked against the header's pin (OSF z9wth, sha256 9ddc9a76...2e29, hash matches). The model names, random-effect structures, centring, 548 and 549 rows, the printed emtrends and emmeans outputs (including the first-trial latency contrasts from full.hes1.2.wpc1), the REML F tests, the Transfer preferred-informant coding and the 343/689 binomial counts match what the criteria say. Table S3A coefficients also reproduce the full-model slopes -1.215, -0.297, -0.269, confirming the full-model reading of follow-decline-per-species.
+  - Open. The Methods say inter-rater agreement was very good or excellent for all variables, while the Supporting Information gives moderate for the Begging approach in pigs; the claim follows the Supporting Information.
+  - Open. Which trials form the peeking counts (peeking-counts) and the latency model data (ared.c1, latency-full-null) is not built in the script; the readings named in those criteria stand.
+  - Open. Table S3C is garbled in the extracted text (estimates shifted across rows); only its chi-square column (0.177, 14.642) is used, and it reads consistently.

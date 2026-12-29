@@ -1,0 +1,571 @@
+schema_version: 3
+id: connolly-2024-01
+datasets:
+- archive: dandi
+  id: '001054'
+  version: 0.240701.1903
+  doi: 10.48324/dandi.001054/0.240701.1903
+  relation: primary
+paper: doi:10.1016/j.heliyon.2024.e34257
+date: '2026-12-28'
+entry: connolly-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52195924920
+outcomes:
+- claim: gin-sessions-blocks
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them.
+- claim: epc-sessions-blocks
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The claim is about two animals and the published version holds one, the EPC female (Dory, taken
+    to be EPC 2). Her files show 26 blocks of intermittent stimulation, 20.1 to 21.0 min long, on 8 of
+    18 recording days. The search covers train periods of 9 to 12 s, and all 26 have a period of 10.5
+    s. The analog input ainp1, which pulses with the stimulator in these files but not in every file with
+    stimulation, picks out the same 26 files, with 120 trains in each (119 in one). In 23 of the blocks,
+    on the same 8 days, the pulse rate is that of one of the paper's settings, 6 of 7 Hz Full ADMES, 4
+    of 7 Hz Ring ADMES and 13 at 31 Hz. Full and Ring so have at least 3 blocks each. Which of the 31
+    Hz blocks are Wide Ring and which Dual Ring cannot be told without a contact map, and the contact
+    profiles do not fix the number of groups (mean silhouette 0.71 to 0.74 for three to six groups). With
+    three groups (7, 3 and 3) or four (4, 3, 3 and 3) any assignment gives both settings at least 3 blocks,
+    and with five or six it need not. The other 3 blocks have 144 pulses per s, which none of the paper's
+    EPC settings has. Tables 2 and S5 of the paper imply a split between EPC 1 and EPC 2 of about 1 to
+    1 for Full and for Ring, 3 to 5 for Wide and 7 to 3 for Dual, which gives EPC 2 between 21 and 25
+    of the 48 blocks; 23 were counted. The files do not say which days had penicillin, so the number of
+    sessions cannot be counted, only days with a block. On 3 of the 8 days all blocks have the same pulse
+    rate, where the paper says 2 to 5 settings were tested in each session. On two of those days (2020-11-09
+    and 2020-11-23) all blocks are at 31 Hz and could still be two settings; on 2020-09-28 all four are
+    Full ADMES. As a variant that decides nothing, the unpublished draft's EPC male has 31 blocks on 10
+    of 14 days, 22 of them with a pulse rate within 10% of the paper's settings (17 within 5%, as his
+    Full ADMES blocks have 90 pulses per s and not 84). The two animals together have 57 blocks on 18
+    days, or 45 with the paper's pulse rates, against 48 blocks in 16 sessions, which under the criterion
+    would be partially reproduced.
+  notebook: reproduce_connolly_2024.ipynb
+  output: claim:epc-sessions-blocks
+  deviations:
+  - Blocks and settings are inferred from the stimulation artifact, as the files do not give them. The
+    pulse rate of each setting is taken from Methods, Stimulation paradigms ("12 ordered programs that
+    cycled at fixed intervals over 1/7 s", "4 ordered programs ... over 1/7 s", "2 ordered programs ...
+    over 1/31 s").
+  - The cuts that define a block (periodic share above 0.5 at a period of 9 to 12 s, for at least 15 min)
+    and a setting (pulse rate within 10%) are conventions of this attempt. The 26 blocks are the same
+    for shares of 0.3 to 0.7, and the settings are the same for margins of 2, 5 and 10%. A second measure,
+    the shortest interval of the autocorrelation, gives the same settings for cuts of 0.5 to 0.7, and
+    at 0.8 leaves three 31 Hz blocks without one.
+  - Channels chan33 to chan56 are assumed to be the 24 hippocampal contacts; the files do not say. The
+    artifact is at least 10 times the quiet level on each of them in every block.
+  - Days with a block are assumed to be penicillin sessions. No file shows that penicillin was injected
+    on a given day. The paper describes 20 min blocks only inside penicillin sessions, and 2 min blocks
+    when the amplitude was set (Methods, Determining subject- and pattern-specific safety thresholds,
+    and Seizure experiments).
+  - The female in the published version (Dory) is assumed to be the paper's EPC 2. The files do not say.
+    The paper's EPC cohort has one female, and the draft names the same recordings EPCNHP2.
+- claim: pcn-volume
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds the volume of an injection, or says on which days penicillin was given. The GIN
+    cohort is not in the dandiset.
+- claim: seizure-behaviour
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No notes or video of the animals' behaviour are in the dandiset, no seizures are marked, and
+    the GIN cohort is absent.
+- claim: fig3c-fig4c-electrode-placement
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No histology is in the dandiset. The location of every electrode is given as unknown.
+- claim: suppfig1-ring-admes-artifact-fluctuation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. The criterion is about
+    GIN sessions with both 7 Hz Ring ADMES and 125 Hz Dual Ring.
+- claim: table1-gin-seizure-metrics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: table2-epc-seizure-metrics
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds seizure onsets and offsets, which the paper had marked by hand and gives no rule
+    to find. The published version also holds only one of the two EPC animals. The stimulation periods
+    of the animal present can be found from the artifact (epc-sessions-blocks), so the authors' seizure
+    times would let part of the table be computed. No detector was run, as its choice would decide the
+    values.
+- claim: fig3d-gin-ring-time-stim-above-post
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: fig3d-gin-ring-frequency-stim-above-post
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: fig3d-gin-ring-frequency-post-below-pre
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: fig3d-gin-no-pre-stim-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: tables2-gin-other-phase-effects-absent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: tables4-gin-settings-do-not-differ
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No recording of the GIN cohort is in the published version or the draft. Every file is sampled
+    at 2000 Hz with at least 8 channels, and the subjects are the EPC female (and, in the draft, the EPC
+    male); the GIN recordings were from one contact at 500 Hz. The searches of DANDI and Zenodo shown
+    in the notebook (cell finding-animals-missing) found no other deposit of them. No file holds seizure
+    onsets and offsets, which the paper had marked by hand and gives no rule to find.
+- claim: fig4d-epc-full-frequency-stim-above-pre
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds seizure onsets and offsets, which the paper had marked by hand and gives no rule
+    to find. The published version also holds only one of the two EPC animals.
+- claim: fig4d-epc-ring-frequency-stim-above-post
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds seizure onsets and offsets, which the paper had marked by hand and gives no rule
+    to find. The published version also holds only one of the two EPC animals.
+- claim: tables2-epc-other-phase-effects-absent
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds seizure onsets and offsets, which the paper had marked by hand and gives no rule
+    to find. The published version also holds only one of the two EPC animals.
+- claim: tables4-epc-settings-do-not-differ
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No file holds seizure onsets and offsets, which the paper had marked by hand and gives no rule
+    to find. The published version also holds only one of the two EPC animals.
+- claim: post-stimulation-decrease-both-cohorts
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on the two blocked claims it depends on. The GIN cohort is not in the dandiset, and no
+    seizures are marked for the EPC animal that is.
+- claim: no-therapeutic-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Rests on blocked claims. The GIN cohort is not in the dandiset, and no seizures are marked for
+    the EPC animal that is.
+findings:
+- kind: data_missing
+  statement: The recordings of the GIN cohort (2 males, 3 hemispheres, 43 blocks in the paper) are not
+    in the dandiset, neither in the version the paper cites nor in the draft, though the dandiset's description
+    covers both cohorts.
+  severity: major
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-animals-missing
+  versions:
+  - 0.240701.1903
+  - draft
+- kind: data_missing
+  statement: The version the paper cites as holding its data has one of the two EPC animals, the female
+    (Dory). The draft adds a male, EPCNHP1, with 107 files from 14 days.
+  severity: major
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-animals-missing
+  fixed_in: draft
+- kind: data_missing
+  statement: No file holds seizure onsets and offsets, the start and end of stimulation, the stimulation
+    setting, or penicillin injections, and the session descriptions are empty. The seizure results cannot
+    be computed from the dandiset without them.
+  severity: major
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-no-annotations
+  versions:
+  - 0.240701.1903
+  - draft
+- kind: metadata_insufficient
+  statement: Electrode locations are all unknown, the electrodes are in one group, and nothing maps channels
+    to the contacts and rings of the two electrodes or says what the other channels (chan1 to chan9, ainp1
+    to ainp5) recorded. Wide Ring and Dual Ring blocks, which share a pulse rate, cannot be told apart
+    by name. The analog inputs ainp1, ainp2 and ainp4 have large pulses during stimulation in the 26 blocks
+    and in the four files with sustained stimulation, and are nearly flat between the trains of the blocks,
+    so they could time that stimulation if they were described. In the eight other files with over 3000
+    stimulation-like pulses, ainp1 stays flat throughout and ainp2 around the longest run of pulses.
+  severity: major
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-no-contact-map
+- kind: selection_undocumented
+  statement: The files do not say which recordings the paper used. Of 18 recording days 10 have no block
+    of the paper's design. Three intermittent blocks (2021-02-17-007, 2021-03-01-003 and 2021-03-01-005)
+    have 144 pulses per s, which is none of the paper's EPC settings. Stimulation runs without a pause
+    for 11 to 28 min in three files of 2021-02-03 and for 22 min in 2021-03-01-006. In 2020-10-30-004
+    trains start every 22 s for 21 min, with a pulse rate that changes from train to train between 28
+    and 144 per s. In 2020-10-26-001 trains start every 20 s for about 6 min, at 100 pulses per s in 17
+    of 18 trains.
+  severity: major
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-other-stimulation
+  about: data
+- kind: other
+  statement: In the draft, 78 recordings are deposited twice, as subject Dory and as subject EPCNHP2,
+    with the same start time, length and stored size of every chunk (2505 chunks). In the 10 pairs whose
+    traces were read whole, all stored bytes are the same. Counting subjects by name gives three animals
+    where there are two. The copies give another age (P8Y against P7Y). Six of Dory's 18 days have no
+    copy, three of them with stimulation blocks, so EPCNHP2 alone is incomplete. The published version
+    has no copies.
+  severity: critical
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-draft-duplicates
+  about: data
+  versions:
+  - draft
+- kind: other
+  statement: Stimulation trains last 5 s and start every 10.5 s, where the paper says 5 s on and 5 s off,
+    so 120 trains take 21 min and not 20.
+  severity: minor
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-train-period
+  about: data
+- kind: metadata_insufficient
+  statement: The dandiset's metadata does not name the paper (relatedResource is empty).
+  severity: minor
+  notebook: reproduce_connolly_2024.ipynb
+  output: finding-paper-not-linked
+  versions:
+  - 0.240701.1903
+  - draft
+- kind: methods_unavailable
+  statement: Questions for the paper's authors, which a test of the seizure findings would need. What
+    was the subject (cluster) of the GEE, the animal, the hemisphere or the block, and which working correlation
+    was used? In which period is a seizure counted that crosses from one to the next? What is the mean
+    duration in a period with no seizure, zero or missing?
+- kind: methods_unavailable
+  statement: Questions for the paper's authors about the recordings. Which days were the 16 EPC penicillin
+    sessions, and which blocks were the 48 analysed? Which of the 31 Hz blocks were Wide Ring and which
+    Dual Ring? What was the stimulation with 144 pulses per s (2021-02-17 and 2021-03-01), and the mixed
+    trains of 2020-10-30? What do the analog inputs ainp1 to ainp5 record?
+- kind: paper_inconsistency
+  statement: In Table S5 the headings of time spent in seizure and of mean seizure duration are swapped,
+    as the values under each fit Table 2 only under the other. The 2.20 seizures per min of EPC 1 (7 Hz
+    Full ADMES, post) does not fit the pooled 0.18 of Table 2, where 0.22 would.
+  about: paper
+  notebook: reproduce_connolly_2024.ipynb
+  output: claim:epc-sessions-blocks
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module stimblocks.py and the claims file. The verifier queried the DANDI API for the file list and
+    metadata, and tested the helpers on synthetic trains. It did not stream the raw traces. Its report
+    is transcripts/connolly-2024/verifier-1-report.md. It lists 12 problems, none of which changes an
+    outcome. Those on epc-sessions-blocks and pcn-volume are answered there. The others are these. Problem
+    9, that the draft's duplicates rested on one chunk per file, is answered by comparing the stored size
+    of every chunk of all 78 pairs and all stored bytes of 10 pairs. Problem 11, that the criterion of
+    epc-sessions-blocks read literally gives not reproduced when only one animal is available, is about
+    the wording of the criterion. The verifier found no misreading of the paper that changes how a claim
+    is judged, so no question was put to a reader. The claim stays blocked, as the verifier also judged.
+  results:
+  - claim: gin-sessions-blocks
+    agrees: true
+    outcome: blocked
+    reason: No file comes from the GIN cohort (two males, 500 Hz). Cells 3 and 7 show one female at 2000
+      Hz.
+    response: No change.
+  - claim: epc-sessions-blocks
+    agrees: true
+    outcome: blocked
+    reason: Only one of two EPC animals is published, so 16 sessions, 2 animals and 48 blocks cannot be
+      checked. For the female, cell 14 finds 26 blocks on 8 days, 23 with a pulse interval of a paper
+      setting (7 Hz Full 6, 7 Hz Ring 4, 31 Hz 13). This does not contradict the paper. Full and Ring
+      meet the minimum of 3; Wide and Dual Ring are not separated.
+    response: No change of outcome or counts. Problem 1, the block finder now searches every period from
+      9 to 12 s, with a second scan of 4 to 20 s, and the cell on the train period covers all 26 blocks.
+      The analog input ainp1 gives the same 26 files. Problem 2, 2020-10-30-004 is not a missed block,
+      as its trains start every 22 s and change pulse rate from one to the next. Every file with over
+      3000 pulses is now listed with its train length and spacing. Problem 3, sustained stimulation is
+      found from the line length, which adds 2021-03-01-006 (21.6 min at 144 pulses per s). Problem 4,
+      days with a block standing in for penicillin sessions is stated as an assumption in the notebook
+      and the record. Problem 5, the 7.0 ms blocks are measured at 144 pulses per s and their traces are
+      plotted; what they were is a question for the authors. Problem 6, the contact profiles and the silhouette
+      for two to six groups are printed. They do not fix a number of groups, so the statement that Wide
+      and Dual each have at least 3 blocks is now limited to three or four groups. Problem 7, a setting
+      is now assigned by the pulse rate, which does not depend on equal pulses, and the counts are given
+      for margins of 2, 5 and 10%. Problem 8, the artifact on each of the 24 contacts is printed. Problem
+      10, the helper now uses the start time of the series. The comparison with the split of blocks implied
+      by Tables 2 and S5, and the plot of the analog inputs, were added.
+  - claim: pcn-volume
+    agrees: true
+    outcome: blocked
+    reason: No injection volume in any dataset or in the version metadata.
+    response: No change. Problem 12, the claims file gives expected values with tolerances and no criterion,
+      which docs/protocol.md allows (Reader, step 3).
+  - claim: seizure-behaviour
+    agrees: true
+    outcome: blocked
+    reason: No notes or video; session descriptions are empty (cell 8).
+    response: No change.
+  - claim: fig3c-fig4c-electrode-placement
+    agrees: true
+    outcome: blocked
+    reason: No histology images; electrode location is "unknown" (cell 9).
+    response: No change.
+  - claim: suppfig1-ring-admes-artifact-fluctuation
+    agrees: true
+    outcome: blocked
+    reason: The criterion needs GIN sessions, and none exist in the version or the draft.
+    response: No change.
+  - claim: table1-gin-seizure-metrics
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change.
+  - claim: table2-epc-seizure-metrics
+    agrees: true
+    outcome: blocked
+    reason: Cell 8 lists every dataset kind, and none holds seizure times. The claims file requires the
+      authors' marks because the paper gives no detection rule. One of two animals is also missing.
+    response: No change. No detector was run, as the report agrees.
+  - claim: fig3d-gin-ring-time-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: fig3d-gin-ring-frequency-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: fig3d-gin-ring-frequency-post-below-pre
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: fig3d-gin-no-pre-stim-difference
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: tables2-gin-other-phase-effects-absent
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: tables4-gin-settings-do-not-differ
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 1: No GIN recordings and no seizure marks (cells 7, 8).'
+    response: No change.
+  - claim: fig4d-epc-full-frequency-stim-above-pre
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 2: Cell 8 lists every dataset kind, and none holds seizure times. The claims
+      file requires the authors'' marks because the paper gives no detection rule. One of two animals
+      is also missing.'
+    response: No change.
+  - claim: fig4d-epc-ring-frequency-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 2: Cell 8 lists every dataset kind, and none holds seizure times. The claims
+      file requires the authors'' marks because the paper gives no detection rule. One of two animals
+      is also missing.'
+    response: No change.
+  - claim: tables2-epc-other-phase-effects-absent
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 2: Cell 8 lists every dataset kind, and none holds seizure times. The claims
+      file requires the authors'' marks because the paper gives no detection rule. One of two animals
+      is also missing.'
+    response: No change.
+  - claim: tables4-epc-settings-do-not-differ
+    agrees: true
+    outcome: blocked
+    reason: 'As for Table 2: Cell 8 lists every dataset kind, and none holds seizure times. The claims
+      file requires the authors'' marks because the paper gives no detection rule. One of two animals
+      is also missing.'
+    response: No change.
+  - claim: post-stimulation-decrease-both-cohorts
+    agrees: true
+    outcome: blocked
+    reason: Both claims it depends on are blocked.
+    response: No change.
+  - claim: no-therapeutic-effect
+    agrees: true
+    outcome: blocked
+    reason: It needs the pre against stim tests of both cohorts.
+    response: No change.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook with its conclusions, the attempt record, the README, the claims
+    file, the paper and its supplement. The verifier queried DANDI metadata and tested the pulse_rate
+    helper on synthetic trains. It did not stream traces or re-run the notebook. Its report is transcripts/connolly-2024/verifier-2-report.md.
+    It agreed with all 20 outcomes, found no misreading of the paper that changes how a claim is judged,
+    and listed seven sentences that the outputs did not support or that were too broad. All seven are
+    corrected or now have an output. Besides those answered under the claims, the dandiset's description
+    is printed in the notebook, and the README no longer cites the run time of an earlier run. Its round-1
+    problem 11, the wording of the criterion of epc-sessions-blocks, stays open as a matter for the claims
+    file.
+  results:
+  - claim: gin-sessions-blocks
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings in the version or the draft (cell 7).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: epc-sessions-blocks
+    agrees: true
+    outcome: blocked
+    reason: One of the two EPC animals is published (cell 7), so 2 animals, 16 sessions and 48 blocks
+      cannot be tested. The count for the female (26 blocks, 23 at a paper pulse rate, 8 days; cell 14)
+      is sound as a description.
+    response: No change to the outcome or the counts. The text now says that ainp1 pulses with the stimulator
+      in the 26 blocks and the four files with sustained stimulation only, and the range of every analog
+      input is printed for each block and for every other file with over 3000 pulses (cell finding-no-contact-map).
+      The trains of 2020-10-26-001 are measured one by one, with the period scanned up to 40 s. They start
+      every 20.0 s for about 6 min, so the file has no block of the paper's design. It is added to the
+      list of stimulation the paper does not describe. The note on the three days with one pulse rate
+      now says that two of them have only 31 Hz blocks, which could be two settings. That Dory is EPC
+      2 is now listed among the deviations. The check that files do not overlap now uses the last sample
+      on each file's clock, so gaps inside split files count.
+  - claim: pcn-volume
+    agrees: true
+    outcome: blocked
+    reason: No volumes, notes, video or histology (cell 8). Electrode location is "unknown" (cell 9).
+    response: No change.
+  - claim: seizure-behaviour
+    agrees: true
+    outcome: blocked
+    reason: No volumes, notes, video or histology (cell 8). Electrode location is "unknown" (cell 9).
+    response: No change.
+  - claim: fig3c-fig4c-electrode-placement
+    agrees: true
+    outcome: blocked
+    reason: No volumes, notes, video or histology (cell 8). Electrode location is "unknown" (cell 9).
+    response: No change.
+  - claim: suppfig1-ring-admes-artifact-fluctuation
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings in the version or the draft (cell 7).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: table1-gin-seizure-metrics
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: table2-epc-seizure-metrics
+    agrees: true
+    outcome: blocked
+    reason: No seizure marks (cell 8), and one of two animals is missing (cell 7).
+    response: No change.
+  - claim: fig3d-gin-ring-time-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: fig3d-gin-ring-frequency-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: fig3d-gin-ring-frequency-post-below-pre
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: fig3d-gin-no-pre-stim-difference
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: tables2-gin-other-phase-effects-absent
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: tables4-gin-settings-do-not-differ
+    agrees: true
+    outcome: blocked
+    reason: No GIN recordings and no seizure marks (cells 7, 8).
+    response: No change to the outcome. The search for other deposits of the GIN recordings, which the
+      notes cited without an output, is now in the notebook (cell finding-animals-missing).
+  - claim: fig4d-epc-full-frequency-stim-above-pre
+    agrees: true
+    outcome: blocked
+    reason: No seizure marks (cell 8), and one of two animals is missing (cell 7).
+    response: No change.
+  - claim: fig4d-epc-ring-frequency-stim-above-post
+    agrees: true
+    outcome: blocked
+    reason: No seizure marks (cell 8), and one of two animals is missing (cell 7).
+    response: No change.
+  - claim: tables2-epc-other-phase-effects-absent
+    agrees: true
+    outcome: blocked
+    reason: No seizure marks (cell 8), and one of two animals is missing (cell 7).
+    response: No change.
+  - claim: tables4-epc-settings-do-not-differ
+    agrees: true
+    outcome: blocked
+    reason: No seizure marks (cell 8), and one of two animals is missing (cell 7).
+    response: No change.
+  - claim: post-stimulation-decrease-both-cohorts
+    agrees: true
+    outcome: blocked
+    reason: The claims they rest on are blocked.
+    response: No change.
+  - claim: no-therapeutic-effect
+    agrees: true
+    outcome: blocked
+    reason: The claims they rest on are blocked.
+    response: No change.
+  findings:
+  - finding: 6
+    agrees: true
+    reason: critical is right. One set of recordings is deposited under two subjects, no field says so,
+      and an analysis by subject would count one animal twice. A user could find it only by comparing
+      start times across subjects. It affects the unpublished draft only and no outcome here.
+    response: Severity kept. The report notes that cell 10 did not support the sentence that the published
+      version has no copies. The cell now shows that its 117 files have 117 different start times and
+      117 different lists of chunk sizes.

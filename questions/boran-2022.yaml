@@ -1,44 +1,37 @@
-dandiset: "000575"
+# Questions from attempt boran-2022-02 (author revision after verifier round 1, 2026-12-12) about
+# the claims file claims/boran-2022.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:000575
 paper: doi:10.1016/j.neuroimage.2022.119123
 questions:
-- claim: neurons-recorded
-  asked: 2026-10-30
-  question: The criterion assigns units to regions by the name of the electrode (AH and PH
-    hippocampus, EC entorhinal cortex, A amygdala, from the Table 1 legend). Does the paper assign
-    them that way, or by the anatomical location of the microwire tips, which the Figure 1d legend
-    shows colour-coded by region? The other per-region claims (fig2c, fig2d, fig3b, the decoding
-    claims) take their regions from this rule.
-  passage: Location of the microelectrodes at the tip of the depth electrodes in MNI152 space.
-    Recording locations are projected on the parasagittal plane x = - 25.2 mm and are color-coded
-    (cyan, hippocampus; magenta, entorhinal cortex; yellow, amygdala). (Figure 1d legend); AH
-    hippocampal head; PH hippocampal body; EC entorhinal cortex; A amygdala (Table 1 legend)
-  why: By electrode name the dandiset's 809 units give 361 hippocampal, 217 entorhinal and 226
-    amygdala units (and 5 on other bundles), against the paper's 454, 209 and 146. By the atlas
-    label of each bundle's tip contact, a proxy for the tip location, the amygdala count is 146, the
-    paper's number, and the maintenance neuron counts of Figure 2c come within tolerance for two of
-    the three regions, where by electrode name none does.
-  answered: 2026-10-30
-  answer: >-
-    Changed. The paper does not state the rule. Methods 2.5 says "we grouped the neurons according
-    to their anatomical region" and the Figure 1d legend shows the microelectrode tip locations
-    "color-coded (cyan, hippocampus; magenta, entorhinal cortex; yellow, amygdala)", while the
-    Table 1 legend only expands the electrode abbreviations. The criterion of neurons-recorded
-    fixed the electrode-name rule without a source. It now names two readings, (a) by the
-    anatomical location of the microwire tips as Figure 1d shows them and (b) by electrode name,
-    judges the claim under either, and says the per-region claims use the reading under which
-    this claim is judged. The header list of open details names the region assignment. Expected
-    values are unchanged.
 - claim: behavior-rt-set-size
-  asked: 2026-10-30
-  question: All three slope readings of the criterion regress response time on the set size (1, 2,
-    4, 6). Regressing the mean over sessions of the per-session median RTs on the condition step (1,
-    2, 3, 4) gives 118.1 ms, the paper's value, where the set size gives 68.8 ms/item. Does the
-    paper's 118 ms/item come from a fit on the condition step, and should the criterion name that
-    reading?
+  asked: 2026-12-12
+  question: The criterion's three readings of "118 ms/item" all fit response time against the
+    number of squares (1, 2, 4, 6). Should it also list a fit against the set-size step (1, 2, 3, 4),
+    that is, the increase per condition? The verifier found that a line through the mean over
+    sessions of the per-session median response times (-116, -25, 105 and 234 ms) on the steps 1 to
+    4 has a slope of 590 / 5 = 118.0 ms, the paper's value to the millisecond.
   passage: The mean response time (RT) for the correct trials (2678 trials) increased with set size
-    ( Fig. 1 c, 118 ms/item, permuted repeated-measures ANOVA, F 3,45 = 48.47; p = .0002, 16
-    sessions) (Results 3.1)
-  why: The slope is the only value of the claim outside tolerance under every reading of the claims
-    file (68.8 to 76.2 ms/item against 118 +- 11.8), so the claim is partially reproduced. With the
-    fit on the condition step and median RTs the slope is 118.1 and every value is within tolerance;
-    with mean RTs it is 129.9. The verifier of round 1 reported this.
+    (Fig. 1 c, 118 ms/item, permuted repeated-measures ANOVA, F 3,45 = 48.47; p = .0002, 16
+    sessions). (Results 3.1); Figure 1c, "Median response time (relative to onset of the test
+    array) as a function of workload", plots the four set sizes at equal spacing.
+  why: Under the three listed readings the slope is 68.8 to 76.2 ms/item, outside 106.2 to 129.8,
+    so the claim is partially reproduced although the trial count (2678) and F (48.47 with
+    medians) are exact. A fit on the set-size step gives 118.1 ms with per-session medians (129.9
+    with means), which would make the claim reproduced. The same medians give the paper's F, and
+    Figure 1c plots medians at equal spacing.
+- claim: spike-sorting-quality
+  asked: 2026-12-12
+  question: Reading (a) of the SNR divides the peak of the mean waveform by the standard deviation of
+    the single-spike waveforms around their mean. The paper names "the standard deviation of the
+    noise", which in the usual definition is the noise of the recording (for example the SD of the
+    band-passed signal, or the threshold estimate of the sorter), not the spread of the detected
+    spikes. Is reading (a) a reading of the paper's quantity, or should the SNR be left untestable
+    when the files hold no noise level (reading b)?
+  passage: For the mean waveforms, we computed the waveform peak signal-to-noise ratio (SNR
+    waveform peak) as the ratio of the peak amplitude to the standard deviation of the noise. SNR
+    waveform peak over all neurons was 3.81 +/- 0.82. (Results 3.2)
+  why: Reading (a) gives 5.93 +/- 2.31 against 3.81 +/- 0.82. If (a) is not the paper's quantity,
+    the SNR half of the claim is untestable on these files (they hold spikes only inside trials
+    and no noise level), not refuted. The outcome does not change here, as the ISI SD (1.77 against
+    1.54 +/- 0.154) already fails the criterion, but the record's reason would.

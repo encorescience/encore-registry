@@ -1,0 +1,1106 @@
+schema_version: 3
+id: vu-2024-02
+datasets:
+- archive: dandi
+  id: 001084
+  version: 0.261211.1238
+  doi: 10.48324/dandi.001084/0.261211.1238
+  relation: primary
+paper: doi:10.1016/j.neuron.2023.12.011
+date: '2026-12-28'
+entry: vu-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52277852871
+inputs:
+- what: The paper's published per-fiber results for the salient stimuli (Fig04.zip glm_spline_results.mat; SuppFig05.zip
+    EFGH, results at 470 and 415 nm) and its compiled reward responses (Fig01.zip ur_compiled.mat), for the link claim
+    and for comparisons.
+  source: https://doi.org/10.5281/zenodo.10272874
+- what: Neuron counts around the fibers (SuppFig01.zip density_compiled.mat), fiber tables with grid hole and tip position
+    (SuppFig03.zip), and the freely moving recording of Figure 3C with its scored events (Fig03.zip).
+  source: https://doi.org/10.5281/zenodo.10272874
+- what: Jaw positions, fluorescence and gate signals of the optogenetic experiments, and the fiber tables of two mice
+    (Fig07.zip, SuppFig07.zip).
+  source: https://doi.org/10.5281/zenodo.10272874
+- what: Planned fiber positions of the 7 mice of Figures 4 and 5, read from the drawing of Figure S3B in the paper's
+    supplementary PDF as a grid spacing and one origin per mouse.
+  source: https://doi.org/10.1016/j.neuron.2023.12.011
+- what: The paper's analysis code, read for the method details the criteria refer to.
+  source: https://doi.org/10.5281/zenodo.10272874
+outcomes:
+- claim: fig1c-isosbestic-control
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig1c-isosbestic-control
+  notes: Over 61 fibers the SD of DF/F at 470 nm over that at 405 nm has a median of 3.01 (range 1.56 to 19.41) and exceeds
+    1 in all fibers. In the session of 2022-11-18 the median is 2.84, also above 1 in all fibers. The ratio of the 99.9th
+    percentiles has a median of 4.83. No random draws.
+- claim: figs2d-correlation-distance
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs2d-correlation-distance
+  notes: Session of 2022-11-18, 1830 pairs of 61 fibers. The median pairwise r is 0.192 and r correlates with distance
+    at -0.238 (p = 5.3e-25), where the legend prints -0.24 and p < 0.001. In the variant, the session of 2022-11-23,
+    the values are 0.163 and -0.190 (p = 2.8e-16). Pairs of fibers are not independent, so the p-value overstates the
+    evidence, as in the paper. The answer to this attempt's question changed the session from 2022-11-23 to 2022-11-18
+    and added the printed values. The outcome was reproduced before and still is. No random draws.
+- claim: figs2ef-no-bundle-crosstalk
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs2ef-no-bundle-crosstalk
+  notes: Session of 2022-11-18. Coefficient of the distance on the bundle -9.75e-05 per pixel (95% interval -3.30e-04
+    to +1.35e-04), p = 0.41, the value the legend prints. The sign is the one crosstalk would give. Over the largest
+    distance on the bundle (277 pixels) it is -0.027 in r (-0.092 to +0.038). In the variant, the session of 2022-11-23,
+    the coefficient is -3.44e-05 and p = 0.77. The answer to the question on figs2d-correlation-distance changed the
+    session here too, from 2022-11-23 to 2022-11-18. The outcome was reproduced before and still is. No random draws.
+- claim: fig1d-chronic-reward-stability
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig1d-chronic-reward-stability
+  notes: With the rule of compile_unpred_rew.m the weekly medians over 44 fibers are 1.00, 0.90, 0.93, 1.15, 1.24, 1.24,
+    1.11 and 1.25 in weeks 5 to 12, all in the band of 0.7 to 1.3. Week 13, which does not decide the claim, is at 1.39
+    (20 trials), outside the band. The answer to this attempt's question put the code's rule for sessions with more than
+    25 rewards into the criterion and set the weeks tested to 5 to 12. That range was fixed after this attempt had reported
+    that week 13 is outside the band. The outcome was partially reproduced before, because the sessions with 25 rewards
+    or fewer end in week 8, and is now reproduced. All 28 larger sessions have a signal, the phase in 17 and the cues
+    in 11, so none is left out. As variants, the small sessions alone give 1.00, 0.90, 0.93 and 1.17 in weeks 5 to 8,
+    and all rewards of all sessions fall below 0.7 in weeks 9, 10 and 12 (0.49 in week 12). The paper's own compiled
+    data give 1.00, 0.86, 0.91, 1.14, 1.25, 1.22, 1.10 and 1.25, and 1.82 in week 13 (notebook zenodo_vu_2024.ipynb,
+    cell finding-dl15-sessions). No random draws. The outcome holds for weeks counted from implantation, as in the figure
+    ("up to 12 weeks post-array implantation"). The Results say "at least 12 weeks following stable expression of dLight1.3b";
+    if weeks are counted from stable expression they extend past week 12, and week 13 would fail the criterion.
+  deviations:
+  - Consumption is taken as the first frame with a lick after the reward, from the code (Fig01, getRewInfo.m), as the
+    Lick intervals of the files give it.
+  - The cue of the code (get_lick_bout_info.m, any field named stim) is taken as the Tone1 and Tone2 intervals of the
+    files.
+  - The session of 2021-09-21 is not used, because its behaviour is missing from the files, and the session of 2021-10-16
+    is not in the dandiset. The paper's compiled data have 9 and 10 trials from them, and leave out the session of 2021-08-19,
+    which is used here.
+- claim: fig4-link-published-results
+  outcome: reproduced
+  notebook: zenodo_vu_2024.ipynb
+  output: claim:fig4-link-published-results
+  measured:
+  - 0.9959
+  - 0.9927
+  notes: Published triggered averages of raw DF/F equal those of the dandiset (largest difference 0 at the precision
+    printed) in all 7 mice for the light and in 6 of 7 for the tone. DL18's 14 published tones match presentations 0,
+    5, 7, 8, 10, 17, 20, 24, 25, 29, 33, 37, 38 and 42 (from 0) at r of 0.99 or more against 0.60 at most for any other
+    tone, and with them the tone average is equal too. Spline estimates correlate with the published ones at 0.9959 (light)
+    and 0.9927 (tone), pooled over mice. DL29 alone is lower, 0.979 (light) and 0.987 (tone). Significance agrees in
+    97.9% and 97.1% (light, increase and decrease) and 98.6% and 95.0% (tone) of 280 fibers. Over the five seeds the
+    overall agreement is 97.1 to 97.4% and the lowest of the four 94.6 to 95.4%. With the code's lags and the 14 tones
+    the correlations are 0.9996 and 0.9997 and the agreement 99.2%. Single trials with locomotion regressed out (code's
+    lags) correlate with the published ones at 0.9999 or more in six mice, and at 0.985 (light) and 0.973 (tone) in DL18,
+    where the reason for the lower values was not found. The low-pass filter and the splines were not run in MATLAB for
+    comparison.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - The Zenodo files are read by byte range from the archives and checked against their CRC-32.
+- claim: fig4e-light-increases-widespread
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig4e-light-increases-widespread
+  notes: 240 of 280 fibers (86%) have a significant increase to the light and 43 a significant decrease, 32 of them both.
+    Over the five seeds 238 to 241 and 41 to 43. Increases outnumber decreases in each of the 7 mice. With the code's
+    lags 243 and 43. With random onsets the test finds an increase in 2.3% of refits. The same test finds a decrease
+    in 2.4% of refits. Both rates are about 6 of 280 fibers, where the paper gives p < 1e-6 for three consecutive frames.
+    That figure is 0.01 cubed and assumes independent frames. The procedure is the paper's, as the published significance
+    agrees in 97% of pairs, so the claim is not blocked for the difference.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+- claim: fig4e-light-anterior-posterior-gradient
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig4e-light-anterior-posterior-gradient
+  notes: (a) holds, rho of AP with the light value 0.165, p = 0.0056. (b) fails, 83% of 35 tail fibers and 86% of 245
+    others increase, p = 0.38. (c) holds, median 0.0055 in the tail and 0.0114 elsewhere, p = 0.002. (b) has p = 0.38
+    to 0.58 over the five seeds, 0.50 and 0.35 with the tail cut at -0.8 and -1.3 mm, and 0.56 with the code's lags.
+    The part of the statement that increases are less prevalent in the tail is therefore not supported; that they are
+    smaller is.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+- claim: fig4f-tone-tail-increase-anterior-decrease
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig4f-tone-tail-increase-anterior-decrease
+  notes: (a) Tone values are higher in the tail (median 0.0092 against -0.0027, p = 4e-13) and all 10 of the largest
+    are in it. (b) Of anterior fibers with a significant response 103 decrease and 59 increase (p = 0.00034); 103 to
+    105 and 58 or 59 over the five seeds. With the tail cut at -0.8 mm both hold; at -1.3 mm 5 of the 10 largest are
+    in the tail, so (a) fails. With the code's lags 102 and 60. With the 14 tones of DL18 that the paper used both parts
+    hold, 10 of the 10 largest in the tail and 109 decreases against 59 increases (p = 7e-05).
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: fig4f-decreases-lateral-ventral
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig4f-decreases-lateral-ventral
+  notes: Of 245 anterior fibers 105 have a significant tone decrease. They are more ventral (median DV 3.66 against 3.29
+    mm, p = 0.0012) but not more lateral (ML 2.03 against 2.00 mm, p = 0.63). Over the five seeds p is 0.0007 to 0.0012
+    for DV and 0.50 to 0.63 for ML; the other tail cuts and the code's lags give the same. A significant light increase
+    with a tone decrease is found in 81 fibers (33%), which counts as many by the criterion. With the 14 tones of DL18
+    that the paper used p is 0.0029 for DV and 0.78 for ML, so the outcome is the same.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: figs4ac-patterns-consistent-across-mice
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs4ac-patterns-consistent-across-mice
+  notes: The correlation of AP with the tone value is negative in 7 of 7 mice (-0.43 to -0.69). That with the light value
+    is positive in 4 of 7, one short of the criterion (DL18 0.72, DL20 0.44, DL21 0.07, DL23 -0.43, DL27 0.63, DL29 -0.26,
+    DL30 -0.14). The code's lags give the same counts. No random draws. With the 14 tones of DL18 that the paper used
+    the tone correlation of that mouse is -0.66 (-0.63 with 44).
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: figs4eh-patterns-not-movement
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs4eh-patterns-not-movement
+  notes: Light, r = 0.842 between the splits over 235 fibers. Tone, r = 0.242 over 280 fibers, with a tail median of
+    0.0070 and 0.0118 and an anterior median of -0.0028 (acceleration) and +0.0046 (deceleration), so both conditions
+    fail for the tone. DL21 and DL23 have 1 and 2 tones followed by deceleration; without them r is 0.787, but the anterior
+    median is positive in both splits (0.0035 and 0.0042). Presentations followed by acceleration and by deceleration,
+    light DL18 4 and 10, DL20 6 and 14, DL21 11 and 7, DL23 9 and 9, DL27 9 and 12, DL29 0 and 21, DL30 12 and 9; tone
+    23 and 21, 11 and 9, 17 and 1, 16 and 2, 8 and 13, 5 and 16, 13 and 8. The first part of the statement, that locomotor
+    changes are variable and go both ways, holds. No random draws. The measure is raw DF/F, as the criterion says, which
+    is above 0 at rest because its baseline is a low percentile. With the mean of the second before each presentation
+    taken off, a variant that is not the code's, the tone's r is 0.564, the anterior median is negative in both splits
+    (-0.0041 and -0.0029) and the tail's positive, so the tone would meet the criterion. The light meets it too (r =
+    0.799), so on that measure the whole claim would be reproduced. The legend of Figure S4E describes the measure as
+    the "largest amplitude mean ∆F/F change", which leaves room for that reading. The criterion follows the code, so
+    the variant does not decide the outcome. With the 14 tones of DL18 that the paper used r is 0.266 and the anterior
+    median is still positive after decelerations (+0.0046).
+  deviations:
+  - The condition on the tail and the anterior striatum is read as one on the tone alone, as the criterion names it the
+    tone pattern. For the light only the correlation is asked.
+  - DL29 decelerated after all 21 lights, so its 45 fibers have no value for one split and are left out of the light's
+    correlation.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: figs5-isosbestic-no-pattern
+  outcome: not_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs5-isosbestic-no-pattern
+  notes: The median absolute value at 415 nm is 0.55 of that at 470 nm for the light (0.00238 and 0.00433) and 0.72 for
+    the tone (0.00218 and 0.00303), and the criterion asks for less than half. Its other condition holds under all seeds,
+    32 to 34 (light) and 15 or 16 (tone) of 96 fibers significant at 470 nm against 1 and 0 at 415 nm. The data support
+    the paper's statement more than the outcome suggests. The largest point of an estimate is above zero by construction,
+    and random onsets give a median of 0.0023 at 415 nm, about the value found for both stimuli. The tone value correlates
+    with AP at -0.45 (p = 5.3e-06) at 470 nm and at -0.02 (p = 0.87) at 415 nm. The light sits on the threshold. The
+    paper's own published estimates give ratios of 0.4985 (light) and 0.6624 (tone), with 2 against 44 and 1 against
+    18 significant fibers (notebook zenodo_vu_2024.ipynb, cell finding-event-clock). They meet the criterion for the
+    light and not for the tone, so on them the claim would be partially reproduced. With nothing evoked the median at
+    415 nm is 0.0023. A 415 nm channel with no response would give a ratio of about 0.75 for the tone, so there the criterion
+    could hardly be met. For the light it would give 0.52 with the onsets as stamped and 0.48 with the paper's, so there
+    it can be met, by a little. With the 470 nm onsets moved to those the paper used the ratios are 0.507 (light) and
+    0.717 (tone), and 33 to 35 and 14 or 15 fibers are significant at 470 nm (notebook zenodo_vu_2024.ipynb), so the
+    alignment does not decide the outcome.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - The event times of these files follow the 415 nm frames. The paper's 470 nm onsets are one frame earlier in about
+    half of the presentations, which the files do not show; the onsets here are the frames as stamped.
+- claim: fig5ab-response-latencies
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig5ab-response-latencies
+  measured:
+  - 187.2
+  - 275.5
+  - 392.0
+  notes: Means from the onset frame are 187.2 ms (light increase, SD 38.6, n 239), 275.5 (tone increase, SD 99.0, n 91)
+    and 392.0 (tone decrease, SD 199.1, n 109). The order holds. The tone latencies are within tolerance (9.8% and 8.5%
+    below the paper); the light's is 15.5% below and outside it. Counted one frame later, as the code does, they are
+    220.5, 308.8 and 425.4 ms, all within 1.1% of the paper. Over the five seeds 185.6 to 187.2, 271.4 to 275.5 and 388.5
+    to 395.7 ms; the light is outside the tolerance and the order holds in each. With the 14 tones of DL18 that the paper
+    used the means are 186.9, 270.0 and 404.1 ms. The order holds, and the tone increase is then 11.6% below the paper
+    and outside the tolerance as well.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: fig5g-light-latency-gradient
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig5g-light-latency-gradient
+  notes: rho of AP with the mean relative latency -0.265, p = 3.3e-05, over 239 fibers; -0.265 to -0.290 over the five
+    seeds. 41 fibers have no latency. With each mouse's mean taken off rho is -0.264, and with the code's lags -0.282.
+    By mouse it is negative in 5 of 7.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+- claim: fig5h-tone-latency-gradient
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig5h-tone-latency-gradient
+  notes: rho +0.236, p = 0.00088, over 196 fibers; 0.236 to 0.246 over the five seeds, with p of 0.0009 or less. 84 fibers
+    have no latency. With each mouse's mean taken off rho is 0.254, and with the code's lags 0.294. By mouse it is positive
+    in 6 of 7. With the 14 tones of DL18 that the paper used rho is 0.287 (p = 3.7e-05), and 0.287 to 0.301 over the
+    five seeds.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: figs6cd-gradients-individual-mice
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs6cd-gradients-individual-mice
+  notes: Light, negative in 5 of 7 mice (DL18 -0.60, DL20 -0.26, DL21 -0.02, DL23 0.21, DL27 -0.63, DL29 0.09, DL30 -0.36).
+    Tone, positive in 6 of 7 (0.50, 0.42, 0.07, 0.44, -0.35, 0.05, 0.17). The counts are the same under all five seeds
+    and with the code's lags. The light count is the smallest that meets the criterion and includes DL21, whose value
+    is near zero. With the 14 tones of DL18 that the paper used the counts are the same, 5 and 6 of 7.
+  deviations:
+  - The Methods and the code differ on the locomotion lags. The Methods regress out locomotion at the lag of the highest
+    correlation within 500 ms; the code (sal_stim_iti_acc_cc.m) truncates the traces at negative lags without shifting
+    them. The Methods are followed and the code is a variant.
+  - All 44 tones of DL18 are used, as the claims file says; the paper used 14 of them.
+- claim: fig6-inclusion-counts
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig6-inclusion-counts
+  measured:
+  - 22
+  - 14
+  - 20
+  notes: 22 recording locations (within tolerance), 14 stimulated locations with a response elsewhere (outside) and 20
+    responding recording locations (within). Over the five seeds 22, 14 (13 under one) and 20. Of 30 stimulated fibers
+    19 are flagged included, where the paper has 24. One session (Opto2 2023-03-20f) is left out because 13 fibers show
+    the artefact; its fiber is not included. With every stimulated fiber counted, included or not, 20 of 29 evoke a response.
+    Without the fibers the code leaves out (two of 35 um and a broken one) 19, 14 and 18. Counting a recording fiber's
+    response to its own stimulation, as the code does, changes no number. With the two caudoputamen fibers that the files
+    do not flag (rows 15 and 33) the counts are 24, 16 of 21 (15 under one seed) and 22. The first and third are then
+    the paper's, and the second is still below the tolerance.
+  deviations:
+  - The Methods do not say whether a response at a fiber outside the included ones counts. It is not counted here; counting
+    it changes no number.
+- claim: fig6gh-release-decays-with-distance
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig6gh-release-decays-with-distance
+  notes: b = -1.06 per mm (95% interval over stimulated sites -1.28 to -0.86), 247 pairs from 13 stimulated sites. Spearman
+    with the absolute distance along AP -0.25 (p = 9e-05), ML -0.32 (p = 3e-07) and DV -0.40 (p = 5e-11). Under the four
+    other seeds a 14th site counts and b is -1.09 (-1.32 to -0.88). With all included sites b is -1.01 (-1.21 to -0.81)
+    and all three correlations are negative. Without fibers 8, 9 and 21, which the paper's code leaves out, b is -1.11
+    (-1.34 to -0.88). With the two caudoputamen fibers that are not flagged it is -0.94 (-1.15 to -0.76), and with both
+    changes -0.96 (-1.20 to -0.76). All three axes have p < 0.0001 in each.
+  deviations:
+  - Stimulated locations are those with a response elsewhere and recording locations those that respond at least once,
+    as the legend of Figure 6G counts them. All included locations are a variant.
+- claim: fig6g-dorsal-spread
+  outcome: partially_reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig6g-dorsal-spread
+  notes: b is -0.97 per mm for the 156 pairs dorsal to the stimulated fiber and -1.41 for the 109 ventral ones. The difference
+    is +0.44 (95% interval -0.09 to +1.00), above 0 in 94% of draws. The interval includes 0 under all five seeds (lower
+    bound -0.09 to -0.11) and with all included sites (-0.03 to +0.96). The interval depends on the fibers used. Without
+    fibers 8, 9 and 21, which the paper's code leaves out of this analysis, the difference is +0.62 (+0.07 to +1.20)
+    and excludes 0 under all five seeds, which would be reproduced. With the two caudoputamen fibers that are not flagged
+    it is +0.31 (-0.18 to +0.78), and with both changes +0.40 (-0.07 to +0.89).
+  deviations:
+  - Stimulated and recording locations as for fig6gh-release-decays-with-distance.
+  - The exclusion of fibers 8, 9 and 21 (avg_stimRespByDistance_withControl.m, two of 35 um and one with "reason to believe
+    that this fiber is broken") is a variant, as the claims file makes it one in fig6-inclusion-counts and the Methods
+    do not mention it.
+- claim: fig6-tdtomato-control-no-response
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:fig6-tdtomato-control-no-response
+  notes: 0 significant increases in 25 sessions, 505 tests at included non-stimulated fibers, under all five seeds. Responses
+    are -0.021 to +0.019, mean 0.0002. With the fiber of the largest artefact taken as the stimulated one, as the criterion
+    says, 0 in 507 tests under all seeds. The files flag another fiber in 6 of 25 sessions. In Opto2 139 of 619 tests
+    (22%) find an increase. The files hold 12 sessions of Opto9 and not 13, and flag 41 fibers as included in the two
+    mice where the paper counts 48 sites. The test has 5 or 6 stimulations per session. A rise must reach a median of
+    0.0052 above the null's median to be significant (0.0037 in Opto2). A rise of 0.0059, the median of the significant
+    ones in Opto2, would have been found in 60% of the tests, and in at least one session at 32 of 41 sites. Smaller
+    responses are not excluded.
+  deviations:
+  - Both the fiber the files flag as stimulated and the one with the largest artefact are run; the outcome is the same.
+- claim: figs7a-photoswitch-confined
+  outcome: reproduced
+  notebook: reproduce_vu_2024.ipynb
+  output: claim:figs7a-photoswitch-confined
+  notes: The stimulated fiber increases in 3 of 3 sessions (+0.014, +0.012, +0.014) and no other included fiber does
+    (0 of 63 tests), under all five seeds. Two seeds find 1 decrease. The files flag 22 fibers, the stimulated one among
+    them, so there are 21 non-stimulated ones per session and not 22.
+- claim: figs1-no-tissue-damage
+  outcome: reproduced
+  notebook: zenodo_vu_2024.ipynb
+  output: claim:figs1-no-tissue-damage
+  notes: Reproduced by the paper's test only, which could not find a reduction below the tips. The mean density below
+    11 tips is 945 to 1709 per mm2 and inside the middle 95% of unimplanted boxes (0 to 3600) at all 41 depths. Between
+    26 pairs of fibers it is 1605 per mm2 against 1739 in 10 unimplanted slices (rank test p = 0.76). Two t tests give
+    p = 0.50 and 0.31, and the mean between fibers is inside the middle 95% of the slices (1437 to 1975), so the choice
+    of test does not decide the outcome. It does not depend on the distance between the fibers (r = -0.19, p = 0.35,
+    as in the legend). The interval starts at 0, so the test below the tips could not find a reduction. A stricter comparison,
+    not the paper's, finds the density below the tips 26% lower than in unimplanted tissue (1326 against 1785 per mm2,
+    t test over tips p = 0.027) and below the 2.5% point of random means of 11 boxes at 12 of 41 depths, under all five
+    seeds. The boxes are not matched for position, so this does not show damage.
+  deviations:
+  - The claims file has no criterion. The test is that of the legend of Figure S1E ("Neuronal density below the tip at
+    all depths is within the 95% interval of neuronal density values from the unimplanted striatum") and of density_analyses.m.
+  - The densities are the paper's (density_compiled.mat); neurons were not counted again in the images.
+  - The rank test between pairs of fibers and slices is a standard choice. The paper shows the two distributions without
+    a test. Two t tests and the rule of Figure S1E applied to the pairs give the same outcome, so it is not marked as
+    resting on an assumption.
+- claim: figs3-targeting-errors
+  outcome: reproduced
+  notebook: zenodo_vu_2024.ipynb
+  output: claim:figs3-targeting-errors
+  notes: 541 fibers of 7 mice. (a) The planned to implanted distance has a median of 0.25 to 0.64 mm by mouse and differs
+    between mice (Kruskal-Wallis H = 186.9, p = 1.2e-37). (b) The mean vector is 0.14 to 0.62 mm long, over 50 um in
+    7 of 7 mice. (c) The median length of the vectors minus the mean is 0.11 to 0.33 mm, over 50 um in 7 of 7 mice. With
+    a threshold of 100 um all three hold; with 200 um (c) fails in 3 mice. The answer to this attempt's question marked
+    the claim as data elsewhere and gave it a criterion, which replaces the one assumed here before. The earlier test
+    left each array's mean displacement out, because the planned positions were not known, and gave reproduced on an
+    assumption. The outcome is still reproduced and no longer rests on an assumption. The 50 um and the test are the
+    reader's choices, as the criterion says. No random draws. With all planned positions moved by 0.04 mm along either
+    axis the three parts still hold.
+  deviations:
+  - The planned positions are not in the deposit (calib files read by planned_v_actual.m). They are taken from the top
+    row of Figure S3B, which the supplementary PDF holds as vector graphics. Its 541 circles lie on a lattice of 0.22
+    mm in the grid rows and columns of the deposit's fiber tables, with one origin per mouse (AP 2.16, 2.16, 2.20, 2.20,
+    2.20, 2.09 and 2.09 mm; ML 0.49 mm in DL18 and 0.27 mm in the others). The notebook holds the spacing and the origins;
+    reading them from the PDF was done outside it. The implanted positions of the same figure equal those of the tables,
+    fiber by fiber.
+- claim: fig3-freely-moving-signals
+  outcome: partially_reproduced
+  notebook: zenodo_vu_2024.ipynb
+  output: claim:fig3-freely-moving-signals
+  assumed: true
+  notes: 'The dopamine part holds. In 3 of 3 example fibers the peak DF/F between the start of the approach and consumption
+    is above the 95% point of random windows in 4 of 4 approaches, and the mean peak (0.022, 0.030 and 0.047) is above
+    that of all 10000 random sets of windows, under all five seeds. The peaks come 0.10 to 1.57 s after the approach
+    starts and before consumption. The part on calcium signals during locomotion (Figure 3B) was not tested. Its recordings
+    are in neither the dandiset nor Fig03.zip, which holds Figure 3C only. The data are one session of one mouse with
+    fibers chosen by the authors. Question for the paper''s authors: how was the association with the approach judged,
+    and over how many sessions and mice?'
+  deviations:
+  - Assumed, "reliably associated" is taken as a peak above the 95th percentile of random windows of the same length
+    in each approach. The paper gives no test, and the claims file no criterion.
+  - The times of drop, approach and consumption are the authors' scoring of the video.
+- claim: fig7d-ventral-not-dorsal-jaw
+  outcome: reproduced
+  notebook: jaw_vu_2024.ipynb
+  output: claim:fig7d-ventral-not-dorsal-jaw
+  notes: Interaction F = 25.5, p = 1.0e-06 (paper 7.4e-07). Ventral, index 0.242 with opsin against 0.001 in the control,
+    p = 2.8e-06 (paper 0.0002). Dorsal, -0.012 against 0.006, p = 0.45 (paper 0.45). 84, 39, 85 and 42 stimulations are
+    delivered, the legend's numbers, and 58, 27, 78 and 28 enter the test, as the code drops those with a covered frame.
+    The ventral p is lower than the printed one, and the reason was not found. With covered frames left out of the means
+    the interaction has p = 5.3e-09, ventral 2.5e-08 and dorsal 0.17. Without any one of the opsin mice the outcome holds.
+    By mouse the ventral index is 0.090, 0.307 and 0.615. No random draws.
+  deviations:
+  - The paper's code barJawMov.m was written again in Python.
+- claim: fig7ef-single-ventral-fiber
+  outcome: partially_reproduced
+  notebook: jaw_vu_2024.ipynb
+  output: claim:fig7ef-single-ventral-fiber
+  measured:
+  - 1
+  - 1
+  - 0
+  notes: Exactly one fiber has p < 0.01 in two of three mice, 34 in OptoD1_6 (index 0.164, p = 0.0010) and 8 in OptoD1_8
+    (0.062, p = 0.0007). In OptoD1_10 the strongest fiber, 13 (0.100), has p = 0.0105, and 0.0105 to 0.0106 over the
+    five seeds, with 5 million draws each, so none is significant there. With the code's 10000 draws its p is 0.0096,
+    0.0096, 0.0107, 0.0102 and 0.0104 over the five seeds (own seed first, then +1000 to +4000), so only that version
+    depends on the seed. The outcome is decided by the 5 million draws and is the same under all five. The outcome was
+    reproduced before the first verification, on the own seed, and is partially reproduced now, because that p was below
+    0.01 by chance. Fiber 13 rests on 7 stimulations. Figure S7B prints p = 0.012 for it, and its legend uses p < 0.05,
+    where the main text and the claims file say p < 0.01. At p < 0.05 exactly one fiber per mouse is significant under
+    every seed. This is asked in questions/vu-2024.yaml. A two-sided test, a possible reading of the Methods ("99% confidence
+    interval"), gives 0.0196 for fiber 13, and 0.0023 and 0.0014 for the other two. The trial numbers in the legend of
+    Figure S7B (11, 10, 7, 10 and 8) fit only fibers 1, 12, 13, 44 and 49 of OptoD1_10, so the paper left out 10, 15
+    and 43, and its p = 0.012 is that of fiber 13. For OptoD1_8 they fit the fibers without 5 and 6, which the deposit's
+    table puts outside the striatum. The paper places the effective fibers in the posterior medial striatum and most
+    of the others "more anteriorly and medially". The two that can be placed agree with the second. Fiber 34 is the most
+    posterior of 8, and 6 of the 7 others are both more anterior and more medial. Fiber 8 is the second most posterior
+    of 10, and 5 of the 9 others are both. The paper does not delimit the posterior medial striatum, so whether the fibers
+    lie in it (ML 2.67 and 2.52 mm) was not tested. The deposit has no fiber positions for OptoD1_10.
+  deviations:
+  - All stimulated fibers are tested, 8, 12 and 8 per mouse. The code keeps those in the striatum. The trial numbers
+    in the legend of Figure S7B show that this leaves out fibers 5 and 6 of OptoD1_8 and 10, 15 and 43 of OptoD1_10.
+    None of the five is significant.
+  - In OptoD1_6 fiber 49 has 1 stimulation, as its artefact seldom crosses the code's threshold, where the legend of
+    Figure 7E gives 9 per site.
+  - The test is one-sided, as in the code.
+  - The p that decides the outcome comes from 5 million random draws and not the code's 10000, whose sampling error (about
+    0.001) is larger than the distance of fiber 13 from the threshold.
+findings:
+- kind: metadata_insufficient
+  statement: DL18 has 44 tone presentations, all labelled Tone, and the session description and the event table call
+    the auditory stimulus a 12 kHz tone. The paper's published results use 14 of them (presentations 0, 5, 7, 8, 10,
+    17, 20, 24, 25, 29, 33, 37, 38 and 42, from 0), which match the files exactly. Nothing in the file says which tones
+    the 14 are or what the other 30 were, so a user will average them as one stimulus.
+  severity: major
+  notebook: zenodo_vu_2024.ipynb
+  output: finding-dl18-tones
+- kind: data_missing
+  statement: The behaviour of DL15 session 2021-09-21 does not belong to its imaging. It has 857 samples from 4.7 to
+    33.3 s with 2 licks and no reward, while the imaging has 30979 frames from 65.1 to 1097.9 s. The paper used 9 rewards
+    from this session (notebook zenodo_vu_2024.ipynb, cell finding-dl15-sessions).
+  severity: major
+  notebook: reproduce_vu_2024.ipynb
+  output: finding-dl15-210921
+- kind: data_missing
+  statement: The dandiset has no session of DL15 on 2021-10-16, from which the paper's compiled data for Figure 1D have
+    10 trials.
+  severity: minor
+  notebook: zenodo_vu_2024.ipynb
+  output: finding-dl15-sessions
+- kind: selection_undocumented
+  about: data
+  statement: Fewer fibers are flagged included than the paper counts, 22 against 24 recording locations in Opto2, and
+    41 (24 and 17) against 48 sites in the tdTomato mice Opto4 and Opto9. In Opto2 two fibers whose location is Caudoputamen
+    are not flagged, which would make 24, and with them 22 locations respond, as in the paper (cell claim:fig6-inclusion-counts).
+    Opto9 has 12 sessions, so the two tdTomato mice have 25 and not the paper's 26 stimulations.
+  severity: major
+  notebook: reproduce_vu_2024.ipynb
+  output: finding-counts
+- kind: data_missing
+  statement: Recordings the paper describes are not in the dandiset and nothing there says so. These are the freely moving
+    mice of Figure 3, the optogenetic and jaw recordings of Figure 7 and Figure S7B, and the 470 and 405 nm sessions
+    of Figure S5A to D. The jaw recordings and the sessions of Figure S5A to D are in the paper's Zenodo deposit (doi:10.5281/zenodo.10272874),
+    as is the recording of Figure 3C. The GCaMP7f recordings of Figure 3B are in neither.
+  severity: major
+  notebook: reproduce_vu_2024.ipynb
+  output: finding-missing-recordings
+- kind: metadata_insufficient
+  statement: In DL31 and DL32, whose 470 and 415 nm frames alternate, the light and tone times are the times of 415 nm
+    frames. The paper's 470 nm averages can be recovered exactly only when 3 to 7 of the 10 onsets per stimulus and mouse
+    stay in place and the others start one frame (56 ms) earlier, which the files do not indicate.
+  severity: minor
+  notebook: zenodo_vu_2024.ipynb
+  output: finding-event-clock
+- kind: data_missing
+  statement: In six DL15 sessions (2021-08-31, 09-05, 09-08, 09-10b, 09-13 and 09-19) the behaviour ends 14 to 22 frames
+    before the imaging.
+  severity: minor
+  notebook: reproduce_vu_2024.ipynb
+  output: finding-short-behavior
+- kind: metadata_error
+  statement: The description of the 470 nm light source says that 470 and 405 nm excitation alternate at 100 Hz. The
+    frames of the two channels are at 18 Hz each, as the paper says.
+  severity: minor
+  notebook: reproduce_vu_2024.ipynb
+  output: finding-led-rate
+- kind: code_mismatch
+  statement: The latencies printed in the paper count the stimulus onset frame as 33 ms. The code divides a 1-based frame
+    index by the frame rate, so 221.6, 305.4 and 428.3 ms are one frame longer than the time from stimulus onset that
+    the text describes. The files give 187.2, 275.5 and 392.0 ms, and 220.5, 308.8 and 425.4 ms with the extra frame.
+    Differences between latencies are not affected.
+- kind: code_mismatch
+  statement: The code that picks the locomotion lags (Fig04, sal_stim_iti_acc_cc.m) truncates both traces at negative
+    lags without shifting either, so its correlations at negative lags are all near that at lag 0. With shifted lags,
+    as the Methods describe, no outcome here changes, and the published estimates correlate with those at 0.99 or more,
+    pooled over mice (0.979 and 0.987 in DL29).
+- kind: other
+  about: paper
+  statement: The comparison of neuronal density below the fiber tips with the middle 95% of single 50 um boxes (Figure
+    S1E) cannot find a reduction, because the interval of the boxes starts at 0. Compared as means, the density below
+    the 11 tips is 26% lower than in unimplanted tissue (p = 0.027), with boxes not matched for position.
+- kind: paper_inconsistency
+  statement: Figure 7D prints p = 0.0002 for the ventral comparison. The deposited data and code give 2.8e-06, while
+    the dorsal comparison (0.45) and the numbers of stimulations agree with the paper. The legend's numbers count all
+    stimulations, and the code tests only those with the jaw visible throughout.
+- kind: methods_unavailable
+  statement: The planned positions of the fibers (calib files read by planned_v_actual.m) are in neither deposit. They
+    could be recovered only from the drawing of Figure S3B, for the 7 mice it shows. Can the calib files be shared?
+- kind: methods_unavailable
+  statement: The paper gives no test for the association of dopamine transients with the approach to food (Figure 3C).
+    How was it judged, and over how many sessions and mice?
+- kind: methods_unavailable
+  statement: The paper gives no boundary for the tail of the striatum. The claims file sets AP -1.0 mm, and with -1.3
+    mm the 10 largest tone responses are no longer mostly in the tail (5 of 10). What boundary was used in Figure 4?
+- kind: methods_unavailable
+  statement: The paper does not say which 24 stimulated and 24 recording locations Figure 6 counts, or whether a response
+    at an excluded fiber counts. The files flag 22 fibers, 19 of the 30 stimulated ones among them. Which fibers were
+    counted?
+- kind: methods_unavailable
+  statement: How were the 14 tones of DL18 used in Figures 4 and 5 chosen from the 44 in the recording, and what were
+    the other 30?
+- kind: paper_inconsistency
+  statement: The main text says that one ventral fiber per mouse has an effect on the jaw at p < 0.01 in 3 mice. Figure
+    S7B prints p = 0.012 for one of them (OptoD1_10, fiber 13) and its legend says p < 0.05. The deposited data give
+    p = 0.0105 for this fiber. The text also says eight ventral fibers per mouse, and the legend of Figure S7B lists
+    10 and 5 single fibers, by their trial numbers fibers 1, 12, 13, 44 and 49 in OptoD1_10.
+- kind: other
+  about: paper
+  statement: The paper gives p < 1e-6 for a response outside the 99% interval of the null for three consecutive frames.
+    This is 0.01 cubed and assumes that frames are independent. With random onsets the same test finds an increase in
+    2.3% and a decrease in 2.4% of refits, so about 6 of 280 fibers are expected to have each by chance.
+- kind: code_mismatch
+  statement: The code of Figure 6G and H (avg_stimRespByDistance_withControl.m) leaves out fibers 8, 9 and 21 of the
+    rDAm3.0 mouse, two of 35 um and one thought to be broken, which the Methods do not mention. With the files' included
+    fibers, the smaller drop of release above the stimulated fiber than below it is significant only without these three.
+    Does the paper's result hold with them?
+- kind: methods_unavailable
+  statement: The deposit has no fiber positions for OptoD1_10. The code loads D1_2_coronal_reg_manually_adjusted_fibers.mat,
+    which is not in the archives, so the location of the effective fiber of this mouse (13) in Figure 7F cannot be checked.
+    Can the table be shared?
+- kind: metadata_error
+  statement: The files give the indicator of UG21 as tdTomato. Its 3 sessions of 2023-03-21 and its stimulated fibers 12, 18 and
+    24 are those of the paper's rDAm3.0 mouse without opsin (Figure S7A), as the folders of the Zenodo deposit name them, so
+    the label is probably wrong. The files cannot show which indicator was expressed. Can the lab confirm it?
+  severity: major
+  found: on_prompt
+  versions:
+  - 0.241023.2011
+  - 0.261211.1238
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: metadata_insufficient
+  statement: The archive's summary of the dandiset gives the approach as "microscopy approach; cell population imaging" and lists
+    only names of NWB types as variables measured (OpticalChannel, ProcessingModule, PlaneSegmentation, OnePhotonSeries, ImagingPlane).
+    Nothing in it says that the files hold multi-fiber photometry, treadmill velocity and behavioural events.
+  severity: minor
+  found: on_prompt
+  versions:
+  - 0.241023.2011
+  - 0.261211.1238
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-13
+- kind: code_mismatch
+  statement: The legend of Figure 1C describes 23 example fibers of a 93-fiber array. The code of the figure (Fig01/C, plot_data.m)
+    plots 33 fibers of mouse 842, whose recording has 82.
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-12
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks with the conclusion cells and the summaries removed, the helper modules and
+    the claims file, with the paper's text. The outcomes were given without sight of the author's, and are compared here
+    with those the attempt had then. Cell numbers are those of the handed-over copies. The report is transcripts/vu-2024/verifier-1-report.md.
+  results:
+  - claim: fig1c-isosbestic-control
+    agrees: true
+    outcome: reproduced
+    reason: Median SD ratio 3.01, above 1 in 100% of 61 fibers (main [14]). The other session gives 2.84.
+    response: No change.
+  - claim: figs2d-correlation-distance
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.238, p = 5e-25, median pairwise r 0.192 (main [16]). The paper prints -0.24.
+    response: No change.
+  - claim: figs2ef-no-bundle-crosstalk
+    agrees: true
+    outcome: reproduced
+    reason: Bundle-distance coefficient p = 0.41, the printed value; variant session p = 0.77 (main [18]).
+    response: No change.
+  - claim: fig1d-chronic-reward-stability
+    agrees: true
+    outcome: reproduced
+    reason: Weekly medians are 0.903 to 1.254 over weeks 5 to 12 (main [20]). The tested range was fixed to weeks 5 to
+      12 after the attempt had reported week 13 outside the band. Week 13 is 1.385, outside the band but not deciding.
+      The Results text says "at least 12 weeks following stable expression", which could extend past week 12 after implantation.
+      On that reading, week 13 fails the criterion. The write-up should say so next to the outcome.
+    response: Added next to the outcome in the notebook, the notes and the README. Not asked of a reader again, because
+      the answer of 2026-12-28 to this attempt's question already weighed the Results text and set the range to weeks
+      5 to 12.
+  - claim: fig4-link-published-results
+    agrees: true
+    outcome: reproduced
+    reason: Raw averages differ by 0 (DL18 tone excepted, as the criterion allows). Pooled r is 0.996 and 0.993, and
+      significance agrees for 97% of pairs (zenodo [5]). DL29 alone is below 0.99. The spline-basis and low-pass equivalence
+      to MATLAB was not tested against MATLAB directly.
+    response: MATLAB was not run. Added a comparison of single trials with locomotion regressed out against the published
+      ones, r of 0.9999 or more in six mice, and 0.985 and 0.973 in DL18.
+  - claim: fig4e-light-increases-widespread
+    agrees: true
+    outcome: reproduced
+    reason: 240 of 280 fibers increase and 43 decrease. The measured chance rate is 2.3% (main [23]). The paper gives
+      p < 1e-6 for three consecutive frames. The measured false-positive rate is 2.3% for increases and 2.4% for decreases
+      per fiber, about 6 of 280 each.
+    response: Added the printed p, the reason for the difference and why the claim is not blocked for it. Added a finding
+      about the paper.
+  - claim: fig4e-light-anterior-posterior-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: '(a) rho +0.165, p = 0.006 and (c) p = 0.002 hold. (b) fails: 83% against 86%, p = 0.38, at every seed and
+      tail boundary (main [25]).'
+    response: No change.
+  - claim: fig4f-tone-tail-increase-anterior-decrease
+    agrees: true
+    outcome: reproduced
+    reason: 'Tail median +0.0092, 10 of the top 10 in the tail. Anterior: 103 decreases against 59 increases, p = 0.0003
+      (main [28]). The tone claims rerun with DL18''s 14 tones of 12 kHz would show whether the other 30 matter.'
+    response: Rerun with the 14 tones (new cell after figs6cd-gradients-individual-mice). The outcome is the same.
+  - claim: fig4f-decreases-lateral-ventral
+    agrees: true
+    outcome: partially_reproduced
+    reason: Ventral holds (p = 0.001); lateral does not (p = 0.63). Light increase with tone decrease in 33% of anterior
+      fibers, so "many" holds (main [30]).
+    response: Rerun with DL18's 14 tones. The outcome is the same.
+  - claim: figs4ac-patterns-consistent-across-mice
+    agrees: true
+    outcome: partially_reproduced
+    reason: Tone correlation is negative in 7 of 7 mice, light positive in only 4 of 7 (main [32]).
+    response: Added the value of DL18 with its 14 tones. No change in the counts.
+  - claim: figs4eh-patterns-not-movement
+    agrees: true
+    outcome: partially_reproduced
+    reason: Light splits correlate at r = 0.84. Tone r is 0.24, and the anterior median is positive (+0.0046) in the
+      deceleration split (main [34]). The tone splits are very uneven (DL21 17 to 1, DL23 16 to 2). Raw DF/F over an
+      8th-percentile baseline is biased upward, which works against finding decreases.
+    response: Added a variant with the mean before each presentation taken off, under which the tone would meet the criterion.
+      The criterion names the raw DF/F, so the outcome is unchanged.
+  - claim: figs5-isosbestic-no-pattern
+    agrees: true
+    outcome: not_reproduced
+    reason: The 415/470 ratios are 0.55 and 0.72, neither below half (main [36]). Fewer fibers are significant at 415
+      nm (1 and 0, against 34 and 15), but the criterion needs both. The deciding measure sits near its noise floor.
+      The paper's own estimates also fail, at 0.50 and 0.66 (zenodo [10]-[11]). Not_reproduced reflects the criterion
+      more than evidence against the paper. Some 470 nm presentations are also one frame off the published alignment.
+      The size of that effect on the outcome is not shown.
+    response: Added the medians and counts with the paper's 470 nm onsets (ratios 0.507 and 0.717, same outcome), and
+      said in the conclusion that the criterion is close to out of reach.
+  - claim: fig5ab-response-latencies
+    agrees: true
+    outcome: partially_reproduced
+    reason: Means are 187, 276 and 392 ms. The order holds, but light is 15.5% low (main [38]). The code's one-frame-later
+      count gives 220.5, 308.8 and 425.4 ms, all within tolerance.
+    response: Added the means with DL18's 14 tones. The outcome is the same.
+  - claim: fig5g-light-latency-gradient
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.265, p = 3e-5, stable over seeds and after removing mouse means (main [40]).
+    response: No change.
+  - claim: fig5h-tone-latency-gradient
+    agrees: true
+    outcome: reproduced
+    reason: rho = +0.236, p = 0.0009, same robustness (main [42]).
+    response: Added the result with DL18's 14 tones, rho = +0.287.
+  - claim: figs6cd-gradients-individual-mice
+    agrees: true
+    outcome: reproduced
+    reason: Light is negative in 5 of 7 mice, tone positive in 6 of 7 (main [44]). The light count depends on DL21 at
+      rho = -0.02.
+    response: Added the counts with DL18's 14 tones, which are the same. The dependence on DL21 was already in the notes.
+  - claim: fig6-inclusion-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: 22 locations and 20 responding are within tolerance; 14 effective stimulated sites (18 ± 1.8) are not (main
+      [48]). Two readings were not run. Two Caudoputamen fibers not flagged included (rows 15 and 33) would bring the
+      locations to exactly 24. The paper's code counts a recording fiber's response to its own stimulation.
+    response: Both readings and their combination are run. With the two fibers the counts are 24, 16 and 22; own responses
+      change nothing. The outcome is the same.
+  - claim: fig6gh-release-decays-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: b = -1.06 per mm (CI -1.28 to -0.86). Spearman is negative on all three axes, p ≤ 9e-5 (main [50]). The paper's
+      code drops fibers 8, 9 and 21 from the distance analysis. The notebook runs that variant only for the counts.
+    response: Added the fits without these fibers, with the two caudoputamen fibers and with both changes. The outcome
+      holds in each.
+  - claim: fig6g-dorsal-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: b is -0.97 dorsal and -1.41 ventral. The CI of the difference, -0.09 to +1.00, includes 0 (main [52]). For
+      fig6g, whose interval only just includes 0, leaving out fibers 8, 9 and 21 could matter.
+    response: It does matter. Without them the interval is +0.07 to +1.20 and excludes 0 under all seeds. The outcome
+      is kept, because the claims file makes that exclusion a variant and the Methods do not mention it. The dependence
+      is stated with the outcome and as a finding.
+  - claim: fig6-tdtomato-control-no-response
+    agrees: true
+    outcome: reproduced
+    reason: 0 increases in 505 tests, and 0 in 507 with the largest-artefact fiber (main [54]). This is a claim of absence
+      with no detection limit given. Non-significant responses reach +0.0185, above the Opto2 mean of +0.0025, with 5
+      or 6 stimulations per session. The claims file says 13 sessions each, but Opto9 has 12 on the archive.
+    response: Added the smallest significant rise per session and the share of tests that would have found a rise of
+      the size seen in Opto2 (60%). The number of sessions is asked in questions/vu-2024.yaml, as the paper gives only
+      the total of 26.
+  - claim: figs7a-photoswitch-confined
+    agrees: true
+    outcome: reproduced
+    reason: The stimulated fiber increases in 3 of 3 sessions, with no other increase at any seed (main [56]).
+    response: No change.
+  - claim: figs1-no-tissue-damage
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced (weak). By the paper's test, 41 of 41 depths lie in the band; between fibers p = 0.76 (zenodo
+      [13]). The reference band runs from 0 to 3600 neurons per mm², so no reduction could fall below it. "Reproduced"
+      should be limited to the paper's test. The counts are the paper's own, not recounted from images.
+    response: Limited to the paper's test in the conclusion, both summaries, the README and the notes.
+  - claim: figs3-targeting-errors
+    agrees: true
+    outcome: reproduced
+    reason: '(a) p = 1e-37; (b) 7 of 7 mice; (c) 7 of 7 mice (zenodo [15]). ORIGIN and PITCH are typed in from a reading
+      done outside the notebook. I repeated it from the PDF''s vector graphics: the per-mouse fiber counts match (541
+      in total), the pitch is 0.22 mm, and the planned ranges agree within a uniform 0.04 mm label-centring offset.'
+    response: Added a variant with the planned positions moved by 0.04 mm along either axis. All three parts hold.
+  - claim: fig3-freely-moving-signals
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Dopamine part: 4 of 4 approaches exceed chance in all 3 example fibers (zenodo [17]). The GCaMP7f locomotion
+      part is blocked (data_missing). The pass rule is the author''s own, stated as an assumption, and is reasonable.
+      The main notebook''s "No claim is blocked" should mention the untested half.'
+    response: The header and summary of the main notebook and the README now name the untested half.
+  - claim: fig7d-ventral-not-dorsal-jaw
+    agrees: true
+    outcome: reproduced
+    reason: Interaction p = 1e-6, ventral p = 2.8e-6, dorsal p = 0.45 (jaw [5]). The printed ventral p is 0.0002.
+    response: No change.
+  - claim: fig7ef-single-ventral-fiber
+    agrees: false
+    outcome: partially_reproduced
+    reason: OptoD1_6 and OptoD1_8 have exactly one fiber each. OptoD1_10 fiber 13 has p = 0.0096 to 0.0107 and passes
+      at 2 of 5 seeds (jaw [7]). The result for OptoD1_10 is decided by Monte Carlo error. The five p values average
+      0.0101. At p < 0.05, exactly one fiber per mouse holds at every seed. More iterations are needed, or the result
+      should be stated as undecided at 0.01. A two-sided 99% interval was not run. The location part of the statement
+      (posterior medial) is not evaluated.
+    response: Outcome changed from reproduced to partially_reproduced. With 5 million draws the p of fiber 13 is 0.0105
+      under all five seeds, and Figure S7B itself prints 0.012. Added the two-sided test (0.0196) and the rank of the
+      fibers' positions. The deposit has no positions for OptoD1_10. The threshold (p < 0.05 in the legend of Figure
+      S7B) and the number of fibers are asked in questions/vu-2024.yaml.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (separate context, did not write the notebooks)
+  reviewed: 'Round 2. The full executed notebooks, the helper modules, the README, the claims file, this record and the
+    paper. The verifier read the new helper functions and did not run them. It agreed with all 26 outcomes, and four
+    of them it found to hold only on a stated reading (figs5-isosbestic-no-pattern, figs4eh-patterns-not-movement, fig6g-dorsal-spread
+    and fig7ef-single-ventral-fiber). No finding is rated critical, and it would not raise any on the present evidence.
+    Finding 1 is the closest: if the authors confirm that the other 30 tones of DL18 were not 12 kHz tones, it would
+    rate it critical. It listed sentences that the outputs did not support or that were incomplete, and all are corrected.
+    Not tied to a claim are the check of the light response in DL30, which is now said to be weak, the run times in the
+    README, and the cells named by findings 2, 4 and 5 (the cell of finding 5 now lists the contents of the Zenodo deposit).
+    It reported that the header of the claims file calls the 14 tones of DL18 its tones of 12 kHz, which the paper does
+    not say; this is asked in questions/vu-2024.yaml. Cell numbers are those of the notebooks reviewed, and none has
+    moved. The report is transcripts/vu-2024/verifier-2-report.md.'
+  results:
+  - claim: fig1c-isosbestic-control
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: figs2d-correlation-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: figs2ef-no-bundle-crosstalk
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: fig1d-chronic-reward-stability
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. The alternative reading of the weeks is stated next to the outcome.
+    response: The round-1 reason now also says that the week range was fixed after week 13 was known to fail.
+  - claim: fig4-link-published-results
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. "The published estimates correlate with those at 0.99 or more" holds pooled
+      over mice. DL29 alone is 0.979 for the light and 0.987 for the tone (zenodo [5]). The notes do not mention this.
+      MATLAB was not run. DL18 is lower in single trials (0.985 and 0.973), and the cause was not found, as stated.
+    response: Added the values of DL29 to the notes, the notebook and finding 10.
+  - claim: fig4e-light-increases-widespread
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. The printed p is explained, and finding 19 covers it.
+    response: No change.
+  - claim: fig4e-light-anterior-posterior-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: fig4f-tone-tail-increase-anterior-decrease
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: fig4f-decreases-lateral-ventral
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: figs4ac-patterns-consistent-across-mice
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: figs4eh-patterns-not-movement
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. The measure is raw DF/F. With the pre-stimulus mean removed, both stimuli pass
+      (main [43]), so the whole claim would be reproduced. The Figure S4E legend describes the measure as the "largest
+      amplitude mean ∆F/F change", which leaves room for that reading.
+    response: The conclusion, the summary, the notes and the README now say that the whole claim would be reproduced
+      under this variant. The outcome is unchanged, because the criterion names the raw DF/F of the code.
+  - claim: figs5-isosbestic-no-pattern
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 26 outcomes. The light ratio is 0.550 as stamped and 0.507 with the paper's onsets. The
+      paper's own estimates give 0.499, so on them the claim would be partially_reproduced, which is not said. "The criterion
+      could hardly be met" is sound for the tone and too strong for the light, where a channel with no response would
+      give 0.48 with the paper's onsets.
+    response: The conclusion, the notes, the summary and the README say that the light sits on the threshold and what
+      the paper's estimates would give. The argument is limited to the tone. The notebook now prints the ratios of the
+      paper's estimates (0.4985 and 0.6624) and those of a channel with no response. The round-1 reason now has the omitted
+      sentence.
+  - claim: fig5ab-response-latencies
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: fig5g-light-latency-gradient
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: fig5h-tone-latency-gradient
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: figs6cd-gradients-individual-mice
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. All tone claims were rerun with DL18's 14 tones and no outcome changes (main
+      [61]).
+    response: No change.
+  - claim: fig6-inclusion-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. Both readings were run. The counts are 24, 16 and 22, still partial.
+    response: No change.
+  - claim: fig6gh-release-decays-with-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. The variants were run.
+    response: No change.
+  - claim: fig6g-dorsal-spread
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. Fibers 8, 9 and 21 are kept. Without them the interval excludes 0 (main [72]).
+      The dependence is stated.
+    response: The summary now says it in the outcome table too.
+  - claim: fig6-tdtomato-control-no-response
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 26 outcomes. A detection limit is given: 60% of tests would find the median Opto2 rise.
+      The claims file says 13 sessions each, while the paper gives only a total of 26.'
+    response: No change. The number of sessions was already asked in questions/vu-2024.yaml.
+  - claim: figs7a-photoswitch-confined
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: figs1-no-tissue-damage
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all 26 outcomes. Limited to the paper''s test everywhere. The tip test is the paper''s, but
+      the rank test between fibers is the author''s choice. This is disclosed under deviations; consider whether it also
+      needs assumed: true.'
+    response: Not marked as assumed. Two t tests (p = 0.50 and 0.31) and the rule of Figure S1E applied to the pairs
+      were added and give the same outcome, so it does not rest on the choice of the rank test.
+  - claim: figs3-targeting-errors
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes. The 0.04 mm shift was run and all three parts hold.
+    response: No change.
+  - claim: fig3-freely-moving-signals
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree with all 26 outcomes. The only outcome with assumed: true. The rule (a peak above the 95th percentile
+      of random windows, in every approach) is stated and reasonable. "After which DF/F stays below 0.013" covers only
+      the 5 s from consumption on (zenodo [22]).'
+    response: The sentence now names the 5 s.
+  - claim: fig7d-ventral-not-dorsal-jaw
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 26 outcomes.
+    response: No change.
+  - claim: fig7ef-single-ventral-fiber
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 26 outcomes. With 5 million draws, fiber 13 of OptoD1_10 has a one-sided p of 0.01046 to
+      0.01063 (jaw [9]). At p < 0.05, the level in the Figure S7B legend, exactly one fiber per mouse passes. The ranks
+      behind the sentence that "medial" does not hold are correct, but they do not contradict the paper. The effective
+      fibers being more posterior and more lateral than the others is what the paper reports, and a rank among ventral
+      fibers does not test a named region. The legend's trial numbers show that the paper kept 1, 12, 13, 44 and 49.
+      Only the 10,000-draw version is seed sensitive.
+    response: Withdrew the verdict on "medial" and compare the fibers with the paper's sentence on the others. The notebook
+      matches the legend's trial numbers to the fibers of both mice. Removed seed_sensitive, since the test that decides
+      gives the same answer under all five seeds. Corrected finding 21, and added the omitted sentence to the round-1
+      reason.
+reconciliation:
+  earlier: vu-2024-01
+  date: '2026-12-28'
+  blind: true
+  findings:
+  - finding: 1
+    status: fixed
+    note: earlier_findings.ipynb finds OptogeneticStimulation events (5 to 9) and exactly one fiber flagged as stimulated
+      in all 58 sessions of Opto2, Opto4, Opto9 and UG21.
+  - finding: 2
+    status: partly_fixed
+    now: 1
+    note: Finding 1 reports the same 44 tones of DL18, all labelled Tone, of which the paper used 14. The part on the tone
+      times is fixed, as the event descriptions now say that they are trigger times and that the paper's code moves them later
+      by 11 frames at 30 Hz (earlier_findings.ipynb).
+  - finding: 3
+    status: fixed
+    note: All 28 DL15 sessions with more than 25 rewards now hold a signal that separates the unpredicted rewards, VirmenPhase
+      in 17 and Tone1 and Tone2 events in 11 (earlier_findings.ipynb).
+  - finding: 4
+    status: partly_fixed
+    now: 4
+    note: The included column is now described, in all 117 files, as marking the fibers the lab included, those within the
+      striatum (earlier_findings.ipynb). Finding 4 reports the part that remains, the two Caudoputamen fibers of Opto2 that
+      are not flagged and would make 24.
+  - finding: 5
+    status: still_present
+    now: 22
+    note: The indicator of UG21 is still tdTomato in its 3 sessions. The deposit's folders for Figure S7A name fibers 12,
+      18 and 24 on 2023-03-21, as in these sessions (earlier_findings.ipynb).
+  - finding: 6
+    status: fixed
+    note: Every photometry series of DL31 and DL32 now stores timestamps, within 2 ms of the behaviour at 415 nm and 30 ms
+      at 470 nm, and no photometry series in the dandiset has a regular rate (earlier_findings.ipynb). Finding 6 is a different
+      problem, the event times at the 415 nm frames.
+  - finding: 7
+    status: still_present
+    now: 5
+    note: Finding 5 reports the same missing recordings of Figures 3, 7 and S5A to D and where they are; it does not list
+      the CT scans and the histology. The 12 sessions of Opto9 are in finding 4.
+  - finding: 8
+    status: still_present
+    now: 13
+    note: Finding 13 reports that the planned positions (calib files read by planned_v_actual.m) are in neither deposit, and
+      that they could be read from Figure S3B for 7 mice.
+  - finding: 9
+    status: still_present
+    now: 19
+    note: Finding 19 reports the same p < 1e-6 that assumes independent frames, with a chance rate of 2.3% for an increase
+      against the earlier 0.024.
+  - finding: 10
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same 1-based index in the latency code, with 220.5, 308.8 and 425.4 ms when the extra frame
+      is counted.
+  - finding: 11
+    status: still_present
+    now: 10
+    note: Finding 10 reports the same unshifted negative lags in sal_stim_iti_acc_cc.m.
+  - finding: 12
+    status: still_present
+    now: 24
+    note: The code of Figure 1C still plots 33 fibers of mouse 842, whose recording has 82, against 23 of 93 in the legend
+      (earlier_findings.ipynb).
+  - finding: 13
+    status: still_present
+    now: 23
+    note: The summary of version 0.261211.1238 still gives "microscopy approach; cell population imaging" and only NWB type
+      names as variables (earlier_findings.ipynb).
+  outcomes:
+  - claim: fig1d-chronic-reward-stability
+    earlier: partially_reproduced
+    cause: claims_changed
+    note: The earlier criterion used only sessions with 25 rewards or fewer, which end in week 8, and this attempt also had
+      partially reproduced under it. The amended criterion adds the larger sessions by the code's rule and tests weeks 5 to
+      12, where the medians are 0.90 to 1.25. It could be applied only because version 0.261211.1238 added the task phase
+      and cue tones; week 13, at 1.39, is outside the band and does not count.
+    supports: reproduced
+    confidence: high
+  - claim: figs5-isosbestic-no-pattern
+    earlier: partially_reproduced
+    cause: error
+    error_in: this
+    note: The criterion asks for the GLM of the code at 18 Hz, which has 9 splines (run_sal_stim_glm_470_415.m, a knot every
+      3 frames), but spline_basis in microfiber.py always gives 13, the number of the 30 Hz code, and the record does not
+      say so. With 9 splines this attempt's light ratio is 0.486 and not 0.550, below the half the criterion asks, and the
+      tone's 0.645 and not 0.717, still above it (earlier_findings.ipynb); vu-2024-01 had 0.49 and 0.68 with 9 and 0.55 and
+      0.70 with 13. The header of the claims file gives 13 splines for Figure S5 too, which may have led to it.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: figs6cd-gradients-individual-mice
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: The light count turns on DL21 alone. The cell claim:figs6cd-gradients-individual-mice of the earlier notebook rounds
+      each rho to 3 decimals before counting those below 0, and its code, run again with its seed and version, gives DL21
+      -0.0003, which rounds to 0 and is not counted, so 4 of 7 and not 5. This attempt has -0.02. DL21 has no gradient in
+      either, and with seven other seeds the earlier code gives -0.053 to +0.012, so the count of 5 is the smallest margin.
+    supports: reproduced
+    confidence: high
+  - claim: figs1-no-tissue-damage
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt used
+      the deposit's neuron densities (density_compiled.mat) without counting neurons again, and the paper's test holds at
+      all 41 depths, though that test could not find a reduction below the tips.
+    confidence: high
+  - claim: figs3-targeting-errors
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked the claim because the planned positions are in neither deposit. This attempt read them
+      from the drawing of Figure S3B and took the implanted ones from the deposit's fiber tables, and all three parts of the
+      criterion hold for 541 fibers. The claim gained its criterion in between, but this attempt had reproduced it on an assumption
+      before that.
+    supports: reproduced
+    confidence: high
+  - claim: fig3-freely-moving-signals
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt tested
+      the dopamine part on the recording in Fig03.zip, under a rule it assumed, and could not test the calcium part, whose
+      recordings are in neither deposit.
+    confidence: high
+  - claim: fig7d-ventral-not-dorsal-jaw
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt ran the
+      code's test on Fig07.zip and finds the interaction (p = 1.0e-06), the ventral effect (p = 2.8e-06) and no dorsal one
+      (p = 0.45).
+    supports: reproduced
+    confidence: high
+  - claim: fig7ef-single-ventral-fiber
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt did not try the claim, whose data are only in the paper's Zenodo deposit. This attempt finds
+      exactly one fiber at p < 0.01 in two of three mice and p = 0.0105 in the third. Whether the threshold is 0.01 or the
+      0.05 of the legend of Figure S7B is still asked in questions/vu-2024.yaml.
+    confidence: high
+  protocol: The earlier attempt was made under pilot-7 and this one under pilot-20. docs/pilot-notes.md describes pilot-8,
+    9, 10, 12, 13 and 14 and has no heading after that; the later changes are read from docs/protocol.md. pilot-8 added quotes
+    and statistics to the claims file. pilot-9 and pilot-10 require the full text and let a reader answer questions on the
+    claims file; the answers to this attempt's questions changed four claims, and through that the outcome of fig1d-chronic-reward-stability.
+    pilot-12 made this attempt blind and moved the comparison into this block. pilot-13 (an hour a notebook) and pilot-14
+    (records filed by paper) changed no outcome. The present protocol also takes seeds from the claim and repeats a result
+    under five of them, which showed that the first p of fig7ef-single-ventral-fiber was below 0.01 by chance. Findings are
+    now rated by severity (pilot-18) and tied to a cell and versions (pilot-19), and passed checks are not recorded (pilot-20).
+    Claims on data in another archive were already to be tested under pilot-7, so no change of protocol explains the four
+    that the earlier attempt left untried.

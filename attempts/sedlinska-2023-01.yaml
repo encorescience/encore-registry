@@ -1,0 +1,805 @@
+schema_version: 3
+id: sedlinska-2023-01
+datasets:
+- archive: osf
+  id: 73huk
+  version: "2022-12-16T11:16:00.169960"
+  relation: primary
+paper: doi:10.3389/fpsyt.2023.1164208
+date: 2026-12-21
+entry: sedlinska-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/50747551807
+inputs:
+- what: The model equations (choice rule, weights and updates), read from the authors' manuscript
+    deposited in the project itself (04 Manuscript/...pdf, section 2.6, version 1), because the
+    flattened published text lost them. Not outside data; listed so that the source is plain.
+  source: OSF:73huk, file "04 Manuscript/Transcranial direct-current stimulation enhances Pavlovian
+    tendencies during intermittent loss of control.pdf" at version 1
+outcomes:
+- claim: sample-exclusions
+  outcome: partially_reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:sample-exclusions
+  measured:
+  - 57
+  - 3
+  - 55
+  notes: 57 participants have task files (30 active, 27 sham); none fails the 10% Go and 10% NoGo
+    rule in any block (Go share 0.112 to 0.862 by block). Of IDs 1 to 61 without 20 (the sampling
+    frame the task-file README gives, printed in the cell), IDs 13, 17 and 59 have no files, three as
+    stated, but their files were removed, so that the rule that excluded them cannot be checked; the
+    count of three holds, the reason for it cannot be tested (data_missing). The EEG sample is 55 (29
+    active, 26 sham); participant 60 (active) has no EEG files, participant 27 (sham) has EEG files
+    that the analysed EEG table leaves out, and keeps 93 of 160 epochs in block 1 (142 in block 3)
+    under this attempt's rejection rule, against a 5th percentile of 129 in the analysed recordings.
+    The artifact criterion is not given, so the EEG count is reported from the files and tables, as
+    the criterion says.
+- claim: blinding
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behaviour_eeg.ipynb
+  output: claim:blinding
+  notes: No file of the project holds the end-of-session guesses of real or sham stimulation; the
+    cell lists every file that is not a raw recording, and the task files have no such column.
+    The project was listed through OSF's API (296 files, all OSF Storage); it has no components
+    and no wiki holding data.
+- claim: success-ratings-block
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:success-ratings-block
+  measured:
+  - 40.285
+  - -0.933
+  - 0.596
+  notes: 56 participants (the ratings README says participant 8 has none, which accounts for the
+    df of 54). Block F(2,108) = 40.285, p < 0.001; Stimulation F = 0.073, p = 0.788; Block x
+    Stimulation F = 2.610, p = 0.078 (0.083 GG, 0.080 HF). Pooled-SD d = -0.933 [-1.262, -0.589]
+    for block 2 and 0.596 [0.281, 0.907] for block 3 against block 1; with the SD of the
+    differences -0.703 and 0.530, also inside the paper's CIs. CI bounds vary by at most 0.03 over
+    the five seeds.
+- claim: control-ratings-block
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:control-ratings-block
+  measured:
+  - 17.867
+  - -0.643
+  notes: Block F(2,108) = 17.867, p < 0.001; Stimulation F = 0.007, p = 0.934; Block x Stimulation
+    F = 1.268, p = 0.286. Means 64.1, 49.3 and 70.1; block 2 against block 1 d = -0.643 [-0.987,
+    -0.340]; block 3 against block 2 d = 0.865 [0.496, 1.224]. Block 3 against block 1 gives d =
+    0.268 [-0.040, 0.576], so the paper's printed d = -0.933 for it is not this comparison.
+- claim: ppi-stimulation-block2
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:ppi-stimulation-block2
+  measured:
+  - 4.117
+  - 3.802
+  - 0.672
+  notes: The sums of squares are Supplementary Table 1's (0.270, 0.303, 0.258, 0.020, 0.022, 0.019,
+    0.005) and the GG epsilon 0.8825 gives its df 1.77, 97.08, so the paper used Greenhouse-Geisser.
+    Stimulation F(1,55) = 4.117, p = 0.047; Block x Stimulation F = 3.802, p = 0.031 (GG; 0.025
+    uncorrected, 0.029 HF). Block 2 d = 0.672 [0.091, 1.250] (paper 0.672 [0.081, 1.220]); lower
+    bound 0.091 to 0.118 over five seeds. PPI in block 2 is 0.658 active against 0.524 sham.
+- claim: ppi-index-effects
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:ppi-index-effects
+  measured:
+  - 4.466
+  - 4.145
+  - 0.997
+  notes: Block p = 0.017 and Block x Index p = 0.024 (GG; df 1.76, 97.07 and 1.73, 95.16);
+    Index p = 0.115, Index x Stimulation p = 0.099, Block x Index x Stimulation p = 0.363. The same
+    pattern holds without correction and under HF.
+- claim: ppi-pre-post
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:ppi-pre-post
+  measured:
+  - 7.224
+  notes: Block F(1,55) = 7.224, p = 0.0095, PPI 0.574 in block 1 and 0.521 in block 3 (lower, in
+    both groups); Stimulation F = 0.534, p = 0.468; Block x Stimulation F = 0.072, p = 0.789. The
+    table's Index x Stimulation row is F = 1.931, p = 0.170 here, so its printed F of 0.011 is the
+    misprint; whether the claims file's note on that row should say so is asked in
+    questions/sedlinska-2023.yaml.
+- claim: accuracy-congruence-stimulation
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:accuracy-congruence-stimulation
+  measured:
+  - 5.321
+  - 3.9
+  - 0.752
+  - -0.462
+  notes: Stimulation F(1,55) = 0.509, p = 0.479; Congruence x Stimulation F = 5.321, p = 0.025;
+    Block x Congruence x Stimulation F = 3.900, p = 0.029 (GG, df 1.72, 94.47; 0.023 uncorrected).
+    Block 2 congruent d = 0.752 [0.189, 1.402] (inside the paper's CI and tolerance), incongruent
+    d = -0.462 [-1.033, 0.073]. With the two cards of each kind entered as two values per
+    participant the d values are the paper's exactly (0.563 and -0.352). Whether the expected d
+    values belong with the criterion's one-value-per-participant measure is asked in
+    questions/sedlinska-2023.yaml; the outcome is the same under both.
+  deviations:
+  - The d values are computed on each participant's mean of the two cards, as the criterion says.
+    The paper's printed d values come out exactly when each card enters separately (two values per
+    participant), which treats them as independent observations; this is shown as a variant.
+- claim: accuracy-no-transfer
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:accuracy-no-transfer
+  notes: Block 3 congruent d = 0.148 [-0.369, 0.662] and incongruent d = -0.142 [-0.651, 0.409];
+    both CIs include zero under all five seeds. The two-cards-stacked variant gives 0.113 [-0.262,
+    0.492] and -0.120 [-0.475, 0.273], the paper's values.
+- claim: accuracy-valence-stimulation
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:accuracy-valence-stimulation
+  measured:
+  - 4.821
+  - 0.824
+  - -0.453
+  - 0.32
+  - 0.051
+  notes: Congruence x Valence x Stimulation F(1,55) = 4.821, p = 0.032. Reading (a), mean over the
+    three blocks, Go-to-Win d = 0.824 [0.248, 1.344], NoGo-to-Win -0.453 [-0.965, 0.084],
+    NoGo-to-Avoid 0.320 [-0.250, 0.870], Go-to-Avoid 0.051 [-0.472, 0.583], the criterion's
+    pattern. The Go-to-Win d is outside its tolerance (0.421 +/- 0.317), the other three inside.
+    Under reading (b), blocks 1 and 3, the Go-to-Win CI includes zero (0.289 [-0.276, 0.807]);
+    reading (c) equals (a). With the three blocks entered as three values per participant, the d
+    values are the paper's exactly (0.421, -0.274, 0.167, 0.037).
+  deviations:
+  - As for accuracy-congruence-stimulation, the paper's d values are reproduced only when each
+    participant contributes one value per block; the criterion's readings use one value per
+    participant.
+- claim: accuracy-other-effects
+  outcome: reproduced
+  notebook: behaviour_eeg.ipynb
+  output: claim:accuracy-other-effects
+  measured:
+  - 93.274
+  - 22.547
+  - 8.528
+  notes: Block F = 93.274 and Congruence F = 22.547 (p < 0.001); Congruence x Valence F = 8.528, p =
+    0.005; Block x Congruence p = 0.016 and Block x Congruence x Valence p = 0.024 (GG). Accuracy
+    is higher on congruent cards by 0.121; block means 0.725, 0.504 and 0.791.
+- claim: eeg-theta-null
+  outcome: reproduced
+  assumed: true
+  notebook: behaviour_eeg.ipynb
+  output: claim:eeg-theta-null
+  measured:
+  - 0.001
+  - -0.142
+  notes: Theta recomputed from the raw EEG of 55 participants (110 recordings; 678 of 17,600 epochs
+    rejected). Under the decibel baseline Stimulation p = 0.580, Block p = 0.734, Congruence p =
+    0.549, three-way F = 0.001, p = 0.973; under percent change and subtraction no effect has p <
+    0.05 either. So the absences hold under every reading, but the three-way tendency of the paper
+    is not seen. The block 3 d is -0.142 [-0.678, 0.409] (incongruent), -0.136 (mean) and -0.114
+    (congruent). The recomputed decibel values correlate 0.40 to 0.55 with the deposited
+    per-participant theta. On the deposited values the paper's numbers come out, three-way F(1,53)
+    = 3.259, p = 0.077, the other effects as Supplementary Table 4, and d = 0.317 for block 3
+    incongruent trials, which identifies the paper's d as reading (a); its CI is [-0.224, 0.818]
+    against the paper's [-0.206, 0.82]. The cue
+    markers are locked to the trial. On Go trials the response marker follows the cue marker by the
+    task file's RT plus 992.8 ms (per-recording medians 991.4 to 993.2 ms, SD at most 3.5 ms, 107
+    recordings), so the epochs are cut at a fixed time before the response window; what remains
+    unknown is the authors' pipeline, not the timing. Participant 1 is read from the EDF exports,
+    whose amplitude is half the .easy files' (finding 14); recomputed with the EDF values doubled,
+    no p of the rmANOVA is below 0.05 under any baseline reading (smallest 0.211, Block under
+    subtraction; decibel three-way p 0.967).
+  deviations:
+  - Filtering (0.1 to 40 Hz), epochs (-1 to 1 s), rejection (150 µV peak to peak on the pooled
+    channel) and the pooled channel as the mean signal of Fz, FCz and Cz are assumptions; the
+    Methods give none of them. The deposited values sit on a decibel-like scale, but the pipeline
+    behind them is not known, and the recomputed values agree with them only in part.
+  - Wavelets at the three central frequencies the Methods name, with 3 cycles (Morlet c = 3). The
+    Methods also say 30 linearly spaced steps from 1 to 30 Hz, which these frequencies are not
+    (they are logarithmic steps); the named frequencies are used.
+- claim: model-pi
+  outcome: not_reproduced
+  assumed: true
+  notebook: model.ipynb
+  output: claim:model-pi
+  measured:
+  - 1.669
+  - -0.326
+  - 1.37
+  - 0.636
+  notes: Main reading (no participant-by-block deviations, probit, r the feedback, Stimulation 0/1),
+    1 of 4. pi rises in block 2 (MC 1.669 [0.697, 2.746]) where the paper has a fall, the block 3
+    HDI includes zero (-0.326 [-1.112, 0.453]) and so does the HD-tDCS block 3 HDI (0.636 [-0.305,
+    1.617]); only the HD-tDCS block 2 increase holds (1.370 [0.142, 2.481]). The criterion's readings
+    crossed (probit or logistic, r with or without the go-cost, Stimulation 0/1 or -0.5/0.5 derived
+    from the draws) all give 1 of 4, block 2 MC 1.669 to 3.456; the -0.5/0.5 coding refitted gives 0
+    of 4 (block 2 2.192 [1.232, 3.353], HD-tDCS block 2 1.065 [-0.349, 2.409]). The five seeds give
+    1 of 4 (block 2 MC 1.669 to 1.682, HD-tDCS block 3 0.636 to 0.660). With participant-by-block
+    deviations (model_blockdev.ipynb, three readings) every reading gives 1 of 4, there the block 3
+    fall (probit, feedback, -1.105 [-2.142, -0.030]) with block 2 near zero (-0.099 [-1.100, 0.859])
+    and both HD-tDCS HDIs including zero. The deposited per-participant pi changes from block 1 to
+    block 3 by -0.386 (probit) in the sham group, close to the paper's block 3 MC of -0.389, and the main fit gives
+    -0.369 for the same quantity; in the active group the deposited pi rises by 0.210 (fit 0.137).
+    The paper's MCs imply a fall of 0.116 in the active group in block 3, so they do not agree with
+    the deposited pi (a finding). The deposited and fitted per-participant pi correlate at 0.164
+    (0.090 to 0.103 with block deviations), so neither fit is shown to be the authors' model; the
+    outcome rests on that.
+  deviations:
+  - Fitted with NUTS in numpyro, not Stan; six chains of 1,000 warm-up and 1,000 kept samples as the
+    paper; R-hat at most 1.028 and no divergent transitions in any fit.
+  - Model equations from the authors' deposited manuscript (section 2.6), which settles two of the
+    criterion's readings, the Pavlovian term in the Go weight only and beta as a temperature that
+    divides the weights.
+  - Assumed, as the paper does not say, participant intercepts with block and stimulation effects
+    shared by all participants (supported by the deposited pi, whose block 1 to 3 change is nearly
+    constant within each group) and the probit transform for pi and alpha (under which the
+    deposited sham change is within 0.003 of the paper's block 3 MC); the criterion's logistic transform is
+    run as a reading. Priors normal(0, 2) on intercepts, normal(0, 1) on effects, half-normal(1) on
+    SDs; Q and V start at 0.
+  - The readings with participant-by-block deviations are run in model_blockdev.ipynb (probit and
+    feedback, probit with the go-cost, logistic and feedback; six chains of 1,000 and 1,000, R-hat at
+    most 1.007). The main reading leaves them out, as an assumption. The manuscript indexes every
+    parameter by participant and block (section 2.6, printed in model.ipynb), which both models
+    satisfy, the one without deviations through the group-level block terms; the deposited pi, whose
+    block 1 to block 3 change has an SD of 0.004 to 0.009 within a group on the probit scale, can come
+    only from a model without such deviations (with them the fitted change has an SD of 1.01 to 1.26 within a group in the probit fits),
+    so it is the better supported choice.
+  - The Stimulation coding -0.5/0.5 is both refitted (main reading) and derived from the 0/1 draws
+    (every reading); the two differ by up to 0.322 in an MC, through the priors, and give the same
+    outcomes.
+- claim: model-go-bias
+  outcome: partially_reproduced
+  assumed: true
+  notebook: model.ipynb
+  output: claim:model-go-bias
+  measured:
+  - 0.086
+  - -0.12
+  - -0.384
+  - -1.148
+  notes: Main reading, 2 of the criterion's 4 parts. HD-tDCS block 3 -1.148 [-1.624, -0.665] (paper
+    -1.23) and block 3 against block 1 -0.120 [-0.497, 0.246] (includes zero) hold; block 2 0.086
+    [-0.297, 0.445] and HD-tDCS block 2 -0.384 [-0.866, 0.068] include zero. The logistic reading
+    finds 3 of 4 (HD-tDCS block 2 -0.445 [-0.914, -0.023]); the logistic reading with the go-cost
+    gives 2 of 4 (HD-tDCS block 2 -0.358 [-0.774, 0.115]), so crossing the readings does not reach 4;
+    no reading finds the block 2 increase (largest MC 0.160 [-0.188, 0.505]). The five seeds all give
+    2 of 4. With participant-by-block deviations (model_blockdev.ipynb) every reading gives 1 of 4,
+    only block 3 including zero (HD-tDCS block 3 -0.792 to -0.814, HDIs reaching 0.003 to 0.022),
+    which would be not reproduced; the outcome rests on the hierarchy without them.
+  deviations:
+  - The model fit and its assumptions of model-pi.
+- claim: model-learning-rate
+  outcome: reproduced
+  assumed: true
+  notebook: model.ipynb
+  output: claim:model-learning-rate
+  measured:
+  - 0.367
+  - -0.349
+  notes: Under the criterion's reading with the go-cost in r, all three parts hold, block 2 0.037
+    [-0.117, 0.186], block 3 0.367 [0.202, 0.534], HD-tDCS block 3 -0.349 [-0.589, -0.115]; HD-tDCS
+    block 2 -0.176 [-0.386, 0.033], a tendency as in the paper. In the main reading (r the
+    feedback, MC block 3 0.276, HD-tDCS block 3 -0.216 [-0.476, 0.019]) and the logistic reading
+    the HD-tDCS block 3 HDI just includes zero, 2 of 3; the main reading gives 2 of 3 under all
+    five seeds. The logistic reading with the go-cost gives 3 of 3 (block 3 0.652 [0.380, 0.935],
+    HD-tDCS block 3 -0.521 [-0.923, -0.160]). With participant-by-block deviations
+    (model_blockdev.ipynb) every reading gives 2 of 3, the HD-tDCS block 3 effect near zero (-0.017
+    [-0.471, 0.406] with the go-cost). The outcome therefore rests on the choice of r and on the
+    hierarchy without block deviations.
+  deviations:
+  - The model fit and its assumptions of model-pi; the five seeds were run for the main reading
+    only.
+- claim: model-temperature
+  outcome: reproduced
+  assumed: true
+  notebook: model.ipynb
+  output: claim:model-temperature
+  measured:
+  - -0.505
+  - -0.457
+  - 0.226
+  - 0.228
+  notes: Main reading, block 2 -0.505 [-0.633, -0.370], block 3 -0.457 [-0.592, -0.329], HD-tDCS
+    block 2 0.226 [0.053, 0.400], block 3 0.228 [0.039, 0.412]; all within tolerance, under all
+    five seeds (HD-tDCS block 2 0.225 to 0.228) and under the logistic reading. With the go-cost in
+    r the two HD-tDCS HDIs include zero (0.147 and 0.150 probit, 0.143 and 0.173 logistic), 2 of 4;
+    the refitted -0.5/0.5 coding gives 4 of 4. With participant-by-block deviations
+    (model_blockdev.ipynb) the readings with r the feedback keep the two block effects (probit -0.249
+    [-0.479, -0.027] and -0.223 [-0.446, -0.001]) and lose both HD-tDCS effects (0.237 [-0.071,
+    0.528] and 0.237 [-0.070, 0.547]), which would be partially reproduced, and the reading with the
+    go-cost gives 1 of 4; the outcome rests on the hierarchy without them. The sign was read with beta as the
+    divisor of the weights, from the manuscript's equation, so higher beta is more random choice.
+  deviations:
+  - The model fit and its assumptions of model-pi.
+- claim: pi-theta-mixed-model
+  outcome: reproduced
+  assumed: true
+  notebook: model.ipynb
+  output: claim:pi-theta-mixed-model
+  measured:
+  - 0.0118
+  - 0.0436
+  - 0.0038
+  notes: Under every one of the criterion's eight readings (this fit's pi as posterior mean or
+    median, this attempt's decibel MFtheta averaged over congruency or incongruent only, effect or
+    treatment coding), with Satterthwaite df, Stimulation x Block is positive with p 0.0013 to 0.0046,
+    a larger rise of pi in the active group, and no theta term has p < 0.05 (smallest 0.145). The
+    estimates are not the paper's. Under the first reading (mean, mean over congruency, effect
+    coding) Stimulation x Block is 0.0118, Stimulation 0.0436 and Block 0.0038, against 0.053,
+    -0.063 and 0.018, all outside tolerance, and the interaction's p is above the statement's 0.001;
+    this fit's pi lies lower than the deposited pi (intercept 0.144 against 0.609). On the deposited
+    pi with the deposited conflict theta and effect coding every number of Supplementary Table 5
+    comes out (Stimulation x Block 0.0530, t = 32.87, df 49.06; theta t = 1.368, p = 0.178; Block x
+    theta p = 0.106; three-way p = 0.140; df 53.03 and 49.06 against the table's 52.97 and 49),
+    with Stimulation 0.0632 and Block -0.0184, the two codes reversed. Variants that mix the sources
+    find a theta term with p < 0.05 (this fit's pi with a conflict-form theta, Block x theta p 0.007
+    to 0.036; the deposited pi with this attempt's theta, p 0.019 to 0.038 in three of four
+    readings). The outcome rests on the model fit of model-pi and the EEG pipeline of eeg-theta-null.
+  deviations:
+  - Satterthwaite df computed in gonogo.lmm_satterthwaite from the REML fit of statsmodels; on the
+    deposited table they give the df Supplementary Table 5 prints.
+  - The deposited theta is conflict theta (incongruent minus congruent, its README), which neither
+    the paper nor the criterion's readings name; it is run as a variant, with this attempt's theta in
+    the same form.
+findings:
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The participants' end-of-session guesses of real or sham stimulation, on which the
+    paper's blinding test rests, are not in the project.
+  notebook: behaviour_eeg.ipynb
+  output: claim:blinding
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The EEG README says the .easy and EDF files "contain identical data", but every EDF is
+    942 s long (112 files of 10,647,928 bytes), while the .easy recordings differ in length (960 s
+    for the one shown, which keeps all 160 cue markers in both). The EDF header records a 0.1 Hz
+    high-pass on every EEG channel, while the .easy channels of the same recording keep offsets of
+    -8,215 to -20,011 µV, so the .easy files are not high-passed.
+  notebook: behaviour_eeg.ipynb
+  output: finding-edf-truncated
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Participant 1 has only the EDF exports (and two .info files), no .easy files, though the
+    EEG README says each recording is uploaded in both formats.
+  notebook: behaviour_eeg.ipynb
+  output: finding-p1-edf-only
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The EEG README says the data of participants 27 and 60 were removed for EEG artifacts,
+    but participant 27's EEG files are deposited (only the analysed EEG tables leave the
+    participant out); participant 60's are not. Participant 27 keeps 93 of 160 epochs in block 1
+    under this attempt's rejection rule, below the 5th percentile (129) of the analysed recordings,
+    which fits the stated reason.
+  notebook: behaviour_eeg.ipynb
+  output: finding-p27-epochs
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: Three block 3 recordings (participants 25, 37 and 46) hold 152 to 155 of the 160 cue
+    markers, with no note of why.
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In the task files the columns RT_in_frames, reward and won_if_correct hold the
+    feedback with the go-cost, whether the outcome was the frequent one, and the running total.
+    The README says so, but the files keep the wrong names, and the README spells the first one
+    RT_in_frame.
+- kind: paper_inconsistency
+  about: paper
+  statement: The paper's MC values for pi (block 3 -0.389, HD-tDCS in block 3 +0.273) imply that pi
+    fell from block 1 to block 3 in the active group, while the text ("the increase in PB from pre-
+    to post-stimulation in the active HD-tDCS group"), Supplementary Table 5 and the deposited
+    per-participant pi show it rising (deposited change -0.386 sham and +0.210 active on the
+    probit scale, the sham change within 0.003 of the paper's block 3 MC).
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say the wavelets ran from 1 to 30 Hz in 30 linearly spaced steps, but the
+    central frequencies they name (5.17, 5.81 and 6.53 Hz) are logarithmic steps over that range.
+- kind: methods_unavailable
+  about: paper
+  statement: The between-group d values for accuracy (Figure 4) come out exactly only when each
+    participant contributes two values (the two cards of a kind) or three (one per block), which
+    treats repeated measures of a participant as independent. Question for the authors - were the
+    accuracy estimation plots computed that way, and if so, what are the d values and CIs with one
+    value per participant?
+- kind: methods_unavailable
+  about: paper
+  statement: The RL model's hierarchy, parameter transforms and priors, and the reward used in the
+    updates (with or without the go-cost), are not given; this attempt's pi effects differ from the
+    paper's under every reading tried, the learning-rate result depends on the reward, and the
+    HD-tDCS effects on go-bias, learning rate and temperature are found only without
+    participant-by-block deviations. Question for the authors - can the Stan code be published, does
+    the model have participant-by-block deviations, and does the reward include the go-cost?
+- kind: methods_unavailable
+  about: paper
+  statement: The EEG preprocessing (filters, epoch length, artifact rejection, re-referencing, how
+    the Fz/FCz/Cz channel was pooled, and the form of the baseline correction) is not given;
+    theta recomputed with standard choices agrees with the deposited values only in part
+    (correlations 0.40 to 0.55). Question for the authors - which software and settings produced
+    01_Midfrontal_theta_RMANOVA.csv?
+- kind: other
+  about: paper
+  statement: The mixed model of pi on MFtheta (Supplementary Table 5) uses conflict theta, incongruent
+    minus congruent trials, as the deposited table's README says and as its numbers confirm, while the
+    paper speaks only of "MFtheta"; with theta averaged over congruency or taken from incongruent
+    trials the deposited pi gives a theta term with p < 0.05 in some codings.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: The task files' time column is described only as "time in seconds elapsed since start of
+    the task-script", without the event of the trial it marks. It is not the cue onset. In the 107
+    recordings whose 160 cue markers match the task file, its intervals differ from the intervals
+    between EEG cue markers by up to 239 ms (median over recordings) and 480 ms (largest), while the
+    EEG response markers follow the cue markers by the task file's RT plus a constant 992.8 ms.
+  notebook: behaviour_eeg.ipynb
+  output: finding-task-time
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The EEG README says the .easy and EDF files "contain identical data", but the EDF
+    exports, in µV by their header, hold half the amplitude of the .easy files read as nV (the
+    Neuroelectrics format). After the same 1 to 30 Hz band-pass the SD ratio, EDF over .easy, is
+    0.500 on every channel in 9 of the 10 recordings compared, and 0.52 to 0.71 in the tenth
+    (participant 21, block 3). Which scale is right cannot be read from the files. An analysis of
+    absolute amplitude or power, or one that rejects epochs by an amplitude limit, gives different
+    results on the two formats.
+  notebook: behaviour_eeg.ipynb
+  output: finding-edf-scale
+verifications:
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 1. The executed notebooks behaviour_eeg.ipynb and model.ipynb with the conclusion
+    cells and the summaries removed, the helper module gonogo.py and the claims file, with the paper's
+    full text. The verifier checked the OSF project's file list through the API and had no attempt
+    record. Its report is transcripts/sedlinska-2023/verifier-1-report.md.
+  results:
+  - claim: sample-exclusions
+    agrees: false
+    outcome: partially_reproduced
+    reason: 57 task files, 30 active and 27 sham, and all 57 pass the 10% rule. The three excluded
+      participants (13, 17, 59) have no deposited files, so "3 excluded by the response criterion"
+      can't be tested (data_missing). The EEG sample of 55 matches the README, which excludes 27 and
+      60; the claims file says this part is reported, not tested. (Problem 6) The "IDs 1-61 without
+      20" sampling frame is asserted without a printed source, and participant 27's artifact
+      exclusion isn't examined.
+    response: Outcome changed to partially_reproduced, as the reason for the three exclusions cannot
+      be tested. The cell now prints the task-file README's sampling frame (60 participants coded 1 to
+      61, 20 not collected), and a new cell computes participant 27's epochs (93 of 160 kept in block
+      1, 142 in block 3, against a 5th percentile of 129 among the analysed), which fits the README's
+      artifact exclusion.
+  - claim: blinding
+    agrees: true
+    outcome: blocked
+    reason: 296 files, all at version 1, one storage provider, no child components, no wiki. No
+      table, README or task file holds the end-of-session guesses. Nothing can be tested.
+    response: No change.
+  - claim: success-ratings-block
+    agrees: true
+    outcome: reproduced
+    reason: n = 56, participant 8 has no ratings, which matches the paper's df of (1,54). Block F =
+      40.285, Stimulation p = .788, interaction p = .078; with pooled SD d = -0.933 for block 2 and
+      0.596 for block 3, both exact.
+    response: No change.
+  - claim: control-ratings-block
+    agrees: true
+    outcome: reproduced
+    reason: Block F = 17.867, Stimulation p = .934, interaction p = .286. d for block 2 against 1 is
+      -0.643 (exact). Block 3 is above block 2 (d = 0.865).
+    response: No change.
+  - claim: ppi-stimulation-block2
+    agrees: true
+    outcome: reproduced
+    reason: Stimulation F = 4.117, p = .047. Block x Stimulation F = 3.802, p_GG = .031. d in block 2
+      = 0.672 [0.091, 1.250].
+    response: No change.
+  - claim: ppi-index-effects
+    agrees: true
+    outcome: reproduced
+    reason: With Greenhouse-Geisser, Block p = .0175, Block x Index p = .0236, Index p = .115, Index x
+      Stimulation p = .099, three-way p = .363.
+    response: No change.
+  - claim: ppi-pre-post
+    agrees: true
+    outcome: reproduced
+    reason: Block F = 7.22, p = .0095. Stimulation p = .468, interaction p = .789. PPI is lower in
+      block 3. (Problem 8) The notebook's Index x Stimulation result is F = 1.931, p = .170, so in
+      Supplementary Table 2 only the printed F (0.011) is the misprint, not the whole row.
+    response: Outcome unchanged. The claims file's note on that row is put to a reader in
+      questions/sedlinska-2023.yaml; the notes already said that only the F is the misprint.
+  - claim: accuracy-congruence-stimulation
+    agrees: true
+    outcome: reproduced
+    reason: Stimulation p = .479, Congruence x Stimulation p = .025, Block x Congruence x Stimulation
+      p_GG = .029. With the criterion's per-participant mean, the block 2 congruent d is 0.752 [0.189,
+      1.402], inside the paper's CI. (Problem 4) The paper's d values come out exactly only when card
+      or block values are stacked as separate observations; the claims-file expected values don't
+      match the measure the criterion defines. The verdicts hold under the criterion's measure.
+    response: Outcome unchanged. The mismatch between the expected d values and the criterion's
+      measure is put to a reader in questions/sedlinska-2023.yaml, for this claim and the two other
+      accuracy claims with d values; the claims file is not changed.
+  - claim: accuracy-no-transfer
+    agrees: true
+    outcome: reproduced
+    reason: Block 3 CIs include zero, congruent 0.148 [-0.369, 0.662], incongruent -0.142 [-0.651,
+      0.409].
+    response: No change; the question on the d measure (problem 4) covers this claim too.
+  - claim: accuracy-valence-stimulation
+    agrees: true
+    outcome: reproduced
+    reason: Congruence x Valence x Stimulation p = .032. Under reading (a), Go-to-Win d = 0.824
+      [0.248, 1.344] and both Avoid CIs include zero. That d is outside the 0.421 +/- 0.317
+      tolerance, which the criterion doesn't require.
+    response: No change; the question on the d measure (problem 4) covers this claim too.
+  - claim: accuracy-other-effects
+    agrees: true
+    outcome: reproduced
+    reason: All five effects p < .05. Congruent cards are 0.121 more accurate.
+    response: No change.
+  - claim: eeg-theta-null
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, but only weakly. None of the main effects or the three-way interaction reaches
+      significance under any baseline reading, nor on the deposited values. The notebook's own MFtheta
+      correlates only 0.4 to 0.55 with the deposited values, and gives a three-way F of about 0 and a
+      negative d; the paper's F = 3.259 and d = 0.317 come out only from the deposited table.
+      (Problem 5) Intervals between cues in the EEG differ from the task file's by a median of 239 ms
+      and up to 480 ms, and whether the markers are locked to cue onset is never settled.
+    response: Outcome unchanged. A new cell settles the marker timing. On Go trials the response
+      marker follows the cue marker by the task file's RT plus 992.8 ms (per-recording medians 991.4
+      to 993.2 ms, SD at most 3.5 ms, 107 recordings), so the cue markers are locked to the trial at a
+      fixed time before the response window, and the task file's time column logs another event. The
+      notes say that the recomputed theta is not the paper's measure and that the paper's three-way
+      tendency and d come only from the deposited values.
+  - claim: model-pi
+    agrees: true
+    outcome: not_reproduced
+    reason: Under every reading and seed, 1 of 4 HDIs matches the paper. Block 2 pi is reliably
+      positive (MC = +1.67 [0.70, 2.75]) where the paper has -0.233. (Problem 1) No reading with
+      participant-by-block deviations was run; the fitted pi correlates only 0.164 with the deposited
+      pi, so the model-pi verdict rests on an unvalidated model. (Problem 7) The -0.5/0.5 coding is
+      derived from the 0/1 draws, not refitted, so its priors are not those of a true -0.5/0.5 model.
+    response: Outcome unchanged. A new notebook, model_blockdev.ipynb, fits the model with
+      participant-by-block deviations under three readings (six chains of 1,000 and 1,000, R-hat at
+      most 1.007); every reading gives 1 of 4 for pi. The main reading's -0.5/0.5 coding is now also
+      refitted (0 of 4). The notes and a deviation say that neither fit is shown to be the authors'
+      (correlation with the deposited pi 0.164, and 0.090 to 0.103 with block deviations), why the
+      model without block deviations is kept as the assumption (the deposited pi's block 1 to 3 change
+      has an SD of 0.004 to 0.009 within a group), and the finding's question to the authors now asks
+      about the hierarchy. The manuscript's section 2.6 is printed in full; it gives no priors,
+      transforms or hierarchy.
+  - claim: model-go-bias
+    agrees: true
+    outcome: partially_reproduced
+    reason: Best reading (logit) gets 3 of 4. The block 2 increase is never found; the main reading
+      gets 2 of 4. (Problem 2) The readings are not crossed; logit with the go-cost could change
+      partial to reproduced. (Problem 1) Leaving out participant-by-block deviations narrows the
+      group-level HDIs, which favours "excludes zero".
+    response: Outcome unchanged. The readings are now crossed; logit with the go-cost gives 2 of 4.
+      With participant-by-block deviations every reading gives 1 of 4, which would be not reproduced;
+      the notes say the outcome rests on the hierarchy without them.
+  - claim: model-learning-rate
+    agrees: true
+    outcome: reproduced
+    reason: The go-cost reading gets 3 of 3. The main reading gets 2 of 3, stim x block3 HDI [-0.476,
+      0.019] against the paper's [-0.474, -0.0066]. (Problem 1) Leaving out participant-by-block
+      deviations favours "excludes zero".
+    response: Outcome unchanged. Logit with the go-cost also gives 3 of 3. With participant-by-block
+      deviations every reading gives 2 of 3 (HD-tDCS block 3 near zero); the notes say the outcome
+      rests on the reward with the go-cost and on the hierarchy without block deviations.
+  - claim: model-temperature
+    agrees: true
+    outcome: reproduced
+    reason: Main reading gets 4 of 4. MCs are -0.505, -0.457, 0.226, 0.228, all within tolerance,
+      with HDIs almost identical to the paper's. (Problem 1) Leaving out participant-by-block
+      deviations favours "excludes zero".
+    response: Outcome unchanged. The refitted -0.5/0.5 coding also gives 4 of 4. With
+      participant-by-block deviations the readings with r the feedback keep the two block effects and
+      lose both HD-tDCS effects (partially reproduced by the criterion) and the go-cost reading gives 1
+      of 4; the notes say the outcome rests on the hierarchy without them.
+  - claim: pi-theta-mixed-model
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced on deposited inputs only. On the deposited pi and theta with -1/1 coding,
+      Stimulation x Block = 0.053, t = 32.86, p < .001, and no theta term p < .05; every t matches the
+      paper, with the Stimulation and Block signs flipped. On the notebook's own pi with the same
+      coding, Block x theta has p = .018, so only one part would hold. (Problem 3) Theta is the
+      deposited conflict theta, neither of the criterion's readings, and the notebook's own MFtheta
+      isn't used; Wald z instead of the Satterthwaite df the criterion names.
+    response: Outcome unchanged, now tested as the criterion says. The mixed model is run on this
+      attempt's pi (posterior mean and median) and this attempt's MFtheta under both of the
+      criterion's readings (mean over congruency, incongruent only), both codings, with Satterthwaite
+      df (gonogo.lmm_satterthwaite, which gives the paper's df on the deposited table). All eight
+      readings give Stimulation x Block p 0.0013 to 0.0046 and no theta term with p < 0.05 (smallest
+      0.145). The estimates are outside tolerance (0.0118 against 0.053), which the notes say;
+      measured values are now this reading's. The deposited conflict theta and the deposited pi are
+      variants; the Block x theta p of 0.018 came from this attempt's pi with the deposited conflict
+      theta and is 0.022 with Satterthwaite df. A finding about the paper records that the mixed
+      model used conflict theta without saying so.
+- date: '2026-12-21'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks behaviour_eeg.ipynb, model.ipynb and
+    model_blockdev.ipynb after the round-1 revision, with their conclusion cells and summaries, the
+    helper module gonogo.py, the claims file, the attempt record, the README and the paper's full
+    text. Its report is transcripts/sedlinska-2023/verifier-2-report.md. The verifier agreed with all
+    17 outcomes. No finding in the record is rated critical, so the round has no findings to record;
+    the verifier said it agrees with the minor rating of the six findings about the data. It listed
+    sentences the printed outputs do not support, each corrected here. The README now gives the
+    model notebook's run time as printed (66 minutes in this run, 62 in the one reviewed). The README
+    sentence on EEG_triggers.xlsx is now backed by a new cell that reads the workbook (Sheet1 and
+    Sheet3) and prints the card each code found maps to; the README now says that block 3 files also
+    use codes Sheet1 does not list for block 3, all within the Sheet3 ranges. The README and the
+    behaviour Summary now say the raw files give the RBI/PBS table to within 5e-07, not exactly. The
+    model Summary now says the fit's sham block 1 to block 3 change of pi is close to the deposited
+    one (-0.369 against -0.386) and that its block 3 coefficient has an HDI including zero. The
+    verifier's possible missing finding (the task file's time column is not the cue time) is added
+    as finding 13, minor, with the cell tagged finding-task-time; the finding quotes the task-file
+    README's description of the column ("time in seconds elapsed since start of the task-script"),
+    which no cell prints, as printing it would have needed another full run. In checking the EDF high-pass for finding 2 this
+    revision found that the EDF exports hold half the amplitude of the .easy files; this is added as
+    finding 14, rated major, with a new cell tagged finding-edf-scale, and participant 1, the one
+    read from EDF, is recomputed at the .easy scale in a new variant cell (no p below 0.05, smallest
+    0.211). The verifier's remaining points bearing on conclusions (the hierarchy without
+    participant-by-block deviations, the fit not shown to be the authors', and the theta reading of
+    the mixed model) are stated in the notes, deviations and findings 10 and 12, and the verifier
+    agreed with the outcomes as they stand. The claims-file misreading it names (the accuracy d
+    values, round-1 point 4) is already in questions/sedlinska-2023.yaml. The helper functions were
+    not checked on synthetic inputs by the verifier, as its environment had no numpy. Cell numbers
+    in the report are those of the notebooks it reviewed; behaviour_eeg.ipynb now has four new
+    cells after its cell 38 and two after cell 46, which shift later cells. The model notebook took
+    66 minutes in this run, over the 60 the protocol asks for; its code is unchanged from the run
+    the verifier reviewed.
+  results:
+  - claim: sample-exclusions
+    agrees: true
+    outcome: partially_reproduced
+    reason: Claims without assumptions match the criterion and the printed values. The 93 of 160
+      epochs that finding 4 cites are printed in cell 44, which has no tag, while the finding names
+      the output claim:sample-exclusions (cell 6).
+    response: Outcome unchanged. The participant 27 cell is now tagged finding-p27-epochs, and
+      finding 4 names it.
+  - claim: blinding
+    agrees: true
+    outcome: blocked
+    reason: Claims without assumptions match the criterion and the printed values. Finding 1 (missing
+      blinding guesses) is minor, as the data are absent, which is evident.
+    response: No change.
+  - claim: success-ratings-block
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values.
+    response: No change.
+  - claim: control-ratings-block
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values.
+    response: No change.
+  - claim: ppi-stimulation-block2
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values; the Supplementary Table 1 sums of squares
+      check against the paper.
+    response: No change.
+  - claim: ppi-index-effects
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values. Cell 20 says the GG df "are the table's
+      (1.76 and 1.73 against 97.07 and 95.16)"; the table prints 1.77 and 97.08, and the difference
+      is rounding.
+    response: Outcome unchanged. Cell 20 now says the GG df agree with the table's to rounding, 1.76
+      and 97.07 for Block against the table's 1.77 and 97.08, and 1.73 and 95.16 for Block x Index as
+      in the table.
+  - claim: ppi-pre-post
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values.
+    response: No change.
+  - claim: accuracy-congruence-stimulation
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values. The claims-file misreading still stands,
+      the accuracy d values (round-1 point 4); the paper's ds come out only when repeated measures are
+      stacked as separate observations, while the criterion defines one value per participant. This
+      does not change any outcome.
+    response: Outcome unchanged. The question is already in questions/sedlinska-2023.yaml for a
+      reader.
+  - claim: accuracy-no-transfer
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values; the accuracy d question (round-1 point 4)
+      does not change the outcome.
+    response: No change; the same question covers this claim.
+  - claim: accuracy-valence-stimulation
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values; the accuracy d question (round-1 point 4)
+      does not change the outcome.
+    response: No change; the same question covers this claim.
+  - claim: accuracy-other-effects
+    agrees: true
+    outcome: reproduced
+    reason: Matches the criterion and the printed values.
+    response: No change.
+  - claim: eeg-theta-null
+    agrees: true
+    outcome: reproduced
+    reason: The EEG pipeline is stated as an assumption. Nothing reaches significance under any
+      baseline reading or on the deposited values (cell 46), so the outcome does not depend on the
+      assumption. The notes say "every number of the paper comes out" on the deposited values, but
+      the d CI there is [-0.224, 0.818] against the paper's [-0.206, 0.82]. The EDF exports' 0.1 Hz
+      high-pass (finding 2) is not shown by any output, and participant 1 having only EDF files is
+      not printed by participant (cell 40 shows only "edf, 2").
+    response: Outcome unchanged. The notes and the result cell now give the CI against the paper's
+      and no longer say every number comes out. Cell 38 now prints the EDF header (0.1 Hz high-pass,
+      µV, on every EEG channel) and the channel means of both formats (.easy offsets -8,215 to
+      -20,011 µV, EDF 1.5 to 54.7 µV), and finding 2 says what these show. Cell 40 now prints the
+      participants read from EDF ([1]) and the formats of those with no .easy file (participant 1,
+      two EDF and two .info files), and finding 3 names it. The EDF exports turned out to hold half
+      the .easy amplitude (finding 14); participant 1 recomputed at the .easy scale leaves every p
+      above 0.05 (smallest 0.211), which the notes now say.
+  - claim: model-pi
+    agrees: true
+    outcome: not_reproduced
+    reason: It gets at most 1 of 4 under every reading, seed and hierarchy (model cell 8; blockdev
+      cell 5). This is reasonable. The model Summary says "its pi block 3 change in the sham group is
+      the deposited one"; the fit gives -0.369 against the deposited -0.386 (cell 6), and the fit's
+      block 3 coefficient is -0.326 with an HDI that includes zero (cell 8). "Close to" is supported;
+      "is" is not. This attempt's pi correlates 0.09 to 0.16 with the deposited pi, so every model
+      outcome comes from a fit not shown to be the authors'.
+    response: Outcome unchanged. The model Summary now says the change is close to the deposited one
+      (-0.369 against -0.386) and that the block 3 coefficient's HDI includes zero. The notes and the
+      deviation now say the deposited sham change is close to (within 0.003 of) the paper's block 3
+      MC, not equal to it, and finding 7 likewise.
+  - claim: model-go-bias
+    agrees: true
+    outcome: partially_reproduced
+    reason: It gets 2 of 4 in the main reading and 3 of 4 under logit (model cell 11). Agreed. With
+      participant-by-block deviations it drops to 1 of 4, and the notes say so. The hierarchy
+      assumption is reasonable as a reading of the authors' model, but only weakly supported; with
+      participant-by-block deviations go-bias would be not reproduced. Read model-go-bias,
+      model-learning-rate and model-temperature as "reproduced under the authors' apparent
+      hierarchy", not as robust results.
+    response: Outcome unchanged. The notes, the model Summary and finding 10 already say the outcome
+      rests on the hierarchy without block deviations.
+  - claim: model-learning-rate
+    agrees: true
+    outcome: reproduced
+    reason: Agreed, because the criterion allows "under one reading". It is fragile, 3 of 3 appears
+      only with the go-cost in r and without block deviations; the main reading, the logit reading,
+      the -0.5/0.5 readings and all three block-deviation fits give 2 of 3. The record says so. With
+      participant-by-block deviations learning rate would lose its HD-tDCS effect.
+    response: No change; the notes already say this.
+  - claim: model-temperature
+    agrees: true
+    outcome: reproduced
+    reason: The main reading gets 4 of 4 and is within tolerance across all seeds (model cell 17).
+      Agreed. It rests on the hierarchy without block deviations and on r without the go-cost, as
+      stated. In the block-deviation fits the participant-by-block SDs are as large as the
+      participant-intercept SDs, so the model without deviations is a poor description of the data,
+      and its HD-tDCS HDIs are probably too narrow. With participant-by-block deviations temperature
+      would be partially reproduced.
+    response: No change; the notes and the model Summary already say that the outcome rests on the
+      hierarchy without block deviations.
+  - claim: pi-theta-mixed-model
+    agrees: true
+    outcome: reproduced
+    reason: All eight criterion readings meet both parts (model cell 21). Agreed. It rests on this
+      attempt's pi from an unvalidated fit, as stated. The "no theta term" part depends on the
+      inputs; the deposited pi with this attempt's theta gives a theta term with p < 0.05 in 3 of 4
+      combinations, and the deposited pi and theta with treatment coding give p = 0.044. The
+      criterion's readings do not include the conflict theta the authors evidently used; that is a
+      gap in the claims file, not a misreading. It is stated as a finding.
+    response: No change; the notes and finding 12 already say this.
