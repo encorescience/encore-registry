@@ -78,6 +78,8 @@ permutation. The attempt record, with the reasons and the differences from the p
   It also repeats the matched comparison of `fig5hi` on all V2 and V4 sessions.
 - `03_models.ipynb`: the reduced test of `fig6b`. It takes 10 to 25 minutes, depending on how fast the machine
   computes the image features.
+- `earlier_findings.ipynb`: written by the reconcile step after this attempt was verified. It checks the findings of the
+  earlier attempt xiao-2024-01 that this attempt did not report, on the same version. It takes about 3 minutes.
 - `freeview.py`: loading a session (presentations, corrected and selected fixations, spike counts), pairs of
   fixations, self-consistency, latencies, permutation tests and FDR. Other notebooks on this dandiset can import it.
 - `passes.py`: what is computed for each session.

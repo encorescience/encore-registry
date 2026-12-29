@@ -580,6 +580,57 @@ findings:
   - kind: methods_unavailable
     statement: The Methods do not say that trials with a fixation dot are left out of the image-onset latencies, which
       script_2c does unless every trial had one. Is that how the 787 neurons of Fig. 5c were obtained?
+  - kind: identifier_missing
+    severity: minor
+    found: on_prompt
+    statement: The files name a session by its date and time (Pa-210616-105201), and the paper's code and its tables
+      name it by its date with a suffix (Pa210616_2). Nothing in the files gives the code's name. 659 sessions are
+      alone on their day and match directly. Of the 20 sessions on 9 days with several, the unit names settle 6, and
+      the other 14 can be matched only by assuming that the suffixes follow time order, which fits the unit names
+      on every day.
+    notebook: earlier_findings.ipynb
+    output: finding-earlier-session-names
+  - kind: other
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: Some fixation positions lie thousands of dva from the screen centre. 877 of 3,644,126 saccades between
+      consecutive fixations in a presentation exceed 100 dva, in 22 sessions, up to 15,497 dva. In session Pa210217
+      488 of 2,008 fixations are more than 50 dva from the centre, with x up to 12,093 dva. They cannot be gaze positions
+      on the screen and are easy to exclude.
+    notebook: earlier_findings.ipynb
+    output: finding-earlier-fixation-positions
+  - kind: metadata_insufficient
+    severity: minor
+    found: on_prompt
+    statement: The presentation positions (intervals/presentations/position) carry no unit in any of the 679 image
+      files, and the files list the images by file name without holding them (the stimulus template data has shape
+      0 x 0 x 0). The positions range from -11 to 11 in x and -8.5 to 8.5 in y. Read as dva, they put a median 92.8%
+      of a session's fixations inside the image, which is consistent with dva.
+    notebook: earlier_findings.ipynb
+    output: finding-earlier-positions-images
+  - kind: metadata_error
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The spike rasters (processing/ecephys/rasters, counts in 1-ms rows) give a rate of 0.001 in all 679
+      sessions. That is the row spacing in seconds, where NWB's rate is in Hz (1,000 here). Read as stored, the 0.94
+      h of session An220105 would span 107 years. The starting time is 0 s in every session.
+    notebook: earlier_findings.ipynb
+    output: finding-earlier-raster-rate
+  - kind: other
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: In three sessions of monkey Re (Re200908, Re200911 and Re200923, 374 min, 64 units each) neither image
+      onsets nor fixations evoke a clear response at any offset between the rasters and the behaviour from -10 to
+      10 s. The population rate 100 ms after image onset is 0.06 to 0.15 spikes/s below the rate 200 ms before it,
+      and return-fixation self-consistency after fixation onset is 0.003 to 0.014, against a rise of 0.94 spikes/s
+      and 0.033 in Re201108. The paper's code lists no visually selective unit in them. The files do not show whether
+      the arrays were unresponsive or the rasters are on another clock than the behaviour. Analyses of all units,
+      such as population rates, include these sessions unless they are excluded.
+    notebook: earlier_findings.ipynb
+    output: finding-earlier-re-sessions
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1034,3 +1085,149 @@ verifications:
       _behavior files also showed an error in the finding, which said that no file names the tracker. All 679 name
       it, in agreement with the code''s table. The statement is corrected. The paper gives the delay of each
       tracker, so a user who knows of the delay can correct for it.'
+reconciliation:
+  earlier: xiao-2024-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same gap, with no electrodes table and nothing named after an area or array in the
+      files of one session per monkey, and areas only through db/bank_array_regions.csv of the paper's code.
+  - finding: 2
+    status: still_present
+    now: 17
+    note: The files still carry only date and time (earlier_findings.ipynb, finding-earlier-session-names). The
+      unit names settle 6 of the 20 sessions on days with several, so 14 rest on time order, where the earlier attempt
+      counted 19 because it asked for a unit list equal to the code's, which leaves units out.
+  - finding: 3
+    status: still_present
+    now: 18
+    note: The same numbers on every session, 877 saccades over 100 dva in 22 sessions and up to 15,497 dva, and
+      488 of 2,008 fixations of Pa210217 more than 50 dva from the centre (finding-earlier-fixation-positions).
+      The blind attempt did not report it.
+  - finding: 4
+    status: still_present
+    now: 19
+    note: No unit on the positions and a template of shape 0 x 0 x 0 in all 679 image files, with a median 92.8%
+      of fixations inside the image (finding-earlier-positions-images). Finding 4 of this attempt is about the folder
+      in the image paths, a different problem.
+  - finding: 5
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same counts, 9 monkeys with CIT and 8 with AIT in the code's tables against 8 and
+      7 in the paper. It adds that they match when monkeys with few selective units are left out.
+  - finding: 6
+    status: still_present
+    now: 20
+    note: The rate is 0.001 and the starting time 0 s in all 679 raster files (finding-earlier-raster-rate). The
+      blind attempt read the rows as 1 ms apart and did not report the attribute.
+  - finding: 7
+    status: still_present
+    now: 21
+    note: The rate does not rise at image onset and return self-consistency after fixation onset is 0.003 to 0.014
+      in the three sessions (finding-earlier-re-sessions). A return value of 0.145 at +5.4 s in Re200911 comes from
+      pairs within one presentation and is -0.003 with pairs from different presentations.
+  outcomes:
+  - claim: areas-per-monkey
+    earlier: not_reproduced
+    cause: label
+    note: Both count the same monkeys from the code's table (CIT 9, AIT 8, V4 3, V1 2, V2 1, PIT 1, against 8, 7,
+      3, 2, 1 and 1). The criterion asks for exact counts and has no partial case. The earlier attempt took the
+      two mismatches as a failure of the claim, and this one took the four matches as a part that holds.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig1g-fr-follows-presentation
+    earlier: not_reproduced
+    cause: label
+    note: The numbers are the same (V1 0.793 before onset, 0.811 during the presentation and 0.871 after offset
+      in both; paired rises of 0.136 in V4 in both), and in both the criterion holds in V2 and PIT only. It asks
+      for every area and has no partial case, so the earlier attempt gave not reproduced, while this one counted
+      the areas where it holds and the rise of the mean in the others.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig4c-no-integration
+    earlier: not_reproduced
+    cause: label
+    note: In both, neither reading of the criterion is met. The order return, same image, distant holds in 27, 23,
+      30, 30 and 29 of 30 windows in V1, V2, V4, CIT and AIT in the earlier attempt and in 28, 23, 29, 29 and 28
+      here, and all CIs are apart in at most 17 and 12 windows. The units differ a little (12,526 and 13,285 with
+      valid values), which does not change this. The earlier attempt read the failure of both readings as not reproduced,
+      and this one read the order in most windows as a part that holds.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig2b-face-neurons
+    earlier: blocked
+    note: The earlier attempt did not implement the face classification of script_1a within its five hours, and
+      said the inputs are public. None of the causes fits a run that stopped for time, so none is given. This attempt
+      ran it and finds 2,901 face neurons of 7,584 (38.25%). The counts depend on the sessions and the ROI dilation,
+      and on the 127 sessions of the code with its dilation they are 2,655 of 6,268 (42.4%), all within tolerance.
+    confidence: high
+  - claim: fig2b-fsi-correlated
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds r = 0.642, and 0.512,
+      outside the tolerance, when nonface fixations come only from images with a face, as the Methods say.
+    confidence: high
+  - claim: fig2b-few-fsi-differ
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds 4.4% of face neurons
+      and 5.4% of all face-patch neurons different, and 2.3% and 3.0% with the code's ROI dilation, against 1.5%
+      and 1.7% in the paper.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig2e-face-responses-follow-fixation
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds the difference significant
+      before onset in all three monkeys, from -375 ms in M1 and M2 and -95 ms in M3, and also with the code's ROI
+      dilation and with nonface fixations only from images with a face.
+    supports: reproduced
+    confidence: high
+  - claim: fig2e-face-adaptation
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds lower medians for face-to-face
+      saccades in all three monkeys (M1 0.524 against 0.540). In M1 this reverses (0.543 against 0.540) when nonface
+      fixations come only from images with a face.
+    confidence: high
+  - claim: ed1-large-saccades
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds significant bins before
+      onset in all three monkeys, from -375, -375 and -65 ms, under all five seeds.
+    supports: reproduced
+    confidence: high
+  - claim: fig5ab-latency
+    earlier: blocked
+    note: The earlier attempt computed the time courses without the 200 bootstraps that the latency estimate needs,
+      for time. None of the causes fits a run that stopped for time, so none is given. This attempt ran them and
+      agrees with the paper in AIT (8.8%), V1 and PIT but not in V2, where the mean negative latency is -9.4 ms
+      against -32 ms, and -11.4 ms with the Methods' rule.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig5c-fixation-faster-than-image
+    earlier: blocked
+    note: Blocked earlier with fig5ab-latency, for time. None of the causes fits a run that stopped for time, so
+      none is given. This attempt finds the direction and size of the difference (22.7 ms against 19 ms), but 1,772
+      neurons and r = 0.342 against 787 and 0.27, and its variants (1,720 to 1,869 neurons, r = 0.335 to 0.371)
+      do not reach the paper's either.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig5f-no-individual-face-prediction
+    earlier: blocked
+    note: Blocked earlier with fig2b-face-neurons, which that run did not implement within its five hours. None
+      of the causes fits a run that stopped for time, so none is given. This attempt finds that no monkey exceeds
+      chance before onset with matched saccades under reading (b) for all five seeds, and that one bin of M1 does
+      under reading (a) (-215 ms, 1.0% of 1,681 neurons).
+    supports: reproduced
+    confidence: high
+  - claim: fig5hi-no-individual-feature-prediction
+    earlier: blocked
+    note: The earlier attempt did not implement the matched-saccade control of script_2b within its five hours.
+      None of the causes fits a run that stopped for time, so none is given. This attempt finds 24 of 19,158 neurons
+      significant before onset with the FDR per time bin and area, none with the FDR per time bin over all neurons,
+      and 385 over all neurons and bins, so the outcome rests on a family the paper does not name.
+    confidence: high
