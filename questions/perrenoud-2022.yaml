@@ -1,0 +1,69 @@
+schema_version: 1
+paper: doi:10.1371/journal.pone.0270981
+questions:
+- claim: fig2abc-three-clusters
+  question: The header of the claims file says 'Silhouettes with Euclidean distance'. Should it be squared
+    Euclidean distance, as Script1 and Script2 run it?
+  passage: Script1 calls silhouette(db2ZData_Pop, in1CluKM) and Script2 silhouette(db2ZData_PSel_1, in1CluKM),
+    with no distance. MathWorks documents the default of silhouette as 'sqEuclidean' (https://www.mathworks.com/help/stats/silhouette.html).
+    The Methods say only 'the average distance between i and the neurons of the same cluster'.
+  why: With Euclidean distance the mean silhouette is 0.172 and one value is negative; with squared Euclidean
+    distance it is 0.294 with none negative, as in the paper. It also decides the silhouettes of fig2f-parameter-subsets
+    (0.137 and 0.067 against 0.234 and 0.104) and the significant markers of fig2e-scrambling.
+  answer: Changed. The Methods define a(i) as "the average distance between i and the neurons of the
+    same cluster" and name no metric, so the code settles it. Script1 calls silhouette(db2ZData_Pop,
+    in1CluKM), and Script2 and the scrambling loop of Script1 also pass no distance; the MathWorks
+    page gives 'sqEuclidean' as the default. The header's "Euclidean distance" was a misreading of
+    the code. The header and the criterion of fig2abc-three-clusters now say squared Euclidean
+    distance, with Euclidean as a variant. The header applies to fig2e-scrambling and
+    fig2f-parameter-subsets too. Statements, quotes, expected values and tolerances are unchanged.
+  answered: 2026-12-28
+- claim: fig2f-parameter-subsets
+  question: Open detail K of the header says that Matlab's kmeans runs an online phase after the batch
+    phase, and the header calls this the default. Should reading (b), the batch phase only, be the code's
+    reading?
+  passage: The scripts call kmeans(X, k, 'start', centroids) and do not set OnlinePhase. MathWorks documents
+    OnlinePhase as 'off' by default (https://www.mathworks.com/help/stats/kmeans.html).
+  why: The two readings give different outcomes for fig2f-parameter-subsets (reassignments 0, 14, 12,
+    15, 5 against 1, 14, 7, 14, 4) and fig4c-projection, which now rest on an assumption. Only the batch
+    phase gives the paper's cluster sizes.
+  answer: Changed. The Methods say only "the K-means algorithm initialized on ward's cluster
+    centroids", so the code settles it. Script1, Script2, Script5 and Script6 call kmeans with 'start'
+    and no OnlinePhase, and the MathWorks page gives 'off' as its default, so the header was wrong to
+    call the online phase the default. Detail K now takes the batch phase only as the method the
+    claims are judged on, with the online phase as a variant, and the criteria of
+    fig2abc-three-clusters and fig4ab-cortex-four-clusters refer to it. This rests on the code and
+    the documented default, not on which reading matches the paper's numbers. The paper does not
+    state its Matlab version, and the page read is the current one; comments in the scripts are
+    dated February 2020. Statements, quotes, expected values and tolerances are unchanged.
+  answered: 2026-12-28
+- claim: histo-gad-fraction-hilus
+  question: The opening comment of the claims file, which is about every claim and not this one alone, names the
+    authors as "Perrenoud, Leclerc, Geoffroy, Vitalis, Lambolez, Gallopin & Cauly". Should it be Perrenoud,
+    Leclerc, Geoffroy, Vitalis, Richetin, Rampon and Gallopin? The verifier reported it in round 1.
+  passage: The Zenodo record of the paper's code (10.5281/zenodo.6723946) lists Perrenoud, Leclerc, Geoffroy,
+    Vitalis, Richetin, Rampon and Gallopin. The extracted text of the paper has no author list; its
+    acknowledgements thank Bruno Cauli, who is therefore not an author.
+  why: It cannot change an outcome. It credits the paper to people who did not write it and leaves out two who did.
+- claim: fig3e-correlational-structure
+  question: The criterion takes p as the fraction of permuted values above the observed one, as the code
+    does. Should it follow the rule in the Methods, by which the observed value must be superior to 95%
+    or more of the null distribution, so that permuted values equal to the observed one count against
+    significance? The verifier reported it in round 2.
+  passage: Methods, Statistical comparisons, on the test of correlation structure. "We concluded that
+    the correlation structure between markers was significant if the real eigen value variance was superior
+    to 95% or more of the H0 distribution." PCAPermTest (Zenodo 10.5281/zenodo.6723946) has mean(db1LoadVar
+    > dbVarVar). The criterion cites the code and does not mention the Methods sentence.
+  why: It decides the outcome. In cluster 1 (7 cells) many permutations equal the observed value. Counting
+    only values above it, p = 0.041 and the claimed absence fails; by the Methods the observed value exceeds
+    93.3% of the null, which is not significant, and the claim would be reproduced.
+- claim: fig3e-correlational-structure
+  question: Open detail N of the header says that the legend of Fig 3E gives 1000 resampling iterations.
+    Should it say 10000 for that legend, with 1000 in the Results text? The verifier reported it in round
+    2.
+  passage: Legend of Fig 3E. "The distribution of the PC eigen value variance under H0 was estimated by
+    shuffling marker expression values 10000 times." The Results say "was estimated by scrambling parameters
+    1000 times".
+  why: The main reading is 10000 already, so the outcome does not change. Detail N says only that
+    the number cannot turn a p below 0.001 into one above 0.05, which does not cover this case. With 1000 draws p of cluster 1 is 0.051 under the claim's seed, and with
+    10000 it is 0.041.

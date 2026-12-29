@@ -1,28 +1,11 @@
-# Yang (2026) from dandiset 000020
+# Yang (2026) on DANDI:000020
 
-Tests the findings of [Yang (2026)](https://doi.org/10.1523/eneuro.0275-26.2026), "Flexible
-Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes", on
-[DANDI:000020](https://dandiarchive.org/dandiset/000020/0.210913.1639), the Allen Institute
-Patch-seq recordings of mouse visual cortex in 4,435 files, most of them GABAergic interneurons with a small
-number of glutamatergic neurons (Gouwens et al. 2020), which the
-paper reuses.
+Tests the findings of Zihan Yang (2026), "Flexible Cellular Phenotypes Retain a Shared Type-Level Organization across Response Regimes" (eNeuro, doi:10.1523/eneuro.0275-26.2026), on dandiset 000020 version 0.210913.1639, the Allen Institute Patch-seq recordings of mouse visual cortex interneurons that the paper reuses.
 
-The notebook extracts the IPFX cell-level features of every file for the long-square, ramp and
-short-square regimes, builds the paper's three phenotype spaces, and repeats its cell-level and
-type-level analyses with the t-type labels of the paper's metadata join (from its code at commit
-61a5a41). The transcriptomic analyses of Figure 4 and the WGCNA analysis need the NeMO Patch-seq
-count matrix, whose server did not answer during the attempt; they are blocked.
+`reproduce_yang_2026.ipynb` streams all 4,435 NWB files into memory, extracts IPFX cell features for long squares, ramps and short squares (and split-half long-square features), and recomputes every analysis of the claims file from them. Labels come from the paper's metadata join and transcriptomic counts from the NeMO Patch-seq release; no phenotype score of the paper is used. `patchseq.py` holds the loading and the measures; its docstring says where each parameter comes from. The notebook ran in about 62 minutes on a runner with 4 CPUs (6 extraction workers) in the two runs of the last revision (48 minutes in an earlier run), almost all of it the feature extraction, which streams the files from the archive.
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The outcomes, the reasons and the differences from the paper's method are in the attempt record,
-[`attempts/yang-2026-flexible-01.yaml`](../../attempts/yang-2026-flexible-01.yaml), and in the
-notebook's summary.
+Of 30 claims, 26 are reproduced, 3 partially reproduced (table2-alignment-ttype, ttype-beyond-cre, fig4ab-rna-tracks-shared-map) and one blocked (wgcna-mobility-within-type, which needs the R package WGCNA). join-link is reproduced with IPFX's long-square analysis called as `extract_data_set_features` calls it, which fails in the 83 cells with coarse long squares: long-pulse membership then agrees with the paper's join for 99.98% of the cells, and the long-pulse space holds the paper's 4,344 cells. With the -100 pA subthreshold minimum the other claims use, membership agrees for 98.1%, below the criterion's 99%. This change of outcome was agreed in the third verification round. The analyses of the other claims keep the long-pulse space with the 82 extra cells; only table1-phenotype-spaces, cohort-label-join and split-half-reliability were checked without them, with the same outcomes. The three partial outcomes are values outside the claims file's 10% tolerances while the effect the claim states holds. split-half-reliability is reproduced with the random split candidate drawn with seed 0, as the criterion says, and only partially with the claim's seed.
 
-- `reproduce_yang_2026.ipynb`: the analysis. Its run time and that of the extraction are printed in the executed notebook;
-  most of it is the one pass that streams the 142 GB of the dandiset and runs IPFX on each file, in eight processes.
-- `patchseq.py`: streaming a file into memory, the IPFX feature extraction per regime and for split
-  halves of the long squares, and the values of the data check. Other notebooks on this dandiset
-  can import it.
-- `geometry.py`: the phenotype spaces and the paper's cell-level and type-level measures.
+Checks made on the data and the method: the fast file reader against IPFX's own reader on 12 files (identical features); the file list and sizes against the archive's metadata; subject, session and genotype in every file against the file name and the paper's join; sampling rates, voltage and current ranges; the clock of the stimulus epochs against the spike times stored in each file (IPFX's spikes on the hero sweep match the stored ones within 2 ms, and do not after a shift or on another sweep); files deposited twice (by blob, by session and by identical feature vectors). Problems found: one recording deposited twice under two subjects and genotypes; long-square sweeps stopped during the stimulus in 1,958 of the 4,427 cells with long-square features, with nothing in the files to mark them, on which IPFX 2.2.0 fails (in each of the 680 sampled cells) unless they are left out; four files whose sweep table gives sweep 1 two response series.

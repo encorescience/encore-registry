@@ -1,0 +1,948 @@
+schema_version: 3
+id: mongin-2022-01
+datasets:
+- archive: physionet
+  id: actes-cycloergometer-exercise
+  version: 1.0.0
+  doi: 10.13026/2qs3-kh43
+  relation: primary
+paper: doi:10.1371/journal.pone.0273981
+date: 2026-12-28
+entry: mongin-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52288495409
+inputs:
+- what: >-
+    Each participant's sex, from decrease_HRV_effort/physionet_files/socio_data.csv in the
+    paper's code repository. Its other columns are used for the link claim.
+  source: https://gitlab.com/dmongin/scientific_articles at commit 823d02fa1a081c22601693ff2be0323fe21bfd32
+- what: >-
+    A second copy of the recordings, decrease_HRV_effort/physionet_files/ECG_data.csv in the
+    paper's code repository, for comparison only.
+  source: https://gitlab.com/dmongin/scientific_articles at commit 823d02fa1a081c22601693ff2be0323fe21bfd32
+- what: >-
+    The method of the R package doremi 1.0.0 (analyze.1order, calculate.fda, optimum_param),
+    written again in Python.
+  source: https://github.com/dcourvoisier/doremi at commit f2adc5037fef7e621eec4c32990896f3279e67ab
+outcomes:
+- claim: sex-table-link
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:sex-table-link
+  notes: >-
+    All 18 rows agree in age, weight, height, both threshold powers and sport under the same ID.
+    The table has 12 males and 6 females, the count of Table 1 and not the 10 males of the
+    Methods.
+- claim: table1-cohort
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table1-cohort
+  measured:
+  - 36.5
+  - 222.5
+  - 187.22
+  - 105.5
+  - 169.0
+  - 15.0
+  - 12
+  notes: >-
+    With the code's definitions every median equals the paper's. With the Methods' definitions
+    MAP is 207.5 W and peak HR 187.8 beats/min, within tolerance, and VO2max is 40.9 mL/kg/min,
+    outside it. The mean age is 15.2 years. The 12 males come from the code repository; the
+    dataset has no sex column, and the Methods say 10.
+    The maximum power recorded in the file, 185 W and not 170 W for participant 17, gives the
+    same MAP median, 222.5 W.
+  deviations:
+  - >-
+    Sex is taken from the paper's code repository.
+  - >-
+    A breath, for the Methods' 5 breath mean, is a run of beats with one VO2 value, as the
+    archive's page says VO2 was copied from breaths to beats.
+  - >-
+    The last completed step, for the Methods' MAP ("the maximum power achieved during the last
+    completed step of the GET"), is the last one that lasted at least 55 s of its 60. No
+    participant depends on that limit.
+  - >-
+    The cleaning deletes all 38 beats of participant 17's last step (185 W), so the code's
+    maximum power is 170 W there. The maximum recorded before cleaning is shown beside it.
+  - >-
+    The breaths of the Methods' mean are counted after cleaning, which the paper does not say.
+    Counted before cleaning the median VO2max is the same, 40.86 mL/kg/min.
+- claim: cleaning-fractions
+  outcome: partially_reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:cleaning-fractions
+  measured:
+  - 0.0211
+  - 0.0231
+  - 0.65
+  notes: >-
+    Step 1 is within tolerance. Step 2 (12 of 52051 beats) rounds to the printed 0.02% and is
+    outside the 10% tolerance. Step 3 removes 0.650% over the code's 15 passes and 0.405% in the
+    first pass, against 0.5%. The totals after two and three passes (0.513% and 0.548%) are
+    within tolerance, and nothing in the paper or code stops there. The Methods' sentence alone,
+    in one pass without the code's two exceptions, removes 1.574%. With the blank beats dropped
+    the three are 0.0137%, 0.0079% and 0.487%.
+    The mismatch in step 3 is not explained, and no reading shown brings all three within
+    tolerance.
+  deviations:
+  - >-
+    The last 100 values of the code's rolling median are in reverse order. This is kept as the
+    code has it; in the right order the fractions are the same.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: rr-count
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:rr-count
+  measured: 2726
+  notes: >-
+    After cleaning the median is 2726 with quartiles 2432.75 and 3547.5, the paper's values.
+    Before cleaning it is 2749.5 (2450.25 and 3556.25).
+  deviations:
+  - >-
+    The paper does not say whether the count is before or after cleaning; both readings match
+    and the one after cleaning is exact. The measured value given is that one.
+- claim: detrending-r2
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:detrending-r2
+  measured: 0.975
+  notes: >-
+    Reading (a), the HR fit, gives a median of 0.975 (quartiles 0.965 and 0.980); reading (b),
+    RR, gives 0.917 (0.889 and 0.932). Neither lower quartile equals the paper's 0.91.
+    The Python version recovers decay times of 60 and 120 s as 60.10 and 120.28 s on noise-free
+    series. The notebook does not compare it with the R package itself, and why the lower
+    quartile differs was not found.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    doremi 1.0.0 at commit f2adc50 of its GitHub repository was followed. The paper's code does
+    not name a version; the CRAN release differs from it only in one logging line.
+- claim: sdrr-points
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:sdrr-points
+  measured: 22
+  notes: >-
+    Quartiles 19.5 and 28 over 416 windows. The paper's text gives 19 to 26 and the response
+    letter 19 to 28. Without recovery windows the median is 18, outside tolerance.
+- claim: table2-model1-best
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table2-model1-best
+  measured:
+  - 3179.1
+  - 3191.2
+  - 3855.1
+  - 3867.2
+  - 3474.9
+  - 3487.0
+  - 1975.7
+  - 1986.7
+  - 2080.2
+  - 2091.3
+  - 2041.9
+  - 2052.9
+  notes: >-
+    Model 1 is lowest in both fits, by 295.8 or more on all windows and 66 or more on effort
+    windows. Models 1 and 2 match Table 2 to the unit. Model 3 differs slightly, and the code
+    repository's copy of the data gives the paper's values (3476.8 and 2068.1), so the
+    difference comes from the VO2 series of participants 1, 2, 3 and 16. The paper says
+    significantly lower and reports no test.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: fig3-hr-aligns
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:fig3-hr-aligns
+  notes: >-
+    The redrawn figure shows the three patterns. At 100 to 140 beats/min the median SDRR is 10.4
+    ms in recovery and 13.5 in effort. Zero-power windows run from 3.8 to 158 ms and windows
+    above 200 W lie above the fit (mean residual 1.47 in ln SDRR). At 20 to 40% intensity the
+    medians are 9.4 ms in recovery, 21.1 in effort and 60.5 before effort. Above 170 beats/min
+    SDRR also lies above the heart rate fit (0.56). Two of 416 windows are below the 1 ms axis
+    limit.
+  deviations:
+  - >-
+    Judged by eye, as in the paper, which fixes no measure. The numbers in the notes describe
+    the figure and do not decide.
+- claim: model1-pooled-coefficients
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:model1-pooled-coefficients
+  measured:
+  - 1324.9
+  - 19.6
+  notes: >-
+    Both coefficients have p below 1e-33. Leaving out one participant at a time keeps tau
+    between 19.15 and 19.96 and b between 1233 and 1443. With the blank beats dropped, 1335.5 ms
+    and 19.54.
+  deviations:
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-vo2max
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-vo2max
+  measured: -0.598
+  notes: >-
+    Absolute VO2max gives r = -0.598 (p = 0.0087) on the code's windows and -0.610 (p = 0.0072)
+    on all windows, and -0.634 and -0.639 with the 5 breath mean. VO2max per kg, the unit of
+    Table 1, gives -0.093 to -0.252, none significant (p 0.31 or more, and 0.17 or more with
+    the blank beats dropped). tau also correlates with body weight (r = -0.613, p = 0.0068). No fit failed. Leaving out one participant, r stays
+    between -0.71 and -0.54.
+    Weight follows absolute VO2max (r = 0.851), and with weight held fixed the correlation with
+    tau is -0.184 (p = 0.4788), so body size may account for it. The authors' copy of the data
+    gives r = -0.599 (p = 0.0087).
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    VO2max is absolute, as in figures_table.R; Table 1 gives it per kg.
+  - >-
+    The R code was written again in Python (hrv.py). The detrending follows doremi 1.0.0, with
+    its equation solved exactly where the package integrates numerically.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-map
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-map
+  measured: -0.62
+  notes: >-
+    p = 0.0060. With the last completed step r = -0.616 (p = 0.0065). On all windows -0.580 and
+    -0.591, within tolerance and significant.
+    With the 185 W recorded for participant 17, r = -0.613 (p = 0.0068). With body weight held
+    fixed r = -0.199 (p = 0.4449).
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-pvt1
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-pvt1
+  measured: -0.527
+  notes: >-
+    p = 0.0245. On all windows r = -0.508 (p = 0.0315). Leaving out one participant can raise p
+    to 0.066.
+    With body weight held fixed r = -0.138 (p = 0.5986).
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-pvt2
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-pvt2
+  measured: -0.47
+  notes: >-
+    p = 0.0488. On all windows r = -0.448 is within tolerance and p = 0.0621 is not below 0.05.
+    Leaving out one participant can raise p to 0.105.
+    With body weight held fixed r = 0.124 (p = 0.6351). The claim holds only without recovery
+    windows, as the code has it; the text points to all windows.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-peakhr
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-peakhr
+  notes: >-
+    r = -0.027, p = 0.9138, under the code's reading. On all windows r = -0.006 (p = 0.98).
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-tau-hrr
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-tau-hrr
+  measured: 0.505
+  notes: >-
+    p = 0.0325. On all windows r = 0.434 (p = 0.0720), outside tolerance and not significant.
+    Leaving out one participant can raise p to 0.127.
+    With body weight held fixed r = 0.454 (p = 0.0669). The claim holds only without recovery
+    windows, as the code has it; the text points to all windows.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: table3-b-no-linear
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:table3-b-no-linear
+  notes: >-
+    VO2max 0.378 (p = 0.12), MAP 0.397 (0.10), PVT1 0.302 (0.22), PVT2 0.219 (0.38), peak HR
+    0.202 (0.42), HRR -0.420 (0.083). None of the six, nor of the four indices of the Methods,
+    is significant under any reading.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: b-rank-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:b-rank-correlation
+  measured:
+  - 0.598
+  - 0.64
+  - 0.578
+  - 0.544
+  notes: >-
+    With absolute VO2max all four are positive with p below 0.05 (0.0088, 0.0042, 0.0120 and
+    0.0196 on the code's windows). PVT2 is below the 0.576 its tolerance needs, and no
+    combination of readings brings all four within tolerance. With VO2max per kg rho is 0.17 to
+    0.19 and not significant. For 18 participants rho = 0.6 has p = 0.0085, so the paper's 0.6
+    with p = 0.004 for MAP disagrees with itself; 0.640 fits its p. The SDRR measured before
+    effort does not follow VO2max (rho = 0.051, p = 0.84), so the claim's reading of b as SDRR
+    at low heart rate rests on the extrapolated intercept.
+  deviations:
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+  - >-
+    The 1148 blank RR values of participants 11 and 17 were restored from the time column; the
+    result with those beats dropped is shown as a variant.
+- claim: males-tau-correlations
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:males-tau-correlations
+  measured:
+  - -0.676
+  - -0.656
+  notes: >-
+    p = 0.0157 and 0.0204 in 12 males, on the code's windows. Under reading (i), tau with the
+    four indices of the Methods, no other correlation is significant in either sex. Under
+    reading (ii), all of Table 3, tau also correlates with HRR in males (r = 0.651, p = 0.0218),
+    so the claim does not hold there. The coefficients exceed the pooled ones for all four
+    indices in the 6 females, and for VO2max and MAP only in males.
+    It holds in 4 of 32 combinations of readings, all under reading (i) on the code's windows.
+    In males PVT1 (0.484 against 0.527 pooled) and PVT2 (0.414 against 0.470) are lower than
+    pooled. With the 185 W recorded for participant 17, MAP gives -0.647 (p = 0.0231). The
+    question for the authors is which correlations the analysis by sex covered.
+  deviations:
+  - >-
+    Sex is taken from the paper's code repository.
+  - >-
+    Assumed that the separate analysis covers tau with VO2max, MAP, PVT1 and PVT2, reading (i).
+    The paper does not say. The Methods name these as the fitness indices ("CRF indices (namely
+    VO 2 max, maximum aerobic power, power at ventilator thresholds)"). Reading (ii), all of
+    Table 3, gives another result, and both are shown.
+  - >-
+    Fits on pre-effort and effort windows, as analysis.R; the paper's text can also be read as
+    all windows, and both are shown.
+- claim: fig4-sensitivity-order0
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:fig4-sensitivity-order0
+  notes: >-
+    All 26 correlations at sizes 51 to 101 are negative and 23 have p below 0.05, against 22 in
+    the figure. Sizes 69, 85 and 101 miss, three of the figure's four; size 99 has p = 0.0456.
+    Ten sizes below 50 also reach p below 0.05. With VO2max per kg none is significant and 11
+    are negative.
+    With the fits at the bound of b left out, 26 are negative and 20 significant, just meeting
+    the criterion. The individual r values differ from the published figure (0.085 against about
+    0.18 at size 5), and the reason was not found. Without the fits at the bound r is -0.005 at
+    size 5, and size 99 is no longer significant (r = -0.467, p = 0.058).
+  deviations:
+  - >-
+    SDRR windows are cut by row number in the code's long table, so a participant's first window
+    can be short. With windows from the first beat, as the Methods write them, all 26 are
+    significant.
+  - >-
+    b reached its upper bound of 10000 in 184 of the 2646 fits on the code's windows, over the
+    three orders (376 of 5292 with the variant that starts at the first beat); these were kept,
+    as the code does.
+- claim: s1fig-other-orders
+  outcome: reproduced
+  notebook: reproduce_mongin_2022.ipynb
+  output: claim:s1fig-other-orders
+  notes: >-
+    Counts with p below 0.05 at orders 0, 1 and 2 are 23, 22 and 14 for VO2max, 25, 26 and 23
+    for MAP, 21, 19 and 5 for PVT1, and 16, 17 and 6 for PVT2. All correlations at orders 0 and
+    1 are negative. Windows from the first beat keep the pattern.
+    With the fits at the bound of b left out the counts are 20, 20 and 11 for VO2max, 20, 20 and
+    13 for MAP, 12, 10 and 2 for PVT1 and 14, 11 and 3 for PVT2, the same pattern.
+  deviations:
+  - >-
+    SDRR windows are cut as the code does; the variant that starts at the first beat is shown.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: >-
+    There is no sex column in subject-info.csv, so the paper's separate analysis of males and
+    females cannot be run from the dataset alone. The page says 10 males and 8 females, while
+    the table in the paper's code repository has 12 and 6, as the paper's Table 1 does.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-no-sex
+- kind: other
+  about: data
+  severity: major
+  statement: >-
+    In participants 1, 2, 3 and 16 the VO2 series is 3, 19, 5 and 10 s later against the
+    heartbeats than in the copy of the recordings in the paper's code repository. The other 14
+    are identical. The two copies cannot both be aligned, neither says which is right, and the
+    data do not settle it. It changes the paper's model 3 (AIC 2041.9 against 2068.1 on effort
+    windows) and no outcome. VO2max moves by at most 0.0041 L/min.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-vo2-shift
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: >-
+    RR is blank for 712 consecutive beats of participant 11 (880 to 1150 s) and 436 of
+    participant 17 (543 to 700 s), during effort. The step of the time column gives every blank
+    value back, equal to the copy in the paper's code repository.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-blank-rr
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    VO2 is described as mL/min and holds L/min (0.07 to 4.58).
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-vo2-unit
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: >-
+    RR moves in steps of 4 ms (all but 2 of 50914 values are multiples of 4), while the page and
+    the paper give a resolution of 1 ms. In windows above 170 beats/min the median SDRR is 3.7
+    ms, about as large as this step (printed in the cell of claim fig3-hr-aligns).
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rr-resolution
+- kind: other
+  about: data
+  severity: minor
+  statement: >-
+    The recordings start 131 to 220 s before effort (median 182 s), while the paper describes 5
+    min of rest.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rest-duration
+- kind: other
+  about: data
+  severity: minor
+  statement: >-
+    Five RR values of 5.3 to 30.5 s are gaps in the recording and not heartbeats (participants
+    5, 6, 8, 14 and 16), and nothing marks them.
+  notebook: reproduce_mongin_2022.ipynb
+  output: finding-rr-gaps
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The correlations of Table 3 with VO2max use absolute VO2max (VO2max_abs in figures_table.R),
+    while Table 1 gives VO2max in mL/kg/min and the text does not say that the variable changes.
+    With VO2max per kg the decay constant does not correlate (r = -0.09, p = 0.71).
+- kind: paper_inconsistency
+  about: paper
+  statement: >-
+    The paper gives 10 males in the Methods and 12 in Table 1, p = 0.006 in the abstract and
+    0.009 in Table 3 for the correlation with VO2max, and rho = 0.6 with p = 0.004 for MAP,
+    which 18 participants cannot give (p = 0.0085).
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    The Methods describe one pass of the third cleaning step and define peak HR and VO2max as 5
+    breath means. The code makes 15 passes with two exceptions the Methods do not mention, and
+    takes maxima of a 100 beat rolling mean, which are the values of Table 1. Neither procedure
+    removes the 0.5% stated for the third step.
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    At the commit read, sensibility.R does not compute tau, which figures_table.R selects to
+    draw Figure 4 and S1 Figure, and no script holds the separate analysis of males and females.
+- kind: methods_unavailable
+  about: paper
+  statement: >-
+    Question for the authors. Which correlations did the analysis by sex cover, only tau with
+    VO2max, MAP, PVT1 and PVT2, or all of Table 3. In the second case tau also correlates with
+    heart rate recovery in males (r = 0.65, p = 0.02), which the paper does not report.
+- kind: other
+  about: paper
+  statement: >-
+    The paper reads the correlations of tau with VO2max, MAP and the threshold powers as a link
+    with fitness and does not consider body size. tau correlates as strongly with body weight (r
+    = -0.61, p = 0.007), and with weight held fixed none of these correlations is significant
+    (absolute VO2max r = -0.18, p = 0.48).
+- kind: code_mismatch
+  about: paper
+  statement: >-
+    The text describes individual fits on each SDRR series, with a median of 22 points, which
+    counts recovery windows, while analysis.R leaves recovery windows out. The correlations of
+    tau with PVT2 and heart rate recovery are significant only without them (p = 0.049 and
+    0.033, against 0.062 and 0.072 with them).
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: >-
+    Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module hrv.py and the claims file. The verifier compared the code with the authors' R
+    scripts at the cited commit, tested helper functions on synthetic data and checked the
+    archive's file list. It had no attempt record. Its report is
+    transcripts/mongin-2022/verifier-1-report.md, and the cell numbers are those of the notebook
+    it was given.
+  results:
+  - claim: sex-table-link
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 20: all 18 IDs match, all shared columns are equal in 18 of 18 rows, and there are
+      12 M and 6 F. The Methods and the PhysioNet page say 10 M and 8 F, and that conflict is
+      unresolved.
+    response: >-
+      No change. The conflict is recorded in the findings.
+  - claim: table1-cohort
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 22: under the code reading every median matches Table 1 (36.50, 222.5, 187.22,
+      105.5, 169, 15.0; 12 males). Under the Methods' 5-breath definition VO2max is 40.86,
+      outside 36.5 ± 3.65. The criterion accepts either reading. (Problem 4) The paper's
+      cleaning deletes all 38 beats of participant 17's last step (185 W), so MAP_code is 170
+      W; the notebook shows the deletion but does not run the 185 W reading. (Problem 8)
+      Breaths are counted after cleaning, which is not stated.
+    response: >-
+      Added the maximum power recorded in the file as a reading (median 222.5 W). The helper
+      and the notebook now state that breaths are counted after cleaning, and the notebook
+      prints the median with breaths counted before it (40.86, the same).
+  - claim: cleaning-fractions
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 24: step 1 is 0.0211% (within). Step 2 is 0.0231% (just outside ±0.002, though it
+      rounds to 0.02). Step 3 is 0.650% over 15 passes, or 0.405% for one pass, and both are
+      outside 0.45–0.55. No single reading puts all three within tolerance. (Problem 5) The
+      step 3 mismatch is unexplained. Stopping after 2 or 3 passes gives 0.513% or 0.548%, both
+      within tolerance. Dropping blank beats gives 0.487%, but then steps 1 and 2 fall to 0.014%
+      and 0.008%. The Methods' sentence taken literally gives 1.57%. (Problem 10) The ±0.002
+      tolerance on "0.02%" is finer than the printed precision, so step 2 fails only on that.
+    response: >-
+      The result text now says that the step 3 mismatch is not explained and gives the
+      fractions with the blank beats dropped. The tolerance is the claims file's and stays;
+      step 3 is outside its own tolerance whatever is decided on step 2.
+  - claim: rr-count
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 26: the median after cleaning is 2726.0 [2432.75, 3547.5], an exact match. The raw
+      median is 2749.5.
+    response: >-
+      No change.
+  - claim: detrending-r2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 28: the HR fit has median R2 0.975 [0.964, 0.980], and RR has 0.9165 [0.889,
+      0.932]. Both are within ±0.097. Neither quartile pair matches the paper's [0.91, 0.98].
+      (Problem 9) doremi_fit is a Python rewrite of doremi, not the package itself, and the
+      notebook has no test against it. The near-exact match of Table 2, the pooled coefficients
+      and Table 3 is strong indirect support. (Problem 10) The ±0.097 tolerance on R2 is loose
+      enough to pass both readings, although RR's 0.9165 is clearly not 0.97.
+    response: >-
+      Added a check of doremi_fit on series with known decay times (60 and 120 s, recovered as
+      60.10 and 120.28 s). A comparison with doremi 1.0.0 in R was made outside the notebook;
+      its output is not in the entry, so it supports nothing here. The tolerance is the claims
+      file's and stays.
+  - claim: sdrr-points
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 31: median 22 [19.5, 28]. The upper quartile matches the response letter's 28, not
+      the 26 printed in the paper.
+    response: >-
+      The result text now says that 28 is the response letter's value.
+  - claim: table2-model1-best
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 33: model 1 has the lowest AIC and BIC in both fits, and all 12 values are within
+      10%. Most match to the unit. (Problem 6) The VO2 shift accounts for the model 3
+      effort-only gap (AIC 2041.85, against 2068.1 with the authors' copy and 2068 in the
+      paper).
+    response: >-
+      No change to the test. The data check now says for which results the authors' copy is
+      run.
+  - claim: fig3-hr-aligns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      The redrawn figure (cell 35) shows the three patterns and matches the repository's
+      fig3.tiff. "Align nicely" is generous: above 170 beats/min the mean log residual is
+      +0.56.
+    response: >-
+      No change. The result text already gives that residual.
+  - claim: model1-pooled-coefficients
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 37: b = 1324.9 ms, tau = 19.60, both p far below 0.0001.
+    response: >-
+      No change.
+  - claim: table3-tau-vo2max
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 41: r = −0.598, p = 0.0087 (absolute VO2max, code windows). The all-window and
+      5-breath absolute readings also pass. Per kg the correlation is absent (r = −0.09 to
+      −0.25, p ≥ 0.31). (Problem 1) Tau correlates with body weight as strongly as with VO2max
+      (r = −0.613, p = 0.007), and the notebook does not follow it up; the partial correlation
+      given weight is −0.18 (p = 0.49). Body size may explain the association with "fitness".
+      Any summary should say so. (Problem 6) The authors' copy is not used for Table 3.
+    response: >-
+      Added the partial correlations given weight (-0.184, p = 0.4788, for absolute VO2max)
+      and Table 3's correlations of tau on the authors' copy (-0.599, p = 0.0087, for VO2max).
+      The result text, the summary, the README and a new finding say that body size may
+      account for the association.
+  - claim: table3-tau-map
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 43: r = −0.620, p = 0.0060. All four readings are within tolerance with p < 0.05.
+      (Problem 1) The partial correlation of tau and MAP given weight is −0.20 (p = 0.45).
+      (Problem 4) With 185 W for participant 17, tau–MAP r = −0.613 (p = 0.007).
+    response: >-
+      Added both to the notebook, with the same values, and to the result text.
+  - claim: table3-tau-pvt1
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 45: r = −0.527, p = 0.0245. With all windows, r = −0.508, p = 0.032. (Problem 2)
+      Leaving out one participant takes PVT1 above p = 0.05 (largest p 0.066).
+    response: >-
+      The summary now states the dependence on single participants. Added the partial
+      correlation given weight (-0.138, p = 0.5986).
+  - claim: table3-tau-pvt2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 47: r = −0.470, p = 0.0488, which rounds to 0.05. It passes only with the code's
+      windows; with all windows p = 0.062. (Problem 2) The paper's text points to all windows:
+      it gives a median of 22 measures per individual series, and the Discussion says "before,
+      during and after". Leaving out one participant takes the largest p to 0.105.
+    response: >-
+      The result text, the summary table and the README now say that the claim holds only
+      without recovery windows, and a new finding records that the text and the code differ.
+      The outcome is not marked as assumed, because the choice is the paper's own code's
+      (analysis.R).
+  - claim: table3-tau-peakhr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 49: r = −0.027, p = 0.914.
+    response: >-
+      No change.
+  - claim: table3-tau-hrr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 51: r = 0.505, p = 0.0325. It passes only with the code's windows; with all windows
+      r = 0.434, p = 0.072. (Problem 2) Leaving out one participant takes the largest p to
+      0.127.
+    response: >-
+      As for table3-tau-pvt2.
+  - claim: table3-b-no-linear
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 53: 0 of 6 are significant, and every r matches Table 3 to two decimals.
+    response: >-
+      No change.
+  - claim: b-rank-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 55: all four rho are positive with p < 0.05. PVT2 is 0.544, below the 0.576 lower
+      limit, under every reading. The best combination has 3 of 4 within tolerance. The
+      repository script prints this correlation but the supplied files hold no saved output,
+      so a misprint cannot be told from a different analysis version.
+    response: >-
+      No change. The source of the paper's 0.64 for PVT2 remains unknown.
+  - claim: males-tau-correlations
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Reproduced (narrow reading only). Cells 57–58: male r = −0.676 (p = 0.016) and −0.656 (p
+      = 0.020), with no other significant result among the four Methods indices. Over all of
+      Table 3 it fails, because male tau–HRR has r = 0.651, p = 0.022. (Problem 3) The claim
+      passes in 4 of 32 combinations, all under the narrow reading. The paper's "higher"
+      coefficients also fail in males for PVT1 (0.484 against 0.527 pooled) and PVT2 (0.414
+      against 0.470). The analysis rests on 12 M / 6 F, which contradicts the Methods' 10/8.
+    response: >-
+      The outcome is now marked as resting on an assumption, with the passage that supports
+      it. The result text gives the 4 of 32, the two coefficients that are lower in males and
+      the conflict in the number of males. Added MAP with 185 W for participant 17 (-0.647, p
+      = 0.0231).
+  - claim: fig4-sensitivity-order0
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 61: for sizes 51–101, 26 of 26 are negative and 23 of 26 have p < 0.05 (figure 22,
+      criterion at least 20). Per kg, 0 of 26 are significant. (Problem 7) The individual r
+      values differ slightly from the repository's fig4.tiff. At size 5, for example, r is 0.085
+      against about 0.18, and size 99 is significant here but not in the figure. In addition,
+      376 of 5292 fits sit at the b = 10000 bound. Neither is explained.
+    response: >-
+      Added the fits at the bound by order, size and participant (114 of the 184 on the code's
+      windows are participant 4's), tau per participant at six sizes, and the counts without
+      those fits (26 negative, 20 significant). The reason for the offset from the figure was
+      not found, and the text now says so.
+  - claim: s1fig-other-orders
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 62: significant counts for orders 0/1/2 are VO2max 23/22/14, MAP 25/26/23, PVT1
+      21/19/5 and PVT2 16/17/6. All correlations at orders 0 and 1 are negative.
+    response: >-
+      Added the counts without the fits at the bound of b; order 2 still has the fewest for
+      every index.
+- date: '2026-12-28'
+  kind: agent
+  by: >-
+    Independent agent run by CatalystNeuro (same harness, separate context, did not write the
+    notebook)
+  reviewed: >-
+    Round 2. The full executed notebook after the round-1 revision, with its conclusion cells
+    and summary, the helper module, the claims file, the attempt record and the README. The
+    verifier did not have docs/protocol.md. Its report is
+    transcripts/mongin-2022/verifier-2-report.md, and the cell numbers are those of the
+    notebook it was given; three cells added before the summary since then move the summary
+    from cell 84 to 87. No finding is rated critical, so the round has no findings to record.
+    The verifier would raise none to critical. It would keep the VO2 shift (finding 2) as
+    major, and raise it if the authors confirm that the deposited alignment is the wrong one.
+    It agreed with the other ratings of the data findings. It found no misreading of the paper
+    in the claims file that changes a test. It listed ten sentences that the outputs do not
+    support or that go slightly too far. Those that concern a claim are answered below. The
+    others are corrected as follows. The README and cell 5 now say that RR was checked on the
+    50896 beats where it could be, and that tests were compared by their first 200 RR values.
+    The finding on the VO2 shift said that it changes no conclusion, which had not been shown
+    for every result that uses VO2max; a new section before the summary runs the rest on the
+    authors' copy, and no outcome changes.
+  results:
+  - claim: sex-table-link
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 20: 18 of 18 rows equal; 12 M, 6 F.
+    response: >-
+      No change.
+  - claim: table1-cohort
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 23: every median within tolerance under the code's reading. The correlations of b,
+      the analysis by sex and Table 1 were not run on the authors' copy (section 2, item 7).
+    response: >-
+      Added Table 1's VO2max on the authors' copy: the medians are the same (36.50 and 40.86
+      mL/kg/min).
+  - claim: cleaning-fractions
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 26: 0.0211, 0.0231 and 0.650%; only step 1 is within tolerance. The step 3 mismatch
+      is disclosed, still unexplained.
+    response: >-
+      No change to the test, and the mismatch stays unexplained. The results of stopping after
+      2 or 3 passes, which the verifier noted were left out of its round-1 reason, are added
+      there.
+  - claim: rr-count
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 29: 2726.
+    response: >-
+      No change.
+  - claim: detrending-r2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 32: 0.975 (HR), 0.9165 (RR). The results of running R outside the notebook are
+      openly labelled as such, but no output was supplied, so I cannot confirm them. Cell 35's
+      "so the rewriting does not explain the quartiles" rests entirely on that run.
+    response: >-
+      Removed that sentence, and removed the outside run's numbers from the notebook and the
+      record. The notebook still mentions the run and says that nothing rests on it. The R
+      package is not part of the entry's Python environment, so its output was not added. The
+      verifier's remark that the match of Tables 2 and 3 supports the rewrite is added to its
+      round-1 reason.
+  - claim: sdrr-points
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 37: 22.
+    response: >-
+      No change.
+  - claim: table2-model1-best
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 40: model 1 lowest in both fits; 12 of 12 values within 10%. "By 296 or more" goes
+      slightly too far: the printed value is 295.8.
+    response: >-
+      Corrected to 295.8 in the notebook and the notes.
+  - claim: fig3-hr-aligns
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 43: the figure shows the three patterns. The statement that at high heart rate SDRR
+      is about as large as the 4 ms step is plausible, but cell 12, which the finding names,
+      does not print SDRR.
+    response: >-
+      The cell of this claim now prints SDRR above 170 beats/min (median 3.7 ms, quartiles 3.0
+      and 5.1), and the finding on RR resolution gives the median and points to it. Added the
+      Figure 3C medians on the authors' copy.
+  - claim: model1-pooled-coefficients
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 46: 1324.9 ms and 19.60.
+    response: >-
+      No change.
+  - claim: table3-tau-vo2max
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 51: r = -0.598, p = 0.0087 (absolute VO2max). "No p is below 0.31" for VO2max per
+      kg is true of the main run only. With blank beats dropped, cell 51 prints p = 0.1729,
+      which is still not significant.
+    response: >-
+      The notebook and the notes now give the 0.17 as well.
+  - claim: table3-tau-map
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 54: r = -0.620, p = 0.0060.
+    response: >-
+      No change.
+  - claim: table3-tau-pvt1
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 57: r = -0.527, p = 0.0245.
+    response: >-
+      No change.
+  - claim: table3-tau-pvt2
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 60: r = -0.470, p = 0.0488 (code's windows only). I accept that it is not marked as
+      assumed. The choice is in the authors' code, the criterion allows either reading, and
+      the limit is stated wherever the result is summarised.
+    response: >-
+      No change.
+  - claim: table3-tau-peakhr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 63: r = -0.027, p = 0.9138.
+    response: >-
+      No change.
+  - claim: table3-tau-hrr
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 66: r = 0.505, p = 0.0325 (code's windows only). I accept that it is not marked as
+      assumed, for the same reasons as table3-tau-pvt2.
+    response: >-
+      No change.
+  - claim: table3-b-no-linear
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 69: 0 of 6 significant. The correlations of b were not run on the authors' copy; an
+      effect is unlikely (section 2, item 7).
+    response: >-
+      Added them on the authors' copy: r with VO2max is 0.378 (p = 0.1216), against 0.1217 for p here.
+  - claim: b-rank-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 72: all four positive with p < 0.05; PVT2 at 0.544 is below 0.576.
+    response: >-
+      No change to the test. Added the rank correlations of b with VO2max on the authors'
+      copy, which are the same.
+  - claim: males-tau-correlations
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 76: holds in 4 of 32 combinations. The assumption is reasonable: the Methods do
+      name those four indices, and the other reading and its opposite result are shown. The
+      analysis by sex depends on a question only the authors can answer, namely which
+      correlations it covered.
+    response: >-
+      The question for the authors is already among the findings. Added the analysis by sex on
+      the authors' copy: the claim holds in the same number of combinations, 4 of 32.
+  - claim: fig4-sensitivity-order0
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 80: 26 of 26 negative, 23 significant. It passes with a small margin when fits at
+      the bound are left out (20 significant, with 20 needed); this is stated. No cell prints
+      what cell 81 says of r of about -0.48 needing all 18 participants, and the sentence
+      should be removed or softened. "Neither the bound nor the failures account for the
+      offset from the figure" is not supported: cell 80 prints only counts for the fits
+      without the bound. "The reason was not found" is the supported wording. The 5292 fits of
+      the deviation include the variant with windows from the first beat; on the code's
+      windows it is 184 of 2646.
+    response: >-
+      Removed the sentence on -0.48, and corrected the round-1 response to the supported
+      wording. The notebook now prints r at every size with and without the fits at the bound:
+      without them r is -0.005 at size 5, and size 99 has p = 0.058. It says that failed fits
+      in the authors' run are not ruled out. The numbers of the run in R are removed, since
+      its output is not in the entry. The deviation now gives 184 of 2646.
+  - claim: s1fig-other-orders
+    agrees: true
+    outcome: reproduced
+    reason: >-
+      Cell 82: order 2 has the fewest for every index.
+    response: >-
+      No change to the test. With VO2max from the authors' copy the VO2max counts are the same
+      (23, 22 and 14).

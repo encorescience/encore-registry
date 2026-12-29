@@ -1,0 +1,1315 @@
+# Claims for Trepka, Zhu, Xia, Chen & Moore (2022), eLife, doi:10.7554/elife.79322, "Functional
+# interactions among neurons within single columns of macaque V1".
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-29, protocol as stated in docs/protocol.md. The dataset's data were not looked at.
+#
+# Text read: the version of record, full text from PubMed Central (PMC9662816, JATS XML flattened),
+# with its Results, legends, Methods, Tables 1 and 2 and the legends of the figure supplements
+# (2-1 to 2-3, 3-1, 3-2 and 5-1). eLife prints these inside the article, and the text cites no
+# other supplement. No PDF or figure image was supplied to the writer. The check of 2026-12-29 read
+# the images of Figures 1 to 7 and of all figure supplements on eLife's image server (version 2);
+# numbers said to be printed in a panel were read there. Values that a figure shows only as marks (the
+# bars of Figure 5d, the points of Figures 6 and 7) are approximate where given, never expected values.
+#
+# Code read: https://github.com/et22/functional_connections_macaque_v1 at commit 39dda9d, the
+# revision the paper archives (swh:1:rev:39dda9dffab8f6e54069fb6514d2230200412472). MATLAB scripts
+# compute the CCGs (compute_ccgs.m, analysis/), their attributes (postprocess.m), the clusters
+# (compute_clusters.m) and Figures 4 to 7; plot_figures123.ipynb makes Figures 1 to 3 and holds its
+# printed outputs and figures, which were read. The .mat files under output/ are Git LFS pointers
+# and were not fetched. File names in the criteria are files of this repository.
+#
+# Data the paper used: 2 anesthetized adult male rhesus macaques, 5 sessions (M1 sessions 1 to 3,
+# opercular V1; M2 sessions 4 and 5, calcarine V1), one Neuropixels 3A probe, 384 contacts,
+# Kilosort2 and Phy; 802 visually responsive neurons (115 to 221 per session). Drifting Gabor
+# gratings drifting at 2 deg/s, shown monocularly, 36 directions in 10 degree steps, 4 spatial
+# frequencies (0.5, 1, 2, 4 cycles/deg), 1 s each, 5 or 10 repeats, 0.25 s blank. The code indexes
+# conditions as 36 directions by 4 spatial frequencies by 3 eye conditions (ccg_to_attributes.m), and its trials start 100 ms before the
+# stimulus (config.m, start_time 500 for "400 ms after stimulus onset"), in 1 ms bins. Variables:
+# spike trains by trial, condition, cell depth, layer, modulation ratio.
+#
+# Conventions used by several criteria:
+# - One CCG per pair. The code computes each pair in both directions; Figures 2 and 3 use one of
+#   them (peak lag is taken as its absolute value), Figures 5 to 7 a direction drawn at random
+#   (rng(2)), except where a criterion fixes the reference neuron.
+# - Direction of lag. By the Methods formula a positive lag means that the reference neuron fires
+#   first. analysis/xcorr_gm.m stores lags from +100 to -100 in this sense, and the plotting code
+#   draws the stored order on an axis from -100 to 100 (-10 to 10 in plot_figure4.m), so its axis is
+#   mirrored. helpers/sort_clusters_by_lag.m orders the classes by mean absolute lag, which does not
+#   tell forward from reverse. Criteria on forward and reverse classes follow the Methods and the
+#   text (forward means the reference neuron leads); the mirrored labels are shown as a variant.
+schema_version: 2
+paper: doi:10.7554/elife.79322
+claims:
+- id: neuron-and-pair-yield
+  statement: Five sessions (3 in M1, 2 in M2) give 802 visually responsive neurons, 115 to 221 per session,
+    and 68,579 simultaneously recorded pairs, 6,555 to 24,310 per session.
+  source: Results, Identifying functional interactions within single columns of visual cortex, paragraphs
+    1 and 2
+  quote: In each of the 5 experimental sessions (3 in M1, 2 in M2), we measured the visual responses
+    of 115–221 simultaneously recorded neurons to drifting gratings presented at varying orientations
+    (total = 802 neurons) ... CCGs were computed from the spike trains of 68,579 pairs of simultaneously
+    recorded neurons (6,555–24,310 pairs/session, Methods)
+  expected:
+  - quantity: neurons, all sessions
+    value: 802
+    tolerance: 80.2
+    unit: neurons
+  - quantity: fewest neurons in a session
+    value: 115
+    tolerance: 11.5
+    unit: neurons
+  - quantity: most neurons in a session
+    value: 221
+    tolerance: 22.1
+    unit: neurons
+  - quantity: pairs, all sessions
+    value: 68579
+    tolerance: 6858
+    unit: pairs
+  criterion: Count the included neurons per session and all unordered pairs within a session. Open.
+    The paper says neurons are visually responsive and have a minimum firing rate of 3 spikes/s
+    (Methods, Data acquisition and spike sorting), but gives no test of visual responsiveness and no
+    window for the rate; compute_ccgs.m takes the neurons from a stored flag, data.Cluster_Included.
+    Readings are (a) that flag, if the dataset has it, or all neurons deposited if it holds only the
+    included ones; (b) neurons with a mean rate of at least 3 spikes/s over the stimulus. The pairs
+    per session (6,555 and 24,310) are n(n-1)/2 of 115 and 221 neurons, so they are shown and not
+    judged apart. Reproduced when all four counts are within tolerance under one reading.
+- id: fig1b-contacts-per-neuron
+  statement: The dense contacts give several measurements of each neuron's waveform, 4.52 on average.
+  source: Results, Identifying functional interactions within single columns of visual cortex, paragraph
+    1; Figure 1a and 1b
+  quote: The dense spacing between electrode contacts provided multiple measurements of the waveforms
+    from individual neurons (mean = 4.52 measurements)
+  expected:
+  - quantity: mean number of waveform measurements per neuron
+    value: 4.52
+    tolerance: 0.45
+    unit: contacts
+  criterion: Mean over the included neurons of the number of contacts on which the waveform is measured.
+    Open. Neither the paper nor its code says what amplitude counts as a measurement, and no passage
+    suggests a value, so the claim can be tested only if the dataset stores this count or the contacts
+    of each neuron.
+  depends_on:
+  - neuron-and-pair-yield
+- id: simple-complex-counts
+  statement: Of 802 neurons 236 are simple and 566 complex, a ratio of 1 to 2.4.
+  source: Results, Identifying functional interactions within single columns of visual cortex, paragraph
+    1
+  quote: The ratio of simple to complex neurons, respectively, was 1:2.4; 236/802 neurons were simple,
+    and 566/802 neurons were complex
+  expected:
+  - quantity: simple neurons
+    value: 236
+    tolerance: 23.6
+    unit: neurons
+  - quantity: complex neurons
+    value: 566
+    tolerance: 56.6
+    unit: neurons
+  criterion: Simple when the modulation ratio F1/F0 is above 1, complex otherwise. F1 is the
+    amplitude at the temporal frequency of the grating (drift speed, 2 deg/s, times spatial
+    frequency) and F0 the constant component of the response to the preferred orientation, at the
+    preferred spatial frequency (Methods, Single neuron properties). compute_ccgs.m reads the ratio
+    from a stored variable, MI_max, and applies the threshold of 1. Open. Whether the amplitude F1
+    is that of the sinusoid (twice the magnitude of the Fourier coefficient over the number of bins)
+    or the magnitude of the coefficient itself, a factor of 2 against a threshold of 1; the bin
+    width of the response, whether F0 has the baseline removed, whether the 30 ms latency offset
+    given for the mean rate also applies here, and how the preferred condition is chosen across eye
+    conditions. Readings are (a) the stored ratio, if the dataset has it; (b) the ratio computed as
+    the Methods say, on the trial-averaged response in 1 ms bins from 30 ms after onset for the
+    length of the stimulus, no baseline removed, once with each definition of F1. Reproduced when
+    both counts are within tolerance under one reading.
+  depends_on:
+  - neuron-and-pair-yield
+- id: fig1d-significant-ccgs
+  statement: Of 68,579 pairs, 10,246 (about 15%) have a significant CCG, 755 to 3,022 per session.
+  source: Results, Identifying functional interactions within single columns of visual cortex, paragraph
+    2; Figure 1d; Discussion, Functional interactions and synaptic connectivity, paragraph 1
+  quote: Using these criteria, a total of 10,246 significant CCGs were obtained from all recording sessions
+    ( Figure 1d ), with each session yielding 755–3,022 significant CCGs
+  expected:
+  - quantity: significant CCGs, all sessions
+    value: 10246
+    tolerance: 1025
+    unit: pairs
+  - quantity: significant CCGs as a percentage of pairs
+    value: 14.94
+    tolerance: 1.49
+    unit: '%'
+  - quantity: fewest significant CCGs in a session
+    value: 755
+    tolerance: 75.5
+    unit: pairs
+  - quantity: most significant CCGs in a session
+    value: 3022
+    tolerance: 302
+    unit: pairs
+  criterion: Methods, Cross-correlograms. Spikes 0.4 to 1 s after stimulus onset, all presentations,
+    in 1 ms bins holding 0 or 1 (config.m and analyze_ccgs.m, samples 500 to 1100). The CCG is the count
+    of coincidences at each lag from -100 to 100 ms over the geometric mean of the two neurons' spike
+    counts in the overlapping bins (xcorr_gm.m, equal to the Methods formula with its triangular correction).
+    The jittered CCG is the same measure on the expected spike trains under a 25 ms jitter window (Harrison
+    and Geman; analysis/jitter.m), and is subtracted. Significant when the maximum over all lags lies
+    within 10 ms of zero and exceeds the mean of the flanks (50 to 100 ms on either side) by more than
+    7 of their standard deviations, which must be above 0 (get_significant_ccgs.m; its flanks are lags
+    50 to 100 on one side and 51 to 100 on the other). Reproduced when all expected values are within
+    tolerance. The code notebook prints 755, 3022, 2453, 1690 and 2326 for sessions 1 to 5, for reference.
+  depends_on:
+  - neuron-and-pair-yield
+- id: table2-inhibitory-ccgs-rare
+  statement: CCGs with significant troughs are far rarer than CCGs with significant peaks. At 7 standard
+    deviations 136 pairs have a trough and 10,246 a peak.
+  source: Table 2 and its note; Methods, Cross-correlograms, last paragraph
+  quote: 136 CCGs had troughs that were more than 7 SD below noise whereas 10,246 CCGs had peaks that
+    were more than 7 SD above noise
+  expected:
+  - quantity: pairs with a peak more than 7 SD above noise
+    value: 10246
+    tolerance: 1025
+    unit: pairs
+  - quantity: pairs with a trough more than 7 SD below noise
+    value: 136
+    tolerance: 13.6
+    unit: pairs
+  - quantity: pairs with a peak more than 5 SD above noise
+    value: 18739
+    tolerance: 1874
+    unit: pairs
+  - quantity: pairs with a trough more than 5 SD below noise
+    value: 603
+    tolerance: 60.3
+    unit: pairs
+  criterion: Same CCGs and noise as fig1d-significant-ccgs. For troughs, the minimum over all lags from
+    -100 to 100 ms must lie within 10 ms of zero and be below the flank mean by more than the stated
+    number of standard deviations (plot_figure1_inhib_ccgs in plot_figures123.ipynb). Reproduced when
+    all four counts are within tolerance; partially reproduced when the peak count at 7 SD is within
+    tolerance and troughs at 7 SD are at least 40 times rarer. The Methods say troughs are "approximately
+    40x lower", while Table 2 gives a ratio of 75 at 7 SD (52 at 6 SD, 31 at 5 SD), an inconsistency
+    of the paper; the table decides.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: double-counted-spikes-rare
+  statement: Only 7 of the 68,579 pairs share more than 20% overlapping spikes, so spike-sorting artifacts
+    contribute less than 0.5% of the sharply synchronous class.
+  source: Methods, Data acquisition and spike sorting
+  quote: Out of the total 68,579 pairs of neurons included in this current study, we found that only
+    7 pairs shared more than 20% overlapping spikes
+  expected:
+  - quantity: pairs sharing more than 20% overlapping spikes
+    value: 7
+    tolerance: 1
+    unit: pairs
+  criterion: Overlapping spikes are those of two neurons within 50 um whose peak times differ by at
+    most 5 samples at 30 kHz (0.167 ms) (Methods). Tolerance is one pair, as 10% of 7 is below one.
+    Open. The paper does not say what the 20% is a share of, and the repository has no code for it.
+    Readings are the share of (a) the spikes of the neuron with fewer spikes, (b) the spikes of either
+    neuron, (c) the spikes of both together. Needs spike times at the sampling rate; 1 ms bins cannot
+    test it.
+  depends_on:
+  - neuron-and-pair-yield
+- id: fig2b-lag-grows-with-distance
+  statement: Among significantly correlated pairs the absolute peak lag grows linearly with vertical
+    distance, by 1.3 ms per 500 um (r = 0.42).
+  source: Results, Variation in the synchrony and strength of functional interactions within cortical
+    columns; Figure 2b
+  quote: This change could be fit with a linear function ( r =0.42; p<10 –5 ) in which the (absolute)
+    peak lag increased at a rate of 1.3 ms / 500 µm of vertical distance
+  statistics:
+  - test: Spearman correlation of absolute peak lag with vertical distance
+    statistic: r = 0.42
+    p: 1.0e-05
+    p_relation: <
+    n: 10,246 significantly correlated pairs
+  expected:
+  - quantity: slope of absolute peak lag on distance
+    value: 1.3
+    tolerance: 0.13
+    unit: ms per 500 um
+  - quantity: correlation of absolute peak lag with distance
+    value: 0.42
+    tolerance: 0.042
+  criterion: Over all significant CCGs, one per pair, a least-squares line of absolute peak lag on
+    vertical distance (absolute difference of the two depths), no outliers removed (Methods,
+    Statistical analyses). The correlation is Spearman, as Figure 2b prints (r_s = 0.42, slope 2.58
+    ms/mm) and plot_joint in plot_figures123.ipynb computes. The fit is to pairs, not to the plotted
+    decile means. Reproduced when both values are within tolerance and p < 1e-5.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig2c-efficacy-decays-with-distance
+  statement: Among significantly correlated pairs the peak efficacy decays exponentially with vertical
+    distance, falling by half within 154 um (r = -0.34).
+  source: Results, Variation in the synchrony and strength of functional interactions within cortical
+    columns; Figure 2c
+  quote: This effect could be fit with an exponential decay function ( r =–0.34; p<10 –5 ) in which
+    the peak efficacy decreased by half within 154 µm
+  statistics:
+  - test: Spearman correlation of peak efficacy with vertical distance
+    statistic: r = -0.34
+    p: 1.0e-05
+    p_relation: <
+    n: 10,246 significantly correlated pairs
+  expected:
+  - quantity: half-decay distance of peak efficacy
+    value: 154
+    tolerance: 15.4
+    unit: um
+  - quantity: correlation of peak efficacy with distance
+    value: -0.34
+    tolerance: 0.034
+  criterion: Fit y0*exp(-lambda*d) + y1 by minimising the mean absolute error, on significant CCGs
+    whose peak is within 1.5 interquartile ranges of the quartiles (Methods, Statistical analyses).
+    The form with an offset, the start from a least-squares fit and the bounds (0 to 0.1 on each
+    parameter) are those of fit_exponential in plot_figures123.ipynb, which prints lambda = 0.00451
+    per um, as does Figure 2c. The half-decay distance is ln(2)/lambda, which gives 154 um; it is
+    the distance over which the part above the offset halves. The correlation is Spearman over all
+    significant CCGs, outliers kept (r_s in Figure 2c; plot_joint). Reproduced when both values are
+    within tolerance and p < 1e-5. The distance at which the fitted curve itself reaches half its
+    value at zero is reported too.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig2s1-s2-distance-every-session
+  statement: The growth of peak lag and the decay of peak efficacy with vertical distance are seen in
+    each of the five sessions.
+  source: Results, Variation in the synchrony and strength of functional interactions within cortical
+    columns; Figure 2, figure supplements 1 and 2
+  quote: This pattern of results was observed across all significantly correlated pairs and in all sessions
+  statistics:
+  - about: absolute peak lag with distance, each session (supplement 1)
+    test: Spearman correlation
+    statistic: r_s = 0.43, 0.45, 0.49, 0.19, 0.26 in sessions 1 to 5
+    p: 1.0e-05
+    p_relation: <
+    n: 755, 3,022, 2,453, 1,690 and 2,326 pairs
+  - about: peak efficacy with distance, each session (supplement 2)
+    test: Spearman correlation
+    statistic: r_s = -0.38, -0.31, -0.42, -0.12, -0.27 in sessions 1 to 5
+    p: 1.0e-05
+    p_relation: <
+    n: 755, 3,022, 2,453, 1,690 and 2,326 pairs
+  criterion: The Spearman correlations of fig2b-lag-grows-with-distance and
+    fig2c-efficacy-decays-with-distance within each session; the fits are shown too. Each panel
+    prints its r_s with p < 1e-5. Reproduced when in all five sessions the correlation is positive
+    for absolute peak lag and negative for peak efficacy, each with p < 1e-5; partially reproduced
+    when the signs hold in all five but a p does not, or when signs and p hold in three or four
+    sessions. The printed r_s are compared, not judged, as the claim is that the pattern is present
+    in every session.
+  depends_on:
+  - fig2b-lag-grows-with-distance
+  - fig2c-efficacy-decays-with-distance
+- id: fig2s3-distance-within-and-between-layers
+  statement: The effects of vertical distance on peak lag and peak efficacy hold both for pairs within
+    one cortical layer and for pairs in different layers.
+  source: Results, Variation in the synchrony and strength of functional interactions within cortical
+    columns; Figure 2, figure supplement 3
+  quote: we confirmed that the effects of vertical distance on both the synchrony and strength of CCGs
+    were independent of whether neuronal pairs were located within the same or different cortical layers
+  statistics:
+  - about: absolute peak lag with distance, within a layer and between layers
+    test: Spearman correlation
+    statistic: r_s = 0.22 within, 0.33 between
+    p: 1.0e-05
+    p_relation: <
+    n: 4,048 pairs within, 6,198 between
+  - about: peak efficacy with distance, within a layer and between layers
+    test: Spearman correlation
+    statistic: r_s = -0.26 within, -0.17 between
+    p: 1.0e-05
+    p_relation: <
+    n: 4,048 pairs within, 6,198 between
+  criterion: Significant CCGs split by whether both neurons have the same layer label (layers as in
+    fig5s1-classes-differ-across-layers; pairs with a neuron outside the labelled layers count as
+    different, as in plot_supplementk). In each half, the measures of fig2b-lag-grows-with-distance
+    and fig2c-efficacy-decays-with-distance. Reproduced when in both halves absolute peak lag
+    correlates positively and peak efficacy negatively with distance at p < 1e-5 (Spearman), as the
+    panels print; partially reproduced when three of the four do. "Independent" is read as the
+    effect holding in each half, which is what the supplement shows, not as equal slopes. The
+    printed r_s are compared, not judged.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig3a-shared-preferred-orientation
+  statement: Within a recording the neurons' peak visual responses fall largely at the same stimulus
+    orientation across cortical depth.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1; Figure 3a
+  quote: this was evident in our recording sessions, where the peak visual responses were largely aligned
+    at the same stimulus orientation across cortical depth
+  criterion: The paper shows a heat map and gives no measure, and the repository has no code for this
+    panel. From the paper come the tuning (mean response to each of 36 directions, as in signal-correlation-means)
+    and the alignment to the "overall preferred orientation shared by neurons recorded from the same
+    session" (legend). Open is how that orientation is found, with readings (a) the peak of the session's
+    tuning averaged over neurons after scaling each to its maximum, (b) the most frequent preferred
+    orientation. Set by the reader, not the paper, is the rule that a neuron is aligned when its preferred
+    orientation (direction modulo 180 degrees) is within 30 degrees of the session's, where 39% would
+    be by chance (7 of 18 orientations). Reproduced when more than half of the neurons are aligned in
+    every session, partially when this holds over all neurons pooled but not in every session. The outcome
+    rests on that assumption.
+  depends_on:
+  - neuron-and-pair-yield
+- id: signal-correlation-means
+  statement: The mean orientation signal correlation is 0.25 over all 68,579 pairs and 0.33 over significantly
+    correlated pairs.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1
+  quote: Across the total number of neuronal pairs (N=68,579), the mean r ori was 0.25. For the significantly
+    correlated neuronal pairs, the mean r ori was 0.33
+  expected:
+  - quantity: mean signal correlation, all pairs
+    value: 0.25
+    tolerance: 0.025
+  - quantity: mean signal correlation, significant pairs
+    value: 0.33
+    tolerance: 0.033
+  criterion: Signal correlation is the Pearson correlation of two neurons' mean responses to the 36
+    directions (Methods, Signal correlations). Open is which trials and window form the mean. The
+    Methods say the entire 1 s presentation "across all trials with a particular orientation", but
+    under Single neuron properties say that only responses to the preferred spatial frequency were
+    used, with a 30 ms latency offset. Readings are (a) all trials of a direction, over every
+    spatial frequency and eye condition, from stimulus onset to the end of the stored trial, as
+    ccg_to_attributes.m does (samples 100 to the end); (b) all trials, exactly 1 s from onset; (c)
+    trials at each neuron's preferred spatial frequency, 1 s from 30 ms after onset. Reproduced when
+    both means are within tolerance under one reading. Reading (b) is the Methods' definition and is
+    used for the claims that depend on this one, with (a), the code's, as a variant; the two are the
+    same if the stored trial ends with the stimulus.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig3c-lag-falls-with-signal-correlation
+  statement: Among significantly correlated pairs the absolute peak lag decreases with orientation signal
+    correlation.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1; Figure 3c
+  quote: we found that both the peak lag and peak efficacy of CCGs for significantly correlated neuronal
+    pairs varied monotonically with tuning similarity across the range of signal correlations
+  statistics:
+  - about: absolute peak lag with signal correlation
+    test: Spearman correlation
+    statistic: r_s = -0.22
+    p: 1.0e-05
+    p_relation: <
+    n: 10,246 significantly correlated pairs
+  expected:
+  - quantity: slope of absolute peak lag on signal correlation
+    value: -1.49
+    tolerance: 0.149
+    unit: ms per unit correlation
+  - quantity: Spearman correlation
+    value: -0.22
+    tolerance: 0.022
+  criterion: Least-squares line of absolute peak lag on signal correlation over all significant
+    CCGs, no outliers removed (Methods, Statistical analyses). Figure 3c prints r_s = -0.22, p <
+    1e-5 and the slope as 1.49 without its sign; the line falls, and the same panel stored in
+    plot_figures123.ipynb prints -1.49. Reproduced when both values are within tolerance and p <
+    1e-5; partially reproduced when only the sign holds, with p < 0.05. The means in ten equal-count
+    bins of signal correlation are shown, to judge "monotonically".
+  depends_on:
+  - fig1d-significant-ccgs
+  - signal-correlation-means
+- id: fig3d-efficacy-rises-with-signal-correlation
+  statement: Among significantly correlated pairs the peak efficacy increases with orientation signal
+    correlation.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1; Figure 3d
+  quote: we found that both the peak lag and peak efficacy of CCGs for significantly correlated neuronal
+    pairs varied monotonically with tuning similarity across the range of signal correlations
+  statistics:
+  - about: peak efficacy with signal correlation
+    test: Spearman correlation
+    statistic: r_s = 0.44
+    p: 1.0e-05
+    p_relation: <
+    n: 10,246 significantly correlated pairs
+  expected:
+  - quantity: slope of peak efficacy on signal correlation
+    value: 0.00851
+    tolerance: 0.000851
+    unit: coincidences/spike per unit correlation
+  - quantity: Spearman correlation
+    value: 0.44
+    tolerance: 0.044
+  criterion: Line of peak efficacy on signal correlation over significant CCGs whose peak is within
+    1.5 interquartile ranges of the quartiles. The Methods give mean absolute error as the cost for
+    linear fits of efficacy; plot_joint in plot_figures123.ipynb uses least squares, and Figure 3d
+    prints the slope it gives, 0.00851 (r_s = 0.44, p < 1e-5, outliers kept). Both fits are run, the
+    absolute-error fit as the Methods' and the least-squares fit as the one behind the printed
+    slope. Reproduced when the slope is within tolerance under either and the Spearman correlation
+    is within tolerance with p < 1e-5; partially reproduced when only the sign holds, with p < 0.05.
+  depends_on:
+  - fig1d-significant-ccgs
+  - signal-correlation-means
+- id: fig3cd-half-lag-twice-efficacy
+  statement: Pairs with the highest signal correlations have half the peak lag and twice the peak efficacy
+    of uncorrelated pairs.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1; Figure 3c and 3d
+  quote: Neuronal pairs with the highest signal correlations exhibited half the peak lags and twice
+    the peak efficacies of uncorrelated pairs
+  expected:
+  - quantity: peak lag, highest over uncorrelated
+    value: 0.5
+    tolerance: 0.1
+  - quantity: peak efficacy, highest over uncorrelated
+    value: 2.0
+    tolerance: 0.4
+  criterion: Tolerance is 20%, as the paper gives round words, not values. The legend plots mean absolute
+    peak lag and median peak efficacy in ten equal-count bins of signal correlation, with a fitted line.
+    Open is what stands for "highest" and "uncorrelated". Readings are (a) the top bin over the bin
+    that contains, or is nearest to, a signal correlation of 0; (b) the top bin over the lowest bin;
+    (c) the fitted line at 1 over the line at 0. Reproduced when both ratios are within tolerance under
+    one reading; partially reproduced when one of them is.
+  depends_on:
+  - fig3c-lag-falls-with-signal-correlation
+  - fig3d-efficacy-rises-with-signal-correlation
+- id: fig3s1-s2-tuning-every-session
+  statement: The dependence of peak lag and peak efficacy on signal correlation is seen in each of the
+    five sessions.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 1; Figure 3, figure supplements 1 and 2
+  quote: This pattern was observed in each of the individual recording sessions
+  statistics:
+  - about: absolute peak lag with signal correlation, sessions 1, 2, 3 and 5 (supplement 1)
+    test: Spearman correlation
+    statistic: r_s = -0.13, -0.21, -0.24, -0.19 in sessions 1, 2, 3 and 5
+    p: 1.0e-05
+    p_relation: <
+    n: 755, 3,022, 2,453 and 2,326 pairs
+  - about: absolute peak lag with signal correlation, session 4 (supplement 1)
+    test: Spearman correlation
+    statistic: r_s = -0.04
+    p: 0.09
+    n: 1,690 pairs
+  - about: peak efficacy with signal correlation, each session (supplement 2)
+    test: Spearman correlation
+    statistic: r_s = 0.33, 0.55, 0.43, 0.34, 0.58 in sessions 1 to 5
+    p: 1.0e-05
+    p_relation: <
+    n: 755, 3,022, 2,453, 1,690 and 2,326 pairs
+  criterion: The Spearman correlations of fig3c-lag-falls-with-signal-correlation and
+    fig3d-efficacy-rises-with-signal-correlation within each session. The paper's own peak lag
+    result for session 4 is not significant (r_s = -0.04, p = 0.09), so significance is not asked of
+    it. Reproduced when the correlation is negative for absolute peak lag and positive for peak
+    efficacy in all five sessions, each with p < 0.05 except peak lag in session 4; partially
+    reproduced when that holds in three or four sessions. The level 0.05 is that of the legends. The
+    printed p < 1e-5 is not used as the bound, because r_s = -0.13 over 755 pairs (session 1) gives
+    p of about 3e-4. The panel of session 5 prints 0.19 without its sign, over a falling line. The
+    printed r_s are compared, not judged.
+  depends_on:
+  - fig3c-lag-falls-with-signal-correlation
+  - fig3d-efficacy-rises-with-signal-correlation
+- id: distance-matching-is-close
+  statement: Pairing CCGs by sorted distance matches them closely. Over 99% (5,067 of 5,122) of matched
+    pairs differ by less than 2 um.
+  source: Methods, Distance matching
+  quote: More than 99% (5067/5122) of the distance-matched pairs had a difference in cortical distance
+    of less than 2 µm
+  expected:
+  - quantity: matched pairs differing by less than 2 um
+    value: 98.93
+    tolerance: 0.94
+    unit: '%'
+  criterion: Sort the significant CCGs by vertical distance and pair the first with the second, the
+    third with the fourth and so on (Methods; construct_matched_data in plot_figures123.ipynb). The
+    paper says "more than 99%", while 5067/5122 is 98.9%; the tolerance spans 98 to 99.9% to cover
+    both. Note that 10,246 CCGs give 5,123 matched pairs, one more than the Methods say and the
+    number Figure 3e and 3f print; the listing in plot_figures123.ipynb has 45 matched pairs at 2 um
+    or more, which would make 5,078 of 5,123 (99.1%).
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig3e-matched-lag-vs-signal-correlation
+  statement: For distance-matched CCGs the difference in peak lag is negatively correlated with the
+    difference in signal correlation.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 2; Figure 3e
+  quote: we found that the differences in peak lags of distance-matched CCGs were negatively correlated
+    with signal correlation
+  statistics:
+  - about: difference in peak lag with difference in signal correlation
+    test: Spearman correlation
+    statistic: r_s = -0.14
+    p: 1.0e-05
+    p_relation: <
+    n: 5,123 distance-matched pairs
+  expected:
+  - quantity: slope of lag difference on signal correlation difference
+    value: -0.965
+    tolerance: 0.0965
+    unit: ms per unit correlation
+  - quantity: Spearman correlation
+    value: -0.14
+    tolerance: 0.014
+  criterion: Matched pairs of distance-matching-is-close; differences of absolute peak lag and of
+    signal correlation, taken in the same order; least-squares line, no outliers removed, and
+    Spearman correlation (plot_joint). Figure 3e prints the slope, -0.965, with r_s = -0.14, p <
+    1e-5 and n = 5,123. Reproduced when both values are within tolerance and p < 1e-5; partially
+    reproduced when only the sign holds, with p < 0.05.
+  depends_on:
+  - distance-matching-is-close
+  - signal-correlation-means
+- id: fig3f-matched-efficacy-vs-signal-correlation
+  statement: For distance-matched CCGs the difference in peak efficacy is positively correlated with
+    the difference in signal correlation.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 2; Figure 3f
+  quote: the differences in peak efficacies of distance-matched CCGs were positively correlated with
+    signal correlation
+  statistics:
+  - about: difference in peak efficacy with difference in signal correlation
+    test: Spearman correlation
+    statistic: r_s = 0.35
+    p: 1.0e-05
+    p_relation: <
+    n: 5,123 distance-matched pairs
+  expected:
+  - quantity: slope of efficacy difference on signal correlation difference
+    value: 0.00732
+    tolerance: 0.000732
+    unit: coincidences/spike per unit correlation
+  - quantity: Spearman correlation
+    value: 0.35
+    tolerance: 0.035
+  criterion: As fig3e-matched-lag-vs-signal-correlation, for peak efficacy. The line leaves out
+    differences beyond 1.5 interquartile ranges of the quartiles, and the correlation keeps them
+    (plot_joint with reg_outlier_y). Figure 3f prints 0.00732, the slope the code gets from least
+    squares (r_s = 0.35, p < 1e-5); a fit by absolute error, the Methods' cost for efficacy, is run
+    too. Reproduced when the slope is within tolerance under either fit and the correlation is
+    within tolerance with p < 1e-5; partially reproduced when only the sign holds, with p < 0.05.
+  depends_on:
+  - distance-matching-is-close
+  - signal-correlation-means
+- id: fig3-matched-correlations-smaller
+  statement: The correlations of peak lag and peak efficacy with signal correlation are smaller after
+    distance matching than before.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraph 2; Figure 3c to 3f
+  quote: the distance-matched correlations ( Figure 3e–f ) were smaller than their corresponding unmatched
+    correlations ( Figure 3c–d )
+  criterion: Compare the absolute Spearman correlation of Figure 3e with that of 3c, and of 3f with
+    3d, computed as in those claims (plot_joint). The paper reports no test of the difference.
+    Reproduced when both matched values are smaller; partially reproduced when one is. For reference
+    the panels of Figure 3 print -0.14 against -0.22 and 0.35 against 0.44. The slopes are compared
+    as well.
+  depends_on:
+  - fig3c-lag-falls-with-signal-correlation
+  - fig3d-efficacy-rises-with-signal-correlation
+  - fig3e-matched-lag-vs-signal-correlation
+  - fig3f-matched-efficacy-vs-signal-correlation
+- id: glm-peak-lag
+  statement: In a regression of peak lag on standardized pair distance and signal correlation, distance
+    has nearly three times the weight of signal correlation (0.94 against -0.37 ms per SD), and the
+    model explains 19% of the variance.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraphs 3 and 4
+  quote: a 1 SD increase in pair distance was associated with a 0.94ms increase in peak lag whereas
+    a 1 SD increase in signal correlation was associated with a 0.37ms decrease in peak lag
+  expected:
+  - quantity: intercept
+    value: 2.48
+    tolerance: 0.248
+    unit: ms
+  - quantity: coefficient of pair distance
+    value: 0.94
+    tolerance: 0.094
+    unit: ms per SD
+  - quantity: coefficient of signal correlation
+    value: -0.37
+    tolerance: 0.037
+    unit: ms per SD
+  - quantity: variance explained (R2)
+    value: 0.191
+    tolerance: 0.0191
+  criterion: Ordinary least squares of absolute peak lag on z-scored vertical distance and z-scored
+    signal correlation, no interaction, over significant CCGs. The Results say peak outliers (1.5 interquartile
+    ranges) were removed; the Methods say all significant CCGs enter regressions of lag, and run_linear_regression
+    in plot_figures123.ipynb removes none for lag (n = 10,246). The main result keeps all; removing
+    pairs with an outlying peak efficacy, or an outlying lag, is a second and third reading. Reproduced
+    when all four values are within tolerance under one reading.
+  depends_on:
+  - fig1d-significant-ccgs
+  - signal-correlation-means
+- id: glm-peak-efficacy
+  statement: In a regression of peak efficacy on standardized pair distance and signal correlation,
+    signal correlation has nearly twice the weight of distance (0.0029 against -0.0017 per SD), and
+    the model explains 20% of the variance.
+  source: Results, Dependence of synchrony and strength of functional interactions on tuning similarity,
+    paragraphs 3 and 4
+  quote: for CCG peak efficacy, the coefficient of signal correlation was nearly twice that of pair
+    distance
+  expected:
+  - quantity: intercept
+    value: 0.018
+    tolerance: 0.0018
+    unit: coincidences/spike
+  - quantity: coefficient of pair distance
+    value: -0.0017
+    tolerance: 0.00017
+    unit: coincidences/spike per SD
+  - quantity: coefficient of signal correlation
+    value: 0.0029
+    tolerance: 0.00029
+    unit: coincidences/spike per SD
+  - quantity: variance explained (R2)
+    value: 0.195
+    tolerance: 0.0195
+  criterion: As glm-peak-lag, for peak efficacy, after removing CCGs whose peak is beyond 1.5 interquartile
+    ranges of the quartiles (Results, paragraph 3), and standardizing the predictors after the removal
+    (run_linear_regression in plot_figures123.ipynb, n = 9,785). Reproduced when all four values are
+    within tolerance.
+  depends_on:
+  - fig1d-significant-ccgs
+  - signal-correlation-means
+- id: fig4a-four-clusters-chosen
+  statement: The silhouette score of the clustered CCGs peaks at about 3 to 4 clusters, and 4 clusters
+    explain more variance than 3, so four are chosen.
+  source: Results, Classification of functional interactions, paragraph 2; Figure 4a
+  quote: we selected four as the optimal number of clusters given that silhouette score peaked ~3–4
+    clusters, and 4 clusters explained more variance than 3
+  criterion: Methods, Classification of Cross-correlogram, and compute_clusters.m. Input is every
+    significant CCG in both directions, lags -10 to 10 (21 values), z-scored per CCG; t-SNE to 3
+    dimensions (MATLAB R2019a tsne, defaults, seed 1); k-means for k = 1 to 10 with 50 replicates
+    and at most 100 iterations; silhouette by evalclusters with defaults, which use squared
+    Euclidean distance; variance explained is (TSS - WCSS)/TSS with squared distances
+    (within_cluster_ss.m). Reproduced when the silhouette is highest at k = 3 or k = 4 (in Figure 4a
+    it is highest at 3, about 0.51, and about 0.50 at 4). That 4 clusters explain more variance than
+    3 holds for any k-means fit and is reported only. Where MATLAB cannot be run, another t-SNE with
+    MATLAB's documented defaults (perplexity 30, exaggeration 4, learning rate 500, Barnes-Hut,
+    Euclidean) is a substitute to be recorded as a deviation.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig4-four-classes
+  statement: Clustering gives four classes, a sharply synchronous class with a narrow peak at zero
+    lag, a broadly synchronous class with a wide peak at zero lag, and a forward and a reverse class
+    with more density after and before zero (median 3 ms).
+  source: Results, Classification of functional interactions, paragraph 3; Figure 4c
+  quote: we identified two synchronous classes of functional interactions, a ‘sharply synchronous’ class
+    ( S sync ) with a narrow peak at τ = 0 and a ‘broadly synchronous’ class ( B sync ) with a wide
+    peak at τ = 0 . In addition, two asynchronous classes were identified, a ‘reverse’ class ( R async
+    ) (lagging) and a ‘forward’ class ( F async ) (leading)
+  expected:
+  - quantity: median absolute peak lag of the asynchronous classes
+    value: 3
+    tolerance: 1
+    unit: ms
+  criterion: The k = 4 clusters of fig4a-four-clusters-chosen; each template is the mean of the CCGs
+    in the cluster over lags -10 to 10 (plot_figure4.m). In Figure 4c the sharp template peaks at 0,
+    the broad one has twin peaks at about -1 and 1 ms with a dip at 0, and the forward and reverse
+    ones peak 1 to 2 ms from 0. Reproduced when one template peaks at 0 and is the narrowest at half
+    height, a second is wider and centred on 0 (its highest value within 1 ms of 0, about equal
+    density on both sides), and the other two have more density on opposite sides of 0, with a
+    median absolute peak lag of their CCGs within tolerance (one 1 ms bin). Partially reproduced
+    when the two asynchronous classes appear with one synchronous class, or the synchronous ones do
+    not differ in width. Naming, used by all later claims. The two clusters with the smallest mean
+    absolute lag are synchronous (sort_clusters_by_lag.m orders them so), the narrower template
+    being sharp; forward is the cluster with more density at lags where the reference neuron leads
+    (Methods formula; see the header on the mirrored axis of the code). The t-SNE result depends on
+    its random start, so the class sizes are given for every seed.
+  depends_on:
+  - fig4a-four-clusters-chosen
+- id: class-sizes
+  statement: The sharply synchronous class holds 1,408 pairs; the asynchronous classes together are
+    about 9% of all pairs tested and the synchronous classes about 6%. Of the significant pairs 14%
+    are sharply synchronous, 26% broadly synchronous, 31% forward and 29% reverse.
+  source: Discussion, Functional interactions and synaptic connectivity, paragraph 2; Methods, Data
+    acquisition and spike sorting; Figure 4c
+  quote: In our data, the asynchronous class amounted to ~9% of the total pairs tested. In contrast,
+    the synchronous classes, particularly the S sync class, which are more likely to reflect pairs with
+    common input ... amounted to ~6% of the total pairs tested
+  expected:
+  - quantity: pairs in the sharply synchronous class
+    value: 1408
+    tolerance: 141
+    unit: pairs
+  - quantity: asynchronous pairs as a percentage of all pairs
+    value: 9
+    tolerance: 0.9
+    unit: '%'
+  - quantity: synchronous pairs as a percentage of all pairs
+    value: 6
+    tolerance: 0.6
+    unit: '%'
+  - quantity: sharply synchronous, percentage of significant pairs
+    value: 14
+    tolerance: 1.4
+    unit: '%'
+  - quantity: broadly synchronous, percentage of significant pairs
+    value: 26
+    tolerance: 2.6
+    unit: '%'
+  - quantity: forward, percentage of significant pairs
+    value: 31
+    tolerance: 3.1
+    unit: '%'
+  - quantity: reverse, percentage of significant pairs
+    value: 29
+    tolerance: 2.9
+    unit: '%'
+  criterion: Counts of pairs in each class, one direction per pair drawn at random (plot_figure5.m),
+    over all 68,579 pairs and, for Figure 4c, over the significant pairs. Reproduced when all seven
+    values are within tolerance; partially reproduced when the two percentages of all pairs are. The
+    1,408 is from the Methods ("we identified 1408 pairs of neurons in the sharply synchronous
+    class"). The four class percentages are printed in Figure 4c; forward and reverse differ there,
+    so one direction per pair was counted.
+  depends_on:
+  - fig4-four-classes
+- id: class-peak-efficacies
+  statement: Synchronous classes have higher peak efficacies than asynchronous ones (medians 0.021 sharp,
+    0.020 broad, 0.015 forward, 0.014 reverse).
+  source: Results, Classification of functional interactions, paragraph 3
+  quote: 'synchronous classes exhibited higher average peak efficacies than asynchronous classes (median
+    peak efficacy: S sync 0.021, B sync 0.020, F async 0.015, R async 0.014)'
+  expected:
+  - quantity: median peak efficacy, sharply synchronous
+    value: 0.021
+    tolerance: 0.0021
+    unit: coincidences/spike
+  - quantity: median peak efficacy, broadly synchronous
+    value: 0.02
+    tolerance: 0.002
+    unit: coincidences/spike
+  - quantity: median peak efficacy, forward
+    value: 0.015
+    tolerance: 0.0015
+    unit: coincidences/spike
+  - quantity: median peak efficacy, reverse
+    value: 0.014
+    tolerance: 0.0014
+    unit: coincidences/spike
+  criterion: Median peak of the jitter-corrected CCGs in each class. Open is whether both directions
+    of each pair or one enter; the readings are (a) one direction per pair at random, as for the later
+    statistics (Methods, Classification of Cross-correlogram, "only a single neuron in the pair was
+    used as the reference"), and (b) both. Reproduced when all four medians are within tolerance and
+    both synchronous medians exceed both asynchronous ones; partially reproduced when only the order
+    holds.
+  depends_on:
+  - fig4-four-classes
+- id: fig5a-async-pairs-farther-apart
+  statement: Asynchronous pairs (forward and reverse) are separated by larger vertical distances than
+    synchronous pairs (sharp and broad).
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 1; Figure
+    5a
+  quote: 'we found that vertical pair distances were larger and orientation signal correlations were
+    smaller in asynchronous ( F async and R async ) than in synchronous ( S sync and B sync ) classes
+    ( Figure 5a–b ) (significant pairwise comparisons: p<10 –5 )'
+  statistics:
+  - about: vertical distance, each asynchronous against each synchronous class
+    test: Wilcoxon rank-sum test
+    p: 1.0e-05
+    p_relation: <
+  criterion: One direction per pair at random (legend). Two-sided Wilcoxon rank-sum tests of
+    vertical distance between classes (plot_figure5.m). The p-values of the text are compared
+    uncorrected, as plot_figure5.m prints them. The legend marks p < 0.05, Bonferroni corrected; the
+    number of comparisons is not stated, and six, all pairs of four classes, is used. Reproduced
+    when the median is larger in each asynchronous class than in each synchronous class, with all
+    four p < 1e-5; partially reproduced when the medians are so ordered and at least two of the four
+    tests pass the corrected 0.05 level.
+  depends_on:
+  - fig4-four-classes
+- id: fig5b-async-pairs-less-similar
+  statement: Asynchronous pairs have smaller orientation signal correlations than synchronous pairs.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 1; Figure
+    5b
+  quote: 'we found that vertical pair distances were larger and orientation signal correlations were
+    smaller in asynchronous ( F async and R async ) than in synchronous ( S sync and B sync ) classes
+    ( Figure 5a–b ) (significant pairwise comparisons: p<10 –5 )'
+  statistics:
+  - about: signal correlation, each asynchronous against each synchronous class
+    test: Wilcoxon rank-sum test
+    p: 1.0e-05
+    p_relation: <
+  criterion: As fig5a-async-pairs-farther-apart, for signal correlation, with the medians smaller in
+    the asynchronous classes.
+  depends_on:
+  - fig4-four-classes
+  - signal-correlation-means
+- id: fig5a-broad-farther-than-sharp
+  statement: Broadly synchronous pairs are separated by greater vertical distances than sharply synchronous
+    pairs.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 1; Figure
+    5a
+  quote: in spite of exhibiting similar CCG peak lags, B sync pairs were separated by greater vertical
+    distances than S sync ones ( Figure 5a ; p<10 –5 )
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-05
+    p_relation: <
+  criterion: The test of fig5a-async-pairs-farther-apart between the two synchronous classes. Reproduced
+    when the broad median is larger with p < 1e-5; partially reproduced when it is larger with p < 0.05/6.
+  depends_on:
+  - fig4-four-classes
+- id: fig5b-broad-more-similar-than-sharp
+  statement: Broadly synchronous pairs have higher signal correlations than sharply synchronous pairs,
+    in spite of their greater distance.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 1; Figure
+    5b
+  quote: in spite of being separated by a greater cortical distance, B sync pairs exhibited higher signal
+    correlations than S sync pairs ( Figure 5b ; p<10 –5 )
+  statistics:
+  - test: Wilcoxon rank-sum test
+    p: 1.0e-05
+    p_relation: <
+  criterion: The test of fig5b-async-pairs-less-similar between the two synchronous classes. Reproduced
+    when the broad median is higher with p < 1e-5; partially reproduced when it is higher with p < 0.05/6.
+  depends_on:
+  - fig4-four-classes
+  - signal-correlation-means
+- id: fig5s1-classes-differ-across-layers
+  statement: The four classes are distributed differently across pairings of cortical layers.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 2; Figure
+    5, figure supplement 1
+  quote: we found that different classes were differentially distributed across V1 layers such that
+    one or more of the identified classes was often overrepresented among functional interactions within
+    particular layers ( Figure 5—figure supplement 1 ; p<10 –5 )
+  statistics:
+  - test: chi-squared test (Methods, Statistical analyses)
+    p: 1.0e-05
+    p_relation: <
+  criterion: Layers are 2/3, 4A/B, 4c-alpha, 4c-beta, 5 and 6, with white matter below. The Methods
+    place the border of 4c and 5 by current source density and the others by histology; the
+    resulting depths per session are in helpers/split_layers_at_mean.m (4c split into alpha and
+    beta, and 5/6 into 5 and 6, at their midpoints), and that file is followed, or the dataset's own
+    labels if they carry the same six layers. Neurons outside the borders have no label. One
+    direction per pair at random; a chi-squared test of independence on the table of layer pairing
+    by class, pairs with an unlabelled neuron left out, white matter kept and pairings undirected,
+    as in plot_figure5.m. The supplement plots pairs of different layers with the reference neuron
+    in the layer noted first, so the table built that way is shown as a variant. Reproduced when p <
+    1e-5.
+  depends_on:
+  - fig4-four-classes
+- id: fig5c-within-vs-between-layers
+  statement: Most synchronous pairs, above all the sharp ones, lie within one layer and most asynchronous
+    pairs between layers (proportion within 0.65 sharp, 0.52 broad, 0.29 forward, 0.27 reverse).
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 2; Figure
+    5c
+  quote: most of the asynchronous pairs were composed of neurons from different layers, while most of
+    the synchronous pairs, particularly the S sync ones, were composed of neurons from the same layer
+  statistics:
+  - about: sharply synchronous, forward and reverse, each against 0.5
+    test: one proportion z-test
+    p: 1.0e-05
+    p_relation: <
+  - about: broadly synchronous against 0.5
+    test: one proportion z-test
+    p: 0.022
+  expected:
+  - quantity: proportion within layer, sharply synchronous
+    value: 0.65
+    tolerance: 0.065
+  - quantity: proportion within layer, broadly synchronous
+    value: 0.52
+    tolerance: 0.052
+  - quantity: proportion within layer, forward
+    value: 0.29
+    tolerance: 0.029
+  - quantity: proportion within layer, reverse
+    value: 0.27
+    tolerance: 0.027
+  criterion: One direction per pair at random (legend). Within when both neurons have the same layer
+    label, between otherwise, a pair with an unlabelled neuron counting as between (plot_figure5.m).
+    Two-sided one-proportion z-test against 0.5 with the null variance (z_prop_test.m). Figure 5c
+    has no asterisk on the broad class, whose p of 0.022 is the text's. Reproduced when all four
+    proportions are within tolerance, with p < 1e-5 for the sharp, forward and reverse classes and p
+    < 0.05 for the broad class; partially reproduced when the first three hold and the broad class
+    does not.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: table1-layer-effect-beyond-distance
+  statement: For pairs 86 to 310 um apart, being in the same layer raises the odds of the broadly synchronous
+    class and lowers those of the asynchronous classes at a given distance, and does not predict the
+    sharply synchronous class.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 2; Table
+    1
+  quote: The location of neuronal pairs within the same or different, nearby layers predicted whether
+    pairs belonged to the B sync class and the asynchronous classes ( F async or R async ), but not
+    the S sync class, when controlling for the effects of vertical distance
+  statistics:
+  - about: same layer, sharply synchronous
+    test: logistic regression
+    statistic: coefficient 0.104, SE 0.126
+    p: 0.41
+  - about: same layer, broadly synchronous
+    test: logistic regression
+    statistic: coefficient 0.244, SE 0.085
+    p: 0.00411
+  - about: same layer, forward or reverse
+    test: logistic regression
+    statistic: coefficient -0.262, SE 0.0802
+    p: 0.00113
+  expected:
+  - quantity: coefficient of same layer, sharply synchronous
+    value: 0.104
+    tolerance: 0.247
+  - quantity: coefficient of same layer, broadly synchronous
+    value: 0.244
+    tolerance: 0.167
+  - quantity: coefficient of same layer, forward or reverse
+    value: -0.262
+    tolerance: 0.157
+  criterion: Tolerances are 1.96 times the standard errors of Table 1. One direction per pair at
+    random. Pairs kept are those farther apart than the 5% quantile of distances between layers and
+    nearer than the 95% quantile within layers (Table 1 note; plot_figure5.m), the quantiles being
+    taken from the data and compared with 86 and 310 um. For each of three outcomes (sharp, broad,
+    forward or reverse) a logistic regression of membership on distance in um and same layer (1) or
+    different (0), a pair with an unlabelled neuron counting as different (plot_figure5.m). Signs
+    are for the log odds of membership, as the text reads the table; mnrfit in the code models the
+    odds of the first category, not being a member, so its raw signs are opposite. Reproduced when
+    the three coefficients are within tolerance and the layer coefficient is positive with p < 0.05
+    for the broad class, negative with p < 0.05 for the asynchronous classes, and has p >= 0.05 for
+    the sharp class; partially reproduced when the signs and p-values hold for two of the three
+    outcomes, or for all three with a coefficient outside tolerance.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: table1-distance-effect
+  statement: For pairs 86 to 310 um apart, greater distance lowers the odds of the sharply and broadly
+    synchronous classes and raises those of the asynchronous classes, controlling for layer.
+  source: Table 1
+  inferred: Coefficients and p-values from Table 1; no sentence of the Results states the direction
+    of the distance effect in this regression.
+  statistics:
+  - about: distance, sharply synchronous
+    test: logistic regression
+    statistic: coefficient -0.0043 per um, SE 0.001
+    p: 4.0e-05
+  - about: distance, broadly synchronous
+    test: logistic regression
+    statistic: coefficient -0.0017 per um, SE 0.0007
+    p: 0.00924
+  - about: distance, forward or reverse
+    test: logistic regression
+    statistic: coefficient 0.0032 per um, SE 0.0005
+    p: 4.23e-07
+  expected:
+  - quantity: coefficient of distance, sharply synchronous
+    value: -0.0043
+    tolerance: 0.002
+    unit: per um
+  - quantity: coefficient of distance, broadly synchronous
+    value: -0.0017
+    tolerance: 0.0014
+    unit: per um
+  - quantity: coefficient of distance, forward or reverse
+    value: 0.0032
+    tolerance: 0.001
+    unit: per um
+  criterion: The regressions of table1-layer-effect-beyond-distance; tolerances are 1.96 times the standard
+    errors. Reproduced when all three coefficients are within tolerance, with the stated signs and p
+    < 0.05; partially reproduced when the signs hold and at least two are significant.
+  depends_on:
+  - table1-layer-effect-beyond-distance
+- id: cell-type-pairings
+  statement: Most significant CCGs join two complex cells (complex-complex 63%, simple-complex 31.8%,
+    simple-simple 5.2%).
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 3
+  quote: 'Among the significant CCGs, a majority were comprised of pairs of complex cells (S/S=5.2%,
+    C/C=63%; S/C=31.8%; one-proportion z-test: p<10 –5 )'
+  statistics:
+  - about: complex-complex pairs against 0.5
+    test: one-proportion z-test
+    p: 1.0e-05
+    p_relation: <
+  expected:
+  - quantity: simple-simple pairs
+    value: 5.2
+    tolerance: 0.52
+    unit: '%'
+  - quantity: complex-complex pairs
+    value: 63
+    tolerance: 6.3
+    unit: '%'
+  - quantity: simple-complex pairs
+    value: 31.8
+    tolerance: 3.18
+    unit: '%'
+  criterion: Share of significant pairs by the types of simple-complex-counts; two-sided one-proportion
+    z-test of the complex-complex share against 0.5 (plot_figure5.m, z_prop_test.m). Reproduced when
+    the three shares are within tolerance and p < 1e-5; partially reproduced when only the majority
+    and its test hold.
+  depends_on:
+  - fig1d-significant-ccgs
+  - simple-complex-counts
+- id: fig5d-simple-leads-complex
+  statement: In simple-complex pairs, with the simple cell as reference, forward CCGs outnumber reverse
+    ones, so simple cells tend to lead complex cells.
+  source: Results, Corroboration of putative CCG classes with V1 microcircuitry, paragraph 3; Figure
+    5d
+  quote: We found that the proportion of forward ( F async ) CCGs was larger than the reverse ( R async
+    ) class (p<10 –5 )
+  statistics:
+  - about: forward against reverse
+    test: chi-squared test or one proportion z-test (Methods, Statistical analyses; the text does not
+      say which)
+    p: 1.0e-05
+    p_relation: <
+    n: 3,254 simple-complex pairs
+  criterion: Significant pairs of one simple and one complex cell, the CCG taken with the simple
+    cell as reference (legend). In Figure 5d forward is about 36% of these CCGs and reverse about
+    26%. Counts of forward and reverse CCGs compared by a chi-squared goodness-of-fit test
+    (plot_figure5.m) with one degree of freedom. Open is the expectation. Readings are (a) equal
+    counts, half of the total each; (b) counts in proportion to the overall sizes of the two
+    classes, which the code also prints. The code's "uniform" test sets each expected count to the
+    full total, not half, so it is significant even for equal counts; it is shown as a variant and
+    decides nothing. Reproduced when forward outnumbers reverse with p < 1e-5 under one reading;
+    partially reproduced when it does with p < 0.05. Forward means that the simple cell leads, as
+    the text concludes; the result with the code's mirrored axis is shown as a variant.
+  depends_on:
+  - fig4-four-classes
+  - simple-complex-counts
+- id: fig6b-sharp-within-input-layers
+  statement: Among pairs within an input layer (4c-alpha, 4c-beta or 6), sharply synchronous CCGs are
+    much more frequent than the other classes, and broadly synchronous ones are not overrepresented.
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 1;
+    Figure 6b
+  quote: 'We found that for the 4cα-4cα, 4cβ-4cβ, and 6–6 pairings, S sync CCGs were observed much
+    more frequently than other CCG classes ( Figure 6b ) (chi-squared test; 4cα-4cα, 4cβ-4cβ: P <10
+    –5 , 6–6: P <10 –2 ) ... it is noteworthy that the S sync class was overrepresented in V1 input
+    layers, but the B sync class was not'
+  statistics:
+  - about: 4c-alpha with 4c-alpha, and 4c-beta with 4c-beta
+    test: chi-squared test
+    p: 1.0e-05
+    p_relation: <
+    n: 233 pairs (4c-alpha), 126 pairs (4c-beta)
+  - about: 6 with 6
+    test: chi-squared test
+    p: 0.01
+    p_relation: <
+    n: 129 pairs
+  criterion: For each class, the percentage of its CCGs that fall in the pairing, out of all
+    pairings (Figure 6 legend). A chi-squared test of independence of class (4) by in the pairing or
+    not (3 degrees of freedom) over all significant pairs (plot_figures67.m). Reference neuron at
+    random. Significance at 0.05/24, the Bonferroni level of plot_figures67.m. Each class is also
+    tested against the class with the highest percentage (2 by 2, same level; the small asterisks).
+    Reproduced when in all three pairings the sharp class has the highest percentage, the test
+    across classes is significant, and the broad class is significantly below the sharp one, as
+    Figure 6b marks; partially reproduced when that holds in two, or when only the broad comparison
+    fails. The text gives p < 0.01 for 6 with 6, but the panel marks it at the corrected level
+    (0.0021), so a p between the two counts as partial. In 6 with 6 the reverse class is not marked
+    as different from the sharp one.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: fig6c-no-class-dominates-4ca-4cb
+  statement: Among pairs of one 4c-alpha and one 4c-beta neuron, the four classes occur in statistically
+    indistinguishable proportions.
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 2;
+    Figure 6c
+  quote: the proportions of each found among pairs composed of one neuron in layer 4cα and one neuron
+    in layer 4cβ were statistically indistinguishable ( Figure 6c ) (chi-squared test; p = 0.20 )
+  statistics:
+  - test: chi-squared test
+    p: 0.2
+    n: 114 pairs
+  criterion: A claim of absence. For each class, the percentage of its CCGs that fall in the pairing,
+    out of all pairings (Figure 6 legend). A chi-squared test of independence of class (4) by in the
+    pairing or not (3 degrees of freedom) over all significant pairs (plot_figures67.m). Reference neuron
+    at random, both orders of the two layers counted. Judged at p < 0.05, Bonferroni corrected (Figure
+    6 legend), that is 0.05/24, the Bonferroni level of plot_figures67.m. Reproduced when the test is
+    not significant at that level, not reproduced when it is. The uncorrected p and the four percentages
+    are given either way.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: input-layer-pair-distances
+  statement: Pairs across 4c-alpha and 4c-beta are about as far apart as pairs within layer 6 (mean
+    106 against 80 um).
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 2
+  quote: 'the average distance between neuronal pairs across 4cα and 4cβ was comparable to the distances
+    between neuronal pairs within V1 input layer 6 (mean distance: 4cα/4cβ = 106 µm; 6/6=80 µm)'
+  expected:
+  - quantity: mean distance, 4c-alpha with 4c-beta
+    value: 106
+    tolerance: 10.6
+    unit: um
+  - quantity: mean distance, 6 with 6
+    value: 80
+    tolerance: 8
+    unit: um
+  criterion: Mean vertical distance of the pairs in each pairing, layers as in
+    fig5s1-classes-differ-across-layers. Open is whether the pairs are (a) the significantly
+    correlated ones, as in all analyses ("All analyses presented here involve only significant,
+    jitter-corrected cross-correlograms", Methods), or (b) all recorded pairs; the repository has no
+    code for it. Reproduced when both means are within tolerance under one reading.
+  depends_on:
+  - fig1d-significant-ccgs
+- id: fig6d-layer6-leads-4c
+  statement: For pairs with a layer 6 reference neuron and a 4c-alpha or 4c-beta target, the forward
+    class is overrepresented and the sharply synchronous class poorly represented.
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 2;
+    Figure 6d
+  quote: 'in addition to observing that S sync CCGs were poorly represented, we found that the F async
+    class was significantly overrepresented in these pairs ( Figure 6d ) (6–4cα: p<10 –5 , 6-4cβ: p<10
+    –3 )'
+  statistics:
+  - about: 6 to 4c-alpha
+    test: chi-squared test
+    p: 1.0e-05
+    p_relation: <
+    n: 58 pairs
+  - about: 6 to 4c-beta
+    test: chi-squared test
+    p: 0.001
+    p_relation: <
+    n: 42 pairs
+  criterion: For each class, the percentage of its CCGs that fall in the pairing, out of all
+    pairings (Figure 6 legend). A chi-squared test of independence of class (4) by in the pairing or
+    not (3 degrees of freedom) over all significant pairs (plot_figures67.m). Every such pair is
+    taken with the layer 6 neuron as reference; other pairs keep their random direction
+    (plot_figures67.m). Significance at 0.05/24, the Bonferroni level of plot_figures67.m.
+    Reproduced when in both pairings the test is significant, the forward class has the highest
+    percentage and the sharp class is significantly below it (2 by 2 test against the highest class,
+    same level; the small asterisks of Figure 6d); partially reproduced when that holds in one. The
+    result with the code's mirrored axis is shown as a variant.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: fig7b-forward-into-layer23
+  statement: The forward class is overrepresented among interactions from layers 6, 5, 4c-beta, 4c-alpha
+    and 4A/B to layer 2/3.
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 3;
+    Figure 7b
+  quote: 'we found that the forward ( F async ) class was overrepresented among functional interactions
+    from layers 6, 5, 4cβ, 4cα, and 4A/B to layer 2/3 ( Figure 7b ) (chi-squared test; 6: p<10 –5 ;
+    5: p<10 –5 ; 4cβ: p<10 –3 ; 4cα: p<10 –2 ; 4A/B: p<10 –5 )'
+  statistics:
+  - about: 6 to 2/3, 5 to 2/3, and 4A/B to 2/3
+    test: chi-squared test
+    p: 1.0e-05
+    p_relation: <
+    n: 519 pairs (6), 728 pairs (5), 995 pairs (4A/B)
+  - about: 4c-beta to 2/3
+    test: chi-squared test
+    p: 0.001
+    p_relation: <
+    n: 97 pairs
+  - about: 4c-alpha to 2/3
+    test: chi-squared test
+    p: 0.01
+    p_relation: <
+    n: 88 pairs
+  criterion: For each class, the percentage of its CCGs that fall in the pairing, out of all
+    pairings (Figure 6 legend). A chi-squared test of independence of class (4) by in the pairing or
+    not (3 degrees of freedom) over all significant pairs (plot_figures67.m). Every such pair is
+    taken with the layer 2/3 neuron as target (Figure 7 legend). Significance at 0.05/24, the
+    Bonferroni level of plot_figures67.m. The text gives p < 0.01 for 4c-alpha, but Figure 7b marks
+    it at the corrected level, so it is held to that level too. Reproduced when in all five pairings
+    the forward class has the highest percentage and the test is significant; partially reproduced
+    when that holds in three or four, or when only the 4c-alpha p lies between 0.0021 and 0.01. The
+    result with the code's mirrored axis is shown as a variant.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: fig7c-synchronous-within-layer23
+  statement: Within layer 2/3 both synchronous classes are overrepresented, and equally so, unlike in
+    the input layers.
+  source: Results, Corroboration of different classes with V1 input and local circuitry, paragraph 3;
+    Figure 7c
+  quote: 'Within layer 2/3, the S sync and B sync CCGs were overrepresented among functional interactions
+    ( Figure 7c ) (chi-squared test: p<10 –4 ), and there was an equal representation of S sync and
+    B sync CCGs among 2/3-2/3 pairings'
+  statistics:
+  - about: four classes, 2/3 with 2/3
+    test: chi-squared test
+    p: 0.0001
+    p_relation: <
+    n: 1,245 pairs
+  criterion: For each class, the percentage of its CCGs that fall in the pairing, out of all pairings
+    (Figure 6 legend). A chi-squared test of independence of class (4) by in the pairing or not (3 degrees
+    of freedom) over all significant pairs (plot_figures67.m). Reference neuron at random. Reproduced
+    when the test is significant at 0.05/24, the Bonferroni level of plot_figures67.m, the sharp and
+    broad percentages each exceed the forward and reverse ones, and the test of sharp against broad
+    (2 by 2, plot_figures67.m) is not significant at that level; partially reproduced when the first
+    two hold and the third does not. The four percentages are shown beside those of fig6b-sharp-within-input-layers
+    for the contrast with the input layers, for which the paper gives no test.
+  depends_on:
+  - fig4-four-classes
+  - fig5s1-classes-differ-across-layers
+- id: async-ccgs-mostly-narrow
+  statement: By a criterion from earlier work, that the peak be sharp and narrow (under 5 ms), 86% of
+    asynchronous CCGs are consistent with monosynaptic connections.
+  source: Discussion, Functional interactions and synaptic connectivity, paragraph 3
+  quote: Using this criterion, we found that 86% of our asynchronous CCGs were categorized as consistent
+    with monosynaptic connections
+  expected:
+  - quantity: asynchronous CCGs with a peak narrower than 5 ms
+    value: 86
+    tolerance: 8.6
+    unit: '%'
+  criterion: Share of forward and reverse CCGs whose peak is narrower than 5 ms. Open. The paper
+    does not define the width beyond citing Hembrook-Short et al. (2019), and no script applies the
+    threshold. The one width in the repository is peak_width in ccg_to_attributes.m, the span around
+    the peak, within lags -10 to 10, over which the corrected CCG stays at or above half its peak.
+    Readings are (a) that width as the code computes it, the last minus the first such bin, where a
+    peak that never falls below half on the right has its end set to lag 0 by the code (index
+    maxlag+1), which can make the width too small or negative; (b) the same span counted in bins,
+    one more; (c) the full width at half height with interpolated crossings. Reproduced when the
+    share is within tolerance under one reading.
+  depends_on:
+  - fig4-four-classes
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code at commit 39dda9d (with the outputs and panels stored in
+    its notebook) and the figure images on eLife's image server. The five p-values of Table 1 that
+    the checker does not find are in the text as powers of ten; the sixth, 0.09, is printed in
+    Figure 3, figure supplement 1d.
+  - Opening comment, the figure images were not available to the writer; it now says which were
+    read. The drift speed (2 deg/s) and monocular viewing were missing.
+  - neuron-and-pair-yield, said why the pairs per session in the statement have no expected value.
+  - simple-complex-counts, the Methods do not say which convention gives the amplitude F1, a factor
+    of 2 against a threshold of 1; named as open with both readings. How the temporal frequency
+    follows from the speed is added.
+  - fig2b-lag-grows-with-distance and fig2c-efficacy-decays-with-distance, the file said the paper
+    does not name the correlation; the panels print r_s, so it is Spearman.
+  - fig2s1-s2-distance-every-session and fig2s3-distance-within-and-between-layers, the panels print
+    r_s and p < 1e-5; recorded as statistics, and the level is theirs in place of 0.05.
+  - fig2s3-distance-within-and-between-layers and input-layer-pair-distances, dropped the dependence
+    on fig5s1-classes-differ-across-layers; they use its layer definition, not the classes or the
+    result.
+  - signal-correlation-means, dependent claims used the code's window; the Methods define 1 s of
+    stimulus over all trials and come first (protocol, Reader, step 2), so reading (b) is now used
+    and the code's is a variant.
+  - fig3c, fig3d, fig3e and fig3f claims, the slopes are confirmed in the published panels and cited
+    to them; the printed r_s and p < 1e-5 are added as statistics and expected values. Figure 3c
+    prints its slope without the minus sign.
+  - fig3-matched-correlations-smaller, the reference values are cited to Figure 3.
+  - fig3s1-s2-tuning-every-session, the criterion asked p < 0.05 in every session, which the paper's
+    own session 4 fails for peak lag (r_s = -0.04, p = 0.09); that session is now judged on sign.
+    Printed statistics added.
+  - distance-matching-is-close, added that Figure 3 prints 5,123 and that the notebook's listing
+    gives 99.1%.
+  - fig4a-four-clusters-chosen, added what Figure 4a shows (silhouette highest at 3).
+  - fig4-four-classes, the criterion asked the broad template to peak at lag 0, but in Figure 4c it
+    has twin peaks at about -1 and 1 ms with a dip at 0, so the paper's own result would have
+    failed; reworded from the figure. The statement now says more density, as the paper does.
+  - class-sizes, added the four percentages printed in Figure 4c to the statement, source, expected
+    values and criterion.
+  - fig5a-async-pairs-farther-apart and fig5b-async-pairs-less-similar, removed corrected, as the
+    legend ties Bonferroni to the 0.05 of the asterisks and the code prints uncorrected p-values.
+  - fig5s1-classes-differ-across-layers, added the supplement's direction rule (reference in the
+    layer noted first) as a variant.
+  - fig5c-within-vs-between-layers, noted that the figure does not mark the broad class.
+  - table1-layer-effect-beyond-distance, the criterion did not use the expected coefficients; it
+    does now. Pairs with an unlabelled neuron count as different, as in the code.
+  - fig5d-simple-leads-complex, fig6b, fig6c, fig6d, fig7b and fig7c claims, added the pair counts
+    printed in the panels.
+  - fig6b-sharp-within-input-layers, the statement on the broad class had no quote and was not
+    judged; both added. Figure 6b marks 6 with 6 at the corrected level, so p < 0.01 alone is now
+    partial.
+  - fig6d-layer6-leads-4c, poorly represented was judged only as below the forward class; now
+    significantly below, as the figure marks.
+  - fig7b-forward-into-layer23, Figure 7b marks 4c-alpha at the corrected level, so the exception
+    for it is removed and p < 0.01 alone is partial.
+  - async-ccgs-mostly-narrow, described how the code ends the width when the right side never falls
+    below half.
+  - Not settled, the code's lag axis is mirrored against the Methods formula (opening comment), so
+    forward and reverse in Figures 4c, 5d, 6d and 7b may be swapped in the paper. The claims follow
+    the Methods and the text, with the mirrored labels as a variant.
+  - Not settled, fig3a-shared-preferred-orientation has no measure in the paper or the code; the 30
+    degree rule is the reader's, is said to be so, and the outcome rests on it.
+  - Not settled, fig1b-contacts-per-neuron, double-counted-spikes-rare and async-ccgs-mostly-narrow
+    rest on definitions the paper does not give; the readings stand as named.
+  - Not settled, inconsistencies of the paper are left as recorded in the claims (troughs 40 times
+    rarer against 75 in Table 2, 5,122 against 5,123 matched pairs, 5067/5122 being 98.9%, and p <
+    1e-5 for r_s = -0.13 over 755 pairs).

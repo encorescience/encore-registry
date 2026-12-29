@@ -1,0 +1,23 @@
+# Questions from attempt rose-2025-01 (author revision after verifier round 1, 2026-12-26) about the
+# claims file claims/rose-2025.yaml. Asked under docs/protocol.md, "Hand over for verification", on a
+# point the verifier reported. The attempt applied the criterion as written.
+dataset: openneuro:ds006366
+paper: doi:10.1093/sleepadvances/zpaf025
+questions:
+- claim: figs1c-emg-precision-wt
+  asked: 2026-12-26
+  question: METHOD S in the opening comment fixes the order of preprocessing as scale, clip, then
+    band-pass, and says the code's settings state no order. It does not say that psg_utils, the package
+    the supplement lists for this step (Data S2, psg_utils>=0.1.6), does fix one. Its
+    SleepStudy._load (version 0.1.7) filters first, then clips, then scales. The Methods also open the
+    passage by saying the data followed the pipeline of Perslev et al. Should METHOD S name both
+    orders as readings, or the package's order as the one the published weights were trained with?
+  passage: Methods, Data preprocessing, "The data were preprocessed according to the pipeline for human
+    PSG data described in Perslev et al. ... Next, each signal was individually scaled to have a median
+    of 0 and an interquartile range (IQR) of one. Noisy bouts were clipped ... The signals were further
+    bandpass filtered with the cut-off frequencies of [0.3 Hz–35 Hz]"; supplement, Data S2,
+    "psg_utils>=0.1.6".
+  why: With the order of the Methods the precision of UsleepEMG for REM sleep is 36.6%, outside the
+    tolerance, and the claim is partially reproduced. With the order of psg_utils the three values are
+    97.0, 87.0 and 49.0%, all within tolerance, and the claim would be reproduced. No other outcome of
+    the attempt changes with the order.
