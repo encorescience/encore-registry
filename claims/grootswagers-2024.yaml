@@ -52,13 +52,20 @@
 # 20 Hz decoding of spatial frequency and contrast lasts from about 100 ms, while Table 1 gives onsets of
 # 72 and 80 ms; (3) the Methods centre the orientation window of the interaction analysis on 120 ms, while
 # Table 1 gives its 6.67 Hz peak as 124 ms; (4) the Methods say time generalisation used the same decoding
-# approach, while run_decoding_timegen.m uses two folds. The claims concerned say how each is handled.
+# approach, while run_decoding_timegen.m uses two folds; (5) the Results cite Fig 6C for the correlation of
+# neural dissimilarity with behaviour, which the legend and the figure show in panel D. The claims concerned
+# say how each is handled.
+#
+# The paper gives no rule for a partial result. The counts and cut-offs that separate reproduced, partially
+# reproduced and not reproduced are the registry's wherever a criterion does not cite the paper for them.
 #
 # Not made into claims: the 2-dimensional embedding (Figure 6C) and the correlations of conjunction models
 # with behaviour (Figure 6B, right), which the text does not interpret; the correlations of neural with
 # feature models, named in the Methods with no result reported; the statement that about three stimuli are
-# held at once, which is drawn from the durations; and "slightly different patterns of generalisation"
-# between features, for which the paper gives no measure.
+# held at once, which is drawn from the durations; "slightly different patterns of generalisation"
+# between features, for which the paper gives no measure; and the remark in the legends of S7 and S8 Figs
+# that the 36 contrasts of a conjunction differ in accuracy but are consistent in dynamics, which is
+# judged by eye and has no measure.
 schema_version: 2
 paper: doi:10.1371/journal.pcbi.1011760
 claims:
@@ -374,10 +381,15 @@ claims:
   criterion: 'Channel searchlight (Methods, Stimulus feature decoding; run_searchlight_decoding.m):
     for each channel, itself and its 4 nearest neighbours, the same leave-one-sequence-out LDA, accuracy
     stored at the centre channel, averaged over participants. The code renames O9 and O10 to I1 and
-    I2 to find neighbours. The maps are taken at each feature''s peak (plot_decoding.m) and at the second
-    peak. The time of the second peak is not given for the maps; it is the highest group mean from 160
+    I2 to find neighbours, and passes a count of 4 to the CoSMoMVPA neighbourhood function; the Methods
+    (4 neighbours) and the Figure 2A legend (window size 5 channels) decide, so 5 channels are used. The
+    maps are taken at each feature''s peak (plot_decoding.m) and at the second
+    peak. plot_decoding.m indexes the searchlight results of the two rates in the opposite order to the
+    decoding results, so the head maps printed in Figure 2A may be under the wrong rate; here each
+    rate''s own maps are used. The time of the second peak is not given for the maps; it is the highest group mean from 160
     to 200 ms (Discussion, The time course of multiple simple features, paragraph 2), and the code''s
-    map at 180 ms is the variant. The paper does not name the sensors. The readings are (a) channels
+    map at 180 ms is the variant. The paper does not name the sensors, so
+    both sets are the registry''s readings of "central occipital". The readings are (a) channels
     labelled O, PO, POO, OI or I with z or a number from 1 to 4, with or without h; (b) all channels
     with those letters. Reproduced when, under one reading, the channel with the highest accuracy is
     in the set for all four features at both peaks and both rates; partially reproduced when this holds
@@ -393,7 +405,7 @@ claims:
   criterion: On the group mean accuracy, a feature shows the pattern when it has a local maximum in
     the first range and one in the second, each range widened by 10% of its bounds (81 to 143 ms and
     144 to 220 ms), the second maximum is lower than the first, and the accuracy between them falls
-    below both. The paper gives no test for a peak, so no smoothing or threshold is added. The text
+    below both. Where a range holds several local maxima, the highest is taken. The paper gives no test for a peak, so no smoothing or threshold is added. The text
     does not say which rate is meant. The readings are (a) 6.67 Hz, the rate of the time generalisation
     maps (Figure 2B) that the sentence compares with; (b) both rates. Reproduced when all four features
     show the pattern under one reading; partially reproduced when three do.
@@ -446,7 +458,7 @@ claims:
     ends were read, and Table 1 puts the 20 Hz onsets at 72 and 80 ms, not 100. The readings are (a)
     the interval runs from the Table 1 onset rule to the last point of the last run of three consecutive
     points with BF > 10; (b) the same with the last single point with BF > 10; (c) the feature is decodable
-    through the stated range, more than half of its time points having BF > 10. For (a) and (b) the
+    through the stated range, more than half of its time points having BF > 10 (the registry's threshold). For (a) and (b) the
     start must be at most 77 ms at 6.67 Hz and at most 110 ms at 20 Hz, and the end 450 to 550 ms and
     270 to 330 ms (10%); an earlier start at 20 Hz is accepted because Table 1 reports one. Reproduced
     when one reading holds for both features at both rates; partially reproduced when one holds for
@@ -529,13 +541,17 @@ claims:
   source: Results, Interactions and conjunctions of feature coding, paragraph 1; S4 to S6 Figs
   quote: Although Fig 4 shows only 6.67Hz results, the same trend in results was seen for 20Hz presentation
   criterion: 'Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 20 Hz the windows
-    are centred on 120, 112, 112 and 100 ms in stats_decoding_interactions.m; the Methods name only
-    96 ms for contrast, which is a variant. The trend is that of the interactions reported in Figure
+    are centred on 120, 112, 112 and 100 ms, from stats_decoding_interactions.m and the rule of the
+    Methods, which centre the window on the peak of the original feature analysis (Table 1 gives these
+    times at 20 Hz). The Methods print only 96 ms for contrast, its 6.67 Hz peak, which is a variant.
+    The trend is that of the interactions reported in Figure
     4: colour and contrast decoding fall from the highest to the lowest spatial frequency, spatial frequency
     and contrast decoding are higher for colour levels 3 and 4 than for 1 and 2, and spatial frequency
     decoding is higher at contrast level 1 than at level 4. Reproduced when all five have the same direction
     at 20 Hz and the extreme pair of each (levels 1 and 4) has BF > 10; partially reproduced when all
-    five have the same direction only.'
+    five have the same direction only. The 20 Hz figure marks no reliable pairs, so BF > 10 is taken from
+    the code, which runs the same test at both rates. The absences reported at 6.67 Hz (colour by contrast,
+    and orientation) are shown at 20 Hz and do not decide, as the sentence does not name them.'
 - id: fig5b-conjunctions-reliable
   statement: Conjunctions of colour and contrast, spatial frequency and contrast, spatial frequency
     and colour, and orientation and spatial frequency are reliably decoded at 6.67 Hz.
@@ -987,7 +1003,7 @@ claims:
   statement: Neural dissimilarity correlates with perceptual dissimilarity from very early stages, with
     onset at 80 ms and peak at 108 ms at 6.67 Hz, and the same trend at 20 Hz (84 and 112 ms).
   source: Results, Representations of visual features and their relationship to behaviour, paragraph
-    2; Figure 6D; Table 1, Behaviour
+    2 (the text cites Fig 6C, the legend gives panel D); Figure 6D; Table 1, Behaviour
   quote: There were high correlations between neural and perceptual similarity from very early stages
     of processing (onset = 80ms), indicating that early visual responses ... were relevant for behaviour.
     The same trend was observed for the 6.67 Hz and 20 Hz presentation rates.
@@ -1066,3 +1082,46 @@ claims:
     is taken as at least 200 ms. The text does not say which rate is meant. The readings are (a) 6.67
     Hz, the rate of the 80 ms onset the paragraph quotes; (b) both rates. Reproduced when the duration
     is at least 200 ms under one reading; not reproduced otherwise. Both durations are reported.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code at the commit named above, and the repository's images of Figures
+    2 to 6, of the 20 Hz interaction peaks and of the 6.67 Hz searchlight. Every value and interval of
+    Table 1, every tolerance and every pair said to be marked in Figure 4 agrees. No statement, quote,
+    statistic or expected value was changed. The dataset's data and the result files were not opened.
+  - methods-models-orthogonal, recomputed from the stimulus design alone, gives r = -0.0076 (p = .171) and
+    r = -0.0073 (p = .189), as printed; no change.
+  - Opening comment, added that the paper cites Fig 6C for what panel D shows, that cut-offs for partial
+    results not cited to the paper are the registry's, and that the S7 and S8 remark on the 36 contrasts
+    has no claim, since these were not said.
+  - fig2a-central-occipital, the code passes a neighbour count of 4 while the Methods and legend give 5
+    channels with the centre; the criterion now says the Methods decide.
+  - fig2a-central-occipital, added that plot_decoding.m indexes the two rates of the searchlight in the
+    opposite order to the decoding results, so the printed head maps may be swapped; each rate's own maps
+    are used.
+  - fig2a-central-occipital, the two channel sets are now said to be the registry's, as the paper names no
+    sensors.
+  - fig2a-double-peak, the criterion did not say which local maximum to take when a range holds several;
+    the highest is taken.
+  - disc-prolonged-decoding, the threshold of half the time points in reading (c) is not in the paper; now
+    said to be the registry's.
+  - s6-interactions-20hz, the 100 ms window for contrast was given to the code alone, but it also follows
+    from the Methods' rule of centring on the feature's own peak; reason added.
+  - s6-interactions-20hz, added that the 20 Hz figure marks no reliable pairs, so the BF > 10 test is from
+    the code, and that the absences seen at 6.67 Hz are shown without deciding.
+  - fig6d-neural-behaviour-timing, the source now says that the text cites Fig 6C for panel D.
+  - Not settled, fig2a-features-decodable, the text says all four onsets are below 90 ms and Table 1 gives
+    92 and 96 ms for orientation; both readings are kept.
+  - Not settled, fig2b-two-stages, the paper gives no rule for judging a stage from the map, and its code
+    uses two folds where the Methods imply 40; readings and a variant are kept.
+  - Not settled, fig3-individual-subjects, the legend's baseline (before the stimulus) and the code's (up
+    to 50 ms, with FDR) differ, and "highly reliable" has no count; the counts are the registry's.
+  - Not settled, disc-prolonged-decoding and disc-conjunction-shorter, the paper does not say how a duration
+    was measured; readings are kept.
+  - Not settled, the paper calls the jackknife intervals 95% while the code takes the 5th and 95th percentiles;
+    they decide only fig2a-onset-overlap, which names the variant.
+  - Not settled, the image files of S1 to S8 Figs were not supplied; the repository's versions were used
+    where they exist.
