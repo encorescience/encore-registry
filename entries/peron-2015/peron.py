@@ -251,8 +251,8 @@ def is_red(ids, med, cut=RED_CUT):
 
 
 def shift_imaging(s, before, by=-1):
-    """Imaging trials below `before` moved to the trial `by` later, times included. For an194672_2013_01_31, where
-    the imaging of the trials before 163 agrees with the video of the trial before (first notebook)."""
+    """Imaging trials below `before` moved to the trial `by` later, times included. For the two sessions of REALIGN,
+    whose imaging agrees with the video of the trial before."""
     st = dict(zip(s["trial"], s["start"]))
     for u in s["sub"]:
         for k in np.unique(u["trial"][u["trial"] < before]):
@@ -383,9 +383,10 @@ def prepare(dff):
     Y = np.array(dff, np.float32)
     bad = np.isnan(Y)
     x = np.arange(Y.shape[1])
-    pats, inv = np.unique(bad, axis=0, return_inverse=True)
-    for p in range(len(pats)):
-        b = pats[p]
+    packed = np.packbits(bad, axis=1)
+    _, first, inv = np.unique(packed.view(f"V{packed.shape[1]}").ravel(), return_index=True, return_inverse=True)
+    for p in range(len(first)):
+        b = bad[first[p]]
         rows = np.flatnonzero(inv.ravel() == p)
         if b.all():
             Y[rows] = 0
@@ -448,11 +449,11 @@ def event_trace(ev, T):
     return out[0]
 
 
-def shuffled_traces(ev, T, nrep, rng):
+def shuffled_traces(ev, T, nrep, rng, seeds=None):
     """Events of each ROI placed at random frames, keeping amplitude, rise and decay (M5)."""
     N = len(ev["n"])
     out = np.zeros((nrep, N, T), np.float32)
-    _render(ev["on"], ev["amp"], ev["tid"], ev["n"], BANK, BANK_LEN, T, nrep, rng.integers(0, 2**31, N * nrep), True, out)
+    _render(ev["on"], ev["amp"], ev["tid"], ev["n"], BANK, BANK_LEN, T, nrep, rng.integers(0, 2**31, N * nrep) if seeds is None else seeds, True, out)
     return out
 
 
@@ -524,7 +525,8 @@ def design(sess, sub, var, kn):
     return X.reshape(T, -1), video, rel
 
 
-@nb.njit(fastmath=True, cache=False)
+# a singular system gives values that are not finite, and an Rfit of 0
+@nb.njit(fastmath=True, cache=False, error_model="numpy")
 def _chol_solve(M, b, n):
     for i in range(n):
         for j in range(i + 1):
@@ -551,7 +553,7 @@ _LT = np.tril_indices(NLAG)
 _IT = np.tril_indices(NTENT)
 
 
-@nb.njit(parallel=True, fastmath=True, cache=False)
+@nb.njit(parallel=True, fastmath=True, cache=False, error_model="numpy")
 def _solve_all(P, W, B, rows, cols, lam, n, out):
     """Solve (M + lam D) x = b for each response, M[pair] = P[m, pair] . W[m], D the (2, -1) matrix."""
     q = P.shape[2]
@@ -716,22 +718,26 @@ def corr(R, x):
     return np.where(d > 0, R @ x / np.maximum(d, 1e-12), 0)
 
 
-def null_rfit(F, ev, T, lam, rng, nrep=100, chunk=24, regress=None):
+def null_rfit(F, ev, T, lam, rng, nrep=100, chunk=24, regress=None, block=3):
     """Rfit of nrep event-shuffled traces of each ROI: (2, nrep, N), pooled and fold-mean. With regress,
-    a list of vectors over F.frames, also the correlation of the same traces with each: (len, nrep, N)."""
+    a list of vectors over F.frames, also the correlation of the same traces with each: (len, nrep, N). The random
+    numbers are drawn for `chunk` ROIs at a time and `block` ROIs are fitted at a time, which only saves memory."""
     N = len(ev["n"])
     out = np.zeros((2, nrep, N), np.float32)
     co = np.zeros((len(regress or []), nrep, N), np.float32)
     lam = np.broadcast_to(np.asarray(lam, float), (N,))
     for a in range(0, N, chunk):
-        s = slice(a, min(a + chunk, N))
-        e = {k: v[s] for k, v in ev.items()}
-        S = shuffled_traces(e, T, nrep, rng).reshape(-1, T)
-        q = F.rfit(S, np.tile(lam[s], nrep))
-        for j in (0, 1):
-            out[j][:, s] = q[j].reshape(nrep, -1)
-        for j, x in enumerate(regress or []):
-            co[j][:, s] = corr(np.take(S, F.frames, axis=1), x).reshape(nrep, -1)
+        n = min(chunk, N - a)
+        seeds = rng.integers(0, 2**31, n * nrep).reshape(nrep, n)
+        for b in range(0, n, block):
+            s = slice(a + b, a + min(b + block, n))
+            e = {k: v[s] for k, v in ev.items()}
+            S = shuffled_traces(e, T, nrep, rng, seeds[:, b:b + block].ravel()).reshape(-1, T)
+            q = F.rfit(S, np.tile(lam[s], nrep))
+            for j in (0, 1):
+                out[j][:, s] = q[j].reshape(nrep, -1)
+            for j, x in enumerate(regress or []):
+                co[j][:, s] = corr(np.take(S, F.frames, axis=1), x).reshape(nrep, -1)
     return out if regress is None else (out, co)
 
 
@@ -757,7 +763,31 @@ def third(ids):
     return (np.asarray(ids).astype(np.uint64) * np.uint64(2654435761) % np.uint64(2**32)) % np.uint64(3) == 0
 
 
-def learning_session(name, lam, day, variants=False, pseudo=False, neuro=False, nsub=100, max_roi=None, realign=None):
+def pseudo_sessions(u, groups, R, D, use, var, kn, lam, split="pairs", extra=0, nrep=25):
+    """Rfit of every neuron in the two halves of a day's trials, for 25 splits (Figure 6H): (nrep, 2, N)."""
+    rng = np.random.default_rng(seed("fig6h-days-different", extra) + (split == "halves"))
+    N = len(R)
+    lam = np.broadcast_to(np.asarray(lam, float), (N,))
+    acc = np.full((nrep, 2, N), np.nan, np.float32)
+    for rep in range(nrep):
+        tr = np.unique(u["trial"])
+        if split == "pairs":  # one trial of each consecutive pair to each half
+            half = np.zeros(len(tr), int)
+            half[np.arange(1, len(tr), 2)] = 1
+            sw = rng.integers(0, 2, (len(tr) + 1) // 2)
+            half = half ^ np.repeat(sw, 2)[:len(tr)]
+        else:
+            half = np.zeros(len(tr), int); half[rng.permutation(len(tr))[:len(tr) // 2]] = 1
+        hf = half[np.searchsorted(tr, u["trial"])]
+        for r, ok in groups:
+            for h in (0, 1):
+                fr = np.flatnonzero(use & ok & (hf == h))
+                F = Fitter(D[fr], fr, make_folds(u["trial"][fr], rng), var, kn)
+                acc[rep, h, r] = F.rfit(R[r], lam[r])[0]
+    return acc
+
+
+def learning_session(name, lam, day, variants=False, pseudo=False, neuro=False, nsub=100, max_roi=None, realign=None, red=None):
     """Everything the learning claims need from one session (M4, M5), so that each file is read once.
 
     variants: one of the six sessions of Figure 6B. There every ROI gets its 100 shuffles, and nsub random
@@ -852,27 +882,10 @@ def learning_session(name, lam, day, variants=False, pseudo=False, neuro=False, 
         out["pseudo"] = {}
         for var in ("kappa", "theta"):
             D, vid, _ = X["main", var]
-            for split, extra in (("pairs", 0), ("halves", 0), ("pairs", 1000), ("pairs", 2000), ("pairs", 3000), ("pairs", 4000)):
-                rng = np.random.default_rng(seed("fig6h-days-different", extra) + (split == "halves"))
-                acc = np.full((25, 2, N), np.nan, np.float32)
-                for rep in range(25):
-                    tr = np.unique(u["trial"])
-                    if split == "pairs":  # one trial of each consecutive pair to each half
-                        half = np.zeros(len(tr), int)
-                        half[np.arange(1, len(tr), 2)] = 1
-                        sw = rng.integers(0, 2, (len(tr) + 1) // 2)
-                        half = half ^ np.repeat(sw, 2)[:len(tr)]
-                    else:
-                        half = np.zeros(len(tr), int); half[rng.permutation(len(tr))[:len(tr) // 2]] = 1
-                    hf = half[np.searchsorted(tr, u["trial"])]
-                    for r, ok in groups:
-                        for h in (0, 1):
-                            fr = np.flatnonzero(vid & ok & (hf == h))
-                            F = Fitter(D[fr], fr, make_folds(u["trial"][fr], rng), var, kn["main", var])
-                            acc[rep, h, r] = F.rfit(R[r], lam)[0]
-                out["pseudo"][var, split, extra] = acc
+            for split, extra in (("pairs", 0), ("halves", 0), ("pairs", 1000), ("pairs", 2000), ("pairs", 3000), ("pairs", 4000))[:None if pseudo is True else 1]:
+                out["pseudo"][var, split, extra] = pseudo_sessions(u, groups, R, D, vid, var, kn["main", var], lam, split, extra)
     if neuro:
-        out["neuro"] = neurometric(s, u, ev, day)
+        out["neuro"] = neurometric(s, u, ev, day, red=None if red is None else is_red(u["ids"], red))
     return out
 
 
@@ -977,30 +990,149 @@ def _nb_decode(F, y, rng, nf=5):
     return 100 * good / n
 
 
-def neurometric(s, u, ev, day, seeds=(0, 1000, 2000, 3000, 4000)):
-    """M4 for one day, then ensembles of ten (EP, Model-Free Analysis, paragraph 3)."""
+def neurometric(s, u, ev, day, seeds=(0, 1000, 2000, 3000, 4000), red=None, main_only=False):
+    """M4 for one day, then ensembles of ten (EP, Model-Free Analysis, paragraph 3). With red, a mask of ROIs, also
+    with ensembles drawn from those alone, under keys that begin with "red"."""
     X, samp, good, tr, ty = trial_tensor(s, u, ev)
     called = np.isin(ty, (0, 2)); licked = np.isin(ty, (0, 3))
     feats = {"sample": (X * samp[None]).sum(2) / np.maximum(samp.sum(1), 1), "to-cue": X.mean(2)}
     res = {}
-    for ml, lab in (("called", called), ("licked", licked)):
-        for loo in (False, True):
+    for ml, lab in (("called", called), ("licked", licked))[:1 if main_only else 2]:
+        for loo in (False, True)[:1 if main_only else 2]:
             for e in (seeds if ml == "called" and not loo else (0,)):
                 sd = (seed("fig6d-neurometric-flat", e) + day) % 2**32
                 auc, thr, DV = _discriminate(X, good, called, lab, loo, 100, sd)
-                sel = np.flatnonzero((auc > thr) & (good.mean(1) > .9))
-                q = dict(n=len(sel), frac=np.mean(auc > thr))
-                if len(sel) >= 10:
-                    rng = np.random.default_rng(sd)
-                    grp = np.stack([rng.permutation(sel)[:10] for _ in range(100)])
-                    for fn, F in dict(dv=DV, **feats).items():
-                        p = _nb_decode(F[grp], (~called).astype(int), np.random.default_rng(sd + 1))
-                        q[fn] = (p.max(), p.mean())
-                res[ml, loo, e] = q
+                for tag, m in (((), None), (("red",), red)):
+                    if tag and m is None:
+                        continue
+                    m = np.ones(len(auc), bool) if m is None else m
+                    sel = np.flatnonzero((auc > thr) & (good.mean(1) > .9) & m)
+                    q = dict(n=len(sel), frac=np.mean(auc[m] > thr[m]))
+                    if len(sel) >= 10:
+                        rng = np.random.default_rng(sd)
+                        grp = np.stack([rng.permutation(sel)[:10] for _ in range(100)])
+                        for fn, F in dict(dv=DV, **feats).items():
+                            p = _nb_decode(F[grp], (~called).astype(int), np.random.default_rng(sd + 1))
+                            q[fn] = (p.max(), p.mean())
+                    res[tag + (ml, loo, e)] = q
     return res
 
 
-SCAN = 10.0 ** np.arange(-2, 4)  # a wider grid than LAMBDAS, for the controls notebook
+def neurometric_chance(s, u, ev, day, red=None, nrep=5):
+    """The whole of the main reading of neurometric() with the trial labels permuted first: (nrep, 2) best and mean of
+    the 100 groups, or with red the same from red-nucleus ROIs alone as well: (nrep, 4)."""
+    X, samp, good, tr, ty = trial_tensor(s, u, ev)
+    called = np.isin(ty, (0, 2))
+    out = np.full((nrep, 4), np.nan)
+    for i in range(nrep):
+        sd = (seed("fig6d-neurometric-flat", 50000 + 100 * i) + day) % 2**32
+        rng = np.random.default_rng(sd)
+        y = rng.permutation(called)
+        auc, thr, DV = _discriminate(X, good, y, y, False, 100, sd)
+        for j, m in enumerate((np.ones(len(auc), bool), red)):
+            sel = np.flatnonzero((auc > thr) & (good.mean(1) > .9) & m) if m is not None else []
+            if len(sel) >= 10:
+                grp = np.stack([rng.permutation(sel)[:10] for _ in range(100)])
+                p = _nb_decode(DV[grp], (~y).astype(int), np.random.default_rng(sd + 1))
+                out[i, 2 * j:2 * j + 2] = p.max(), p.mean()
+    return out
+
+
+# ---------------------------------------------------------------- further checks of the learning claims
+def learning_checks(name, lam, day, six=False, ref=False, realign=None, red=None, parts=("seeds", "chance", "loose", "raw", "own", "readings")):
+    """What the second verification round asked for, for one learning session (seeds and detector notebooks).
+
+    six: a session of Figure 6B; ref: day 1 or f-5, the reference days of Figure 6H. Parts:
+    seeds     touch and whisking classes of all neurons under the four other seeds (six)
+    chance    the decoder with permuted trial labels (six)
+    loose     Rfit, tuning curves and classes with events accepted up to 1.5 sigma, and with those of the main reading
+    raw       Rfit and tuning curves of the archived dF/F itself, without event detection, and of the same traces moved
+              in time by half the session, which no longer belong to the whisker data
+              (and the same with the events of the main reading, for comparison)
+    own       the same as loose, with the penalty scale chosen for each neuron and the events of the main reading;
+              classes only of neurons with a touch Rfit above 0.1
+    readings  Rfit with all frames, with the first 6 s of a trial and with tents at quantiles, and Rfit in halves of the
+              reference days (ref) for these three, the looser events and the penalty per neuron"""
+    s = load(name)
+    if realign:
+        s = shift_imaging(s, realign)
+    u = s["sub"][0]
+    N, T = u["dff"].shape
+    ev = detect(u["dff"]); R = event_trace(ev, T)
+    groups = fit_groups(u)
+    out = dict(name=name, ids=u["ids"], r={}, thr={}, f2={}, pseudo={}, seeds={}, secs={})
+    kn, X = {}, {}
+    for var in ("kappa", "theta"):
+        for how in ("main", "quantile") if "readings" in parts else ("main",):
+            kn[how, var] = knots(touch_values(s, var), KNOTS[how][var])
+            X[how, var] = design(s, u, var, kn[how, var])
+    out["knots"] = kn["main", "kappa"]
+    clock = time.time()
+    def tick(k):
+        nonlocal clock
+        out["secs"][k] = out["secs"].get(k, 0) + time.time() - clock; clock = time.time()
+    if "loose" in parts:
+        e15 = detect(u["dff"], 1.5); R15 = event_trace(e15, T)
+        out["rate15"] = np.array([n / (ok.sum() * DT / 1000) for r, ok in groups for n in e15["n"][r]])
+    if "raw" in parts:
+        Y = prepare(u["dff"])[0]
+    for var in ("kappa", "theta"):
+        D, vid, _ = X["main", var]
+        for k in ("main", "loose", "raw", "raw-moved", "own"):
+            out["r"][k, var] = np.full(N, np.nan, np.float32); out["thr"][k, var] = np.full((2, N), np.nan, np.float32); out["f2"][k, var] = np.full((N, NTENT), np.nan, np.float32)
+        best = np.full(N, lam)
+        for gi, (r, ok) in enumerate(groups):
+            fr = np.flatnonzero(vid & ok)
+            fold = lambda e=0: np.random.default_rng(seed(SEEDC[var], e) + 101 * gi)
+            rng = fold(); F = Fitter(D[fr], fr, make_folds(u["trial"][fr], rng), var, kn["main", var])
+            def fit(k, Z, e, l):
+                """One response set: Rfit, curve, and shuffles for a fixed third of the neurons (six) and those that may pass Figure S7."""
+                out["r"][k, var][r] = x = F.rfit(Z[r], l)[0]
+                if var == "kappa":
+                    out["f2"][k, var][r] = F.full(Z[r], l)[1]
+                if e is not None:
+                    q = r[(third(u["ids"][r]) if six and k == "loose" else False) | ((x > .1) & (var == "kappa"))]
+                    if len(q):
+                        out["thr"][k, var][:, q] = percentiles(null_rfit(F, subset(e, q), T, np.broadcast_to(l, (len(r),))[np.isin(r, q)], rng))[0]
+            clock = time.time()
+            if "loose" in parts:
+                fit("main", R, ev, lam); fit("loose", R15, e15, lam); tick("loose")
+            if "raw" in parts:
+                fit("raw", Y, None, lam); fit("raw-moved", np.roll(Y, T // 2, 1), None, lam); tick("raw")
+            if "own" in parts:
+                best[r] = LAMBDAS[np.stack([F.rfit(R[r], l)[0] for l in LAMBDAS]).argmax(0)]
+                fit("own", R, ev, best[r]); tick("own")
+            if six and "seeds" in parts:
+                for e in (1000, 2000, 3000, 4000):
+                    g = fold(e); F2 = Fitter(D[fr], fr, make_folds(u["trial"][fr], g), var, kn["main", var])
+                    a = out["seeds"].setdefault((var, e), [np.full(N, np.nan, np.float32), np.full((2, N), np.nan, np.float32)])
+                    a[0][r] = F2.rfit(R[r], lam)[0]; a[1][:, r] = percentiles(null_rfit(F2, subset(ev, r), T, lam, g))[0]
+                tick("seeds")
+        if "readings" in parts:
+            for how, fk in (("main", "all"), ("main", "6s"), ("quantile", "video")):
+                D2, vid2, rel = X[how, var]
+                use = dict(video=vid2, all=np.ones(T, bool), **{"6s": vid2 & (rel < 6000)})[fk]
+                x = out["r"][how + ", " + fk, var] = np.full(N, np.nan, np.float32)
+                for gi, (r, ok) in enumerate(groups):
+                    fr = np.flatnonzero(use & ok)
+                    x[r] = Fitter(D2[fr], fr, make_folds(u["trial"][fr], np.random.default_rng(seed(SEEDC[var]) + 101 * gi)), var, kn[how, var]).rfit(R[r], lam)[0]
+                if ref:
+                    out["pseudo"][how + ", " + fk, var] = pseudo_sessions(u, groups, R, D2, use, var, kn[how, var], lam)
+                    for e in (1000, 2000, 3000, 4000) if fk == "all" else ():  # the other seeds of the splits, for all frames
+                        out["pseudo"][how + ", " + fk, var, e] = pseudo_sessions(u, groups, R, D2, use, var, kn[how, var], lam, extra=e)
+            if ref:
+                out["pseudo"]["loose", var] = pseudo_sessions(u, groups, R15, D, vid, var, kn["main", var], lam)
+                out["pseudo"]["own", var] = pseudo_sessions(u, groups, R, D, vid, var, kn["main", var], best)
+            tick("readings")
+    if six and "chance" in parts:
+        m = None if red is None else is_red(u["ids"], red)
+        out["ntrials"] = len(np.unique(u["trial"]))
+        out["neuro"] = neurometric(s, u, ev, day, seeds=(0,), red=m, main_only=True)
+        out["chance"] = neurometric_chance(s, u, ev, day, m); tick("chance")
+    return out
+
+
+SCAN = 10.0 ** np.arange(-6, 4)  # a wider grid than LAMBDAS, for the controls notebook
 
 
 def wide_scan(name):
@@ -1048,22 +1180,88 @@ def day_groups(n):
     return dict(first=(0, 1), middle=(n - 6, n - 5), final=(n - 2, n - 1))
 
 
-def learning_jobs(lam):
-    """Arguments of learning_session for every imaging session of the four learning mice."""
+def learning_jobs(lam, red=None):
+    """Arguments of learning_session for every imaging session of the four learning mice. red: {mouse: {ROI: index}}."""
+    red = red or {}
     jobs = []
     for m, days in LEARNING.items():
         g = day_groups(len(days))
         six = [d for v in g.values() for d in v]
         for i, d in enumerate(days):
             jobs.append(dict(name=f"{m}_{d}", lam=lam, day=i, variants=i in six,
-                             pseudo=i in (0, len(days) - 6), neuro=i in six, realign=REALIGN.get(f"{m}_{d}")))
+                             pseudo=i in (0, len(days) - 6), neuro=i in six, realign=REALIGN.get(f"{m}_{d}"), red=red.get(m)))
             if jobs[-1]["realign"]:  # and once as deposited
-                jobs.append(dict(name=f"{m}_{d}", lam=lam, day=i, neuro=True))
-    return sorted(jobs, key=lambda j: -(j.get("variants", 0) + 2 * j.get("pseudo", 0)))
+                jobs.append(dict(name=f"{m}_{d}", lam=lam, day=i, pseudo="first split", neuro=True, red=red.get(m)))
+    return sorted(jobs, key=lambda j: -(j.get("variants", 0) + 2 * bool(j.get("pseudo"))))
 
 
 def run_job(j):
     return learning_session(**j)
+
+
+def check_jobs(lam, red, parts):
+    jobs = []
+    for m, days in LEARNING.items():
+        n = len(days); six = [d for v in day_groups(n).values() for d in v]
+        jobs += [dict(name=f"{m}_{d}", lam=lam, day=i, six=i in six, ref=i in (0, n - 6), realign=REALIGN.get(f"{m}_{d}"), red=red[m], parts=parts) for i, d in enumerate(days)
+                 if i in six or "loose" in parts]
+    return sorted(jobs, key=lambda j: -(j["six"] + 2 * j["ref"]))
+
+
+def run_check(j):
+    return learning_checks(**j)
+
+
+def learning_red():
+    """{mouse: {ROI: median red index}} of the neurons imaged during learning."""
+    names = [f"{m}_{d}" for m, v in LEARNING.items() for d in v]
+    maps = dict(zip(names, pool_map(red_session, names)))
+    return {m: red_median([maps[f"{m}_{d}"] for d in v]) for m, v in LEARNING.items()}
+
+
+def rms(a, b):
+    return float(np.sqrt(np.mean((a - b) ** 2)))
+
+
+def curve_stability(curves, rng, ndraw=20000):
+    """Figure S7 for touch curves given as {(mouse, ROI): {day: curve}}: the mean RMS difference of each neuron over
+    its pairs of days, and two nulls by neuron identity (the readings of figs7-direction-stable): two different neurons
+    on any days, and a neuron on one day against another neuron of the mouse on the other day of a pair that occurs."""
+    C = {k: v for k, v in curves.items() if len(v) > 1}
+    out = dict(n=len(C))
+    if len(C) < 4:
+        return out
+    act = np.array([np.mean([rms(v[a], v[b]) for i, a in enumerate(sorted(v)) for b in sorted(v)[i + 1:]]) for v in C.values()])
+    flat = [(k, y) for k, v in C.items() for y in v.values()]
+    p = rng.integers(0, len(flat), (ndraw, 2))
+    any_ = np.array([rms(flat[a][1], flat[b][1]) for a, b in p if flat[a][0] != flat[b][0]])
+    pairs = [(k, a, b) for k, v in C.items() for a in v for b in v if a != b]
+    on = {}
+    for k, v in C.items():
+        for d in v:
+            on.setdefault((k[0], d), []).append(k)
+    same = []
+    for i in rng.integers(0, len(pairs), ndraw):
+        k, a, b = pairs[i]
+        q = on[k[0], b]
+        o = q[rng.integers(len(q))]
+        if o != k:
+            same.append(rms(C[k][a], C[o][b]))
+    out["mean"] = act.mean()
+    for lab, null in (("any days", any_), ("same day pairs", np.array(same))):
+        if len(null) > 100:
+            c = np.percentile(null, 5)
+            out[lab] = dict(median=np.median(null), mean=null.mean(), p5=c, below=100 * np.mean(act < c), below_median=100 * np.mean(act < np.median(null)))
+    return out
+
+
+def stability_line(o):
+    """One line of text for the result of curve_stability."""
+    if "mean" not in o:
+        return f"neurons on two or more days {o['n']}, too few"
+    return f"neurons on two or more days {o['n']}; mean RMS {o['mean']:.3f}; " + "; ".join(
+        f"null of {k}, median {o[k]['median']:.3f}, mean {o[k]['mean']:.3f}, 5th percentile {o[k]['p5']:.3f}, neurons below it {o[k]['below']:.0f}% (below the median {o[k]['below_median']:.0f}%)"
+        for k in ("any days", "same day pairs") if k in o)
 
 
 # ---------------------------------------------------------------- behaviour and inventory, one pass over a file
@@ -1161,7 +1359,27 @@ def file_offsets(struct):
     return out
 
 
-REALIGN = {"an194672_2013_01_31": 163}  # imaging trials before this one are labelled one too high (first notebook)
+# imaging trials before this one are labelled one too high: part of a session (learning notebook), a whole one (first notebook)
+REALIGN = {"an194672_2013_01_31": 163, "an171923_2012_06_04": 10**6}
+
+
+def clock_by_subvolume(name, shifts=range(-3, 4), realign=False):
+    """clock_check for each subvolume of a session, the file offsets, and the check of the video against the trial
+    table: |r| over trials between the curvature load and the side the trial called for, per shift."""
+    st = raw_struct(name)
+    s = load(name, struct=st)
+    if realign:
+        s = shift_imaging(s, REALIGN[name])
+    rows = [(str(u["roi_fov"][0])[:2], int(u["trial"].min()), int(u["trial"].max()), clock_check(dict(s, sub=[u]), shifts))
+            for u in s["sub"] if not u["single"]]
+    side = {k: x % 2 for k, x in zip(s["trial"], s["type"]) if x >= 0}
+    w = s["wtrial"]
+    q = {k: np.abs(s["kappa"][np.searchsorted(w, k):np.searchsorted(w, k, "right")]).sum() for k in np.unique(w)}
+    video = []
+    for sh in shifts:
+        x, y = np.array([(v, side[k + sh]) for k, v in q.items() if k + sh in side], float).T
+        video.append(abs(np.corrcoef(x.argsort().argsort(), y)[0, 1]) if x.std() > 0 and y.std() > 0 else np.nan)
+    return dict(name=name, rows=sorted((r for r in rows if np.any(r[3])), key=lambda r: r[1]), offsets=file_offsets(st), video=np.array(video))
 
 
 def clock_check(s, shifts=range(-4, 5)):
@@ -1261,6 +1479,8 @@ def volume_session(name, frac=0.2):
     st = raw_struct(name)
     out = survey(name, struct=st)
     s = load(name, struct=st)
+    if name in REALIGN:
+        s = shift_imaging(s, REALIGN[name])
     out["red"] = red_index(st)
     del st
     out["data"] = dict(name=name, trial=s["trial"], start=s["start"], type=s["type"], wt=s["wt"], wtrial=s["wtrial"].astype(np.int32), theta=s["theta"],

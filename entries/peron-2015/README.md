@@ -19,7 +19,7 @@ which hold calcium imaging, whisker video and behavior of eight mice in 137 sess
 | Whisking fraction rises early in training | Reproduced |
 | Ensembles of ten neurons discriminate at a flat 75 to 78% | Partially reproduced |
 | Rfit vectors stabilize during learning | Reproduced |
-| Share of later days that differ falls during learning | Not reproduced |
+| Share of later days that differ from a reference day (the fall is present, its size for touch from day 1 is not) | Not reproduced |
 | Most touch neurons are direction tuned | Reproduced |
 | More touch neurons without the neuropil correction | Reproduced |
 | Direction tuning stable across days (Figure S7) | Not reproduced |
@@ -35,8 +35,11 @@ differences from the paper's method. The attempt record is
 - `reproduce_peron_2015_learning.ipynb`: touch and whisking neurons, ensembles and stability during learning.
 - `reproduce_peron_2015_neuropil.ipynb`: touch neurons with and without the neuropil correction, from raw frames.
 - `reproduce_peron_2015_controls.ipynb`: the penalty scale on a wider grid, and the session without touches.
+- `reproduce_peron_2015_seeds.ipynb`: the touch and whisking fractions of Figure 6B under four more seeds, on all neurons.
+- `reproduce_peron_2015_detector.ipynb`: the decoder's chance level, what the rebuilt event detector does to the learning
+  claims, and further readings of Figures 6H and S7.
 - `peron.py`: loading the CRCNS files, event detection, the encoding model, and the other measures, with the
   passage of the paper each parameter comes from. Other notebooks on these datasets can import it.
 
-Two sessions need care: an198503_2013_03_21 carries the trial table of the day before, and in
-an194672_2013_01_31 the imaging trials before 163 are labelled one too high.
+Three sessions need care: an198503_2013_03_21 carries the trial table of the day before, and the imaging trials are
+labelled one too high in an194672_2013_01_31 before trial 163 and in the whole of an171923_2012_06_04.
