@@ -28,15 +28,15 @@ gene expression are read from the paper's public files outside DANDI.
 | fig6-outcome-responsive-fraction | Reproduced |
 | fig6a-outcome-space | Not reproduced |
 | figs18d-outcome-not-on-anatomy-axes | Reproduced |
-| fig6f-outcome-angles-nonuniform | Reproduced |
-| fig6f-cortex-projecting-rpe-biased | Reproduced |
+| fig6f-outcome-angles-nonuniform | Partially reproduced |
+| fig6f-cortex-projecting-rpe-biased | Not reproduced |
 | fig6g-rpe-vs-no-reward-populations | Reproduced |
 | fig6h-opposing-behavior | Reproduced |
 | fig6i-axons-rpe | Reproduced |
 | fig6j-cortical-input-more-positive | Reproduced |
 | figs14-waveform-space | Partially reproduced |
 | ed15c-waveform-axis-vs-gene-and-projection | Partially reproduced |
-| figs15q-spontaneous-vs-task-licks | Reproduced |
+| figs15q-spontaneous-vs-task-licks | Partially reproduced |
 | figs15t-crosscorrelogram-outcome-axis | Reproduced |
 | figs16-pupil-spiking | Partially reproduced |
 | patchseq-sample | Reproduced |
@@ -54,7 +54,7 @@ gene expression are read from the paper's public files outside DANDI.
 | mapseq-consistent | Reproduced |
 | dorsal-ventral-projection-targets | Reproduced |
 | retrograde-dorsal-cortex-ventral-spinal | Reproduced |
-| snrnaseq-single-cluster | Partially reproduced |
+| snrnaseq-single-cluster | Blocked: methods underspecified |
 | pseudospace-graded-genes | Reproduced |
 | merfish-pseudospace-dorsal-ventral | Reproduced |
 | retroseq-projection-gene-space | Reproduced |
@@ -69,7 +69,7 @@ Files:
 
 - `su_2026_task_physiology.ipynb`: behaviour, spiking, axonal calcium and pupil in the task (31 claims)
 - `su_2026_patchseq.ipynb`: Patch-seq recordings and the identity of the cells (6 claims)
-- `su_2026_anatomy_genes.ipynb`: anatomy and gene expression (14 claims, one blocked)
+- `su_2026_anatomy_genes.ipynb`: anatomy and gene expression (14 claims, two blocked)
 - `lcne_data.py`: streaming readers for both dandisets
 - `lcne.py`, `lcne_claims.py`, `lcne_qmodel.py`: measures and tests of part 1, and the Q-learning model
 - `lcne_patch.py`, `lcne_reads.py`: slice recordings, and marker genes in raw reads

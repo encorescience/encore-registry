@@ -36,8 +36,10 @@ def trial_table(s):
     d["hit"] = d.resp != 2
     d["right"] = d.resp == 1
     d["t_choice"] = np.where(d.hit, t.reward_outcome_time.to_numpy(float), np.nan)
-    delay = np.sort(t.reward_delay.dropna().unique())
-    s["delay"] = float(delay[0]) if len(delay) else np.nan
+    delay = t.reward_delay.dropna().round(2)
+    s["delays"] = sorted(delay.unique().tolist())
+    # the most common one; the code takes the smallest, which is negative in one session
+    s["delay"] = float(delay.mode().iloc[0]) if len(delay) else np.nan
     d["t_out"] = d.t_choice + s["delay"]
     bad = (t.auto_manual_trial.astype(bool) | t.extra_reward.astype(bool)).to_numpy()
     lo, best, i = 0, 0, 0
@@ -142,8 +144,8 @@ def unit_table(S):
         if "units" not in s or not len(s["units"]):
             continue
         for j, u in s["units"].iterrows():
-            r = {k: u[k] for k in ("unit", "p_max", "lat", "isi", "peak", "loc", "presence", "ampcut",
-                                   "lratio", "x", "y", "z")}
+            r = {k: u[k] for k in ("unit", "tagged", "device", "p_max", "lat", "eu", "corr", "n_pass", "isi", "peak", "loc",
+                                   "presence", "ampcut", "lratio", "x", "y", "z")}
             r |= {"si": i, "ui": j, "ses": s["ses"], "mouse": s["mouse"], "tt": s["tt"], "sex": s["sex"],
                   "n_go": int(s["T"].cut.sum()) if "T" in s else 0}
             if "T" in s:
@@ -152,7 +154,9 @@ def unit_table(S):
             rows.append(r)
     U = pd.DataFrame(rows)
     U["ctx"] = [(a, b) in CORTEX_UNITS for a, b in zip(U.ses, U.unit)]
-    isi = U.isi.fillna(0)                      # not deposited for tetrode units
+    # The ratio is not deposited for tetrode units. A missing value counts as passing, so no tetrode unit
+    # is tested against the ISI rule here
+    isi = U.isi.fillna(0)
     loc = U.tt | (U["loc"] <= 2000)
     pk = U.peak.between(-1000, 500)
     U["q_ephys"] = loc & pk & (isi <= .2)                                   # basic_ephys.json
@@ -163,6 +167,8 @@ def unit_table(S):
     # one neuron that the code removes as a duplicate
     dup = (U.ses == "ZS062-2021-03-28-17-40-42") & (U.unit == "TT8_SS_01")
     U["dup"] = dup
+    for q in ("q_ephys", "q_strict", "q_beh", "q_ephys_all", "q_wave"):
+        U[q] &= U.tagged
     U.loc[dup, ["q_beh", "q_ephys_all"]] = False
     xyz = U[["x", "y", "z"]].to_numpy(float) - BREGMA
     U["ML"], U["AP"], U["DV"] = np.abs(xyz[:, 0]), xyz[:, 1], xyz[:, 2]
@@ -427,6 +433,41 @@ def clean_licks(s):
     return tuple(x[np.r_[True, np.diff(x) > .05]] if len(x) else x for x in (a, b))
 
 
+def video_licks(s, share=.95, sure=.8):
+    """Onsets of left and right licks from the tongue movements tracked in video, or None without them.
+
+    lick_video_analysis.py (plot_licks_from_video) and lick_utils.py (load_licks_video) at 971c1ca, after
+    Methods, Lick bout detection. Movements last at least 0.02 s and lie below the 95th percentile, over
+    movements with a lick contact, of duration, distance, mean speed, peak velocity and the distances of
+    the start and of the furthest point from their centres. A mixture of two Gaussians on the furthest
+    point gives the side, named by the lick sensor, and is kept at a probability of at least 0.8.
+    """
+    from sklearn.mixture import GaussianMixture
+    if "tongue" not in s or len(s["tongue"]) < 50:
+        return None
+    m = s["tongue"].copy()                   # its clock starts at the first go cue, unlike every other table's
+    m[["start_time", "end_time"]] += s["trials"].goCue_start_time.iloc[0]
+    side = np.zeros(len(m))
+    for v, x in zip((-1, 1), clean_licks(s)):
+        side[np.searchsorted(x, m.end_time, side="right") > np.searchsorted(x, m.start_time)] = v
+    if min((side < 0).sum(), (side > 0).sum()) < 10:
+        return None
+    mid = lambda c, q: (m[c][side < 0].mean() + m[c][side > 0].mean()) / 2 if q else m[c].mean()
+    start = np.hypot(m.startpoint_x - m.startpoint_x[side != 0].mean(), m.startpoint_y - mid("startpoint_y", True))
+    far = np.hypot(m.max_x_from_jaw - mid("max_y_from_jaw_x", False), m.max_y_from_jaw - mid("max_y_from_jaw", True))
+    keep = np.array(m.duration >= .02)
+    for x in (m.duration, m.total_distance, m.total_distance / m.duration, m.peak_velocity, start, far):
+        keep &= (x <= x[m.has_lick == 1].quantile(share)).to_numpy()
+    X = m[["max_y_from_jaw", "max_y_from_jaw_x"]].to_numpy()[keep]
+    p = GaussianMixture(2, random_state=0).fit(X).predict_proba(X)
+    k = p.argmax(1)
+    y = side[keep]
+    name = [y[(k == j) & (y != 0)].mean() if ((k == j) & (y != 0)).any() else 0 for j in (0, 1)]
+    right, t = k == int(np.argmax(name)), m.start_time.to_numpy()[keep]
+    good = p.max(1) >= sure
+    return np.sort(t[good & ~right]), np.sort(t[good & right])
+
+
 def bouts(x, gap=.5):
     """Start times of lick bouts separated by more than `gap` s and shorter than 3.5 s."""
     if not len(x):
@@ -441,8 +482,10 @@ def in_trial(t, go, a, b):
     return (i >= 0) & (t - go[np.maximum(i, 0)] <= b)
 
 
-def psp_rate(spk, ev, grid, rise, decay, go=None):
-    """Mean kernel-smoothed rate around events; bins that hold another event's 0 to 1.5 s are left out."""
+def psp_rate(spk, ev, grid, rise, decay, bin_=None):
+    """Mean kernel-smoothed rate around events; bins that hold another event's 0 to 1.5 s are left out.
+    With `bin_`, spikes are first counted in windows of that width centred on each step. The code passes
+    0.2 s to get_spike_matrix, which leaves the width unused when a kernel is given (ephys_functions.py)."""
     from scipy.signal import lfilter
     dt = .005
     n = int(round(10 * decay / dt))
@@ -451,6 +494,8 @@ def psp_rate(spk, ev, grid, rise, decay, go=None):
     t0 = spk[0] - 1
     c = np.bincount(((spk - t0) / dt).astype(int), minlength=int((spk[-1] - t0) / dt) + 2).astype(float)
     y = lfilter(k, [1.0], c)
+    if bin_:
+        y = np.convolve(y, np.ones(int(bin_ / dt)) / int(bin_ / dt), "same")
     pos = ((ev[:, None] + grid - t0) / dt).astype(int)
     ok = (pos >= 0) & (pos < len(y))
     m = np.where(ok, y[np.clip(pos, 0, len(y) - 1)], np.nan)

@@ -248,7 +248,7 @@ def weibull_censored(total, censored):
 
 
 @numba.njit(cache=False)
-def _grow(cum, edge, rate, shape, scale, min_length, max_length, seed):
+def _grow(cum, edge, rate, shape, scale, min_length, max_length, seed, step):
     np.random.seed(seed)
     n = cum.shape[0]
     count = np.zeros(n)
@@ -267,12 +267,12 @@ def _grow(cum, edge, rate, shape, scale, min_length, max_length, seed):
     count[9] = 1
     total, nb = 0, 0
     while head < tail and total < max_length:
-        node, length = qn[head % size], ql[head % size] + 1
+        node, length = qn[head % size], ql[head % size] + step
         head += 1
-        total += 1
+        total += step
         if length > top:
             length = top + 1
-        if not (total > min_length and np.random.random() < leaf[length]):
+        if not (total > min_length and np.random.random() < step * leaf[length]):
             u = np.random.random()
             j = 0
             while j < n - 1 and u > cum[j, node]:
@@ -280,19 +280,20 @@ def _grow(cum, edge, rate, shape, scale, min_length, max_length, seed):
             count[j] += 1
             qn[tail % size], ql[tail % size] = j, length
             tail += 1
-        if np.random.random() < br[length]:
+        if np.random.random() < step * br[length]:
             nb += 1
             qn[tail % size], ql[tail % size] = node, length
             tail += 1
-        if total > min_length and np.random.random() < scale ** (-shape) * shape * total ** (shape - 1):
+        if total > min_length and np.random.random() < step * scale ** (-shape) * shape * total ** (shape - 1):
             break
     return count, nb
 
 
-def simulate(P, edge, rate, shape, scale, n_cells, rng, workers=4):
+def simulate(P, edge, rate, shape, scale, n_cells, rng, step=1):
+    """Grown neurons, in steps of `step` um: the count of steps in each region, and the number of branches."""
     cum = np.cumsum(P, 0)
     seeds = rng.integers(0, 2 ** 31, n_cells)
-    out = [_grow(cum, edge, rate, shape, scale, 10000, 1000000, int(s)) for s in seeds]
+    out = [_grow(cum, edge, rate, shape, scale, 10000, 1000000, int(s), step) for s in seeds]
     return pd.DataFrame([o[0] for o in out], columns=MARKOV), np.array([o[1] for o in out])
 
 

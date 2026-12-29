@@ -4,6 +4,11 @@ fitted per mouse by a Metropolis-within-Gibbs sampler written here in place of S
 Same likelihood and priors: separate learning rates for negative (aN) and positive (aP) prediction
 errors, forgetting (aF) of the unchosen side, inverse temperature (beta), side bias. Session values
 are Phi_approx(mu + sigma z), z ~ N(0,1), mu ~ N(0,1), sigma ~ half-Cauchy(0, 0.2), bias ~ N(0,20).
+
+A chain is chaotic: a difference in the last bit of one exponential, which types of processor do
+produce, changes every later draw. The state of the chain is therefore rounded to a grid of 2^-20 after
+every step (`grid`), and no BLAS, LAPACK or fast-math code is used in it, so that a fixed seed gives the
+same draws on every machine. The grid is far finer than the width of any posterior.
 """
 from concurrent.futures import ProcessPoolExecutor
 
@@ -11,7 +16,24 @@ import numba as nb
 import numpy as np
 
 
-@nb.njit(cache=False, fastmath=True)
+@nb.njit(cache=False)
+def grid(x):
+    return np.floor(x * 1048576.0 + 0.5) / 1048576.0
+
+
+@nb.njit(cache=False)
+def cholesky5(M):
+    L = np.zeros((5, 5))
+    for i in range(5):
+        for j in range(i + 1):
+            v = M[i, j]
+            for k in range(j):
+                v -= L[i, k] * L[j, k]
+            L[i, j] = np.sqrt(v) if i == j else v / L[j, j]
+    return L
+
+
+@nb.njit(cache=False)
 def phi(x):
     return 1.0 / (1.0 + np.exp(-(0.07056 * x ** 3 + 1.5976 * x)))
 
@@ -72,7 +94,9 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
     """C, O: concatenated trials; start: session borders. eta = mu + sigma z (first 4), bias."""
     np.random.seed(seed)
     S = len(start) - 1
-    mu = np.random.normal(0.0, 0.5, 4)
+    mu = np.empty(4)
+    for k in range(4):
+        mu[k] = grid(0.5 * np.random.normal())
     sg = np.full(4, 0.3)
     eta = np.empty((S, 5))
     ll = np.empty(S)
@@ -82,9 +106,9 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
     scale = np.full(S, 0.6)
     for s in range(S):
         for k in range(4):
-            eta[s, k] = mu[k] + 0.3 * np.random.normal()
+            eta[s, k] = grid(mu[k] + 0.3 * np.random.normal())
             L[s, k, k] = 0.3
-        eta[s, 4] = 0.2 * np.random.normal()
+        eta[s, 4] = grid(0.2 * np.random.normal())
         L[s, 4, 4] = 0.3
         ll[s] = loglik(C[start[s]:start[s + 1]], O[start[s]:start[s + 1]], natural(eta[s]))
     step_mu = np.full(4, 0.2)
@@ -94,6 +118,7 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
     keep_h = np.empty((n_keep, 8))
     lnew = np.empty(S)
     kk = 0
+    zz = np.empty(5)
     for it in range(n_iter):
         g = 1.0 / np.sqrt(it + 1.0) if it < n_warm else 0.0
         # session parameters, adaptive random walk
@@ -101,7 +126,14 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
             s = rep % S
             # one step in six is three times longer, to leave local modes
             f = scale[s] * (3.0 if rep // S == 2 and it % 2 == 0 else 1.0)
-            new = eta[s] + f * (L[s] @ np.random.standard_normal(5))
+            for i in range(5):
+                zz[i] = np.random.normal()
+            new = np.empty(5)
+            for i in range(5):
+                v = 0.0
+                for j in range(i + 1):
+                    v += L[s, i, j] * zz[j]
+                new[i] = grid(eta[s, i] + f * v)
             l1 = loglik(C[start[s]:start[s + 1]], O[start[s]:start[s + 1]], natural(new))
             d = l1 - ll[s] - (new[4] ** 2 - eta[s, 4] ** 2) / 800.0
             for k in range(4):
@@ -111,7 +143,7 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
                 eta[s] = new
                 ll[s] = l1
             if it < n_warm and rep // S < 2:
-                scale[s] = scale[s] * np.exp(min(0.3, 3 * g) * (a - 0.27))
+                scale[s] = grid(scale[s] * np.exp(min(0.3, 3 * g) * (a - 0.27)))
                 w = max(1.0 / (2 * it + 20.0), 0.002)
                 dlt = eta[s] - mean[s]
                 mean[s] += w * dlt
@@ -122,14 +154,23 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
                     M = cov[s].copy()
                     for i in range(5):
                         M[i, i] += 1e-4
-                    L[s] = np.linalg.cholesky(M)
+                    M = cholesky5(M)
+                    for i in range(5):
+                        for j in range(i + 1):
+                            L[s, i, j] = grid(M[i, j])
         # group values given the sessions (centred)
         for k in range(4):
             v = 1.0 / (1.0 + S / sg[k] ** 2)
-            mu[k] = v * eta[:, k].sum() / sg[k] ** 2 + np.sqrt(v) * np.random.normal()
-            ss = ((eta[:, k] - mu[k]) ** 2).sum()
+            tot = 0.0
+            for s in range(S):
+                tot += eta[s, k]
+            mu[k] = grid(v * tot / sg[k] ** 2 + np.sqrt(v) * np.random.normal())
+            ss = 0.0
+            for s in range(S):
+                ss += (eta[s, k] - mu[k]) ** 2
             for _ in range(3):
-                s1 = sg[k] * np.exp(step_sg[k] * np.random.normal())
+                s1 = grid(sg[k] * np.exp(step_sg[k] * np.random.normal()))
+                s1 = max(s1, 1e-6)
                 d = (-(S - 1) * np.log(s1 / sg[k]) - ss / 2 * (1 / s1 ** 2 - 1 / sg[k] ** 2)
                      - np.log((1 + (s1 / 0.2) ** 2) / (1 + (sg[k] / 0.2) ** 2)))
                 if np.log(np.random.random()) < d and s1 > 1e-3:
@@ -140,27 +181,27 @@ def chain(C, O, start, n_iter, n_warm, thin, seed):
                 m1, s1 = mu[k], sg[k]
                 jac = 0.0
                 if which == 0:
-                    m1 = mu[k] + step_mu[k] * np.random.normal()
+                    m1 = grid(mu[k] + step_mu[k] * np.random.normal())
                 else:
-                    s1 = sg[k] * np.exp(step_sg[k] * np.random.normal())
+                    s1 = max(grid(sg[k] * np.exp(step_sg[k] * np.random.normal())), 1e-6)
                     jac = np.log(s1 / sg[k])
                 d = jac - (m1 ** 2 - mu[k] ** 2) / 2 - np.log((1 + (s1 / 0.2) ** 2) / (1 + (sg[k] / 0.2) ** 2))
                 for s in range(S):
                     e = eta[s].copy()
-                    e[k] = m1 + s1 * (eta[s, k] - mu[k]) / sg[k]
+                    e[k] = grid(m1 + s1 * (eta[s, k] - mu[k]) / sg[k])
                     lnew[s] = loglik(C[start[s]:start[s + 1]], O[start[s]:start[s + 1]], natural(e))
                     d += lnew[s] - ll[s]
                 a = min(1.0, np.exp(min(0.0, d)))
                 if np.random.random() < a and s1 > 1e-3:
                     for s in range(S):
-                        eta[s, k] = m1 + s1 * (eta[s, k] - mu[k]) / sg[k]
+                        eta[s, k] = grid(m1 + s1 * (eta[s, k] - mu[k]) / sg[k])
                         ll[s] = lnew[s]
                     mu[k], sg[k] = m1, s1
                 if it < n_warm:
                     if which == 0:
-                        step_mu[k] *= np.exp(min(0.3, 3 * g) * (a - 0.4))
+                        step_mu[k] = grid(step_mu[k] * np.exp(min(0.3, 3 * g) * (a - 0.4)))
                     else:
-                        step_sg[k] *= np.exp(min(0.3, 3 * g) * (a - 0.4))
+                        step_sg[k] = grid(step_sg[k] * np.exp(min(0.3, 3 * g) * (a - 0.4)))
         if it >= n_warm and (it - n_warm) % thin == 0 and kk < n_keep:
             keep[kk] = eta
             keep_h[kk, :4] = mu

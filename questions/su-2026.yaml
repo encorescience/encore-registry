@@ -32,3 +32,54 @@ questions:
     how. For sub-coeruleus the same unit is assumed, since the two counts are reported together;
     the paper gives nothing that settles it separately. Values and tolerances are unchanged. The
     counts from the deposited nuclei quoted in the question were not used to decide this.
+- claim: fig5g-switch-dorsal
+  asked: 2026-12-28
+  question: >-
+    The Methods ran the spatial analyses only when at least 100 valid samples remained. The criteria
+    of the spatial claims (fig5c, fig5d, fig5g, fig5h, fig6a and figs18d) do not give this rule. Should
+    they, and what should the outcome be when the dataset leaves fewer than 100 neurons with a
+    position?
+  passage: >-
+    "Any neuron containing non-finite entries in either its location or feature values were removed.
+    Analyses were only performed when at least 100 valid spatial samples remained after filtering."
+    (Methods, Analysing relationships with space).
+  why: >-
+    The dataset gives 90 neurons with a position for switch and outcome responses and 81 for
+    respond-versus-ignore, so under the rule none of these tests would have been run. They are run here
+    and the shortfall is stated as a deviation. If the rule belongs to the criterion, these claims
+    could be blocked for lack of data and not judged on fewer neurons.
+- claim: snrnaseq-single-cluster
+  asked: 2026-12-28
+  question: >-
+    The criterion asks for the mean silhouette score to be highest with a single cluster. A silhouette
+    score compares each point's own cluster with the nearest other one, so it is not defined for K = 1.
+    Should the criterion be put in terms that can be computed, or the claim be marked as one whose
+    method is not given?
+  passage: >-
+    "Higher silhouette scores (ranging from -1 to 1) indicate well-separated clusters, and they were
+    always highest with a single cluster. As shown in Extended Data Fig. 6e, we observed a large
+    decrease when k increased from 1 to 2 regardless of which method was used, indicating that one
+    cluster best described the population." (Methods, Cluster quality analysis). The passage does not
+    say how one cluster was scored.
+  why: >-
+    The paper's code sets the score to 1 at K = 1, the largest value possible, so with that choice the
+    criterion is met by any data, and without it the criterion cannot be evaluated. The claim is
+    recorded as blocked. A criterion on K = 2 and above, or on another measure, could be tested.
+- claim: figs15q-spontaneous-vs-task-licks
+  asked: 2026-12-28
+  question: >-
+    The criterion takes its details from the code (F_spont_choice_lick_neuron.ipynb), but differs from
+    it in one way and leaves out two steps. It asks for rates in 0.2 s bins, and it does not mention
+    that the in-trial baseline is subtracted from both curves, nor that licks come from video where a
+    session has it. Should it name what the code does?
+  passage: >-
+    "Curated licks detected by lick sensors or by video were segmented into lick bouts where
+    inter-lick-interval was longer than 0.5 s." (Methods, Lick bout detection), and "Peak spike rate
+    around spontaneous vs. in-trial licks" (ED Fig. 12q). The paper gives no bin and no baseline. In the
+    code, cell 12 passes bin_size = 0.2 to get_spike_matrix, which does not use the width when kernel is
+    True; it loads licks with load_licks_video and uses the lick sensor only when that returns nothing;
+    and cell 17 subtracts np.mean(psth_in_trial[:, :20], axis=1) from both curves.
+  why: >-
+    The choices change r. It is 0.365 as the code does it, 0.429 with bins of 0.2 s, 0.530 with the lick
+    sensor alone and 0.828 without a subtraction, against 0.49 +- 0.049. The claim is partially
+    reproduced under the first two and would be reproduced with the lick sensor alone.

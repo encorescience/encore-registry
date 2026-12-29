@@ -81,9 +81,12 @@ def _tau(L):
 
 
 def sweep_rule(q, R):
-    """Methods, Patch-seq recordings: bridge balance, bias current and noise of a sweep."""
-    return {"bridge": (q["bridge"] < 20) & (q["bridge"] < .15 * R), "bias": abs(q["bias"]) <= 100,
-            "noise 1.5 ms": q["rms_s"] < .07, "noise 500 ms": q["rms_l"] < .5}
+    """Methods, Patch-seq recordings: bridge balance, bias current and noise of a sweep.
+
+    A limit is applied where the file holds the value: a missing one does not fail the sweep.
+    """
+    return {"bridge": np.logical_not((q["bridge"] >= 20) | (q["bridge"] >= .15 * R)),
+            "bias": np.logical_not(abs(q["bias"]) > 100), "noise 1.5 ms": q["rms_s"] < .07, "noise 500 ms": q["rms_l"] < .5}
 
 
 def _cell(a):
@@ -135,6 +138,7 @@ def _cell(a):
         out["tau_all"], out["sweeps_all"], out["R"] = _tau(sub_thr)
         good = [x for x in sub_thr if all(sweep_rule(x[0], out["R"]).values())]
         out["tau_rule"], out["sweeps_rule"], _ = _tau(good)
+        out["tau_strict"] = _tau([x for x in good if np.isfinite(x[0]["bridge"] + x[0]["bias"])])[0]
         out["seal"], out["access"] = _lab_notebook(f["general/labnotebook"])
     out["sweeps"] = pd.DataFrame(sweeps)
     return out

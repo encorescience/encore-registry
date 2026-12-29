@@ -313,6 +313,32 @@ class _Plain(pickle.Unpickler):
         raise pickle.UnpicklingError(f"refused {module}.{name}")
 
 
+class _Frame(_Plain):
+    """As _Plain, and the constructors of a pandas table."""
+    TABLE = {("pandas.core.frame", "DataFrame"), ("pandas.core.internals.managers", "BlockManager"),
+             ("pandas._libs.internals", "_unpickle_block"), ("pandas.core.indexes.base", "_new_Index"),
+             ("pandas.core.indexes.base", "Index"), ("pandas.core.indexes.range", "RangeIndex"), ("builtins", "slice")}
+
+    def find_class(self, module, name):
+        return pickle.Unpickler.find_class(self, module, name) if (module, name) in self.TABLE else super().find_class(module, name)
+
+
+# the authors' table of one row per LC-NE unit, with the units they selected and their regressions
+UNITS = "LC-NE-beh-ephys-summary_2026-07-12_03-45-06/features_combined_beh_all.pkl"
+
+
+def author_units():
+    """Session and unit names as in the NWB files; used for comparisons only."""
+    t = _Frame(io.BytesIO(get(S3 + UNITS).content)).load()
+    t = t.loc[:, ~t.columns.duplicated()].reset_index(drop=True)
+    part = t.session.str.extract(r"behavior_([^_]+)_(.*)")
+    t["ses"] = part[0] + "-" + part[1].str.replace("_", "-")
+    num = lambda x: str(x).replace(".", "", 1).isdigit()
+    t["unit"] = [f"{float(x):g}" if num(x) else str(x) for x in t.unit_id]
+    t["selected"], t["ctx"] = t.selected.astype(bool), t.tier_1.map(lambda x: x == 1)
+    return t
+
+
 def mmidas_runs():
     """The deposited MMIDAS runs: PC scores, and per run the seed and the labels of each arm."""
     d = _Plain(io.BytesIO(in_parts(S3 + MMIDAS, 16_000_000))).load()

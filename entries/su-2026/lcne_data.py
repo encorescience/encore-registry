@@ -29,6 +29,10 @@ TRIAL_COLS = ["start_time", "stop_time", "goCue_start_time", "animal_response", 
               "reward_probabilityR"]
 
 
+TONGUE_COLS = ["start_time", "end_time", "duration", "has_lick", "total_distance", "peak_velocity", "max_x_from_jaw",
+               "max_y_from_jaw", "max_y_from_jaw_x", "startpoint_x", "startpoint_y"]
+
+
 def get(url, **kw):
     for k in range(8):
         try:
@@ -112,9 +116,7 @@ def _load_session(a):
         s["pupil"] = _series(beh["pupil_diameter"])
     if "tongue_movements" in beh:
         g = beh["tongue_movements"]
-        s["tongue"] = pd.DataFrame({c: _num(g[c]) for c in ("start_time", "end_time", "has_lick",
-                                                          "lick_time", "goCue_start_time_in_session") if c in g})
-        s["tongue"]["event"] = [x.decode() if isinstance(x, bytes) else str(x) for x in g["event"][()]]
+        s["tongue"] = pd.DataFrame({c: _num(g[c]) for c in TONGUE_COLS})
     # descriptions and columns, for the data check
     text = lambda x: x.decode() if isinstance(x, bytes) else str(x)
     if "right_lick_time" in acq:
@@ -123,12 +125,17 @@ def _load_session(a):
         s["outcome_text"] = text(f["intervals/trials/reward_outcome_time"].attrs.get("description", ""))
     if "units" in f:
         s["unit_columns"] = [text(c) for c in f["units"].attrs["colnames"]]
-        s["units"], s["n_units"] = _units(f["units"])
+        s["units"], s["n_units"] = _units(f["units"], a.get("also", ()))
+        meta = f["general/aind_metadata/json_data"][()] if "general/aind_metadata/json_data" in f else b""
+        s["probe"] = sorted(set(re.findall(r'Neuropixels \d[^"\\]*', text(meta))))    # the rig's own metadata
+        s["objects"] = sorted([f"{k}/{x}" for k in ("acquisition", "processing/behavior", "intervals") if k in f for x in f[k]])
     f.close()
     return s
 
 
-def _units(u):
+def _units(u, also=()):
+    """Optotagged units of one file; `also` names units to read whatever their tagging columns say
+    (the authors' list, for a comparison), which are marked tagged = False when they fail."""
     n = u["id"].shape[0]
     ident = [x.decode() if isinstance(x, bytes) else (f"{x:g}" if isinstance(x, (float, np.floating)) else str(x))
              for x in u["unit_id"][()]]
@@ -139,7 +146,10 @@ def _units(u):
     keep = (d.p_max.between(.55, 1) & d.lat.between(.002, .02) & d.eu.between(0, .35)
             & d["corr"].between(.95, 1) & (d.qc == 1) & d.n_pass.between(4.5, 6)
             & ~(d.isi > .5) & (d["loc"] >= 0))
-    d = d[keep].copy()
+    d["tagged"] = keep
+    dev = "device_name"
+    d["device"] = [x.decode() if isinstance(x, bytes) else str(x) for x in u[dev][()]] if dev in u else "not given"
+    d = d[keep | d.unit.isin(also)].copy()
     if len(d):
         idx = np.r_[0, u["spike_times_index"][()].astype(np.int64)]
         d["spikes"] = [np.sort(u["spike_times"][idx[i]:idx[i + 1]].astype(float)) for i in d.index]
