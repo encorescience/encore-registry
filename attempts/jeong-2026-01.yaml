@@ -1,0 +1,794 @@
+schema_version: 3
+id: jeong-2026-01
+datasets:
+- archive: dryad
+  id: v9s4mw78c
+  version: '418976'
+  doi: 10.5061/dryad.v9s4mw78c
+  relation: primary
+paper: doi:10.7554/elife.93994
+date: 2026-12-29
+entry: jeong-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52428554460
+outcomes:
+- claim: fig1s1-withdrawal-times-no-3s-peak
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig1s1-withdrawal-times-no-3s-peak
+  notes: 1598 trials with an attack at 6 s. From the first lick the four bins between 2.6 and 3.4 s
+    hold 47, 39, 43 and 57 withdrawals, against a limit of 71.8 (mean 35.5 plus 2 SD). From the first
+    beam break they hold 21, 23, 23 and 36 against 68.9. By rat, one bin of one rat (21AUG3, 11 against
+    9.6) passes its own limit from the first lick. In 3 s trials the bins at 3 to 3.4 s hold 376 and
+    166, so the measure sees a rise where there is one.
+  deviations:
+  - The paper judges the histogram by eye; the rule is the claims file's.
+  - Both clocks the code uses were run and agree.
+- claim: fig1s2-behavior-changes-with-lobsterbot
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the last shuttling session and the three Lobsterbot sessions before surgery. The dataset
+    has only the recording sessions after surgery. No session of Sht1 to Sht3 or Lob1 to Lob3 is in
+    it, and the paper names no other archive for them.
+- claim: fig1s2-licks-drop-and-recover
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the same sessions as fig1s2-behavior-changes-with-lobsterbot. The dataset has only the
+    recording sessions after surgery. No session of Sht1 to Sht3 or Lob1 to Lob3 is in it, and the paper
+    names no other archive for them.
+- claim: aw-ew-trial-proportions
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: behaviour_and_events.ipynb
+  output: claim:aw-ew-trial-proportions
+  notes: The dataset has only the recording sessions after surgery. No session of Sht1 to Sht3 or Lob1
+    to Lob3 is in it, and the paper names no other archive for them. The claim's sentence compares the
+    two phases before surgery and leads to Figure 1F, on Lob1 to Lob3, so the readings that include
+    those sessions are the ones that bear on it, and they cannot be run. The readings that can be run
+    do not match. Over the 40 recording sessions avoidance is 49.63% of 2313 trials (mean of sessions
+    47.96%) where the paper prints 65.11%, and over the control recording sessions licking to gate closure
+    is 74.37% of 515 trials (mean 73.43%) where it prints 88.96%. Question for the paper's authors.
+    Which sessions do 88.96% and 65.11% come from, and are the trials pooled?
+  deviations:
+  - Shown for the recording sessions only, which the text may not mean.
+- claim: recorded-units-pl-il
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:recorded-units-pl-il
+  measured:
+  - 632
+  - 379
+  - 253
+  - 57
+  - 198
+  - 15.8
+  notes: 632 units in 40 sessions, 379 PL and 253 IL; by rat 57, 81, 146, 150 and 198; 15.8 per session
+    (10 to 26). Every expected value is matched exactly. 47 units fire below 0.5 Hz between the first
+    gate opening and the last closing, though the Methods exclude such units; without them the counts
+    would not be the paper's.
+  deviations:
+  - The exclusions were made before deposit, so only their result can be checked.
+- claim: fig2b-few-units-spatial
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig2b-few-units-spatial
+  notes: The paper judges spatial maps by eye and gives no measure of a cohesive field, no test and
+    no count, and the code has none either. The maps of units 66, 125, 26 and 56 are shown, numbered
+    by session and file name as loadAllUnitData.m does. Question for the paper's authors. How was a
+    cohesive field judged, how many units had one, and is this the numbering of Figure 2B?
+  deviations:
+  - The figure's image was not available, so the maps were not compared with it.
+- claim: fig2d-distance-decoded-above-shuffle
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig2d-distance-decoded-above-shuffle
+  measured: 16.85
+  notes: Error 16.85 cm (SD 3.63) against 22.60 (SD 1.47) for the shuffled regressor, paired t(39) =
+    -10.20, p = 1.4e-12, lower in all 40 sessions. Over the five seeds 16.85 to 16.87 cm. Guessing each
+    session's median distance gives 21.93 cm. Folds are of single 50 ms bins, so a test bin's neighbours
+    are in training. With folds of contiguous blocks the error is 19.62 cm, or 19.89 with the last step's
+    weights, still below shuffled (p = 9.5e-07) and below the median guess (p = 0.00029 for the last
+    step). By rat 12.37 to 20.02 cm.
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - As in the code, the network's weights are those at the lowest loss on the test fold, which the Methods
+    do not mention.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: fig2d-no-pl-il-difference-distance
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig2d-no-pl-il-difference-distance
+  notes: PL 16.76 cm (25 sessions), IL 17.02 cm (15). Region F(1, 38) = 0.009, p = 0.93; interaction
+    F(1, 38) = 0.115, p = 0.74. Over the five seeds region p 0.91 to 0.93 and interaction p 0.74 to
+    0.78.
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: fig2s1-ann-against-other-decoders
+  outcome: reproduced
+  notebook: equalised_data_and_other_decoders.ipynb
+  output: claim:fig2s1-ann-against-other-decoders
+  notes: One fold of five in all 40 sessions. Mean error in cm is random forest 13.62, network 16.86,
+    polynomial of degree 3 18.32, support vector 18.90, polynomial of degree 2 18.92, linear 19.86.
+    The network is below each of the others (p = 1.3e-07 or less) and so is the forest (p = 1.3e-19
+    or less). The forest is better than the network by 3.24 cm. Network over the five seeds 16.85 to
+    16.87; forest, five sessions, 14.70 to 14.74 cm.
+  deviations:
+  - One fold of five is scored for every algorithm, the network included, as all five would take over
+    an hour.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Degree 3 (the code) and degree 2 (as quadratic says) agree.
+  - The forest's four further seeds are run in five sessions.
+- claim: fig2e-outbound-inbound-equal
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig2e-outbound-inbound-equal
+  notes: F-zone error 13.76 cm outbound and 14.76 inbound, difference -1.00 cm, t(39) = -1.59, p = 0.121;
+    over the five seeds p 0.121 to 0.140. The absence depends on where the outbound path ends. With
+    the first beam break in place of the first lick, outbound is lower by 1.51 cm (p = 0.027, and below
+    0.05 under every seed).
+  deviations:
+  - The paths are defined as in AnalyzeFineDistanceData.m; the beam break is the variant its comment
+    describes.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: door-closed-decoding
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:door-closed-decoding
+  measured: 11.93
+  notes: Error 11.93 cm (SD 3.07), shuffled 17.82 (p = 9.4e-15), full data 16.85 (p = 1.0e-12); over
+    the five seeds 11.90 to 11.97. The gain over the full data is in part a narrower range of distances.
+    Guessing the subset's median gives 17.19 cm, against 21.93 for the full data. The full-data regressor
+    scored on the same bins gives 15.42 cm, and the subset's regressor is still better (p = 1.9e-12).
+  deviations:
+  - The first trial's gate-open period is kept, as in loadData of LocationRegressionHelper.py.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: control-decoding-above-shuffle
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The nine control sessions are deposited with behaviour only. Their spikes and head tracking
+    are in none of the archives, and the paper names no other source.
+- claim: fig2f-control-less-accurate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the decoding error of the control sessions. The nine control sessions are deposited with
+    behaviour only. Their spikes and head tracking are in none of the archives, and the paper names
+    no other source.
+- claim: travel-distance-equal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The nine control sessions are deposited with behaviour only. Their spikes and head tracking
+    are in none of the archives, and the paper names no other source. The 40 Lobsterbot sessions have
+    a mean travel distance of 229.6 m (SD 27.9).
+- claim: glm-decoding-error
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The model's term for the experiment needs the nine control sessions. The nine control sessions
+    are deposited with behaviour only. Their spikes and head tracking are in none of the archives, and
+    the paper names no other source. Fitted over the 40 Lobsterbot sessions on units and site alone,
+    the coefficient for units is -0.449 (SE 0.095, p = 3.4e-05; the paper prints -0.43) and for site
+    1.03 (p = 0.30), with R2 0.376.
+- claim: fig3b-error-lowest-in-f-zone
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig3b-error-lowest-in-f-zone
+  measured:
+  - 14.09
+  - 22.9
+  - 20.4
+  notes: N 22.90 cm (SD 6.30), F 14.09 (2.54), E 20.40 (7.34). Zone F(1.66, 64.83) = 39.4, p = 8.2e-11;
+    F below N (p = 1.4e-12) and below E (p = 3.8e-07), Sidak corrected. F is lowest in 30 of 40 sessions.
+    Over the five seeds N 22.84 to 22.90, F 14.09 to 14.12, E 20.38 to 20.51. The shuffled regressor
+    has the same order between F and the others (31.93, 17.01, 32.04), as the F-zone holds the middle
+    distances.
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: fig3b-n-and-e-zones-equal
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig3b-n-and-e-zones-equal
+  notes: N minus E 2.50 cm, Sidak-corrected p = 0.136 (0.133 to 0.177 over the five seeds). Uncorrected,
+    p = 0.048, so the absence rests on the correction the paper used.
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: zone-error-equalized-visits
+  outcome: reproduced
+  notebook: equalised_data_and_other_decoders.ipynb
+  output: claim:zone-error-equalized-visits
+  measured:
+  - 14.88
+  - 19.78
+  - 26.97
+  notes: Drawn without replacement, N 19.78 cm (SD 4.85), F 14.88 (1.58), E 26.97 (7.69); F(1.21, 47.06)
+    = 111.5, p = 3.4e-15, F below N (p = 1.9e-09) and E (p = 4.4e-13) and lowest in 36 of 40 sessions.
+    Over the five seeds N 19.63 to 19.78, F 14.77 to 14.88, E 26.90 to 27.17. With replacement 18.52,
+    14.11 and 25.96, the same outcome. With equal counts per zone in place of distance (the code's other
+    option) E falls to 15.73 cm and does not differ from F (16.18, p = 0.95), so the E-zone's higher
+    error depends on how the data are equalised.
+  deviations:
+  - Both ways of drawing were run and agree; with replacement, and the variants, one fold of five.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+- claim: fig3d-non-navigational-behavior-higher-error
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The paper's test uses hand labels for 21 sessions, and the dataset has them for one (#21JAN5-210803-182450_IL).
+    In it the N-zone error is 25.00 cm in labelled bins and 18.58 in the others, the paper's direction,
+    which one session cannot test.
+- claim: fig3e-excluding-non-navigational-improves
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the labels of 21 sessions; the dataset has them for one. There the error is 16.59 cm
+    without the labelled bins, against 19.24 with all data and 17.78 on the retained bins.
+- claim: pca-within-zone-closer
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:pca-within-zone-closer
+  notes: All components, within 3.218 and between 3.397, t(119) = -10.48, p = 1.4e-18, smaller within
+    in 105 of 120 pairs. First two components, 1.608 and 1.842, p = 6.9e-15. Over 40 session means p
+    = 1.4e-10 and 3.4e-08.
+  deviations:
+  - The number of components is open; all and the first two were run and agree.
+- claim: fig4b-e-zone-most-distinct
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig4b-e-zone-most-distinct
+  measured:
+  - 0.722
+  - 0.94
+  - 1.436
+  notes: All components, means N-F 0.722, F-E 0.940, N-E 1.436. Friedman chi2(2) = 51.05, p = 8.2e-12,
+    the paper's statistic exactly; Dunn N-F against F-E p = 0.353 (also the paper's), N-E against N-F
+    p = 2.7e-11 and against F-E p = 4.5e-07. The first two components give the same order and tests
+    with smaller values (0.623, 0.759, 1.231).
+  deviations:
+  - Of the four readings, the mean over sessions with all components matches.
+- claim: fig4s1-distances-without-critical-events
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig4s1-distances-without-critical-events
+  notes: 12.9% of bins removed. All components N-F 0.694, F-E 1.060, N-E 1.526; ANOVA F(1.57, 61.34)
+    = 73.6, p = 3.4e-15; Friedman chi2 51.8, p = 5.7e-12; Dunn p 0.011 (N-F against F-E), 2.5e-12 and
+    6.5e-05. The legend says all pairs differ at p < 0.001, which holds for two of three. The first
+    two components give the same order, with N-F against F-E at p = 0.133.
+  deviations:
+  - Both the ANOVA of the text and the Friedman test of the legend were run and agree.
+  - Head entry is the first beam break here, as in LDABatchTesting.py.
+- claim: fig5a-head-entry-anticipation
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5a-head-entry-anticipation
+  measured:
+  - -275
+  - 564
+  notes: 374 responsive units. The mean peaks 275 ms before the first lick (z 2.79), where the claim
+    allows 100 to 200 ms, with a width at half maximum of 564 ms (580 above the minimum), where it allows
+    150 to 250. Aligned to the beam break the peak is 175 ms after it. At 4 sigma, as in the code, 229
+    units peak at the same time with a width of 746 ms. The peak time varies between rats. Activity
+    rises before the first lick, so the anticipation is present.
+  deviations:
+  - Both events, both zero levels for the half maximum and both thresholds were run; none matches both
+    values.
+- claim: fig5c-head-withdrawal-peak
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5c-head-withdrawal-peak
+  measured:
+  - -25
+  - 130
+  notes: 312 responsive units. The mean peaks in the bin centred 25 ms before withdrawal (z 2.55), within
+    tolerance. The width at half maximum is 130 ms (140 above the minimum), just outside the 125 ms
+    the claim allows. It is far narrower than the head-entry width of 564 ms. At 4 sigma 188 units give
+    the same peak and 140 ms.
+  deviations:
+  - Width by linear interpolation between bin centres, a standard choice.
+- claim: fig5b-head-entry-clusters
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5b-head-entry-clusters
+  measured:
+  - 397
+  - 100
+  - -375
+  notes: By the Methods' text three clusters have 50 units or more, 397, 100 and 94. The first has the
+    HE1 shape (peak at -375 ms, mean -0.90 over 0 to 2 s) and the second is positive at entry (z 9.30).
+    Unweighted, there are five (267, 125, 83, 67, 63). The code's average linkage gives exactly 366
+    (57.91%) and 189 (29.91%), with the claimed shapes and the HE1 peak at -375 ms, and would make the
+    claim reproduced. With the beam break the Methods give two clusters of 373 and 177, but the first
+    peaks 125 ms after entry. Question for the paper's authors. The Methods say merged units take the
+    average response, and groupUnits.m uses average linkage on correlation distance; which one gave
+    the figure? The printed counts come exactly from the code.
+  deviations:
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+- claim: fig5d-head-withdrawal-clusters
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5d-head-withdrawal-clusters
+  measured:
+  - 414
+  - 120
+  - 49
+  notes: By the Methods' text two clusters have 50 units or more, 414 (mean -0.63 before, peak at -25
+    ms) and 120 (0.96 before, -0.18 after); a third has 49. Unweighted, 288, 143 and 118. The code's
+    average linkage gives exactly 380, 147 and 62 with the claimed shapes, and would make the claim
+    reproduced. Question for the paper's authors. The Methods say merged units take the average response,
+    and groupUnits.m uses average linkage on correlation distance; which one gave the figure? The printed
+    counts come exactly from the code.
+  deviations:
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+- claim: fig5s1-run-and-stop-no-modulation
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5s1-run-and-stop-no-modulation
+  notes: With speed over 1 s windows and a gap of up to 0.5 s between run and stop, 833 events in 40
+    sessions; the largest deviation of the mean is 0.63 sigma for HE1 (1.06 around head entry) and 0.88
+    for HE2 (9.86). With a gap of up to 1 s, 946 events, 0.66 and 0.71. The code's displacement rule,
+    2536 events, 0.38 and 0.31. The other four definitions find 2 to 19 events in 2 to 12 sessions,
+    and there a mean exceeds 3 sigma (HE2 6.08 to 15.11), as a unit's rate over one or two events is
+    noisy. Question for the paper's authors. How was speed smoothed, how long could the gap between
+    run and stop be, and how many events were found?
+  deviations:
+  - Assumed that speed is taken over 1 s windows and that the stop may follow the run within 0.5 s,
+    since only definitions that allow this find events in every session, and the code's own rule works
+    on 1 s displacements. Definitions with few events would give the opposite outcome.
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  assumed: true
+- claim: fig5s2-type1-type2-overlap
+  outcome: not_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5s2-type1-type2-overlap
+  measured:
+  - 330
+  - 39
+  - 79.71
+  - 32.5
+  notes: By the Methods' text with the first lick, Type 1 has 330 units (79.71% of HW1) and Type 2 has
+    39 (32.50% of HW2), fewer than the 45 HW2 units in the third head-entry cluster, so Type 2 is not
+    the largest overlap. The outcome rests on the reading. Unweighted, 182 (63.19%) and 58 (40.56%),
+    both the largest overlaps, would be partial, as would the beam break with weighting, 316 (76.33%)
+    and 80 (66.67%). The code's linkage gives exactly 299 (78.68%) and 94 (63.95%) and would make the
+    claim reproduced. This is a difference between the Methods' text and the code, not evidence against
+    the figure. Question for the paper's authors. The Methods say merged units take the average response,
+    and groupUnits.m uses average linkage on correlation distance; which one gave the figure? The printed
+    counts come exactly from the code.
+  deviations:
+  - Assumed the weighted average, since a pseudo-unit's average response is then that of its units and
+    the code's linkage also weights by number of units, and the first lick as head entry.
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+  assumed: true
+- claim: fig5s2-type1-type2-dynamics
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5s2-type1-type2-dynamics
+  measured:
+  - -375
+  - 2.9
+  notes: Type 1 peaks 375 ms before the first lick, not 200, and falls to a mean of -1.03 over 0 to
+    2 s. Type 2 has a mean z of 2.90 over 0 to 2 s after entry and 1.72 over 2 to 0 s before withdrawal,
+    above Type 1 in all 80 of those bins. The code's clusters give -375 ms, 2.63 and 1.68.
+  deviations:
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+  - The paper does not say how the level of about 2 was read; both parts of the window are given and
+    the first is recorded.
+- claim: type-proportions-pl-il
+  outcome: partially_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:type-proportions-pl-il
+  measured:
+  - 44.33
+  - 8.44
+  - 64.03
+  - 2.77
+  notes: Type 1 is 44.33% of PL and 64.03% of IL units (chi2 23.61, p = 1.2e-06), Type 2 8.44% and 2.77%
+    (chi2 8.44, p = 0.0037), the claimed directions with other percentages. Unweighted, Type 1 differs
+    (p = 2.4e-08) and Type 2 does not (p = 0.24), also partial. The code's clusters give the four printed
+    percentages exactly, with chi2 34.85 for Type 1 and 18.07 for Type 2, which the paper prints the
+    other way round. Units of a session and rat are not independent; Type 2 is 25.9% of units in one
+    rat and 0% in two others. Question for the paper's authors. The Methods say merged units take the
+    average response, and groupUnits.m uses average linkage on correlation distance; which one gave
+    the figure? The printed counts come exactly from the code.
+  deviations:
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+- claim: fig5s4-clusters-robust-to-hyperparameters
+  outcome: not_reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig5s4-clusters-robust-to-hyperparameters
+  notes: For head entry the second largest group changes with 10 or 12 clusters at every cutoff (r with
+    its main counterpart -0.51 weighted and -0.77 unweighted), so 6 of 12 settings fail. The largest
+    group keeps its shape (r at least 0.99), and for head withdrawal every setting passes. With the
+    code's linkage all 24 settings pass, which would make the claim reproduced. Question for the paper's
+    authors. The Methods say merged units take the average response, and groupUnits.m uses average linkage
+    on correlation distance; which one gave the figure? The printed counts come exactly from the code.
+  deviations:
+  - The figure's values were not available; 6, 8, 10 and 12 clusters with cutoffs of 25, 50 and 75 are
+    the claims file's choice, as is the limit of 0.8 for r.
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+- claim: fig6b-aw-ew-decoded
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig6b-aw-ew-decoded
+  measured:
+  - 72.39
+  - 48.63
+  notes: Balanced accuracy 72.39% (SD 11.35), shuffled 48.63% (SD 8.24), paired t(39) = 9.69, p = 6.2e-12;
+    above 50% in 37 of 40 sessions (p = 3.4e-15). The original has no random part; over the five seeds
+    the shuffled value is 48.63 to 51.89%. With the deposited vectors 72.63%. The window includes the
+    second after withdrawal, when the attack and the retreat differ between the classes.
+  deviations:
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+- claim: fig6b-no-pl-il-difference-event
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig6b-no-pl-il-difference-event
+  notes: PL 72.81%, IL 71.70%. Region F(1, 38) = 0.0001, p = 0.99; interaction F(1, 38) = 0.198, p =
+    0.66. Over the five seeds region p 0.49 to 0.99 and interaction p 0.32 to 0.86.
+  deviations:
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+- claim: fig6c-prediction-6s-ahead
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig6c-prediction-6s-ahead
+  notes: All seven windows from -7 to -5 s on are above shuffled (Sidak over ten tests, p = 0.0015 or
+    less), with 62.94% at -7 to -5 s; -31 to -29 s (51.36%, p = 1.0), -21 to -19 s (p = 1.0) and -11
+    to -9 s (52.93%, p = 0.086) are not. The same windows pass under all five seeds (largest p 0.026)
+    and with nine tests.
+  deviations:
+  - Ten tests are corrected for, as the claims file reads it; nine agree.
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+- claim: fig6d-type2-discriminates-aw
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig6d-type2-discriminates-aw
+  notes: Type 2 mean index 6.23 (39 units, t = 3.18, p = 0.0029), Type 1 1.04 (p = 0.15), others 0.83
+    (p = 0.19). The code's clusters give the same with the paper's 94 Type 2 units (5.06, p = 5.7e-06;
+    Type 1 p = 0.18, others p = 0.95). Unweighted, Type 2 is not above zero (1.37, p = 0.44), which
+    would be not reproduced. In the window -1 to +1 s Type 2 is not above zero (p = 0.63) and Type 1
+    is below it (p = 1e-18).
+  deviations:
+  - Assumed the weighted average, for the reasons under fig5s2-type1-type2-overlap; the unweighted one
+    gives another outcome.
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+  assumed: true
+- claim: fig7b-distance-importance-small
+  outcome: partially_reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig7b-distance-importance-small
+  measured:
+  - 0.624
+  - 1.894
+  notes: Median 0.624 cm, outside 0.73 with its tolerance of 0.073; 95th percentile 1.894 cm, within
+    1.998 and its tolerance of 0.2. Over the five seeds the median is 0.614 to 0.637 and the 95th percentile
+    1.861 to 1.894. No unit is at or below zero. The order of units within a session agrees with the
+    deposited FI_rank.csv (median rank correlation 0.98 in size).
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - As in the code, the network's weights are those at the lowest loss on the test fold, which the Methods
+    do not mention.
+  - The four further seeds use one fold and 10 repeats in place of 50.
+- claim: fig7c-distance-without-top-units
+  outcome: partially_reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig7c-distance-without-top-units
+  measured: 19.19
+  notes: Error 19.19 cm (SD 2.21) without the top 20% (127 units), below shuffled (22.60, paired t p
+    = 3.2e-13, Wilcoxon p = 1.8e-12) and above all units (16.85, p = 1.5e-09) and above the removal
+    of as many random others (17.52 on one fold, p = 9.1e-07). Both tests hold; the mean is 0.11 cm
+    outside the tolerance around 17.35. Over the five seeds 19.19 to 19.20.
+  deviations:
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  - Under the four further seeds one fold of five is scored in every session, to stay within the time
+    limit.
+  - The comparison with random units removed is made on one fold of five.
+  - The criterion does not name the case where every test holds and only the mean misses; it is recorded
+    as partial.
+- claim: fig7d-event-importance-small
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig7d-event-importance-small
+  measured:
+  - 0.0053
+  - 0.0643
+  notes: With the unit's bins shuffled together, median 0.0053 and 95th percentile 0.0643, both within
+    0.005 of 0.01 and 0.06. The match is at the edge and depends on the seed. The four further seeds
+    give medians of 0.0046, 0.0046, 0.0057 and 0.0050 and 95th percentiles of 0.0693, 0.0716, 0.0717
+    and 0.0693, none of which matches both. With each bin shuffled on its own the median is 0.0006 to
+    0.0027, outside, and the 95th percentile 0.0615 to 0.0643, within. Whatever the reading, the importance
+    of most units is below 0.01.
+  deviations:
+  - Two readings of what is shuffled were run; the first matches under the claim's seed.
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+  seed_sensitive: true
+- claim: fig7e-event-without-top-units
+  outcome: reproduced
+  notebook: behaviour_and_events.ipynb
+  output: claim:fig7e-event-without-top-units
+  notes: 62.49% against 50.79% shuffled, t(39) = 5.48, p = 2.8e-06 (all units 72.39%); over the five
+    seeds 62.49 to 63.01%, p at most 8.5e-06. With each bin shuffled on its own 63.34 to 63.94%, p at
+    most 2.4e-05.
+  deviations:
+  - The units removed are chosen by scores from the same trials that are then classified, as in HierarchicalEventClassifier_noace.py.
+  - The kernel is applied within the 2 s window, as the Methods say; the deposited vectors were cut
+    from the session's smoothed activity and are shown as a variant for the accuracy.
+- claim: fig7f-importance-scores-uncorrelated
+  outcome: not_reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:fig7f-importance-scores-uncorrelated
+  notes: With outliers left out by ROUT at Q = 1% (587 units kept) r = 0.110, p = 0.0077; with the most
+    extreme 1% left out (626) r = 0.069, p = 0.087; with none left out r = 0.068, p = 0.087. The readings
+    differ and the first is followed, as the criterion says. It gives p below 0.05 under all five seeds
+    (r 0.099 to 0.145). The correlation is weak, about 1% of variance, and close in size to the printed
+    r = 0.077. Question for the paper's authors. How were the 1% of outliers found, and was the test
+    over units or by session?
+  deviations:
+  - Assumed that the outliers were found by Prism's ROUT method at Q = 1%, written here from its published
+    description, as the claims file directs when the readings differ. Leaving out the most extreme 1%
+    would make the claim reproduced under the claim's seed.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+  assumed: true
+- claim: type-no-difference-distance-importance
+  outcome: reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:type-no-difference-distance-importance
+  notes: Means 0.824 cm (Type 1), 0.758 (Type 2), 0.806 (others). ANOVA p = 0.90, every Sidak comparison
+    p at least 0.96; t-tests of each type against the rest p = 0.73 and 0.69. The same under five seeds
+    and with the unweighted average. With the code's clusters, which give the paper's unit counts, Type
+    1 is lower (0.719 against 0.934 in the others, ANOVA p = 0.020, Sidak p = 0.016), which would be
+    not reproduced.
+  deviations:
+  - The paper names no test; both tests of the criterion were run and agree.
+  - The Methods' clustering is followed, with the pseudo-unit's response averaged over its units (weighted);
+    the average over the two merged members (unweighted) and the code's average linkage (groupUnits.m)
+    are shown.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+- claim: distance-units-modulated-in-e-zone
+  outcome: not_reproduced
+  notebook: distance_regressor.ipynb
+  output: claim:distance-units-modulated-in-e-zone
+  notes: 69.1% of units respond to head entry or withdrawal at 3 sigma, 71.5% with the beam break as
+    head entry and 46.2% at 4 sigma, below 80% under every reading and seed. By the same rule 41.8%
+    of units pass around gate opening, the baseline event itself.
+  deviations:
+  - The sentence is in the Discussion without a method; the three readings of a distance unit were run
+    and agree.
+  - Head entry is the first lick, the claims file's main reading; the beam break is shown.
+  - The network is trained for 4500 steps on random batches of 512 bins with a falling learning rate,
+    where the code trains on the whole training set for up to 20000 steps (LocationRegressor.py). The
+    schedule was chosen while preparing to match the code's error on one fold of four sessions; the
+    notebook compares the two only over shorter runs. The network's results vary in the last digits
+    with the build of the numerical library. The numbers here are those of the entry's clean run; the
+    conclusions written in the notebook quote an earlier run in another environment and differ from
+    them by at most 0.1 cm in errors, with the same outcome.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The nine control sessions (rats 22JAN2, 22JAN3 and 22JAN4) have behaviour files only. Their
+    spikes (112 units in the paper) and head tracking are not in the dataset, so no comparison of the
+    Lobsterbot group with controls can be made.
+  notebook: behaviour_and_events.ipynb
+  output: finding-control-recordings
+- kind: data_missing
+  about: data
+  severity: major
+  statement: No session from before surgery (Sht1 to Sht3, Lob1 to Lob3) is in the dataset. Every session
+    of the five Lobsterbot rats is a recording session with the robot. The behaviour of Figure 1F and
+    Figure 1-figure supplement 2 cannot be tested.
+  notebook: behaviour_and_events.ipynb
+  output: finding-presurgery-sessions
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The hand labels of non-navigational behaviour are present for one session (#21JAN5-210803-182450_IL,
+    bool_distracted.csv) of the 21 the paper used, and the README does not mention the file.
+  notebook: distance_regressor.ipynb
+  output: finding-behaviour-labels
+- kind: other
+  about: data
+  severity: major
+  statement: In 37 pairs of units of the same session, 62 units in 20 sessions, over half of the smaller
+    unit's spikes fall within 0.1 ms of the other's, up to 93%, where the median over 5168 pairs is
+    0.16%. The two units of such a pair may be one cell sorted twice, or share artefacts; the files
+    do not say which. An analysis that counts units or relates pairs should check them.
+  notebook: behaviour_and_events.ipynb
+  output: finding-coincident-units
+- kind: other
+  about: data
+  severity: minor
+  statement: 47 of 632 units fire below 0.5 Hz between the first gate opening and the last closing (lowest
+    0.028 Hz), although the Methods exclude units below 0.5 Hz. With them the counts are the paper's.
+  notebook: behaviour_and_events.ipynb
+  output: finding-low-rate-units
+- kind: format_error
+  about: data
+  severity: minor
+  statement: 'The head tracking file of #20JUN1-200827-171419_PL ends in 59 rows with frame number 0,
+    ten of them zero in every column. Interpolating over the file as it is gives wrong positions; the
+    rows have to be dropped.'
+  notebook: behaviour_and_events.ipynb
+  output: finding-tracking-zeros
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The classifier vectors in EventClassificationData_4C.zip were cut from activity smoothed
+    over the whole session. The Methods describe a kernel applied within the 2 s window. The first and
+    last ten of 40 bins differ (16% of values); the accuracy barely changes (72.63 against 72.39%).
+  notebook: behaviour_and_events.ipynb
+  output: finding-classifier-vectors
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  statement: In 31 of 49 sessions the matrix ParsedData has fewer rows than Trials (58 trials in all),
+    because trials without a beam break, lick or attack are left out. Row numbers of the two therefore
+    do not match.
+  notebook: behaviour_and_events.ipynb
+  output: finding-parsed-trials
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In the control sessions the gate closes a median of 7.91 s after the first lick (7.71 s
+    at the earliest), where the Methods say 6 s. The files do not say whether the delay or the recorded
+    gate signal differs.
+  notebook: behaviour_and_events.ipynb
+  output: finding-gate-closure
+- kind: code_mismatch
+  about: paper
+  statement: The Methods say that the two most similar units are merged into a pseudo-unit with their
+    average response. The code (groupUnits.m) uses average linkage on correlation distance. The two
+    give different clusters. The printed counts and percentages of Figure 5 and its supplement 2 come
+    exactly from the code (366 and 189; 380, 147 and 62; 299 and 94), and not from the Methods' text
+    (397, 100 and 94; 414 and 120; 330 and 39). Seven claims are affected.
+- kind: methods_unavailable
+  about: paper
+  statement: Is the pseudo-unit's response averaged over all its units or over the two members merged,
+    or was average linkage used? Which event is head entry in Figures 5 and 7, the first lick or the
+    beam break? The outcomes of fig5s2-type1-type2-overlap and fig6d-type2-discriminates-aw depend on
+    this.
+- kind: methods_unavailable
+  about: paper
+  statement: The run-and-stop analysis of Figure 5-figure supplement 1 does not say how speed was smoothed,
+    how long the gap between run and stop could be, or how many events were found. Taken literally on
+    50 ms samples it finds two events. The code (DrawStopInN.m) uses other rules, based on displacement.
+- kind: methods_unavailable
+  about: paper
+  statement: The Methods leave out the 1% of outliers before correlating the two importance scores and
+    do not say how they were found. By ROUT at Q = 1% the correlation is significant here, and with
+    the most extreme 1% left out it is not.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say which sessions the 88.96% of shuttling trials and the 65.11% of
+    avoidance trials come from. The recording sessions give 74.37% and 49.63%.
+- kind: methods_unavailable
+  about: paper
+  statement: The paper says that few units had a cohesive place field and gives no measure, test or
+    count.
+- kind: code_mismatch
+  about: paper
+  statement: The code stops training and picks the network's weights by the loss on the test fold, and
+    restores the control network from the epoch chosen for the original. The Methods do not mention
+    this. Here the last step's weights give 16.85 cm against 16.85, so the choice hardly matters.
+- kind: paper_inconsistency
+  about: paper
+  statement: The chi-square values printed for Type 1 and Type 2 are exchanged. The printed percentages
+    give 34.85 for Type 1 and 18.07 for Type 2.
