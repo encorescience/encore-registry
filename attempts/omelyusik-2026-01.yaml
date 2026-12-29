@@ -1,0 +1,1153 @@
+schema_version: 3
+id: omelyusik-2026-01
+datasets:
+- archive: openneuro
+  id: ds006136
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds006136.v1.0.1
+  relation: primary
+paper: doi:10.1016/j.neuroimage.2026.121718
+date: 2026-12-29
+entry: omelyusik-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52526769609
+inputs:
+- what: Method details that the paper's text leaves open (burst detection steps, cluster test, period
+    borders, PBC, phase locking, dPLI, the GLME formula), read from the paper's analysis code. No data
+    were taken from it.
+  source: https://github.com/V-Marco/FT-bursting-WM at commit ba9ab099e8bd19a64af156172f8b90e64e312b1d
+- what: The same, from the toolbox the paper's code requires.
+  source: https://github.com/V-Marco/burst_toolbox at commit bc43e00dd1ff2d9b3929a2f345e4bbc93bd62054
+outcomes:
+- claim: fig1b-performance
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig1b-performance
+  measured:
+  - 61.3
+  - 28.2
+  - 8.5
+  - 2.0
+  notes: The means over the 7 subjects are 61.3, 28.2, 8.5 and 2.0% for 3, 2, 1 and 0 items correct, all
+    within the printed spread of the paper's 56, 31, 11 and 2%. Only reading (b), the trials kept for
+    analysis, can be tested. Counting trials within each channel first gives 61.3, 28.0, 8.7 and 2.0%.
+  deviations:
+  - Uses the trials kept on at least one channel; the trials that were performed and then removed for
+    artifacts are not in the dataset. Reading (a) of the criterion, all trials performed, is not tested.
+- claim: behaviour-no-learning
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:behaviour-no-learning
+  notes: Trial number has no significant effect on item performance, F(1, 4243) = 1.42, p = 0.233, with
+    a slope of +0.0076 percentage points per trial. The binomial variant gives p = 0.235. The paper has
+    F(1, 4405) = 3.53, p = 0.06. Subjects differ in direction, with P2 falling from 0.836 to 0.731 between
+    halves and P7 rising from 0.808 to 0.906.
+  deviations:
+  - Uses the trials kept on at least one channel; the trials that were performed and then removed for
+    artifacts are not in the dataset. There are 1415 trials (4245 items), where the paper's DF2 of 4405
+    implies 1469 trials (4407 items).
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+- claim: behaviour-no-position-effect
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The dataset gives how many items of a trial were correct, as three 0/1 columns, but not the position
+    or the identity of each item, and it has no events or stimulus files (cell `finding-no-item-position`).
+    The paper's code repository holds no behavioural data either. The model of the paper needs both.
+- claim: figs1-broadband-modulated
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs1-broadband-modulated
+  measured:
+  - 0.0
+  - 0.0
+  notes: No reading gives the paper's 84 and 83%. Reading (a), the SD over time of the trial-averaged
+    fixation power against the mean stimulus power, and reading (c), the SD over trials, give 0.0 and
+    0.0%. Reading (b), any time point beyond 2 SD, gives 90.3 and 94.4%, of which the second is outside
+    its tolerance of 8.3. Reading (b) agrees with the deposited flag in 71 of 85 channels. The deposited
+    flags themselves give 83.9 and 83.3%, so the channels the paper analysed are known and every later
+    claim uses them. What stays open is the rule that made the flags, which is a question for the paper's
+    authors (over what is the SD taken, and how is stimulus power summarised?).
+  deviations:
+  - The paper states "2 SD above or below the mean power during fixation" (Methods, Detection of broadband-modulated
+    channels) without saying what the SD is over or how stimulus power is summarised. The three readings
+    of the criterion are run, with thresholds of 1 to 3 SD.
+  - Uses the deposited trials, which are bipolar re-referenced and cleaned; the paper does not say whether
+    the selection was made on the same trials.
+- claim: fig2a-lmfg-power
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig2a-lmfg-power
+  notes: Beta power falls below fixation over 2100 to 3400 ms, in encoding and in the delay, under every
+    variant and seed. High gamma power rises on average (+0.32 in encoding and +0.78 in the delay, against
+    +0.06 in fixation), but its largest cluster, +[3400-5500] with a summed |t| of 47.8, does not pass
+    the threshold of 76.2. It passes under one of the other four seeds (+3000), as part of an outcome
+    that is the same under all five. Under the code's null N-b both high gamma clusters are significant
+    and the claim would be reproduced. The high gamma rise is seen in all three subjects in the delay
+    (P1 +0.76, P3 +0.78, P6 +0.78).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: fig2b-single-trial-bursts
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig2b-single-trial-bursts
+  notes: Every region, band, period and condition has a mean burst rate above zero, the lowest being 0.0305
+    bursts/s. Bursts are brief, with medians of 171 to 183 ms for beta and 34 to 35 ms for high gamma.
+    Beta bursts are rare, and in LMFG 8 of 12 channels have none in at least one cell. The criterion is
+    a weak one, as any threshold detector finds some bursts.
+  deviations:
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+  - Bursts cut by the border of a period are left out, as the toolbox's extract_burst_bounds does; the
+    paper does not say.
+- claim: figs3-lmfg-delay-rate
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs3-lmfg-delay-rate
+  measured:
+  - 1.743
+  - 0.038
+  notes: In the delay the LMFG channels have 1.743 high gamma and 0.038 beta bursts/s, against the paper's
+    1.7 and 0.04. All eight combinations of delay end, border rule and burst variant are within tolerance
+    (1.704 to 1.777 and 0.037 to 0.041).
+  deviations:
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+  - The end of the delay (6000 or 6500 ms) and the handling of bursts across its border are open; all
+    combinations match.
+- claim: fig2c-lmfg-burst-rate
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig2c-lmfg-burst-rate
+  notes: The beta burst rate falls below fixation in the delay, over 4500 to 5400 ms, under every variant
+    and seed of N-a. The decrease in encoding (largest cluster there -[2200-2600], summed |t| 11.2 against
+    a threshold of 14.8) and the high gamma increase in the delay (+[3600-4900], 26.9 against 43.4) are
+    present in the means and not significant. Under the code's null N-b all are significant and the claim
+    would be reproduced. High gamma in the delay rises in all three subjects (P1 +0.022, P3 +0.011, P6
+    +0.042).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs4a-rmfg-power
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs4a-rmfg-power
+  notes: RMFG beta power falls in encoding, as the paper says, over 1100 to 1900 and 1900 to 2700 ms.
+    The second cluster has one window that lies in the delay (2500 to 2700 ms), so the absence in the
+    delay fails by the period rule, by the smallest possible margin. High gamma has no cluster at all.
+    Every variant and seed gives the same outcome. Most of the mean decrease comes from P1 (-46.0 in encoding,
+    against -8.6, -0.0 and -1.7 in the other subjects).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: figs4c-rmfg-burst-rate
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs4c-rmfg-burst-rate
+  notes: Neither band has a significant cluster in encoding or in the delay under any null, variant or
+    seed. The largest clusters, -[1300-1500] and -[3200-3400] for beta (summed |t| 2.1) and +[300-500]
+    for high gamma (2.1), are far below their thresholds (24.9 and 12.4). Mean changes are -0.004 (encoding)
+    and -0.003 (delay) for beta, and -0.001 in both for high gamma.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig2d-lmfg-anticorrelation
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig2d-lmfg-anticorrelation
+  measured:
+  - -0.0474
+  - 12
+  notes: The average r is negative (-0.047 over all 12 channels) and 9 of 12 channels are negative with
+    p < 0.05, but no reading of the main analysis matches both of the paper's values (r = -0.08, 9 of
+    12). With the toolbox's edge rule, and with that rule and its order 6 filter, one reading each matches
+    (for example r = -0.0804 with 9 channels), so the paper's numbers come from its code's burst detection.
+    When one rate is shifted in time, 81 to 84% of channels still have p < 0.05, and the mean r is as
+    low as observed in 20 to 31% of shifts over the five seeds. The data therefore do not show an anticorrelation
+    in LMFG beyond what slow drifts give.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs4d-rmfg-anticorrelation
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs4d-rmfg-anticorrelation
+  measured:
+  - -0.0157
+  - 13
+  notes: The average r is -0.016 over all 14 channels, and 8 of 14 are negative with p < 0.05. No reading
+    of the main analysis matches the paper's r = -0.03 with 12 channels; the variants with the toolbox's
+    edge rule do (r = -0.0261 or -0.0253, 11 channels). With one rate shifted in time, 73 to 77% of channels
+    have p < 0.05, and the mean r is as low as observed in 17 to 28% of shifts over the five seeds.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs5-short-window-correlations
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs5-short-window-correlations
+  notes: In 88% of 424 windows LMFG has at least one channel with a significant positive and one with
+    a significant negative correlation, and in the other three regions this holds in 100%. As over the
+    whole trial, p values at 1 ms mean little here, since 71% of the defined LMFG correlations are significant.
+    The two rates are too sparse for a correlation in 38% of LMFG channel windows. The ANOVA on patient
+    is below 0.05 in 18 of 424 LMFG windows, about the 5% expected by chance, which fits the paper's "not
+    patient-specific" and not the "ps < 0.05" printed with it.
+  deviations:
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+  - Spearman's p values at 1 ms ignore the autocorrelation of the rates; the paper's test is kept.
+- claim: fig3a-rmtg-power
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig3a-rmtg-power
+  notes: RMTG high gamma power is suppressed over 1500 to 2700 ms, in encoding as the paper says. The
+    cluster has one window that lies in the delay (2500 to 2700 ms), so the absence in the delay fails
+    by the period rule. Beta has no cluster. All variants and seeds agree. By subject the encoding suppression
+    is -0.65 in P6 and -0.19 in P7, and near zero in P1, P2 and P5 (-0.03, +0.01 and -0.07).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: fig3c-rmtg-beta-burst-rate
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig3c-rmtg-beta-burst-rate
+  seed_sensitive: true
+  notes: The RMTG beta burst rate rises through the delay, over 2700 to 6300 ms (summed |t| 99.7 against
+    a threshold of 17.4), under every variant and seed. The rise in encoding, +[1300-2100], falls just
+    short under the claim's own seed (17.1 against 17.4). It is significant under three of the other four
+    seeds, so the outcome is partially reproduced, reproduced, reproduced, reproduced and partially reproduced
+    under the five seeds. Under N-b both are significant. P1 goes the other way (-0.019 in encoding and
+    in the delay), and the other four subjects rise.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs3-rmtg-delay-rate
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs3-rmtg-delay-rate
+  measured:
+  - 0.721
+  - 0.188
+  notes: In the delay the RMTG channels have 0.721 high gamma and 0.188 beta bursts/s, against the paper's
+    0.72 and 0.19. All eight combinations are within tolerance (0.715 to 0.737 and 0.186 to 0.211).
+  deviations:
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+  - The end of the delay (6000 or 6500 ms) and the handling of bursts across its border are open; all
+    combinations match.
+- claim: figs6c-lmtg-beta-late-delay
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs6c-lmtg-beta-late-delay
+  notes: The LMTG beta burst rate is above fixation over 5600 to 6300 ms, the very interval Figure S6c
+    marks, but the cluster (summed |t| 13.8) does not pass the threshold of 17.7 under N-a, with any variant
+    or seed. Under the code's null N-b it is significant at both quantiles and the claim would be reproduced.
+    The difference is the null of the test, not the data.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs6a-lmtg-power
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs6a-lmtg-power
+  notes: No window has |t| above 1.96 for either band in LMTG in the main analysis, and no null, variant
+    or seed gives a significant cluster. Mean changes from baseline in encoding and the delay are +1.8
+    and -5.4 for beta (SEM 6.6 and 6.0) and +0.06 and +0.10 for high gamma (SEM 0.29 and 0.35).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: fig3d-rmtg-anticorrelation
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig3d-rmtg-anticorrelation
+  measured:
+  - -0.0397
+  - 24
+  notes: With channels of either sign counted, 24 of 30 have p < 0.05 and their average r is -0.0397,
+    against the paper's 24 of 30 and -0.04. A second reading, up to 6300 ms and over all channels, also
+    matches (-0.0403, 25). Only 15 of the 24 are negative. RMTG is the one region where the average r
+    is beyond what time shifts give (0 to 2% of shifts as low, over the five seeds), although 77 or 78%
+    of channels have p < 0.05 in shifted data too. In the short windows of Figure S5c every window has
+    channels of both signs (cell of figs5-short-window-correlations).
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown. The match is for channels of either sign (K-a), so the paper's count
+    is not of anticorrelated channels alone.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs6d-lmtg-anticorrelation
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs6d-lmtg-anticorrelation
+  measured:
+  - -0.0083
+  - 12
+  notes: The average r is -0.0083 over all channels (-0.0108 over the significant ones), with p < 0.05
+    in 12 of 15, against the paper's -0.01 and 12. Only 7 of the 12 are negative. An average this small
+    is not distinguishable from chance. With one rate shifted in time, 79 or 80% of channels have p <
+    0.05, and the mean r is as low as observed in 30 to 43% of shifts over the five seeds.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown. The match is for channels of either sign (K-a), over the whole trial
+    (T-a).
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig4a-lmfg-gamma-performance
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig4a-lmfg-gamma-performance
+  notes: LMFG high gamma bursting is higher in correct than in incorrect trials in the delay in all three
+    subjects (mean +0.015, SEM 0.009), but no cluster is significant. The largest, +[4150-4550], has a
+    summed |t| of 13.4 against a threshold of 32.6. All N-a variants and seeds agree. Under the code's
+    null N-b three delay clusters are significant and the claim would be reproduced, but that null finds
+    a cluster in 52% of tests without any effect on these channels (cell `cluster-nulls`).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig4a-lmfg-beta-performance
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig4a-lmfg-beta-performance
+  notes: LMFG beta bursting is lower in correct trials in encoding (mean -0.011, SEM 0.005; all three
+    subjects negative), but the largest cluster, -[1600-1950], has a summed |t| of 9.0 against a threshold
+    of 28.9. All N-a variants and seeds agree. Under N-b this cluster is significant and the claim would
+    be reproduced.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig4a-rmtg-beta-performance
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig4a-rmtg-beta-performance
+  notes: RMTG beta bursting is slightly higher in correct trials in the delay (mean +0.008, SEM 0.005),
+    but the largest cluster, +[3250-3750], has a summed |t| of 16.1 against a threshold of 22.8. All N-a
+    variants and seeds agree. Under N-b it is significant, with others before the delay, and the claim
+    would be partially reproduced. That null finds a cluster in 60% of tests without any effect on these
+    channels (cell `cluster-nulls`).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig4b-lmfg-period-averages
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig4b-lmfg-period-averages
+  notes: The claim is one of no effect, and every coding of the model finds one. With incorrect as the
+    reference the period effect on beta has p = 0.036, and with correct as the reference that on high
+    gamma has p = 0.014. With effects coding high gamma has a period effect (p = 0.012) and beta a performance
+    effect (p = 0.013). The paper reports none of these. The interaction is not significant in any coding
+    (p = 0.056 for beta, 0.428 for high gamma). The high gamma effect is the rise of the delay average
+    (0.029 against -0.002 in fixation, correct trials) that the paper's own Figure 2 describes.
+  deviations:
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - The coding of the factors is not stated in the paper. All seven codings are run and give the same
+    outcome.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig4b-rmtg-beta-period
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig4b-rmtg-beta-period
+  assumed: true
+  notes: Under the adopted coding, period has an effect on the RMTG beta rate (F = 3.10, p = 0.048; paper
+    3.47), and performance (p = 0.911), the interaction (p = 0.357) and the three high gamma terms (p
+    = 0.529 to 0.949) do not. The margin is thin. With delay as the reference, or with effects coding,
+    performance also has an effect on beta (p = 0.035 and 0.038) and the claim would be partially reproduced.
+    The period effect holds in every coding.
+  deviations:
+  - The coding of the GLME's factors is assumed to be reference coding with fixation and incorrect as
+    the references. The paper's script passes text levels to fitglme, whose default is reference coding,
+    and does not state the reference levels. This coding comes closest to 16 F values printed in the legends
+    of Figures 4, S3 and S7 (cell `glme-coding`), and fixation is the natural baseline. Some of the claims
+    tested are among those 16 values, so the choice is not independent of them.
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs7a-raw-rate-performance
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs7a-raw-rate-performance
+  notes: In RMTG performance has an effect on both raw rates, with beta higher (+0.0168) and high gamma
+    lower (-0.0062) in correct trials (F = 6.34, p = 0.013 and F = 4.77, p = 0.030; paper 7.02 and 5.01).
+    The absence of any effect in LMFG fails, as period has p = 0.040 for beta in the adopted coding. Every
+    coding finds some effect in LMFG, and the outcome is the same in all seven.
+  deviations:
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - The coding of the factors is not stated in the paper. All seven codings are run and give the same
+    outcome.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs7a-rmfg-lmtg-raw-rate
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs7a-rmfg-lmtg-raw-rate
+  assumed: true
+  notes: Two of the three effects hold under the adopted coding, performance on RMFG beta (F = 7.25, p
+    = 0.009; paper 7.53) and period on LMTG high gamma (F = 5.33, p = 0.007; paper 5.36). Period on LMTG
+    beta does not (F = 2.47, p = 0.090; paper 3.35). Six of the seven codings give this outcome, and with
+    delay and correct as the references none of the three effects holds.
+  deviations:
+  - The coding of the GLME's factors is assumed to be reference coding with fixation and incorrect as
+    the references. The paper's script passes text levels to fitglme, whose default is reference coding,
+    and does not state the reference levels. This coding comes closest to 16 F values printed in the legends
+    of Figures 4, S3 and S7 (cell `glme-coding`), and fixation is the natural baseline. Some of the claims
+    tested are among those 16 values, so the choice is not independent of them.
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs7bc-lmtg-gamma-incorrect
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs7bc-lmtg-gamma-incorrect
+  seed_sensitive: true
+  notes: LMTG high gamma bursting is higher in incorrect trials over 750 to 1400 ms, a cluster that starts
+    in fixation and reaches into encoding (summed |t| 24.9 against 21.5). The later clusters, such as
+    -[1950-2450] (17.4) and -[3850-4300] (14.3), are not significant, so nothing holds in the delay. Under
+    the five seeds the outcome is partially reproduced four times and not reproduced once, and at the
+    0.975 quantile there is no cluster. Under N-b clusters lie in both periods. In the GLME of Figure
+    S7c the period effect holds under incorrect as the reference (F = 4.64, p = 0.012; paper 6.05) and
+    the interaction does not (F = 2.57, p = 0.082; paper 3.76).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+- claim: figs3-trial-by-trial-glme
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs3-trial-by-trial-glme
+  notes: For RMTG beta, period has an effect (F = 3.10, p = 0.047; paper 3.72) and performance falls just
+    short under the adopted coding (F = 3.73, p = 0.055; paper 6.57). Two post hoc comparisons hold, the
+    rise of RMTG beta from fixation to delay (Tukey p = 0.0006) and the higher RMTG beta rate in correct
+    trials in the delay (p = 0.0033). The rise of LMFG high gamma from fixation to delay (+0.723 bursts/s)
+    has p = 0.060. All four readings of the periods and all seven codings give the same outcome; in them
+    the LMFG comparison has p = 0.060 to 0.132. Of the legend's other effects, period on LMFG beta, performance
+    on RMFG beta and performance on RMTG high gamma hold under the adopted coding, and the interaction
+    on LMFG beta (p = 0.052) and period on LMTG beta (p = 0.108) do not.
+  deviations:
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - The coding of the factors, the end of the delay and the handling of bursts across a border are open.
+    Every combination is run and gives the same outcome.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs16-scales-with-number-correct
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs16-scales-with-number-correct
+  notes: In the delay the difference between correct and incorrect trials shrinks when trials with 2 items
+    correct count as incorrect, from +0.0154 to +0.0110 for LMFG high gamma and from +0.0083 to +0.0008
+    for RMTG beta. The pattern holds in the means only. It is seen in 8 of 12 and 16 of 30 channels, neither
+    change is significant (paired t, p = 0.210 and 0.082), and no cluster is significant under N-a with
+    either definition.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs8b-parallel-dynamics
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs8b-parallel-dynamics
+  assumed: true
+  notes: The averaged LMFG high gamma and RMTG beta rates correlate at r = +0.633, and the LMFG beta and
+    RMTG high gamma rates at r = +0.227 (+0.624 and +0.203 up to 6300 ms). None of 1000 time shifts reaches
+    either value, under any of the five seeds. The outcome rests on the measure, which the criterion names
+    because the paper gives none.
+  deviations:
+  - The paper shows the paired curves of Figure S8b and gives no measure of their likeness. Spearman's
+    correlation of the region averages is assumed, as the criterion says, since it is the paper's only
+    measure for two burst rates over a trial.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig5a-dpli-correct
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5a-dpli-correct
+  assumed: true
+  notes: With the phase difference wrapped, as the index is defined, no cluster is found and the largest
+    summed |t| is 2.0 against a threshold of 8.9. With the raw difference of unwrapped phases, as the
+    paper's code has it, LMFG leads over 1.92 to 3.71 s and 4.16 to 5.06 s at 12 to 39 Hz, and the claim
+    would be reproduced. All five seeds agree in each reading. The sign of the raw difference agrees with
+    that of the wrapped one in 58.5% of cells, where 50% is chance, so reading (b) says little about which
+    region leads. Which was intended, and whether Figure 5a holds with wrapped phases, is a question for
+    the paper's authors.
+  deviations:
+  - The phase difference is assumed to be wrapped to -180 to 180 degrees before its sign is taken, reading
+    (a), as in Stam and van Straaten (2012), whom the paper cites for the measure (Results, Directional
+    phase lag index). The paper's code takes the raw difference of unwrapped phases, reading (b), which
+    is shown beside it.
+- claim: fig5a-dpli-incorrect
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5a-dpli-incorrect
+  assumed: true
+  notes: With the phase difference wrapped, no cluster is found (largest summed |t| 3.2 against a threshold
+    of 9.2). With the raw difference, as the code has it, RMTG leads at 5.06 to 5.28 s and 5.73 to 6.18
+    s and few earlier bins are significant, and the claim would be reproduced. All five seeds agree in
+    each reading. In reading (b) the two subjects differ in sign over the delay (P1 +0.021, P6 -0.035).
+    Which was intended, and whether Figure 5a holds with wrapped phases, is a question for the paper's
+    authors.
+  deviations:
+  - The phase difference is assumed to be wrapped to -180 to 180 degrees before its sign is taken, reading
+    (a), as in Stam and van Straaten (2012), whom the paper cites for the measure (Results, Directional
+    phase lag index). The paper's code takes the raw difference of unwrapped phases, reading (b), which
+    is shown beside it.
+- claim: fig5b-pbc-delay-raw
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5b-pbc-delay-raw
+  notes: PBC of LMFG phase and RMTG bursts is 0.0109 in fixation, 0.0184 in encoding and 0.0235 in the
+    delay (F(2, 195) = 9.17, p = 1.6e-04; Tukey, delay against fixation, p = 9.4e-05). The rise is in
+    P6 (0.0111 to 0.0266) and not in P1 (0.0100 to 0.0096). The reference in the next section shows that
+    it does not depend on the two channels sharing trials.
+  deviations:
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig5c-pbc-top-down
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5c-pbc-top-down
+  notes: PBC of LMFG phase and RMTG bursts is above fixation over 1300 to 1900, 2000 to 3900 and 4000
+    to 6300 ms, in encoding and in the delay, under every null, variant and seed. Two results limit what
+    this means. First, when the phase of one trial is paired with the bursts of another, PBC rises just
+    as much (0.0107, 0.0171 and 0.0241 in fixation, encoding and delay, against 0.0109, 0.0184 and 0.0235
+    observed), with a cluster that starts between 1100 and 1900 ms and ends at 6300 ms under all five
+    seeds, and observed less mismatched PBC has no cluster. The rise is therefore not evidence of coupling
+    between the regions within a trial. PBC from few samples is biased upward, and the number of burst
+    samples per ms falls from 3.28 in fixation to 2.26 in the delay. Second, the effect is P6's (delay
+    +13.8 x 1000, P1 +1.1). Leaving out the 3 P6 channels whose coordinates are in the left hemisphere
+    keeps it (+[1900-3100], +[3400-3900] and +[4000-5800]).
+  deviations:
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig5c-pbc-bottom-up
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5c-pbc-bottom-up
+  notes: The claim is one of no change, and the test finds a decrease of PBC of RMTG phase and LMFG bursts
+    below fixation over 4600 to 5400 ms (summed |t| 19.8 against 11.2), under both nulls and all seeds.
+    There is no increase, so the paper's point that PBC rises in one direction only holds. The decrease
+    is small on average (delay -0.3 x 1000) and disappears with the toolbox's edge rule and order 6 filter,
+    the settings of the paper's code, under which the claim would be reproduced.
+  deviations:
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs18-pbc-by-patient
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs18-pbc-by-patient
+  notes: In P6 PBC is above fixation over 2000 to 3900 and 4000 to 6300 ms, with similar spans under every
+    variant and seed. MU7, the other patient of the claim, is not in the dataset, so no more than a partial
+    outcome is possible. P1 (12 pairs) has no significant cluster.
+  deviations:
+  - Only the P6 part is tested, as MU7 is not in the dataset.
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig5d-nonuniform-pairs
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5d-nonuniform-pairs
+  measured: 12.88
+  notes: With the correction the code uses, 0.05 over 66 times 4500, 7 of 66 pairs (10.6%) and 10 of 66
+    pairs (15.2%) are non-uniform in the two directions, on average 12.9%, against the paper's 13%. With
+    the correction the text suggests, 0.05 over 66 pairs, the average is 40.2%. The Rayleigh test takes
+    every 1 ms burst sample as independent (1178 to 36219 per pair), which they are not, so both percentages
+    are too high as counts of coupled pairs.
+  deviations:
+  - The text says "Bonferroni-corrected" without the number of tests. Both readings of the criterion are
+    shown, and only the code's, 66 pairs times 4500, matches.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: fig5d-preferred-phase
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:fig5d-preferred-phase
+  measured:
+  - 40
+  - 20
+  - -20
+  - 80
+  notes: For the pairs that pass the code's correction, the two highest bins are 40 and 20 degrees for
+    LMFG phase and RMTG bursts (7 pairs; paper 40 and 0) and -20 and 80 degrees for RMTG phase and LMFG
+    bursts (10 pairs; paper -20 and 80), all within one bin. With the toolbox's burst detection the first
+    pair is 40 and 0, as printed. With the correction over 66 pairs neither direction matches. The modes
+    stand out little. The highest bin of the first direction is 0.0601 against 0.0556 for a uniform distribution,
+    with an SEM of 0.0044.
+  deviations:
+  - The pairs are those of the code's Bonferroni correction (66 times 4500), the only reading that matches.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs9-pbc-performance
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs9-pbc-performance
+  notes: With trial numbers balanced, PBC of LMFG phase and RMTG bursts is higher in correct than in incorrect
+    trials in the delay (for example over 4500 to 5400 ms with the first baseline and 3300 to 5800 ms
+    with the second), under both baselines, all five seeds, and with one value per pair. Raw delay PBC
+    is 0.0767 against 0.0405 (Tukey p = 3.3e-13 with all parts pooled).
+  deviations:
+  - The baseline is not stated for this figure. Both readings of the criterion, 400 to 600 ms and 200
+    to 800 ms, are run. They agree.
+  - Repeating the incorrect value for every part makes the observations dependent; a variant with one
+    value per pair is shown.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs9-pbc-bottom-up-performance
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs9-pbc-bottom-up-performance
+  seed_sensitive: true
+  notes: Under the claim's own seed no cluster with incorrect above correct has a window in 1000 to 1500
+    ms, with either baseline; the clusters of that sign are at 4500 to 5300 ms. The claim holds under
+    each of the other four seeds with the first baseline (for example -[900-1700] at seed +1000) and under
+    three of them with the second, so it depends on how the correct trials are split. With one value per
+    pair it holds under no seed. The outcome under the five seeds is not reproduced, reproduced, reproduced,
+    reproduced and reproduced, so this result is close to the border and not evidence against the paper.
+  deviations:
+  - The baseline is not stated for this figure. Both readings of the criterion, 400 to 600 ms and 200
+    to 800 ms, are run.
+  - Repeating the incorrect value for every part makes the observations dependent; a variant with one
+    value per pair is shown.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs10-pbc-other-rois
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs10-pbc-other-rois
+  seed_sensitive: true
+  notes: PBC rises above fixation briefly in the delay for LMFG phase and LMTG bursts (+[2500-3100]; every
+    variant and seed) and within LMTG channels (+[2800-3200]). The second is significant under the claim's
+    own seed only (summed |t| 9.0 against 8.1) and under none of the other four, so the outcome is reproduced
+    once and partially reproduced four times over the five seeds. The first comes from P3 (delay +12.9
+    x 1000, P1 +0.1).
+  deviations:
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs11-top-pbc-performance
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs11-top-pbc-performance
+  assumed: true
+  notes: With the adopted choices, two of the three comparisons have a delay cluster with correct above
+    incorrect, RMTG phase with LMFG bursts (13 pairs, all P6; for example +[4200-4800]) and within LMTG
+    (3 channels; +[3100-4400]). Within RMTG (6 channels) there is none. With a baseline of 200 to 800
+    ms all three have one, and the claim would be reproduced. With the pairs ranked by the other direction,
+    as the figure's legend says, RMTG phase with LMFG bursts has none in the delay under any seed. Each
+    reading gives the same outcome under all five seeds. The channels are chosen for high PBC in correct
+    trials, which favours correct trials by itself. Which ranking and which baseline were used is a question
+    for the paper's authors.
+  deviations:
+  - The top 20% of RMTG phase and LMFG burst pairs are assumed to be ranked by their own PBC, as the supplement's
+    text says ("we then selected the top 20% of channel pairs ... with the highest delay period PBC",
+    SI Methods and Results, Local and long-range PBC); the legend of Figure S11 can be read as ranking
+    by the other direction. The baseline is assumed to be 400 to 600 ms, as in the paper's other PBC figures
+    (legend of Figure 5), since Figure S11 states none. All four combinations are shown.
+  - Repeating the incorrect value for every part makes the observations dependent; a variant with one
+    value per pair is shown.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs12-mutual-information
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs12-mutual-information
+  assumed: true
+  notes: Under the adopted coding no term is significant with either estimator (smallest p 0.215 with
+    probabilities over samples and 0.058, the interaction, with probabilities over bursts). This depends
+    on the coding. With effects coding performance has an effect with both estimators (p = 0.0009 and
+    0.0001), with lower mutual information in correct trials. The highest value of any pair is 0.029 bits
+    with the first estimator and 0.523 with the second, while Figure S12 shows values up to about 1.5
+    bits, so neither is the paper's estimator. What the estimator was is a question for the paper's authors.
+  deviations:
+  - The mutual information estimator, "adapted" from Gribkova et al. (2018) (SI Methods and Results, Mutual
+    information), is not described and is not in the code. The two readings of the criterion are assumed
+    to stand for it; they agree under the adopted coding.
+  - The coding of the GLME's factors is assumed to be reference coding with fixation and incorrect as
+    the references. The paper's script passes text levels to fitglme, whose default is reference coding,
+    and does not state the reference levels. This coding comes closest to 16 F values printed in the legends
+    of Figures 4, S3 and S7 (cell `glme-coding`), and fixation is the natural baseline. Some of the claims
+    tested are among those 16 values, so the choice is not independent of them.
+  - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
+    the paper's script calls.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs13-ppl-frontotemporal
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs13-ppl-frontotemporal
+  notes: Beta phase locking between LMFG and RMTG falls below fixation late in the delay in correct trials
+    (-[3700-4900] and -[5400-6200]) and is lower in correct than in incorrect trials in the delay (-[3600-4400]
+    and -[5200-5800]), under both nulls and all seeds. The first effect is P1's (delay -20.6 x 1000, P6
+    -1.0). In the second both subjects are lower in correct trials (-19.7 and -4.4).
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: figs13-plv-rmtg
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs13-plv-rmtg
+  notes: Beta phase locking between RMTG channels rises above fixation over 1200 to 6300 ms, in encoding
+    and in the delay. The 166 ordered pairs of the paper and the 83 distinct pairs agree, under both nulls
+    and all seeds. P2, P5, P6 and P7 rise and P1 falls (delay -11.7 x 1000).
+  deviations:
+  - The paper's 166 pairs count each pair twice; the 83 distinct pairs are shown beside them.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+- claim: figs14a-missouri-performance
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs14a-missouri-performance
+  measured:
+  - 76.5
+  - 20.1
+  - 3.2
+  - 0.2
+  notes: The means over the 6 Missouri subjects are 76.5, 20.1, 3.2 and 0.2%, close to the paper's 76.5,
+    20.2, 3 and 0.3%. The distributions of the two cohorts differ (chi-squared 68.7, 3 df, p = 8.0e-15),
+    with Missouri higher in 3 of 3.
+  deviations:
+  - Uses the trials kept on at least one channel; the trials that were performed and then removed for
+    artifacts are not in the dataset. Reading (a) of the criterion, all trials performed, is not tested.
+  - The two sessions of MU2 are pooled as one subject.
+- claim: figs14c-missouri-burst-rates
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs14c-missouri-burst-rates
+  notes: Neither the LMFG high gamma rate nor the RMTG beta rate has a significant cluster in the delay
+    in the Missouri cohort, under any null, variant or seed (largest summed |t| 4.4 against 9.6 and 5.0
+    against 19.1). The mean changes in the delay are +0.005 (SEM 0.005) and +0.015 (SEM 0.010). The second
+    is as large as in the Utah cohort (+0.017), so with 12 channels the absence is weak evidence.
+  deviations:
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs14c-rmtg-beta-rate-cohorts
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs14c-rmtg-beta-rate-cohorts
+  measured:
+  - 0.0428
+  - 0.0386
+  notes: The mean RMTG beta rate in the delay is 0.0428 in the Utah and 0.0386 in the Missouri cohort,
+    both within 0.005 of 0.04. Over the whole trial the values are 0.0376 and 0.0348, and the Missouri
+    one is just outside. Channels vary widely (0.0045 to 0.1437 in Utah).
+  deviations:
+  - The span of the average is not stated; it matches for the delay and not for the whole trial.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs15c-missouri-lmfg-anticorrelation
+  outcome: not_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs15c-missouri-lmfg-anticorrelation
+  measured:
+  - -0.0128
+  - 9
+  notes: The average r is -0.013, against the paper's -0.04, and only 4 of 11 channels are negative with
+    p < 0.05, so neither the values nor the partial rule hold. The five negative channels of MU4 carry
+    the average, and MU1 and MU5 are mostly positive. With the toolbox's edge rule r is -0.018 to -0.036
+    and 5 or 6 channels are negative, still outside tolerance in every reading. Time shifts give a mean
+    r as low in 17 to 30% of cases over the five seeds.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs15c-missouri-mtg-anticorrelation
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs15c-missouri-mtg-anticorrelation
+  measured:
+  - -0.0125
+  - 24
+  - 7
+  notes: Both averages are negative, -0.0125 in LMTG (24 of 29 channels with p < 0.05) and -0.0121 in
+    RMTG (7 of 12), and the values do not all match. LMTG is weaker than the paper's -0.03 in every main
+    reading. For RMTG, reading (a), r = -0.04, is matched by one combination (-0.0382 with 8 channels,
+    up to 6300 ms), and reading (b), r = -0.008, by none. Time shifts give averages as low in 15 to 24%
+    (LMTG) and 28 to 41% (RMTG) of cases over the five seeds.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown.
+  - The paper gives two values for RMTG, -0.008 in the Results and -0.04 on Figure S15c; both are tested,
+    as the criterion says.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs15c-missouri-rmfg-positive
+  outcome: partially_reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs15c-missouri-rmfg-positive
+  measured:
+  - 0.0459
+  - 6
+  notes: The average r is +0.046 with p < 0.05 in 6 of 6 channels, 4 of them positive, so the positive
+    relation holds and the size is below the paper's 0.06 (tolerance 0.006). With the toolbox's edges
+    and order 6 the average over significant channels is 0.0618, but only 5 channels are significant.
+    Time shifts give a mean r as high in 10 to 12% of cases over the five seeds.
+  deviations:
+  - The span of the correlation, the count of channels and the average are open in the paper; all combinations
+    the criterion names are shown.
+  - The 1/trial rates are strongly autocorrelated in time, so the p value of Spearman's test at 1 ms is
+    far too small. The paper's test is kept, and a reference with one rate shifted in time is shown.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs14e-missouri-pbc
+  outcome: reproduced
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: claim:figs14e-missouri-pbc
+  notes: In the Missouri cohort PBC has no significant cluster in either direction, under any null, variant
+    or seed (largest summed |t| 4.7 against 9.8 and 4.8 against 11.1). With 16 pairs and a mean delay
+    change of +7.7 x 1000 (SEM 14) in the LMFG to RMTG direction, a rise like that of the Utah cohort
+    (+11.5) cannot be excluded.
+  deviations:
+  - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
+    no value and are left out of the averages.
+  - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
+    makes the main result (N-a), with permutations done as sign flips of the paired differences and a
+    permutation without any cluster counted as 0. The paper's code forms its null differently (N-b), shown
+    as a variant.
+  - A run above threshold that touches the first or last sample of a trial is tested for duration like
+    any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
+    as the variant "toolbox edges".
+- claim: figs17b-mu7-rmtg-beta
+  outcome: blocked
+  blocked_by: data_missing
+  notes: MU7 is not in the dataset, in version 1.0.0 or 1.0.1 (cell `finding-mu7-missing`), and the paper
+    names no other deposit.
+- claim: figs17c-mu7-pbc
+  outcome: blocked
+  blocked_by: data_missing
+  notes: MU7 is not in the dataset (see figs17b-mu7-rmtg-beta).
+- claim: mu7-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: MU7 is not in the dataset (see figs17b-mu7-rmtg-beta).
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: Patient MU7, whom the paper analyses (Figures S17 and S18), is not in the dataset. The README
+    speaks of 13 subjects and the paper has 14. Three claims cannot be tested and a fourth only in part.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-mu7-missing
+  versions: &id001
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The electrode tables do not agree with the channel labels. Of 143 channels, 34 have no row
+    in electrodes.tsv (all 17 of MU2 among them) and MU3 LMTG-124 has -999 for its coordinates. For 7
+    of the other 108 the coordinate lies in the hemisphere opposite to the label (P6 RMTG-57, 58 and 59,
+    MU1 RMTG-107, MU4 RMTG-139 and 140, MU5 RMTG-159), and all 7 are among the modulated channels the
+    paper analyses. P3 LMTG-18 and LMFG-16 are given coordinates about 69 mm apart, yet their signals
+    correlate at r = -0.70 within trials. The files do not settle whether the labels or the coordinates
+    are wrong.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-electrode-locations
+  versions: *id001
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: The dataset does not give the position or identity of a trial's items, or their category.
+    It gives only whether each of three items was reported correctly. The paper's test of item position
+    cannot be repeated.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-no-item-position
+  versions: *id001
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: Only trials kept after artifact rejection are in the dataset, and the performed trials that
+    were removed are not listed. The Utah cohort has 1415 trials, where the degrees of freedom of the
+    paper's behavioural models imply 1469. The gaps in trial_idx show that trials are missing but not
+    why.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-behaviour-only-kept-trials
+  versions: *id001
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The sidecar files describe the recordings wrongly. RecordingDuration is 6499, which is about
+    the length of one trial in ms, while the EDF of P1 lasts 1489 s. Channels are typed EEG though they
+    are intracranial, SoftwareFilters is n/a though the paper filtered the data, and the EDF labels hold
+    a number without the region that channels.tsv gives. The trialids table of MU3 lists 22 channels where
+    its EDF has 5.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-sidecar-metadata
+  versions: *id001
+- kind: identifier_missing
+  about: data
+  severity: major
+  statement: Snapshot 1.0.0, the one the paper cites, has no trial numbers. Each channel keeps a different
+    set of trials (152 to 229 in P1), so trials cannot be paired across channels, which the coupling analyses
+    need. Snapshot 1.0.1 adds the trialids tables and leaves the EDF files unchanged.
+  notebook: reproduce_omelyusik_2026.ipynb
+  output: finding-trialids-missing-in-1-0-0
+  versions:
+  - 1.0.0
+  fixed_in: 1.0.1
+- kind: code_mismatch
+  about: paper
+  statement: The cluster test of the paper's code (stats.py of burst_toolbox at bc43e00) does not form
+    the null of Maris and Oostenveld (2007), which the Methods cite. It passes windows by permutations
+    to a function that expects permutations by windows, so the null's largest clusters run across permutations
+    within one window. On sign-flipped data without an effect it finds a cluster in 52% (LMFG high gamma)
+    and 60% (RMTG beta) of tests, against 7% and 2% for the cited method. Seven claims that are not or
+    only partly reproduced here are reproduced with the code's null (fig2a-lmfg-power, fig2c-lmfg-burst-rate,
+    fig3c-rmtg-beta-burst-rate, figs6c-lmtg-beta-late-delay, fig4a-lmfg-gamma-performance, fig4a-lmfg-beta-performance
+    and figs7bc-lmtg-gamma-incorrect).
+- kind: code_mismatch
+  about: paper
+  statement: The paper's code computes the directional phase lag index (Figure 5a) from the raw difference
+    of phases that scipy's spectrogram has unwrapped over time. The index of Stam and van Straaten (2012),
+    which the paper cites, takes the sign of the difference wrapped to -180 to 180 degrees. The two signs
+    agree in 58.5% of cells, and with the wrapped difference no cluster is found in correct or in incorrect
+    trials. Do the authors intend the raw difference, and does Figure 5a hold with the wrapped one?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say how the factors of its GLMEs are coded or which levels are the references,
+    and with an interaction in the model the main effects depend on it. Reference coding with fixation
+    and incorrect as the references was assumed, as it comes closest to 16 printed F values. The outcomes
+    of fig4b-rmtg-beta-period, figs7a-rmfg-lmtg-raw-rate and figs12-mutual-information depend on it. Which
+    reference levels were used?
+- kind: methods_unavailable
+  about: paper
+  statement: The mutual information estimator, "adapted" from Gribkova et al. (2018), is not described
+    and is not in the code. Figure S12 shows values up to about 1.5 bits, which a table of two states
+    by two cannot give. Two estimators were run, and the highest values of any pair were 0.029 and 0.523
+    bits. What is the estimator?
+- kind: methods_unavailable
+  about: paper
+  statement: The rule for broadband-modulated channels, "2 SD above or below the mean power during fixation",
+    does not say over what the SD is taken or how stimulus power is summarised, and it is not in the code.
+    Three readings give 0 and 0%, 90 and 94%, and 0 and 0% of PFC and MTG channels, where the paper has
+    84 and 83%. What was the rule?
+- kind: methods_unavailable
+  about: paper
+  statement: For the top 20% of PBC (Figure S11) the supplement's text and the legend can be read as two
+    rankings for the RMTG to LMFG direction, and the baseline subtracted is not stated. All three comparisons
+    hold only with the direction's own ranking and a baseline of 200 to 800 ms. Which ranking and baseline
+    were used?
+- kind: methods_unavailable
+  about: paper
+  statement: The text of Figure 5d says "Bonferroni-corrected" without the number of tests. The paper's
+    13% of pairs is found with the code's 66 times 4500 tests (12.9%) and not with 66 tests (40.2%).
+- kind: other
+  about: paper
+  statement: The rise of PBC of LMFG phase and RMTG bursts in the delay (Figure 5c) is as large when the
+    phase of one trial is paired with the bursts of another trial of the same condition (0.0107, 0.0171
+    and 0.0241 in fixation, encoding and delay, against 0.0109, 0.0184 and 0.0235 observed), and observed
+    less mismatched PBC has no cluster. The rise therefore does not show coupling within trials. It may
+    follow from the fewer burst samples in the delay, as an entropy measure is biased upward with few
+    samples, or from activity locked to the trial. It comes from one of the two patients, P6.
+- kind: other
+  about: paper
+  statement: The Spearman p values of the beta and high gamma burst rates treat samples 1 ms apart as
+    independent. With one rate shifted in time, 73 to 84% of channels still have p < 0.05 in the four
+    regions of the Utah cohort, so the paper's counts of significant channels are what slow drifts alone
+    give. The average r exceeds that reference in RMTG only.
+- kind: paper_inconsistency
+  about: paper
+  statement: The paper gives two values for the correlation of beta and high gamma burst rates in RMTG
+    of the Missouri cohort, an average r of -0.008 with 8 of 14 channels in the Results ("the relationship
+    was opposite in RMTG"), and -0.04 over 12 channels on Figure S15c, whose legend calls it an anticorrelation.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Results say that the effect of Figure S5 "was not patient-specific (ps < 0.05, 1-way
+    ANOVA at each time point)", but p below 0.05 in that test would mean that patients differ. Here the
+    test has p < 0.05 in 18 of 424 windows for LMFG, about the number expected by chance.
