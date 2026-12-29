@@ -1,51 +1,58 @@
-**Verifier report, round 2: jacobsen-2022-01**
+**Verifier report, round 2: jacobsen-2022-02**
 
-The claims file has 28 claims. The attempt record has 28 outcomes: 7 tested, 19 histology claims blocked (data_missing) and 2 imaging claims blocked (data_missing). Cell numbers below refer to the re-executed notebook, which has 39 cells.
+**1. Outcomes**
 
-**1. Outcomes and assumptions**
+The claims file has 29 claims and the attempt record has 29 outcomes: 22 blocked (data_missing), 6 reproduced and 1 partially reproduced. I agree with all 29.
 
-| Claim | Outcome | Agree | Assumption (`assumed: true`) |
-|---|---|---|---|
-| fig5c-functional-cell-types | reproduced | Yes | The standard shuffle (shifts of at least 20 s). It is stated and reasonable. Cell 14 shows that the literal shuffle's 95th percentile for T4 C16 is 0.762, against an observed 0.912. The outcome rests on this choice: under the literal shuffle T4 C50 scores 0.656 against a threshold of 0.663 (cell 13). |
-| fig5c-responsive-grid-cell | reproduced | Yes | None needed. T1 C89 is a grid cell under both shuffles and is responsive under reading (a) (cell 18). |
-| fig5c-example-cells | reproduced | Yes, with the caveat already given | Choosing a laser epoch per cell on day 17. It is stated, and the record says plainly that this goes beyond the criterion. With the epochs pooled, T1 C52's latency is 2.358 ms against a floor of 2.385, which would make the outcome partial. I accept it because of the four-digit matches. |
-| figs3-stable-input-cell | partially_reproduced | Yes | Two assumptions: the six units are the same cell, and the open field is the whole position series. Both are stated and reasonable. Under the first-1800 s reading all 18 values match (cell 26). Not adopting that reading is defensible, since it was found from the expected values. |
-| figs4-nonresponsive-cells | partially_reproduced | Yes | The head direction score is taken as the tuning-map mean vector length (MVL) with the archdata parameters. It is stated and reasonable. Cell 29 shows the result does not depend on that choice: no tuning setting puts both the peak rate and the MVL within tolerance of 9.02 Hz and 0.81. |
-| responsive-cells-at-19-days | reproduced | Yes | None needed. |
-| mec-inputs-from-two-weeks | reproduced | Yes | None needed. The record states that the test cannot fail on the early side. |
-| 19 histology claims and 2 imaging claims | blocked (data_missing) | Yes | None. |
-
-I found no place where the claims file misreads the paper. I checked the STAR Methods text for the latency and fidelity definitions, "approximately 30 min" and "10 Hz continuously".
+- **fig5c-functional-cell-types: reproduced, assumed.** I agree. The assumption is stated: the shuffle shift is at least 20 s (reading b). It is reasonable and the outcome depends on it. Under reading (a), T4 C50 scores 0.482 against a threshold of 0.494 to 0.497 (cell 21), so no border cell is found. The deviation now says this.
+- **fig5c-responsive-grid-cell: reproduced, not assumed.** I agree. T1 C89 is a grid cell under both shuffle readings, and the criterion accepts either pulse reading (cells 21 and 27), so no assumption is needed.
+- **fig5c-example-cells: reproduced, assumed.** I agree. The assumption, that each cell gets its own day-17 laser epoch, is stated and reasonable. With one epoch for both cells, 7 or 8 of the 9 values match (cell 30).
+- **figs3-stable-input-cell: reproduced, assumed.** I agree. Both assumptions are stated and reasonable: the open field is the first 1800 s, and the six units are one cell (waveform correlations 0.918 to 0.998). Over the whole tracked period 17 of 18 values match (cell 33).
+- **figs4-nonresponsive-cells: partially reproduced.** I agree (cell 36).
+- **responsive-cells-at-19-days: reproduced.** I agree (cell 39).
+- **mec-inputs-from-two-weeks: reproduced, assumed.** I agree. The assumption is stated and reasonable: pulse time is the TTL onset. The assumption is only needed because cell 42 uses R-a with its unwidened 2 to 4 ms band, as this claim's criterion is worded. With the 1.8 to 4.4 ms band used for fig5c-responsive-grid-cell and figs3, the offset readings on day 14 also count as responsive (1.81 and 1.99 ms; R_a_wide is True in cell 18). Under that band the outcome would not depend on the pulse reading. This is an inconsistency in the claims file, which I report and do not correct.
+- **The 22 blocked claims.** I agree. Cells 5 and 16 show nine NWB files holding only electrophysiology from subjects 58313 and 70375.
 
 **2. Sentences the printed outputs do not support**
 
-- The first TTL event lasting "0.6 to 1.9 s" (cell 4, Summary in cell 37, the record's `format_error` finding, helper docstring). No output prints this range. Cell 22 prints only the two day-17 events (809.6 and 1523.6 ms). Cell 3 prints only how many events per file are longer than 5 ms.
-- Cell 6: "The LFP timestamps run backwards 3 or 4 times within each file". Cell 5 prints 2 for both day-15 files. The record's finding ("2 to 4") is correct.
-- Summary (cell 37): "`waveform_mean` ... holds values with peak-to-trough 31 to 41". This is printed only for the six 70375 units (cell 25: 30.63 to 41.04). The record limits it to 70375 correctly; the Summary reads as if it covers all units.
-- Cell 27, the record's figs3 notes and the record's response to round 1 all present the "first 275 pulses of each session" variant as matching. Cell 26 shows that for day 15 session 1 (278 pulses) the variant moves the fidelity off the exact printed value (68.71% with all pulses, 69.09% with the first 275). So the paper did not apply a uniform first-275 rule. The day 14 session 2 selection remains a one-off; the outcome is unchanged.
-- README: "It takes about four minutes". Cell 38 prints 106 s, of which the shuffles take 42 s twice (cells 12 and 14).
-- README table: figs3 and figs4 lack "(resting on an assumption)", although the record sets `assumed: true` for both and cells 27 and 30 say so.
-- The record's verification reasons still cite the round-1 cell numbers (11, 14, 16, 19, 21, 23, 25). In this notebook the corresponding cells are 13, 18, 21, 26, 29, 32 and 35, so a reader following those references lands on the wrong cells.
+- **Cell 25**, repeated in the record's deviation for fig5c-functional-cell-types: "Under reading (a) the shuffled scores fall off with the size of the shift … so the upper tail under (a) comes largely from shifts that leave the spike train close to its own."
+  - Cell 22 shows this clearly only for T4 C16 (rho −0.94). For T4 C50 it is weak (medians 0.474 against 0.407, rho −0.29).
+  - For the grid cells it is reversed: T1 C89 has a median of −0.107 for shifts under 5 s against 0.239 for 5 to 20 s (rho +0.18), and T1 C50 has 0.019 against 0.065 (rho −0.12).
+  - Only medians are printed, so nothing shows where the upper tail comes from. The sentence should be limited to T4 C16, and to T4 C50 more weakly.
+- **Attempt record, figs4 notes:** "four of the six values and the absence of a response hold under every reading." This is wrong for the mean vector length. Cell 36 prints it within 0.81 to 0.99 in only 30 of 32 choices: 36 bins with sigma 3 gives 0.794 and 0.797.
+- **Attempt record, fig5c-functional notes, and cell 25:** "No shuffle of T4 C50 had a NaN score … at most 2 of 200 shuffles of any unit were dropped." The NaN counts in cell 22 are for the claim seed only. The sentence should say so.
+- **README:** "It takes about eight minutes, seven of them for the shuffles." Cell 45 prints 5.9 min, and cell 20 prints 310 s for the shuffles.
+- **Cell 6:** "in trains of six … trains are separated by about 2.1 s". No printed output shows the train structure; cell 5 prints only the median pulse interval, 100.12 ms. The claim is plausible (275 pulses in about 120 s) but not shown.
+- **Cells 28 and 9, small wording points:**
+  - Cell 28 says "Nine of the twelve units". These are 12 unit-sessions of 7 cells, and the record says "twelve units" as well.
+  - Cell 9 says the response fraction is "many times" the pre-pulse fraction. For T1 C57 epoch 0 the ratio is 29.45 against 12.73, about 2.3 times (cell 8).
 
-All other sentences check out. That covers the Result conclusions (cells 16, 19, 23, 27, 30, 33, 36), the rest of the Summary (including "8 of the 9 printed latencies within 0.01 ms" and "no rate moved by more than 0.001 Hz except day 14 session 2"), the README outcome rows, and the record notes and measured values.
+Every other sentence I checked matches the outputs: all the Result cells, the Summary (cell 44), the README table and checks list, and the notes of all seven tested outcomes.
 
-The record's reasons state my round-1 points accurately and in substance. They are a light third-person paraphrase that keeps my numbers and reasoning. Nothing is misattributed.
+**Whether the record states my round-1 reasons in my own words:** it does, for all 29 claims, and the `reviewed` field covers problems 7, 8 and 9 and the SHA-256 point. One correction to my own round-1 text, quoted in the figs4 reason: I gave the MVLs of the 8 choices with the peak within tolerance as "0.857 to 0.915". Cell 36 prints 0.897 to 0.910. My range was wrong, and the conclusion does not change.
 
 **3. Round-1 points**
 
 Resolved:
-- B1: corrected in cell 0, and cells 9 and 10 list the assets of every version.
-- B4: the open-field assumption is now stated, and the first-1800 s reading is run for all 12 units with no change of class.
-- B5: as far as the data allow. The 48-setting tuning sweep is in cell 29, the MVL definition is fixed, and a question goes to the paper's authors.
-- B6 and B7: stated in the conclusions.
-- B8: stated in the helper docstring.
-- B9: no change needed.
-- From section C: the shuffle sentence of Rowland et al. (2018) is now quoted, the shuffled MVL distribution is shown, and the per-epoch spike counts for day 17 are printed.
+- Problem 3: the combined check now uses the right tolerances, and the gap in the claims file has been passed to a reader as a question.
+- Problem 4: the first-275-pulse variant is printed (cell 33). Day 14 session 2 gives 2.95 ms and 48.00%; day 15 session 1 matches with all 278 pulses.
+- Problem 6: NaN counts are printed (cell 22).
+- Problem 7: now a finding, with a speed check (cell 13).
+- Problem 8: now recorded as a deviation.
+- C items: ring correlations and autocorrelograms are printed (cell 23), the shuffle distributions are printed (cell 22), the first 275 pulses are tested (cell 33), and the head direction variants are printed (cell 36).
 
-Documented but still open; each bears on a conclusion:
-- B2, fig5c-functional-cell-types: the border class still depends on the shuffle reading. The question goes to the paper's authors.
-- B3, fig5c-example-cells: the per-epoch choice still decides reproduced against partial. Nothing in the file distinguishes the epochs except the firing rates per epoch (cell 22: T1 C57 12.72 against 9.93 Hz, T4 C16 2.32 against 0.37 Hz). The conclusion does not mention these rates, and they do not establish laser power.
-- figs3: the outcome depends on how much of the open field is used, and the day 14 session 2 selection is undocumented (see section 2).
-- figs4: what quantity the paper's "head direction score" of 0.81 is, and what gives the 9.02 Hz peak rate.
+Still open, and bearing on a conclusion:
+- Problem 1, the shuffle reading. The border cell, and so the fig5c-functional-cell-types outcome, rests on reading (b). The supporting argument is overstated, as quoted in section 2.
+- Problem 2, the epoch choice per cell. It decides between reproduced and partially reproduced for fig5c-example-cells.
+- Problem 5 and the identity of the cell in figs3-stable-input-cell. The 1800 s window and the assumption that the six units are one cell decide between reproduced and partially reproduced.
+- The pulse-reading assumption for mec-inputs-from-two-weeks, which matters only under the unwidened R-a band (section 1).
 
-Not resolved and not affecting a conclusion: I still cannot view the rendered rate maps. Cell 15 now prints their ranges, and the grid and border calls rest on the printed scores.
+Not resolved, with no bearing on a conclusion: the SHA-256 equality still rests on the cell 5 output.
+
+**4. Critical findings**
+
+No finding in the attempt record is rated `critical`. The ratings are four major, three minor, and four methods_unavailable with no severity.
+
+None should be raised to critical. The LFP timestamp restarts (finding 4) are "signals on different clocks", but the backward jumps show in the timestamps themselves (cell 14) and no claim uses the LFP. That finding could be `minor`, not `major`.
+
+The day-17 position extent (finding 3) may be a scale error. It is visible in the values (cell 13), and the only cell classified in that session is the head direction cell T4 C16, which is not spatial. `major` or `minor` are both defensible.

@@ -1,58 +1,131 @@
-**A. Outcomes**
+## A. Outcomes
 
-The claims file lists 21 claims. The notebook tests 18 and marks 3 blocked; no separate attempt record was in the directory. My outcomes: 6 reproduced, 5 partially reproduced, 7 not reproduced, 3 blocked.
+I tallied these from my own table against the 47 ids in the claims file: 28 reproduced, 9 partially_reproduced, 9 not_reproduced, 1 blocked. R means computed from 000947; D means the values stored in the Dryad deposit. "u[n]" is a cell in `units_and_responses.ipynb` and "p[n]" a cell in `pairs.ipynb`.
 
 | Claim | Outcome | Reason |
 |---|---|---|
-| unit-link | reproduced | 364 of 394 records found (92.4%). SDF r > 0.9 for 94.6% of 724 unit-directions (cell 17). Trial counts are equal for only 62.6%, and 25 of the matched paper-VLa units are labelled "Thalamus". |
-| table1-unit-counts | not_reproduced | 268 GPi and 279 VLa units, against 209 and 185 or 218, all outside 10% (cell 19). Counting one unit per file counts a neuron recorded across several files more than once. The channel-per-day variant gives 132 and 186. |
-| table1-rest-rate | reproduced | GPi 75.65 (tolerance band 63.1–77.1) and VLa 12.78 (12.15–14.85) spikes/s; rank sum p = 1e-171 (cell 21). The two animals differ in GPi (p = 0.04), where the paper says they are consistent. |
-| table1-ap-width | reproduced | 0.247 and 0.509 ms, both in tolerance; p = 2.9e-37 (cell 23). |
-| hold-period-ramps | partially_reproduced | The fractions, 98.5% and 98.6%, are in tolerance. The slopes differ between areas (rank sum p = 0.0415; means −0.60 and +0.23 against the paper's −0.05 and −0.14), which fails the no-difference condition (cell 25). The fraction also sits at its own chance level (problem 2). |
-| mvt-responsive-fraction | reproduced | GPi 98.5%; VLa 97.5% is outside 88.1 ± 8.8 but inside the text's 94 ± 9.4, and either reading counts (cell 27). The chance level is high (problem 1). |
-| increases-most-common | partially_reproduced | Monophasic increase is the most common form in both areas, and increases exceed 50% of changes. VLa monophasic increases (50.9 against 65.3) and VLa increases as a share of changes (60.2 against 68.8) are outside tolerance (cell 29). |
-| monophasic-more-in-vla | not_reproduced | VLa 76.7% is outside 88.9 ± 8.9, and the difference is not significant (chi-squared p = 0.051, cell 31). The paper's-records variant would pass (69.0 against 81.2, p = 3.6e-4). |
-| integrated-change-positive | partially_reproduced | Both means are significantly positive (p = 1e-10 and 4e-18), but 3.07 and 1.50 spikes are outside 3.89 ± 0.39 and 1.75 ± 0.18 (cell 33). |
-| fig3a-vla-leads-gpi | not_reproduced | GPi −48 ms is in tolerance; VLa −67 ms is outside (−99 to −81). Two-sided p = 0.079 (cell 35). In Gaia the medians are equal. |
-| fig3b-gpi-decr-lag-vla-incr | reproduced | −29.5 ms (band −29.7 to −24.3) and −84 ms, p = 2.1e-4 (cell 37). This is fragile: the GPi median is 0.2 ms from the edge, Isis alone gives p = 0.055, and the p-value is inflated (problem 3). |
-| fig3c-vla-decr-lead-gpi-incr | not_reproduced | The order is reversed: VLa decreases at −19 ms against the paper's −108, GPi increases at −69 ms, p = 0.17 (cell 39). The paper's-records variant is not significant either (p = 0.2). |
-| gating-conflict-fraction | reproduced | 95.4% conflicting, within 96 ± 9.6 (cell 41). Shuffling onsets across unit-directions gives 95.1%, so the figure equals its chance level. The paper states no chance level for it. |
-| directional-units | partially_reproduced | 46.2% and 24.3% are outside tolerance; GPi is directional more often than VLa (chi-squared p = 1.7e-7, cell 43). Chance at p < 0.005 is 0.5%, so both are far above it. |
-| fig4-ccf-rare | not_reproduced | KS permutation p = 0.003 for whole recordings and 0.045 for movement, 0.705 for rest (cell 47). The paper's chance level of 5% significant pairs holds (5.6%, 3.4%, 6.5%; binomial tests not significant). Significant peaks are mostly positive (+15/−4). |
-| fig4-noise-corr-rare | not_reproduced | KS p < 0.0025 in both periods. 10.1% and 10.8% of pair-targets are significant, about twice the paper's 5% chance level (cell 49). |
-| fig5-vla-decrease-after-gpi-bursts | not_reproduced | For all three event types the population average never falls below the corrected band (dips of −1.9 to −2.5%, cell 51). Bursts last 67 ms against the paper's 24 ms, so this is weak evidence. |
-| behavior-rt-mt | partially_reproduced | The movement-duration part holds: right longer, G slower, both p ≈ 0. Reaction time has an animal effect (p = 1e-4, cell 53). |
-| figs3-emg-onset | blocked (methods_underspecified) | I agree. The S3 legend and Methods give no onset criterion. The EMG is in the Zenodo mirror (S3_EMGdata_NHP_G/I.mat) and not in the dandiset. A qualitative "onset before movement" could be tested there with any detector, but not the −123 and −135 ms values. |
-| fig1-vla-localization | blocked (data_missing) | Confirmed in the archive. The asset metadata list only ElectricalSeries, ElectrodeGroup, ProcessingModule and Units, and no stimulation files are on Zenodo. A proxy (VLa- against VLp-labelled electrodes in electrode coordinates) is possible only if the electrode table has coordinates, which the notebook never shows. |
-| fig6-simulation | blocked (other) | `Data_Fig6.mat` (the simulation output) is on Zenodo. The growth with c, the decline with N, and the fit to ((N−1)/N)c + 1/N could be checked on that stored output; that is a re-analysis of the authors' output, not a reproduction. |
+| unit-link | reproduced | 391 of 394 units found (99.2%). SDF r > 0.9 for 98.6% of unit-directions (u[10]). |
+| table1-unit-counts | reproduced | 207 GPi and 184 VLa units, both within tolerance (u[22]). |
+| recording-trials-per-unit | reproduced | Mean 135.9 trials, minimum 16 per direction. Minimum duration is 191.9 s by spike span, just inside the 192.17 s limit; the 192.2 s recording length sits on the limit (u[24]). |
+| table1-rest-rate | reproduced | 69.8 and 13.3 spikes/s, p = 9e-117 (u[26]). |
+| table1-ap-width | reproduced (sensitive) | Only pairing (a)(ii) has both means in tolerance (0.250 and 0.467 ms). The other three give only the difference (u[28]). |
+| hold-period-ramps | reproduced | 99.0% and 98.4% with a slope, 49.7% positive, p = 0.149. Fitting to the cue agrees (u[30]). |
+| behavior-rt-mt | reproduced | Mean values, sessions of the deposit's table: reaction time p = 0.14 and 0.22, both movement-duration effects present. The reaction-time interaction is absent (p = 0.096). Medians (animal p = 0.047) or all sessions break the reaction-time part (u[33]). |
+| behavior-error-rates | partially_reproduced | G 3.46% is below 3.6%; I 3.64% is within tolerance. Per-direction outliers (3.64%, 3.60%) would put both inside (u[35]). |
+| figs3-emg-onset | reproduced | Every version of rule (a) is in tolerance: G -119 to -128 ms, I -125.5 to -138 ms. Rule (b) is later and out of tolerance (u[37]). |
+| mvt-responsive-fraction | partially_reproduced | 100% and 98.9% are in tolerance, but p = 0.133 (u[41]). |
+| monophasic-more-in-vla | reproduced | 65.2% and 80.7%, p = 2e-6. The VLa value is just above its 80.0% limit (u[43]). |
+| increases-most-common | partially_reproduced | The order holds and pooled p = 5e-12. VLa 53.4% and 61.0% are below tolerance (u[45]). |
+| increases-nominally-more-in-vla | not_reproduced | GPi 61.3%, VLa 61.0%, p = 0.91. D gives p = 0.027 (u[47]). |
+| fig2c-population-increase | reproduced | Mean minus SEM is above zero for most of the epoch in both areas (u[49]). |
+| integrated-change-positive | reproduced | 3.80 and 1.86 spikes, both p < 1e-11 (u[51]). |
+| directional-units | partially_reproduced | GPi 50.7% is in tolerance. VLa 28.0% is just below 28.17% (u[53]). |
+| figs6a-population-no-direction-effect | reproduced | Smallest p is 0.087 in GPi and 0.340 in VLa (u[55]). |
+| figs6b-form-consistent-across-directions | partially_reproduced | GPi 64.6% is in tolerance. VLa 66.3% is below 70.2% (u[57]). |
+| figs6c-integrated-change-correlated | reproduced | r = 0.640 and 0.794 (u[59]). |
+| figs6d-polarity-similar | reproduced | p = 0.448 (u[61]). |
+| fig3a-vla-leads-gpi | reproduced (fragile) | -51.5 and -83.0 ms, p = 0.021. The limits are -51.7 and -81. Significance is lost with the deposit's trend period (0.072), with 000947's own units (0.38) and in animal I alone (0.45) (u[65]). |
+| fig3b-gpi-decr-lag-vla-incr | reproduced | -34.0 ms fits the Table 1 reading, and VLa is -88.0 ms, p = 5e-4. Animal I alone gives p = 0.2 (u[67]). |
+| fig3c-vla-decr-lead-gpi-incr | not_reproduced | -81 and -80 ms, p = 0.67. D reproduces it (u[69]). |
+| gating-conflict-fraction | reproduced | 95.69% and 4.31%. Weak evidence: the reverse order gives 4.95% (u[71]). |
+| latency-no-direction-difference | reproduced | Four tests, smallest p = 0.097 (u[73]). |
+| figs8ac-preferred-direction-latencies | not_reproduced | The leads are 29, 38 and 35 ms, and the first test gives p = 0.151. D also fails (u[75]). |
+| figs8df-ten-percent-latencies | not_reproduced | The first test gives p = 0.052, and the third lead is reversed (-20.5 ms, p = 0.01) (u[77]). |
+| figs9-latency-magnitude | not_reproduced | VLa rho = -0.111 (p = 0.078) and -0.060 (p = 0.45). D reproduces it (u[80]). |
+| figs5-detection-bias | reproduced | VLa gap is 0.321 below 100% and 0.035 above. GPi curves stay within the wider SD band at every size, but not the narrower (30 sizes) (u[83]). |
+| figs7-no-latency-bias | not_reproduced | GPi increases against VLa decreases: p = 6e-5. The script's vectors give 0.003 (u[85]). |
+| fig6-simulation | reproduced | Both trends hold at every step, R2 = 0.938 (u[87]). |
+| fig4-ccf-rare | reproduced | p = 0.993, 0.915 and 0.985 (p[11]). |
+| table2-ccf-fraction | partially_reproduced | 1.8%, 5.7% and 0.0%. None is above 5%, and none is in tolerance (p[13]). |
+| ccf-direction-specific | reproduced | p = 0.996 between directions, 0.155 for the pooled fraction (p[15]). |
+| fig4df-population-ccf | reproduced | No lag is outside the band in any period (p[17]). |
+| ccf-sign-balance | reproduced | 3 positive and 3 negative, p = 1.00; only 6 pairs (p[19]). |
+| ccf-peak-tracks-noise | reproduced | r = 0.824, 0.580 and 0.560. Movement falls below 0.549 in 2 of 5 seeds (p[21]). |
+| ccf-sensitivity | reproduced (low confidence) | At the author's 5-lag width all three percentiles miss (17.0, 9.3, 5.3%). Widths of 3 and 4 lags put all three in tolerance, as does D (19.8, 10.3, 6.1%) (p[8]; B1). |
+| fig4-noise-corr-rare | not_reproduced | Rest p = 0.000, movement p = 0.035. The absolute-value and score variants also fail (p[28]; B4). |
+| table2-noise-corr-fraction | partially_reproduced | Movement 7.4% is in tolerance. Rest 7.8% is not (p[30]). |
+| noise-corr-sign-balance | reproduced | 31/27 and 27/28, p = 0.60 and 0.89 (p[32]). |
+| figs12-gpi-gpi-synchrony-low | not_reproduced (borderline) | 16 of 143 = 11.2% against a limit of 11.1%, and the mean stays outside the band at 3 lags without the outliers. One seed (10.5%), or removing a duplicated unit (10.6%), makes it partial. D reproduces it (p[23]). |
+| fig5-vla-decrease-after-gpi-bursts | partially_reproduced (weak) | Only pause onset falls below the band (66 ms, not 50). Burst averages rise. The pause effect is lost with VLa rates at rest only (p[38]). |
+| fig5-pairs-mostly-decreases | not_reproduced | Decreases against increases: 7/9, 8/9 and 10/4. Decreases do not outnumber increases after bursts (p[40]). |
+| fig5d-pauses-follow-bursts | partially_reproduced | Positive for 0 to 500 ms. The negative run before is 160 ms, not more than 200. The mean over the full 500 ms before is positive, so "partial" rests on the last 200 ms (p[42]). |
+| gpi-burst-pause-durations | reproduced (circular choice) | 23.3 ms and 178.9 ms (p[35]; B2). |
+| fig1-vla-localization | blocked, data_missing | See the check below. |
 
-**B. Problems**
+**Blocked claim, checked at the archives.**
+- All 378 assets of 000947 are reaching-task sessions (254 pre-MPTP, 124 post-MPTP). No asset's metadata mentions stimulation, SCP or mapping.
+- The 36 Dryad files are the scripts and the figure inputs, and none is named for mapping data.
+- No part of the claim can be tested.
 
-1. [affects a conclusion] `detect` / `unit_direction` have a high false-positive rate. On synthetic stationary Poisson trains (5–70 spikes/s, 30–60 trials), the increase detector fires on 5–12% of unit-directions, the ISI decrease detector on 17–37%, and either one on 22–44%. The spurious onsets fall late (median between +2 and +127 ms). With two directions per unit, the chance level of "responsive" is roughly 40–70%. The notebook never measures it. This weakens mvt-responsive-fraction and the form claims, and probably explains late VLa decreases such as Gaia's +12.5 ms median. The notebook's decrease detector is also more liberal than the paper's stored output (330 against 286 decreases, 80.7% agreement, cell 17).
-2. [affects a conclusion] `control_fit`: the OLS confidence interval on a smoothed, autocorrelated SDF calls 82–89% of slopes significant on stationary synthetic input. The 98.5% / 98.6% in hold-period-ramps is therefore indistinguishable from chance.
-3. [affects a conclusion] Pseudo-replication (cell 13 onward). One unit per file, while 97 of the paper's records span 2–5 files. Both directions of a unit, and every pair built from a shared unit, are treated as independent. The counts are inflated (547 units against 394) and the p-values of all rank-sum, chi-squared and KS tests are anti-conservative. This bears on the borderline calls: fig3b p = 2e-4, monophasic p = 0.051, CCF movement p = 0.045.
-4. [affects a conclusion] Cell 47 leaves out the Methods' exclusion of pairs with c0 > 0.3, so it runs on 338/298/306 pairs against the paper's 427/183/172. The lag and timing of the mostly positive significant peaks are never checked for shared artefacts.
-5. [affects a conclusion] Cell 49 does not control for slow drift across the session, which trial shuffling destroys and which inflates |r|. Its significance band is pooled across pair-targets with different trial counts, not set per pair-target.
-6. [affects a conclusion] Cell 51 / `bursts`: bursts come out 67 ms long against the paper's 24 ms. The choice of natural log was made partly because it moved durations toward the paper's (helper docstring). The paper's `Fig5_S14.m` is in the deposit but is not cited as read. Per-pair "significant" fractions of 44–51% against the paper's 8–12% suggest the per-pair test also differs from the paper's.
-7. [affects a conclusion] Cell 53 runs the ANOVA on all 250 pre-MPTP files with trials, including M1, SMA and VLp-only files. The paper's degrees of freedom (452) imply about 228 sessions, so the reaction-time animal effect may come from file selection. Movement durations exist for only 32 Gaia files.
-8. [does not affect a conclusion] `_lag_counts` bins with `np.floor(d*1000)` on floating-point differences. With ms-quantized spike times this makes every independent pair significant (my synthetic test: 100% significant, KS p = 0). Sample-resolution (24414 Hz) and continuous times behave correctly. The observed 5.6% suggests the dandiset's times are not ms-quantized, but the notebook never shows their resolution.
-9. [does not affect a conclusion] Windowed CCFs (cell 47): jittered spikes can leave the 500 ms analysis windows. Synthetically this adds an offset of +0.0035, and 4 null runs gave non-significant KS tests.
-10. [does not affect a conclusion] `valid_trials`: errors cannot be excluded in the files without `error_onset_time`, about half of them (cells 7–8).
-11. [does not affect a conclusion] `ap_widths`: widths of 0.000 ms are kept in the means, 15 units are NaN, the 1.2 ms post-window caps the width, and the trace is 200 Hz filtered against the paper's 300 Hz. The channel-to-series match takes the first series with exactly one matching electrode and is not checked for channel ids repeated across probes.
-12. [does not affect a conclusion] fig3a uses two-sided p = 0.079; one-sided (z = 1.75) would be p = 0.04 and make it partially reproduced. The paper's own z = 3.31 with p = 2.4e-5 is internally inconsistent.
-13. [does not affect a conclusion] gating-conflict-fraction reproduces, but its value equals the shuffle reference (95.1%), so it carries no information about gating (cell 41).
-14. [does not affect a conclusion] The clock check could not confirm 34 of the 163 files (cell 11). The rate criterion uses the span from first to last spike, not the recording length.
+## B. Problems
 
-**C. What I could not check, and the output that would have settled it**
+1. **[affects a conclusion] c0 width is tuned to the deposit (p[8], `c0`).**
+   - The width of the imposed correlation is picked to match the deposit's own c0 ratio, so R is not independent of D.
+   - The choice is nearly a tie: mean log distance 0.057 for 5 lags, 0.063 for 4.
+   - The claim concerns whole recordings only. There, 4 lags fits best (ratio 1.29 against 1.35; 5 lags gives 1.19), and that reverses the outcome.
+   - The width also sets which pairs are kept at rest and during movement (46 to 167 and 68 to 219). The conclusions of the `fig4-ccf-rare` and `table2-ccf-fraction` variants do not change.
 
-- Spike-time resolution: the fraction of `spikes*1000` that are integers, per file. This settles problem 8.
-- Chance level of response detection on the real data: `detect` run on alignments to random times in the hold period, or on trial-shuffled data, reported as a chance responsive fraction and a chance onset distribution.
-- Effect of pseudo-replication: every test re-run with one record per neuron, merging consecutive-file units with the same channel and sort letter, or using the paper's records.
-- CCF artefacts: the lag of each significant peak, and the count of identical spike times in GPi–VLa pairs.
-- Noise-correlation drift: the correlation of trial counts with trial index, and r after detrending.
-- Electrode channel mapping for AP widths: the number of electrodes sharing a channel id per file.
-- A fig1 proxy: the electrode-table columns, to see whether coordinates exist.
-- Behaviour: the ANOVA restricted to the paper's files.
-- Burst detector: a side-by-side of the helper's `bursts` with the code in `Fig5_S14.m`.
+2. **[affects a conclusion] Burst surprise chosen by its result (`schwab.py` docstring, `bursts_pauses`, p[35]).**
+   - Natural log and spike counting are justified "as these give the paper's mean durations". That is the quantity `gpi-burst-pause-durations` tests.
+   - The other readings give bursts of 42, 81 and 101 ms.
+   - Counting n or more spikes is defensible from Legendy and Salcman's definition, but that should be the stated reason.
 
-The paper's full text (PLOS JATS XML and a text extract) is saved under `paper/`.
+3. **[affects a conclusion] Trend period and ISI function (`detect`, `activity`, u[19]).**
+   - The notebook shows that the deposit's stored fits run from -1500 ms to the cue. Its stored ISI functions also fall towards the window edges. R uses the 700 ms trend and whole-train intervals.
+   - The 700 ms trend follows the Methods and the claims file. Whole-train ISIs are the author's own "standard choice".
+   - With the longer trend, `fig3a-vla-leads-gpi` loses significance (p = 0.072) and `figs6b-form-consistent-across-directions` becomes reproduced.
+   - With both changes, `increases-nominally-more-in-vla` is reproduced (p = 0.00045), and `figs9-latency-magnitude` and `fig3b-gpi-decr-lag-vla-incr` become partial.
+   - These non-reproductions reflect method details more than the recordings.
+
+4. **[affects a conclusion] Noise-correlation exclusion (p[26], p[28]).**
+   - The printed rule removes nothing in R (742 of 742 kept), while the deposit keeps 332 and 372 of 866. The authors evidently applied a stricter rule.
+   - With at least 10 spikes per trial, R gives p = 0.163 and 0.482, which would be reproduced.
+   - On D, the signed test gives 0.685 and 0.263, not the printed 0.07 and 0.388. The claims file's signed reading is therefore probably not the paper's test.
+
+5. **[affects a conclusion] Duplicated neuron (u[13], p[5], p[23]).** G_140728_1 channels 1 and 2 share 99% of their spikes, yet count as a GPi-GPi pair with a peak of 4.76. Removing it moves `figs12-gpi-gpi-synchrony-low` from 11.2% to 10.6%, inside tolerance.
+
+6. **[affects a conclusion] Action potential window (`_width`, u[28]).**
+   - The comment says the spike lies within 0.6 ms of its time, but the search runs from -0.74 to +0.82 ms.
+   - Cutting the window at 0.8 ms collapses the after-minimum widths to about 0.08 ms. Troughs therefore sit near the edge of the search.
+   - VLa means range from 0.35 to 0.53 ms over the wider windows, so the outcome depends on window and pairing.
+
+7. **[does not affect a conclusion] Jitter test is conservative (`_ccf_pair`, p[13]).**
+   - In my synthetic null, Poisson trains gave 6.0% significant pairs. Regular GPi-like trains gave 2.4 to 3.2%.
+   - The paper's 5% chance level is therefore too high for such trains. R's 6 of 338 and 0 of 183 lie below it.
+   - "Not above 5%" is weak evidence. The method is the paper's own.
+
+8. **[does not affect a conclusion] Trial-shuffle surrogates are biased (`triggered`).**
+   - Events moved to a rest segment of another length can land in movement periods.
+   - In my simulation with movement-modulated VLa rates and no burst effect, the average rose above the band at 64 ms. R shows the same after burst onsets (about 88 ms).
+   - Start alignment and rest-only rates still show no decrease after bursts.
+   - The pause result is less secure, because it disappears with rest-only rates.
+
+9. **[does not affect a conclusion, as far as shown] Fewer pairs than the paper (p[1], p[4]).** R has 371 GPi-VLa pairs. The deposit has 432 CCF columns and 866 noise pair-targets (433 pairs). Three missing units are unlikely to explain this. The 218 VLa units of the Results might. The notebook neither explains the gap nor runs the header's variant (000947's own units) on pairs.
+
+10. **[does not affect a conclusion] Outlier band (`gpi`, p[23]).** The mean without outliers is compared with the band computed with them. D passes under the same procedure.
+
+11. **[does not affect a conclusion] Outlier rule (`_outlier`, u[4]).** Valid trials include a reaction time of -2.48 s and a movement duration of 2.85 s. The rule follows the paper but lets clear errors through.
+
+12. **[does not affect a conclusion] EMG control period (`emg_onsets`).** It uses the whole trace up to the cue, not 700 ms. The docstring says so.
+
+13. **Claims file, places to correct:**
+    - The header does not list the detection trend period as open. The Results describe the baseline as the trend "prior to go-cue presentation", and the deposit fits -1500 ms to the cue. [affects a conclusion]
+    - `fig6-simulation` equates samples 100 to 110 with 0 to 10 ms, but the stored axis there runs from -1 to 9 (u[87]). [does not affect a conclusion]
+    - `fig5d-pauses-follow-bursts` does not say over what period "negative on average before" is taken. [affects a conclusion]
+
+**Checks that passed.**
+- On synthetic data, the CCF sign convention was correct: a planted +5 ms lag was recovered at +5.
+- Step onsets were found with a median error of 1 ms, and all 60 planted bursts were found.
+- A planted VLa dip after bursts was detected.
+- I found no hard-coded results and no train/test leakage.
+
+## C. What I could not check
+
+- **Fidelity to the MATLAB scripts** (`detect`, `ten_percent`, `directional`, `first_below`). The scripts were not among my materials. Printing D's onsets recomputed from its stored SDF and ISI functions against its stored onsets would settle `detect`.
+- **Source of the missing pairs.** Print the pair count from the paper's 394 units and from 000947's own units, and run the pair claims on the latter.
+- **The authors' noise-correlation exclusion.** Print which thresholds reproduce 332 and 372 of 866.
+- **Trough position at the search edge.** Print the distribution of trough times relative to spike times, per area.
+- **`figs12-gpi-gpi-synchrony-low` without outliers.** Print the result with the band recomputed on the remaining pairs.
+- **Pause effect.** Print the pause-triggered average with surrogates restricted to events that stay inside rest segments.
+- **Stimulation data inside the NWB files.** I checked asset metadata only and opened no file. A listing of one file's groups and electrode columns would confirm their absence.
+- **Protocol wording.** `docs/protocol.md` and `docs/archives/` were not in the directory. I applied the claims file's own rules where readings differ.

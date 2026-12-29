@@ -1,13 +1,28 @@
-**Verification report, round 3: Kaku, Liu et al. 2025 (doi:10.1101/2025.01.27.635041) on DANDI:001619 v0.251027.1953**
+The author proposed a change of outcome for one claim only. `ed1-unidirectional-models-fail` is the only claim in the attempt record `kaku-2025-02.yaml` with a `proposed` field. Its recorded outcome is `partially_reproduced`, marked `assumed: true`.
 
-The claims file has 48 claims and the attempt record has 48 outcomes. Three outcomes carry a `proposed` change: units-count, fig2f-breathing-units-location and ed8bc-prebotc-inspiration-phase. I reviewed only these three. Cell numbers refer to the re-executed notebook.
-
-| Claim | Proposed outcome | Agree | My outcome if different | Reason |
+| claim id | proposed outcome | agree | my outcome if different | reason |
 |---|---|---|---|---|
-| units-count | not reproduced | Yes | | Cell 17 prints counts that come from the unit table and the files. The criterion lists tolerances and defines no partial outcome. Insertions are counted exactly, and the dandiset has 335 files against 339. Under the code filter, pons is 3,021 (tolerance 3,330 to 4,070) and medulla is 8,992 (9,810 to 11,990). Cerebellum is 4,157, or 5,385 with the arbor vitae. With the drift metric, the total of 16,957 is also out of tolerance. The total (20,109), the mean per probe (60.0) and the mice (31) match. The fibre-tract question does not change the outcome, because the insertion count fails whatever region each unit is given. The proposal applies the criterion as written and matches how region-spike-rates was treated. |
-| fig2f-breathing-units-location | blocked, methods_underspecified | Yes | | Cell 49 builds both regions from the CCF annotation. The coordinates are consistent: the annotation label equals the file's region name for 96.3% of good units. The whole-nucleus box uses AMB's deepest point (DV 6,750 µm) and its full ML range at every AP level. The per-100 µm-AP-step reading uses the local ventral edge and ML range. Both read O3's "within d µm ventral of AMB, inside AMB's anterior-posterior and medial-lateral extent". They give 36 or 41 units (p < 0.0001) against 12 or 15 units (p 0.04 to 0.27). Under the per-step reading, 4 of the 10 tuning-by-distance combinations fail. The header says readings of a region named in a criterion must all give the outcome, or the claim is blocked. Neither construction was picked to reach a result, and the proposal moves away from a positive outcome. Posterior ventral IRN passes under every reading, but the criterion needs both regions. |
-| ed8bc-prebotc-inspiration-phase | blocked, methods_underspecified | Yes | | In cell 60, the whole-nucleus box gives 18 or 19 units, 14 of them in the inspiration half, with Rayleigh p < 0.0001. The per-step reading gives 2 units, Rayleigh p 0.15 to 0.17, so the criterion's p < 0.05 fails. The two readings of the region therefore disagree. The phase convention (preferred phase minus pi, inspiration onset at 0) follows the criterion. The base rate of 40.8% across all 265 units is printed. Same rule and same reasoning as fig2f. |
+| ed1-unidirectional-models-fail | blocked (methods_underspecified) | yes | — | See below. |
 
-Notes on the claims file. I am reporting these, not correcting them.
-- O3 lists only the distance readings (300 and 500 µm). It does not say whether "AMB's extent" means the whole nucleus or the nucleus at each AP level. The header's rule on region readings covers this, but the gap is in the claims file. The paper only says that 10N is "above the preBötzinger complex" (Extended Data legends), so nothing in it settles the point.
-- For units-count, the claims file assigns regions by CCF label "with their subregions". The paper does not say how fibre-tract units, such as the arbor vitae and the cerebellar peduncles, are grouped. This is an underspecification, not a misreading, and it does not affect the outcome.
+**Reason**
+
+- **The two halves of the criterion.** The claims file counts the claim as reproduced only if both models fail, and the data give both differences positive. The data do: in cell 49, Fig 1g is +22.0 ms (p = 0.00045) and Fig 1i is +10.5 ms (p = 1.5e-09).
+- **Breathing-driven model.** In cell 49 it gives a Fig 1i difference of exactly +0.0 ms in all 162 simulated sessions, under all five seeds and both breathing distributions. That meets "not positive" as written. It follows from the model's fixed latency, not from anything in the data, as the reason says.
+- **Licking-driven model.** This half depends on the Methods' "empirically observed range" of inter-breath intervals (paper, Methods, "Simulation of licking-breathing coupling"). The Methods give no value for it, and the criterion names no standard choice for it.
+  - Cell 50 runs five readings of the range.
+  - **95% range** (shortest interval 156 ms): no value of either measure (n = 0), even though sessions keep a median of 280 two-lick cycles.
+  - **Full range** (68 ms): no value.
+  - **1st to 99th percentile** (136 ms): only n = 2 sessions on Fig 1g, and 0 on Fig 1i.
+  - **Mean ± SD** (192 ms): Fig 1g +17.6 ms, n = 84, p = 4.1e-40.
+  - **Interquartile range** (211 ms): Fig 1g +19.4 ms, n = 106, p = 4.1e-83.
+  - The last two contradict the claim. The first three leave this half impossible to judge.
+- **The rule that applies.** The claims-file header says readings of a method must all give the same outcome, and that when they do not, the claim is blocked as methods_underspecified. The observed range is a reading of the method. It is not a reading of what a reported number counts or of which subset the paper used, so the "under one reading" exception does not apply.
+- **The chosen reading was not picked to reach the result.** The 95% range was fixed before cell 50 existed. The five readings in cell 50 are the obvious candidates, and the cell reports the readings that cut against the claim.
+- **The numbers in the reason come from the outputs.** They match cell 50. The round-2 mismatches have also cleared: cell 49 now prints the record's figures (+10.5 ms, p = 1.5e-09; +3.0 against +16.0 ms; +42.1 to +59.7 ms).
+- **The criterion against the paper.** I found no misreading of the paper in the criterion for this claim.
+
+**Minor remarks (they do not change the outcome)**
+
+1. **Breathing model, one reading only.** The breathing model's own range, the inter-lick interval above which licks are added, is run only under the 95% range of lick frequencies. Its +0.0 ms result follows from the fixed latency, so other readings would probably not change it, but this was not run.
+2. **The p-value printed for n = 2.** For the 1st-to-99th-percentile reading, cell 50 prints "n = 2, mean +20.0 ms, p = 0". The two values are identical, so the t-test is degenerate; the p = 0 should not be read as a result.
+3. **Notes versus reason.** The record's notes still describe the claim as partially reproduced: "this model fails as stated" for the breathing model, and the licking half "cannot be judged". If the change is accepted, the notes should be brought in line with the new outcome.

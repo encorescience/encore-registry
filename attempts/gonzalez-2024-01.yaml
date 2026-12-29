@@ -1,0 +1,1052 @@
+schema_version: 3
+id: gonzalez-2024-01
+datasets:
+- archive: dandi
+  id: "000405"
+  version: draft
+  modified: "2023-06-20T00:56:24.445627Z"
+  relation: primary
+paper: doi:10.7554/elife.85646
+date: 2026-11-24
+entry: gonzalez-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-18
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore-runner/actions/runs/45506573406
+inputs:
+- what: The paper's analysis code, read for every method detail the claims file takes from it and ported
+    into the entry's helper (maze zones, trial windows, blanking, balanced resampling, remapping scores,
+    segment rate comparisons, zone encoders, statistics). The notebook also reads the repository's
+    metadata/session_table.csv and metadata/perf_table.csv, to compare the session list and trial
+    counts with the dandiset (no outcome rests on them), and metadata/unit_table.csv, the paper's own
+    unit matches and open-field clusters, on which the outcomes of fig7g-hd-cluster-remaps-more
+    and fig7h-hd-cluster-encoder-scores rest.
+  source: https://github.com/alexgonzl/TMA at commit 6f935935d93a9a27f931f6e73c05d965dfbb862a
+outcomes:
+- claim: fig1d-task-performance
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig1d-task-performance
+  measured:
+  - 73.0
+  - 152.0
+  notes: Over the 124 Tree-Maze sessions with at least one unit and 50 trials, the median of the five
+    subjects' median accuracies is 73.0% (expected 72.6 +- 7.26) and the median of their median trial
+    counts is 152.0 (expected 110 +- 11). Pooled sessions give 76.4% and 150.5. Thresholds of 40 to 60
+    trials give 135 to 152 trials. The repository's perf_table.csv gives the same 152 under the same rule,
+    and the trial and unit counts of every session agree between it and the dandiset, so the paper's 110
+    did not come from these session tables. The paper's notebook printed 110.25, which as a median of
+    five subject medians of whole or half trial counts cannot arise; it suggests the printed table held a
+    different set of subjects or sessions. No other selection in the notebook's table reaches it; the
+    median of subject medians ranges from 133.5 (all sessions) to 190.0 (at least 100 trials), the mean
+    of subject medians from 125.2 to 194.5. The aggregation the claims file gives for the 110 is asked
+    of a reader (questions/gonzalez-2024.yaml).
+  deviations:
+  - The dandiset lacks 12 Tree-Maze sessions with units that the repository's session table lists; one
+    (Ca_T3g_031419) has no trials in perf_table.csv and the other 11 are not in it.
+- claim: fig1-switch-performance
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig1-switch-performance
+  measured:
+  - 73.8
+  - 69.0
+  assumed: true
+  notes: The median of subject medians of Switch-trial accuracy is 73.8% (expected 76.9 +- 7.69) and of
+    Switch trials per session 69.0 (expected 54 +- 5.4). Non-Switch accuracy is 71.4%, 2.4 points below,
+    so the similarity holds under the claims file's 10-point threshold. The sw column equals "cue differs
+    from the previous trial" in every session. Per session, Switch accuracy is a median 7.6 points higher
+    than non-Switch (Wilcoxon p = 4.8e-11, not the paper's test). Switch accuracy divides by all Switch
+    trials, change-of-mind trials without a correct flag included (69 such trials over the included
+    sessions, a median of 0 per session), as the paper's code does (tree_maze_functions.py, line 1688,
+    (df.sw * df.correct).sum() / n_sw_trials), and the repository's perf_table.csv gives the same 73.8%.
+    Over the Switch trials with a correct flag only, the median of subject medians is 75.2%, 3.8 points
+    above non-Switch, so the similarity still holds; pooled over sessions that variant gives 81.6%
+    against 71.6%, a difference of 10.00 points, at the threshold. Switch trials per session range from
+    64.0 to 95.0 over the other selections of fig1d-task-performance, all outside 54 +- 5.4, so the
+    outcome rests on the trial count.
+  deviations:
+  - The 10-point threshold for "similar" is the claims file's, not the paper's; the paper gives no test,
+    so this part rests on that assumption, as the criterion says.
+- claim: fig1-training-to-criterion
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the training sessions before surgery. Every Tree-Maze file in the dandiset is a recording
+    session with units and a trial table; the code reads the training sessions from a spreadsheet
+    (experiment_info.py, get_all_behav_perf, all_behavior_perf) that is not in the repository's metadata
+    folder or anywhere public that the paper names.
+- claim: fig2c-cue-error-coding
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2c-cue-error-coding
+  notes: For 510 isolated units the segment effects on U_Z (CR against CL, outbound) are left 0.600, stem
+    0.285, right -0.226; LRT 89.3, df 2, p = 4.0e-20; Wald test of the two ordering contrasts 89.0,
+    p = 4.8e-20; one-sided left > stem p = 1.8e-4 and stem > right p = 3.6e-9. With MUA (1744 units)
+    0.556, 0.325, -0.228, LRT 276.8, p = 7.7e-61. By subject, left > stem > right holds in Cl and Li;
+    in Al, Ca and Ne the stem mean is above the left. The paper reports chi2(3) = 85.25; the code's LRT
+    function gives df 2 for these models (p with df 3 is 3.0e-19).
+  deviations:
+  - U_Z is computed with the U statistic of the first sample, as current scipy returns it; the code's
+    counts of U_Z <= 0 (Figure 4c) are only possible with that convention.
+- claim: fig2d-cue-remapping
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2d-cue-remapping
+  measured: -0.540
+  notes: LMEM mean cue remapping score -0.540 for 507 isolated units (95% CI -0.793 to -0.288,
+    p = 2.7e-5) and -0.551 for 1732 units with MUA (CI -0.783 to -0.318), both within -0.67 +- 0.44
+    with CIs below zero. Under the five seeds the isolated-unit mean ranges from -0.596 to -0.540 and the
+    all-unit mean from -0.576 to -0.551; the code's seed 0 gives -0.559 and -0.573. One session
+    (Cl_T3g_021519) has no score, a balanced set being too small.
+  deviations:
+  - The resampling generator is seeded from the claim, not with the code's seed 0 (which is shown).
+- claim: fig2e-unit-remap-behaviour
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2e-unit-remap-behaviour
+  measured:
+  - -0.266
+  - -0.145
+  notes: Isolated units (n = 507) give Kendall tau -0.266 and LMEM slope on logit performance -0.145
+    (CI -0.188 to -0.102), LRT 42.6, p = 6.6e-11; under the five seeds tau ranges from -0.269 to -0.261
+    and the slope from -0.147 to -0.142, all within tolerance. With MUA (n = 1732) tau is -0.231, outside
+    tolerance, and the slope -0.124, inside (LRT p = 3.9e-25). On the raw fraction the slope is -0.026.
+- claim: fig2f-session-remap-behaviour
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2f-session-remap-behaviour
+  measured:
+  - -0.422
+  - -0.385
+  notes: With session means of isolated units (90 sessions), tau is -0.422 (within -0.41 +- 0.041, and
+    stronger than the unit-level -0.266) and LRT 17.3, p = 3.1e-5, but the slope is -0.385 (CI -0.561 to
+    -0.209), outside -0.22 +- 0.11. With MUA (122 sessions) tau is -0.376 (within) and the slope -0.384
+    (outside). Under the five seeds the isolated-unit slope ranges from -0.385 to -0.361 and tau from
+    -0.422 to -0.391, so the outcome is the same under all.
+- claim: fig2g-population-remap-behaviour
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2g-population-remap-behaviour
+  notes: Population cue remapping of all units against logit performance over 122 sessions gives slope
+    -0.104 (CI -0.144 to -0.065), LRT 25.0, p = 5.7e-7, tau -0.376; isolated-unit populations give slope
+    -0.077, p = 8.3e-6. All five seeds give p below 2e-6 with a negative slope.
+- claim: fig2h-subject-remap-behaviour
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2h-subject-remap-behaviour
+  notes: All five subjects have a negative Kendall correlation between session mean cue remapping and
+    logit performance (Li -0.418, Ne -0.380, Cl -0.483, Al -0.289, Ca -0.143), and all five bootstrap
+    means are negative under each of the five seeds. Ca, with the fewest units (29), has the weakest
+    correlation (bootstrap SD 0.216). The statement's one exception does not appear; the criterion allows
+    at most one and is met.
+- claim: fig2-remap-behaviour-controls
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig2-remap-behaviour-controls
+  notes: All 12 tests (Pearson score, 500 ms after reward blanked, speed outside 2 to 100 cm/s blanked;
+    isolated units and with MUA; unit and session-mean levels) give LRT p below 2e-4 with negative slopes
+    (-0.107 to -0.410). Speed blanking removes 33% to 68% of the samples of a session (median 45%;
+    subject medians 39% to 54%), reward blanking 4% to 16% (median 9%), and the default blanking a
+    median 0.5%.
+  deviations:
+  - The control scores were computed under the claim's seed only, not under four more seeds, to keep the
+    notebook within its time; the main scores vary little with the seed (fig2d-cue-remapping).
+- claim: fig3d-cue-rate-remapping-model
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig3d-cue-rate-remapping-model
+  measured: 0.123
+  notes: On the Mann-Whitney reading with 5 folds, the LRT of comparison is 1196, df 2, p = 2.4e-260 for
+    isolated units, with Z+C above Z (fixed_v_none 0.846) and above ZxC (inter_v_fixed -1.016); with MUA
+    4361 and the same signs. The mean test R2 of Z+C over 510 isolated units is 0.123 (Z 0.113, ZxC
+    0.109); five seeds give 0.1225 to 0.1236 and 10 folds 0.1229; 82% of all units are best fitted by
+    Z+C. On the R2 reading the LRT is 6.0, p = 0.0499 with Z+C highest, 0.050 to 0.067 under the other
+    four seeds and 0.073 with 10 folds; its Wald contrasts put Z+C above Z by 0.010 (p = 0.094) and above
+    ZxC by 0.015 (p = 0.017) for isolated units, and with MUA above both (p = 0.0061 and 1.5e-5). On the
+    Mann-Whitney reading the single comparisons are weaker (fixed_v_none p = 0.056, inter_v_fixed
+    p = 0.022). The paper reports chi2(3) = 962.05. The criterion is judged on the raw mean R2 of
+    isolated units (0.123); the LMEM estimate of the Z+C mean is 0.107, just below the tolerance bound
+    of 0.108.
+  deviations:
+  - Trials without a correct flag are left out of the encoder folds; the code leaves out only the first
+    such trial of a session (ZoneEncoder.update_trial_data).
+  - Folds are seeded from the claim, not with the code's seed 42.
+- claim: fig3e-zone-decoder-cue
+  outcome: blocked
+  blocked_by: other
+  notes: Not tested in this attempt. This is an analysis the attempt did not complete, not a limit of
+    the data. The decoders are multinomial logistic regressions on population activity with the code's
+    cumulative evidence tables (tree_maze_functions.py, ZoneDecoder, zone_neural_decoder_analyses and
+    zone_decoder_dec_rw_analyses; statistics in Notebooks/enco_deco_paper_plots_stats.ipynb). The first
+    run did not port them in its time. The revision after round 1 ported them and ran them in
+    development, but could not run the entry again, and that code was taken out. The revision after
+    round 2 did not port them again, as a port with its development run and the two full runs of a second
+    notebook (about 40 minutes each) did not fit in its five hours beside the two full runs of the main
+    notebook (36 minutes each). No number from the decoders is recorded. The dandiset holds what the
+    decoders need (rates, tracking and trial tables of every Tree-Maze session), so a later attempt can
+    test the claim.
+- claim: fig3f-decision-decoder
+  outcome: blocked
+  blocked_by: other
+  notes: Not tested in this attempt, for the reason given under fig3e-zone-decoder-cue; the data are in
+    the dandiset. The paper's chance level (balanced accuracy 0.5) was therefore not compared with the
+    attempt's procedure.
+- claim: fig3g-decoder-tracks-behaviour
+  outcome: blocked
+  blocked_by: other
+  notes: Not tested in this attempt; depends on fig3f-decision-decoder, which was not tested (see
+    fig3e-zone-decoder-cue). The data are in the dandiset.
+- claim: fig4c-reward-error-coding
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4c-reward-error-coding
+  measured:
+  - 357
+  - 326
+  - 374
+  notes: Of 510 isolated units, U_Z <= 0 (unrewarded above rewarded, inbound) in 357 left, 326 stem and
+    374 right (70%, 64%, 73%), each within 10% of 386, 340 and 412 and above half. The paper counts 565
+    isolated units; the dandiset lacks 12 Tree-Maze sessions with units that the repository's session
+    table lists, 8 of them holding 65 isolated units (see deviations and the second finding). The
+    segment effect has LRT 45.3, df 2, p = 1.4e-10 (with MUA 113.1, p = 2.8e-25). MUA alone give 828,
+    762 and 862 of 1234.
+  deviations:
+  - Counts are over 510 isolated units, not 565; the dandiset lacks sessions the repository lists.
+- claim: fig4d-reward-remapping
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4d-reward-remapping
+  measured: -1.022
+  notes: LMEM mean reward remapping score -1.022 for isolated units (CI -1.544 to -0.500) and -1.038 with
+    MUA (CI -1.419 to -0.656), within -1.03 +- 0.57 with CIs below zero; five seeds give -1.034 to -1.007
+    for isolated units. With the null balanced for correct and incorrect trials, as the Figure 4d
+    paragraph describes it, the means are -0.606 (CI -1.039 to -0.173) and -0.634, also within tolerance
+    with CIs below zero.
+- claim: fig4ef-reward-remap-behaviour
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4ef-reward-remap-behaviour
+  measured:
+  - -0.242
+  - -0.152
+  - -0.359
+  - -0.318
+  notes: Both LRTs have p < 0.05 with negative slopes under both unit sets, but under neither are all four
+    values within tolerance. Isolated units give unit tau -0.242 (outside -0.28 +- 0.028), unit slope
+    -0.152 (inside), session tau -0.359 (outside -0.43 +- 0.043), session slope -0.318 (inside), unit LRT
+    83.8, p = 5.5e-20, session LRT 34.9, p = 3.5e-9. With MUA, -0.239 (outside), -0.135 (inside), -0.411
+    (inside), -0.412 (outside -0.28 +- 0.095). The same values fall outside under all five seeds.
+- claim: fig4gh-reward-remap-population-subject
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4gh-reward-remap-population-subject
+  notes: Population reward remapping of all units against performance gives slope -0.107, LRT 41.8,
+    p = 1.0e-10 over 122 sessions (five seeds p below 3e-10). All five subjects have a negative
+    correlation (Li -0.579, Ne -0.400, Cl -0.418, Al -0.378, Ca -0.448), under every seed.
+- claim: fig4-reward-remap-behaviour-controls
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4-reward-remap-behaviour-controls
+  notes: All 12 tests give LRT p below 4e-9 with negative slopes (-0.117 to -0.420).
+  deviations:
+  - The control scores were computed under the claim's seed only (see fig2-remap-behaviour-controls).
+- claim: fig5-reward-rate-remapping-model
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig5-reward-rate-remapping-model
+  notes: On the Mann-Whitney reading the LRT is 813, p = 2.9e-177 for isolated units, with Zi+R above Zi
+    (0.967) and above ZixR (-0.812), and 2994 with MUA. On the R2 reading the LRT is 13.2, p = 0.0014,
+    with Zi+R highest (0.123 against 0.102 and 0.101), and its Wald contrasts put Zi+R above Zi by 0.021
+    (p = 0.0018) and above ZixR by 0.022 (p = 0.0014), with p below 0.007 under every seed and with 10
+    folds; 77% of all units are best fitted by Zi+R. Five seeds and 10 folds give the same signs. The
+    paper reports chi2(3) = 856.9.
+  deviations:
+  - As for fig3d-cue-rate-remapping-model.
+- claim: fig4s5-cue-reward-remap-correlated
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4s5-cue-reward-remap-correlated
+  notes: Cue and reward remapping scores are positively correlated for isolated units at the unit (tau
+    0.211, p = 1.1e-12, n = 507), session-mean (0.374, p = 1.8e-7, 90 sessions) and population (0.447,
+    p = 4.5e-10) levels, and with MUA (0.198, 0.414, 0.581, all p < 2e-11), under all five seeds.
+- claim: fig4s6-incorrect-coding-overlap
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4s6-incorrect-coding-overlap
+  seed_sensitive: true
+  notes: On isolated units, the set of the code's figure functions (plot_cue_rw_correct_rate_coding_overlap
+    and plot_remap_x_correct_coding, unit_type 'cell'), incorrect coding overlaps more between cue and
+    reward than correct coding, strict 69 of 263 against 6 of 65 (Fisher p = 0.0028) and liberal 263 of
+    449 against 58 of 244 (p = 6.1e-19). Under the claim's seed none of the 12 two-sample KS tests between
+    the four coding groups has p < 0.05 (smallest 0.073); under the seed plus 1000, 2000, 3000 and 4000,
+    2, 0, 1 and 0 of the 12 have p < 0.05 (smallest 0.030). With MUA the Fisher tests hold (p = 4.7e-13
+    and 3.1e-58) but 5 of 12 KS tests have p < 0.05. In the liberal table every unit has a nonzero
+    coding score, so the units incorrect in one coding only are by construction the units correct in
+    one only (186 and 186 isolated units, 609 and 609 with MUA); the liberal test thus compares 263
+    units incorrect in both with 58 correct in both against the same mixed units, and adds little to
+    the strict test, on which the outcome rests (p = 0.0028).
+  deviations:
+  - The Fisher table is read, as the claims file does, as overlapping against non-overlapping units of
+    the union, for incorrect against correct coding.
+- claim: fig4s7-error-signal-persists
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig4s7-error-signal-persists
+  notes: On 510 isolated units with more than 5 incorrect outbound trials, inbound runs conditioned on
+    outbound give incorrect above correct (coefficient 0.146, LRT 4.04, p = 0.044) and the conditioning
+    effect (0.280, LRT 10.5, p = 0.0012); outbound runs conditioned on inbound give incorrect above
+    correct (0.391, LRT 25.4, p = 4.7e-7) and the conditioning effect (0.186, LRT 4.12, p = 0.042). With
+    MUA the inbound conditioning effect is not significant (p = 0.17). The legend's N is 500. Units are
+    kept with more than 5 incorrect outbound trials, where the legend says at least 5; all units pass
+    either rule, so the selection removes none. Two of the four LRTs are close to 0.05 (0.044 and
+    0.042), so the outcome is fragile. The first run printed LRT 4.12, p = 0.043 for the first test;
+    both runs of the revision after round 2 give 4.04, p = 0.044.
+  deviations:
+  - The z measure, the unit rule and the conditioning variables are taken from the code
+    (tree_maze_functions.py, mean_segment_rates_analysis; experiment_info.py,
+    get_conditional_correct_bigseg_rates; paper_stats.py, _conditiona_co_inco_rates).
+  - For the outbound conditioning test the default optimizer gave a negative LRT; both models were
+    refitted with Powell's method and the higher likelihood of each kept.
+- claim: fig6cd-of-aggregate-model
+  outcome: reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig6cd-of-aggregate-model
+  notes: Over 664 isolated units in 103 open-field sessions (one unit left out for an R2 at or below -1),
+    with 20 s blocks, the aggregate model has the highest mean test R2 (0.096, against 0.043 for position,
+    0.027 for head direction and 0.007 for speed) and the highest r_p (0.406, against 0.286, 0.276 and
+    0.135), and is the best model for 452 units. The model effect has LRT 2450 (df 3) on R2 and 3664 on
+    r_p, both with p below the floating-point limit; the paper reports chi2(4) = 567.15 and 878.84. With
+    30 s blocks the order is the same (0.093 and 0.404 for the aggregate). By subject the aggregate has the
+    highest mean R2 in four of five; in Ca all models are near zero (aggregate -0.008, position 0.003).
+  deviations:
+  - The models follow the code's call for the published analysis (experiment_info.py,
+    get_of_encoding_models_scores2, models speed, head direction and position, z-scored responses), with
+    its parameters (get_task_params for OF; AllSpatialEncodingModels), and 20 s blocks as the Methods say,
+    30 s as a variant.
+  - Only isolated units are fitted, as paper_stats.py, _open_field_models leaves MUA out of the test.
+  - The LMEM is the code's joint test of model (value ~ 0 + model against value ~ 1, groups subject,
+    variance components session and unit), which has df 3 with four models; the paper's df 4 suggests
+    one more model in its comparison.
+- claim: fig7b-matched-units
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Matching needs waveforms (1000 per unit on tetrodes at the same depth). The files hold binned
+    firing rates only, with no spike times, waveforms or electrode tables, and the paper deposits no
+    waveforms elsewhere. The repository's unit_table.csv holds the paper's matches but not the data to
+    rerun them.
+- claim: fig7de-hd-speed-tradeoff
+  outcome: blocked
+  blocked_by: other
+  notes: Not tested in this attempt. The matching of fig7b-matched-units cannot be rerun, but the
+    paper's own matches (metadata/unit_table.csv in the paper's repository) name the dandiset's units;
+    the notebook shows that all 306 open-field units of the table, and the Tree-Maze units of its 274
+    rows whose session is in the dandiset, have the same unit name, uuid and session there. So the
+    aggregate coefficients of the matched open-field units could be clustered. The code clusters the
+    coefficients of its 'orig' open-field models (unsmoothed rates, not z-scored, 20 s blocks;
+    experiment_info.py, get_of_scores and get_of_encoding_models_scores), not those of the models
+    tested in fig6cd-of-aggregate-model, with UMAP (cross_task_functions.py, umap_cluster). Neither
+    revision ran it, as the port of those models and of the UMAP step (umap-learn is not in the entry's
+    environment) did not fit in the revisions' time. Blocked earlier as data_missing through
+    fig7b-matched-units; the round-1 verifier showed it can be tested with the paper's matches.
+- claim: fig7f-tuning-metrics-match
+  outcome: blocked
+  blocked_by: other
+  notes: Not tested in this attempt, for the reason given under fig7de-hd-speed-tradeoff, on which it
+    depends. The tuning scores (Methods, Open-field tuning metrics) can be computed from the open-field
+    rates and tracking in the dandiset for the clusters of the paper's matched units.
+- claim: fig7g-hd-cluster-remaps-more
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig7g-hd-cluster-remaps-more
+  notes: The outcome rests on the ranking of the clusters' pooled means alone; the criterion's tests are
+    not met. It was blocked until the revision after round 2, which tested it on the clusters of the
+    paper's metadata/unit_table.csv (data with_labels), and round 3 agreed with the change. 255 rows of
+    the table (185 matched units, all isolated) have their Tree-Maze session among the 123 of the neural
+    analyses and 253 have both scores (184 units). Cluster 0 has the most negative mean cue (-0.717
+    against -0.624 and -0.626) and reward (-1.289 against -1.024 and -0.859) remapping score under all
+    five seeds. The interaction of remap type and cluster has LRT 5.74, df 2, p = 0.057 (paper
+    chi2(2) = 6.87, p = 0.032), and p = 0.057 to 0.19 over the five seeds; the main effect has p = 0.85
+    (paper p = 0.47). Judged as in fig2d-cue-remapping on the matched units, the reward intercept is
+    -0.877 with a 95% CI up to 0.093 (p = 0.076), not below zero under any seed, so reward remapping
+    remaining significant is not met. The cue intercept's CI could not be computed under the claim's
+    seed, so that part is undetermined (below zero under the other four, up to -0.195). The ranking is
+    not consistent across subjects (scores of the seed plus 4000). Li supplies 74 of cluster 0's 113
+    rows. Among Cl, Li and Ne, cluster 0 has the most negative reward score only in Li, and in Cl and Ne
+    the least negative (-0.675 against -0.958 and -0.924; -1.288 against -1.478 and -2.229); for cue it
+    has the most negative only in Cl. Some of the other clusters' cells hold 2 to 8 rows, and Al and Ca
+    have one and two rows. The pooled ranking may therefore partly reflect which animal the units came
+    from. Two variants outside the criterion do not count towards the outcome. With the random structure
+    of the fig7g model both intercepts have CIs below zero (cue up to -0.439, reward up to -0.221), and
+    Wilcoxon tests of the matched units' scores give p below 1e-21, but ignore subject and session. The
+    remapping scores are those of fig2d-cue-remapping and fig4d-reward-remapping, under their seeds and
+    four more.
+  deviations:
+  - The paper's clusters and matches (metadata/unit_table.csv) are used, as the criterion says; the
+    clusters are not recomputed (fig7de-hd-speed-tradeoff is not tested). The cluster is categorical in
+    the LMEM, as in the code's notebook (Notebooks/TM/paper_stats.ipynb, cell 14), which fits the
+    paper's df 2.
+  - The dandiset lacks 7 of the table's Tree-Maze sessions (32 rows), and 19 more rows fall in sessions
+    left out of the neural analyses (fewer than 50 trials, or the invalid session); 2 more rows have no
+    remapping score. No variant restores the 19 rows, so whether they would move the interaction's
+    p = 0.057 across 0.05 is not known.
+- claim: fig7h-hd-cluster-encoder-scores
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:fig7h-hd-cluster-encoder-scores
+  notes: Blocked until the revision after round 2, which tested it on the paper's clusters; round 3 agreed
+    with the change. Over 255 rows (185 matched units), with the test R2 of the encoders of
+    fig3d-cue-rate-remapping-model and fig5-reward-rate-remapping-model, cluster 0 has the highest mean
+    score (0.178 against 0.086 and 0.063), and the highest for each of the four scores, under every
+    fold seed and with 10 folds. The cluster effect is not significant, with LRT 4.05, df 2, p = 0.13
+    (0.12 to 0.19 over the runs), against the paper's chi2(2) = 13.89, p = 0.00096. The ranking is of raw
+    means. In the mixed model, clusters 1 and 2 lie 0.016 and 0.045 below cluster 0, against raw
+    differences of 0.092 and 0.114, so the subject, session and match terms absorb most of the raw gap;
+    the sign agrees with the claim. By subject (the claim's seed), Li supplies 74 of cluster 0's 113
+    rows, and cluster 0 has the highest mean in each of Cl (0.081 against 0.075 and 0.058), Li (0.213
+    against 0.121 and 0.099) and Ne (0.167 against 0.120 and 0.101); Al has one row, and Ca one in each
+    of two clusters.
+  deviations:
+  - The paper's clusters and matches, the categorical cluster and the rows left out are as for
+    fig7g-hd-cluster-remaps-more (255 of the table's 306 rows are used, and no variant restores the 19
+    dropped by the session rules). Rate and global scores are the mean test R2 of Z+C and ZxC
+    (cue) and Zi+R and ZixR (reward), values of absolute value above 1 left out, as in
+    experiment_info.py, get_tm_scores.
+- claim: methods-lookahead-encoder-best
+  outcome: partially_reproduced
+  notebook: reproduce_gonzalez_2024.ipynb
+  output: claim:methods-lookahead-encoder-best
+  notes: Z50 has the highest mean test R2 over isolated units (0.114, against 0.109 for Z0 and 0.099 for
+    Z-50), in the same order under all five seeds and with 10 folds, but it is not favoured over Z0 at
+    p < 0.05 under either reading. On the Mann-Whitney reading neither comparison favours it (Z50 against
+    Z0 0.018, p = 0.98; Z-50 against Z50 -0.687, p = 0.36). On the R2 reading the Wald contrasts put Z50
+    above Z-50 by 0.015 (p = 0.011) and above Z0 by 0.0045 (p = 0.44), with p 0.011 to 0.022 and 0.39 to
+    0.44 over the seeds and 10 folds. With MUA included Z0 has the higher raw mean among MUA (0.046
+    against 0.045), Z50 against Z0 on the Mann-Whitney reading is -0.195 (p = 0.80), and on the R2 reading
+    Z50 is 0.0085 above Z-50 (p = 0.00066) and 0.0002 above Z0 (p = 0.93). The round-1 verifier would
+    give not_reproduced (see verifications); round 2 accepted partially_reproduced.
+  deviations:
+  - As for fig3d-cue-rate-remapping-model.
+findings:
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The files hold smoothed firing rates in 20 ms bins and no spike times, waveforms or
+    electrode tables. Units cannot be matched across sessions (Figure 7) or re-sorted, and any analysis
+    that needs spikes or waveforms cannot be run on the dandiset.
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The repository's session table lists 288 sessions; 12 Tree-Maze sessions with units are not
+    in the dandiset (Li_T3i_061218_0001, Li_T3g_070518_0001, NE_T3g_053018_0001, Ne_T3g_060118_0001,
+    NE_T3g_062618_0001, NE_T3gj_062718_0001, NE_T3gj_062818_0001, Cl_T3g_112118_0001, Cl_T3g_120118_0001,
+    Cl_T3g_121218_0001, Al_T3g_101018_0002, Ca_T3g_031419), with 224 units, 65 of them isolated. The
+    attempt has 510 isolated units where the paper counts 565 (Figure 4c), and 7 of the missing sessions
+    hold the Tree-Maze units of 32 of the 306 rows of the repository's unit match table (Figure 7).
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: No column of the trial, event or unit tables has a description ("no description"). The
+    trial markers t0, tD, tE, tE_1, tE_2 and tR, and the columns grw, long and vsw, are defined only in
+    the paper's code; the analyses need tE_2 and tR to cut outbound and inbound runs.
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: In Tree-Maze files, track_data is described as "columns=x,y,hd" but holds four columns, a
+    clock in seconds, x and y in mm, and head angle in radians. It starts one sample after the firing
+    rates (its first row is sample 1). Its starting_time rate attribute is 0.02, the sample period, not
+    a rate. The firing rates are labelled "uv" but are rates in spikes per second. Open-field track_data
+    is labelled mm but holds x and y in cm (-63 to 63 and -6 to 135) and speed in cm/s.
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: Every session_start_time is in year 0018 or 0019; the dates were written with a two-digit
+    year.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  statement: Cl_T3g_121418 and Cl_T3g_121418_0 are two recordings of the same day with different trials
+    and units. The paper's code leaves Cl_T3g_121418_0 out as invalid (SummaryInfo.invalid_sessions);
+    the dandiset does not say so.
+- kind: format_error
+  about: data
+  severity: minor
+  statement: The last trial of Ca_T3g_040119 starts at sample 177666, after the file's last sample
+    (165216), with a negative duration. It has no correct flag and no outbound samples, so it adds
+    nothing to the zone rates, but it is listed as a trial in an included session.
+- kind: other
+  about: data
+  severity: minor
+  statement: The dandiset has no published version; only the draft can be read, and it can still change.
+- kind: other
+  about: data
+  severity: none
+  statement: The checks support the files otherwise. Trial and unit counts of all 143 Tree-Maze sessions
+    match the repository's tables; trial markers fall in the expected zones (medians over sessions, Home
+    at the start in 100% of trials, the goal well matching the recorded decision in 98.3% against 42.6%
+    with decisions shifted by one trial); and zone maps of even and odd trials agree best with rates
+    unshifted against tracking in 114 of 124 sessions (median Kendall 0.53 against 0.22 with a 5 s
+    shift). In 10 sessions, most with few units, the alignment could not be shown this way.
+- kind: code_mismatch
+  about: paper
+  statement: The paper's median of 110 trials per session (Figure 1d) and 54 Switch trials disagree with
+    the repository's own perf_table.csv, which gives 152 and 69 under the paper's rule, as do the
+    dandiset's trial tables. The accuracies agree (73.0% and 73.8% against 72.6% and 76.9%).
+- kind: methods_unavailable
+  about: paper
+  statement: The paper calls Switch and non-Switch performance "similar" without a test or threshold
+    (Results, Tree-Maze behavior, paragraph 2). The attempt uses the claims file's 10-point threshold;
+    which comparison did the authors mean?
+- kind: paper_inconsistency
+  about: paper
+  statement: The Figure 4d paragraph says the reward null has "an equal number of rewarded and unrewarded
+    trials", while the Methods and the code balance the null by left and right cue. Both give a mean
+    reward remapping score below zero (-1.02 and -0.61 for isolated units).
+- kind: code_mismatch
+  about: paper
+  statement: The code computes Switch-trial accuracy as (df.sw * df.correct).sum() / n_sw_trials
+    (tree_maze_functions.py, line 1688), so change-of-mind trials, which have no correct flag, count as
+    incorrect, while the overall accuracy leaves them out. The median of subject medians is 73.8% this
+    way and 75.2% over Switch trials with a correct flag; the paper reports 76.9%.
+- kind: code_mismatch
+  about: paper
+  statement: In the repository's metadata/unit_table.csv the open-field clusters 0, 1 and 2 hold 98, 59
+    and 60 matched units, where the paper gives n = 98 for cluster 0 and n = 59 for cluster 2, the speed
+    cluster (Results, Units encoding head direction, paragraph 1).
+- kind: other
+  about: data
+  severity: none
+  statement: The paper's unit match table (metadata/unit_table.csv) names the dandiset's units. All 306
+    open-field units, and the Tree-Maze units of the 274 rows whose session is in the dandiset, have the
+    same unit name (cl_name), uuid and session in the dandiset's unit tables.
+verifications:
+- date: '2026-11-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 1. The executed notebook of the first run with the conclusion cells and the summary removed,
+    the helper module and the claims file, with the paper; the verifier checked the archive for the
+    blocked claims and tested helper functions on synthetic input. Report in
+    transcripts/gonzalez-2024/verifier-1-report.md. The revision could not re-run the entry: a
+    development run of the revised main notebook failed on a Wald contrast (r_matrix passed as a
+    vector) and a waiting loop then held the session until too little time was left for a full run
+    of the entry, about 40 minutes for the main notebook and as long for the decoders. The revised
+    code was therefore taken out again, and the entry and its executed notebook are those of the first
+    run; the responses below say what was changed in the record and what was prepared but not run.
+    Points without a claim of their own, with the response. B4 (the LRT df is the number of levels
+    minus one, while the paper gives chi2(3) for fig2c and fig5 and chi2(4) for fig6cd, which points
+    to a different null model or df convention; every p is far below 0.05 either way), no change; the
+    df follows paper_stats.py, LRT (difference in the number of fixed parameters), and the notes of
+    fig2c-cue-error-coding and fig6cd-of-aggregate-model give the paper's df. B5 (tma.session_perf
+    divides Switch accuracy by all Switch trials, including change-of-mind trials without a correct
+    flag), confirmed; the fix (the mean of correct over Switch trials) was written but not run, and
+    the notes of fig1-switch-performance state the bias. B6 (the claims file's 110.25 cannot be a
+    median of five subject medians), added to questions/gonzalez-2024.yaml for a reader; the claim is
+    unchanged. B7 (tma.speed takes speed from unsmoothed frame-to-frame differences, and the speed
+    control blanks a median 45% of samples), checked against the code; TrialAnalyses.__init__
+    (tree_maze_functions.py, line 1772) computes the speed with spatial_funcs.compute_velocity on the
+    unsmoothed track, and compute_velocity (spatial_functions.py, line 272) does not smooth, so the
+    port follows the code; a per-session distribution of blanked fractions was prepared but not run.
+    B8 (in the liberal Fisher test every unit has a nonzero coding score, so the table compares units
+    incorrect in both against units correct in both), recorded under fig4s6-incorrect-coding-overlap;
+    the table follows the claims file's reading, which it names as open. B9 (more than 5 incorrect
+    trials where the legend says at least 5; all units pass), noted under fig4s7-error-signal-persists;
+    it changes no unit. B10 (fig3d judged on the raw mean R2, 0.123, while the LMEM estimate is 0.107),
+    noted under fig3d-cue-rate-remapping-model. B11 (the isolated-unit population score uses n = all
+    units x zones), no change; this is the code's n (pop_zone_remapping_analyses), as the helper says,
+    and it is used only in a variant. B12 (the dandiset lacks 12 sessions), already stated in the
+    deviations and the second finding. Not checked, and the outputs asked for: which angle column the
+    head-direction model uses was checked in the code (get_hd_score and the models use 'hd', as the
+    helper does) and the hd and ha ranges of the open-field files were computed in development (hd 0
+    to 2 pi rad in every file; ha exceeds 2 pi in some), not in the executed notebook; the
+    per-subject trial counts under other selections for fig1d, the pairwise Wald contrasts of the
+    mean-R2 LMEM, and the fig7 counts of the paper's matches in the dandiset were written but not run.
+  results:
+  - claim: fig1d-task-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 15: accuracy 73.0% is within 72.6 ± 7.26, but trials per session are 152.0 against 110 ±
+      11. The repository''s perf_table gives the same 152, so the gap comes from which sessions are counted,
+      not from the computation.'
+    response: Outcome kept. The claims file's description of how the paper's 110.25 is aggregated (problem
+      6) is asked of a reader in questions/gonzalez-2024.yaml, and the notes say so. The table of trial
+      counts per subject under other selections that the verifier asked for was written but not run.
+  - claim: fig1-switch-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 17: Switch accuracy 73.8% is within tolerance, and non-Switch accuracy is 2.4 points away
+      (inside the assumed 10-point threshold). Switch trials per session are 69 against 54 ± 5.4, so that
+      value fails.'
+    response: Outcome kept. The notes now state the downward bias of Switch accuracy that the verifier found
+      (problem 5); the fix was written but not run. The outcome rests on the trial count, which the fix does
+      not change.
+  - claim: fig1-training-to-criterion
+    agrees: true
+    outcome: blocked
+    reason: 'I checked the archive: all 276 assets are recorded OF or T3* sessions (133 + 143), and none is a
+      pre-surgery training session.'
+    response: No change.
+  - claim: fig2c-cue-error-coding
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23, isolated units: left 0.60 > stem 0.29 > right −0.23. LRT 89.3 (p = 4e-20), Wald 89.0 (p
+      = 5e-20); the paper gives 85.25 and 90.45.'
+    response: No change.
+  - claim: fig2d-cue-remapping
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: mean −0.54 (isolated) and −0.55 (all units), CIs exclude 0, within −0.67 ± 0.44 for every
+      seed.'
+    response: No change.
+  - claim: fig2e-unit-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 27, isolated units: tau −0.261 to −0.269 and slope −0.142 to −0.147, both within tolerance;
+      LRT p ≈ 1e-10. With MUA, tau −0.23 is out of tolerance.'
+    response: No change; the notes already give the MUA tau.
+  - claim: fig2f-session-remap-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 29: LRT p < 1e-4, slope negative, tau −0.42 (isolated) within tolerance, and |tau| is larger
+      than at unit level. The slope is −0.385 (isolated) / −0.384 (all), outside −0.22 ± 0.11 under both
+      readings.'
+    response: No change.
+  - claim: fig2g-population-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 32: slope −0.10, LRT p = 6e-7.'
+    response: No change.
+  - claim: fig2h-subject-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 35: tau is negative in 5 of 5 subjects, which meets the "at least 4" criterion. The paper''s
+      "all but one" is therefore not matched literally; Ca (fewest units) is the weakest at −0.14.'
+    response: No change; the notes already say that the statement's one exception does not appear.
+  - claim: fig2-remap-behaviour-controls
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 38: 12 of 12 controls give LRT p < 0.05 with a negative slope.'
+    response: No change. On the speed blanking (problem 7), the code computes speed from the unsmoothed track
+      as the helper does (see reviewed).
+  - claim: fig3d-cue-rate-remapping-model
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 59: LRT p ≈ 1e-260; in the U_Z reading Z+C beats Z (+0.85) and ZxC (−1.02). Mean Z+C R2 of
+      isolated units is 0.123, within 0.12 ± 0.012.'
+    response: Outcome kept. The notes now give the LMEM estimate of the Z+C mean, 0.107, just below the
+      tolerance bound (problem 10); the criterion names the mean single-unit R2, which is 0.123.
+  - claim: fig3e-zone-decoder-cue
+    agrees: true
+    outcome: blocked
+    reason: 'The decoder was not run (cell 67). The data needed are in the dandiset, so this is not a data
+      block.'
+    response: Kept blocked as other, with notes that say this is an analysis not done, not a limit of the
+      data (problem 2). The revision ported the decoders and ran them in development over all sessions, but
+      could not run them in the entry within its time, so no number from them is recorded.
+  - claim: fig3f-decision-decoder
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig3e. The paper''s chance level (BAC 0.5) was never compared.'
+    response: As for fig3e-zone-decoder-cue; the notes now say the chance level was not compared.
+  - claim: fig3g-decoder-tracks-behaviour
+    agrees: true
+    outcome: blocked
+    reason: 'Same as fig3e.'
+    response: As for fig3e-zone-decoder-cue.
+  - claim: fig4c-reward-error-coding
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 40, isolated units: 357, 326 and 374 of 510, each within tolerance and above half. LRT p =
+      1e-10.'
+    response: No change.
+  - claim: fig4d-reward-remapping
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 42: −1.02 (isolated), CI (−1.54, −0.50); stable across seeds. The variant null balanced for
+      correct gives −0.61, also within tolerance.'
+    response: No change.
+  - claim: fig4ef-reward-remap-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 44: both LRTs are significant with negative slopes. Under neither unit set are all four values
+      in tolerance: isolated units fail on unit tau (−0.242) and session tau (−0.359); all units fail on unit
+      tau (−0.239) and session slope (−0.41).'
+    response: No change.
+  - claim: fig4gh-reward-remap-population-subject
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 46: population slope −0.107, p = 1e-10; 5 of 5 subjects negative.'
+    response: No change.
+  - claim: fig4-reward-remap-behaviour-controls
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 48: 12 of 12 controls pass.'
+    response: No change.
+  - claim: fig5-reward-rate-remapping-model
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: LRT p ≈ 1e-177; Zi+R beats Zi (+0.97) and ZixR (−0.81). The pairwise fixed effects alone
+      have p of 0.07 and 0.13.'
+    response: No change.
+  - claim: fig4s5-cue-reward-remap-correlated
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 50: unit, session and population taus are all positive with p < 1e-6.'
+    response: No change.
+  - claim: fig4s6-incorrect-coding-overlap
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Cell 52: both Fisher tests have p < 0.05 with incorrect overlap greater (isolated strict p =
+      0.0028). The "no KS difference" part holds only for isolated units with the claim seed (0 of 12 tests
+      at p < 0.05). It fails with all units (5 of 12) and on 2 of the 4 other seeds for isolated units.'
+    response: Outcome kept, with the disagreement recorded. The criterion is applied as written under the
+      claim's seed (docs/protocol.md, "Say how much the seed matters"), and the unit set is the one of the
+      code's figure functions (unit_type 'cell'), as the deviation says; the outcome carries
+      seed_sensitive, and the notes give the all-unit and other-seed results. On the liberal Fisher table
+      (problem 8), the notes keep the claims file's reading, which it names as open.
+  - claim: fig4s7-error-signal-persists
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55, isolated units: all four LRTs are p < 0.05 in the stated direction (0.043, 0.0012, 5e-7,
+      0.042). Two of them are close to 0.05, and one fit needed a Powell refit.'
+    response: Outcome kept. The notes now say that two LRTs are near 0.05 and that the unit rule (more than 5
+      against the legend's at least 5) removes no unit (problem 9).
+  - claim: fig6cd-of-aggregate-model
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 66: the aggregate model has the highest test R2 (0.096) and r_p (0.41); both LRTs have p ≈
+      0, for 20 s and 30 s blocks.'
+    response: No change. Which angle column the models use, 'hd', was checked in the code (see reviewed).
+  - claim: fig7b-matched-units
+    agrees: true
+    outcome: blocked
+    reason: 'I checked the archive: the HDF5 trees hold only acquisition/{firing_rates, track_data, unit_table,
+      trial/event tables}, with no units table, spikes or waveforms. So matching cannot be recomputed.'
+    response: No change.
+  - claim: fig7de-hd-speed-tradeoff
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked only through fig7b. Clustering could be run on the paper''s matches (see problem 1).'
+    response: Kept blocked, now as other with notes that it can be tested on the paper's matches. The
+      analysis was written in the revision (the coefficients of the code's 'orig' open-field models of the
+      paper's matched units, UMAP and agglomerative clustering) but not run in the entry for lack of time.
+  - claim: fig7f-tuning-metrics-match
+    agrees: true
+    outcome: blocked
+    reason: 'Testable with the paper''s clusters and the open-field data in the dandiset; not run.'
+    response: As for fig7de-hd-speed-tradeoff; the tuning scores were written but not run.
+  - claim: fig7g-hd-cluster-remaps-more
+    agrees: false
+    reason: 'The claim says `data: with_labels` and takes clusters from the paper''s unit_table.csv. It is
+      testable. Cell 67 blocks fig7de, fig7f, fig7g and fig7h because they depend on fig7b. But fig7g and fig7h
+      take clusters from the paper''s metadata/unit_table.csv (data: with_labels), and that file has
+      cl_name_T3, cl_name_OF and uuids, which match the cl_name and uuid columns of the dandiset''s unit
+      tables. I checked: 274 of its 306 rows have both sessions in the dandiset.'
+    response: The block as data_missing was wrong, and the notes now say so. The test was written in the
+      revision (the paper's clusters, the cue and reward scores of the matched Tree-Maze units, and the
+      LMEM of paper_stats.py, _of_cluster_TM_comps) but could not be run in the entry within the revision's
+      time, so the claim stays blocked, now as other, for a later attempt.
+  - claim: fig7h-hd-cluster-encoder-scores
+    agrees: false
+    reason: 'Same as fig7g.'
+    response: As for fig7g-hd-cluster-remaps-more.
+  - claim: methods-lookahead-encoder-best
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Cell 63: Z50 has the highest mean R2 only among isolated units (0.114 against 0.109 for Z0); for
+      MUA, Z0 is higher. In the U_Z reading, Z50 against Z0 gives p = 0.98 (isolated) and the sign reverses
+      with all units. No pairwise test was run for the mean-R2 reading. enc_lmem: the fixed-effect p-values
+      test each level against 0, not one model against another. For methods-lookahead-encoder-best, the
+      mean-R2 reading therefore has no Z50-vs-Z0 or Z50-vs-Z-50 test. The criterion needs one, so that
+      reading could not be judged.'
+    response: Outcome kept as partially_reproduced, with the disagreement recorded. Z50 has the highest mean
+      test R2 over isolated units under all five seeds and with 10 folds, so part of the claim holds, and the
+      comparisons the criterion asks for are not significant under the reading that has them; the notes now
+      say that the R2 reading has no pairwise test (problem 3). The Wald contrasts of Z50 against Z0 and Z-50
+      on the R2 reading were written but not run.
+- date: '2026-11-25'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 2. The full executed notebook of the first run, with its conclusions and summary, the helper
+    module, the claims file and this record as revised after round 1, with the paper. Report in
+    transcripts/gonzalez-2024/verifier-2-report.md. No finding of the record is rated critical; the
+    verifier found that none should be (finding 6, Cl_T3g_121418_0, is a second recording with different
+    trials and units, not a duplicate, and the code and the notebook exclude it; finding 4, the 20 ms
+    track offset, is shown by the track's own clock column) and agreed with the ratings as given. The
+    revision re-ran the entry twice (a run for the numbers, then the final run, 36 minutes each; every
+    output of the earlier cells is the same in both). Points without a claim of their own, with the
+    response. The README and the notebook's header, Claims not tested and Summary gave fig7de to fig7h
+    as blocked, data_missing, against the record's other; corrected in all three. B5 (Switch accuracy
+    with change-of-mind trials in the denominator): the helper follows the paper's code
+    (tree_maze_functions.py, line 1688), whose perf_table.csv gives the same 73.8%, so the measure is
+    kept and the variant over Switch trials with a correct flag is now in the notebook (75.2%, 3.8
+    points above non-Switch; pooled, 10.00 points), and the code's definition is a new finding about the
+    paper. B8 (the liberal Fisher groups are the same units): now printed in the notebook (186 and 186,
+    609 and 609) and stated in the notes of fig4s6-incorrect-coding-overlap. The outputs asked for, now
+    in the notebook: the session selections for the trial counts of fig1d (none reaches 110 or 54), the
+    per-session distribution of blanked samples (speed 33% to 68%, median 45%), the Wald contrasts of
+    the R2 reading for the three encoder claims, and the paper's Figure 7 matches in the dandiset (274 of
+    306 rows, all with the same names, uuids and sessions). B1: fig7g and fig7h are now tested on the
+    paper's clusters, and the change of outcome is proposed for a third round; fig7de and fig7f are
+    still not run (the port of the code's 'orig' open-field models and of the UMAP step did not fit in
+    the revision's time). B2: the decoders of fig3e to fig3g are still not run (a port and two full
+    runs of a second notebook did not fit beside the two runs of the main notebook). Not checked by
+    the verifier and still not shown: none beyond these.
+  results:
+  - claim: fig1d-task-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees with the outcome as stated. Still not checked: the session selection that would give 110
+      and 54 trials.'
+    response: The notebook now prints the trial counts per subject under six selections (all sessions, the
+      rule, at least one isolated unit, T3g only, the invalid session left out, at least 100 trials); none
+      gives 110 (133.5 to 190.0) or 54 Switch trials (64.0 to 95.0). The notes say so.
+  - claim: fig1-switch-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Its assumption, the claims file''s 10-point "similar" threshold, is stated in the notes and
+      deviations and is reasonable. Caveat: pct_sw_correct is biased downward (my round-1 B5) and the fix
+      was not run. The true Switch accuracy is therefore higher than 73.8%, so the Switch minus non-Switch
+      difference is larger than 2.4 points. Pooled, the gap is already 9.2 points (80.8 against 71.6, cell
+      18). So the "similarity" part sits closer to the threshold than the notes say. The outcome is
+      unaffected, because the trial count (69 against 54 ± 5.4) fails anyway.'
+    response: The measure is kept as the paper's code computes it (tree_maze_functions.py, line 1688; the
+      repository's perf_table.csv gives the same 73.8%), and the variant over Switch trials with a
+      correct flag is now in the notebook. It gives 75.2%, 3.8 points above non-Switch, under the
+      criterion's median of subject medians, and pooled 81.6% against 71.6%, 10.00 points, at the
+      threshold; the notes give both. The outcome is unchanged, as it rests on the trial count. The code's
+      definition is added as a finding about the paper.
+  - claim: fig1-training-to-criterion
+    agrees: true
+    outcome: blocked
+    reason: Agrees with the outcome as stated.
+    response: No change.
+  - claim: fig2c-cue-error-coding
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated.
+    response: No change.
+  - claim: fig2d-cue-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated.
+    response: No change.
+  - claim: fig2e-unit-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the seed ranges were checked against the outputs.
+    response: No change.
+  - claim: fig2f-session-remap-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome as stated; the seed ranges were checked against the outputs.
+    response: No change.
+  - claim: fig2g-population-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the seed ranges were checked against the outputs.
+    response: No change.
+  - claim: fig2h-subject-remap-behaviour
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the per-subject taus were checked against the outputs.
+    response: No change.
+  - claim: fig2-remap-behaviour-controls
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with the outcome as stated; the control p bounds and slope ranges match cell 46. Still
+      not checked: the per-session blanking distribution.'
+    response: The notebook now prints the blanked fraction per session under each blanking (quantiles and
+      subject medians); speed blanking removes 33% to 68% of a session's samples (median 45%). The notes
+      give the range.
+  - claim: fig3d-cue-rate-remapping-model
+    agrees: true
+    outcome: reproduced
+    reason: 'The record''s notes say "0.050 to 0.067 under the other seeds and 10 folds". Cell 76 prints p =
+      0.073 for 10 folds and 0.04993 for seed+3000. Cell 77''s narrower "under the five seeds" is correct.
+      The outcome rests on the Mann-Whitney (U_Z) reading, so it does not change.'
+    response: Corrected to 0.050 to 0.067 under the other four seeds and 0.073 with 10 folds, in the notes
+      and the notebook's conclusion. The Wald contrasts of the R2 reading are added (Z+C above Z, p = 0.094;
+      above ZxC, p = 0.017).
+  - claim: fig3e-zone-decoder-cue
+    agrees: true
+    outcome: blocked
+    reason: 'B2 not resolved: fig3e, fig3f and fig3g are still untested. The decoders were ported but not
+      run, so no fig3f chance-level comparison exists.'
+    response: Still not run, and the notes say why. The port from round 1 had been taken out, and a new port
+      with its development run and two full runs of a second notebook (about 40 minutes each) did not fit
+      in this revision's five hours beside the two full runs of the main notebook (36 minutes each). The
+      claim stays blocked as other; the data are in the dandiset.
+  - claim: fig3f-decision-decoder
+    agrees: true
+    outcome: blocked
+    reason: As for fig3e (B2); no fig3f chance-level comparison exists.
+    response: As for fig3e-zone-decoder-cue.
+  - claim: fig3g-decoder-tracks-behaviour
+    agrees: true
+    outcome: blocked
+    reason: As for fig3e (B2).
+    response: As for fig3e-zone-decoder-cue.
+  - claim: fig4c-reward-error-coding
+    agrees: true
+    outcome: reproduced
+    reason: 'The record''s notes say "the dandiset lacks 11 recorded sessions with 65 isolated units". Cell 6
+      lists 12 missing sessions. The 65 isolated units are in 8 of them, and 11 of the 12 have trials. The
+      wording should match the second finding (12 sessions).'
+    response: Corrected; the notes now say the dandiset lacks 12 Tree-Maze sessions with units that the
+      repository lists, 8 of them holding the 65 isolated units.
+  - claim: fig4d-reward-remapping
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the seed ranges were checked against the outputs.
+    response: No change.
+  - claim: fig4ef-reward-remap-behaviour
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agrees with the outcome as stated; the seed ranges were checked against the outputs.
+    response: No change.
+  - claim: fig4gh-reward-remap-population-subject
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the seed ranges and per-subject taus were checked against
+      the outputs.
+    response: No change.
+  - claim: fig4-reward-remap-behaviour-controls
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the control p bounds and slope ranges match cell 61.
+    response: No change.
+  - claim: fig5-reward-rate-remapping-model
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated.
+    response: The Wald contrasts of the R2 reading are added (Zi+R above Zi, p = 0.0018; above ZixR,
+      p = 0.0014).
+  - claim: fig4s5-cue-reward-remap-correlated
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated.
+    response: No change.
+  - claim: fig4s6-incorrect-coding-overlap
+    agrees: true
+    outcome: reproduced
+    reason: 'I now accept it. The criterion is applied under the claim''s seed and on the unit set of the
+      code''s figure function, and seed_sensitive is set. It is fragile: with MUA, 5 of 12 KS tests have
+      p < 0.05, and 2 of the 4 other seeds fail (cell 67). B8 only partly addressed: the notes and
+      deviation keep the claims file''s reading of the table but do not say that the liberal "incorrect in
+      one only" and "correct in one only" groups are the same units by construction (609 = 609 and 186 =
+      186, cell 67). This bears on how much the liberal Fisher test supports the outcome.'
+    response: The notebook now prints that the two groups are the same units (186 and 186 isolated units,
+      609 and 609 with MUA), and the notes and the conclusion say that the liberal test therefore compares
+      units incorrect in both with units correct in both and adds little to the strict test, on which the
+      outcome rests (p = 0.0028).
+  - claim: fig4s7-error-signal-persists
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 72 and the record''s notes say "coefficient 0.146, LRT 4.04, p = 0.045", and "Two of the four
+      LRTs are close to 0.05 (0.045 and 0.042)". Cell 71 prints lrt_incorrect 4.115, p_incorrect 0.04251,
+      so the value should read LRT 4.12, p = 0.043. The outcome does not change.'
+    response: Both runs of this revision print LRT 4.04, p = 0.044 for that test (the first run printed 4.12,
+      p = 0.043); the notes and the conclusion now give 4.04, p = 0.044, and say that the first run
+      differed.
+  - claim: fig6cd-of-aggregate-model
+    agrees: true
+    outcome: reproduced
+    reason: Agrees with the outcome as stated; the fig6cd values were checked against the outputs.
+    response: No change.
+  - claim: fig7b-matched-units
+    agrees: true
+    outcome: blocked
+    reason: 'Agrees with the outcome as stated (blocked, data_missing). Still not checked: the counts of the
+      paper''s Figure 7 matches in the dandiset.'
+    response: The notebook now prints them. 274 of the table's 306 rows have their Tree-Maze session in the
+      dandiset, all 306 open-field units are there, and every one has the same name, uuid and session; 7
+      of the 12 missing sessions hold the other 32 rows.
+  - claim: fig7de-hd-speed-tradeoff
+    agrees: true
+    outcome: blocked
+    reason: 'Changing fig7de to fig7h from data_missing to other is correct now. These four were testable with
+      the paper''s matches, and the notes say so. B1 not resolved: fig7de, fig7f, fig7g and fig7h are
+      still untested, although they can be tested. They are now honestly labelled.'
+    response: Still not run, and the notes say why (the port of the code's 'orig' open-field models and the
+      UMAP step did not fit in the revision's time). The README and the notebook now give blocked, other.
+  - claim: fig7f-tuning-metrics-match
+    agrees: true
+    outcome: blocked
+    reason: As for fig7de (B1).
+    response: As for fig7de-hd-speed-tradeoff.
+  - claim: fig7g-hd-cluster-remaps-more
+    agrees: true
+    outcome: blocked
+    reason: As for fig7de (B1); testable with the paper's matches, still untested.
+    response: Tested in this revision on the paper's clusters (metadata/unit_table.csv). The outcome is kept
+      as verified, blocked, and the change to partially_reproduced is proposed for a third round, with the
+      analysis in the notebook (claim:fig7g-hd-cluster-remaps-more). Cluster 0 remaps most under every
+      seed, but the interaction has p = 0.057 and the reward intercept's CI reaches 0.093.
+  - claim: fig7h-hd-cluster-encoder-scores
+    agrees: true
+    outcome: blocked
+    reason: As for fig7de (B1); testable with the paper's matches, still untested.
+    response: Tested in this revision on the paper's clusters. The outcome is kept as verified, blocked, and
+      the change to partially_reproduced is proposed for a third round (claim:fig7h-hd-cluster-encoder-scores).
+      Cluster 0 has the highest mean score under every run, but the cluster LRT has p = 0.13.
+  - claim: methods-lookahead-encoder-best
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I now accept partially_reproduced over my round-1 not_reproduced. The "highest mean R2" part holds
+      under every run (cell 82). The "p < 0.05" part fails on the only reading that has pairwise tests (p =
+      0.98 and 0.36). The notes say this plainly. B3 not resolved: there are still no pairwise Wald
+      contrasts on the mean-R2 reading. The contrasts were written but not run.'
+    response: The Wald contrasts of the R2 reading are now in the notebook. Z50 is above Z-50 (p = 0.011)
+      but not above Z0 (0.0045, p = 0.44; with MUA p = 0.93), so under both readings Z50 is not favoured
+      over Z0 at p < 0.05. The outcome is unchanged and the notes give the contrasts.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: >-
+    Round 3. Only the two changes of outcome proposed after round 2 (fig7g-hd-cluster-remaps-more and
+    fig7h-hd-cluster-encoder-scores), from the printed outputs, the helper module, the claims file and the
+    paper's text; the verifier re-ran nothing. Report in transcripts/gonzalez-2024/verifier-3-report.md. It
+    agreed with both and asked for four caveats in the notes, which are now there and in the notebook. It
+    found no misreading of the paper in the two claims. It noted that the fig7g interaction tests
+    whether the cluster difference depends on remap type, not whether cluster 0 remaps more overall, which
+    the main effect tests and which is not significant in the paper (p = 0.47) or here (p = 0.85). The
+    revision added one output, the by-subject table of fig7h, and re-ran the entry.
+  results:
+  - claim: fig7g-hd-cluster-remaps-more
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Yes, as a weak partial. Cell 91. Met: cluster 0 has the most negative mean score for both cue (-0.717
+      against -0.624 and -0.626) and reward (-1.289 against -1.024 and -0.859), under all five seeds. Not
+      met: the interaction has p = 0.057 (0.057 to 0.19 over the seeds). The reward intercept's CI reaches
+      +0.093 and is above zero under every seed. The cue CI is NaN under the claim's seed, and below zero
+      under the other four. Caveats: the direction is not consistent across subjects (Li supplies 74 of
+      cluster 0's 113 rows; for reward, cluster 0 is most negative only in Li). The pooled ranking may
+      therefore partly reflect which animal the units came from. The variants should not carry weight; the
+      outcome stands on the cluster ranking alone. No variant restores any of the 19 rows dropped by the
+      session rules, so I cannot say whether they would move p = 0.057 across 0.05.
+    response: Outcome changed from blocked to partially_reproduced and the proposal removed. The notes and
+      the notebook now say that the outcome rests on the pooled ranking alone, give the subjects in which
+      it fails, set the two variants apart as outside the criterion, and state the limit from the 19 rows.
+  - claim: fig7h-hd-cluster-encoder-scores
+    agrees: true
+    outcome: partially_reproduced
+    reason: >-
+      Cell 94. Met: cluster 0 has the highest mean score (0.178 against 0.086 and 0.063) and the highest for
+      each of the four scores, in all six runs. Not met: the cluster LRT is 4.05, df 2, p = 0.13 (0.12 to
+      0.19 over the runs), against the paper's 13.89, p = 0.00096. Caveats: "about twice the mean encoder
+      score" is a raw comparison. The mixed model's cluster coefficients are much smaller: -0.016 for
+      cluster 1 and -0.045 for cluster 2, against raw differences of about -0.092 and -0.114. No by-subject
+      table is printed for fig7h, so I could not check whether Li dominates here too.
+    response: Outcome changed from blocked to partially_reproduced and the proposal removed. The notes and
+      the notebook now give the model's coefficients beside the raw differences. A by-subject table is now
+      printed. Li supplies 74 of cluster 0's 113 rows here too, but cluster 0 has the highest mean in each
+      of Cl, Li and Ne.

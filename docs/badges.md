@@ -1,6 +1,6 @@
 # Badges
 
-The registry makes three kinds of badge. Each states how many findings were reproduced, and each links back to a
+The registry makes three kinds of badge. Each states how many claims were reproduced, and each links back to a
 page in the registry.
 
 - **Dataset badges** are for archives. An archive can show one on a dataset's own page.
@@ -12,34 +12,34 @@ Each kind comes in the same three styles:
 
 | Style | What it shows |
 |---|---|
-| Findings reproduced | One number: the findings reproduced in full, in attempts a verifier has checked. |
+| Claims reproduced | One number: the claims reproduced in full, in attempts a verifier has checked. |
 | All outcomes | One line with four counts: reproduced, partially reproduced, not reproduced and blocked. |
 | Card | A name, the number of claims, the outcomes as one bar, and the four counts. |
 
 ## Dataset badges
 
-A dataset badge says how many findings were reproduced from that dataset. It links to the dataset's page in the
+A dataset badge says how many claims were reproduced from that dataset. It links to the dataset's page in the
 registry.
 
 ![Example badge](https://encorescience.org/badge/dandi/000003.svg)
 
-### What the badge counts
+### Counting
 
-The badge shows one number: the findings reproduced from the dataset. A finding counts when all of these are
+The badge shows one number: the claims reproduced from the dataset. A claim counts when all of these are
 true:
 
-- It is a claim of a paper that rests on this dataset alone.
+- It belongs to a paper and rests on this dataset alone.
 - Its outcome is "reproduced". Partial reproductions do not count.
 - It comes from a current attempt that an independent verifier has checked.
 
 The number is the total over every paper tested on the dataset. That includes the paper the data were published
 with and papers that reuse the data. When more than one paper contributes, the badge also gives the number of
-papers, for example "23 findings reproduced · 2 papers".
+papers, for example "23 claims reproduced · 2 papers".
 
-The badge never shows a ratio, a score, or the claims that did not reproduce. Those are on the dataset's page
+The badge never shows a ratio, a score, or the claims that did not reproduce. Those are in the dataset's report
 and on each paper's page, one click away.
 
-A dataset has a badge only when at least one finding counts. Otherwise there is no badge file.
+A dataset has a badge only when at least one claim counts. Otherwise there is no badge file.
 
 ### Image
 
@@ -57,20 +57,21 @@ To show the badge with a link to the dataset's page:
 ```html
 <a href="https://encorescience.org/datasets/dandi/000003/">
   <img src="https://encorescience.org/badge/dandi/000003.svg"
-       alt="Encore: 15 findings reproduced, from DANDI:000003"
+       alt="Encore: 15 claims reproduced, from DANDI:000003"
        onerror="this.parentElement.remove()">
 </a>
 ```
 
-The dataset's page in the registry has a "Badges for this dataset" section with this code filled in.
+The dataset's report in the registry has a section with this code filled in, "Badges for" and the dataset's
+identifier. The address of a dataset leads to its report, on the page of the paper the data were published with.
 
 ### Styles with all the outcomes
 
-A dataset has two more styles. They show every outcome, not only the findings reproduced.
+A dataset has two more styles. They show every outcome, not only the claims reproduced.
 
 | Style | Address | What it shows |
 |---|---|---|
-| Findings reproduced | `badge/<archive>/<id>.svg` | One number: the findings reproduced in full, in verified attempts. |
+| Claims reproduced | `badge/<archive>/<id>.svg` | One number: the claims reproduced in full, in verified attempts. |
 | All outcomes | `badge/<archive>/<id>-outcomes.svg` | One line with four counts: reproduced, partially reproduced, not reproduced and blocked. An outcome with no claim is shown as 0. |
 | Card | `badge/<archive>/<id>-card.svg` | The dataset's name, the number of claims and papers, the outcomes as one bar, and the four counts. |
 
@@ -85,7 +86,7 @@ The two styles with all the outcomes count differently from the first:
 - "Blocked" means the claim could not be tested, most often because the data it needs are not in the dataset.
 - A dataset has these two styles when at least one claim was tested on it, even if nothing was reproduced.
 
-The "Badges for this dataset" section of the dataset's page shows all three, and gives the code for the one
+The same section of the dataset's report shows all three, and gives the code for the one
 chosen.
 
 ### JSON
@@ -101,10 +102,10 @@ it has these fields:
 
 | Field | Meaning |
 |---|---|
-| `text` | The text on the badge, for example "15 findings reproduced". |
-| `reproduced` | The number of findings reproduced, over all papers. |
-| `papers` | One entry for each paper that contributes, with the most findings first. |
-| `url` | The dataset's page in the registry. Link the badge here. |
+| `text` | The text on the badge, for example "15 claims reproduced". |
+| `reproduced` | The number of claims reproduced, over all papers. |
+| `papers` | One entry for each paper that contributes, with the most claims first. |
+| `url` | The dataset's address in the registry, which leads to its report. Link the badge here. |
 | `svg` | The address of the badge image. |
 | `alt` | Alternative text for the image. |
 
@@ -119,22 +120,28 @@ Each entry in `papers` has:
 | `title` | The paper's title. |
 | `doi` | The paper's DOI. |
 | `relation` | `primary` when the dataset holds the paper's own data, `reuses` when the paper reuses it. |
-| `reproduced` | The number of the paper's findings reproduced from this dataset. |
+| `reproduced` | The number of the paper's claims reproduced from this dataset. |
 | `url` | The paper's page in the registry. |
 
-A dataset that no attempt has used has no JSON file, and the address returns 404.
+Every dataset with a page in the registry has this file: a dataset with an attempt, and a dataset whose paper's
+claims have been read but not yet tested. For a dataset with no attempt, `attempts` is empty and the outcome counts
+and `badge` are `null`. Any other address returns 404.
+
+The file also has the dataset's `name`, its `status`, its page (`url`), its `papers`, its `contributors`, and the
+`claims` read from its papers. For a DANDI dataset, the same file without these fields is also at
+`https://encorescience.org/api/dandiset/<id>.json`, the address it had before.
 
 `https://encorescience.org/data/datasets.json` lists every dataset in one file. Each row has a `badge` field
 with the badge's text, or `null`. Use it to find out which datasets have a badge without requesting each one.
 
 ## Paper badges
 
-A paper badge says how many of the paper's findings were reproduced. It links to the paper's page in the
+A paper badge says how many of the paper's claims were reproduced. It links to the paper's page in the
 registry.
 
 ![Example paper badge](https://encorescience.org/badge/papers/senzai-2017.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, for one paper:
 
@@ -143,14 +150,14 @@ The count follows the same rule as a dataset badge, for one paper:
 - Outcome "reproduced". Partial reproductions do not count.
 - Current attempts that an independent verifier has checked.
 
-A paper has this badge only when at least one finding counts.
+A paper has this badge only when at least one claim counts.
 
 ### Styles
 
 | Style | Address | What it shows |
 |---|---|---|
-| Findings reproduced | `badge/papers/<key>.svg` | One number: the findings reproduced in full, in verified attempts. |
-| Reproduced | `badge/papers/<key>-reproduced.svg` | One number: the findings reproduced in full, in every current attempt, verified or not. A paper has it only when this number differs from the first style's. |
+| Claims reproduced | `badge/papers/<key>.svg` | One number: the claims reproduced in full, in verified attempts. |
+| Reproduced | `badge/papers/<key>-reproduced.svg` | One number: the claims reproduced in full, in every current attempt, verified or not. A paper has it only when this number differs from the first style's. |
 | All outcomes | `badge/papers/<key>-outcomes.svg` | One line with four counts: reproduced, partially reproduced, not reproduced and blocked. An outcome with no claim is shown as 0. |
 | Card | `badge/papers/<key>-card.svg` | The paper's short name, the number of claims and datasets, the outcomes as one bar, and the four counts. |
 
@@ -188,19 +195,21 @@ Every paper listed in the registry has this file, tested or not. It allows reque
 | `badge` | The first style, with `text`, `reproduced`, `url`, `svg` and `alt`, or `null`. |
 | `outcome_counts` | The four counts of the styles with all the outcomes, or `null`. |
 | `badges` | The address of each style's image (`reproduced`, `outcomes`, `card`), or `null` for a style the paper does not have. |
+| `claims` | The paper's claims as read from it, in one list for each claims file. |
+| `results` | Each attempt on the paper, current or replaced: its outcome counts, each claim's outcome, and the address of its own JSON file (`api`). |
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/papers.json` has a `badge` field with the badge's text, or `null`.
 
 ## Author badges
 
-An author badge says how many findings of a person's papers were reproduced. It links to the person's page in
+An author badge says how many claims of a person's papers were reproduced. It links to the person's page in
 the registry. A person has a page when an ORCID iD identifies them as an author of a paper or a contributor of a
 dataset.
 
 ![Example author badge](https://encorescience.org/badge/authors/0000-0002-3100-4800.svg)
 
-### What the badge counts
+### Counting
 
 The count follows the same rule as a dataset badge, over all of the person's papers in the registry:
 
@@ -210,7 +219,7 @@ The count follows the same rule as a dataset badge, over all of the person's pap
 - Current attempts that an independent verifier has checked.
 
 When more than one paper contributes, the badge also gives the number of papers, for example
-"129 findings reproduced · 11 papers". A person has a badge only when at least one finding counts.
+"129 claims reproduced · 11 papers". A person has a badge only when at least one claim counts.
 
 The person's page shows the outcomes of all their papers' claims in one bar, including attempts not yet
 verified. The badge's number can therefore be smaller than the "reproduced" number in that bar.
@@ -225,17 +234,17 @@ The person's page has a "Badge for this page" section with code to paste, as HTM
 form works in a profile README on GitHub:
 
 ```markdown
-[![Encore: 129 findings reproduced, from 11 papers, in the work of György Buzsáki](https://encorescience.org/badge/authors/0000-0002-3100-4800.svg)](https://encorescience.org/authors/0000-0002-3100-4800/)
+[![Encore: 129 claims reproduced, from 11 papers, in the work of György Buzsáki](https://encorescience.org/badge/authors/0000-0002-3100-4800.svg)](https://encorescience.org/authors/0000-0002-3100-4800/)
 ```
 
 ### Styles with all the outcomes
 
 An author can choose between three styles. The first is the badge described above. The other two show every
-outcome, not only the findings reproduced.
+outcome, not only the claims reproduced.
 
 | Style | Address | What it shows |
 |---|---|---|
-| Findings reproduced | `badge/authors/<ORCID iD>.svg` | One number: the findings reproduced in full, in verified attempts. |
+| Claims reproduced | `badge/authors/<ORCID iD>.svg` | One number: the claims reproduced in full, in verified attempts. |
 | All outcomes | `badge/authors/<ORCID iD>-outcomes.svg` | One line with four counts: reproduced, partially reproduced, not reproduced and blocked. An outcome with no claim is shown as 0. |
 | Card | `badge/authors/<ORCID iD>-card.svg` | The person's name, the number of claims and papers, the outcomes as one bar, and the four counts. |
 
@@ -273,6 +282,12 @@ Every person with a page has this file. It allows requests from any origin. Its 
 | `caution` | A sentence to show next to any outcome. |
 
 Each row of `https://encorescience.org/data/authors.json` has a `badge` field with the badge's text, or `null`.
+
+## JSON files
+
+The badges' JSON files are part of a set: each dataset, paper, attempt and person in the registry has a JSON file of
+its own, and one index lists them all. [The registry as JSON](https://encorescience.org/api/) documents the set: the
+address of each file, every field, the values a field can take, a JSON Schema for each file, and worked examples.
 
 ## Updates
 

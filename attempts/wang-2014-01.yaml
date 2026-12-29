@@ -1,0 +1,786 @@
+schema_version: 3
+id: wang-2014-01
+datasets:
+- archive: crcns
+  id: hc-5
+  version: unversioned
+  doi: 10.6080/K0KS6PHF
+  relation: primary
+paper: doi:10.1038/nn.3904
+date: '2026-11-09'
+entry: wang-2014
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore/actions/runs/42692838519
+outcomes:
+- claim: cells-per-recording
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The counts are per recording of the paper's three rats, from the pre or post sessions of their
+    muscimol recordings, whose doors opened after 9 (rat 1) or 10 s (rats 2 and 3) of wheel running. The
+    data set holds one rat (i01), recorded in June 2008, whose alternation wheel runs last a median of
+    19.7 s (150 runs, 5th to 95th percentile 14.0 to 27.6 s, shortest 12.1 s), so it is not one of the
+    paper's rats, and no session is identified as pre or post. As a variant that decides nothing, the
+    paper's detection with default parameters was run on the seven alternation sessions of rat i01 (first
+    10 s of each wheel run). With one reading (CA1 shanks, field margin at most 0.5 s, fields inside the
+    profile, maze runs from the stem) it gives 14.3 episode and 13.9 place cells per recording, counting
+    each neuron once; with maze runs from the side arm it gives 3.9 place cells. Over 32 readings the
+    means run from 14.3 to 51.6 episode cells and from 3.9 to 51.4 place cells; one reading (43.6 and
+    20.4) matches a rat of the paper (rat 1) on both counts, which is weak evidence given the spread and
+    the wheel-run lengths.
+- claim: fig1d-theta-power
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions of the alternation task; no session of the data set is identified
+    as a muscimol, saline, pre or post session (no description, note or file name mentions an injection).
+    Theta alone cannot tell, since the paper's 81% reduction is relative to a pre session, which is missing.
+- claim: fig1e-performance
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig1e-performance-restored
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol and post sessions; none identified in the data set (see fig1d-theta-power).
+- claim: figs1-activity-unchanged
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2c-wheel-field-info
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions of the paper's wheel task; none identified in the data set (see
+    fig1d-theta-power).
+- claim: fig2b-wheel-sequence-lost
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre, muscimol and post sessions; none identified in the data set (see fig1d-theta-power).
+- claim: figs4a-residual-fields-early
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2d-wheel-rate
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2e-wheel-theta-sequences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2h-maze-field-info
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2i-maze-order-preserved
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre, muscimol and post sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig2j-maze-theta-sequences
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre and muscimol sessions; none identified in the data set (see fig1d-theta-power).
+- claim: figs5-compression-lost
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs pre, muscimol and post sessions; none identified in the data set (see fig1d-theta-power).
+- claim: fig3c-model-theta-builds-fields
+  outcome: partially_reproduced
+  notebook: reproduce_wang_2014.ipynb
+  output: claim:fig3c-model-theta-builds-fields
+  assumed: true
+  notes: A simulation; it uses no recorded data, so it says nothing about the data set. With theta (adopted
+    noise reading, 5 seeds) activity is confined to theta cycles (population minimum over maximum 0.002)
+    and the bump moves forward within every cycle by a median 0.71 rad at 13.5 rad/s, so theta sequences
+    are present in 5 of 5 seeds; without theta they are present in 0 of 5 and the activity is scattered
+    (concentration 0.19 against 0.84). Fields with theta last 0.431 s, 3.01 cycles of 7 Hz around the
+    peak (2.96 to 3.12 over seeds, 2 of 5 above three cycles), 2.98 cycles counting every run, against
+    1.33 and 0.65 cycles without theta (ratios 2.26 and 4.57). With a 0.05 ms step the mean is 3.00 (3
+    of 5 seeds above three), with 30 s simulated 2.98 (0 of 5), with noise of 5/sqrt(2) 3.01 (4 of 5),
+    with the shared-noise variant 2.88 (0 of 5). Over 25 seeds the mean is 3.01, above three in 14 of
+    25, against 1.36 without theta (0 of 25). The sequence part and the disruption by removing theta hold;
+    the field length sits at the criterion's threshold of three cycles and does not clearly exceed it,
+    hence partially reproduced. The paper does plot model field durations, without saying where the field's
+    edge is. Supplementary Figure 9g shows about 0.9 to 1.0 s at 7 Hz and amplitude 30 (read by eye);
+    here the field lasts 0.65, 0.77 and 0.87 s with the edge at 20, 10 and 5% of the peak. The theta sequence
+    travels 4.5 times faster than the field sequence, against about 5 in Supplementary Figure 9b, and
+    both measures change with theta frequency and amplitude as in Supplementary Figure 9g. The match in
+    duration rests on the 5% edge, one of four tried. The lower edges support only that fields with theta
+    last several cycles. Without theta (25 seeds) the duration is 0.57, 1.42 and 3.50 s at 20, 10 and
+    5% of the peak, against 0.66, 0.77 and 0.86 s with theta, because scattered activity seldom falls
+    below a small share of its peak, so these edges cannot show that removing theta disrupts fields; that
+    rests on the half-peak measure and the loss of the bump. With shared noise 7 of 25 seeds without theta
+    pass the two sequence thresholds with no bump (concentration 0.00), so these are not sequences. Whether
+    the claims file misreads the paper in saying that it gives no measure is asked in questions/wang-2014.yaml.
+    Open for the authors - the edge of a field, and what has the standard deviation 5 in the noise.
+  deviations:
+  - The model is integrated from Supplementary Modeling (equations 1-3, N = 100, tau = 10 ms, J1 = 15,
+    J0 = 30, tau_R = 0.1 s, tau_F = 0.3 s, U = 0.05, g = 1.5, k = 2.5, delta = 0.2 rad, Ornstein-Uhlenbeck
+    noise of 10 ms and s.d. 5) and Supplementary Table 1. The duration (10 s, first 1 s discarded), Euler
+    step (0.1 ms), initial state (uniform rates near 1 Hz) and seeds (0-4) are the standard choices the
+    criterion names; a 0.05 ms step and 30 s are shown for fig3c.
+  - Assumption. The noise is written eta(t), with no index for the unit. It is taken as independent noise
+    in each unit, from the paper's Figure 3c,d (the no-theta panels show activity scattered independently
+    over the neurons) and the Results ("Without the synchronized change in the network excitability, neurons
+    in the network were activated randomly"). One process shared by all units, the equation as printed,
+    is shown as a variant.
+  - Assumption. "Driven by white noise with a standard deviation 5" is read as a stationary standard deviation
+    of 5. Other readings were run for all three claims - 5/sqrt(2), which gives the same results with
+    independent noise (with shared noise it lengthens the fields of Figure 3d without theta); 0.354 (noise
+    redrawn at each 0.1 ms step), with which the network without theta or cues forms a fast bump, unlike
+    Figure 3c; and 35.4 (white noise in seconds), with which, for independent noise, no sequences or long
+    fields form even with theta (with shared noise sequences form in 5 of 5 seeds with theta, but no long
+    fields).
+  - The paper plots model field durations and speeds (Supplementary Figures 9b,g and 10c,f) but defines
+    no measure; the claims file's measures are used (bump displacement within each cycle; time a unit's
+    rate, smoothed over a cycle, stays above half its peak). Two thresholds were set here to apply them,
+    activity confined to cycles (population minimum over maximum below 0.1 within a cycle) and forward
+    movement in at least 90% of cycles; fields are measured around each unit's peak, with every run above
+    half the peak shown too. A sweep of both thresholds is shown; under the adopted noise reading no setting
+    changes a count of seeds for the conditions swept.
+  - Theta cycles are taken from trough to trough of the theta input. Before round 1 they ran from peak
+    to peak, which cut each burst of activity in two; the notebook shows both. The change alters the within-cycle
+    displacement and speed, not the field lengths or any outcome.
+- claim: fig3d-model-cues-keep-fields
+  outcome: reproduced
+  notebook: reproduce_wang_2014.ipynb
+  output: claim:fig3d-model-cues-keep-fields
+  assumed: true
+  notes: A simulation; it uses no recorded data. Adopted noise reading, 5 seeds unless stated. With theta
+    and cues (I_L = 5) sequences are present in 5 of 5 seeds at each of the criterion's cue speeds (pi/5,
+    2pi/5 and 4pi/5 rad/s). Without theta no seed has them (population minimum over maximum 0.75 to 0.79
+    against 0.004 to 0.005 with theta; speed within a cycle 1.0 times the bump's mean travel against 5.0
+    to 33.4), the bump travels at 1.00 times the cue speed, and fields around the peak last 8.34, 5.90
+    and 3.32 cycles of 8 Hz, above three cycles in 5 of 5 seeds at each speed (counting every run 1.33,
+    4.48 and 3.23 cycles). Variants. At the speeds read by eye from Figure 3d, 1.9 rad/s gives fields
+    of 4.23 cycles without theta (5 of 5 seeds above three); at 4.0 rad/s they last 2.22 cycles without
+    theta and 2.74 with it, so there the three-cycle rule fails with or without theta. The part of the
+    statement on cue strength holds - at 2pi/5 rad/s fields without theta exceed three cycles in no seed
+    at I_L of 1 or less and in every seed from I_L = 2. With shared noise of s.d. 5 the five seeds give
+    fields without theta of 2.78, 3.00 and 2.28 cycles (above three in 2, 2 and 0 of 5). Over 25 seeds
+    this variant is borderline, with means of 2.93, 3.06 and 2.32 cycles, above three in 10, 14 and 0
+    of 25; with shared noise of 5/sqrt(2) the means are 4.54, 4.35 and 2.83 (25, 25 and 6 of 25). With
+    independent noise all 25 seeds are above three at every speed, at 5 and at 5/sqrt(2). No seed has
+    sequences without theta. The outcome is firm under the adopted noise reading; under shared noise it
+    depends on the amplitude, the cue speed and the seed. The question for the authors is whether the
+    noise is independent in each unit.
+  deviations:
+  - The model is integrated from Supplementary Modeling (equations 1-3, N = 100, tau = 10 ms, J1 = 15,
+    J0 = 30, tau_R = 0.1 s, tau_F = 0.3 s, U = 0.05, g = 1.5, k = 2.5, delta = 0.2 rad, Ornstein-Uhlenbeck
+    noise of 10 ms and s.d. 5) and Supplementary Table 1. The duration (10 s, first 1 s discarded), Euler
+    step (0.1 ms), initial state (uniform rates near 1 Hz) and seeds (0-4) are the standard choices the
+    criterion names; a 0.05 ms step and 30 s are shown for fig3c.
+  - Assumption. The noise is written eta(t), with no index for the unit. It is taken as independent noise
+    in each unit, from the paper's Figure 3c,d (the no-theta panels show activity scattered independently
+    over the neurons) and the Results ("Without the synchronized change in the network excitability, neurons
+    in the network were activated randomly"). One process shared by all units, the equation as printed,
+    is shown as a variant.
+  - Assumption. "Driven by white noise with a standard deviation 5" is read as a stationary standard deviation
+    of 5. Other readings were run for all three claims - 5/sqrt(2), which gives the same results with
+    independent noise (with shared noise it lengthens the fields of Figure 3d without theta); 0.354 (noise
+    redrawn at each 0.1 ms step), with which the network without theta or cues forms a fast bump, unlike
+    Figure 3c; and 35.4 (white noise in seconds), with which, for independent noise, no sequences or long
+    fields form even with theta (with shared noise sequences form in 5 of 5 seeds with theta, but no long
+    fields).
+  - The paper plots model field durations and speeds (Supplementary Figures 9b,g and 10c,f) but defines
+    no measure; the claims file's measures are used (bump displacement within each cycle; time a unit's
+    rate, smoothed over a cycle, stays above half its peak). Two thresholds were set here to apply them,
+    activity confined to cycles (population minimum over maximum below 0.1 within a cycle) and forward
+    movement in at least 90% of cycles; fields are measured around each unit's peak, with every run above
+    half the peak shown too. A sweep of both thresholds is shown; under the adopted noise reading no setting
+    changes a count of seeds for the conditions swept.
+  - Theta cycles are taken from trough to trough of the theta input. Before round 1 they ran from peak
+    to peak, which cut each burst of activity in two; the notebook shows both. The change alters the within-cycle
+    displacement and speed, not the field lengths or any outcome.
+  - The cue speed for Figure 3d is not stated in the text; the criterion's readings (2pi/5 rad/s, the
+    2D case's speed, and half and twice it) are all run, and 1.9 and 4.0 rad/s, read by eye from the slow
+    and fast panels of Figure 3d, are shown as variants. Following the cue is judged as the bump's mean
+    travel within 20% of the cue speed, a threshold set here.
+- claim: figs10-model-dc-no-fields
+  outcome: reproduced
+  notebook: reproduce_wang_2014.ipynb
+  output: claim:figs10-model-dc-no-fields
+  assumed: true
+  notes: A simulation; it uses no recorded data. Adopted noise reading, 5 seeds. With theta the field
+    sequence travels at 2.99 rad/s and fields last 0.431 s. Without theta, at I = 10 the bump (concentration
+    0.88) travels at 14.85 rad/s and at I = 6 at 6.35 rad/s, faster than with theta in 5 of 5 seeds, and
+    fields last 0.147 and 0.224 s, shorter in 5 of 5. At I = 4 the bump is weak (concentration 0.30) and
+    travels at 2.60 rad/s, faster in 1 of 5 seeds. The shared-noise variant gives a faster bump at all
+    three levels (3.94, 6.42, 14.67 rad/s). Over DC inputs of 1 to 10 and noise of 0 to 10, coherence
+    and speed vary as in Supplementary Figure 10c. One difference remains. In Supplementary Figure 10b
+    the bump at the high level circles the ring in about 0.07 s (read by eye), some 85 to 90 rad/s, while
+    the model here reaches 14.8 rad/s at I = 10 and 57.6 at I = 100. The direction of the claim does not
+    depend on it.
+  deviations:
+  - The model is integrated from Supplementary Modeling (equations 1-3, N = 100, tau = 10 ms, J1 = 15,
+    J0 = 30, tau_R = 0.1 s, tau_F = 0.3 s, U = 0.05, g = 1.5, k = 2.5, delta = 0.2 rad, Ornstein-Uhlenbeck
+    noise of 10 ms and s.d. 5) and Supplementary Table 1. The duration (10 s, first 1 s discarded), Euler
+    step (0.1 ms), initial state (uniform rates near 1 Hz) and seeds (0-4) are the standard choices the
+    criterion names; a 0.05 ms step and 30 s are shown for fig3c.
+  - Assumption. The noise is written eta(t), with no index for the unit. It is taken as independent noise
+    in each unit, from the paper's Figure 3c,d (the no-theta panels show activity scattered independently
+    over the neurons) and the Results ("Without the synchronized change in the network excitability, neurons
+    in the network were activated randomly"). One process shared by all units, the equation as printed,
+    is shown as a variant.
+  - Assumption. "Driven by white noise with a standard deviation 5" is read as a stationary standard deviation
+    of 5. Other readings were run for all three claims - 5/sqrt(2), which gives the same results with
+    independent noise (with shared noise it lengthens the fields of Figure 3d without theta); 0.354 (noise
+    redrawn at each 0.1 ms step), with which the network without theta or cues forms a fast bump, unlike
+    Figure 3c; and 35.4 (white noise in seconds), with which, for independent noise, no sequences or long
+    fields form even with theta (with shared noise sequences form in 5 of 5 seeds with theta, but no long
+    fields).
+  - The paper plots model field durations and speeds (Supplementary Figures 9b,g and 10c,f) but defines
+    no measure; the claims file's measures are used (bump displacement within each cycle; time a unit's
+    rate, smoothed over a cycle, stays above half its peak). Two thresholds were set here to apply them,
+    activity confined to cycles (population minimum over maximum below 0.1 within a cycle) and forward
+    movement in at least 90% of cycles; fields are measured around each unit's peak, with every run above
+    half the peak shown too. A sweep of both thresholds is shown; under the adopted noise reading no setting
+    changes a count of seeds for the conditions swept.
+  - Theta cycles are taken from trough to trough of the theta input. Before round 1 they ran from peak
+    to peak, which cut each burst of activity in two; the notebook shows both. The change alters the within-cycle
+    displacement and speed, not the field lengths or any outcome.
+  - Assumption. The high DC level is not given; the readings I = 4, 6 and 10 differ in outcome at I =
+    4. I = 10 is adopted because Supplementary Figure 10c plots the DC input from 1 to 10; I = 6 gives
+    the same outcome.
+- claim: fig4b-linear-track-info
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol and post-muscimol recordings on a novel linear track; the data set holds no linear
+    track session (its sessions are the alternation maze with a wheel, the home cage and an open platform).
+- claim: fig4b-linear-track-theta-modulation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the linear track recordings; none identified in the data set (see fig4b-linear-track-info).
+- claim: fig4a-linear-track-remap
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the linear track recordings; none identified in the data set (see fig4b-linear-track-info).
+- claim: figs11-control-fields-stable
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs two control visits of a novel linear track; none identified in the data set (see fig4b-linear-track-info).
+- claim: fig5c-platform-info
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol and saline control recordings on a novel large platform. The data set has five
+    open-platform sessions of rat i01 (the .xml describes them as open-field exploration with chocolate
+    pellets), with no label of an injection or of novelty; no session is identified as muscimol, so the
+    comparison cannot be made, and the claim's variant (muscimol against post-muscimol) is not possible
+    either.
+- claim: fig5b-platform-wall-fields
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol platform recordings; none identified in the data set (see fig5c-platform-info).
+- claim: figs14-no-stable-fields
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol platform recordings; none identified in the data set (see fig5c-platform-info).
+- claim: figs15-higher-speed
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol and post or control platform recordings; none identified in the data set (see
+    fig5c-platform-info).
+- claim: figs16-small-platform
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs muscimol and post-muscimol recordings on a smaller platform; none identified in the data
+    set.
+- claim: fig6-repeated-muscimol-low
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs repeated muscimol visits of the same platform on days 1 to 3; none identified in the data
+    set (see fig5c-platform-info).
+- claim: fig6-repeated-post-normal
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the post-muscimol visits of days 1 to 3; none identified in the data set (see fig5c-platform-info).
+- claim: fig6-familiar-impervious
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs a muscimol visit after familiarization; none identified in the data set (see fig5c-platform-info).
+findings:
+- kind: data_missing
+  statement: CRCNS hc-5 names this paper among three that used some of its data, but none of the recordings
+    the paper's findings rest on could be identified in it. Its 13 sessions are of one rat (i01) recorded
+    on 1 to 19 June 2008 (dates in the .xml files) in the alternation maze (wheel runs with a median of
+    19.7 s over 150 runs, none shorter than 12.1 s), its home cage and an open platform. No session is
+    labelled as a muscimol, saline, pre- or post-injection session, and no description, note or file name
+    mentions an injection; there is no linear track; the paper's rats ran 9 or 10 s before the doors opened;
+    and the acquisition system, where stated (three platform sessions), is RC Electronics, while the paper
+    used Amplipex. All 26 claims on recorded data are blocked. The data are consistent with the rat of
+    Pastalkova et al. (2008) and Mizuseki et al. (2009), the other papers the descriptor names. A statement
+    of which sessions this paper used, and of each session's injection status, would settle it.
+- kind: metadata_insufficient
+  statement: The MS in the file names of 12 of 13 sessions (i01_maze08_MS.001; the files of i01_maze16.002
+    lack it) is not explained. The .cat.evt files show that it marks a maze recording (M) concatenated
+    with the following sleep recording (S); read as medial septum, it suggests septal injections, of which
+    the data set gives no sign.
+- kind: metadata_error
+  statement: The processed files of i01_maze13.002 and i01_maze15.001 label the task WheelHomeCage, while
+    the descriptor and their .xml describe large open-field exploration, and they hold no laps or wheel
+    runs.
+- kind: metadata_error
+  statement: The .xml description of i01_maze08.001 says home cage wheel running, while its processed
+    file and the descriptor give an alternation session (28 laps with trial outcomes). The .xml and the
+    descriptor give 53 min for i01_maze13.003, whose data last 60.2 min. The descriptor lists i01_maze08.006.tar.gz;
+    the bucket holds i01_maze8.006.tar.gz. The .xml of i01_maze09.002 gives 60 min, against 38 min in
+    the descriptor and 38.8 min of data, and that of i01_maze08.004 gives 34 min, against 24 min and 25.0
+    min.
+- kind: metadata_error
+  statement: The .meta files of the platform sessions give the recording start date as Sun Apr 22 2012,
+    while their .xml dates are in June 2008; the 2012 date appears to be that of a conversion.
+- kind: metadata_insufficient
+  statement: The descriptor's field list for the processed MATLAB structure (Spike.xMM, Track.xMM, Laps.lapID)
+    fits best the three MATLAB 7.3 files (*_BehavElectrDataLFP.mat), and those only in part (the one listed
+    in full, i01_maze09.002, has no Laps.lapID). The ten MATLAB 5 files (*_BehavElectrData.mat) use other
+    names (Spike.X, Track.X, Laps.NLap, Par), which also differ between sessions (Clu.FirRateHz in some,
+    Clu.FirRate in others), and their units of position and speed are not stated and differ between sessions
+    (x up to about 1,300 in six alternation sessions, 460 in i01_maze13.003; wheel speed up to about 1,000,
+    but 18,400 in i01_maze13.003). Spike.res is a 1-based index into the tracking table, which is not
+    stated; read so, the stored position at every spike equals the tracking table's. The descriptor gives
+    125 neural channels; 12 of 13 sessions have 102.
+- kind: format_error
+  statement: In i01_maze13.002, i01_maze13.003 and i01_maze15.001 the spike theta-phase array (Spike.thPhase)
+    is shorter than the spike-time array (1,120,025 against 1,161,841; 1,243,637 against 1,303,858; 2,931,046
+    against 3,166,564), so the phases cannot be assigned to spikes. In 8 of the other 10 sessions the
+    stored spike phase equals the tracking table's theta phase at the spike for only 5 to 41% of spikes
+    (in i01_maze08.001 and i01_maze15.002 for all), so the two fields are different phase estimates, which
+    the files do not say.
+- kind: other
+  statement: In i01_maze8.006 the LFP channel's theta barely differs between running and stillness (theta/delta
+    2.84 against 2.65) and its correlation with running is flat, so the shared clock of LFP and behaviour
+    could not be established there; in the other 12 sessions it peaks within a second of zero lag.
+- kind: methods_unavailable
+  statement: For the authors. (1) The model's noise eta(t) is printed without a unit index; is it independent
+    in each unit, as Figure 3c,d suggest, or shared by all units? The outcome of Figure 3d depends on
+    it here. (2) Is 5 the stationary standard deviation of the Ornstein-Uhlenbeck process, or that of
+    the white noise that drives it, and in what units? (3) How is firing field duration measured in Supplementary
+    Figures 9g and 10f? With the published parameters fields last 0.43 s at half the peak rate and 0.87
+    s at 5% of it, against about 0.9 to 1.0 s in Supplementary Figure 9g. (4) What are the cue speeds
+    of Figure 3d, and what DC level is the high level of Supplementary Figure 10b? The bump there circles
+    the ring in about 0.07 s, which the model run here does not reach even at I = 100. (5) How long were
+    the simulations, and what was the integration step?
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module and the claims file, with the paper. The verifier queried the archive's S3 listing,
+    filelist.txt and the CRCNS hc-5 page, and ran hc5.simulate and hc5.model_measures on synthetic inputs
+    and small seed sets. It did not re-run the notebook or download the data set. Report in transcripts/wang-2014/verifier-1-report.md.
+    The notebook and helper were changed after this round. Points of the report not tied to one claim
+    were also taken up - the descriptor's statement that this paper used some of the data is now addressed,
+    the MD5 of every archive is checked against the streamed bytes (13 of 13 match), and the runtime is
+    corrected.
+  results:
+  - claim: cells-per-recording
+    agrees: true
+    outcome: blocked
+    reason: The seven alternation sessions have wheel-run medians of 15.3-23.1 s, and the shortest run
+      is 12.1 s. The paper's rats ran 9 or 10 s. The count can be computed on rat i01, but only as a variant;
+      the criterion allows a match to any of the three rats, so the counts should have been shown as a
+      variant.
+    response: Added the variant, with the paper's detection at default parameters on all seven alternation
+      sessions and every open reading shown. The outcome stays blocked.
+  - claim: fig1d-theta-power
+    agrees: true
+    outcome: blocked
+    reason: 'These need pre, muscimol and post sessions, and none is identified. "No session shows the
+      loss of theta" is stronger than the evidence: an 81% reduction needs a pre-injection reference,
+      and there is none; some values are low; i01_maze16.002 rises from 3.87 to about 20 across thirds,
+      with no comment. The blocking rests on the metadata, not on this check.'
+    response: Corrected. The notebook and the record now say that the block rests on the metadata and
+      that theta cannot settle it, name the low sessions, and comment on i01_maze16.002 with the number
+      of running windows behind each third. The ratios with a shifted running mask, computed but not reported
+      before, are printed. A table of each session's acquisition system, wheel-run lengths and laboratory
+      notes was added.
+  - claim: fig1e-performance
+    agrees: true
+    outcome: blocked
+    reason: These need pre, muscimol and post sessions, and none is identified.
+    response: No change to the outcome.
+  - claim: fig1e-performance-restored
+    agrees: true
+    outcome: blocked
+    reason: These need pre, muscimol and post sessions, and none is identified.
+    response: No change to the outcome.
+  - claim: figs1-activity-unchanged
+    agrees: true
+    outcome: blocked
+    reason: These need pre, muscimol and post sessions, and none is identified.
+    response: No change to the outcome.
+  - claim: fig2c-wheel-field-info
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: fig2b-wheel-sequence-lost
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: figs4a-residual-fields-early
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: fig2d-wheel-rate
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: fig2e-wheel-theta-sequences
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: fig2h-maze-field-info
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+      The Results cite Fig. 2g for maze information and Fig. 2h,i for field order; the claims file gives
+      2f-h and 2g,i.
+    response: No change to the outcome. The panel is asked of a reader in questions/wang-2014.yaml.
+  - claim: fig2i-maze-order-preserved
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+      The Results cite Fig. 2g for maze information and Fig. 2h,i for field order; the claims file gives
+      2f-h and 2g,i.
+    response: No change to the outcome. The panel is asked of a reader in questions/wang-2014.yaml.
+  - claim: fig2j-maze-theta-sequences
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: figs5-compression-lost
+    agrees: true
+    outcome: blocked
+    reason: Same reason as the Figure 1 claims (needs pre, muscimol and post sessions, and none is identified).
+    response: No change to the outcome.
+  - claim: fig3c-model-theta-builds-fields
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'With theta, sequences are present in 5/5 seeds. Without theta, sequences are in 0/5 and fields
+      last 1.33 cycles. The "longer than three cycles" condition is not robustly met: the mean is 3.01,
+      but only 2/5 seeds exceed 3. It is 2.98 with 0/5 seeds at 30 s, and 2.88 with 0/5 under common noise.
+      The claims file''s statement that the paper gives no measure of model fields or sequences is a misreading:
+      Supp. Fig. 9g plots firing field duration (about 0.9-1.0 s at 7 Hz and amplitude 30) and Supp. Fig.
+      9b and 9g the ratio of theta-sequence to field-sequence speed, about 5. The qualitative claim is
+      therefore probably better supported than the half-peak criterion suggests. No other reading of sigma
+      than the stationary s.d. was run; with 5/sqrt(2) and per-unit noise I get 3.01 cycles, with 4/5
+      seeds above 3 instead of 2/5.'
+    response: Outcome kept. Added field durations at edges of 50, 20, 10 and 5% of the peak, the speed
+      ratio, their dependence on theta frequency and amplitude, four readings of sigma, a sweep of the
+      two sequence thresholds, and rate rasters. The misreading is asked of a reader in questions/wang-2014.yaml.
+      Adding the speed ratio exposed an error the report does not mention. The cycle windows began at
+      the peak of the theta input and cut each burst in two. They now run from trough to trough, which
+      raises the ratio from 1.05 to 4.5 and the forward cycles from 98 to 100%, and leaves the field lengths
+      and the outcome as they were.
+  - claim: fig3d-model-cues-keep-fields
+    agrees: true
+    outcome: reproduced
+    reason: 'Adopted noise, speeds v and 2v: sequences go from 5/5 to 0/5 seeds without theta. Fields
+      stay at 5.90 and 3.32 cycles (5/5 seeds each) and travel at 1.00 times the cue speed. Speed v/2
+      is not a valid test, because sequences are absent there even with theta. Under common noise the
+      field condition is not robust: 2/5 seeds at v, 0/5 at 2v. The Figure 3d speeds can be estimated
+      from the panels, about 1.9 rad/s (slow) and 4 rad/s (fast); at 1.9 fig3d still holds, and at 4.2
+      the three-cycle rule fails regardless of theta. frac_cycles_forward is 95-100% without theta because
+      the cue itself moves the bump, so the loss of sequences is decided entirely by pop_min_over_max
+      < 0.1; under common noise that measure also responds to noise, giving a false "sequence" in 1/5
+      no-theta seeds with bump concentration 0.00. The dependence on cue strength is untested.'
+    response: Outcome kept. Added the two panel speeds, seven cue strengths, and the speed within a cycle
+      over the mean travel, which is 1.0 when only the cue moves the bump. With the corrected cycle windows
+      sequences are present with theta at v/2 in 5 of 5 seeds, so v/2 is now a valid test and gives the
+      same result. The cue speeds are asked of a reader in questions/wang-2014.yaml. simulate now defaults
+      to the adopted noise reading.
+  - claim: figs10-model-dc-no-fields
+    agrees: true
+    outcome: reproduced
+    reason: At I = 6 and 10 the bump moves at 6.36 and 14.85 rad/s, against 2.99 with theta. Fields are
+      0.224 and 0.147 s, against 0.431 s, in 5/5 seeds. I = 4 fails on speed under the adopted noise (2.61
+      rad/s, 1/5 seeds faster). Supp. Fig. 10c has a DC axis reaching 10, so I = 6 and 10 are within the
+      paper's range.
+    response: Outcome kept. Added speed and coherence over DC input and noise for Supplementary Figure
+      10c, a raster at I = 10, and DC inputs up to 100. These show that the bump of Supplementary Figure
+      10b is about six times faster than the model at I = 10, which is recorded in the notes and asked
+      of the authors. The speed at I = 6 is now 6.35 and at I = 4 2.60, from the corrected cycle windows.
+  - claim: fig4b-linear-track-info
+    agrees: true
+    outcome: blocked
+    reason: The archive has no linear-track session.
+    response: No change to the outcome.
+  - claim: fig4b-linear-track-theta-modulation
+    agrees: true
+    outcome: blocked
+    reason: The archive has no linear-track session.
+    response: No change to the outcome.
+  - claim: fig4a-linear-track-remap
+    agrees: true
+    outcome: blocked
+    reason: The archive has no linear-track session.
+    response: No change to the outcome.
+  - claim: figs11-control-fields-stable
+    agrees: true
+    outcome: blocked
+    reason: The archive has no linear-track session.
+    response: No change to the outcome.
+  - claim: fig5c-platform-info
+    agrees: true
+    outcome: blocked
+    reason: Five large-platform sessions exist, but none is labelled muscimol, saline or post. The fallback
+      in fig5c (muscimol against post) is also impossible.
+    response: No change to the outcome.
+  - claim: fig5b-platform-wall-fields
+    agrees: true
+    outcome: blocked
+    reason: Five large-platform sessions exist, but none is labelled muscimol, saline or post.
+    response: No change to the outcome.
+  - claim: figs14-no-stable-fields
+    agrees: true
+    outcome: blocked
+    reason: Five large-platform sessions exist, but none is labelled muscimol, saline or post.
+    response: No change to the outcome.
+  - claim: figs15-higher-speed
+    agrees: true
+    outcome: blocked
+    reason: Five large-platform sessions exist, but none is labelled muscimol, saline or post.
+    response: No change to the outcome.
+  - claim: figs16-small-platform
+    agrees: true
+    outcome: blocked
+    reason: Five large-platform sessions exist, but none is labelled muscimol, saline or post.
+    response: No change to the outcome.
+  - claim: fig6-repeated-muscimol-low
+    agrees: true
+    outcome: blocked
+    reason: There is no muscimol series or familiarization series.
+    response: No change to the outcome.
+  - claim: fig6-repeated-post-normal
+    agrees: true
+    outcome: blocked
+    reason: There is no muscimol series or familiarization series.
+    response: No change to the outcome.
+  - claim: fig6-familiar-impervious
+    agrees: true
+    outcome: blocked
+    reason: There is no muscimol series or familiarization series.
+    response: No change to the outcome.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions, the helper module, the claims file,
+    the attempt record and the README, with the text of the paper. The verifier wrote an independent version
+    of the model from the supplement's equations, which matches the notebook closely. It did not re-run
+    the notebook, download the data set or check the supplementary figures themselves. Report in transcripts/wang-2014/verifier-2-report.md.
+    It agreed with all 29 outcomes and none was changed or proposed for change. Points not tied to one
+    claim were corrected in the notebook, the README and the findings - the count of sessions whose spike
+    phases differ (8 of 10, not 9), the count of alternation sessions with x near 1,300 (six, not five),
+    the partial match of the descriptor's field list, the wheel-run lengths, which archives hold MATLAB
+    5 files, the file names without MS, and the wording that recordings are absent where they could only
+    not be identified. Two omissions from the round 1 reasons, for fig3c and fig3d, were restored.
+  results:
+  - claim: cells-per-recording
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track. "Strictest
+      reading" is not supported, since the side-arm reading with otherwise equal settings gives fewer
+      place cells (3.9 against 13.9).
+    response: No change to the outcome. "Strictest" is removed from the notebook and the notes, which
+      now give the side-arm count too.
+  - claim: fig1d-theta-power
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig1e-performance
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig1e-performance-restored
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs1-activity-unchanged
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig2c-wheel-field-info
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig2b-wheel-sequence-lost
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs4a-residual-fields-early
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig2d-wheel-rate
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig2e-wheel-theta-sequences
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig2h-maze-field-info
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track. fig2h
+      and fig2i cite the wrong panels; the Results cite Fig. 2g for maze information and Fig. 2h,i for
+      order.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set. The panel is asked of a reader in questions/wang-2014.yaml, which the verifier
+      was not given.
+  - claim: fig2i-maze-order-preserved
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track. fig2h
+      and fig2i cite the wrong panels; the Results cite Fig. 2g for maze information and Fig. 2h,i for
+      order.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set. The panel is asked of a reader in questions/wang-2014.yaml, which the verifier
+      was not given.
+  - claim: fig2j-maze-theta-sequences
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs5-compression-lost
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig3c-model-theta-builds-fields
+    agrees: true
+    outcome: partially_reproduced
+    reason: Sequences are in 5/5 seeds with theta and 0/5 without. Field length sits on the three-cycle
+      threshold (3.01; 2/5 seeds above). In 20 further seeds of mine the mean was 3.02, with 15/20 above.
+      "Better supported than the half-peak measure alone suggests" is supported only for fields with theta;
+      in my runs the 5% edge without theta was 3.3 s, longer than the 0.87 s with theta, so it cannot
+      show that removing theta disrupts fields. "So the model appears to be the paper's" is too strong.
+      The outcome depends on the undefined field edge.
+    response: Outcome kept. Added the durations at edges of 50, 20, 10 and 5% without theta, for both
+      noise readings, and 25 seeds. They confirm the point (3.50 s at 5% without theta against 0.86 s
+      with it), and the notebook and notes now limit the support to fields with theta. The sentence that
+      the model appears to be the paper's is removed, and the reliance on the 5% edge is stated. The deviations
+      on the noise amplitude now say which statements hold for independent noise only. The question to
+      a reader now says what the lower edges cannot show.
+  - claim: fig3d-model-cues-keep-fields
+    agrees: true
+    outcome: reproduced
+    reason: Holds at v/2, v and 2v, and at 1.9 rad/s. v/2 is now a valid test. That the outcome "rests
+      on the noise reading" is fair for the five seeds shown, but it depends on those seeds; with shared
+      noise at speed v, I found fields above three cycles in 14 of 21 seeds (mean about 3.25), against
+      2 of 5 (mean 3.00). The heading "not under the shared-noise variant" should say "shared noise with
+      s.d. 5, five seeds". This does not change the outcome.
+    response: Outcome kept. Added 25 seeds without theta at v/2, v and 2v for both noise structures at
+      5 and 5/sqrt(2). With shared noise of 5 the fields at v are above three cycles in 14 of 25 seeds
+      (mean 3.06), so the heading, conclusion and notes now call that variant borderline and dependent
+      on amplitude, speed and seed.
+  - claim: figs10-model-dc-no-fields
+    agrees: true
+    outcome: reproduced
+    reason: Holds at I = 6 and 10 in 5/5 seeds, not at I = 4. The roughly sixfold speed gap from Supp.
+      Fig. 10b is unexplained. It is disclosed in the record and notebook, but the README sentence contradicts
+      it and should be corrected.
+    response: Outcome kept. The README now states the gap in place of saying that the model otherwise
+      behaves as the supplementary figures show. The gap stays unexplained and is asked of the authors.
+  - claim: fig4b-linear-track-info
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome.
+  - claim: fig4b-linear-track-theta-modulation
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig4a-linear-track-remap
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs11-control-fields-stable
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig5c-platform-info
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome.
+  - claim: fig5b-platform-wall-fields
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs14-no-stable-fields
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs15-higher-speed
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: figs16-small-platform
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig6-repeated-muscimol-low
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig6-repeated-post-normal
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.
+  - claim: fig6-familiar-impervious
+    agrees: true
+    outcome: blocked
+    reason: No session is identified as muscimol, saline, pre or post, and there is no linear track.
+    response: No change to the outcome. The note now says that no such session was identified, not that
+      none is in the data set.

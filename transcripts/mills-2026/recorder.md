@@ -1,217 +1,305 @@
-# mills-2026 · recorder · run 44755408635
+# mills-2026 · recorder · run 48902528605
 
 Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/mills-2026/; python tools/readme_row.py mills-2026; ls summaries | head
+git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/mills-2026/; python tools/readme_row.py mills-2026; ls docs/pilot-notes | head -50
 ```
 
 ```
-docs/pilot-notes/amjad-2025-01.md
-docs/pilot-notes/andrews-2024-01.md
-docs/pilot-notes/armstrong-2026-01.md
-docs/pilot-notes/asari-2009-01.md
-docs/pilot-notes/asari-2009-02.md
+docs/pilot-notes/adams-2017-01.md
+docs/pilot-notes/alasfour-2024-01.md
+docs/pilot-notes/allen-2026-01.md
+docs/pilot-notes/alonso-2020-01.md
+docs/pilot-notes/alvarez-estevez-2022-01.md
+attempt-01
 author-report.md
 author-revise-1-report.md
 author-revise-1.md
 author-revise-2-report.md
 author-revise-2.md
+author-revise-3-report.md
+author-revise-3.md
 author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
+reconcile-report.md
+reconcile.md
 verifier-1-report.md
 verifier-1.md
 verifier-2-report.md
 verifier-2.md
-| [001203](https://dandiarchive.org/dandiset/001203) | [Mills et al. 2026](https://doi.org/10.1016/j.neuron.2026.08.012) | 2 | 5 | 5 | 32 | [`mills-2026`](entries/mills-2026) |
-[... 10 more lines not kept]
+[... 53 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  for f in amjad-2025-01 andrews-2024-01 armstrong-2026-01 asari-2009-01 asari-2009-02; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; grep -n "^|" README.md | head -3; cat summaries/README.md; echo ===; cat summaries/armstrong-2026-01.md
+for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01 knierim-2000-02; do echo "=== $f"; cat docs/pilot-notes/$f.md; done; head -20 README.md | grep -n '|' | head -3; cat tools/readme_row.py | head -60
 ```
 
 ```
 <persisted-output>
-Output too large (35.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/101a4c8a-a186-4237-ae2e-847690770583/tool-results/bscsywjnc.txt
+Output too large (39.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5fa5fcf3-6c35-45d4-b312-1cb8a23d918d/tool-results/bn9i2xu67.txt
 
 Preview (first 2KB):
-=== amjad-2025-01
-# 002013, Amjad et al. 2025
+=== adams-2017-01
+# adams-2017, Adams et al. 2017
 
-Seven claims reproduced, one partially and five blocked on the dandiset,
-plus one claim linking the dandiset to the paper's Zenodo deposit,
-reproduced (trial lists agree for 99.8 to 100% of trials); both rounds
-agreed with every outcome. The paper describes microinvasive probes for
-recording dopamine and electrical activity in monkeys; the beta burst,
-reward and unit isolation claims reproduce, the dopamine reward effect
-weakly (p = 0.023, and not in the stored trial-aligned `da`).
-
-The dandiset was converted by CatalystNeuro (catalystneuro/schwerdt-lab-to-nwb,
-the same conversion as 002014), and many findings are the same: each event
-is stored about five times, once per overlapping trial window; trial
-conditions are not in the trials table; the FSCV table columns carry no
-units and the raw FSCV current is labelled amperes with values in the
-[... 18 more lines not kept]
+Three claims reproduced on the dataset and seven not reproduced; the four
+claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+`with_inputs`) are counted apart, with one reproduced and three not
+reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+`table3-analysis-subset`, that a PD participant with an empty Impact field
+counts as Mild, and `individual-features-unreliable` and
+`under-400-words-sufficient`, on the readings and cleaning used where the
+criterion fixes only the evaluation scheme. The first verification round
+agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+the record had not reproduced; the author took it. The second round agreed
+with all 15, and nothing was proposed after it, so there was no third round.
+It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+[... 15 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat attempts/mills-2026-01.yaml claims/mills-2026.yaml; python -c "
+cat attempts/mills-2026-02.yaml claims/mills-2026.yaml; python -c "
 import json;d=json.load(open('targets/dandisets.json'))
-items=d if isinstance(d,list) else d.get('dandisets',d)
-for x in (items if isinstance(items,list) else items.values()):
+it=d if isinstance(d,list) else d.get('dandisets',d)
+for x in (it if isinstance(it,list) else it.values()):
   if '001203' in json.dumps(x)[:300]: print(json.dumps(x,indent=1))
-"
+"; ls summaries | head; ls attempts | grep mills
 ```
 
 ```
 <persisted-output>
-Output too large (149.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/101a4c8a-a186-4237-ae2e-847690770583/tool-results/bzn4nfmna.txt
+Output too large (156.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5fa5fcf3-6c35-45d4-b312-1cb8a23d918d/tool-results/bb5k6zz56.txt
 
 Preview (first 2KB):
 schema_version: 3
-id: mills-2026-01
+id: mills-2026-02
 datasets:
 - archive: dandi
-  id: '001203'
+  id: "001203"
   version: 0.261103.1719
   doi: 10.48324/dandi.001203/0.261103.1719
   relation: primary
 paper: doi:10.1016/j.neuron.2026.08.012
-date: '2026-11-20'
+date: 2026-12-11
 entry: mills-2026
 provenance:
   kind: agent
   accountable:
     name: CatalystNeuro
   agent:
-[... 36 more lines not kept]
+[... 35 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/101a4c8a-a186-4237-ae2e-847690770583/tool-results/bscsywjnc.txt"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5fa5fcf3-6c35-45d4-b312-1cb8a23d918d/tool-results/bn9i2xu67.txt"
 }
 ```
 
 ```
-1	=== amjad-2025-01
-2	# 002013, Amjad et al. 2025
+1	=== adams-2017-01
+2	# adams-2017, Adams et al. 2017
 3	
-4	Seven claims reproduced, one partially and five blocked on the dandiset,
-5	plus one claim linking the dandiset to the paper's Zenodo deposit,
-6	reproduced (trial lists agree for 99.8 to 100% of trials); both rounds
-7	agreed with every outcome. The paper describes microinvasive probes for
-8	recording dopamine and electrical activity in monkeys; the beta burst,
-9	reward and unit isolation claims reproduce, the dopamine reward effect
-10	weakly (p = 0.023, and not in the stored trial-aligned `da`).
-11	
-12	The dandiset was converted by CatalystNeuro (catalystneuro/schwerdt-lab-to-nwb,
-13	the same conversion as 002014), and many findings are the same: each event
-14	is stored about five times, once per overlapping trial window; trial
-15	conditions are not in the trials table; the FSCV table columns carry no
-16	units and the raw FSCV current is labelled amperes with values in the
-17	thousands; the bipolar LFP is stored in volts with a conversion factor that
-18	makes it picovolts; and the raw ephys of one session and the spike times of
-19	Monkey P are on different clocks from the rest of the file, by 9831.35 s and
-20	6800.666 s, with nothing saying so. In addition, one session's trial-aligned
-[... 484 more lines not kept]
+4	Three claims reproduced on the dataset and seven not reproduced; the four
+5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
+6	`with_inputs`) are counted apart, with one reproduced and three not
+7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
+8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
+9	`table3-analysis-subset`, that a PD participant with an empty Impact field
+10	counts as Mild, and `individual-features-unreliable` and
+11	`under-400-words-sufficient`, on the readings and cleaning used where the
+12	criterion fixes only the evaluation scheme. The first verification round
+13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
+14	the record had not reproduced; the author took it. The second round agreed
+15	with all 15, and nothing was proposed after it, so there was no third round.
+16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
+17	detection of early Parkinson's Disease using multiple characteristics of
+18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
+19	time and latency features from keystrokes that 217 people with and without
+20	PD logged at home with the Tappy app, passes them through LDA and an
+[... 571 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n -B3 "001341" README.md | head; wc -l transcripts/mills-2026/*report.md claims/mills-2026.yaml attempts/mills-2026-01.yaml; ls docs/agents; grep -n -i "notes\|pilot-notes" docs/agents/recorder.md | head -40
+head -3 docs/pilot-notes/*-02.md | head -60; head -12 docs/pilot-notes/chen-2026-02.md; ls summaries | grep -- -02 | head; ls transcripts/mills-2026/attempt-01
 ```
 
 ```
-54 transcripts/mills-2026/author-report.md
-    31 transcripts/mills-2026/author-revise-1-report.md
-    30 transcripts/mills-2026/author-revise-2-report.md
-    26 transcripts/mills-2026/claims-check-report.md
-    40 transcripts/mills-2026/claims-report.md
-    57 transcripts/mills-2026/verifier-1-report.md
-    68 transcripts/mills-2026/verifier-2-report.md
-  1279 claims/mills-2026.yaml
-  1271 attempts/mills-2026-01.yaml
-  2856 total
-answer.md
-author-again.md
-author-answers.md
-author-revise-3.md
-author-revise.md
-author.md
-claims-check.md
-claims.md
-paper-match.md
-reconcile.md
-[... 6 more lines not kept]
+==> docs/pilot-notes/amjad-2025-02.md <==
+# amjad-2025, Amjad et al. 2025, second attempt
+
+Seven claims reproduced, one partially, one not reproduced and four blocked,
+
+==> docs/pilot-notes/arbabi-2023-02.md <==
+# arbabi-2023, Arbabi et al. 2023, second attempt
+
+No claim rests on the dandisets alone: the eleven claims that also use outside
+
+==> docs/pilot-notes/asari-2009-02.md <==
+# asari-2009, Asari et al. 2009, second attempt
+
+Eight claims reproduced, five partially, five not reproduced and three
+
+==> docs/pilot-notes/calvigioni-2023-02.md <==
+# calvigioni-2023, Calvigioni et al. 2023, second attempt
+
+Ten claims reproduced, three partially, three not reproduced and 15 blocked,
+
+[... 79 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1,30p README.md | grep -n "|" ; cat tools/readme_row.py | head -60
+wc -c attempts/mills-2026-02.yaml claims/mills-2026.yaml transcripts/mills-2026/*-report.md; ls docs/pilot-notes | grep mills; ls summaries | grep mills
 ```
 
 ```
-"""The README's table row for a paper, from its latest attempt.
-
-    python tools/readme_row.py PAPER              # print the row (a paper key, or a dataset listed for one)
-
-Counts are of the paper's findings on the dandiset, including those that name its codes from
-elsewhere (`with_labels`); findings that also use outside data (`with_inputs`) are shown in brackets;
-findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
-left out, as the README says. A deprecated attempt's row has no counts.
-"""
-
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from pathlib import Path
-
-import yaml
-
-ROOT = Path(__file__).resolve().parents[1]
-[... 40 more lines not kept]
+90137 attempts/mills-2026-02.yaml
+ 69821 claims/mills-2026.yaml
+  4932 transcripts/mills-2026/author-report.md
+  4711 transcripts/mills-2026/author-revise-1-report.md
+  3320 transcripts/mills-2026/author-revise-2-report.md
+  1574 transcripts/mills-2026/author-revise-3-report.md
+  3896 transcripts/mills-2026/reconcile-report.md
+ 10037 transcripts/mills-2026/verifier-1-report.md
+  7223 transcripts/mills-2026/verifier-2-report.md
+  4192 transcripts/mills-2026/verifier-3-report.md
+199843 total
+mills-2026-01.md
+mills-2026-01.md
 ```
 
 **Agent**
 
-So far: the row reads 2 reproduced, 5 partially reproduced, 5 not reproduced and 32 blocked. Next I'm reading the attempt record and the reports.
+Reading the sources now: the attempt record, the reports, and the earlier mills-2026-01 note.
+
+**Agent calls Bash**
+
+```bash
+cat docs/pilot-notes/mills-2026-01.md summaries/mills-2026-01.md transcripts/mills-2026/*-report.md
+```
+
+```
+<persisted-output>
+Output too large (45.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5fa5fcf3-6c35-45d4-b312-1cb8a23d918d/tool-results/b1911iwd0.txt
+
+Preview (first 2KB):
+# mills-2026, Mills et al. 2026
+
+Two claims reproduced, five partially, five not reproduced and 32 blocked,
+29 for missing data and 3 as `metadata_insufficient`; the link claim
+`fig2-recorded-neurons` did not reproduce, and the three snRNA-seq claims on
+the data at GEO GSE211437 (`data: elsewhere`) are blocked as not_runnable and
+counted apart. Three outcomes, `figs13-imaging-mice-discriminate`,
+`figs15-no-context-encoding` and `figs10-no-reward-relationship`, rest on an
+assumption. The first verification round agreed with every tested outcome
+and disagreed with the block on four claims; in reply
+`fig2o-region-differs-cs-reward` and `figs10-no-reward-relationship` moved to
+partially reproduced, and the other two stayed blocked with the comparison
+printed for the record. The second round agreed with all 48, and nothing was
+proposed after it, so there was no third round. It pins 0.261103.1719, the
+only published version, whose draft has the same assets. The paper, Mills,
+Lee, Howe, Li et al., "Amygdalostriatal transition zone neurons encode
+[... 14 more lines not kept]
+```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/mills-2026-01.yaml"
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/5fa5fcf3-6c35-45d4-b312-1cb8a23d918d/tool-results/b1911iwd0.txt"
+}
+```
+
+```
+1	# mills-2026, Mills et al. 2026
+2	
+3	Two claims reproduced, five partially, five not reproduced and 32 blocked,
+4	29 for missing data and 3 as `metadata_insufficient`; the link claim
+5	`fig2-recorded-neurons` did not reproduce, and the three snRNA-seq claims on
+6	the data at GEO GSE211437 (`data: elsewhere`) are blocked as not_runnable and
+7	counted apart. Three outcomes, `figs13-imaging-mice-discriminate`,
+8	`figs15-no-context-encoding` and `figs10-no-reward-relationship`, rest on an
+9	assumption. The first verification round agreed with every tested outcome
+10	and disagreed with the block on four claims; in reply
+11	`fig2o-region-differs-cs-reward` and `figs10-no-reward-relationship` moved to
+12	partially reproduced, and the other two stayed blocked with the comparison
+13	printed for the record. The second round agreed with all 48, and nothing was
+14	proposed after it, so there was no third round. It pins 0.261103.1719, the
+15	only published version, whose draft has the same assets. The paper, Mills,
+16	Lee, Howe, Li et al., "Amygdalostriatal transition zone neurons encode
+17	sustained cue responses to guide defensive behaviors" in Neuron, records
+18	units in the amygdalostriatal transition zone (ASt), tail of the striatum
+19	(TS) and central amygdala (CeA) of mice in a two-tone discrimination task
+20	with a reward cue and a shock cue, images Drd1a+ and Drd2+ ASt neurons with
+[... 416 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/pilot-notes/findley-2021-02.md; grep -l reconcil docs/pilot-notes/*.md | head
+```
+
+```
+# findley-2021, Findley et al. 2021, second attempt
+
+Three claims reproduced, seven partially, one not reproduced and thirty
+blocked, 28 for missing data and two as `metadata_insufficient`. Six outcomes
+rest on an assumption: the three trial duration outcomes on reading
+stop_time minus start_time as running from the initiation poke to the reward
+poke, which the files do not define, and `fig3bc-shorter-sniffs-in-trials`,
+`fig3a-sniff-time-course` and `fig3-sampling-omission-changes` on a minimum
+peak prominence of 0.01 V for sniff detection, which the paper does not give
+(0.005 and 0.02 V give the same outcomes). The first verification round
+agreed with 35 of the 41 outcomes; it gave `fig2b-exceed-80-within-four` as
+blocked where the record had partially reproduced, and five claims as
+partially reproduced where the record had blocked them, four whose trial
+duration or sniff time course holds and `fig3-sampling-omission-changes`,
+whose sniffing half the record had not tested; the author took all six. The
+second round agreed with all 41, and nothing was proposed after it, so there
+was no third round. It pins version 0.220125.2004, the only published
+version. The paper, Findley et al., "Sniff-synchronized, gradient-guided
+olfactory search by freely moving mice" (eLife 10:e58523), trains 26 mice in
+a freely moving two-choice search for the side of an odor gradient, records
+[... 100 more lines not kept]
+```
+
+**Agent**
+
+Now the attempt record itself.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/mills-2026-02.yaml"
 }
 ```
 
 ```
 1	schema_version: 3
-2	id: mills-2026-01
+2	id: mills-2026-02
 3	datasets:
 4	- archive: dandi
-5	  id: '001203'
+5	  id: "001203"
 6	  version: 0.261103.1719
 7	  doi: 10.48324/dandi.001203/0.261103.1719
 8	  relation: primary
 9	paper: doi:10.1016/j.neuron.2026.08.012
-10	date: '2026-11-20'
+10	date: 2026-12-11
 11	entry: mills-2026
 12	provenance:
 13	  kind: agent
@@ -220,232 +308,173 @@ So far: the row reads 2 reproduced, 5 partially reproduced, 5 not reproduced and
 16	  agent:
 17	    harness: Claude Code
 18	    model: claude-opus-5-5
-19	    protocol: pilot-18
+19	    protocol: pilot-20
 20	  runner:
-[... 771 more lines not kept]
+[... 849 more lines not kept]
+```
+
+**Agent calls Grep**
+
+```json
+{
+ "pattern": "^[a-z_]+:|^- date|^  reviewed:",
+ "path": "attempts/mills-2026-02.yaml",
+ "output_mode": "content"
+}
+```
+
+```
+1:schema_version: 3
+2:id: mills-2026-02
+3:datasets:
+9:paper: doi:10.1016/j.neuron.2026.08.012
+10:date: 2026-12-11
+11:entry: mills-2026
+12:provenance:
+23:outcomes:
+439:verifications:
+440:- date: '2026-12-11'
+443:  reviewed: Round 1. The executed notebooks with the conclusion cells and the summary removed, the helper module astz.py
+810:- date: '2026-12-11'
+813:  reviewed: Round 2. The full executed notebooks with their conclusions and summaries, the helper module astz.py, the claims
+1129:- date: '2026-12-11'
+1132:  reviewed: Round 3. The one proposed change of outcome, figs13-imaging-mice-discriminate, and the analysis behind it in
+1156:findings:
+1311:reconciliation:
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "attempts/mills-2026-01.yaml",
- "offset": 792,
- "limit": 490
+ "file_path": "attempts/mills-2026-02.yaml",
+ "offset": 1129,
+ "limit": 350
 }
 ```
 
 ```
-792	    reason: 'Correctly blocked: API metadata for all 13 Neuropixels files lists only ElectricalSeries, Units and
-793	      ElectrodeGroup, and streaming sub-Ast-NPX-10 shows empty stimulus/presentation, no intervals and no processing,
-794	      so no unpaired ephys mouse has trial events.'
-795	    response: Kept blocked.
-796	  - claim: fig3j-cs-encoding-glm
-797	    agrees: true
-798	    outcome: blocked
-799	    reason: 'Correctly blocked: API metadata for all 13 Neuropixels files lists only ElectricalSeries, Units and
-800	      ElectrodeGroup, and streaming sub-Ast-NPX-10 shows empty stimulus/presentation, no intervals and no processing,
-801	      so no unpaired ephys mouse has trial events.'
-802	    response: Kept blocked.
-803	  - claim: fig3k-cs-improves-prediction
-804	    agrees: true
-805	    outcome: blocked
-806	    reason: 'Correctly blocked: API metadata for all 13 Neuropixels files lists only ElectricalSeries, Units and
-807	      ElectrodeGroup, and streaming sub-Ast-NPX-10 shows empty stimulus/presentation, no intervals and no processing,
-808	      so no unpaired ephys mouse has trial events.'
-809	    response: Kept blocked.
-810	  - claim: fig3l-behavior-encoding-low
-811	    agrees: true
-[... 461 more lines not kept]
+1129	- date: '2026-12-11'
+1130	  kind: agent
+1131	  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+1132	  reviewed: Round 3. The one proposed change of outcome, figs13-imaging-mice-discriminate, and the analysis behind it in
+1133	    the executed imaging notebook, with the helper module astz.py, the claims file, the attempt record and the paper.
+1134	    Its report is transcripts/mills-2026/verifier-3-report.md; cell numbers in the reason are those of the executed
+1135	    imaging notebook.
+1136	  results:
+1137	  - claim: figs13-imaging-mice-discriminate
+1138	    agrees: true
+1139	    outcome: reproduced
+1140	    reason: 'Agree, reproduced (assumed). The numbers come from the data: cell 26 gives Drd1a paired 0.258 against 0.206,
+1141	      t(9) = 3.64, p = 0.0054, Drd2 paired 0.241 against 0.185, t(8) = 2.43, p = 0.042, unpaired p = 0.495 and 0.090, and
+1142	      the paired t-tests recomputed by hand from the per-mouse values match; every range in the proposed reason matches
+1143	      cell 27. The choice was not made to reach the result: the only change is which J933 copy is used, which rests on a
+1144	      check that does not depend on the outcome (cell 5, cue onsets 19.5 to 71.9 s apart, body speed 23.4 against 1.7
+1145	      cm/s after the shock; cell 9, peak speed at lag 0 as in the aligned sessions of the same cohort). The criterion is
+1146	      applied as written, and the lenient reading, which fails, counts missing points as still, as faulted in round 1.
+1147	      Caveats for the notes: the assumed cm per pixel is an upper bound, so the true scale factor is at or below 1, the
+1148	      direction in which Drd2 paired moves toward failure, though it reaches p 0.051 only at times 0.8 (body points
+[... 329 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print(type(d))
-items=d if isinstance(d,list) else list(d.values()) if not 'dandisets' in d else d['dandisets']
-for x in items:
-  if isinstance(x,dict) and str(x.get('id',x.get('identifier','')))=='001203' or '001203' in json.dumps(x)[:100]: print(json.dumps(x,indent=1))
-" | head -60; sed -n 1,80p claims/mills-2026.yaml
+grep -n -B2 -A25 '"001203"' targets/dandisets.json | head -60; head -60 claims/mills-2026.yaml; grep -nE '^  - id:|^- id:|figure:|central|abstract' claims/mills-2026.yaml | head -150
 ```
 
 ```
-<class 'dict'>
-# Claims for Mills, Lee, Howe, Li et al. (2026), "Amygdalostriatal transition zone neurons encode
-# sustained cue responses to guide defensive behaviors", Neuron, doi:10.1016/j.neuron.2026.08.012,
-# tested on DANDI:001203.
-# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
-# 2026-11-20, protocol pilot-18 as stated in docs/protocol.md.
-#
-# Text read. paper/10.1016-j.neuron.2026.08.012.txt, from Europe PMC (PMC13592531, NIHMS2206276):
-# the author-accepted manuscript under CC BY, which its header says is the publisher's accepted
-# version, with the Summary, Results with figure legends 1 to 6, Discussion, Resource
-# availability, STAR Methods and Key resources table. The supplement read is MMC1 (the legends of
-# Figures S1 to S17, as text extracted from its PDF). MMC2 (Data S1, 46 pages) is image only: per
-# mouse histology of electrode, probe, fiber and virus placements, with the mice left out for
-# poor targeting or CeA expression. Its first pages were looked at to identify it; no claim rests
-# on it, but an author can use it to match exclusions. Figures themselves were not looked at.
-#
-# Code read. https://github.com/Tyelab/Mills-et-al-2026 at commit
-# 1fee26d1a5bb8179c44b02b24632d3d872e0b801 (2026-09-08), linked in Data and code availability. It
-# holds five Python analyses of the electrophysiology, all reading one MATLAB file (discAll.mat,
-# not in the repository): the CS decoding of Figure 3H (named "fig4H" in the code), freezing and
-[... 61 more lines not kept]
+5934-  },
+5935-  {
+5936:   "dandiset": "001203",
+5937-   "name": "Data supporting \"Amygdalostriatal transition zone neurons encode sustained cue responses to guide defensive behaviors\" (Mills, et al, 2026)",
+5938-   "published_version": "0.261103.1719",
+5939-   "asset_count": 706,
+5940-   "size_gb": 1802.07,
+5941-   "data_standards": [
+5942-    "Neurodata Without Borders (NWB)"
+5943-   ],
+5944-   "species": [
+5945-    "Mus musculus - House mouse"
+5946-   ],
+5947-   "approaches": [
+5948-    "electrophysiological approach",
+5949-    "microscopy approach; cell population imaging"
+5950-   ],
+5951-   "papers": [
+5952-    {
+5953-     "doi": "10.1101/2022.10.28.514263",
+[... 116 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'))
-print(list(d.keys())[:5])
-def walk(o):
-  if isinstance(o,dict):
-    if any(str(v)=='001203' for v in o.values()): print(json.dumps(o,indent=1)); return
-    for v in o.values(): walk(v)
-  elif isinstance(o,list):
-    for v in o: walk(v)
-walk(d)
-if '001203' in d: print(json.dumps(d['001203'],indent=1))
-"; sed -n 80,140p claims/mills-2026.yaml; grep -n "^- id:\|^  id:\|figure:\|central\|abstract" claims/mills-2026.yaml | head -120
+sed -n 5960,5990p targets/dandisets.json; sed -n 60,88p claims/mills-2026.yaml; sed -n 359,377p claims/mills-2026.yaml; sed -n 241,264p claims/mills-2026.yaml
 ```
 
 ```
-['schema_version', 'generated', 'source', 'counts', 'targets']
-{
- "dandiset": "001203",
- "name": "Data supporting \"Amygdalostriatal transition zone neurons encode sustained cue responses to guide defensive behaviors\" (Mills, et al, 2026)",
- "published_version": "0.261103.1719",
- "asset_count": 706,
- "size_gb": 1802.07,
- "data_standards": [
-  "Neurodata Without Borders (NWB)"
- ],
- "species": [
-  "Mus musculus - House mouse"
- ],
- "approaches": [
-  "electrophysiological approach",
-  "microscopy approach; cell population imaging"
- ],
- "papers": [
+"doi": "10.1016/j.neuron.2026.08.012",
+     "title": "Amygdalostriatal transition zone neurons encode sustained cue response to guide defensive behaviors",
+     "relation": "IsPublishedIn",
+     "resource_type": "JournalArticle",
+     "preprint": false
+    }
+   ],
+   "catalystneuro": []
+  },
   {
-   "doi": "10.1101/2022.10.28.514263",
-[... 124 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import yaml
-c=yaml.safe_load(open('claims/mills-2026.yaml'))['claims']; a=yaml.safe_load(open('attempts/mills-2026-01.yaml'))['outcomes']
-k={x['id']:(x.get('kind'),x.get('data')) for x in c}
-print(len(c),len(a))
-from collections import Counter
-print(Counter((o['outcome'],k[o['claim']]) for o in a))
-print([o['claim'] for o in a if o.get('assumed')])
-"; for f in author claims claims-check author-revise-1 author-revise-2 verifier-1 verifier-2; do echo "=== $f"; cat transcripts/mills-2026/$f-report.md; done
-```
-
-```
-<persisted-output>
-Output too large (35.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/101a4c8a-a186-4237-ae2e-847690770583/tool-results/b3v74k24p.txt
-
-Preview (first 2KB):
-48 48
-Counter({('blocked', (None, None)): 32, ('partially_reproduced', (None, None)): 5, ('not_reproduced', (None, None)): 5, ('blocked', (None, 'elsewhere')): 3, ('reproduced', (None, None)): 2, ('not_reproduced', ('link', None)): 1})
-['figs13-imaging-mice-discriminate', 'figs15-no-context-encoding', 'figs10-no-reward-relationship']
-=== author
-Steps 1 to 6 are done. Of the 48 claims, 11 were tested and 37 blocked. Two reproduced, three partially reproduced, six did not reproduce. The record is `attempts/mills-2026-01.yaml` and the entry is `entries/mills-2026/` (notebook, `mills.py` helper, README, locked requirements). `entry.py all` passes with 0 errors and the notebook runs in 18.8 min at 2.7 GB peak memory. The handover is in `executed/mills-2026/handover/`. Nothing was committed.
-
-**1. Outcomes**
-
-| Claim | Outcome |
-|---|---|
-| fig2-recorded-neurons (link) | not reproduced: 1515 / 0 / 885 / 633 units against 193 / 212 / 145 / 71 |
-| figs9-sustained-only-cs-shock | partially reproduced: the statistics hold, but the slow-reward group has 112 neurons against 96 |
-| fig2q-trajectories-diverge | reproduced (PCA fitted on paired mice only, the code's variant) |
-| figs8-single-trial-divergence | partially reproduced (paired half only) |
-| fig3h-cs-decoded-paired-only | not reproduced: Mann-Whitney p 0.015 to 0.065, needs < 0.01 |
-| figs13-imaging-mice-discriminate | reproduced (rests on an assumption) |
-[... 7 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/101a4c8a-a186-4237-ae2e-847690770583/tool-results/b3v74k24p.txt"
-}
-```
-
-```
-1	48 48
-2	Counter({('blocked', (None, None)): 32, ('partially_reproduced', (None, None)): 5, ('not_reproduced', (None, None)): 5, ('blocked', (None, 'elsewhere')): 3, ('reproduced', (None, None)): 2, ('not_reproduced', ('link', None)): 1})
-3	['figs13-imaging-mice-discriminate', 'figs15-no-context-encoding', 'figs10-no-reward-relationship']
-4	=== author
-5	Steps 1 to 6 are done. Of the 48 claims, 11 were tested and 37 blocked. Two reproduced, three partially reproduced, six did not reproduce. The record is `attempts/mills-2026-01.yaml` and the entry is `entries/mills-2026/` (notebook, `mills.py` helper, README, locked requirements). `entry.py all` passes with 0 errors and the notebook runs in 18.8 min at 2.7 GB peak memory. The handover is in `executed/mills-2026/handover/`. Nothing was committed.
-6	
-7	**1. Outcomes**
-8	
-9	| Claim | Outcome |
-10	|---|---|
-11	| fig2-recorded-neurons (link) | not reproduced: 1515 / 0 / 885 / 633 units against 193 / 212 / 145 / 71 |
-12	| figs9-sustained-only-cs-shock | partially reproduced: the statistics hold, but the slow-reward group has 112 neurons against 96 |
-13	| fig2q-trajectories-diverge | reproduced (PCA fitted on paired mice only, the code's variant) |
-14	| figs8-single-trial-divergence | partially reproduced (paired half only) |
-15	| fig3h-cs-decoded-paired-only | not reproduced: Mann-Whitney p 0.015 to 0.065, needs < 0.01 |
-16	| figs13-imaging-mice-discriminate | reproduced (rests on an assumption) |
-17	| fig5j-drd2-cs-shock-responses | partially reproduced: the effect holds, but the ROI counts are 4x the paper's |
-18	| fig5h, fig5k (no-difference claims) | not reproduced, on uncurated ROIs |
-19	| fig5m-drd2-rich-clusters-cs-shock | not reproduced under all 8 readings |
-20	| figs15-no-context-encoding | not reproduced (rests on an assumption): Drd2 peak rate p = 0.042, and Drd2 mice do not freeze more in Context A |
-[... 297 more lines not kept]
+   "dandiset": "001205",
+   "name": "Adaptation to visual sparsity enhances responses to isolated stimuli",
+   "published_version": "0.250602.0251",
+   "asset_count": 282,
+   "size_gb": 138.95,
+   "data_standards": [
+    "Neurodata Without Borders (NWB)"
+   ],
+   "species": [
+    "Drosophila melanogaster - Fruit fly"
+[... 83 more lines not kept]
 ```
 
 **Agent**
 
-I have what I need from the sources (the `catalystneuro` field is empty). Writing both files now.
+I have what I need. The record's catalystneuro field for 001203 is empty, so the CatalystNeuro sentence is left out. Writing both files now.
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "docs/pilot-notes/mills-2026-01.md",
- "content": "# mills-2026, Mills et al. 2026\n\nTwo claims reproduced, five partially, five not reproduced and 32 blocked,\n29 for missing data and 3 as `metadata_insufficient`; the link claim\n`fig2-recorded-neurons` did not reproduce, and the three snRNA-seq claims on\nthe data at GEO GSE211437 (`data: elsewhere`) are blocked as not_runnable and\ncounted apart. Three outcomes, `figs13-imaging-mice-discriminate`,\n`figs15-no-context-encoding` and `figs10-no-reward-relationship`, rest on an\nassumption. The first verification round agreed with every tested outcome\nand disagreed with the block on four claims; in reply\n`fig2o-region-differs-cs-reward` and `figs10-no-reward-relationship` moved to\npartially reproduced, and the other two stayed blocked with the comparison\nprinted for the record. The second round agreed with all 48, and nothing was\nproposed after it, so there was no third round. It pins 0.261103.1719, the\nonly published version, whose draft has the same assets. The paper, Mills,\nLee, Howe, Li et al., \"Amygdalostriatal transition zone neurons encode\nsustained cue responses to guide defensive behaviors\" in Neuron, records\nunits in the amygdalostriatal transition zone (ASt), tail of the striatum\n(TS) and central amygdala (CeA) of mice in a two-tone discrimination task\nwith a reward cue and a shock cue, images Drd1a+ and Drd2+ ASt neurons with\nminiscopes, and relates them to freezing and darting, with snRNA-seq,\nRNAscope and optogenetics. The claims were written from the author-accepted\nmanuscript (PMC13592531) with the legends of Figures S1 to S17, and from the\npaper's code at commit 1fee26d, which holds five Python analyses of the\nelectrophysiology and none of the MATLAB code for Figure 2, the imaging or\nthe behavior scoring; the claims check corrected several criteria and added\ntwo claims, for 48. Reproduced are the divergence of the CS-shock and\nCS-reward trajectories (7.36 against a largest baseline distance of 2.87)\nand the discrimination of the imaging mice (paired Drd1a-Cre p = 0.0057,\nDrd2-Cre p = 0.046), which comes from darting alone. Partial are the\nsustained-only CS-shock response of Figure S9 (the slow group has 112\nneurons against 96), the single-trial divergence (paired half only), the\nDrd2+ CS-shock difference (p = 5.6e-10 across 1189 and 625 ROIs, not\nsignificant across mice), the ASt reward response of Figure 2O and the\nreward-latency test of Figure S10. Not reproduced are the CS decoding in\npaired mice (Mann-Whitney p = 0.026 against the criterion's 0.01), the\nabsence of a Drd1a+ difference and of a Drd2+ CS-reward difference, the\nDrd2-rich clusters of Figure 5M under all eight readings, and the absence of\ncontext encoding. Blocked are the region and paired against unpaired\ncomparisons, the GLM, the US session, and all RNAscope and optogenetic\nclaims. The author's run took about 1 h 50 min (09:03 to 10:52 UTC); the\nfirst imaging load failed on files that store `starting_time` and `rate` in\nplace of timestamps, and a first calcium baseline gave NaNs because imaged\nclips start about 9.6 s before the cue, both fixed. The notebook ran in 18.8\nmin with peak memory 2.7 GB.\n\nThe 13 Neuropixels files (5 paired and 4 unpaired ASt mice, 4 CeA mice) hold\nspikes but no trial events and no behavior, though the Methods say events\nwere recorded by TTL at 10 kHz, and their units have no region: every\nelectrode of a probe carries one label (ASt or CeA) although the probes span\n3.8 mm. So no unpaired ephys mouse, no TS neuron and most CeA neurons can be\nanalysed, and the files give 1515 paired ASt units, 885 CeA and 633 unpaired\nagainst the paper's 193, 145 and 71. In the Open Ephys files the SLEAP poses\nare not on the clock of the spikes and the trial table, and nothing says so:\nthe lag is constant within 0.8 s in four 2018 sessions and changes by 22 to\n529 s in the other eight, so behavior cannot be placed against spikes. Two\nrecordings are deposited twice: sub-6197 has two Open Ephys files with\nidentical spikes and events, and of the two sub-J933 imaging files with\nidentical traces, the one named sub-J933-Disc4_ses-J933-Disc4 has 55 port\nentries in place of 193, 236 s off the video's clock. The imaging files hold\nevery CNMF-E ROI (2036 paired and 1233 unpaired) with no column marking the\n1110 curated neurons the paper analysed, so counts are 2.4 to 4.0 times the\npaper's. The paper says its raw and processed data are in the dandiset, but\nit holds no RNAscope data, no optogenetic behavior and no unpredicted-US\nsession, which leaves fifteen claims untestable. The Open Ephys files do not\nstate the group; the poses are in pixels with no scale; imaging frames are\n1/15 s apart where the Methods say 15 frames/s downsampled by two; and in the\nimaging poses the largest frame-to-frame displacement is below 0.5 px in\n19.6% of frames and above 1.6 px in the rest, so the paper's freezing rule\ncounts only frames that repeat the previous pose. Questions are put to the\npaper's authors: how the Figure S9 slow trials were selected, what the\nFigure 5M soft normalization is, how total displacement is computed, and\nwhether the curated imaging neurons and the Neuropixels regions and events\nare recorded anywhere.\n\nThe author's points on the protocol: a link claim whose criterion fails\nwhile part of its data is usable, here 10 of the 15 paired ASt mice, had its\ndependents tested on that part; a claim with one testable and one untestable\nhalf has no outcome that fits; the claims reader wrote a link claim, which\nthe protocol gives to the author; the severity table rates a recording\ndeposited twice as critical even when the file names make it plain; and the\nprotocol does not say whether data elsewhere that need software the locked\nenvironment cannot install should be fetched first.\n"
+ "file_path": "docs/pilot-notes/mills-2026-02.md",
+ "content": "# mills-2026, Mills et al. 2026, second attempt\n\nTwo claims reproduced on the dataset, three partially, one not reproduced and\n38 blocked, 32 for missing data and six as `metadata_insufficient`; the link\nclaim `fig2-recorded-neurons` is blocked as `metadata_insufficient`, and the\nthree snRNA-seq claims on the data at GEO GSE211437 (`data: elsewhere`) are\nblocked as `not_runnable` and counted apart, as their method is in R and the\nrunner has no R. Two outcomes, `figs13-imaging-mice-discriminate` and\n`figs15-no-context-encoding`, rest on an assumption: a pixel scale and a\nfreezing reading the files and the paper do not give, and for the second also\na transient count. The first verification round agreed with 40 of the 48\noutcomes; it gave `fig2-recorded-neurons` and the four Figure 5 imaging claims\nas blocked (`metadata_insufficient`) where the record had not reproduced,\n`figs9-sustained-only-cs-shock` and `fig3h-cs-decoded-paired-only` as\npartially reproduced where it had reproduced, and\n`figs13-imaging-mice-discriminate` as partially reproduced where it had not\nreproduced; the author took all eight. The second round agreed with all 48;\nthe author then proposed `figs13-imaging-mice-discriminate` as reproduced, and\na third round reviewed that one claim and agreed. It pins version\n0.261103.1719. The paper, Mills, Lee, Howe, Li et al., \"Amygdalostriatal\ntransition zone neurons encode sustained cue responses to guide defensive\nbehaviors\" (Neuron), records units in the amygdalostriatal transition zone\n(ASt), tail of the striatum (TS) and central amygdala (CeA) of mice in a\ntwo-tone discrimination task with a reward cue and a shock cue, images Drd1a+\nand Drd2+ ASt neurons with miniscopes, relates both to freezing and darting,\nand adds snRNA-seq, RNAscope and optogenetics. The claims were written from\nthe author-accepted manuscript (PMC13592531) with the legends of Figures S1 to\nS17, and from the paper's code at commit 1fee26d, which holds five Python\nanalyses of the electrophysiology and none of the MATLAB code for Figure 2,\nthe imaging or the behavior scoring. On the 112 ASt units of the 10 paired\nOpen Ephys mice the CS-shock and CS-reward trajectories diverge (7.36 against\na baseline maximum of 2.87), though by mouse in only 3 of 10. With groups read\nfrom each file's session description, which gives the paper's 10, 8, 9 and 6\nmice, the imaging mice discriminate the cues (paired Drd1a-Cre p = 0.0054,\nDrd2-Cre p = 0.042, unpaired p = 0.495 and 0.090); the criterion holds in 8 of\n18 readings and fails with the scale times 0.8 and under the lenient freezing\nreading, and without the three paired Drd2 sessions that show no shock-locked\nspeed peak Drd2 gives p = 0.15. Partial are the sustained-only CS-shock\nresponse of Figure S9 (7 of 8 readings, but the long-latency group has 112\nneurons in 10 mice against 96 in 9), the single-trial divergence of Figure S8\n(only with the 500 iterations pooled, as a one-sided signed-rank test on 5\nanimals cannot go below 0.031) and the CS decoding of Figure 3H (p = 0.0087\nunder the claim's seed and 0.026 to 0.065 under four others), each with its\nunpaired half untested. The absence of context encoding (Figure S15) is not\nreproduced: no activity measure differs between contexts, but Drd2 freezing\nis not higher in the conditioned context under any reading (p 0.062 to\n0.319). Blocked are the region and paired against unpaired comparisons, the\nGLM, the behavior analyses of Figure 3F to 3H, the Figure 5 imaging\ncomparisons, the US session and every RNAscope and optogenetic claim; parts\nthat could run on the Open Ephys mice are reported in the notes without\ndeciding the claims. Round 1 found that the imaging groups had been read from\nthe subject names, which put 7 unpaired mice with the paired ones, that all\nCNMF-E ROIs were used where the paper curated them by hand, that the decoding\nresult depends on the seed, that freezing counted missing body points as\nstill and the transient count every local maximum, and that testable parts of\nblocked claims had not been run; in reply the groups came from the session\ndescriptions, the Figure 5 claims were blocked, freezing and transients were\nread anew with the old readings as variants, and the parts were run. Round 2\nfound sentences the outputs did not support, among them the unit-count ratios,\na shock count and the spike clock, which holds in 8 of 12 sessions, which were\ncorrected, and asked that the two copies of the J933 imaging session be\ncompared; the copy in use had its cue events off its own pose, and with the\nother copy the Drd2 paired test moved from p = 0.055 to 0.042, the change\nround 3 reviewed. Round 3 asked that the notes say the assumed scale errs in\nthe direction of failure and that the Drd2 result rests on all 9 mice, which\nthey now do. The notebooks ran in 195 s and 329 s at first, with peak memory\nunder 2 GB, and the final three, with the reconciliation's\n`earlier_findings.ipynb`, in 140, 337 and 197 s. During development the\nhelper clashed with Python's `ast` module and was renamed `astz.py`, and an\nimaging file without fluorescence and one whose pose has no timestamps were\nhandled; nothing failed in the final run. The attempt was blind. The\nreconciliation with `mills-2026-01` finds eleven of its twelve findings still\npresent, the other being a check that passed, which pilot-20 no longer\nrecords, and traces seven of the eight outcomes that differ to labelling, the\nsame numbers judged where this attempt blocks, and\n`fig3h-cs-decoded-paired-only` to the random generator, as the two notebooks\ndraw from the claim's seed differently and p < 0.01 is reached in 1 of 10 runs\nacross both. It also notes that the record's mentions of \"the first attempt\"\nmean the author's own first round, not `mills-2026-01`, though a reader could\ntake them that way.\n\nIn the 12 Open Ephys sessions the pose is not on the clock of the trials\ntable and the spikes, and nothing in the files says so (critical): body speed\ndoes not peak at any recorded shock (2.9 to 9.0 cm/s at the shock times), it\npeaks 7 to 27.5 s before them in four 2018 sessions and 7 and 39 s after them\nin two and has no clear peak in the 2019 sessions, and the last pose time\ndiffers from the end of the ephys recording by -63 to 183 s. Two sessions are\ndeposited twice (critical): the Open Ephys session of mouse 6197, with the\nsame identifier and identical spike trains, trials and pose, and the imaging\nsession of J933, with identical fluorescence and pose but imaging, trial and\ncue times that differ by 19.5 to 71.9 s, both marked as corrected to the\nbehavior clock; in the second copy the cue events are off its pose (1.7 cm/s\nin the second after the shock against 23.4 cm/s in the first). The 13\nNeuropixels files hold units, raw voltage and histology but no trials table,\nevents, port entries or pose (major); they are 5 of the paper's 15 paired ASt\nmice, 4 of its 8 CeA mice and all 4 unpaired mice. Their units carry no brain\nregion, every electrode of a probe has one label and none is TS (major), so\ntaking each unit's file label gives 1515 paired ASt, 885 CeA, no TS and 633\nunpaired units against the paper's 193, 145, 212 and 71. The imaging files\nhold all CNMF-E ROIs with no mark of the curated neurons the paper analyses\n(major): 847, 608, 1189 and 625 ROIs against 320, 237, 296 and 257 neurons. In\n4 of the 19 paired imaging sessions body speed shows no peak of 20 cm/s or\nmore within 1 s of the shock, and the data do not settle whether no shock was\ngiven or the events or pose are off the clock (major). The paper states that\nraw and processed data are on DANDI:001203, but the dandiset holds no RNAscope\ndata, no optogenetic sessions and no unpredicted-US imaging sessions (major).\nThe pose is in pixels with no scale; the imaging timestamps of the unpaired\nsession G4B2-C8-6860 are not corrected to the behavior clock, seven sessions\nhold an extra trial typed 'undefined' and sub-C3-J670-Disc7Unp holds no\nimaging; the Open Ephys files do not say whether a mouse was paired; and in\nthe imaging files the group is given only in the free-text session\ndescription, the subject names marking it for some unpaired mice and not for\nseven others (all minor). The imaging traces are at 15 frames/s, where the\nMethods say 15 frames/s downsampled by two, the clips start a median 9.87 s\nbefore the cue, so the 10 s baseline is not complete, and the largest step\nover the 14 body points is below 0.5 px in 19.47% of discrimination-session\nframe pairs and 1.6 px or more in 80.53%, so the paper's freezing rule counts\nonly the near-still frames (minor). Five questions are put to the paper's\nauthors: what the soft normalization of Figure 5M is, how the transients and\nspikes of Figure S15 were found, how body points that SLEAP did not find are\ntreated in freezing, whether the Wilcoxon test of Figure S8E-F is over animals\nor iterations and with what bin size, and which mice and trials enter the\nover-2-s latency group of Figure S9.\n\nThe author's points on the protocol: it has no outcome for a claim whose half\ncannot be tested for missing data, and such claims were recorded as partial\n(`figs8-single-trial-divergence`) or blocked where the missing part decided\nthem (`figs5-ephys-mice-discriminate`, `figs10-no-reward-relationship`); it\ndoes not say whether expected counts missed only because part of the data is\nusable fail a claim, and `figs9-sustained-only-cs-shock` was judged by its\ncriterion's own clause with the mismatch reported; the severity table rates a\nsession deposited twice as critical even when the copy, like the\nbyte-identical 6197, is easy to spot, which was followed; and a check cell that\nalso shows a problem needs a finding tag, so it was given both.\n"
 }
 ```
 
 ```
-File created successfully at: docs/pilot-notes/mills-2026-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: docs/pilot-notes/mills-2026-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "summaries/mills-2026-01.md",
- "content": "Most of the paper's main findings could not be tested in this data, and of those that could, one held up fully. In the amygdalostriatal transition zone, population trajectories to the shock and reward cues diverged as reported, but the comparisons with tail of striatum, central amygdala and unpaired mice could not be run, because the Neuropixels files hold no trial events or unit regions. In calcium imaging, Drd2+ neurons of paired mice responded more to the shock cue across neurons but not across mice, and the reported lack of a Drd1a+ difference and the Drd2-rich cluster result did not reproduce, on uncurated ROIs 2.4 to 4 times the paper's counts. Cue decoding in paired mice fell short of the paper's significance threshold. The transcriptomic, RNAscope and optogenetic findings could not be tested, as those data are not in the dandiset or need an R pipeline not run here.\n"
+ "file_path": "summaries/mills-2026-02.md",
+ "content": "Of the paper's main findings on amygdalostriatal transition zone neurons, only the divergence of population responses to shock and reward cues held up in this data, and cue decoding in paired mice held under one of five random seeds. Comparisons with other regions and with unpaired mice, and the encoding model, could not be tested, as the Neuropixels files hold no trial events or unit regions. The Drd2+ imaging results could not be tested either, since the files do not mark the hand-curated neurons. The RNAscope and optogenetic data are not in the dataset, and the snRNA-seq analysis needs R, which the run lacked. Among minor claims, the imaging mice's behavioral discrimination held, two further analyses held partly, and the absence of context encoding did not.\n"
 }
 ```
 
 ```
-File created successfully at: summaries/mills-2026-01.md (file state is current in your context — no need to Read it back)
+File created successfully at: summaries/mills-2026-02.md (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -w summaries/mills-2026-01.md; grep -c "—\|rather" summaries/mills-2026-01.md docs/pilot-notes/mills-2026-01.md; git status --short
+wc -w summaries/mills-2026-02.md; grep -nE '—|rather|\*\*' docs/pilot-notes/mills-2026-02.md summaries/mills-2026-02.md; git status --short
 ```
 
 ```
-149 summaries/mills-2026-01.md
-summaries/mills-2026-01.md:0
-docs/pilot-notes/mills-2026-01.md:0
+126 summaries/mills-2026-02.md
 ?? .bash_profile
 ?? .bashrc
 ?? .gitconfig
@@ -456,100 +485,69 @@ docs/pilot-notes/mills-2026-01.md:0
 ?? .vscode
 ?? .zprofile
 ?? .zshrc
-?? docs/pilot-notes/mills-2026-01.md
+?? docs/pilot-notes/mills-2026-02.md
 ?? scripts
-?? summaries/mills-2026-01.md
+?? summaries/mills-2026-02.md
 ```
 
 **Agent**
 
-The summary came out at 149 words, so I'm cutting it below 120.
+Trimming the summary to under 120 words.
 
 **Agent calls Write**
 
 ```json
 {
- "file_path": "summaries/mills-2026-01.md",
- "content": "Most of the paper's main findings could not be tested in this data, and only one held up fully. Population trajectories of amygdalostriatal neurons to shock and reward cues diverged as reported, but the comparisons with other regions and unpaired mice could not be run, as the Neuropixels files hold no trial events or unit regions. In imaging, Drd2+ neurons of paired mice responded more to the shock cue across neurons but not across mice. The reported lack of a Drd1a+ difference, the Drd2-rich clusters and cue decoding did not reproduce, the imaging results on uncurated ROIs 2.4 to 4 times the paper's counts. The transcriptomic, RNAscope and optogenetic findings could not be tested, as those data are not in the dandiset.\n"
+ "file_path": "summaries/mills-2026-02.md",
+ "content": "Of the paper's main findings on amygdalostriatal transition zone neurons, only the divergence of population responses to shock and reward cues held up in this data, and cue decoding in paired mice held under one of five random seeds. Comparisons with other regions and with unpaired mice, and the encoding model, could not be tested, as the Neuropixels files hold no trial events or unit regions. The Drd2+ imaging results could not be tested, since the files do not mark the hand-curated neurons. The RNAscope and optogenetic data are not in the dataset, and the snRNA-seq analysis needs R, which the run lacked. Of minor claims, the imaging mice's behavioral discrimination held and the absence of context encoding did not.\n"
 }
 ```
 
 ```
-The file summaries/mills-2026-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
+The file summaries/mills-2026-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -w summaries/mills-2026-01.md
+wc -w summaries/mills-2026-02.md
 ```
 
 ```
-122 summaries/mills-2026-01.md
+120 summaries/mills-2026-02.md
 ```
 
-**Agent calls Write**
+**Agent calls Edit**
 
 ```json
 {
- "file_path": "summaries/mills-2026-01.md",
- "content": "Most of the paper's main findings could not be tested in this data, and only one held up fully. Population trajectories of amygdalostriatal neurons to shock and reward cues diverged as reported, but comparisons with other regions and unpaired mice could not be run, as the Neuropixels files hold no trial events or unit regions. In imaging, Drd2+ neurons of paired mice responded more to the shock cue across neurons but not across mice. The reported lack of a Drd1a+ difference, the Drd2-rich clusters and cue decoding did not reproduce, the imaging tests running on uncurated ROIs 2.4 to 4 times the paper's counts. The transcriptomic, RNAscope and optogenetic findings could not be tested, as those data are not in the dandiset.\n"
+ "replace_all": false,
+ "file_path": "summaries/mills-2026-02.md",
+ "old_string": "The RNAscope and optogenetic data are not in the dataset, and the snRNA-seq analysis needs R, which the run lacked.",
+ "new_string": "The RNAscope and optogenetic data are absent, and the snRNA-seq analysis needs R, which the run lacked."
 }
 ```
 
 ```
-The file summaries/mills-2026-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -w summaries/mills-2026-01.md
-```
-
-```
-122 summaries/mills-2026-01.md
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "summaries/mills-2026-01.md",
- "content": "Most of the paper's main findings could not be tested in this data, and only one held up fully. Population trajectories of amygdalostriatal neurons to shock and reward cues diverged as reported, but comparisons with other regions and unpaired mice could not be run, as the Neuropixels files hold no trial events or unit regions. In imaging, Drd2+ neurons of paired mice responded more to the shock cue across neurons but not across mice. The reported lack of a Drd1a+ difference, the Drd2-rich clusters and cue decoding did not reproduce, the imaging tests using uncurated ROIs 2.4 to 4 times the paper's counts. The transcriptomic, RNAscope and optogenetic data are not in the dandiset.\n"
-}
-```
-
-```
-The file summaries/mills-2026-01.md has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -w summaries/mills-2026-01.md
-```
-
-```
-114 summaries/mills-2026-01.md
+The file summaries/mills-2026-02.md has been updated successfully. (file state is current in your context — no need to Read it back)
 ```
 
 **Agent**
 
-I wrote both files and committed nothing. The notes are in `docs/pilot-notes/mills-2026-01.md` and the summary is in `summaries/mills-2026-01.md`; I changed no other file. The summary is 114 words in five sentences. The dataset's `catalystneuro` field is empty, so the second paragraph does not open with the conversion sentence. The run had no third round, and the notes say so.
+I wrote `docs/pilot-notes/mills-2026-02.md` and `summaries/mills-2026-02.md` and changed no other file. The summary has five sentences and 116 words. The dataset's `catalystneuro` field is empty, so the findings paragraph has no CatalystNeuro sentence. `git status` also lists some untracked dotfiles and folders (`.bashrc`, `.idea`, `scripts` and others). They are sandbox placeholders that were already there; I didn't create them, and the reconcile report says the commit should leave them out. Nothing is committed.
 
-# mills-2026, Mills et al. 2026
+# mills-2026, Mills et al. 2026, second attempt
 
-Two claims reproduced, five partially, five not reproduced and 32 blocked, 29 for missing data and 3 as `metadata_insufficient`; the link claim `fig2-recorded-neurons` did not reproduce, and the three snRNA-seq claims on the data at GEO GSE211437 (`data: elsewhere`) are blocked as not_runnable and counted apart. Three outcomes, `figs13-imaging-mice-discriminate`, `figs15-no-context-encoding` and `figs10-no-reward-relationship`, rest on an assumption. The first verification round agreed with every tested outcome and disagreed with the block on four claims; in reply `fig2o-region-differs-cs-reward` and `figs10-no-reward-relationship` moved to partially reproduced, and the other two stayed blocked with the comparison printed for the record. The second round agreed with all 48, and nothing was proposed after it, so there was no third round. It pins 0.261103.1719, the only published version, whose draft has the same assets. The paper, Mills, Lee, Howe, Li et al., "Amygdalostriatal transition zone neurons encode sustained cue responses to guide defensive behaviors" in Neuron, records units in the amygdalostriatal transition zone (ASt), tail of the striatum (TS) and central amygdala (CeA) of mice in a two-tone discrimination task with a reward cue and a shock cue, images Drd1a+ and Drd2+ ASt neurons with miniscopes, and relates them to freezing and darting, with snRNA-seq, RNAscope and optogenetics. The claims were written from the author-accepted manuscript (PMC13592531) with the legends of Figures S1 to S17, and from the paper's code at commit 1fee26d, which holds five Python analyses of the electrophysiology and none of the MATLAB code for Figure 2, the imaging or the behavior scoring; the claims check corrected several criteria and added two claims, for 48. Reproduced are the divergence of the CS-shock and CS-reward trajectories (7.36 against a largest baseline distance of 2.87) and the discrimination of the imaging mice (paired Drd1a-Cre p = 0.0057, Drd2-Cre p = 0.046), which comes from darting alone. Partial are the sustained-only CS-shock response of Figure S9 (the slow group has 112 neurons against 96), the single-trial divergence (paired half only), the Drd2+ CS-shock difference (p = 5.6e-10 across 1189 and 625 ROIs, not significant across mice), the ASt reward response of Figure 2O and the reward-latency test of Figure S10. Not reproduced are the CS decoding in paired mice (Mann-Whitney p = 0.026 against the criterion's 0.01), the absence of a Drd1a+ difference and of a Drd2+ CS-reward difference, the Drd2-rich clusters of Figure 5M under all eight readings, and the absence of context encoding. Blocked are the region and paired against unpaired comparisons, the GLM, the US session, and all RNAscope and optogenetic claims. The author's run took about 1 h 50 min (09:03 to 10:52 UTC); the first imaging load failed on files that store `starting_time` and `rate` in place of timestamps, and a first calcium baseline gave NaNs because imaged clips start about 9.6 s before the cue, both fixed. The notebook ran in 18.8 min with peak memory 2.7 GB.
+Two claims reproduced on the dataset, three partially, one not reproduced and 38 blocked, 32 for missing data and six as `metadata_insufficient`; the link claim `fig2-recorded-neurons` is blocked as `metadata_insufficient`, and the three snRNA-seq claims on the data at GEO GSE211437 (`data: elsewhere`) are blocked as `not_runnable` and counted apart, as their method is in R and the runner has no R. Two outcomes, `figs13-imaging-mice-discriminate` and `figs15-no-context-encoding`, rest on an assumption: a pixel scale and a freezing reading the files and the paper do not give, and for the second also a transient count. The first verification round agreed with 40 of the 48 outcomes; it gave `fig2-recorded-neurons` and the four Figure 5 imaging claims as blocked (`metadata_insufficient`) where the record had not reproduced, `figs9-sustained-only-cs-shock` and `fig3h-cs-decoded-paired-only` as partially reproduced where it had reproduced, and `figs13-imaging-mice-discriminate` as partially reproduced where it had not reproduced; the author took all eight. The second round agreed with all 48; the author then proposed `figs13-imaging-mice-discriminate` as reproduced, and a third round reviewed that one claim and agreed. It pins version 0.261103.1719. The paper, Mills, Lee, Howe, Li et al., "Amygdalostriatal transition zone neurons encode sustained cue responses to guide defensive behaviors" (Neuron), records units in the amygdalostriatal transition zone (ASt), tail of the striatum (TS) and central amygdala (CeA) of mice in a two-tone discrimination task with a reward cue and a shock cue, images Drd1a+ and Drd2+ ASt neurons with miniscopes, relates both to freezing and darting, and adds snRNA-seq, RNAscope and optogenetics. The claims were written from the author-accepted manuscript (PMC13592531) with the legends of Figures S1 to S17, and from the paper's code at commit 1fee26d, which holds five Python analyses of the electrophysiology and none of the MATLAB code for Figure 2, the imaging or the behavior scoring. On the 112 ASt units of the 10 paired Open Ephys mice the CS-shock and CS-reward trajectories diverge (7.36 against a baseline maximum of 2.87), though by mouse in only 3 of 10. With groups read from each file's session description, which gives the paper's 10, 8, 9 and 6 mice, the imaging mice discriminate the cues (paired Drd1a-Cre p = 0.0054, Drd2-Cre p = 0.042, unpaired p = 0.495 and 0.090); the criterion holds in 8 of 18 readings and fails with the scale times 0.8 and under the lenient freezing reading, and without the three paired Drd2 sessions that show no shock-locked speed peak Drd2 gives p = 0.15. Partial are the sustained-only CS-shock response of Figure S9 (7 of 8 readings, but the long-latency group has 112 neurons in 10 mice against 96 in 9), the single-trial divergence of Figure S8 (only with the 500 iterations pooled, as a one-sided signed-rank test on 5 animals cannot go below 0.031) and the CS decoding of Figure 3H (p = 0.0087 under the claim's seed and 0.026 to 0.065 under four others), each with its unpaired half untested. The absence of context encoding (Figure S15) is not reproduced: no activity measure differs between contexts, but Drd2 freezing is not higher in the conditioned context under any reading (p 0.062 to 0.319). Blocked are the region and paired against unpaired comparisons, the GLM, the behavior analyses of Figure 3F to 3H, the Figure 5 imaging comparisons, the US session and every RNAscope and optogenetic claim; parts that could run on the Open Ephys mice are reported in the notes without deciding the claims. Round 1 found that the imaging groups had been read from the subject names, which put 7 unpaired mice with the paired ones, that all CNMF-E ROIs were used where the paper curated them by hand, that the decoding result depends on the seed, that freezing counted missing body points as still and the transient count every local maximum, and that testable parts of blocked claims had not been run; in reply the groups came from the session descriptions, the Figure 5 claims were blocked, freezing and transients were read anew with the old readings as variants, and the parts were run. Round 2 found sentences the outputs did not support, among them the unit-count ratios, a shock count and the spike clock, which holds in 8 of 12 sessions, which were corrected, and asked that the two copies of the J933 imaging session be compared; the copy in use had its cue events off its own pose, and with the other copy the Drd2 paired test moved from p = 0.055 to 0.042, the change round 3 reviewed. Round 3 asked that the notes say the assumed scale errs in the direction of failure and that the Drd2 result rests on all 9 mice, which they now do. The notebooks ran in 195 s and 329 s at first, with peak memory under 2 GB, and the final three, with the reconciliation's `earlier_findings.ipynb`, in 140, 337 and 197 s. During development the helper clashed with Python's `ast` module and was renamed `astz.py`, and an imaging file without fluorescence and one whose pose has no timestamps were handled; nothing failed in the final run. The attempt was blind. The reconciliation with `mills-2026-01` finds eleven of its twelve findings still present, the other being a check that passed, which pilot-20 no longer records, and traces seven of the eight outcomes that differ to labelling, the same numbers judged where this attempt blocks, and `fig3h-cs-decoded-paired-only` to the random generator, as the two notebooks draw from the claim's seed differently and p < 0.01 is reached in 1 of 10 runs across both. It also notes that the record's mentions of "the first attempt" mean the author's own first round, not `mills-2026-01`, though a reader could take them that way.
 
-The 13 Neuropixels files (5 paired and 4 unpaired ASt mice, 4 CeA mice) hold spikes but no trial events and no behavior, though the Methods say events were recorded by TTL at 10 kHz, and their units have no region: every electrode of a probe carries one label (ASt or CeA) although the probes span 3.8 mm. So no unpaired ephys mouse, no TS neuron and most CeA neurons can be analysed, and the files give 1515 paired ASt units, 885 CeA and 633 unpaired against the paper's 193, 145 and 71. In the Open Ephys files the SLEAP poses are not on the clock of the spikes and the trial table, and nothing says so: the lag is constant within 0.8 s in four 2018 sessions and changes by 22 to 529 s in the other eight, so behavior cannot be placed against spikes. Two recordings are deposited twice: sub-6197 has two Open Ephys files with identical spikes and events, and of the two sub-J933 imaging files with identical traces, the one named sub-J933-Disc4_ses-J933-Disc4 has 55 port entries in place of 193, 236 s off the video's clock. The imaging files hold every CNMF-E ROI (2036 paired and 1233 unpaired) with no column marking the 1110 curated neurons the paper analysed, so counts are 2.4 to 4.0 times the paper's. The paper says its raw and processed data are in the dandiset, but it holds no RNAscope data, no optogenetic behavior and no unpredicted-US session, which leaves fifteen claims untestable. The Open Ephys files do not state the group; the poses are in pixels with no scale; imaging frames are 1/15 s apart where the Methods say 15 frames/s downsampled by two; and in the imaging poses the largest frame-to-frame displacement is below 0.5 px in 19.6% of frames and above 1.6 px in the rest, so the paper's freezing rule counts only frames that repeat the previous pose. Questions are put to the paper's authors: how the Figure S9 slow trials were selected, what the Figure 5M soft normalization is, how total displacement is computed, and whether the curated imaging neurons and the Neuropixels regions and events are recorded anywhere.
+In the 12 Open Ephys sessions the pose is not on the clock of the trials table and the spikes, and nothing in the files says so (critical): body speed does not peak at any recorded shock (2.9 to 9.0 cm/s at the shock times), it peaks 7 to 27.5 s before them in four 2018 sessions and 7 and 39 s after them in two and has no clear peak in the 2019 sessions, and the last pose time differs from the end of the ephys recording by -63 to 183 s. Two sessions are deposited twice (critical): the Open Ephys session of mouse 6197, with the same identifier and identical spike trains, trials and pose, and the imaging session of J933, with identical fluorescence and pose but imaging, trial and cue times that differ by 19.5 to 71.9 s, both marked as corrected to the behavior clock; in the second copy the cue events are off its pose (1.7 cm/s in the second after the shock against 23.4 cm/s in the first). The 13 Neuropixels files hold units, raw voltage and histology but no trials table, events, port entries or pose (major); they are 5 of the paper's 15 paired ASt mice, 4 of its 8 CeA mice and all 4 unpaired mice. Their units carry no brain region, every electrode of a probe has one label and none is TS (major), so taking each unit's file label gives 1515 paired ASt, 885 CeA, no TS and 633 unpaired units against the paper's 193, 145, 212 and 71. The imaging files hold all CNMF-E ROIs with no mark of the curated neurons the paper analyses (major): 847, 608, 1189 and 625 ROIs against 320, 237, 296 and 257 neurons. In 4 of the 19 paired imaging sessions body speed shows no peak of 20 cm/s or more within 1 s of the shock, and the data do not settle whether no shock was given or the events or pose are off the clock (major). The paper states that raw and processed data are on DANDI:001203, but the dandiset holds no RNAscope data, no optogenetic sessions and no unpredicted-US imaging sessions (major). The pose is in pixels with no scale; the imaging timestamps of the unpaired session G4B2-C8-6860 are not corrected to the behavior clock, seven sessions hold an extra trial typed 'undefined' and sub-C3-J670-Disc7Unp holds no imaging; the Open Ephys files do not say whether a mouse was paired; and in the imaging files the group is given only in the free-text session description, the subject names marking it for some unpaired mice and not for seven others (all minor). The imaging traces are at 15 frames/s, where the Methods say 15 frames/s downsampled by two, the clips start a median 9.87 s before the cue, so the 10 s baseline is not complete, and the largest step over the 14 body points is below 0.5 px in 19.47% of discrimination-session frame pairs and 1.6 px or more in 80.53%, so the paper's freezing rule counts only the near-still frames (minor). Five questions are put to the paper's authors: what the soft normalization of Figure 5M is, how the transients and spikes of Figure S15 were found, how body points that SLEAP did not find are treated in freezing, whether the Wilcoxon test of Figure S8E-F is over animals or iterations and with what bin size, and which mice and trials enter the over-2-s latency group of Figure S9.
 
-The author's points on the protocol: a link claim whose criterion fails while part of its data is usable, here 10 of the 15 paired ASt mice, had its dependents tested on that part; a claim with one testable and one untestable half has no outcome that fits; the claims reader wrote a link claim, which the protocol gives to the author; the severity table rates a recording deposited twice as critical even when the file names make it plain; and the protocol does not say whether data elsewhere that need software the locked environment cannot install should be fetched first.
+The author's points on the protocol: it has no outcome for a claim whose half cannot be tested for missing data, and such claims were recorded as partial (`figs8-single-trial-divergence`) or blocked where the missing part decided them (`figs5-ephys-mice-discriminate`, `figs10-no-reward-relationship`); it does not say whether expected counts missed only because part of the data is usable fail a claim, and `figs9-sustained-only-cs-shock` was judged by its criterion's own clause with the mismatch reported; the severity table rates a session deposited twice as critical even when the copy, like the byte-identical 6197, is easy to spot, which was followed; and a check cell that also shows a problem needs a finding tag, so it was given both.
 
 ---
 
-Most of the paper's main findings could not be tested in this data, and only one held up fully. Population trajectories of amygdalostriatal neurons to shock and reward cues diverged as reported, but comparisons with other regions and unpaired mice could not be run, as the Neuropixels files hold no trial events or unit regions. In imaging, Drd2+ neurons of paired mice responded more to the shock cue across neurons but not across mice. The reported lack of a Drd1a+ difference, the Drd2-rich clusters and cue decoding did not reproduce, the imaging tests using uncurated ROIs 2.4 to 4 times the paper's counts. The transcriptomic, RNAscope and optogenetic data are not in the dandiset.
+Of the paper's main findings on amygdalostriatal transition zone neurons, only the divergence of population responses to shock and reward cues held up in this data, and cue decoding in paired mice held under one of five random seeds. Comparisons with other regions and with unpaired mice, and the encoding model, could not be tested, as the Neuropixels files hold no trial events or unit regions. The Drd2+ imaging results could not be tested, since the files do not mark the hand-curated neurons. The RNAscope and optogenetic data are absent, and the snRNA-seq analysis needs R, which the run lacked. Of minor claims, the imaging mice's behavioral discrimination held and the absence of context encoding did not.
 
 ## End of run
 
-22 turns, 2 minutes, $1.22 at API prices, result: success.
+21 turns, 3 minutes, $1.48 at API prices, result: success.

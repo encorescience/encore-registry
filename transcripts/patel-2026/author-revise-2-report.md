@@ -1,29 +1,19 @@
-I've answered every point in the round-2 report. The entry re-ran cleanly with `python tools/entry.py all entries/patel-2026` (both notebooks pass, 0 check errors), and I ran it a second time after the last text edits so the executed copy matches the final notebooks.
+I worked through every point in the round-2 report. No outcome changed and nothing is under `proposed`. The entry re-ran cleanly with `python tools/entry.py all entries/patel-2026` (0 errors, 513 s), and every printed number is the same as before.
 
-**Outcomes:** none changed and none is proposed. The verifier agreed with all 61, and nothing I found argues for a change, so there is no third round. The tally stays at 11 reproduced, 1 partially reproduced, 14 not reproduced and 35 blocked.
+**Outcomes.** None changed. The verifier agreed with all 61 (11 reproduced, 5 partially reproduced, 10 not reproduced, 35 blocked). That includes ed5d as partially reproduced and ed9c as blocked (not_runnable), which it had disputed in round 1.
 
-**Assumption flags and reasoning added:**
-- **ed2e:** now marked `assumed: true`. A new deviation says the outcome depends on the spike rule: without a re-arm, the −20 mV interaction has p = 0.07. The result heading and summary row now name the 1 mV re-arm.
-- **ed5d:** the result heading, summary row and notes now say the outcome rests on reading "falls back toward 0" as "at most half the peak". They also give the looser reading's numbers (0.026 < 0.031 and 0.103 < 0.106, which would pass) and why the stricter reading is kept: both peaks come at 2.7 to 2.9 s, at the end of the cue.
-- **fig2e:** the record now explains why the crossing curves don't decide this outcome. The criterion asks for more firing at most steps and one significant Sidak step, and both hold. fig2c fails on its Sidak part, and its crossing is only a further point against it. The −20 mV undercount is stated, with the note that it biases against the claim.
-- **fig3f:** under reading A, both clusters of the 2-cluster cut are nonresponsive. The record now says so, and that the test therefore says little about the paper's functional clusters.
-- **ed5ef:** under reading A the excited sets hold only 2 to 6 ROIs; the record now says so.
+**What I added or corrected**
+- **Code 4 as stimulation:** the nine stimulation outcomes (fig6c, fig6de, fig6f, fig6gj, fig6k, fig6lm, fig6n, ed8n, ed8op) now carry `assumed: true`. Their deviation says this rests only on the series comment. Cue responses do not differ between code-4 and code-3 trials (p = 0.41), and cohort 16, which the paper does not stimulate, has the same trial-code sequence. The notebook's mPFC intro, the result cells, the summary and the README table now say so. fig5b, fig5c and fig5d got a deviation noting that their "nonstimulated" reading depends on the same assumption; their outcomes do not.
+- **Decoding (fig3h and ed6b):** the text now says three nonspecific mice lack an eligible water bout and one BLA-mPFC mouse (Cohort16-M3-1) lacks an eligible alcohol bout. With no bout rule, 7 of 9 nonspecific mice and all 7 BLA-mPFC mice have five bouts of each liquid. The accuracy is now 0.785. I fixed this in cell 66, the notes, the decoding finding and the round-1 response.
+- **fig2c:** the text now says "most steps" holds at 0 mV (14 of 26) and fails at −20 mV (13 of 26).
+- **Stimulus finding:** the verifier was right that the old statement was wrong. Cell 26 now shows that every usable cell records the current steps. In 11 cells the steps are 2.5 to 2.6% above nominal (512 or 513 pA at the nominal 500 pA), which is why they failed the 10 pA check. Only the 13 cells without voltage record no step. I rewrote the finding, the fig2c deviation, the `patel.py` docstring and the summary to match.
+- **Neuron counts:** "two to three times" is now "1.6 to 3.3 times" in the README, the summary and the finding.
+- **Findings:** finding 6 (forced-trial codes) is now critical, as the verifier would rate it. Finding 1 stays critical; the verifier agreed.
+- **Round 2 record:** added under `verifications`, with a result for each of the 61 claims and the reviews of findings 1 and 6.
 
-**Text corrected to match the printed outputs:**
-- Ephys summary: "7 mice" is now 6, and "15 nonspecific neurons" without a rank is now 29 (15 group-housed and 14 isolated).
-- Ephys cell 7 now lists "ImPrime" among the channels of recorded files.
-- fig3f: "within 5%" is now "at most 5.3%".
-- README: "not defined" is now the actual figures: undefined for 62% of cohort-9 pairs with the floor, 3.4% without it, and biased where defined.
-- In the round-1 record, the fig2d reason now uses "instead of" where the verifier wrote "rather than". The word "rather" is banned, so this is the closest wording allowed.
+**Not done, and why**
+- The k = 1 question on the fig3f criterion is already with a reader in `questions/patel-2026.yaml`. The verifier reported no new place where the claims file misreads the paper, so I added no question.
+- Supplementary Table 1 is not under `paper/`, so no input-resistance number can be checked against it.
+- One recording choice you may want to look at: for finding 6 I set `agrees: true`. The verifier checked cell 17 and said it would rate the finding critical, which matches the schema's definition of agreeing. It did disagree with the earlier "major" rating, so `agrees: false` with `severity: critical` would also be a faithful reading.
 
-**Outputs added (imaging cell 10):**
-- **Cohort 13b sessions that lose pairs to the floor:** none has an ROI with a constant trace. The old claim of 13 such ROIs was wrong and is removed. Most of the losses (1056 of 1176 pairs) are in three sessions recorded on 16 February 2023.
-- **Point B11:** 101 of 1338 isolated bouts (7.5%) have a single lick in the 3-s baseline. The claims file isolates bouts only from other bouts, so no analysis changes.
-
-**Not done:**
-- **Point B9:** ROIs are still treated as independent units in the fig3f chi-square, because the criterion says to; it stays listed as a deviation.
-- **No questions for readers:** the verifier reported no place where the claims file misreads the paper.
-
-**Round-2 record:** it is under `verifications` with all 61 claims. Each one has the verifier's reason in its own words and my response.
-
-**Untracked files:** some untracked files appeared in the repo root (`.bashrc`, `.idea`, `scripts` and others). They are character devices created by the sandbox, not by this work, and I left them alone. Nothing is committed.
+I deleted a `__pycache__` folder that a test script of mine had left in the entry directory. Nothing is committed.

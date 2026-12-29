@@ -1,0 +1,483 @@
+# Claims for Takasaki, Abbasi-Asl & Waters (2020), eNeuro 7(1):ENEURO.0255-19.2019, "Superficial
+# Bound of the Depth Limit of Two-Photon Imaging in Mouse Brain", doi:10.1523/eneuro.0255-19.2019,
+# on CRCNS data set pvc-13 (doi:10.6080/K0NK3C7J).
+# Written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"), 2026-12-08,
+# protocol as stated in docs/protocol.md (Reader), version pilot-20.
+#
+# Text read: the version of record (PMC6984806, open access), as JATS XML flattened to text under
+# paper/: Abstract, Introduction, Materials and Methods, Results, Discussion and the legends of
+# Figures 1 to 4 and of Movie 1. The only supplementary material is Movie 1 (example movie pairs at
+# 250, 450 and 650 um); no claim rests on it. No PDF was supplied. The extraction has lost the
+# displayed equations of "Modeling in-focus and out-of-focus fluorescence" (Equation 1 and the
+# ballistic and scattered intensity profiles are garbled or missing) and the reference list, and
+# places the Figure 3 legend under "Experimental design and statistical analysis". No number is
+# read from a figure: the text gives every expected value below. The data set's description
+# (paper/pvc-13.data-description.txt) was read only to know what it holds; no claim comes from it.
+#
+# Code: the paper links none ("custom routines in Python 3", Methods, Image analysis). Every method
+# below is from the Methods, the Results or the legends; a detail none of them fixes is named as
+# open in the criterion, with the readings the text allows.
+#
+# Data the paper used. Near-simultaneous two-photon (920 nm, Chameleon Ultra II) and three-photon
+# (1300 nm, Monaco/Opera-F) excitation through a Nikon 16x/0.8 objective, alternating line by line
+# (0.5 ms lines), the lines sorted into a two-photon and a three-photon movie of each image plane.
+# Awake Slc17a7-IRS2-Cre;Ai162 mice (GCaMP6s in excitatory neurons of all layers), cranial window
+# over left visual cortex. Figure 3 and Figure 4A rest on three experiments from two mice (one male,
+# one female), image planes from 200 to 650 um below the pia (the step is not stated; the text names
+# 200, 250, 350, 400, 450, 500, 550, 600 and 650 um), 1145 ROIs in all. Images 256 x 512 pixels; the
+# frame rate is given as about 8 Hz. Visual stimuli during the movies: full-field drifting
+# sinusoidal gratings, 12 directions, 0.04 and 0.08 cycles per degree, 1 Hz, 2 s each with 1 s gray,
+# 8 repeats in random order. Measured variables: dark-current-subtracted brightness, contrast,
+# Suite2p motion correction, ROI count, ROI match, two-photon against three-photon trace
+# correlation, preferred direction, and the empirical contrast ratio (in-focus fraction).
+# Figure 1 (three-photon images to 1400 um, and two-photon against three-photon images at 200 to
+# 600 um) is from an Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse, and the cubic power dependence has no
+# figure; the data set's description lists neither, so claims fig1a, fig1b and three-photon-cubic
+# may have no data. The description lists experiments expt180830, expt180831 and expt181003 of
+# Slc17a7-IRS2-Cre;Ai162 mice, with movies of about 2000 frames at about 3.6 Hz, 400 x 200 um,
+# 512 x 256 or 480 x 240 pixels, and names no stimulus files; whether the stimulus times and the
+# dark frames needed below are there is the author's to find.
+#
+# Details the paper leaves open, named in the claims they touch:
+# (1) superficial depths, "<350 um" or "<=350 um" (both appear in the Results);
+# (2) the pixel size, which the paper does not give for these movies; maxregshift 0.2 for "<=~70 um"
+# implies about 0.68 um per pixel on 512 pixels, the data set's description implies 0.78;
+# (3) the Suite2p version and whether its cell classifier is applied; the paper's manual editing of
+# ROIs and its manual ROI matching cannot be repeated;
+# (4) whether the two-photon movie is registered on its own (as "Each movie was motion-corrected"
+# says) or with the three-photon shifts, before the three-photon ROIs are applied to it;
+# (5) the baseline F0 of dF/F and whether the two spatial frequencies are pooled for direction
+# preference;
+# (6) how the 22.5 x 22.5-pixel contrast blocks are formed;
+# (7) how a per-depth value is summarized (mean or median over ROIs, then mean of experiments);
+# (8) which of the three experiments are from the same mouse.
+#
+# Not made into claims: Figure 3A (image brightness), which no sentence interprets; the photodamage
+# remark of Methods, Illumination intensity; the predictions of the Discussion, which the paper
+# says it did not test.
+schema_version: 2
+paper: doi:10.1523/eneuro.0255-19.2019
+claims:
+- id: dataset-size
+  statement: Figure 3 rests on two mice, one male and one female, in which 1145 ROIs (putative somata)
+    were identified.
+  source: Materials and Methods, Experimental design and statistical analysis
+  quote: Results supporting Figure 3 were derived from two mice, one male and one female. A total of 1145
+    regions of interest, corresponding to putative somata, were identified in images from these two mice.
+  expected:
+  - quantity: ROIs over all Figure 3 movies
+    value: 1145
+    tolerance: 114.5
+    unit: ROIs
+  criterion: Count of Suite2p ROIs segmented from the three-photon movies (the ROIs every Figure 3 comparison
+    uses, Methods, Image analysis, paragraphs 4 and 5), summed over all image planes of the three experiments.
+    The paper's manual editing cannot be repeated. Open, which ROIs count, (a) all Suite2p ROIs, (b) those
+    Suite2p classifies as cells; and whether two-photon ROIs are added (c). Reproduced when one reading
+    is within 10% of 1145. The number of experiments (three, Figure 3 legend) and of mice (two) is reported.
+- id: fig1a-three-photon-deep
+  statement: With three-photon excitation through a cranial window, neurons can be imaged routinely more
+    than 1 mm below the pia in GCaMP6 mice.
+  source: Results, paragraph 1; Figure 1A
+  quote: Through a cranial window over visual cortex, we were routinely able to image neurons >1 mm below
+    the pial surface of cortex in GCaMP6 mice
+  criterion: Needs three-photon movies deeper than 1000 um (Figure 1A, an Emx1-IRES-Cre;CaMK2a-tTA;Ai94
+    mouse). Reproduced when such movies exist and Suite2p, run as in Methods, Image analysis, finds ROIs
+    in a three-photon plane deeper than 1000 um. The Figure 3 planes end at 650 um, so they cannot test
+    it.
+- id: three-photon-cubic
+  statement: Three-photon fluorescence followed a cubic relationship with illumination intensity.
+  source: Results, paragraph 1
+  quote: Fluorescence intensity followed a cubic relationship with illumination intensity, consistent
+    with fluorescence being driven by the absorption of three photons
+  criterion: Needs three-photon movies of one plane at several illumination powers, with the powers; the
+    paper shows no figure and gives no method. Fixed here, the slope of log mean dark-subtracted brightness
+    against log power, reproduced when it is within 10% of 3. Without power series the claim cannot be
+    tested.
+- id: fig1b-two-photon-contrast-loss
+  statement: In mice expressing GCaMP broadly in cortical pyramidal neurons, two-photon images lose contrast
+    hundreds of micrometers below the surface, where three-photon images keep it.
+  source: Results, paragraph 2; Figure 1B
+  quote: loss of contrast was noticeable in two-photon images from hundreds of micrometers below the brain
+    surface, where contrast was preserved by three-photon excitation
+  criterion: Figure 1B is from an Emx1-IRES-Cre;CaMK2a-tTA;Ai94 mouse with separate fields of view, which
+    the data set's description does not list. If those images are not there, the claim is not tested here;
+    the same comparison on the Figure 3 movies is claim fig3b-two-photon-contrast-decline. If they are,
+    contrast is measured as in that claim; the paper gives no rule, and fixed here, reproduced when at
+    the deepest Figure 1B depth (600 um) the two-photon contrast is below half the three-photon contrast.
+- id: fig3c-superficial-motion
+  statement: In superficial cortex, Suite2p motion correction gives similar results on two-photon and
+    three-photon movies, with SDs of motion correction below 2 um at less than 350 um.
+  source: Results, paragraph 3; Figure 3C
+  quote: the results of motion correction and segmentation on two-photon and three-photon movies were
+    similar (SDs of motion correction distributions <2 µm at <350 µm
+  expected:
+  - quantity: SD of motion correction, two-photon and three-photon, shallower than 350 um (upper bound)
+    value: 2
+    tolerance: 0.2
+    unit: um
+  criterion: Each movie (dark current subtracted, normalized to the same mean brightness) is registered
+    with Suite2p, default settings with maxregshift 0.2 (Methods, Image analysis). Motion correction
+    is the mean of the x and y corrections Suite2p applied (Methods, Image analysis, paragraph 4). Open,
+    how the mean and the SD combine, (a) the per-frame mean of the x and y corrections, its SD over frames,
+    or (b) the SD over frames of the x and of the y corrections, averaged. Open, the depth value as (c)
+    the mean of experiments at each depth (Figure 3C plots mean and SEM of three experiments) or (d) each
+    movie. Reproduced when, under one reading, the two-photon and the three-photon SD at every depth shallower
+    than 350 um is below 2.2 um. Open, the pixel size (0.68 or 0.78 um per pixel, header item 2); both
+    are shown. Suite2p version open (a
+    standard current release, named).
+- id: fig3d-superficial-roi-count
+  statement: In superficial cortex, 50 to 90 neurons were identified in each image.
+  source: Results, paragraph 3; Figure 3D
+  quote: there were 50–90 neurons identified in each image
+  expected:
+  - quantity: ROIs per superficial image, low end
+    value: 50
+    tolerance: 5
+    unit: ROIs
+  - quantity: ROIs per superficial image, high end
+    value: 90
+    tolerance: 9
+    unit: ROIs
+  criterion: ROI count per movie is the number of putative somata Suite2p returns (Methods, Image analysis,
+    paragraph 4); the paper's manual editing cannot be repeated. A range, judged widened by 10% of each
+    bound, 45 to 99. Open, (a) all Suite2p ROIs or (b) those its classifier calls cells; Superficial depths
+    read as (a) shallower than 350 um or (b) up to and including 350 um (Results, paragraphs 3 and 5 use both).
+    Reproduced when, under one reading, every superficial two-photon and three-photon movie has a count
+    in 45 to 99.
+- id: fig3e-superficial-roi-match
+  statement: In superficial cortex, more than 80% of the neurons in three-photon images matched a neuron
+    in the corresponding two-photon image.
+  source: Results, paragraph 3; Figure 3E
+  quote: '>80% of neurons in three-photon images matched a neuron in the corresponding two-photon image'
+  expected:
+  - quantity: ROI match shallower than 350 um (lower bound)
+    value: 80
+    tolerance: 8
+    unit: '%'
+  criterion: '% match is the percentage of three-photon ROIs also segmented in the paired two-photon image
+    (Methods, Image analysis, paragraph 4). The paper matched by eye; the rule is open. Readings, a three-photon
+    ROI is matched when a two-photon ROI (a) overlaps it with intersection over union of at least 0.5,
+    or (b) has its centroid within the three-photon ROI''s mask. Superficial depths read as (a) shallower
+    than 350 um or (b) up to and including 350 um (Results, paragraphs 3 and 5 use both). Reproduced when,
+    under one reading, the match is above 72% at every superficial depth (mean of experiments, the Figure
+    3 summary).'
+- id: fig3f-superficial-correlation
+  statement: In superficial cortex, traces from matching neurons in two-photon and three-photon movies
+    were strongly correlated, with Pearson correlation coefficients of about 0.8 to 0.9.
+  source: Results, paragraph 3; Figure 3F
+  quote: traces extracted from matching neurons in two-photon and three-photon movies were strongly correlated,
+    with Pearson correlation coefficients of ∼0.8–0.9
+  expected:
+  - quantity: superficial 2P-3P trace correlation, low end
+    value: 0.8
+    tolerance: 0.08
+  - quantity: superficial 2P-3P trace correlation, high end
+    value: 0.9
+    tolerance: 0.09
+  criterion: Traces are extracted from both movies with the ROIs segmented from the three-photon movie,
+    neuropil subtracted with r = 1, and correlated with scipy.stats.pearsonr (Methods, Image analysis,
+    paragraphs 3 and 4). A range, judged widened by 10% of each bound, 0.72 to 0.99. Open, (a) the two-photon
+    movie registered on its own or (b) with the three-photon shifts (header item 4); per depth, (c) the
+    mean or (d) the median over ROIs, then the mean over experiments; the ROIs correlated (e) all three-photon
+    ROIs or (f) only those matched in a two-photon image under a reading of claim fig3e-superficial-roi-match
+    ("traces extracted from matching neurons", Results, paragraph 3). Superficial depths read as (a) shallower
+    than 350 um or (b) up to and including 350 um (Results, paragraphs 3 and 5 use both). Reproduced when,
+    under one reading, every superficial depth value lies in 0.72 to 0.99.
+- id: fig3-three-photon-stable
+  statement: In three-photon images, image contrast, motion correction and number of neurons changed little
+    with depth from 200 to 650 um.
+  source: Results, paragraph 4; Figure 3B to 3D
+  quote: In three-photon images, image contrast, motion correction, and number of neurons changed little
+    with depth
+  criterion: Contrast, motion-correction SD and ROI count as in claims fig3b-two-photon-contrast-decline,
+    fig3c-superficial-motion and fig3d-superficial-roi-count, on the three-photon movies, as the mean
+    of experiments per depth. The paper gives no threshold for "little"; fixed here, reproduced when the
+    three-photon contrast and ROI count at 600 and 650 um are each within 25% of their mean at 200 to
+    350 um and the three-photon motion-correction SD stays below 3 um at every depth (the value the Results
+    give for three-photon at 650 um).
+  depends_on:
+  - fig3b-two-photon-contrast-decline
+  - fig3c-superficial-motion
+  - fig3d-superficial-roi-count
+- id: fig3b-two-photon-contrast-decline
+  statement: In two-photon images, contrast declined incrementally with depth, to near zero at 650 um,
+    while three-photon contrast was preserved.
+  source: Results, paragraph 4; Figure 3B; Discussion, paragraph 1
+  quote: In two-photon images, contrast declined incrementally with depth, to near zero at 650 µm
+  criterion: Contrast per movie as the Methods define it (Image analysis, paragraph 2) on the dark-subtracted
+    temporal mean projection, in blocks of 22.5 x 22.5 pixels, contrast in a block 1 minus minimum over
+    maximum brightness, the movie's value the mean over blocks. Open, the blocks (a) 22 or (b) 23 pixels
+    square tiling the image, remainders dropped, or (c) the image resampled so that blocks are 22.5 pixels;
+    and whether the projection is (d) of the raw or (e) of the motion-corrected movie. The paper gives
+    no number for "near zero"; fixed here, reproduced when, under one reading, the two-photon contrast
+    (mean of experiments) falls with depth (Spearman rho below 0 over depths) and at 650 um is below 0.1
+    on the 0 to 1 scale and below a fifth of the three-photon contrast at 650 um.
+- id: fig3c-two-photon-motion-deep
+  statement: Lateral motion correction from two-photon movies increased with depth; its SD was below 3
+    um at depths shallower than 400 um, and at 650 um it was below 3 um for three-photon and about 25 um for two-photon excitation.
+  source: Results, paragraph 4; Figure 3C
+  quote: Lateral motion correction from two-photon movies increased with depth ... the SD of motion correction
+    was <3 µm at <400 µm; at 650 µm, the SD of lateral motion correction was <3 µm for three-photon excitation
+    and ∼25 µm for two-photon excitation
+  expected:
+  - quantity: SD of motion correction shallower than 400 um (upper bound)
+    value: 3
+    tolerance: 0.3
+    unit: um
+  - quantity: SD of three-photon motion correction at 650 um (upper bound)
+    value: 3
+    tolerance: 0.3
+    unit: um
+  - quantity: SD of two-photon motion correction at 650 um
+    value: 25
+    tolerance: 2.5
+    unit: um
+  criterion: As in claim fig3c-superficial-motion (same measure and open details). Reproduced when the
+    two-photon and three-photon SDs at every depth shallower than 400 um and the three-photon SD at 650 um are below 3.3 um, and the two-photon SD at 650
+    um is within 22.5 to 27.5 um, under one pixel-size reading. Open, the 650 um value as (a) the mean
+    of experiments or (b) each experiment. The increase with depth is judged by these values alone; the
+    paper gives no test of it.
+  depends_on:
+  - fig3c-superficial-motion
+- id: fig3d-few-rois-deep
+  statement: The segmentation routine identified few neurons in deep two-photon images.
+  source: Results, paragraph 4; Figure 3D
+  quote: The segmentation routine identified few neurons in deep locations
+  criterion: ROI counts as in claim fig3d-superficial-roi-count. The paper gives no number for "few";
+    fixed here, reproduced when the two-photon count at 600 and 650 um (mean of experiments) is below
+    half the three-photon count at the same depths and below half the two-photon count at 200 to 350 um.
+  depends_on:
+  - fig3d-superficial-roi-count
+- id: fig3ef-match-correlation-decline
+  statement: The overlap between matching neurons in two-photon and three-photon images and the correlation
+    coefficient between their traces both declined at depths beyond 350 to 400 um.
+  source: Results, paragraph 4; Figure 3E and 3F
+  quote: the overlap between matching neurons in two-photon and three-photon images and the correlation
+    coefficient between the resulting traces both declined at >350–400 µm
+  criterion: ROI match and trace correlation as in claims fig3e-superficial-roi-match and fig3f-superficial-correlation,
+    under the same readings, as the mean of experiments per depth. Fixed here, "declined" is a fall of
+    more than 10% below the mean at 200 to 350 um. Reproduced when both measures stay within 10% of that
+    mean at every depth up to 350 um and, for each, the first depth at which it falls more than 10% below
+    that mean lies in 360 to 450 um (the paper's onset, beyond 350 to 400 um, as the next plane, with
+    10% of the bounds).
+  depends_on:
+  - fig3e-superficial-roi-match
+  - fig3f-superficial-correlation
+- id: fig3h-direction-match-superficial
+  statement: Preferred directions measured with two-photon and three-photon excitation matched closely
+    in superficial cortex; 83% (305 of 368) of neurons at most 350 um below the surface had identical
+    preferred directions.
+  source: Results, paragraph 5; Figure 3H
+  quote: with 83% (305 of 368) of neurons ≤350 µm from the brain surface exhibiting identical preferred
+    directions with two-photon and three-photon excitation
+  expected:
+  - quantity: neurons at <=350 um with identical 2P and 3P preferred direction
+    value: 83
+    tolerance: 8.3
+    unit: '%'
+  - quantity: neurons at <=350 um
+    value: 368
+    tolerance: 36.8
+    unit: neurons
+  criterion: dF/F from the neuropil-subtracted traces of three-photon ROIs applied to both movies (Methods,
+    Image analysis, paragraphs 3 to 5); per trial the peak dF/F in the 2 s grating; the preferred direction
+    is the direction with the largest mean peak change over repeats (Methods, Image analysis, paragraph
+    3). Open, F0 (a) the mean of the 1 s gray before each grating or (b) a whole-trace baseline (the 10th
+    percentile, named); the two spatial frequencies (c) pooled, 16 repeats per direction, or (d) kept
+    apart, the preferred direction taken from the larger response over both. Stimulus order and times
+    must come from the data. Identical means the same of the 12 directions. All three-photon ROIs at depths
+    up to 350 um, pooled over experiments, form the denominator (no responsiveness criterion is stated).
+    Reproduced when, under one reading, the percentage is within 74.7 to 91.3%; the count is reported
+    against 368 but, resting on manual ROI editing, does not decide the claim alone.
+  depends_on:
+  - dataset-size
+- id: fig3g-trial-responses-superficial
+  statement: For superficial neurons, visually evoked changes in two-photon and three-photon fluorescence
+    were almost identical trial by trial.
+  source: Results, paragraph 5; Figure 3G
+  quote: For superficial neurons, visually-evoked changes in two-photon and three-photon fluorescence
+    were almost identical, trial-by-trial
+  criterion: dF/F from the neuropil-subtracted traces of three-photon ROIs applied to both movies (Methods,
+    Image analysis, paragraphs 3 to 5); per trial the peak dF/F in the 2 s grating; the preferred direction
+    is the direction with the largest mean peak change over repeats (Methods, Image analysis, paragraph
+    3). Open, F0 (a) the mean of the 1 s gray before each grating or (b) a whole-trace baseline (the 10th
+    percentile, named); the two spatial frequencies (c) pooled, 16 repeats per direction, or (d) kept
+    apart, the preferred direction taken from the larger response over both. Stimulus order and times
+    must come from the data. Figure 3G shows two example neurons only. Fixed here, per neuron at depths
+    up to 350 um, the Pearson correlation between its two-photon and three-photon per-trial peak changes
+    over all trials; reproduced when the median over neurons is at least 0.72 (the low end of the trace
+    correlation range of claim fig3f-superficial-correlation, less 10%).
+  depends_on:
+  - fig3h-direction-match-superficial
+- id: fig3j-direction-match-decline
+  statement: The percentage of neurons with matching two-photon and three-photon direction preference
+    declined with depth; at 600 um it was above chance (1/12, 8.3%) but far below 50%.
+  source: Results, paragraph 5; Figure 3J
+  quote: The percentage of neurons with matching two-photon and three-photon direction preference declined
+    with depth and at 600 µm, the number of neurons with matching preference was above chance (1/12 =
+    8.3%), but ≪50%
+  criterion: As in claim fig3h-direction-match-superficial, per depth, pooled over experiments. The paper
+    gives no test. Fixed here, "declined" is a Spearman rho below 0 between depth and percentage over
+    the depths 200 to 650 um, and "far below 50%" is below 25%. "Above chance" read as (a) the percentage
+    above 8.3% or (b) a one-sided binomial test against 1/12 at p < 0.05. Reproduced when the decline
+    holds and the 600 um percentage is below 25% and above chance under one reading.
+  depends_on:
+  - fig3h-direction-match-superficial
+- id: fig4a-in-focus-decline
+  statement: The percentage of two-photon fluorescence originating from the focal plane, estimated from
+    the ratio of two-photon to three-photon contrast, decreased with increasing depth.
+  source: Results, paragraph 6; Figure 4A
+  quote: As expected, the percentage of two-photon fluorescence originating from the focal plane decreased
+    with increasing depth
+  criterion: Empirical contrast ratio as the Methods define it (Proportion of fluorescence originating
+    from the focal plane), on the dark-subtracted, motion-corrected, time-averaged two-photon and three-photon
+    images, cut into 32 x 32-pixel subregions; per subregion gamma = (mean minus minimum)/mean, ECR =
+    gamma 2P / gamma 3P, averaged over subregions, one value per movie (Figure 4A plots each movie). Open,
+    for images whose sides are not multiples of 32 (the paper's are 256 x 512), whether partial subregions
+    are dropped (named) or included. The paper gives no test; fixed here, reproduced when the Spearman
+    rho between depth and ECR over all movies is below 0 with p < 0.05.
+- id: fig4a-balance-depth
+  statement: In-focus and out-of-focus two-photon fluorescence were equal at about 400 to 450 um, which
+    the paper gives as about 450 um, the depth beyond which two-photon results were inaccurate.
+  source: Results, paragraphs 6 and 7; Figure 4A; Discussion, paragraph 2
+  quote: In-focus and out-of-focus fluorescence were equal at ∼400–450 µm, the depth beyond which the
+    results of two-photon excitation are inaccurate
+  expected:
+  - quantity: depth at which ECR = 0.5 (range 400 to 450 um widened by 10% of each bound, 360 to 495 um)
+    value: 427.5
+    tolerance: 67.5
+    unit: um
+  criterion: Empirical contrast ratio as the Methods define it (Proportion of fluorescence originating
+    from the focal plane), on the dark-subtracted, motion-corrected, time-averaged two-photon and three-photon
+    images, cut into 32 x 32-pixel subregions; per subregion gamma = (mean minus minimum)/mean, ECR =
+    gamma 2P / gamma 3P, averaged over subregions, one value per movie (Figure 4A plots each movie). Open,
+    for images whose sides are not multiples of 32 (the paper's are 256 x 512), whether partial subregions
+    are dropped (named) or included. The depth at which ECR crosses 0.5 is not defined further; readings,
+    (a) linear interpolation of the per-depth mean ECR over all movies, (b) the same per experiment, then
+    averaged. Reproduced when, under one reading, the crossing lies in 360 to 495 um.
+  depends_on:
+  - fig4a-in-focus-decline
+- id: depth-limit-equals-balance-depth
+  statement: Two-photon and three-photon results are equivalent at depths down to about 450 um and become
+    less similar more than 400 um below the surface, so the two-photon depth limit matches the depth at which in-focus and out-of-focus
+    fluorescence are equal.
+  source: Results, paragraph 6; Discussion, paragraphs 1 and 5
+  quote: Hence our results support the depth limit corresponding to the depth at which in-focus and out-of-focus
+    fluorescence are equal
+  criterion: The paper names the measures (Discussion, paragraph 1, motion, ROI count, ROI match, trace
+    correlation, preferred direction) but gives no rule for the depth at which each deteriorates. Fixed
+    here, for each of ROI match, trace correlation and direction match (claims fig3e, fig3f, fig3h, same
+    readings), the deepest depth at which the mean of experiments is still at least 80% of its mean at
+    200 to 350 um. Reproduced when the median of these three depths lies in 360 to 495 um and within 50
+    um (one plane step as the text's depths suggest) of the balance depth of claim fig4a-balance-depth.
+  depends_on:
+  - fig3ef-match-correlation-decline
+  - fig3j-direction-match-decline
+  - fig4a-balance-depth
+- id: measures-deteriorate-400-550
+  statement: Many measures (estimated motion, number of neurons segmented, matching of segmented neurons,
+    trace correlation, similarity of fluorescence changes, similarity of preferred direction) were robust
+    to two-photon contrast loss to about 400 um but deteriorated between 400 and 550 um on average, some
+    abruptly.
+  source: Discussion, paragraph 1; Figure 3C to 3J
+  quote: Many measures (estimated motion, number of neurons segmented, matching of segmented neurons,
+    correlation traces, similarity of fluorescence changes, similarity of preferred direction) were robust
+    to changes in two-photon image contrast to ∼400 µm, but deteriorated between 400 and 550 µm on average
+  criterion: The paper gives no rule for when a measure deteriorates. Measures as in claims fig3c-superficial-motion
+    (two-photon SD), fig3d-superficial-roi-count (two-photon count), fig3e-superficial-roi-match, fig3f-superficial-correlation
+    and fig3h-direction-match-superficial (per depth), under the same readings, as the mean of experiments
+    per depth (direction match pooled over experiments). Fixed here, a measure has deteriorated at the
+    first depth where it is below 80% of its mean at 200 to 350 um (for the motion SD, above 3 um, the
+    value the Results give for depths shallower than 400 um). Reproduced when, for every measure, that
+    first depth is deeper than 350 um, and the median of the five lies in 360 to 605 um (400 to 550 um
+    widened by 10% of each bound). "Some abruptly" is not judged; the per-depth values are shown. Similarity
+    of fluorescence changes is left out, as the paper defines no per-depth measure of it.
+  depends_on:
+  - fig3c-two-photon-motion-deep
+  - fig3d-few-rois-deep
+  - fig3ef-match-correlation-decline
+  - fig3j-direction-match-decline
+- id: fig4a-model-prediction
+  statement: The model of focused light in scattering tissue (after Theer and Denk 2006) puts 50% in-focus
+    two-photon fluorescence about three scattering lengths deep, 600 to 700 um for a scattering length
+    of 200 um, deeper than the measured 450 um.
+  source: Results, paragraph 7; Figure 4A; Materials and Methods, Modeling in-focus and out-of-focus fluorescence
+  quote: According to this model, 50% in-focus fluorescence occurs approximately three scattering lengths
+    below the brain surface, at 600–700 µm for a scattering length of 200 µm
+  expected:
+  - quantity: modelled depth of 50% in-focus fluorescence, l = 200 um (range 600 to 700 widened by 10%
+      of each bound, 540 to 770 um)
+    value: 655
+    tolerance: 115
+    unit: um
+  criterion: A calculation, using no recordings. The contrast ratio CR = Fi/(Fi + Foof) from the Methods
+    model, with delta 40 um, wavelength 900 nm, NA 0.8, anisotropy 0.9, scattering length 200 um. The
+    text available lost Equation 1 and the intensity profiles, and the refractive index n is not given
+    (open, 1.33 or 1.36, named); the author takes the equations from the version of record's PDF or from
+    Theer and Denk (2006), Equation 4, which the Figure 4A legend also plots. Reproduced when CR = 0.5
+    lies in 540 to 770 um and deeper than the measured balance depth of claim fig4a-balance-depth.
+  depends_on:
+  - fig4a-balance-depth
+- id: fig4a-three-photon-no-background
+  statement: Three-photon excitation is almost free of out-of-focus fluorescence at the depths studied.
+  source: Results, paragraph 7; Figure 4A to 4C
+  quote: Three-photon excitation is almost free of out-of-focus fluorescence at these depths
+  criterion: A modelling result (Figure 4A, Xu and Webb 1996, Equation 7, for ballistic three-photon excitation;
+    Figure 4B and 4C, 1300 nm, scattering length 200 um), using no recordings, and the basis of the Methods'
+    second assumption. The three-photon equations are not in the text available. Reproduced when the three-photon
+    contrast ratio from the model is above 0.9 at every depth up to 650 um; the 0.9 is fixed here.
+- id: mouse-variability-deep
+  statement: There was substantial mouse-to-mouse variability at 500 to 650 um.
+  source: Discussion, paragraph 3
+  quote: We observed substantial mouse-to-mouse variability at 500–650 µm
+  criterion: The paper names no measure. Fixed here, for ECR and direction match per experiment (claims
+    fig4a-in-focus-decline and fig3j-direction-match-decline), the range across experiments at 500 to
+    650 um against that at 200 to 350 um; reproduced when, for both measures, the mean range at 500 to
+    650 um is at least twice that at 200 to 350 um. Open, which experiments share a mouse (header item
+    8); experiments stand for mice, and this is recorded.
+  depends_on:
+  - fig4a-in-focus-decline
+  - fig3j-direction-match-decline
+checks:
+- date: 2026-12-08
+  kind: agent
+  model: claude-opus-5-5
+  ready: true
+  changes:
+  - All claims citing Results paragraphs 4 to 8 renumbered 3 to 7 (and "paragraphs 4 and 6 use both" to
+    3 and 5); in the text supplied "In superficial cortex, two-photon and three-photon results were similar"
+    is the third Results paragraph, since "To compare two-photon and three-photon excitation more directly"
+    continues the second.
+  - depth-limit-equals-balance-depth, source Discussion paragraph 4 changed to 5; the "equivalent less
+    than or equal to ∼450 µm" sentence is in the fifth Discussion paragraph (In summary); statement "less
+    similar below 400 um" reworded to "more than 400 um below the surface", as "below" is used elsewhere
+    in the file for shallower depths.
+  - fig3c-superficial-motion, fig3d-superficial-roi-count, fig3e-superficial-roi-match, fig3f-superficial-correlation,
+    fig3c-two-photon-motion-deep, depth wording "below 350/400 um" changed to "shallower than", since
+    "below" in the paper means deeper below the pia and the old wording could be read either way.
+  - fig3c-superficial-motion, "Motion correction was the mean of x- and y-corrections" (Methods, Image
+    analysis, paragraph 4) allows a per-frame mean of x and y or a mean of their SDs; both are now readings
+    (the SD of x and y apart was only shown before). The test was on every movie, but Figure 3C plots
+    the mean of three experiments per depth; both are now readings.
+  - fig3c-two-photon-motion-deep, the sub-400 um bound now applies to both two-photon and three-photon
+    SDs at each depth, and the criterion says that the "increased with depth" part is judged by these values,
+    as the paper gives no test.
+  - fig3f-superficial-correlation, added readings for which ROIs are correlated (all three-photon ROIs,
+    Methods, Image analysis, paragraph 4, or only matched ones, Results, "traces extracted from matching
+    neurons"); citation for r = 1 corrected to Image analysis paragraph 3.
+  - fig3h-direction-match-superficial and fig3g-trial-responses-superficial, citation for the traces
+    widened to Image analysis paragraphs 3 to 5 (neuropil subtraction and dF/F are in paragraph 3).
+  - fig3ef-match-correlation-decline, the old rule was self-contradictory (a fall "at some depth beyond
+    400 um" with the first fall "between 350 and 450 um"); rewritten as the first depth falling more
+    than 10% below the 200 to 350 um mean lying in 360 to 450 um.
+  - fig1b-two-photon-contrast-loss, had no rule should the Figure 1B images be in the data; added one,
+    fixed here and said to be.
+  - Added claim measures-deteriorate-400-550, the Discussion's summary that the measures held to about
+    400 um and deteriorated between 400 and 550 um, a main finding with no claim.
+  - Open, not settled from the paper. The Results paragraph count depends on the text's paragraph breaks;
+    no PDF was supplied to confirm them. The model equations (fig4a-model-prediction, fig4a-three-photon-no-background)
+    are lost from the text supplied, and the refractive index is not given. The manual ROI editing and
+    matching, the F0 of dF/F, the peak window, and the 22.5-pixel contrast blocks stay open as the file
+    names them. Several thresholds (fig3-three-photon-stable, fig3d-few-rois-deep, fig3g, fig3j, depth-limit-equals-balance-depth,
+    mouse-variability-deep, measures-deteriorate-400-550) are fixed here, as the paper gives none, and
+    say so.

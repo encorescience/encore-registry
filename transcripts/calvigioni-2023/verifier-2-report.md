@@ -1,62 +1,64 @@
-**Verifier report, round 2: Calvigioni et al. 2023 on DANDI:000473 (0.230417.1502)**
+**1. Outcomes** (33 claims in the claims file, 33 outcomes in the attempt record)
 
-Counts are taken from the claims file and the attempt record. The claims file has 33 claims, and the record has one outcome for each. The record gives 11 reproduced, 4 partially reproduced, 2 not reproduced and 16 blocked (15 data_missing, 1 metadata_insufficient), so 17 claims are tested. Nine outcomes are marked `assumed: true`. My round-1 header said 18 tested and 15 blocked; that was my miscount, and my own round-1 table lists 17 tested.
+I agree with 32 of the 33 outcomes. I also accept fig4e, with one reservation below.
 
-**1. Outcomes**
+- **Blocked (16 claims):** the 11 patch-clamp, anatomy and behaviour claims, ed1j, the two fig4f pupil claims and ed7g. I agree with all of them. Cells 11 and 15 show no LHA or hypothalamus label anywhere and a behavior module in only one file (128514).
+- **Reproduced:** ed7a, ed8h, ed8o, ed8r, ed9a, ed9bg and fig4k. I agree with all seven.
+- **Not reproduced:** code-outputs-link, fig4g-glm-units, fig4g-opto-tuning-score and ed9no. I agree with all four.
+- **Partially reproduced:** fig4g-tuned-unit-counts, fig4h and fig4i. I agree with all three.
+- **fig4e, reproduced, assumed, seed-sensitive:** I said partially reproduced in round 1. I accept the author's reading of the protocol: apply the claim's seed and mark the outcome seed-sensitive. Two things support it:
+  - With every light train in the regressor, the light part holds at all five seeds (Npy p = 1.0; cell 81).
+  - It also holds for every fitted set (Npy p 0.064–0.157; cell 85).
 
-I agree with all 33 outcomes. Comments where they are needed:
-
-- **code-outputs-link** (partially reproduced, assumed): Agree. The assumption is the blocks 1 to 4 GLM period. It is stated, and it is reasonable because the code's tmu units match it (no tmu unit missing; 18 of 25 sessions identical against 4) (cell 9). Four of those 18 are sessions with no units on either side, so 14 of 21 sessions with units match. The criterion's "reproduced" branch also requires the session table's genotypes to be present, but the files label 216300 and 216301 Vglut2-cre. That would block "reproduced" even if 22 sessions matched.
-- **fig4g-glm-units** (reproduced, assumed): Agree. The assumption (GLM period) is stated and reasonable.
-- **fig4e-opto-modulation-genotypes** (partially reproduced, assumed): Agree. The criterion defines only "reproduced", so "partially" is a judgment, and the record explains it. The Npy failure depends on the seed: p < 0.05 in 5 of 10 seeds, Bonferroni p = 0.132, mouse-level p = 0.905 (cell 22). The record says this.
-- **fig4g-opto-tuning-score** (not reproduced, assumed): Agree. The Esr1 corrected p is 0.072 to 0.11 over all seeds, with the LFP series, and 0.159 on the code's own scores (cell 31). This fails even the "partial" branch.
-- **fig4g-tuned-unit-counts** (partially reproduced, assumed): Agree for seed 0. 4 of 10 seeds would give "reproduced" (cell 29). The record says so, so the outcome sits on a boundary that the seed decides.
-- **ed7bd-latency-similar** (reproduced, assumed): Agree under the pre-event baseline. The baseline-window assumption is stated and is a literal reading of "pre-event baseline".
-- **ed8r-comodulated-units** (reproduced, assumed): Agree. The assumption (GLM period) is stated only as a deviation, but the margins are large (cell 37).
-- **fig4h-opto-clusters** (partially reproduced, assumed): Agree, as a conservative judgment. Taken literally, the criterion's rule (two opto clusters, each at least 90% Vglut2 and Esr1) gives "reproduced". The claims file does not say how the failed expected count of 1,770 enters the outcome. Its "partial" branch ("one cluster meets this") does not describe this case.
-- **fig4jl-pl-esr1** (reproduced, assumed): Agree under the rule, as weak evidence. With measure 1 a tie, the outcome needs measures 2 and 3. Measure 2 holds only because the ranking is by magnitude (that choice is stated). Measure 3's PL lead (0.104 against 0.099) is smaller than the s.d. of about 0.02.
-- **ed7a, ed8h, ed8o, ed9a, ed9bg, fig4i, fig4k** (reproduced) and **ed9no** (not reproduced): Agree.
-- **The 16 blocked claims**: Agree. Cells 71 to 74 now support ed1j (0 of 5,046 non-PFC units have an LH label), fig2d (Ephys_Category codes 1 to 6 with no names) and the eye/pupil claims (one Npy mouse).
-- **`assumed` flags**: ed8h, ed9bg and fig4i readings (a) and (b) also use the GLM-fitted units or tuned flags, but they are not flagged. Their margins make this immaterial.
+  Reservation: the "claim's seed" used is the one for fig4g-opto-tuning-score, shared by all tuning claims, not fig4e's own. At the main seed Npy is borderline (p = 0.063). The record states this as a deviation.
+- **Assumptions behind the `assumed: true` outcomes.** All are stated and reasonable:
+  - fig2d: the type numbering. Two categories match the legend counts exactly, and the outcome is partial under both numberings the counts allow.
+  - fig4e and fig4g-tuned-unit-counts: the block-2 light regressor. For fig4e the other regressor gives the same outcome.
+  - ed7bd: the 0.2–0.7 s air-puff baseline.
+  - fig4jl: the state shift summed over units. This is the literal criterion ("W and X restricted to the genotype's units"), but it is fragile. Per unit or at a common 15 units, PL is not first, and the Esr1 part fails under all three unit readings (cell 75). The criterion has no category for "Vglut2 holds, Esr1 fails", so the outcome would then be not reproduced.
 
 **2. Sentences the numbers do not support**
 
-- **Cell 41, the ed7bd notes, and the methods_unavailable finding on latency.** The text says: "With the pre-trial baseline (variant), the air-puff latencies agree in only 2 (3 s.d.) or 1 (2 s.d.) of 4 subregions." The finding says "only in 1 or 2". Cell 40 prints "reading 2 s.d.: regions with spread <= 20 ms, tone 4 of 4, air puff 2 of 4". It is 2 of 4 under both thresholds. This does not change the outcome.
-- **Cell 19 and the fig4g-glm-units notes.** "Over the whole session, reading (a) gives 2,195, with Ctl, Npy and Esr1 outside 10%." The total is also outside: 2,195 against a limit of 2,139.5 (cell 18).
-- **Cell 24 and the fig4e notes.** "These parts hold under every seed, period and saturation series shown." For Vglut2 and Esr1 this holds over seeds (cell 22). For sound 1 and air puff, tuned fractions and binomial tests are printed only for seed 0, the whole session and the LFP variant (fractions only). The claim is plausible at fractions of 37 to 64%, but no output shows it over seeds.
-- **Cell 7, and the code-outputs-link notes ("With the Methods' saturation removal, 16 sessions match").** Cell 7 says "with and without the Methods' removal of spikes near LFP saturation". The removal in cell 9 is `s["clean"]`, which uses the code's 'spike saturation' series (helper `clean_spikes` default), not the Methods' LFP series. Cell 2 and the helper docstring describe this correctly.
-- **README table and Summary (cell 75) against the record's flags.** The record marks ed8r-comodulated-units, fig4h-opto-clusters and fig4jl-pl-esr1 `assumed: true`. The README and the Summary list them without "(assumption)".
+- **Duration stated the wrong way round** (cell 86 Summary, and the record's ed7a deviation): "the recording duration for the mean rate is the LFP length, about 4% longer than the one behind the code's Mean_FR". In cell 21 the code's Mean_FR is about 0.96 of the rate here, so the code's duration is about 4% *longer* than the LFP length. The code-outputs-link deviation states it correctly.
+- **Paper's counts overstated** (cell 22, the code-outputs-link notes, cell 39 and the Summary): "The code's own tuned flags give the paper's Supplementary Table 7 counts (… Npy 29 and 30, Esr1 89 and 21)". Cell 21 prints the paper's counts as Npy (31, 31) and Esr1 (92, 21). The flags are close but not equal for Npy and Esr1.
+- **Wrong reference set** (cell 22 and the record): "1,880 of the 1,937 tmu units are among the units selected here". In cell 21 all 1,937 tmu units are among the selected units (tmu_in_selected = tmu). The 1,880 are those among the units fitted by the coded rule (tmu_in_a).
+- **ORBm latency** (cell 33): "latency 0 in PL and ORBm". At 3 s.d. the Vglut2 latency in ORBm is 0.02 s; it is 0 only at 2 s.d. (cell 32).
+- **Light power** (cell 86 Summary): "the light power series holds values below 1 mW". Session 152417, block 8, reaches 1.01 (cell 17).
+- **Run time** (README): "It takes about 12 minutes". Cell 83 prints 17.4 min.
+- **Inputs list incomplete** (record `inputs`): it names the "tmu and tuning_scores files". The notebook also reads `analysis/GLM_fitted/*_tuned_bol.mat` (cell 21) and `analysis/activity_modes/*_activity_modes5.mat` (cell 75).
+- **Window not stated** (fig4jl): measure 2 is averaged over −2.1 to 3 s, where the criterion gives −2 to 5 s. This is not stated as a deviation.
 
-All other "**Result:" sentences (cells 11, 14, 19, 24, 27, 32, 35, 38, 41, 44, 49, 53, 56, 59, 63, 66, 69, 74), the Summary and README text, and the record's notes match the printed outputs. I checked every number they quote.
+Every other sentence I checked matches the outputs. That covers the remaining Result cells, the Summary, the README table and the record's notes and findings.
 
-**My round-1 reasons in the record.** The `verifications` reasons state my round-1 points in my words, with my problems 1 to 4 and 6 to 12 merged into the per-claim reasons. There are two minor omissions:
-- fig4e leaves out that the whole-session variant reverses Npy (p = 8e-12, lower) and that the code's own flags give p = 0.128.
-- fig4g-opto-tuning-score leaves out that the criterion needs the tests to hold even for a partial outcome.
-
-My problem 5 (the saturation series) is attached to no claim, and that is acceptable since it affected no conclusion.
+The record's `verifications` block gives my round-1 reasons faithfully and in my own words, merging problems 1 and 2 under code-outputs-link.
 
 **3. Round-1 points**
 
-Resolved:
-- 1: the GLM period is now stated in the helper and the GLM section. Only the cell 7 wording above remains.
-- 2: Bonferroni, mouse-level and per-seed views have been added.
-- 3: ten seeds are shown.
-- 6: the block-4 contradiction is stated, and a question goes to a reader.
-- 8: the false-positive rate is measured on null copies (0.23%).
-- 9: recorded as a paper_inconsistency finding.
-- 10: stated in the decoding section and the deviations.
-- 11: described as the same kernel.
-- 12: there is no curation column, recorded as a finding.
-- Section C requests answered: the ed1j locations, the BioStudies listing, the 128514 description, and Supplementary Table 6 re-read.
+- **Resolved:**
+  - Problem 1, the tmu indexing: now 0-based. Cell 21 shows 82–100% of tmu units above 2 Hz, against 34–81% with tmu − 1, and tuning scores correlate with the code's at median r 0.88–0.92.
+  - Problem 2, the Mean_FR rate: readings (c) and (d) were run. Ctl, Npy and Esr1 stay outside tolerance.
+  - Problem 4, fig4e seed sensitivity: handled as described in section 1.
+  - Problem 7, the dead code: removed.
+  - Problem 8, the decoding: a trial-fold variant was run and fig4k still holds.
+  - Problems 5 and 6: stated as assumptions.
+  - Problem 9, possible misreadings of the paper: these were sent to `questions/calvigioni-2023.yaml`, which I do not have and so cannot check.
+  - Problem 3, fig4jl: run as asked.
+- **What remains that bears on a conclusion:**
+  - **fig4jl:** the outcome turns on summed versus per-unit state shift. The claims file's measure 2 may misread the paper: the code's per-region values (about 0.01–0.13) suggest a scaling, yet they rank PL first, while the per-unit values here do not.
+  - **fig4i part (ii):** the claims file's "non-overlapping ranges" may misread the paper. Under the time-point reading, part (ii) holds at 102 of 102 time points (cell 65), so the outcome would become reproduced.
+  - **fig4h:** whether the clustering features are PCA scores or normalised loadings is still unchecked.
+  - **fig2d:** the type numbering is still unknown.
+  - **Tuning counts:** the GLM-fitted and tuned-unit counts differ from the code's lists. This is now shown to come from the unit selection and the percentile thresholds, not from the data.
 
-Partly resolved:
-- 5: the rationale is now given and the LFP variant runs through the four GLM claims with the same outcomes. It is not run for the other claims, and cells 7 and 9 and the record mislabel the series.
-- 4: the count is now marked out of tolerance, the active-bin distribution is shown, and a question goes to the authors. The cause of the paper's 1,770 is still unknown.
-- 7: the bootstrap, seeds and Ctl-referenced measure have been added, and the weakness is stated.
+**4. Critical findings**
 
-What remains that bears on a conclusion:
-- **fig4h-opto-clusters:** the 1,995 against 1,770 gap is unexplained, so the clusters come from about 225 more units than the paper's. The claims file does not say how the count enters the outcome. Its criterion also puts z-scoring before the quality-control step, which differs from the code; the z-scored variant keeps 1,974, which does not change the outcome.
-- **fig4e and fig4g-tuned-unit-counts:** both outcomes are set by seed 0. In 5 of 10 seeds Npy is not above Ctl, and 4 of 10 seeds reach 6 of 8 counts. Either outcome could flip with another seed.
-- **fig4jl-pl-esr1:** "reproduced" rests on two leads that are within the noise, and ed9no contradicts PL specificity.
-- **ed7bd-latency-similar:** the outcome rests on the baseline window, and the variant count is misreported (see section 2).
-- **Claims file:** the ed9a statement's "similar ... in block 4" is contradicted by the data and not tested. This is pending the reader question; I report it and do not correct it.
+Only finding 1 is rated critical: 216300 and 216301 are labelled Vglut2-cre in the files but are controls in the code's session table.
+
+- **The outputs show it** in its own cell (`finding-genotype-labels`, cell 13), with support from cells 3, 9, 24 and 41:
+  - The files give 7 Vglut2-cre and 3 C57BL/6J mice, against 5 and 5 in the code's table and the paper.
+  - After the light the population rate falls in both sessions (−0.96 and −0.22 Hz) and rises in all five other Vglut2 sessions (+0.81 to +3.53).
+  - Grouped by the files' labels, Vglut2 would have 1,942 units (527 of them control units) and C57BL/6J 622.
+
+  A nuance: a falling rate is also seen in every Npy session and in Esr1 258419. It shows the two are not Vglut2-like rather than proving they are controls, and 216300's tuned fraction (23.5%) is above the control range (6–12%). The code's table and the paper's 5/5 counts settle it.
+- **Versions:** the outputs show the problem only in 0.261121.1750, the version loaded in cell 1. For 0.230417.1502 the record relies on cell 0's markdown statement that the processed assets are identical in both versions; no printed output shows this. No `fixed_in` is given.
+- **Rating:** `critical` is right. The data are filed under the wrong label, the files are consistent with themselves so nothing in them shows it, and an analysis by the files' labels comes out wrong.
