@@ -1,2480 +1,1836 @@
-# xiao-2024 · author-revise-2 · run 48515344492
+# xiao-2024 · author-revise-2 · run 52488786994
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cat transcripts/xiao-2024/verifier-2-report.md; ls entries/xiao-2024 entries/xiao-2024/*; git diff --stat
-```
-
-```
-Thu Dec 10 09:42:24 UTC 2026
-**Verifier report, round 2: xiao-2024-01 (DANDI:000628 0.240501.1912)**
-
-**1. Outcomes**
-
-The claims file has 29 claims. The attempt record has 29 outcomes: 6 reproduced, 3 partially reproduced, 3 not reproduced, 1 code-db-link (reproduced, so 7 reproduced in all) and 16 blocked. Counted precisely: reproduced 7 (code-db-link, dataset-scale, presentation-design, fig1cde, fig3b, fig3c, fig3e, fig3h, ed2a is 9; see table), so I list them by claim instead of summarising:
-
-| Claim | Record | I agree? |
-|---|---|---|
-| code-db-link | reproduced | Yes (cell 19) |
-| dataset-scale | reproduced | Yes (cell 22) |
-| areas-per-monkey | not_reproduced | Yes (cell 25). It is 9/8 against 8/7 under the variant; the main reading cannot be run. |
-| presentation-design | reproduced | Yes (cell 28) |
-| fig1cde-eye-movements | reproduced | Yes (cell 31), and it holds after dropping off-screen saccades |
-| fig1g-fr-follows-presentation | not_reproduced | Yes (cell 34). The criterion asks for every area and has no partial case. |
-| fig3b-visually-selective | reproduced | Yes (cells 38–39) |
-| fig3c-gaze-specific | reproduced | Yes (cell 42). It now uses 10,000 permutations: 65.7% and 64.6%. |
-| fig3e-example-neuron | reproduced | Yes (cell 45), on plain pairs |
-| fig3h-gaze-specific-dynamics | reproduced | Yes (cells 48–49) |
-| ed2a-within-between | reproduced | Yes (cell 52) |
-[... 81 more lines not kept]
+date -u; ls . entries/xiao-2024 transcripts/xiao-2024 paper questions attempts 2>&1 | head -80; cat transcripts/xiao-2024/verifier-2-report.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^#" docs/protocol.md | head -80; wc -l docs/protocol.md
+wc docs/protocol.md; cat docs/protocol.md
 ```
 
 ```
-1:# Protocol for an attempt
-43:## Reader
-45:### 1. Get the paper
-59:### 2. Read the paper's code
-69:### 3. Write the claims file
-165:### 4. Data from outside the paper's own recordings
-173:### 5. Check
-186:### 6. Answer questions
-199:## Author
-215:### 1. Establish what can be tested
-374:### 2. Check the data against its description
-398:### 3. Write the entry
-483:### 4. Lock, check and run
-503:### 5. Record the attempt
-639:### 6. Hand over for verification
-677:## Repeat attempts
-743:## Local and remote datasets
-766:## Verifier
-770:### Round 1: without the author's conclusions
-795:### Round 2: with the author's conclusions
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 199,215p docs/protocol.md; sed -n 483,676p docs/protocol.md; sed -n 795,819p docs/protocol.md
-```
-
-````
-## Author
-
-The workflow puts the paper under `paper/`, as for the reader. Read it to
-understand the claims, their data and their figures. The claims file still
-decides what is tested: do not change a claim's statement, expected values or
-criterion. A method detail the claims file lacks is taken from the paper
-(step 6).
-
-**Time.** An author run is stopped five hours after it starts, and whatever
-is not recorded by then is lost. The prompt says when the run started and the
-time by which to finish. Check the clock (`date -u`) between steps. When that
-time comes, stop analysing and finish: record each claim not yet tested as
-blocked, `too_large` where the computation is what stopped it, saying how far
-it got, then write the attempt record and run the entry's checks. A record
-with some claims blocked for time is worth more than a run that is cut off.
-
-### 1. Establish what can be tested
-### 4. Lock, check and run
-
-```bash
-[... 216 more lines not kept]
-````
-
-**Agent calls Bash**
-
-```bash
-ls attempts | grep xiao; wc -l attempts/xiao-2024-01.yaml; ls questions | grep xiao; ls executed/xiao-2024/ 2>/dev/null; cat entries/xiao-2024/README.md
-```
-
-```
-xiao-2024-01.yaml
-xiao-2026-01.yaml
-677 attempts/xiao-2024-01.yaml
-xiao-2026.yaml
-reproduce_xiao_2024.ipynb
-result.json
-# Xiao, Sharma, Kreiman & Livingstone (2024) from dandiset 000628
-
-Tests the findings of [Xiao et al. (2024)](https://doi.org/10.1038/s41593-024-01631-5) that can be
-tested on [DANDI:000628](https://dandiarchive.org/dandiset/000628/0.240501.1912), which holds spike
-rasters, image presentations and ClusterFix fixations of 679 free-viewing sessions in 13 macaques.
-The region of each unit, the eye-tracker lag of each session and each unit's response latency come
-from the tables of the paper's code (https://github.com/willwx/free_viewing at commit 8b0c4af),
-linked to the dandiset by the claim `code-db-link`.
-
-| Claim | Outcome |
-|---|---|
-| Sessions and units link to the code's tables | Reproduced |
-| 679 sessions, 883 h, 13 monkeys, 4.6 million fixations | Reproduced |
-| Monkeys per area (CIT 8, AIT 7, V4 3, V1 2, V2 1, PIT 1) | Not reproduced (CIT 9, AIT 8) |
-[... 37 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat attempts/xiao-2024-01.yaml
+Tue Dec 29 09:21:07 UTC 2026
+.:
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+[... 163 more lines not kept]
 ```
 
 ```
 <persisted-output>
-Output too large (42KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/7664ab4f-5bfe-422e-bf20-0dcc04a98254/tool-results/b8x70m2so.txt
+Output too large (48.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d733252f-1777-49a3-ba58-7416f3b7f2f4/tool-results/bd7nsnsph.txt
 
 Preview (first 2KB):
-schema_version: 3
-id: xiao-2024-01
-datasets:
-- archive: dandi
-  id: "000628"
-  version: 0.240501.1912
-  doi: 10.48324/dandi.000628/0.240501.1912
-  relation: primary
-paper: doi:10.1038/s41593-024-01631-5
-date: 2026-12-10
-entry: xiao-2024
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-[... 27 more lines not kept]
-```
+  819  8295 50016 docs/protocol.md
+# Protocol for an attempt
 
-**Agent calls Read**
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-```json
-{
- "file_path": "attempts/xiao-2024-01.yaml"
-}
-```
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
-```
-1	schema_version: 3
-2	id: xiao-2024-01
-3	datasets:
-4	- archive: dandi
-5	  id: "000628"
-6	  version: 0.240501.1912
-7	  doi: 10.48324/dandi.000628/0.240501.1912
-8	  relation: primary
-9	paper: doi:10.1038/s41593-024-01631-5
-10	date: 2026-12-10
-11	entry: xiao-2024
-12	provenance:
-13	  kind: agent
-14	  accountable:
-15	    name: CatalystNeuro
-16	  agent:
-17	    harness: Claude Code
-18	    model: claude-opus-5-5
-19	    protocol: pilot-20
-20	  runner:
-[... 658 more lines not kept]
-```
+An attempt has three roles, each a separate run with a separate context:
 
-**Agent calls Bash**
-
-```bash
-grep -n -A6 "Problem 6" transcripts/xiao-2024/verifier-1-report.md | head -30; python - <<'E'
-import json
-nb=json.load(open('entries/xiao-2024/reproduce_xiao_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(src),repr(src[:100]))
-E
-```
-
-```
-0 markdown None 2665 '# Xiao, Sharma, Kreiman & Livingstone (2024) on DANDI:000628\n\nPaper: "Feature-selective responses in'
-1 code None 1031 'import os\nos.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")  # o'
-2 markdown None 233 "## Survey of the files (author step 1.1)\n\nOne session's three files, every group and dataset with it"
-3 code None 1160 'row0 = S.iloc[0]\ndef show(asset_id, skip_trials=True):\n    with X.open_asset(asset_id) as f:\n       '
-4 markdown None 315 "## Linking sessions and units to the code's tables\n\nThe dandiset's session names carry date and time"
-5 code None 411 'code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()\nS["code"], S["match"] '
-6 markdown None 941 "## One pass over all sessions\n\nEach session's image file and rasters are streamed once, and every pe"
-7 code None 396 'SEED_PASS = zlib.crc32(b"xiao-2024/fig3b-visually-selective")\nt0 = time.time()\nSEED_4C = zlib.crc32('
-8 code None 963 'cat = lambda k: np.concatenate([o[k] for o in res], axis=-1)\nU = pd.DataFrame(dict(\n    Session=np.c'
-9 markdown None 13 '## Data check'
-10 code ['sanity'] 2723 'print("sessions per subject:")\nprint(sess.groupby("subject").agg(sessions=("code", "size"), hours=("'
-11 markdown None 481 'Clock checks. The rasters, the presentations and the fixations are on one clock if responses\nfollow '
-12 code ['sanity'] 2006 'ps = [(o["psth"], o["psth_t"]) for o in res if o["mode_dur"] == 1500]\npt = ps[0][1]\nP = np.concatena'
-13 markdown None 541 '### Findings about the files\n\nThe raster files carry no electrode, array or region information, and '
-14 code ['finding-no-regions'] 763 'with X.open_asset(S.loc[0, "main"]) as f:\n    print("electrodes table:", "general/extracellular_ephy'
-15 code ['finding-raster-rate'] 498 'with X.open_asset(S.loc[0, "main"]) as f:\n    st = f["processing/ecephys/rasters/starting_time"]\n   '
-16 code ['finding-session-names'] 286 'print(S.loc[S.match == "time or
-[... 49 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -i "position\|unit" transcripts/xiao-2024/verifier-1-report.md | head -20; python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-for i in [7,11,12,33,34,36,58,60,61,62,63,64,65]:
-    c=nb['cells'][i]
-    print('=====',i); print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--- out:\n'+''.join(o['text']))
-        elif 'data' in o: print('--- out data', list(o['data']))
-E
-```
-
-```
-7:| code-db-link | reproduced | Cell 18: all 679 sessions match, and 100% of the code's units are found. The code's stability rule run here gives exactly db/units.csv.gz (symmetric difference 0). 98.8% of the code's visually selective units are selected here, against a bar of 90%. Caveat: 19 sessions are matched by time order alone (cell 15). |
-14:| fig3b-visually-selective | reproduced | Cell 31: with the code's U, 66,745 units and 27,024 selective (40.5% of units after U, 40.7% of valid units). With the Methods' U, 63,734 and 26,261 (41.2%). All are within tolerance, and the result is stable across seeds (cell 32). Latency reading (a) was not run. |
-15:| fig3c-gaze-specific | reproduced | Cell 34: 96.4% (Methods U) or 96.0% (code U) have return above same-image self-consistency, against 95.7 ± 9.6. 66.1% or 65.2% are significant with FDR over all units, against 60.7 ± 6.07. Both significant fractions are close to the 66.77 upper bound, and they come from 1,000 permutations (problem 1). |
-21:| fig4c-no-integration | blocked (other: time) | Testable from the archive: presentation and fixation times, positions and rasters are all there. |
-28:1. [does not affect a conclusion] Cell 7 / `run_all`, `perm_p_rsc`, `perm_p_diff`: the per-unit tests use 1,000 permutations, where the claims file and the code use 10,000. The notebook states this but does not justify it. It coarsens P to a floor of 1/1001 before the BKY step. fig3c's significant fractions (66.1% and 65.2%) are within 0.7 to 1.6 points of the tolerance edge, so the outcome there is fragile.
-29:2. [could affect a conclusion] Cell 43 / `process_session`, ED 2b,c: "nonzeroth" is taken as all fixations with ord ≥ 1. No reading of script_2d `ifix_sel 1` is checked; it might mean only the first nonzeroth fixation. No minimum pair count is applied, and no pairs-per-unit output is shown. Zeroth-only same-image pairs are few per unit, which would attenuate r across units. This could explain the failing 0.272.
-33:6. [does
-[... 321 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-for i in [1,8,10,38,40,48,50,55,56,59]:
-    c=nb['cells'][i]
-    print('=====',i); print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--- out:\n'+''.join(o['text'])[:3000])
-E
-```
-
-```
-===== 1
-import os
-os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")  # one thread per worker
-import resource, time, zlib, json
-import numpy as np
-import pandas as pd
-import requests
-import matplotlib.pyplot as plt
-from scipy import stats
-import xiao2024 as X
-
-t_start = time.time()
-vers = requests.get(f"{X.API}/dandisets/{X.DANDISET}/versions/", timeout=60).json()["results"]
-print(pd.DataFrame([(v["version"], v["asset_count"], v["size"], v["created"][:10]) for v in vers],
-                   columns=["version", "assets", "bytes", "created"]).to_string(index=False))
-assets = X.list_assets()
-S = X.session_table(assets)
-tables = X.load_code_tables()
-print(len(assets), "assets in", X.VERSION, "|", len(S), "sessions |", S.subject.nunique(), "subjects")
-print("each session has a raster, an image and a behavior file:",
-[... 252 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/xiao-2024; grep -n "^def \|^[A-Z_]* = " xiao2024.py; wc -l xiao2024.py; python - <<'E'
-import json
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-print(''.join(nb['cells'][39]['source']))
-E
-```
-
-```
-9:P = the paper or its code, cited here; A = an assumption; S = a standard choice that cannot
-54:DANDISET = "000628"
-55:VERSION = "0.240501.1912"
-56:API = "https://api.dandiarchive.org/api"
-57:CODE_REPO = "https://github.com/willwx/free_viewing"
-58:CODE_COMMIT = "8b0c4af8e93d2855696dd46644ba107660038ae3"
-59:RAW = f"https://raw.githubusercontent.com/willwx/free_viewing/{CODE_COMMIT}/"
-61:REGIONS = ["V1", "V2", "V4", "PIT", "CIT", "AIT"]
-63:REGION_DEFAULT_LATENCY = {"V1": 40, "V2": 40, "V4": 50, "PIT": 65, "CIT": 80, "AIT": 100}
-64:TC_TIMES = np.arange(-375, 376, 25)  # centres of the 50-ms windows (C, T, Methods)
-66:TC_HALF = 25
-67:MAX_PAIRS = 10000
-71:def list_assets():
-83:def s3_url(asset_id):
-88:def open_asset(asset_id):
-92:def session_table(assets):
-107:def raster_unit_names(asset_id):
-112:def map_code_sessions(sessions, code_units):
-145:def load_code_tables():
-159:def eye_latency(code_sess, tables):
-[... 46 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/xiao-2024/xiao2024.py",
- "offset": 160,
- "limit": 90
-}
-```
-
-```
-160	    """Tracker lag in ms for a session, as script_0a reads it."""
-161	    row = tables["rig"].set_index("Name").loc[code_sess]
-162	    tracker = str(row["Eye tracker"]).split(" ")[-1] or "None"
-163	    rl = tables["rig_latency"].astype({"Rig": int})
-164	    rl = rl.set_index(["Rig", "Tracker"])
-165	    return float(rl.loc[(int(row["Rig"]), tracker), "Latency"])
-166	
-167	
-168	def unit_bank(name):
-169	    return (int(re.search(r"\d+", name).group()) - 1) // 32
-170	
-171	
-172	# --------------------------------------------------------------------------- behaviour
-173	def read_image_file(f):
-174	    """Presentations, trials and fixations of one `_image.nwb` file, as stored."""
-175	    stim_desc = f["general/stimulus"][()].decode()
-176	    ppd = stim_desc.split("pix per degree")[0].split("[")[-1].strip("] ").split(",")
-177	    ppd = np.array(list(map(float, ppd)))
-178	    size_px = f["stimulus/templates/stimuli/dimension"][()]
-179	    files = f["stimulus/templates/stimuli/external_file"][()].astype(str)
-[... 70 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/xiao-2024/xiao2024.py",
- "offset": 500,
- "limit": 120
-}
-```
-
-```
-500	    return out
-501	
-502	
-503	def process_session(row, tables, seed, n_perm=0, n_perm_diff=0, example=None, extra_seeds=(), seeds_4c=()):
-504	    """All per-unit and per-fixation measures of one session.
-505	
-506	    row: a row of session_table with its code session name `code`.
-507	    seed: the generator seed for random pair subsets and permutations; a sequence such as
-508	        (claim seed, session index) is passed to numpy as entropy.
-509	    extra_seeds: further seeds under which the 200-ms self-consistency (return and same-image)
-510	        is recomputed, for the seed check (no permutations).
-511	    seeds_4c: seeds of the Fig. 4c pair subsets, the claim's first (sessions with 1.5-s
-512	        presentations only).
-513	    n_perm: permutations for the test of r > 0 (0 to skip).
-514	    n_perm_diff: permutations for the test of return against same-image r (0 to skip).
-515	    example: a unit name for the Fig. 3e example, or None.
-516	    """
-517	    rng = np.random.default_rng(seed)
-518	    code = row["code"]
-519	    with open_asset(row["image"]) as f:
-[... 100 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/xiao-2024/xiao2024.py",
- "offset": 252,
- "limit": 80
-}
-```
-
-```
-252	def return_pairs(imids, pos, thres, distant=False):
-253	    """Pairs of fixations on the same image within `thres` dva (lib/self_consistency)."""
-254	    out = []
-255	    order = np.argsort(imids, kind="stable")
-256	    ims = imids[order]
-257	    bounds = np.flatnonzero(np.r_[True, ims[1:] != ims[:-1], True])
-258	    for a, b in zip(bounds[:-1], bounds[1:]):
-259	        idc = order[a:b]
-260	        if len(idc) < 2:
-261	            continue
-262	        d = pdist(pos[idc])
-263	        m = d > thres if distant else d <= thres
-264	        i0, i1 = np.triu_indices(len(idc), k=1)
-265	        out.append(np.array([idc[i0[m]], idc[i1[m]]]))
-266	    if not out:
-267	        return np.empty((0, 2), int)
-268	    return np.concatenate(out, axis=1).T
-269	
-270	
-271	def decorrelate(pairs, cond, fix, sacc, min_sep=4, win=100):
-[... 60 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/xiao-2024/xiao2024.py",
- "offset": 619,
- "limit": 125
-}
-```
-
-```
-619	    far = np.abs(fix[["sx", "sy"]].values).max(1)
-620	    out["sacc_far"] = np.maximum(far[m], far[pv[m]]).astype(np.float32)
-621	
-622	    # Fig. 3b, 3c, 4a, ED 2b,c: 200-ms window responses
-623	    pc = return_pairs(imids, pos, 1.0)
-624	    ps = return_pairs(imids, np.zeros_like(pos), 1.0)
-625	    out["n_pairs_cur"], out["n_pairs_same"] = len(pc), len(ps)
-626	    pc_s, ps_s = subsample_pairs(pc, rng), subsample_pairs(ps, rng)
-627	    for tag, R in (("b", R_b), ("c", R_c)):
-628	        out[f"rsc_{tag}"] = pair_r(R, pc_s)
-629	        out[f"rsame_{tag}"] = pair_r(R, ps_s)
-630	    out["n_pairs_used"] = len(pc_s)
-631	    out["p_rsc_t"] = p_from_r(out["rsc_b"], len(pc_s))
-632	    out["seed_rsc"], out["seed_rsame"] = [], []
-633	    for es in extra_seeds:
-634	        r2 = np.random.default_rng(es)
-635	        out["seed_rsc"].append(pair_r(R_b, subsample_pairs(pc, r2)))
-636	        out["seed_rsame"].append(pair_r(R_b, subsample_pairs(ps, r2)))
-637	    if n_perm:
-638	        out["p_rsc_perm"] = perm_p_rsc(R_b, pc_s, rng, n_perm)
-[... 104 more lines not kept]
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/xiao-2024/xiao2024.py",
- "old_string": "def _worker(args):",
- "new_string": "def offset_scan(row, tables, seed, offsets=np.arange(-1000, 1001, 50), width=200):\n    \"\"\"Clock check of one session over a range of offsets (ms). For each offset: the return-pair\n    self-consistency of the window [t + offset, t + offset + width) after the selected fixations'\n    onsets, mean over units, and the population rate in the same window after image onsets.\"\"\"\n    rng = np.random.default_rng(seed)\n    with open_asset(row[\"image\"]) as f:\n        img = read_image_file(f)\n    fix = fixation_table(img, eye_latency(row[\"code\"], tables))\n    t_on = img[\"pres\"][\"t0\"].values * 1e3\n    with open_asset(row[\"main\"]) as f:\n        d = f[\"processing/ecephys/rasters/data\"][()]\n    T, nu = d.shape\n    fsel = select_fixations(fix, img[\"size_dva\"], T)\n    sf = fix.iloc[fsel]\n    pairs = subsample_pairs(return_pairs(sf[\"image\"].values, sf[[\"rx\", \"ry\"]].values, 1.0), rng)\n    t_fix = sf[\"t0\"].values\n    t_on = t_on[(t_on + offsets.min() >= 0) & (t_on + offsets.max() + width <= T)]\n    rsc = np.full((len(offsets), nu), np.nan)\n    rate = np.full((len(offsets), nu), np.nan)\n    for j in range(nu):\n        cs = np.zeros(T + 1, np.int64)\n        np.cumsum(d[:, j], out=cs[1:])\n        for k, o in enumerate(offsets):\n            rsc[k, j] = pair_r(window_rates(cs, t_fix + o, width)[:, None], pairs)[0]\n            rate[k, j] = window_rates(cs, t_on + o, width).mean()\n    return dict(offsets=offsets, rsc=np.nanmean(rsc, 1), rate=rate.mean(1), n_pairs=len(pairs), n_units=nu,\n                n_onsets=len(t_on), minutes=T / 6e4)\n\n\ndef _worker(args):"
-}
-```
-
-```
-The file entries/xiao-2024/xiao2024.py has been updated successfully.
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 400,420p xiao2024.py
-```
-
-```
-from scipy import stats
-    with np.errstate(invalid="ignore", divide="ignore"):
-        t = r * np.sqrt((n - 2) / (1 - r ** 2))
-    return stats.t.sf(t, n - 2)
-
-
-# --------------------------------------------------------------------------- rasters
-def window_counts(cs, starts, width):
-    """Spike count in [start, start + width) ms from cumulative spike counts."""
-    s = np.clip(np.round(starts).astype(np.int64), 0, len(cs) - 1)
-    e = np.clip(s + width, 0, len(cs) - 1)
-    return cs[e] - cs[s]
-
-
-def window_rates(cs, starts, width):
-    """Mean rate (spikes/s) in [start, start + width) ms from cumulative spike counts."""
-    return window_counts(cs, starts, width) * (1000.0 / width)
-
-
-def bky(p, q=0.01):
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls ../../.venv* ~/.cache 2>/dev/null | head; which python; python -c "import xiao2024, h5py, remfile" && echo ok
-```
-
-```
-Exit code 1
-/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import xiao2024, h5py, remfile
-  File "entries/xiao-2024/xiao2024.py", line 47, in <module>
-    import h5py
-ModuleNotFoundError: No module named 'h5py'
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; grep -n "venv\|def cmd_run\|def run" tools/entry.py | head -30; ls executed/xiao-2024; ls -a ~ | head -30
-```
-
-```
-609:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-645:    venv = (output_dir / ".venv").resolve()
-646:    python = venv / "bin" / "python"
-650:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-653:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-667:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-reproduce_xiao_2024.ipynb
-result.json
-.
-..
-.bash_aliases
-.bash_login
-.bash_logout
-.bash_profile
-.bashrc
-.bunfig.toml
-.cargo
-.claude
-.claude-custom-oauth.json
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
 [... 19 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat entries/xiao-2024/entry.yaml | head -20; time (uv venv --quiet --python 3.13 $TMPDIR/venv && uv pip install --quiet --python $TMPDIR/venv/bin/python -r entries/xiao-2024/requirements.lock.txt) 2>&1 | tail -5
+sed -n 45,430p docs/protocol.md
 ```
 
 ```
-schema_version: 1
-name: xiao-2024
-type: reproduction
-title: Gaze-specific responses in macaque visual cortex during free viewing (Xiao et al. 2024)
-description: Tests the findings of Xiao, Sharma, Kreiman and Livingstone (2024) on dandiset 000628,
-  which holds spike rasters, fixations and presentations of 679 free-viewing sessions in 13 macaques.
-  It checks the scale of the data and the viewing behaviour, the selection of visually selective
-  neurons by return-fixation self-consistency, the gaze specificity of their responses over time and
-  across areas, its spatial precision, and trial-level self-consistency over presentations. Unit regions, eye-tracker lags and per-unit latencies come
-  from the tables of the paper's code. The face-neuron, latency and model analyses are not run.
-license: Apache-2.0
-python: "3.13"
-notebooks:
-- path: reproduce_xiao_2024.ipynb
-  title: Reproducing Xiao et al. (2024) from dandiset 000628
-  runtime_minutes: 35
-helpers:
-- xiao2024.py
-related:
-- id: dandi:000628/0.240501.1912
-[... 4 more lines not kept]
+### 1. Get the paper
+
+The workflow puts the paper's full text, and its PDF where there is one, under
+`paper/`: the main text, the Methods, and the supplement. Read the text; open
+the PDF only to read a figure or a table the text garbles. If the full text is
+not there, or lacks the Methods or a supplement the results rest on, stop:
+write no claims, and end with a report that names what is missing, so that it
+can be supplied. Never write claims from the abstract. Do not copy figures.
+Do not look at the dataset's data: its title and description on the archive
+are enough to know which paper and which experiments it is meant to hold. A
+data descriptor under `paper/` (`<id>.data-description.txt`, the dataset's own
+documentation) is a longer description, to be read for that alone; it is not
+the paper, and no claim comes from it.
+
+### 2. Read the paper's code
+
+Read the code the paper links to before writing criteria. Say what it holds,
+and record the repository and commit read. Where the Methods leave a choice
+open and the code settles it, follow the code and say so. Where they disagree,
+follow the Methods for the main result and name the code's choice as a
+[... 366 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/xiao-2024 && cat > $TMPDIR/diag.py <<'E'
-import time, numpy as np, xiao2024 as X
-assets = X.list_assets(); S = X.session_table(assets); tables = X.load_code_tables()
-code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()
-S["code"], S["match"] = X.map_code_sessions(S, code_units)
-re = S[S.code.str.startswith("Re2009")]
-print(re[["code","ses"]].to_string())
-for c in ["Re200908"]:
-    t=time.time()
-    o = X.offset_scan(S[S.code==c].iloc[0], tables, 0)
-    print(c, {k:v for k,v in o.items() if k not in ("offsets","rsc","rate")}, f"{time.time()-t:.0f}s")
-    for a,b,r in zip(o["offsets"], o["rsc"], o["rate"]): print(a, round(b,4), round(r,2))
+sed -n 430,819p docs/protocol.md
+```
+
+```
+Aim for under ten minutes, and keep every notebook under sixty in your own
+  run. The verifier's re-run and the pull request's checks allow eighty, as a
+  download from the archive can be slower there; that margin is not for
+  using. If the analysis
+  runs many small model fits, limit linear-algebra threads to one.
+- **Keep it within memory.** The runner has 16 GB of memory and 4 CPUs, shared
+  with the agent itself. Read a large file as a stream (decompress and iterate
+  over it, or read the slices needed), not whole into memory; hold one large
+  file's contents at a time; and run in parallel only as many as fit. A run
+  that exhausts the memory ends the whole job, with nothing saved: on
+  2026-11-06 an author run was killed nine times this way, each time on its
+  full run, by a helper that read four sequencing libraries at once into
+  lists of lines. The runner now ends the largest Python process when
+  almost no memory is free: a command that stops with `Terminated` or
+  `Killed` was using too much, so read less at once before running it again.
+- **Develop on a subset.** Build and debug each analysis on one or two
+  sessions, or a few units, and run it on the whole dataset once, when it
+  works; do not re-run whole notebooks to test a change. Time the subset and
+  measure its peak memory (`resource.getrusage(resource.RUSAGE_SELF).ru_maxrss`,
+  in kilobytes on Linux), and estimate the whole. If the estimate is over the
+[... 370 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la entries/xiao-2024 entries/xiao-2024/* transcripts/xiao-2024 questions/xiao* claims/xiao* executed/xiao* attempts/xiao* paper papers/xiao* 2>&1|head -90; wc attempts/xiao-2024* claims/xiao-2024*; cat entries/xiao-2024/README.md
+```
+
+```
+ls: cannot access 'papers/xiao*': No such file or directory
+-rw-r--r-- 1 runner runner  51217 Dec 29 09:13 attempts/xiao-2024-02.yaml
+-rw-r--r-- 1 runner runner 106387 Dec 29 09:13 attempts/xiao-2026-01.yaml
+-rw-r--r-- 1 runner runner  50941 Dec 29 09:13 claims/xiao-2024.yaml
+-rw-r--r-- 1 runner runner  81141 Dec 29 09:13 claims/xiao-2026.yaml
+-rw-r--r-- 1 runner runner  87929 Dec 29 09:13 entries/xiao-2024/01_claims.ipynb
+-rw-r--r-- 1 runner runner  14189 Dec 29 09:13 entries/xiao-2024/02_seeds.ipynb
+-rw-r--r-- 1 runner runner  14751 Dec 29 09:13 entries/xiao-2024/03_models.ipynb
+-rw-r--r-- 1 runner runner   6418 Dec 29 09:13 entries/xiao-2024/README.md
+-rw-r--r-- 1 runner runner   1269 Dec 29 09:13 entries/xiao-2024/entry.yaml
+-rw-r--r-- 1 runner runner  35446 Dec 29 09:13 entries/xiao-2024/freeview.py
+-rw-r--r-- 1 runner runner  32993 Dec 29 09:13 entries/xiao-2024/passes.py
+-rw-r--r-- 1 runner runner   4428 Dec 29 09:13 entries/xiao-2024/population.py
+-rw-r--r-- 1 runner runner    336 Dec 29 09:13 entries/xiao-2024/requirements.in
+-rw-r--r-- 1 runner runner 123903 Dec 29 09:13 entries/xiao-2024/requirements.lock.txt
+-rw-r--r-- 1 runner runner   7182 Dec 29 09:13 entries/xiao-2024/vit.py
+-rw-r--r-- 1 runner runner   1748 Dec 29 09:13 questions/xiao-2024.yaml
+-rw-r--r-- 1 runner runner   8079 Dec 29 09:13 questions/xiao-2026.yaml
+
+entries/xiao-2024:
+[... 124 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat questions/xiao-2024.yaml; sed -n 1,420p attempts/xiao-2024-02.yaml
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 420,810p attempts/xiao-2024-02.yaml
+```
+
+```
+# Question from attempt xiao-2024-02 (verifier round 1, 2026-12-29) about claims/xiao-2024.yaml, asked
+# under docs/protocol.md, "Hand over for verification". The claims were tested as the file has them.
+dataset: DANDI:000628
+paper: doi:10.1038/s41593-024-01631-5
+questions:
+- claim: fig2b-face-neurons
+  asked: 2026-12-29
+  question: Should nonface fixations be only those on images that contain a face? The criterion takes
+    them from "images from folders with face ROIs", which is the rule of the paper's code (script_1a),
+    and cites the Methods, Face-specific analysis, for the selection. That section restricts them to
+    images containing faces, and the criterion does not mention the difference. The question also
+    applies to the claims that use the same fixation categories (fig2b-fsi-correlated, fig2b-few-fsi-differ,
+    fig2e-face-responses-follow-fixation, fig2e-face-adaptation, ed1-large-saccades and
+    fig5f-no-individual-face-prediction).
+  passage: To more closely match the face and nonface conditions, we considered only nonface fixations
+    on images containing faces. (Methods, Face-specific analysis)
+  why: The notebook runs both rules. Under the Methods' rule there are 2,009 face neurons (26.5%) where
+    the claims file's rule gives 2,901 (38.3%) and the paper has 2,683 (42.5%). The correlation of the
+    FSI between zeroth and nonzeroth fixations is 0.512, outside the tolerance of 0.63 +/- 0.063, so
+    fig2b-fsi-correlated would not meet its criterion. In fig2b-few-fsi-differ 8.0% of face neurons
+[... 422 more lines not kept]
+```
+
+```
+Exit code 1
+bwrap: Can't find source path .git: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cat executed/xiao-2024/result.json executed/xiao-2024/.clean-run.json entries/xiao-2024/entry.yaml entries/xiao-2024/requirements.in; cat > $TMPDIR/show.py <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1])); sel=[int(x) for x in sys.argv[3].split(',')] if len(sys.argv)>3 else range(len(nb['cells']))
+mode=sys.argv[2]
+for i in sel:
+    c=nb['cells'][i]; print(f"=== [{i}] {c['cell_type']} {c['metadata'].get('tags')} {c['metadata'].get('execution',{}).get('iopub.execute_input','')} {c['metadata'].get('execution',{}).get('shell.execute_reply','')}")
+    if 's' in mode or c['cell_type']=='markdown': print(''.join(c['source']))
+    if 'o' in mode:
+        for o in c.get('outputs',[]):
+            t=''.join(o.get('text',[])) or ''.join(o.get('data',{}).get('text/plain',[]))
+            print('--out--');print(t[:6000])
 E
-time ../../$TMPDIR/venv/bin/python $TMPDIR/diag.py 2>&1 | tail -60
+python3 $TMPDIR/show.py executed/xiao-2024/03_models.ipynb so
 ```
 
 ```
-/bin/bash: line 14: ../..//tmp/claude-1001/venv/bin/python: No such file or directory
-
-real	0m0.003s
-user	0m0.001s
-sys	0m0.003s
-```
-
-**Agent calls Bash**
-
-```bash
-time $TMPDIR/venv/bin/python $TMPDIR/diag.py 2>&1 | tail -60
-```
-
-```
-Traceback (most recent call last):
-  File "/tmp/claude-1001/diag.py", line 1, in <module>
-    import time, numpy as np, xiao2024 as X
-ModuleNotFoundError: No module named 'xiao2024'
-
-real	0m0.274s
-user	0m0.602s
-sys	0m0.024s
-```
-
-**Agent calls Bash**
-
-```bash
-time PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag.py 2>&1 | tail -60
-```
-
-```
-code              ses
-511  Re200908  20200908T164007
-512  Re200911  20200911T144410
-513  Re200923  20200923T132750
-Re200908 {'n_pairs': 10000, 'n_units': 64, 'n_onsets': 3505, 'minutes': 142.17893333333333} 16s
--1000 0.0271 5.63
--950 0.027 5.56
--900 0.0144 5.52
--850 0.0102 5.49
--800 0.0124 5.51
--750 0.0265 5.53
--700 0.0348 5.57
--650 0.0342 5.64
--600 0.0317 5.75
--550 0.0223 5.78
--500 0.017 5.81
--450 0.018 5.77
--400 0.0155 5.69
--350 0.0148 5.68
--300 0.0157 5.81
-[... 30 more lines not kept]
+{
+ "entry": "xiao-2024",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "01_claims.ipynb",
+   "ok": true,
+   "seconds": 2855,
+   "error": null
+  },
+  {
+   "notebook": "02_seeds.ipynb",
+   "ok": true,
+   "seconds": 1131,
+   "error": null
+  },
+  {
+   "notebook": "03_models.ipynb",
+   "ok": true,
+   "seconds": 670,
+[... 357 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/diag2.py <<'E'
-import time, numpy as np, xiao2024 as X
-assets = X.list_assets(); S = X.session_table(assets); tables = X.load_code_tables()
-code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()
-S["code"], S["match"] = X.map_code_sessions(S, code_units)
-print(S[S.code.str.startswith("Re20")].code.tolist())
-offs = np.arange(-20000, 20001, 250)
-for c in ["Re200908", "Re201015" if (S.code=="Re201015").any() else S[S.code.str.startswith("Re2010")].code.iloc[0]]:
-    o = X.offset_scan(S[S.code==c].iloc[0], tables, 0, offsets=offs)
-    k = np.argsort(o["rsc"])[::-1][:8]
-    print(c, o["n_units"], o["n_pairs"], "top rsc offsets", list(zip(offs[k], o["rsc"][k].round(4))))
-    k = np.argsort(o["rate"])[::-1][:8]
-    print(c, "top rate offsets", list(zip(offs[k], o["rate"][k].round(2))), "median rate", np.median(o["rate"]).round(2), "median rsc", np.median(o["rsc"]).round(4))
-E
-time PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag2.py 2>&1 | tail -20
+sed -n 418,806p attempts/xiao-2024-02.yaml
 ```
 
 ```
-['Re200308', 'Re200311', 'Re200713', 'Re200908', 'Re200911', 'Re200923', 'Re201101', 'Re201105', 'Re201107', 'Re201108', 'Re201116', 'Re201117', 'Re201121', 'Re201122', 'Re201203', 'Re201204', 'Re201205', 'Re201231']
-Traceback (most recent call last):
-  File "/tmp/claude-1001/diag2.py", line 7, in <module>
-    for c in ["Re200908", "Re201015" if (S.code=="Re201015").any() else S[S.code.str.startswith("Re2010")].code.iloc[0]]:
-                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
-  File "/tmp/claude-1001/venv/lib/python3.13/site-packages/pandas/core/indexing.py", line 1342, in __getitem__
-    return self._getitem_axis(maybe_callable, axis=axis)
-           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/claude-1001/venv/lib/python3.13/site-packages/pandas/core/indexing.py", line 2432, in _getitem_axis
-    self._validate_integer(key, axis)
-    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/tmp/claude-1001/venv/lib/python3.13/site-packages/pandas/core/indexing.py", line 2365, in _validate_integer
-    raise IndexError("single positional indexer is out-of-bounds")
-IndexError: single positional indexer is out-of-bounds
-
-real	0m25.902s
-user	0m2.265s
-sys	0m0.159s
+the claim. In 02_seeds.ipynb, on all V2 and V4 sessions with the code's list of selective units, 7 to 28
+      neurons are significant before onset under each of five seeds and 5 under all five, all 5 from session
+      Na210824, whose 383 matched pairs use 236 template and 138 match saccades. The code's 10-ms grid gives 33 and
+      matches without the condition on their starts 39. All null draws of the first seed's neurons were defined.
+    deviations:
+      - Assumed that the FDR is corrected per time bin and area, as in Summary/Fig 5hi of the code, since
+        the Methods (Center estimates and statistical tests) say only per analysis.
+      - Match saccades end at least 4 dva from the template, as the legend of Fig. 5d and the Results
+        state. script_2b does not check this.
+      - Match saccades start no further apart than the templates, a condition of script_2b that the paper
+        does not state. 02_seeds.ipynb runs V2 and V4 without it.
+      - Time courses use the Methods' 25-ms steps (Return-fixation self-consistency). The code samples
+        every 10 ms (script_2a).
+      - Self-consistency counts each pair in both orders and the permutation nulls are drawn by FFT from
+        random orderings, checked in the notebook against direct permutation. The code draws one random
+        order per pair and permutes directly (lib/self_consistency.py).
+    assumed: true
+  - claim: fig6b-models-predict-free-viewing
+    outcome: blocked
+    blocked_by: too_large
+[... 369 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -i 's/for c in \[.*\]:/for c in ["Re200908", "Re200911", "Re201101"]:/' $TMPDIR/diag2.py; time PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag2.py 2>&1 | tail -20
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb s | sed -n 1,330p
 ```
 
 ```
-['Re200308', 'Re200311', 'Re200713', 'Re200908', 'Re200911', 'Re200923', 'Re201101', 'Re201105', 'Re201107', 'Re201108', 'Re201116', 'Re201117', 'Re201121', 'Re201122', 'Re201203', 'Re201204', 'Re201205', 'Re201231']
-Re200908 64 10000 top rsc offsets [(np.int64(2750), np.float64(0.0558)), (np.int64(2500), np.float64(0.0547)), (np.int64(10000), np.float64(0.0438)), (np.int64(12500), np.float64(0.0424)), (np.int64(-8000), np.float64(0.0418)), (np.int64(2000), np.float64(0.0399)), (np.int64(-16750), np.float64(0.0343)), (np.int64(9250), np.float64(0.033))]
-Re200908 top rate offsets [(np.int64(1500), np.float64(6.47)), (np.int64(1250), np.float64(6.43)), (np.int64(1750), np.float64(6.27)), (np.int64(2250), np.float64(6.26)), (np.int64(1000), np.float64(6.25)), (np.int64(500), np.float64(6.11)), (np.int64(2000), np.float64(6.11)), (np.int64(2500), np.float64(6.09))] median rate 5.59 median rsc 0.0118
-Re200911 64 10000 top rsc offsets [(np.int64(8250), np.float64(0.1269)), (np.int64(8000), np.float64(0.1024)), (np.int64(7750), np.float64(0.0976)), (np.int64(8500), np.float64(0.0966)), (np.int64(12250), np.float64(0.0846)), (np.int64(7500), np.float64(0.0781)), (np.int64(10750), np.float64(0.0762)), (np.int64(11000), np.float64(0.0744))]
-Re200911 top rate offsets [(np.int64(4500), np.float64(5.25)), (np.int64(2000), np.float64(5.23)), (np.int64(9250), np.float64(5.2)), (np.int64(7000), np.float64(5.2)), (np.int64(14250), np.float64(5.2)), (np.int64(9500), np.float64(5.19)), (np.int64(19250), np.float64(5.18)), (np.int64(11750), np.float64(5.17))] median rate 4.72 median rsc 0.007
-Re201101 75 10000 top rsc offsets [(np.int64(0), np.float64(0.0383)), (np.int64(250), np.float64(0.0355)), (np.int64(500), np.float64(0.0275)), (np.int64(-250), np.float64(0.0238)), (np.int64(750), np.float64(0.0234)), (np.int64(-7750), np.float64(0.023)), (np.int64(-8000), np.float64(0.0222)), (np.int64(-13250), np.float64(0.0217))]
-Re201101 top rate offsets [(np.int64(0), np.float64(16.75)), (np
-[... 4 more lines not kept]
-```
+=== [0] markdown None  
+# Free viewing in macaque visual cortex (Xiao et al. 2024) from DANDI:000628
 
-**Agent calls Bash**
+Tests the claims of Xiao, Sharma, Kreiman and Livingstone (2024), "Feature-selective responses in macaque
+visual cortex follow eye movements during natural vision", Nature Neuroscience,
+[doi:10.1038/s41593-024-01631-5](https://doi.org/10.1038/s41593-024-01631-5), on
+[DANDI:000628](https://dandiarchive.org/dandiset/000628/0.240501.1912) version 0.240501.1912, which holds spike
+rasters, eye movements and image presentations of 679 sessions in 13 monkeys. The paper cites no version. This
+is the latest published one, and all four published versions list the same 2,037 files.
 
-```bash
-cat > $TMPDIR/diag3.py <<'E'
-import numpy as np, xiao2024 as X
-assets = X.list_assets(); S = X.session_table(assets); tables = X.load_code_tables()
-print(tables.keys())
-code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()
-S["code"], S["match"] = X.map_code_sessions(S, code_units)
-for k,v in tables.items():
-    if hasattr(v,'columns') and 'Session' in v.columns:
-        print(k, v[v.Session.isin(["Re200908","Re200911","Re200923","Re201101"])].groupby("Session").size().to_dict())
-for c, lo, hi in [("Re200908", 1000, 4000), ("Re200911", 6500, 10000), ("Re200923", -10000, 10000)]:
-    offs = np.arange(lo, hi+1, 50 if c!="Re200923" else 250)
-    o = X.offset_scan(S[S.code==c].iloc[0], tables, 0, offsets=offs)
-    print(c, o["n_units"], o["n_pairs"], o["minutes"])
-    k = np.argsort(o["rsc"])[::-1][:6]; print(" top rsc", list(zip(offs[k].tolist(), o["rsc"][k].round(4).tolist())))
-    k = np.argsort(o["rate"])[::-1][:6]; print(" top rate", list(zip(offs[k].tolist(), o["rate"][k].round(2).tolist())))
-    if c!="Re200923":
-        print(" rsc", o["rsc"].round(3).tolist()); print(" rate", o["rate"].round(2).tolist())
-E
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag3.py 2>&1 | tail -20
-```
+The claims are in `claims/xiao-2024.yaml`, written from the open access full text of the version of record and
+the paper's code ([willwx/free_viewing](https://github.com/willwx/free_viewing) at commit 8b0c4af). The tables
+in the code's `db` folder supply what the dandiset lacks: the area of each array, the eye-tracker lag of each
+session, RF centres and sizes, and the outlines of faces in the images. The paper's OSF deposit (sde8m) supplies the digital events that mark
+trials with a fixation dot.
 
-```
-dict_keys(['regions', 'units', 'latency', 'rig', 'rig_latency', 'vsel', 'fsel'])
-regions {'Re200908': 2, 'Re200911': 2, 'Re200923': 2, 'Re201101': 2}
-units {'Re200908': 64, 'Re200911': 64, 'Re200923': 64, 'Re201101': 72}
-latency {'Re200908': 64, 'Re200911': 64, 'Re200923': 64, 'Re201101': 72}
-vsel {'Re201101': 8}
-fsel {'Re201101': 3}
-Re200908 64 10000 142.17893333333333
- top rsc [(2650, 0.0709), (2700, 0.0704), (2600, 0.0665), (2550, 0.0665), (2450, 0.057), (2750, 0.0558)]
- top rate [(1600, 6.59), (1550, 6.54), (1650, 6.51), (1500, 6.47), (1250, 6.43), (1300, 6.42)]
- rsc [0.01, 0.01, 0.007, 0.005, 0.004, 0.004, 0.006, 0.007, 0.007, 0.006, 0.006, 0.007, 0.007, 0.008, 0.01, 0.013, 0.026, 0.038, 0.044, 0.047, 0.04, 0.026, 0.018, 0.013, 0.012, 0.015, 0.018, 0.022, 0.043, 0.057, 0.055, 0.066, 0.066, 0.071, 0.07, 0.056, 0.045, 0.036, 0.041, 0.041, 0.031, 0.02, 0.014, 0.009, 0.007, 0.003, 0.002, 0.006, 0.023, 0.029, 0.024, 0.015, 0.004, 0.001, 0.001, 0.001, 0.003, 0.005, 0.005, 0.005, 0.005]
- rate [6.24, 6.23, 6.29, 6.35, 6.36, 6.43, 6.42, 6.37, 6.34, 6.38, 6.47, 6.54, 6.59, 6.51, 6.36, 6.27, 6.17, 6.18, 6.17, 6.13, 6.11, 6.08, 6.11, 6.18, 6.26, 6.26, 6.3, 6.22, 6.17, 6.09, 6.09, 6.11, 6.15, 6.15, 6.03, 5.92, 5.74, 5.61, 5.5, 5.36, 5.28, 5.25, 5.26, 5.38, 5.47, 5.56, 5.63, 5.59, 5.51, 5.41, 5.3, 5.25, 5.24, 5.27, 5.31, 5.31, 5.31, 5.29, 5.31, 5.33, 5.36]
-Re200911 64 10000 98.08211666666666
- top rsc [(8300, 0.1272), (8250, 0.1269), (8200, 0.1268), (8150, 0.1208), (8350, 0.1208), (8100, 0.1135)]
- top rate [(9400, 5.33), (6900, 5.33), (9350, 5.33), (6950, 5.29), (6850, 5.29), (9300, 5.28)]
- rsc [0.01, 0.01, 0.011, 0.008, 0.009, 0.01, 0.012, 0.021, 0.027, 0.025, 0.021, 0.017, 0.01, 0.006, 0.005, 0.005, 0.009, 0.017, 0.03, 0.058, 0.078, 0.09, 0.099, 0.094, 0.1, 0.098, 0.097, 0.101, 0.098, 0.1, 0.102, 0.106, 0.113, 0.121, 0.127, 0.127, 0.127, 0.121, 0.112, 0.106, 0.097, 0.085, 0.076, 0.062, 0.051, 0.042, 0.042, 0.04, 0.039, 0.035, 0.027, 0.03, 0.033, 0.034, 0.037, 0.038, 0.028, 
-[... 4 more lines not kept]
+| | Claims |
+|---|---|
+| Tested here | `code-db-link`, `dataset-scale`, `areas-per-monkey`, `presentation-design`, `fig1cde-eye-movements`, `fig1g-fr-follows-presentation`, `fig2b-face-neurons`, `fig2b-fsi-correlated`, `fig2b-few-fsi-differ`, `fig2e-face-responses-follow-fixation`, `fig2e-face-adaptation`, `ed1-large-saccades`, `fig3b-visually-selective`, `fig3c-gaze-specific`, `fig3e-example-neuron`, `fig3h-gaze-specific-dynamics`, `ed2a-within-between`, `ed2bc-zeroth-vs-nonzeroth`, `fig4a-spatial-precision`, `fig4c-no-integration`, `fig5ab-latency`, `fig5c-fixation-faster-than-image`, `fig5f-no-individual-face-prediction`, `fig5hi-no-individual-feature-prediction` |
+| Blocked, too large for this machine (`fig6b` in a reduced form in `03_models.ipynb`) | `fig6b-models-predict-free-viewing`, `fig6d-exampl
+[... 310 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-p='xiao2024.py'; s=open(p).read()
-old=s[s.index("def offset_scan"):s.index("def _worker")]
-new='''def offset_scan(row, tables, seed, offsets=np.arange(-10000, 10001, 100), width=200):
-    """Clock check of one session over a range of offsets (ms). For each offset: the self-consistency
-    of the window [t + offset, t + offset + width) after the selected fixations' onsets, for return
-    pairs (within 1 dva) and same-image pairs, means over units, and the population rate in the same
-    window after image onsets."""
-    rng = np.random.default_rng(seed)
-    with open_asset(row["image"]) as f:
-        img = read_image_file(f)
-    fix = fixation_table(img, eye_latency(row["code"], tables))
-    t_on = img["pres"]["t0"].values * 1e3
-    with open_asset(row["main"]) as f:
-        d = f["processing/ecephys/rasters/data"][()]
-    T, nu = d.shape
-    fsel = select_fixations(fix, img["size_dva"], T)
-    sf = fix.iloc[fsel]
-    pos = sf[["rx", "ry"]].values
-    pc = subsample_pairs(return_pairs(sf["image"].values, pos, 1.0), rng)
-    ps = subsample_pairs(return_pairs(sf["image"].values, np.zeros_like(pos), 1.0), rng)
-    t_fix = sf["t0"].values
-    rc, rs, rate = (np.full((len(offsets), nu), np.nan) for _ in range(3))
-    for j in range(nu):
-        cs = np.zeros(T + 1, np.int64)
-        np.cumsum(d[:, j], out=cs[1:])
-        R = window_rates(cs, t_fix[:, None] + offsets, width)
-        rc[:, j], rs[:, j] = pair_r(R, pc), pair_r(R, ps)
-        rate[:, j] = window_rates(cs, t_on[:, None] + offsets, width).mean(0)
-    with np.errstate(invalid="ignore"):
-        return dict(code=row["code"], offsets=offsets, rsc=np.nanmean(rc, 1), rsame=np.nanmean(rs, 1),
-                    rate=rate.mean(1), n_pairs=len(pc), n_units=nu, minutes=T / 6e4)
-
-
-def _scan_worker(args):
-    return offset_scan(*args)
-
-
-def scan_sessions(rows, tables, seed, workers=6):
-    """offset_scan over sessions in parallel, session k with default_rng([seed, k])."""
-    from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(workers) as pool:
-        return list(pool.map(_scan_worker, [(r, tables, [seed, k]) for k, (_, r) in enumerate(rows.iterrows())]))
-
-
-'''
-open(p,'w').write(s.replace(old,new))
-E
-cat > $TMPDIR/diag4.py <<'E'
-import time, numpy as np, xiao2024 as X
-assets = X.list_assets(); S = X.session_table(assets); tables = X.load_code_tables()
-code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()
-S["code"], S["match"] = X.map_code_sessions(S, code_units)
-t=time.time()
-out = X.scan_sessions(S[S.code.isin(["Re200908","Re200911","Re200923","Re201101","Bf220116","Pa210616_2"])], tables, 1)
-print(f"{time.time()-t:.0f}s")
-for o in out:
-    off=o["offsets"]; k=np.nanargmax(o["rsc"]); z=np.searchsorted(off,0)
-    print(o["code"], o["n_units"], round(o["minutes"]), "peak", off[k], round(o["rsc"][k],3), "same", round(o["rsame"][k],3), "| at 0:", round(o["rsc"][z],3), round(o["rsame"][z],3), "| rate at 0, 100:", o["rate"][z].round(2), o["rate"][z+1].round(2), "median", np.median(o["rate"]).round(2))
-E
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag4.py 2>&1 | tail -20
+grep -n "fig6b-models" -A75 claims/xiao-2024.yaml; grep -n "id: fig6d" -A110 claims/xiao-2024.yaml
 ```
 
 ```
-64s
-Bf220116 128 138 peak 0 0.043 same 0.044 | at 0: 0.043 0.044 | rate at 0, 100: 8.0 8.01 median 7.8
-Pa210616_2 64 73 peak -8100 0.169 same 0.018 | at 0: 0.165 0.095 | rate at 0, 100: 53.59 55.98 median 47.42
-Re200908 64 142 peak 6500 0.039 same 0.028 | at 0: 0.006 0.004 | rate at 0, 100: 5.95 5.82 median 5.59
-Re200911 64 98 peak 5500 0.145 same 0.008 | at 0: 0.01 0.007 | rate at 0, 100: 4.81 4.75 median 4.73
-Re200923 64 133 peak -9800 0.058 same 0.017 | at 0: 0.015 0.009 | rate at 0, 100: 21.22 21.31 median 19.89
-Re201101 75 86 peak 100 0.04 same 0.025 | at 0: 0.037 0.027 | rate at 0, 100: 16.76 17.32 median 15.81
+689:- id: fig6b-models-predict-free-viewing
+690-  statement: Image-computable models (a pretrained ViT plus a linear mapping) predicted single-fixation
+691-    free-viewing responses and captured a similar fraction of the explainable response during
+692-    zeroth and nonzeroth fixations.
+693-  source: Results, Computational models predicted per-fixation responses, paragraph 2; Figure 6b
+694-  quote: Models captured a similar fraction of the explainable (that is, self-consistent) responses
+695-    during passive-viewing-like zeroth fixations and free viewing (nonzeroth fixations).
+696-  data: with_inputs
+697-  depends_on:
+698-  - fig3b-visually-selective
+699-  criterion: Images from OSF (sde8m); timm vit_large_patch16_384, layer blocks.13.attn.qkv, features
+700-    averaged over tokens (3,072 dimensions); 4 x 4 dva fixation-centred patches on a 1-dva grid,
+701-    padded with gray; Ridge regression alpha 1e5; fivefold cross-validation across images; Pearson
+702-    r on held-out fixations; normalised fit = (r divided by return self-consistency, values <= 0
+703-    excluded, clipped to 0 to 1) squared (Methods, Computational model). Responses in the 200-ms
+704-    window after latency (L); the Methods do not name the window for Fig. 6b, and the code sets it
+705-    (Analysis/run_one_sess_6_fig6.sh runs script_5a with t_win 200; Summary/Fig 6b uses the
+706-    rsc_1pt return self-consistency as the ceiling for both fixation types). Means per monkey then over monkeys, bootstrap 95% CI. The paper gives
+707-    no test of "similar"; readings are (a) the CIs of zeroth and nonzeroth fits overlap in every
+708-    area, (b) in most areas. Reproduced when the fits are above zero in every area and (a) holds;
+[... 205 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-import json
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-for i in [35,49,52,57]:
-    print('=====',i); print(''.join(nb['cells'][i]['source']))
-print(nb['cells'][12]['metadata'], nb['nbformat'], nb['cells'][12].keys())
-E
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb so 48-60 2>/dev/null; python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb so 9,37,38,50,51,60,61,62,63,64,65,68,69,70,71,72,73,74 | cut -c1-900
 ```
 
 ```
-===== 35
-fig, ax = plt.subplots(figsize=(6, 3))
-for r in X.REGIONS:
-    m = meta.um.values & (meta.Region.values == r) & np.isfinite(P).all(0)
-    idx = np.nonzero(m)[0][X.exclude_rare(meta.Subject.values[m], np.full(m.sum(), r))]
-    n95 = np.percentile(P[:, idx], 95, axis=0); n95[n95 == 0] = 1
-    y = X.hier_mean(P[:, idx] / n95, meta.Subject.values[idx])
-    ax.plot(pt, y, label=r)
-ax.axvspan(0, 1500, color="0.92"); ax.set_xlabel("ms from image onset"); ax.set_ylabel("normalised rate"); ax.legend(fontsize=7)
-print("plotted range: %.3f to %.3f" % (ax.get_ylim()))
-===== 49
-for k in (1000, 2000, 3000, 4000):
-    o = tc_test(TCc, TCp, seed3h + k, n_perm=2000)
-    print(f"seed + {k} (2,000 permutations):", {a: (int((v['cur_gt'] & (tt > 0)).sum()), int((v['prv_gt'] & (tt < 0)).sum()))
-                                                for a, v in o.items()})
-fig, ax = plt.subplots(figsize=(6, 3))
-for a, v in o3h.items():
-    ax.plot(tt, v["mean"], label=a)
-ax.axvline(0, color="k", lw=0.5); ax.axhline(0, color="k", lw=0.5); ax.set_xlabel("ms from fixation onset")
-ax.set_ylabel("current minus previous r"); ax.legend(fontsize=7)
-[... 22 more lines not kept]
+=== [9] code None 2026-12-29T08:14:20.685379Z 2026-12-29T08:14:28.307844Z
+rg = np.random.default_rng(0)
+W = passes.count_spikes(s, [(np.round(s.fix.t0.values[s.fsel]), 200, np.full(12, 60.))], np.arange(12))[0][0]
+im, x, y = (s.fix[c].values[s.fsel] for c in ("image", "x", "y"))
+p0, _ = fv.sample_pairs(rg, im, x, y, within=.3, n=1500)
+p1, _ = fv.sample_pairs(rg, im, x, y, n=1500)
+f0, f1 = (fv.feats(W[p[:, 0]], W[p[:, 1]]) for p in (p0, p1))
+both = np.concatenate([f0, f1], 1).astype(float)
+diff = lambda a, b: fv.r_from_sums(*a.sum(1), a.shape[1]) - fv.r_from_sums(*b.sum(1), b.shape[1])
+for name, paired in (("unpaired", False), ("paired", True)):
+    obs, p_fft = fv.perm_two_conditions_p(rg, f0, f1, paired)
+    null = []
+    for _ in range(2000):
+        if paired:
+            w = rg.random(1500) < .5
+            null.append(diff(np.where(w[:, None], f0, f1), np.where(w[:, None], f1, f0)))
+        else:
+            w = rg.permutation(3000)
+            null.append(diff(both[:, w[:1500]], both[:, w[1500:]]))
+    p_dir = (np.array(null) >= obs).mean(0)
+[... 389 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/q.py <<'E'
-import xiao2024 as X
-t=X.load_code_tables(); print(t["vsel"].head()); print(t["vsel"].columns)
-E
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/q.py
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb so 56,57,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91 | cut -c1-1500
 ```
 
 ```
-Session Unit
-0  An220105    7
-1  An220105    9
-2  An220105   13
-3  An220105   20
-4  An220105   21
-Index(['Session', 'Unit'], dtype='str')
+<persisted-output>
+Output too large (31.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d733252f-1777-49a3-ba58-7416f3b7f2f4/tool-results/bnv5hg3o4.txt
+
+Preview (first 2KB):
+=== [56] code ['claim:fig5c-fixation-faster-than-image'] 2026-12-29T08:16:13.429103Z 2026-12-29T08:16:17.995592Z
+print(f"sessions where no trial showed a fixation dot {(S.n_dot == 0).sum()}, every trial {(S.n_dot == S.n_trials).sum()}, some trials "
+      f"{((S.n_dot > 0) & (S.n_dot < S.n_trials)).sum()}; trials left out {S.n_dot[S.n_dot < S.n_trials].sum():,} of {S.n_trials.sum():,}")
+for source, name in (("stim", "without fixation-dot trials (code)"), ("stim_all", "all trials")):
+    stim = pd.concat([o[source] for o in one if source in o])
+    stim = stim[stim.level == "Unit"].rename(columns={"name": "unit"})
+    for rule in ("methods", "strict"):
+        a = L[L.fixsel & fv.keep_latency(L, rule)][["session", "unit", "subject", "region", "lat"]]
+        b = stim[fv.keep_latency(stim, rule, "stim")][["session", "unit", "lat"]]
+        j = a.merge(b, on=["session", "unit"], suffixes=("", "_image"))
+        d = j.lat_image - j.lat
+        p = stats.wilcoxon(d, alternative="greater").pvalue
+        rs = [pop.corr_perm(fv.rng("fig5c-fixation-faster-than-image", e, 1000), j.lat.values, j.lat_image.values) for e in SEEDS]
+        print(f"{name}, rule {rule}: {len(a)} fixation-onset and {len(b)} image-onset estimates; both in {len(j)} units {j.groupby('region').size().to_dict()}")
+        print(f"  r = {rs[0][0]:.3f} (permutation P < 1e-4 under all seeds: {all(v[1] < 1e-4 for v in rs)}); image - fixation {d.mean():.1f} +/- {d.std():.1f} ms, "
+              f"one-tailed Wilcoxon P = {p:.1e}")
+[... 6 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 $TMPDIR/show.py executed/xiao-2024/02_seeds.ipynb so | cut -c1-1500
+```
+
+```
+=== [0] markdown None  
+# How much the seed and the time step matter (DANDI:000628, Xiao et al. 2024)
+
+`01_claims.ipynb` runs both passes once, under each claim's own seed, because they take most of an hour. Here
+every fifteenth session goes through the same passes under that seed and four more (+1000 to +4000), so the
+spread from the random choice of return pairs, bootstraps, match saccades and permutations can be read against the
+tolerances. The numbers describe these sessions only, not the paper's claims. The latency estimates are also repeated on
+the code's 10-ms steps, to see whether the step explains the larger number of latencies in `01_claims.ipynb`.
+
+The last section repeats the matched comparison of `fig5hi` on all sessions with V2 or V4 units, the two areas where
+`01_claims.ipynb` finds neurons significant before fixation onset.
+=== [1] code ['sanity'] 2026-12-29T08:16:39.830309Z 2026-12-29T08:16:45.582047Z
+import warnings
+
+import numpy as np
+import pandas as pd
+
+import freeview as fv
+import passes
+import population as pop
+[... 264 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/xiao-2024/freeview.py
+```
+
+```
+<persisted-output>
+Output too large (34.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d733252f-1777-49a3-ba58-7416f3b7f2f4/tool-results/bjh76wnyi.txt
+
+Preview (first 2KB):
+"""Load DANDI:000628 (Xiao et al. 2024, macaque free viewing) and measure return-fixation
+self-consistency.
+
+Where the parameters come from. "Claims F, U, L, S, V, C, T" are the shared methods in the header of
+claims/xiao-2024.yaml, which cite the paper's Methods and its code
+(https://github.com/willwx/free_viewing at commit CODE_COMMIT, called "the code" below).
+
+- Fixations (claims F; Methods, Fixation detection and selection; code script_0a and script_0c):
+  tracker lag subtracted, fixations overlapping a presentation kept, the zeroth fixation clipped to
+  image onset, then a minimum of 100 ms, inside the image, and 500 ms away from the recording's ends.
+- Units (claims U): Methods, Neuron selection (halves compared with each other); the code's rule
+  (second half compared with the whole session) is `stable_code`.
+- Rates: 50-ms bins centred every 25 ms from -375 to 375 ms (Methods, Return-fixation
+  self-consistency; the 31 time points are those of Methods, Adjusting model fit). The code's grid is
+  the same bin sampled every 10 ms from -375 to 365 ms.
+- Self-consistency (claims S): Pearson r over at most 10,000 return pairs, drawn at random without
+[... 24 more lines not kept]
 ```
 
 **Agent**
 
-Now I'll edit the notebook.
+I've read the report and most of the record. Next I'll read the remaining cells and helpers before planning the edits.
 
 **Agent calls Bash**
 
 ```bash
-cat > $TMPDIR/edit_nb.py <<'PYEOF'
-import json, uuid
-p = 'reproduce_xiao_2024.ipynb'
-nb = json.load(open(p))
-C = nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i, s): C[i]['source'] = s.splitlines(keepends=True)
-def rep(i, a, b):
-    s = src(i); assert a in s, (i, a); setsrc(i, s.replace(a, b))
-def code(s, tags):
-    return dict(cell_type='code', execution_count=None, id=uuid.uuid4().hex[:8], metadata={'tags': tags},
-                outputs=[], source=s.splitlines(keepends=True))
-def md(s):
-    return dict(cell_type='markdown', id=uuid.uuid4().hex[:8], metadata={}, source=s.splitlines(keepends=True))
-
-# --- clock scan after cell 12
-scan = '''# The sessions where a check did not pass, scanned over offsets of -10 to 10 s between the rasters and
-# the behaviour: return-pair and same-image self-consistency of 200-ms windows starting at fixation onset
-# plus the offset, and the population rate after image onset plus the offset. For reference, the session
-# with the most return pairs that passed both checks, of each monkey with a session scanned.
-flag = sorted(set(not_est) | set(fail_on))
-ok_both = sess[(gain > 0) & ~sess.code.isin(fail_on)]
-refs = [ok_both[ok_both.subject == s].sort_values("n_cur_d").code.iloc[-1] for s in sorted(sess[sess.code.isin(flag)].subject.unique())]
-t0 = time.time()
-scans = X.scan_sessions(S.set_index("code").loc[flag + refs].reset_index(), tables, zlib.crc32(b"xiao-2024/clock-scan"))
-vsel_n = tables["vsel"].groupby("Session").size()
-rows = []
-for o in scans:
-    off = o["offsets"]; near = (off >= 0) & (off <= 200); far = np.abs(off) >= 1000
-    k = np.nonzero(far)[0][np.nanargmax(o["rsc"][far])]
-    rows.append((o["code"], "reference" if o["code"] in refs else ("not established" if o["code"] in not_est else "one check"),
-                 round(o["minutes"]), o["n_units"], o["n_pairs"], int(vsel_n.get(o["code"], 0)),
-                 round(float(np.nanmean(o["rsc"][near])), 3), round(float(np.nanmean(o["rsame"][near])), 3),
-                 off[k], round(float(o["rsc"][k]), 3), round(float(o["rsame"][k]), 3),
-                 round(float(o["rate"][off == 100][0] - o["rate"][off == -200][0]), 2),
-                 round(float(np.nanpercentile(np.abs(np.diff(o["rate"])), 99)), 2)))
-print(f"{len(scans)} sessions scanned in {(time.time() - t0) / 60:.1f} min")
-print(pd.DataFrame(rows, columns=["session", "group", "min", "units", "return pairs", "code's selective units",
-                                  "return r 0-200 ms", "same-image r 0-200 ms", "offset of max return r, |offset| >= 1 s",
-                                  "its return r", "its same-image r", "rate +100 minus -200 ms",
-                                  "99th pct. rate step over offsets"]).to_string(index=False))
-'''
-i12 = 12
-assert 'not_est' in src(i12)
-C.insert(i12 + 1, code(scan, ['finding-clock-unestablished']))
-
-def find(start):
-    for i, c in enumerate(C):
-        if src(i).startswith(start): return i
-    raise KeyError(start)
-
-# --- fig1g: Session in meta, drop parameter, variant without unestablished sessions
-i = find('rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig1g')
-rep(i, 'meta = pd.concat([pd.DataFrame(dict(Subject=res[i]["subject"],', 'meta = pd.concat([pd.DataFrame(dict(Session=res[i]["code"], Subject=res[i]["subject"],')
-rep(i, 'def fig1g(ucol, n_boot=1000):', 'def fig1g(ucol, n_boot=1000, drop=()):')
-rep(i, '        m = meta[ucol].values & (meta.Region.values == r) & np.isfinite(P).all(0)\n        keep',
-       '        m = meta[ucol].values & (meta.Region.values == r) & np.isfinite(P).all(0) & ~meta.Session.isin(drop).values\n        keep')
-j = find('fig, ax = plt.subplots(figsize=(6, 3))\nfor r in X.REGIONS:\n    m = meta.um')
-C.insert(j + 1, code('''print(f"main reading without the {len(not_est)} sessions whose clock was not established "
-      f"({len(set(not_est) & set(meta.Session))} of them with 1.5-s presentations):")
-print(fig1g("um", drop=not_est).to_string(index=False))
-''', ['claim:fig1g-fr-follows-presentation']))
-
-# --- fig3h: keep parameter in tc_test, variant
-i = find('V = U.copy(); V["vs"] = False')
-rep(i, 'def tc_test(A, B, seed, n_perm=10000, regions=X.REGIONS, pool=False):', 'def tc_test(A, B, seed, n_perm=10000, regions=X.REGIONS, pool=False, keep_units=None):')
-rep(i, '        m = VS & np.isfinite(A).all(0) & np.isfinite(B).all(0)\n',
-       '        m = VS & np.isfinite(A).all(0) & np.isfinite(B).all(0)\n        if keep_units is not None:\n            m &= keep_units\n')
-j = find('for k in (1000, 2000, 3000, 4000):\n    o = tc_test(TCc, TCp, seed3h + k')
-C.insert(j + 1, code('''print(f"without the {len(not_est)} sessions whose clock was not established:")
-print(report(tc_test(TCc, TCp, seed3h + 5, keep_units=ok_clock)).to_string(index=False))
-''', ['claim:fig3h-gaze-specific-dynamics']))
-
-# --- fig4a: function with a unit mask, variant
-i = find('rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a')
-s = src(i)
-s = s.replace('THR = res[0]["thresholds"]; R4 = cat("rsc_thr")\nrows = []\nfor r in X.REGIONS:\n    m = VS & (U.Region.values == r) & np.isfinite(R4).all(0)\n',
-              'THR = res[0]["thresholds"]; R4 = cat("rsc_thr")\ndef fig4a(keep_units=True):\n  rows = []\n  for r in X.REGIONS:\n    m = VS & (U.Region.values == r) & np.isfinite(R4).all(0) & keep_units\n')
-s = s.replace('t4a = pd.DataFrame(rows,', '  return pd.DataFrame(rows,')
-s = s.replace('                                  "largest rise", "max m.a.d.", "no rise > m.a.d."])\nprint(t4a.to_string(index=False))',
-              '                                  "largest rise", "max m.a.d.", "no rise > m.a.d."])\nt4a = fig4a()\nprint(t4a.to_string(index=False))\n'
-              'print(f"\\nwithout the {len(not_est)} sessions whose clock was not established:")\nprint(fig4a(ok_clock).to_string(index=False))')
-assert 'fig4a(ok_clock)' in s and 'def fig4a' in s and '  return pd.DataFrame' in s
-setsrc(i, s)
-# indentation of the inner loop body: it was 4 spaces under "for r", which is now at 2: keep body at 4 (valid python)
-
-# --- fig4c: counts, failing windows, variant
-i = find('rng = np.random.default_rng(SEED_4C)')
-rep(i, 'def fig4c(sc, boot=True):', 'def fig4c(sc, boot=True, keep_units=True, show_fail=False):')
-rep(i, '        m = VS4 & valid & (U4.Region.values == r)\n', '        m = VS4 & valid & (U4.Region.values == r) & keep_units\n')
-rep(i, '        curves[r] = c\n',
-       '''        curves[r] = c
-        if show_fail:
-            bad = ~((c[0] > c[1]) & (c[1] > c[2]))
-            for t_, (a0, a1, a2) in zip(ts4[win][bad], c[:, bad].T):
-                print(f"  {r}: window centred at {t_:.0f} ms not ordered; return {a0:.3f}, same image {a1:.3f}, distant {a2:.3f}")
-''')
-rep(i, 't4c, cur4c = fig4c(SC[0])\n', '''valid4 = np.isfinite(SC[0][:, win]).all((0, 1))
-print("selective units with valid values in every window and condition:", int((VS4 & valid4).sum()))
-print("windows where reading (a) does not hold:")
-t4c, cur4c = fig4c(SC[0], show_fail=True)
-''')
-s = src(i) + '''
-print("units judged (areas with at least 25 units):", int(t4c.units[t4c["(a) every window"].notna()].sum()))
-keep4 = ~U4.Session.isin(not_est).values
-print(f"\\nwithout the {len(not_est)} sessions whose clock was not established ({len(set(not_est) & set(U4.Session))} of them here):")
-print(fig4c(SC[0], keep_units=keep4)[0].to_string(index=False))'''
-setsrc(i, s)
-json.dump(nb, open(p, 'w'), indent=1, ensure_ascii=False); open(p, 'a').write('\n')
-PYEOF
-git diff --stat; python $TMPDIR/edit_nb.py && git diff --stat
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb so 57,76,78,79,80 | cut -c1-1800
 ```
 
 ```
-entries/xiao-2024/xiao2024.py | 42 ++++++++++++++++++++++++++++++++++++++++++
- tools/runner/chain.sh         |  9 +++++++--
- 2 files changed, 49 insertions(+), 2 deletions(-)
- entries/xiao-2024/reproduce_xiao_2024.ipynb | 113 ++++++++++++++++++++++++----
- entries/xiao-2024/xiao2024.py               |  42 +++++++++++
- tools/runner/chain.sh                       |   9 ++-
- 3 files changed, 149 insertions(+), 15 deletions(-)
+=== [57] markdown None  
+**Result: partially reproduced. Without fixation-dot trials, fixation-onset latencies are 22.7 +/- 35.2 ms shorter (P = 1.1e-153) and the two covary, r = 0.342 with P < 1e-4. The number of neurons with both, 1,772, is more than twice the paper's 787, and r is above the tolerance of 0.27 +/- 0.027. Leaving the dot trials out explains little of this: with all trials there are 1,869 neurons and r = 0.335.**
+=== [76] code ['claim:ed1-large-saccades'] 2026-12-29T08:16:27.438656Z 2026-12-29T08:16:28.109421Z
+for tag in TAGS:
+    for e in (SEEDS if tag == "1sd" else (0,)):
+        R = across(tag, 1, 1, 0, "ed1-large-saccades", "greater", e)
+        print(f"{tag}, seed +{e}:", "; ".join(f"{m} n = {w.sum()}, {pop.bins(sig, TF)} ms" for m, (w, _, sig, _) in R.items()))
+--out--
+1sd, seed +0: M1 n = 1442, -375 to 375 ms; M2 n = 521, -375 to 315 ms; M3 n = 288, -65 to 375 ms
+1sd, seed +1000: M1 n = 1442, -375 to 375 ms; M2 n = 521, -375 to 315 ms; M3 n = 288, -65 to 375 ms
+
+--out--
+1sd, seed +2000: M1 n = 1442, -375 to 375 ms; M2 n = 521, -375 to 315 ms; M3 n = 288, -65 to 375 ms
+
+--out--
+1sd, seed +3000: M1 n = 1442, -375 to 375 ms; M2 n = 521, -375 to 315 ms; M3 n = 288, -65 to 375 ms
+
+--out--
+1sd, seed +4000: M1 n = 1442, -375 to 375 ms; M2 n = 521, -375 to 315 ms; M3 n = 288, -65 to 375 ms
+half, seed +0: M1 n = 1487, -375 to 375 ms; M2 n = 531, -375 to 325 ms; M3 n = 245, -65 to 375 ms
+[... 92 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-import json
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a'): print(s)
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb so 82,83,84,85,86,87,88,89,90,91 | cut -c1-1800; python3 -c "
+import json;print(len(json.load(open('executed/xiao-2024/01_claims.ipynb'))['cells']))"
+```
+
+```
+=== [82] code ['claim:fig5hi-no-individual-feature-prediction'] 2026-12-29T08:16:31.583154Z 2026-12-29T08:16:31.736515Z
+pre = T25 + 25 <= 0                                # bins that end at or before fixation onset
+for tag, name in (("closer", "matches no further apart than templates"),):
+    p = columns(lambda o: o["m5"][tag]["p"], (len(T25),))
+    r0, r1 = (columns(lambda o: o["m5"][tag][k], (len(T25),)) for k in ("r", "match"))
+    m = SEL["a"] & np.isfinite(p).all(0)
+    fam = {"per bin and area": np.zeros(p.shape, bool), "per bin": np.zeros(p.shape, bool), "all bins": np.zeros(p.shape, bool)}
+    for r in REGIONS:
+        q = np.flatnonzero(m & (K.region == r).values)
+        for i in range(len(T25)):
+            fam["per bin and area"][i, q] = fv.fdr(p[i, q])
+    for i in range(len(T25)):
+        fam["per bin"][i, m] = fv.fdr(p[i, m])
+    x = np.zeros((len(T25), m.sum()), bool)
+    x[:] = fv.fdr(p[:, m].ravel()).reshape(x.shape)
+    fam["all bins"][:, m] = x
+    pairs = K.session.map({o["session"]: o["n_pairs"].get("match_" + tag, 0) for o in two}).values
+    print(f"{name}: n = {m.sum()} neurons, {np.median(pairs[m]):.0f} matched pairs (median)")
+    for f, rej in fam.items():
+        hit = rej[pre].any(0)
+[... 208 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 40,330p entries/xiao-2024/freeview.py
+```
+
+```
+API = "https://api.dandiarchive.org/api"
+CODE_REPO = "https://github.com/willwx/free_viewing"
+CODE_COMMIT = "8b0c4af8e93d2855696dd46644ba107660038ae3"
+PAPER = "xiao-2024"
+
+REGIONS = ["V1", "V2", "V4", "PIT", "CIT", "AIT"]
+DEFAULT_LATENCY = {"V1": 40, "V2": 40, "V4": 50, "PIT": 65, "CIT": 80, "AIT": 100}  # Methods
+T25 = np.arange(-375, 376, 25)     # Methods grid (bin centres, ms)
+T10 = np.arange(-375, 375, 10)     # the code's grid
+MAX_PAIRS = 10000
+
+
+# ---------------------------------------------------------------- access
+def get(url, tries=6):
+    """The bytes at a URL, kept in memory. A failed request is retried, then raised."""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                return r.read()
+        except Exception:
+[... 271 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat entries/xiao-2024/vit.py; sed -n 330,480p entries/xiao-2024/freeview.py; ls tools; grep -n "findings" -A60 schemas/attempt*.json | grep -n "verif\|agrees\|response\|severity\|\"finding" | head -40
+```
+
+```
+"""Image features and per-neuron linear models of Fig. 6b (claim fig6b-models-predict-free-viewing).
+
+- Images: the paper's OSF deposit (sde8m), a zip in two parts whose members are stored without compression, so each
+  image is read with one range request and checked against its CRC.
+- Patches (Methods, Computational model; script_cache_stim_grid_repr): 4 x 4 dva around the fixation, on a grid of
+  1-dva steps, padded with gray (128), resampled to 384 x 384 pixels.
+- Features: timm vit_large_patch16_384, output of blocks.13.attn.qkv averaged over tokens, 3,072 numbers. The Methods
+  do not say how pixel values are scaled. The code passes values from 0 to 1: get_preprocessor_by_model_name
+  (lib/modeling/models.py) builds the model's own normalisation but never adds it. This follows the code.
+  The network runs in bfloat16 for speed (a choice made here; the notebook compares it with float32).
+- Models (script_5a, lib/cross_val_pred.py): features and responses standardised over fixations, Ridge with alpha 1e5,
+  five folds over images with the code's list of similar images kept in one fold, r of pooled held-out predictions.
+"""
+import struct
+import threading
+import time
+import urllib.request
+import zlib
+from concurrent.futures import ThreadPoolExecutor
+
+[... 377 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; export PY=$PWD/executed/xiao-2024/.venv/bin/python; cd entries/xiao-2024; mkdir -p $TMPDIR/s; cat > $TMPDIR/s/a.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, pandas as pd, io, tarfile
+raw=fv.get(f"https://codeload.github.com/willwx/free_viewing/tar.gz/{fv.CODE_COMMIT}")
+t=tarfile.open(fileobj=io.BytesIO(raw)); n=t.getnames()
+print([x for x in n if 'Fig 6' in x or 'Fig 7' in x or 'rf' in x.lower()][:40])
+for k in ("db/sess_rig_info.csv","db/rig_eye_latency.csv"):
+    d=fv.code_table(k); print(d.head(8).to_string()); print(len(d))
+    for c in d.columns:
+        if d[c].nunique()<15: print(c,d[c].value_counts(dropna=False).to_dict())
+import re,json
+for x in n:
+    if 'Fig 6d' in x and x.endswith('ipynb'):
+        nb=json.load(t.extractfile(x)); print(''.join('\n#--\n'+''.join(c['source']) for c in nb['cells'])[:6000])
 E
+$PY $TMPDIR/s/a.py $PWD; grep -n "def link_sessions" -A60 freeview.py
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "1,864\|1864\|1,869\|1869" transcripts/xiao-2024/author-revise-1.md transcripts/xiao-2024/author.md | cut -c1-400 | head -20; grep -n "patches\|get_image_patch\|grid" transcripts/xiao-2024/author.md | cut -c1-250| head -20; grep -n "agrees\|critical\|severity" tools/entry.py tools/build_site.py | head -50; grep -n "def.*hash\|def stamp\|README" tools/entry.py tools/run_entry.py | head; sed -n 455,510p schemas/attempt.schema.json 2>/dev/null || ls schemas
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "tracker\|latency of\|eye track\|ISCAN\|EyeLink\|delay" paper/*.txt | cut -c1-1500 | head -20
 ```
 
 ```
-rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a-spatial-precision"))
-THR = res[0]["thresholds"]; R4 = cat("rsc_thr")
-def fig4a(keep_units=True):
-  rows = []
-  for r in X.REGIONS:
-    m = VS & (U.Region.values == r) & np.isfinite(R4).all(0) & keep_units
-    keep = X.exclude_rare(U.Subject.values[m], U.Region.values[m])
-    idx = np.nonzero(m)[0][keep]; g = U.Subject.values[idx]
-    c = X.hier_mean(R4[:, idx], g, np.nanmedian)
-    bs = X.hier_boot(R4[:, idx], g, rng, 1000, np.nanmedian)
-    mad = np.median(np.abs(bs - np.median(bs, 0)), 0)
-    rise = np.diff(c[::-1])[::-1]  # value at the closer threshold minus the farther one
-    worst = [(c[j + 1] - c[j]) - mad[j] for j in range(len(c) - 1)]
-    rows.append((r, len(idx), len(set(g)), *np.round(c, 3), int(np.argmax(c) == 0),
-                 round(float(max((c[j + 1] - c[j]) for j in range(len(c) - 1))), 4), round(float(mad.max()), 4),
-                 all(c[j + 1] - c[j] <= mad[j] for j in range(len(c) - 1))))
-  return pd.DataFrame(rows, columns=["area", "units", "monkeys", *[f"{t:g}" for t in THR], "0.25 highest",
-                                  "largest rise", "max m.a.d.", "no rise > m.a.d."])
-t4a = fig4a()
-print(t4a.to_string(index=False))
+Tue Dec 29 09:22:02 UTC 2026
+['free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Analysis/script_6a_model_perf_map.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Analysis/script_6u1_rf_gaussian_fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Analysis/script_6u2_rf_cons_via_gauss_fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/Impute RF fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/Log - Impute RF fit - Hier.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/Log - Impute RF fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/Log - Summarize RF fit - Fix on.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/Summarize RF fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/impute_RF_fit.sh', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/summarize_RF_fit.sh', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/summary', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/summary/rf_fit-array_level.csv.gz', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Postprocessing/RF/summary/rf_fit.csv.gz', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Summary/Fig 6b - Model fit.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Summary/Fig 6de - Illustrate Inferred RFs.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Summary/Fig 6f - RF cons by region.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/Summary/Fig 7cd - MAS match control.ipynb', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/db/per_unit_rf.csv.gz', 'free_viewing-8b0c4af8e93d2855696dd46644ba107660038ae3/test_results/hier_group/maps_fix_hg/log_6a_model_perf_map-Pa210201.ipynb', 'f
+[... 245 more lines not kept]
+```
+
+Result: not kept, because it reads the paper's text.
+
+```
+Exit code 2
+grep: transcripts/xiao-2024/author-revise-1.md: No such file or directory
+grep: transcripts/xiao-2024/author.md: No such file or directory
+grep: transcripts/xiao-2024/author.md: No such file or directory
+grep: tools/entry.py: No such file or directory
+grep: tools/build_site.py: No such file or directory
+grep: tools/entry.py: No such file or directory
+grep: tools/run_entry.py: No such file or directory
+ls: cannot access 'schemas': No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "1,864\|1864\|1,869\|1869" transcripts/xiao-2024/author-revise-1.md transcripts/xiao-2024/author.md | cut -c1-500 | head -20; grep -n "agrees\|critical\|severity" tools/entry.py tools/build_site.py | head -50; grep -n "hash" tools/entry.py tools/run_entry.py | head -20; ls schemas; sed -n 440,510p schemas/attempt.schema.json; grep -n "tracker\|ISCAN\|EyeLink\|delay" paper/*.txt | cut -c1-1500 | head
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/s/b.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, pandas as pd
+l,a,b=fv.link_sessions(fv.list_assets())
+l["tracker"]=l.tracker.where(l.tracker=="EyeLink","other"); l["rig"]=l.Rig.astype(int).astype(str)+" "+l.tracker+" "+l.lag.astype(int).astype(str)
+m=b.merge(l[["session","subject","rig"]],left_on="Session",right_on="session").drop_duplicates(["Session","Array ID"])
+print(m.groupby(["subject","Region","Array ID","rig"]).size().unstack(fill_value=0).to_string())
+print(l.behavior_size.describe())
+E
+$PY $TMPDIR/s/b.py entries/xiao-2024; grep -n "def pass_one" -A110 entries/xiao-2024/passes.py
+```
+
+```
+/bin/bash: line 10: /tmp/claude-1001/s/b.py: Permission denied
+165:def pass_one(row, name, lag, arrays, k, extra=0, fine=False, events=None):
+166-    """One session: a dict of tables. arrays: bank -> array id (the code's table); k: session
+167-    number; extra: added to every seed; fine: latencies also from the code's 10-ms steps; events: the session's
+168-    digital events (fv.ttl_events), which mark the trials with a fixation dot."""
+169-    s = fv.Session(row, lag)
+170-    f = s.fix
+171-    out = dict(session=name, subject=row["subject"], start=row["start"], identifier=s.identifier,
+172-               species=s.species, duration=s.duration / 1e3, n_fix_file=s.n_fix_file,
+173-               n_fix=len(f), n_fix_sel=len(s.fsel), n_sacc=s.sacc.shape[1], n_multi=s.n_multi,
+174-               im_w=s.im_dva[0], im_h=s.im_dva[1], mode_dur=s.mode_duration(), n_pres=len(s.pres),
+175-               max_dur=float((s.pres.t1 - s.pres.t0).max()), n_images=len(np.unique(f.image)),
+176-               images=np.unique(s.files[np.unique(s.pres.image)]))
+177-    out["hash"] = hashlib.md5(np.r_[s.pres.t0.values, f.sx.values[:200]].round(3).tobytes()).hexdigest()
+178-    # model inputs of Fig. 6b: distinct image patches centred on fixations, on a 1-dva grid
+179-    g = f.iloc[s.fsel]
+180-    q = pd.DataFrame({"f": [s.files[i][-36:-4] for i in g.file], "x": fv.grid_patch(g.x, s.im_dva[0]),
+181-                      "y": fv.grid_patch(g.y, s.im_dva[1])}).drop_duplicates()
+182-    out["n_zeroth"], out["n_places"] = int(g.zeroth.sum()), len(s.pres[["x", "y"]].round(1).drop_duplicates())
+183-    dot = s.trials.trial[fv.dot_trials(events, s.trials)].values
+[... 92 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+echo "T=$TMPDIR"; ls -ld $TMPDIR $TMPDIR/s; ls -la $TMPDIR/s; id -un; touch $TMPDIR/s/x && echo ok; touch $TMPDIR/y && echo ok2
+```
+
+```
+T=/tmp/claude-1001
+drwx------ 7 runner runner 4096 Dec 29 09:22 /tmp/claude-1001
+drwxr-xr-x 2 runner runner 4096 Dec 29 09:22 /tmp/claude-1001/s
+total 16
+drwxr-xr-x 2 runner runner 4096 Dec 29 09:22 .
+drwx------ 7 runner runner 4096 Dec 29 09:22 ..
+-rw-r--r-- 1 runner runner  736 Dec 29 09:22 a.py
+-rw-r--r-- 1 runner runner  517 Dec 29 09:22 b.py
+runner
+ok
+ok2
+```
+
+**Agent calls Bash**
+
+```bash
+PY=$PWD/executed/xiao-2024/.venv/bin/python; time $PY $TMPDIR/s/b.py entries/xiao-2024
+```
+
+```
+rig                      1 other 24  2 EyeLink 5  2 other 46  3 other 37
+subject Region Array ID                                                 
+An      V1     1                  0            0           0           9
+Bf      AIT    0                  0            7           0           0
+               6                  0           15           0           0
+               8                  0           44           0           0
+        CIT    5                  0           15           0           0
+        V4     7                  0           44           0           0
+Bo      AIT    3                 25           29           0           3
+Fr      AIT    2                  0            7           0           0
+        CIT    0                 16           23           0           7
+               1                  0           16           0           0
+        V4     3                 16           16           0           7
+Lo      CIT    0                 52            0           0           0
+               1                 52            0           0           0
+               2                  1            0           0          26
+Na      AIT    2                 18            0           0           3
+               3                  0            0           0           3
+        V2     0                 18            0           0          21
+        V4     1                 18            0           0          21
+[... 33 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+PY=$PWD/executed/xiao-2024/.venv/bin/python; cat > $TMPDIR/s/c.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, pandas as pd, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+l,a,b=fv.link_sessions(fv.list_assets())
+f=fv.code_table("Postprocessing/Latency/summary/fix_on_latency.csv.gz"); print(f.head(3).to_string()); print(f.Level.value_counts())
+l["lag"]=l.lag.astype(int)
+f=f[f.Level=="Array"].merge(l[["session","subject","lag"]],left_on="Session",right_on="session")
+print(f.groupby(["subject","Name","lag"]).Latency.agg(["median","size"]).unstack().to_string())
+r=pd.read_csv if 0 else None
+def one(row):
+    s=fv.Session(row,row["lag"]); 
+    bank={k:v for k,v in a[row["session"]].items()}
+    ch=np.array([int(''.join(c for c in n if c.isdigit())) for n in s.names]); arr=np.array([bank.get((c-1)//32,-1) for c in ch])
+    f=s.fix.iloc[s.sacc[1]]; t0=np.round(f.t0.values+row["lag"]).astype(int)   # file times
+    out={}
+    for q in (1,2):
+        u=np.flatnonzero(arr==q)
+        if not len(u): continue
+        x=s.data[:, :][:,u].sum(1).astype(float); c=np.r_[0,np.cumsum(x)]
+        tt=np.arange(-150,351); ok=(t0>400)&(t0<len(x)-600); T=t0[ok][:,None]+tt
+        out[q]=((c[T+10]-c[T-10]).mean(0)*50/len(u))
+    return row["session"],row["lag"],len(t0),out
+if __name__=="__main__":
+    p=l[(l.subject=="Pa")].sort_values("rasters_size"); p=p.groupby("lag").head(5)
+    print(p.rasters_size.values/1e6)
+    with ProcessPoolExecutor(4) as ex: res=list(ex.map(one,p.to_dict("records")))
+    import pickle; pickle.dump(res,open(sys.argv[2],"wb"))
+    tt=np.arange(-150,351)
+    for s,lag,n,o in sorted(res,key=lambda v:v[1]):
+        for q,v in o.items(): print(s,lag,n,q,np.round(v[::25]/v.mean(),2))
+E
+time $PY $TMPDIR/s/c.py entries/xiao-2024 $TMPDIR/s/c.pkl
+```
+
+```
+Session    Level Name    Latency  Boots. stdev.  Clearance  T step  Boots. frac.  Peak 0 SC  Peak 0 time  Peak 1 SC  Peak 1 time
+0  Sw200408     Unit   18   9.637681      22.948430  374.41040      10           1.0   0.225586        -95.0   0.350586        125.0
+1  Sw200408     Unit   59 -28.157894      18.572790  188.12923      10           1.0   0.238281       -135.0   0.272461        145.0
+2  Ye191107  Channel   21  23.333334      24.952849  341.66666      10           1.0   0.219727       -165.0   0.382812        155.0
+Level
+Unit       3164
+Channel    1467
+Bank        344
+Array       291
+Name: count, dtype: int64
+                  median                                     size                 
+lag                   5           24          37         46    5     24   37    46
+subject Name                                                                      
+An      1            NaN         NaN   60.476190        NaN   NaN   NaN  3.0   NaN
+Bo      3      -5.000000   72.134055   87.142860        NaN  13.0   8.0  3.0   NaN
+Fr      0      71.147060         NaN   55.000000        NaN  10.0   NaN  1.0   NaN
+        1      41.153847         NaN         NaN        NaN   1.0   NaN  NaN   NaN
+        3      51.318279         NaN   57.121212        NaN  16.0   NaN  1.0   NaN
+Lo      0            NaN   70.654945         NaN        NaN   NaN  16.0  NaN   NaN
+        1            NaN   57.112675         NaN        NaN   NaN  25.0  NaN   NaN
+[... 93 more lines not kept]
+```
+
+**Agent**
+
+Published, lag-corrected latencies for Pa array 1 agree across all four trackers (53 to 64 ms). Next I'll measure the same thing from the raw file times.
+
+**Agent calls Bash**
+
+```bash
+PY=$PWD/executed/xiao-2024/.venv/bin/python; cat > $TMPDIR/s/d.py <<'E'
+import pickle,sys,numpy as np
+res=pickle.load(open(sys.argv[1],"rb")); tt=np.arange(-150,351)
+for q in (1,2):
+  for lag in (5,24,37,46):
+    r=[(s,n,o[q]/o[q].mean()) for s,l,n,o in res if l==lag]
+    f=lambda v:(tt[150:271][v[150:271].argmin()], tt[150:301][np.diff(np.convolve(v,np.ones(11)/11,'same'))[150:301].argmax()])
+    m=np.average([v for _,_,v in r],0,weights=[n for _,n,_ in r])
+    print(q,lag,"mean trough,steepest",f(m),"corrected",[int(x+lag) for x in f(m)],"each",[tuple(map(int,f(v))) for _,_,v in r])
+    if lag==5: ref=m
+    else:
+      w=(tt>=-100)&(tt<=250); best=[(np.corrcoef(ref[w],np.interp(tt[w]-d,tt,m))[0,1],d) for d in range(-20,71)]
+      print("   shift onto EyeLink:",max(best),"expected",lag-5)
+E
+$PY $TMPDIR/s/d.py $TMPDIR/s/c.pkl; date -u
+```
+
+```
+1 5 mean trough,steepest (np.int64(62), np.int64(76)) corrected [67, 81] each [(111, 71), (24, 72), (106, 38), (57, 75), (58, 75)]
+1 24 mean trough,steepest (np.int64(43), np.int64(62)) corrected [67, 86] each [(43, 58), (44, 62), (48, 62), (29, 59), (33, 50)]
+   shift onto EyeLink: (np.float64(0.7963678980877164), 0) expected 19
+1 37 mean trough,steepest (np.int64(28), np.int64(46)) corrected [65, 83] each [(36, 51), (38, 66), (28, 47)]
+   shift onto EyeLink: (np.float64(0.8530129372099022), 25) expected 32
+1 46 mean trough,steepest (np.int64(17), np.int64(24)) corrected [63, 70] each [(12, 27), (11, 23), (19, 29), (14, 28), (19, 65)]
+   shift onto EyeLink: (np.float64(0.5794208989147631), 7) expected 41
+2 5 mean trough,steepest (np.int64(70), np.int64(96)) corrected [75, 101] each [(70, 78), (62, 85), (78, 97), (63, 78), (64, 69)]
+2 24 mean trough,steepest (np.int64(69), np.int64(129)) corrected [93, 153] each [(105, 112), (69, 143), (61, 129), (82, 97), (64, 83)]
+   shift onto EyeLink: (np.float64(0.6441074636767995), -5) expected 19
+2 37 mean trough,steepest (np.int64(33), np.int64(46)) corrected [70, 83] each [(38, 59), (41, 68), (31, 46)]
+   shift onto EyeLink: (np.float64(0.6126933592100704), 40) expected 32
+2 46 mean trough,steepest (np.int64(18), np.int64(25)) corrected [64, 71] each [(28, 46), (8, 23), (39, 84), (18, 27), (20, 39)]
+   shift onto EyeLink: (np.float64(0.78619201825313), 46) expected 41
+Tue Dec 29 09:23:36 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+PY=$PWD/executed/xiao-2024/.venv/bin/python; cat > $TMPDIR/s/e.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, numpy as np, pandas as pd
+l,a,b=fv.link_sessions(fv.list_assets())
+i=int(np.flatnonzero(l.session=="Pa200515")[0]); s=fv.Session(l.iloc[i],l.lag[i]); g=s.fix.iloc[s.fsel]
+print(s.im_dva,len(g),g.file.nunique(),"arr1 banks",{k:v for k,v in a["Pa200515"].items()},s.data.shape)
+w,h=s.im_dva
+def cells(width):
+    gx=np.floor(g.x+w/2-(width/2-.5))+width/2-w/2; gy=np.floor(g.y+h/2-(width/2-.5))+width/2-h/2
+    return gx.values,gy.values
+gx,gy=cells(2)
+o=np.arange(-7,8)
+X=(gx[:,None,None]+o[:,None]); Y=(gy[:,None,None]+o[None,:]); X,Y=np.broadcast_arrays(X,Y)
+F=np.broadcast_to(g.file.values[:,None,None],X.shape)
+ins=(np.abs(X)<w/2+1)&(np.abs(Y)<h/2+1)
+u=pd.DataFrame(dict(f=F[ins],x=X[ins],y=Y[ins])).drop_duplicates()
+print("distinct",len(u),"h at .14",len(u)*.14/3600, "per image",len(u)/g.file.nunique())
+E
+$PY $TMPDIR/s/e.py entries/xiao-2024 &
+cat > $TMPDIR/s/f.py <<'E'
+import json,urllib.request,h5py,remfile
+A="https://api.dandiarchive.org/api"
+p="sub-Pa/sub-Pa_ses-20200515T161037_behavior.nwb"
+r=json.load(urllib.request.urlopen(f"{A}/dandisets/000628/versions/0.240501.1912/assets/?path={p}"))["results"][0]
+with h5py.File(remfile.File(f"{A}/assets/{r['asset_id']}/download/"),"r") as f:
+    def v(n,o):
+        d=dict(o.attrs); print(n,getattr(o,'shape',''),{k:str(d[k])[:120] for k in d if k in('description','comments','unit','rate','colnames')}, str(o[()])[:200] if getattr(o,'shape',None)==() else '')
+    f.visititems(v)
+E
+$PY $TMPDIR/s/f.py > $TMPDIR/s/f.txt & 
+cat > $TMPDIR/s/g.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, pandas as pd, numpy as np
+l,a,b=fv.link_sessions(fv.list_assets()); l["lag"]=l.lag.astype(float)
+f=fv.code_table("Postprocessing/Latency/summary/fix_on_latency.csv.gz"); f=f[f.Level=="Array"].merge(l[["session","subject","lag"]],left_on="Session",right_on="session")
+f=f[np.isfinite(f.Latency)]; f["k"]=f.subject+f.Name.astype(str); f=f[f.groupby("k").lag.transform("nunique")>1]
+def sl(d,y): 
+    x=d.lag-d.groupby("k").lag.transform("mean"); z=d[y]-d.groupby("k")[y].transform("mean"); return (x*z).sum()/(x*x).sum()
+f["raw"]=f.Latency-f.lag; print(len(f),f.k.nunique(),sl(f,"Latency"),sl(f,"raw"))
+g=np.random.default_rng(0); print(np.percentile([sl(f.iloc[g.integers(len(f),size=len(f))],"Latency") for _ in range(500)],[2.5,97.5]))
+P=f[f.k.isin(["Pa1"])]; print(sl(P,"Latency"),P.groupby("lag").raw.median())
+E
+$PY $TMPDIR/s/g.py entries/xiao-2024; wait; cat $TMPDIR/s/f.txt; nproc; lscpu | grep -i "model name"; lscpu | grep -o "amx[a-z_0-9]*" | sort -u
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,60p entries/xiao-2024/passes.py; sed -n 480,700p entries/xiao-2024/freeview.py | grep -n "def " ; sed -n 395,440p tools/entry.py; grep -n "Model-based\|15 × 15\|RF mapping\|scalar map\|peak" paper/*.txt | cut -c1-2500 | head
+```
+
+```
+<persisted-output>
+Output too large (1.1MB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/d733252f-1777-49a3-ba58-7416f3b7f2f4/tool-results/bsedvpay4.txt
+
+Preview (first 2KB):
+227 11 -0.1917412895761704 -1.1917412895761703
+[-0.4037104   0.01228997]
+-0.23124547898697007 lag
+5.0     58.012819
+24.0    37.359222
+37.0    27.478559
+46.0     7.387096
+Name: raw, dtype: float64
+[16. 16.] 9469 120 arr1 banks {0: 1, 1: 2} (9628159, 142)
+distinct 34679 h at .14 1.348627777777778 per image 288.9916666666667
+acquisition  {} 
+acquisition/eye_tracking  {} 
+acquisition/eye_tracking/trial0  {'comments': 'no comments', 'description': 'calibrated eye tracking acquired by MonkeyLogic'} 
+acquisition/eye_tracking/trial0/data (447, 2) {'unit': 'dva'} 
+acquisition/eye_tracking/trial0/reference_frame () {} b'screen center'
+acquisition/eye_tracking/trial0/starting_time () {'rate': '1000.0', 'unit': 'seconds'} 1.715925
+[... 15 more lines not kept]
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+PY=$PWD/executed/xiao-2024/.venv/bin/python; mkdir -p $TMPDIR/s/cells
+cat > $TMPDIR/s/cells/areas.py <<'E'
+import freeview as fv
+
+linked, _, _ = fv.link_sessions(fv.list_assets())
+small = linked.sort_values("rasters_size").groupby("subject").head(1)        # the smallest session of each monkey
+KINDS, WORDS, found, tables, n = ("rasters", "image", "behavior"), ("region", "area", "location", "electrode", "array"), [], [], 0
+for _, row in small.iterrows():
+    for kind in KINDS:
+        with fv.open_asset(row[kind]) as f:
+            n += 1
+            f.visititems(lambda k, o: found.append(k) if any(w in k.split("/")[-1].lower() for w in WORDS) else None)
+            tables += [k for k in ("general/extracellular_ephys/electrodes", "units") if k in f]
+            if kind == "rasters" and row.subject == "Pa":
+                print("processing/ecephys:", list(f["processing/ecephys"]), "| unit_names described as:",
+                      f["processing/ecephys/unit_names"].attrs["description"])
+print(f"{n} files opened, the three of one session in each of {len(small)} monkeys")
+print("electrodes or units tables:", tables)
+print("objects named after a region, area, location, electrode or array:", found)
+E
+cat > $TMPDIR/s/cells/lag.py <<'E'
+import re
+import numpy as np
+import freeview as fv
+
+linked, arrays, _ = fv.link_sessions(fv.list_assets())
+WORDS = re.compile(r"\b(lag|delay|tracker|rig|iscan|eyelink|fixation dot|fixation point)", re.I)
+said, hits, n = {}, [], 0
+for _, row in linked.sort_values("rasters_size").groupby("subject").head(1).iterrows():        # the smallest session of each monkey
+    for kind in ("rasters", "image", "behavior"):
+        with fv.open_asset(row[kind]) as f:
+            text = [str(f[k][()]) for k in f if getattr(f[k], "shape", None) == ()]
+            f["general"].visititems(lambda k, o: text.append(f"{k} {o[()]}" if getattr(o, "shape", None) == () else k))
+            f.visititems(lambda k, o: text.append(f"{k} {dict(o.attrs).get('description', '')} {dict(o.attrs).get('comments', '')}"))
+            hits += [t for t in text if WORDS.search(t)]
+            n += 1
+            if row.subject == "Pa" and kind == "image":
+                fix = f["processing/behavior/fixations"]
+                print("fixations:", fix.attrs["description"], "| start_time:", fix["start_time"].attrs["description"], "| devices:", list(f["general/devices"]))
+                print("trials:", list(f["intervals/trials"].attrs["colnames"]))
+            if row.subject == "Pa" and kind == "behavior":
+                print("eye position:", dict(f["acquisition/eye_tracking/trial0"].attrs)["description"])
+print(f"{n} files opened; places that mention a lag, a delay, a tracker, a rig or a fixation dot: {hits}")
+
+# Is the delay still in the times? Array 1 of monkey Pa (CIT) was recorded with all four trackers. Its firing dips
+# after each fixation; the time of the dip from the fixation times in the files should fall by the delay of the tracker.
+ms, g = np.arange(-50, 201), np.random.default_rng(fv.seed("fig5ab-latency", 1))
+for lag, d in linked[linked.subject == "Pa"].sort_values("rasters_size").groupby("lag"):
+    courses, weight = [], []
+    for _, row in d.head(8).iterrows():                                     # the 8 smallest sessions of each tracker
+        s = fv.Session(row, 0)                                              # times as the files give them
+        t = np.round(s.fix.t0.values[s.sacc[1]]).astype(int)
+        c = sum(s.cumulative(u).astype(float) for u, k in enumerate(s.names) if arrays[row.session].get((int(re.match(r"\d+", k)[0]) - 1) // 32) == 1)
+        if np.ndim(c):
+            x = np.mean([c[t + a + 10] - c[t + a - 10] for a in ms], axis=1)      # 20-ms windows
+            courses.append(x / x.mean())
+            weight.append(len(t))
+    courses, weight, dip = np.array(courses), np.array(weight), (ms >= 0) & (ms <= 120)
+    low = lambda i: ms[dip][np.average(courses[i], 0, weights=weight[i])[dip].argmin()]
+    all_, draws = low(np.arange(len(weight))), [low(g.integers(len(weight), size=len(weight))) for _ in range(500)]
+    a, b = np.percentile(draws, [2.5, 97.5])
+    print(f"tracker delay {lag:.0f} ms (paper, code): {len(weight)} sessions, {sum(weight)} fixations; lowest rate {all_} ms after the fixation time in the "
+          f"files (95% CI over sessions {a:.0f} to {b:.0f}), {all_ + lag:.0f} ms with the delay subtracted from that time")
+E
+for c in areas lag; do ( cd entries/xiao-2024; /usr/bin/time -f "$c %es %MKB" env PYTHONPATH=. $PY $TMPDIR/s/cells/$c.py > $TMPDIR/s/$c.out 2>&1 ) & done; wait; cat $TMPDIR/s/areas.out $TMPDIR/s/lag.out
+```
+
+```
+processing/ecephys: ['rasters', 'unit_names'] | unit_names described as: TODO
+39 files opened, the three of one session in each of 13 monkeys
+electrodes or units tables: []
+objects named after a region, area, location, electrode or array: []
+areas 19.88s 346520KB
+fixations: detected fixations | start_time: start time in sec | devices: []
+trials: ['start_time', 'stop_time', 'error_code']
+eye position: calibrated eye tracking acquired by MonkeyLogic
+39 files opened; places that mention a lag, a delay, a tracker, a rig or a fixation dot: ["devices/eye_tracker/description b'EyeLink 1000 Plus'", "devices/eye_tracker/description b'ISCAN 240 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'ISCAN 240 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'EyeLink 1000 Plus'", "devices/eye_tracker/description b'EyeLink 1000 Plus'", "devices/eye_tracker/description b'ISCAN 240 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'ISCAN 120 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'ISCAN 120 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'ISCAN 120 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'ISCAN 60 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'EyeLink 1000 Plus'", "devices/eye_tracker/description b'ISCAN 120 Hz'", "devices/eye_tracker/manufacturer b'ISCAN'", "devices/eye_tracker/description b'EyeLink 1000 Plus'"]
+tracker delay 5 ms (paper, code): 8 sessions, 12904 fixations; lowest rate 65 ms after the fixation time in the files (95% CI over sessions 21 to 106), 70 ms with the delay subtracted from that time
+tracker delay 24 ms (paper, code): 8 sessions, 10894 fixations; lowest rate 43 ms after the fixation time in the files (95% CI over sessions 41 to 48), 67 ms with the delay subtracted from that time
+tracker delay
 [... 2 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
+PY=$PWD/executed/xiao-2024/.venv/bin/python; sed -n 515,540p entries/xiao-2024/freeview.py
+cat > $TMPDIR/s/h.py <<'E'
+import sys; sys.path.insert(0,sys.argv[1])
+import freeview as fv, pandas as pd, time, h5py, remfile
+from concurrent.futures import ProcessPoolExecutor
+def dev(a):
+    for k in range(4):
+        try:
+            with h5py.File(remfile.File(f"{fv.API}/assets/{a}/download/"),"r") as f:
+                g=f["general/devices"]; 
+                return "; ".join(f"{n}: "+str(dict(g[n].attrs).get("description") if not "description" in g[n] else g[n]["description"][()]) for n in g)
+        except Exception as e: err=e; time.sleep(1+k)
+    raise err
+if __name__=="__main__":
+    l,_,_=fv.link_sessions(fv.list_assets()); t=time.time()
+    with ProcessPoolExecutor(16) as ex: l["dev"]=list(ex.map(dev,l.behavior))
+    print(time.time()-t); print(l.groupby(["dev","Rig","tracker","lag"],dropna=False).size().to_string())
+    with fv.open_asset(l.sort_values("behavior_size").behavior.iloc[0]) as f:
+        f["general"].visititems(lambda k,o: print(k, str(o[()])[:300] if getattr(o,'shape',None)==() else ''))
+E
+timeout 240 $PY $TMPDIR/s/h.py entries/xiao-2024; date -u
+```
+
+```
+# ---------------------------------------------------------------- running over sessions
+def _init():
+    from threadpoolctl import threadpool_limits
+    globals()["_lim"] = threadpool_limits(1)
+
+
+def run_sessions(fun, jobs, workers=4, label="", budget_min=None):
+    """fun(*job) for every job in worker processes, largest first. A failure stops the run."""
+    t0, out = time.time(), [None] * len(jobs)
+    with ProcessPoolExecutor(workers, initializer=_init) as ex:
+        fut = {ex.submit(fun, *j): i for i, j in enumerate(jobs)}
+        for k, f in enumerate(as_completed(fut), 1):
+            out[fut[f]] = f.result()
+            if k % 100 == 0 or k == len(jobs):
+                print(f"{label} {k}/{len(jobs)} sessions, {(time.time() - t0) / 60:.1f} min", flush=True)
+    return out
+
+
+# ---------------------------------------------------------------- pairs with a second condition
+@numba.njit(cache=True)
+[... 31 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "tracker\|lag\b" entries/xiao-2024/01_claims.ipynb entries/xiao-2024/02_seeds.ipynb entries/xiao-2024/03_models.ipynb | cut -c1-260
+python3 - <<'E'
 import json
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a'):
-        lines=s.split('\n'); out=[]
-        for l in lines:
-            if l.startswith('def ') or not l.startswith(' '): out.append(l)
-            elif l.startswith('  rows = []') or l.startswith('  for r') or l.startswith('  return'): out.append('  '+l)
-            else: out.append('    '+l)
-        s='\n'.join(out).replace('    worst = [(c[j + 1] - c[j]) - mad[j] for j in range(len(c) - 1)]\n','').replace('    rise = np.diff(c[::-1])[::-1]  # value at the closer threshold minus the farther one\n','')
-        c['source']=s.splitlines(keepends=True); print(s)
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
+for n in ("01_claims","02_seeds","03_models"):
+    a=json.load(open(f"entries/xiao-2024/{n}.ipynb")); b=json.load(open(f"executed/xiao-2024/{n}.ipynb"))
+    print(n,len(a["cells"]),len(b["cells"]),all("".join(x["source"])=="".join(y["source"]) for x,y in zip(a["cells"],b["cells"])), a["nbformat"],a["nbformat_minor"],list(a["cells"][1]), type(a["cells"][0]["source"]), open(f"entries/xiao-2024/{n}.ipynb").read()[:60].__repr__())
 E
-git diff reproduce_xiao_2024.ipynb | head -30
+python3 $TMPDIR/show.py executed/xiao-2024/01_claims.ipynb s 90 | tail -5; sed -n 596,615p tools/entry.py; grep -n "def rng\|spawn" -r entries/xiao-2024/*.py | head; grep -n "HF_\|huggingface" tools/entry.py | head -4
 ```
 
 ```
-rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a-spatial-precision"))
-THR = res[0]["thresholds"]; R4 = cat("rsc_thr")
-def fig4a(keep_units=True):
-    rows = []
-    for r in X.REGIONS:
-        m = VS & (U.Region.values == r) & np.isfinite(R4).all(0) & keep_units
-        keep = X.exclude_rare(U.Subject.values[m], U.Region.values[m])
-        idx = np.nonzero(m)[0][keep]; g = U.Subject.values[idx]
-        c = X.hier_mean(R4[:, idx], g, np.nanmedian)
-        bs = X.hier_boot(R4[:, idx], g, rng, 1000, np.nanmedian)
-        mad = np.median(np.abs(bs - np.median(bs, 0)), 0)
-                rows.append((r, len(idx), len(set(g)), *np.round(c, 3), int(np.argmax(c) == 0),
-                     round(float(max((c[j + 1] - c[j]) for j in range(len(c) - 1))), 4), round(float(mad.max()), 4),
-                     all(c[j + 1] - c[j] <= mad[j] for j in range(len(c) - 1))))
-    return pd.DataFrame(rows, columns=["area", "units", "monkeys", *[f"{t:g}" for t in THR], "0.25 highest",
-                                      "largest rise", "max m.a.d.", "no rise > m.a.d."])
-t4a = fig4a()
-print(t4a.to_string(index=False))
-print(f"\nwithout the {len(not_est)} sessions whose clock was not established:")
-print(fig4a(ok_clock).to_string(index=False))
-[... 30 more lines not kept]
+entries/xiao-2024/01_claims.ipynb:19:    "in the code's `db` folder supply what the dandiset lacks: the area of each array, the eye-tracker lag of each\n",
+entries/xiao-2024/01_claims.ipynb:88:    "s = fv.Session(linked.iloc[i], linked.lag[i])\n",
+entries/xiao-2024/01_claims.ipynb:117:    "jobs = [(linked.iloc[i].to_dict(), linked.session[i], linked.lag[i], arrays.get(linked.session[i], {}), int(i), 0, False, events[linked.session[i]])\n",
+entries/xiao-2024/01_claims.ipynb:245:    "> The dandiset's sessions and units can be matched to the session and unit tables of the paper's code (db/ in https://github.com/willwx/free_viewing at commit 8b0c4af), which give each unit's array region, each sessio
+entries/xiao-2024/01_claims.ipynb:1618:     "finding-no-tracker-lag"
+entries/xiao-2024/01_claims.ipynb:1637:    "    print(\"any mention of a lag, a tracker, a rig or a fixation dot:\", any(w in t for t in text for w in (\"lag\", \"tracker\", \" rig\", \"fixation dot\")))"
+entries/xiao-2024/01_claims.ipynb:1695:    "- They do not say that eye times still need the eye-tracker lag (5 to 46 ms) subtracted, nor give it.\n",
+entries/xiao-2024/02_seeds.ipynb:61:    "    jobs = [(linked.iloc[i].to_dict(), linked.session[i], linked.lag[i], arrays.get(linked.session[i], {}), int(i), e, e == 0, events[linked.session[i]]) for i in part]\n",
+entries/xiao-2024/02_seeds.ipynb:199:    "jobs = [(rows[s][1], s, rows[s][1][\"lag\"], rows[s][0], d.unit.values, SEEDS) for s, d in listed.groupby(\"session\")]\n",
+entries/xiao-2024/03_models.ipynb:75:    "    s = fv.Session(linked.iloc[i], linked.lag[i])\n",
+01_claims 91 91 True 4 5 ['cell_type', 'execution_count', 'id', 'metadata', 'outputs', 'source'] <class 'list'> '{\n "cells": [\n  {\n   "cell_type": "markdown",\n   "id": "c00"'
+02_seeds 9 9 True 4 5 ['cell_type', 'execution_count', 'id', 'metadata', 'outputs', 'source'] <class 'list'> '{\n "cells": [\n  {\n   "cell_type": "markdown",\n   "id": "c00"'
+03_models 11 11 True 4 5 ['cell_type', '
+[... 27 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
+cat >> entries/xiao-2024/passes.py <<'E'
+
+
+# ---------------------------------------------------------------- the eye tracker and its delay
+def tracker_name(asset):
+    """The description of the eye tracker in a _behavior file, read without downloading the file."""
+    import h5py
+    import remfile
+    for k in range(5):
+        try:
+            with h5py.File(remfile.File(f"{fv.API}/assets/{asset}/download/"), "r") as f:
+                return f["general/devices/eye_tracker/description"][()].decode()
+        except OSError:
+            if k == 4:
+                raise
+            time.sleep(2 ** k)
+
+
+def fixation_courses(row, bank_array, ms):
+    """The summed firing of each array around the selected nonzeroth fixations, at the times the files give (no delay
+    subtracted), in 20-ms windows centred on `ms` and divided by its mean: (number of fixations, {array: course})."""
+    s = fv.Session(row, 0)
+    t = np.round(s.fix.t0.values[s.sacc[1]]).astype(int)
+    out = {}
+    for u, name in enumerate(s.names):
+        c = s.cumulative(u)
+        x = np.array([(c[t + a + 10] - c[t + a - 10]).mean() for a in ms])
+        a = bank_array.get((int(re.match(r"\d+", name)[0]) - 1) // 32)
+        out[a] = out.get(a, 0) + x
+    return len(t), {a: x / x.mean() for a, x in out.items()}
+E
+python3 - <<'E'
+p="entries/xiao-2024/passes.py"; s=open(p).read()
+assert "\nimport time\n" not in s
+s=s.replace("import re\nimport warnings\n","import re\nimport time\nimport warnings\n",1); open(p,"w").write(s)
+E
+cat > $TMPDIR/s/cells/lag.py <<'E'
+import re
+import numpy as np
+import freeview as fv
+import passes
+
+linked, arrays, _ = fv.link_sessions(fv.list_assets())
+WORDS, hits, n = re.compile(r"\b(lag|delay|tracker|rig|iscan|eyelink|fixation dot|fixation point)", re.I), set(), 0
+for _, row in linked.sort_values("rasters_size").groupby("subject").head(1).iterrows():        # the smallest session of each monkey
+    for kind in ("rasters", "image", "behavior"):
+        with fv.open_asset(row[kind]) as f:
+            text = [f"{k} {f[k][()]}" for k in f if getattr(f[k], "shape", None) == ()]
+            f.visititems(lambda k, o: text.append(f"{k} {dict(o.attrs).get('description', '')} {dict(o.attrs).get('comments', '')}"))
+            f["general"].visititems(lambda k, o: text.append(f"{k} {o[()].decode()}") if getattr(o, "shape", None) == () else None)
+            hits |= {f"{kind}: {t}" for t in text if WORDS.search(t)}
+            n += 1
+            if row.subject == "Pa" and kind == "image":
+                fix = f["processing/behavior/fixations"]
+                print("fixations:", fix.attrs["description"], "| start_time:", fix["start_time"].attrs["description"])
+                print("trials:", list(f["intervals/trials"].attrs["colnames"]))
+print(f"{n} files opened (three of one session in each monkey). Every mention of a lag, a delay, a tracker, a rig or a fixation dot:")
+print("\n".join(sorted(hits)))
+linked["named"] = fv.run_sessions(passes.tracker_name, [(a,) for a in linked.behavior], workers=12, label="tracker in the _behavior file,")
+print(linked.groupby(["named", "lag"]).size().rename("sessions").reset_index().rename(columns={"lag": "delay in the code's table, ms"}).to_string(index=False))
+
+# Are the delays still in the times? Arrays 1 and 2 of monkey Pa (CIT) were recorded with all four trackers. Their firing
+# dips after each fixation. If the delay is in the fixation times of the files, the dip comes earlier by that delay.
+ms, g = np.arange(-50, 201), np.random.default_rng(fv.seed("fig5ab-latency", 1))
+few = linked[linked.subject == "Pa"].sort_values("rasters_size").groupby("lag").head(8)        # the 8 smallest sessions of each tracker
+out = fv.run_sessions(passes.fixation_courses, [(r.to_dict(), arrays[r.session], ms) for _, r in few.iterrows()], label="Pa,")
+dip = (ms >= 0) & (ms <= 120)
+for q in (1, 2):
+    for lag in sorted(few.lag.unique()):
+        use = [(k, c[q]) for (k, c), l in zip(out, few.lag) if l == lag and q in c]
+        w, c = np.array([k for k, _ in use]), np.array([v for _, v in use])[:, dip]
+        low = lambda i: ms[dip][np.average(c[i], 0, weights=w[i]).argmin()]
+        at, (a, b) = low(np.arange(len(w))), np.percentile([low(g.integers(len(w), size=len(w))) for _ in range(1000)], [2.5, 97.5])
+        print(f"array {q}, delay {lag:2.0f} ms: {len(w)} sessions, {w.sum()} fixations; lowest rate {at} ms after the fixation time in the files "
+              f"(95% CI over sessions {a:.0f} to {b:.0f}), {at + lag:.0f} ms after that time less the delay")
+E
+cat > $TMPDIR/s/cells/slope.py <<'E'
+lag = linked.set_index("session").lag.astype(float)
+A = latency[(latency.level == "Array") & fv.keep_latency(latency, "methods")].assign(lag=lambda d: d.session.map(lag), subject=lambda d: d.session.str[:2])
+A["array"] = A.subject + " " + A.name.astype(str)
+A = A[A.groupby("array").lag.transform("nunique") > 1]
+
+
+def slope(d):
+    """ms of latency per ms of tracker delay, within arrays."""
+    x, y = (d[c] - d.groupby("array")[c].transform("mean") for c in ("lag", "lat"))
+    return (x * y).sum() / (x ** 2).sum()
+
+
+g = fv.rng("fig5ab-latency", 0, 5000)
+draws = [slope(A.iloc[g.integers(len(A), size=len(A))]) for _ in range(1000)]
+lo, hi = np.percentile(draws, [2.5, 97.5])
+print(f"{A.array.nunique()} arrays recorded with more than one tracker, {len(A)} array latencies: with the delay subtracted from the fixation times the "
+      f"latency changes by {slope(A):+.2f} ms per ms of delay [{lo:+.2f}, {hi:+.2f}]; with the times in the files by {slope(A) - 1:+.2f} [{lo - 1:+.2f}, {hi - 1:+.2f}]")
+E
+cat > $TMPDIR/s/t_slope.py <<'E'
+import sys; sys.path.insert(0,"entries/xiao-2024")
+import freeview as fv, numpy as np, pandas as pd
+linked,_,_=fv.link_sessions(fv.list_assets())
+f=fv.code_table("Postprocessing/Latency/summary/fix_on_latency.csv.gz")
+latency=pd.DataFrame(dict(level=f.Level,name=f.Name,lat=f.Latency,session=f.Session,clear=f.Clearance,sd_tr=f["Boots. stdev."])).dropna()
+exec(open(sys.argv[1]).read().replace("A.name.astype","A['name'].astype"))
+E
+cat > $TMPDIR/s/cells/cost.py <<'E'
+patches = np.unique(np.concatenate([o["patches"] for o in one]))
+E
+PY=$PWD/executed/xiao-2024/.venv/bin/python
+( $PY $TMPDIR/s/t_slope.py $TMPDIR/s/cells/slope.py ) & ( cd entries/xiao-2024; /usr/bin/time -f "%es %MKB" env PYTHONPATH=. $PY $TMPDIR/s/cells/lag.py ) & wait
+```
+
+```
+11 arrays recorded with more than one tracker, 221 array latencies: with the delay subtracted from the fixation times the latency changes by -0.19 ms per ms of delay [-0.37, +0.01]; with the times in the files by -1.19 [-1.37, -0.99]
+fixations: detected fixations | start_time: start time in sec
+trials: ['start_time', 'stop_time', 'error_code']
+39 files opened (three of one session in each monkey). Every mention of a lag, a delay, a tracker, a rig or a fixation dot:
+behavior: devices/eye_tracker/description EyeLink 1000 Plus
+behavior: devices/eye_tracker/description ISCAN 120 Hz
+behavior: devices/eye_tracker/description ISCAN 240 Hz
+behavior: devices/eye_tracker/description ISCAN 60 Hz
+behavior: devices/eye_tracker/manufacturer ISCAN
+tracker in the _behavior file, 100/679 sessions, 0.1 min
+tracker in the _behavior file, 200/679 sessions, 0.2 min
+tracker in the _behavior file, 300/679 sessions, 0.3 min
+tracker in the _behavior file, 400/679 sessions, 0.4 min
+tracker in the _behavior file, 500/679 sessions, 0.5 min
+tracker in the _behavior file, 600/679 sessions, 0.6 min
+tracker in the _behavior file, 679/679 sessions, 0.6 min
+            named  delay in the code's table, ms  sessions
+EyeLink 1000 Plus                              5       260
+     ISCAN 120 Hz                             37       101
+     ISCAN 240 Hz                             24       269
+[... 11 more lines not kept]
+```
+
+**Agent**
+
+The population check agrees: over 11 arrays, latency from the file times falls by 1.19 ms per ms of tracker delay (95% CI 0.99 to 1.37). Now I'll apply all the notebook and README edits.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/s/edit.py <<'E'
+import json,sys
+D="entries/xiao-2024/"; C=sys.argv[1]+"/"
+nb={n:json.load(open(D+n+".ipynb")) for n in ("01_claims","02_seeds","03_models")}
+src=lambda n,i:"".join(nb[n]["cells"][i]["source"])
+def put(n,i,t): nb[n]["cells"][i]["source"]=t.splitlines(True)
+def rep(n,i,a,b):
+    s=src(n,i); assert s.count(a)==1,(n,i,a,s.count(a)); put(n,i,s.replace(a,b))
+N="01_claims"
+# cost (85, 86, 84)
+put(N,84,"""## The model claims are blocked
+`fig6b`, `fig6d`, `fig6f`, `fig7d` and `ed9b` need features of a ViT-L/16 at 384 pixels for image patches
+centred on fixations. The cell counts the distinct patches (image and 1-dva grid position), times the network on this machine
+as `03_models.ipynb` runs it, and gives the time for all sessions, for one median session of each pair of monkey and area, and for the
+example neuron of `fig6d`. That neuron is unit 4a of session Pa200515 (Summary/Fig 6de of the code), and its RF map needs patches of 2 x 2 dva at
+15 x 15 offsets from each fixation. The cell also lists the sessions from which
+`03_models.ipynb` takes one per area, and the smallest images of any session, since the comparison of `fig6d` with
+conventional RFs needs sessions of small flashed stimuli.""")
+put(N,85,'''import torch
+import vit
+
+patches = np.unique(np.concatenate([o["patches"] for o in one]))
+per = np.array([len(o["patches"]) for o in one])
+model = vit.load_model().to(torch.bfloat16)
+noise = list(np.random.default_rng(0).integers(0, 256, (72, vit.SIZE, vit.SIZE, 3), np.uint8))    # content does not matter for the time
+vit.features(model, noise[:8], torch.bfloat16)
+t = time.time()
+vit.features(model, noise[8:], torch.bfloat16)
+each = (time.time() - t) / 64
+del model
+n_pairs = len(units[["region", "subject"]].drop_duplicates())
+print(f"{each:.2f} s per patch on this machine")
+print(f"distinct patches {len(patches):,}: {len(patches) * each / 3600:.0f} h for all sessions")
+print(f"pairs of monkey and area {n_pairs}; median session {np.median(per):.0f} patches; one median session each {n_pairs * np.median(per) * each / 3600:.1f} h")
+i = int(np.flatnonzero(linked.session == "Pa200515")[0])
+ex = fv.Session(linked.iloc[i], linked.lag[i])
+g = ex.fix.iloc[ex.fsel]
+off = np.arange(-7, 8)
+gx, gy = (np.floor(g[c].values + w / 2 - .5) + 1 - w / 2 for c, w in zip("xy", ex.im_dva))       # nearest place of a 2-dva patch on the 1-dva grid
+x, y = np.broadcast_arrays(gx[:, None, None] + off[:, None], gy[:, None, None] + off)
+shown = (np.abs(x) < ex.im_dva[0] / 2 + 1) & (np.abs(y) < ex.im_dva[1] / 2 + 1)                     # the others hold only gray
+grid = len(np.unique(np.stack([np.broadcast_to(g.file.values[:, None, None], x.shape)[shown], x[shown], y[shown]]), axis=1).T)
+print(f"example neuron of fig6d, Pa200515: {len(g)} selected fixations on {g.file.nunique()} images, {grid:,} distinct 2 x 2 dva patches at "
+      f"15 x 15 offsets: {grid * each / 3600:.1f} h")
+few = units[[k in vis_code for k in zip(units.session, units.unit)]].groupby(["region", "session"]).size().rename("units").reset_index()
+few = few.merge(pd.DataFrame({"session": S.session, "patches": per, "zeroth": S.n_zeroth}), on="session")
+few = few[(few.units >= 10) & (few.zeroth >= 250)].sort_values("patches")
+print("fewest patches among sessions with 10 selective units in the area and 250 zeroth fixations:",
+      {r: " ".join(map(str, few[few.region == r].iloc[0][["session", "units", "patches", "zeroth"]])) for r in REGIONS})
+print(f"smallest images in any session: {S.im_w.min()} x {S.im_h.min()} dva; shortest usual presentation {S.mode_dur[S.mode_dur > 0].min()} ms")''')
+put(N,86,"""Features for all sessions take far longer than the 5 h of a run, and features for one median session of each pair of
+monkey and area, which is what `fig6b` averages, longer than the 60 minutes of a notebook. `03_models.ipynb` tests `fig6b` on one session per area.
+`fig6f`, `fig7d` and `ed9b` need all sessions with a 15 x 15 grid of patches for each fixation. The extent of the example RF in `fig6d` needs one session only.
+Its patches also take longer than a notebook allows, by much less, so a run on part of the images, or on a machine with a GPU, could test it. The
+images (OSF sde8m) and the model are public. No session shows images smaller than 8 x 8 dva, so the dandiset holds no session of small stimuli flashed at
+various locations, and the comparison with conventional RFs in `fig6d` cannot be made from it.
+
+**Result: blocked, too large. The five model claims were not tested on the data the criteria ask for.**""")
+# fig5f
+rep(N,79,'''for e in SEEDS:
+    print(f"seed +{e}, reading (b) before onset: unmatched", [m for m, v in chance("1sd", "unmatched", e).items() if (v[2] > .01)[TF < 0].any()],
+          "matched", [m for m, v in chance("1sd", "matched", e).items() if (v[2] > .01)[TF < 0].any()])''',
+'''for e in SEEDS:
+    over = {w: {m: v[2] > .01 for m, v in chance("1sd", w, e).items()} for w in ("unmatched", "matched")}
+    print(f"seed +{e}, reading (b):", "; ".join(f"{w}, before onset {[m for m, v in d.items() if v[TF < 0].any()]}, after onset "
+                                              f"{[m for m, v in d.items() if v[TF >= 0].any()]}" for w, d in over.items()))''')
+rep(N,71,"from 95 ms before onset or earlier, under every reading and seed.","from 95 ms before onset or earlier under all five seeds. "
+ "It starts 115 ms before onset or earlier with the code's ROI dilation, and 75 ms before onset or earlier with nonface fixations taken only from images with a face.")
+rep(N,51,"all apart in no more than 12 of 30 bins.","all apart in no more than 12 of 30 bins, and under the other seeds in a share of at most 0.53.")
+rep(N,62,"the dandiset does not hold the image folders by which the code chose them.","the code chose them by image folder, which the dandiset does not hold. "
+ "Five of the 31 other sessions show only images that the code's sessions show too, so the outputs do not say why those five were left out.")
+rep(N,74,"M1 does not show it over the window (0.543 against 0.540).","M1 does not show it over the window (0.543 against 0.540), so the claim would not meet its criterion under the Methods' rule.")
+rep(N,83,"none is in the bins from -150 to -25 ms.","none is in the bins from -150 to -25 ms here, though `02_seeds.ipynb` finds a few there under other draws and settings.")
+rep(N,90,"- They do not say that eye times still need the eye-tracker lag (5 to 46 ms) subtracted, nor give it.\n",
+"""- Fixation times still carry the delay of the eye tracker (5 to 46 ms), and the files do not say so or give the delay. The `_behavior` files name the
+  tracker of each session, which gives the delay with the Methods of the paper.
+""")
+# findings
+put(N,87,"""## Findings about the data
+Each cell runs on its own with the entry's helper modules, and opens files from the archive. The first two look for a description in the three
+files of one session, the smallest, of each monkey.""")
+put(N,88,open(C+"areas.py").read().rstrip())
+put(N,89,open(C+"lag.py").read().rstrip())
+new=lambda t,s,i:dict(cell_type="code",execution_count=None,id=i,metadata=dict(tags=[t]),outputs=[],source=s.splitlines(True))
+md=lambda s,i:dict(cell_type="markdown",id=i,metadata={},source=s.splitlines(True))
+nb[N]["cells"].insert(90,md("""The files name the tracker of every session, and the name agrees with the code's table, but nothing in them says that a delay remains in the
+fixation times. In array 1 the dip comes earlier in the files the longer the delay, and at 62 to 70 ms from all four trackers once it is subtracted. Array 2 has the
+same order, with a less regular dip (69 to 93 ms). The data check above gives the same answer on every array recorded with more than one tracker.""","c-lag-text"))
+nb[N]["cells"][10:10]=[md("""The clock of the fixation times. The paper's code subtracts the delay of the eye tracker after it reads the files. Arrays recorded with
+more than one tracker show whether that is right: the latency of an array should not depend on the delay.""","c-clock-text"),
+ new("clock-check",open(C+"slope.py").read().replace("A.name.astype",'A["name"].astype').rstrip(),"c-clock")]
+# 02
+rep("02_seeds",8,"and {int((times == 5).sum())} under all five.**","and {int((times == 5).sum())} under all five. Over these seeds, the 10-ms grid and the variant without the condition on starts, the bins\nare centred from {min(v.min() for v in last.values() if len(v))} to {max(v.max() for v in last.values() if len(v))} ms.**")
+# 03
+rep("03_models",0,"would take days on this machine (`model-cost` in `01_claims.ipynb`)","take far longer than a run allows (`model-cost` in `01_claims.ipynb`)")
+rep("03_models",0,"cell `model-cost` prints that list","cell `model-cost` of `01_claims.ipynb` prints that list")
+rep("03_models",5,'''print(f"{each:.2f} s per patch; at that speed the 1,123,412 patches of all sessions (01_claims.ipynb) need {1123412 * each / 3600:.0f} h")''',
+ '''print(f"{sum(len(d['patches']) for d in D.values())} patches, {each:.2f} s per patch")''')
+rep("03_models",8,"do so only in CIT and AIT. The CIs of","do so only in CIT and AIT. Better than shuffled is not the same as a positive r: the mean r\nof zeroth fits in AIT and of nonzeroth fits in V1 and V4 has a CI that includes 0, and only in CIT is the mean r above 0 with its CI for both types. The CIs of")
+for n,v in nb.items(): open(D+n+".ipynb","w").write(json.dumps(v,indent=1,ensure_ascii=False)+"\n")
+# README
+p=D+"README.md"; r=open(p).read()
+def R(a,b):
+    global r; assert r.count(a)==1,a; r=r.replace(a,b)
+R("""analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one.""",
+"""analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one. Five of the
+  31 other sessions show only images the code's sessions show too, so why they were left out is not known.""")
+R("""The dandiset does not hold the area of each array, the eye-tracker lag, RF estimates or face outlines. They come""",
+"""The fixation times in the dandiset still carry the delay of the eye tracker, 5 to 46 ms, and the files do not say so. In array 1 of monkey Pa the
+firing dips 65, 43, 28 and 16 ms after the fixation times in the files with trackers whose delays are 5, 24, 37 and 46 ms. Subtract the delay before
+aligning spikes to fixations. The `_behavior` files name the tracker of each session, and the paper's Methods give the delay of each tracker.
+
+The dandiset does not hold the area of each array, the eye-tracker delay, RF estimates or face outlines. They come""")
+R("""  FDR correction of the paper's code. None is""","""  FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few also lie 55 to 145 ms before onset. None is""")
+R("It takes about 40 minutes, most of it for image features.","It takes about 11 minutes, most of it for image features.")
+R("above shuffled responses in all six areas and models of zeroth fixations in two, with too few fixations to judge the claim.",
+  "above shuffled responses in all six areas and models of zeroth fixations in two, with too few fixations to judge the claim.\nOnly in CIT is the mean correlation above 0, with its interval, for both.")
+open(p,"w").write(r)
+p=D+"entry.yaml"; r=open(p).read(); R("runtime_minutes: 25","runtime_minutes: 19"); R("runtime_minutes: 42","runtime_minutes: 11"); R("runtime_minutes: 48","runtime_minutes: 50"); open(p,"w").write(r)
+E
+cp -r entries/xiao-2024 $TMPDIR/s/backup && python3 $TMPDIR/s/edit.py $TMPDIR/s/cells && python3 $TMPDIR/show.py entries/xiao-2024/01_claims.ipynb s 10,11,81,87,88 | head -90; python3 - <<'E'
 import json
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if 'def fig4a' in s:
-        s=s.replace('        mad = np.median(np.abs(bs - np.median(bs, 0)), 0)\n                rows.append','        mad = np.median(np.abs(bs - np.median(bs, 0)), 0)\n        rows.append')
-        s=s.replace('\n                     round(float(max','\n                     round(float(max')
-        c['source']=s.splitlines(keepends=True); print(s[:1400])
-        compile(s,'x','exec')
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
-for c in nb['cells']:
-    if c['cell_type']=='code':
-        s=''.join(c['source']); compile(s,'c','exec')
-print('all compile')
+c=json.load(open("entries/xiao-2024/01_claims.ipynb"))["cells"]; print(len(c),[x["id"] for x in c][8:14])
+import collections; print([k for k,v in collections.Counter(x["id"] for x in c).items() if v>1])
 E
 ```
 
 ```
-rng = np.random.default_rng(zlib.crc32(b"xiao-2024/fig4a-spatial-precision"))
-THR = res[0]["thresholds"]; R4 = cat("rsc_thr")
-def fig4a(keep_units=True):
-    rows = []
-    for r in X.REGIONS:
-        m = VS & (U.Region.values == r) & np.isfinite(R4).all(0) & keep_units
-        keep = X.exclude_rare(U.Subject.values[m], U.Region.values[m])
-        idx = np.nonzero(m)[0][keep]; g = U.Subject.values[idx]
-        c = X.hier_mean(R4[:, idx], g, np.nanmedian)
-        bs = X.hier_boot(R4[:, idx], g, rng, 1000, np.nanmedian)
-        mad = np.median(np.abs(bs - np.median(bs, 0)), 0)
-        rows.append((r, len(idx), len(set(g)), *np.round(c, 3), int(np.argmax(c) == 0),
-                     round(float(max((c[j + 1] - c[j]) for j in range(len(c) - 1))), 4), round(float(mad.max()), 4),
-                     all(c[j + 1] - c[j] <= mad[j] for j in range(len(c) - 1))))
-    return pd.DataFrame(rows, columns=["area", "units", "monkeys", *[f"{t:g}" for t in THR], "0.25 highest",
-                                      "largest rise", "max m.a.d.", "no rise > m.a.d."])
-t4a = fig4a()
-print(t4a.to_string(index=False))
-print(f"\nwithout the {len(not_est)} sessions whose clock was not established:")
-print(fig4a(ok_clock).to_string(index=False))
-[... 1 more lines not kept]
+=== [10] markdown None  
+The clock of the fixation times. The paper's code subtracts the delay of the eye tracker after it reads the files. Arrays recorded with
+more than one tracker show whether that is right: the latency of an array should not depend on the delay.
+=== [11] code ['clock-check']  
+lag = linked.set_index("session").lag.astype(float)
+A = latency[(latency.level == "Array") & fv.keep_latency(latency, "methods")].assign(lag=lambda d: d.session.map(lag), subject=lambda d: d.session.str[:2])
+A["array"] = A.subject + " " + A["name"].astype(str)
+A = A[A.groupby("array").lag.transform("nunique") > 1]
+
+
+def slope(d):
+    """ms of latency per ms of tracker delay, within arrays."""
+    x, y = (d[c] - d.groupby("array")[c].transform("mean") for c in ("lag", "lat"))
+    return (x * y).sum() / (x ** 2).sum()
+
+
+g = fv.rng("fig5ab-latency", 0, 5000)
+draws = [slope(A.iloc[g.integers(len(A), size=len(A))]) for _ in range(1000)]
+lo, hi = np.percentile(draws, [2.5, 97.5])
+print(f"{A.array.nunique()} arrays recorded with more than one tracker, {len(A)} array latencies: with the delay subtracted from the fixation times the "
+[... 71 more lines not kept]
 ```
+
+**Agent**
+
+Quick test of the cost cell with stubs and of the entry checks, then the full run.
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd ../.. && sed -n 633,700p tools/entry.py
-```
-
-```
-Thu Dec 10 09:50:59 UTC 2026
-def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
-    entry = yaml.safe_load((entry_dir / "entry.yaml").read_text())
-    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
-    if stamp:
-        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(stamp["finished"]))
-        for r in stamp["results"]:
-            print(f"pass  {r['notebook']}  ({r['seconds']} s, reused)")
-        print(f"reused the executed copies of {when}: nothing the run reads has changed since (hash "
-              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
-        return 0
-    (output_dir / STAMP).unlink(missing_ok=True)   # whatever is there is no longer what a run left
-    output_dir.mkdir(parents=True, exist_ok=True)
-    venv = (output_dir / ".venv").resolve()
-    python = venv / "bin" / "python"
-    # A kernel of the entry's own environment, under a name no other kernel on the machine has, so
-    # nbconvert cannot pick up some other "python3" kernel (a user's or a conda install's).
-    kernel = f"registry-{entry_dir.name}"
-    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-                ["uv", "pip", "install", "--quiet", "--python", str(python),
-[... 49 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/xiao-2024 && $TMPDIR/venv/bin/python -m pip --version >/dev/null 2>&1; uv pip install --quiet --python $TMPDIR/venv/bin/python nbconvert ipykernel nbclient 2>&1 | tail -2; python - <<'E'
-import json, os
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-c=nb['cells'][5]; s=''.join(c['source'])
-s += '\nS = S[S.code.str.match(r"^(Re2009|Re2011|Ot2004|Sw2003|Pa2106|Bf2108|Ve2104|Na2205|An|Fr2209|Oc2009)")].reset_index(drop=True)\nprint("SUBSET", len(S))\n'
-c['source']=s
-json.dump(nb, open(os.environ['TMPDIR']+'/sub.ipynb','w'))
+PY=$PWD/executed/xiao-2024/.venv/bin/python; cat > $TMPDIR/s/t_cost.py <<'E'
+import sys,json,time; sys.path.insert(0,"entries/xiao-2024")
+import numpy as np, pandas as pd, freeview as fv
+linked,_,_=fv.link_sessions(fv.list_assets()); units=linked.assign(region="V1"); one=[dict(patches=np.arange(3104))]
+c="".join(json.load(open("entries/xiao-2024/01_claims.ipynb"))["cells"][87]["source"]).split("few = units")[0]
+exec(c)
 E
-date -u; time PYTHONPATH=$PWD $TMPDIR/venv/bin/python -m jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3000 --output-dir $TMPDIR --output sub_out.ipynb $TMPDIR/sub.ipynb 2>&1 | tail -3
+( cd . ; /usr/bin/time -f "%es %MKB" $PY $TMPDIR/s/t_cost.py 2>&1 | tail -6 ) & python tools/entry.py check entries/xiao-2024 2>&1 | tail -15; wait; diff $TMPDIR/s/backup/README.md entries/xiao-2024/README.md; ls entries/xiao-2024; date -u
 ```
 
 ```
-Thu Dec 10 09:51:10 UTC 2026
-[NbConvertApp] Converting notebook /tmp/claude-1001/sub.ipynb to notebook
-[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-[NbConvertApp] Writing 255861 bytes to /tmp/claude-1001/sub_out.ipynb
-
-real	4m26.763s
-user	10m13.313s
-sys	0m31.483s
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json, os
-nb=json.load(open(os.environ['TMPDIR']+'/sub_out.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    for o in c['outputs']:
-        if o.get('output_type')=='error': print('ERR cell',i, o['ename'], o['evalue'][:300])
-    tags=c['metadata'].get('tags',[])
-    s=''.join(c['source'])
-    if 'clock-unestablished' in str(tags) or 'not_est' in s or 'show_fail' in s:
-        print('=====',i,tags)
-        for o in c['outputs']:
-            if 'text' in o: print(''.join(o['text'])[:2500])
-E
-```
-
-```
-===== 12 ['sanity']
-mean rate, window centred -100 ms: 20.24; +100 ms: 33.59 spikes/s; units higher after: 81.1% of 3539
-current-return self-consistency, mean over units, at -200, -100, 0, 100, 200 ms: [0.016 0.011 0.014 0.028 0.039]
-check passed per session (rate after > before onset) in 36 of 42 sessions with 1.5-s presentations; not passed: Oc200912, Re200908, Re200911, Re200923, Sw200317, Sw200318
-fixation-onset check: after > before in 80 of 92 sessions; no valid pairs in 0; not passed: Bf210826, Fr220905, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200319, Sw200320, Ve210413, Ve210414
-sessions where no check passed (clock not established), 11: Bf210826, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200319, Sw200320, Ve210413, Ve210414
-sessions where the fixation-onset check did not pass, rasters' minutes and units: [['Bf210826', 63.7, 140, 1426], ['Fr220905', 41.3, 112, 80], ['Ot200422', 14.5, 64, 28], ['Ot200425', 13.6, 64, 35], ['Ot200426', 20.6, 64, 37], ['Ot200429', 14.6, 64, 10], ['Pa210616_2', 73.5, 64, 639], ['Re200908', 142.2, 64, 20697], ['Sw200319', 12.0, 72, 7], ['Sw200320', 13.8, 72, 10], ['Ve210413', 144.3, 129, 1222], ['Ve210414', 109.8, 129, 1098]]
-
-ERR cell 13 IndexError single positional indexer is out-of-bounds
-===== 13 ['finding-clock-unestablished']
-ERR cell 35 IndexError invalid index to scalar variable.
-ERR cell 36 ValueError x and y must have same first dimension, but have shapes (50,) and (1,)
-ERR cell 37 IndexError invalid index to scalar variable.
-===== 37 ['claim:fig1g-fr-follows-presentation']
-main reading without the 11 sessions whose clock was not established (1 of them with 1.5-s presentations):
-
-entries/xiao-2024/xiao2024.py:433: RuntimeWarning: Mean of empty slice
-  return stat(np.array([stat(values[..., groups == g], axis=-1) for g in gs]), axis=0)
-entries/xiao-2024/xiao2024.py:443: RuntimeWarning: Mean of empty slice
-  out.append(stat(np.array([stat(per[k][..., rng.integers(0, per[k].shap
-[... 62 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json, os
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('# The sessions where a check did not pass'):
-        a='refs = [ok_both[ok_both.subject == s].sort_values("n_cur_d").code.iloc[-1] for s in sorted(sess[sess.code.isin(flag)].subject.unique())]'
-        assert a in s
-        s=s.replace(a,'refs = [g.sort_values("n_cur_d").code.iloc[-1]\n        for _, g in ok_both[ok_both.subject.isin(sess[sess.code.isin(flag)].subject)].groupby("subject")]')
-        c['source']=s.splitlines(keepends=True)
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
-c=nb['cells'][5]; s=''.join(c['source'])
-s += '\nS = S[S.code.str.match(r"^(Re2009|Re2011|Ot2004|Sw2003|Pa2106|Bf2108|Ve2104|Na2205|An|Fr2209|Oc2009)")].reset_index(drop=True)\n'
-c['source']=s
-json.dump(nb, open(os.environ['TMPDIR']+'/sub.ipynb','w'))
-E
-time PYTHONPATH=$PWD $TMPDIR/venv/bin/python -m jupyter nbconvert --to notebook --execute --allow-errors --ExecutePreprocessor.timeout=3000 --output-dir $TMPDIR --output sub_out.ipynb $TMPDIR/sub.ipynb 2>&1 | tail -1
-python - <<'E'
-import json, os
-nb=json.load(open(os.environ['TMPDIR']+'/sub_out.ipynb'))
-c=nb['cells'][13]
-for o in c['outputs']:
-    if 'text' in o: print(''.join(o['text']))
-    if o.get('output_type')=='error': print(o['ename'], o['evalue'])
-E
-```
-
-```
-[NbConvertApp] Writing 257716 bytes to /tmp/claude-1001/sub_out.ipynb
-
-real	6m38.352s
-user	16m9.203s
-sys	1m14.200s
-22 sessions scanned in 2.2 min
-   session           group  min  units  return pairs  code's selective units  return r 0-200 ms  same-image r 0-200 ms  offset of max return r, |offset| >= 1 s  its return r  its same-image r  rate +100 minus -200 ms  99th pct. rate step over offsets
-  Bf210826 not established   64    140          6564                      10              0.027                  0.021                                    -3600         0.029             0.019                    -0.11                              0.48
-  Oc200912       one check   46     75          3903                      65              0.259                  0.193                                     3000         0.048             0.017                   -13.16                             12.65
-  Ot200422 not established   14     64            92                       7              0.076                  0.062                                     5300         0.101             0.075                     9.96                              2.34
-  Ot200425 not established   14     64           146                       7              0.052                  0.068                                    -8100         0.089             0.061                     9.94                              2.17
-  Ot200426 not established   21     64           159                       7              0.076                  0.056                                     5100         0.103             0.079                     9.71                              3.08
-  Ot200429 not established   15     64            97                       7              0.072                  0.036                                    -5200         0.083             0.068                    10.48                              4.08
-Pa210616_2 not established   73     64          8138                      29              0.157  
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../.. && date -u && python tools/entry.py all entries/xiao-2024 2>&1 | tail -30; date -u
-```
-
-```
-Thu Dec 10 10:02:44 UTC 2026
-
------ stderr -----
-entries/xiao-2024/xiao2024.py:742: RuntimeWarning: Mean of empty slice
-  return dict(code=row["code"], offsets=offsets, rsc=np.nanmean(rc, 1), rsame=np.nanmean(rs, 1),
-------------------
-
-[31m---------------------------------------------------------------------------[39m
-[31mValueError[39m                                Traceback (most recent call last)
-[36mCell[39m[36m [39m[32mIn[8][39m[32m, line 15[39m
-[32m     11[39m vsel_n = tables[[33m"vsel"[39m].groupby([33m"Session"[39m).size()
-[32m     12[39m rows = []
-[32m     13[39m [38;5;28;01mfor[39;00m o [38;5;28;01min[39;00m scans:
-[32m     14[39m     off = o[[33m"offsets"[39m]; near = (off >= [32m0[39m) & (off <= [32m200[39m); far = np.abs(off) >= [32m1000[39m
-[32m---> [39m[32m15[39m     k = np.nonzero(far)[[32m0[39m][np.nanargmax(o[[33m"rsc"[39m][far])]
-[32m     16[39m     rows.append((o["code"], "reference" if o["code"] in refs else ("not established" if o["code"] in not_est else "one check"),
-[32m     17[39m                  round(o[[33m"minutes"[39m]), o[[33m"n_units"[39m], o[[33m"n_pairs"[39m], int(vsel_n.get(o[[33m"code"[39m], [32m0[39m)),
-[32m     18[39m                  round(float(np.nanmean(o[[33m"rsc"[39m][near])), [32m3[39m), round(float(np.nanmean(o[[33m"rsame"[39m][near])), [32m3[39m),
-
-[36mFile [39m[32m~/work/encore-registry/encore-registry/executed/xiao-2024/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:624[39m, in [36mnanargmax[39m[34m(a, axis, out, keepdims)[39m
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/xiao-2024 && python - <<'E'
-import json
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p))
-for c in nb['cells']:
-    s=''.join(c['source'])
-    if s.startswith('# The sessions where a check did not pass'):
-        a='    k = np.nonzero(far)[0][np.nanargmax(o["rsc"][far])]\n'
-        assert a in s
-        s=s.replace(a,'    far &= np.isfinite(o["rsc"])\n    k = np.nonzero(far)[0][np.argmax(o["rsc"][far])] if far.any() else None  # None: no return pairs\n')
-        b='                 off[k], round(float(o["rsc"][k]), 3), round(float(o["rsame"][k]), 3),\n'
-        assert b in s
-        s=s.replace(b,'                 *((off[k], round(float(o["rsc"][k]), 3), round(float(o["rsame"][k]), 3)) if k is not None else (None,) * 3),\n')
-        c['source']=s.splitlines(keepends=True); print(s)
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
-E
-```
-
-```
-# The sessions where a check did not pass, scanned over offsets of -10 to 10 s between the rasters and
-# the behaviour: return-pair and same-image self-consistency of 200-ms windows starting at fixation onset
-# plus the offset, and the population rate after image onset plus the offset. For reference, the session
-# with the most return pairs that passed both checks, of each monkey with a session scanned.
-flag = sorted(set(not_est) | set(fail_on))
-ok_both = sess[(gain > 0) & ~sess.code.isin(fail_on)]
-refs = [g.sort_values("n_cur_d").code.iloc[-1]
-        for _, g in ok_both[ok_both.subject.isin(sess[sess.code.isin(flag)].subject)].groupby("subject")]
-t0 = time.time()
-scans = X.scan_sessions(S.set_index("code").loc[flag + refs].reset_index(), tables, zlib.crc32(b"xiao-2024/clock-scan"))
-vsel_n = tables["vsel"].groupby("Session").size()
-rows = []
-for o in scans:
-    off = o["offsets"]; near = (off >= 0) & (off <= 200); far = np.abs(off) >= 1000
-    far &= np.isfinite(o["rsc"])
-    k = np.nonzero(far)[0][np.argmax(o["rsc"][far])] if far.any() else None  # None: no return pairs
-    rows.append((o["code"], "reference" if o["code"] in refs else ("not established" if o["code"] in not_est else "one check"),
-                 round(o["minutes"]), o["n_units"], o["n_pairs"], int(vsel_n.get(o["code"], 0)),
-                 round(float(np.nanmean(o["rsc"][near])), 3), round(float(np.nanmean(o["rsame"][near])), 3),
-                 *((off[k], round(float(o["rsc"][k]), 3), round(float(o["rsame"][k]), 3)) if k is not None else (None,) * 3),
-[... 7 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/diag5.py <<'E'
-import time, zlib, numpy as np, pandas as pd, xiao2024 as X
-assets = X.list_assets(); S = X.session_table(assets); tables = X.load_code_tables()
-code_units = tables["units"].groupby("Session")["Name"].apply(list).to_dict()
-S["code"], S["match"] = X.map_code_sessions(S, code_units)
-flag = sorted("Bf210826 Ot200324 Ot200422 Ot200425 Ot200426 Ot200429 Pa210616_2 Re200908 Sw200320 Ve210413 Ve210414 Oc200912 Re200911 Re200923 Sw200317 Sw200318".split())
-t0=time.time()
-scans = X.scan_sessions(S.set_index("code").loc[flag].reset_index(), tables, zlib.crc32(b"xiao-2024/clock-scan"))
-print(time.time()-t0)
-for o in scans:
-    off = o["offsets"]; near = (off >= 0) & (off <= 200); far = np.abs(off) >= 1000
-    far &= np.isfinite(o["rsc"])
-    k = np.nonzero(far)[0][np.argmax(o["rsc"][far])] if far.any() else None
-    print(o["code"], o["n_pairs"], k, round(float(np.nanmean(o["rsc"][near])), 3), round(float(o["rate"][off == 100][0] - o["rate"][off == -200][0]), 2), round(float(np.nanpercentile(np.abs(np.diff(o["rate"])), 99)), 2))
-E
-PYTHONPATH=. $TMPDIR/venv/bin/python $TMPDIR/diag5.py 2>&1 | grep -v Warning | tail -20
-```
-
-```
-return dict(code=row["code"], offsets=offsets, rsc=np.nanmean(rc, 1), rsame=np.nanmean(rs, 1),
-  print(o["code"], o["n_pairs"], k, round(float(np.nanmean(o["rsc"][near])), 3), round(float(o["rate"][off == 100][0] - o["rate"][off == -200][0]), 2), round(float(np.nanpercentile(np.abs(np.diff(o["rate"])), 99)), 2))
-82.72350120544434
-Bf210826 6564 64 0.027 -0.11 0.48
-Oc200912 3903 130 0.259 -13.16 12.65
-Ot200324 0 None nan 4.44 1.12
-Ot200422 92 153 0.077 9.96 2.34
-Ot200425 146 19 0.054 9.94 2.17
-Ot200426 159 151 0.074 9.71 3.08
-Ot200429 97 153 0.073 10.48 4.08
-Pa210616_2 8138 19 0.157 4.03 2.72
-Re200908 10000 134 0.007 -0.06 0.25
-Re200911 10000 183 0.007 -0.15 0.19
-Re200923 10000 2 0.013 -0.15 0.69
-Sw200317 83 177 0.112 0.1 1.17
-Sw200318 74 165 0.098 0.1 1.78
-Sw200320 32 178 0.079 2.05 1.39
-Ve210413 4539 193 0.094 0.19 0.33
-Ve210414 3618 53 0.068 0.59 0.59
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../.. && date -u && python tools/entry.py all entries/xiao-2024 2>&1 | tail -15; date -u
-```
-
-```
-Thu Dec 10 10:48:37 UTC 2026
-Installed kernelspec registry-xiao-2024 in executed/xiao-2024/.venv/share/jupyter/kernels/registry-xiao-2024
 0 error(s)
-pass  reproduce_xiao_2024.ipynb  (2725 s)
-Thu Dec 10 11:34:14 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    s=''.join(c['source'])
-    if i in (7,12,13) or 'not_est' in s or 'show_fail' in s or 'n_perm=2000' in s or 'notebook ran' in s or 'def fig4a' in s or i in (35,36):
-        print('=====',i)
-        for o in c['outputs']:
-            if 'text' in o: print(''.join(o['text'])[-4000:])
-E
-```
-
-```
-===== 7
-679 sessions in 39.3 min; peak memory of a worker 1.70 GB
-
-===== 12
-mean rate, window centred -100 ms: 12.56; +100 ms: 17.52 spikes/s; units higher after: 81.9% of 47716
-current-return self-consistency, mean over units, at -200, -100, 0, 100, 200 ms: [0.017 0.017 0.021 0.048 0.055]
-
-check passed per session (rate after > before onset) in 412 of 418 sessions with 1.5-s presentations; not passed: Oc200912, Re200908, Re200911, Re200923, Sw200317, Sw200318
-
-fixation-onset check: after > before in 650 of 679 sessions; no valid pairs in 1; not passed: Bf200908, Bf200918, Bf210826, Bf211029_2, Bf211102, Bf211113, Bf220116, Bf220119, Bf220202, Bf220317, Bf220902, Fr210320, Fr220905, Fr220907, Na220529, Oc210817_1, Oc220812, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Re201204, Re210729, Sw200320, Ve210413, Ve210414
-sessions where no check passed (clock not established), 11: Bf210826, Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413, Ve210414
-sessions where the fixation-onset check did not pass, rasters' minutes and units: [['Bf200908', 132.7, 66, 1010], ['Bf200918', 129.2, 64, 2248], ['Bf210826', 63.7, 140, 1426], ['Bf211029_2', 2.7, 137, 5], ['Bf211102', 47.9, 128, 189], ['Bf211113', 77.6, 128, 446], ['Bf220116', 138.0, 128, 1851], ['Bf220119', 89.0, 132, 629], ['Bf220202', 135.0, 116, 3296], ['Bf220317', 118.9, 146, 285], ['Bf220902', 65.1, 133, 428], ['Fr210320', 43.5, 78, 1458], ['Fr220905', 41.3, 112, 80], ['Fr220907', 44.3, 112, 40], ['Na220529', 19.9, 136, 26], ['Oc210817_1', 13.2, 102, 10], ['Oc220812', 36.1, 66, 204], ['Ot200324', 7.1, 64, 0], ['Ot200422', 14.5, 64, 28], ['Ot200425', 13.6, 64, 35], ['Ot200426', 20.6, 64, 37], ['Ot200429', 14.6, 64, 10], ['Pa210616_2', 73.5, 64, 639], ['Re200908', 142.2, 64, 20697], ['Re201204', 32.2, 89, 62], ['Re210729', 4.6, 133, 21], ['Sw200320', 13.8, 72, 10], ['Ve210413', 144.3, 129, 1222], ['Ve210414', 109.8, 129, 1098]]
-
-===== 13
-entries/xiao-2024/xiao2024.p
-[... 161 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-c=nb['cells'][13]
-for o in c['outputs']:
-    if 'text' in o: print(''.join(o['text'])[:2500])
-E
-```
-
-```
-entries/xiao-2024/xiao2024.py:742: RuntimeWarning: Mean of empty slice
-  return dict(code=row["code"], offsets=offsets, rsc=np.nanmean(rc, 1), rsame=np.nanmean(rs, 1),
-
-23 sessions scanned in 4.1 min
-   session           group  min  units  return pairs  code's selective units  return r 0-200 ms  same-image r 0-200 ms  offset of max return r, |offset| >= 1 s  its return r  its same-image r  rate +100 minus -200 ms  99th pct. rate step over offsets
-  Bf210826 not established   64    140          6564                      10              0.027                  0.021                                  -3600.0         0.029             0.019                    -0.11                              0.48
-  Oc200912       one check   46     75          3903                      65              0.259                  0.193                                   3000.0         0.048             0.017                   -13.16                             12.65
-  Ot200324 not established    7     64             0                       0                NaN                 -0.035                                      NaN           NaN               NaN                     4.44                              1.12
-  Ot200422 not established   14     64            92                       7              0.077                  0.062                                   5300.0         0.102             0.075                     9.96                              2.34
-  Ot200425 not established   14     64           146                       7              0.054                  0.069                                  -8100.0         0.087             0.061                     9.94                              2.17
-  Ot200426 not established   21     64           159                       7              0.074                  0.056                                   5100.0         0.103             0.079                     9.71                              3.08
-  Ot200429 not established   15     64     
-[... 4 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cat questions/xiao-2026.yaml | head -40; grep -n "questions/" docs/protocol.md | head; date -u
-```
-
-```
-# Questions from attempt xiao-2026-01 (author run, 2026-11-03) about
-# claims/001687/10.1016-j.neuron.2026.05.027.yaml, asked under docs/protocol.md, Author, step 1.6. The
-# claims were tested as the file has them.
-dataset: DANDI:001687
-paper: doi:10.1016/j.neuron.2026.05.027
-questions:
-- claim: fig2-wall-responsive-counts
-  asked: 2026-11-03
-  question: Should the main reading of the responsiveness test be the BH-FDR-corrected test across
-    the nine distances, with the uncorrected test as the variant? The claims file makes the Methods'
-    "p < 0.05" the main reading and judges fig2-wall-responsive-counts, fig2-distance-tuned-counts,
-    fig2f-tuning-categories, figs4l-temporal-windows-map and every claim that classifies "as in the
-    opening comment" on it. The paper's own counts (768, 532, 333, 97 and the Figure 2F categories)
-    are the counts the corrected test gives, so the expected values of these claims come from the
-    corrected test; the same paragraph of the Methods names BH-FDR for the tuning test, and the
-    deposit's per-unit labels follow the corrected test. The question also applies to the other
-    claims whose populations come from this classification (figs4a-baseline-activated-lower to
-    figs5de-svm-robust, figs4j-ventral-location).
-  passage: To determine responsiveness to wall stimulation, one-tailed Wilcoxon signed-rank tests ( p <
-    0.05) were performed comparing baseline firing rate (−4.5–0 s) to activity during the wall pass
-[... 24 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls claims/*/ | head; f=$(grep -rl "fig4c-no-integration" claims | head -1); echo $f; grep -n -A30 "id: fig4c-no-integration" $f | head -50; ls paper;
-```
-
-```
-claims/churchland-2010/:
-000128.yaml
-000138.yaml
-000139.yaml
-000140.yaml
-
-claims/fujimoto-2026/:
-001773.yaml
-001785.yaml
-
-claims/xiao-2024.yaml
-527:- id: fig4c-no-integration
-528-  statement: Self-consistency for return fixations (within 1 dva), all same-image fixations and
-529-    distant fixations (more than 8 dva apart) remained different throughout 1.5-s presentations,
-530-    consistent with retinotopic responses and against an integrating stable representation; all
-531-    three dropped over the presentation.
-532-  source: Results, Precise spatial selectivity and no fixation integration, paragraph 2; Figure 4c
-533-  quote: The self-consistency measures remained different throughout an image presentation,
-534-    consistent with the null, retinotopic, hypothesis and contradicting the hypothesis of an
-535-    integrating stable representation.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+0.35 s per patch on this machine
+distinct patches 3,104: 0 h for all sessions
+pairs of monkey and area 13; median session 3104 patches; one median session each 4.0 h
+example neuron of fig6d, Pa200515: 9469 selected fixations on 120 images, 34,679 distinct 2 x 2 dva patches at 15 x 15 offsets: 3.4 h
+45.38s 3114952KB
+44c44
+<   FDR correction of the paper's code. None is when each time bin is corrected over all neurons. The paper does
+---
+>   FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few also lie 55 to 145 ms before onset. None is when each time bin is corrected over all neurons. The paper does
+50c50,51
+<   analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one.
+---
+>   analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one. Five of the
+>   31 other sessions show only images the code's sessions show too, so why they were left out is not known.
+59a61
+> Only in CIT is the mean correlation above 0, with its interval, for both.
+61c63,67
+< The dandiset does not hold the area of each array, the eye-tracker lag, RF estimates or face outlines. They come
 [... 23 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n -i "throughout\|dropped\|drop " paper/*.txt | head
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "questions/xiao-2024.yaml",
- "content": "# Questions from attempt xiao-2024-01 (author run, 2026-12-10) about claims/xiao-2024.yaml, asked\n# under docs/protocol.md, Author, step 1.6, from the round-2 verifier's report. The claims were tested\n# as the file has them.\ndataset: DANDI:000628\npaper: doi:10.1038/s41593-024-01631-5\nquestions:\n- claim: fig4c-no-integration\n  asked: 2026-12-10\n  question: Should the drop in fig4c-no-integration be measured from a bin after the response has\n    begun (for example the peak of each curve, or the first bin after the latency), and should reading\n    (a) start at such a bin? The criterion reports the drop as the change from the first bin to the\n    last and reads (a) \"at every bin from 0\". The first 200-ms bin is centred at image onset (-100 to\n    +100 ms), before most of the response, so measured from it a rise is close to certain and the\n    change cannot show the drop the paper reports. The same bin enters reading (a).\n  passage: However, the null hypothesis does not predict the drop in self-consistency throughout a\n    presentation, a drop that may relate to the overall FR decrease during a presentation (Fig. 1f,g)\n    (Results, Precise spatial selectivity and no fixation integration, paragraph 2).\n  why: From the first bin to the last, return self-consistency rises in every area (0.008 to 0.064,\n    to 0.098 to 0.140). Reading (a) fails in AIT only in the bin centred at 0 ms (return 0.008, same\n    image -0.001, distant -0.000). The outcome does not depend on it, since V1 and V2 fail (a) in later\n    bins and (b) fails in every area.\n"
-}
-```
-
-```
-File created successfully at: questions/xiao-2024.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/xiao-2024 && python - <<'E'
-import json
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if c['cell_type']=='markdown' and (s.startswith('**Result') or s.startswith('Clock') or s.startswith('### Findings')):
-        print(i, s[:90])
+python3 - <<'E'
+p="entries/xiao-2024/README.md"; r=open(p).read()
+a=r.index("- `fig5hi`: a few"); b=r.index("- `fig2b`, `fig2e`:")
+print(r[a:b])
+r=r[:a]+"""- `fig5hi`: a few V2 and V4 neurons (24 of 19,158, in four sessions) are significant 175 to 375 ms before fixation onset under the
+  FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few hits also lie 55 to 145 ms before
+  onset. No neuron is significant when each time bin is corrected over all neurons. The paper does not say which neurons and bins it
+  corrected together.
+"""+r[b:]
+open(p,"w").write(r)
 E
-```
-
-```
-11 Clock checks. The rasters, the presentations and the fixations are on one clock if respons
-14 ### Findings about the files
-
-The raster files carry no electrode, array or region informa
-21 **Result:** All 679 sessions match (659 directly, 1 by unit names, 19 by time order). Ever
-24 **Result:** 679 sessions, 13 monkeys and 883.4 h match; 4.56 million fixations overlap a p
-27 **Result:** With the code's table (the dandiset has no regions), units were recorded in CI
-30 **Result:** 418 sessions have a modal duration of 1.5 s (410 expected, within 41) and 487 
-33 **Result:** Fixation 275.8 +/- 48.5 ms, saccade 49.7 +/- 4.7 ms and 5.42 +/- 0.93 dva acro
-38 **Result:** In all six areas the presentation mean exceeds the pre-onset mean, but the boo
-42 **Result:** Every reading is within tolerance. With the Methods' U, 26,257 of 63,734 units
-45 **Result:** Of the 26,257 selective units, 96.4% have higher return than same-image self-c
-48 **Result:** With plain return pairs the four values are 0.563, 0.301, 0.590 and 0.339, all
-53 **Result:** In every area current-return exceeds previous-return self-consistency in signi
-56 **Result:** Pooled over areas, within-presentation and between-presentation pairs each hav
-59 **Result:** With all nonzeroth fixations (script_2d `ifix_sel` 1 keeps every fixation whos
-62 **Result:** The value at 0.25 dva is the highest in V2, V4, CIT and AIT. In V1 (0.201 agai
-66 **Result:** In 418 sessions with 1.5-s presentations, 17,951 selective units enter; PIT (1
+date -u; python tools/entry.py all entries/xiao-2024 > $TMPDIR/s/run.log 2>&1; echo exit $?; tail -20 $TMPDIR/s/run.log; date -u
 ```
 
 **Agent calls Bash**
 
 ```bash
-python - <<'E'
-import json
-nb=json.load(open('reproduce_xiao_2024.ipynb'))
-print(''.join(nb['cells'][14]['source']))
+cat > $TMPDIR/s/rec.py <<'E'
+import sys,re,textwrap
+src,dst=sys.argv[1:3]; r=open(src).read()
+def R(a,b,n=1):
+    global r; assert r.count(a)==n,(r.count(a),a); r=r.replace(a,b)
+# outcomes
+R("""      the code's ROI dilation, so the excess comes from sessions the code left out by image folder. With
+""","""      the code's ROI dilation, so the excess comes from sessions the code did not analyse. With
+""")
+R("""      a ROI, where the median of the code's sessions is 71%. With latency""","""      a ROI, where the median of the code's sessions is 71%. The code chooses sessions by image folder. Five of the 31 (Bo200330,
+      Bo200331, Pa191028, Pa200123 and Pa200124) show only images that the code's sessions show too, so the outputs do not say why
+      those five were left out. With latency""")
+R("""      window. Up to 65 or 75 ms responses are higher after a face fixation, in line with the face still
+      driving the neuron.
+""","""      window, so the claim would not meet its criterion under the Methods' rule. Up to 65 or 75 ms responses are higher after a face
+      fixation, in line with the face still driving the neuron.
+""")
+R("""The same holds with the code's
+      ROI dilation, with nonface fixations only from images with a face, and under all five seeds.
+""","""It is the same under
+      all five seeds. With the code's ROI dilation M3 starts at -115 ms, and with nonface fixations only from images with a face at -75 ms.
+      M1 and M2 start at -375 ms in both.
+""")
+R("""      match responses M1 exceeds chance from -285 to -255 ms under reading (b).
+""","""      match responses M1 exceeds chance at -285, -275 and -255 ms under reading (b). After onset matched saccades exceed chance in all
+      three monkeys under all five seeds.
+""")
+R("""      with 20 to 765 matched pairs. None is in the bins centred from -150 to -25 ms, where
+      up to 1,826 are after onset.""" if "with 20 to 765 matched pairs. None" in r else "XX","XX") if False else None
+R("None is in the bins centred from -150 to -25 ms, where\n      up to 1,826 are after onset.","In this run none is in the bins centred from -150 to -25 ms.\n      Up to 1,826 are significant in one bin after onset.")
+R("""All null draws of the first seed's neurons were defined.
+""","""All null draws of the first seed's neurons were defined.
+      Some of these hits lie closer to onset than in the main run, at -125 and -100 ms under the first seed, -100 ms under seed +4000,
+      -145, -115 and -55 ms on the 10-ms grid and -75 ms without the condition on starts. The seeds redraw from the same fixations, so
+      a neuron found under all five is not an independent replication.
+""")
+R("""      1,869 neurons, r = 0.335 and 23.1 +/- 35.3 ms,""","""      1,869 neurons, r = 0.335 and 23.1 +/- 35.3 ms,""")
+R("""which needs features for 1,123,412 image patches. At the
+      0.67 s per patch measured here that takes 208 h.
+""","""which needs features for 1,123,412 image patches. At the
+      @S@ s per patch measured in 01_claims.ipynb (model-cost) that takes @ALL@ h, against 5 h for a run. One median session for each of the
+      24 pairs of monkey and area would take @PAIR@ h, over the 60 minutes of a notebook.
+""")
+R("""      models of zeroth fixations, fitted on 126 to 270 fixations, only in CIT and AIT. The CIs""","""      models of zeroth fixations, fitted on 126 to 270 fixations, only in CIT and AIT. Better than shuffled is not a positive r. The mean r
+      of zeroth fits in AIT is -0.013 (CI -0.051 to 0.025), the CIs of the nonzeroth r in V1 and V4 include 0, and only in CIT is the
+      mean r above 0 with its CI for both types. The CIs""")
+i=r.index("    notes: One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a\n      15 x 15 grid of patches per fixation. The images"); j=r.index("  - claim: fig6f-rf-follows-saccade\n    outcome")
+r=r[:i]+"""    notes: The extent of the example RF needs one session, Pa200515. Its 9,469 selected fixations need 34,679 distinct patches at 15 x 15
+      offsets, which take @EX@ h at the speed measured in the same cell. That is over the 60 minutes of a notebook. A run on part of the
+      images, or on a GPU, could test this part. It was not run here. The agreement with
+      conventional RFs has a second reason to be blocked, data_missing. No session shows images smaller than 8 x 8 dva, so the
+      dandiset holds no session of small flashed stimuli. The images and the model are public. Depends on fig6b.
+"""+r[j:]
+R("One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a","One patch per fixation would take @ALL@ h for all sessions (model-cost), and this claim needs a",3)
+# findings
+i=r.index("  - kind: metadata_insufficient\n    severity: major\n    statement: No file gives"); j=r.index("  - kind: metadata_insufficient\n    severity: minor\n    statement: The external file paths")
+r=r[:i]+"""  - kind: metadata_insufficient
+    severity: major
+    statement: The files do not give the brain area, array or electrode of a unit. In the three files of one session in each of the 13
+      monkeys there is no electrodes table, no units table and no object named after an area, an array or an electrode, and the description
+      of unit_names is TODO. Areas can be found only through db/bank_array_regions.csv
+      of the paper's code, from the channel number in the unit name. Every analysis by area needs it.
+    notebook: 01_claims.ipynb
+    output: finding-no-areas
+  - kind: metadata_insufficient
+    severity: critical
+    statement: Fixation times still carry the delay of the eye tracker, 5 to 46 ms, and nothing in the files says so or gives
+      the delay. The paper's code subtracts it after reading the files. In array 1 of monkey Pa, recorded with all four trackers,
+      firing is lowest 65, 43, 28 and 16 ms after the fixation times in the files where the delay is 5, 24, 37 and 46 ms, and 62 to 70 ms
+      from all four once it is subtracted. Someone who aligns spikes to fixation onsets without the correction gets
+      latencies up to 46 ms too short, by an amount that differs between sessions. The _behavior file names the tracker of each
+      session (EyeLink 1000 Plus, ISCAN 240 Hz, ISCAN 120 Hz or ISCAN 60 Hz), and the paper gives the delay of each (Methods, Eye
+      tracking, 5, 24, 37 and 46 ms in that order), so the times can be corrected.
+    notebook: 01_claims.ipynb
+    output: finding-no-tracker-lag
+  - kind: metadata_insufficient
+    severity: minor
+    statement: The files do not mark which presentations followed a fixation dot, though the paper's code
+      leaves those trials out of the image-onset latency analysis. The times are in the TTL events on
+      OSF (sde8m), where 350 sessions have such trials beside trials without a dot (cell claim:fig5c-fixation-faster-than-image).
+    notebook: 01_claims.ipynb
+    output: finding-no-tracker-lag
+"""+r[j:]
+R("with the code's alignment M1 exceeds chance from -285 to -255 ms.","with the code's alignment M1 exceeds chance at -285, -275 and -255 ms.")
+# round 1 responses that were wrong
+R("with the fewest spikes, where 76 to 98% of draws are defined.","with the fewest spikes. Five of the 12 have a defined difference, and 76 to 98% of their draws are defined.")
+R("trials are the variant. The count goes from 1,869 to 1,772 and r from 0.335 to 0.342, so this explains","trials are the variant. The count goes from 1,869 to 1,772 and r from 0.335 to 0.342 (the all-trials variant now draws its\n      pairs and bootstraps from a second generator, so it gives 1,869 where round 1 saw 1,864), so this explains")
+# round 2
+ids=re.findall(r"^  - claim: (\S+)\n    outcome: (\S+)",r,re.M); assert len(ids)==29,len(ids)
+AG="I agree with all 29 outcomes."
+Q="Four need a qualification. "
+base={k:(AG,"No change.") for k,_ in ids}
+def S(k,a,b): assert k in base,k; base[k]=(a,b)
+NF="The rule for nonface fixations stays with the reader (questions/xiao-2024.yaml). "
+S("fig2b-face-neurons",AG+" One misreading remains, in fig2b-face-neurons and the claims that depend on it. The Methods say \"we considered only nonface fixations on images containing faces\". The criterion uses images from folders with face ROIs, which is the code's rule, and does not flag the conflict. On the notes' \"so the excess comes from sessions the code left out by image folder\", the arithmetic holds, but the folder reason is not shown. Five of the 31 sessions show only images also used in the code's sessions.",
+ "The misreading is already asked in questions/xiao-2024.yaml, which the verifier was not given. The notes, the conclusion and the README now say that the outputs do not show why those five sessions were left out. Outcome unchanged.")
+S("fig2b-fsi-correlated",AG+" Reproduced only under the claims file's nonface rule. Under the Methods' rule r = 0.512, outside tolerance. This is stated.",NF+"Outcome unchanged.")
+S("fig2e-face-adaptation",AG+" Same dependence: M1 reverses, 0.543 against 0.540. The notes give the numbers but do not say the claim would then miss its criterion, as the FSI notes do.","The notes and the conclusion now say that the claim would not meet its criterion under the Methods' rule. "+NF+"Outcome unchanged.")
+S("fig2e-face-responses-follow-fixation",AG+" The difference is said to be significant from 95 ms before onset or earlier, under every reading and seed. With `1sd, face images`, M3 starts at -75 ms. The outcome is unaffected. My round-1 reason had the same loose wording.","The conclusion and the notes now give the start for each reading, -95 ms under the main one, -115 ms with the code's ROI dilation and -75 ms under the Methods' rule. Outcome unchanged.")
+S("fig3c-gaze-specific",AG+" The pair split follows the function the criterion names. The alternative (75.5%) is shown. The round-1 response cites a check on the 12 units with the fewest spikes, but only 5 of the 12 had a defined difference.","The round-1 response is corrected. Outcome unchanged.")
+S("fig4c-no-integration",AG+" CIs are apart \"in no more than 12 of 30 bins\". This is true of the reported seed only. Other seeds reach a share of 0.53, or 16 bins. The record's notes say so.","The conclusion now gives the share under the other seeds. Outcome unchanged.")
+S("ed2bc-zeroth-vs-nonzeroth",AG+" The ed2bc same-image values remain an unexplained mismatch, reported as such.","No change.")
+S("fig5c-fixation-faster-than-image",AG+" The response says the count goes from 1,869 to 1,772. My round-1 count for all trials was 1,864 with r = 0.339. The small change in the all-trials baseline is not explained. The count (1,772 against 787) remains an unexplained mismatch, reported as such.","The all-trials variant now draws its pairs and bootstraps from a second generator, since the main result took over the claim's first one. The round-1 response now says so. Outcome unchanged.")
+S("fig5f-no-individual-face-prediction",AG+" Reproduced under reading (b) with the notebook's alignment. The code's alignment breaks it in M1. This is stated. The seed lines print only the bins before onset, and the bins under reading (b) are -285 to -275 and -255, so -265 is not included.","The seed lines now also print the monkeys above chance after onset, which are all three under every seed. The notes and the finding on script_1b give the exact bins. Outcome unchanged.")
+S("fig5hi-no-individual-feature-prediction",AG+" The FDR family is per bin and area, as in the code. The alternatives (0 and 385 neurons) are shown. That none lies from -150 to -25 ms is true of the main run only. The notes cite 02_seeds.ipynb for its counts but leave out hits at -125 and -100 ms under the first seed, -100 ms under seed +4000, -145, -115 and -55 ms on the 10-ms grid, and -75 ms without the condition on starts. The seeds redraw from the same session's fixations, so this is not independent replication. \"Weak evidence against the claim\" is a fair description. My round-1 \"five V2 or V4 sessions\" was an error; there are four.","The notes now list these times and say that the seeds are not independent replications. The conclusion, the README and 02_seeds.ipynb also mention the hits closer to onset. Outcome unchanged.")
+S("fig6b-models-predict-free-viewing",AG+" Blocked is acceptable, because the reduced test cannot decide the claim. The stated cost is wrong. 03_models.ipynb prints 0.14 s per patch and 42 h, where the notes say 0.67 s and 208 h. 42 h still exceeds the 5 h run limit, so the block on all sessions holds. Above-shuffled fits are not the same as positive prediction. In AIT the zeroth mean r is -0.013 [-0.051, 0.025]. In V1 and V4 the CIs of the nonzeroth r include 0. The notes should say this.",
+ "The record had kept figures from an earlier, slower run. 01_claims.ipynb now times the network itself in place of matrix products and prints the time for all sessions and for one median session per monkey and area. The notes quote that output (@S@ s per patch, @ALL@ h and @PAIR@ h). The speed differs between runs of the machine. The notes, the conclusion and the README now say where the mean r is not above 0. Outcome unchanged.")
+S("fig6d-example-rf",AG+" The reason for fig6d-example-rf is weak. Its extent part concerns one example neuron, so the cost of all sessions is not the relevant cost. No printed output gives the cost for that neuron's session.","The notebook now prints it, 34,679 patches and @EX@ h, which is over the limit of a notebook. The notes give that as the reason, say that a run on part of the images could test the extent, and name the missing flashed-stimulus sessions as a second reason. That test was not run, so no change of outcome is proposed. Outcome unchanged.")
+for k in ("fig6f-rf-follows-saccade","fig7d-no-expansion-limited-prediction","ed9b-well-fit-prediction"):
+    S(k,AG+" The other blocked claims are acceptable."+(" The notes repeat \"208 h for all sessions (03_models.ipynb)\", which is also wrong."),"The notes now give the time printed by the notebook, @ALL@ h. Outcome unchanged.")
+q=lambda t,ind: "'"+("\n"+" "*ind).join(textwrap.wrap(t.replace("'","''"),110,break_long_words=False,break_on_hyphens=False))+"'"
+r=r.rstrip("\n")+"\n- date: '2026-12-29'\n  kind: agent\n  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)\n  reviewed: "+q("The three full executed notebooks, the README, the claims file, the attempt record, the paper text and parts of the helper modules. The verifier did not re-run the notebooks or download the dataset, and it was not given questions/xiao-2024.yaml. Its report is transcripts/xiao-2024/verifier-2-report.md. The notebooks were edited and run again after this review.",4)+"\n  results:\n"
+for k,o in ids:
+    a,b=base[k]; r+=f"  - claim: {k}\n    agrees: true\n    outcome: {o}\n    reason: {q(a,6)}\n    response: {q(b,6)}\n"
+r+="  findings:\n  - finding: 2\n    agrees: false\n    severity: critical\n    reason: "+q("I would rate this critical, not major. As described, gaze and spikes are offset by 5 to 46 ms depending on the rig, and nothing in the files says so. A user would not notice, and fixation-aligned latencies would come out wrong. The evidence is incomplete. The cell shows only that one image file of one session mentions no lag, tracker or rig. It does not show that the delay is still in the times. The _behavior file is not opened in either finding cell. A printed comparison of fixation-aligned latencies with and without the correction, across rigs, would settle it.",6)+"\n    response: "+q("The finding was rated major when the verifier read it, and is now rated critical, as the verifier would. The comparison it asked for is in the finding's cell and in the cell clock-check. In array 1 of monkey Pa the dip in firing comes 65, 43, 28 and 16 ms after the fixation times in the files with delays of 5, 24, 37 and 46 ms. Over the 11 arrays recorded with more than one tracker, latency from the times in the files changes by @SL@ ms per ms of delay, and by @SC@ once the delay is subtracted. The verifier has not seen this output. Opening the _behavior files also showed an error in the finding, which said that no file names the tracker. All 679 name it, in agreement with the code's table. The statement is corrected. The paper gives the delay of each tracker, so a user who knows of the delay can correct for it.",6)+"\n"
+open(dst,"w").write(r)
 E
+python3 $TMPDIR/s/rec.py attempts/xiao-2024-02.yaml $TMPDIR/s/rec.yaml && python3 -c "
+import yaml,sys;d=yaml.safe_load(open('$TMPDIR/s/rec.yaml'));print(len(d['verifications'][1]['results']),d['verifications'][1]['findings'][0]['severity'])"; grep -n "208\|0\.67" $TMPDIR/s/rec.yaml
 ```
 
 ```
-### Findings about the files
+- `fig5hi`: a few V2 and V4 neurons (24 of 19,158, in four sessions) are significant 175 to 375 ms before fixation onset under the
+  FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few also lie 55 to 145 ms before onset. None is when each time bin is corrected over all neurons. The paper does
+  not say which neurons and bins it corrected together.
 
-The raster files carry no electrode, array or region information, and their descriptions are
-"TODO"; the region of a unit is only in the code's table. The positions of presentations carry no
-unit. The image files name the images but hold none of them (they are on OSF). The rasters'
-`starting_time` is 0 s in every session (printed in the data check), so row 0 is time 0 on the
-clock of the presentations, but its `rate` attribute is 0.001, the row spacing in seconds, where
-NWB gives a rate in Hz (1,000 here).
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/edit2.py <<'PYEOF'
-import json, uuid
-p = 'reproduce_xiao_2024.ipynb'
-nb = json.load(open(p)); C = nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i, s): C[i]['source'] = s.splitlines(keepends=True)
-def rep(i, a, b):
-    s = src(i); assert a in s, (i, a[:60]); setsrc(i, s.replace(a, b))
-
-# clock markdown: describe the scan
-rep(11, "current-return pairs must be more consistent after onset than before it.",
-    "current-return pairs must be more consistent after onset than before it. The cell after it scans the\n"
-    "sessions where a check did not pass over offsets of -10 to 10 s between the rasters and the behaviour.")
-# note after the scan cell (index 13); markdown inserted at 14
-C.insert(14, dict(cell_type='markdown', id=uuid.uuid4().hex[:8], metadata={}, source=(
-"In 7 of the 11 sessions where no check passed (the five Ot sessions, Pa210616_2 and Sw200320), the\n"
-"rate 100 ms after image onset exceeds the rate 200 ms before it by more than the 99th percentile of the\n"
-"rate steps over offsets, so image onsets evoke a response; these sessions have few return pairs (0 to\n"
-"159), except Pa210616_2, whose return self-consistency is high at every offset. In Bf210826, Re200908,\n"
-"Ve210413 and Ve210414, and in Re200911 and Re200923 (which passed the fixation-onset check only), no\n"
-"offset within 10 s shows a clear response: the rate change at image onset is under the 99th\n"
-"percentile step, and the largest return self-consistency away from onset (0.03 to 0.11) is of the size\n"
-"seen away from onset in the reference sessions (up to 0.06). The code's list of visually selective units\n"
-"has none in the three Re sessions (373 min, 192 units) and 10 to 32 in the other three. The files cannot\n"
-"show whether the arrays in these sessions were unresponsive or the rasters are on another clock.\n").splitlines(keepends=True)))
-# findings markdown (now 15)
-assert src(15).startswith('### Findings')
-rep(15, "NWB gives a rate in Hz (1,000 here).",
-    "NWB gives a rate in Hz (1,000 here). In three sessions of monkey Re (Re200908, Re200911 and\n"
-    "Re200923) neither image onsets nor fixations evoke a response at any offset within 10 s (cell above).")
-
-def find(prefix):
-    for i, c in enumerate(C):
-        if src(i).startswith(prefix): return i
-    raise KeyError(prefix)
-
-i = find('**Result:** In all six areas the presentation mean exceeds')
-rep(i, "so the after-offset window (300 to 500 ms) mostly precedes it.",
-    "so the after-offset window (300 to 500 ms) mostly precedes it. In V1 the presentation mean is above the\n"
-    "pre-onset mean (0.811 against 0.793), but the rise is not significant. Without the 11 sessions whose\n"
-    "clock was not established (one of them, Re200908, has 1.5-s presentations) the criterion again holds in\n"
-    "V2 and PIT only.")
-
-i = find('**Result:** In every area current-return exceeds previous-return')
-s = src(i).rstrip('\n')
-setsrc(i, s + " Without the 11 sessions whose clock was not established the counts are the same, except PIT (321\nunits) with 10 bins after onset.\n")
-
-i = find('**Result:** The value at 0.25 dva is the highest')
-s = src(i).rstrip('\n')
-setsrc(i, s + " Without the 11 sessions whose clock was not established the same holds: 0.5 dva is highest in V1\nand PIT (PIT 0.285 against 0.271, within the m.a.d. of 0.0171).\n")
-
-i = find('**Result:** In 418 sessions with 1.5-s presentations')
-setsrc(i, "**Result:** In 418 sessions with 1.5-s presentations, 17,951 units are selective, and 12,526 of them have\n"
-"valid values in every window and condition; PIT (13 units after the selection) is below the 25-unit\n"
-"minimum, so five areas are judged, with 12,506 units. Return exceeds same-image and same-image exceeds\n"
-"distant self-consistency in all 30 windows from 0 to 1.45 s in V4 and CIT (reading a), and in 27 (V1),\n"
-"23 (V2) and 29 (AIT) of 30 windows elsewhere. In V1 (windows centred at 150, 750 and 1,200 ms) and V2\n"
-"(0 ms and 1,200 to 1,450 ms) same-image falls below distant self-consistency; in AIT the one failing window\n"
-"is the one centred at image onset, where return is 0.008, same image -0.001 and distant -0.000, before the\n"
-"response. The 95% CIs are apart in at most 17 of 30 windows (CIT) and in none in AIT, so reading (b) holds\n"
-"in no area. Under the four other seeds reading (a) holds in V4 and CIT each time and in AIT under two.\n"
-"Without the 11 sessions whose clock was not established (one of them has 1.5-s presentations and adds no\n"
-"unit here) the result is the same. From the first window, centred at image onset, to the last, return\n"
-"self-consistency rises in every area (from 0.008 to 0.064, to 0.098 to 0.140), so this measure of the\n"
-"criterion shows no drop; the first window precedes most of the response (a question to a reader).\n")
-
-i = find('## Summary')
-rep(i, "in V1 no rise and no return to baseline)", "in V1 no significant rise and no return to baseline)")
-rep(i, "presentation positions carry no unit (their values are consistent with dva); the images are not in\n"
-       "the dandiset (they are on OSF). The counts of sessions, monkeys, hours, units and fixations match\n"
-       "the paper.",
-    "presentation positions carry no unit (their values are consistent with dva); the images are not in\n"
-    "the dandiset (they are on OSF); in three sessions of monkey Re neither image onsets nor fixations\n"
-    "evoke a response at any offset within 10 s. The counts of sessions, monkeys, hours and fixations\n"
-    "match the paper. The units after the code's unit rule (66,745) and the Methods' rule (63,734) are\n"
-    "0.7% above and 3.8% below the paper's 66,260.")
-json.dump(nb, open(p, 'w'), indent=1, ensure_ascii=False); open(p, 'a').write('\n')
-PYEOF
-python $TMPDIR/edit2.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[14]['source'])
-a=("offset within 10 s shows a clear response: the rate change at image onset is under the 99th\n"
-"percentile step, and the largest return self-consistency away from onset (0.03 to 0.11) is of the size\n"
-"seen away from onset in the reference sessions (up to 0.06). ")
-assert a in s
-s=s.replace(a,"offset within 10 s shows a clear response: the rate change at image onset is not above the 99th\n"
-"percentile step, and return self-consistency is low after fixation onset (0.005 to 0.013 in the Re\n"
-"sessions). Away from onset its largest value is 0.03 to 0.11, against at most 0.06 in the reference\n"
-"sessions; in Ve210413 it is no higher than same-image self-consistency (0.108 against 0.096), and in\n"
-"Re200911 it is 0.098 at +8.3 s against 0.017 for same-image pairs, which an offset clock would give\n"
-"but which this scan alone does not establish. ")
-C[14]['source']=s.splitlines(keepends=True)
-for i,c in enumerate(C):
-    t=''.join(c['source'])
-    if t.startswith('**Result:** The value at 0.25 dva'):
-        t=t.replace("(PIT 0.285 against 0.271, within the m.a.d. of 0.0171)","(PIT 0.285 at 0.5 dva against 0.271 at 0.25 dva, a rise smaller than the bootstrap m.a.d.)")
-        c['source']=t.splitlines(keepends=True)
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
-print(s)
-E
-```
-
-```
-In 7 of the 11 sessions where no check passed (the five Ot sessions, Pa210616_2 and Sw200320), the
-rate 100 ms after image onset exceeds the rate 200 ms before it by more than the 99th percentile of the
-rate steps over offsets, so image onsets evoke a response; these sessions have few return pairs (0 to
-159), except Pa210616_2, whose return self-consistency is high at every offset. In Bf210826, Re200908,
-Ve210413 and Ve210414, and in Re200911 and Re200923 (which passed the fixation-onset check only), no
-offset within 10 s shows a clear response: the rate change at image onset is not above the 99th
-percentile step, and return self-consistency is low after fixation onset (0.005 to 0.013 in the Re
-sessions). Away from onset its largest value is 0.03 to 0.11, against at most 0.06 in the reference
-sessions; in Ve210413 it is no higher than same-image self-consistency (0.108 against 0.096), and in
-Re200911 it is 0.098 at +8.3 s against 0.017 for same-image pairs, which an offset clock would give
-but which this scan alone does not establish. The code's list of visually selective units
-has none in the three Re sessions (373 min, 192 units) and 10 to 32 in the other three. The files cannot
-show whether the arrays in these sessions were unresponsive or the rasters are on another clock.
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='reproduce_xiao_2024.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s=''.join(C[14]['source'])
-for a,b in [("(0.005 to 0.013 in the Re\nsessions)","(0.007 to 0.013 in the Re\nsessions)"),
-            ("in Ve210413 it is no higher than same-image self-consistency (0.108 against 0.096)","in Ve210413 it is close to same-image self-consistency (0.108 against 0.096)")]:
-    assert a in s; s=s.replace(a,b)
-C[14]['source']=s.splitlines(keepends=True)
-json.dump(nb, open(p,'w'), indent=1, ensure_ascii=False); open(p,'a').write('\n')
-E
-date -u
-```
-
-```
-Thu Dec 10 11:35:46 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-p='README.md'; s=open(p).read()
-reps=[("Checks made on the data: counts of sessions, subjects, hours, units and fixations against the paper\nand the dandiset description;",
-"Checks made on the data: counts of sessions, subjects, hours and fixations against the paper and the\ndandiset description (units after the unit rules are 0.7% above and 3.8% below the paper's count);"),
-("Ve210413 and Ve210414; most have few return pairs, and the selection of fig3b changes little without them.",
-"Ve210413 and Ve210414. Six of them have at most 37 return pairs and five have 639 to 20,697 (Re200908,\n142 min). A scan over offsets of -10 to 10 s between rasters and behaviour shows a response to image\nonsets in 7 of the 11, and no response at any offset in Bf210826, Re200908, Ve210413 and Ve210414, nor\nin Re200911 and Re200923, which passed one check; the code's list of visually selective units has none\nin the three Re sessions. Without the 11 sessions, fig3b, fig1g, fig3h, fig4a and fig4c give the same\noutcomes."),
-("It takes about 35 minutes, most of it streaming the 679\n  raster and image files with six workers.",
-"It takes about 45 minutes, most of it streaming the 679\n  raster and image files with six workers."),
-]
-for a,b in reps:
-    assert a in s, a[:50]; s=s.replace(a,b)
-open(p,'w').write(s)
-p='entry.yaml'; s=open(p).read(); assert 'runtime_minutes: 35' in s; open(p,'w').write(s.replace('runtime_minutes: 35','runtime_minutes: 45'))
-E
-grep -n "presentation\b\|V1" README.md | head
-```
-
-```
-Traceback (most recent call last):
-  File "<stdin>", line 10, in <module>
-AssertionError: Ve210413 and Ve210414; most have few return pairs,
-14:| Monkeys per area (CIT 8, AIT 7, V4 3, V1 2, V2 1, PIT 1) | Not reproduced (CIT 9, AIT 8) |
-37:fixation positions and durations, presentation durations, image sizes); recordings deposited twice
-38:(none share raster length, presentation and fixation counts); the rasters' starting time (0 s in
-39:every session) and the presentation positions (-11 to 11 dva, consistent with dva since a median
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/xiao-2024/README.md",
- "offset": 34
-}
-```
-
-```
-34	
-35	Checks made on the data: counts of sessions, subjects, hours, units and fixations against the paper
-36	and the dandiset description; units, ranges and sampling of the variables used (raster rows at 1 ms,
-37	fixation positions and durations, presentation durations, image sizes); recordings deposited twice
-38	(none share raster length, presentation and fixation counts); the rasters' starting time (0 s in
-39	every session) and the presentation positions (-11 to 11 dva, consistent with dva since a median
-40	92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
-41	presentations and fixations, by the rate rise after image onset (412 of 418 sessions with 1.5-s
-42	presentations) and by current-return self-consistency rising after fixation onset (650 of 679
-43	sessions). Neither check passed in 11 sessions, where the clock is not established: Bf210826,
-44	Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413 and
-45	Ve210414; most have few return pairs, and the selection of fig3b changes little without them.
-46	
-47	- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 35 minutes, most of it streaming the 679
-48	  raster and image files with six workers.
-49	- `xiao2024.py`: loading the files, linking them to the code's tables, the fixation selection, the
-50	  self-consistency measures and the population statistics of the paper's code. Other notebooks on
-51	  this dandiset can import it.
-52
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-p='README.md'; s=open(p).read()
-start=s.index("Checks made on the data"); end=s.index("- `reproduce_xiao_2024.ipynb`")
-new='''Checks made on the data: counts of sessions, subjects, hours and fixations against the paper and the
-dandiset description (the units after the code's and the Methods' unit rules, 66,745 and 63,734, are
-0.7% above and 3.8% below the paper's 66,260); units, ranges and sampling of the variables used (raster
-rows at 1 ms, fixation positions and durations, presentation durations, image sizes); recordings
-deposited twice (none share raster length, presentation and fixation counts); the rasters' starting
-time (0 s in every session) and the presentation positions (-11 to 11 dva, consistent with dva since a
-median 92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
-presentations and fixations, by the rate rise after image onset (412 of 418 sessions with 1.5-s
-presentations) and by current-return self-consistency rising after fixation onset (650 of 679
-sessions). Neither check passed in 11 sessions, where the clock is not established: Bf210826,
-Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413 and
-Ve210414. Six of them have at most 37 return pairs and five have 639 to 20,697 (Re200908, 142 min). A
-scan over offsets of -10 to 10 s between rasters and behaviour shows a response to image onsets in 7
-of the 11, and no clear response at any offset in Bf210826, Re200908, Ve210413 and Ve210414, nor in
-Re200911 and Re200923, which passed one check; the code's list of visually selective units has none in
-the three Re sessions. Without the 11 sessions, fig3b, fig1g, fig3h, fig4a and fig4c give the same
-outcomes.
-
-'''
-s=s[:start]+new+s[end:]
-s=s.replace("It takes about 35 minutes","It takes about 45 minutes")
-open(p,'w').write(s)
-p='entry.yaml'; s=open(p).read(); assert 'runtime_minutes: 35' in s; open(p,'w').write(s.replace('runtime_minutes: 35','runtime_minutes: 45'))
-E
-grep -n "45 minutes" README.md; cd ../.. && python tools/entry.py check entries/xiao-2024 2>&1 | tail -5
-```
-
-```
-53:- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 45 minutes, most of it streaming the 679
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n "35 min\|about 35" entries/xiao-2024/*.ipynb entries/xiao-2024/*.py | head; date -u
-```
-
-```
-Thu Dec 10 11:36:14 UTC 2026
-```
-
-**Agent**
-
-Text is in place; launching the final run.
-
-**Agent calls Bash**
-
-```bash
-date -u && python tools/entry.py all entries/xiao-2024 2>&1 | tail -6; date -u
-```
-
-```
-Thu Dec 10 11:36:16 UTC 2026
+Tue Dec 29 09:31:43 UTC 2026
+exit 0
 Installed kernelspec registry-xiao-2024 in executed/xiao-2024/.venv/share/jupyter/kernels/registry-xiao-2024
 0 error(s)
-pass  reproduce_xiao_2024.ipynb  (2687 s)
-Thu Dec 10 12:21:15 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']!='code': continue
-    s=''.join(c['source'])
-    if i==13 or 'not_est' in s or 'show_fail' in s or 'notebook ran' in s or 'def fig4a' in s or s.startswith('main reading without') or 'def ed2bc' in s:
-        print('=====',i)
-        for o in c['outputs']:
-            if 'text' in o: print(''.join(o['text'])[:5000])
-E
+pass  01_claims.ipynb  (1804 s)
+pass  02_seeds.ipynb  (661 s)
+pass  03_models.ipynb  (1248 s)
+Tue Dec 29 10:34:07 UTC 2026
 ```
 
 ```
-===== 12
-mean rate, window centred -100 ms: 12.56; +100 ms: 17.52 spikes/s; units higher after: 81.9% of 47716
-current-return self-consistency, mean over units, at -200, -100, 0, 100, 200 ms: [0.017 0.017 0.021 0.048 0.055]
-
-check passed per session (rate after > before onset) in 412 of 418 sessions with 1.5-s presentations; not passed: Oc200912, Re200908, Re200911, Re200923, Sw200317, Sw200318
-
-fixation-onset check: after > before in 650 of 679 sessions; no valid pairs in 1; not passed: Bf200908, Bf200918, Bf210826, Bf211029_2, Bf211102, Bf211113, Bf220116, Bf220119, Bf220202, Bf220317, Bf220902, Fr210320, Fr220905, Fr220907, Na220529, Oc210817_1, Oc220812, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Re201204, Re210729, Sw200320, Ve210413, Ve210414
-sessions where no check passed (clock not established), 11: Bf210826, Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413, Ve210414
-sessions where the fixation-onset check did not pass, rasters' minutes and units: [['Bf200908', 132.7, 66, 1010], ['Bf200918', 129.2, 64, 2248], ['Bf210826', 63.7, 140, 1426], ['Bf211029_2', 2.7, 137, 5], ['Bf211102', 47.9, 128, 189], ['Bf211113', 77.6, 128, 446], ['Bf220116', 138.0, 128, 1851], ['Bf220119', 89.0, 132, 629], ['Bf220202', 135.0, 116, 3296], ['Bf220317', 118.9, 146, 285], ['Bf220902', 65.1, 133, 428], ['Fr210320', 43.5, 78, 1458], ['Fr220905', 41.3, 112, 80], ['Fr220907', 44.3, 112, 40], ['Na220529', 19.9, 136, 26], ['Oc210817_1', 13.2, 102, 10], ['Oc220812', 36.1, 66, 204], ['Ot200324', 7.1, 64, 0], ['Ot200422', 14.5, 64, 28], ['Ot200425', 13.6, 64, 35], ['Ot200426', 20.6, 64, 37], ['Ot200429', 14.6, 64, 10], ['Pa210616_2', 73.5, 64, 639], ['Re200908', 142.2, 64, 20697], ['Re201204', 32.2, 89, 62], ['Re210729', 4.6, 133, 21], ['Sw200320', 13.8, 72, 10], ['Ve210413', 144.3, 129, 1222], ['Ve210414', 109.8, 129, 1098]]
-
-===== 13
-entries/xiao-2024/xiao2024.py:742: RuntimeWarning: Mean of empty slice
-  return dict(code=row["
-[... 143 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-ls schemas 2>/dev/null; grep -rn "verifications" -l schemas tools 2>/dev/null | head; grep -rln "Round 2" attempts | head -3
-```
-
-```
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-record.schema.json
-schemas/attempt.schema.json
-tools/intake.py
-tools/entry.py
-tools/api_schemas/common.schema.json
-tools/build_site.py
-attempts/yuan-2025-01.yaml
-attempts/li-2022-01.yaml
-attempts/gillespie-2021-01.yaml
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-s=json.load(open('schemas/attempt.schema.json'))
-def find(o,path=''):
-    if isinstance(o,dict):
-        for k,v in o.items():
-            if k=='verifications': print(path, json.dumps(v)[:3000])
-            find(v,path+'/'+k)
-    elif isinstance(o,list):
-        for x in o: find(x,path)
-find(s)
-d=s.get('$defs',s.get('definitions',{}))
-for k in d:
-    if 'verif' in k.lower() or 'finding' in k.lower(): print(k, json.dumps(d[k])[:2500])
-E
-```
-
-```
-/properties {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["date", "kind", "by", "results"], "properties": {"date": {"type": "string", "format": "date"}, "kind": {"enum": ["agent", "person", "paper_author"]}, "by": {"type": "string"}, "results": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["claim", "agrees"], "properties": {"claim": {"type": "string"}, "agrees": {"type": "boolean"}, "reason": {"description": "The verifier's reason, in its own words.", "type": "string"}, "response": {"description": "What the author changed or replied, kept apart from the verifier's reason.", "type": "string"}, "outcome": {"description": "The outcome the verifier would give.", "enum": ["reproduced", "partially_reproduced", "not_reproduced", "blocked"]}}}}, "reviewed": {"description": "What was reviewed, e.g. a commit, when the attempt changed afterwards.", "type": "string"}, "findings": {"description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).", "type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["finding", "agrees"], "properties": {"finding": {"description": "The finding's number in this record's `findings`, from 1.", "type": "integer", "minimum": 1}, "agrees": {"description": "Whether the verifier agreed that the outputs show the finding and that it is critical.", "type": "boolean"}, "severity": {"description": "The severity the verifier would give, where it differs.", "enum": ["critical", "major", "minor", "none"]}, "reason": {"description": "The verifier's reason, in its own words.", "type": "string"}, "response": {"description": "What the author changed or replied.", "type": "string"}}}}}}}
-```
-
-**Agent calls Bash**
-
-```bash
-cat > $TMPDIR/rec.py <<'PYEOF'
-import re
-p = 'attempts/xiao-2024-01.yaml'
-s = open(p).read()
-def rep(a, b):
-    global s
-    assert s.count(a) == 1, a[:70]
-    s = s.replace(a, b)
-
-# fig1g
-rep("""    (median 879 ms), so the after-offset window mostly precedes it. The criterion holds in 2 of 6 areas,
-    and in V1 neither the rise nor the return holds, so the claim that this happens in every area is not
-    reproduced.""",
-"""    (median 879 ms), so the after-offset window mostly precedes it. The criterion holds in 2 of 6 areas.
-    In V1 the presentation mean is above the pre-onset mean, but the rise is not significant, and the
-    rate does not return to baseline after offset; so the claim that this happens in every area is not
-    reproduced. Without the 11 sessions whose clock was not established (one of them, Re200908, has 1.5-s
-    presentations; CIT then has 18,040 units) the criterion again holds in V2 and PIT only.""")
-
-# fig3h
-rep("""    in every area (16 to 32 after onset, 12 to 38 before). Monkeys per area after the 5% rule are V1 2,
-    V2 1, V4 3, PIT 1, CIT 7 and AIT 7.""",
-"""    in every area (16 to 32 after onset, 12 to 38 before). Monkeys per area after the 5% rule are V1 2,
-    V2 1, V4 3, PIT 1, CIT 7 and AIT 7. Without the 11 sessions whose clock was not established the bin
-    counts are the same, except PIT (321 units) with 10 bins after onset.""")
-
-# fig4a
-rep("""    the values fall in every area to 0.041 to 0.115 at 16 dva, and no rise exceeds the m.a.d. By the criterion
-    this is the partial case, holding down to 0.5 dva in V1 and PIT.""",
-"""    the values fall in every area to 0.041 to 0.115 at 16 dva, and no rise exceeds the m.a.d. By the criterion
-    this is the partial case, holding down to 0.5 dva in V1 and PIT. Without the 11 sessions whose clock
-    was not established the same holds (PIT 0.285 at 0.5 dva against 0.271 at 0.25 dva, within the m.a.d.).""")
-
-# fig4c
-rep("""  notes: 418 sessions with 1.5-s presentations; 17,951 selective units (Methods' unit rule) with valid
-    values in every window from 0 to 1.45 s; PIT (13 units after the selection) is below the code's 25-unit
-    minimum, so five areas are judged. Return exceeds same-image and same-image exceeds distant self-consistency
-    in all 30 windows in V4 and CIT (reading a), and in 27 (V1), 23 (V2) and 29 (AIT) of 30 windows elsewhere.""",
-"""  notes: 418 sessions with 1.5-s presentations hold 17,951 selective units (Methods' unit rule), of which
-    12,526 have valid values in every window from 0 to 1.45 s and every condition; PIT (13 units after
-    the selection) is below the code's 25-unit minimum, so five areas are judged, with 12,506 units. Return
-    exceeds same-image and same-image exceeds distant self-consistency in all 30 windows in V4 and CIT
-    (reading a), and in 27 (V1), 23 (V2) and 29 (AIT) of 30 windows elsewhere. The failing windows are
-    those centred at 150, 750 and 1,200 ms in V1 and at 0 and 1,200 to 1,450 ms in V2, where same-image
-    is not above distant self-consistency, and in AIT only the window centred at image onset (return 0.008,
-    same image -0.001, distant -0.000), before the response.""")
-rep("""    precedes most of the response. The three measures differ in most windows, but neither reading holds
-    in every area.""",
-"""    precedes most of the response; whether the claims file's first-to-last reading of the drop, and the
-    onset window in reading (a), fit the paper is asked in questions/xiao-2024.yaml. The outcome does not
-    depend on it, since V1 and V2 fail (a) in later windows and (b) fails everywhere. Without the 11 sessions
-    whose clock was not established (one has 1.5-s presentations and adds no unit here) the result is the
-    same. The three measures differ in most windows, but neither reading holds in every area.""")
-
-# ed2bc
-rep("""    run puts both r values within tolerance. Three of the four expected values and both tests hold under
-    the code's reading; the same-image correlation does not, so the finding holds in part.""",
-"""    run puts both r values within tolerance. Three of the four expected values and both tests hold under
-    the code's reading; the same-image correlation does not, so the finding holds in part. The r values
-    range from 0.25 to 0.68 with the minimum pair count and the reading of nonzeroth, and the unit set
-    behind the paper's r is not stated, so the outcome is sensitive to that choice in both directions.""")
-
-# new finding 7, after finding 6
-rep("""    matches the recording length at 1 ms.
-  notebook: reproduce_xiao_2024.ipynb
-  output: finding-raster-rate
-""",
-"""    matches the recording length at 1 ms.
-  notebook: reproduce_xiao_2024.ipynb
-  output: finding-raster-rate
-- kind: other
-  about: data
-  severity: minor
-  statement: In three sessions of monkey Re (Re200908, Re200911 and Re200923; 373 min, 64 units each)
-    neither image onsets nor fixations evoke a response at any offset between the rasters and the behaviour
-    from -10 to 10 s. The population rate 100 ms after image onset is not above the rate 200 ms before
-    it, and return-fixation self-consistency after fixation onset is 0.007 to 0.013 (0.03 to 0.23 in reference
-    sessions of other monkeys with many pairs). The paper's code lists no visually selective unit in them.
-    The files do not show whether the arrays were unresponsive in these sessions or the rasters are on
-    another clock than the behaviour; analyses of all units, such as population rates, include them unless
-    excluded.
-  notebook: reproduce_xiao_2024.ipynb
-  output: finding-clock-unestablished
-""")
-
-# round 1: Problem 6, omitted from the reasons
-rep("""    reason: In V1 and PIT the 0.5 dva value is the highest, not the 0.25 dva value (0.205 against 0.200,
-      and 0.289 against 0.287). No rise exceeds the m.a.d. in any area. This meets the criterion's "holds
-      down to 0.5 dva only".
-    response: No change in the analysis; after the re-run V1 gives 0.206 against 0.201 and PIT 0.287 against
-      0.285.""",
-"""    reason: In V1 and PIT the 0.5 dva value is the highest, not the 0.25 dva value (0.205 against 0.200,
-      and 0.289 against 0.287). No rise exceeds the m.a.d. in any area. This meets the criterion's "holds
-      down to 0.5 dva only". (Problem 6) The presentation position has no unit, and it is subtracted from
-      fixation positions in dva without checking its values. It asked for the range of the positions per
-      session, to confirm they are in dva.
-    response: No change in the analysis; after the re-run V1 gives 0.206 against 0.201 and PIT 0.287 against
-      0.285. The notebook now prints the range of the presentation positions (-11 to 11 in x, -8.5 to 8.5
-      in y) and the fraction of fixations measured from them that land inside the image (median 92.8% per
-      session), consistent with dva; the missing unit is finding 4.""")
-open(p, 'w').write(s)
-PYEOF
-python $TMPDIR/rec.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/xiao-2024/reproduce_xiao_2024.ipynb'))
-c=nb['cells'][13]
-t=''.join(''.join(o.get('text','')) for o in c['outputs'])
-print('\n'.join(l for l in t.splitlines() if 'reference' in l))
-E
-```
-
-```
-Bf220908       reference  107    136         10000                       5              0.018                  0.008                                   2000.0         0.008             0.001                    -0.53                              0.96
-  Oc220901       reference   69    155         10000                      44              0.080                  0.049                                   1000.0         0.020             0.013                    11.29                              4.88
-  Ot200409       reference   15     64           914                      10              0.076                  0.059                                  -7100.0         0.060             0.051                    12.54                              4.57
-  Pa191111       reference  256    124         10000                      53              0.122                  0.064                                   1200.0         0.028             0.017                     2.70                              0.95
-  Re201108       reference   72     80         10000                       6              0.033                  0.022                                   1000.0         0.016             0.014                     0.94                              0.48
-  Sw200508       reference   45     75          3320                      28              0.099                  0.049                                  -1200.0         0.035             0.018                     5.26                              1.90
-  Ve220211       reference  138    240         10000                      66              0.079                  0.027                                   1100.0         0.026             0.020                     1.99                              0.99
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-p='attempts/xiao-2024-01.yaml'; s=open(p).read()
-a="""0.007 to 0.013 (0.03 to 0.23 in reference
-    sessions of other monkeys with many pairs)."""
-assert a in s
-s=s.replace(a,"""0.007 to 0.013 (in one reference session
-    of each monkey scanned 0.018 to 0.122, and 0.033 in Re201108, which also shows a rate rise at image
-    onset).""")
-open(p,'w').write(s)
-E
-date -u
-```
-
-```
-Thu Dec 10 12:22:16 UTC 2026
+29 critical
+983:      stated cost is wrong. 03_models.ipynb prints 0.14 s per patch and 42 h, where the notes say 0.67 s and 208 h.
+1004:    reason: 'I agree with all 29 outcomes. The other blocked claims are acceptable. The notes repeat "208 h for all
+1010:    reason: 'I agree with all 29 outcomes. The other blocked claims are acceptable. The notes repeat "208 h for all
+1016:    reason: 'I agree with all 29 outcomes. The other blocked claims are acceptable. The notes repeat "208 h for all
 ```
 
 **Agent**
 
-Now the round-2 verification entry.
+The run passed. Now I'll compare the new outputs with every number I quoted.
 
 **Agent calls Bash**
 
 ```bash
-cat >> attempts/xiao-2024-01.yaml <<'E'
-- date: '2026-12-10'
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: Round 2. The full executed notebook of the first revision with its conclusions and summary,
-    the README, this record with the round-1 reasons and responses, the helper module xiao2024.py and
-    the claims file, with the paper's full text. No finding was rated critical, so no finding was reviewed
-    for its rating. Its report is transcripts/xiao-2024/verifier-2-report.md.
-  results:
-  - claim: code-db-link
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cell 19).
-    response: No change.
-  - claim: dataset-scale
-    agrees: true
-    outcome: reproduced
-    reason: 'Yes (cell 22). The Summary''s "The counts of sessions, monkeys, hours, units and fixations
-      match the paper" is not supported for units. No cell compares unit counts with the paper; the 66,745
-      units after the code''s U and 63,734 after the Methods'' U are close to the paper''s 66,260 but not
-      equal to it. The README''s list of checks has the same problem.'
-    response: The Summary and the README now say that sessions, monkeys, hours and fixations match, and
-      that the units after the two unit rules (66,745 and 63,734) are 0.7% above and 3.8% below the paper's
-      66,260. Outcome unchanged.
-  - claim: areas-per-monkey
-    agrees: true
-    outcome: not_reproduced
-    reason: Yes (cell 25). It is 9/8 against 8/7 under the variant; the main reading cannot be run.
-    response: No change.
-  - claim: presentation-design
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cell 28).
-    response: No change.
-  - claim: fig1cde-eye-movements
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cell 31), and it holds after dropping off-screen saccades.
-    response: No change.
-  - claim: fig1g-fr-follows-presentation
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Yes (cell 34). The criterion asks for every area and has no partial case. The Summary''s
-      "in V1 no rise and no return to baseline" and the record''s "in V1 neither the rise nor the return
-      holds" overstate. In cell 34 the V1 mean does rise (0.793 to 0.811); what fails is that the rise
-      is not significant (paired CI -0.045 to 0.076). Re200908, a large session (142 min, 20,697 current-return
-      pairs), fails both clock checks and was not investigated; its exclusion was tested only for fig3b,
-      and fig1g still includes it.'
-    response: The Summary, the result cell and the notes now say that in V1 the rise is not significant
-      and the rate does not return to baseline. The notebook now scans the sessions where a clock check
-      failed over offsets of -10 to 10 s (new finding 7) and runs fig1g without the 11 sessions whose
-      clock was not established; the criterion again holds in V2 and PIT only. Outcome unchanged.
-  - claim: fig2b-face-neurons
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: fig2b-fsi-correlated
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: fig2b-few-fsi-differ
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: fig2e-face-responses-follow-fixation
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: fig2e-face-adaptation
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: ed1-large-saccades
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change; not run in this revision either.
-  - claim: fig3b-visually-selective
-    agrees: true
-    outcome: reproduced
-    reason: 'Yes (cells 38-39). Problems 1, 5 and 8 are resolved; latency reading (a) is still not run
-      (Problem 3), with no effect on a conclusion. The README''s "most have few return pairs" holds only
-      narrowly: six of the 11 sessions have at most 37 pairs, the other five 639 to 20,697, including
-      Re200908 with 20,697 pairs over 142 min. The README''s "It takes about 35 minutes" disagrees with
-      cell 65 (41.7 min; the pass alone 39.8 min).'
-    response: The README now gives the pair counts of the 11 sessions as the verifier states them, the
-      result of the offset scan, and a run time of about 45 minutes (44.7 min in the final run; entry.yaml
-      says 45). Outcome unchanged.
-  - claim: fig3c-gaze-specific
-    agrees: true
-    outcome: reproduced
-    reason: 'Yes (cell 42). It now uses 10,000 permutations: 65.7% and 64.6%. The r > 0 test keeps 1,000,
-      but the largest P the selection rejects is 0.012, well above the 0.001 floor.'
-    response: No change.
-  - claim: fig3e-example-neuron
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cell 45), on plain pairs.
-    response: No change.
-  - claim: fig3h-gaze-specific-dynamics
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cells 48-49). Re200908 fails both clock checks and was not investigated; fig3h still
-      includes it.
-    response: The notebook now runs fig3h without the 11 sessions whose clock was not established; the
-      bin counts are the same, except PIT with 10 bins after onset. Outcome unchanged.
-  - claim: ed2a-within-between
-    agrees: true
-    outcome: reproduced
-    reason: Yes (cell 52). The code's reading of T is now run (Problem 4 resolved).
-    response: No change.
-  - claim: ed2bc-zeroth-vs-nonzeroth
-    agrees: true
-    outcome: partially_reproduced
-    reason: Yes (cell 55). The same-image r is 0.276 against 0.35 +/- 0.035. The r values depend heavily
-      on the minimum number of zeroth pairs (0.29 to 0.68). The unit set behind the paper's r is unknown,
-      so "partially reproduced" is fair but fragile in both directions.
-    response: The notes now say that the r values range from 0.25 to 0.68 over the readings run and that
-      the outcome is sensitive to the unit set in both directions. Outcome unchanged.
-  - claim: fig4a-spatial-precision
-    agrees: true
-    outcome: partially_reproduced
-    reason: Yes (cell 58). Re200908 fails both clock checks and was not investigated; fig4a still includes
-      it.
-    response: The notebook now runs fig4a without the 11 sessions whose clock was not established; 0.5
-      dva is again the highest in V1 and PIT, within the m.a.d. Outcome unchanged.
-  - claim: fig4c-no-integration
-    agrees: true
-    outcome: not_reproduced
-    reason: 'Yes (cells 61-62). Reading (b) fails in every area, and reading (a) fails in V2 even in the
-      last window (same-image 0.016 < distant 0.041). The claims file reads "drop throughout a presentation"
-      as the change from the first bin to the last; the first bin is centred at image onset (-100 to +100
-      ms), before the response, so a rise is close to guaranteed and the reading cannot test the drop the
-      paper reports (Results, line 83). The same reading makes (a) include bins before the response. This
-      does not decide the outcome. The record''s "17,951 selective units with valid values in every window"
-      is wrong: 17,951 is every selective unit in the 418 sessions, before the validity filter, and the
-      units judged add up to 12,519; cell 63 is loose in the same way. The windows that fail (a) are not
-      printed; AIT fails only its first window (same-image -0.001 against distant -0.000), noise before
-      the response, so its failure most likely comes from the onset-centred bin. The record should say
-      which windows fail. Re200908 is still included.'
-    response: 'The notebook now prints the windows that fail (a): 150, 750 and 1,200 ms in V1, 0 and 1,200
-      to 1,450 ms in V2, and only the onset window in AIT. The result cell and the notes now give 17,951
-      selective units, 12,526 with valid values, and 12,506 judged in the five areas with at least 25 units
-      (the verifier''s 12,519 includes the 13 PIT units). The reading of the drop and of the onset bin is
-      asked of a reader in questions/xiao-2024.yaml; the claim is unchanged. Without the 11 sessions whose
-      clock was not established the result is the same. Outcome unchanged.'
-  - claim: fig5ab-latency
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change.
-  - claim: fig5c-fixation-faster-than-image
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change.
-  - claim: fig5f-no-individual-face-prediction
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change.
-  - claim: fig5hi-no-individual-feature-prediction
-    agrees: true
-    outcome: blocked
-    reason: 'Yes. Blocked (other: time); the data allow it, and the record says so.'
-    response: No change.
-  - claim: fig6b-models-predict-free-viewing
-    agrees: true
-    outcome: blocked
-    reason: Yes (not_runnable).
-    response: No change.
-  - claim: fig6d-example-rf
-    agrees: true
-    outcome: blocked
-    reason: Yes (not_runnable).
-    response: No change.
-  - claim: fig6f-rf-follows-saccade
-    agrees: true
-    outcome: blocked
-    reason: Yes (not_runnable).
-    response: No change.
-  - claim: fig7d-no-expansion-limited-prediction
-    agrees: true
-    outcome: blocked
-    reason: Yes (not_runnable).
-    response: No change.
-  - claim: ed9b-well-fit-prediction
-    agrees: true
-    outcome: blocked
-    reason: Yes (not_runnable).
-    response: No change.
+X=executed/xiao-2024; python3 $TMPDIR/show.py $X/01_claims.ipynb o 11,81,87,91 | cut -c1-900; python3 $TMPDIR/show.py $X/01_claims.ipynb o 90; python3 $TMPDIR/show.py $X/03_models.ipynb o 5,7; python3 -c "
+import json
+c=json.load(open('$X/02_seeds.ipynb'))['cells']
+print(''.join(c[8]['outputs'][0]['data']['text/markdown'])); print(''.join(o.get('text',[''])[0] if 0 else ''.join(o.get('text',[])) for o in c[7]['outputs'])[:3200])"
+```
+
+```
+=== [11] code ['clock-check'] 2026-12-29T09:58:10.913201Z 2026-12-29T09:58:11.516820Z
+--out--
+11 arrays recorded with more than one tracker, 262 array latencies: with the delay subtracted from the fixation times the latency changes by -0.25 ms per ms of delay [-0.40, -0.08]; with the times in the files by -1.25 [-1.40, -1.08]
+
+=== [81] code ['claim:fig5f-no-individual-face-prediction'] 2026-12-29T09:59:45.899920Z 2026-12-29T09:59:48.560135Z
+--out--
+1sd, unmatched, M1: n = 1903; (a) fraction above 1% at -365 to 375 ms; (b) CI above 1% at -355 to 375 ms; highest before onset 13.3%, after 72%
+1sd, unmatched, M2: n = 661; (a) fraction above 1% at -295 to -245, -225 to 375 ms; (b) CI above 1% at -205 to -65, -45 to 375 ms; highest before onset 5.3%, after 67%
+1sd, unmatched, M3: n = 308; (a) fraction above 1% at -125 to 375 ms; (b) CI above 1% at -105 to 375 ms; highest before onset 8.1%, after 59%
+
+--out--
+1sd, matched, M1: n = 1681; (a) fraction above 1% at -215, 25 to 375 ms; (b) CI above 1% at 35 to 375 ms; highest before onset 1.0%, after 55%
+1sd, matched, M2: n = 617; (a) fraction above 1% at 85 to 325 ms; (b) CI above 1% at 85 to 315 ms; highest before onset 0.2%, after 26%
+1sd, matched, M3: n = 307; (a) fraction above 1% at 45 to 55, 75 to 375 ms; (b) CI above 1% at 75 to 375 ms; highest before onset 0.0%, after 22%
+
+--out--
+1sd, matched, code's alignment, M1: n = 1681; (a) fraction above 1% at -315 to -225, 55 to 375 ms; (b) CI above 1% at -285 to -275, -255, 55 to 375 ms; highest before onset 1.8%, after 52%
+1sd, matched, code's alignment, M2: n = 617; (a) fraction above 1% at 85 to 365 ms; (b) CI above 1% at 95 to 325 ms; highest before onset 0.0%, after 21%
+1sd, matched, code's alignment, M3: n = 307; (a) fraction above 1% at 95 to 375 ms; (b) CI above 1% at 105 to 375 ms; highest before onset 0.0%, after 19%
+
+[... 235 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/s/cmp.py <<'E'
+# every number of the record's notes and of the markdown conclusions must occur in an output of the new run
+import json,re,yaml,sys
+out=""
+for n in ("01_claims","02_seeds","03_models"):
+    for c in json.load(open(f"executed/xiao-2024/{n}.ipynb"))["cells"]:
+        for o in c.get("outputs",[]): out+="".join(o.get("text",[]))+"".join(o.get("data",{}).get("text/plain",[]))+"\n"
+nums=lambda t:set(re.findall(r"(?<![\w.])\d[\d,]*\.?\d*(?:e-\d+)?",t))
+have={x.replace(",","").rstrip(".") for x in nums(out)}; fl=[float(x) for x in have]
+def ok(x):
+    x=x.replace(",","").rstrip(".")
+    if x in have: return True
+    d=len(x.split(".")[1]) if "." in x and "e" not in x else 0
+    return "e" not in x and any(abs(round(f,d)-float(x))<1e-9 or abs(round(100*f,d)-float(x))<1e-9 for f in fl)
+d=yaml.safe_load(open(sys.argv[1]))
+for o in d["outcomes"]:
+    m=[x for x in nums(o["notes"]) if not ok(x)]
+    if m: print(o["claim"],m)
+c=json.load(open("executed/xiao-2024/01_claims.ipynb"))["cells"]
+for i,x in enumerate(c):
+    s="".join(x["source"])
+    if x["cell_type"]=="markdown" and "Result:" in s:
+        m=[v for v in nums(s) if not ok(v)]
+        if m: print(i,m)
+for i,x in enumerate(d["findings"],1):
+    m=[v for v in nums(x["statement"]) if not ok(v)]
+    if m: print("finding",i,m)
 E
-python -c "import yaml; d=yaml.safe_load(open('attempts/xiao-2024-01.yaml')); print(len(d['verifications']), len(d['findings']), len(d['verifications'][1]['results']))"; python tools/entry.py check entries/xiao-2024 2>&1 | tail -8
+python3 $TMPDIR/s/cmp.py $TMPDIR/s/rec.yaml
 ```
 
 ```
-2 7 29
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-ls tools; grep -n "def check\|attempts/" tools/entry.py | head
-```
-
-```
-__pycache__
-agent_run.py
-api_schemas
-archive_transcripts.sh
-archives
-author_notes.py
-authors.py
-backfill_summaries.py
-blind.sh
-build_dryad_targets.py
-build_ebrains_targets.py
-build_figshare_targets.py
-build_openneuro_targets.py
-build_osf_targets.py
-build_physionet_targets.py
-build_reuse_targets.py
-build_site.py
-build_sparc_targets.py
-build_targets.py
-build_zenodo_targets.py
-[... 35 more lines not kept]
+fig2b-face-neurons ['38.25']
+ed2bc-zeroth-vs-nonzeroth ['1e-156']
+17 ['4.56', '3.72']
+32 ['66,260']
+47 ['1e-156']
+59 ['787,']
+64 ['42.5', '6,312.', '2,683']
+finding 4 ['6,312,']
+finding 13 ['42.5']
+finding 16 ['787']
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 182,200p tools/entry.py; grep -n "attempt" tools/entry.py | head -20
+mkdir -p $TMPDIR/s/run1 && cp executed/xiao-2024/*.ipynb $TMPDIR/s/run1/
+python3 - <<'E'
+import json
+D="entries/xiao-2024/"; p=D+"01_claims.ipynb"; nb=json.load(open(p)); c=nb["cells"]
+def rep(i,a,b):
+    s="".join(c[i]["source"]); assert s.count(a)==1,(i,a); c[i]["source"]=s.replace(a,b).splitlines(True)
+rep(92,"The data check above gives the same answer on every array recorded with more than one tracker.","The data check above (`clock-check`) gives the same answer from the latencies of all arrays recorded with more than one tracker.")
+c.insert(12,dict(cell_type="markdown",id="c-clock-result",metadata={},source="""The delays are in the times. If the files had been corrected already, subtracting the delay again would make the latency rise by 1 ms per ms of delay,
+and it does not rise. It falls slightly, by 0.25 ms per ms, with a CI that excludes 0. The sessions of one array with different trackers also differ in
+date and images, so this small remainder does not show that a delay in the code's table is wrong.""".splitlines(True)))
+open(p,"w").write(json.dumps(nb,indent=1,ensure_ascii=False)+"\n")
+p=D+"README.md"; r=open(p).read()
+for a,b in (("It takes about 11 minutes, most of it for image features.","It takes 10 to 25 minutes, depending on how fast the machine\n  computes the image features."),
+            ("It takes about 50 minutes on 4 CPUs","It takes 30 to 50 minutes on 4 CPUs")):
+    assert r.count(a)==1,a; r=r.replace(a,b)
+open(p,"w").write(r)
+p=D+"entry.yaml"; r=open(p).read(); assert r.count("runtime_minutes: 11")==1; open(p,"w").write(r.replace("runtime_minutes: 11","runtime_minutes: 21"))
+E
+python3 $TMPDIR/show.py entries/xiao-2024/01_claims.ipynb s 11,12,93 | tail -14; sed -n 40,95p entries/xiao-2024/README.md
+date -u; python tools/entry.py all entries/xiao-2024 > $TMPDIR/s/run.log 2>&1; echo exit $?; tail -5 $TMPDIR/s/run.log; date -u
 ```
 
 ```
-def check(entry_dir: Path) -> Report:
-    report = Report()
-    rel = entry_dir.relative_to(ROOT)
-    entry = validate(report, entry_dir / "entry.yaml", "entry")
-    if entry is None:
-        return report
-    if entry.get("name") != entry_dir.name:
-        report.error(rel / "entry.yaml", f"name {entry.get('name')!r} must match the directory name")
+g = fv.rng("fig5ab-latency", 0, 5000)
+draws = [slope(A.iloc[g.integers(len(A), size=len(A))]) for _ in range(1000)]
+lo, hi = np.percentile(draws, [2.5, 97.5])
+print(f"{A.array.nunique()} arrays recorded with more than one tracker, {len(A)} array latencies: with the delay subtracted from the fixation times the "
+      f"latency changes by {slope(A):+.2f} ms per ms of delay [{lo:+.2f}, {hi:+.2f}]; with the times in the files by {slope(A) - 1:+.2f} [{lo - 1:+.2f}, {hi - 1:+.2f}]")
+=== [12] markdown None  
+The delays are in the times. If the files had been corrected already, subtracting the delay again would make the latency rise by 1 ms per ms of delay,
+and it does not rise. It falls slightly, by 0.25 ms per ms, with a CI that excludes 0. The sessions of one array with different trackers also differ in
+date and images, so this small remainder does not show that a delay in the code's table is wrong.
+=== [93] markdown None  
+The files name the tracker of every session, and the name agrees with the code's table, but nothing in them says that a delay remains in the
+fixation times. In array 1 the dip comes earlier in the files the longer the delay, and at 62 to 70 ms from all four trackers once it is subtracted. Array 2 has the
+same order, with a less regular dip (69 to 93 ms). The data check above (`clock-check`) gives the same answer from the latencies of all arrays recorded with more than one tracker.
 
-    listed = [n["path"] for n in entry.get("notebooks", [])]
-    present = sorted(p.name for p in entry_dir.glob("*.ipynb"))
-    for name in sorted(set(present) - set(listed)):
-        report.error(rel / name, "notebook is not listed in entry.yaml")
-    for name in sorted(set(listed) - set(present)):
-        report.error(rel / "entry.yaml", f"listed notebook {name!r} does not exist")
-    helpers = entry.get("helpers", [])
-    for name in helpers:
-        if not (entry_dir / name).is_file():
-            report.error(rel / "entry.yaml", f"listed helper {name!r} does not exist")
-13:`check` validates entry.yaml, and the claims and attempt files that mention
-[... 19 more lines not kept]
-```
+Most counts agree closely with the paper. The main differences are these.
 
-**Agent calls Bash**
-
-```bash
-grep -nE "^\s*(- )?[a-z_]+: [^'\">|].*: " attempts/xiao-2024-01.yaml questions/xiao-2024.yaml | head; grep -nE "^\s+[^-'\" ][^:]*: " attempts/xiao-2024-01.yaml | grep -vE "^\s*[0-9]+:\s+(- )?[a-z_]+:" | head; grep -n "—\|rather" attempts/xiao-2024-01.yaml questions/xiao-2024.yaml entries/xiao-2024/README.md | head; python tools/entry.py check entries/xiao-2024 | tail -2
-```
-
-```
-436:      selective units are selected here, against a bar of 90%. Caveat: 19 sessions are matched by time
-440:      matched by time order: the tracker lag and the regions are the same within each day, and the per-unit
-592:      is now run on the same pairs and units: every area has significant bins in both directions (16 to
-848:      is wrong: 17,951 is every selective unit in the 418 sessions, before the validity filter, and the
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py run entries/xiao-2024 2>&1 | tail -3; git status --short; date -u
-```
-
-```
-pass  reproduce_xiao_2024.ipynb  (2687 s, reused)
-reused the executed copies of 2026-12-10 12:21 UTC: nothing the run reads has changed since (hash 739df6ff4c46). Nothing was executed and no environment was built; --fresh runs it again.
- M attempts/xiao-2024-01.yaml
- M entries/xiao-2024/README.md
- M entries/xiao-2024/entry.yaml
- M entries/xiao-2024/reproduce_xiao_2024.ipynb
- M entries/xiao-2024/xiao2024.py
- M tools/runner/chain.sh
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? questions/xiao-2024.yaml
-?? scripts
-[... 1 more lines not kept]
+- `fig5hi`: a few V2 and V4 neurons (24 of 19,158, in four sessions) are significant 175 to 375 ms before fixation onset under the
+  FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few hits also lie 55 to 145 ms before
+  onset. No neuron is significant when each time bin is corrected over all neurons. The paper does not say which neurons and bins it
+  corrected together.
+[... 47 more lines not kept]
 ```
 
 **Agent**
 
-No outcome changed. All 29 claims keep the outcomes the round-2 verifier agreed with, and nothing is written under `proposed`. I re-ran the entry with `python tools/entry.py all entries/xiao-2024` and it passed (44.7 min). `check` reports 0 errors, and the conclusions match the new numbers.
+The second full run passed. I'll diff its text outputs against the first run, then fill in the record from the printed values.
 
-**Added in reply to the report**
-- **Re200908 and the clock checks.** A new data-check cell (tag `finding-clock-unestablished`) scans each session where a clock check failed. It shifts the rasters against the behaviour by −10 to +10 s and compares one normal session of each monkey as a reference.
-  - 7 of the 11 sessions without an established clock respond to image onsets.
-  - Bf210826, Re200908, Ve210413 and Ve210414, plus Re200911 and Re200923, show no clear response at any offset.
-  - The paper's code lists no visually selective unit in the three Re sessions.
-  - The files cannot show whether those arrays were unresponsive or the rasters run on another clock. I recorded this as new finding 7 (about the data, rated minor, added at the end).
-- **The same claims without the 11 sessions.** fig1g, fig3h, fig4a and fig4c now also run without the 11 sessions, as fig3b already did. All give the same outcomes.
-- **fig4c.** The notebook now prints the windows that fail reading (a): V1 at 150, 750 and 1,200 ms; V2 at 0 and 1,200 to 1,450 ms; AIT only in the window centred at image onset.
-- **Question for a reader.** The verifier found that the claims file measures fig4c's drop from the onset-centred first bin. I added this to the new `questions/xiao-2024.yaml` and left the claim unchanged.
+**Agent calls Bash**
 
-**Corrected**
-- **fig4c unit counts.** 17,951 selective units, of which 12,526 have valid values, and 12,506 are judged in the five areas with at least 25 units. The verifier's 12,519 includes the 13 PIT units, which fall under that minimum.
-- **fig1g, V1.** Now reads "no significant rise" (0.793 to 0.811, paired CI −0.045 to 0.076).
-- **Unit counts.** The Summary and README no longer say units match the paper. They give 66,745 and 63,734 against 66,260 (0.7% above and 3.8% below).
-- **README.** The run time is now about 45 minutes, matching `runtime_minutes` in `entry.yaml`. The "most have few return pairs" sentence is replaced with the actual pair counts.
-- **ed2bc.** The notes now say the outcome is sensitive to the unit set in both directions (r from 0.25 to 0.68 across the readings run).
-- **Round-1 record.** The verifier's Problem 6 (presentation positions carry no unit) was missing from the round-1 reasons. I added it under fig4a, with its response.
-- **Round 2 in the record.** Recorded for all 29 claims, each with the verifier's reason and my response. No `findings` block, since no finding is rated critical.
+```bash
+cat > $TMPDIR/s/dump.py <<'E'
+import json,sys
+for n in ("01_claims","02_seeds","03_models"):
+    for c in json.load(open(f"{sys.argv[1]}/{n}.ipynb"))["cells"]:
+        for o in c.get("outputs",[]): print("".join(o.get("text",[]))+"".join(o.get("data",{}).get("text/plain",[])),end="")
+E
+diff <(python3 $TMPDIR/s/dump.py $TMPDIR/s/run1) <(python3 $TMPDIR/s/dump.py executed/xiao-2024) | grep -v " min$" | cut -c1-260
+python3 - <<'E'
+import re,subprocess,os
+T=os.environ["TMPDIR"]+"/s/"
+o=subprocess.run(["python3",T+"dump.py","executed/xiao-2024"],capture_output=True,text=True).stdout
+v={"S":re.search(r"([\d.]+) s per patch on this",o)[1],"ALL":re.search(r": (\d+) h for all sessions",o)[1],"PAIR":re.search(r"one median session each ([\d.]+) h",o)[1],
+   "EX":re.search(r"offsets: ([\d.]+) h",o)[1]}
+m=re.search(r"changes by (\S+) ms per ms of delay \[(.*?)\]; with the times in the files by (\S+) \[(.*?)\]",o)
+v["SC"]=f"{m[1]} ({m[2].replace(', ',' to ')})"; v["SL"]=f"{m[3]} ({m[4].replace(', ',' to ')})"; print(v)
+subprocess.run(["python3",T+"rec.py","attempts/xiao-2024-02.yaml",T+"rec.yaml"],check=True)
+r=open(T+"rec.yaml").read()
+for k,x in v.items(): r=r.replace(f"@{k}@",x)
+assert "@" not in r; open("attempts/xiao-2024-02.yaml","w").write(r)
+p="questions/xiao-2024.yaml"; q=open(p).read()
+a="# Question from attempt xiao-2024-02 (verifier round 1, 2026-12-29)"; assert a in q
+open(p,"w").write(q.replace(a,"# Question from attempt xiao-2024-02 (verifier rounds 1 and 2, 2026-12-29)"))
+E
+python tools/entry.py check entries/xiao-2024 | tail -8; python3 $TMPDIR/s/cmp.py attempts/xiao-2024-02.yaml
+python3 - <<'E'
+import yaml
+d=yaml.safe_load(open("attempts/xiao-2024-02.yaml"))
+for o in d["outcomes"]:
+    if o["claim"][:5] in("fig6b","fig6d","fig6f","ed9b-","fig7d"): print(o["claim"],"|",o["notes"],"\n")
+print(yaml.dump(d["verifications"][1]["findings"],width=140)); print(any("proposed" in o for o in d["outcomes"]))
+E
+grep -nP "—|\brather\b" attempts/xiao-2024-02.yaml entries/xiao-2024/README.md entries/xiao-2024/*.ipynb questions/xiao-2024.yaml; git status --short 2>&1 | head -3; date -u
+```
 
-**Not done**
-- Latency reading (a) is still not run (the verifier's Problem 3; it does not affect a conclusion).
-- The face, latency and fig5hi claims remain blocked for time.
+```
+10,13c10,13
+---
+21c21
+---
+24c24
+---
+454c454
+< example neuron of fig6d, Pa200515: 9469 selected fixations on 120 images, 34,679 distinct 2 x 2 dva patches at 15 x 15 offsets: 3.1 h
+---
+> example neuron of fig6d, Pa200515: 9469 selected fixations on 120 images, 34,679 distinct 2 x 2 dva patches at 15 x 15 offsets: 3.2 h
+475c475
+---
+492c492
+---
+498c498
+---
+530c530
+---
+{'S': '0.33', 'ALL': '102', 'PAIR': '6.8', 'EX': '3.2', 'SC': '-0.25 (-0.40 to -0.08)', 'SL': '-1.25 (-1.40 to -1.08)'}
+0 error(s)
+[... 39 more lines not kept]
+```
 
-The working tree has files I did not create: changes to `tools/runner/chain.sh` (modified before this run started), and new untracked dotfiles (`.bashrc`, `.profile`, `.vscode` and others) plus a `scripts` directory in the repo root. I left them untouched; they should probably be kept out of the commit.
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p="attempts/xiao-2024-02.yaml"; r=open(p).read()
+a="I would rate this critical, not major. As described,"; assert r.count(a)==1
+open(p,"w").write(r.replace(a,"I would rate this critical, not major, if the delay is shown to be in the files. As described,"))
+E
+ls entries/xiao-2024/__pycache__; rm -r entries/xiao-2024/__pycache__; python tools/entry.py check entries/xiao-2024; python tools/entry.py all entries/xiao-2024 | head -4; python3 -c "
+import yaml;d=yaml.safe_load(open('attempts/xiao-2024-02.yaml'));from collections import Counter
+print(Counter(o['outcome'] for o in d['outcomes']),len(d['findings']),[len(v['results']) for v in d['verifications']])"
+```
+
+```
+freeview._match_pairs-581.py313.1.nbc
+freeview._match_pairs-581.py313.nbi
+freeview._scan-535.py313.1.nbc
+freeview._scan-535.py313.nbi
+freeview.cpython-313.pyc
+freeview.crossing-344.py313.1.nbc
+freeview.crossing-344.py313.nbi
+freeview.hierarchy-375.py313.1.nbc
+freeview.hierarchy-375.py313.nbi
+passes._match_one-522.py313.1.nbc
+passes._match_one-522.py313.nbi
+passes._trial_flags-86.py313.1.nbc
+passes._trial_flags-86.py313.nbi
+passes.cpython-313.pyc
+population.cpython-313.pyc
+vit.cpython-313.pyc
+0 error(s)
+0 error(s)
+pass  01_claims.ipynb  (1772 s, reused)
+pass  02_seeds.ipynb  (662 s, reused)
+[... 2 more lines not kept]
+```
+
+**Agent**
+
+I've answered the round-2 report point by point, re-run the entry, and recorded the round. All three notebooks pass and the entry check gives 0 errors.
+
+## Outcomes
+No outcome changed and none is proposed. The verifier agreed with all 29: 14 reproduced, 9 partially reproduced, 1 not reproduced and 5 blocked.
+
+## Added
+- **Eye-tracker delay:** the comparison the verifier asked for shows the delay is still in the fixation times.
+  - In one array recorded with all four trackers, firing dips 65, 43, 28 and 16 ms after fixation for delays of 5, 24, 37 and 46 ms. With the delay subtracted, the dip is at 62 to 70 ms for all four.
+  - A second array is less regular.
+  - Across 11 arrays, latency falls by 1.25 ms per ms of delay. A small remainder of 0.25 is left after correction.
+- **Model costs:** `01_claims.ipynb` now times the network itself. It also prints the cost for the `fig6d` example neuron: 34,679 patches, about 3.2 h.
+- **Other checks:** `fig5f` now prints the results after onset for all five seeds. The check for area labels covers 39 files instead of one.
+
+## Corrected
+- **An error of ours the verifier had not seen:** finding 2 said the files don't name the eye tracker. All 679 `_behavior` files do, so the finding is rewritten.
+- **Severity of finding 2:** raised from major to critical, the verifier's rating if the delay was shown. It is recorded as `agrees: false`, because the verifier has not seen the new evidence.
+- **Model cost figures:** the 208 h came from an earlier, slower run. The record now quotes this run, 102 h for all sessions. The verifier saw 42 h; the machine's speed varies between runs, and every figure is over the 5 h limit.
+- **Wording:** all the other points in the report are fixed in the notebooks, README and notes, including two round-1 responses.
+
+## Not done
+- **`fig6d` RF extent:** not tested. It is over the 60-minute notebook limit, but a new attempt could try it on part of the images.
+- **Nonface-fixation rule:** the question for a reader was already in `questions/xiao-2024.yaml`, so I only noted there that round 2 raised it again. Under the Methods' rule, `fig2b-fsi-correlated` and `fig2e-face-adaptation` would miss their criteria.
+- **`fig5c` and `ed2bc` mismatches:** still unexplained, and reported that way.
 
 ## End of run
 
-68 turns, 161 minutes, $4.01 at API prices, result: success.
+44 turns, 136 minutes, $6.91 at API prices, result: success.

@@ -1,87 +1,57 @@
-# peyrache-2015 · author-revise-2 · run 43747209362
+# peyrache-2015 · author-revise-2 · run 52456262219
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-date -u; cd  ls; ls entries/peyrache-2015 transcripts/peyrache-2015 questions; cat transcripts/peyrache-2015/verifier-2-report.md
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  wc -l docs/protocol.md; grep -n "^#" docs/protocol.md
-```
-
-```
-676 docs/protocol.md
-1:# Protocol for an attempt
-43:## Reader
-45:### 1. Get the paper
-59:### 2. Read the paper's code
-69:### 3. Write the claims file
-165:### 4. Data from outside the paper's own recordings
-173:### 5. Check
-186:### 6. Answer questions
-199:## Author
-215:### 1. Establish what can be tested
-345:### 2. Check the data against its description
-360:### 3. Write the entry
-431:### 4. Lock, check and run
-451:### 5. Record the attempt
-524:### 6. Hand over for verification
-562:## Repeat attempts
-604:## Local and remote datasets
-627:## Verifier
-631:### Round 1: without the author's conclusions
-[... 2 more lines not kept]
-```
-
-```
-Sun Nov 15 18:37:30 UTC 2026
-LICENSE
-LICENSE-data
-README.md
-attempts
-bunfig.toml
-claims
-docs
-encore_science
-entries
-executed
-n-desk.png
-n-phone.png
-n-phone2.png
-node_modules
-ov-papers-rows.png
-package-lock.json
-package.json
-paper
-papers
-[... 267 more lines not kept]
+date -u; cat transcripts/peyrache-2015/verifier-2-report.md; ls -la . entries/peyrache-2015 transcripts/peyrache-2015 questions paper
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1,42p docs/protocol.md; sed -n 199,676p docs/protocol.md
+cat docs/protocol.md
 ```
 
 ```
 <persisted-output>
-Output too large (30.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/629c2d72-fe56-4261-80cc-78f422da57d8/tool-results/bd8a5f5ll.txt
+Output too large (37KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bi6ca72en.txt
+
+Preview (first 2KB):
+Tue Dec 29 06:34:39 UTC 2026
+**Verifier report, round 2: doi:10.1038/nn.3968**
+
+I decided from the printed outputs and did not re-run the notebook. Cell numbers are the notebook's own, counted from 0.
+
+## 1. Outcomes and assumptions
+
+**I agree with all 35 stated outcomes:** 21 reproduced, 8 partially reproduced, 6 not reproduced, none blocked. These counts are from the attempt record. The README and Summary tables match it claim by claim, in outcome and in the assumption mark. I also agree with the two changed outcomes:
+- **`ensemble-sizes`, not reproduced:** the PoS mean is 5.57 (hd-b) and 4.19 (hd-a), against 4.5–5.5 (cell 36).
+- **`fig5b-adn-decoded-tuning`, partially reproduced:** waking passes under both readings, SWS under hd-a only, and REM under neither (cell 102).
+
+**Seven claims are marked `assumed: true`.** Each assumption is stated.
+
+| Claim | Assumption | Reasonable? |
+|---|---|---|
+| `supptable1-per-animal`, `hd-cell-fraction` | The 29 selected thalamic sessions | Yes. Its circularity is disclosed. |
+[... 10 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bn7b0ad1f.txt
 
 Preview (first 2KB):
 # Protocol for an attempt
 
-Version: `pilot-15`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
 This is what agents, or people, do to attempt a target and deposit the
 result. A target is a dataset in a public archive and a paper it names. How
 each archive's datasets are named, versioned and read is in
 [archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
 An attempt has three roles, each a separate run with a separate context:
 
@@ -96,20 +66,52 @@ An attempt has three roles, each a separate run with a separate context:
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/629c2d72-fe56-4261-80cc-78f422da57d8/tool-results/bd8a5f5ll.txt"
+ "file_path": "transcripts/peyrache-2015/verifier-2-report.md"
 }
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "docs/protocol.md"
+}
+```
+
+```
+1	**Verifier report, round 2: doi:10.1038/nn.3968**
+2	
+3	I decided from the printed outputs and did not re-run the notebook. Cell numbers are the notebook's own, counted from 0.
+4	
+5	## 1. Outcomes and assumptions
+6	
+7	**I agree with all 35 stated outcomes:** 21 reproduced, 8 partially reproduced, 6 not reproduced, none blocked. These counts are from the attempt record. The README and Summary tables match it claim by claim, in outcome and in the assumption mark. I also agree with the two changed outcomes:
+8	- **`ensemble-sizes`, not reproduced:** the PoS mean is 5.57 (hd-b) and 4.19 (hd-a), against 4.5–5.5 (cell 36).
+9	- **`fig5b-adn-decoded-tuning`, partially reproduced:** waking passes under both readings, SWS under hd-a only, and REM under neither (cell 102).
+10	
+11	**Seven claims are marked `assumed: true`.** Each assumption is stated.
+12	
+13	| Claim | Assumption | Reasonable? |
+14	|---|---|---|
+15	| `supptable1-per-animal`, `hd-cell-fraction` | The 29 selected thalamic sessions | Yes. Its circularity is disclosed. |
+16	| `fig3a-adn-stronger-than-pos` | rate-a | Yes. The mixed evidence is stated. |
+17	| `fig4d-ole-near-bayesian`, `fig4e-ole-covariance` | Form of the linear estimator | Yes. |
+18	| `fig7e-driven-pos-hd-information` | Whole-recording spikes and the wavelet | Yes. The dependence on both is stated. |
+19	| `fig7e-interneurons-no-difference` | hd-a and the wavelet | Acceptable, but the weakest. |
+20	
+[... 82 more lines not kept]
 ```
 
 ```
 1	# Protocol for an attempt
 2	
-3	Version: `pilot-15`. Record this version in the attempt's provenance.
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
 4	
 5	This is what agents, or people, do to attempt a target and deposit the
 6	result. A target is a dataset in a public archive and a paper it names. How
 7	each archive's datasets are named, versioned and read is in
 8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
-9	([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 10	
 11	An attempt has three roles, each a separate run with a separate context:
 12	
@@ -121,2456 +123,1638 @@ An attempt has three roles, each a separate run with a separate context:
 18	  claim's statement, expected values or criterion. A method detail the file
 19	  lacks it takes from the paper, citing the passage, and it asks a reader
 20	  only when it believes the file misreads the paper.
-[... 501 more lines not kept]
+[... 800 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls attempts | grep peyr; wc -l attempts/peyrache-2015-02.yaml entries/peyrache-2015/*; cat entries/peyrache-2015/entry.yaml; ls executed/peyrache-2015; cat questions/peyrache-2015.yaml 2>/dev/null | head -50
+ls -la . entries/peyrache-2015 transcripts/peyrache-2015 questions paper tools; df -h . ; nproc; free -g
 ```
 
 ```
-peyrache-2009-01.yaml
-peyrache-2015-02.yaml
-   888 attempts/peyrache-2015-02.yaml
-    17 entries/peyrache-2015/README.md
-    26 entries/peyrache-2015/entry.yaml
-   223 entries/peyrache-2015/glm_peyrache_2015.ipynb
-  1313 entries/peyrache-2015/hd.py
-  1677 entries/peyrache-2015/reproduce_peyrache_2015.ipynb
-     8 entries/peyrache-2015/requirements.in
-  1256 entries/peyrache-2015/requirements.lock.txt
-  5408 total
-schema_version: 1
-name: peyrache-2015
-type: reproduction
-title: Internally organized mechanisms of the head direction sense (Peyrache et al. 2015)
-description: Tests the findings of Peyrache, Lacroix, Petersen and Buzsaki (2015) on dandiset 000056, which holds
-  42 sessions of anterodorsal thalamus and post-subiculum recordings in 7 mice across waking and sleep. It
-  classifies head-direction cells, compares the two structures, and tests the preservation of rates, pair
-  correlations and the activity packet across brain states, the speed of the internal signal, noise
-  correlations, Bayesian and linear decoding, GLM prediction between the structures, fast synchrony and ADn
+<persisted-output>
+Output too large (32.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bq2d2ur20.txt
+
+Preview (first 2KB):
+.:
+total 624
+drwxr-xr-x  21 runner runner    4096 Dec 29 06:34 .
+drwxr-xr-x   4 runner runner    4096 Dec 29 06:34 ..
+crw-rw-rw-   1 nobody nogroup   1, 3 Dec 29 06:14 .bash_profile
+crw-rw-rw-   1 nobody nogroup   1, 3 Dec 29 06:14 .bashrc
+drwxr-xr-x   5 runner runner    4096 Dec 29 06:34 .claude
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.development
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.development.local
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.local
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.production
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.production.local
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.test
+-rw-r--r--   1 runner runner       0 Dec 29 06:34 .env.test.local
+drwx------   2 runner runner    4096 Dec 29 06:34 .git
 [... 20 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat attempts/peyrache-2015-02.yaml
+ls -la entries/peyrache-2015 transcripts/peyrache-2015 attempts executed executed/peyrache-2015 2>&1 | grep -iE "peyrache|:$|ipynb|md|yaml|py|json" | head -80; ls paper; wc attempts/peyrache-2015-03.yaml entries/peyrache-2015/* claims/peyrache-2015.yaml; cat entries/peyrache-2015/README.md
 ```
 
 ```
-<persisted-output>
-Output too large (52.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-encore/629c2d72-fe56-4261-80cc-78f422da57d8/tool-results/bbjo8bx2d.txt
+attempts:
+-rw-r--r--  1 runner runner  42660 Dec 29 06:17 abramson-2023-01.yaml
+-rw-r--r--  1 runner runner  46589 Dec 29 06:17 adams-2017-01.yaml
+-rw-r--r--  1 runner runner  53064 Dec 29 06:17 agarwal-2018-01.yaml
+-rw-r--r--  1 runner runner  54157 Dec 29 06:17 aimon-2019-01.yaml
+-rw-r--r--  1 runner runner  56956 Dec 29 06:17 aksenov-2026-01.yaml
+-rw-r--r--  1 runner runner  64842 Dec 29 06:17 alagapan-2016-01.yaml
+-rw-r--r--  1 runner runner 178059 Dec 29 06:17 alasfour-2024-01.yaml
+-rw-r--r--  1 runner runner 120044 Dec 29 06:17 ali-2023-01.yaml
+-rw-r--r--  1 runner runner  66568 Dec 29 06:17 allen-2026-01.yaml
+-rw-r--r--  1 runner runner  59056 Dec 29 06:17 alonso-2020-01.yaml
+-rw-r--r--  1 runner runner  43070 Dec 29 06:17 alvarez-estevez-2022-01.yaml
+-rw-r--r--  1 runner runner  36003 Dec 29 06:17 amjad-2025-01.yaml
+-rw-r--r--  1 runner runner  43703 Dec 29 06:17 amjad-2025-02.yaml
+-rw-r--r--  1 runner runner  53075 Dec 29 06:17 ammann-2025-01.yaml
+-rw-r--r--  1 runner runner  55634 Dec 29 06:17 anderson-2025-01.yaml
+-rw-r--r--  1 runner runner  46144 Dec 29 06:17 andreassen-2022-01.yaml
+-rw-r--r--  1 runner runner  47458 Dec 29 06:17 andrews-2024-01.yaml
+-rw-r--r--  1 runner runner  21910 Dec 29 06:17 arbabi-2023-01.yaml
+-rw-r--r--  1 runner runner  68061 Dec 29 06:17 arbabi-2023-02.yaml
+[... 139 more lines not kept]
+```
 
-Preview (first 2KB):
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,glob
+for f in glob.glob('entries/peyrache-2015/*.ipynb'):
+    nb=json.load(open(f)); print(f,len(nb['cells']))
+    for i,c in enumerate(nb['cells']):
+        s=''.join(c['source']); print(i,c['cell_type'],c['metadata'].get('tags'),len(s),repr(s[:70]))
+E
+```
+
+```
+entries/peyrache-2015/reproduce_peyrache_2015.ipynb 143
+0 markdown None 2601 '# Internally organized mechanisms of the head direction sense (Peyrach'
+1 markdown None 110 '## Loading\n\nThe helper `thhd.py` holds the loading and the measures, a'
+2 code None 2106 'import os\nos.environ.setdefault("OPENBLAS_NUM_THREADS", "1")\nimport it'
+3 markdown None 498 '## Head direction cells\n\nTuning curves in waking, the two readings of '
+4 code None 463 'def _classify(k):\n    u, c = H.classify(DATA[k])\n    u["info"] = np.na'
+5 markdown None 106 '## Data check\n\nWhat was loaded, by session, with the source of the hea'
+6 code ['sanity'] 1332 'rows = []\nfor k, s in DATA.items():\n    u = U[U.session == k]\n    d = '
+7 markdown None 188 'The clock shared by position and spikes, tested by reading the head di'
+8 code None 2305 "# The clock of position and spikes: sharpness of the lab's HD cells wh"
+9 markdown None 307 '### Problems found in the data\n\nEach has a cell of its own. First, ses'
+10 code ['finding-no-head-direction'] 606 'for k in ("Mouse28-140313", "Mouse28-140314", "Mouse32-140820", "Mouse'
+11 markdown None 86 "Sessions whose DANDI file lacks the paper's sleep scoring, and what th"
+12 code ['finding-paper-sleep-scoring'] 418 'for k in URLS:\n    f = H.open_nwb(URLS[k])\n    b = list(f.get("process'
+13 markdown None 180 "Mouse12-120808, position and spikes in sub-recording 03. The file's ow"
+14 code ['finding-clock'] 446 's = DATA["Mouse12-120808"]\na, b = s["sub"][2]\nthird = (b - a) / 3\nfor '
+15 markdown None 186 "Pairs of units in which more than half of the smaller unit's spikes co"
+16 code ['finding-split-units'] 757 'def _dup(k):\n    s, I, out = DATA[k], CELLS[CELLS.session == k].unit.v'
+17 markdown None 98 'Spikes after the end of the last sub-recording, and region labels that'
+18 code ['finding-extra'] 418 's = DATA["Mouse17-130130"]\nprint(f"Mouse17-130130: last sub-recording '
+[... 124 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; ls -la executed executed/* questions/peyrache-2015.yaml 2>&1 | head -30; python - <<'E'
+import json
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (0,3,21,22,26,27,28,41,42,43,47,48,49):
+    c=nb['cells'][i]; print(f'\n##### {i} {c["cell_type"]}\n'+''.join(c['source']))
+E
+```
+
+```
+Tue Dec 29 06:34:50 UTC 2026
+ls: cannot access 'questions/peyrache-2015.yaml': No such file or directory
+executed:
+total 12
+drwxr-xr-x  3 runner runner 4096 Dec 29 06:34 .
+drwxr-xr-x 21 runner runner 4096 Dec 29 06:34 ..
+drwxr-xr-x  3 runner runner 4096 Dec 29 04:57 peyrache-2015
+
+executed/peyrache-2015:
+total 840
+drwxr-xr-x 3 runner runner   4096 Dec 29 04:57 .
+drwxr-xr-x 3 runner runner   4096 Dec 29 06:34 ..
+-rw-r--r-- 1 runner runner    321 Dec 29 04:57 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 29 04:07 .venv
+-rw-r--r-- 1 runner runner 836588 Dec 29 04:57 reproduce_peyrache_2015.ipynb
+-rw-r--r-- 1 runner runner    175 Dec 29 04:57 result.json
+
+##### 0 markdown
+# Internally organized mechanisms of the head direction sense (Peyrache et al. 2015)
+
+[... 210 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (59,60,72,73,74,82,83,113,114,118,119,132,133):
+    c=nb['cells'][i]; print(f'\n##### {i} {c["cell_type"]}\n'+''.join(c['source']))
+E
+```
+
+```
+##### 59 code
+def speed_rows(num):
+    rows = []
+    for h, r, v, c in itertools.product(SETS, ("rate-a", "rate-b"), ("v", "vs"), (False, True)):
+        row = {"HD set": h, "rate": r, "reading": "both directions" if v == "v" else "signed", "shanks": "different" if c else "all"}
+        for t in ("ADn-ADn", "PoS-PoS"):
+            q = pairs(h, r, t, c, sleep=True)
+            k = np.log(q[f"{v}_{num}"] / q[f"{v}_wake"]).replace([np.inf, -np.inf], np.nan).dropna()
+            if v == "v":                                # without the fits that end at the limit of the speed grid
+                e = q.edge_wake | q[f"edge_{num}"]
+                row[t + " no limit"], row[t + " at limit"] = (q[f"v_{num}"] / q.v_wake)[~e].median(), e.mean()
+            row.update({t: np.exp(k.median()), t + " quartiles": "%.3g to %.3g" % tuple(np.exp(k.quantile([.25, .75]))), t + " faster": (k > 0).mean(), t + " p": wilcoxon(k).pvalue})
+        rows.append(row)
+    return pd.DataFrame(rows)
+SP = speed_rows("SWS")
+print(SP.to_string(index=False, float_format=lambda v: f"{v:.3g}"))
+q = pairs(sleep=True)
+q = q.assign(ratio=q.v_SWS / q.v_wake, edge=q.edge_wake | q.edge_SWS | q.edge_REM)
+print(f"\nmedian speeds (deg/s), {MAIN}, rate-a:", q.groupby("type")[["v_wake", "v_SWS", "v_REM"]].median().round(1).to_dict("index"))
+print("fits at the end of the grid in any state (speed not determined):", q.groupby("type").edge.mean().round(3).to_dict(), "| ratio without them:", q[~q.edge].groupby("type").ratio.median().round(2).to_dict())
+[... 229 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (15,16,116,131,134,135,136,140,141,142):
+    c=nb['cells'][i]; print(f'\n##### {i} {c["cell_type"]}\n'+''.join(c['source']))
+E
+```
+
+```
+##### 15 markdown
+Pairs of units in which more than half of the smaller unit's spikes coincide with the larger one's within 0.1 ms. No two cells do this; one cell was sorted twice, on neighbouring shanks.
+
+##### 16 code
+def _dup(k):
+    s, I, out = DATA[k], CELLS[CELLS.session == k].unit.values, []
+    for i, j in itertools.combinations(I, 2):
+        x, y = s["spikes"][i], s["spikes"][j]
+        if min(len(x), len(y)) > 50:
+            c = H.ccg_spikes(x, y, 0, .0002)[0] / min(len(x), len(y))
+            if c > .5:
+                out.append((k, i, j, len(x), len(y), round(c, 2)))
+    return out
+for k, i, j, n, m, c in sum(H.pmap(_dup, DATA), []):
+    u = U[(U.session == k)].set_index("unit")
+    print(f"{k}: unit {j if m < n else i} ({min(n, m)} spikes) has {100 * c:.0f}% of its spikes within 0.1 ms of a spike of unit {i if m < n else j} "
+          f"({max(n, m)} spikes); shanks {u.shank[i]} and {u.shank[j]}, HD cells by the lab: {u.lab_hd[i]}, {u.lab_hd[j]}")
+
+##### 116 code
+ANY = lambda k: CELLS[(CELLS.session == k) & (CELLS.structure == "ADn") & (CELLS.hd_a | CELLS.hd_b | CELLS.lab_hd)].unit.values          # HD cells by any of the sets
+[... 266 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,140p attempts/peyrache-2015-03.yaml; grep -n "^[a-z]\|^  - \(claim\|round\|kind\|id\)\|assumed\|outcome:" attempts/peyrache-2015-03.yaml
+```
+
+```
 schema_version: 3
-id: peyrache-2015-02
+id: peyrache-2015-03
 datasets:
 - archive: dandi
   id: '000056'
   version: 0.261106.1949
   doi: 10.48324/dandi.000056/0.261106.1949
   relation: primary
+- archive: crcns
+  id: th-1
+  version: unversioned
+  doi: 10.6080/K0G15XS1
+  relation: primary
 paper: doi:10.1038/nn.3968
-date: '2026-11-15'
+date: 2026-12-28
 entry: peyrache-2015
 provenance:
   kind: agent
   accountable:
     name: CatalystNeuro
-  agent:
-[... 44 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-encore/629c2d72-fe56-4261-80cc-78f422da57d8/tool-results/bbjo8bx2d.txt"
-}
-```
-
-```
-1	schema_version: 3
-2	id: peyrache-2015-02
-3	datasets:
-4	- archive: dandi
-5	  id: '000056'
-6	  version: 0.261106.1949
-7	  doi: 10.48324/dandi.000056/0.261106.1949
-8	  relation: primary
-9	paper: doi:10.1038/nn.3968
-10	date: '2026-11-15'
-11	entry: peyrache-2015
-12	provenance:
-13	  kind: agent
-14	  accountable:
-15	    name: CatalystNeuro
-16	  agent:
-17	    harness: Claude Code
-18	    model: claude-opus-5-5
-19	    protocol: pilot-15
-20	  runner:
-[... 869 more lines not kept]
+[... 247 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls claims/ | grep peyr; f=$(ls claims/peyrache-2015* -d); echo $f; ls $f
-```
-
-```
-peyrache-2009.yaml
-peyrache-2015.yaml
-claims/peyrache-2015.yaml
-claims/peyrache-2015.yaml
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
+grep -n "id: adn-pos-peak-rate\|id: supfig2a\|id: fig4d\|id: fig7e-int" claims/peyrache-2015.yaml; python - <<'E'
 import yaml
-d=yaml.safe_load(open('claims/peyrache-2015.yaml'))
-print(d.keys())
-for c in d['claims']:
-    if c['id'] in ('fig4d-ole-near-bayesian','fig4e-ole-covariance','fig5e-readout-windows','fig5d-adn-predicts-pos-reliably','decoding-tracks-hd'):
-        print(yaml.dump(c,width=120))
+c=yaml.safe_load(open('claims/peyrache-2015.yaml'))
+for x in c['claims']:
+    if x['id'] in('adn-pos-peak-rate','supfig2a-unimodality','fig4d-ole-near-bayesian','fig7e-interneurons-no-difference','fig6a-fast-oscillation'):
+        print(x['id'],x.get('expected'),x.get('criterion'),'\n')
 E
-```
-
-```
-dict_keys(['schema_version', 'paper', 'claims', 'checks'])
-criterion: The Results refer to the Methods for the OLE, but the Methods have no OLE section, so the estimator is not defined
-  by the paper. Taken here as the standard OLE of Salinas and Abbott (1994), the population vector weights D = Q^-1 L, with
-  Q the cell by cell correlation matrix of smoothed counts and L the correlation of counts with the HD basis (cos, sin), decoded
-  HD the angle of the estimate. Readings for Q, the paper's own two, (signal) from the tuning curves read at the head direction
-  and (cov) from the actual spike trains. Cross-validated waking median absolute error (10 segments, as in the information
-  measures), counts in 10 ms bins smoothed by Gaussian windows from 10 to 1000 ms (the Fig. 4d axis is not readable here).
-  Sessions with 6 or more HD cells in a structure (checklist, 20 ADn and 8 PoS). Reproduced when, in each structure, the minimum
-  error over windows of the covariance OLE is below that of the signal OLE (two-sided Wilcoxon signed-rank test over ensembles,
-  p < 0.05) and within 25% of the Bayesian decoder's minimum ("almost reached", a margin fixed here); partially reproduced
-  when the first holds. The claim rests on an estimator the paper does not define.
-depends_on:
-- hd-cell-fraction
-id: fig4d-ole-near-bayesian
-quote: Optimal linear estimates (OLE, see Methods ) of the head-direction were enhanced when using spike train covariances
-  (i.e., including noise correlation) instead of the tuning curve covariances (i.e., signal correlation only). Estimate of
-  HD based solely on the actual covariance of the spike trains almost reached the performance of a non-linear Bayesian decoder
-source: Results, paragraph 5; Figure 4d
-statement: Optimal linear estimates of HD are better when based on spike train covariances than on tuning curve covariances,
-  and the covariance-based estimate almost reaches the performance of a Bayesian decoder.
-[... 106 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import json
-nb=json.load(open('executed/peyrache-2015/glm_peyrache_2015.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print('=====',i,c['cell_type'],c.get('metadata',{}).get('tags'))
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain')
-        if t: print('---OUT---'); print(''.join(t)[:4000])
-E
-```
-
-```
-===== 0 markdown None
-# Peyrache et al. (2015), Fig. 5d,e: GLM prediction between ADn and PoS, from DANDI:000056
-
-**Paper.** Peyrache A, Lacroix MM, Petersen PC, Buzsáki G (2015). Internally organized mechanisms of the head direction sense. *Nature Neuroscience* 18, 569-575. doi:10.1038/nn.3968.
-
-**Dataset.** DANDI:000056, version 0.261106.1949, streamed from the archive (the version is discussed in `reproduce_peyrache_2015.ipynb`).
-
-**Why a notebook of its own.** The GLM is the slowest analysis (about 21 minutes on 4 workers); run with the other analyses it would bring one notebook near the 60 minute limit.
-
-**Claims.** fig5d-adn-predicts-pos-reliably and fig5e-adn-predicts-pos are tested here. fig5e-readout-windows is blocked as `too_large`: its criterion needs a grid of at least 20 readout windows per decade near 50 to 200 ms, about 23 windows against the 7 run here, which would take about 3.3 times as long (about 70 minutes on 4 workers), over the notebook limit.
-
-**Method** (`hd.glm_session`; Methods, Information measures, and the criterion of fig5d-adn-predicts-pos-reliably). For each HD target cell of one structure, a Poisson GLM of its 10 ms spike counts on the counts of the other structure's HD cells convolved with a Gaussian readout window, with the modified exponential link (g-a, exp below 0 and linear above, ref 36), 10-fold cross-validated information in bits per spike against a homogeneous rate at the training mean. Readings run: (g-b) the assembly is the other structure's HD cells; (g-c) the targets are HD cells; the assembly-of-all-cells and all-cell-target readings are not run, for time. HD cells are those passing under reading (hd-a) or (hd-b); hd-a targets alone are shown as a variant. Readout windows (g-d): 7 windows from 10 to 1000 ms on a log scale. Deviations, for time: at most the first 20 minutes of each state are used, and the fit is by Newton's method (the log likelihood is concave, so its maximum is the one the Methods' derivative-free se
-[... 190 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E' > $TMPDIR/main.txt
+python - <<'E'
 import json
 nb=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))
-for i,c in enumerate(nb['cells']):
-    print('=====',i,c['cell_type'],c.get('metadata',{}).get('tags'))
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain')
-        if t: print('---OUT---'); print(''.join(t)[:6000])
+for i in (16,22,42,48,59,73,82,113,116,118,132,135,141):
+    c=nb['cells'][i]; print(f'\n##### {i}')
+    for o in c['outputs']:
+        if 'text' in o: print(''.join(o['text']))
 E
-wc -l $TMPDIR/main.txt; grep -n "^=====" $TMPDIR/main.txt | head -100
 ```
 
 ```
-2051 /tmp/claude-1001/main.txt
-1:===== 0 markdown None
-13:===== 1 code None
-33:===== 2 code None
-43:===== 3 code None
-68:===== 4 markdown None
-72:===== 5 code ['sanity']
-136:===== 6 code ['sanity']
-182:===== 7 code ['sanity']
-222:===== 8 markdown None
-226:===== 9 code ['sanity']
-283:===== 10 markdown None
-289:===== 11 code ['claim:recording-sample']
-318:===== 12 markdown None
-320:===== 13 markdown None
-324:===== 14 code ['claim:supptable1-per-animal']
-392:===== 15 markdown None
-394:===== 16 code ['claim:hd-cell-fraction']
-427:===== 17 markdown None
-429:===== 18 code ['claim:hd-fraction-hd-shanks']
-[... 68 more lines not kept]
-```
+<persisted-output>
+Output too large (52.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bugtrlixa.txt
 
-**Agent calls Bash**
+Preview (first 2KB):
+300:- id: adn-pos-peak-rate
+361:- id: supfig2a-unimodality
+763:- id: fig4d-ole-near-bayesian
+1223:- id: fig7e-interneurons-no-difference
+adn-pos-peak-rate {'quantity': 'ratio of ADn to PoS peak rate', 'value': 3, 'tolerance': 0.3} Peak rate of each HD cell per reading (hd-a) or (hd-b). "Almost three times" is compared as a ratio of the two medians or of the two means (the paper does not say which; the Mann-Whitney test compares distributions), so readings (a) medians, (b) means. Reproduced when a two-sided Mann-Whitney U-test gives ADn higher with p < 1e-10 and the ratio is within tolerance under one reading, or between 2.5 and 3 (as "almost" allows a value below 3; the lower bound of 2.5 is fixed here, as the paper gives none); partially reproduced when the test holds and the ratio is outside. 
 
-```bash
-cd  sed -n 1,140p $TMPDIR/main.txt
-```
+supfig2a-unimodality [{'quantity': 'fraction of ADn HD cells not unimodal', 'value': 0.12, 'tolerance': 0.012}, {'quantity': 'fraction of PoS HD cells not unimodal', 'value': 0.32, 'tolerance': 0.032}] A peak is a local maximum of the smoothed tuning curve. What separates two peaks is not given; readings (a) any other local maximum of 50% or more of the maximum, (b) such a maximum separated from the main peak by a trough below 50% of the maximum. Reproduced when both fractions are within tolerance under one reading; partially reproduced when one is. 
 
-```
-===== 0 markdown None
-# Reproducing Peyrache et al. (2015) from DANDI:000056
-
-**Paper.** Peyrache A, Lacroix MM, Petersen PC, Buzsáki G (2015). Internally organized mechanisms of the head direction sense. *Nature Neuroscience* 18, 569-575. doi:10.1038/nn.3968.
-
-**Dataset.** DANDI:000056, version 0.261106.1949 (doi:10.48324/dandi.000056/0.261106.1949), streamed from the archive. The paper cites no version of the dandiset. This is the most recent published version, and the only one whose units carry a brain region (ADn or post-subiculum), the paper's sleep scoring and the open-field epoch. The earlier versions (0.210812.1518, 0.250624.0430) hold 40 sessions without regions, so they cannot separate the two structures that every claim compares; nothing here was read from them.
-
-**Text.** The claims file `claims/peyrache-2015.yaml` was written from the NIH author manuscript (PMC4376557, Europe PMC) with its supplements (Supplementary Figures 1 to 8, Supplementary Table 1, reporting checklist). Every method below is from that file's criteria, or from a passage of the paper cited in `hd.py` or in the cell.
-
-**Claims.** 35 claims. 32 are tested here, and two more (fig5d-adn-predicts-pos-reliably, fig5e-adn-predicts-pos, the GLM of Fig. 5d,e) in `glm_peyrache_2015.ipynb`, which runs on its own as the GLM takes about 21 minutes. fig5e-readout-windows is blocked as `too_large` (see that notebook). The table at the end gives every outcome.
-
-**Units of both structures.** The files label units of four mice ADn and post-subiculum (PoS): Mouse24, 25 and 28, which the paper lists, and Mouse20, in 3 sessions, on electrode groups the lab labelled 'postsub' on a device the files call the post-subicular probe (data check). Every analysis follows the files' labels; the paper's three mice are shown as a variant where the choice matters.
-===== 1 code None
-import os
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-import time, resource
-import numpy as np
-import p
-[... 121 more lines not kept]
+...
+</persisted-output>
 ```
 
 **Agent**
 
-Now the decoding section and fig4d/e cells.
+The report asks for no outcome changes. It wants two assumption marks, a few added outputs and wording fixes. I'm checking the exact printed values before I edit.
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1526,1665p $TMPDIR/main.txt
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bugtrlixa.txt; wc -c $F; tail -c +2000 $F | head -c 25000
 ```
 
 ```
-===== 57 markdown None
-**Result: reproduced.** Under hd-a and rate-b, with every lag and scale reading, the Kruskal-Wallis test across the three pair types gives p < 0.001 at 0 and at 60 degrees, with ADn-ADn pairs the most extreme. The raw 50 ms reading gives p = 8.5e-9 and 2.3e-13. At 0 degrees there are 101 ADn-ADn, 49 ADn-PoS and 19 PoS-PoS pairs, against 96, 77 and 29. At 60 degrees there are 217, 107 and 31, against 200, 157 and 57.
-===== 58 code ['claim:fig4d-ole-near-bayesian']
-W_ = hd.OLE_WINDOWS
-E4 = ENS.copy()
-for k in ("ole_cov", "ole_sig", "ole_sig2", "bayes"):
-    E4[k + "_min"] = E4[[f"{k}_{w}" for w in W_]].min(axis=1)
-    E4[k + "_argmin"] = E4[[f"{k}_{w}" for w in W_]].values.argmin(axis=1)
-print(E4[["session", "region", "n_hd", "ole_cov_min", "ole_sig_min", "ole_sig2_min", "bayes_min"]].round(2).to_string(index=False))
-print("windows (s):", list(W_))
-print("signal OLE readings: sig2, Q = <F F^T> throughout (tuning curve covariances, the reading adopted); "
-      "sig, Q = <F F^T> off the diagonal with the observed variances on it (variant)")
-for sig in ("ole_sig2", "ole_sig"):
-    for reg, e in E4.groupby("region"):
-        w = stats.wilcoxon(e.ole_cov_min, e[sig + "_min"])
-        print(f"{sig} {reg}: n {len(e)}; median min error cov {e.ole_cov_min.median():.2f}, signal {e[sig + '_min'].median():.2f}, "
-              f"Bayes {e.bayes_min.median():.2f} deg; cov < signal in {int((e.ole_cov_min < e[sig + '_min']).sum())}; "
-              f"Wilcoxon p {w.pvalue:.3g}; cov / Bayes {e.ole_cov_min.median() / e.bayes_min.median():.3f}")
-for reg, e in E4.groupby("region"):
-    print(f"{reg}: per-ensemble cov / Bayes median {(e.ole_cov_min / e.bayes_min).median():.3f}, range "
-[... 120 more lines not kept]
+53488 /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bugtrlixa.txt
+mation measures), counts in 10 ms bins smoothed by Gaussian windows from 10 to 1000 ms (the Fig. 4d axis is not readable here). Sessions with 6 or more HD cells in a structure (checklist, 20 ADn and 8 PoS). Reproduced when, in each structure, the minimum error over windows of the covariance OLE is below that of the signal OLE (two-sided Wilcoxon signed-rank test over ensembles, p < 0.05) and within 25% of the Bayesian decoder's minimum ("almost reached", a margin fixed here); partially reproduced when the first holds. The claim rests on an estimator the paper does not define. 
+
+fig6a-fast-oscillation [{'quantity': 'frequency of the cross-correlogram oscillation, low end', 'value': 130, 'tolerance': 13, 'unit': 'Hz'}, {'quantity': 'frequency of the cross-correlogram oscillation, high end', 'value': 160, 'tolerance': 16, 'unit': 'Hz'}] Method of the Fig. 6a legend. For each pair of ADn HD cells, the spike cross-correlogram z-scored against 100 cross-correlograms of spike trains jittered uniformly in plus or minus 10 ms windows, then wavelet transformed; average power across pairs per state (Fig. 6c). The Discussion gives the band, 130 to 160 Hz. Open, and named; (o-a) the cross-correlogram bin, not given for Fig. 6; 0.5 ms (the bin of the Methods' monosynaptic analysis) used here, a standard choice; (o-b) the lag range, plus or minus 50 ms used here; (o-c) the wavelet, a complex Morlet, a standard choice; (o-d) pairs on the same shank, left out here as the Fig. 6a examples are on different shanks (an example, not a rule; kept as a variant). (o-e) the band searched for the peak, not given for Fig. 6; 80 to 250 Hz, the high-frequency band of the Fig. 7c legend, used here, since the slow HD correlation dominates the power at low frequencies. Reproduced when, in each state, the frequency of peak average power in that band li
+[... 212 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/peyrache-2015; grep -n "^def \|^[A-Z_]* = \|ole\|OLE\|ens\b\|\"ens\"" hd.py | head -150
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bugtrlixa.txt; tail -c +27000 $F
 ```
 
 ```
-19:DANDISET = "000056"
-20:VERSION = "0.261106.1949"
-21:API = "https://api.dandiarchive.org/api"
-23:ADN = "Anterodorsal nucleus"
-24:POS = "Postsubiculum"
-27:NBINS = 360
-28:SMOOTH_DEG = 6.0
-32:RATE_MIN = 0.5
-34:CORR_BIN = {"wake": 0.3, "REM": 0.3, "SWS": 0.05}
-37:DEC_BIN = 0.01
-38:DEC_SMOOTH = {"wake": 0.3, "REM": 0.3, "SWS": 0.05}
-39:STATES = ("wake", "SWS", "REM")
-42:def _txt(x):
-46:def list_assets():
-57:def open_asset(asset_id):
-63:def _intervals(g):
-68:def load_session(asset_id, path):
-153:def total(iv):
-157:def in_iv(t, iv):
-158:    """Boolean mask of times t inside any interval of iv (n x 2, sorted)."""
-[... 70 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -n 600,1062p hd.py; sed -n 1254,1313p hd.py
-```
-
-```
-for fr in freqs:
-        sd = ncyc / (2 * np.pi * fr)
-        w = np.exp(2j * np.pi * fr * t) * np.exp(-t ** 2 / (2 * sd ** 2))
-        w /= np.sum(np.abs(w))
-        c = np.convolve(z, w, mode="same")
-        m = np.abs(t) <= 0.025
-        out.append(np.mean(np.abs(c[m]) ** 2))
-    return np.array(out)
+able keeps: {'sum': 49, 'size': 51} | predicted in all three states: 68
+by animal (hd-b), median: {('ADn', 'Mouse24'): {'REM': 0.16, 'SWS': 0.29, 'wake': 0.45}, ('ADn', 'Mouse25'): {'REM': 0.66, 'SWS': 0.67, 'wake': 0.82}, ('ADn', 'Mouse28'): {'REM': 0.58, 'SWS': 0.73, 'wake': 0.79}, ('PoS', 'Mouse25'): {'REM': 0.62, 'SWS': 0.2, 'wake': 0.54}, ('PoS', 'Mouse28'): {'REM': 0.52, 'SWS': 0.16, 'wake': 0.63}}
 
 
-FAST_FREQS = np.arange(50, 301, 5.0)
-OLE_WINDOWS = np.array([0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0])
+##### 116
+rates of units 18 and 20 of Mouse17-130129 (Hz): {18: {'rate_wake': 19.01, 'rate_SWS': 18.31, 'rate_REM': 21.11}, 20: {'rate_wake': 0.32, 'rate_SWS': 1.42, 'rate_REM': 0.63}} | the pair passes (rate-a): False and (rate-b): True
+waking pairs (paper: 970 ADn HD cell pairs, Fig. 6b):
+ HD set    rate  all shanks  different shanks  all within 970 +- 97
+  hd-a no rule        1221               541                 False
+  hd-a  rate-b        1183               515                 False
+  hd-a  rate-a         888               360                  True
+  hd-b no rule        1413               648                 False
+  hd-b  rate-b        1364               613                 False
+  hd-b  rate-a         994               416                  True
+   lab no rule        1249               563                 False
+   lab  rate-b        1209               537                 False
+   lab  rate-a         904               374                  True
 
+[jittered correlograms, fig6a: 42.6 min since the start]
 
-def analyze_session(s, parts=("cells", "pairs", "decode", "fast", "mono", "lfp")):
-    """All per-session measures. Returns dict of lists of records."""
-    out = {"cells": [], "pairs": [], "ens": [], "fast": [], "mono": [], "dec5b": [], "glm": [], "lfp": [],
-           "summary": session_summary(s), "shift": {}}
-    if s.get("hd") is not None and "wake" not in s["states"]:
-        # No sleep scoring in the file: the open-field epoch is the paper's wake
-[... 503 more lines not kept]
+[... 193 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import yaml
-d=yaml.safe_load(open('claims/peyrache-2015.yaml'))
-for c in d['claims']:
-    if c['id'] in ('hd-cell-fraction','recording-sample','fig6b-adn-synchrony'):
-        print(c['id'], c['criterion'],'\n', c.get('expected'),'\n')
-print(d['checks'] if len(str(d['checks']))<3000 else str(d['checks'])[:3000])
+sed -n 170,212p attempts/peyrache-2015-03.yaml; sed -n 500,530p attempts/peyrache-2015-03.yaml; sed -n 830,1105p attempts/peyrache-2015-03.yaml; tail -15 attempts/peyrache-2015-03.yaml
+```
+
+```
+Where one set stands for both it is (hd-b), which gives the paper's cell counts. The flags stored
+    in the DANDI files (`is_hd_cell`), the lab's own classification, are shown as a variant.
+- claim: adn-pos-hd-information
+  outcome: reproduced
+  notebook: reproduce_peyrache_2015.ipynb
+  output: claim:adn-pos-hd-information
+  measured:
+  - 1.379
+  - 1.032
+  notes: Under reading (b), means, and (hd-b), ADn HD cells carry 1.379 and PoS HD cells 1.032 bits per
+    spike (34% more, p = 1.4e-08), both within tolerance. The lab's flags give 1.404 and 1.050 (p = 4.0e-08).
+    Medians (a) are 1.339 and 0.988 under (hd-b), of which the PoS value is outside tolerance. Under (hd-a)
+    the means are 1.431 and 1.188 and p is 3.0e-04, short of the bound.
+  deviations:
+  - The thalamic sample is the 29 sessions whose counts give Supplementary Table 1 (finding-selection),
+    since the files do not say which were kept. The Methods read "we discarded from analysis sessions
+    separated by less than three days during which the thalamic probe was not moved" (Methods, Electrodes,
+    surgery and data acquisition). Two pairs of sessions fit Mouse24 equally. The first is used, and the
+    ADn results that were also run with the other hardly change (Other samples of thalamic sessions).
+  - HD cells are taken under the criterion's two readings, (hd-a) and (hd-b), and these decide the outcome.
+[... 345 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; grep -n "^def \|^class \|^[A-Z_]* = " entries/peyrache-2015/thhd.py; sed -n 1,330p entries/peyrache-2015/thhd.py
+```
+
+```
+Tue Dec 29 06:35:25 UTC 2026
+73:DANDISET_ID = "000056"
+74:DANDISET_VERSION = "0.261106.1949"
+75:CRCNS_ID = "th-1"
+76:CRCNS_URL = "https://crcnsarchive.s3-us-west-2.amazonaws.com/th-1/live/"
+77:PAPER_KEY = "peyrache-2015"
+79:VIDEO_HZ = 39.0625
+80:BIN_S = 0.01
+81:STATES = ("wake", "SWS", "REM")
+82:SMOOTH_S = {"wake": 0.3, "REM": 0.3, "SWS": 0.05}      # decoder windows; also the pair-correlation bins
+83:FLOOR_HZ = 1e-3
+84:TWO_PI = 2 * np.pi
+85:THETA = np.deg2rad(np.arange(360) + 0.5)               # centres of the 1 degree bins
+88:def seed(claim: str, extra: int = 0) -> int:
+93:def pmap(fn, items, workers=4):
+100:def pmap_remote(fn, items, workers=8, patience=45):
+120:def _text(x):
+124:def asset_urls():
+132:def open_nwb(url):
+137:def crcns_table():
+[... 398 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -ln "protocol: pilot-20" attempts/*.yaml | while read f; do grep -l "Round 2" $f; done | head; f=$(grep -l "finding: [0-9]" attempts/*.yaml | head -1); echo $f; grep -n -B3 -A12 "finding: [0-9]" $f | head -50; grep -n "Round 2" $f; cat executed/peyrache-2015/.clean-run.json executed/peyrache-2015/result.json; cat entries/peyrache-2015/entry.yaml; python - <<'E'
+import json
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (2,18,20): print(f'### {i}\n'+''.join(nb['cells'][i]['source']))
+nb=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (2,4,20): print(''.join(''.join(o.get('text','')) for o in nb['cells'][i]['outputs'])[:3000])
 E
-ls questions/README.md; sed -n 1,60p questions/README.md; cat questions/peyrache-2009.yaml 2>/dev/null | head -30; ls questions | head -3; head -40 questions/asari-2009.yaml
 ```
 
 ```
-recording-sample Counts of mice and sessions with an open-field epoch and spikes. Mice are counted exactly (zero tolerance, as they are whole animals named in Supplementary Table 1). Supplementary Table 1 lists 50 sessions in all (29 ADn only, 21 with both), against 42 in the text, and the paper does not say which sessions the 42 are; readings (a) all sessions, (b) sessions with sleep before and after the open field (41 of 42 in the text). Reproduced when all four values are within tolerance under one reading, or the total matches the table's 50; the difference from 42 is reported. 
- [{'quantity': 'mice', 'value': 7, 'tolerance': 0, 'unit': 'mice'}, {'quantity': 'sessions', 'value': 42, 'tolerance': 4.2, 'unit': 'sessions'}, {'quantity': 'sessions with ADn and PoS recorded together', 'value': 21, 'tolerance': 2.1, 'unit': 'sessions'}, {'quantity': 'mice with ADn and PoS recorded together', 'value': 3, 'tolerance': 0, 'unit': 'mice'}] 
-
-hd-cell-fraction HD cells by the rule of the opening comment, readings (hd-a) and (hd-b), in the waking epoch of each session kept by the Methods. The pooled thalamic fraction is 242/720 = 34%, so "41% on average" is an average over units of the sample; readings (a) the mean over sessions, (b) the mean over animals of the per-animal fractions (Supplementary Table 1 gives 49% under (b), so (a) is the reading the paper's numbers allow). Reproduced when the four counts and both fractions are within tolerance under one combination of readings; partially reproduced when the counts are and a fraction is not. 
- [{'quantity': 'thalamic HD cells', 'value': 242, 'tolerance': 24.2, 'unit': 'cells'}, {'quantity': 'thalamic recorded cells', 'value': 720, 'tolerance': 72, 'unit': 'cells'}, {'quantity': 'average fraction of thalamic cells classified as HD cells', 'value': 0.41, 'tolerance': 0.041}, {'quantity': 'PoS HD cells', 'value': 111, 'tolerance': 11.1, 'unit': 'cells'}, {'quantity': 'PoS recorded cells', 'value': 357, 'tolerance': 35.7, 'unit
-[... 41 more lines not kept]
+attempts/abramson-2023-01.yaml
+attempts/adams-2017-01.yaml
+attempts/aksenov-2026-01.yaml
+attempts/alagapan-2016-01.yaml
+attempts/ali-2023-01.yaml
+attempts/ammann-2025-01.yaml
+attempts/anderson-2025-01.yaml
+attempts/arbabi-2023-02.yaml
+attempts/arsenault-2019-01.yaml
+attempts/aydin-2022-01.yaml
+attempts/agarwal-2018-01.yaml
+833-      and drugs are right.'
+834-    response: No change.
+835-  findings:
+836:  - finding: 1
+837-    agrees: true
+838-    reason: 2017_05_15_0005 and 2017_05_25_0004 have the same probe, group, species, strain, age, weight
+839-      range and event markers. They differ only in subject, sample and date. None of the seven search
+840-      words occurs in the 45 recordings. The only hit in the documents is "control" in award.csv. One
+841-      treated recording is proven. More are inferred from the counts, and the finding says so correctly.
+[... 117 more lines not kept]
 ```
+
+**Agent**
+
+The outcomes stand. One gap the report raises can be settled cheaply: whether CRCNS:th-1 holds the same copied units. I'm timing that and checking which unit columns the DANDI files give.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/peyrache-2015; cat requirements.in; python -c "import pynwb, remfile, h5py, scipy; print('ok')"; which python; ls ~/.cache 2>/dev/null; sed -n 1,80p ../../tools/entry.py | grep -n "venv\|uv "
-```
-
-```
-h5py
-numpy
-scipy
-pandas
-matplotlib
-remfile
-statsmodels
-nbformat
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import pynwb, remfile, h5py, scipy; print('ok')
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'pynwb'
-/opt/hostedtoolcache/Python/3.13.18/x64/bin/python
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python -c "import remfile, h5py, scipy, pandas, statsmodels; print('ok')"; grep -n "def cmd_run\|venv\|executable" ../../tools/entry.py | head -20
-```
-
-```
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-    import remfile, h5py, scipy, pandas, statsmodels; print('ok')
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ModuleNotFoundError: No module named 'remfile'
-519:        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
-555:    venv = (output_dir / ".venv").resolve()
-556:    python = venv / "bin" / "python"
-560:    for cmd in (["uv", "venv", "--quiet", "--clear", "--python", python_of(entry_dir), str(venv)],
-563:                [str(python), "-m", "ipykernel", "install", "--prefix", str(venv), "--name", kernel]):
-577:            env={**os.environ, "JUPYTER_PATH": str(venv / "share" / "jupyter")})
-```
-
-**Agent calls Bash**
-
-```bash
-cd  ls -a executed/peyrache-2015/; uv venv --quiet --python 3.13 $TMPDIR/venv && uv pip install --quiet --python $TMPDIR/venv/bin/python -r entries/peyrache-2015/requirements.lock.txt && echo done
-```
-
-```
-.
-..
-.clean-run.json
-.venv
-glm_peyrache_2015.ipynb
-reproduce_peyrache_2015.ipynb
-result.json
-done
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -n 1,18p hd.py; sed -n 376,410p hd.py; sed -n 46,70p hd.py
-```
-
-```
-"""Loading and measures for Peyrache et al. (2015) on DANDI:000056.
-
-Every parameter says where it comes from: "criterion" (the claim's criterion in
-claims/peyrache-2015.yaml, which cites the paper), "Methods" or another passage
-of the paper (taken by the author, protocol step 1.6), "assumption" (a choice
-the paper leaves open, with the reason), or "standard" (a detail that cannot
-change a result).
-
-Data are streamed from the archive with remfile and h5py; nothing is written to
-disk.
-"""
-import numpy as np
-import h5py
-import remfile
+mkdir -p $TMPDIR/w; cat > $TMPDIR/w/a.py <<'E'
+import sys,time; sys.path.insert(0,'entries/peyrache-2015')
+import thhd as H, numpy as np
+U=H.asset_urls()
+for k,ids in (("Mouse17-130129",(18,20)),("Mouse17-130131",(12,14)),("Mouse25-140123",(13,17))):
+    t=time.time(); f=H.open_nwb(U[k]); g=f["units"]
+    print(k, dict((c,(g[c].shape, g[c].attrs.get("description"))) for c in g if hasattr(g[c],'shape')) if k=="Mouse17-130129" else '')
+    for c in g:
+        if hasattr(g[c],'shape') and g[c].ndim==1 and len(g[c])==len(g['id']) and not c.startswith(('spike','electrodes')):
+            v=g[c][:]; print('  ',c,[v[i] for i in ids])
+    print(time.time()-t)
+md=H.crcns_md5(); print([m for m in md if '130129' in m or '130131' in m or '140123' in m])
 import requests
-from scipy import stats, optimize, signal
-from scipy.ndimage import gaussian_filter1d
+for k in ("Mouse17-130129","Mouse17-130131","Mouse25-140123"):
+    r=requests.head(H.CRCNS_URL+f"data/{k}.tar.gz"); print(k,int(r.headers.get('content-length',0))/1e6,'MB')
+E
+ls executed/peyrache-2015/.venv/bin | head; date; time timeout 600 executed/peyrache-2015/.venv/bin/python $TMPDIR/w/a.py
+```
 
-def gauss_smooth_counts(C, sd_s, dt=DEC_BIN):
-    return gaussian_filter1d(C, sd_s / dt, axis=-1, mode="constant")
-[... 57 more lines not kept]
+```
+activate
+activate.bat
+activate.csh
+activate.fish
+activate.nu
+activate.ps1
+activate.xsh
+activate_this.py
+bids-validator-deno
+bst
+Tue Dec 29 06:35:39 UTC 2026
+Mouse17-130129 {'buzcode_mean_waveform': ((43, 32), "mean spike waveform on the unit's largest channel (samples at 20 kHz), from the lab's 2019 buzcode spikes.cellinfo.mat rawWaveform; in the lab's units, which the files do not document (it equals lab_mean_waveform on that channel up to a constant offset, where both exist); NaN for units not in that file"), 'buzcode_region': ((43,), "region of the unit in the lab's 2019 buzcode spikes.cellinfo.mat (THAL, SUB, or empty); empty for units not in that file"), 'cell_type': ((43,), "putative cell class of the lab's 2019 buzcode CellClass.cellinfo.mat (pE: putative excitatory, pI: putative inhibitory, from waveform and firing features); 'not classified' for units not in that file"), 'cluster_id': ((43,), 'cluster number in the .clu file of the shank'), 'electrode_group': ((43,), 'the electrode group that each spike unit came from'), 'electrodes': ((328,), 'the electrodes that each spike unit came from'), 'electrodes_index': ((43,), "Index for VectorData 'electrodes'"), 'hd_kappa': ((43,), 'concentration (kappa) of the von Mises fit of the tuning curve (hdCellStats column 3); NaN if not computed'), 'hd_p_value': ((43,), "p-value of the lab's test of head-direction tuning (hdCellStats column 2); NaN if not computed"), 'hd_peak_rate': ((43,), 'peak firing rate of the tuning curve, in Hz (hdCellStats column 4); NaN if not computed'), 'hd_preferred_direction': ((43,), "preferred head direction (radians, in the frame of the head direction series) of the lab's FindHDCells (HDCells.mat hdCellStats column 1: the mean angle of the von Mises fit of the tuning curve during the open-field epoch, restricted to movement); NaN for units not in the lab's cell list"), 'id': ((43,), None), 'in_lab_cell_list': ((43,), "the unit is in the lab's cell list of the session (Analysis/SpikeData.
+[... 64 more lines not kept]
 ```
 
 **Agent**
 
-Now refactor the OLE block into a function so hd-b ensembles can be decoded.
+DANDI's unit table has no column that marks the copies, so I'll print that in the finding cell. Next I'm timing the th-1 read, since those archives are 8 to 11 GB each and compressed whole.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/peyrache-2015; python - <<'E'
-src=open('hd.py').read()
-old_start = src.index("                # OLE and Bayes over windows, cross-validated\n")
-old_end = src.index("        e[\"coherence\"] = coherence(s, TC, hu, dec)")
-block = src[old_start:old_end]
-print(block)
-new = """                e.update(ole_errors(C, Cs, TC, th, idx, seg, thb))
-"""
-src = src[:old_start] + new + src[old_end:]
-func = '''
-
-def ole_errors(C, Cs, TC, th, idx, seg, thb):
-    """fig4d,e: cross-validated waking median absolute error (degrees) of the
-    covariance OLE, the two signal OLE readings (ole_fit) and the Bayesian
-    decoder, per smoothing window of OLE_WINDOWS. C, 10 ms waking counts of
-    the ensemble; Cs, unused (kept for the call); TC, its tuning curves; th,
-    head direction per bin; idx, bins with a valid head direction; seg, the
-    10 segments of idx; thb, the 1 degree bin of th[idx]."""
-    e = {}
-    for wdw in OLE_WINDOWS:
-        Cw = gauss_smooth_counts(C, wdw)[:, idx]
-        Fw = gauss_smooth_counts(TC[:, np.minimum((np.nan_to_num(th) / (2 * np.pi) * NBINS).astype(int), NBINS - 1)] * DEC_BIN, wdw)[:, idx]
-        eo, es, es2, eb = [], [], [], []
-        for q in range(10):
-            tr, te = seg != q, seg == q
-            Dc = ole_fit(Cw[:, tr].T, th[idx][tr])
-            Ds = ole_fit(Cw[:, tr].T, th[idx][tr], Fw[:, tr].T)
-            Ds2 = ole_fit(Cw[:, tr].T, th[idx][tr], Fw[:, tr].T, diag="signal")
-            thq = th[idx][te]
-            eo.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Dc), thq)))
-            es.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Ds), thq)))
-            es2.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Ds2), thq)))
-            tcq = _tc_from_bins(C[:, idx[tr]], thb[tr], DEC_BIN)
-            eb.append(np.abs(circ_diff(bayes_decode(Cw[:, te], tcq, DEC_BIN), thq)))
-        e[f"ole_cov_{wdw}"] = float(np.degrees(np.median(np.concatenate(eo))))
-        e[f"ole_sig_{wdw}"] = float(np.degrees(np.median(np.concatenate(es))))
-        e[f"ole_sig2_{wdw}"] = float(np.degrees(np.median(np.concatenate(es2))))
-        e[f"bayes_{wdw}"] = float(np.degrees(np.median(np.concatenate(eb))))
-    return e
-
-
-def wake_ensemble(s, name, hu, tcs, region):
-    """Waking decoding of one ensemble (decoding-tracks-hd, fig4d,e) without
-    the sleep measures: used for the ensembles of HD cells under (hd-b),
-    asked for by the round-2 verifier. Same steps as decode_session."""
-    W = s["states"]["wake"]
-    TC = np.array([tcs[u] for u in hu])
-    e = dict(session=name, subject=s["subject"], region=region, n_hd=len(hu))
-    C = bin_matrix([s["spikes"][u] for u in hu], W, DEC_BIN)
-    _, cen = bin_counts(np.zeros(0), W, DEC_BIN)
-    Cs = gauss_smooth_counts(C, DEC_SMOOTH["wake"])
-    ang = bayes_decode(Cs, TC, DEC_BIN)
-    th = _hd_at(s, cen)
-    ok = np.isfinite(th)
-    e["err_full"] = float(np.degrees(np.median(np.abs(circ_diff(ang[ok], th[ok])))))
-    idx = np.where(ok)[0]
-    seg = (np.arange(len(idx)) * 10) // len(idx)
-    thb = np.minimum((th[idx] / (2 * np.pi) * NBINS).astype(int), NBINS - 1)
-    errs = []
-    for q in range(10):
-        tr, te = idx[seg != q], idx[seg == q]
-        tcq = _tc_from_bins(C[:, tr], thb[seg != q], DEC_BIN)
-        errs.append(np.abs(circ_diff(bayes_decode(Cs[:, te], tcq, DEC_BIN), th[te])))
-    e["err_cv"] = float(np.degrees(np.median(np.concatenate(errs))))
-    e.update(ole_errors(C, Cs, TC, th, idx, seg, thb))
-    return e
-'''
-anchor = "\n\n# ---------------------------------------------------------------- GLM (fig5d,e)"
-src = src.replace(anchor, func + anchor, 1)
-open('hd.py','w').write(src)
+cat > $TMPDIR/w/b.py <<'E'
+import sys,time; sys.path.insert(0,'entries/peyrache-2015')
+import thhd as H, numpy as np, requests, tarfile
+k,i,j=sys.argv[1:4]
+t=time.time(); want={f"{e}.{n}" for e in("res","clu") for n in (i,j)}; out={}
+with requests.get(H.CRCNS_URL+f"data/{k}.tar.gz",stream=True) as r:
+    with tarfile.open(fileobj=r.raw,mode="r|gz",bufsize=2**20) as tar:
+        for m in tar:
+            print(round(time.time()-t),m.name,m.size/1e6,r.raw.tell()/1e6,flush=True)
+            e=m.name.split("/")[-1][len(k)+1:]
+            if e in want: out[e]=tar.extractfile(m).read()
+            if len(out)==4: break
 E
-grep -n "e.update(ole_errors" hd.py
+P=$PWD/executed/peyrache-2015/.venv/bin/python
+for a in "Mouse17-130129 5 6" "Mouse17-130131 5 6" "Mouse25-140123 3 4"; do set -- $a; timeout 900 $P $TMPDIR/w/b.py $1 $2 $3 > $TMPDIR/w/$1.log 2>&1 & done; wait; for f in $TMPDIR/w/*.log; do echo == $f; tail -40 $f; done; date
 ```
 
 ```
-# OLE and Bayes over windows, cross-validated
-                for wdw in OLE_WINDOWS:
-                    Cw = gauss_smooth_counts(C, wdw)[:, idx]
-                    Fw = gauss_smooth_counts(TC[:, np.minimum((np.nan_to_num(th) / (2 * np.pi) * NBINS).astype(int), NBINS - 1)] * DEC_BIN, wdw)[:, idx]
-                    eo, es, es2, eb = [], [], [], []
-                    for q in range(10):
-                        tr, te = seg != q, seg == q
-                        Dc = ole_fit(Cw[:, tr].T, th[idx][tr])
-                        Ds = ole_fit(Cw[:, tr].T, th[idx][tr], Fw[:, tr].T)
-                        Ds2 = ole_fit(Cw[:, tr].T, th[idx][tr], Fw[:, tr].T, diag="signal")
-                        thq = th[idx][te]
-                        eo.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Dc), thq)))
-                        es.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Ds), thq)))
-                        es2.append(np.abs(circ_diff(np.angle(Cw[:, te].T @ Ds2), thq)))
-                        tcq = _tc_from_bins(C[:, idx[tr]], thb[tr], DEC_BIN)
-                        eb.append(np.abs(circ_diff(bayes_decode(Cw[:, te], tcq, DEC_BIN), thq)))
-                    e[f"ole_cov_{wdw}"] = float(np.degrees(np.median(np.concatenate(eo))))
-                    e[f"ole_sig_{wdw}"] = float(np.degrees(np.median(np.concatenate(es))))
-                    e[f"ole_sig2_{wdw}"] = float(np.degrees(np.median(np.concatenate(es2))))
-                    e[f"bayes_{wdw}"] = float(np.degrees(np.median(np.concatenate(eb))))
-[... 3 more lines not kept]
+== /tmp/claude-1001/w/Mouse17-130129.log
+19 Mouse17-130129/Mouse17-130129.fet.7 242.872449 1005.584384
+20 Mouse17-130129/Mouse17-130129.spk.4 1438.701056 1104.150528
+36 Mouse17-130129/Mouse17-130129.fet.9 352.172906 1994.391552
+38 Mouse17-130129/Mouse17-130129.spk.5 1000.89344 2135.949312
+50 Mouse17-130129/Mouse17-130129.fet.3 251.324029 2789.21216
+52 Mouse17-130129/Mouse17-130129.fet.2 274.55919 2889.875456
+54 Mouse17-130129/Mouse17-130129.res.3 20.326827 2993.68448
+54 Mouse17-130129/Mouse17-130129.clu.3 4.156988 2999.975936
+54 Mouse17-130129/Mouse17-130129.fet.6 284.634122 3001.024512
+56 Mouse17-130129/Mouse17-130129.fet.1 272.809756 3112.173568
+58 Mouse17-130129/Mouse17-130129.states.SWS 0.000487 3215.982592
+58 Mouse17-130129/Mouse17-130129.spk.2 1226.394112 3215.982592
+68 Mouse17-130129/Mouse17-130129.fet.8 396.712116 3867.148288
+71 Mouse17-130129/Mouse17-130129.clu.9 7.842473 4023.386112
+71 Mouse17-130129/Mouse17-130129.whl 17.781132 4024.434688
+71 Mouse17-130129/Mouse17-130129.res.6 23.493889 4027.580416
+71 Mouse17-130129/Mouse17-130129.clu.6 4.765804 4034.920448
+71 Mouse17-130129/Mouse17-130129.res.8 34.104321 4035.969024
+71 Mouse17-130129/Mouse17-130129.res.2 23.73789 4046.454784
+[... 86 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/peyrache-2015; python - <<'E'
-src=open('hd.py').read()
-src=src.replace("ole_errors(C, Cs, TC, th, idx, seg, thb)","ole_errors(C, TC, th, idx, seg, thb)")
-src=src.replace("""    the ensemble; Cs, unused (kept for the call); TC, its tuning curves; th,""","""    the ensemble; TC, its tuning curves; th,""")
-# ensembles under hd-b in decode_session
-old="""    return ens, dec5b
-
-
-# ---------------------------------------------------------------- GLM"""
-assert old not in src
-old="""                                  r_b=float(np.corrcoef(tcb, tcs[u])[0, 1])))
-    return ens, dec5b
-"""
-new="""                                  r_b=float(np.corrcoef(tcb, tcs[u])[0, 1])))
-    # Ensembles of HD cells under (hd-b), waking decoding only (decoding-tracks-hd,
-    # fig4d,e), asked for by the round-2 verifier.
-    for e in ens:
-        e["reading"] = "hd-a"
-    for reg in ("ADn", "PoS"):
-        hb = [c["unit"] for c in cells if c["region"] == reg and c["hd_b"]]
-        if len(hb) >= 6:
-            eb_ = wake_ensemble(s, name, hb, tcs, reg)
-            eb_["reading"] = "hd-b"
-            ens.append(eb_)
-    return ens, dec5b
-"""
-assert old in src
-src=src.replace(old,new)
-open('hd.py','w').write(src)
+python - <<'E'
+import json,re
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i in (4,6,8,24,124): print(f'### {i}\n'+''.join(nb['cells'][i]['source']))
+nb=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+for i,c in enumerate(nb['cells']):
+    for o in c.get('outputs',[]):
+        for m in re.findall(r'\[[^\]]*since the start\]',''.join(o.get('text',''))): print(i,m)
+for i in (6,8,124): print(i,''.join(''.join(o.get('text','')) for o in nb['cells'][i]['outputs'])[-1500:])
 E
-grep -n '"ens"\|ENS\b' hd.py | head
+sed -n 954,975p entries/peyrache-2015/thhd.py; sed -n 1009,1050p entries/peyrache-2015/thhd.py; ls tools | head -50; sed -n 1,30p $(ls transcripts/peyrache-2015/* | head -1); ls transcripts/peyrache-2015; ls docs/agents
 ```
 
 ```
-616:    out = {"cells": [], "pairs": [], "ens": [], "fast": [], "mono": [], "dec5b": [], "glm": [], "lfp": [],
-751:        out["ens"], out["dec5b"] = decode_session(s, name, cells, tcs, t, a)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python - <<'E'
-src=open('hd.py').read()
-old="""# Readout windows (reading g-d): 10 to 1000 ms on a log scale, 7 windows, for
-# the best-window information of fig5d and fig5e-adn-predicts-pos. The dense
-# grid fig5e-readout-windows needs (20 per decade near 50 to 200 ms) is not
-# run, for time.
-GLM_WINDOWS = np.geomspace(0.01, 1.0, 7)
-"""
-new="""# Readout windows (reading g-d): 10 to 1000 ms on a log scale, 7 windows, for
-# the best-window information of fig5d and fig5e-adn-predicts-pos.
-GLM_WINDOWS = np.geomspace(0.01, 1.0, 7)
-# fig5e-readout-windows (criterion): at least 20 windows per decade near 50 to
-# 200 ms. Gaussian s.d. from 10^-1.7 (20 ms) to 10^-0.6 (251 ms) at 20 per
-# decade, so that both the s.d. reading (a) and the full width reading (b,
-# FWHM = 2.355 s.d.; 50 to 200 ms FWHM is 21 to 85 ms s.d.) are inside the
-# dense part, with 10, 500 and 1000 ms outside it (standard choice for the
-# ends). Run for PoS targets of ADn assemblies only, the claim's direction.
-GLM_WINDOWS_DENSE = np.r_[0.01, 10 ** np.arange(-1.7, -0.6 + 1e-9, 0.05), 0.5, 1.0]
-"""
-assert old in src; src=src.replace(old,new)
-old="""def glm_session(s, cells, windows=None):"""
-new="""def glm_session(s, cells, windows=None, directions=(("PoS", "ADn"), ("ADn", "PoS"))):"""
-assert old in src; src=src.replace(old,new)
-old="""        for treg, areg in (("PoS", "ADn"), ("ADn", "PoS")):
-            A = bin_matrix"""
-new="""        for treg, areg in directions:
-            A = bin_matrix"""
-assert old in src; src=src.replace(old,new)
-old="""    o = analyze_session(s, parts=("glm",))
-    o["meta"]"""
-new="""    if len(x) > 3:
-        # dense readout windows, PoS targets only (fig5e-readout-windows)
-        o = analyze_session(s, parts=("glm_dense",))
-    else:
-        o = analyze_session(s, parts=("glm",))
-    o["meta"]"""
-assert old in src; src=src.replace(old,new)
-old="""    if "glm" in parts:
-        out["glm"] = glm_session(s, cells)
-"""
-new="""    if "glm" in parts:
-        out["glm"] = glm_session(s, cells)
-    if "glm_dense" in parts:
-        out["glm"] = glm_session(s, cells, GLM_WINDOWS_DENSE, (("PoS", "ADn"),))
-"""
-assert old in src; src=src.replace(old,new)
-old="""def run_glm(subjects, workers=4):
-    \"\"\"The GLM of fig5d,e on every session of the given mice, `workers`
-    sessions at a time, largest files first.\"\"\"
-    from concurrent.futures import ProcessPoolExecutor
-    A = sorted([a for a in list_assets() if a[0].split("/")[0].replace("sub-", "") in subjects],
-               key=lambda x: -x[2])"""
-new="""def run_glm(subjects, workers=4, dense=False, sessions=None):
-    \"\"\"The GLM of fig5d,e on every session of the given mice (or only the
-    named sessions), `workers` sessions at a time, largest files first; with
-    `dense`, the dense windows of fig5e-readout-windows, PoS targets only.\"\"\"
-    from concurrent.futures import ProcessPoolExecutor
-    A = sorted([a + ((True,) if dense else ()) for a in list_assets()
-                if a[0].split("/")[0].replace("sub-", "") in subjects
-                and (sessions is None or any(x in a[0] for x in sessions))],
-               key=lambda x: -x[2])"""
-assert old in src; src=src.replace(old,new)
-open('hd.py','w').write(src)
-E
-grep -n '"glm" not in\|parts' hd.py | head -20
-```
-
-```
-329:        parts = []
-334:                parts.append((lo, hi))
-335:        segs.append(np.array(parts))
-614:def analyze_session(s, parts=("cells", "pairs", "decode", "fast", "mono", "lfp")):
-628:        if "mono" in parts:
-658:        if "cells" in parts:
-673:    if "pairs" in parts:
-750:    if "decode" in parts:
-754:    if "fast" in parts:
-780:    if "mono" in parts:
-783:    if "glm" in parts:
-785:    if "glm_dense" in parts:
-787:    if "lfp" in parts and s.get("lfp_shape") is not None:
-1347:        o = analyze_session(s, parts=("glm_dense",))
-1349:        o = analyze_session(s, parts=("glm",))
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; date -u; cat > $TMPDIR/t1.py <<'E'
-import os, time, resource
-os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
-import hd, numpy as np
-t0=time.time()
-G = hd.run_glm(["Mouse24"], workers=1, dense=True, sessions=["Mouse24-131216"])
-print("dense glm", time.time()-t0, G[0]["meta"])
-import pandas as pd
-g=pd.DataFrame(G[0]["glm"]); print(g.shape, g.target_region.unique(), g.window.nunique())
-print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-E
-cat > $TMPDIR/t2.py <<'E'
-import os, time, resource
-os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
-import hd, numpy as np, pandas as pd
-A=[a for a in hd.list_assets() if "Mouse25-140131" in a[0]][0]
-t0=time.time(); s=hd.load_session(A[1],A[0]); print("load", time.time()-t0)
-t0=time.time(); o=hd.analyze_session(s, parts=("decode",)); print("decode", time.time()-t0)
-E=pd.DataFrame([{k:v for k,v in e.items() if k!="coherence"} for e in o["ens"]])
-W=hd.OLE_WINDOWS
-for k in ("ole_cov","ole_sig","ole_sig2","bayes"): E[k]=E[[f"{k}_{w}" for w in W]].min(1)
-print(E[["region","reading","n_hd","err_full","err_cv","ole_cov","ole_sig","ole_sig2","bayes"]])
-print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
-E
-$TMPDIR/venv/bin/python $TMPDIR/t1.py > $TMPDIR/t1.log 2>&1 &
-$TMPDIR/venv/bin/python $TMPDIR/t2.py > $TMPDIR/t2.log 2>&1 &
-wait; cat $TMPDIR/t1.log $TMPDIR/t2.log; date -u
-```
-
-```
-Sun Nov 15 18:40:16 UTC 2026
-Traceback (most recent call last):
-  File "/tmp/claude-1001/t1.py", line 3, in <module>
-    import hd, numpy as np
-ModuleNotFoundError: No module named 'hd'
-Traceback (most recent call last):
-  File "/tmp/claude-1001/t2.py", line 3, in <module>
-    import hd, numpy as np, pandas as pd
-ModuleNotFoundError: No module named 'hd'
-Sun Nov 15 18:40:16 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; $TMPDIR/venv/bin/python $TMPDIR/t1.py > $TMPDIR/t1.log 2>&1 &
-$TMPDIR/venv/bin/python $TMPDIR/t2.py > $TMPDIR/t2.log 2>&1 &
-wait; cat $TMPDIR/t1.log $TMPDIR/t2.log; date -u
-```
-
-```
-dense glm 54.32043766975403 {'path': 'sub-Mouse24/sub-Mouse24_ses-Mouse24-131216_behavior+ecephys.nwb', 'subject': 'Mouse24', 'seconds': 53.965617656707764}
-(156, 9) <StringArray>
-['PoS']
-Length: 1, dtype: str 26
-0.162876
-/tmp/claude-1001/t2.py:9: Pandas4Warning: Starting with pandas version 4.0 all arguments of min will be keyword-only.
-  for k in ("ole_cov","ole_sig","ole_sig2","bayes"): E[k]=E[[f"{k}_{w}" for w in W]].min(1)
-load 2.48748779296875
-decode 70.67945671081543
-  region reading  n_hd  ...    ole_sig   ole_sig2      bayes
-0    ADn    hd-a     9  ...  11.425470  28.480392   8.062824
-1    PoS    hd-a     8  ...  20.959103  30.686493  14.799772
-2    ADn    hd-b     9  ...  11.425470  28.480392   8.062824
-3    PoS    hd-b    11  ...  18.181322  52.788934  11.581500
-
-[4 rows x 9 columns]
-0.548848
-Sun Nov 15 18:41:37 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; cat > $TMPDIR/dev_dec.py <<'E'
-import os, time, pickle
-os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
-import hd
-from concurrent.futures import ProcessPoolExecutor
-def w(x):
-    s=hd.load_session(x[1],x[0]); o=hd.analyze_session(s, parts=("decode",))
-    return dict(ens=o["ens"], cells=o["cells"])
-if __name__=="__main__":
-    t0=time.time()
-    A=sorted(hd.list_assets(), key=lambda x:-x[2])
-    with ProcessPoolExecutor(4) as ex: out=list(ex.map(w,A))
-    pickle.dump(out, open(os.environ["TMPDIR"]+"/dec.pkl","wb"))
-    print("min", (time.time()-t0)/60)
-E
-timeout 3000 $TMPDIR/venv/bin/python $TMPDIR/dev_dec.py 2>&1 | tail -5; date -u
-```
-
-```
-min 9.606958289941153
-Sun Nov 15 18:51:33 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; cat > $TMPDIR/an_dec.py <<'E'
-import os, pickle, numpy as np, pandas as pd, hd
-from scipy import stats
-out=pickle.load(open(os.environ["TMPDIR"]+"/dec.pkl","rb"))
-E4=pd.DataFrame([{k:v for k,v in e.items() if k!="coherence"} for o in out for e in o["ens"]])
-W=hd.OLE_WINDOWS
-for k in ("ole_cov","ole_sig","ole_sig2","bayes"): E4[k+"_min"]=E4[[f"{k}_{w}" for w in W]].min(axis=1)
-print(E4.groupby(["reading","region"]).size())
-for rd,er in E4.groupby("reading"):
-  for sig in ("ole_sig","ole_sig2"):
-    for reg,e in er.groupby("region"):
-        wx=stats.wilcoxon(e.ole_cov_min,e[sig+"_min"])
-        print(rd,sig,reg,len(e),round(e.ole_cov_min.median(),2),round(e[sig+"_min"].median(),2),round(e.bayes_min.median(),2),(e.ole_cov_min<e[sig+"_min"]).sum(),"p",round(wx.pvalue,4),"cov/B",round(e.ole_cov_min.median()/e.bayes_min.median(),3), "ratio", round((e.ole_cov_min/e[sig+"_min"]).median(),3), "errfull", round(e.err_full.median(),2), round(e.err_cv.median(),2), round(e.err_full.max(),2))
-    r=er.ole_cov_min/er[sig+"_min"]
-    u=stats.mannwhitneyu(r[er.region=="ADn"], r[er.region=="PoS"])
-    print("   MW", rd, sig, round(u.pvalue,4))
-E
-$TMPDIR/venv/bin/python $TMPDIR/an_dec.py
-```
-
-```
-reading  region
-hd-a     ADn       25
-         PoS        5
-hd-b     ADn       27
-         PoS       11
-dtype: int64
-hd-a ole_sig ADn 25 12.98 13.22 10.27 14 p 0.1563 cov/B 1.264 ratio 0.99 errfull 10.17 10.69 13.09
-hd-a ole_sig PoS 5 20.96 20.96 14.8 4 p 0.125 cov/B 1.417 ratio 0.984 errfull 14.42 14.8 25.11
-   MW hd-a ole_sig 0.2752
-hd-a ole_sig2 ADn 25 12.98 45.97 10.27 25 p 0.0 cov/B 1.264 ratio 0.247 errfull 10.17 10.69 13.09
-hd-a ole_sig2 PoS 5 20.96 49.63 14.8 5 p 0.0625 cov/B 1.417 ratio 0.405 errfull 14.42 14.8 25.11
-   MW hd-a ole_sig2 0.1694
-hd-b ole_sig ADn 27 13.06 13.81 10.51 17 p 0.0187 cov/B 1.243 ratio 0.988 errfull 10.14 10.7 16.03
-hd-b ole_sig PoS 11 27.79 28.37 15.75 9 p 0.042 cov/B 1.764 ratio 0.989 errfull 14.97 16.14 25.81
-   MW hd-b ole_sig 0.8217
-hd-b ole_sig2 ADn 27 13.06 49.95 10.51 27 p 0.0 cov/B 1.243 ratio 0.245 errfull 10.14 10.7 16.03
-hd-b ole_sig2 PoS 11 27.79 45.38 15.75 11 p 0.001 cov/B 1.764 ratio 0.476 errfull 14.97 16.14 25.81
-   MW hd-b ole_sig2 0.0666
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; cat > $TMPDIR/dev_glm.py <<'E'
-import os, time, pickle, resource
-os.environ["OMP_NUM_THREADS"]="1"; os.environ["OPENBLAS_NUM_THREADS"]="1"
-import hd
-if __name__=="__main__":
-    t0=time.time()
-    G=hd.run_glm(["Mouse20","Mouse24","Mouse25","Mouse28"], workers=4, dense=True)
-    pickle.dump(G, open(os.environ["TMPDIR"]+"/glmd.pkl","wb"))
-    print("min", (time.time()-t0)/60, {o["meta"]["path"].split("_ses-")[1][:14]: round(o["meta"]["seconds"]) for o in G})
-E
-timeout 3500 $TMPDIR/venv/bin/python $TMPDIR/dev_glm.py 2>&1 | tail -5; date -u
-```
-
-```
-min 24.52012000878652 {'Mouse20-130514': 3, 'Mouse20-130515': 3, 'Mouse20-130516': 3, 'Mouse20-130517': 3, 'Mouse20-130520': 4, 'Mouse24-131213': 59, 'Mouse24-131216': 88, 'Mouse24-131217': 130, 'Mouse24-131218': 100, 'Mouse25-140123': 286, 'Mouse25-140124': 206, 'Mouse25-140128': 108, 'Mouse25-140129': 244, 'Mouse25-140130': 337, 'Mouse25-140131': 168, 'Mouse25-140203': 266, 'Mouse25-140204': 176, 'Mouse25-140205': 179, 'Mouse25-140206': 47, 'Mouse28-140310': 390, 'Mouse28-140311': 392, 'Mouse28-140312': 764, 'Mouse28-140313': 1172, 'Mouse28-140314': 2, 'Mouse28-140317': 258, 'Mouse28-140318': 208}
-Sun Nov 15 19:16:37 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; cat > $TMPDIR/an_glm.py <<'E'
-import os, pickle, numpy as np, pandas as pd, hd
-from scipy import stats
-G=pickle.load(open(os.environ["TMPDIR"]+"/glmd.pkl","rb"))
-GLM=pd.DataFrame([g for o in G for g in o["glm"]])
-print(GLM.shape, GLM.window.nunique(), np.round(np.sort(GLM.window.unique())*1000,1))
-best=GLM.loc[GLM.groupby(["session","state","target_region","target"])["info"].idxmax()]
-best=best.assign(kept=best["info"]>0)
-for tg in ("either","hd-a"):
-    b=best[best.kept] if tg=="either" else best[best.kept & best.hd_a.astype(bool)]
-    m=b.groupby("state").window.agg(["size","median"]); m["fwhm"]=m["median"]*2.3548
-    print(tg); print((m*[1,1000,1000]).round(1))
-    print(b.groupby(["subject","state"]).window.median().unstack().mul(1000).round(1))
-    print("at ends:", b.groupby("state").window.apply(lambda w: int(((w==0.01)|(w==1.0)).sum())).to_dict())
-    print("mw SWS vs wake", stats.mannwhitneyu(b[b.state=="SWS"].window, b[b.state=="wake"].window).pvalue, "SWS vs REM", stats.mannwhitneyu(b[b.state=="SWS"].window, b[b.state=="REM"].window).pvalue)
-E
-$TMPDIR/venv/bin/python $TMPDIR/an_glm.py
-```
-
-```
-(8580, 9) 26 [  10.    20.    22.4   25.1   28.2   31.6   35.5   39.8   44.7   50.1
-   56.2   63.1   70.8   79.4   89.1  100.   112.2  125.9  141.3  158.5
-  177.8  199.5  223.9  251.2  500.  1000. ]
-either
-       size  median   fwhm
-state                     
-REM     101   177.8  418.7
-SWS      99    63.1  148.6
-wake    122   168.2  396.0
-state      REM   SWS   wake
-subject                    
-Mouse24  251.2  79.4  251.2
-Mouse25  199.5  70.8  158.5
-Mouse28  141.3  63.1  158.5
-at ends: {'REM': 22, 'SWS': 6, 'wake': 10}
-mw SWS vs wake 1.5666108591237428e-18 SWS vs REM 6.896717205218399e-12
-hd-a
-       size  median   fwhm
-state                     
-REM      69   223.9  527.2
-[... 9 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 283,330p $TMPDIR/main.txt; sed -n 380,395p $TMPDIR/main.txt
-```
-
-```
-===== 10 markdown None
-## recording-sample
-
-> HD cell ensembles were recorded in 7 mice over 42 open-field sessions with home-cage sleep, with ADn and PoS recorded simultaneously in 3 mice over 21 sessions.
-
-Readings (criterion): (a) all sessions, (b) sessions with sleep before and after the open field.
-===== 11 code ['claim:recording-sample']
-s_open = SUM[SUM.open_field & (SUM.n_units > 0)]
-s_sleep = s_open[s_open.sleep_pre & s_open.sleep_post]
-print("sessions in the dandiset:", len(SUM), "| mice:", SUM.subject.nunique())
-print("without an open-field epoch:", list(SUM.session[~SUM.open_field]))
+### 4
+def _classify(k):
+    u, c = H.classify(DATA[k])
+    u["info"] = np.nan
+    keep = np.flatnonzero(u.structure != "other")
+    u.loc[keep, "info"] = H.hd_information(DATA[k], keep)
+    return u, c
+_r = H.pmap(_classify, DATA)
+U, CURVES = pd.concat([r[0] for r in _r], ignore_index=True), {k: r[1] for k, r in zip(DATA, _r)}
+for c in ("hd_a", "hd_b", "lab_hd"):
+    U[c] = U[c] == True
+CELLS = U[U.structure != "other"].copy()
+clock("tuning curves and information")
+### 6
 rows = []
-for rd, sel in (("(a) open field and spikes", s_open), ("(b) and sleep before and after", s_sleep)):
-    both = sel[(sel.n_adn > 0) & (sel.n_pos > 0)]
-    both_p = sel[sel.subject.isin(DUAL)]
-    rows.append(dict(reading=rd, mice=sel.subject.nunique(), sessions=len(sel),
-                     both_sessions_labels=len(both), both_mice_labels=both.subject.nunique(),
-                     both_sessions_paper_list=len(both_p), both_mice_paper_list=both_p.subject.nunique()))
-print(pd.DataFrame(rows).to_string(index=False))
-print("expected: 7 mice (exact), 42 sessions (+-4.2), 21 sessions with both (+-2.1), 3 mice with both (exact)")
-[... 44 more lines not kept]
+for k, s in DATA.items():
+    u = U[U.session == k]
+    d = {x: np.diff(s["states"][x]).sum() / 60 for x in STATES}
+    w = H.in_intervals(s["hd_t0"] + np.arange(len(s["hd"])) / H.VIDEO_HZ, s["states"]["wake"])
+    rows.append({"session": k, "ADn": (u.structure == "ADn").sum(), "PoS": (u.structure == "PoS").sum(),
+[... 308 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  awk 'NR>=945 && NR<=952' $TMPDIR/main.txt; sed -n 1035,1036p $TMPDIR/main.txt; sed -n 1061,1062p $TMPDIR/main.txt; sed -n 1151,1152p $TMPDIR/main.txt; sed -n 1892,1893p $TMPDIR/main.txt; sed -n 1985,2051p $TMPDIR/main.txt
+cat > $TMPDIR/w/edit1.py <<'E'
+import json
+p='entries/peyrache-2015/reproduce_peyrache_2015.ipynb'
+raw=open(p).read(); nb=json.loads(raw)
+def sub(i,pairs):
+    s=''.join(nb['cells'][i]['source'])
+    for a,b in pairs:
+        assert s.count(a)==1,(i,s.count(a),a); s=s.replace(a,b)
+    nb['cells'][i]['source']=s.splitlines(True)
+sub(2,[('with ThreadPoolExecutor(8) as ex: ','''COPIES = {"Mouse17-130129": (5, 6), "Mouse17-130131": (5, 6), "Mouse25-140123": (3, 4)}     # shanks of the copied units (finding-split-units), as th-1 has them
+_pool = H.mp.get_context("fork").Pool(3)                       # up to 11 GB each and compressed whole, so they are streamed while the rest loads
+COPY_RUNS = {k: _pool.apply_async(H.crcns_members, (k, {f"{e}.{n}" for e in ("res", "clu") for n in sh})) for k, sh in COPIES.items()}
+with ThreadPoolExecutor(8) as ex: ''')])
+sub(16,[('for k, i, j, n, m, c in sum(H.pmap(_dup, DATA), []):\n','PAIRS2 = sum(H.pmap(_dup, DATA), [])\nfor k, i, j, n, m, c in PAIRS2:\n'),
+ ('HD cells by the lab: {u.lab_hd[i]}, {u.lab_hd[j]}")','''HD cells by the lab: {u.lab_hd[i]}, {u.lab_hd[j]}; waking rates {u.rate_wake[i]:.2f} and {u.rate_wake[j]:.2f} Hz")
+print("thalamic and post-subicular units in all:", len(CELLS))
+# Does anything in the files mark them? Every column of the unit table, and what the one-value columns say of the first pair.
+g = H.open_nwb(URLS[PAIRS2[0][0]])["units"]
+print("columns of the DANDI unit table:", sorted(g))
+for c in sorted(g):
+    if g[c].shape == g["id"].shape and not c.endswith("_index") and c != "electrode_group" or c == "isi_index":
+        print(f"   {c}:", [v.decode() if isinstance(v, bytes) else round(float(v), 4) for v in (g[c][i] for i in PAIRS2[0][1:3])])
+# The same units in CRCNS:th-1, from its .res and .clu files.
+for k, i, j, *_ in PAIRS2:
+    u, raw, tr = U[U.session == k].set_index("unit"), COPY_RUNS[k].get(900), []
+    for x in (i, j):
+        res, clu = np.array(raw[f"res.{u.shank[x]}"].split(), float) / 20000, np.array(raw[f"clu.{u.shank[x]}"].split(), int)[1:]
+        tr.append(np.sort(res[clu == u.cluster[x]]))
+    eq = [len(a) == len(DATA[k]["spikes"][x]) and np.abs(a - DATA[k]["spikes"][x]).max() < 1e-4 for a, x in zip(tr, (i, j))]
+    print(f"th-1, {k}: units {i} and {j} have the same spike trains as in DANDI: {eq}; {100 * H.ccg_spikes(*tr, 0, .0002)[0] / min(map(len, tr)):.0f}% of the smaller one's spikes coincide")''')])
+sub(42,[('q = CELLS[CELLS[H.HD_SETS[MAIN][0]] & CELLS.paper]\n','''print("\\nby sample of thalamic sessions (the paper's ratio within 2.7 to 3.3, or 2.5 to 3, with p < 1e-10):")
+for name, x in itertools.product(SAMPLES, SETS):
+    f, _, pk = H.HD_SETS[x]
+    A, B = (CELLS[(CELLS.structure == st) & (CELLS.session.isin(SAMPLES[name]) | (st == "PoS")) & CELLS[f]][pk].astype(float) for st in ("ADn", "PoS"))
+    print(f"   {name}, {x}: n = {len(A)} ADn; ratio (a) {A.median() / B.median():.3f}, ratio (b) {A.mean() / B.mean():.3f}; p = {mannwhitneyu(A, B).pvalue:.1e}")
+q = CELLS[CELLS[H.HD_SETS[MAIN][0]] & CELLS.paper]
+''')])
+sub(48,[('print(f"by animal ({MAIN}, a)','''print("\\nADn fraction by sample of thalamic sessions (tolerance 0.108 to 0.132; the PoS fraction does not depend on it):")
+for name, x in itertools.product(SAMPLES, SETS):
+    q = CELLS[CELLS[H.HD_SETS[x][0]] & (CELLS.structure == "ADn") & CELLS.session.isin(SAMPLES[name])]
+    print(f"   {name}, {x}: (a) {q.multi_a.sum()} of {len(q)} = {q.multi_a.mean():.4f}, within: {bool(within(q.multi_a.mean(), .12, .012))}; (b) {q.multi_b.sum()} of {len(q)} = {q.multi_b.mean():.4f}, within: {bool(within(q.multi_b.mean(), .12, .012))}")
+print(f"by animal ({MAIN}, a)''')])
+sub(113,[('gap[st] = (A.median() - B.median()) / A.median()','gap[st] = (A.median() - B.median()) / A.median() if A.median() > 0 else np.nan          # no relative gap to a median that is not positive'),
+ ('"largest gap": max(gap, key=gap.get)}','"largest gap": max(gap, key=lambda x: np.nan_to_num(gap[x], nan=-np.inf)) if np.nanmax(list(gap.values())) > 0 else "none"}')])
+sub(132,[('"n others, untested too": len(C),','"others, untested too": C.median(), "n others, untested too": len(C),')])
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); 
+if raw.endswith('\n'): open(p,'a').write('\n')
+E
+cp entries/peyrache-2015/reproduce_peyrache_2015.ipynb $TMPDIR/w/orig.ipynb
+python - <<'E'
+import json
+r=open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb').read(); n=json.loads(r)
+for ind in (1,2):
+  for a in (0,1): print(ind,a,json.dumps(n,indent=ind,ensure_ascii=bool(a))==r.rstrip('\n'))
+E
+python $TMPDIR/w/edit1.py
+cat > $TMPDIR/w/prev.py <<'E'
+import json,sys,os
+os.environ['MPLBACKEND']='Agg'; sys.path.insert(0,'entries/peyrache-2015')
+nb=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))
+g=globals()
+for i in (2,4,16,22,42,48,20,24,124,132,135):
+    s=''.join(nb['cells'][i]['source'])
+    if i==124: s=s.replace('conn_table(False, True)','conn_table(False, False)')   # preview: no jitter baseline
+    if i in(132,135):
+        s=s.replace('READ7','[r for r in READ7 if r[1]!="jitter"]')
+        if i==135: s=s.replace('a[a.baseline','a[a.baseline')
+    print(f'##### {i}',flush=True); exec(compile(s,f'cell{i}','exec'),g)
+import pandas as pd, numpy as np
+gap={"wake":-22,"SWS":-.5,"REM":np.nan}
+print(max(gap,key=lambda x:np.nan_to_num(gap[x],nan=-np.inf)) if np.nanmax(list(gap.values()))>0 else "none")
+E
+date; time $PWD/executed/peyrache-2015/.venv/bin/python $TMPDIR/w/prev.py > $TMPDIR/w/prev.log 2>&1; cat $TMPDIR/w/prev.log | cut -c1-420
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n "runtime\|def check\|fresh\|timeout" tools/entry.py | head -40; cat docs/agents/author-revise.md | head -80; f=attempts/agarwal-2018-01.yaml; grep -n "^- date\|^  reviewed\|^  findings" $f
 ```
 
 ```
-SWS: pairs 1778; residual median 0.523, 90th pct 2.051, fraction above 1 0.259; speed at the grid ends (<= 5 or >= 5000 deg/s) 197; speed 0 0; range 1.51e-14 to 3.773e+04 deg/s
-  REM: pairs 1778; residual median 1.043, 90th pct 3.296, fraction above 1 0.498; speed at the grid ends (<= 5 or >= 5000 deg/s) 194; speed 0 0; range 1.51e-14 to 2.049e+04 deg/s
-pairs with a fitted speed at a grid end in some state: 387 of 1950
+1 0 True
+1 1 False
+2 0 False
+2 1 False
+Tue Dec 29 06:40:18 UTC 2026
 
-===== 39 markdown None
-**Result: partially reproduced.** The SWS speed exceeds the waking speed in most pairs (Wilcoxon p < 0.001 in every reading), but the median SWS to waking ratio is outside 9 to 11. In ADn-ADn pairs it is 11.65 to 12.31 with all fits and 11.04 to 11.71 without pairs whose fit sits at an end of the speed grid; 95.7% of ADn-ADn pairs are faster in SWS under hd-a and rate-a. In PoS-PoS pairs it is 5.18 to 6.15. It is above 5 in both, the partial criterion. No fitted speed is 0, and pairs without a finite speed in both states (107 or 156 under rate-b, sessions without sleep scoring) are left out. Fits are loose: the median residual is about half of the cross-correlogram's variance in waking and SWS and about equal to it in REM, and 387 of 1950 pairs have a speed at a grid end in some state.
-===== 40 code ['claim:fig2e-decoded-speed']
-cols = ["session", "region", "n_hd", "speed_af_wake", "speed_b_wake", "speed_a_actual", "speed_b_actual",
-===== 41 markdown None
-**Result: partially reproduced.** The SWS part fails under every reading; the REM part holds in PoS only. With the per-ensemble median speed (the criterion), the ADn SWS to waking ratio is 5.11 at 10 ms steps with the posterior maximum located below the 1 degree grid (reading a), 6.00 at the smoothing window (b), and 1.22 or 4.33 with the actual head speed in waking (w-b); the ADn REM ratios are 0.15 to 0.63, below 0.67. In PoS (4 ensembles with sleep) the SWS ratios are 0.46 to 2.82 and the REM ratio is 0.93 (a, w-a) and 1.00 (b, w-a), inside 0.67 to 1.5. On the 1 degree grid
+real	3m41.966s
+user	5m19.349s
+sys	1m15.529s
+##### 2
+[loaded: 2.9 min since the start]
+##### 4
+[tuning curves and information: 2.9 min since the start]
+##### 16
+Mouse17-130129: unit 20 (23500 spikes) has 91% of its spikes within 0.1 ms of a spike of unit 18 (432123 spikes); shanks 5 and 6, HD cells by the lab: True, True; waking rates 19.01 and 0.32 Hz
+Mouse17-130131: unit 14 (6891 spikes) has 83% of its spikes within 0.1 ms of a spike of unit 12 (300236 spikes); shanks 5 and 6, HD cells by the lab: True, False; waking rates 12.85 and 0.10 Hz
+Mouse25-140123: unit 17 (62786 spikes) has 77% of its spikes within 0.1 ms of a spike of unit 13 (750000 spikes); shanks 3 and 4, HD cells by the lab: False, False; waking rates 53.35 and 3.42 Hz
+thalamic and post-subicular units in all: 1212
+columns of the DANDI unit table: ['buzcode_mean_waveform', 'buzcode_region', 'cell_type', 'cluster_id', 'electrode_group', 'electrodes', 'electrodes_index', 'hd_kappa', 'hd_p_value', 'hd_peak_rate', 'hd_preferred_direction', 'id', 'in_lab_cell_list', 'is_hd_cell', 'isi_index', 'lab_mean_waveform', 'lratio', 'mahalanobis_distance', 'max_waveform_channel', 'region', 'shank', 'spike_times', 'spike_times_index']
+   buzcode_region: ['THAL', 'THAL']
+[... 24 more lines not kept]
+```
+
+```
+25:`run` builds a fresh virtual environment from the lock file and executes each
+33:so, without executing anything; --fresh executes all the same.
+182:def check(entry_dir: Path) -> Report:
+561:def upgrade_python(entry_dir: Path, version: str, before: Path, output_dir: Path, timeout: int,
+568:    if lock(entry_dir, version) or run(entry_dir, output_dir, timeout, max_minutes, fresh=True):
+633:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float, fresh: bool = False) -> int:
+635:    stamp = None if fresh else reusable(entry_dir, output_dir, max_minutes)
+641:              f"{stamp['hash'][:12]}). Nothing was executed and no environment was built; --fresh runs it again.")
+664:             f"--ExecutePreprocessor.timeout={timeout}", f"--ExecutePreprocessor.kernel_name={kernel}",
+739:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
+742:    parser.add_argument("--fresh", action="store_true",
+781:                              args.timeout, args.max_minutes)
+791:    return run(entry_dir, output_dir, args.timeout, args.max_minutes, args.fresh)
+You are the author of the reproduction attempt `{attempt}` (entry `entries/{entry}`) in the reproduction registry, checked out in the current directory. An independent verifier has reviewed it; its round-{round} report is `{report}`. Follow docs/protocol.md, step 6 ("Hand over for verification") and the rules it refers to.
+
+For each point in the report: fix what it found, or say why not. Add any output it asked for. Where it disagrees with an outcome, either change the outcome and say why, or keep it and record the disagreement. In round 2, no outcome may change: if you find one should, keep the verified outcome and write the change under `proposed` on that outcome (the new `outcome`, `blocked_by` if blocked, and a `reason`), with the analysis behind it shown in the notebook. A third verification round reviews proposed changes. Re-run the entry with `python tools/entry.p
+[... 11 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/prev2.py <<'E'
+import json,sys,os,pickle,re
+os.environ['MPLBACKEND']='Agg'; sys.path.insert(0,'entries/peyrache-2015')
+W=os.environ['TMPDIR']+'/w/'
+C=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+ns={'__name__':'__main__'}; src=lambda i:''.join(C[i]['source'])
+def run(i,s=None): print(f'##### {i}',flush=True); exec(compile(s or src(i),f'cell{i}','exec'),ns)
+s2=src(2)
+s2=re.sub(r'COPY_RUNS = .*\n','',s2).replace('"ang_tar": ex.submit(H.crcns_ang_tar),','')
+s2=re.sub(r'"spk": ex.submit\(.*?\)\}\)\}','}',s2,flags=re.S)
+if os.path.exists(W+'data.pkl'):
+    run(2,s2.split('URLS = H.asset_urls()')[0]); ns.update(pickle.load(open(W+'data.pkl','rb')))
+else:
+    run(2,s2); run(4)
+    pickle.dump({k:ns[k] for k in('DATA','U','CELLS','CURVES','TABLE','URLS')},open(W+'data.pkl','wb'),4)
+for i in (22,42,48): run(i)
+run(24,'\n'.join(src(24).split('\n')[:2]))
+run(124,src(124).replace('conn_table(False, True)','conn_table(False, False)'))
+fix=lambda s:s.replace('READ7,','[r for r in READ7 if r[1]!="jitter"],')
+run(132,fix(src(132))); run(135)
+E
+date; time $PWD/executed/peyrache-2015/.venv/bin/python $TMPDIR/w/prev2.py > $TMPDIR/w/prev2.log 2>&1; grep -v "^ *scored" $TMPDIR/w/prev2.log | cut -c1-330; ls -la $TMPDIR/w
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 395,425p attempts/peyrache-2015-03.yaml >/dev/null; python - <<'E'
+import yaml
+d=yaml.safe_load(open('attempts/peyrache-2015-03.yaml'))
+for o in d['outcomes']:
+    if o['claim'] in('adn-pos-peak-rate','fig2f-sws-tenfold-faster','fig5e-adn-predicts-pos','fig6a-fast-oscillation','fig3a-adn-stronger-than-pos'): print(o['claim'],o['measured'] if 'measured' in o else None,'\n',o['notes'],'\n')
+v=d['verifications'][0]; print({k:v[k] for k in v if k!='results'})
+for r in v['results']:
+    print(r['claim'],r['agrees'],r['outcome'],'|',r['reason'])
+E
+sed -n 617,640p attempts/agarwal-2018-01.yaml; ls schema* 2>/dev/null; python - <<'E'
+s=open('attempts/peyrache-2015-03.yaml').read()
+import yaml,io
+d=yaml.safe_load(s)
+for w in (95,100,105,110):
+    print(w, yaml.safe_dump(d,sort_keys=False,allow_unicode=True,width=w)==s)
+E
+```
+
+```
+Tue Dec 29 06:44:12 UTC 2026
+
+real	13m37.481s
+user	1m43.548s
+sys	0m26.525s
+##### 2
+[loaded: 13.6 min since the start]
+##### 4
+Traceback (most recent call last):
+  File "/tmp/claude-1001/w/prev2.py", line 13, in <module>
+    run(2,s2); run(4)
+               ~~~^^^
+  File "/tmp/claude-1001/w/prev2.py", line 6, in run
+    def run(i,s=None): print(f'##### {i}',flush=True); exec(compile(s or src(i),f'cell{i}','exec'),ns)
+                                                       ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cell4", line 7, in <module>
+  File "entries/peyrache-2015/thhd.py", line 97, in pmap
+    return pool.map(fn, items, chunksize=1)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/multiprocessing/pool.py", line 367, in map
+[... 28 more lines not kept]
+```
+
+```
+adn-pos-peak-rate 3.1 
+ The ratio of medians (a) is 3.10 under (hd-b), with p = 7.4e-16 (17.46 against 5.63 Hz), within tolerance. Under (hd-a) it is 3.37, outside, with p = 5.7e-13. The lab's flags give 3.02 (p = 2.2e-14). The ratio of means (b) is 3.88 to 4.08. 
+
+fig2f-sws-tenfold-faster 12.4 
+ SWS is faster than waking in 96% of ADn pairs and 89% of PoS pairs, with median ratios of 12.4 and 5.98 ((hd-b), rate-a, turning in both directions averaged). Under (hd-a) they are 13.0 and 6.19. With both directions averaged the ADn ratio lies between 12.4 and 13.4 in all readings, above the band of 9 to 11, and the PoS ratio between 4.52 and 7.26, below it. Under (hd-a) and (hd-b) the ratio is above 5 in both structures with Wilcoxon p < 0.05 in every such reading, which is partial reproduction by the criterion. Without the fits that end at the limit of the speed grid the ratios are 11.8 and 6.1. The signed reading of the model gives ADn medians of 24 to 33 and upper quartiles that diverge. 
+
+fig3a-adn-stronger-than-pos [327, 47] 
+ Below 60 degrees ADn pairs are more correlated than PoS pairs in waking (median 0.309 against 0.061), SWS (0.156 against 0.049) and REM (0.230 against 0.037), with p = 2.6e-05, 1.3e-05 and 4.1e-05 ((hd-b), rate-a). Under (hd-a) p is 0.048, 0.017 and 0.036, with 16 PoS pairs. All are below 0.05 and none is below the text's bound of 1e-05, which the criterion makes a partial reproduction. Under (rate-b) every p is at most 1.9e-06 and the claim would be fully reproduced. The paper's pair counts do not settle which rule was used. With the lab's flags (rate-a) is within 10% of 5 of 13 counts, all three of Figure 3a and both of Figure 2b, and (rate-b) of 5 others, all in Figure 4c. The 345 and 55 pairs below 60 degrees of this very test fit neither (307 and 40, or 409 and 116). In pairs on different shanks (hd-a, rate-a, 9 PoS pairs) no state reaches 0.05. 
+
+fig5e-adn-predicts-pos 98 
+ PoS cells are better predicted from ADn than ADn cells from PoS i
 [... 73 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  sed -n 1065,1150p $TMPDIR/main.txt | cut -c1-220
-```
-
-```
-===== 45 code ['claim:fig3a-packet-60-degrees']
-def crossing(off, corr, width):
-    b = np.arange(0, 180 + width, width)
-    cen = 0.5 * (b[1:] + b[:-1])
-    m = np.array([np.mean(corr[(off >= lo) & (off < hi)]) if np.any((off >= lo) & (off < hi)) else np.nan
-                  for lo, hi in zip(b[:-1], b[1:])])
-    for i in range(len(m) - 1):
-        if m[i] > 0 and m[i + 1] <= 0:
-            return cen[i] + (cen[i + 1] - cen[i]) * m[i] / (m[i] - m[i + 1])
-    return np.nan
-rows = []
-for rd in ("a", "b"):
-    for rate in ("a", "b"):
-        P_ = hdpairs(rd, rate)
-        for kind, c in P_.groupby("kind"):
-            for st in ("wake", "SWS", "REM"):
-                ok = c["corr_" + st].notna()
-                off = c["off_" + rd][ok].values
-                cc = c["corr_" + st][ok].values
-                ra, pa = stats.pearsonr(off, cc)
-[... 65 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 887,944p $TMPDIR/main.txt | cut -c1-250
-```
-
-```
-===== 38 code ['claim:fig2f-sws-tenfold-faster']
-def speed_pairs(rd, rate, st):
-    """HD pairs of one type with a positive, finite fitted speed in wake and in state st."""
-    P_ = hdpairs(rd, rate)
-    P_ = P_[P_.kind.isin(["ADn-ADn", "PoS-PoS"])]
-    ok = np.isfinite(P_.v_wake) & np.isfinite(P_["v_" + st]) & (P_.v_wake > 0) & (P_["v_" + st] > 0)
-    return P_[ok], int((~ok).sum())
-def at_edge(c, st):
-    return (c.v_wake < 5.01) | (c.v_wake > 4999) | (c["v_" + st] < 5.01) | (c["v_" + st] > 4999)
-rows = []
-for rd in ("a", "b"):
-    for rate in ("a", "b"):
-        P_, ndrop = speed_pairs(rd, rate, "SWS")
-        for kind, c0 in P_.groupby("kind"):
-            for edge in ("all fits", "no fit at a grid end"):
-                c = c0 if edge == "all fits" else c0[~at_edge(c0, "SWS")]
-                ratio = c.v_SWS / c.v_wake
-                w = stats.wilcoxon(np.log(ratio))
-                rows.append(dict(hd=rd, rate=rate, kind=kind, fits=edge, n=len(c), dropped_zero=ndrop, v_wake=c.v_wake.median(),
-                                 v_SWS=c.v_SWS.median(), median_ratio=ratio.median(), frac_SWS_faster=(ratio > 1).mean(),
-[... 38 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "ENS\b\|ENS\[\|ENS\.\|E4" $TMPDIR/main.txt | grep -v "^.*print(\"ens" | head -30
-```
-
-```
-47:ENS = pd.DataFrame([{k: v for k, v in c.items() if k != "coherence"} for o in RES for c in o["ens"]])
-63:print({k: len(v) for k, v in dict(cells=CELLS, pairs=PAIRS, ens=ENS, fast=FAST, mono=MONO, dec5b=DEC5B, lfp=LFP).items()})
-954:print(ENS[cols].round(1).to_string(index=False))
-956:E_ = ENS[ENS.speed_a_SWS.notna()]
-1530:E4 = ENS.copy()
-1532:    E4[k + "_min"] = E4[[f"{k}_{w}" for w in W_]].min(axis=1)
-1533:    E4[k + "_argmin"] = E4[[f"{k}_{w}" for w in W_]].values.argmin(axis=1)
-1534:print(E4[["session", "region", "n_hd", "ole_cov_min", "ole_sig_min", "ole_sig2_min", "bayes_min"]].round(2).to_string(index=False))
-1539:    for reg, e in E4.groupby("region"):
-1544:for reg, e in E4.groupby("region"):
-1598:    E4["ratio_" + sig] = E4.ole_cov_min / E4[sig + "_min"]
-1599:    for reg, e in E4.groupby("region"):
-1602:    u = stats.mannwhitneyu(E4[E4.region == "ADn"]["ratio_" + sig], E4[E4.region == "PoS"]["ratio_" + sig], alternative="two-sided")
-1619:print(ENS[["session", "region", "n_hd", "err_full", "err_cv"]].round(2).to_string(index=False))
-1620:for reg, e in ENS.groupby("region"):
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; cat > $TMPDIR/ed1.py <<'PYEOF'
-import json
-p='reproduce_peyrache_2015.ipynb'
-nb=json.load(open(p)); C=nb['cells']; print(len(C))
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s, (i,a[:60]); put(i,s.replace(a,b))
-# header
-rep(0,"**Claims.** 35 claims. 32 are tested here, and two more (fig5d-adn-predicts-pos-reliably, fig5e-adn-predicts-pos, the GLM of Fig. 5d,e) in `glm_peyrache_2015.ipynb`, which runs on its own as the GLM takes about 21 minutes. fig5e-readout-windows is blocked as `too_large` (see that notebook). The table at the end gives every outcome.",
-"**Claims.** 35 claims. 32 are tested here, and two more (fig5d-adn-predicts-pos-reliably, fig5e-adn-predicts-pos, the GLM of Fig. 5d,e) in `glm_peyrache_2015.ipynb`, which runs on its own as the GLM takes about 12 minutes on 4 workers. fig5e-readout-windows was recorded as blocked (`too_large`) and verified so; its dense window grid now runs in `glm_windows_peyrache_2015.ipynb` (about 25 minutes), and the change of outcome it supports is proposed, not applied. The table at the end gives every outcome.")
-# cell 3
-rep(3,'ENS = pd.DataFrame([{k: v for k, v in c.items() if k != "coherence"} for o in RES for c in o["ens"]])\n',
-'''# Ensembles of HD cells under (hd-a), with every measure, and under (hd-b),
-# waking decoding only (decoding-tracks-hd, fig4d,e).
-ENS_ALL = pd.DataFrame([{k: v for k, v in c.items() if k != "coherence"} for o in RES for c in o["ens"]])
-ENS = ENS_ALL[ENS_ALL.reading == "hd-a"].reset_index(drop=True)
-''')
-rep(3,'for o in RES for c in o["ens"] for k, v in c["coherence"].items()])','for o in RES for c in o["ens"] if c["reading"] == "hd-a" for k, v in c["coherence"].items()])')
-rep(3,'dict(cells=CELLS, pairs=PAIRS, ens=ENS,','dict(cells=CELLS, pairs=PAIRS, ens=ENS, ens_hd_b=ENS_ALL[ENS_ALL.reading == "hd-b"],')
-# cell 15
-rep(15,"so 9 of the 10 counts are testable and the 8 of 10 needed is out of reach by at most one count; its 0 is not a measurement.",
-"so 9 of the 10 counts are testable and its 0 is not a measurement. The outcome would be the same with Mouse32 left out: 5 of the 9 testable counts are within tolerance under (hd-b), and a passing Mouse32 would make 6.")
-# cell 38: near-zero speeds
-rep(38,'f"speed 0 {int((v == 0).sum())}; range','f"speed 0 {int((v == 0).sum())}, below 1 deg/s {int((v < 1).sum())}; range')
-rep(39,"No fitted speed is 0, and pairs without a finite speed in both states (107 or 156 under rate-b, sessions without sleep scoring) are left out.",
-"No fitted speed is exactly 0, but every state has fits at 1.5e-14 deg/s, effectively 0 (the count below 1 deg/s is printed per state); they are among the fits at a grid end, so the variant without those fits leaves them out and gives the 11.04 to 11.71 above. Pairs without a finite speed in both states (107 or 156 under rate-b, sessions without sleep scoring) are left out.")
-rep(43,"Pairs without a positive, finite speed in both states are left out (none with a speed of 0).",
-"Pairs without a positive, finite speed in both states are left out. No speed is exactly 0, but some fits sit at 1.5e-14 deg/s, effectively 0 (counts in the fig2f-sws-tenfold-faster cell); they are kept, and the medians do not rest on them.")
-rep(46,"Under rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5 (36 pairs).",
-"Under hd-a and rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5 with the absolute offset and 8.2e-6 to 1.3e-4 with its cosine (36 pairs); under hd-b and rate-a all 9 tests pass.")
-rep(76,"The direction holds: binomial p = 0.064 (17 of 24 against one half) and 0.0009 (against the PoS to ADn proportion).",
-"The direction holds against the PoS to ADn proportion (binomial p = 0.0009) and not against one half (17 of 24, p = 0.064).")
-rep(85,"fig5d-adn-predicts-pos-reliably and fig5e-adn-predicts-pos are tested there; fig5e-readout-windows is blocked as `too_large`, as its denser window grid would take about 70 minutes.",
-"fig5d-adn-predicts-pos-reliably and fig5e-adn-predicts-pos are tested there (about 12 minutes). fig5e-readout-windows, recorded as blocked (`too_large`), is run with its dense window grid in `glm_windows_peyrache_2015.ipynb`; the outcome it gives is proposed for the third verification round.")
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-PYEOF
-python $TMPDIR/ed1.py; git -C . status 2>&1 | head -2; tail -c 50 reproduce_peyrache_2015.ipynb | od -c | tail -3
-```
-
-```
-87
-fatal: not a git repository (or any of the parent directories): .git
-0000040   o   r   m   a   t   _   m   i   n   o   r   "   :       5  \n
-0000060   }  \n
-0000062
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -n 1526,1530p $TMPDIR/main.txt; python -c "
-import json;nb=json.load(open('reproduce_peyrache_2015.ipynb'));print(''.join(nb['cells'][57]['source'])[:50]); print(''.join(nb['cells'][53]['source']))"
-```
-
-```
-===== 57 markdown None
-**Result: reproduced.** Under hd-a and rate-b, with every lag and scale reading, the Kruskal-Wallis test across the three pair types gives p < 0.001 at 0 and at 60 degrees, with ADn-ADn pairs the most extreme. The raw 50 ms reading gives p = 8.5e-9 and 2.3e-13. At 0 degrees there are 101 ADn-ADn, 49 ADn-PoS and 19 PoS-PoS pairs, against 96, 77 and 29. At 60 degrees there are 217, 107 and 31, against 200, 157 and 57.
-===== 58 code ['claim:fig4d-ole-near-bayesian']
-W_ = hd.OLE_WINDOWS
-E4 = ENS.copy()
-**Result: reproduced.** Under hd-a and rate-b, wit
-## Noise correlations and linear decoding: fig4b-noise-correlations, fig4c-noise-adn-vs-pos, fig4d-ole-near-bayesian, fig4e-ole-covariance
-
-Noise correlation (Methods, Cross-correlation under the hypothesis of independent firing rate coding): spike-train minus intensity-function cross-correlation, 10 ms bins, 1/N sum of products, waking bins with head direction; readings (n-a) mean over -50 to +50 ms or the 0 lag, (n-b) raw (Hz^2) or divided by the product of mean rates.
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -n 1406,1409p $TMPDIR/main.txt
-```
-
-```
-===== 53 markdown None
-## Noise correlations and linear decoding: fig4b-noise-correlations, fig4c-noise-adn-vs-pos, fig4d-ole-near-bayesian, fig4e-ole-covariance
-
-Noise correlation (Methods, Cross-correlation under the hypothesis of independent firing rate coding): spike-train minus intensity-function cross-correlation, 10 ms bins, 1/N sum of products, waking bins with head direction; readings (n-a) mean over -50 to +50 ms or the 0 lag, (n-b) raw (Hz^2) or divided by the product of mean rates.
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -n 1406,1412p $TMPDIR/main.txt | cut -c1-3000 | tail -3
-```
-
-```
-===== 54 code ['claim:fig4b-noise-correlations']
-rows = []
-for rd in ("a", "b"):
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; cat > $TMPDIR/ed2.py <<'PYEOF'
-import json
-p='reproduce_peyrache_2015.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-assert 'claim:fig4d-ole-near-bayesian' in C[58]['metadata']['tags']
-put(58,'''# OLE (hd.ole_fit, hd.ole_errors; assumed estimator, see the claim's criterion):
-# covariance OLE, Q = <r r^T> of the smoothed counts; signal OLE, adopted reading
-# "sig", Q = <F F^T> of the tuning curves read at the head direction off the
-# diagonal, with the observed variances on it (independent neurons, the usual
-# signal-only OLE); variant "sig2", Q = <F F^T> throughout, whose decoder errs
-# near or beyond chance (90 deg) in some ensembles. Ensembles of HD cells under
-# (hd-a) and (hd-b), sessions with at least 6 in a structure.
-W_ = hd.OLE_WINDOWS
-E4 = ENS_ALL.copy()
-for k in ("ole_cov", "ole_sig", "ole_sig2", "bayes"):
-    E4[k + "_min"] = E4[[f"{k}_{w}" for w in W_]].min(axis=1)
-    E4[k + "_argmin"] = E4[[f"{k}_{w}" for w in W_]].values.argmin(axis=1)
-print(E4[["reading", "session", "region", "n_hd", "ole_cov_min", "ole_sig_min", "ole_sig2_min", "bayes_min"]].round(2).to_string(index=False))
-print("windows (s):", [float(w) for w in W_])
-print("signal OLE readings: sig, Q = <F F^T> off the diagonal with the observed variances on it (adopted); "
-      "sig2, Q = <F F^T> throughout (variant)")
-rows = []
-for rd, er in E4.groupby("reading"):
-    for sig in ("ole_sig", "ole_sig2"):
-        for reg, e in er.groupby("region"):
-            w = stats.wilcoxon(e.ole_cov_min, e[sig + "_min"])
-            rows.append(dict(hd=rd, signal=sig, region=reg, n=len(e), cov=e.ole_cov_min.median(), signal_err=e[sig + "_min"].median(),
-                             signal_max=e[sig + "_min"].max(), bayes=e.bayes_min.median(),
-                             cov_better=int((e.ole_cov_min < e[sig + "_min"]).sum()), wilcoxon_p=w.pvalue,
-                             cov_over_bayes=e.ole_cov_min.median() / e.bayes_min.median()))
-F4D = pd.DataFrame(rows)
-print(F4D.to_string(index=False, float_format=lambda x: f"{x:.3g}"))
-for (rd, sig), f in F4D.groupby(["hd", "signal"]):
-    first = bool((f.wilcoxon_p < 0.05).all() and (f["cov"] < f.signal_err).all())
-    second = bool((f.cov_over_bayes <= 1.25).all())
-    print(f"{rd}, {sig}: covariance OLE better with p < 0.05 in both structures {first}; within 25% of Bayes in both {second}")
-for (rd, reg), e in E4.groupby(["reading", "region"]):
-    print(f"{rd} {reg}: per-ensemble cov / Bayes median {(e.ole_cov_min / e.bayes_min).median():.3f}, range "
-          f"{(e.ole_cov_min / e.bayes_min).min():.3f} to {(e.ole_cov_min / e.bayes_min).max():.3f}")
-print("expected ensembles: 20 ADn, 8 PoS")
-''')
-put(59,'''**Result: not reproduced (verified outcome); partially reproduced under (hd-b), proposed.** With the adopted signal OLE (observed variances on the diagonal of Q) and hd-a ensembles, the covariance OLE barely beats the signal OLE (median minimum error 12.98 against 13.22 degrees in ADn, better in 14 of 25 ensembles, Wilcoxon p = 0.16; PoS 20.96 against 20.96, p = 0.13, 5 ensembles), so the first part fails. With hd-b ensembles (27 ADn, 11 PoS) it holds in both structures: 13.06 against 13.81 degrees in ADn (17 of 27, p = 0.019) and 27.79 against 28.37 in PoS (9 of 11, p = 0.042). The covariance OLE errors are 1.26 (ADn) and 1.42 (PoS) times the Bayesian decoder's under hd-a, and 1.24 and 1.76 under hd-b, so the second part fails in PoS under both. With the variant signal Q (tuning curves throughout), whose signal decoder errs by up to 103 degrees (hd-a) and 102 degrees (hd-b), beyond the 90 degrees of chance, the first part holds in ADn under both readings and in PoS under hd-b (p = 0.001) but not under hd-a (p = 0.0625, the floor for 5 pairs). So under (hd-b) the first part holds in both structures with either signal Q, and the criterion makes the claim partially reproduced; under (hd-a) it is not reproduced with either. The verified outcome, not reproduced, is kept, and partially reproduced is proposed. Both rest on the estimator assumed here, as the paper defines none.
-''')
-assert 'claim:fig4e-ole-covariance' in C[60]['metadata']['tags']
-put(60,'''rows = []
-for rd, er in E4.groupby("reading"):
-    for sig in ("ole_sig", "ole_sig2"):
-        r = er.ole_cov_min / er[sig + "_min"]
-        for reg in ("ADn", "PoS"):
-            rr = r[er.region == reg]
-            print(f"{rd} {sig} {reg}: n {len(rr)}, median ratio cov/signal {rr.median():.3f}, range {rr.min():.3f} to {rr.max():.3f}")
-        u = stats.mannwhitneyu(r[er.region == "ADn"], r[er.region == "PoS"], alternative="two-sided")
-        print(f"{rd} {sig} Mann-Whitney ADn against PoS: U {u.statistic:.1f}, p {u.pvalue:.3g}; ADn median lower: "
-              f"{r[er.region == 'ADn'].median() < r[er.region == 'PoS'].median()}")
-print("readings: median ratio 0.5 (0.45 to 0.55) or 0.67 (0.60 to 0.73); expected 20 ADn and 8 PoS ensembles")
-print("ensembles:", E4.groupby(["reading", "region"]).size().to_dict())
-''')
-put(61,'''**Result: not reproduced.** With the adopted signal OLE (observed variances on the diagonal), the median ratio of covariance to signal OLE error is 0.99 in ADn (range 0.91 to 1.04) and 0.98 in PoS under hd-a, and 0.99 and 0.99 under hd-b: the covariance OLE is about as good as the signal OLE, not 50% better, and ADn and PoS do not differ (Mann-Whitney p = 0.28 and 0.82). With the variant signal Q (tuning curves throughout), the ADn ratio is 0.25 (hd-a) or 0.25 (hd-b), outside both 0.45 to 0.55 and 0.60 to 0.73, as that signal decoder works poorly, and ADn against PoS gives p = 0.17 and 0.067. No reading gives either part. There are 25 ADn and 5 PoS ensembles under hd-a and 27 and 11 under hd-b, against 20 and 8. The outcome rests on the estimator assumed here.
-''')
-assert 'claim:decoding-tracks-hd' in C[63]['metadata']['tags']
-s=src(63)
-a='''print("ensembles are formed from hd-a cells; sessions that would qualify under hd-b:",
-      CELLS.groupby(["session", "region"]).hd_b.sum().ge(6).groupby("region").sum().to_dict())
-'''
-assert a in s
-s=s.replace(a,'''EB = ENS_ALL[ENS_ALL.reading == "hd-b"]
-print("ensembles of hd-b cells (waking decoding only):")
-print(EB[["session", "region", "n_hd", "err_full", "err_cv"]].round(2).to_string(index=False))
-for reg, e in EB.groupby("region"):
-    print(f"hd-b {reg}: n {len(e)}; median over ensembles of the median absolute error: whole-epoch tuning curves "
-          f"{e.err_full.median():.2f} deg (max {e.err_full.max():.2f}), cross-validated {e.err_cv.median():.2f} deg (max {e.err_cv.max():.2f})")
-''')
-put(63,s)
-put(64,'''**Result: reproduced.** The median over ensembles of the median absolute decoding error is 10.2 degrees in 25 ADn ensembles (maximum 13.1) and 14.4 degrees in 5 PoS ensembles (maximum 25.1) with whole-epoch tuning curves of hd-a cells. Cross-validated, it is 10.7 and 14.8. With hd-b ensembles (27 ADn, 11 PoS) it is 10.1 and 15.0, or 10.7 and 16.1 cross-validated. All are under 30 degrees, against 76 to 77 degrees with the head direction shifted by 10 s.
-''')
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-PYEOF
-python $TMPDIR/ed2.py && echo ok
-```
-
-```
-Exit code 1
-Traceback (most recent call last):
-  File "/tmp/claude-1001/ed2.py", line 66, in <module>
-    assert a in s
-           ^^^^^^
-AssertionError
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python -c "
-import json;nb=json.load(open('reproduce_peyrache_2015.ipynb'));print(repr(''.join(nb['cells'][63]['source'])[-300:]))"
-```
-
-```
-')\nprint("threshold 30 deg; chance 90 deg; shifted head direction (data check) gives", piv.median().round(1).to_dict())\nprint("ensembles are formed from hd-a cells; sessions that would qualify under hd-b:",\n      CELLS.groupby(["session", "region"]).hd_b.sum().ge(6).groupby("region").sum().to_dict())'
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; sed -i 's|^      CELLS.groupby(\["session", "region"\]).hd_b.sum().ge(6).groupby("region").sum().to_dict())\n|X|' $TMPDIR/ed2.py; python - <<'E'
-import os
-p=os.environ['TMPDIR']+'/ed2.py'; s=open(p).read()
-s=s.replace('''.groupby("region").sum().to_dict())
-\'\'\'
-assert a in s''','''.groupby("region").sum().to_dict())\'\'\'
-assert a in s''')
-open(p,'w').write(s)
+mkdir -p $TMPDIR/w/c; cat > $TMPDIR/w/fetch.py <<'E'
+import sys,os,pickle,time; sys.path.insert(0,'entries/peyrache-2015')
+import thhd as H
+from multiprocessing import get_context
+C=os.environ['TMPDIR']+'/w/c/'
+def job(a):
+    n,fn,arg=a
+    if os.path.exists(C+n): return
+    t=time.time(); r=fn(*arg); pickle.dump(r,open(C+n+'.tmp','wb'),4); os.rename(C+n+'.tmp',C+n); 
+    if time.time()-t>20: print(n,round(time.time()-t),'s',flush=True)
+def sess(k,u): return H.load_session((k,u,None))
+U=H.asset_urls()
+J=[('131',H.crcns_states,("Mouse25-140131",)),('204',H.crcns_states,("Mouse25-140204",)),('zip',H.crcns_zip,()),('ang',H.crcns_ang_files,({"Mouse28-140314"},))]
+need={"Mouse32-140822","Mouse28-140314","Mouse25-140131","Mouse25-140204"}
+J+=[('s_'+k,sess,(k,u)) for k,u in U.items() if k not in need]
+with get_context('fork').Pool(8) as p: p.map(job,J,chunksize=1)
 E
-python $TMPDIR/ed2.py && echo ok
+date; time timeout 1500 executed/peyrache-2015/.venv/bin/python $TMPDIR/w/fetch.py; ls $TMPDIR/w/c | wc -l; ls $TMPDIR/w/c | grep -v "^s_"; du -sh $TMPDIR/w/c
 ```
 
 ```
-ok
-```
+Tue Dec 29 06:58:06 UTC 2026
+131 93 s
+204 188 s
 
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; cat > $TMPDIR/ed3.py <<'PYEOF'
-import json
-p='reproduce_peyrache_2015.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def put(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,a,b):
-    s=src(i); assert a in s, (i,a[:60]); put(i,s.replace(a,b))
-rep(86,"| fig4d-ole-near-bayesian | not reproduced (assumed estimator) |","| fig4d-ole-near-bayesian | not reproduced (assumed estimator); partially reproduced proposed, from the hd-b ensembles |")
-rep(86,"| fig5e-readout-windows | blocked (too_large) |","| fig5e-readout-windows | blocked (too_large); partially reproduced proposed (glm_windows_peyrache_2015.ipynb) |")
-rep(86,"- The GLM (other notebook) uses HD cells as assembly and targets, 7 readout windows and at most 20 minutes of each state.",
-"- The GLM (glm_peyrache_2015.ipynb) uses HD cells as assembly and targets, 7 readout windows and at most 20 minutes of each state; the readout windows of fig5e-readout-windows (glm_windows_peyrache_2015.ipynb) use 26 windows, 23 of them at 20 per decade from 20 to 251 ms, for PoS targets only.")
-rep(86,"- The OLE is the standard Salinas and Abbott estimator; the signal OLE takes Q from the tuning curves (with the observed variances on the diagonal as a variant).",
-"- The OLE is the standard Salinas and Abbott estimator; the signal OLE takes Q from the tuning curves off the diagonal and the observed variances on it (Q from the tuning curves throughout as a variant). Ensembles are decoded under both HD readings for fig4d,e and decoding-tracks-hd, and under (hd-a) for the other decoding claims.")
-rep(86,"- Recorded unit counts match Supplementary Table 1 in the thalamus-only mice and in PoS.",
-"- Recorded unit counts match Supplementary Table 1 in Mouse12, Mouse17 and Mouse32 and in PoS; Mouse20 has 48 thalamic units against the table's 49.")
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-
-p='glm_peyrache_2015.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-rep(0,"**Why a notebook of its own.** The GLM is the slowest analysis (about 21 minutes on 4 workers); run with the other analyses it would bring one notebook near the 60 minute limit.",
-"**Why a notebook of its own.** The GLM is one of the slowest analyses (about 12 minutes on 4 workers, the longest session about 9 minutes); it runs apart so that each notebook stays well under the 60 minute limit.")
-rep(0,"fig5e-readout-windows is blocked as `too_large`: its criterion needs a grid of at least 20 readout windows per decade near 50 to 200 ms, about 23 windows against the 7 run here, which would take about 3.3 times as long (about 70 minutes on 4 workers), over the notebook limit.",
-"fig5e-readout-windows needs a grid of at least 20 readout windows per decade near 50 to 200 ms; it runs in `glm_windows_peyrache_2015.ipynb`.")
-put(11,'''## fig5e-readout-windows
-
-The criterion needs at least 20 readout windows per decade near 50 to 200 ms. It runs in `glm_windows_peyrache_2015.ipynb` with 26 windows, PoS targets only. The median best windows on the 7-window grid are printed above for information and decide nothing.
-
-## Summary
-
-| claim | outcome |
-|---|---|
-| fig5d-adn-predicts-pos-reliably | reproduced |
-| fig5e-adn-predicts-pos | reproduced |
-
-**How the analysis differs from the paper's.** Readings (g-b) and (g-c) with HD cells only; 7 readout windows; at most 20 minutes of each state; Newton's method in place of a derivative-free search.
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-''')
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-PYEOF
-python $TMPDIR/ed3.py && echo ok; cat README.md
-```
-
-```
-ok
-# Peyrache et al. (2015) on DANDI:000056
-
-Tests the claims in `claims/peyrache-2015.yaml` for "Internally organized mechanisms of the head direction
-sense" (Peyrache, Lacroix, Petersen and Buzsaki, Nature Neuroscience 2015, doi:10.1038/nn.3968) on dandiset
-000056, version 0.261106.1949, streamed from the archive.
-
-- `reproduce_peyrache_2015.ipynb` runs every analysis but the GLM. It streams the 42 sessions four at a time, and its
-  data check comes first, followed by one section per claim.
-- `glm_peyrache_2015.ipynb` runs the GLM prediction between ADn and PoS of Fig. 5d,e, on the sessions of the
-  mice with both structures, in a notebook of its own as it takes about 21 minutes.
-- `hd.py` holds the loading code and the measures. The docstring of each says where its parameters come from.
-
-Of 35 claims, 34 are tested. fig5e-readout-windows, which needs a denser grid of GLM readout windows, is
-blocked as too large for the time limit.
-The record is `attempts/peyrache-2015-02.yaml`.
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
+real	3m14.108s
+user	1m40.862s
+sys	0m18.547s
+42
+131
+204
+ang
+zip
+1.6G	/tmp/claude-1001/w/c
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/peyrache-2015; python - <<'E'
-import json
-p='glm_peyrache_2015.ipynb'; nb=json.load(open(p))
-s=''.join(nb['cells'][11]['source']).replace("\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.\n","\n")
-nb['cells'][11]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-print(nb['metadata'], nb['nbformat'], nb['nbformat_minor'])
+cat > $TMPDIR/w/prev3.py <<'E'
+import json,sys,os,pickle,glob
+os.environ['MPLBACKEND']='Agg'; sys.path.insert(0,'entries/peyrache-2015')
+_C=os.environ['TMPDIR']+'/w/c/'; _ld=lambda n:pickle.load(open(_C+n,'rb'))
+_N=json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']; _src=lambda i:''.join(_N[i]['source'])
+def _run(i,s=None): print(f'##### {i}',flush=True); exec(compile(s or _src(i),f'cell{i}','exec'),globals())
+_run(2,_src(2).split('URLS = H.asset_urls()')[0]+'\nURLS=H.asset_urls(); TABLE=H.crcns_table()')
+_x={"Mouse32-140822":_ld('zip'),"Mouse28-140314":{"ang":_ld('ang')["Mouse28-140314"]},"Mouse25-140131":_ld('131'),"Mouse25-140204":_ld('204')}
+DATA={k:(H.load_session((k,u,_x[k])) if k in _x else _ld('s_'+k)) for k,u in URLS.items()}
+clock('cached load')
+_run(4)
+for _i in (22,42,48): _run(_i)
+_run(24,'\n'.join(_src(24).split('\n')[:2]))
+_run(124,_src(124).replace('conn_table(False, True)','conn_table(False, False)').replace('"scored states": conn_table(True, False)','"scored states": None'))
+READ7=[("whole recording","full"),("whole recording","hollow")]
+_run(132); 
+_run(135)
 E
+date; time timeout 900 executed/peyrache-2015/.venv/bin/python $TMPDIR/w/prev3.py > $TMPDIR/w/prev3.log 2>&1; grep -v "band 200\|no 1/" $TMPDIR/w/prev3.log | cut -c1-330
 ```
 
 ```
-{'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}} 4 5
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; cat > $TMPDIR/mk.py <<'PYEOF'
-import json, uuid
-cells=[]
-def md(s): cells.append(dict(cell_type="markdown", id=uuid.uuid4().hex[:8], metadata={}, source=s.strip("\n").splitlines(keepends=True)))
-def code(s, tags=None):
-    cells.append(dict(cell_type="code", id=uuid.uuid4().hex[:8], metadata={"tags": tags} if tags else {}, execution_count=None, outputs=[], source=s.strip("\n").splitlines(keepends=True)))
-md('''
-# Peyrache et al. (2015), Fig. 5d,e: optimal readout windows of the ADn to PoS GLM, from DANDI:000056
-
-**Paper.** Peyrache A, Lacroix MM, Petersen PC, Buzsáki G (2015). Internally organized mechanisms of the head direction sense. *Nature Neuroscience* 18, 569-575. doi:10.1038/nn.3968.
-
-**Dataset.** DANDI:000056, version 0.261106.1949, streamed from the archive (the version is discussed in `reproduce_peyrache_2015.ipynb`).
-
-**Claim.** fig5e-readout-windows. It was recorded as blocked (`too_large`) and verified so in round 1; the round-2 verifier found that the printed timing did not support the block. It is run here, and the outcome it gives is proposed for the third verification round, not applied.
-
-**Method.** The GLM of `glm_peyrache_2015.ipynb` (`hd.glm_session`; Methods, Information measures), for PoS HD targets (hd-a or hd-b) of ADn HD cell assemblies only, the direction the claim is about, with the dense grid `hd.GLM_WINDOWS_DENSE`: Gaussian readout windows with s.d. from 20 to 251 ms at 20 per decade, the grid the criterion asks for near 50 to 200 ms, which covers both readings (a, the window is the s.d.; b, it is the full width at half maximum, 2.355 s.d.), and 10, 500 and 1000 ms outside it. As in that notebook, at most the first 20 minutes of each state are used. Targets are kept when positively predicted at one window or more (fig5d-adn-predicts-pos-reliably), and each kept target's best window is the one with the highest cross-validated information.
-''')
-code('''
-import os
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["OPENBLAS_NUM_THREADS"] = "1"
-import time, resource
-import numpy as np
-import pandas as pd
-from scipy import stats
-import hd
-pd.set_option("display.width", 200)
-print("dandiset", hd.DANDISET, "version", hd.VERSION, "| readout window s.d. (ms):", np.round(hd.GLM_WINDOWS_DENSE * 1000, 1).tolist(),
-      "| at most", hd.GLM_MAX_S, "s of each state")
-''')
-code('''
-# The dense-window GLM on every session of the mice whose files hold units
-# labelled ADn and PoS, PoS targets only.
-t0 = time.time()
-G = hd.run_glm(["Mouse20", "Mouse24", "Mouse25", "Mouse28"], workers=4, dense=True)
-print(f"analysed {len(G)} sessions in {(time.time() - t0) / 60:.1f} min; "
-      f"peak memory of this process {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB")
-GLM = pd.DataFrame([g for o in G for g in o["glm"]])
-''')
-md('## Data check')
-code('''
-print("seconds per session:", {o["meta"]["path"].split("_ses-")[1].split("_")[0]: round(o["meta"]["seconds"]) for o in G})
-print("sessions with a GLM (HD cells in both structures):", GLM.session.nunique(), "by mouse:", GLM.groupby("subject").session.nunique().to_dict())
-print("target regions:", GLM.target_region.unique().tolist(), "| windows per target:", GLM.groupby(["session", "state", "target"]).size().unique().tolist())
-print("PoS targets per state:", GLM.groupby("state").target.size().div(len(hd.GLM_WINDOWS_DENSE)).astype(int).to_dict())
-lw = np.log10(hd.GLM_WINDOWS_DENSE)
-print("windows per decade between 50 and 200 ms (s.d.):", round(1 / np.median(np.diff(lw[(hd.GLM_WINDOWS_DENSE >= 0.05) & (hd.GLM_WINDOWS_DENSE <= 0.2)])), 1),
-      "| as full width (x 2.355), windows inside 50 to 200 ms:", int(((hd.GLM_WINDOWS_DENSE * 2.3548 >= 0.05) & (hd.GLM_WINDOWS_DENSE * 2.3548 <= 0.2)).sum()))
-print("information range (bits/spike):", round(GLM["info"].min(), 3), "to", round(GLM["info"].max(), 3), "| non-finite:", int((~np.isfinite(GLM["info"])).sum()))
-''', ["sanity"])
-md('''
-## fig5e-readout-windows
-
-> The optimal readout windows of the ADn to PoS prediction are similar in waking and REM, median 123 ms and 133 ms, and shorter in SWS, median 79 ms.
-
-Readings (criterion): (a) the window is the Gaussian's s.d., (b) its full width at half maximum. Reproduced when all three medians are within tolerance under one reading (123 plus or minus 12.3, 133 plus or minus 13.3 and 79 plus or minus 7.9 ms); partially reproduced when the SWS median is below both others and some medians are outside. The kept-target selection and hd-a targets are shown as variants, with the medians by mouse and the count of best windows at the ends of the grid.
-''')
-code('''
-best = GLM.loc[GLM.groupby(["session", "state", "target"])["info"].idxmax()]
-best = best.assign(kept=best["info"] > 0)
-EXP = {"wake": (123, 12.3), "REM": (133, 13.3), "SWS": (79, 7.9)}
-rows = []
-for tg in ("hd-a or hd-b", "hd-a"):
-    for sel in ("kept", "all targets"):
-        b0 = best if tg == "hd-a or hd-b" else best[best.hd_a.astype(bool)]
-        if sel == "kept":
-            b0 = b0[b0.kept]
-        for rd, f in (("a s.d.", 1.0), ("b FWHM", 2.3548)):
-            m = {st: 1000 * f * b0[b0.state == st].window.median() for st in ("wake", "REM", "SWS")}
-            rows.append(dict(targets=tg, selection=sel, reading=rd, n_wake=int((b0.state == "wake").sum()),
-                             n_REM=int((b0.state == "REM").sum()), n_SWS=int((b0.state == "SWS").sum()),
-                             wake_ms=m["wake"], REM_ms=m["REM"], SWS_ms=m["SWS"],
-                             within=sum(abs(m[st] - EXP[st][0]) <= EXP[st][1] for st in EXP),
-                             SWS_shortest=m["SWS"] < min(m["wake"], m["REM"])))
-F5W = pd.DataFrame(rows)
-print(F5W.to_string(index=False, float_format=lambda x: f"{x:.1f}"))
-print("expected medians: wake 123 (+-12.3), REM 133 (+-13.3), SWS 79 (+-7.9) ms")
-k = best[best.kept]
-print("kept targets (hd-a or hd-b), median best window s.d. (ms) by mouse:")
-print(k.groupby(["subject", "state"]).window.median().mul(1000).round(1).unstack().to_string())
-print("best window s.d. (ms), quartiles per state:", {st: np.round(1000 * k[k.state == st].window.quantile([0.25, 0.5, 0.75]).values, 1).tolist() for st in ("wake", "REM", "SWS")})
-print("best windows at an end of the grid (10 or 1000 ms):", k.groupby("state").window.apply(lambda w: int(((w <= 0.0101) | (w >= 0.999)).sum())).to_dict(),
-      "| outside the dense part (10, 500 or 1000 ms):", k.groupby("state").window.apply(lambda w: int(((w < 0.019) | (w > 0.26)).sum())).to_dict())
-for a_, b_ in (("SWS", "wake"), ("SWS", "REM"), ("wake", "REM")):
-    u = stats.mannwhitneyu(k[k.state == a_].window, k[k.state == b_].window, alternative="two-sided")
-    print(f"Mann-Whitney best window {a_} against {b_}: p {u.pvalue:.3g}")
-''', ["claim:fig5e-readout-windows"])
-md('''
-**Result: partially reproduced (proposed; the verified outcome is blocked).** With the windows read as the Gaussian's s.d. (a) and the kept PoS targets (HD cells under either reading), the median best window is 168 ms in waking, 178 ms in REM and 63 ms in SWS, against 123, 133 and 79 ms: none is within tolerance, and the SWS median is below both others. Read as the full width (b), the medians are 396, 419 and 149 ms, further off. With hd-a targets (a), they are 200, 224 and 67 ms. Every variant has the SWS median the shortest, and the SWS windows are shorter than the waking and REM ones (Mann-Whitney p = 1.6e-18 and 6.9e-12). Waking and REM are similar, as the claim says, but both are longer than the paper's. So the claim is partially reproduced under the criterion. The record keeps the verified outcome and proposes this one.
-''')
-md('''
-## Summary
-
-| claim | outcome |
-|---|---|
-| fig5e-readout-windows | blocked (too_large), the verified outcome; partially reproduced proposed from this notebook |
-
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
-
-**How the analysis differs from the paper's.** HD cells as assembly and targets (readings g-b, g-c); PoS targets of ADn assemblies only; 26 readout windows, 23 of them at 20 per decade from 20 to 251 ms s.d.; at most the first 20 minutes of each state; Newton's method in place of a derivative-free search.
-''')
-nb=dict(cells=cells, metadata={"kernelspec":{"display_name":"Python 3","language":"python","name":"python3"}}, nbformat=4, nbformat_minor=5)
-json.dump(nb, open("glm_windows_peyrache_2015.ipynb","w"), indent=1, ensure_ascii=False); open("glm_windows_peyrache_2015.ipynb","a").write("\n")
-PYEOF
-python $TMPDIR/mk.py; head -c 300 glm_peyrache_2015.ipynb
-```
-
-```
-{
- "cells": [
-  {
-   "cell_type": "markdown",
-   "id": "6e465ec8",
-   "metadata": {},
-   "source": [
-    "# Peyrache et al. (2015), Fig. 5d,e: GLM prediction between ADn and PoS, from DANDI:000056\n",
-    "\n",
-    "**Paper.** Peyrache A, Lacroix MM, Petersen PC, Buzsáki G (2015). Internally organi
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; $TMPDIR/venv/bin/python - <<'E'
-import json, os, pickle
-nb=json.load(open("glm_windows_peyrache_2015.ipynb"))
-codes=[''.join(c['source']) for c in nb['cells'] if c['cell_type']=='code']
-g={}
-exec(codes[0], g)
-g['G']=pickle.load(open(os.environ["TMPDIR"]+"/glmd.pkl","rb")); 
-import pandas as pd
-g['GLM']=pd.DataFrame([x for o in g['G'] for x in o["glm"]])
-exec(codes[2], g); exec(codes[3], g)
-E
-```
-
-```
-dandiset 000056 version 0.261106.1949 | readout window s.d. (ms): [10.0, 20.0, 22.4, 25.1, 28.2, 31.6, 35.5, 39.8, 44.7, 50.1, 56.2, 63.1, 70.8, 79.4, 89.1, 100.0, 112.2, 125.9, 141.3, 158.5, 177.8, 199.5, 223.9, 251.2, 500.0, 1000.0] | at most 1200.0 s of each state
-seconds per session: {'Mouse20-130514': 3, 'Mouse20-130515': 3, 'Mouse20-130516': 3, 'Mouse20-130517': 3, 'Mouse20-130520': 4, 'Mouse24-131213': 59, 'Mouse24-131216': 88, 'Mouse24-131217': 130, 'Mouse24-131218': 100, 'Mouse25-140123': 286, 'Mouse25-140124': 206, 'Mouse25-140128': 108, 'Mouse25-140129': 244, 'Mouse25-140130': 337, 'Mouse25-140131': 168, 'Mouse25-140203': 266, 'Mouse25-140204': 176, 'Mouse25-140205': 179, 'Mouse25-140206': 47, 'Mouse28-140310': 390, 'Mouse28-140311': 392, 'Mouse28-140312': 764, 'Mouse28-140313': 1172, 'Mouse28-140314': 2, 'Mouse28-140317': 258, 'Mouse28-140318': 208}
-sessions with a GLM (HD cells in both structures): 20 by mouse: {'Mouse24': 4, 'Mouse25': 10, 'Mouse28': 6}
-target regions: ['PoS'] | windows per target: [26]
-PoS targets per state: {'REM': 104, 'SWS': 102, 'wake': 124}
-windows per decade between 50 and 200 ms (s.d.): 20.0 | as full width (x 2.355), windows inside 50 to 200 ms: 12
-information range (bits/spike): -1.053 to 3.163 | non-finite: 0
-     targets   selection reading  n_wake  n_REM  n_SWS  wake_ms  REM_ms  SWS_ms  within  SWS_shortest
-hd-a or hd-b        kept  a s.d.     122    101     99    168.2   177.8    63.1       0          True
-hd-a or hd-b        kept  b FWHM     122    101     99    396.0   418.7   148.6       0          True
-hd-a or hd-b all targets  a s.d.     124    104    102    158.5   177.8    63.1       0          True
-hd-a or hd-b all targets  b FWHM     124    104    102    373.2   418.7   148.6       0          True
-        hd-a        kept  a s.d.      81     69     66    199.5   223.9    66.9       0          True
-        hd-a        kept  b FWHM      81     69     66    469.8   527.2   157.6       0          True
-        hd-a al
-[... 13 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python - <<'E'
-import json
-p="glm_windows_peyrache_2015.ipynb"; nb=json.load(open(p))
-c=nb['cells'][7]; s=''.join(c['source'])
-a="Waking and REM are similar, as the claim says, but both are longer than the paper's."
-assert a in s
-s=s.replace(a,"Waking and REM are similar, as the claim says (Mann-Whitney p = 0.96), but both are longer than the paper's. The best window lies at an end of the grid (10 or 1000 ms) for 10 waking, 22 REM and 6 SWS targets, so the REM median in particular is loose; its interquartile range is 89 to 500 ms.")
-c['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-date -u
-```
-
-```
-Sun Nov 15 19:19:55 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; $TMPDIR/venv/bin/python - <<'E' 2>&1 | tail -60
-import json, os, pickle
-import numpy as np, pandas as pd
-from scipy import stats
-import hd
-nb=json.load(open("reproduce_peyrache_2015.ipynb"))
-out=pickle.load(open(os.environ["TMPDIR"]+"/dec.pkl","rb"))
-RES=[dict(ens=o["ens"]) for o in out]
-s3=''.join(nb['cells'][3]['source'])
-# extract only the ENS lines
-g=dict(np=np,pd=pd,stats=stats,hd=hd,RES=RES)
-lines=[l for l in s3.splitlines() if l.startswith("ENS") or l.startswith("COH") or l.startswith("                    for o in RES")]
-code="\n".join(lines); print(code); exec(code,g)
-g['CELLS']=pd.DataFrame([c for o in out for c in o["cells"]])
-g['piv']=pd.DataFrame({0.0:[1.0]})
-for i in (58,60,63):
-    exec(''.join(nb['cells'][i]['source']), g)
-E
-```
-
-```
-Mouse17-130129    ADn     8     11.04   11.13
-Mouse17-130130    ADn    10     11.69   12.03
-Mouse17-130131    ADn     7     12.99   13.33
-Mouse25-140204    ADn    10      9.11    9.29
-Mouse25-140130    ADn     8      8.19    8.27
-Mouse24-131216    ADn     8     13.09   13.35
-Mouse17-130201    ADn     6     12.05   12.25
-Mouse25-140123    PoS     8     13.62   14.70
-Mouse24-131218    ADn     9      9.62    9.74
-Mouse25-140203    ADn     8      8.87    8.99
-Mouse25-140206    ADn     6      9.31    9.61
-Mouse25-140131    ADn     9      9.42    9.52
-Mouse25-140131    PoS     8     14.42   14.80
-Mouse24-131217    ADn     8     10.50   10.67
-Mouse25-140205    ADn     8      9.59   10.00
-ADn: n 25; median over ensembles of the median absolute error: whole-epoch tuning curves 10.17 deg (max 13.09), cross-validated 10.69 deg (max 13.35)
-PoS: n 5; median over ensembles of the median absolute error: whole-epoch tuning curves 14.42 deg (max 25.11), cross-validated 14.80 deg (max 28.30)
-threshold 30 deg; chance 90 deg; shifted head direction (data check) gives {0.0: 1.0}
-ensembles of hd-b cells (waking decoding only):
-       session region  n_hd  err_full  err_cv
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; export PYTHONPATH=$PWD; $TMPDIR/venv/bin/python - <<'E' 2>&1 | grep -v "^Mouse\|^ *hd-[ab] *Mouse"
-import json, os, pickle
-import numpy as np, pandas as pd
-from scipy import stats
-import hd
-nb=json.load(open("reproduce_peyrache_2015.ipynb"))
-out=pickle.load(open(os.environ["TMPDIR"]+"/dec.pkl","rb"))
-RES=[dict(ens=o["ens"]) for o in out]
-g=dict(np=np,pd=pd,stats=stats,hd=hd,RES=RES)
-s3=''.join(nb['cells'][3]['source'])
-exec("\n".join([l for l in s3.splitlines() if l.startswith("ENS")]),g)
-for i in (58,60):
-    exec(''.join(nb['cells'][i]['source']), g)
-E
-```
-
-```
-reading        session region  n_hd  ole_cov_min  ole_sig_min  ole_sig2_min  bayes_min
-windows (s): [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 1.0]
-signal OLE readings: sig, Q = <F F^T> off the diagonal with the observed variances on it (adopted); sig2, Q = <F F^T> throughout (variant)
-  hd   signal region  n  cov  signal_err  signal_max  bayes  cov_better  wilcoxon_p  cov_over_bayes
-hd-a  ole_sig    ADn 25   13        13.2        19.4   10.3          14       0.156            1.26
-hd-a  ole_sig    PoS  5   21          21        37.1   14.8           4       0.125            1.42
-hd-a ole_sig2    ADn 25   13          46         103   10.3          25    5.96e-08            1.26
-hd-a ole_sig2    PoS  5   21        49.6        78.8   14.8           5      0.0625            1.42
-hd-b  ole_sig    ADn 27 13.1        13.8        26.2   10.5          17      0.0187            1.24
-hd-b  ole_sig    PoS 11 27.8        28.4        32.2   15.8           9       0.042            1.76
-hd-b ole_sig2    ADn 27 13.1        49.9         103   10.5          27    1.49e-08            1.24
-hd-b ole_sig2    PoS 11 27.8        45.4        96.1   15.8          11    0.000977            1.76
-hd-a, ole_sig: covariance OLE better with p < 0.05 in both structures False; within 25% of Bayes in both False
-hd-a, ole_sig2: covariance OLE better with p < 0.05 in both structures False; within 25% of Bayes in both False
-hd-b, ole_sig: covariance OLE better with p < 0.05 in both structures True; within 25% of Bayes in both False
-hd-b, ole_sig2: covariance OLE better with p < 0.05 in both structures True; within 25% of Bayes in both False
-hd-a ADn: per-ensemble cov / Bayes median 1.278, range 1.007 to 1.758
-hd-a PoS: per-ensemble cov / Bayes median 1.311, range 1.096 to 1.417
-hd-b ADn: per-ensemble cov / Bayes median 1.347, range 1.009 to 1.697
-hd-b PoS: per-ensemble cov / Bayes median 1.399, range 1.104 to 2.088
-[... 15 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python - <<'E'
-import json
-p="reproduce_peyrache_2015.ipynb"; nb=json.load(open(p))
-c=nb['cells'][59]; s=''.join(c['source'])
-a="whose signal decoder errs by up to 103 degrees (hd-a) and 102 degrees (hd-b), beyond the 90 degrees of chance,"
-assert a in s
-s=s.replace(a,"whose signal decoder errs by up to 103 degrees under both HD readings, beyond the 90 degrees of chance,")
-s=s.replace("and 1.24 and 1.76 under hd-b, so the second part fails in PoS under both.","and 1.24 and 1.76 under hd-b, so the second part fails in PoS under both (ADn is within the margin under hd-b only).")
-c['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-cd ..; python - <<'E'
-import re
-p='peyrache-2015/entry.yaml'; s=open(p).read()
-s=s.replace("""  title: The GLM prediction between ADn and PoS (Fig. 5d,e)
-  runtime_minutes: 22
-""","""  title: The GLM prediction between ADn and PoS (Fig. 5d,e)
-  runtime_minutes: 13
-- path: glm_windows_peyrache_2015.ipynb
-  title: The optimal readout windows of the ADn to PoS GLM (Fig. 5e)
-  runtime_minutes: 26
-""")
-open(p,'w').write(s)
-p='peyrache-2015/README.md'; s=open(p).read()
-s=s.replace("""  mice with both structures, in a notebook of its own as it takes about 21 minutes.
-""","""  mice with both structures, in a notebook of its own (about 12 minutes on 4 workers).
-- `glm_windows_peyrache_2015.ipynb` runs the same GLM with the dense grid of readout windows that
-  fig5e-readout-windows needs, for PoS targets only (about 25 minutes).
-""")
-s=s.replace("""Of 35 claims, 34 are tested. fig5e-readout-windows, which needs a denser grid of GLM readout windows, is
-blocked as too large for the time limit.
-""","""Of 35 claims, 34 are tested and one, fig5e-readout-windows, is recorded as blocked (too large), the outcome
-the first two verification rounds reviewed. The round-2 verifier found that the printed timing did not
-support the block; the claim now runs in `glm_windows_peyrache_2015.ipynb`, and the record proposes
-partially reproduced for it, and for fig4d-ole-near-bayesian from the ensembles of hd-b cells, for the
-third verification round.
-""")
-open(p,'w').write(s)
-E
-cat peyrache-2015/README.md | head -20; date -u
-```
-
-```
-# Peyrache et al. (2015) on DANDI:000056
-
-Tests the claims in `claims/peyrache-2015.yaml` for "Internally organized mechanisms of the head direction
-sense" (Peyrache, Lacroix, Petersen and Buzsaki, Nature Neuroscience 2015, doi:10.1038/nn.3968) on dandiset
-000056, version 0.261106.1949, streamed from the archive.
-
-- `reproduce_peyrache_2015.ipynb` runs every analysis but the GLM. It streams the 42 sessions four at a time, and its
-  data check comes first, followed by one section per claim.
-- `glm_peyrache_2015.ipynb` runs the GLM prediction between ADn and PoS of Fig. 5d,e, on the sessions of the
-  mice with both structures, in a notebook of its own (about 12 minutes on 4 workers).
-- `glm_windows_peyrache_2015.ipynb` runs the same GLM with the dense grid of readout windows that
-  fig5e-readout-windows needs, for PoS targets only (about 25 minutes).
-- `hd.py` holds the loading code and the measures. The docstring of each says where its parameters come from.
-
-Of 35 claims, 34 are tested and one, fig5e-readout-windows, is recorded as blocked (too large), the outcome
-the first two verification rounds reviewed. The round-2 verifier found that the printed timing did not
-support the block; the claim now runs in `glm_windows_peyrache_2015.ipynb`, and the record proposes
-partially reproduced for it, and for fig4d-ole-near-bayesian from the ensembles of hd-b cells, for the
-third verification round.
-The record is `attempts/peyrache-2015-02.yaml`.
-[... 1 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python tools/entry.py check entries/peyrache-2015 2>&1 | tail -20
-```
-
-```
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; python tools/entry.py all entries/peyrache-2015 > $TMPDIR/all.log 2>&1; echo exit $?; tail -30 $TMPDIR/all.log; date -u
-```
-
-```
-Sun Nov 15 19:20:46 UTC 2026
-exit 0
-Installed kernelspec registry-peyrache-2015 in executed/peyrache-2015/.venv/share/jupyter/kernels/registry-peyrache-2015
-0 error(s)
-pass  reproduce_peyrache_2015.ipynb  (1005 s)
-pass  glm_peyrache_2015.ipynb  (898 s)
-pass  glm_windows_peyrache_2015.ipynb  (1481 s)
-Sun Nov 15 20:17:21 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E' > $TMPDIR/main2.txt
-import json
-for f in ("reproduce_peyrache_2015","glm_peyrache_2015","glm_windows_peyrache_2015"):
-    nb=json.load(open(f'executed/peyrache-2015/{f}.ipynb'))
-    for i,c in enumerate(nb['cells']):
-        print('=====',f,i,c['cell_type'],c.get('metadata',{}).get('tags'))
-        if c['cell_type']=='markdown': print(''.join(c['source']))
-        for o in c.get('outputs',[]):
-            t=o.get('text') or o.get('data',{}).get('text/plain')
-            if t: print('---OUT---'); print(''.join(t)[:8000])
-E
-grep -n "analysed\|min; peak" $TMPDIR/main2.txt; diff <(grep -v "^=====" $TMPDIR/main.txt | head -0) /dev/null; python - <<'E'
-import json,os
-a=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))
-for i in (3,38,58,60,63):
-    for o in a['cells'][i].get('outputs',[]):
-        t=o.get('text')
-        if t: print(i, ''.join(t)[-3500:])
-E
-```
-
-```
-19:analysed 42 sessions in 16.5 min; peak memory of this process 0.29 GB
-1508:analysed 26 sessions in 14.9 min; peak memory of this process 0.19 GB
-1640:analysed 26 sessions in 24.6 min; peak memory of this process 0.19 GB
-3 mice with units labelled ADn and PoS in one session: ['Mouse20', 'Mouse24', 'Mouse25', 'Mouse28'] | the paper's: ['Mouse24', 'Mouse25', 'Mouse28']
-{'cells': 1064, 'pairs': 17362, 'ens': 30, 'ens_hd_b': 38, 'fast': 4302, 'mono': 4765, 'dec5b': 401, 'lfp': 175}
-
-38 hd rate    kind                 fits    n  dropped_zero  v_wake  v_SWS  median_ratio  frac_SWS_faster  wilcoxon_p
- a    a ADn-ADn             all fits 1006             0   30.87  350.5         12.31           0.9573  1.719e-136
- a    a ADn-ADn no fit at a grid end  882             0   31.19  346.4         11.71            0.983  4.247e-143
- a    a PoS-PoS             all fits   36             0   25.77  185.1         6.125           0.8889   0.0003561
- a    a PoS-PoS no fit at a grid end   28             0   27.39  185.1         6.149                1   7.451e-09
- a    b ADn-ADn             all fits 1217           107   31.19  352.7         12.25           0.9581  3.765e-168
- a    b ADn-ADn no fit at a grid end 1074           107   31.35  347.2         11.67           0.9804  3.267e-174
- a    b PoS-PoS             all fits  145           107   32.26    218         5.591           0.8759   8.243e-13
- a    b PoS-PoS no fit at a grid end  102           107   34.13  191.6          5.18            0.951   6.544e-15
- b    a ADn-ADn             all fits 1137             0   31.44  340.8         11.67           0.9428  3.821e-144
- b    a ADn-ADn no fit at a grid end  982             0   31.58  333.6         11.04           0.9745  4.448e-156
- b    a PoS-PoS             all fits  110             0   27.99  185.8         6.125           0.8818   8.612e-12
- b    a PoS-PoS no fit at a grid end   86             0   28.17  176.1         6.023           0.9651   1.135e-15
- b    b ADn-ADn             a
-[... 131 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 1505,1520p $TMPDIR/main2.txt | cut -c1-900; sed -n 1636,1720p $TMPDIR/main2.txt | grep -v "^\*\*Result" | cut -c1-1200
-```
-
-```
-===== glm_peyrache_2015 2 code None
----OUT---
-analysed 26 sessions in 14.9 min; peak memory of this process 0.19 GB
-
-===== glm_peyrache_2015 3 markdown None
-## Data check
-===== glm_peyrache_2015 4 code ['sanity']
----OUT---
-seconds per session: {'Mouse20-130514': 3, 'Mouse20-130515': 3, 'Mouse20-130516': 3, 'Mouse20-130517': 3, 'Mouse20-130520': 4, 'Mouse24-131213': 39, 'Mouse24-131216': 88, 'Mouse24-131217': 96, 'Mouse24-131218': 98, 'Mouse25-140123': 129, 'Mouse25-140124': 116, 'Mouse25-140128': 65, 'Mouse25-140129': 81, 'Mouse25-140130': 185, 'Mouse25-140131': 90, 'Mouse25-140203': 158, 'Mouse25-140204': 97, 'Mouse25-140205': 109, 'Mouse25-140206': 64, 'Mouse28-140310': 253, 'Mouse28-140311': 231, 'Mouse28-140312': 511, 'Mouse28-140313': 633, 'Mouse28-140314': 2, 'Mouse28-140317': 181, 'Mouse28-140318': 171}
-HD cells (hd-a or hd-b) per session and structure, sessions with both structures:
-region          ADn  PoS
-session                 
-Mouse20-130514    2    0
-Mouse20-130515    3    0
-Mouse20-130516    3    0
-dandiset 000056 version 0.261106.1949 | readout window s.d. (ms): [10.0, 20.0, 22.4, 25.1, 28.2, 31.6, 35.5, 39.8, 44.7, 50.1, 56.2, 63.1, 70.8, 79.4, 89.1, 100.0, 112.2, 125.9, 141.3, 158.5, 177.8, 199.5, 223.9, 251.2, 500.0, 1000.0] | at most 1200.0 s of each state
-
-===== glm_windows_peyrache_2015 2 code None
----OUT---
-analysed 26 sessions in 24.6 min; peak memory of this process 0.19 GB
-[... 53 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/peyrache-2015; python - <<'E'
-import json
-def fix(p, i, a, b):
-    nb=json.load(open(p)); c=nb['cells'][i]; s=''.join(c['source']); assert a in s,(p,i,a); c['source']=s.replace(a,b).splitlines(keepends=True)
-    json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-R='reproduce_peyrache_2015.ipynb'
-fix(R,0,"which runs on its own as the GLM takes about 12 minutes on 4 workers.","which runs on its own, as the GLM is slow (its run time is printed there).")
-fix(R,0,"its dense window grid now runs in `glm_windows_peyrache_2015.ipynb` (about 25 minutes),","its dense window grid now runs in `glm_windows_peyrache_2015.ipynb`,")
-fix(R,85,"are tested there (about 12 minutes).","are tested there.")
-fix('glm_peyrache_2015.ipynb',0,"The GLM is one of the slowest analyses (about 12 minutes on 4 workers, the longest session about 9 minutes); it runs apart so that each notebook stays well under the 60 minute limit.",
-    "The GLM is one of the slowest analyses (the time of the whole run and of each session is printed below); it runs apart so that each notebook stays well under the 60 minute limit.")
-E
-python - <<'E'
-p='README.md'; s=open(p).read()
-s=s.replace("in a notebook of its own (about 12 minutes on 4 workers).","in a notebook of its own.")
-s=s.replace("for PoS targets only (about 25 minutes).","for PoS targets only.")
-open(p,'w').write(s)
-E
-grep -n "minutes" README.md; grep -o "[0-9.]* min[a-z]*" reproduce_peyrache_2015.ipynb glm*.ipynb | sort | uniq -c
-```
-
-```
-1 glm_peyrache_2015.ipynb: min
-      1 glm_peyrache_2015.ipynb: minus
-      2 glm_peyrache_2015.ipynb:20 minutes
-      1 glm_peyrache_2015.ipynb:60 minute
-      2 glm_windows_peyrache_2015.ipynb: min
-      3 glm_windows_peyrache_2015.ipynb: minus
-      2 glm_windows_peyrache_2015.ipynb:20 minutes
-      3 reproduce_peyrache_2015.ipynb: min
-      1 reproduce_peyrache_2015.ipynb: minimum
-      9 reproduce_peyrache_2015.ipynb: minus
-      2 reproduce_peyrache_2015.ipynb:14 minute
-      1 reproduce_peyrache_2015.ipynb:20 minutes
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-p='entries/peyrache-2015/entry.yaml'; s=open(p).read()
-s=s.replace("""  title: Reproducing Peyrache et al. (2015) from dandiset 000056
-  runtime_minutes: 22""","""  title: Reproducing Peyrache et al. (2015) from dandiset 000056
-  runtime_minutes: 17""")
-s=s.replace("runtime_minutes: 13","runtime_minutes: 15")
-open(p,'w').write(s)
-E
-cat entries/peyrache-2015/entry.yaml | sed -n 10,22p; grep -n "fig4d\|Fig. 4d\|tuning curve covariances" paper/* 2>/dev/null | head; ls paper
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "questions/peyrache-2015.yaml",
- "content": "questions:\n- claim: fig4d-ole-near-bayesian\n  question: The criterion takes the signal OLE's Q \"from the tuning curves read at the head direction\".\n    The paper contrasts \"tuning curve covariances (i.e., signal correlation only)\" with \"spike train\n    covariances (i.e., including noise correlation)\", which excludes the noise correlations between\n    cells, not each cell's own variance. Should the criterion say that the signal Q keeps the observed\n    variances on its diagonal (independent neurons, the usual signal-only OLE), with the tuning curves\n    giving only the off-diagonal terms? The same estimator decides fig4e-ole-covariance.\n  passage: 'Results, paragraph 5, \"Optimal linear estimates (OLE, see Methods ) of the head-direction\n    were enhanced when using spike train covariances (i.e., including noise correlation) instead of\n    the tuning curve covariances (i.e., signal correlation only).\"'\n  why: Read as the criterion words it (Q from the tuning curves throughout), the signal decoder errs\n    by up to 103 degrees in some ensembles, beyond the 90 degrees of chance, so the covariance OLE wins\n    by default (fig4e median ratio 0.25 in ADn). With the observed variances on the diagonal the two\n    OLEs barely differ (ratio 0.99), and the first part of fig4d holds only with the ensembles of hd-b\n    cells. The round-2 verifier reported the wording as inviting the reading that does not work; the\n    attempt now adopts the observed-variance reading and shows the other as a variant.\n- claim: recording-sample\n  question: The criterion defines only \"reproduced\" (all four values within tolerance under one reading,\n    or the total matching the table's 50 sessions). It gives no rule for \"partially reproduced\" or \"not\n    reproduced\". Should it say which applies when the mice and session counts match and the counts of\n    sessions and mice with both structures do not?\n  passage: 'Results, paragraph 1 and Supplementary Table 1, 7 mice, 42 sessions, ADn and PoS recorded\n    simultaneously in 3 mice over 21 sessions.'\n  why: The files label units of four mice ADn and PoS, so 24 sessions in 4 mice hold both structures,\n    against 21 in 3; 7 mice and 41 sessions are within tolerance. The attempt records partially reproduced\n    by its own judgement, which the round-2 verifier found reasonable but noted is not set by the criterion.\n"
-}
-```
-
-```
-File created successfully at: questions/peyrache-2015.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import yaml
-d=yaml.safe_load(open('claims/peyrache-2015.yaml'))
-for c in d['claims']:
-    if c['id']=='recording-sample': print(c['quote'], '|', c['source'])
-E
-grep -n "proposed" schemas/*.json 2>/dev/null | head; ls schemas
-```
-
-```
-in 7 mice foraging for food in an open environment (42 sessions) and in their home cages during sleep ... In 3 mice (21 sessions) ADn and PoS recordings were performed simultaneously. | Results, paragraph 1; Methods, Recording sessions and behavioral paradigm
-schemas/attempt.schema.json:303:          "proposed": {
-schemas/claims.schema.json:3:  "title": "Claims proposed for one target (a dataset and one of its papers)",
-attempt.schema.json
-claims.schema.json
-entry.schema.json
-paper-match.schema.json
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-p='questions/peyrache-2015.yaml'; s=open(p).read()
-s=s.replace("""  passage: 'Results, paragraph 1 and Supplementary Table 1, 7 mice, 42 sessions, ADn and PoS recorded
-    simultaneously in 3 mice over 21 sessions.'""","""  passage: 'Results, paragraph 1, "in 7 mice foraging for food in an open environment (42 sessions) and
-    in their home cages during sleep ... In 3 mice (21 sessions) ADn and PoS recordings were performed
-    simultaneously."'""")
-open(p,'w').write(s)
-E
-python -c "import yaml;print(len(yaml.safe_load(open('questions/peyrache-2015.yaml'))['questions']))"; sed -n 280,340p schemas/attempt.schema.json; grep -n '"verifications"' -A60 schemas/attempt.schema.json | grep -n "properties\|required\|\"[a-z_]*\":" | head -40
-```
-
-```
-2
-                "type": "number"
-              },
-              {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "number"
-                }
-              }
-            ]
-          },
-          "deviations": {
-            "description": "How the test differed from the paper's method or data, e.g. one session of four, or a substituted model.",
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1
-            }
-          },
-[... 74 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import yaml
-s=open('attempts/peyrache-2015-02.yaml').read()
-d=yaml.safe_load(s)
-for w in (100,105,110,120):
-    o=yaml.dump(d,sort_keys=False,width=w,allow_unicode=True)
-    print(w, o==s, sum(a!=b for a,b in zip(o.splitlines(),s.splitlines())))
-E
-```
-
-```
-100 False 391
-105 False 831
-110 False 802
-120 False 790
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python - <<'E'
-import yaml
-s=open('attempts/peyrache-2015-02.yaml').read()
-d=yaml.safe_load(s)
-o=yaml.dump(d,sort_keys=False,width=100,allow_unicode=True)
-import difflib
-print('\n'.join(list(difflib.unified_diff(s.splitlines(),o.splitlines(),lineterm=''))[:30]))
-E
-```
-
-```
---- 
-+++ 
-@@ -32,11 +32,11 @@
-   - 4
-   notes: Under reading (a), the dandiset holds 7 mice and 41 sessions with an open-field epoch and spikes
-     (Mouse32-140820 has no epochs), both within tolerance. By the files' unit labels, 24 of these sessions
--    in 4 mice hold units of both structures, against 21 (tolerance 2.1) in 3, because Mouse20 has PoS units
--    in 3 sessions, on electrode groups the lab labelled 'postsub' of a device the files call the post-subicular
--    probe. Under reading (b), 40 sessions, 23 of them with both structures (within tolerance) in 4 mice (not).
--    Only the paper's own list of three mice, a variant not taken from the data, gives 21 and 3. The table's
--    50 sessions are not matched.
-+    in 4 mice hold units of both structures, against 21 (tolerance 2.1) in 3, because Mouse20 has PoS
-+    units in 3 sessions, on electrode groups the lab labelled 'postsub' of a device the files call the
-+    post-subicular probe. Under reading (b), 40 sessions, 23 of them with both structures (within tolerance)
-+    in 4 mice (not). Only the paper's own list of three mice, a variant not taken from the data, gives
-+    21 and 3. The table's 50 sessions are not matched.
-   deviations:
-   - Mice and sessions are counted from the files, and sessions with both structures from the units' region
-     labels; the paper's list of three mice (Supplementary Table 1) is shown as a variant.
-@@ -58,10 +58,10 @@
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 340,386p schemas/attempt.schema.json; sed -n 386,470p schemas/attempt.schema.json | grep -v '^\s*"type": "string"' | head -80; grep -n "agree\|proposed\|verif" tools/entry.py | head -40
-```
-
-```
-"allOf": [
-          {
-            "if": {
-              "properties": {
-                "outcome": {
-                  "const": "blocked"
-                }
-              }
-            },
-            "then": {
-              "required": [
-                "blocked_by",
-                "notes"
-              ]
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "assumed": {
-[... 116 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  sed -n 300,420p tools/entry.py
-```
-
-```
-# A deprecated attempt no longer stands: its claims are being read again, and the claims file it was
-        # tested on may already have been replaced (docs/pipeline.md), so it is not held to the current one.
-        if attempt.get("deprecated"):
-            continue
-        known = lookup(claims_by_target, attempt)
-        if lookup(labels_used, attempt):
-            kinds = {f.get("kind") for f in attempt.get("findings") or []}
-            if not attempt.get("inputs") or not kinds & {"metadata_insufficient", "identifier_missing"}:
-                report.error(where, "claims take names for the dataset's codes from elsewhere (`with_labels`), so "
-                                    "list the source under `inputs` and record the missing names as a finding "
-                                    "(metadata_insufficient or identifier_missing)")
-        if known is None:
-            report.error(where, "no claims file for this paper")
-            continue
-        recorded = [o.get("claim") for o in attempt.get("outcomes", [])]
-        # Claims read again since the attempt (a dataset added to its paper opens it again, and the checked claims
-        # reach main ahead of the repeat attempt: the checkpoint in docs/pipeline.md) are the next attempt's to test.
-        # Without this, main fails its own check from the checkpoint until that attempt merges, as it did for
-        # kim-2022 on 2026-11-10, and every other attempt's pull request fails with it.
-        reread = str(attempt.get("date") or "") < (lookup(claims_checked, attempt) or "")
+Tue Dec 29 07:01:27 UTC 2026
+
+real	0m45.680s
+user	0m46.768s
+sys	0m2.741s
+##### 2
+[cached load: 0.2 min since the start]
+##### 4
+[tuning curves and information: 0.2 min since the start]
+##### 22
+Mouse12 ADn: all 5 sessions, 217 cells (217 in the paper), 63 HD (63)
+Mouse17 ADn: all 9 sessions, 245 cells (245 in the paper), 52 HD (52)
+Mouse20 ADn: all 5 sessions, 50 cells (49 in the paper), 15 HD (15)
+Mouse24 ADn: 2 of 4 sessions; 2 of 6 subsets have 22 cells, and 2 also 17 HD cells: [('131216', '131218'), ('131217', '131218')]
+   of these, by the Methods' rule (at least 3 days apart, or the thalamic probe moved): [('131216', '131218'), ('131217', '131218')]
+Mouse25 ADn: 3 of 10 sessions; 4 of 120 subsets have 27 cells, and 3 also 23 HD cells: [('140123', '140130', '140204'), ('140123', '140203', '140204'), ('140131', '140205', '140206')]
+   of these, by the Methods' rule (at least 3 days apart, or the thalamic probe moved): [('140123', '140130', '140204')]
+Mouse28 ADn: 3 of 7 sessions; 3 of 35 subsets have 55 cells, and 1 also 37 HD cells: [('140311', '140314', '140318')]
+   of these, by the Methods' rule (at least 3 days apart, or the thalamic probe moved): [('140311', '140314', '140318')]
+Mouse32 ADn: all 2 sessions, 105 cells (105 in the paper), 35 HD (35)
 [... 101 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-date -u; cd  cat > $TMPDIR/rec.py <<'PYEOF'
-import yaml
-p='attempts/peyrache-2015-02.yaml'
-d=yaml.safe_load(open(p))
-O={o['claim']:o for o in d['outcomes']}
-def sub(o,k,a,b):
-    assert a in o[k], (o['claim'],k,a); o[k]=o[k].replace(a,b)
-sub(O['fig2f-sws-tenfold-faster'],'notes',"No fitted speed is 0; pairs without a finite speed in both states\n    are left out.".replace("\n    "," "),
-    "No fitted speed is exactly 0, but every state has fits at 1.5e-14 deg/s, effectively 0 (71 waking, 49 SWS and 99 REM fits below 1 deg/s); they are among the fits at a grid end, which the 11.04 to 11.71 variant leaves out. Pairs without a finite speed in both states are left out.")
-PYEOF
-grep -n "No fitted speed" attempts/peyrache-2015-02.yaml
+cat > $TMPDIR/w/edit2.py <<'E'
+import json,re,textwrap,yaml
+p='entries/peyrache-2015/reproduce_peyrache_2015.ipynb'; nb=json.load(open(p)); C=nb['cells']
+rp='attempts/peyrache-2015-03.yaml'; R=yaml.safe_load(open(rp)); O={o['claim']:o for o in R['outcomes']}
+src=lambda i:''.join(C[i]['source'])
+def put(i,s): C[i]['source']=s.splitlines(True)
+wrap=lambda s,**k:textwrap.fill(s,110,break_long_words=False,break_on_hyphens=False,**k)
+def one(s,a,b):
+    assert s.count(a)==1,(s.count(a),a); return s.replace(a,b)
+where={}
+for i,c in enumerate(C):
+    if c['cell_type']=='markdown' and src(i).startswith('### '): cid=src(i).split('\n')[0][4:]; where[cid]=i
+def notes(cid,pairs):
+    n=O[cid]['notes']
+    i=next(j for j in range(where[cid],where[cid]+4) if src(j).startswith('**Result:'))
+    head,body=re.match(r'(\*\*Result: [^*]*\*\*) (.*)',' '.join(src(i).split())).groups()
+    assert body==' '.join(n.split()),cid
+    for a,b in pairs: n=one(n,a,b)
+    O[cid]['notes']=n; put(i,wrap(head+' '+n))
+END=lambda t:t   # readability
+notes('adn-pos-peak-rate',[('The ratio of means (b) is 3.88 to 4.08.',"The ratio of means (b) is 3.88 to 4.08. The outcome rests on the session selection. With all thalamic sessions the ratio of medians is 3.74 (hd-a), 3.44 (hd-b) and 3.43 (lab) and the ratio of means 3.92 to 4.11, all above 3.3, with p at most 2.9e-14, so the claim would be partially reproduced. With Mouse24's other pair of sessions the ratio of medians is 3.27 under (hd-b), and the outcome is the same.")])
+notes('supfig2a-unimodality',[('No reading puts','With the sessions used, no reading puts'),('so the direction of the difference holds.',"so the direction of the difference holds. The outcome rests on the session selection. With all thalamic sessions the ADn fraction under (a) and (hd-b) is 0.126 (46 of 364), inside 0.108 to 0.132, and the claim would be partially reproduced. With Mouse24's other pair of sessions it is 0.1323 (34 of 257), just outside, and the outcome is the same.")])
+notes('fig2f-sws-tenfold-faster',[('and upper quartiles that diverge.','and upper quartiles that diverge. One of its PoS medians is within 9 to 11 (9.85, (hd-b), rate-a, pairs on different shanks), but the ADn median of that reading is 25.3, so no reading has both structures in the band.')])
+notes('fig3a-adn-stronger-than-pos',[('Under (rate-b) every p is at most 1.9e-06 and the claim would be fully reproduced.','Under (rate-b), with pairs on all shanks, every p is at most 1.9e-06 and the claim would be fully reproduced. For pairs on different shanks p under (rate-b) reaches 0.0037 (hd-a) and 1.9e-05 (hd-b).')])
+notes('fig4d-ole-near-bayesian',[('It comes within 25% of the Bayesian decoder in ADn (13.2 against 10.8 degrees, ratio 1.222) and not in PoS (21.4 against 16.1, 1.326).','The criterion does not say how the margin of 25% to the Bayesian decoder is taken over ensembles. In ADn the estimate is within it by the ratio of the median errors (13.2 against 10.8 degrees, 1.222) and not by the median of the ratios of single ensembles (1.307). In PoS it is outside by both (21.4 against 16.1 degrees, 1.326, and 1.360), so the outcome is the same. With the means subtracted the ADn ratios are 1.319 and 1.329, both outside.')])
+notes('fig5e-adn-predicts-pos',[('With all cells as targets PoS cells are not better predicted in any state.','With all cells as targets PoS cells are not better predicted in any state, and in REM the reverse of the paper holds. There ADn cells are better predicted from PoS, with every target counted (0.467 against -0.004 bits per spike, p = 1.3e-09) and among predicted targets (0.549 against 0.363, p = 0.024). In waking they are too with every target counted (0.426 against 0.019, p = 8.4e-06).')])
+notes('fig6a-fast-oscillation',[('In REM the side peak is not significant (+0.05, p = 0.093).','In REM the side peak is not significant (+0.05, p = 0.093). SWS also has a small trough at one and a half periods (-0.10, p = 7.8e-06) and a small peak at two (+0.07, p = 1.9e-04), and waking and REM have neither (p 0.52 or more).'),
+ ('while the evidence for more than one cycle is weak, and absent in REM.','while the evidence for more than one cycle is small but significant in SWS, limited to one weak side peak in waking, and absent in REM.')])
+notes('fig7e-driven-pos-hd-information',[('carry 1.11 bits per spike and the 160 others 0.574 (p = 0.0311)','carry a median of 1.11 bits per spike and the 160 others 0.574 (p = 0.0311)'),
+ ('(hd-a) and (hd-b) name the same driven cells. With spikes of the whole recording all 18 readings agree, and leaving out of the comparison the cells that fail the rate rule gives p = 0.0267.','With spikes of the whole recording (hd-a) and (hd-b) name the same driven cells and all 18 readings agree. Leaving out the 4 cells that fail the rate rule gives a median of 0.574 for the 156 others and p = 0.0267.'),
+ ('5 to 7 cells are driven and p','5 to 7 cells are driven (under rate-b 6 with (hd-a) and 7 with (hd-b)) and p')])
+notes('fig7e-interneurons-no-difference',[('so (hd-a) is followed.',"so (hd-a) is followed. Here the lab's flags thus decide between the two readings, and with (hd-b), which is shown first for the other claims, the claim would be reproduced.")])
+# assumption marks
+old='The thalamic sample is the 29 sessions'
+for cid,t in (('adn-pos-peak-rate','With all thalamic sessions the claim would be partially reproduced.'),('supfig2a-unimodality','With all thalamic sessions the claim would be partially reproduced.')):
+    d=O[cid]['deviations']; k=next(k for k,x in enumerate(d) if x.startswith(old)); before=d[k]
+    d[k]='Assumption. '+before+' '+t; O[cid]['assumed']=True
+    s=src(where[cid]); a=s.index('- '+old); b=s.index('\n- ',a)
+    assert ' '.join(s[a+2:b].split())==' '.join(before.split())
+    put(where[cid],s[:a]+wrap('- '+d[k],subsequent_indent='  ')+s[b:])
+# cell 3
+s=src(3); s=one(s,"the claims file's two readings, which decide the outcomes. `lab` is the classification stored in the files (`is_hd_cell`), the lab's own result, shown as a variant.","the claims file's two readings, which decide the outcomes. `lab` is the classification stored in the files (`is_hd_cell`), the lab's own result, shown as a variant. It decides in one place: in `fig7e-interneurons-no-difference` the two readings disagree, and (hd-a) is followed because it names the same driven cells as the lab's flags."); put(3,s)
+# finding cell 16: th-1 part moves to a cell of its own at the end
+s=src(16); a=s.index('# The same units in CRCNS:th-1'); put(16,s[:a].rstrip('\n'))
+s=src(15); put(15,s+' The cell also lists what the unit table says of the first pair. The effect of that pair on a result is under fig6a-fast-oscillation, and the same units in CRCNS:th-1 are at the end of the notebook.')
+new='''# The copied units in th-1's .res (spike samples at 20 kHz) and .clu (cluster of each spike) files, read since the start of the notebook.
+for k, i, j, *_ in PAIRS2:
+    try:
+        raw = COPY_RUNS[k].get(900)
+    except H.mp.TimeoutError:
+        print(f"{k}: th-1's archive was not read in time")
+        continue
+    u, tr = U[U.session == k].set_index("unit"), []
+    for x in (i, j):
+        res, clu = np.array(raw[f"res.{u.shank[x]}"].split(), float) / 20000, np.array(raw[f"clu.{u.shank[x]}"].split(), int)[1:]
+        tr.append(np.sort(res[clu == u.cluster[x]]))
+    eq = [len(a) == len(DATA[k]["spikes"][x]) and np.abs(a - DATA[k]["spikes"][x]).max() < 1e-4 for a, x in zip(tr, (i, j))]
+    print(f"{k}: units {i} and {j}, in th-1 shank {u.shank[i]} cluster {u.cluster[i]} and shank {u.shank[j]} cluster {u.cluster[j]}, have the same spike trains as in DANDI: {eq}; "
+          f"{100 * H.ccg_spikes(*tr, 0, .0002)[0] / min(map(len, tr)):.0f}% of the smaller one's {min(map(len, tr))} spikes are within 0.1 ms of the other's")
+_pool.close()
+clock("done")'''
+assert src(141).endswith('clock("done")'); put(141,src(141)[:-len('clock("done")')]+'clock("other samples")')
+idf='id' in C[0]
+def cell(kind,s,tags=None,n=0):
+    c={'cell_type':kind,'metadata':{'tags':tags} if tags else {},'source':s.splitlines(True)}
+    if idf: c['id']=f'th1-copies-{n}'
+    if kind=='code': c.update(execution_count=None,outputs=[])
+    return {k:c[k] for k in ('cell_type','execution_count','id','metadata','outputs','source') if k in c}
+C[142:142]=[cell('markdown','## The copied units in CRCNS:th-1\n\nAre the units that are copies of another unit (finding-split-units) in the older archive as well?',n=1),cell('code',new,['finding-split-units-th1'],2)]
+# findings
+F=R['findings']
+F[2]['statement']=one(F[2]['statement'],'Nothing in the files marks them, and unit 20','No column of the unit table marks them, and unit 20')
+F[2]['statement']=one(F[2]['statement'],'With that pair, the average','With that pair, shown under fig6a-fast-oscillation, the average')
+F[2]['statement']=one(F[2]['statement'],'which unit 20 does not.','which unit 20 does not (0.32 Hz in waking).')
+F[9]['statement']=one(F[9]['statement'],'The counts of Supplementary Table 1 single out 29 sessions',"The counts of Supplementary Table 1, with the Methods' rule that sessions with an unmoved probe are at least three days apart, single out 29 sessions")
+F[9]['statement']=one(F[9]['statement'],'which hold 721.','which hold 721. The counts alone leave three choices for Mouse25.')
+F.append({'kind':'metadata_error','statement':"CRCNS:th-1 holds the same three copied units as DANDI:000056. In Mouse17-130129 they are shank 5 cluster 7 and shank 6 cluster 2, in Mouse17-130131 shank 5 cluster 6 and shank 6 cluster 2, and in Mouse25-140123 shank 3 cluster 7 and shank 4 cluster 4. The spike trains read from the .res and .clu files are identical to those in DANDI, and 91%, 83% and 77% of the smaller unit's spikes are within 0.1 ms of a spike of the larger one. The two file types hold only spike samples and cluster numbers, so they cannot show it.",'datasets':['crcns-th-1'],'severity':'critical','notebook':'reproduce_peyrache_2015.ipynb','output':'finding-split-units-th1'})
+# summary
+i=144; s=src(i); assert s.startswith('## Summary')
+for cid,out in (('adn-pos-peak-rate','Reproduced'),('supfig2a-unimodality','Not reproduced')): s=one(s,f'| `{cid}` | {out} |  |',f'| `{cid}` | {out} | yes |')
+def bullet(s,start,text):
+    a=s.index('- '+start); b=re.compile(r'\n(- |\n)').search(s,a).start(); return s[:a]+wrap('- '+text,subsequent_indent='  ')+s[b:]
+s=bullet(s,'The two readings of the HD cell fit',"The two readings of the HD cell fit named in the claims file decide the outcomes, and the lab's flags in the files are shown beside them. The exception is `fig7e-interneurons-no-difference`, where the readings disagree and the lab's flags decide between them. (hd-a) is followed because it names the same driven cells as the flags. Under (hd-b) the claim would be reproduced.")
+s=bullet(s,'The 29 thalamic sessions are inferred',"The 29 thalamic sessions are inferred from Supplementary Table 1, from its counts of recorded and of HD cells, with the Methods' three-day rule. With all sessions `hd-cell-fraction` fails, and `adn-pos-peak-rate` (ratio of medians 3.44) and `supfig2a-unimodality` (ADn fraction 0.126) would both be partially reproduced ((hd-b)). The decoders and the fast correlograms were not run with all sessions. The other pair of sessions that fits Mouse24 changes no outcome tested with it.")
+s=bullet(s,'Three units are largely copies',F[2]['statement']); s=bullet(s,'Neither dataset marks the thalamic',F[9]['statement'])
+a=s.index('- Neither dataset marks'); b=s.index('\n\n### Questions',a); s=s[:b]+'\n'+wrap('- '+F[-1]['statement'],subsequent_indent='  ')+s[b:]
+put(i,s)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+yaml.safe_dump(R,open(rp,'w'),sort_keys=False,allow_unicode=True,width=100)
+q='entries/peyrache-2015/README.md'; s=open(q).read()
+for cid,out in (('adn-pos-peak-rate','Reproduced'),('supfig2a-unimodality','Not reproduced')): s=one(s,f'| `{cid}` | {out} |  |',f'| `{cid}` | {out} | yes |')
+a=s.index('- The HD flags stored in the files give'); s=s[:a]+"""- The HD flags stored in the files give the 111 post-subicular HD cells of the paper. In the 29 thalamic sessions
+used they give its 242 as well, but this is not an independent check, since the sessions were chosen partly on
+the numbers of flagged cells.
+"""
+open(q,'w').write(s)
+E
+cp attempts/peyrache-2015-03.yaml $TMPDIR/w/rec0.yaml; cp entries/peyrache-2015/README.md $TMPDIR/w/README0
+tail -c 50 entries/peyrache-2015/README.md | xxd | tail -1; tail -c1 $TMPDIR/w/orig.ipynb | xxd
+python $TMPDIR/w/edit2.py && diff $TMPDIR/w/rec0.yaml attempts/peyrache-2015-03.yaml; diff $TMPDIR/w/README0 entries/peyrache-2015/README.md
+diff <(python -c "
+import json,sys
+for c in json.load(open(sys.argv[1]))['cells']: print('=====',c['cell_type'],c['metadata']);print(''.join(c['source']))" $TMPDIR/w/orig.ipynb) <(python -c "
+import json,sys
+for c in json.load(open(sys.argv[1]))['cells']: print('=====',c['cell_type'],c['metadata']);print(''.join(c['source']))" entries/peyrache-2015/reproduce_peyrache_2015.ipynb)
 ```
 
 ```
-Sun Nov 15 20:19:08 UTC 2026
-238:    in both, the partial criterion. No fitted speed is 0; pairs without a finite speed in both states
+Exit code 1
+00000030: 2e0a                                     ..
+00000000: 0a                                       .
+162c162,165
+<     The ratio of means (b) is 3.88 to 4.08.
+---
+>     The ratio of means (b) is 3.88 to 4.08. The outcome rests on the session selection. With all thalamic
+>     sessions the ratio of medians is 3.74 (hd-a), 3.44 (hd-b) and 3.43 (lab) and the ratio of means 3.92
+>     to 4.11, all above 3.3, with p at most 2.9e-14, so the claim would be partially reproduced. With Mouse24's
+>     other pair of sessions the ratio of medians is 3.27 under (hd-b), and the outcome is the same.
+164c167
+<   - The thalamic sample is the 29 sessions whose counts give Supplementary Table 1 (finding-selection),
+---
+>   - Assumption. The thalamic sample is the 29 sessions whose counts give Supplementary Table 1 (finding-selection),
+168a172
+>     With all thalamic sessions the claim would be partially reproduced.
+171a176
+>   assumed: true
+199,203c204,211
+<   notes: No reading puts either fraction within tolerance. Under (a) and (hd-b) 0.137 of ADn and 0.214
+[... 111 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat > $TMPDIR/rec.py <<'PYEOF'
-import yaml
-p='attempts/peyrache-2015-02.yaml'
-d=yaml.safe_load(open(p))
-O={o['claim']:o for o in d['outcomes']}
-def sub(c,k,a,b):
-    o=O[c]; assert a in o[k], (c,k,a); o[k]=o[k].replace(a,b)
-
-sub('fig2f-sws-tenfold-faster','notes',"No fitted speed is 0; pairs without a finite speed in both states are left out.",
-    "No fitted speed is exactly 0, but every state has fits at 1.5e-14 deg/s, effectively 0 (71 waking, 49 SWS and 99 REM fits below 1 deg/s); they are among the fits at a grid end, which the 11.04 to 11.71 variant leaves out. Pairs without a finite speed in both states are left out.")
-sub('fig2f-rem-similar-to-wake','notes',"Pairs without a positive, finite speed in waking and REM are left out (no fitted speed is 0).",
-    "Pairs without a positive, finite speed in waking and REM are left out. No fitted speed is exactly 0, but some fits sit at 1.5e-14 deg/s, effectively 0 (71 waking and 99 REM fits below 1 deg/s); they are kept, and the medians do not rest on them.")
-sub('fig3a-packet-60-degrees','notes',"Under rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5 (36 pairs).",
-    "Under hd-a and rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5 with the absolute offset and 8.2e-6 to 1.3e-4 with its cosine (36 pairs); under hd-b and rate-a all 9 tests pass.")
-sub('fig7-adn-pos-connections','notes',"The direction holds, binomial p = 0.064 (17 of 24 against one half) and 0.0009 (against the PoS to ADn proportion).",
-    "The direction holds against the PoS to ADn proportion (binomial p = 0.0009) and not against one half (17 of 24, p = 0.064).")
-o=O['fig6b-adn-synchrony']; o['measured']=1476
-sub('fig6b-adn-synchrony','notes',"With the peak z within 5 ms and pairs on different shanks, the three states pooled give",
-    "With the peak z within 5 ms and the ADn HD pairs on different shanks (492 per state, 1476 pooled, the measured value; 1320 waking pairs with same-shank pairs included), the three states pooled give")
-
-o=O['fig4d-ole-near-bayesian']
-o['notes']=("Not reproduced under (hd-a), the verified outcome; partially reproduced under (hd-b), proposed. With the adopted "
- "signal OLE (observed variances on the diagonal of Q) and the 25 ADn and 5 PoS hd-a ensembles, the covariance OLE barely "
- "beats the signal OLE (median minimum error 12.98 against 13.22 degrees in ADn, 14 of 25, Wilcoxon p = 0.16; PoS 20.96 "
- "against 20.96, p = 0.13), so the first part fails. With the 27 ADn and 11 PoS hd-b ensembles it holds in both structures "
- "(13.06 against 13.81 degrees, 17 of 27, p = 0.019; 27.79 against 28.37, 9 of 11, p = 0.042). The covariance OLE errors "
- "are 1.26 (ADn) and 1.42 (PoS) times the Bayesian decoder's under hd-a and 1.24 and 1.76 under hd-b, so the second part "
- "fails in PoS under both. With the variant signal Q (tuning curves throughout), whose signal decoder errs by up to 103 "
- "degrees, beyond the 90 degrees of chance, the first part holds in ADn under both readings (p = 6.0e-8 and 1.5e-8) and in "
- "PoS under hd-b (p = 0.001) but not under hd-a (p = 0.0625, the floor for 5 pairs). Under (hd-b) the first part holds in "
- "both structures with either signal Q. The outcome rests on the estimator assumed here, as the paper defines none, and "
- "on the HD reading; whether the claims file's signal Q reads the paper rightly is asked in questions/peyrache-2015.yaml.")
-o['deviations']=[
- "Assumed, as the paper does not define the OLE, weights D = Q^-1 L (Salinas and Abbott 1994), L the correlation of "
- "smoothed counts with (cos, sin) of head direction; Q from the counts (covariance OLE) or, for the signal OLE, from the "
- "tuning curves read at the head direction off the diagonal with the observed variances on it (independent neurons, the "
- "usual signal-only OLE, for the paper's \"tuning curve covariances (i.e., signal correlation only)\"). Q from the tuning "
- "curves throughout, adopted in round 1, is shown as a variant. Windows 10, 20, 50, 100, 200, 300, 500 and 1000 ms.",
- "Ensembles are formed from HD cells under (hd-a) and, as asked in round 2, under (hd-b), waking decoding only for the "
- "latter; sessions with at least 6 HD cells in a structure."]
-o['proposed']=dict(outcome='partially_reproduced', reason=(
- "Decoding the hd-b ensembles, which the round-2 verifier asked for, gives 27 ADn and 11 PoS ensembles, and the covariance "
- "OLE is then better than the signal OLE in both structures with p < 0.05 (0.019 and 0.042 with the adopted signal Q; "
- "1.5e-8 and 0.001 with the variant), while it stays beyond 25% of the Bayesian decoder in PoS (1.76). The criterion makes "
- "the claim partially reproduced when the first part holds, and the HD readings are taken under one reading in the other "
- "claims of this attempt. Under (hd-a) it is not reproduced with either signal Q. Shown in reproduce_peyrache_2015.ipynb, "
- "cell claim:fig4d-ole-near-bayesian."))
-
-o=O['fig4e-ole-covariance']
-o['notes']=("With the adopted signal OLE (observed variances on the diagonal), the median ratio of covariance to signal OLE "
- "error is 0.99 in ADn (range 0.91 to 1.04) and 0.98 in PoS under hd-a, and 0.99 and 0.99 under hd-b, outside both 0.45 "
- "to 0.55 and 0.60 to 0.73, and ADn and PoS do not differ (Mann-Whitney p = 0.28 and 0.82). With the variant signal Q "
- "(tuning curves throughout) the ADn ratio is 0.25 under both HD readings, also outside, as that signal decoder works "
- "poorly, and ADn against PoS gives p = 0.17 and 0.067. No reading gives either part. There are 25 ADn and 5 PoS ensembles "
- "under hd-a and 27 and 11 under hd-b, against 20 and 8. The outcome rests on the estimator assumed here.")
-o['deviations']=["Assumed estimator and ensembles, as for fig4d-ole-near-bayesian."]
-
-sub('decoding-tracks-hd','notes',"Ensembles are formed from hd-a cells; under hd-b, 27 ADn and 11 PoS sessions would qualify (not decoded).",
-    "With hd-b ensembles (27 ADn, 11 PoS), decoded as the round-2 verifier asked, it is 10.1 and 15.0 degrees (10.7 and 16.1 cross-validated).")
-
-o=O['fig5e-readout-windows']
-o['notes']=("Recorded as blocked, the outcome the first two rounds reviewed. The round-1 block rested on a GLM timing of "
- "21.1 minutes that the notebook did not print; it printed 12.2 minutes (longest session 561 s) in the round-2 run and "
- "prints 14.9 minutes (longest 633 s) now. The dense grid now runs in glm_windows_peyrache_2015.ipynb, in 24.6 minutes, "
- "with 26 readout windows (23 at 20 per decade from 20 to 251 ms s.d.) for PoS targets of ADn assemblies. For the 122, "
- "101 and 99 kept PoS targets (HD under either reading), the median best window is 168 ms in waking, 178 ms in REM and "
- "63 ms in SWS read as the s.d. (a), and 396, 419 and 149 ms as the full width (b), against 123, 133 and 79 ms; none is "
- "within tolerance, and the SWS median is below both others in every variant (SWS against waking and REM, Mann-Whitney "
- "p = 1.6e-18 and 6.9e-12; waking against REM p = 0.96). With hd-a targets (a) they are 200, 224 and 67 ms. The best "
- "window is at an end of the grid for 10 waking, 22 REM and 6 SWS targets. This supports partially reproduced, proposed.")
-o['notebook']='glm_windows_peyrache_2015.ipynb'
-o['output']='claim:fig5e-readout-windows'
-o['proposed']=dict(outcome='partially_reproduced', reason=(
- "The round-2 verifier found the too_large block contradicted by the printed timing. Run with the dense window grid the "
- "criterion asks for (glm_windows_peyrache_2015.ipynb, 24.6 minutes), the median best windows are 168, 178 and 63 ms "
- "(waking, REM, SWS, s.d. reading) against 123, 133 and 79 ms: none within tolerance, and the SWS median below both "
- "others, which the criterion calls partially reproduced. The full width reading and the hd-a targets give the same."))
-o['deviations']=["Run in glm_windows_peyrache_2015.ipynb as for fig5d-adn-predicts-pos-reliably (HD cells as assembly and "
- "targets, at most the first 20 minutes of each state, Newton's method), for PoS targets of ADn assemblies only, with "
- "readout window s.d. of 10 ms, 20 to 251 ms at 20 per decade, 500 ms and 1000 ms."]
-
-for f in d['findings']:
-    if f['kind']=='methods_unavailable' and 'optimal linear estimator' in f['statement']:
-        f['statement']=("The Results cite the Methods for the optimal linear estimator of Fig. 4d,e, but the Methods have no "
-         "OLE section. Question for the authors: how were the signal (tuning curve) and covariance OLEs built (which Q and L, "
-         "which windows, whether cross-validated)? With the standard estimator and the observed variances on the diagonal of "
-         "the signal Q, the two OLEs barely differ (median error ratio 0.99 in ADn); with Q from the tuning curves throughout, "
-         "the covariance OLE error is a quarter of the signal OLE error (0.25), as that signal decoder errs near chance in some "
-         "ensembles.")
-yaml.safe_dump  # noqa
-open(p+'.tmp','w').write(yaml.dump(d,sort_keys=False,width=100,allow_unicode=True))
-PYEOF
-python $TMPDIR/rec.py && echo ok
-```
-
-```
-ok
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat >> $TMPDIR/rec.py <<'PYEOF'
-
-AG="I agree with 33 of the 35 outcomes."
-R={}
-def r(c, reason, response, agrees=True, outcome=None):
-    R[c]=dict(claim=c, agrees=agrees, **({} if outcome is False else {'outcome': outcome or O[c]['outcome']}), reason=reason, response=response)
-r('recording-sample', AG+" Possible misreading in the claims file: the criterion defines only \"reproduced\", so partially_reproduced is the author's judgement. It is reasonable.",
-  "No change of outcome. The question of what the criterion makes of a partial match is added to questions/peyrache-2015.yaml for a reader.")
-r('supptable1-per-animal', AG+" R cell 15, \"the 8 of 10 needed is out of reach by at most one count\", is wrong as written: under hd-b, 5 of the 9 testable counts are within tolerance, and even if Mouse32 passed that would be 6, so 2 more would be needed. The record's own wording (\"the outcome would be the same with Mouse32 left out\") is correct.",
-  "The sentence in the notebook is corrected to the record's wording: 5 of 9 testable counts within tolerance under hd-b, 6 with a passing Mouse32. No change of outcome.")
-r('hd-cell-fraction', AG, "No change.")
-r('hd-fraction-hd-shanks', AG, "No change.")
-r('ensemble-sizes', "I agree. It follows the criterion, but it is fragile: the PoS mean of 5.22 depends on Mouse20's 3 PoS sessions, which have no HD cells. Without them the mean is 6.00 and falls outside tolerance. The record states this.",
-  "No change; the notes already state the dependence on Mouse20's sessions.")
-r('sleep-duration', AG+" The wake/open-field overlap check (0.9998 to 1) is resolved.", "No change.")
-r('adn-pos-peak-rate', AG, "No change.")
-r('adn-pos-hd-information', AG+" Borderline: the PoS mean is 1.004 against a lower bound of 0.999.",
-  "No change; the margin is stated in the round-1 response and the notes give both HD readings.")
-r('supfig2a-unimodality', AG, "No change.")
-r('fig2a-rates-preserved', AG, "No change.")
-r('fig2b-pair-correlations-preserved', AG, "No change.")
-r('fig2f-sws-tenfold-faster', AG+" \"No fitted speed is 0\" (record notes and R cell 39) is true only literally: every state has fits at 1.5e-14 deg/s (R cell 38), which are effectively 0. The medians are not affected.",
-  "The notebook now prints the fits below 1 deg/s per state (71 waking, 49 SWS, 99 REM), and the conclusion and notes say these fits are effectively 0 and are among the grid-end fits the variant leaves out. No change of outcome.")
-r('fig2e-decoded-speed', "I now agree. The criterion allows \"one of the two holds\" per structure. The PoS REM ratio is 0.93 under (a, w-a) and also 1.00 under (b, w-a), and the (b, w-a) reading does not need the sub-degree interpolation. It rests on 4 ensembles.",
-  "No change.")
-r('fig2f-rem-similar-to-wake', AG+" \"No fitted speed is 0\" (record notes and R cell 43) is true only literally: every state has fits at 1.5e-14 deg/s, effectively 0. The medians are not affected.",
-  "The conclusion and notes now say that some fits sit at 1.5e-14 deg/s, effectively 0, that they are kept, and that the medians do not rest on them. No change of outcome.")
-r('fig3a-packet-60-degrees', AG+" R cell 46 and the record's notes, \"Under rate-a the PoS-PoS tests reach only p = 5.5e-6 to 7.2e-5\", hold only under hd-a; under hd-b rate-a all 9 tests pass. With the cosine of the offset, p reaches 1.3e-4.",
-  "The sentence now names hd-a, gives the cosine p (8.2e-6 to 1.3e-4) and says that under hd-b and rate-a all 9 tests pass. No change of outcome.")
-r('fig3a-adn-stronger-than-pos', AG, "No change.")
-r('supfig5-rate-independent', AG+" The supfig5 grouping is resolved.", "No change.")
-r('fig3b-packet-coherence', AG+" The coherence shuffle control is resolved. The record's version of my round-1 reason leaves out the qualifier \"with the mean summary and every reference and distance\".",
-  "No change of outcome. The round-1 reason is kept as recorded; the omission is noted here.")
-r('fig4b-noise-correlations', AG, "No change.")
-r('fig4c-noise-adn-vs-pos', AG, "No change.")
-r('fig4d-ole-near-bayesian', "I agree only provisionally. The first part now holds in ADn (25 of 25 ensembles, p = 6.0e-8). In PoS all 5 ensembles also favour the covariance OLE, but p = 0.0625, the lowest p a test on 5 pairs can give, because only hd-a ensembles were decoded. Under hd-b, 11 PoS sessions would qualify, and that could make the outcome partially_reproduced. The OLE assumption is stated, but the reading now adopted is the less reasonable of the two: with the signal Q entirely from the tuning curves the signal decoder errs by up to 99 to 103 degrees in some ensembles, worse than chance, close to a non-working decoder. The variant with the observed variances on the diagonal is the usual signal-only OLE; under it the ADn part fails (p = 0.156). The outcome should be described as resting on that variant. Covariance/Bayes is 1.264 against the 1.25 margin (borderline). Possible misreading: the claims file takes the signal Q \"from the tuning curves read at the head direction\", while the paper's \"tuning curve covariances (i.e., signal correlation only)\" excludes noise correlations, not the cells' own variances.",
-  "The observed-variance signal Q is now the adopted reading, with Q from the tuning curves throughout as a variant, and the hd-b ensembles are decoded (27 ADn, 11 PoS). Under hd-a the outcome is not reproduced with either signal Q; under hd-b the first part holds in both structures (adopted Q, p = 0.019 and 0.042) and the second fails in PoS (1.76). The verified outcome is kept and partially_reproduced is proposed. The wording of the claims file is asked in questions/peyrache-2015.yaml.")
-r('fig4e-ole-covariance', AG+" The adopted signal OLE errs at or worse than chance in some ensembles, so the ratio of 0.25 measures that failure; under the observed-variance variant the ratio is 0.99, so the outcome is still not_reproduced. Decoding the hd-b ensembles (27 ADn, 11 PoS) could possibly change fig4e; the Mann-Whitney test has little power with 5 PoS ensembles.",
-  "The observed-variance reading is now adopted and the hd-b ensembles are decoded. The ratio is 0.99 in ADn under both HD readings and ADn against PoS gives p = 0.28 and 0.82; with the variant Q the ratio is 0.25 and p = 0.17 and 0.067. No reading gives either part, so the outcome stands.")
-r('decoding-tracks-hd', AG+" Round-1 point 2 (decoding uses hd-a ensembles only) remains and now bears on fig4d and fig4e.",
-  "The hd-b ensembles are now decoded: median errors 10.1 (ADn, 27) and 15.0 degrees (PoS, 11), 10.7 and 16.1 cross-validated. No change of outcome.")
-r('fig5b-sleep-tuning-similar', AG, "No change.")
-r('fig5b-adn-decoded-tuning', AG, "No change.")
-r('fig5d-adn-predicts-pos-reliably', AG+" Now tested (round-1 point 11 resolved). The timing statements (\"about 21 minutes\" in G cell 0, G cell 11 and the README) are not supported: G cell 2 prints 12.2 min and G cell 4 gives 561 s as the longest session.",
-  "The timing statements are removed from the text, which now refers to the run time each notebook prints (14.9 minutes in this run, longest session 633 s). No change of outcome.")
-r('fig5e-readout-windows', "I disagree with the block (too_large). It rests on the GLM run taking \"21.1 minutes\", with the longest session at 952 s. G cell 2 prints \"analysed 26 sessions in 12.2 min\", and G cell 4 gives 561 s as the longest session. At the record's own factor of 3.3, the denser grid would take about 40 minutes, under the 60-minute limit. It should be run with the denser window grid, or the block justified with timing the notebook actually prints.",
-  "Run with the dense grid in a new notebook, glm_windows_peyrache_2015.ipynb (24.6 minutes; 26 windows, 23 at 20 per decade from 20 to 251 ms, PoS targets only). The medians are 168, 178 and 63 ms (waking, REM, SWS) against 123, 133 and 79: none within tolerance, the SWS median the shortest. The verified outcome (blocked) is kept and partially_reproduced is proposed. The timing statements are corrected.",
-  agrees=False, outcome=False)
-r('fig5e-adn-predicts-pos', AG, "No change.")
-r('fig6a-fast-oscillation', AG+" The analytic jitter null is stated, and reasonable.", "No change.")
-r('fig6b-adn-synchrony', AG+" The analytic jitter null is stated, and reasonable. In the record, measured: 1320 is the all-pairs waking count; the deciding sample is the pairs on different shanks: 492 per state, 1476 pooled (R cell 72).",
-  "measured is now 1476 (pooled pairs on different shanks, the reading that matches), and the notes give 492 per state and 1320 for all waking pairs. No change of outcome.")
-r('fig7-adn-pos-connections', AG+" R cell 76, \"The direction holds: binomial p = 0.064 (17 of 24 against one half)\": at 0.064 the first binomial reading fails; only the second reading (p = 0.0009) holds.",
-  "The sentence now says the direction holds against the PoS to ADn proportion (p = 0.0009) and not against one half (p = 0.064), in the notebook and the notes. No change of outcome.")
-r('fig7c-adn-triggered-pos-lfp', AG+" One 14-minute LFP chunk per session is stated, and reasonable.", "No change.")
-r('fig7d-same-preferred-direction', AG, "No change.")
-r('fig7e-driven-pos-hd-information', AG+" Borderline: p = 0.040 with the Methods' baseline, 0.075 with the jitter baseline.",
-  "No change; the notes call the result fragile and give both p values.")
-r('fig7e-interneurons-no-difference', AG, "No change.")
-assert set(R)==set(O), set(O)-set(R)
-d['verifications'].append(dict(date='2026-11-15', kind='agent', by='verifier-2 (Claude Code, claude-opus-5-5)',
-  reviewed=("Round 2, the full executed notebooks of the first revision (reproduce_peyrache_2015.ipynb, "
-            "glm_peyrache_2015.ipynb), hd.py, the claims file and this record, "
-            "transcripts/peyrache-2015/verifier-2-report.md."),
-  results=[R[o['claim']] for o in d['outcomes']]))
-open(p,'w').write(yaml.dump(d,sort_keys=False,width=100,allow_unicode=True))
-PYEOF
-python $TMPDIR/rec.py && rm -f attempts/peyrache-2015-02.yaml.tmp && python tools/entry.py check entries/peyrache-2015 2>&1 | tail; grep -c ": " attempts/peyrache-2015-02.yaml >/dev/null
+cat > $TMPDIR/w/edit3.py <<'E'
+import json,yaml,re,textwrap
+rp='attempts/peyrache-2015-03.yaml'; R=yaml.safe_load(open(rp)); O={o['claim']:o for o in R['outcomes']}
+# (hd-a) ratios in fig4d, in record and notebook
+a='and 4 are too few for p < 0.05 (0.12).'; b='and 4 are too few for p < 0.05 (0.12). The two ratios are then 1.209 and 1.276 in ADn and 1.351 and 1.222 in PoS.'
+n=O['fig4d-ole-near-bayesian']['notes']; assert n.count(a)==1; O['fig4d-ole-near-bayesian']['notes']=n.replace(a,b)
+p='entries/peyrache-2015/reproduce_peyrache_2015.ipynb'; nb=json.load(open(p)); c=nb['cells'][74]; s=' '.join(''.join(c['source']).split()); assert s.count(a)==1
+c['source']=textwrap.fill(s.replace(a,b),110,break_long_words=False,break_on_hyphens=False).splitlines(True)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+G='No reason given for this claim on its own. "I agree with all 35 stated outcomes".'
+A='"Yes" (reasonable). '
+spec={
+'ensemble-sizes':('"The PoS mean is 5.57 (hd-b) and 4.19 (hd-a), against 4.5–5.5 (cell 36)."','No change.'),
+'fig5b-adn-decoded-tuning':('"Waking passes under both readings, SWS under hd-a only, and REM under neither (cell 102)."','No change.'),
+'supptable1-per-animal':('The assumption of the 29 selected thalamic sessions is reasonable. "Its circularity is disclosed."','No change.'),
+'hd-cell-fraction':('The assumption of the 29 selected thalamic sessions is reasonable. "Its circularity is disclosed." The Summary\'s sentence that this claim fails with all sessions "is true but incomplete".','No change of outcome. The Summary now names all three outcomes that would differ with all sessions.'),
+'adn-pos-peak-rate':('The outcome rests on the session selection and is not marked as assumed. "With all sessions the ratio of medians is 3.74 (hd-a), 3.44 (hd-b) and 3.43 (lab), all above 3.3. On medians the claim would be partially reproduced. The ratio of means is not printed for that sample."','No change of outcome, now marked as assumed. The notebook prints both ratios and p for each sample of sessions. With all sessions the ratio of means is 3.92 to 4.11, also above 3.3, so the claim would be partially reproduced under every reading. The conclusion, the notes and the assumption say so.'),
+'supfig2a-unimodality':('The outcome rests on the session selection and is not marked as assumed. "With all sessions the ADn fraction is 0.126 under hd-b, inside 0.108–0.132. That would be partially reproduced. With Mouse24\'s other pair it is 0.132, at the limit."','No change of outcome, now marked as assumed. The notebook prints the ADn fraction for each sample of sessions with its counts. With Mouse24\'s other pair it is 34 of 257, or 0.1323, just outside, so the outcome is the same with that pair. The conclusion, the notes and the assumption give these values.'),
+'fig2f-sws-tenfold-faster':('"The signed PoS ratio is within 9–11 in one variant (9.85, hd-b, rate-a, different shanks; cell 59). The outcome stays partial."','No change of outcome. The conclusion now gives this value, and the ADn ratio of the same reading (25.3), which is outside.'),
+'fig3a-adn-stronger-than-pos':('The assumption (rate-a) is reasonable. "The mixed evidence is stated." The sentence that under (rate-b) every p is at most 1.9e-06 "holds with all shanks. For pairs on different shanks p reaches 0.0037 (hd-a) and 1.9e-05 (hd-b) (cell 82)."','No change of outcome. The sentence now says that it is for all shanks, and gives the two values for different shanks.'),
+'fig4d-ole-near-bayesian':('The assumed form of the linear estimator is reasonable. The 25% margin in ADn "holds for the ratio of medians only. The median per-ensemble ratio is 1.307, outside 25% (cell 73). The mean-subtracted form gives 1.319 and 1.329. The outcome does not change, but the choice should be stated."','No change of outcome. The conclusion now states both ways of taking the margin, with their values in both structures and under (hd-a), and the values with the means subtracted.'),
+'fig4e-ole-covariance':('The assumed form of the linear estimator is reasonable.','No change.'),
+'fig5e-adn-predicts-pos':('"With all cells as targets, ADn cells are significantly better predicted in REM, the reverse of the paper." In that row the REM gap, the count in `holds` and the "largest gap REM" "are artefacts of dividing by a negative median. The conclusion\'s text is correct."','No change of outcome. The conclusion now gives the reversed difference in REM and in waking. The table no longer computes a relative gap when the median it is divided by is not positive, and names no largest gap when none is positive.'),
+'fig6a-fast-oscillation':('"SWS also has a trough at 1.5 periods (p = 7.8e-06) and a small peak at two periods (+0.07, p = 1.9e-04; cell 118). The conclusion mentions neither."','No change of outcome. Both are now in the conclusion, which says that the evidence for more than one cycle is small but significant in SWS, limited to one weak side peak in waking, and absent in REM.'),
+'fig7e-driven-pos-hd-information':('The assumptions (whole-recording spikes and the wavelet) are reasonable. "The dependence on both is stated." That (hd-a) and (hd-b) name the same driven cells "fits the whole recording. With scored states and rate-b they give 6 and 7 driven cells (cell 132)." The median 0.574 belongs to the 156 cells that pass the rate rule, and that of the 160 is not printed.','No change of outcome. The sentence on the driven cells is limited to the whole recording and gives 6 and 7 for the scored states. The table now prints the median of the 160 cells, which is also 0.574.'),
+'fig7e-interneurons-no-difference':('The assumptions (hd-a and the wavelet) are "acceptable, but the weakest". "hd-b, the set shown first everywhere else, gives p = 0.109, which would be \'reproduced\'. hd-a is chosen because it agrees with the lab\'s flags. This is disclosed, and it is defensible because those flags are the paper\'s own classification." The median 0.00629 belongs to the 113 cells that pass the rate rule, and that of the 117 is not printed.','No change of outcome. The conclusion, the Summary and the introduction to the HD cells now say that the lab\'s flags decide between the two readings here, and that the claim would be reproduced under (hd-b). The table now prints the median of the 117 cells, which is also 0.00629.')}
+V=R['verifications']; assert len(V)==1
+rep=[r['claim'] for r in V[0]['results']]
+V.append({'date':'2026-12-29','kind':'agent','by':V[0]['by'],
+'reviewed':"Round 2. The full executed notebook after the first revision, with its conclusions and summary, the attempt record and the README. The verifier decided from the printed outputs and did not re-run the notebook. It agreed with all 35 outcomes, among them the two changed after round 1, and found no place where the claims file misreads the paper. It asked for two outcomes to be marked as assumed and for corrections of text, which are answered under each claim. On the points that belong to no single claim. The Summary and the introduction to the HD cells now state the role of the lab's flags in fig7e-interneurons-no-difference. The finding on the thalamic sessions (number 10) and the Summary now say that the counts need the three-day rule to single out 29 sessions. The README no longer lists the 242 flagged thalamic cells as an independent check. Of its round 1 points it found two resolved in part or with an exception, the lab's flags (problem 1) and the session selection (problem 2), both answered here. It noted that the waveform classes still differ from the paper's (158 interneurons against 92), which remains and is stated. The values the paper gives only in figures are still not compared. Finding 18 was added after this review, so no verifier has seen it. Its report is transcripts/peyrache-2015/verifier-2-report.md, and cell numbers are those of the notebook it read.",
+'results':[{'claim':k,'agrees':True,'outcome':O[k]['outcome'],'reason':spec.get(k,(G,))[0],'response':spec[k][1] if k in spec else 'No change.'} for k in rep],
+'findings':[{'finding':3,'agrees':True,'reason':'"One cell deposited as two units, with one train holding another unit\'s spikes and no visible sign, is what the definition describes. It also gives a wrong result when the data are taken as given: with the lab\'s flags and rate-b, the SWS peak moves from 162 to 250 Hz in all five seeds. The reach is narrow, at three units". The named cell shows the core of it. The SWS peaks (cell 118), the waking rate of unit 20 (cell 116) and the total of 1,212 units (cell 6) are in other cells, and "Nothing in the files marks them" is not printed anywhere. The outputs do not test whether CRCNS:th-1 has the same copies.',
+'response':"Rating kept. The named cell now also prints the waking rates, the total of 1212 units, every column of the DANDI unit table and what the one-value columns say of the first pair. No column marks a copy, and the statement now says this of the unit table. It names the section that shows the SWS peaks. CRCNS:th-1 was tested for the same three pairs. It has them with identical spike trains, which is recorded as finding 18."}]})
+assert set(spec)<=set(rep) and len(rep)==35 and len(R['findings'])==18
+yaml.safe_dump(R,open(rp,'w'),sort_keys=False,allow_unicode=True,width=100)
+E
+python $TMPDIR/w/edit3.py
+cat > $TMPDIR/w/prev4.py <<'E'
+import os,sys
+_s=open(os.environ['TMPDIR']+'/w/prev3.py').read().split("for _i in (22,42,48)")[0]
+exec(compile(_s,'p','exec'),globals())
+_run(16)
+class _Stub:
+    def __init__(s,k,i,j): s.k,s.ij=k,(i,j)
+    def get(s,t):
+        u=U[U.session==s.k].set_index('unit'); o={}
+        for x in s.ij:
+            v=np.rint(DATA[s.k]['spikes'][x]*20000).astype(int)
+            o[f'res.{u.shank[x]}']='\n'.join(map(str,v)).encode(); o[f'clu.{u.shank[x]}']=('\n'.join(['9']+[str(u.cluster[x])]*len(v))).encode()
+        return o
+COPY_RUNS={k:_Stub(k,i,j) for k,i,j,*_ in PAIRS2}; _pool=H.mp.get_context('fork').Pool(1)
+_run(143)
+# cell 113 on made-up bits, with a negative median in one state
+KINDS=['HD']; import re
+_r=np.random.default_rng(0); GLM=pd.DataFrame([(kd,h,src,'Mouse24-131216',n,st,_r.normal(-.1 if st=='REM' and src=='ADn' else .5,.2)) for kd in KINDS for h in SETS for src in('ADn','PoS') for n in range(40) for st in STATES],columns=['kind','hd','source','session','unit','state','best']); GLM.loc[(GLM.state=='REM')&(GLM.source=='ADn'),'best']-=.5
+SELECTED=[]
+def bits(kind,src,state,hd=MAIN):
+    g=GLM[(GLM.kind==kind)&(GLM.source==src)&(GLM.state==state)&(GLM.hd==hd)]; return g,g[g.best>-9]
+_run(113)
+E
+(timeout 900 executed/peyrache-2015/.venv/bin/python $TMPDIR/w/prev4.py 2>&1 | cut -c1-300) & (python tools/entry.py check entries/peyrache-2015 2>&1 | tail -20) & wait
+grep -nP "—|–(?! )|\brather\b" entries/peyrache-2015/README.md attempts/peyrache-2015-03.yaml | grep -v "[0-9]–" | head; date
 ```
 
 ```
 0 error(s)
+##### 2
+[cached load: 0.2 min since the start]
+##### 4
+[tuning curves and information: 0.2 min since the start]
+##### 16
+Mouse17-130129: unit 20 (23500 spikes) has 91% of its spikes within 0.1 ms of a spike of unit 18 (432123 spikes); shanks 5 and 6, HD cells by the lab: True, True; waking rates 19.01 and 0.32 Hz
+Mouse17-130131: unit 14 (6891 spikes) has 83% of its spikes within 0.1 ms of a spike of unit 12 (300236 spikes); shanks 5 and 6, HD cells by the lab: True, False; waking rates 12.85 and 0.10 Hz
+Mouse25-140123: unit 17 (62786 spikes) has 77% of its spikes within 0.1 ms of a spike of unit 13 (750000 spikes); shanks 3 and 4, HD cells by the lab: False, False; waking rates 53.35 and 3.42 Hz
+thalamic and post-subicular units in all: 1212
+columns of the DANDI unit table: ['buzcode_mean_waveform', 'buzcode_region', 'cell_type', 'cluster_id', 'electrode_group', 'electrodes', 'electrodes_index', 'hd_kappa', 'hd_p_value', 'hd_peak_rate', 'hd_preferred_direction', 'id', 'in_lab_cell_list', 'is_hd_cell', 'isi_index', 'lab_mean_waveform', '
+   buzcode_region: ['THAL', 'THAL']
+   cell_type: ['putative excitatory', 'putative excitatory']
+   cluster_id: [7.0, 2.0]
+   hd_kappa: [5.1838, 1.9387]
+   hd_p_value: [0.0, 0.0]
+   hd_peak_rate: [99.5799, 1.3704]
+   hd_preferred_direction: [5.1232, 5.1104]
+   id: [18.0, 20.0]
+   in_lab_cell_list: [1.0, 1.0]
+[... 31 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls tools | head -40; sed -n 1,40p tools/entry.py | head -40
+grep -n "max-minutes" -A2 tools/entry.py | head; date -u; timeout 7000 python tools/entry.py all entries/peyrache-2015 2>&1 | tail -15; date -u
 ```
 
 ```
-__pycache__
-agent_run.py
-archive_transcripts.sh
-archives
-authors.py
-backfill_summaries.py
-blind.sh
-build_dryad_targets.py
-build_figshare_targets.py
-build_openneuro_targets.py
-build_reuse_targets.py
-build_site.py
-build_sparc_targets.py
-build_targets.py
-changed_entries.py
-claims_check.py
-colab.py
-contributors.py
-conversion_issue.py
-datasets.py
-[... 58 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "—\|[Rr]ather" attempts/peyrache-2015-02.yaml questions/peyrache-2015.yaml entries/peyrache-2015/README.md entries/peyrache-2015/hd.py; grep -o "—\|[Rr]ather" entries/peyrache-2015/*.ipynb | sort | uniq -c; date -u
-```
-
-```
-Sun Nov 15 20:20:30 UTC 2026
-```
-
-**Agent calls Bash**
-
-```bash
-cd  date -u; python tools/entry.py all entries/peyrache-2015 > $TMPDIR/all2.log 2>&1; echo exit $?; tail -5 $TMPDIR/all2.log; date -u
-```
-
-```
-Sun Nov 15 20:20:36 UTC 2026
-exit 0
+29:that takes longer than --max-minutes fails, even if it ran without error.
+30-A run that passes leaves a stamp beside the executed copies (.clean-run.json):
+31-a hash of everything the run read (`hash` prints it) and of each executed
+--
+740:    parser.add_argument("--max-minutes", type=float, default=60,
+741-                        help="a notebook that takes longer than this fails")
+742-    parser.add_argument("--fresh", action="store_true",
+Tue Dec 29 07:04:31 UTC 2026
 Installed kernelspec registry-peyrache-2015 in executed/peyrache-2015/.venv/share/jupyter/kernels/registry-peyrache-2015
 0 error(s)
-pass  reproduce_peyrache_2015.ipynb  (1006 s)
-pass  glm_peyrache_2015.ipynb  (910 s)
-pass  glm_windows_peyrache_2015.ipynb  (1494 s)
-Sun Nov 15 21:17:35 UTC 2026
+pass  reproduce_peyrache_2015.ipynb  (2428 s)
+Tue Dec 29 07:45:19 UTC 2026
 ```
 
 **Agent**
 
-Run passed. Now checking the executed outputs against the text and record.
+The clean run passed in 40 min. I'm comparing every printed number with the outputs the verifier saw, and checking that the notebook, record and README agree.
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E' > $TMPDIR/main3.txt
-import json
-for f in ("reproduce_peyrache_2015","glm_peyrache_2015","glm_windows_peyrache_2015"):
-    nb=json.load(open(f'executed/peyrache-2015/{f}.ipynb'))
-    for i,c in enumerate(nb['cells']):
-        print('=====',f,i,c['cell_type'],c.get('metadata',{}).get('tags'))
-        if c['cell_type']=='markdown': print(''.join(c['source']))
-        for o in c.get('outputs',[]):
-            t=o.get('text') or o.get('data',{}).get('text/plain')
-            if t: print('---OUT---'); print(''.join(t))
+python - <<'E'
+import json,re,difflib,yaml
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+print('errors',[i for i,c in enumerate(F) for o in c.get('outputs',[]) if o['output_type']=='error'])
+for i in (16,42,48,113,132,135,141,143): print('#####',i); print('\n'.join(l[:260] for l in txt(F[i]).split('\n') if i in(143,) or (i==113 and 'all targets' in l) or (i in(132,135) and re.search(r'full rate-b +hd-[ab]  used|p < 0.05|at p <',l)) or (i in(42,48) and ('sessions' in l or 'other pair' in l)) or (i==16 and 'spikes)' in l) or (i==141 and re.search('peak ratio|second peak|6a Hz|start',l))))
+R=yaml.safe_load(open('attempts/peyrache-2015-03.yaml')); O={o['claim']:o for o in R['outcomes']}
+md=[(i,' '.join(''.join(c['source']).split())) for i,c in enumerate(F) if c['cell_type']=='markdown']
+cur=None; ok=0
+for i,s in md:
+    m=re.match(r'### ([a-z0-9-]+) >',s)
+    if m: cur=m[1]
+    if s.startswith('**Result:'):
+        assert re.sub(r'\*\*Result: [^*]*\*\* ','',s)==' '.join(O[cur]['notes'].split()),cur; ok+=1
+print('conclusions = notes',ok)
+summ=md[-1][1]
+for k,f in enumerate(R['findings'],1):
+    if ' '.join(f['statement'].split()) not in summ: print('finding not in summary',k)
+rows=lambda s:dict((a,(b.strip().lower().replace(' ','_'),c.strip()=='yes')) for a,b,c in re.findall(r'\| `([\w-]+)` \| ([^|]+) \| ([^|]*) ?\|',s))
+want={k:(o['outcome'],bool(o.get('assumed'))) for k,o in O.items()}
+sm=rows(''.join(F[-1]['source'])); rd=rows(open('entries/peyrache-2015/README.md').read())
+print(sm==want,rd==want,sum(v[1] for v in want.values()))
+from collections import Counter; print(Counter(o['outcome'] for o in O.values()))
+v=R['verifications']; print([ (r['claim']) for r in v[1]['results'] if r['outcome']!=O[r['claim']]['outcome']])
 E
-diff <(grep -v "min; peak\|seconds per session" $TMPDIR/main2.txt) <(grep -v "min; peak\|seconds per session" $TMPDIR/main3.txt) | grep -v "^[<>] *\*\*\|^[<>] *$" | head -30; grep "min; peak" $TMPDIR/main3.txt; grep -o "'Mouse28-140313': [0-9]*" $TMPDIR/main3.txt
-```
-
-```
-10c10
----
-64c64,113
-< 32  Mouse25-140206  Mouse25       15      9      5                              
----
-> 32  Mouse25-140206  Mouse25       15      9      5                                                     unknown    True        True        True       True        True   True  1846.9   9992.000  1168.00       0.981773    84.57800    75.09100
-> 33  Mouse28-140310  Mouse28       36     11     15                                                     unknown    True        True        True       True        True   True  1622.3  10591.000  1056.00       0.994903    60.90600    63.16390
-> 34  Mouse28-140311  Mouse28       43     12     13                                                     unknown    True        True        True       True        True   True  1807.1  13712.000   543.00       0.986514    60.21000    65.72570
-> 35  Mouse28-140312  Mouse28       61     18     42                                                     unknown    True        True        True       True        True   True  2023.8  16610.000  1138.00       0.996914    61.21300    67.06320
-> 36  Mouse28-140313  Mouse28       62     22     38                                                     unknown    True        True        True       True        True   True  2286.4  11216.000  1389.00       0.999037    57.73400    63.34780
-> 37  Mouse28-140314  Mouse28       53     21     28                                                     unknown   False       False        True       True        True  False     NaN        NaN      NaN            NaN         NaN         NaN
-> 38  Mouse28-140317  Mouse28       43     20     18                                                     unknown    True        True        True       True        True   True  1747.9  11977.000   350.00       0.938969    64.33500    67.79370
-> 39  Mouse28-140318  Mouse28       48     22     20                                                     unknown    True        True        True       True        True   True  2023.8  11155.000   815
-[... 22 more lines not kept]
+python - <<'E'
+# numbers before and after: every line of the first executed notebook, from the saved dump of the cells the conclusions use
+import json,os
+new=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+t='\n'.join(''.join(''.join(o.get('text','')) for o in c.get('outputs',[])) for c in new)
+old=open('/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/c437e255-a11f-4791-8a0e-89c3453571e2/tool-results/bugtrlixa.txt').read().split('##### 16')[1].split('\n')
+s=set(' '.join(l.split()) for l in t.split('\n'))
+for l in old:
+    q=' '.join(l.split())
+    if q and q not in s and not q.startswith('#####'): print('-',q[:200])
+E
+python tools/entry.py check entries/peyrache-2015; ls questions | grep peyrache
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "ole_sig \|ole_sig2 \|hd-b ADn: n\|hd-b PoS: n\|kept  a s.d.\|kept  b FWHM\|Mann-Whitney best\|at an end of the grid\|below 1 deg/s" $TMPDIR/main3.txt | cut -c1-200
+python - <<'E'
+# do the numbers quoted in all 35 conclusions appear in the new outputs?  list those that do not, for a look by eye
+import json,re
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+allt='\n'.join(''.join(''.join(o.get('text','')) for o in c.get('outputs',[])) for c in F)
+nums=[float(x) for x in re.findall(r'-?\d+\.?\d*(?:e[+-]?\d+)?',allt)]
+import bisect
+for i,c in enumerate(F):
+    s=''.join(c['source'])
+    if not s.startswith('**Result'): continue
+    miss=[]
+    for x in re.findall(r'(?<![\w.])-?\d+\.\d+(?:e-?\d+)?(?!\w)',s):
+        v=float(x); m,_,e=x.partition('e'); d=len(m.split('.')[1]); u=10.0**(-d)*(10.0**int(e) if e else 1)
+        if not any(abs(abs(n)-abs(v))<=u*.51 or abs(abs(n)*100-abs(v))<=u*.51 for n in nums): miss.append(x)
+    if miss: print(i,miss)
+E
+python tools/entry.py --help | head -40 | tail -12; ls .github/workflows | head -30; git status 2>&1 | head -3
 ```
 
 ```
-688:  wake: pairs 1950; residual median 0.549, 90th pct 1.694, fraction above 1 0.252; speed at the grid ends (<= 5 or >= 5000 deg/s) 127; speed 0 0, below 1 deg/s 71; range 1.51e-14 to 1.1e+04 deg/s
-689:  SWS: pairs 1778; residual median 0.523, 90th pct 2.051, fraction above 1 0.259; speed at the grid ends (<= 5 or >= 5000 deg/s) 197; speed 0 0, below 1 deg/s 49; range 1.51e-14 to 3.773e+04 deg/s
-690:  REM: pairs 1778; residual median 1.043, 90th pct 3.296, fraction above 1 0.498; speed at the grid ends (<= 5 or >= 5000 deg/s) 194; speed 0 0, below 1 deg/s 99; range 1.51e-14 to 2.049e+04 deg/s
-694:**Result: partially reproduced.** The SWS speed exceeds the waking speed in most pairs (Wilcoxon p < 0.001 in every reading), but the median SWS to waking ratio is outside 9 to 11. In ADn-ADn pair
-1172:hd-a  ole_sig    ADn 25   13        13.2        19.4   10.3          14       0.156            1.26
-1173:hd-a  ole_sig    PoS  5   21          21        37.1   14.8           4       0.125            1.42
-1174:hd-a ole_sig2    ADn 25   13          46         103   10.3          25    5.96e-08            1.26
-1175:hd-a ole_sig2    PoS  5   21        49.6        78.8   14.8           5      0.0625            1.42
-1176:hd-b  ole_sig    ADn 27 13.1        13.8        26.2   10.5          17      0.0187            1.24
-1177:hd-b  ole_sig    PoS 11 27.8        28.4        32.2   15.8           9       0.042            1.76
-1178:hd-b ole_sig2    ADn 27 13.1        49.9         103   10.5          27    1.49e-08            1.24
-1179:hd-b ole_sig2    PoS 11 27.8        45.4        96.1   15.8          11    0.000977            1.76
-1195:hd-a ole_sig ADn: n 25, median ratio cov/signal 0.990, range 0.908 to 1.038
-1196:hd-a ole_sig PoS: n 5, median ratio cov/signal 0.984, range 0.951 to 1.000
-1197:hd-a ole_sig Mann-Whitney ADn against PoS: U 83.0, p 0.275; ADn median lower: False
-1198:hd-a ole_sig2 ADn: n 25, median ratio cov/signal 0.247, range 0.123 to 0.902
-1199:hd-a ole_sig2 PoS: n
-[... 18 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "9.24e-22\|0.00948\|6.34e-11\|median best window (s)" $TMPDIR/main3.txt | cut -c1-200; grep -c "Result" $TMPDIR/main3.txt
+errors []
+##### 16
+Mouse17-130129: unit 20 (23500 spikes) has 91% of its spikes within 0.1 ms of a spike of unit 18 (432123 spikes); shanks 5 and 6, HD cells by the lab: True, True; waking rates 19.01 and 0.32 Hz
+Mouse17-130131: unit 14 (6891 spikes) has 83% of its spikes within 0.1 ms of a spike of unit 12 (300236 spikes); shanks 5 and 6, HD cells by the lab: True, False; waking rates 12.85 and 0.10 Hz
+Mouse25-140123: unit 17 (62786 spikes) has 77% of its spikes within 0.1 ms of a spike of unit 13 (750000 spikes); shanks 3 and 4, HD cells by the lab: False, False; waking rates 53.35 and 3.42 Hz
+##### 42
+by sample of thalamic sessions (the paper's ratio within 2.7 to 3.3, or 2.5 to 3, with p < 1e-10):
+   Mouse24's other pair, hd-a: n = 239 ADn; ratio (a) 3.491, ratio (b) 3.928; p = 1.4e-13
+   Mouse24's other pair, hd-b: n = 257 ADn; ratio (a) 3.274, ratio (b) 4.098; p = 1.1e-16
+   Mouse24's other pair, lab: n = 242 ADn; ratio (a) 3.068, ratio (b) 3.903; p = 4.1e-15
+   all sessions, hd-a: n = 339 ADn; ratio (a) 3.743, ratio (b) 3.930; p = 2.9e-14
+   all sessions, hd-b: n = 364 ADn; ratio (a) 3.443, ratio (b) 4.108; p = 6.7e-18
+   all sessions, lab: n = 343 ADn; ratio (a) 3.430, ratio (b) 3.918; p = 2.1e-16
+##### 48
+ADn fraction by sample of thalamic sessions (tolerance 0.108 to 0.132; the PoS fraction does not depend on it):
+   Mouse24's other pair, hd-a: (a) 24 of 239 = 0.1004, within: False; (b) 7 of 239 = 0.0293, within: False
+   Mouse24's other pair, hd-b: (a) 34 of 257 = 0.1323, within: False; (b) 15 of 257 = 0.0584, within: False
+   Mouse24's other pair, lab: (a) 32 of 242 = 0.1322, within: False; (b) 13 of 242 = 0.0537, within: False
+   all sessions, hd-a: (a) 34 of 339 = 0.1003, within: False; (b) 9 of 339 = 0.0265, within: False
+   all sessions, hd-b: (a) 46 of 364 = 0.1264, within: True; (b) 19 of 364 = 0.0522, within: False
+[... 144 more lines not kept]
 ```
 
 ```
-1618:hd-a or hd-b  wake        kept 122         0.67              1    9.24e-22
-1638:median best window (s) over kept PoS targets, 7-window grid, not deciding fig5e-readout-windows: {'REM': 0.215, 'SWS': 0.046, 'wake': 0.215}
-1651:hd-a or hd-b        kept  wake    122    176        0.67       0.546 0.186  0.00948        True
-1652:hd-a or hd-b        kept   SWS     99    155       0.633       0.174 0.725 6.34e-11        True
-35
+60 ['7.26']
+95 ['0.312']
+127 ['0.385']
+  reads a figure from somewhere else.
+
+`run` builds a fresh virtual environment from the lock file and executes each
+notebook through a Jupyter kernel installed in that environment, in the entry
+directory. The executed copies
+go to --output-dir (default: executed/<name>/, which git ignores). A notebook
+that takes longer than --max-minutes fails, even if it ran without error.
+A run that passes leaves a stamp beside the executed copies (.clean-run.json):
+a hash of everything the run read (`hash` prints it) and of each executed
+copy. `run` asked again with nothing changed since reuses those copies and says
+so, without executing anything; --fresh executes all the same.
+
+attempt.yml
+check.yml
+colab.yml
+intake.yml
+manifest.yml
+[... 7 more lines not kept]
 ```
 
 **Agent**
 
-Now update the record's timing numbers to the final run (GLM 15.1 min, longest 638 s; dense 24.8 min).
+Outcomes, notes and tables all agree. But two tables I didn't touch, the speed fits (cell 59) and part of cell 113, print slightly different values than before, so I'm checking that before I finish.
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-p='attempts/peyrache-2015-02.yaml'; s=open(p).read()
+python - <<'E'
+import json,re
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+print(txt(F[59])); print('\n'.join(l for l in txt(F[113]).split('\n')[:8]))
+print(txt(F[62])[-1800:]); print(''.join(F[63]['source'])); print(''.join(F[60]['source']))
+print(''.join(F[95]['source'])); print(txt(F[94])[-2500:])
+print(''.join(F[127]['source'])); print(''.join(F[114]['source']))
+E
+sed -n 461,560p entries/peyrache-2015/thhd.py; lscpu | grep -i "model name"
+```
+
+```
+HD set   rate         reading    shanks  ADn-ADn no limit  ADn-ADn at limit  ADn-ADn ADn-ADn quartiles  ADn-ADn faster  ADn-ADn p  PoS-PoS no limit  PoS-PoS at limit  PoS-PoS PoS-PoS quartiles  PoS-PoS faster  PoS-PoS p
+  hd-a rate-a both directions       all              12.3            0.0946       13      7.15 to 21.1           0.963   1.4e-123              6.19             0.174     6.19      3.49 to 11.9           0.913   2.13e-05
+  hd-a rate-a both directions different              12.5             0.119     13.4      7.22 to 22.8           0.956   1.81e-50              6.67             0.125     6.19       3.7 to 10.7           0.875     0.0194
+  hd-a rate-a          signed       all               NaN               NaN     25.8   7.4 to 1.26e+13           0.859   1.97e-94               NaN               NaN     10.8  1.12 to 8.01e+10           0.739   0.000242
+  hd-a rate-a          signed different               NaN               NaN       26   7.03 to 1.4e+13            0.85   1.12e-38               NaN               NaN       13  2.29 to 8.54e+13           0.792    0.00158
+  hd-a rate-b both directions       all              12.1            0.0886     12.7        7.18 to 21           0.963  4.66e-157              6.76             0.204     6.73      3.09 to 20.9           0.893   2.86e-17
+  hd-a rate-b both directions different              12.6             0.106     13.3      7.41 to 22.3           0.964   1.92e-67              7.39             0.173      6.7       2.8 to 16.7           0.894    5.5e-10
+  hd-a rate-b          signed       all               NaN               NaN     26.4  7.64 to 1.25e+13           0.867   1.3e-119               NaN               NaN     8.69      1 to 5.7e+03            0.73   4.31e-09
+  hd-a rate-b          signed different               NaN               NaN     30.6  8.12 to 1.43e+13           0.867   1.08e-51               NaN               NaN     12.4     1 to 9.01e+03            0.74   3.18e-05
+  hd-b rate-a both d
+[... 204 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,re
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+sec='';shared=''.join(txt(F[i]) for i in (22,54,65,94,105,116,124,141,16) )
+for i,c in enumerate(F):
+    if c['cell_type']=='code': sec=txt(c)
+    s=''.join(c['source'])
+    if not s.startswith('**Result'): continue
+    nums=[float(x) for x in re.findall(r'-?\d+\.?\d*(?:e[+-]?\d+)?',sec+(txt(F[141]) if i in(43,49,28,31,34,37) else ''))]
+    miss=[]
+    for x in re.findall(r'(?<![\w.])\d+(?:\.\d+)?(?:e-?\d+)?(?!\w)',s):
+        v=float(x); m,_,e=x.partition('e'); d=len(m.split('.')[1]) if '.' in m else 0; u=10.0**(-d)*(10.0**int(e) if e else 1)
+        if not any(abs(abs(n)-v)<=u*.51 or abs(abs(n)*100-v)<=u*.51 for n in nums): miss.append(x)
+    print(i,s.split('**')[1],miss)
+for i in (62,): print(txt(F[i])[:3800])
+print(''.join(l+'\n' for l in txt(F[94]).split('\n') if re.search('hd-b +PoS|hd-b +ADn|seeds|range|mean',l)))
+for i in (107,110): print('##',i,txt(F[i])[:3800]); print(''.join(F[i+1]['source']))
+print(txt(F[113])[:200]); print(txt(F[67])[-1500:]); print(''.join(F[68]['source']))
+E
+```
+
+```
+25 Result: Reproduced. ['50', '8']
+28 Result: Reproduced. []
+31 Result: Reproduced. []
+34 Result: Reproduced. ['0.71']
+37 Result: Not reproduced. ['4.5', '5.5']
+40 Result: Reproduced. []
+43 Result: Reproduced. []
+46 Result: Reproduced. ['34']
+49 Result: Not reproduced. ['0.12', '0.32']
+52 Result: Reproduced. ['0.5']
+57 Result: Reproduced. ['0.7', '970']
+60 Result: Partially reproduced. ['7.26', '0.05']
+63 Result: Reproduced. ['0.598', '0.951', '4.25']
+68 Result: Partially reproduced. ['0.67', '1.5']
+71 Result: Reproduced. []
+74 Result: Partially reproduced. ['25', '0.05']
+77 Result: Not reproduced. ['0.45', '0.55', '0.603', '0.737', '0.05']
+80 Result: Partially reproduced. ['907', '512', '92', '904', '538', '97']
+83 Result: Partially reproduced. []
+86 Result: Not reproduced. []
+[... 137 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python - <<'E'
+import json,re
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+print(re.findall(r'[^\n]*lab rate-[^\n]*',txt(F[62])).__len__()); print('\n'.join(l for l in txt(F[62]).split('\n') if ' lab' in l))
+t=txt(F[94]); print(t[:t.index('summary')if 'summary' in t else 5200][:5600]); print(''.join(F[94]['source'])[-1500:])
+print('\n'.join(l for l in t.split('\n') if 'null' in l))
+E
+grep -n "25\.3\|0\.312\|7\.26\|4\.25\|0\.598\|0\.951\|0\.079" attempts/peyrache-2015-03.yaml
+```
+
+```
+8
+   lab rate-a both directions       all             0.992            0.0962    0.983      0.56 to 1.54           0.487      0.308              1.25             0.144     1.18      0.438 to 3.49           0.557      0.236
+   lab rate-a both directions different              1.01             0.107     1.01     0.654 to 1.68           0.503       0.23               1.3             0.113     1.18      0.504 to 2.87           0.547      0.444
+   lab rate-a          signed       all               NaN               NaN        1     0.495 to 1.77            0.45      0.559               NaN               NaN      1.7  0.528 to 1.25e+13           0.588    0.00741
+   lab rate-a          signed different               NaN               NaN        1     0.579 to 1.98           0.473      0.342               NaN               NaN      1.7  0.654 to 2.51e+14           0.623     0.0704
+   lab rate-b both directions       all              1.03            0.0997        1      0.56 to 1.63           0.502      0.888              1.03             0.175     1.01      0.441 to 2.63           0.509      0.561
+   lab rate-b both directions different              1.05             0.109     1.04     0.657 to 1.76           0.522     0.0355                 1             0.156        1      0.504 to 2.59           0.506      0.428
+   lab rate-b          signed       all               NaN               NaN        1     0.486 to 1.91           0.468       0.92               NaN               NaN        1   0.29 to 1.32e+03           0.491      0.113
+   lab rate-b          signed different               NaN               NaN        1     0.582 to 2.84           0.492     0.0985               NaN               NaN     1.19  0.371 to 8.87e+09           0.537     0.0776
+hd-b: coherence, median over ensembles (mean and median over time bins, at the decoder's window; then the median by window):
+ structure state distance reference  n  mean  median  lowest ensemble  five seeds  50 ms  100 ms  300 ms 
+[... 89 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+ls -la transcripts/peyrache-2015; python - <<'E'
+import json,re
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+n=lambda l:' '.join(l.split())
+T=[n(l) for f in ('verifier-2.md','author-revise-1.md') for l in open('transcripts/peyrache-2015/'+f)]
+S=set(T); blob='\n'.join(T)
+for i,c in enumerate(F):
+    L=[n(l) for l in txt(c).split('\n') if n(l)]
+    if L: 
+        miss=[l for l in L if l not in S and l not in blob]
+        print(i,(c['metadata'].get('tags') or [''])[0],len(L),'lines, not seen before:',len(miss))
+E
+```
+
+```
+total 800
+drwxr-xr-x   2 runner runner   4096 Dec 29 06:34 .
+drwxr-xr-x 668 runner runner  20480 Dec 29 06:17 ..
+-rw-r--r--   1 runner runner   7536 Dec 29 06:17 author-report.md
+-rw-r--r--   1 runner runner   2739 Dec 29 06:17 author-revise-1-report.md
+-rw-r--r--   1 runner runner 303923 Dec 29 06:17 author-revise-1.md
+-rw-r--r--   1 runner runner 349544 Dec 29 06:17 author.md
+-rw-r--r--   1 runner runner  12420 Dec 29 06:17 verifier-1-report.md
+-rw-r--r--   1 runner runner  49158 Dec 29 06:17 verifier-1.md
+-rw-r--r--   1 runner runner   8967 Dec 29 06:17 verifier-2-report.md
+-rw-r--r--   1 runner runner  40610 Dec 29 06:17 verifier-2.md
+2  1 lines, not seen before: 1
+4  1 lines, not seen before: 1
+6 sanity 48 lines, not seen before: 33
+8  6 lines, not seen before: 6
+10 finding-no-head-direction 5 lines, not seen before: 5
+12 finding-paper-sleep-scoring 7 lines, not seen before: 7
+14 finding-clock 4 lines, not seen before: 4
+16 finding-split-units 21 lines, not seen before: 21
+18 finding-extra 3 lines, not seen before: 3
+[... 45 more lines not kept]
+```
+
+**Agent**
+
+The transcripts are incomplete, so I'm reading the sections with sensitive numerics directly against their conclusions.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/show.py <<'E'
+import json,sys
+F=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+txt=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
 import re
-n0=s.count("14.9 minutes"); n1=s.count("24.6 minutes"); n2=s.count("633 s")
-s=s.replace("14.9 minutes","15.1 minutes").replace("24.6 minutes","24.8 minutes").replace("633 s","638 s")
-open(p,'w').write(s); print(n0,n1,n2)
+for i in map(int,sys.argv[1:]):
+    print('=====',i); print('\n'.join(re.sub(' {2,}','  ',l)[:420] for l in txt(F[i]).split('\n') if l.strip())); 
+    if i+1<len(F): print('-->',''.join(F[i+1]['source']))
 E
-grep -n "15.1 min\|24.8 min\|638 s" attempts/peyrache-2015-02.yaml | cut -c1-150; python tools/entry.py check entries/peyrache-2015 | tail -2
+python $TMPDIR/w/show.py 67 113 | grep -v "^ *lab"; python $TMPDIR/w/show.py 107 | tail -32
 ```
 
 ```
-2 3 2
-480:    561 s) in the round-2 run and prints 15.1 minutes (longest 638 s) now. The dense grid now runs in
-481:    glm_windows_peyrache_2015.ipynb, in 24.8 minutes, with 26 readout windows (23 at 20 per decade from
-494:      the dense window grid the criterion asks for (glm_windows_peyrache_2015.ipynb, 24.8 minutes), the
-1122:      prints (15.1 minutes in this run, longest session 638 s). No change of outcome.
-1130:    response: 'Run with the dense grid in a new notebook, glm_windows_peyrache_2015.ipynb (24.8 minutes;
-0 error(s)
+===== 67
+HD set ensembles  n  step  waking  wake deg/s  SWS  REM  SWS/wake  range  REM/wake SWS faster  SWS ok  REM ok
+  hd-a  ADn 18  (a) 10 ms (w-a) decoded  20.04  99.15 12.03  4.92 3.7-7.7  0.58  18/18  False  False
+  hd-a  ADn 18  (a) 10 ms  (w-b) actual  80.01  99.15 12.03  1.29 0.7-1.7  0.15  15/18  False  False
+  hd-a  ADn 18 (b) window (w-a) decoded  21.94 141.75 14.34  6.37 4.5-8.6  0.60  18/18  False  False
+  hd-a  ADn 18 (b) window  (w-b) actual  35.91 141.75 14.34  4.08 2.7-6.0  0.39  18/18  False  False
+  hd-a  PoS  4  (a) 10 ms (w-a) decoded  11.78  33.99  9.66  2.81 2.1-3.8  0.83  4/4  False  True
+  hd-a  PoS  4  (a) 10 ms  (w-b) actual  71.51  33.99  9.66  0.51 0.2-0.8  0.14  0/4  False  False
+  hd-a  PoS  4 (b) window (w-a) decoded  16.93  49.58 13.96  3.33 1.8-4.6  0.87  4/4  False  True
+  hd-a  PoS  4 (b) window  (w-b) actual  29.14  49.58 13.96  2.11 0.9-3.0  0.52  3/4  False  False
+  hd-a  both 22  (a) 10 ms (w-a) decoded  19.40  95.35 11.89  4.70 2.1-7.7  0.59  22/22  False  False
+  hd-a  both 22  (a) 10 ms  (w-b) actual  78.89  95.35 11.89  1.22 0.2-1.7  0.15  15/22  False  False
+  hd-a  both 22 (b) window (w-a) decoded  21.47 135.97 14.34  5.91 1.8-8.6  0.62  22/22  False  False
+  hd-a  both 22 (b) window  (w-b) actual  33.29 135.97 14.34  3.66 0.9-6.0  0.41  21/22  False  False
+  hd-b  ADn 20  (a) 10 ms (w-a) decoded  19.60  98.66 11.89  4.81 3.6-7.7  0.58  20/20  False  False
+  hd-b  ADn 20  (a) 10 ms  (w-b) actual  82.14  98.66 11.89  1.25 0.7-1.7  0.15  15/20  False  False
+  hd-b  ADn 20 (b) window (w-a) decoded  22.13 139.84 14.09  6.12 4.3-9.1  0.60  20/20  False  False
+  hd-b  ADn 20 (b) window  (w-b) actual  37.59 139.84 14.09  3.89 2.6-6.2  0.37  20/20  False  False
+  hd-b  PoS 10  (a) 10 ms (w-a) decoded  13.23  27.89 10.78  2.01 0.0-3.8  0.81  8/10  False  True
+  hd-b  PoS 10  (a) 10 ms  (w-b) actual  71.17  27.89 10.78  0.34 0.0-0.9  0.15  0/10  False  False
+[... 105 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  grep -n "14\.9\b\|24\.6\b\|\b633\b\|21 minutes\|70 minutes\|about 21" attempts/peyrache-2015-02.yaml entries/peyrache-2015/README.md | cut -c1-160; grep -o "about 21\|70 minutes\|21 minutes" entries/peyrache-2015/*.ipynb
-```
-
-```
-attempts/peyrache-2015-02.yaml:874:    response: Tested in a notebook of its own, glm_peyrache_2015.ipynb (21 minutes), with 7 readout windows
-attempts/peyrache-2015-02.yaml:882:      200 ms, about 70 minutes on 4 workers by the GLM notebook's timing, over the notebook limit.
-attempts/peyrache-2015-02.yaml:1119:      ("about 21 minutes" in G cell 0, G cell 11 and the README) are not supported: G cell 2 prints 12.2
+python $TMPDIR/w/show.py 51 56 70 76 88 91 | cut -c1-330
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'E'
-import yaml
-p='attempts/peyrache-2015-02.yaml'; d=yaml.safe_load(open(p))
-v=d['verifications'][0]['results']
-for r in v:
-    if r['claim'] in ('fig5d-adn-predicts-pos-reliably','fig5e-readout-windows'):
-        r['response'] += " (Corrected after round 2: the notebook printed 12.2 minutes, not 21, so the timing given here was wrong.)"
-open(p,'w').write(yaml.dump(d,sort_keys=False,width=100,allow_unicode=True))
+python $TMPDIR/w/show.py 79 99 102 85 | cut -c1-330
+```
+
+```
+===== 51
+HD set  cells  n ADn  ADn SWS  p  ADn REM  p  n PoS  PoS SWS  p  PoS REM  p  
+  hd-a (a) all with both stages  227  0.805 7.26e-53  0.862 2.14e-68  88  0.62  1.2e-10  0.703 2.18e-14
+  hd-a  (b) rate-a  203  0.784 1.91e-43  0.848 2.09e-57  47  0.631 2.01e-06  0.692 6.96e-08
+  hd-a  (b) rate-b  225  0.803 4.87e-52  0.861 1.85e-67  84  0.607 9.39e-10  0.688 4.62e-13
+  hd-b (a) all with both stages  241  0.808 6.23e-57  0.864 3.13e-73  117  0.634  1.7e-14  0.699 1.84e-18
+  hd-b  (b) rate-a  215  0.788 1.13e-46  0.85 2.57e-61  65  0.623 3.03e-08  0.651 4.36e-09
+  hd-b  (b) rate-b  238  0.806 1.09e-55  0.863 7.95e-72  114  0.63 6.01e-14  0.693 1.36e-17
+  lab (a) all with both stages  230  0.808 2.69e-54  0.861 5.66e-69  111  0.915 1.12e-44  0.831 1.79e-29
+  lab  (b) rate-a  206  0.788 8.73e-45  0.848  4.7e-58  65  0.93 4.03e-29  0.823 4.39e-17
+  lab  (b) rate-b  228  0.806 1.84e-53  0.86 4.85e-68  107  0.915  3.6e-43  0.828  3.9e-28
+by animal (hd-b), r with SWS and REM: {('ADn', 'Mouse12'): (65, 0.83, 0.84), ('ADn', 'Mouse17'): (54, 0.85, 0.9), ('ADn', 'Mouse20'): (16, 0.88, 0.97), ('ADn', 'Mouse24'): (17, 0.69, 0.92), ('ADn', 'Mouse25'): (23, 0.82, 0.83), ('ADn', 'Mouse28'): (42, 0.69, 0.84), ('ADn', 'Mouse32'): (24, 0.93, 0.92), ('PoS', 'Mouse24'): (9, 0.
+--> **Result: Reproduced.** Under (hd-b), r between waking and sleep rates is 0.808 (SWS) and 0.864 (REM) in ADn
+and 0.634 and 0.699 in PoS, over all cells of sessions with both sleep stages. All r under (hd-a) and (hd-b)
+are at least 0.607, so the threshold of 0.5 (b) is passed. The stricter 0.7 (a) is passed in ADn and not in
+PoS. With the lab's flags all r are above 0.7. The largest p is 2e-06. Under (rate-a) the (hd-b) cells number
+215 and 65, against the paper's 215 and 62.
+===== 56
+HD set  rate  shanks  ADn-ADn SWS  max p  ADn-ADn REM  n ADn-ADn  PoS-PoS SWS  PoS-PoS REM  n PoS-PoS  ADn-PoS SWS  ADn-PoS REM  n ADn-PoS
+  hd-a rate-a  all  0.944  1.3e-18  0.961  888  0.924  0.912  46  0.909  0.938  404
+[... 113 more lines not kept]
+```
+
+```
+===== 79
+HD set  rate shanks  type state  n  r abs  p abs  r cos  p cos  cross 10  cross 20
+  hd-a rate-a  all ADn-ADn  wake  888 -0.787 1.08e-187  0.767 1.25e-172  55.9  57.3
+  hd-a rate-a  all ADn-ADn  SWS  888 -0.707 2.83e-135  0.681 5.97e-122  58.2  59.6
+  hd-a rate-a  all ADn-ADn  REM  888 -0.762 2.76e-169  0.741 3.09e-155  58.2  59.1
+  hd-a rate-a  all PoS-PoS  wake  46 -0.685  1.5e-07  0.672  3.2e-07  60.2  60.7
+  hd-a rate-a  all PoS-PoS  SWS  46 -0.634  2.23e-06  0.619  4.53e-06  99.5  96
+  hd-a rate-a  all PoS-PoS  REM  46 -0.675  2.7e-07  0.664  4.93e-07  45.7  49
+  hd-a rate-a  all ADn-PoS  wake  404 -0.742  8.01e-72  0.723  1.73e-66  58.1  59.1
+  hd-a rate-a  all ADn-PoS  SWS  404  -0.67  7.18e-54  0.647  2.61e-49  63  63.5
+  hd-a rate-a  all ADn-PoS  REM  404 -0.725  5.61e-67  0.707  1.92e-62  62.1  61.2
+  hd-a rate-b  all ADn-ADn  wake 1183 -0.779  9.9e-242  0.758 1.47e-221  56.1  57
+  hd-a rate-b  all ADn-ADn  SWS 1117 -0.699 2.63e-164  0.671 2.59e-147  58  58.9
+  hd-a rate-b  all ADn-ADn  REM 1117 -0.755 1.13e-206  0.732 2.67e-188  58.2  58.9
+  hd-a rate-b  all PoS-PoS  wake  196  -0.61  2.46e-21  0.588  1.35e-19  53.8  56.3
+  hd-a rate-b  all PoS-PoS  SWS  196 -0.488  4.26e-13  0.466  5.95e-12  78.1  86.4
+  hd-a rate-b  all PoS-PoS  REM  196 -0.602  1.06e-20  0.583  2.9e-19  52.1  55.4
+  hd-a rate-b  all ADn-PoS  wake  786  -0.71 1.96e-121  0.689 9.03e-112  54.5  57.8
+  hd-a rate-b  all ADn-PoS  SWS  786 -0.612  4.64e-82  0.589  1.41e-74  60.9  61.7
+  hd-a rate-b  all ADn-PoS  REM  786 -0.683 4.74e-109  0.665 1.43e-101  58.9  59.3
+[... 195 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python $TMPDIR/w/show.py 121 138 | cut -c1-300 | awk 'length>0' | tail -170; python $TMPDIR/w/show.py 126 129 | tail -75 | cut -c1-300
+```
+
+```
+hd-a rate-a  different  peak pooled 1080 7.9e-23  [6.36, 4.19, 3.2, 3.01, 3.23, 3.09]  True  3e-23 to 1e-22
+  hd-a rate-a  different  zero  wake  360 2.8e-06  [3.99, 2.44, 1.45, 1.02, 1.28, 0.93]  True  2e-06 to 4e-06
+  hd-a rate-a  different  zero  SWS  360 9.6e-07  [5.47, 2.94, 1.32, 1.43, 1.69, 1.16]  True  3e-07 to 1e-06
+  hd-a rate-a  different  zero  REM  360 8.5e-05  [2.99, 1.56, 0.46, 0.78, 0.77, 0.75]  True  3e-05 to 8e-05
+  hd-a rate-a  different  zero pooled 1080 7.3e-18  [4.15, 2.31, 1.08, 1.08, 1.25, 0.94]  True  5e-19 to 7e-18
+  hd-a rate-b  different  peak  wake  515 1.8e-03  [5.09, 3.88, 3.04, 2.91, 3.31, 3.1]  True  1e-03 to 3e-03
+  hd-a rate-b  different  peak  SWS  471 1.4e-13  [6.92, 4.45, 3.22, 3.06, 3.07, 3.26]  True  1e-13 to 5e-13
+  hd-a rate-b  different  peak  REM  471 5.6e-06  [4.63, 3.22, 2.57, 2.78, 2.83, 2.7]  True  2e-06 to 7e-06
+  hd-a rate-b  different  peak pooled 1457 4.4e-21  [5.54, 3.85, 2.95, 2.91, 3.08, 3.02]  True  2e-21 to 8e-21
+  hd-a rate-b  different  zero  wake  515 3.3e-04  [2.96, 1.9, 0.92, 0.76, 1.16, 0.85]  True  2e-04 to 3e-04
+  hd-a rate-b  different  zero  SWS  471 5.3e-07  [4.39, 2.35, 0.85, 1.07, 1.2, 0.97]  True  3e-07 to 6e-07
+  hd-a rate-b  different  zero  REM  471 2.7e-06  [2.53, 1.35, 0.3, 0.6, 0.55, 0.65]  True  5e-07 to 3e-06
+  hd-a rate-b  different  zero pooled 1457 1.3e-17  [3.28, 1.87, 0.7, 0.81, 0.97, 0.82]  True  7e-19 to 1e-17
+  hd-b rate-a  different  peak  wake  416 2.9e-08  [7.17, 4.07, 3.13, 2.83, 3.42, 3.18]  True  8e-09 to 3e-08
+  hd-b rate-a  different  peak  SWS  416 1.0e-15  [10.9, 4.45, 3.66, 3.26, 3.64, 3.43]  True  9e-16 to 2e-15
+  hd-b rate-a  different  peak  REM  416 5.9e-10  [6.2, 3.34, 2.45, 2.91, 2.68, 2.67]  True  3e-10 to 7e-10
+  hd-b rate-a  different  peak pooled 1248 2.7e-32  [8.09, 3.95, 3.08, 3.0, 3.25, 3.09]  True  6e-33 to 5e-32
+  hd-b rate-a  different  zero  wake  416 1.2e-07  [5.27, 2.27, 1.22, 0.99, 1.4, 1.13]  True  5e-08 to 2e-07
+  hd-b rate-a  different  zero  SWS 
+[... 226 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cp executed/peyrache-2015/reproduce_peyrache_2015.ipynb $TMPDIR/w/run1.ipynb
+cat > $TMPDIR/w/edit4.py <<'E'
+import json,yaml,textwrap
+rp='attempts/peyrache-2015-03.yaml'; R=yaml.safe_load(open(rp)); O={o['claim']:o for o in R['outcomes']}
+p='entries/peyrache-2015/reproduce_peyrache_2015.ipynb'; nb=json.load(open(p)); C=nb['cells']
+ed={'fig2f-sws-tenfold-faster':(60,[('between 4.52 and 7.26, below it','between 4.5 and 7.4, below it'),('of that reading is 25.3, so','of that reading is about 25, so')]),
+'fig2f-rem-similar-to-wake':(63,[('(p = 0.598 and 0.951)','(p = 0.60 and 0.95)'),('(up to 4.25)','(up to 2.02), where many fits have no determined speed')]),
+'fig3b-packet-coherence':(95,[('0.079 against 0.731 (hd-b) or 0.121 against 0.676 (lab)','0.080 against 0.714 (hd-b) or 0.121 against 0.601 (lab)'),('0.273 to 0.312 for PoS','0.273 to 0.291 for PoS')]),
+'fig5e-adn-predicts-pos':(114,[('(p 0.40 or more)','(p 0.36 or more)')])}
+for cid,(i,ps) in ed.items():
+    s=' '.join(''.join(C[i]['source']).split()); n=O[cid]['notes']
+    for a,b in ps:
+        assert s.count(a)==1 and n.count(a)==1,(cid,a); s=s.replace(a,b); n=n.replace(a,b)
+    O[cid]['notes']=n; C[i]['source']=textwrap.fill(s,110,break_long_words=False,break_on_hyphens=False).splitlines(True)
+i=len(C)-1; s=''.join(C[i]['source']); a='- The PoS LFP is read for three storage chunks per session, not for the whole recording.\n'; assert s.count(a)==1
+C[i]['source']=s.replace(a,a+'''- Some results move slightly between processors, through rounding. They are speed fits whose speed the data do not
+  determine, packet coherence, and cells predicted at almost 0 bits per spike. No outcome depends on them.
+''').splitlines(True)
+json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
+r2=R['verifications'][1]; res={r['claim']:r for r in r2['results']}
+x=res['fig2f-sws-tenfold-faster']; assert '(25.3)' in x['response']; x['response']=x['response'].replace('(25.3)','(about 25)')
+N=' The re-run was on another processor, and rounding moved a few values. '
+x['response']+=N+'The largest PoS ratio with both directions averaged is now 7.4 (7.26 before).'
+res['fig2f-rem-similar-to-wake']['response']='No change of outcome.'+N+'The largest signed PoS ratio is now 2.02 (4.25 before), from fits that do not determine a speed.'
+res['fig3b-packet-coherence']['response']='No change of outcome.'+N+'With the correlation distance, PoS coherence in SWS is now 0.714 (0.731 before) under (hd-b) and 0.601 (0.676 before) with the lab\'s flags.'
+res['fig5e-adn-predicts-pos']['response']+=N+'The smallest REM p without an intercept is now 0.36 (0.40 before).'
+yaml.safe_dump(R,open(rp,'w'),sort_keys=False,allow_unicode=True,width=100)
+q='entries/peyrache-2015/README.md'; s=open(q).read(); k='\n## Checks of the data that passed'; assert s.count(k)==1
+s=s.replace(k,'''
+A few printed values move slightly between processors, through rounding: speed fits whose speed the data do not
+determine, packet coherence, and cells predicted at almost 0 bits per spike. No outcome depends on them.
+'''+k); open(q,'w').write(s)
 E
-python tools/entry.py check entries/peyrache-2015 | tail -1; date -u
+python $TMPDIR/w/edit4.py && python tools/entry.py check entries/peyrache-2015; grep -n "0.5 bins" /dev/null; date -u; timeout 7000 python tools/entry.py all entries/peyrache-2015 2>&1 | tail -4; date -u
 ```
 
 ```
 0 error(s)
-Sun Nov 15 21:18:40 UTC 2026
+Tue Dec 29 07:47:05 UTC 2026
+Installed kernelspec registry-peyrache-2015 in executed/peyrache-2015/.venv/share/jupyter/kernels/registry-peyrache-2015
+0 error(s)
+pass  reproduce_peyrache_2015.ipynb  (1940 s)
+Tue Dec 29 08:19:43 UTC 2026
 ```
 
 **Agent**
 
-No outcome changed, since round 2 doesn't allow it. Two changes are written under `proposed` for the third verification round. The full entry re-ran with `python tools/entry.py all entries/peyrache-2015`: all three notebooks pass and the check reports 0 errors. Every changed conclusion matches the printed numbers.
+Passed in 32 min. Last checks: compare this run with the previous one, confirm everything agrees, and clear my scratch files.
 
-**Proposed changes of outcome**
-- **fig5e-readout-windows: blocked (too_large) → partially_reproduced.** The verifier was right that the printed timing did not support the block. The GLM notebook printed 12.2 minutes, not the 21.1 I had written. I ran the dense window grid in a new notebook, `glm_windows_peyrache_2015.ipynb` (24.8 min, 26 windows, PoS targets only). The median best windows are 168 ms (waking), 178 ms (REM) and 63 ms (SWS), against 123, 133 and 79. None is within tolerance, but SWS is the shortest in every variant, which the criterion calls partially reproduced.
-- **fig4d-ole-near-bayesian: not_reproduced → partially_reproduced.** I decoded the hd-b ensembles (27 ADn, 11 PoS), as the verifier asked. The covariance OLE then beats the signal OLE in both structures: p = 0.019 in ADn and 0.042 in PoS. It stays more than 25% worse than the Bayesian decoder in PoS (1.76), so only the first part holds. With hd-a ensembles the claim is still not reproduced.
+**Agent calls Bash**
 
-**Assumption revised.** The verifier found the signal OLE I had adopted unreasonable: it errs by up to 103°, worse than the 90° expected by chance. The adopted signal OLE now puts the observed variances on the diagonal, with the earlier version shown as a variant. fig4e stays not reproduced under every reading: the ratio is 0.99, and ADn against PoS gives p = 0.28 and 0.82. decoding-tracks-hd also reports the hd-b ensembles and stays reproduced.
+```bash
+python - <<'E'
+import json,os,re,yaml
+from collections import Counter
+W=os.environ['TMPDIR']+'/w/'
+A=json.load(open(W+'run1.ipynb'))['cells'];B=json.load(open('executed/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']
+t=lambda c:''.join(''.join(o.get('text','')) for o in c.get('outputs',[]))
+for i,(a,b) in enumerate(zip(A,B)):
+    d=[l for l in t(b).split('\n') if l not in t(a).split('\n') and 'since the start' not in l]
+    if d: print(i,len(d),d[:3])
+R=yaml.safe_load(open('attempts/peyrache-2015-03.yaml')); O={o['claim']:o for o in R['outcomes']}
+old=yaml.safe_load(open(W+'rec0.yaml')); print('outcomes unchanged',all(O[o['claim']]['outcome']==o['outcome'] and O[o['claim']].get('measured')==o.get('measured') for o in old['outcomes']),Counter(o['outcome'] for o in O.values()))
+cur=None;k=0
+for c in B:
+    s=' '.join(''.join(c['source']).split()); m=re.match(r'### ([a-z0-9-]+) >',s); cur=m[1] if m else cur
+    if s.startswith('**Result:'): assert re.sub(r'\*\*Result: [^*]*\*\* ','',s)==' '.join(O[cur]['notes'].split()); k+=1
+sm=' '.join(''.join(B[-1]['source']).split()); print(k,all(' '.join(f['statement'].split()) in sm for f in R['findings']))
+print([l for l in t(B[143]).split('\n')][:3])
+for p in ('attempts/peyrache-2015-03.yaml','entries/peyrache-2015/README.md','entries/peyrache-2015/reproduce_peyrache_2015.ipynb'): s=open(p).read(); print(p,s.count('—'),len(re.findall(r'\brather\b',s)))
+print('source outputs',sum(len(c.get('outputs',[])) for c in json.load(open('entries/peyrache-2015/reproduce_peyrache_2015.ipynb'))['cells']))
+E
+python tools/entry.py check entries/peyrache-2015; rm -rf "$TMPDIR/w"; ls entries/peyrache-2015; date -u
+```
 
-**Corrected text**, in the notebooks, README and record:
-- All GLM timing claims now point to the run times the notebooks print.
-- Cell 15: the "8 of 10" sentence.
-- The summary: Mouse20 has 48 units against the table's 49.
-- fig7: the first binomial reading fails (p = 0.064); only the second holds (p = 0.0009).
-- fig6b: `measured` is now 1476 pooled pairs, with 492 per state.
-- fig2f: the fits at 1.5e-14 deg/s are now counted and described as effectively 0.
-- fig3a: the rate-a sentence now applies to hd-a only.
-- The OLE `methods_unavailable` finding is updated.
-- The round-1 responses that gave the 21-minute timing now say it was wrong.
+```
+outcomes unchanged True Counter({'reproduced': 21, 'partially_reproduced': 8, 'not_reproduced': 6})
+35 True
+["Mouse17-130129: units 18 and 20, in th-1 shank 5 cluster 7 and shank 6 cluster 2, have the same spike trains as in DANDI: [True, True]; 91% of the smaller one's 23500 spikes are within 0.1 ms of the other's", "Mouse17-130131: units 12 and 14, in th-1 shank 5 cluster 6 and shank 6 cluster 2, have the same spike trains as in DANDI: [True, True]; 83% of the smaller one's 6891 spikes are within 0.1 ms of the other's", "Mouse25-140123: units 13 and 17, in th-1 shank 3 cluster 7 and shank 4 cluster 4, have the same spike trains as in DANDI: [True, True]; 77% of the smaller one's 62786 spikes are within 0.1 ms of the other's"]
+attempts/peyrache-2015-03.yaml 0 0
+entries/peyrache-2015/README.md 0 0
+entries/peyrache-2015/reproduce_peyrache_2015.ipynb 1 0
+source outputs 0
+0 error(s)
+README.md
+__pycache__
+entry.yaml
+reproduce_peyrache_2015.ipynb
+requirements.in
+requirements.lock.txt
+thhd.py
+Tue Dec 29 08:20:04 UTC 2026
+```
 
-**Added**
-- `questions/peyrache-2015.yaml`, with two questions for a reader:
-  - the fig4d wording of the signal Q;
-  - the recording-sample criterion, which defines no partial outcome.
-- The round-2 entry under `verifications`, covering all 35 claims in the verifier's words. For fig5e-readout-windows it is marked as a disagreement with no outcome given, as the report names none.
-- `entry.yaml` lists the new notebook, and the runtimes are updated.
+**Agent calls Bash**
 
-**Not done**
-- The GLM all-cell readings were not run.
-- For the claims the verifier only called borderline, I changed nothing beyond what the notes already say.
-- The record omits a qualifier from one of the verifier's round-1 reasons (fig3b). I noted this in the round-2 response and left the round-1 text as it was.
+```bash
+grep -n "—" entries/peyrache-2015/reproduce_peyrache_2015.ipynb | cut -c1-260; grep -n pycache .gitignore; rm -r entries/peyrache-2015/__pycache__; python tools/entry.py run entries/peyrache-2015 | tail -2
+```
+
+```
+2553:    "Quote. \"Spectral analysis of cross-correlation functions between pairs of HD cells in the ADn revealed strong oscillatory spiking dynamics activity in windows of approximately 1–5 ms ... The effectiveness of the ADn-PoS transmission was enhanced by 
+1:__pycache__/
+pass  reproduce_peyrache_2015.ipynb  (1940 s, reused)
+reused the executed copies of 2026-12-29 08:19 UTC: nothing the run reads has changed since (hash 5c95ba7bd86f). Nothing was executed and no environment was built; --fresh runs it again.
+```
+
+**Agent**
+
+# Revision after round 2: `peyrache-2015-03`
+
+**No outcome changed and none is proposed.** The verifier agreed with all 35: 21 reproduced, 8 partially reproduced, 6 not reproduced. The final clean run passed in 32 minutes and `check` gives 0 errors. All 35 conclusions match the notes in the record.
+
+## What I corrected or added
+- **Session selection:** `adn-pos-peak-rate` and `supfig2a-unimodality` are now marked as resting on an assumption, so nine claims are.
+  - Both would be partially reproduced with all thalamic sessions.
+  - For the peak rate, the ratio of means the verifier found missing is 3.92 to 4.11, also out of range.
+- **Lab's flags:** the Summary and the introduction to the HD cells now say that the flags decide `fig7e-interneurons-no-difference`. Under (hd-b) it would be reproduced.
+- **`fig4d-ole-near-bayesian`:** the conclusion now gives both ways of taking the 25% margin. In ADn it holds for the ratio of medians (1.222) but not for the median ratio (1.307).
+- **Other wording and output points:**
+  - The conclusions of `fig2f-sws-tenfold-faster`, `fig3a-adn-stronger-than-pos`, `fig5e-adn-predicts-pos`, `fig6a-fast-oscillation` and `fig7e-driven-pos-hd-information`, finding 10 and the README are corrected.
+  - The medians of the 160 and 117 cells are now printed and equal the values quoted before.
+  - The misleading gap in the `fig5e` table is gone.
+- **Critical finding 3 (copied units):** the rating stays, as the verifier agreed. Its cell now shows that no column of the unit table marks the copies.
+
+## New since the review
+- **Finding 18, rated critical:** CRCNS:th-1 holds the same three copied units, with identical spike trains. No verifier has seen this finding.
+- **Processor rounding:** the re-run gave slightly different values for some speed fits, packet coherence and spike predictions. I updated four conclusions and noted this in the README and Summary; no outcome is affected.
+
+## Not done
+- Values the paper gives only in figures are still not compared, because the supplied text lacks them.
+- The waveform classes still give 158 interneurons against the paper's 92. This is stated as resting on an assumed wavelet.
+- The decoders and fast correlograms were not run with all thalamic sessions, and the Summary says so.
+- I added no reader questions, since the verifier found no misreading of the paper.
 
 ## End of run
 
-75 turns, 161 minutes, $4.67 at API prices, result: success.
+43 turns, 106 minutes, $4.02 at API prices, result: success.

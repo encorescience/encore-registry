@@ -1,0 +1,90 @@
+# Questions from attempt vu-2024-02 (author, 2026-12-28) about the claims file claims/vu-2024.yaml, asked under
+# docs/protocol.md, "Author", step 1.6. The attempt applied the criteria as written.
+dataset: dandi:001084
+paper: doi:10.1016/j.neuron.2023.12.011
+questions:
+- claim: fig1d-chronic-reward-stability
+  asked: '2026-12-28'
+  question: The criterion takes rewards as unpredicted only in sessions with 25 rewards or fewer, because the files
+    do not hold the task phase or cue signal the code uses in larger sessions. Version 0.261211.1238 of the dandiset
+    holds both (VirmenPhase, and Tone1 and Tone2). Should the criterion apply the code's rule to the larger sessions,
+    and should it say whether week 13, beyond the axis of Figure 1D, counts?
+  passage: Code Fig01/D/compile_unpred_rew.m, "if it's a recording with unpred rew integrated within", which keeps
+    rewards in virmen phase 1 or more than 30 frames after the last cue frame; rew_resp_over_weeks.m, x axis limits
+    5 to 12.
+  why: The small sessions end in week 8, so the claim can be at most partially reproduced as written. With the code's
+    rule the weekly medians stay in the band through week 12, which would make it reproduced if the weeks tested
+    end there. Week 13 is at 1.39, outside the band.
+  answer: Changed. The criterion said it followed the code but dropped the code's rule for larger sessions, on
+    the ground that the files lack the signals. The question reports that they hold them; the reader has
+    not looked at the data. The criterion now gives the rule of compile_unpred_rew.m in full. Above 25
+    rewards followed by a lick, it keeps those in virmen phase 1 ("behav.virmen_phase(ur_con)==1") or,
+    only where a session has no virmen phase, those more than 30 frames after the last cue frame. The
+    weeks tested are now 5 to 12, because the legend of Figure 1D says "up to 12 weeks post-array
+    implantation" and rew_resp_over_weeks.m sets the x axis to [5 12]. The Results say "at least 12
+    weeks", but the paper shows no later week. Week 13 is reported and does not decide the claim. The
+    question gave the results under both choices before this answer, so the attempt should say that the
+    range was fixed after week 13 was known to be outside the band. The band of 0.7 to 1.3 is unchanged.
+  answered: '2026-12-28'
+- claim: figs2d-correlation-distance
+  asked: '2026-12-28'
+  question: Do the panels of Figure S2D to F come from the session of 2022-11-18 and not that of 2022-11-23, which
+    the criterion names?
+  passage: Figure S2 in the supplementary PDF, which the claims file's author could not read, prints a correlation
+    of -0.24 with distance in the brain and p = 0.41 for distance on the bundle surface. The files of SuppFig02/DEF
+    in the Zenodo deposit are those of 2022-11-18.
+  why: The session of 2022-11-18 gives -0.238 and p = 0.41, and that of 2022-11-23 gives -0.190 and p = 0.77. Both
+    sessions meet the criteria, so the outcomes do not change, but a comparison with the printed values would. The
+    same holds for figs2ef-no-bundle-crosstalk.
+  answer: Changed, in both claims. The legend of Figure S2D says only "from the mouse shown in Figure 1C" and
+    names no session, but the deposit's folder for these panels, SuppFig02/DEF, holds the files of
+    2022-11-18 alone, while those of 2022-11-23 are in Fig01/C. Both criteria now use 2022-11-18, with
+    2022-11-23 as a variant. The printed statistics are added from the legends, "rho=-0.24, p<0.001" for
+    distance in the brain and "no significant effect of imaging surface distance (p=0.41)". The rules
+    that decide the outcomes are unchanged.
+  answered: '2026-12-28'
+- claim: figs3-targeting-errors
+  asked: '2026-12-28'
+  question: Should the claim be marked as data elsewhere (Zenodo, SuppFig03.zip) and given a criterion? The targeted
+    positions are not part of the dandiset.
+  passage: Legend of Figure S3B, "targeted fiber location in the axial plane for each of the 7 implanted mice from
+    Figures 4, 5"; code SuppFig03/B/planned_v_actual.m, which reads the planned positions from calib files.
+  why: The claim has no data field, which means the dandiset, and no criterion. It was tested on the deposit's grid
+    holes and fiber lengths with a criterion assumed here. On the dandiset alone it would be blocked.
+  answer: Changed. The legend of Figure S3B compares "targeted fiber location in the axial plane for each of the
+    7 implanted mice from Figures 4, 5" with the implanted location, and the deposit holds this panel's
+    fiber tables in SuppFig03/B, so the claim is now data elsewhere. The planned positions come from
+    calibration files that the code loads and that the folder does not list by name, so the attempt must
+    say where it takes them from. A criterion is added, since "varied across mice and fibers" cannot be
+    judged without one. Its measure, the planned to implanted vector in AP and ML, is the code's, and its
+    two kinds of error are the legend's "global translations" and "non-uniform displacements". The paper
+    gives no test or threshold, so those are the reader's and are marked so. They replace the criterion
+    the attempt assumed, whose result the reader has not seen.
+  answered: '2026-12-28'
+- claim: fig7ef-single-ventral-fiber
+  asked: '2026-12-28'
+  question: Should the criterion ask for exactly one significant fiber per mouse at p < 0.05 and not at p < 0.01, and
+    should the statement keep "eight ventral fibers" in each mouse? Raised by the verifier in round 1.
+  passage: Main text, "only one of the eight ventral fibers from each mouse produced a significant effect on jaw movements
+    (p<0.01, n = 3 mice, Figure 7E, Figure S7B)". Legend of Figure S7B, "Only one site from each mouse had a significant
+    (p<0.05) change index when stimulated individually (**p<0.01, *p<0.05; bootstrap test vs null distribution)", with
+    trial numbers for 10 and 5 single fibers. The figure prints p=0.012 and one star for the fiber of the second mouse.
+  why: The mouse of the right plot of Figure S7B (OptoD1_10) has p = 0.0105 for its strongest fiber here, so the claim
+    is partially reproduced at p < 0.01. At p < 0.05 exactly one fiber per mouse is significant under every seed, which would
+    make it reproduced.
+- claim: fig6-tdtomato-control-no-response
+  asked: '2026-12-28'
+  question: The criterion says "13 sessions each" for Opto4 and Opto9. Does the paper give that split? Raised by the verifier
+    in round 1.
+  passage: Results, "0/48 non-stimulated sites for 26 single-site stimulations across 2 mice". No passage found gives the
+    number per mouse.
+  why: The dandiset has 13 sessions of Opto4 and 12 of Opto9. The outcome does not change, but the criterion states a number
+    that the paper gives only as a total.
+- claim: fig4-link-published-results
+  asked: '2026-12-28'
+  question: The header of the claims file says that the paper used the 14 tones of 12 kHz of DL18, which implies that the
+    other 30 in the files had another frequency. Does the paper or its code say so? Raised by the verifier in round 2.
+  passage: Results, "Mice were presented with either visual (blue LED) or auditory (12kHz tone) stimuli at random intervals
+    (4–40s)". No passage found mentions other tones or a selection of trials in one mouse.
+  why: No outcome changes, as the tone claims give the same outcomes with the 14 tones and with all 44. The header states as
+    known what this attempt asks the paper's authors, and what the severity of its first finding depends on.

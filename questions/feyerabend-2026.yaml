@@ -1,50 +1,62 @@
-# Questions from attempt feyerabend-2026-01 (revision after verification round 1, 2026-12-10) about
-# the claims file claims/feyerabend-2026.yaml. Each is asked under docs/protocol.md, Author, step 1.6,
-# and "Hand over for verification". The attempt applied the criteria as written and showed the
-# reading the question proposes as a variant.
-dandiset: "001776"
+dataset: dandi:001776
 paper: doi:10.1038/s41467-026-73734-5
 questions:
 - claim: fig5b-adaptation
-  asked: 2026-12-10
-  question: The expected medians (EXC 0.775 and 0.67, FSI 0.46 and 0.585) are those of the Source
-    Data's Figure 5 "AdaptationRate", which equals 1 minus MATFX's AdaRatB1BLast (for all 51 marmoset
-    cells of the Source Data sheet "Figure 3", against that sheet's own AdaRatB1BLast). The criterion's
-    reading (a) is AdaRatB1BLast itself, "the spike count of the last non-empty of 13 bins over that
-    of the first bin", on which the medians are about 0.23 to 0.54 and the area differences run the
-    other way. Supplementary Table 2 says only that the ratio "is calculated by first bin and last
-    bin with non-zero value". Should reading (a) be 1 minus AdaRatB1BLast, the scale of the expected
-    values and of the stated directions? The same reading would apply to fig5d-burst-adaptation-correlation
-    and table1-feature-counts.
-  passage: Results, Differences in burst firing and adaptation, paragraph 1, "we also computed the
-    adaptation ratio, which captures changes beyond the first interspike interval ... adaptation ratios
-    in LPFC were higher than in V1 ... adaptation ratios were significantly higher in V1 than in LPFC
-    (0.46 vs. 0.585, adj. p = 0.012)"; Supplementary Table 2, "adaptation ratio (last bin) Stimulus
-    divided into 13 bins of 77 ms each. Spike counts per bin are summed up across stimulus intensities.
-    Ratio is calculated by first bin and last bin with non-zero value."
-  why: Under the readings as written the claim is not reproduced (no reading gives the medians, and
-    on AdaRatB1BLast the differences have the opposite sign). On 1 minus AdaRatB1BLast the four medians
-    are within tolerance (EXC 0.77 and 0.68, FSI 0.46 and 0.58), the EXC and FSI tests give corrected
-    p = 0.012 and 0.023 in the stated directions and NFSI do not differ (p = 0.30), so it would be
-    reproduced. For fig5d the reading changes only the sign of the correlations, and the V1 EXC rho
-    0.504 would stay just outside 0.566 plus or minus 0.057.
-- claim: etype-labels
-  asked: 2026-12-10
-  question: The claims file's opening comment gives each cell of the cross-area analysis "its majority
-    e-type label (Figure 3E legend)", the classifier's label. The Source Data hold two label sheets for
-    the same cells, the classifier's (sheet "Table 1") and that of the cross-area analysis (sheet
-    "Figure 4", whose counts equal Supplementary Table 1). They differ for 16 cells, and the 14 that
-    are NFSI in "Table 1" and EXC in "Figure 4" are all spiny, as the Methods' rule "Cells that had a
-    spiny dendritic type were considered EXC" would make them. Should the cross-area claims use the
-    classifier's majority label with spiny cells taken as EXC (the "Figure 4" labels), as the paper's
-    counts do, in place of the majority label alone?
-  passage: Methods, UMAP and cross-species classification, "Cells that had a spiny dendritic type
-    were considered EXC"; Figure 3E legend (majority label); Supplementary Table 1 (n per e-type and
-    area, which equal the counts of Source Data sheet "Figure 4").
-  why: The attempt used the "Figure 4" labels, as an assumption, and ran the majority labels as a
-    variant. The choice decides six outcomes. With the majority labels the link has LPFC FSI 18
-    against 22 (outside 10%), table1-exc-rin-rheobase and fig4b-exc-length-rin are within tolerance,
-    table1-fsi-rin-rheobase fails (Rin corrected p 0.10), and table1-other-area-differences holds for 3 of 7
-    comparisons, below its partial rule; in round 1, on these labels, fig5d-burst-adaptation-correlation
-    was not reproduced. The verifier of round 2 noted that the claims file's
-    reading seems to miss this morphology override.
+  asked: '2026-12-28'
+  question: Should the readings of the adaptation measure include 1 minus the ratio of the last to the
+    first bin? The three readings listed cannot give the expected values.
+  passage: Results, Differences in burst firing and adaptation, paragraph 1 ("adaptation ratios in LPFC
+    were higher than in V1"; FSI 0.46 vs. 0.585), Table 1, and Supplementary Table 2 ("adaptation ratio
+    (last bin)"). The Source Data of Figure 5 have a column AdaptationRate.
+  why: Reading (a) gives medians of 0.225 and 0.32 for EXC and 0.54 and 0.415 for FSI, so its direction
+    is the reverse of the claim and the claim would be not reproduced. 1 minus (a) gives 0.775, 0.68,
+    0.46 and 0.585, the paper's values, with the same tests. The attempt adopts it as an assumption.
+  answer: Statement amended in one word; expected values, readings and criterion unchanged. The statement
+    said "Adaptation was higher"; the paper says "adaptation ratios in LPFC were higher than in V1", and
+    its Discussion says "V1 FSIs exhibit sustained high firing rates, low adaptation" although their ratio
+    is the higher one (0.585 against 0.46). The statement now says "adaptation ratio". This does not change
+    how the claim is judged. The expected medians and directions are those of Table 1 and Supplementary
+    Table 1 (EXC 0.775 and 0.67, FSI 0.46 and 0.585), so they are not a misreading. The reading 1 minus
+    the last to first bin ratio is not added. Supplementary Table 2 says only "Ratio is calculated by
+    first bin and last bin with non-zero value", MATFX LPsummary.m divides the last bin by the first,
+    and neither subtracts from 1, though the same table writes "1-Ratio" for the burst index. The text
+    gives mixed signs. The Discussion's "low adaptation" for V1 FSI fits a plain last to first ratio,
+    while "increases in burst firing correlated with increases in adaptation ratio" fits 1 minus it more
+    easily. The formula behind the printed values is thus a method detail the paper leaves open, and its
+    support here is the match found in the data, which this reader has not checked. It is for the author
+    to settle (Author, step 1.6), as an assumption shown beside the listed readings, with a methods_unavailable
+    finding asking the paper's authors.
+  answered: 2026-12-28
+- claim: fig5a-burst-index
+  asked: '2026-12-29'
+  question: Should the hero sweep be read as Supplementary Table 2 words it, with the rule of MATFX LPsummary.m
+    as a variant? The claims file calls the code's rule the implementation of that wording, and the verifier
+    finds that it is a different rule.
+  passage: Supplementary Table 2, "The hero sweep is defined as the sweep closest to 65% of the sweep
+    with max. firing rate". LPsummary.m takes, up to the sweep of maximal rate, the one closest to 0.65
+    times the range of rates, or to half of the range when the rheobase sweep has fewer than 10 spikes.
+  why: The two rules give the same burst index in 37.2% of cells. This claim is not reproduced under either.
+    With the table's wording fig5d-burst-adaptation-correlation and fig5f-residual-burst-correlation,
+    now partially reproduced, would not be reproduced. fig5a-burst-order would stay as it is.
+- claim: fig4d-ap-width-mixed-model
+  asked: '2026-12-29'
+  question: Should the claims file name the two definitions of the time constant, and which comes first?
+    Its opening comment says "tau and RMP as in Supplementary Table 2" and does not note that the table
+    and the code differ.
+  passage: Supplementary Table 2, "Maximum tau of hyperpolarizing current steps with a membrane deflection
+    between 2 and 11 mV. Tau is calculated as time point when the exponential fit of the membrane potential
+    deflection from stimulus onset to highest deflection reaches 66%". LPsummary.m and subThresFeatures.m
+    take the smallest such step, at 63%.
+  why: With the code's time constant the claim is reproduced. With the table's the coefficient of log
+    capacitance is 0.087, outside 0.118 ± 0.0118, with p = 0.0019 to 0.0021, and it is not. The attempt
+    adopts the code's as an assumption, because it equals the Source Data's in 87.2% of cells and the
+    table's in 1.8%. fig4e-exc-surface-correlations has the same outcome under both.
+- claim: fsi-burst-latency-ahp
+  asked: '2026-12-29'
+  question: Should the fast trough be searched for within 1.5 ms of the return to threshold, as Supplementary
+    Table 2 says? The claims file cites the table and does not note the window, and the code uses 5 ms
+    from the peak.
+  passage: Supplementary Table 2, "Minimum membrane potential within 1.5 ms after the first rheobase AP
+    has reached threshold level again". getSpikeParameter.m takes the minimum over 5 ms from the peak.
+  why: In this dataset it does not change the outcome. The correlation with the burst index is 0.314 with
+    both windows.

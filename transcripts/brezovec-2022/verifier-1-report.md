@@ -1,64 +1,112 @@
-**A. Outcomes** (20 claims in the claims file; the notebook tests 14 and treats 6 as blocked)
+## A. Outcomes
 
-| Claim | My outcome | Reason |
+All 54 claims in the claims file are treated as tested, and none as blocked. I get 32 reproduced, 15 partially reproduced and 7 not reproduced.
+
+† means the outcome depends on taking positive dRotLabZ as a right turn, which the evidence in the files does not support (problem 1).
+
+| claim | outcome | reason |
 |---|---|---|
-| dataset-structure | reproduced | Cells 3, 5 and 14: 9 flies, 30,456 volumes, 1.880 Hz, 1,605,632 voxels of 2.61 × 2.61 × 5 µm, FicTrac at 50 Hz, 1800 s per session. |
-| fig2c-fraction-correlated | partially_reproduced | Cell 18: reading (a) gives 31.1%, which is below the 35.1–42.9 band but above 19.5. Reading (b) gives 54.9%, which is above the band. The paper's Results quote 39% at the Bonferroni supervoxel threshold, i.e. reading (b), and that reading misses by 16 points. |
-| fig2c-venn-categories | partially_reproduced | Cell 20: under (a) the values are 11.9 / 15.9 / 3.2 / 11.5%, all outside tolerance. The ranking holds and "all three" is below 20%. |
-| fig2-symmetry | reproduced | Cell 22: VF mirror r = 0.823; VL vs mirrored VR 0.672 against 0.449 for VL vs its own mirror; VL A/B = 2.38 and VR A/B = 0.31. Per fly the pattern is inconsistent (see B6). |
-| fig2e-region-fractions | blocked (data_missing) | No neuropil labels anywhere in the archive (see section C). |
-| fig3-topographic-maps | blocked (data_missing) | Same reason. |
-| fig4bcd-pc-structure | reproduced | Cell 26: all three criteria hold under both readings. PC3 above threshold: VL +0.114 (p 3e-14), VR −0.259 (p 6e-72). |
-| fig4fg-ridge-r2 | partially_reproduced | Cell 28: medians are 0.155, 0.196 and 0.212, all ≥ 0.15 but none within 0.27–0.33. VF clears the 0.15 bar by only 0.005. Mean R2 peaks at 100 PCs for all three components. Only the interleaved-fold variant gets near 0.3. |
-| fig4h-r2-vs-movement | partially_reproduced | Cell 31: Spearman ρ is positive for all three components (0.017, 0.383, 0.683), but the pooled rank r = 0.361 has p = 0.064. The largest R2 is 0.534, outside 0.54–0.66. The VF ρ of 0.017 is effectively zero. |
-| fig4i-weights-stereotyped | reproduced | Cell 33: median pair r 0.646 / 0.732 / 0.761; 9/9, 7/9 and 9/9 flies on (ii)–(iv). Criteria (i) and (iv) have no null (see B9). |
-| fig5a-unique-variance | partially_reproduced | Cell 35: VF is uniquely encoded in 0.75% of blocks and walking in 0.09%, so VF beats walking but misses the 5% bar. At a 0.005 threshold walking reaches 1.88% against 2.24% for VF, and with the walking state as the code intended, walking (0.97%) exceeds VF (0.91%). |
-| fig5c-global-below-threshold | partially_reproduced | Cell 37: the "own component" part holds under both readings. The below-threshold part fails under (a): left region vs VR r = −0.008, p = 0.2. Under (b) it passes only on r = 0.013, p = 0.031, and that p-value treats 27,054 autocorrelated samples as independent; the left region is only 4 blocks. |
-| fig5f-ipsi-contra | not_reproduced | Cell 39: the mirror blocks of the top-increase blocks rise instead of falling (medians +0.0064 and +0.0022, Wilcoxon p ≤ 4e-5 in the wrong direction). This holds at 50 and 150 deg/s and in 8 of 9 flies for both turns. Only the opposite-halves part holds. |
-| fig6-peak-time-range | reproduced | Cell 43, reading (b): 99th-percentile lead 0.32 s and 1st percentile −1.23 s. The 0.03 s tolerance is far smaller than the ±0.27 s timing error, and the volume-start variant fails both parts (0.58 s and −0.95 s). See B2. |
-| fig6h-peak-vs-width | reproduced | Cell 45: r(lag, FWHM) = 0.672, p = 2e-281. Not controlled for plane (B2). |
-| fig6fg-ipsi-leads-contra | reproduced | Cell 47: the ipsilateral minus contralateral lead has median +0.16 s for VL (868 pairs) and +0.14 s for VR (849 pairs), Wilcoxon p ≈ 0. Mirror pairs share a plane, so plane timing roughly cancels. |
-| fig6eg-region-sequence | blocked (data_missing) | Needs neuropil labels. |
-| fig7-within-region-gradients | blocked (data_missing) | Needs neuropil labels and plane times; neither is in the archive. |
-| figs2-tdtomato-control | blocked (data_missing) | The motion-corrected tdTomato is not deposited. A weaker partial test was possible (section C). |
-| figs4a-supervoxel-number | blocked (too_large) | Defensible for the full sweep over 91 planes. A partial sweep on the 12 streamed planes was feasible but not attempted. |
+| figs1e-walking-bouts | reproduced | Cell 61: all nine flies have moving periods and at least 2 still periods of 10 s or longer (longest 15 to 79 s). |
+| fig3-movement-threshold-sd | reproduced | Pooled, signed: 1.88 mm/s and 60.1 deg/s, both within tolerance. |
+| fig1c-39-percent-correlated | reproduced | The voxel map gives 37.3 to 41.1% in six of eight combinations. The supervoxel map, which the claims file says the text best supports, gives 52.7 to 62.2% and fails. |
+| fig1d-tuning-category-volumes | partially_reproduced | No combination matches all three values. On the voxel map turning-only is the smallest category, and 77 to 87% of turning voxels are also tuned to forward velocity. |
+| fig1d-tuning-preference | not_reproduced | The all-three share is 17.2 to 40.9%, against 10 ± 1. |
+| fig1-forward-mirror-symmetric | reproduced | Forward r is 0.74 to 0.78; the rotational maps give 0.35 to 0.52. |
+| fig1-turning-ipsilateral | reproduced † | 64281 against 37415 voxels (right) and 52128 against 19265 (left). Per fly, p = 0.098 and 0.027. With the other sign it fails for both directions. |
+| figs2-almost-all-neuropils | reproduced | 100% of 41 regions pass at (a) and (b), and 93 to 95% at 5%. The forward-only share ranges from 6 to 87%. |
+| figs2b-turning-only-regions | reproduced | IPS, AOTU and VES rank 1, 3, 5 (signed) or 3, 1, 4 (clipped), all above the whole-brain value. |
+| figs2c-mb-lal-forward-and-turning | reproduced | Forward plus one turn is the largest category in both: MB 43%, LAL 44%. |
+| figs2a-smp-sip-forward-only | partially_reproduced | It holds for SMP (22.9% against 15.1%; 53.5% of correlated voxels). In SIP forward plus turning dominates (41.1% against 20.2%). |
+| fig2-contralateral-subregions | reproduced | Both regions have clusters of at least 10 voxels on both sides (IPS 1226 and 995, LAL 125 and 157). This also holds with the other sign. |
+| fig2a-plp-column | reproduced (weak) | Signed forward: long axis dorsal-ventral, widths 17.3 and 14.8 um. Clipped forward fails on the right (18.4), circle diameters are 22 to 28 um, and the cluster is 29 to 43% of the PLP. |
+| fig2b-ips-compartments | reproduced | Each side has large clusters of both preferences; r with the reflection is -0.634. |
+| fig2c-lobula-bands | not_reproduced | On the principal axis the ipsilateral troughs are 0.56 and 0.86 of the lower peak. The criterion needs below 0.5 for each profile. |
+| fig2d-lateral-horn-split | reproduced | Forward is the majority in all halves. Ipsilateral turning rises from 65 to 90% (R) and 32 to 78% (L) dorsal to ventral, and also rises with the other sign. |
+| fig2e-fsb-layers | not_reproduced | Both profiles rise almost steadily. Troughs are 0.90 to 0.99 of the lower peak and the largest "peak" is the last bin. The criterion sets no minimum depth, so this is my judgement. |
+| fig2f-protocerebral-bridge | partially_reproduced | Forward covers 74.9 or 83.5%, below 90%. There are three sign changes, just enough. |
+| fig2g-nodulus | partially_reproduced | Forward covers 76.0 or 86.7%, below 90%. Contralateral clusters are present on both sides. |
+| fig2h-lal-compartments | partially_reproduced † | The difference falls from medial to lateral but turns negative only in the left lateral third. With the other sign it is negative medially. |
+| fig3-peak-time-range | not_reproduced | 0 of 90 combinations match. The early end fits (about -300 to -420 ms), but deconvolved filters never peak beyond 880 ms. |
+| figs3c-width-grows-with-lag | partially_reproduced | All readings are positive. The only match (0.525) is at Q30 without deconvolution, where the notch barely acts (problem 2). At Q2, the only effective notch, values are 0.555, 0.302, 0.601 and 0.403. |
+| fig3b-forward-early-regions | reproduced | All four regions pass by mode at Q2/peak and Q30/r. Most other readings give three of four. |
+| fig3b-forward-sequence | reproduced | All three parts hold by mode and 10th percentile, with "only" read as 95%. |
+| fig3cd-angular-motor-regions-lead | reproduced † | Six of six by 10th percentile with "strongest by r". Mode and median give 3 to 5 of 6 with deconvolution. The contralateral turn also gives 5 to 6 of 6 there, so the result is not specific. |
+| fig3cd-navigation-and-optic-lag | reproduced | All 14 times are after 0; at Q2 the optic mean is 280 ms and the navigation mean 110 ms. |
+| fig3cd-ipsilateral-first | reproduced † | 89% (mode) and 96% (median) at Q2. With the other sign, 7% and 4%. |
+| figs3d-acceleration-same-pattern | partially_reproduced | Peak values: forward 0.95 to 0.96, left 0.82 to 0.88, but the right turn the panel shows has 0.77 to 0.79 for deceleration. Peak times reach only 0.36 to 0.78. |
+| figs3b-velocity-above-acceleration | partially_reproduced | Velocity (0.0325 to 0.0439) is always above acceleration, which never exceeds 0.0238, against 0.028 ± 0.0028. |
+| fig3-threshold-little-effect | reproduced | Set to zero: median r at least 0.988, shift at most 20 ms. Left out: r 0.34 to 0.49, which fails. |
+| fig4a-lh-dorsal-before-ventral | reproduced | About -400 ms dorsal against +100 ms ventral, both sides, all variants. |
+| fig4a-lh-angular-gradient | reproduced † | Q2: 85 and 84% early under (b); rho 0.41 and 0.37. The left-turn gradient vanishes with "strongest by r". |
+| fig4-temporal-gradients-widespread | reproduced | All four regions reach p of 0.004 or less on both sides. R2 in the FB is only 0.03 to 0.06. |
+| fig4-uniform-forward-ipsi-first-turning | partially_reproduced † | Uniformity fails in all three regions (p of 0.002 or less, R2 above the smallest reference). The turning order holds in all three only at Q2, where PLP differs by 20 ms. |
+| fig4ij-optic-lobe-order | reproduced † | The ipsilateral side is earlier in all four comparisons in every variant. |
+| fig5a-unique-maps-sparser | reproduced | Unique 0.4 to 18%, alone 55 to 89%, for every variable and accuracy. |
+| fig5a-state-not-unique | not_reproduced | With the code's walking variable (Wa), 4.5 to 5.9% of supervoxels pass, about as many as forward. Wb gives 17.5 to 18.4%. Only Wc passes (0.42 to 0.75%). The criterion does not say whether one reading is enough; if it is, this is reproduced. |
+| fig5a-forward-state-similar | reproduced | r 0.948 to 0.970, against at most 0.88 for rotation. |
+| fig5c-correlated-when-stopped | reproduced | Pooled: all nine are positive (largest p 4e-114), and the below-threshold means 0.195 to 0.205 exceed 0.072 to 0.151. |
+| fig5c-one-component-when-moving | partially_reproduced | The own component is largest in all three regions. The zneg region reaches only 1.22 to 1.38 times the next. |
+| figs6a-turning-voxels-connected | partially_reproduced † | At r > 0.1 all nine flies exceed the null at both distances. At r > 0.2 there are 0 or 1 clusters, so the paper's comparison has no pairs. Values are hundreds of times too large (about 17 per um3 against 0.71). |
+| figs6b-forward-voxels-connected | reproduced | 11 to 15 of 15 bins exceed the null at every threshold in every fly. |
+| fig6ab-dna02-overlap | partially_reproduced † | Rank 18 of 25144 (0.07%), Dice 0.074 to 0.081. With Wb, cut, both scores match (0.0947 and 0.0039) but the rank is 11. |
+| fig6b-other-dns-high-rank | partially_reproduced † | Ranks 141, 33 and 105 (higher DNb01) are in the top 1% (251) but not within tolerance. |
+| figs6c-dns-enriched | reproduced † | 0 of 10000 samples reach 0.0087, under five seeds. Not run for the other sign. |
+| fig6d-network-sizes | not_reproduced | 45 and 74 cells, or 64 and 45; no pair matches. Recovery of the turning list is 0.45 or 0.50, not above half. |
+| fig6d-two-turning-subnetworks | reproduced | Table S1 reading only: 89% in two communities, one with five DNs, one 85% LH with none; 999 and 2349 synapses with the forward network, 0 with each other. The data-derived networks hold only two DNs and fail. |
+| fig6d-networks-interconnected | partially_reproduced | 5197 synapses against 341 to 408 for random sets, but below the matched sets (about 28000). |
+| fig6d-networks-distinct | not_reproduced | 3 or 5 shared cells, including APL, DPM and LHCENT3. |
+| fig6e-forward-network-composition | partially_reproduced | MBONs are the largest group, and PPL1 cells and OA-VPM3 are present. SMP is 3 rather than 5, LH 4 rather than 3. |
+| fig6e-forward-network-no-dns | reproduced | Forward 0, turning 2, in both computed networks. |
+| fig6f-three-dns-receive-network-input | reproduced | Table S1: 1294 to 2036 synapses, 13 to 25 cells, at least 0.68 shared. The Figure S7 network also passes at a minimum of 1 synapse. |
+| fig3cd-turning-input-regions-lead | reproduced † | Four of four at Q2 and Q10 by all three measures. |
+| figs7-candidates-not-replaceable | reproduced | Both medians are below zero, with 67 to 94% of cells reduced, in all four variants. |
 
-Totals: 7 reproduced, 6 partially reproduced, 1 not reproduced, 6 blocked.
+## B. Problems
 
-**B. Problems**
+1. **[affects a conclusion] The turn sign is assumed against the evidence (cells 8, 9, 77 to 83).**
+   - The claims file says the sign must be checked. The notebook adopts positive = right, the choice under which the ipsilateral claims hold.
+   - Its own video check (r = -0.55 to -0.98 in nine flies) points to positive = left. The paper's code also labels it left (`find_temporal_break_point.py`).
+   - The brains could be mirrored instead: the paper's `anatomical_alignment.py` has a `flip_X` option, and the files do not say whether it was used.
+   - The files show a consistent side preference, not that it is ipsilateral.
+   - Printed results show these would fail or weaken with the other sign: fig1-turning-ipsilateral, fig2h, fig3cd-ipsilateral-first, fig3cd-angular-motor, fig3cd-turning-input, fig4ij, fig6ab and fig6b.
+   - fig4a-lh-angular-gradient, fig4-uniform, figs6a and figs6c also depend on it, but were not rerun.
 
-1. [affects a conclusion] Cell 37, fig5c: the p < 0.05 test on below-threshold correlations ignores autocorrelation. The pass under reading (b) rests on r = 0.013, which would not survive any effective-sample-size correction. This is why I downgrade fig5c to partial.
-2. [affects a conclusion] Cell 43, `bw.neural_times`: the median VF lead changes steadily with FDA plane, from +0.36 s at plane 17 to −0.30 s at plane 80. That 0.66 s spread is about one volume period (0.53 s), which is the pattern unknown per-plane acquisition times would produce. The earliest leads come from the low planes. So the fig6 match within 0.03 s is not meaningful, and the fig6h lag–width correlation may be partly driven by plane. No within-plane control is shown.
-3. [affects a conclusion] Cell 39, fig5f: the paper derives Fig 5F from the demixing model (Results, "the demixing linear model revealed"). The notebook uses raw means of turn minus slow walking. Turns come with higher global activity, which could mask a contralateral decrease. The outcome follows the criterion as written, but the test differs from the paper's method.
-4. [affects a conclusion] Cell 35, fig5a: the outcome depends on `UNIQUE_MIN` = 0.01 against a median full-model R2 of 0.0019, and on how the walking state is defined. Both alternatives shown reverse or erase the VF advantage.
-5. [does not affect a conclusion] Header of the claims file: the fig2c, venn and symmetry criteria were written after the prototype results were seen. The symmetry threshold of 0.7 is a choice made after seeing r = 0.82.
-6. [does not affect a conclusion] Cell 22, per-fly table: the expected sign pattern (VL A > B and VR A < B) holds clearly in only 5 of 9 flies (087, 089, 094, 100, 101). fly_098 and fly_105 have VR on the same side as VL, and fly_099 has VL reversed. In cell 11, fly_105's half-difference correlates negatively with rotation, and its VF R2 is −0.50. The pooled result hides this heterogeneity, and a possible left-right flip in fly_105's registration is never checked.
-7. [does not affect a conclusion] Cell 11, clock check: the observed statistic is the maximum |r| over 101 lags, but the null is |r| at a single random shift. The null is therefore not comparable and the margins are overstated, though the lag peaks still look sensible.
-8. [does not affect a conclusion] Cell 28, `fly_scores`: alpha is chosen on test-fold scores (as the paper's code does), and the PCs use all time points. The nested variant in cell 29 shows the bias is small.
-9. [does not affect a conclusion] Cell 33, fig4i: criterion (iv) is close to automatic. PC1 is signed positive with VF and correlates positively with VL and VR. No shuffled-behaviour null is given for the pairwise weight correlation in (i).
-10. [does not affect a conclusion] Cell 18, reading (b): the denominator is `brain_blocks.sum()` (186,298) where it should be `brain.sum()` (191,119), so 54.9% would become about 53.5%.
-11. [does not affect a conclusion] Cell 0 and `brainwide.py` docstring: the 9 behaviour-video AVI files that make up half of the 18 assets are never mentioned. The raw tdTomato series is asserted to exist but never printed.
-12. [does not affect a conclusion] Cell 22, plot: the colour range is ±0.3 while the largest voxel r is 0.12, so the maps look faint.
+2. **[affects a conclusion] The notch is at the wrong frequency (`flywalk.clean`, f0 = 1.8; cells 36 to 53).**
+   - The Methods remove a peak "at exactly the volume imaging rate". Cell 3 shows that rate is 1.8797 Hz here.
+   - I computed the two-pass gain at 1.8797 Hz: 0.03 at Q2, 0.43 at Q10 and 0.87 at Q30.
+   - The notebook's main setting, Q30, therefore leaves the artefact nearly intact and resembles "no notch".
+   - This decides figs3c and matters for fig4-uniform, where PLP order holds only at Q2. No run at 1.88 Hz exists.
 
-Helpers I tested on synthetic inputs, all correct:
-- `pooled_r` and `r_threshold` (p = 1.0e-4 exactly).
-- `ridge_scores`, `ridge_fit` and `multi_ridge_r2` match sklearn `Ridge` to 1e-15.
-- `fwhm`: 1.18 s for a Gaussian with s.d. 0.5 s (expected 1.177 s).
-- `mirror_block` (an involution mapping x to 313 − x) and the block means in `reduce_plane`.
-- Lead sign through `deconvolve`: true leads of +0.3, −0.5 and 0 s are recovered as +0.32, −0.48 and +0.02 s.
+3. **[affects a conclusion] Walking-variable readings are missing downstream (`Pass.run`, cells 58, 64, 66).** The Figure 5C regions and the network masks use Wa only, and the networks use fitted accuracy only. The 1.22 to 1.38 ratio in fig5c-one-component and the 0.50 recovery in fig6d-network-sizes are close enough to change.
 
-**C. What I could not check, and the output that would have settled it**
+4. **[affects a conclusion] fig5a-state percentages are over all supervoxels in the working mask (cell 56).** That mask is wider than the atlas or the mean brain. The criterion says supervoxels "in the brain". Wc at 0.75% could pass 1% inside the atlas.
 
-- Blocked claims, checked against the archive through the REST API: version 0.240106.0043 has 18 assets, 9 NWB files and 9 AVI behaviour videos. Asset `variableMeasured` lists only OpticalChannel, ImagingPlane, Position, ProcessingModule, TwoPhotonSeries and SpatialSeries. There is no ImageSegmentation, PlaneSegmentation, Images or atlas file.
-  - fig2e, fig3, fig6eg and fig7 are blocked. The only sub-part testable without labels would be a positional proxy, such as "optic lobes lag" using the lateral-most blocks, which is not rigorous.
-  - figs2-tdtomato: a partial test on the raw tdTomato channel (uncorrected), compared with raw GCaMP6f in the same space, was possible. A null result there would support the claim.
-  - figs4a: a partial sweep was possible on the 12 planes. To judge both, I would need the names, shapes and chunk layout of every acquisition series, which the notebook never prints.
-- fig6 and fig6h:
-  - Per-plane leads and the lag–FWHM correlation within each plane, or a partial correlation controlling for plane.
-  - The orientation of the FDA's 91-plane axis relative to the acquisition z-order.
-- fig5c, and the fraction in fig2c: a circular-shift (behaviour-rolled) null for the below-threshold correlations and for the fraction of correlated voxels. The paper states no chance level for either, and the notebook gives one only for ridge R2 (median −0.023).
-- fig5f: the turn-condition contrast computed from demixing-model predictions, as in the paper.
-- fig2-symmetry: a check of fly_105's left-right orientation, such as its own mask mirror overlap or its own VF map against the pooled map.
-- I could not confirm that the in-brain masks, block signals and FicTrac values are right, since I did not re-run anything; I relied on the printed outputs.
+5. **[affects a conclusion] Connectome registration is affine only (`read_fda_affine`).** The stated assumption drops a nonlinear field averaging 3 to 4 um per axis, comparable to a voxel. Dice scores, single-neuron ranks and small regions (NO, PB, LAL thirds) are sensitive to it. No test of its effect is shown.
 
-I saved the paper's full text to `paper/full.txt`.
+6. **[affects a conclusion] Figure S7 contours were read by eye (cell 66, `CONT`).** The values 100/0.25, 50/0.43 and 50/0.44 are typed in with no derivation or sensitivity run. Network sizes and recovery depend on them.
+
+7. **[does not affect a conclusion] The peak range is judged within one variable (cell 38).** The claim is across the brain. Without deconvolution, the forward 5th percentile (-200 ms) with the zpos 95th (1080 ms) would meet the partial rule. The claims file calls that a variant, so my outcome stands.
+
+8. **[does not affect a conclusion] Peak finding accepts edge bins and has no depth limit (`peaks`, cells 24, 28).** This produces the spurious FB peak at the last bin.
+
+9. **[does not affect a conclusion] Table S1 readings do not test the dataset (cell 68).** The two-subnetwork result rests on the paper's own list. One of its 59 turning cells is missing from the neuron table, and shares use 58.
+
+10. **[does not affect a conclusion] Approximations.** These are every second plane, supervoxel number scaled to the mask, Ward clustering on random projections, and slice times inferred from activity (few matched points in flies 098 and 105: 150 of 718 and 136 of 788). They are stated or visible, and the even-slice-time variant changes little.
+
+**Checks that passed.**
+- On synthetic data, `clean` recovered leads and lags of -0.3, 0 and 0.5 s exactly after deconvolution.
+- `glm_scores` matched scikit-learn for fitted and leave-one-fly-out R2.
+- `pearson` and `width` were correct.
+- I found no training/test leakage in the leave-one-fly-out scores.
+- The archive lists 18 files (nine NWB, nine video) and one published version, as the notebook says.
+- I found no place where the claims file misreads the paper in the passages I compared.
+
+## C. What I could not check
+
+- **Handedness of the brains.** The files do not record it. Printing the sign of the x term of each affine map would show whether registration flipped the raw image, though the raw orientation would still need the authors.
+- **Correct notch.** Filters with f0 = 1.8797 Hz at the three Q values would settle figs3c and fig4-uniform.
+- **Figure 5C and networks under Wb, Wc and held-out accuracy.** Region correlations and network sizes for each would settle problem 3.
+- **Unique walking inside the brain.** The cell 56 percentages restricted to the atlas and to the mean-brain mask are needed.
+- **Other-sign results.** figs6a, figs6c, fig4a-lh-angular-gradient, fig4-uniform and the PLP widths were not printed for the opposite convention.
+- **Registration error.** Dice ranks after shifting the synapses by 3 to 4 um would show how firm fig6ab and fig6b are.
+- **Main figures and protocol.** The main figure images and `docs/` (including protocol.md) were not in my materials. I worked from the task's instructions and the claims file.

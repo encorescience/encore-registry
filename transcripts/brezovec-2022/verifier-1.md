@@ -1,120 +1,266 @@
-# 000727 · verifier-1 · run 39094152598
+# brezovec-2022 · verifier-1 · run 52443850706
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la; ls docs paper 2>/dev/null; cat *claims* 2>/dev/null | head -200
+find . -type f -not -path './.claude/*' | head -100; wc -c $(find . -type f -name '*.md' -o -type f -name '*.py' -o -type f -name '*.y*ml' | grep -v .claude)
 ```
 
 ```
-total 540
-drwxr-xr-x 5 runner runner    4096 Oct 18 03:40 .
-drwxr-xr-x 7 runner runner    4096 Oct 18 03:40 ..
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .bash_profile
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .bashrc
-drwxr-xr-x 5 runner runner    4096 Oct 18 03:40 .claude
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.development
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.development.local
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.local
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.production
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.production.local
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.test
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .env.test.local
-drwx------ 2 runner runner    4096 Oct 18 03:40 .git
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .gitconfig
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .github
--rw-r--r-- 1 runner runner       0 Oct 18 03:40 .gitmodules
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .idea
-crw-rw-rw- 1 nobody nogroup   1, 3 Oct 18 03:34 .mcp.json
+./.bashrc
+./.idea
+./bunfig.toml
+./.bash_profile
+./package.json
+./flywalk.py
+./.yarnrc.yml
+./brezovec-2022.yaml
+./.npmrc
+./.env.test
+./.env.production
+./paper/10.1016-j.cub.2023.12.063.txt
+./paper/10.1016-j.cub.2023.12.063.supp.pdf
+./.env.test.local
+./.github
+./.vscode
+./.env.production.local
+./package-lock.json
+./.gitmodules
+./reproduce_brezovec_2022.ipynb
+[... 23 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 42000 brezovec-2022.yaml
+```
+
+```
+<persisted-output>
+Output too large (41KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/354d9e42-d126-48fb-87d1-4599129ec142/tool-results/b0igwupcz.txt
+
+Preview (first 2KB):
+# Claims for Brezovec, Berger, Hao, Chen, Druckmann & Clandinin, "Mapping the neural dynamics of
+# locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), on
+# dandiset 000727.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-28, protocol as stated in docs/protocol.md.
+#
+# Text read: the author manuscript in PubMed Central (PMC13747254), full text with STAR Methods,
+# and its supplement (NIHMS1956144-supplement-2.pdf: Figures S1 to S7 and Table S1). The version of
+# record was not read. The images of the main Figures 1 to 7 were not supplied, only their legends;
+# no number below was read from a main figure. Figures S2 to S7 were viewed as images.
+#
+# Code read: https://github.com/lukebrez/brezovec_topography, commit bc5b65c (2023-08-16). It holds
+# scripts for preprocessing, supervoxels, correlation, linear models, cross-correlation filters,
+# deconvolution, and the connectome analyses. It holds no script for the peak time or width of a
+# filter, the category map of Figure 1D, the functional regions of Figure 5B to 5E, or the NBLAST
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +42001 brezovec-2022.yaml
+```
+
+```
+<persisted-output>
+Output too large (38.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/354d9e42-d126-48fb-87d1-4599129ec142/tool-results/bewswkmqv.txt
+
+Preview (first 2KB):
+hen one combination puts both means within tolerance; partially reproduced when none
+    does and the mean for velocity is higher under all of them.
+  depends_on:
+  - fig1c-39-percent-correlated
+- id: fig3-threshold-little-effect
+  statement: >-
+    The temporal filters are dominated by real walking bouts. Thresholding behavior at 0.75 standard
+    deviations changes them little.
+  source: Results, The temporal relationship between neural activity and behavior varies across brain regions, last paragraph
+  quote: >-
+    these temporal kernels are dominated by bonafide walking bouts ... as thresholding behavior to 0.75
+    s.d. ... had little effect on the observed filters
+  criterion: >-
+    Filters of fig3-peak-time-range computed again with thresholded behavior, 1.8 mm/s for forward and
+    60 degrees/s for rotational velocity. How the threshold was applied is not said. The readings are
+    (a) samples below it are set to zero; (b) samples below it are left out. "Little effect" has no
+[... 19 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat flywalk.py
+```
+
+```
+<persisted-output>
+Output too large (31.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/354d9e42-d126-48fb-87d1-4599129ec142/tool-results/b1cq91afa.txt
+
+Preview (first 2KB):
+"""Loading and measures for Brezovec et al. (2023, Current Biology) on DANDI:000727.
+
+Nothing is written to disk. The registered GCaMP movies (157 GB compressed over nine flies) are
+streamed once, by HTTP range requests, and are reduced as they arrive. Every second plane is read (about 80 GB).
+
+Where the parameters come from
+  Methods  the paper's STAR Methods. code: github.com/lukebrez/brezovec_topography, commit bc5b65c.
+  Behaviour: Savitzky-Golay, 25 samples (500 ms), order 3 (Methods, Behavior Tracking); forward velocity
+    is dRotLabY and rotation dRotLabZ (code, load_behavior_fictrac.py); ball diameter 9 mm.
+  Supervoxels: 2000 per z-plane, Ward, spatial connectivity (Methods, Agglomerative Clustering).
+  Filters: -5 to 5 s in 20 ms steps (Methods, Cross-Correlation Analysis).
+  Turning: `zpos` and `zneg` are the positive and the negative part of dRotLabZ, taken as positive numbers, as in
+    the code ('Z_pos', 'Z_neg'). Which of them is a right turn is settled in the notebook, not here.
+Assumptions and standard choices made here are marked ASSUMPTION or STANDARD where they occur.
+"""
+import re, time, threading
 [... 18 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  cat 10.1101-2022.03.20.485047.yaml
+cat atlas.py nblast.py; ls -la docs scripts; wc paper/*.txt
 ```
 
-```
-# Claims for Brezovec, Berger, Druckmann & Clandinin (2022) on dandiset 000727.
-# Source: the full text of the bioRxiv preprint, version 1 (posted 21 March 2022, CC BY-NC-ND),
-# read from its Results, figure legends and STAR Methods. It is the only version on bioRxiv.
-#
-# What the author had seen when these criteria were written. The data check: the file list,
-# metadata, shapes, rates, units and FicTrac series of all nine files; the per-voxel means and
-# spreads of the processed planes; the brain masks of each fly. Before that, the correlations of
-# one fly's FDA plane 50 with VF, VL and VR, summed by image half (left turns on one half, right
-# turns on the other), which identified the left-right axis. Then one prototype analysis, of
-# the voxel correlations behind fig2c-fraction-correlated, fig2c-venn-categories and
-# fig2-symmetry, on the 12 planes used here. With behaviour sampled at the midpoint of each
-# volume (fixed in the helper module before this was run) 31.1% of in-brain voxels passed
-# p < 1e-4, 11.9% forward only, 15.9% forward and turning, 3.2% turning only, all three 11.5% of
-# the correlated voxels; with behaviour sampled at the start of each volume 39.2%, 11.6%, 24.1%,
-# 3.5% and 25.8%. The forward map correlated with its mirror image at r = 0.82, the left and
-# right maps with their own mirror images at 0.45 and 0.33. The volume midpoint stays the main
-# choice, as decided before; the start of the volume is a variant. No other claim's analysis
-# had been run.
-#
-# The dandiset holds, for each of the nine flies, the raw volumes, the processed GCaMP6f volumes
-[... 306 more lines not kept]
-```
+Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 -c "
-import json
+cat > $TMPDIR/d.py <<'E'
+import json,os,base64
 nb=json.load(open('reproduce_brezovec_2022.ipynb'))
+T=os.environ['TMPDIR']
+out=[]
 for i,c in enumerate(nb['cells']):
-    print('='*20,i,c['cell_type'])
-    print(''.join(c['source']))
-    for o in c.get('outputs',[]):
-        if 'text' in o: print('--OUT--');print(''.join(o['text'])[:4000])
-        elif 'data' in o:
-            d=o['data']
-            if 'text/plain' in d: print('--OUT--');print(''.join(d['text/plain'])[:4000])
-            if 'image/png' in d: print('[image]')
-        if o.get('output_type')=='error': print('ERROR',o['ename'],o['evalue'])
-" > $TMPDIR/nb.txt; wc -l $TMPDIR/nb.txt
+    out.append(f"\n##### CELL {i} {c['cell_type']}\n"+''.join(c['source']))
+    for j,o in enumerate(c.get('outputs',[])):
+        if 'text' in o: out.append('--- OUT\n'+''.join(o['text']))
+        d=o.get('data',{})
+        if 'image/png' in d:
+            open(f'{T}/c{i}_{j}.png','wb').write(base64.b64decode(d['image/png'])); out.append(f'[img c{i}_{j}]')
+        elif 'text/plain' in d: out.append('--- RES\n'+''.join(d['text/plain']))
+        if 'ename' in o: out.append('ERR '+o['ename']+o['evalue'])
+open(T+'/nb.txt','w').write('\n'.join(out))
+E
+python3 -I $TMPDIR/d.py; wc $TMPDIR/nb.txt; ls $TMPDIR
 ```
 
 ```
-1538 /tmp/claude-1001/nb.txt
+2346  30232 199564 /tmp/claude-1001/nb.txt
+-home-runner-work--temp
+-home-runner-work--temp-work
+bash-edit-diff
+c20_0.png
+c45_0.png
+d.py
+nb.txt
+plugin-tool-staging
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/tmp/claude-1001/nb.txt"
+ "file_path": "brezovec-2022.yaml",
+ "limit": 480
 }
 ```
 
 ```
-1	==================== 0 markdown
-2	# Reproducing Brezovec et al. (2022) from dandiset 000727
-3	
-4	**Paper.** Brezovec LE, Berger AB, Druckmann S, Clandinin TR (2022). Mapping the neural dynamics of
-5	locomotion across the *Drosophila* brain. bioRxiv.
-6	[doi:10.1101/2022.03.20.485047](https://doi.org/10.1101/2022.03.20.485047). This attempt used the
-7	full text of the preprint, version 1 (21 March 2022), which is open access (CC BY-NC-ND) and the
-8	only version on bioRxiv. The paper later appeared in *Current Biology* (doi:10.1016/j.cub.2023.12.063),
-9	which is not open access and was not used.
-10	
-11	**Dandiset.** [DANDI:000727](https://dandiarchive.org/dandiset/000727/0.240106.0043), version
-12	0.240106.0043. The paper cites no DANDI version (its data statement points to Dryad and gives the
-13	DOIs in a key resources table that is not in the preprint). This is the only published version.
-14	The draft holds the same 18 assets (same blobs and sizes); it differs only in metadata added later
-15	(keywords, contributor details, and links to the conversion code and an example notebook), none
-16	of which the analysis uses.
-17	
-18	**What the dandiset holds.** One file per fly for nine flies: raw GCaMP6f and tdTomato volumes
-19	(256 x 128 x 49 voxels, 3384 volumes), the GCaMP6f volumes after motion correction, high-pass
-20	filtering and z-scoring, warped into the Functional Drosophila Atlas (FDA; 314 x 146 x 91 voxels),
-[... 736 more lines not kept]
+1	# Claims for Brezovec, Berger, Hao, Chen, Druckmann & Clandinin, "Mapping the neural dynamics of
+2	# locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), on
+3	# dandiset 000727.
+4	#
+5	# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+6	# 2026-12-28, protocol as stated in docs/protocol.md.
+7	#
+8	# Text read: the author manuscript in PubMed Central (PMC13747254), full text with STAR Methods,
+9	# and its supplement (NIHMS1956144-supplement-2.pdf: Figures S1 to S7 and Table S1). The version of
+10	# record was not read. The images of the main Figures 1 to 7 were not supplied, only their legends;
+11	# no number below was read from a main figure. Figures S2 to S7 were viewed as images.
+12	#
+13	# Code read: https://github.com/lukebrez/brezovec_topography, commit bc5b65c (2023-08-16). It holds
+14	# scripts for preprocessing, supervoxels, correlation, linear models, cross-correlation filters,
+15	# deconvolution, and the connectome analyses. It holds no script for the peak time or width of a
+16	# filter, the category map of Figure 1D, the functional regions of Figure 5B to 5E, or the NBLAST
+17	# comparison of Figure S7E to S7H. find_temporal_break_point.py ("associated with figure 3") finds the
+18	# onset of the difference between the hemispheres' turning filters, a measure the paper never
+19	# reports. It holds no data.
+20	#
+[... 460 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "brezovec-2022.yaml",
+ "offset": 481
+}
+```
+
+```
+481	  criterion: >-
+482	    Filters as in the Methods, Cross-Correlation Analysis and GCaMP6f Deconvolution. For each
+483	    supervoxel, behavior in a window of 5 s before to 5 s after each neural sample, in 20 ms steps,
+484	    taken at the slice's own time stamps, is weighted by the z-scored activity and summed over the
+485	    dataset; forward velocity and each turn direction are clipped at zero (code,
+486	    cross_correlation_analysis.py). The 1.8 Hz peak is removed with a notch filter, and the filter is
+487	    deconvolved by least squares with the impulse response (1-exp(-t/4))*exp(-t/8), positive as in the code (the Methods print a minus sign before the second
+488	    factor). The Methods give no unit for t; the code counts it in 20 ms steps, over 50 steps, and then smooths the result with
+489	    a Gaussian of 3 steps. The time stamps are those of the slice the voxels came from before
+490	    warping, as in the code. Only the strongest 40% of filters are used. Negative times mean that
+491	    activity comes first. Open details follow. The notch filter's width is given nowhere; quality
+492	    factors of 2, 10 and 30 are run. "Strongest" is (a) by filter peak, or (b) by absolute
+493	    instantaneous correlation. The peak time is that of the filter's maximum. The "earliest" peak in
+494	    a neuropil is (a) the mode of the volume-weighted distribution of Figure 3B in the earliest
+495	    region; (b) its median there; (c) the 5th percentile over all supervoxels kept. The "latest" is
+496	    read in the same three ways (the 95th percentile for c). Reproduced when, under one combination,
+497	    the earliest time is within tolerance and the latest is above 1000 ms. Partially reproduced when
+498	    the earliest time precedes behavior by more than 100 ms and the latest is above 1000 ms, without
+499	    the match. The tolerance is the filters' effective precision, 25 Hz, stated in the Methods.
+500	    Variants shown are slices 9 to 39 only, as in the code, and n
+[... 747 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "flywalk.py",
+ "offset": 20
+}
+```
+
+```
+20	from isal import isal_zlib
+21	from threadpoolctl import threadpool_limits
+22	from scipy.signal import savgol_filter
+23	from scipy.ndimage import uniform_filter, gaussian_filter, label as cc_label
+24	
+25	def ProcessPoolExecutor(n): return _PPE(n, mp_context=multiprocessing.get_context('fork'))
+26	
+27	DANDISET, VERSION = '000727', '0.240106.0043'
+28	FLIES = ['087', '089', '094', '097', '098', '099', '100', '101', '105']
+29	P_GREEN = 'processing/ophys/TwoPhotonSeriesFunctionalGreenProcessed/data'
+30	R_GREEN = 'acquisition/TwoPhotonSeriesFunctionalGreen/data'
+31	FICTRAC = 'processing/behavior/FicTrac/SpatialSeriesRotationDeltaLabFrame'
+32	NT, FPS, BALL_R = 3384, 50.0, 4.5           # volumes; camera rate (Hz); ball radius (mm)
+33	SHAPE = (314, 146, 91)                      # registered movie, X Y Z, 2 um voxels
+34	VOX = 2.0
+35	
+36	# ---------------------------------------------------------------- reading
+37	_loc = threading.local()
+38	
+39	def assets():
+[... 470 more lines not kept]
 ```
 
 **Agent calls Read**
@@ -122,504 +268,534 @@ for i,c in enumerate(nb['cells']):
 ```json
 {
  "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 757,
- "limit": 400
+ "limit": 600
 }
 ```
 
 ```
-757	      a   2      left  -0.0108    0.0823    26049   0.0909  1.47e-09     4407
-758	      a   2     right   0.0364  5.08e-09    25819   0.0872  2.67e-09     4637
-759	      a   3       fwd  -0.0447  6.56e-12    23614   0.0864  7.97e-13     6842
-760	      a   3      left   0.0447  5.24e-13    26049    0.114  3.47e-14     4407
-761	      a   3     right  -0.0665  9.87e-27    25819   -0.259  5.61e-72     4637
-762	      b   1       fwd    0.273         0    25500    0.166  8.07e-32     4956
-763	      b   1      left    0.165 2.89e-164    27054   0.0607  0.000397     3402
-764	      b   1     right    0.186 4.78e-208    26846    0.006     0.719     3610
-765	      b   2       fwd   0.0844  1.52e-41    25500    0.282  2.53e-91     4956
-766	      b   2      left   0.0279  4.48e-06    27054   0.0958   2.2e-08     3402
-767	      b   2     right   0.0598  1.04e-22    26846   0.0822  7.57e-07     3610
-768	      b   3       fwd  -0.0563  2.28e-19    25500   0.0818  8.09e-09     4956
-769	      b   3      left     0.04  4.91e-11    27054   0.0907  1.17e-07     3402
-770	      b   3     right   -0.096  5.33e-56    26846    -0.25  1.13e-52     3610
-771	
-772	Criteria by reading: {'a': {'(i) PC1 below-threshold': True, '(ii) PC2 forward above': np.True_, '(iii) PC3 turn sign': np.True_}, 'b': {'(i) PC1 below-threshold': True, '(ii) PC2 forward above': np.True_, '(iii) PC3 turn sign': np.True_}}
-773	
-774	Correlations over all time points, PCs 1-10:
-775	        fwd   left  right   walk  left - right
-776	PC1   0.361  0.222  0.188  0.415         0.034
-[... 380 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/tmp/claude-1001/nb.txt",
- "offset": 1156,
- "limit": 400
-}
-```
-
-```
-1156	> are all correlated with velocity when the fly is below the movement threshold, a widespread
-1157	> increase in activity at the initiation of movement, while above the threshold each region
-1158	> correlates most with its own velocity component.
-1159	==================== 37 code
-1160	regions = {key: unique[n] >= UNIQUE_MIN for key, n in (("fwd", "VF"), ("left", "VL"), ("right", "VR"))}
-1161	print("Blocks per region:", {k: int(v.sum()) for k, v in regions.items()}, "; in two or more regions:",
-1162	      int((sum(v.astype(int) for v in regions.values()) > 1).sum()))
-1163	reg_sig = {k: X[:, m].mean(1) for k, m in regions.items() if m.any()}
-1164	rows, checks5 = [], {}
-1165	for reading in ("a", "b"):
-1166	    below_ok, above_ok = [], []
-1167	    for rk, sig in reg_sig.items():
-1168	        best = None
-1169	        for key in ("fwd", "left", "right"):
-1170	            sc = split_corr(sig, V[key], reading)
-1171	            rows.append({"reading": reading, "region": rk, "component": key, "r below": sc["below"][0], "p below": sc["below"][1],
-1172	                         "r above": sc["above"][0], "p above": sc["above"][1]})
-1173	            below_ok.append(sc["below"][0] > 0 and sc["below"][1] < 0.05)
-1174	            if best is None or sc["above"][0] > best[1]:
-1175	                best = (key, sc["above"][0])
-[... 364 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "brainwide.py"
-}
-```
-
-```
-1	"""Loading and measures for the whole-brain imaging of walking flies in dandiset 000727.
-2	
-3	Brezovec, Berger, Druckmann & Clandinin (2022), bioRxiv, doi:10.1101/2022.03.20.485047.
+1	
+2	##### CELL 0 markdown
+3	# Brezovec et al., Mapping the neural dynamics of locomotion across the Drosophila brain
 4	
-5	Each NWB file holds one fly: raw two-photon volumes (GCaMP6f and tdTomato, 256 x 128 x 49
-6	voxels, 3384 volumes at 1.88 Hz), the GCaMP6f volumes after motion correction, high-pass
-7	filtering, z-scoring and warping into the Functional Drosophila Atlas (FDA, 314 x 146 x 91
-8	voxels, `TwoPhotonSeriesFunctionalGreenProcessed`), a high-resolution anatomical scan, and the
-9	FicTrac output of the treadmill ball at 50 Hz. Files are streamed from the archive at the pinned
-10	version; nothing is written to disk.
-11	
-12	The processed series is stored in gzip chunks of 54 volumes x one whole z-plane. A z-plane of
-13	one fly (63 chunks, up to 300 MB compressed) is fetched with one HTTP range request per chunk
-14	and decompressed here; this is about 40 times faster than reading through h5py over the
-15	network, and gives the same values (checked in the notebook). Only the planes in `SLICES` are
-16	read: the whole processed series is about 17.7 GB per fly, too much to stream in the time limit.
-17	
-18	Where the parameters come from:
-19	
-20	- Behaviour follows the paper's code, ClandininLab/brezovec_volition_2023 at commit
-[... 358 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python3 -c "
-import json
-nb=json.load(open('reproduce_brezovec_2022.ipynb'))
-print(nb['metadata'])
-print(len(nb['cells']))
-"
-```
-
-```
-{'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'}, 'language_info': {'codemirror_mode': {'name': 'ipython', 'version': 3}, 'file_extension': '.py', 'mimetype': 'text/x-python', 'name': 'python', 'nbconvert_exporter': 'python', 'pygments_lexer': 'ipython3', 'version': '3.13.16'}}
-49
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000727/versions/0.240106.0043/assets/?page_size=100" > assets.json; python3 -c "
-import json;d=json.load(open('assets.json'));print(d['count'])
-for a in d['results']: print(a['asset_id'],a['path'],a['size'])
-"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; curl -s "https://api.dandiarchive.org/api/dandisets/000727/versions/0.240106.0043/assets/80be44d6-db90-4807-bb1b-abdac5c580eb/" | python3 -c "
-import json,sys;d=json.load(sys.stdin)
-for k in ('variableMeasured','measurementTechnique','wasGeneratedBy','description','approach'):
-  print(k, json.dumps(d.get(k),indent=0)[:1500])
-"; curl -s "https://api.dandiarchive.org/api/dandisets/000727/versions/0.240106.0043/" | python3 -c "
-import json,sys;d=json.load(sys.stdin)
-print(d.get('description')); print(json.dumps(d.get('relatedResource'),indent=0)[:2000]); print(d['assetsSummary'])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-mkdir -p paper; cd paper; curl -sL -A "Mozilla/5.0" -o full.html "https://www.biorxiv.org/content/10.1101/2022.03.20.485047v1.full"; ls -la; python3 -c "
-import re,html
-t=open('full.html',errors='ignore').read()
-t=re.sub(r'<script.*?</script>|<style.*?</style>','',t,flags=re.S)
-t=html.unescape(re.sub(r'<[^>]+>',' ',t)); t=re.sub(r'\s+',' ',t)
-open('full.txt','w').write(t); print(len(t)); print(t[:500])"
-```
-
-Result: the fetched text is not kept.
-
-**Agent**
-
-Got the paper full text; reading the relevant sections now.
-
-**Agent calls Bash**
-
-```bash
-cd paper; python3 - <<'E'
-t=open('full.txt').read()
-import re
-for kw in ['39%','Neural encoding of velocity','We next wondered','anti-symmetric','highly predictive','100 PCs','R 2','0.6','unique','ipsilateral','300 ms','Pearson','Bonferroni','10 -4','supervoxel','threshold','tdTomato','sequential','time of each','acquisition','z-scor','high-pass','FDA','mean brain','Functional Drosophila']:
-    for m in re.finditer(re.escape(kw),t):
-        print('##',kw,'::',t[max(0,m.start()-300):m.start()+400].replace('\n',' '))
-        print()
-        break
-E
-```
-
-```
-## 39% :: h voxel’s neural activity with each of these three components ( Figure 2B ). To visualize the spatial structure of these correlations, we colored the correlation with each velocity component as an axis in red-green-blue (RGB) color space ( Figure 2C ). We observed that signals were widespread, with 39% of the brain volume correlating with at least one of the three behavioral variables (p<0.001, Bonferroni Corrected; Figure S2 ). V F correlations exhibited strong mirror symmetry across the midline, and consisted of voxels that correlated only to V F (15% brain volume) as well as voxels that correlated with multiple variables (20% brain volume). In contrast, V R and V L correlations were anti-
-
-## Neural encoding of velocity :: ative clustering of neighboring voxels with similar responses to create “supervoxels” ( Figure 1A ). In the following analyses, we describe the relationship between neural activity across the brain and walking behavior using combinations of correlations, principal components, and temporal modeling. Neural encoding of velocity space is widespread across the brain In darkness, tethered flies spontaneously initiate bouts of walking activity composed of sequences of turns and straight runs (spanning seconds), separated by periods of quiescence and grooming (lasting tens of seconds). We reasoned that, under these conditions, neural activity might reveal a common pattern of spatiotemporal dynamics
-
-## We next wondered :: f the partially exploded mean brain illustrating the categorical assignment of voxel tuning (following the color code in (C). (F-I) As in (E), separating categorical voxel types into separate panels. Bar charts quantify percent of voxels in each anatomical ROI that fall into each velocity category. We next wondered how these voxel correlations map onto the anatomical substructures of the brain. Visualizing individual slices through the volume along three orthogonal axes reveals spatially structured correlation patterns, spa
-[... 32 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd paper; python3 - <<'E'
-t=open('full.txt').read()
-import re
-for kw in ['Correlation Analysis (Voxel','Principal Component Analysis','Demixing the unique contribution of each velocity component to neural activity The','increases in activity in','The temporal relationship between','Temporal','Linear Filter','Deconvol','Superfly Creation','Behavior Tracking','Image Processing','STAR']:
-    for m in re.finditer(re.escape(kw),t):
-        print('##',kw,'::',t[m.start():m.start()+2500])
-        print()
-E
-```
-
-```
-<persisted-output>
-Output too large (32.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/b016a38b-eb8e-47b1-95a5-b40477ad826e/tool-results/bzo5m4yx7.txt
-
-Preview (first 2KB):
-## Correlation Analysis (Voxel :: Correlation Analysis (Voxel- and Supervoxel-Wise) We started with the superfly with supervoxels (supervoxel, z, t; 2000, 49, 30456). The Pearson correlation was calculated for each supervoxel and for each of three behaviors: forward velocity, left rotational velocity, and right rotational velocity. The threshold for a significant correlation was set as p = 0.001 with a Bonferroni multiple comparison correction (2000 × 49 comparisons), giving a final p threshold of 1×10 −8 . Because supervoxels reduce the spatial resolution, we also calculated correlations of the individual voxels (x, y, z, t; 256, 128, 49, 30456). Indeed, we found that in this simple correlation analysis, the individual voxels produced a higher spatial resolution map. However, with so many comparisons, using a Bonferroni correction caused a very strong erosion of the map. Therefore, we used the approximate spatial coverage of the supervoxel map with its Bonferroni correction to set a reasonable p-value threshold for the individual voxel map (p = 1×10 −4 ). This resulted in a map with the highest possible spatial resolution, while still using a principled means of setting the significance threshold. Principal Component Analysis and Linear Modeling Principal components were calculated using the superfly with supervoxels (supervoxel, z, t; 2000, 49, 30456). The matrix was reshaped as (feature, t; 98000, 30456), the covariance matrix was calculated, and an eigendecomposition was performed producing eigenvalues and eigenvectors. This was repeated for individual flies as well (not pooled into a superfly) to compare the differences ( Figure 3G ). Linear models were fit using principal components as features and a single behavioral variable as output. The number of
-[... 2 more lines not kept]
+5	Paper: Brezovec, Berger, Hao, Chen, Druckmann and Clandinin, Current Biology, [doi:10.1016/j.cub.2023.12.063](https://doi.org/10.1016/j.cub.2023.12.063).
+6	
+7	Dataset: [DANDI:000727](https://dandiarchive.org/dandiset/000727/0.240106.0043), version 0.240106.0043. The paper cites the draft. This is the only published version, and the draft holds the same files.
+8	
+9	The claims were written from the author manuscript in PubMed Central (PMC13747254), with its supplement and the code at github.com/lukebrez/brezovec_topography, commit bc5b65c.
+10	
+11	The nine registered GCaMP movies are streamed once and reduced as they arrive (`flywalk.py`). The neuropil atlas and the hemibrain connectome come from outside the dataset (`atlas.py`, `nblast.py`), as the paper's did. No claim is blocked.
+12	
+13	| claim | data | |
+14	|---|---|---|
+15	| `figs1e-walking-bouts` | dataset | tested |
+16	| `fig3-movement-threshold-sd` | dataset | tested |
+17	| `fig1c-39-percent-correlated` | dataset | tested |
+18	| `fig1d-tuning-category-volumes` | dataset | tested |
+19	| `fig1d-tuning-preference` | dataset | tested |
+20	| `fig1-forward-mirror-symmetric` | dataset | tested |
+[... 580 more lines not kept]
 ```
 
 **Agent calls Read**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work--temp-work/b016a38b-eb8e-47b1-95a5-b40477ad826e/tool-results/bzo5m4yx7.txt"
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 600,
+ "limit": 480
 }
 ```
 
 ```
-1	## Correlation Analysis (Voxel :: Correlation Analysis (Voxel- and Supervoxel-Wise) We started with the superfly with supervoxels (supervoxel, z, t; 2000, 49, 30456). The Pearson correlation was calculated for each supervoxel and for each of three behaviors: forward velocity, left rotational velocity, and right rotational velocity. The threshold for a significant correlation was set as p = 0.001 with a Bonferroni multiple comparison correction (2000 × 49 comparisons), giving a final p threshold of 1×10 −8 . Because supervoxels reduce the spatial resolution, we also calculated correlations of the individual voxels (x, y, z, t; 256, 128, 49, 30456). Indeed, we found that in this simple correlation analysis, the individual voxels produced a higher spatial resolution map. However, with so many comparisons, using a Bonferroni correction caused a very strong erosion of the map. Therefore, we used the approximate spatial coverage of the supervoxel map with its Bonferroni correction to set a reasonable p-value threshold for the individual voxel map (p = 1×10 −4 ). This resulted in a map with the highest possible spatial resolution, while still using a principled means of setting the significance threshold. Principal Component Analysis and Linear Modeling Principal components were calculated using the superfly with supervoxels (supervoxel, z, t; 2000, 49, 30456). The matrix was reshaped as (feature, t; 98000, 30456), the covariance matrix was calculated, and an eigendecomposition was performed producing eigenvalues and eigenvectors. This was repeated for individual flies as well (not pooled into a superfly) to compare the differences ( Figure 3G ). Linear models were fit using principal components as features and a single behavioral variable as output. The number of features were sweeped to find the value that maximizes prediction accuracy ( Figure 3F ). Data was split into training and test sets and five-fold cross-validation was used to calculate the prediction accuracy 
-[... 26 more lines not kept]
+600	##### CELL 22 code
+601	def largest(m):
+602	    l, n = cc_label(m); s = np.bincount(l.ravel()); s[0] = 0; return l == s.argmax()
+603	UM = np.array([2.0, 2.0, planes_um])
+604	for fk in ('Y', 'fwd'):
+605	    for s, (ip, co) in SIDES.items():
+606	        m = reg('PLP', s); c = largest(m & (np.abs(MP.r[fk]) > R_VOX) & (np.abs(MP.r[ip]) > R_VOX)); w = np.argwhere(c) * UM
+607	        ext = w.max(0) - w.min(0) + UM; ly = np.unique(np.nonzero(c)[1])
+608	        area = np.array([c[:, y].sum() * 2.0 * planes_um for y in ly]); width = np.array([np.mean(c[:, y].sum(0)[c[:, y].any(0)]) * 2 for y in ly])
+609	        ev, evec = np.linalg.eigh(np.cov(w.T))
+610	        print(f'{fk} PLP {s}: {int(c.sum())} of {int(m.sum())} voxels; extent (um) medial-lateral {ext[0]:.0f}, dorsal-ventral {ext[1]:.0f}, anterior-posterior {ext[2]:.0f}; (a) circle diameter {2*np.sqrt(area.mean()/np.pi):.1f}, (b) medial-lateral width {width.mean():.1f}; long axis {np.abs(evec[:, -1]).round(2)}')
+611	--- OUT
+612	Y PLP R: 3431 of 8033 voxels; extent (um) medial-lateral 70, dorsal-ventral 94, anterior-posterior 52; (a) circle diameter 27.3, (b) medial-lateral width 17.3; long axis [0.02 1.   0.09]
+613	Y PLP L: 2144 of 7475 voxels; extent (um) medial-lateral 62, dorsal-ventral 94, anterior-posterior 44; (a) circle diameter 21.6, (b) medial-lateral width 14.8; long axis [0.15 0.98 0.12]
+614	fwd PLP R: 3648 of 8033 voxels; extent (um) medial-lateral 70, dorsal-ventral 94, anterior-posterior 52; (a) circle diameter 28.1, (b) medial-lateral width 18.4; long axis [0.01 1.   0.09]
+615	fwd PLP L: 2270 of 7475 voxels; extent (um) medial-lateral 62, dorsal-ventral 96, anterior-posterior 44; (a) circle diameter 21.9, (b) medial-lateral width 15.1; long axis [0.15 0.98 0.13]
+616	
+617	
+618	##### CELL 23 markdown
+619	### fig2c-lobula-bands
+[... 460 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1080,
+ "limit": 420
+}
+```
+
+```
+1080	--- OUT
+1081	      navigation [130.  80. 110. 120.], mean 110; optic [170. 160. 510.], mean 280; after 0 in 14 of 14
+1082	
+1083	--- OUT
+1084	      ipsilateral earlier in 25 of 28 paired regions (89%), median difference -180 ms; later in ['PLP', 'SLP', 'SPS']
+1085	   median: motor and olfactory, lead on both sides 5 of 6 {'IPS': [-200, -200], 'GOR': [80, 40], 'VES': [-140, -140], 'AL': [-60, -60], 'LH': [-40, -20], 'MB': [-100, -120]}; contralateral turn 0 of 6; inputs 4 of 4 {'LAL': [-100, -100], 'IPS': [-200, -200], 'WED': [-120, -140], 'AOTU': [-200, -180]}
+1086	      navigation [190.  80. 100. 110.], mean 120; optic [370. 370. 550.], mean 430; after 0 in 14 of 14
+1087	      ipsilateral earlier in 27 of 28 paired regions (96%), median difference -180 ms; later in ['AVLP']
+1088	   p10: motor and olfactory, lead on both sides 5 of 6 {'IPS': [-300, -260], 'GOR': [0, -220], 'VES': [-280, -240], 'AL': [-240, -140], 'LH': [-320, -260], 'MB': [-240, -180]}; contralateral turn 2 of 6; inputs 4 of 4 {'LAL': [-260, -160], 'IPS': [-300, -260], 'WED': [-260, -280], 'AOTU': [-280, -220]}
+1089	Q2 strongest by r
+1090	   mode: motor and olfactory, lead on both sides 4 of 6 {'IPS': [-220, -220], 'GOR': [60, 40], 'VES': [-160, -160], 'AL': [-120, -80], 'LH': [0, -20], 'MB': [-140, -160]}; contralateral turn 0 of 6; inputs 4 of 4 {'LAL': [-160, -120], 'IPS': [-220, -220], 'WED': [-140, -120], 'AOTU': [-220, -180]}
+1091	
+1092	--- OUT
+1093	      navigation [120.  60. 110. 110.], mean 100; optic [180. 130. 340.], mean 217; after 0 in 14 of 14
+1094	
+1095	--- OUT
+1096	      ipsilateral earlier in 23 of 29 paired regions (79%), median difference -120 ms; later in ['AVLP', 'FLA', 'ICL', 'PLP', 'SLP', 'SPS']
+1097	   median: motor and olfactory, lead on both sides 5 of 6 {'IPS': [-200, -200], 'GOR': [60, 20], 'VES': [-140, -140], 'AL': [-80, -60], 'LH': [-40, -20], 'MB': [-100, -120]}; contralateral turn 0 of 6; inputs 4 of 4 {'LAL': [-100, -100], 'IPS': [-200, -200], 'WED': [-120, -140
+[... 402 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1500,
+ "limit": 430
+}
+```
+
+```
+1500	
+1501	### fig5a-forward-state-similar
+1502	
+1503	Used alone, forward velocity and locomotor state give very similar maps.
+1504	
+1505	> the single variable forward walking and locomotor state (stopped versus walking) maps were very similar
+1506	
+1507	*Results, Demixing the unique contribution of each velocity component to neural activity, paragraph 2; Figure 5A*
+1508	
+1509	##### CELL 56 code
+1510	ACC = ('fitted data', 'leave one time point out', 'leave one fly out'); VN = ('fwd', 'zpos', 'zneg', 'walking')
+1511	U = {w: fw.unique(S.r2[w]) for w in ('Wa', 'Wb', 'Wc')}
+1512	for a, an in enumerate(ACC):
+1513	    for w in U:
+1514	        u, r1 = (x[a] for x in U[w]); f_ = lambda x: [round(100 * v, 2) for v in (x >= .01).mean(0)]
+1515	        c = [round(float(np.corrcoef(r1[:, 0], r1[:, i])[0, 1]), 3) for i in (3, 1, 2)]
+1516	        print(f'{an}, {w}: % of supervoxels at or above 0.01, alone {f_(r1)}, unique {f_(u)}; negative R2 in the full model {int((S.r2[w]["all"][a] < 0).sum())}; largest unique walking {u[:, 3].max():.4f}, forward {u[:, 0].max():.3f}; r of the forward map with walking, zpos, zneg {c}')
+1517	--- OUT
+1518	fitted data, Wa: % of supervoxels at or above 0.01, alone [np.float64(84.45), np.float64(75.3), np.float64(69.59), np.float64(87.51)], unique [np.float64(5.51), np.float64(4.73), np.float64(8.31), np.float64(4.53)]; negative R2 in the full model 0; largest unique walking 0.0259, forward 0.044; r of the forward map with walking, zpos, zneg [0.968, 0.88, 0.794]
+1519	fitted data, Wb: % of supervoxels at or above 0.01, alone [np.float64(84.45), np.float64(75.3), np.float64(69.59), np.float64(89.44)], unique [np.float64(7.11), np.float64(2.17), np.float64(3.98), np.float64(17.51)]; negative R2 in the full model 0; largest unique walking 0.0449, forward 0.049; r of the forward map with walking, zpos, zneg [0.955, 0.88, 0.794]
+[... 410 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/nb.txt",
+ "offset": 1930
+}
+```
+
+```
+1930	  Louvain, seed +1000: 6 communities, turning cells in them [14, 14, 8, 2, 1, 1], two largest hold 70%; descending neurons [2, 0, 0, 0, 0, 0]; share named LH [0.0, 0.43, 0.38, 1.0, 0.0, 1.0]; synapses with the forward network 304, 11293, with each other 0
+1931	  Louvain, seed +2000: 6 communities, turning cells in them [14, 14, 8, 2, 1, 1], two largest hold 70%; descending neurons [2, 0, 0, 0, 0, 0]; share named LH [0.0, 0.43, 0.38, 1.0, 0.0, 1.0]; synapses with the forward network 304, 11293, with each other 0
+1932	  Louvain, seed +3000: 6 communities, turning cells in them [14, 14, 8, 3, 1], two largest hold 70%; descending neurons [2, 0, 0, 0, 0]; share named LH [0.0, 0.43, 0.38, 0.67, 1.0]; synapses with the forward network 304, 11293, with each other 0
+1933	  Louvain, seed +4000: 6 communities, turning cells in them [14, 14, 8, 3, 1], two largest hold 70%; descending neurons [2, 0, 0, 0, 0]; share named LH [0.0, 0.43, 0.38, 0.67, 1.0]; synapses with the forward network 304, 11293, with each other 0
+1934	
+1935	--- OUT
+1936	  synapses between the networks 18871; seed +0: 97.5th percentile of random sets 364 (median 122), matched for total synapses 97439 (median 32474)
+1937	
+1938	--- OUT
+1939	  synapses between the networks 18871; seed +1000: 97.5th percentile of random sets 357 (median 118), matched for total synapses 108173 (median 32496)
+1940	
+1941	--- OUT
+1942	  synapses between the networks 18871; seed +2000: 97.5th percentile of random sets 353 (median 121), matched for total synapses 99914 (median 31938)
+1943	
+1944	--- OUT
+1945	  synapses between the networks 18871; seed +3000: 97.5th percentile of random sets 340 (median 119), matched for total synapses 100207 (median 32016)
+1946	
+1947	--- OUT
+1948	  synapses between the networks 18871; seed +4000: 97.5th percentile of random sets 345 (median 117), matched for total synapses 104100 (median 32226)
+1949	  inputs of at least 1 synapses: {'DNa02': '1309 synapses from 12 cells', 'DNa03': '959 synapses from
+[... 398 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; python3 - <<'E'
-t=open('full.txt').read()
-import re
-for kw in ['Only the top 40%','Figure 5F','(F)','contralateral','walking state','ipsilateral hemisphere','Figure 4H','stereotyped']:
-    for m in list(re.finditer(re.escape(kw),t))[:4]:
-        print('##',kw,'::',t[max(0,m.start()-600):m.start()+900])
-        print()
+cd $TMPDIR; mkdir -p repo sup; curl -sSL -m 120 -o repo.tgz https://codeload.github.com/lukebrez/brezovec_topography/tar.gz/bc5b65c; tar xzf repo.tgz -C repo; find repo -name '*.py' | head -80; grep -rniE "mirror|flip|\[::-1|left|right|Z_pos|zpos" repo --include=*.py | cut -c1-230 | head -90
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd  which pdftoppm; pdfinfo paper/*.supp.pdf | head -20; grep -niE "clockwise|right turn|left turn|hemisphere|mirror|notch|walking \(|binary" paper/*.txt | cut -c1-500 | head -60; curl -sS -m 60 'https://api.dandiarchive.org/api/dandisets/000727/versions/0.240106.0043/assets/?page_size=200' | python3 -I -c "
+import json,sys
+r=json.load(sys.stdin);print(r['count'])
+for a in r['results']:print(a['path'],a['size'])"; curl -sS -m 60 'https://api.dandiarchive.org/api/dandisets/000727/versions/' | cut -c1-900
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+try:
+    import numpy as np
+    from scipy.signal import iirnotch,freqz
+    for f0 in (1.8,1.8797):
+        for Q in (2,10,30):
+            b,a=iirnotch(f0,Q,50); w,h=freqz(b,a,worN=[1.8,1.8797],fs=50); print(f0,Q,'filtfilt gain at 1.8,1.8797',(abs(h)**2).round(3))
+except Exception as e: print(e)
 E
 ```
 
 ```
-<persisted-output>
-Output too large (29.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work--temp-work/b016a38b-eb8e-47b1-95a5-b40477ad826e/tool-results/b21pb6qbd.txt
+No module named 'numpy'
+```
 
-Preview (first 2KB):
-## Only the top 40% :: ion of behavior variables were created centered at each slice and volume number, with 20 ms steps extending 5 sec before and after. This resulted in a behavior matrix of (z, vol_num, interp_window; 49, 30456, 500). This matrix was then weighted by the neural activity for each supervoxel to produce a filter matching the interpolation window. This resulted in the equivalent of a cross-correlation filter for each supervoxel and for each behavior variable. We noticed these filters had a power peak in the frequency spectrum at the volume imaging rate (1.8 Hz), which we removed with a notch filter. Only the top 40% of responding filters were used for analysis, informed by the statistically significant fraction of the brain determined to correlate with behavior (previous correlation analysis). GCaMP6f Deconvolution The temporal dynamics were deconvolved from both the cross-correlation filters and the whole-brain spatiotemporal filters as follows. An experimental measurement of the GCaMP6f impulse response was used (100 ms to peak and 250 ms wide at half-max), taken from Drosophila early visual system neurons Tm3 and Mi1 ( Yang et al., 2016 ). The measured kinetics were modeled by the formula ΔF/F = (1-e-t/4)*(-e-t/8) ( Lütcke et al., 2013 ). This was expanded into a Toeplitz matrix and the deconvolved filters are given by the least-squares solution to y = Xb, where y is the measured convolved filter, X is the Toeplitz matrix, and b is the unknown deconvolved filter ( Hansen, 2002 ).
+**Agent calls Read**
 
-...
-</persisted-output>
+```json
+{
+ "file_path": "/tmp/claude-1001/c20_0.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/repo/*; cat deconvolution.py; echo =======; cat connectome_identify_neural_network.py; echo =====; cat connectome_connectivity_across_distance_bins.py
+```
+
+```
+###########################################
+### Create estimate of gcamp6f kinetics ###
+###########################################
+
+def fit_eq(x, a, b, c, d, e):
+    return a*(1-np.exp(-x/b))*(c*np.exp(-x/d)) + e
+
+x = np.arange(0, 50, 1)
+y = fit_eq(x, 1, 4, -1, 8, 0)
+
+filter_ = y*-1
+filter_padded = np.pad(filter_, (0, 450), 'constant')
+
+### build this into a toeplitz matrix
+toe = scipy.linalg.toeplitz(filter_padded,r=[0]*500)
+plt.imshow(toe)
+
+####################
+### Load Filters ###
+####################
+[... 504 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd paper; python3 - <<'E'
-t=open('full.txt').read()
-import re
-for kw in ['Figure 5F','contralateral hemisphere','moved less','stereotyped','mirrored decrease']:
-    for m in list(re.finditer(re.escape(kw),t))[:2]:
-        print('##',kw,'::',t[max(0,m.start()-500):m.start()+500])
-        print()
+cd $TMPDIR/repo/*; sed -n 1,60p find_temporal_break_point.py; echo ====GLM; sed -n 100,250p instantaneous_glm_unique.py; echo ===; sed -n 100,215p cross_correlation_analysis.py; echo; cat load_behavior_fictrac.py | head -150
+```
+
+```
+### associated with figure 3
+
+### Load temporal filters
+filters = np.load(os.path.join(cluster_dir,'20230202_SC_temporal_filters.npy'))
+# shape is (501, 4, 500), (supercluster, behavior_type, time)
+# behavior types are 0:forward, 1:left_turn, 2:right_turn, 3:walking or not
+# 250 is the center of the filter (instantaneous with behavior). Step is 20ms. (so 10sec width).
+
+# three quality control thresholds
+r_thresh = 0.5
+derivative_thresh = 0.001
+max_value = 0.1
+
+break_points = []
+mean_traces = []
+flipped = []
+for cluster in range(250):
+    flip = False # this will handle the few filters that actually go negative 
+
+    # the +250 gets the matching cluster in the other hemisphere
+[... 402 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd paper; for l in 49 57 59 61 63 69 73 77 151 153 155 157 159 161 163 165 167 169 171 173 175 177 179 181 183 185 187 189 191 193 195 197 199 201 203 211; do sed -n "${l}p" *.txt; echo; done | cut -c1-2600
+```
+
+```
+A different temporal sequence was observed when neural activity in each supervoxel was correlated with angular velocity ( Figure 3C , D ). In this case, while neural activity in olfactory regions as well as the mushroom body continued to correlate with future changes in angular velocity, a set of motor areas that partially overlapped with that associated with forward velocity but was nonetheless distinct, including the Inferior Posterior Slope (IPS) the Gorget (GOR), and the Vest (VES), were also correlated with future movements. Correlations between angular velocity and supervoxels in navigation centers, namely the Protocerebral Bridge (PB), the Fan-shaped Body (FB), the Ellipsoid Body (EB) and the Noduli (NO), lagged changes in velocity, consistent with the fact that these regions can integrate angular velocity signals to represent heading 82 , 83 , 84 , 85 , 86 , 87 , 88 . Signals in the optic lobes, the Medulla (MED), the Lobula (LO) and the Lobula Plate (LP), substantially lagged the correlated change in angular velocity. In addition, across nearly all brain regions, the time of peak correlation with angular velocity emerged first in the ipsilateral hemisphere relative to the contralateral hemisphere. We note that maps of the correlations between neural activity and acceleration and deceleration show nearly identical temporal patterns to those seen using velocity ( Figure S3 ). Finally, these temporal kernels are dominated by bonafide walking bouts, rather than small ball movements, as thresholding behavior to 0.75 s.d. (1.8 mm/sec for V F and 60 °/sec for V R ) had little effect on the observed filters.
+
+The structure of walking behavior produces correlated changes in forward and angular velocities over a wide range of timescales 44 , 49 . Such behavioral correlations can obfuscate the relationship between neural activity and a specific behavioral variable. To estimate the effect of such correlations, we built a linear model that predicted neural activity in e
+[... 68 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "paper/10.1016-j.cub.2023.12.063.supp.pdf",
+ "pages": "1-10"
+}
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+python3 -m venv $TMPDIR/v && $TMPDIR/v/bin/pip -q install numpy scipy pymupdf 2>&1 | tail -2; $TMPDIR/v/bin/python -I - <<'E'
+import numpy as np
+from scipy.signal import iirnotch,freqz
+for f0 in (1.8,1.8797):
+    for Q in (2,10,30):
+        b,a=iirnotch(f0,Q,50); w,h=freqz(b,a,worN=[1.8,1.8797],fs=50); print(f0,Q,'filtfilt gain at 1.8, 1.8797',(abs(h)**2).round(3))
 E
 ```
 
 ```
-## Figure 5F :: g correlation maps. Finally, this demixing analysis revealed an additional feature of the relationship between neural activity and angular velocity that could not be discerned from either our correlation maps, or our PCA-based approach. In particular, the demixing linear model revealed that when the fly is turning, neural activity on the ipsilateral hemisphere increases in specific regions, while the contralateral hemisphere experiences a corresponding decrease in activity in the same regions ( Figure 5F ). Thus, initiating a turn engages widespread, reciprocal changes in neural activity across ipsi- and contra-lateral hemispheres. Overall, our analyses demonstrate that three distinct approaches, namely correlations ( Figure 2 ), principal components ( Figure 4 ), and linear models ( Figure 5 ), all converge in their description of the relationship between brain-wide neural activity and locomotion. The temporal relationship between neural activity and behavior varies across brain regio
-
-## Figure 5F :: h the meanbrain, overlaid with demixed velocity component R 2 to supervoxels and anatomical ROI boundaries. Slices are arranged from anterior to posterior. See Figure 5 . (B) As in Figure 5C , but reporting average correlations across anatomically defined regions. White bars were below the movement threshold; color bars denote velocity components above the movement threshold. (C) Above movement threshold correlations with each anatomically defined region and velocity component. (D) Extension of Figure 5F , but showing alternative 2D behavior defined comparisons. Comparing the difference in neural activity across the brain for a fly stopped versus moving slowly forward, and a fly moving slowly forward versus quickly forward. Download figure Open in new tab Supplemental Figure 6. Temporal relationship between neural activity, velocity, and acceleration, related to Figure 6 . (A) Trace of forward velocity and acceleration for a 10 second window of behavio
-[... 12 more lines not kept]
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: /tmp/claude-1001/v/bin/python3 -m pip install --upgrade pip
+1.8 2 filtfilt gain at 1.8, 1.8797 [0.    0.029]
+1.8 10 filtfilt gain at 1.8, 1.8797 [0.    0.429]
+1.8 30 filtfilt gain at 1.8, 1.8797 [0.    0.871]
+1.8797 2 filtfilt gain at 1.8, 1.8797 [0.029 0.   ]
+1.8797 10 filtfilt gain at 1.8, 1.8797 [0.429 0.   ]
+1.8797 30 filtfilt gain at 1.8, 1.8797 [0.871 0.   ]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python3 - <<'E' 2>&1 | grep -v Warning
-import numpy as np, brainwide as bw
-from scipy import stats
-rng=np.random.default_rng(0)
-# pooled_r
-x=rng.normal(size=(500,4)); b=x[:,0]*0.3+rng.normal(size=500)
-r=bw.pooled_r(x.sum(0),(x**2).sum(0),(x*b[:,None]).sum(0),b.sum(),(b**2).sum(),500)
-print('pooled_r',r, [np.corrcoef(x[:,i],b)[0,1] for i in range(4)])
-thr=bw.r_threshold(1e-4,30456); 
-t=thr*np.sqrt(30454/(1-thr**2)); print('thr',thr,'p',2*stats.t.sf(t,30454))
-# ridge_scores vs sklearn
-from sklearn.linear_model import Ridge
-X=rng.normal(size=(300,10)); y=X@rng.normal(size=10)+rng.normal(size=300)*3
-folds=bw.contiguous_folds(300,5)
-sc=bw.ridge_scores(X,y,folds,[1.0,100.0])
-ref=[[Ridge(alpha=a).fit(np.delete(X,f,0),np.delete(y,f)).score(X[f],y[f]) for a in (1.0,100.0)] for f in folds]
-print('ridge max diff',np.abs(sc-np.array(ref)).max())
-print('ridge_fit diff',np.abs(bw.ridge_fit(X,y,5.0)-Ridge(alpha=5.0).fit(X,y).coef_).max())
-# multi_ridge_r2
-Y=np.column_stack([y, X[:,0]+rng.normal(size=300)])
-m=bw.multi_ridge_r2(X[:,:4],Y,folds,1.0)
-ref=[np.mean([Ridge(alpha=1.0).fit(np.delete(X[:,:4],f,0),np.delete(Y[:,j],f)).score(X[f,:4],Y[f,j]) for f in folds]) for j in range(2)]
-print('multi', m, ref)
-# fwhm
-s=bw.SHIFTS_S; g=np.exp(-0.5*(s/0.5)**2)
-print('fwhm gaussian sd .5 ->',bw.fwhm(g[None])[0],'expected',2.3548*0.5)
-# mirror_block
-nbx,nby=bw.block_layout(); print('layout',nbx,nby)
-idx=np.arange(nbx*nby); mb=bw.mirror_block(idx); print('involution',np.all(bw.mirror_block(mb)==idx))
-bx=idx//nby; xs0=1+6*bx; xs1=1+6*(mb//nby)
-print('mirror x check', np.all(313-(xs0+5)==xs1))
-# deconvolution / sign test with synthetic
-toe=bw.gcamp_toeplitz(500)
-n=20000; dt=0.02
-u=np.convolve(rng.normal(size=n),np.ones(25)/25,'same')  # behaviour at 50 Hz
-lead=0.3
-# neural = behaviour shifted (activity precedes by 0.3 s) then convolved with GCaMP kernel
-k=np.arange(50); ker=(1-np.exp(-k/4))*np.exp(-k/8)
-idx_shift=int(lead/dt)
-neur=np.roll(u,-idx_shift)  # neur(t)=u(t+0.3)
-neur=np.convolve(neur,ker)[:n]
-tt=np.arange(n)*dt
-times=np.arange(300,n-300,27)*dt
-sess={'fictrac':{'SpatialSeriesRotationDeltaLabFrame':{'data':np.column_stack([u*0,u,u])}}}
-# bypass savgol: compute shifted behaviour directly
-v=u
-at=np.interp(times[None,:]+bw.SHIFTS_S[:,None],tt,v)
-xs=np.interp(times,tt,neur)
-flt=at@(xs-xs.mean())
-raw_lead=bw.SHIFTS_S[flt.argmax()]
-dec=bw.deconvolve(flt[None],toe)
-print('raw lead',raw_lead,'deconvolved lead',bw.SHIFTS_S[dec.argmax()])
+cd  $TMPDIR/v/bin/pip -q install h5py remfile isal threadpoolctl requests scikit-learn 2>&1 | grep -v notice | tail -2
+cat > $TMPDIR/t.py <<'E'
+import sys; sys.path.insert(0,'
+import numpy as np, flywalk as fw
+from scipy.ndimage import gaussian_filter1d
+r=np.random.default_rng(0)
+# end to end: activity = GCaMP * drive, drive leads/lags behaviour; filter peak recovered?
+fs=50; n=fs*1800*2; b=np.clip(gaussian_filter1d(r.standard_normal(n),12)*8,0,None)
+rate=1.8797; t=np.arange(20,3500,1/rate)
+for shift in (-.3,0,.5):
+    k=int(shift*fs); drive=np.roll(b,k); act=np.convolve(drive,fw.GCAMP)[:n]
+    y=fw.at(act,t); y=(y-y.mean())/y.std()+.3*r.standard_normal(len(t))
+    H=np.array([(y*fw.at(b,t+l)).sum() for l in fw.LAGS[:500]])[None]
+    print('true',shift,{(q,d):round(float(fw.TIME[fw.clean(H,Q=q,deconv=d).argmax()]),2) for q in (None,2,10,30) for d in (True,False)})
+# volume-rate artefact left by the notch
+w=np.cos(2*np.pi*rate*fw.LAGS[:500])
+for q in (2,10,30): print('artefact left, notch 1.8, Q',q, round(float(fw.clean(w[None],Q=q,deconv=False)[0,100:400].std()/w.std()),2),'; notch 1.8797', round(float(fw.clean(w[None],Q=q,deconv=False,f0=rate)[0,100:400].std()/w.std()),2))
+# glm
+nf,NT=9,400; X=np.abs(r.standard_normal((nf,NT,4))); X=np.concatenate([X,np.ones((nf,NT,1))],-1); Y=X[...,0]*.3+X[...,3]*.1+r.standard_normal((nf,NT))
+G=np.einsum('fti,ftj->fij',X,X)[None]; c=np.einsum('fti,ft->fi',X,Y)[None]
+R=fw.glm_scores(G,c,Y.sum(1)[None],(Y**2).sum(1)[None],n=NT)
+from sklearn.linear_model import RidgeCV,Ridge
+from sklearn.model_selection import cross_val_predict,LeaveOneGroupOut
+x=X.reshape(-1,5)[:,:4]; y=Y.ravel(); g=np.repeat(np.arange(nf),NT)
+print('glm',R['all'].ravel().round(5),'sklearn fitted',round(RidgeCV().fit(x,y).score(x,y),5),'LOFO',round(1-((y-cross_val_predict(Ridge(alpha=1),x,y,groups=g,cv=LeaveOneGroupOut()))**2).sum()/((y-y.mean())**2).sum(),5))
+h=np.exp(-((fw.TIME-.2)/.3)**2/2)[None]; print('width',fw.width(h),'expect',2.355*.3)
+from scipy.stats import pearsonr
+a,bb=r.standard_normal((2,500)); print('pearson',float(fw.pearson((a*bb).sum(),a.sum(),(a*a).sum(),bb.sum(),(bb*bb).sum(),500)),pearsonr(a,bb)[0], 'thr',fw.p_to_r(1e-4,30456))
+E
+timeout 100 $TMPDIR/v/bin/python $TMPDIR/t.py
+```
+
+**Agent calls Bash**
+
+```bash
+cd  $TMPDIR/v/bin/python -I - <<'E'
+import fitz,glob,os
+d=fitz.open(glob.glob('paper/*.pdf')[0]); print(len(d))
+for i,p in enumerate(d):
+    t=p.get_text(); print(i,t[:130].replace('\n',' '))
+    if 'Figure S7' in t or 'Figure S3' in t: p.get_pixmap(dpi=170).save(f"{os.environ['TMPDIR']}/s{i}.png"); print('saved',i)
+E
+cd $TMPDIR/repo/*; grep -n "walking" -B2 -A6 instantaneous_glm_unique.py | sed -n 1,50p; sed -n 20,130p anatomical_alignment.py
+```
+
+```
+true -0.3 {(None, True): -0.3, (None, False): -0.12, (2, True): -0.3, (2, False): -0.1, (10, True): -0.3, (10, False): -0.12, (30, True): -0.3, (30, False): -0.12}
+true 0 {(None, True): 0.0, (None, False): 0.18, (2, True): 0.0, (2, False): 0.2, (10, True): 0.0, (10, False): 0.18, (30, True): 0.0, (30, False): 0.18}
+true 0.5 {(None, True): 0.5, (None, False): 0.68, (2, True): 0.5, (2, False): 0.7, (10, True): 0.5, (10, False): 0.68, (30, True): 0.5, (30, False): 0.68}
+artefact left, notch 1.8, Q 2 0.03 ; notch 1.8797 0.0
+artefact left, notch 1.8, Q 10 0.37 ; notch 1.8797 0.06
+artefact left, notch 1.8, Q 30 0.74 ; notch 1.8797 0.24
+glm [0.04554 0.04289 0.04244] sklearn fitted 0.04554 LOFO 0.04244
+width [0.7] expect 0.7065
+pearson -0.03052195243337785 -0.030521952433377856 thr 0.022291695730291813
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/s9.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Bash**
+
+```bash
+$TMPDIR/v/bin/python -I - <<'E' 2>/dev/null
+import fitz,glob,os
+d=fitz.open(glob.glob('paper/*.pdf')[0]); p=d[8]; print([ (im[2],im[3]) for im in p.get_images()]); p.get_pixmap(dpi=220).save(os.environ['TMPDIR']+'/s8.png')
+print(d[9].get_text()[:1800]); print(d[4].get_text()[:900])
 E
 ```
 
-```
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'numpy'
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/s8.png"
+}
 ```
 
-**Agent calls Bash**
+Result: not kept, because it reads the paper's text.
 
-```bash
-ls .claude 2>/dev/null; which -a python python3; ls ~/.venv* /opt 2>/dev/null | head; pip --version 2>&1; uv --version 2>&1
-```
+Result: no output.
 
-```
-agents
-commands
-/opt/hostedtoolcache/Python/3.13.16/x64/bin/python
-/opt/hostedtoolcache/Python/3.13.16/x64/python
-/usr/bin/python
-/bin/python
-/opt/hostedtoolcache/Python/3.13.16/x64/bin/python3
-/usr/bin/python3
-/bin/python3
-/opt:
-actionarchivecache
-az
-containerd
-google
-hca
-hostedtoolcache
-microsoft
-pipx
-pipx_bin
-pip 26.2.1 from /opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/pip (python 3.13)
-[... 1 more lines not kept]
-```
+## Prompt
 
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR && uv venv -q v && . v/bin/activate && uv pip install -q numpy scipy scikit-learn h5py remfile requests dandi 2>&1 | tail -2; python -c "import numpy,scipy,sklearn;print('ok')"
-```
-
-```
-ok
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd  . $TMPDIR/v/bin/activate; python - <<'E' 2>&1 | grep -v Warning
-import numpy as np, brainwide as bw
-from scipy import stats
-rng=np.random.default_rng(0)
-x=rng.normal(size=(500,4)); b=x[:,0]*0.3+rng.normal(size=500)
-r=bw.pooled_r(x.sum(0),(x**2).sum(0),(x*b[:,None]).sum(0),b.sum(),(b**2).sum(),500)
-print('pooled_r',np.round(r,5), np.round([np.corrcoef(x[:,i],b)[0,1] for i in range(4)],5))
-thr=bw.r_threshold(1e-4,30456); t=thr*np.sqrt(30454/(1-thr**2)); print('thr',thr,'p',2*stats.t.sf(t,30454))
-from sklearn.linear_model import Ridge
-X=rng.normal(size=(300,10)); y=X@rng.normal(size=10)+rng.normal(size=300)*3
-folds=bw.contiguous_folds(300,5)
-sc=bw.ridge_scores(X,y,folds,[1.0,100.0])
-ref=[[Ridge(alpha=a).fit(np.delete(X,f,0),np.delete(y,f)).score(X[f],y[f]) for a in (1.0,100.0)] for f in folds]
-print('ridge max diff',np.abs(sc-np.array(ref)).max())
-print('ridge_fit diff',np.abs(bw.ridge_fit(X,y,5.0)-Ridge(alpha=5.0).fit(X,y).coef_).max())
-Y=np.column_stack([y, X[:,0]+rng.normal(size=300)])
-m=bw.multi_ridge_r2(X[:,:4],Y,folds,1.0)
-ref=[np.mean([Ridge(alpha=1.0).fit(np.delete(X[:,:4],f,0),np.delete(Y[:,j],f)).score(X[f,:4],Y[f,j]) for f in folds]) for j in range(2)]
-print('multi', m, ref)
-s=bw.SHIFTS_S; g=np.exp(-0.5*(s/0.5)**2)
-print('fwhm gaussian sd .5 ->',bw.fwhm(g[None])[0],'expected',2.3548*0.5)
-nbx,nby=bw.block_layout(); print('layout',nbx,nby)
-idx=np.arange(nbx*nby); mb=bw.mirror_block(idx); print('involution',np.all(bw.mirror_block(mb)==idx))
-bx=idx//nby; xs0=1+6*bx; xs1=1+6*(mb//nby)
-print('mirror x check', np.all(313-(xs0+5)==xs1))
-# reduce_plane on synthetic
-xp=rng.normal(size=(20,314,146)).astype(np.float32); xp[:,:50]=0; xp[:,:, :10]=0
-reg=rng.normal(size=(2,20))
-out=bw.reduce_plane(xp,reg)
-print('inside count',out['inside'].sum(),'expected',(314-50)*(146-10))
-blk=out['blocks'].reshape(20,nbx,nby)
-print('block (20,5) mean ok', np.allclose(blk[:,20,5], xp[:,121:127,31:37].mean((1,2)),atol=1e-5))
-# walking state & behaviour
-toe=bw.gcamp_toeplitz(500)
-n=40000; dt=0.02
-u=np.convolve(rng.normal(size=n),np.ones(25)/25,'same')
-k=np.arange(50); ker=(1-np.exp(-k/4))*np.exp(-k/8)
-for lead in (0.3,-0.5,0.0):
-    sh=int(round(lead/dt))
-    neur=np.roll(u,-sh)
-    neur=np.convolve(neur,ker)[:n]
-    tt=np.arange(n)*dt
-    times=np.arange(300,n-300,27)*dt
-    at=np.interp(times[None,:]+bw.SHIFTS_S[:,None],tt,u)
-    xs=np.interp(times,tt,neur)
-    flt=at@(xs-xs.mean())
-    dec=bw.deconvolve(flt[None],toe)
-    print('true lead',lead,'raw',bw.SHIFTS_S[flt.argmax()],'deconvolved',bw.SHIFTS_S[dec.argmax()])
-E
-```
-
-```
-pooled_r [ 0.34815 -0.07976  0.05336  0.03656] [ 0.34815 -0.07976  0.05336  0.03656]
-thr 0.022291695730291813 p 0.00010000000000000003
-ridge max diff 2.220446049250313e-16
-ridge_fit diff 2.4424906541753444e-15
-multi [0.25450805 0.49051344] [np.float64(0.2545080465552123), np.float64(0.4905134373778538)]
-fwhm gaussian sd .5 -> 1.18 expected 1.1774
-layout 52 24
-involution True
-mirror x check True
-inside count 35904 expected 35904
-block (20,5) mean ok True
-true lead 0.3 raw 0.16 deconvolved 0.32
-true lead -0.5 raw -0.64 deconvolved -0.48
-true lead 0.0 raw -0.18 deconvolved 0.02
-```
+[Image: original 1870x2420, displayed at 1545x2000. Multiply coordinates by 1.21 to map to original image.]
 
 **Agent**
 
-**A. Outcomes** (20 claims in the claims file; the notebook tests 14 and treats 6 as blocked)
+## A. Outcomes
 
-| Claim | My outcome | Reason |
+All 54 claims in the claims file are treated as tested, and none as blocked. I get 32 reproduced, 15 partially reproduced and 7 not reproduced.
+
+† means the outcome depends on taking positive dRotLabZ as a right turn, which the evidence in the files does not support (problem 1).
+
+| claim | outcome | reason |
 |---|---|---|
-| dataset-structure | reproduced | Cells 3, 5 and 14: 9 flies, 30,456 volumes, 1.880 Hz, 1,605,632 voxels of 2.61 × 2.61 × 5 µm, FicTrac at 50 Hz, 1800 s per session. |
-| fig2c-fraction-correlated | partially_reproduced | Cell 18: reading (a) gives 31.1%, which is below the 35.1–42.9 band but above 19.5. Reading (b) gives 54.9%, which is above the band. The paper's Results quote 39% at the Bonferroni supervoxel threshold, i.e. reading (b), and that reading misses by 16 points. |
-| fig2c-venn-categories | partially_reproduced | Cell 20: under (a) the values are 11.9 / 15.9 / 3.2 / 11.5%, all outside tolerance. The ranking holds and "all three" is below 20%. |
-| fig2-symmetry | reproduced | Cell 22: VF mirror r = 0.823; VL vs mirrored VR 0.672 against 0.449 for VL vs its own mirror; VL A/B = 2.38 and VR A/B = 0.31. Per fly the pattern is inconsistent (see B6). |
-| fig2e-region-fractions | blocked (data_missing) | No neuropil labels anywhere in the archive (see section C). |
-| fig3-topographic-maps | blocked (data_missing) | Same reason. |
-| fig4bcd-pc-structure | reproduced | Cell 26: all three criteria hold under both readings. PC3 above threshold: VL +0.114 (p 3e-14), VR −0.259 (p 6e-72). |
-| fig4fg-ridge-r2 | partially_reproduced | Cell 28: medians are 0.155, 0.196 and 0.212, all ≥ 0.15 but none within 0.27–0.33. VF clears the 0.15 bar by only 0.005. Mean R2 peaks at 100 PCs for all three components. Only the interleaved-fold variant gets near 0.3. |
-| fig4h-r2-vs-movement | partially_reproduced | Cell 31: Spearman ρ is positive for all three components (0.017, 0.383, 0.683), but the pooled rank r = 0.361 has p = 0.064. The largest R2 is 0.534, outside 0.54–0.66. The VF ρ of 0.017 is effectively zero. |
-| fig4i-weights-stereotyped | reproduced | Cell 33: median pair r 0.646 / 0.732 / 0.761; 9/9, 7/9 and 9/9 flies on (ii)–(iv). Criteria (i) and (iv) have no null (see B9). |
-| fig5a-unique-variance | partially_reproduced | Cell 35: VF is uniquely encoded in 0.75% of blocks and walking in 0.09%, so VF beats walking but misses the 5% bar. At a 0.005 threshold walking reaches 1.88% against 2.24% for VF, and with the walking state as the code intended, walking (0.97%) exceeds VF (0.91%). |
-| fig5c-global-below-threshold | partially_reproduced | Cell 37: the "own component" part holds under both readings. The below-threshold part fails under (a): left region vs VR r = −0.008, p = 0.2. Under (b) it passes only on r = 0.013, p = 0.031, and that p-value treats 27,054 autocorrelated samples as independent; the left region is only 4 blocks. |
-| fig5f-ipsi-contra | not_reproduced | Cell 39: the mirror blocks of the top-increase blocks rise instead of falling (medians +0.0064 and +0.0022, Wilcoxon p ≤ 4e-5 in the wrong direction). This holds at 50 and 150 deg/s and in 8 of 9 flies for both turns. Only the opposite-halves part holds. |
-| fig6-peak-time-range | reproduced | Cell 43, reading (b): 99th-percentile lead 0.32 s and 1st percentile −1.23 s. The 0.03 s tolerance is far smaller than the ±0.27 s timing error, and the volume-start variant fails both parts (0.58 s and −0.95 s). See B2. |
-| fig6h-peak-vs-width | reproduced | Cell 45: r(lag, FWHM) = 0.672, p = 2e-281. Not controlled for plane (B2). |
-| fig6fg-ipsi-leads-contra | reproduced | Cell 47: the ipsilateral minus contralateral lead has median +0.16 s for VL (868 pairs) and +0.14 s for VR (849 pairs), Wilcoxon p ≈ 0. Mirror pairs share a plane, so plane timing roughly cancels. |
-| fig6eg-region-sequence | blocked (data_missing) | Needs neuropil labels. |
-| fig7-within-region-gradients | blocked (data_missing) | Needs neuropil labels and plane times; neither is in the archive. |
-| figs2-tdtomato-control | blocked (data_missing) | The motion-corrected tdTomato is not deposited. A weaker partial test was possible (section C). |
-| figs4a-supervoxel-number | blocked (too_large) | Defensible for the full sweep over 91 planes. A partial sweep on the 12 streamed planes was feasible but not attempted. |
+| figs1e-walking-bouts | reproduced | Cell 61: all nine flies have moving periods and at least 2 still periods of 10 s or longer (longest 15 to 79 s). |
+| fig3-movement-threshold-sd | reproduced | Pooled, signed: 1.88 mm/s and 60.1 deg/s, both within tolerance. |
+| fig1c-39-percent-correlated | reproduced | The voxel map gives 37.3 to 41.1% in six of eight combinations. The supervoxel map, which the claims file says the text best supports, gives 52.7 to 62.2% and fails. |
+| fig1d-tuning-category-volumes | partially_reproduced | No combination matches all three values. On the voxel map turning-only is the smallest category, and 77 to 87% of turning voxels are also tuned to forward velocity. |
+| fig1d-tuning-preference | not_reproduced | The all-three share is 17.2 to 40.9%, against 10 ± 1. |
+| fig1-forward-mirror-symmetric | reproduced | Forward r is 0.74 to 0.78; the rotational maps give 0.35 to 0.52. |
+| fig1-turning-ipsilateral | reproduced † | 64281 against 37415 voxels (right) and 52128 against 19265 (left). Per fly, p = 0.098 and 0.027. With the other sign it fails for both directions. |
+| figs2-almost-all-neuropils | reproduced | 100% of 41 regions pass at (a) and (b), and 93 to 95% at 5%. The forward-only share ranges from 6 to 87%. |
+| figs2b-turning-only-regions | reproduced | IPS, AOTU and VES rank 1, 3, 5 (signed) or 3, 1, 4 (clipped), all above the whole-brain value. |
+| figs2c-mb-lal-forward-and-turning | reproduced | Forward plus one turn is the largest category in both: MB 43%, LAL 44%. |
+| figs2a-smp-sip-forward-only | partially_reproduced | It holds for SMP (22.9% against 15.1%; 53.5% of correlated voxels). In SIP forward plus turning dominates (41.1% against 20.2%). |
+| fig2-contralateral-subregions | reproduced | Both regions have clusters of at least 10 voxels on both sides (IPS 1226 and 995, LAL 125 and 157). This also holds with the other sign. |
+| fig2a-plp-column | reproduced (weak) | Signed forward: long axis dorsal-ventral, widths 17.3 and 14.8 um. Clipped forward fails on the right (18.4), circle diameters are 22 to 28 um, and the cluster is 29 to 43% of the PLP. |
+| fig2b-ips-compartments | reproduced | Each side has large clusters of both preferences; r with the reflection is -0.634. |
+| fig2c-lobula-bands | not_reproduced | On the principal axis the ipsilateral troughs are 0.56 and 0.86 of the lower peak. The criterion needs below 0.5 for each profile. |
+| fig2d-lateral-horn-split | reproduced | Forward is the majority in all halves. Ipsilateral turning rises from 65 to 90% (R) and 32 to 78% (L) dorsal to ventral, and also rises with the other sign. |
+| fig2e-fsb-layers | not_reproduced | Both profiles rise almost steadily. Troughs are 0.90 to 0.99 of the lower peak and the largest "peak" is the last bin. The criterion sets no minimum depth, so this is my judgement. |
+| fig2f-protocerebral-bridge | partially_reproduced | Forward covers 74.9 or 83.5%, below 90%. There are three sign changes, just enough. |
+| fig2g-nodulus | partially_reproduced | Forward covers 76.0 or 86.7%, below 90%. Contralateral clusters are present on both sides. |
+| fig2h-lal-compartments | partially_reproduced † | The difference falls from medial to lateral but turns negative only in the left lateral third. With the other sign it is negative medially. |
+| fig3-peak-time-range | not_reproduced | 0 of 90 combinations match. The early end fits (about -300 to -420 ms), but deconvolved filters never peak beyond 880 ms. |
+| figs3c-width-grows-with-lag | partially_reproduced | All readings are positive. The only match (0.525) is at Q30 without deconvolution, where the notch barely acts (problem 2). At Q2, the only effective notch, values are 0.555, 0.302, 0.601 and 0.403. |
+| fig3b-forward-early-regions | reproduced | All four regions pass by mode at Q2/peak and Q30/r. Most other readings give three of four. |
+| fig3b-forward-sequence | reproduced | All three parts hold by mode and 10th percentile, with "only" read as 95%. |
+| fig3cd-angular-motor-regions-lead | reproduced † | Six of six by 10th percentile with "strongest by r". Mode and median give 3 to 5 of 6 with deconvolution. The contralateral turn also gives 5 to 6 of 6 there, so the result is not specific. |
+| fig3cd-navigation-and-optic-lag | reproduced | All 14 times are after 0; at Q2 the optic mean is 280 ms and the navigation mean 110 ms. |
+| fig3cd-ipsilateral-first | reproduced † | 89% (mode) and 96% (median) at Q2. With the other sign, 7% and 4%. |
+| figs3d-acceleration-same-pattern | partially_reproduced | Peak values: forward 0.95 to 0.96, left 0.82 to 0.88, but the right turn the panel shows has 0.77 to 0.79 for deceleration. Peak times reach only 0.36 to 0.78. |
+| figs3b-velocity-above-acceleration | partially_reproduced | Velocity (0.0325 to 0.0439) is always above acceleration, which never exceeds 0.0238, against 0.028 ± 0.0028. |
+| fig3-threshold-little-effect | reproduced | Set to zero: median r at least 0.988, shift at most 20 ms. Left out: r 0.34 to 0.49, which fails. |
+| fig4a-lh-dorsal-before-ventral | reproduced | About -400 ms dorsal against +100 ms ventral, both sides, all variants. |
+| fig4a-lh-angular-gradient | reproduced † | Q2: 85 and 84% early under (b); rho 0.41 and 0.37. The left-turn gradient vanishes with "strongest by r". |
+| fig4-temporal-gradients-widespread | reproduced | All four regions reach p of 0.004 or less on both sides. R2 in the FB is only 0.03 to 0.06. |
+| fig4-uniform-forward-ipsi-first-turning | partially_reproduced † | Uniformity fails in all three regions (p of 0.002 or less, R2 above the smallest reference). The turning order holds in all three only at Q2, where PLP differs by 20 ms. |
+| fig4ij-optic-lobe-order | reproduced † | The ipsilateral side is earlier in all four comparisons in every variant. |
+| fig5a-unique-maps-sparser | reproduced | Unique 0.4 to 18%, alone 55 to 89%, for every variable and accuracy. |
+| fig5a-state-not-unique | not_reproduced | With the code's walking variable (Wa), 4.5 to 5.9% of supervoxels pass, about as many as forward. Wb gives 17.5 to 18.4%. Only Wc passes (0.42 to 0.75%). The criterion does not say whether one reading is enough; if it is, this is reproduced. |
+| fig5a-forward-state-similar | reproduced | r 0.948 to 0.970, against at most 0.88 for rotation. |
+| fig5c-correlated-when-stopped | reproduced | Pooled: all nine are positive (largest p 4e-114), and the below-threshold means 0.195 to 0.205 exceed 0.072 to 0.151. |
+| fig5c-one-component-when-moving | partially_reproduced | The own component is largest in all three regions. The zneg region reaches only 1.22 to 1.38 times the next. |
+| figs6a-turning-voxels-connected | partially_reproduced † | At r > 0.1 all nine flies exceed the null at both distances. At r > 0.2 there are 0 or 1 clusters, so the paper's comparison has no pairs. Values are hundreds of times too large (about 17 per um3 against 0.71). |
+| figs6b-forward-voxels-connected | reproduced | 11 to 15 of 15 bins exceed the null at every threshold in every fly. |
+| fig6ab-dna02-overlap | partially_reproduced † | Rank 18 of 25144 (0.07%), Dice 0.074 to 0.081. With Wb, cut, both scores match (0.0947 and 0.0039) but the rank is 11. |
+| fig6b-other-dns-high-rank | partially_reproduced † | Ranks 141, 33 and 105 (higher DNb01) are in the top 1% (251) but not within tolerance. |
+| figs6c-dns-enriched | reproduced † | 0 of 10000 samples reach 0.0087, under five seeds. Not run for the other sign. |
+| fig6d-network-sizes | not_reproduced | 45 and 74 cells, or 64 and 45; no pair matches. Recovery of the turning list is 0.45 or 0.50, not above half. |
+| fig6d-two-turning-subnetworks | reproduced | Table S1 reading only: 89% in two communities, one with five DNs, one 85% LH with none; 999 and 2349 synapses with the forward network, 0 with each other. The data-derived networks hold only two DNs and fail. |
+| fig6d-networks-interconnected | partially_reproduced | 5197 synapses against 341 to 408 for random sets, but below the matched sets (about 28000). |
+| fig6d-networks-distinct | not_reproduced | 3 or 5 shared cells, including APL, DPM and LHCENT3. |
+| fig6e-forward-network-composition | partially_reproduced | MBONs are the largest group, and PPL1 cells and OA-VPM3 are present. SMP is 3 rather than 5, LH 4 rather than 3. |
+| fig6e-forward-network-no-dns | reproduced | Forward 0, turning 2, in both computed networks. |
+| fig6f-three-dns-receive-network-input | reproduced | Table S1: 1294 to 2036 synapses, 13 to 25 cells, at least 0.68 shared. The Figure S7 network also passes at a minimum of 1 synapse. |
+| fig3cd-turning-input-regions-lead | reproduced † | Four of four at Q2 and Q10 by all three measures. |
+| figs7-candidates-not-replaceable | reproduced | Both medians are below zero, with 67 to 94% of cells reduced, in all four variants. |
 
-Totals: 7 reproduced, 6 partially reproduced, 1 not reproduced, 6 blocked.
+## B. Problems
 
-**B. Problems**
+1. **[affects a conclusion] The turn sign is assumed against the evidence (cells 8, 9, 77 to 83).**
+   - The claims file says the sign must be checked. The notebook adopts positive = right, the choice under which the ipsilateral claims hold.
+   - Its own video check (r = -0.55 to -0.98 in nine flies) points to positive = left. The paper's code also labels it left (`find_temporal_break_point.py`).
+   - The brains could be mirrored instead: the paper's `anatomical_alignment.py` has a `flip_X` option, and the files do not say whether it was used.
+   - The files show a consistent side preference, not that it is ipsilateral.
+   - Printed results show these would fail or weaken with the other sign: fig1-turning-ipsilateral, fig2h, fig3cd-ipsilateral-first, fig3cd-angular-motor, fig3cd-turning-input, fig4ij, fig6ab and fig6b.
+   - fig4a-lh-angular-gradient, fig4-uniform, figs6a and figs6c also depend on it, but were not rerun.
 
-1. [affects a conclusion] Cell 37, fig5c: the p < 0.05 test on below-threshold correlations ignores autocorrelation. The pass under reading (b) rests on r = 0.013, which would not survive any effective-sample-size correction. This is why I downgrade fig5c to partial.
-2. [affects a conclusion] Cell 43, `bw.neural_times`: the median VF lead changes steadily with FDA plane, from +0.36 s at plane 17 to −0.30 s at plane 80. That 0.66 s spread is about one volume period (0.53 s), which is the pattern unknown per-plane acquisition times would produce. The earliest leads come from the low planes. So the fig6 match within 0.03 s is not meaningful, and the fig6h lag–width correlation may be partly driven by plane. No within-plane control is shown.
-3. [affects a conclusion] Cell 39, fig5f: the paper derives Fig 5F from the demixing model (Results, "the demixing linear model revealed"). The notebook uses raw means of turn minus slow walking. Turns come with higher global activity, which could mask a contralateral decrease. The outcome follows the criterion as written, but the test differs from the paper's method.
-4. [affects a conclusion] Cell 35, fig5a: the outcome depends on `UNIQUE_MIN` = 0.01 against a median full-model R2 of 0.0019, and on how the walking state is defined. Both alternatives shown reverse or erase the VF advantage.
-5. [does not affect a conclusion] Header of the claims file: the fig2c, venn and symmetry criteria were written after the prototype results were seen. The symmetry threshold of 0.7 is a choice made after seeing r = 0.82.
-6. [does not affect a conclusion] Cell 22, per-fly table: the expected sign pattern (VL A > B and VR A < B) holds clearly in only 5 of 9 flies (087, 089, 094, 100, 101). fly_098 and fly_105 have VR on the same side as VL, and fly_099 has VL reversed. In cell 11, fly_105's half-difference correlates negatively with rotation, and its VF R2 is −0.50. The pooled result hides this heterogeneity, and a possible left-right flip in fly_105's registration is never checked.
-7. [does not affect a conclusion] Cell 11, clock check: the observed statistic is the maximum |r| over 101 lags, but the null is |r| at a single random shift. The null is therefore not comparable and the margins are overstated, though the lag peaks still look sensible.
-8. [does not affect a conclusion] Cell 28, `fly_scores`: alpha is chosen on test-fold scores (as the paper's code does), and the PCs use all time points. The nested variant in cell 29 shows the bias is small.
-9. [does not affect a conclusion] Cell 33, fig4i: criterion (iv) is close to automatic. PC1 is signed positive with VF and correlates positively with VL and VR. No shuffled-behaviour null is given for the pairwise weight correlation in (i).
-10. [does not affect a conclusion] Cell 18, reading (b): the denominator is `brain_blocks.sum()` (186,298) where it should be `brain.sum()` (191,119), so 54.9% would become about 53.5%.
-11. [does not affect a conclusion] Cell 0 and `brainwide.py` docstring: the 9 behaviour-video AVI files that make up half of the 18 assets are never mentioned. The raw tdTomato series is asserted to exist but never printed.
-12. [does not affect a conclusion] Cell 22, plot: the colour range is ±0.3 while the largest voxel r is 0.12, so the maps look faint.
+2. **[affects a conclusion] The notch is at the wrong frequency (`flywalk.clean`, f0 = 1.8; cells 36 to 53).**
+   - The Methods remove a peak "at exactly the volume imaging rate". Cell 3 shows that rate is 1.8797 Hz here.
+   - I computed the two-pass gain at 1.8797 Hz: 0.03 at Q2, 0.43 at Q10 and 0.87 at Q30.
+   - The notebook's main setting, Q30, therefore leaves the artefact nearly intact and resembles "no notch".
+   - This decides figs3c and matters for fig4-uniform, where PLP order holds only at Q2. No run at 1.88 Hz exists.
 
-Helpers I tested on synthetic inputs, all correct:
-- `pooled_r` and `r_threshold` (p = 1.0e-4 exactly).
-- `ridge_scores`, `ridge_fit` and `multi_ridge_r2` match sklearn `Ridge` to 1e-15.
-- `fwhm`: 1.18 s for a Gaussian with s.d. 0.5 s (expected 1.177 s).
-- `mirror_block` (an involution mapping x to 313 − x) and the block means in `reduce_plane`.
-- Lead sign through `deconvolve`: true leads of +0.3, −0.5 and 0 s are recovered as +0.32, −0.48 and +0.02 s.
+3. **[affects a conclusion] Walking-variable readings are missing downstream (`Pass.run`, cells 58, 64, 66).** The Figure 5C regions and the network masks use Wa only, and the networks use fitted accuracy only. The 1.22 to 1.38 ratio in fig5c-one-component and the 0.50 recovery in fig6d-network-sizes are close enough to change.
 
-**C. What I could not check, and the output that would have settled it**
+4. **[affects a conclusion] fig5a-state percentages are over all supervoxels in the working mask (cell 56).** That mask is wider than the atlas or the mean brain. The criterion says supervoxels "in the brain". Wc at 0.75% could pass 1% inside the atlas.
 
-- Blocked claims, checked against the archive through the REST API: version 0.240106.0043 has 18 assets, 9 NWB files and 9 AVI behaviour videos. Asset `variableMeasured` lists only OpticalChannel, ImagingPlane, Position, ProcessingModule, TwoPhotonSeries and SpatialSeries. There is no ImageSegmentation, PlaneSegmentation, Images or atlas file.
-  - fig2e, fig3, fig6eg and fig7 are blocked. The only sub-part testable without labels would be a positional proxy, such as "optic lobes lag" using the lateral-most blocks, which is not rigorous.
-  - figs2-tdtomato: a partial test on the raw tdTomato channel (uncorrected), compared with raw GCaMP6f in the same space, was possible. A null result there would support the claim.
-  - figs4a: a partial sweep was possible on the 12 planes. To judge both, I would need the names, shapes and chunk layout of every acquisition series, which the notebook never prints.
-- fig6 and fig6h:
-  - Per-plane leads and the lag–FWHM correlation within each plane, or a partial correlation controlling for plane.
-  - The orientation of the FDA's 91-plane axis relative to the acquisition z-order.
-- fig5c, and the fraction in fig2c: a circular-shift (behaviour-rolled) null for the below-threshold correlations and for the fraction of correlated voxels. The paper states no chance level for either, and the notebook gives one only for ridge R2 (median −0.023).
-- fig5f: the turn-condition contrast computed from demixing-model predictions, as in the paper.
-- fig2-symmetry: a check of fly_105's left-right orientation, such as its own mask mirror overlap or its own VF map against the pooled map.
-- I could not confirm that the in-brain masks, block signals and FicTrac values are right, since I did not re-run anything; I relied on the printed outputs.
+5. **[affects a conclusion] Connectome registration is affine only (`read_fda_affine`).** The stated assumption drops a nonlinear field averaging 3 to 4 um per axis, comparable to a voxel. Dice scores, single-neuron ranks and small regions (NO, PB, LAL thirds) are sensitive to it. No test of its effect is shown.
 
-I saved the paper's full text to `paper/full.txt`.
+6. **[affects a conclusion] Figure S7 contours were read by eye (cell 66, `CONT`).** The values 100/0.25, 50/0.43 and 50/0.44 are typed in with no derivation or sensitivity run. Network sizes and recovery depend on them.
+
+7. **[does not affect a conclusion] The peak range is judged within one variable (cell 38).** The claim is across the brain. Without deconvolution, the forward 5th percentile (-200 ms) with the zpos 95th (1080 ms) would meet the partial rule. The claims file calls that a variant, so my outcome stands.
+
+8. **[does not affect a conclusion] Peak finding accepts edge bins and has no depth limit (`peaks`, cells 24, 28).** This produces the spurious FB peak at the last bin.
+
+9. **[does not affect a conclusion] Table S1 readings do not test the dataset (cell 68).** The two-subnetwork result rests on the paper's own list. One of its 59 turning cells is missing from the neuron table, and shares use 58.
+
+10. **[does not affect a conclusion] Approximations.** These are every second plane, supervoxel number scaled to the mask, Ward clustering on random projections, and slice times inferred from activity (few matched points in flies 098 and 105: 150 of 718 and 136 of 788). They are stated or visible, and the even-slice-time variant changes little.
+
+**Checks that passed.**
+- On synthetic data, `clean` recovered leads and lags of -0.3, 0 and 0.5 s exactly after deconvolution.
+- `glm_scores` matched scikit-learn for fitted and leave-one-fly-out R2.
+- `pearson` and `width` were correct.
+- I found no training/test leakage in the leave-one-fly-out scores.
+- The archive lists 18 files (nine NWB, nine video) and one published version, as the notebook says.
+- I found no place where the claims file misreads the paper in the passages I compared.
+
+## C. What I could not check
+
+- **Handedness of the brains.** The files do not record it. Printing the sign of the x term of each affine map would show whether registration flipped the raw image, though the raw orientation would still need the authors.
+- **Correct notch.** Filters with f0 = 1.8797 Hz at the three Q values would settle figs3c and fig4-uniform.
+- **Figure 5C and networks under Wb, Wc and held-out accuracy.** Region correlations and network sizes for each would settle problem 3.
+- **Unique walking inside the brain.** The cell 56 percentages restricted to the atlas and to the mean-brain mask are needed.
+- **Other-sign results.** figs6a, figs6c, fig4a-lh-angular-gradient, fig4-uniform and the PLP widths were not printed for the opposite convention.
+- **Registration error.** Dice ranks after shifting the synapses by 3 to 4 um would show how firm fig6ab and fig6b are.
+- **Main figures and protocol.** The main figure images and `docs/` (including protocol.md) were not in my materials. I worked from the task's instructions and the claims file.
 
 ## End of run
 
-21 turns, 5 minutes, result: success.
+30 turns, 4 minutes, $2.55 at API prices, result: success.
