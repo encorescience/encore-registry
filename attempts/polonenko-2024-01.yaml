@@ -1,0 +1,379 @@
+schema_version: 3
+id: polonenko-2024-01
+datasets:
+- archive: openneuro
+  id: ds005340
+  version: 1.0.4
+  doi: 10.18112/openneuro.ds005340.v1.0.4
+  relation: primary
+missing_datasets:
+- archive: dryad
+  id: 12jm63xwd
+  name: EEG of Polonenko and Maddox (2021), doi:10.5061/dryad.12jm63xwd, version 106756
+  why: The 11 participants of its experiment 2 are the comparison group of Figure 1(b). The files are
+    public, but Dryad answers a download with 401 unless it carries an account's token, which this
+    run does not have, and they were not staged.
+paper: doi:10.1121/10.0034329
+date: 2026-12-29
+entry: polonenko-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52590761781
+inputs:
+- what: The brainstem stage of the ABR model (Verhulst et al., 2018; ic_cn2018.py), its default shifts
+    (amp_models.py) and the grid of scales and shifts (create_model.py), rewritten in peaky.py. Also
+    the paper's analysis code, read for the details the claims file cites.
+  source: https://github.com/polonenkolab/peaky_pitchshift at commit
+    052235eaf000754ef1899ab59ad8398b0d439568
+outcomes:
+- claim: fig1b-natural-ratio
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig1b-natural-ratio
+  measured: 1.786
+  notes: Mean male/female ratio 1.786 (SE 0.105) under reading (a), 1.797 under B3 and 1.778 under B2,
+    above 1 in all 15 participants. With the code's order of filters reading (a) gives 1.797 (SE
+    0.139), which rounds to the paper's 1.80 ± 0.14.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+- claim: fig1b-natural-male-earlier
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig1b-natural-male-earlier
+  notes: On the grand average male 7.5 against female 8.0 ms; mean of participants 7.61 against 8.07
+    ms, a difference of 0.46 ms. The code's order of filters gives the same direction.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+- claim: fig1b-ratio-as-in-previous-work
+  outcome: blocked
+  blocked_by: dataset_missing
+  notes: Needs the ABRs of the 11 participants of Polonenko and Maddox (2021), experiment 2. That
+    paper's data statement puts the recordings on Dryad (doi:10.5061/dryad.12jm63xwd). The listing of
+    version 106756 is public and holds Exp2_Peaky_Speech_Narrators_Dataset.zip (4.8 GB) and the
+    stimuli in four files of 8.8 to 9.1 GB; a download answers 401 without an account's token. The
+    code's own file of these ABRs (exp_elife2_data.hdf5) is not in its repository.
+- claim: fig3a-correlation-male-female
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-correlation-male-female
+  measured: [0.944, 0.925, 0.877]
+  notes: Medians under reading (a) 0.944, 0.925 and 0.877, all within tolerance, the last close to its
+    limit of 0.88. Reading (b) gives 0.943, 0.930 and 0.882, the last just outside. With the code's
+    order of filters reading (a) gives 0.895, 0.892 and 0.800, the paper's values to within 0.01. The
+    printed values are therefore the male/female ones, although the code's print loop has its two
+    labels exchanged.
+  deviations:
+  - Reading (a), the mean of the ABRs of odd and even trials, comes from analysis_plotting.py; the
+    Methods do not say how each narrator's ABR is formed.
+- claim: fig3a-correlation-split-half
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-correlation-split-half
+  measured: [0.977, 0.957, 0.939]
+  notes: By the Methods' order of filters the pattern of tests holds (W = 12, 50 and 34, adjusted p =
+    0.013, 0.599 and 0.227, male/female lower at 123 Hz in 14 of 15 participants), and the median at
+    183 Hz (0.939) is outside 0.83 ± 0.083. With the code's order the statistics are exactly the
+    paper's (W = 10, 28 and 44, p = 0.008, 0.109 and 0.389), the medians are 0.957, 0.927 and 0.863,
+    all within tolerance, and the claim would be reproduced. The claims file makes the Methods the
+    main result, so the outcome follows them.
+  deviations:
+  - The raw EEG is filtered at 150 to 2000 Hz before the ABRs are derived, as the Methods say; the
+    paper's own numbers come from the code's order, shown as a variant.
+- claim: matched-f0-reduces-talker-difference
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:matched-f0-reduces-talker-difference
+  notes: Under B3 the natural difference of 63 nV falls to 3, 21 and 13 nV at 123, 150 and 183 Hz (67 to
+    95% removed), the ratio of 1.80 to 1.03, 1.19 and 1.18, and the latency difference of 0.46 ms to
+    0.11, 0.11 and 0.23 ms. The same holds under B2 and with the code's order of filters.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+- claim: fig3b-male-larger
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-male-larger
+  measured: 11.97
+  notes: 12.0 nV (SE 4.5, p = 0.009) under B3 and 14.5 nV (SE 4.3, p = 0.001) under B2. With the code's
+    order of filters 14.4 and 16.5 nV.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-male-earlier
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-male-earlier
+  measured: -0.145
+  notes: -0.145 ms (SE 0.036, p = 1e-04), just inside the tolerance (-0.20 to -0.14). The code's order
+    of filters gives -0.149 ms. B2 and B3 take the same peak.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-talker-difference-largest-at-150
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-talker-difference-largest-at-150
+  notes: Male minus female 3.0, 20.8 and 13.0 nV at 123, 150 and 183 Hz under B3, and largest at 150 Hz
+    in every variant. The latency difference (0.11, 0.11 and 0.23 ms) is largest at 183 Hz, unlike the
+    Discussion's "larger and earlier" at the middle f0.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+- claim: fig3b-amplitude-falls-with-f0
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-amplitude-falls-with-f0
+  notes: Slopes -0.85 nV/Hz for male and -1.00 for female speech (B3); p < 0.001 for the coefficient of
+    rate and for its main effect, in every variant.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-latency-rises-with-f0
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-latency-rises-with-f0
+  notes: Slopes 0.0038 ms/Hz for male and 0.0059 for female speech; p = 4e-04 for the coefficient of rate
+    and p < 0.001 for its main effect. With the code's order of filters the male slope is 0.0028
+    ms/Hz, p = 0.0065.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-narrator-slopes-similar
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-narrator-slopes-similar
+  notes: Slope differences, female minus male, -0.15 nV/Hz (SE 0.18, p = 0.41) and 0.0022 ms/Hz (SE
+    0.0015, p = 0.14), against 0.07 ± 0.21 and 0.001 ± 0.001 in the paper. The latency p-value is
+    below the paper's bound of 0.419; with the code's order of filters it is 0.097.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-female-smallest-latest
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-female-smallest-latest
+  notes: Holds at all three rates in every variant. The smallest margins under B3 are 3.0 nV at 123 Hz
+    and 0.11 ms at 123 and 150 Hz.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+- claim: fig3b-clicks-larger
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-clicks-larger
+  measured: 36.91
+  notes: Against male speech, reading (a), 36.9 nV (SE 4.5) under B3 and 40.1 under B2, both within
+    tolerance, p < 0.001. Against the mean of the narrators, reading (b), 42.9 and 47.3 nV, outside it.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-clicks-earlier
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-clicks-earlier
+  measured: -0.424
+  notes: Clicks are earlier with p < 0.001, by 0.424 ms (SE 0.036) against male speech and 0.496 ms
+    against the mean of the narrators, both outside 0.35 ± 0.03. With the code's order of filters the
+    first is 0.386 ms, also outside. Picking by rule may explain the difference.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3b-click-slopes-similar
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-click-slopes-similar
+  measured: [0.308, -0.00135]
+  notes: Click wave V becomes smaller (-0.54 nV/Hz) and later (0.0024 ms/Hz) with rate. The amplitude
+    slope difference is 0.308 nV/Hz under B3 and 0.261 under B2, within tolerance. The latency slope
+    difference is -0.00135 ms/Hz, outside 0.003 ± 0.001 signed and as a size. Their p-values are 0.097
+    and 0.36 where the paper prints p < 0.001 for both.
+  deviations:
+  - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
+    in the dataset or the code repository. Both rules give the same outcome.
+  - The mixed model is computed in closed form, which is exact for this balanced design, in place of
+    lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
+- claim: fig3a-clicks-distinct-early-waves
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-clicks-distinct-early-waves
+  assumed: true
+  notes: The largest early wave (at 2.9 ms) is larger for clicks at all three rates (25.0, 18.6 and 20.1
+    nV against 6.1 to 13.9 for speech). The second is not (1.6 to 2.3 nV for clicks, 4.2 to 10.5 for
+    speech), and every speech waveform has at least three local maxima, so reading (a) fails at every
+    rate. Both readings count a deflection of the speech ABRs near 1 ms, before wave I. From 2 ms on,
+    both of the clicks' waves are the larger ones at 123 and 150 Hz and only the first at 183 Hz. With
+    the code's order of filters the first wave is not the largest at 183 Hz (19.8 against 21.7 nV).
+    Question for the authors. In what latency windows were waves I and III picked, and by what
+    measure are they more distinct for clicks?
+  deviations:
+  - Assumed that reading (b), nearest to the Discussion's "less distinct earlier component waves",
+    decides, and that a larger first wave without a larger second is a partial reproduction. The
+    paper gives no measure of distinctness. Under reading (a) alone the claim is not reproduced.
+- claim: click-speech-gap-smaller-than-before
+  outcome: blocked
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:click-speech-gap-smaller-than-before
+  blocked_by: data_missing
+  notes: Neither cited study gives click and speech amplitudes on one scale. Maddox and Lee (2018) scale
+    speech responses to the click responses and state that no direct amplitude comparisons were made;
+    Polonenko and Maddox (2021) report no click ABRs. Looked in the full text of both. The matched
+    click/speech ratios of this dataset are printed in the notebook and not judged.
+- claim: fig2-isi-distributions
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig2-isi-distributions
+  notes: Clicks hold at all rates (fullest bin near 0.4 ms, SD within 2% of the mean). Speech holds under
+    reading (a) in all six conditions, with the fullest bin 2 to 10% from the inverse of the mean f0
+    and two conditions at 9.9% (male 150 Hz, female 183 Hz). Reading (b) fails, as 29 to 32% of the
+    speech intervals lie within 10% of the inverse.
+  deviations:
+  - The paper gives no measure of "close"; the readings and the 10% limit are the claims file's, and
+    they differ. The criterion asks for one.
+- claim: fig4-model-speech-f0-trend
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig4-model-speech-f0-trend
+  notes: Male 101, 92 and 70 nV at 7.3, 7.3 and 7.5 ms; female 111, 88 and 58 nV at 7.3, 7.4 and 7.7 ms.
+    Readings (b) and (c) agree. The grid search against this attempt's click ABR gives scales 1.4, 2.2
+    and 4.9 and added shifts 0, 0.6 and 0.3 ms. Without them the amplitudes still fall, and male
+    latency stays at 7.2 ms.
+  deviations:
+  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
+    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
+    later stages are linear, so they are applied to the stored sum over frequencies.
+  - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
+    the dataset.
+- claim: fig4-model-clicks-larger-earlier
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig4-model-clicks-larger-earlier
+  notes: Clicks larger by 57 nV or more and earlier by 0.3 ms or more than either narrator at each rate.
+  deviations:
+  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
+    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
+    later stages are linear, so they are applied to the stored sum over frequencies.
+  - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
+    the dataset.
+- claim: fig4-model-click-latency-flat
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig4-model-click-latency-flat
+  notes: Modeled click latency 7.0, 7.0 and 6.9 ms, within one sample, so reading (a) holds. The
+    measured mean latency rises by 0.15 ms from 123 to 183 per s.
+  deviations:
+  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
+    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
+    later stages are linear, so they are applied to the stored sum over frequencies.
+  - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
+    the dataset.
+- claim: fig4-model-no-talker-difference
+  outcome: reproduced
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig4-model-no-talker-difference
+  notes: Modeled male minus female -9.7, 3.8 and 12.1 nV at 123, 150 and 183 Hz, mean 2.1 against 12.0
+    measured, so both readings hold. The two modeled waveforms correlate at 0.98 or more. At 183 Hz the
+    model gives a difference in the measured direction.
+  deviations:
+  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
+    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
+    later stages are linear, so they are applied to the stored sum over frequencies.
+  - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
+    the dataset.
+findings:
+- kind: code_mismatch
+  statement: The Methods filter the raw EEG at 150 to 2000 Hz before deriving the ABRs. The code
+    (analysis_eeg.py) filters it at 1 to 2000 Hz and filters the ABRs at 150 to 2000 Hz afterwards,
+    which changes the trial weights. The published numbers come from the code's order. It gives the
+    paper's Wilcoxon statistics exactly (W = 10, 28 and 44), where the Methods' order gives 12, 50
+    and 34.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-correlation-split-half
+- kind: methods_unavailable
+  statement: Wave V was picked by eye, and neither the picks nor a rule for them are in the paper, its
+    code or the dataset. Two automatic rules were run here and agree on every outcome, but the click
+    latencies differ from the paper's. Question for the authors. Can the picked peaks (peak_data.csv)
+    be added to the dataset, and which latency windows were used for waves I, III and V?
+- kind: paper_inconsistency
+  statement: The Results print p < 0.001 for the difference of 0.32 ± 0.21 nV/Hz between the click and
+    speech amplitude slopes. That estimate and standard error give p = 0.13; the same contrast here
+    has p = 0.097. The text calls the slopes similar.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3b-click-slopes-similar
+- kind: paper_inconsistency
+  statement: The split-half median at 183 Hz is printed as 0.83. The analysis that gives the paper's test
+    statistics exactly, and its other five medians to within 0.01, gives 0.863.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-correlation-split-half
+- kind: code_mismatch
+  statement: In analysis_plotting.py the loop that prints the correlation medians has its labels exchanged
+    ("m/f" is printed for even/odd). The text of the paper is right.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: claim:fig3a-correlation-male-female
+- kind: code_mismatch
+  statement: create_model.py cannot produce the modeled speech ABRs as deposited. Its speech loop passes the
+    audio of all trials to the model in place of one trial's, indexes one condition's pulse times by
+    narrator and f0, and the step that applies the fitted scales to the nine stimuli is missing.
+- kind: metadata_insufficient
+  severity: minor
+  statement: The onsets in events.tsv are moved by 8 samples (0.8 ms) from the start triggers to correct
+    the tubing delay. The README says they are corrected and not by how much, and the paper gives the
+    delay as 0.9 ms.
+  versions: [1.0.2, 1.0.4]
+  notebook: reproduce_polonenko_2024.ipynb
+  output: finding-tubing-delay
+- kind: other
+  about: data
+  severity: minor
+  statement: The click trains of the two ears are independent, where the paper says all stimuli were played
+    diotically. The 123 and 183 per s trains hold 122 and 182 clicks per s in each ear, while the
+    files' rate field says 123 and 183.
+  versions: [1.0.2, 1.0.4]
+  notebook: reproduce_polonenko_2024.ipynb
+  output: finding-click-trains
+- kind: metadata_insufficient
+  severity: minor
+  statement: The auditory nerve model output stored with each stimulus (anm) has no unit or description of
+    its two rows (the audio and its inverse), its scale factor (4.2767e-14) or its 1 ms shift. They
+    can be read only from the paper's code. With them, the paper's modeled ABRs can be made from the
+    dataset without running the nerve model.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: finding-anm-undocumented
+- kind: metadata_insufficient
+  severity: minor
+  statement: One male_high trial of sub-02 holds 1.3 s of amplifier saturation (beyond 8000 µV) that no
+    column or annotation marks. The other saturated stretches of that recording lie between trials.
+    Weighting trials by inverse variance removes its effect.
+  versions: [1.0.2, 1.0.4]
+  notebook: reproduce_polonenko_2024.ipynb
+  output: finding-saturation
+- kind: metadata_error
+  severity: minor
+  statement: The sidecars give the EEG reference as FCz, where the paper records Fz against each earlobe.
+    The token description in events.json names a file pattern (male001_highf0) and the README a
+    sidecar (task-peaky_pitch_eeg.json) that are not in the snapshot.
+  notebook: reproduce_polonenko_2024.ipynb
+  output: finding-descriptions
