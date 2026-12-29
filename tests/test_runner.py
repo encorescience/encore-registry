@@ -532,3 +532,52 @@ def test_a_long_log_is_searched_to_its_end():
     flag = "attempt / run\tUNKNOWN STEP\t2026-12-28T00:00:00Z ##[error]FLAGGED on the unverified account: a reason\n"
     assert look(flag + rest) == "found"
     assert look(rest) == "missed"
+
+
+def start_role(tmp_path, reply, listed):
+    """chain.sh's start of a role: `reply` is what `gh workflow run` prints, `listed` the runs found by name, in turn."""
+    chain = (REPO / "tools" / "runner" / "chain.sh").read_text()
+    block = chain[chain.index("      before=${id:-}\n"):chain.index('      log "$role started: run $id"\n')]
+    (tmp_path / "listed").write_text("".join(f"{line}\n" for line in listed))
+    script = f"""set -uo pipefail
+        cd "$1"; reply=$2; id=${{3:-}}; role=verifier-1; d=heller-2024; account=unverified; VERSION=""; REPLICATE=""
+        log(){{ echo "log: $*"; }}; sleep(){{ :; }}; workflow_of(){{ echo attempt.yml; }}
+        gh_failed(){{ echo "gh failed: $1"; exit 1; }}
+        gh(){{ echo started >> starts; echo "$reply"; }}
+        run_of(){{ echo looked >> looks; head -n 1 listed; sed 1d listed > rest; mv rest listed; }}
+        start(){{ while true; do
+        {block}
+        echo "following $id"; return 0; done; }}
+        start"""
+    def run(before=""):
+        out = subprocess.run(["/bin/bash", "-c", script, "chain.sh", str(tmp_path), reply, before],
+                             capture_output=True, text=True)
+        assert not out.stderr, out.stderr
+        count = lambda name: len((tmp_path / name).read_text().split()) if (tmp_path / name).exists() else 0
+        return out.stdout.strip(), count("starts"), count("looks")
+    return run
+
+
+def test_a_chain_follows_the_run_it_started_by_its_number(tmp_path):
+    # 2026-12-29: GitHub listed runs it had not begun as "Agent run", with no paper, for 30 to 45 minutes, and four chains
+    # that looked for theirs by name stopped for a person. gh prints the address of the run it starts.
+    reply = "https://github.com/encorescience/encore-registry/actions/runs/52456262219"
+    assert start_role(tmp_path, reply, [])() == ("following 52456262219", 1, 0)
+
+
+def test_the_run_s_number_is_read_among_other_lines_of_gh(tmp_path):
+    reply = ("! a new release of gh is available: 2.108.0 -> 2.109.0\n"
+             "https://github.com/encorescience/encore-registry/actions/runs/52456262219\n"
+             "hint: gh run view 1234567")
+    assert start_role(tmp_path, reply, [])() == ("following 52456262219", 1, 0)
+
+
+def test_a_gh_that_gives_no_number_has_its_run_looked_for_by_name(tmp_path):
+    # The run before it, of the same role, is not taken for the new one.
+    listed = ["52440000000 completed", "", "52456262219 queued"]
+    assert start_role(tmp_path, "", listed)("52440000000") == ("following 52456262219", 1, 3)
+
+
+def test_a_run_never_listed_and_without_a_number_stops_the_chain(tmp_path):
+    out, starts, looks = start_role(tmp_path, "", [])()
+    assert out == "log: STOPPED: the run of verifier-1 was not found" and (starts, looks) == (1, 240)

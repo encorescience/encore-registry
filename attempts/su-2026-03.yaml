@@ -1,0 +1,2037 @@
+schema_version: 3
+id: su-2026-03
+datasets:
+- archive: dandi
+  id: 001893
+  version: 0.260817.1647
+  doi: 10.48324/dandi.001893/0.260817.1647
+  relation: primary
+- archive: dandi
+  id: 001950
+  version: 0.260928.2230
+  doi: 10.48324/dandi.001950/0.260928.2230
+  relation: primary
+paper: doi:10.1038/s41586-026-11026-0
+date: 2026-12-28
+entry: su-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52333677033
+inputs:
+- what: The 13 cortex-projecting units (printed in F_ephys_behavior_action&outcome.ipynb cell 66), the
+    selection criteria of the metrics folder, the lags of the outcome windows, and the axes printed in
+    F_spatial-axis-comparison.ipynb, used only for comparison.
+  source: https://github.com/AllenNeuralDynamics/aind-beh-ephys-analysis at commit 971c1ca
+- what: The authors' table of LC-NE units with their selection and regressions (features_combined_beh_all.pkl),
+    used only for comparison, to show why the dataset gives fewer units and as a variant of the spiking
+    claims. The folder also holds combined_unit_tbl.pkl, which was not used.
+  source: https://aind-open-data.s3.us-west-2.amazonaws.com/ folder LC-NE-beh-ephys-summary_2026-07-12_03-45-06
+    (no DOI or version)
+- what: Structure and priors of the Q-learning model.
+  source: https://github.com/AllenNeuralDynamics/aind_stan_fit_sim at commit 89371ee
+- what: Table of membrane time constants, LCNE_patchseq_S14_cell_table.csv, used as a variant.
+  source: https://github.com/AllenNeuralDynamics/LCNE-patchseq-figures at commit 79fa20a
+- what: Raw Patch-seq reads, demultiplexed FASTQ files, and their manifest.
+  source: NeMO collection col-s96tk9a, https://assets.nemoarchive.org/col-s96tk9a
+- what: Genomic sequences of the marker and control genes.
+  source: UCSC Genome Browser API, https://api.genome.ucsc.edu, assembly mm39 (GRCm39), at the coordinates
+    of the gene bodies in Ensembl release 116; each sequence is checked against a hash in lcne_reads.py
+- what: Retrograde somata, snRNA-seq, retro-seq and MERFISH tables, MMIDAS runs, LC meshes, Dbh+ nuclei,
+    and MAPseq/BARseq tables.
+  source: https://aind-open-data.s3.us-west-2.amazonaws.com/ folders LC-NE_retrograde_soma_table_2026-07-13_18-31-14,
+    LCNE-transcriptomics-preprocessing_2026-07-08_16-23-00, LC-mmidas-results-seed-pca_2026-07-09_10-34-00,
+    LC_percentile_meshes_2026-07-10_21-13-43, LC_H2B_trailmap_probabilities_and_point_calls, BARseq-MAPseq-LC-NE-combined_2026-06-17_03-12-50,
+    780345_2025-03-24_12-00-00 and 780346_2025-07-23_12-00-00 (no DOI or version)
+- what: 132 neuron reconstructions in CCF space.
+  source: https://aind-open-data.s3.us-west-2.amazonaws.com/ the reconstructions folders dated 2026-05-06
+    of exaSPIM 648434, 685221, 685222 and 721332 (no DOI or version)
+- what: Image and registered atlas labels of brain 744783, looked at for the blocked claim axon-density.
+  source: https://aind-open-data.s3.us-west-2.amazonaws.com/ exaSPIM_744783_2025-04-08_16-41-13_flatfield-correction_2025-04-21_15-43-09_fusion_2025-08-01_16-16-19
+- what: The list of neurons with incomplete spinal cord tracing, and the methods of the reconstructions.
+  source: https://github.com/AllenNeuralDynamics/aind-LC-morphologies at commit e3105c1
+- what: The cuts and settings of the retrograde, MAPseq, mesh and transcriptomic analyses.
+  source: https://github.com/AllenNeuralDynamics/LC-NE_retrograde_viral_labelling_analyses at 36ce7ca,
+    LC-NE_BARseq_MAPseq_analyses at 1ed502a, LC_H2B_points_to_mesh at d549592, LCNE_transcriptomics at
+    8a7168d
+- what: Reconstructions of the other CNS neurons, 1,651 served on 2026-12-28.
+  source: MouseLight neuron browser, https://ml-neuronbrowser.janelia.org (no version pinned)
+- what: CCF 2017 annotation at 10 and 25 um, and the structure ontology.
+  source: https://download.alleninstitute.org/informatics-archive/current-release/mouse_ccf/annotation/ccf_2017
+    and http://api.brain-map.org/api/v2/structure_graph_download/1.json
+- what: Exon lengths per gene.
+  source: GENCODE mouse release M38, https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M38/gencode.vM38.annotation.gtf.gz
+outcomes:
+- claim: patchseq-sample
+  outcome: reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-sample
+  measured:
+  - 96
+  - 28
+  - 27
+  - 8
+  - 15
+  - 7
+  - 54
+  - 13
+  notes: The files hold 96 cells from 28 mice, 27 from 8 labelled from cortex, 15 from 7 from cerebellum
+    and 54 from 13 from the spinal cord, exactly the paper's counts. 78 cells pass the Methods' rule for
+    cells (26, 11 and 41), so the counts are of all recorded cells and not of those the rule admits.
+- claim: patchseq-ne-identity
+  outcome: partially_reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-ne-identity
+  assumed: true
+  notes: 64 of the 96 cells have a library at NeMO. Reads of Dbh are found in 60 of them (94%), of all
+    four markers in 58 (91%), and of at least one in 63. Reads of the genes of other monoamine neurons
+    are found in at most 2 cells each. One library shows none of the four markers in 1.47 million reads.
+    Most cells are thus confirmed as noradrenergic, but not every one by either reading. Reading (b),
+    all four markers, is the one adopted, since the Methods keep only clusters that express all of these
+    genes (Identification of noradrenergic cells), and reading (a), Dbh alone, gives the same outcome.
+    The count for Dbh depends on leaving out the repeats inside the gene. When they are kept, reads match
+    Dbh in all 64 libraries, and in the library without any marker 5,947 reads do, so such matches say
+    nothing about the gene. The run given to the round-2 verifier printed 64 libraries with Dbh, from
+    a sequence that Ensembl served on that day and that was not pinned. The same code on the same reads
+    found 60 before it, and on 2026-12-29 it again found no read of Dbh in the four libraries that lack
+    it here. The sequence served in that run was not kept, so its difference cannot be shown; matches
+    in repeats that it left unmasked are a possible cause, but unmasking single repeats of the present
+    sequence, in a check not run here, did not give the counts of that run. The sequences are now read
+    from a fixed assembly and checked against a hash. The markers are counted as raw reads that hold a
+    stretch of the gene's sequence, and not as CPM of aligned exonic and intronic reads, which the criterion
+    names; for detection above zero the two differ only by reads that match in part. Reading (c), mapping
+    to a reference taxonomy with MapMyCells, was not run. It needs expression over all genes, and so an
+    alignment of all reads to the genome, which this entry does not do, and the paper gives no threshold
+    for a match. Question for the authors. How was the identity of each cell confirmed?
+  deviations:
+  - Marker genes are counted as raw reads with exact 31-base matches to the gene body, without alignment
+    and so not as the CPM the criterion names; at least 5 matches make a read count.
+  - Reading stops once all four markers are seen, so counts of reads are lower bounds.
+  - Reading (c), mapping with MapMyCells, was not run. It needs all reads aligned and counted per gene.
+  - Assumption. The paper does not say how identity was confirmed. Reading (b), all four markers detected,
+    is adopted, after the Methods (Identification of noradrenergic cells), which keep "only the clusters
+    with larger than 1 unit of log CP10k expression for all the marker genes". Reading (a), Dbh alone,
+    gives the same outcome.
+  - Gene sequences are those of GRCm39 at the coordinates of the gene bodies in Ensembl release 116, without
+    the repeats marked by UCSC. The paper gives no such step, as it aligns the reads.
+- claim: patchseq-ap-waveform-spinal-vs-cortex
+  outcome: reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-ap-waveform-spinal-vs-cortex
+  notes: With the Methods' sweep rule PC1 differs between 39 spinal cord and 24 cortex cells (means 0.415
+    and -0.540, t = 4.00, df = 57.1, p = 0.00018). Without the rule, as in the code, p is 0.0099, just
+    below the threshold of 0.01. With the rule for cells as well p is 0.00052. Cells of one mouse are
+    not independent, and over mouse means p is 0.019 with the rule and 0.074 without it.
+  deviations:
+  - The Methods' sweep rule is applied with the values stored per sweep (bridge balance, bias current)
+    and with noise measured before the step; the code applies no such rule. A limit is applied where the
+    file holds the value; the 31 of 1,801 sweeps without a bridge balance or bias current are kept.
+- claim: patchseq-ap-waveform-spinal-vs-cerebellum
+  outcome: reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-ap-waveform-spinal-vs-cerebellum
+  notes: With the Methods' sweep rule PC1 differs between 39 spinal cord and 10 cerebellum cells (means
+    0.415 and -0.324, t = 2.47, df = 18.3, p = 0.024), and without it p is 0.030. Over mouse means p is
+    0.040 and 0.047.
+  deviations:
+  - The Methods' sweep rule is applied with the values stored per sweep (bridge balance, bias current)
+    and with noise measured before the step; the code applies no such rule. A limit is applied where the
+    file holds the value; the 31 of 1,801 sweeps without a bridge balance or bias current are kept.
+- claim: patchseq-tau-cortex-vs-spinal
+  outcome: partially_reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-tau-cortex-vs-spinal
+  notes: With the Methods' sweep rule the time constant is 53.1 ms in 24 cortex cells and 41.7 ms in 36
+    spinal cord cells (t = 3.09, p = 0.0034), longer in cortex but short of p < 0.001. The rule is applied
+    where the files hold the values. Bridge balance is missing in 16 and bias current in 15 of the 1,801
+    sweeps, 31 sweeps of 6 cells in all, and these are kept; if they are failed instead, one spinal cord
+    cell is lost and p is 0.0027. Without the rule p is 4.6e-5 (27 and 54 cells), and with the code's
+    table 4.0e-5. The computed values agree with that table (r = 0.951, median ratio 1.000), so the outcome
+    turns on the sweep rule and the 26 cells it leaves without a value. Over mouse means p is 0.006.
+  deviations:
+  - The Methods' sweep rule is applied with the values stored per sweep (bridge balance, bias current)
+    and with noise measured before the step; the code applies no such rule. A limit is applied where the
+    file holds the value; the 31 of 1,801 sweeps without a bridge balance or bias current are kept.
+  - Time constants are computed with IPFX, one sweep per amplitude.
+- claim: patchseq-tau-cortex-vs-cerebellum
+  outcome: partially_reproduced
+  notebook: su_2026_patchseq.ipynb
+  output: claim:patchseq-tau-cortex-vs-cerebellum
+  notes: With the Methods' sweep rule the time constant is 53.1 ms in 24 cortex cells and 39.3 ms in 10
+    cerebellum cells (t = 2.70, p = 0.014), longer in cortex but short of p < 0.001. Failing the sweeps
+    without a stored value changes nothing here. Without the rule p is 0.0021, and only the code's table
+    gives p below 0.001 (3.1e-4). Over mouse means p is 0.010.
+  deviations:
+  - The Methods' sweep rule is applied with the values stored per sweep (bridge balance, bias current)
+    and with noise measured before the step; the code applies no such rule. A limit is applied where the
+    file holds the value; the 31 of 1,801 sweeps without a bridge balance or bias current are kept.
+  - Time constants are computed with IPFX, one sweep per amplitude.
+- claim: lc-definition
+  outcome: partially_reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:lc-definition
+  measured:
+  - 0.1255
+  - 1506.9
+  - 488.4
+  assumed: true
+  notes: The core mesh has a volume of 0.1255 mm3, within tolerance, and holds 1506.9 +- 54.4 nuclei per
+    hemisphere (16 hemispheres of 8 brains), against 1,507 +- 55. That is 69% of the nuclei, about two-thirds.
+    The number in sub-coeruleus is not matched under the reading adopted. The paper gives no outline;
+    Fig. 1b shows the region with 90% of the cells as including it, and the nuclei between that mesh and
+    the core number 488.4 +- 33.8 per hemisphere, above 367 +- 95. The other readings give 210 to 680.
+    Two of them are within tolerance, 290.0 +- 24.3 between the core and the 80th percentile mesh and
+    328.8 +- 42.8 below the lowest point of the core, and under either of these all three values would
+    match, so the outcome depends on the outline. What the reader's answer changed (questions/su-2026.yaml).
+    The claim said per mouse, which the paper does not, and now reads both counts per hemisphere, inferred
+    from the paper's totals. The core count, which was outside tolerance as the claim was written (3013.8
+    +- 87.8 per mouse), is now within it. The outcome is the same as before, partially reproduced, because
+    sub-coeruleus is still not matched. Question for the authors. How is sub-coeruleus outlined, and is
+    its count per hemisphere?
+  deviations:
+  - The deposited mesh and nuclei are used; the density estimate behind the mesh is not repeated.
+  - Assumption. Sub-coeruleus is taken as the part of the 90th percentile mesh outside the core, after
+    the legend of Fig. 1b ("region containing 90% of Dbh+ cells, including sub-coeruleus"). The paper
+    gives no outline; the Methods (Definition of LC-NE neurons) say only that the 67th percentile is "the
+    density threshold at which sub-coeruleus cleanly separates from the main portion of LC". Five other
+    readings are shown.
+- claim: axon-density
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The paper names no volume, no measure of density and no threshold. One public brain comes close
+    to its description, exaSPIM 744783 (Dbh-Cre, with virus in one LC only and registered to the CCF);
+    its metadata give the left LC, while Fig. 1c shows axons from the right. At its full public resolution,
+    about 2.5 um in tissue, the brightest structures are blood vessels and, in the striatum, bundles of
+    myelinated fibres. A contrast threshold marks more of the striatum than of any other of six regions
+    at 0.2 and 0.3, which reflects those bundles. Separating axons from them needs a segmentation that
+    neither the paper nor its code describes. The bucket also holds a denoised volume of this brain, which
+    was not tried. It is an image and not a segmentation, so the threshold that turns it into axon-positive
+    volume would still be a free choice that decides the outcome.
+- claim: axon-length-and-branching
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:axon-length-and-branching
+  measured:
+  - 34.2
+  - 70.32
+  - 17.72
+  - 32.98
+  assumed: true
+  notes: The 80 fully traced neurons have 34.20 +- 12.83 cm of axon, the longest neuron 70.32 cm, and
+    LC-NE neurons have 17.72 branches per cm (R2 = 0.724), all as printed. MouseLight neurons have 32.98
+    per cm. The slopes differ (interaction p = 2.3e-17), and so do the means adjusted for length (p =
+    3.6e-40), with fewer branches in LC-NE neurons. Neither p is as small as the paper's 3.9e-160, but
+    both conclusions hold with robust errors over lengths found in both groups (p = 2.1e-9). The mean
+    of 34.20 cm is that of 80 neurons, not of all 132, whose mean is 28.50 cm. Question for the authors.
+    Does the ANCOVA test the slopes or the adjusted means, and which MouseLight neurons were used?
+  deviations:
+  - MouseLight now serves 1,651 neurons, against 1,549 in the paper; the paper's subset is not listed.
+  - Both forms of the ANCOVA are shown, as the paper does not say which it used.
+- claim: single-neuron-primary-targets
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:single-neuron-primary-targets
+  notes: Shares of axon in forebrain regions correlate with each other (mean 0.649) and inversely with
+    those in pons and medulla (-0.646), in each of the four brains (0.59 to 0.73 and -0.57 to -0.74).
+    Shuffled regions give 0.04 for both. Without the neurons whose cord was not traced the values are
+    0.35 and -0.39. The primary target holds 48% of a neuron's axon at the median, and more than half
+    in 46% of neurons, so "most neurons have primary targets" holds in a loose sense only.
+- claim: markov-renewal-model
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:markov-renewal-model
+  notes: Neurons grown by the model in the Methods' steps of 10 um have the signs of the data, 0.373 within
+    the forebrain and -0.188 between forebrain and hindbrain, against 0.649 and -0.646. Shuffled, the
+    model gives 0.002 and 0.005, and none of 50 shuffles comes near its values, although 18% of them have
+    both of its signs, as values so close to zero can. The likeness is qualitative, as the correlations
+    are about half as strong as the data's or less, and the matrices of model and data agree at a Spearman
+    correlation of 0.65 over region pairs. Transitions are counted per segment of the reconstructions,
+    whose median length is 8.1 um, so steps of 10 um fit the matrix. With steps of 1 um, as in the code,
+    regions change about eight times too often per length of axon, and the values are 0.546 and -0.564.
+    Simulated neurons measure 26.6 +- 15.6 cm, against 34.2 +- 12.8 cm for the traced ones.
+  deviations:
+  - The model is rewritten from the paper's code and simulates 400 neurons in the Methods' steps of 10
+    um; the code's step of 1 um is the variant.
+  - 52 neurons whose cord was not traced are treated as censored, as in the Methods.
+- claim: cortical-innervation-by-distance
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:cortical-innervation-by-distance
+  notes: The correlation of axon length between two cortical areas falls with their distance (rho = -0.717,
+    permuted areas p = 0.0002, 43 areas, 80 neurons), from 0.73 below 1 mm to 0.10 above 6 mm, and in
+    each of the four brains (-0.39 to -0.73). Some areas far apart still correlate, such as MOp with RSPd
+    (0.61), which bears on the half of the sentence about related areas that is not judged.
+- claim: mapseq-consistent
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:mapseq-consistent
+  notes: Over 616 neurons of two brains the mean correlation is 0.398 within the forebrain and -0.286
+    between forebrain and hindbrain, and somata of forebrain-primary neurons lie dorsal to those of hindbrain-primary
+    ones (4260 against 4497 um, p = 9.1e-30). Both hold in each brain. The correlation matrix agrees with
+    that of the reconstructions (Spearman 0.89).
+  deviations:
+  - The deposited barcode matches are used; reads are not matched again.
+- claim: dorsal-ventral-projection-targets
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:dorsal-ventral-projection-targets
+  notes: Somata of 76 neurons with a forebrain primary target lie at a median depth of 4356 um, those
+    of 32 with a hindbrain target at 4731 um, more ventral (p = 5.3e-11). The order holds in each of the
+    four brains and among fully traced neurons alone (4321 and 4538 um).
+  deviations:
+  - Spinal cord is the "Other" region of the package.
+- claim: retrograde-dorsal-cortex-ventral-spinal
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:retrograde-dorsal-cortex-ventral-spinal
+  notes: Somata labelled from cortex have a median of -3.751 mm (2,714 cells) and those from the spinal
+    cord -4.355 mm (4,321 cells), 0.6 mm more ventral. The medians of the 5 cortex brains (-3.73 to -3.79)
+    and of the 7 spinal cord brains (-4.29 to -4.44) do not overlap (p = 0.0025 over brains).
+- claim: snrnaseq-single-cluster
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notes: The criterion asks for the highest silhouette score at K = 1, and a silhouette score compares
+    clusters with each other, so it has no value for a single cluster. The Methods say that scores were
+    highest with one cluster and do not say how that one was scored; the code sets it to 1, the largest
+    value possible, so the test would pass on any data. What can be computed does not decide the claim.
+    The table holds 4,743 nuclei, as printed. For two or more clusters scores are low and highest at two,
+    0.223 for Gaussian mixtures and 0.218 for the deposited MMIDAS runs, against 0.151 when one Gaussian
+    with the data's covariance is split in two. The BIC of the mixtures keeps falling up to 15 components
+    and does not favour one. The deposited MMIDAS runs hold 4,845 cells and not 4,743. The point is asked
+    in questions/su-2026.yaml. Question for the authors. How was the silhouette score of a single cluster
+    defined?
+- claim: pseudospace-graded-genes
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:pseudospace-graded-genes
+  measured:
+  - 0.799
+  - 0.459
+  notes: The first 10 PCs explain 0.799 of the variance and the curve 0.459. Epha6 rises along pseudospace
+    (+0.98) while Epha7 falls (-0.84), and Col18a1 rises (+0.86) while Col6a5 falls (-0.87), in each of
+    6 donor groups. In the counts before the scVI model the signs are the same and the correlations weaker
+    (0.32 to 0.58 in size). 894 of 1,502 genes have |rho| above 0.3.
+  deviations:
+  - The deposited scVI-normalized matrix is used; scVI is not run again.
+- claim: merfish-pseudospace-dorsal-ventral
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:merfish-pseudospace-dorsal-ventral
+  measured: 2308
+  notes: Imputed pseudospace of 2,308 MERFISH neurons rises dorsally (rho = 0.438, p = 5.0e-109), more
+    than it varies along ML (-0.326) or AP (0.183), and does so in each of 4 mice (0.32 to 0.51; in one
+    of them the AP correlation is as large, 0.32). With pseudospace shuffled over the reference nuclei
+    the largest of 500 correlations is 0.264.
+- claim: retroseq-projection-gene-space
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:retroseq-projection-gene-space
+  notes: Imputed targets differ in pseudospace and are ordered cortex, cerebellum, spinal cord, with cortex
+    at the dorsal end, medians 0.662, 0.389 and 0.123 with the code's rule (410, 1,334 and 210 nuclei;
+    H = 598.9) and 0.758, 0.353 and 0.038 with the Methods' rule (2, 235 and 68 nuclei; p = 3.0e-31).
+    The Methods' rule leaves two cortex nuclei, so the place of cortex rests on the code's rule.
+  deviations:
+  - Exon lengths are from GENCODE vM38, as the paper names the database and no release.
+  - Neighbours are those with one of the three labels; the outcome is the same with the code's rule.
+- claim: projection-and-expression-axes
+  outcome: reproduced
+  notebook: su_2026_anatomy_genes.ipynb
+  output: claim:projection-and-expression-axes
+  measured: 19.5
+  notes: Both axes are mainly dorsal-ventral, (0.024, 0.332, 0.943) and (-0.248, 0.500, 0.830), 19.5 degrees
+    apart, and they differ (W = 30.5 against 29.9, bootstrap p = 1.0e-4, chi-squared p = 2.4e-7). Resampling
+    animals in place of cells leaves the difference significant but much weaker (W = 6.6, p = 0.038).
+  deviations:
+  - 2,000 bootstraps, as in the code; the Methods say 5,000.
+- claim: figs12-trials-per-session
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs12-trials-per-session
+  measured:
+  - 337.5
+  - 94
+  - 558
+  assumed: true
+  notes: Over the 100 sessions of the recorded neurons a session has 337.5 choices on average, from 94
+    to 558, and all four ways of counting are within the bounds. Sessions that pass the behaviour criteria
+    average 395.8 choices, from 94 to 807, and all sessions 388.1, from 4 to 851, so neither of these
+    two readings fits the paper's mean. Question for the authors. Which sessions does the mean of 342
+    trials cover?
+  deviations:
+  - The paper does not say which sessions are counted; reading (c), the sessions of the recorded neurons,
+    is the one that matches.
+- claim: iti-mean
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:iti-mean
+  measured: 4.73
+  assumed: true
+  notes: The mean from 3.0 s after the go cue to the next go cue is 4.73 s over all sessions, and every
+    reading gives a mean between 4.32 and 4.73 s, within tolerance or, for the shortest, just outside
+    it. The range does not match under any reading, the shortest interval is 0.22 to 1.08 s and the longest
+    261 to 292 s. About 1% of intervals lie outside 0.99 to 22 s, and the 1st and 99th percentiles are
+    1.20 and 19.0 s, close to the range the paper gives. The mean from cue to cue is 7.73 s. Question
+    for the authors. Were long pauses left out of the range of 1.1 to 20 s?
+  deviations:
+  - The interval is taken from the end of the trial to the next cue onset, because a time from cue to
+    cue cannot be as short as 1.1 s (claims file, criterion).
+  - No interval is left out; the paper does not mention an exclusion of long pauses.
+- claim: fig4c-choice-history
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig4c-choice-history
+  measured:
+  - 0.575
+  - 0.882
+  - 1.52
+  assumed: true
+  notes: In the pooled fit (103,382 choices, 268 sessions) McFadden's R2 is 0.575, 0.882 of choices are
+    predicted, and the reward coefficients decay from 1.52 with a time constant of 1.52 trials. Fitted
+    per mouse, as in the Methods, 0.921 of choices are predicted, the Cox and Snell R2 is 0.580 and McFadden's
+    0.686. The mean of the coefficients over mice cannot be used. In some mice the 20 regressors separate
+    the choices almost completely, so the fit has no finite optimum and coefficients reach 150, and the
+    mean curve does not decay. The median over mice does, from 1.91 with a time constant of 1.55 trials.
+    The lag-1 reward coefficient is positive in all 38 mice. Question for the authors. Was the regression
+    of Fig. 4c fitted per mouse or on pooled sessions, and which R2 is printed?
+  deviations:
+  - The measured values are from the fit pooled over sessions, as in the code; the Methods fit each mouse.
+    The Methods do not name the R2 or the coefficient; McFadden's R2 and the time constant of the reward
+    curve are taken.
+- claim: fig5a-engagement-reward-history
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5a-engagement-reward-history
+  notes: A reward on the last trial raises the probability of responding, the coefficient is 1.583 +-
+    0.219 (95% confidence interval over mice), positive in all 38 mice that could be fitted, and 1.309
+    +- 0.060 in the pooled fit. With 15 lags it is 1.582. The coefficients fall over the ten lags to 0.20.
+    Three of 41 mice have fewer than 20 ignored cues and are left out of the fits per mouse.
+  deviations:
+  - The design follows the claims file; the paper gives no test.
+- claim: fig5e-switch-history
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5e-switch-history
+  notes: An unrewarded last choice raises the probability of switching, with a coefficient of 1.791 +-
+    0.178 (95% confidence interval over mice), positive in all 33 mice fitted, and 1.522 +- 0.048 in the
+    pooled fit. The effect falls to 0.26 at the fourth lag and stays within 0.15 of zero after it. Five
+    of 38 mice have too few switches to be fitted alone.
+  deviations:
+  - Mice with fewer than 20 trials of either kind are not fitted alone.
+- claim: ed9h-spontaneous-lick-preference
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:ed9h-spontaneous-lick-preference
+  measured: 0.359
+  assumed: true
+  notes: With licks from video in the 43 sessions that have them and from the lick sensor in the others,
+    r is 0.359 over all 383 sessions (p = 4.1e-13), within tolerance but close to its lower end of 0.351.
+    Over the 268 sessions that pass the behaviour criteria it is 0.331, outside it. With the lick sensor
+    alone the two values are 0.364 and 0.340. Bouts separated by 1 s, as in the code, give 0.326 and 0.288.
+    In the sessions with video r is 0.314 with video licks and 0.354 with the sensor. The relation holds
+    within mice (r = 0.465 with mouse means removed) and is weaker over mouse means (0.319, 41 mice).
+    Question for the authors. Which sessions are plotted?
+  deviations:
+  - Licks come from video in the 43 sessions with tongue movements in the files and from the lick sensor
+    in the others, as in the code. The files hold tracked movements, not left and right licks, so sides
+    are assigned here as in lick_video_analysis.py.
+  - All sessions are used (reading b), as the paper does not state which.
+- claim: fig6c-choice-change-rpe
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6c-choice-change-rpe
+  measured: 0.675
+  notes: Changes of choice rise with RPE in every session (Spearman 0.39 to 0.91). With the Methods' definition
+    the correlation is 0.675 over trials, 0.935 over the bins of each session and 0.983 over nine averaged
+    bins; none of the three is within 0.756 to 0.924. When the logit of the regression itself is subtracted,
+    as in the code, the correlation over trials is 0.813, which is within tolerance.
+  deviations:
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The paper does not say on what the correlation is computed; the three readings of the claims file
+    are shown.
+- claim: fig4g-go-cue-excitation
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig4g-go-cue-excitation
+  measured: 211
+  notes: 211 of 212 neurons (0.995) have a significant response, and all 211 are increases. The mean rate
+    goes from 3.20 to 7.82 spikes/s. The same test placed 2.5 s before the cue is significant in 17.0%
+    of the neurons tested, so the test is liberal but far from explaining the result. In every mouse at
+    least 98% of neurons increase their rate.
+  deviations:
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+- claim: fig4h-tonic-phasic-anticorrelation
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig4h-tonic-phasic-anticorrelation
+  measured: -0.374
+  notes: r is -0.374 over the 212 task neurons and -0.387 over the 259 units of the code's wider set,
+    both within tolerance. It is negative within each of the five mice with at least 8 units (-0.13 to
+    -0.70) and over mouse means (-0.59, 19 mice).
+  deviations:
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+- claim: figs15f-tonic-modulation-vs-engagement
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs15f-tonic-modulation-vs-engagement
+  measured: -0.383
+  notes: r is -0.383 (p = 1.2e-7, 180 neurons), in the direction of the claim but weaker than -0.59. With
+    raw rates it is -0.364. It grows with the number of ignored cues required, to -0.525 for at least
+    20 (55 neurons). Noise in neurons with few ignored cues could explain part of the gap, which was not
+    tested. Over the means of 16 mice it is -0.34 and not significant. The t-statistics of the bottom
+    panel correlate with the same x at r = 0.287.
+  deviations:
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+  - 180 neurons have ignored cues and a defined value; the paper's r and p imply about 210.
+- claim: fig5b-baseline-predicts-ignore
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5b-baseline-predicts-ignore
+  measured: 47.2
+  assumed: true
+  notes: Baseline rates differ between ignored and responded cues in 100 neurons, 47.2% of all 212 and
+    53.8% of the 186 with a coefficient. The mean rate is 3.73 spikes/s before ignored cues and 3.20 before
+    responded ones (paired t-test p = 3.9e-12), and higher before ignored cues in 78% of neurons and in
+    13 of 16 mice. When rates are shifted in a circle against the trials, 8.4% of tests are significant
+    and not 5%, as slow changes of rate and engagement are not removed. The Methods' regressor for drift,
+    the spike amplitude around each trial, cannot be used here. In the authors' own regressions, which
+    have it, the share is 46.5% of 241 units (last section). Question for the authors. Is 46.5% a share
+    of all neurons or of those with a defined coefficient?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+  - The denominator is all neurons (reading b).
+- claim: fig5c-ignore-ventral
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5c-ignore-ventral
+  measured: 0.103
+  notes: The linear gradient is significant (R2 = 0.103, p = 0.038, 81 neurons, 13 mice), and neurons
+    more active before ignored cues lie ventrally (+2.97 t per mm upwards). R2 is below the paper's 0.152.
+    The kNN test is not significant (p = 0.43), unlike the paper's. The test uses 81 neurons, where the
+    Methods ask for at least 100. Among seven mice with at least five neurons the slope is positive in
+    three. With units of up to 0.2 ISI violations R2 is 0.127 (p = 0.003), and without the filter on sessions
+    it is 0.037 (p = 0.23). It also depends on one session at the edge of the behaviour criteria, 754897
+    of 2025-03-14, which is left out here; with it added p is 0.062. On the authors' own 241 units R2
+    is 0.076 (p = 0.049) with the regression of this notebook and 0.152 with theirs, which includes the
+    spike amplitude.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 81 neurons from 13 mice, against 103 from 15. The Methods ran spatial analyses only with at least
+    100 valid samples, a rule the claims file does not give; it is asked in questions/su-2026.yaml.
+- claim: fig5d-ignore-on-anatomy-axes
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5d-ignore-on-anatomy-axes
+  measured:
+  - 0.308
+  - 0.296
+  notes: Both correlations are positive and significant, 0.308 (p = 0.005) along the projection axis and
+    0.296 (p = 0.007) along the expression axis, but both are below the lower bound of 0.324. They hold
+    within mice (0.31 and 0.29). The test uses 81 neurons, where the Methods ask for at least 100. The
+    axes recomputed here from the public tables are within 0.05 degrees of those the code prints, so the
+    difference does not come from them. On the authors' 241 units the correlations are 0.26 and 0.25 with
+    the regression of this notebook and 0.36 and 0.36 with theirs, which includes the spike amplitude.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 81 neurons, against 103. The Methods ran spatial analyses only with at least 100 valid samples, a
+    rule the claims file does not give; it is asked in questions/su-2026.yaml.
+  - The two axes come from public tables outside the dataset.
+- claim: fig5g-switch-dorsal
+  outcome: not_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5g-switch-dorsal
+  measured: 0.084
+  assumed: true
+  notes: Neurons that prefer switches tend to lie dorsally (+1.38 t per mm), but the linear gradient is
+    not significant. With a switch defined against the last trial (reading a) R2 is 0.084 (p = 0.056,
+    90 neurons, 15 mice), below the paper's 0.168, and against the last response (reading b) p is 0.096.
+    The criterion asks for p < 0.05 even for a partial result. The outcome is close to that line and depends
+    on which units are used. Without session 785956 of 2025-05-23, whose side bias of 1.248 lies at the
+    cut of 1.25, p is 0.047, and the claim would be partially reproduced. With session 754897 of 2025-03-14
+    added, which also lies at a cut, p is 0.14. On the 241 units the authors selected, 115 of them with
+    a position, the same test gives R2 = 0.118 (p = 0.003), a partial result, and with their own regressions,
+    which add choice side, its interaction with switch and the spike amplitude, it gives the printed 0.168.
+    The paper's finding thus follows from its unit table. With the units that the files alone identify
+    it is not found with the Methods' regression, on which the outcome rests. The test uses 90 neurons,
+    where the Methods ask for at least 100. With the code's extra regressors, the variant, the same 90
+    neurons do give a dorsal gradient, with R2 0.115 (p = 0.017, reading a) and 0.101 (p = 0.029, reading
+    b), which would be a partial result. The kNN test is not significant (p = 0.079), as in the paper.
+    Among eight mice with at least five neurons the slope is positive in three, and without the filter
+    on sessions R2 is 0.015. The round-1 verifier would give partially reproduced, on a run whose sampler
+    had not converged and whose p was 0.047; see verifications. Question for the authors. Is a switch
+    defined against the last trial or the last response in Fig. 5g?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 90 units with a CCF position (the paper's tests use 103 to 115). The Methods ran spatial analyses
+    only with at least 100 valid samples, a rule the claims file does not give; it is asked in questions/su-2026.yaml.
+  - A switch is defined against the immediately preceding trial, reading (a), as in the code of this regression.
+  - The sessions that pass the behaviour criteria depend on the refitted Q-learning model. For sessions
+    at a cut this can change with the seed; each such session with units is switched to the other side
+    in turn and the result shown.
+- claim: fig5h-switch-on-anatomy-axes
+  outcome: not_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5h-switch-on-anatomy-axes
+  measured:
+  - 0.189
+  - 0.173
+  assumed: true
+  notes: With the Methods' regression the correlations are positive but small and not significant, 0.189
+    (p = 0.075) along the projection axis and 0.173 (p = 0.10) along the expression axis, and 0.136 and
+    0.111 with a switch against the last response. With the code's extra regressors they reach 0.265 (p
+    = 0.012) and 0.252 (p = 0.016), still outside tolerance. Within mice the correlation is 0.04 and 0.03.
+    The test uses 90 neurons, where the Methods ask for at least 100. The axes agree with the printed
+    ones to 0.05 degrees, so the difference does not come from them. On the authors' 241 units the correlations
+    are 0.27 and 0.25 with the regression of this notebook and 0.37 and 0.35 with theirs, as printed.
+    Question for the authors. The same as for fig5g-switch-dorsal.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 90 units with a CCF position (the paper's tests use 103 to 115). The Methods ran spatial analyses
+    only with at least 100 valid samples, a rule the claims file does not give; it is asked in questions/su-2026.yaml.
+  - A switch is defined against the immediately preceding trial, as for fig5g-switch-dorsal.
+  - The two axes come from public tables outside the dataset.
+- claim: fig5k-cortical-input-switch
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig5k-cortical-input-switch
+  assumed: true
+  notes: Axonal fluorescence is higher on switch choices in 84% of 64 sessions, against 67% of 212 neurons
+    (Fisher p = 0.011), and sessions and cortex-projecting neurons together against the other neurons
+    give p = 0.010 (permuted 0.013). Six of the 8 cortex-projecting neurons are positive (0.75), which
+    is above one half but no different from the other neurons (p = 1), so the difference rests on the
+    photometry. The share of positive sessions is 0.6 or more in each of 7 mice. With only the 45 sessions
+    that pass the behaviour criteria the shares are 0.80 and 0.67 and the Fisher test is not significant
+    (p = 0.11). Question for the authors. Which groups does the printed P compare?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 64 photometry sessions pass the threshold, against 67.
+  - No label in the dataset says which neurons project to cortex. The 13 units printed in F_ephys_behavior_action&outcome.ipynb
+    cell 66 are used, an outside input; all 13 are in the files, 11 pass the optotagging columns and 8
+    pass all the criteria.
+  - The groups are photometry sessions against all neurons, reading (a). A switch is defined for neurons
+    against the last trial and for photometry against the last response, as in the code of each.
+- claim: figs17i-baseline-axons-vs-spiking
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs17i-baseline-axons-vs-spiking
+  notes: Before responded cues axonal fluorescence is higher in 38% of 63 sessions, against 22% of 186
+    neurons (Fisher p = 0.012, permuted 0.017); the Welch test gives p = 0.083. Cortex-projecting neurons
+    do not differ from the others (0.12 against 0.22; Fisher permuted p = 0.68, Welch permuted p = 0.17),
+    a comparison with 8 neurons that could only detect a large difference. The mice disagree, as the share
+    is 0.40 to 0.80 in three mice and 0 in the other four.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - No label in the dataset says which neurons project to cortex. The 13 units printed in F_ephys_behavior_action&outcome.ipynb
+    cell 66 are used, an outside input; all 13 are in the files, 11 pass the optotagging columns and 8
+    pass all the criteria.
+  - 63 sessions with ignored cues, against 67.
+- claim: fig6-outcome-responsive-fraction
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6-outcome-responsive-fraction
+  measured: 78.8
+  notes: With windows placed by auROC and 1 s wide, 78.8% of 212 neurons have a significant outcome coefficient;
+    with 1.5 s windows 74.1%, and with the code's windows 75.5%. All are within tolerance. The whole-model
+    F-test gives 92 to 94% and does not match. With outcomes shuffled within choice side 7.2% are significant,
+    more than 5% because the better of two windows is kept.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: fig6a-outcome-space
+  outcome: not_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6a-outcome-space
+  assumed: true
+  notes: The dorsal part of the claim is not found. The fitted slope is ventral in all three choices of
+    windows (-0.69 to -2.37 t per mm upwards). With the Methods' windows the linear test gives p = 0.14
+    (1 s wide) and 0.012 (1.5 s) and the kNN test 0.040 and 0.035, so the t-statistics are weakly nonuniform
+    in space, and the slope towards the front is the larger one. With the code's windows R2 is 0.243 (p
+    = 0.0002), the kNN test gives p = 0.0002, close to the paper's 3.0e-4, and neurons excited by reward
+    lie more anterior; the correlation with depth alone is +0.12 (p = 0.27), and the medians differ by
+    0.12 mm in the dorsal direction. The criterion asks for both components, and allows a partial result
+    only when the dorsal one agrees. The test uses 90 neurons, where the Methods ask for at least 100.
+    On the authors' 241 units the slope is dorsal with the code's windows (+0.61, and +0.96 in their own
+    regressions) and slightly ventral with the Methods' (-0.16 and -0.02). Question for the authors. Which
+    test gives P = 3.0e-4, and in which windows?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 90 units with a CCF position (the paper's tests use 103 to 115). The Methods ran spatial analyses
+    only with at least 100 valid samples, a rule the claims file does not give; it is asked in questions/su-2026.yaml.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: figs18d-outcome-not-on-anatomy-axes
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs18d-outcome-not-on-anatomy-axes
+  notes: Neither correlation is significant with any windows. With the Methods' windows they are -0.09
+    to -0.17 (p at least 0.11), and with the code's 0.020 (p = 0.85) along the projection axis and -0.044
+    (p = 0.68) along the expression axis. With 90 neurons, below the 100 the Methods ask for, only |r|
+    above 0.21 would be significant. With the Methods' windows the correlations are negative and significant
+    within mice (-0.21 to -0.26). The axes agree with the printed ones to 0.05 degrees.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 90 units with a CCF position (the paper's tests use 103 to 115). The Methods ran spatial analyses
+    only with at least 100 valid samples, a rule the claims file does not give; it is asked in questions/su-2026.yaml.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+  - The two axes come from public tables outside the dataset.
+- claim: fig6f-outcome-angles-nonuniform
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6f-outcome-angles-nonuniform
+  measured: 27.18
+  assumed: true
+  notes: The angles cluster with every choice of windows. With the Methods' windows the Rayleigh z is
+    27.2 (1 s wide, p = 6.7e-13) and 29.9 (1.5 s), significant but outside the tolerance of 19.53 +- 1.95.
+    With the code's windows it is 21.9 (p = 1.9e-10), just outside. The printed value comes from the code's
+    windows and the authors' units, as their deposited regressions give exactly 19.53 and the regression
+    of this notebook gives 20.1 on the same 241 units, against 25.9 and 30.9 with the Methods' windows.
+    The largest group, 40% of neurons with 1 s windows and 48% with the code's, has a positive outcome
+    and a negative value coefficient, as for RPE, and 51% and 45% have a negative outcome coefficient.
+    Resampling mice gives 0.026 to 0.415 for z/n, so the strength of the clustering depends much on the
+    mice. Question for the authors. Were the printed statistics computed in the windows of the code?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: fig6f-cortex-projecting-rpe-biased
+  outcome: not_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6f-cortex-projecting-rpe-biased
+  assumed: true
+  notes: With the Methods' windows the difference is not significant, W = 0.015 (p = 0.20) with windows
+    of 1 s and 0.013 (p = 0.26) with 1.5 s, although the mean angle of the 8 cortex-projecting neurons
+    is 3 and 2 degrees from the RPE direction and that of the other 204 is 55 and 46 degrees from it.
+    With the code's windows, the variant, W is 0.036 and p = 0.014, close to the printed 0.04 and 0.01,
+    and all 8 are in the RPE quadrant. The same holds on the authors' 241 units, 10 of them projecting
+    to cortex, with p = 0.12 and 0.14 in the Methods' windows and 0.02 in the code's. The significance
+    thus rests on the windows and on 8 neurons from 5 mice. Question for the authors. The same as for
+    fig6f-outcome-angles-nonuniform.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+  - No label in the dataset says which neurons project to cortex. The 13 units printed in F_ephys_behavior_action&outcome.ipynb
+    cell 66 are used, an outside input; all 13 are in the files, 11 pass the optotagging columns and 8
+    pass all the criteria.
+- claim: fig6g-rpe-vs-no-reward-populations
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6g-rpe-vs-no-reward-populations
+  notes: In neurons excited by reward the rate rises over the six RPE bins (rho 0.94 to 1.00, p at most
+    0.005), and in the others it is higher in the negative than in the positive bins (t = 8.9 to 19.4),
+    under all three choices of windows and both ways of splitting the neurons. This test is close to circular.
+    Neurons are grouped by the sign of their response to the outcome and then compared across bins that
+    the outcome divides, so the sign of the difference between negative and positive bins follows from
+    the grouping. The criterion prescribes it. What does not follow from it is the order of the bins on
+    each side of zero. In the reward-excited group the rate rises within the positive bins, while within
+    unrewarded trials the second group does not follow the size of the RPE (slope +0.020, p = 0.17, with
+    1 s windows and +0.008, p = 0.57, with the code's). In 17 of 18 mice the reward-excited neurons fire
+    more in the top than in the bottom bin.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The Methods' split by auROC is the main reading; the windows are varied. The test is close to circular,
+    as the criterion prescribes it (see the notes).
+- claim: fig6h-opposing-behavior
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6h-opposing-behavior
+  notes: With the Methods' windows of 1 s the change of choice likelihood rises with the rate of 84 neurons
+    excited by reward (slope +0.152) and falls with that of 83 others (-0.085), and the slopes differ
+    (p = 6e-20). With windows of 1.5 s they are +0.171 and -0.089, and with the code's +0.170 and -0.116.
+    With the regression's own logit in the 1 s windows they are +0.207 and -0.101. The order holds in
+    8 of 11 mice. The change of choice itself correlates with RPE (0.675 above), so the result does not
+    show a link beyond the outcome.
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: fig6i-axons-rpe
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6i-axons-rpe
+  notes: Over 64 sessions of 7 mice the mean outcome coefficient is +0.186 (p = 7e-13) and the mean chosen-value
+    coefficient -0.275 (p = 8e-14), and the angles differ from those of the neurons (p = 0.0002, with
+    W = 0.148 and 0.111 in the Methods' windows and 0.117 in the code's, against 0.1). All three positions
+    of the window and all windows of the neurons agree. The outcome coefficient is positive in 6 of 7
+    mice and the value coefficient negative in all 7.
+  deviations:
+  - 64 photometry sessions pass the threshold, against 67.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: fig6j-cortical-input-more-positive
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:fig6j-cortical-input-more-positive
+  assumed: true
+  notes: Outcome t-statistics are positive in 86% of 64 sessions, against 50% of 212 neurons in the Methods'
+    windows of 1 s (Fisher p = 1.0e-7), and in 7 of the 8 cortex-projecting neurons, against 48% of the
+    others (p = 0.034). With both groups together p is 6.1e-9. With 1.5 s windows the first and the last
+    comparison agree and the 8 neurons give p = 0.070. With the code's windows p is 4.0e-6, 0.009 and
+    9.9e-8. Chosen-value t-statistics are negative in 91% of sessions, as for RPE. One of 7 mice has mostly
+    negative sessions (0.22 positive). Question for the authors. Which t-statistic and groups does the
+    printed P compare?
+  deviations:
+  - The Methods add a drift regressor from the mean spike amplitude around each trial. The files hold
+    only summaries of the amplitude per unit, so it is left out. Periods of abrupt drift, which the Methods
+    remove, are not marked in the files and are not removed.
+  - The files hold no fitted values of the Q-learning model, so it is refitted here with a sampler written
+    for this entry, on the priors and structure of aind_stan_fit_sim at 89371ee.
+  - No label in the dataset says which neurons project to cortex. The 13 units printed in F_ephys_behavior_action&outcome.ipynb
+    cell 66 are used, an outside input; all 13 are in the files, 11 pass the optotagging columns and 8
+    pass all the criteria.
+  - The outcome t-statistic is tested, as in the claims file.
+  - The outcome windows are those of the Methods, placed by the modes of the auROC peak times. The Methods
+    give no width, so 1 s (main) and 1.5 s are both run. The code's windows (1.5 s wide, centred at the
+    lags of auc_windows.json) are the variant.
+- claim: figs14-waveform-space
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs14-waveform-space
+  notes: The waveform features vary in space, the linear test gives p = 0.0002 for slope symmetry and
+    for PC1, as in the paper, and the kNN tests give 0.012 and 0.009. Peak-to-trough times are longer
+    dorsally (+0.29 ms per mm, p = 0.005). The direction of the symmetry is the opposite of the text's,
+    the log ratio of the slopes is 0 for a symmetric spike, its median is 0.69, and it rises from 0.54
+    in the ventral quarter to 1.03 in the dorsal one, so dorsal spikes are less symmetric. The absolute
+    log ratio (p = 0.0024) and the time difference (p = 0.0002) rise dorsally too. The feature the paper
+    maps thus varies as printed, and only its description does not fit. The post-trough slope has a linear
+    p of 0.008.
+  deviations:
+  - The files hold mean waveforms per unit; the paper's are computed from raw recordings. The metadata
+    inside the files name the probe as Neuropixels 2.0 (Single Shank) in 43 of the 44 sessions and give
+    none for 751004 of 2024-12-20.
+  - 212 units from 44 sessions, against 263 from 46.
+- claim: ed15c-waveform-axis-vs-gene-and-projection
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:ed15c-waveform-axis-vs-gene-and-projection
+  notes: The waveform axis is mainly dorsal-ventral, (0.357, 0.237, 0.904) in ML, AP and DV, and DV is
+    its largest component in 95% of bootstraps. Its angle to the expression axis is 38.7 degrees, but
+    the difference is not significant here (W = 5.47, bootstrap p = 0.075, chi-squared p = 0.065), where
+    the paper has 7.52. Against the projection axis the angle is 20.1 degrees and W = 2.25 (chi-squared
+    p = 0.32), close to the paper's 2.46, whose statistic fits p = 0.29 and not the printed 0.029. The
+    two outside axes behave as in the paper (W = 29.4), so the difference comes from the waveforms of
+    the dataset, with fewer units.
+  deviations:
+  - 210 units with a position, against 263 units in the code.
+  - 2,000 bootstraps, as in the code; the Methods say 5,000.
+  - The projection and expression axes come from public tables outside the dataset.
+- claim: figs15q-spontaneous-vs-task-licks
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs15q-spontaneous-vs-task-licks
+  measured: 0.365
+  assumed: true
+  notes: r is 0.365 (p = 4.4e-8, 212 neurons), positive but below the lower bound of 0.441. Licks are
+    those detected by video in the 43 sessions that have them, as in the code, and come from the lick
+    sensor in the others. The lick source matters. With the lick sensor alone r is 0.530, within tolerance,
+    and in the 67 neurons with video it is 0.467 with video licks and 0.656 with the sensor. In the 145
+    neurons without video it is 0.494. Each group alone is thus within tolerance (0.441 to 0.539), and
+    only the two pooled fall outside it, so the outcome rests on mixing two sources of licks, as the code
+    does. Spikes counted in windows of 0.2 s, as the criterion words it, give 0.429, and bouts separated
+    by 0.8 s, the default of the code, give 0.414. The peaks are measured above the in-trial baseline,
+    which the code subtracts from both curves (F_spont_choice_lick_neuron.ipynb, cell 17). Without a subtraction
+    r is 0.828, since the two rates then share each neuron's baseline, and with each curve's own baseline
+    it is 0.370. Over mouse means r is 0.45 (p = 0.055). Question for the authors. Was the baseline subtracted
+    before the peak was taken?
+  deviations:
+  - The in-trial baseline is subtracted from both curves before the peak is taken, as in the code (F_spont_choice_lick_neuron.ipynb
+    cell 17); the claims file does not mention this step, and without it r is 0.828. The 0.2 s bins the
+    criterion names are not used by the code when it smooths with a kernel, and are run as a variant.
+    Both are asked in questions/su-2026.yaml.
+  - Licks come from video in the 43 sessions with tongue movements in the files and from the lick sensor
+    in the others, as in the code. The files hold tracked movements, not left and right licks, so sides
+    are assigned here as in lick_video_analysis.py.
+  - 212 units from 19 mice pass the code's criteria, against 241 from 19 in the paper; 90 of them have
+    a CCF position and 8 are known to project to cortex (paper 115 and 15). The optotagging columns of
+    the files hold one laser setting per unit, and 36 of the paper's units fail by them. The authors'
+    own list is used as a variant only. Tetrode units have no ISI violation ratio in the files and pass
+    that rule by default.
+- claim: figs15t-crosscorrelogram-outcome-axis
+  outcome: reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs15t-crosscorrelogram-outcome-axis
+  assumed: true
+  notes: PC1 varies along the outcome axis and not along the other two, in the kNN test the criterion
+    names. The outcome rests on an assumption about which pairs enter, the cut on ISI violations. The
+    criterion names basic_ephys.json, which allows a ratio up to 0.2, and the code of the correlograms
+    uses 0.1, which is adopted. Over the 369 pairs that pass the code's selection, 265 of them with a
+    position, p is 0.020 for the outcome axis from the Methods' windows and 0.0005 from the code's, 0.14
+    for the ignore axis, and 0.53 or 0.75 for the switch axis (against the last trial or the last response).
+    Five other splits into folds keep the absences, with p at least 0.070 for ignore and 0.18 for switch,
+    while the outcome axis from the Methods' windows ranges from 0.004 to 0.090. With all 624 pairs the
+    outcome axis gives p = 0.0035 and 0.0015, ignore 0.70 and switch 0.29 and 0.28, the same outcome,
+    although one of five other splits gives 0.042 for a switch against the last trial. The absences are
+    weaker outside this test. The linear test is significant for the ignore (p = 0.0040) and the switch
+    axis (p = 0.0325), and with the units of the task analyses the kNN test is significant for the ignore
+    axis (p = 0.0080) and for a switch against the last response (p = 0.024). The absences also depend
+    on one session at the edge of the behaviour criteria, 785956 of 2025-05-23, which helps to set the
+    axes. Without it a switch against the last response gives p = 0.0085, and the ignore axis p = 0.21
+    but 0.010 to 0.25 over the five other splits, while a switch against the last trial stays at 0.45.
+    With session 754897 of 2025-03-14 added, which also lies at a cut, the ignore axis gives p = 0.11,
+    and 0.012 to 0.078 over the other splits. With the axes from the authors' 241 units p is 0.45 for
+    ignore and 0.51 and 0.35 for switch. Along the waveform axis p is 0.58, where the paper has 0.0025.
+    Question for the authors. Which ISI criterion selects the pairs, and which definition of a switch
+    gives the axis?
+  deviations:
+  - Assumption. Pairs are limited to tetrode units and units with an ISI violation ratio below 0.1, as
+    cross_auto_corr.py does, 369 pairs against 426. The criterion's basic_ephys.json allows up to 0.2;
+    with it there are 624 pairs and the outcome is the same.
+  - Only the task part of the recording is used, as the tagging part holds light-evoked spikes.
+  - The outcome axis is run with the Methods' windows of 1 s, placed by the modes of the auROC peak times,
+    and with the code's windows (1.5 s wide, centred at the lags of auc_windows.json). The Methods give
+    no width; their windows with a width of 1.5 s are not run for this claim.
+- claim: figs16-pupil-spiking
+  outcome: partially_reproduced
+  notebook: su_2026_task_physiology.ipynb
+  output: claim:figs16-pupil-spiking
+  measured: 3.07
+  notes: The time constant matches, with 3.07 +- 0.99 s over 133 sessions and 3.43 +- 1.07 s over 114
+    recorded units. The correlation in the 1 s before the go cue does not. There 7 neurons are significantly
+    positive and 31 negative of 114 (p = 1.2e-4 in the wrong direction), and removing slow trends does
+    not change this. Spiking and pupil are related with a delay. Over the continuous traces the correlation
+    is -0.09 at zero lag and largest, 0.180, with the pupil 1.0 s after the spikes, positive in 98% of
+    neurons. This shows that the clocks agree and that LC-NE spiking precedes dilation.
+  deviations:
+  - Pupil traces are used as deposited; the paper's exclusion of badly timed or badly detected periods
+    is not marked in the files.
+  - 114 units from 4 mice.
+findings:
+- kind: identifier_missing
+  statement: Dandiset 001950 has no column or label for the units identified by antidromic stimulation
+    as projecting to cortex. The claims on these neurons need the list printed in the paper's code.
+- kind: data_missing
+  statement: Dandiset 001950 lacks sessions of units the paper's code uses, 716325 of 2024-05-30 and 754897
+    of 2025-03-15, and holds sessions 751766 of 2025-02-15 and 784803 of 2025-07-03, which the code marks
+    as passing electrophysiology QC, as behaviour only.
+- kind: data_missing
+  statement: No unit table in dandiset 001950 holds spike amplitudes per spike or trial, only summaries
+    per unit. The Methods need them for the drift regressor of every spiking regression. The periods of
+    abrupt drift that the Methods remove are not marked either.
+- kind: metadata_insufficient
+  statement: The optotagging columns of the unit tables in dandiset 001950 hold the values of one laser
+    setting per unit, while the paper's code accepts a unit that passes at any setting. 36 of the 241
+    units of the paper fail by the columns in the files, and no column says which units the paper used.
+- kind: metadata_insufficient
+  statement: In the 43 files of dandiset 001950 that have it, the times of tongue_movements start at the
+    first go cue and not on the clock of the other tables. No description says so. With the first go cue
+    added they match the lick sensor.
+- kind: other
+  statement: In session ZS061 of 2021-04-26 of dandiset 001950 reward_delay is negative on 5 of the 395
+    trials that have a value (-0.46 to -0.05 s), where the other trials have 0.3 s.
+- kind: data_missing
+  statement: The ISI violation ratio and the L-ratio have no value for any of the 132 tetrode units read
+    in dandiset 001950, while the paper selects tetrode units by both.
+- kind: data_missing
+  statement: Two files of mouse 763360 in dandiset 001950 (2025-04-15 and 2025-04-16) have no trial table.
+- kind: data_missing
+  statement: Four optotagged Neuropixels units of mice 716325 and 717121 in dandiset 001950 have no CCF
+    position.
+- kind: metadata_error
+  statement: In 80 of 383 files of dandiset 001950 that have it, the description of right_lick_time says
+    "The time of left licks". The data are right licks, as the choices show.
+- kind: metadata_error
+  statement: The trial column reward_outcome_time in dandiset 001950 is named as the time of the outcome,
+    and its description says both that and that it is in fact the time of the choice. The licks show it
+    is the choice; the outcome follows after reward_delay.
+- kind: paper_inconsistency
+  statement: The paper reports 6 female mice of 42 in the behavioural data; the files of dandiset 001950
+    mark 8 of 42 as female.
+- kind: data_missing
+  statement: One donor of dandiset 001893, sub-1435396971, lacks sex, age or donor id in participants.tsv.
+- kind: data_missing
+  statement: The mapping table of dandiset 001893 gives a sequencing library for 64 of 96 cells, and NeMO
+    holds reads for those 64. The paper says the identity of each cell was confirmed by RNA sequencing.
+- kind: metadata_insufficient
+  statement: Seal and access resistance in dandiset 001893, which the Methods' inclusion rule needs, are
+    only in user entries of the acquisition software's notebook inside each file. By them 78 of 96 cells
+    pass the rule.
+- kind: code_mismatch
+  statement: The Methods give an inclusion rule for Patch-seq sweeps (bridge balance, bias current, noise)
+    that the code does not apply. It leaves 26 of 96 cells without a time constant and lowers the significance
+    of both time constant claims.
+- kind: paper_inconsistency
+  statement: The text says dorsal neurons have more symmetric spikes. The feature the paper maps, the
+    log ratio of the two slopes, is zero for a symmetric spike and moves away from zero dorsally in dandiset
+    001950.
+- kind: paper_inconsistency
+  statement: ED Fig. 15 gives chi-squared(2) = 2.46 with p = 2.91e-2; the p of that statistic is 0.29.
+- kind: other
+  statement: The paper gives 1,507 +- 55 LC neurons without saying per what. Its own totals (34,998 cells
+    in 8 mice, about two-thirds of them in LC) imply that it is per hemisphere, and the deposited nuclei
+    agree (1,507 +- 54 per hemisphere, 3,014 +- 88 per mouse).
+- kind: selection_undocumented
+  statement: The paper gives the mean axon length, 34.20 +- 12.83 cm, without its sample, after a sentence
+    on 132 neurons. It is the mean of the 80 traced in full; the mean of all 132 is 28.50 cm.
+- kind: code_mismatch
+  statement: The silhouette score is undefined for one cluster. The code sets it to 1 at K = 1, so that
+    the single cluster scores highest by construction.
+- kind: metadata_insufficient
+  statement: The deposited MMIDAS runs hold 4,845 cells, not the 4,743 of the paper, and the snRNA-seq
+    table names 6 donors, where the paper says 40 mice.
+- kind: methods_unavailable
+  statement: The paper names no volume, density measure or threshold for its axon density maps, and no
+    outline for sub-coeruleus.
+- kind: methods_unavailable
+  statement: The Methods leave open the width of the outcome windows, the groups and t-statistics behind
+    two Fisher tests (Fig. 5k and 6j), the definition of a switch for the spatial test, the sessions behind
+    the behavioural averages, the form of the ANCOVA, how the identity of each Patch-seq cell was confirmed,
+    and the ISI cut for the pairs of the cross-correlograms. Readings are listed in the notes of each
+    claim.
+- kind: code_mismatch
+  statement: The Methods give the Markov model of axons steps of 10 um. The code moves 1 um per step with
+    a transition matrix counted over reconstruction segments of about 8 um, so regions change about eight
+    times too often. The signs of the result are the same with either step, and the correlations are weaker
+    with 10 um.
+- kind: code_mismatch
+  statement: The Methods place the outcome windows by auROC. The code uses fixed windows of 1.5 s, and
+    the printed Rayleigh z of 19.53 and the bias of cortex-projecting neurons come from these. With windows
+    placed as in the Methods z is above 25 and the bias is not significant, on the authors' own units
+    too.
+- kind: other
+  statement: Eight of the 54 spinal cord cells of dandiset 001893, all those of donors sub-1435396971
+    (3 cells) and sub-1435397039 (5 cells), have the genotype wt/wt in their NWB files and C57BL6J in
+    their sample names. The other 88 cells are from Dbh-Cre;Ai65 mice, the only mice the Methods describe
+    for these recordings. Either the metadata or the description is wrong, or these cells were labelled
+    another way, and none of the eight has a sequencing library to check. They carry much of the waveform
+    results. Without them the difference between spinal cord and cortex has p = 0.0079 with the Methods'
+    sweep rule and 0.14 without it (0.00018 and 0.0099 with them), and that between spinal cord and cerebellum
+    0.17 and 0.19 (0.024 and 0.03).
+  found: on_prompt
+  about: data
+  severity: major
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:genotype
+- kind: identifier_missing
+  statement: The NeMO collection that the paper's Data availability names and dandiset 001893 links, col-p9d5w39,
+    holds no files itself. They are in its five child collections (Patch-seq, snRNA-seq and retro-seq).
+    The NeMO API lists a Patch-seq file under a snapshot collection, col-nuo6q49, and not under the Patch-seq
+    collection col-s96tk9a.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:nemo-collection
+- kind: selection_undocumented
+  statement: The table of time constants in the paper's code has no value for 14 of the 96 cells and does
+    not say why. IPFX gives a value for 13 of them from the sweeps of dandiset 001893.
+  found: on_prompt
+  about: paper
+  notebook: earlier_findings.ipynb
+  output: finding:tau-table
+- kind: metadata_insufficient
+  statement: The filtering field of all 96 NWB files of dandiset 001893 reads PLACEHOLDER. The Methods
+    give a 10 kHz Bessel filter.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:filtering
+- kind: metadata_error
+  statement: In datasets.tsv of dandiset 001893, the row of dandiset 001858 has the URL of dandiset 001748.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:datasets-table
+- kind: metadata_insufficient
+  statement: In dandiset 001893, 17 long-square sweeps of at least 0.8 s in 5 cells have no bias_current.
+    They were recorded with the holding current switched off, which only the acquisition software's notebook
+    inside each file says.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:bias-current
+verifications:
+- date: 2026-12-28
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebooks with the conclusion cells and the summaries removed,
+    the helper modules, the claims file and the paper. The verifier checked file lists on DANDI and in
+    the public bucket and tested the helpers on synthetic data; it did not download data or open the paper's
+    code. Its report is transcripts/su-2026/verifier-1-report.md. Where a reason below points to a numbered
+    problem of the report, that problem follows after its number in square brackets.
+  results:
+  - claim: patchseq-sample
+    agrees: true
+    outcome: reproduced
+    reason: All eight counts match (96 cells and 28 mice; 27/8, 15/7, 54/13).
+    response: No change.
+  - claim: patchseq-ne-identity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Dbh is found in 60/64 libraries (0.938) and all four markers in 58/64 (0.906). Both are above
+      90% but below 100%. Only 64 of 96 cells have a library, and reading (c) was not run. [B13] [does
+      not affect a conclusion] patchseq-ne-identity, reading (c) is missing without explanation. Cell
+      16 also counts raw k-mer reads instead of CPM, which is not stated as a deviation.
+    response: Outcome kept. The notebook and the record now say that raw reads are counted and not CPM,
+      and why reading (c) was not run. It needs all reads aligned and counted per gene, which this entry
+      does not do.
+  - claim: patchseq-ap-waveform-spinal-vs-cortex
+    agrees: true
+    outcome: reproduced
+    reason: Main p=0.00018; the code's variant gives p=0.0099.
+    response: Outcome kept. Sweeps without a stored bridge balance or bias current now pass the rule (B3),
+      which leaves p at 0.00018.
+  - claim: patchseq-ap-waveform-spinal-vs-cerebellum
+    agrees: true
+    outcome: reproduced
+    reason: Main p=0.040; variant p=0.030. Mouse means in the main reading give p=0.063.
+    response: Outcome kept. With sweeps without a stored value no longer failed (B3) one more cerebellum
+      cell is used, and p is 0.024. Over mouse means it is 0.040.
+  - claim: patchseq-tau-cortex-vs-spinal
+    agrees: true
+    outcome: partially_reproduced
+    reason: Main p=0.0027 with cortex longer. The frozen table gives 4e-5, and no sweep rule gives 4.6e-5.
+      See B3. [B3] [affects a conclusion] Sweeps with missing quality values are treated as failures.
+      In `sweep_rule` (`lcne_patch.py`), a NaN bridge balance or bias current fails the comparison. The
+      criterion applies the rule only "where the files hold the values". The number of missing values
+      is not printed. The rule cuts tau from 94 to 69 cells and decides between reproduced and partial
+      for the cortex-vs-spinal claim.
+    response: Fixed. A missing value no longer fails a sweep. 31 of 1,801 sweeps in 6 cells lack a bridge
+      balance or a bias current, now printed. Keeping them adds one spinal cord cell and p is 0.0034,
+      against 0.0027 with those sweeps failed, which is also shown. The outcome does not change.
+  - claim: patchseq-tau-cortex-vs-cerebellum
+    agrees: true
+    outcome: partially_reproduced
+    reason: Main p=0.014 with cortex longer. The frozen table gives 0.00031. See B3.
+    response: Fixed as for patchseq-tau-cortex-vs-spinal. No cell of this comparison is affected, and
+      p stays at 0.014.
+  - claim: lc-definition
+    agrees: true
+    outcome: partially_reproduced
+    reason: Volume (0.1255 mm³) and LC count (1,506.9) match. The adopted sub-coeruleus reading gives
+      488, outside 367±95. Two other readings fall inside (290 and 329).
+    response: No change.
+  - claim: axon-density
+    agrees: true
+    outcome: blocked
+    reason: 'See "Blocked claims" below. [Blocked claims] I agree it is blocked. DANDI holds only NWB,
+      JSON and TSV files, with no imaging. For brain 744783 the bucket has raw, fused and one denoised
+      volume, and I saw no axon segmentation among the folders I listed. What could be tried: the criterion
+      does supply a density measure (axon-positive volume over region volume). With a segmentation, the
+      ipsilateral half could be attempted. The denoised volume was not tried or mentioned.'
+    response: Outcome kept. The denoised volume of brain 744783 is now mentioned, with the reason it was
+      not tried. It is an image and not a segmentation, so the threshold would still be a free choice
+      that decides the outcome. No segmentation is among the folders of this brain.
+  - claim: axon-length-and-branching
+    agrees: true
+    outcome: reproduced
+    reason: Longest 70.32 cm, slopes 17.72 and 32.98, ANCOVA p≤2.3e-17. The mean of 34.20 cm matches only
+      for the 80 fully traced cells; all 132 give 28.50.
+    response: No change.
+  - claim: single-neuron-primary-targets
+    agrees: true
+    outcome: reproduced
+    reason: Mean correlations are +0.649 within forebrain and −0.646 with P/MY.
+    response: No change.
+  - claim: markov-renewal-model
+    agrees: true
+    outcome: reproduced
+    reason: Model +0.546/−0.564; shuffled model −0.069/−0.066. See B11. [B11] [does not affect a conclusion]
+      Step size in the Markov model. `_grow` advances 1 µm per step but applies a transition matrix counted
+      per reconstruction segment (about 10 µm in the Methods). The Methods simulate 10 µm steps. Region
+      changes may be about ten times too frequent. The signs would probably hold, but this was not checked.
+    response: The main run now uses steps of 10 um, as in the Methods, and 1 um is the code's variant.
+      The median segment is 8.1 um long and is printed. With 10 um the values are +0.373 and -0.188 and
+      the shuffled model gives 0.002 and 0.005, so the signs hold and the outcome is kept; the model is
+      weaker than reported before, and the notes say so.
+  - claim: cortical-innervation-by-distance
+    agrees: true
+    outcome: reproduced
+    reason: rho=−0.717, permutation p=0.0002.
+    response: No change.
+  - claim: mapseq-consistent
+    agrees: true
+    outcome: reproduced
+    reason: +0.398/−0.286. Forebrain-primary somata are more dorsal (4,260 vs 4,497 µm).
+    response: No change.
+  - claim: dorsal-ventral-projection-targets
+    agrees: true
+    outcome: reproduced
+    reason: Median depth 4,356 vs 4,731 µm.
+    response: No change.
+  - claim: retrograde-dorsal-cortex-ventral-spinal
+    agrees: true
+    outcome: reproduced
+    reason: Median DV −3.751 (cortex) vs −4.355 mm (spinal cord).
+    response: No change.
+  - claim: snrnaseq-single-cluster
+    agrees: false
+    outcome: blocked
+    reason: The nuclei count matches (4,743). The silhouette score is NaN at K=1 under both methods, so
+      the criterion cannot be evaluated. See B10. [B10] [affects a conclusion] snrnaseq-single-cluster
+      is listed as tested but cannot be. In cell 25 the score has no value at K=1, and BIC keeps falling
+      to K=15. The MMIDAS runs hold 4,845 cells, not 4,743. The criterion shares this flaw, because it
+      asks for a K=1 score.
+    response: Changed from partially reproduced to blocked (methods_underspecified). The criterion cannot
+      be evaluated, since a single cluster has no silhouette score and the Methods do not say how it was
+      scored. The scores that can be computed are kept in the notebook and decide no outcome. The criterion
+      is asked in questions/su-2026.yaml.
+  - claim: pseudospace-graded-genes
+    agrees: true
+    outcome: reproduced
+    reason: Variance explained is 0.799 and 0.459. Both gene pairs have opposite signs.
+    response: No change.
+  - claim: merfish-pseudospace-dorsal-ventral
+    agrees: true
+    outcome: reproduced
+    reason: DV rho=+0.438, stronger than ML (−0.326) and AP (+0.183).
+    response: No change.
+  - claim: retroseq-projection-gene-space
+    agrees: true
+    outcome: reproduced
+    reason: Medians are ordered cortex, cerebellum, spinal cord; p=3e-31. The Methods' rule leaves only
+      2 cortex cells, but the code's rule (n=410) agrees.
+    response: No change.
+  - claim: projection-and-expression-axes
+    agrees: true
+    outcome: reproduced
+    reason: Angle 19.5°, both axes DV-dominant, bootstrap p=1e-4. Resampling animals gives p=0.038.
+    response: No change.
+  - claim: figs12-trials-per-session
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (c): mean 338.3, range 94 to 558. [B8] [does not affect a conclusion] Cell 9 misstates
+      convergence. It says R-hat is at most 1.10 for 99% of session parameters. Cell 8 prints a 99th percentile
+      of 1.123.'
+    response: The Q-learning model is now sampled for 10,000 iterations in place of 3,000 and has converged
+      (largest R-hat of a group parameter 1.046, before 1.236), and its chain no longer depends on the
+      processor. The sessions that pass changed slightly, and all numbers and text are from the new run.
+      The statement on convergence is corrected. Outcome kept (mean 337.5, range 94 to 558).
+  - claim: iti-mean
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The mean matches (4.73 s). The range does not: the maximum is 292 s, and 0.8% of intervals
+      fall outside the widened range.'
+    response: No change.
+  - claim: fig4c-choice-history
+    agrees: true
+    outcome: reproduced
+    reason: The pooled fit gives McFadden R² 0.573, 0.881 predicted, tau 1.52. The per-mouse mean fit
+      is unusable (B9), but per-mouse medians agree. [B9] [does not affect a conclusion] The main per-mouse
+      fit of fig4c diverges without comment. In cell 16 a coefficient reaches 150 and the mean reward
+      curve does not decay. The likely cause is near-separation in mice with few trials.
+    response: Outcome kept. The conclusion now says that the fits of some mice separate, that the mean
+      over mice is therefore not usable, and that the median over mice decays (time constant 1.55 trials).
+  - claim: fig5a-engagement-reward-history
+    agrees: true
+    outcome: reproduced
+    reason: Lag-1 reward 1.583±0.219 across 38 mice.
+    response: No change.
+  - claim: fig5e-switch-history
+    agrees: true
+    outcome: reproduced
+    reason: Lag-1 no-reward 1.758±0.167 across 33 mice.
+    response: Outcome kept. The numbers are from the new fit of the Q-learning model, which changes the
+      sessions slightly.
+  - claim: ed9h-spontaneous-lick-preference
+    agrees: true
+    outcome: reproduced
+    reason: 'Reading (b) only: r=0.364, just inside the lower bound of 0.351. Reading (a) gives 0.341.
+      See B4. [B4] [affects a conclusion] Video licks are loaded but never used. The ed9h criterion asks
+      for video licks where a session has them. `load_session` reads `tongue_movements`, but cell 22 uses
+      only lick-sensor times and does not say so. The match is marginal.'
+    response: Fixed. The earlier text said that the files hold no licks from video, which was wrong. 43
+      sessions have tongue movements, and licks are now taken from them as in the code, after correcting
+      their clock. r is 0.359 over all sessions, within tolerance, and 0.331 over those that pass the
+      behaviour criteria; with the sensor alone 0.364 and 0.340. Outcome kept.
+  - claim: fig6c-choice-change-rpe
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the criterion's Q-model term, rho is 0.677, 0.936 and 0.983, all outside 0.756 to 0.924.
+      Only the regression's own logit gives 0.814.
+    response: Outcome kept. The correlations are 0.675, 0.935 and 0.983 with the new fit.
+  - claim: fig4g-go-cue-excitation
+    agrees: true
+    outcome: reproduced
+    reason: 206 of 207 (0.995), all increases. [B14] [does not affect a conclusion] Tetrode units pass
+      the ISI rule by default. `unit_table` fills their missing values with 0. Cell 6 shows the values
+      are absent, but no text gives the consequence.
+    response: Outcome kept. The notebook now says that tetrode units have no ISI violation ratio in the
+      files and so pass that rule by default.
+  - claim: fig4h-tonic-phasic-anticorrelation
+    agrees: true
+    outcome: reproduced
+    reason: r=−0.362 and −0.387, both within tolerance.
+    response: Outcome kept, with r = -0.374 and -0.387 in the new run.
+  - claim: figs15f-tonic-modulation-vs-engagement
+    agrees: true
+    outcome: partially_reproduced
+    reason: r=−0.371, p=4.4e-7, outside −0.59±0.059.
+    response: Outcome kept, with r = -0.383 in the new run.
+  - claim: fig5b-baseline-predicts-ignore
+    agrees: true
+    outcome: reproduced
+    reason: Reading (b) 46.9%; reading (a) 53.6% is outside. Rates are higher before ignored cues (3.71
+      vs 3.19). See B1. [B1] [affects a conclusion] The drift regressor is missing and this is never stated.
+      The Methods and the claims file require mean spike amplitude in every spiking regression. `choice_measures`
+      and `outcome_fit` in `lcne.py` omit it. No text in the notebook says so; cell 6 only prints that
+      no `spike_amplitudes` column exists. The Methods' removal of abrupt-drift periods is not mentioned
+      either. This touches fig5b, 5c, 5d, 5g, 5h, 5k, 17i and all Fig. 6 spiking claims. The shifted null
+      in cell 34 is already 8.7%, not 5%.
+    response: The missing drift regressor and the periods of abrupt drift, which are not removed, are
+      now stated at the top of the notebook, in the data check and as a deviation. The full list of columns
+      of the unit tables is printed; they hold amplitude summaries per unit only. The effect of the omission
+      is measured against the authors' deposited regressions, which have the regressor. On the same 241
+      units the t-statistics correlate at 0.955, and the share is 48.1% here and 46.5% in theirs. Outcome
+      kept.
+  - claim: fig5c-ignore-ventral
+    agrees: true
+    outcome: partially_reproduced
+    reason: p=0.036 with a ventral gradient, but R²=0.110. One edge session moves p to 0.062. [B2] [affects
+      a conclusion] Spatial tests run below the paper's own minimum sample. The Methods say spatial analyses
+      were done only with at least 100 valid samples. Cells 37 to 43, 53 and 55 use n=78 or 87 without
+      saying so. The claims file also omits this rule.
+    response: The tests with fewer than 100 neurons are now stated as a deviation from the Methods, and
+      the rule missing from the claims file is asked in questions/su-2026.yaml. With the authors' 241
+      units R2 is 0.076 with the regression of this notebook and 0.152 with theirs. Outcome kept.
+  - claim: fig5d-ignore-on-anatomy-axes
+    agrees: true
+    outcome: partially_reproduced
+    reason: r=0.316 and 0.300, both significant but below 0.324.
+    response: The tests with fewer than 100 neurons are now stated as a deviation from the Methods, and
+      the rule missing from the claims file is asked in questions/su-2026.yaml. Outcome kept.
+  - claim: fig5g-switch-dorsal
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Reading (a): p=0.047, dorsal, R²=0.092. Reading (b): p=0.074. This rests on the switch definition
+      and on one edge session. [B6] [affects a conclusion] The unit sample is smaller than the paper''s,
+      and this is not explained. There are 207 units against 241, 87 with a position against 115, and
+      8 cortex-projecting against 15. Selection depends on a refitted learning rate; 88 sessions fail
+      that cut. Without the session filter, the ignore gradient has p=0.23 and the switch gradient p=0.63.
+      [B7] [affects a conclusion] The text in cell 82 does not match the outputs above it. It appears
+      to come from another run. It says the switch gradient is significant in none of the four sets; the
+      table gives p=0.0415 for the main set. It says 90 units with a position; the table has 87. It gives
+      Rayleigh z as 27.5 and 20.9; the table has 25.0 and 19.5. It says session 785956 was "left out";
+      it was added. [B15] [does not affect a conclusion] Relevant author files are not mentioned. The
+      bucket holds `LC-NE-beh-ephys-summary_2026-07-12_03-45-06/`, with `combined_unit_tbl.pkl` and `features_combined_beh_all.pkl`.
+      From their names they may hold unit selection, labels or features. I did not open them.'
+    response: Outcome kept as not reproduced, and the disagreement stands recorded. The verifier read
+      p = 0.047 from a run whose sampler had not converged. In the converged run p is 0.056, above the
+      0.05 the criterion needs even for a partial result. The result lies at that line. It is 0.047 without
+      one session that sits at the cut on side bias. On the authors' 241 units, now added as a variant,
+      p is 0.003 and R2 0.118, which would be partial. The dataset does not identify those units, so they
+      do not decide the outcome. The missing units are now explained in a table by the first criterion
+      each fails, including the five cortex-projecting units not used. On B7, the text came from a run
+      on another processor, on which the sampler had drawn another chain. The chain no longer depends
+      on the processor, and the text of that section was written again from the new outputs. On B15, features_combined_beh_all.pkl
+      is now used as a variant and combined_unit_tbl.pkl is named as not used.
+  - claim: fig5h-switch-on-anatomy-axes
+    agrees: true
+    outcome: not_reproduced
+    reason: Main reading r=0.197 (p=0.067) and 0.178 (p=0.098). No variant reaches tolerance.
+    response: The tests with fewer than 100 neurons are now stated as a deviation from the Methods, and
+      the rule missing from the claims file is asked in questions/su-2026.yaml. Outcome kept.
+  - claim: fig5k-cortical-input-switch
+    agrees: true
+    outcome: reproduced
+    reason: 'Groupings (a) p=0.011 and (c) p=0.014. This rests on the grouping: (b), with 8 neurons, gives
+      p=1.'
+    response: Outcome kept. The dependence on the grouping is stated in the notes.
+  - claim: figs17i-baseline-axons-vs-spiking
+    agrees: true
+    outcome: reproduced
+    reason: Sessions vs neurons Fisher p=0.019. Cortex-projecting vs others p=0.69 and 0.18, a weak absence
+      with n=8.
+    response: Outcome kept. The notes say that 8 neurons could only detect a large difference.
+  - claim: fig6-outcome-responsive-fraction
+    agrees: true
+    outcome: reproduced
+    reason: 79.7%, 73.9% and 74.9%, all within 76.8±7.68.
+    response: Outcome kept, with 78.8%, 74.1% and 75.5% in the new run.
+  - claim: fig6a-outcome-space
+    agrees: true
+    outcome: not_reproduced
+    reason: The distribution is nonuniform (kNN p=0.013) and the anterior component agrees. The DV slope
+      is ventral in all three settings (−2.64, −1.75, −0.79), and the criterion needs dorsal.
+    response: Outcome kept. The Methods' windows are now the main reading. On the authors' units the slope
+      is dorsal with the code's windows and slightly ventral with those of the Methods, now shown as a
+      variant.
+  - claim: figs18d-outcome-not-on-anatomy-axes
+    agrees: true
+    outcome: reproduced
+    reason: All p≥0.088. The test could only detect |r|≥0.21, and within mice r reaches −0.29 (p=0.007).
+    response: The tests with fewer than 100 neurons are now stated as a deviation from the Methods, and
+      the rule missing from the claims file is asked in questions/su-2026.yaml. Outcome kept, with all
+      p at least 0.11 in the new run.
+  - claim: fig6f-outcome-angles-nonuniform
+    agrees: false
+    outcome: partially_reproduced
+    reason: Methods windows give z=26.2 and 28.0, outside tolerance. The code's windows give 19.46, which
+      matches.
+    response: Changed from reproduced to partially reproduced. The claims file makes the Methods the main
+      reading, and with their windows z is 27.2 and 29.9, outside tolerance. The code's windows are now
+      the variant. In the new run they give 21.9, also just outside. The authors' deposited regressions
+      give the printed 19.53.
+  - claim: fig6f-cortex-projecting-rpe-biased
+    agrees: false
+    outcome: not_reproduced
+    reason: Methods windows give p=0.19 and 0.26, with the direction as claimed. The code's windows give
+      W=0.038, p=0.013, close to the printed values. n=8, against 15 in the paper's code.
+    response: Changed from reproduced to not reproduced. With the Methods' windows p is 0.20 and 0.26.
+      The code's windows, now the variant, give W = 0.036 and p = 0.014.
+  - claim: fig6g-rpe-vs-no-reward-populations
+    agrees: true
+    outcome: reproduced
+    reason: rho=0.94, p=0.0048; the other group's t=11.4. See B12. [B12] [does not affect a conclusion]
+      The fig6g test is close to circular. Neurons are grouped by the sign of their outcome response,
+      then tested across bins split by outcome. The criterion prescribes this, but the notebook should
+      say it.
+    response: Outcome kept. The conclusion now says that the test is close to circular, that the criterion
+      prescribes it, and which part of the result does not follow from the grouping.
+  - claim: fig6h-opposing-behavior
+    agrees: true
+    outcome: reproduced
+    reason: Slopes +0.145 and −0.087, Welch p=6e-19.
+    response: Outcome kept. The Methods' windows are now the main reading, with slopes of +0.152 and -0.085.
+  - claim: fig6i-axons-rpe
+    agrees: true
+    outcome: reproduced
+    reason: Outcome +0.186, chosen value −0.274, angle comparison p=0.0002 in every window.
+    response: No change.
+  - claim: fig6j-cortical-input-more-positive
+    agrees: true
+    outcome: reproduced
+    reason: Groupings (a) and (c) have p<2e-6. Grouping (b) gives p=0.033, 0.069 and 0.0089.
+    response: Outcome kept. The Methods' windows are now given first.
+  - claim: figs14-waveform-space
+    agrees: true
+    outcome: partially_reproduced
+    reason: Slope symmetry and PC1 have p=0.0002, and peak-to-trough time rises dorsally. On the notebook's
+      own scale (0 = symmetric), dorsal spikes are less symmetric (1.03 vs 0.54).
+    response: Outcome kept. The probe type is now printed per session, from the metadata inside the files.
+      The device_name column says only ProbeA.
+  - claim: ed15c-waveform-axis-vs-gene-and-projection
+    agrees: true
+    outcome: partially_reproduced
+    reason: The waveform axis is DV-dominant (0.904). Its difference from the expression axis is not significant
+      (W=5.47, p=0.075).
+    response: No change.
+  - claim: figs15q-spontaneous-vs-task-licks
+    agrees: true
+    outcome: reproduced
+    reason: r=0.533, inside the 0.539 limit. This depends on a baseline subtraction; without it r=0.874.
+      See B5. [B5] [affects a conclusion] The baseline subtraction in cell 75 is not in the criterion.
+      The in-trial baseline is subtracted from both curves, citing "cell 17 of the code". The 0.2 s bins
+      the criterion names are not implemented. The outcome depends on this step.
+    response: Changed from reproduced to partially reproduced, for a reason beyond the verifier's. The
+      licks from video, which the verifier found unused for ed9h (B4), are used by the code here too.
+      With them r is 0.365, below tolerance; with the lick sensor alone it is 0.530. The lines of cell
+      17 that subtract the baseline are now quoted, the 0.2 s bins are run (r = 0.429), and the version
+      without a subtraction is shown (0.828). Both steps are asked in questions/su-2026.yaml.
+  - claim: figs15t-crosscorrelogram-outcome-axis
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'The outcome axis is significant in most settings. The absence is not stable: switch (b) gives
+      p=0.0085 to 0.049, and respond-vs-ignore ranges from 0.010 to 0.253 across fold splits.'
+    response: Outcome kept as reproduced, and the disagreement stands recorded. The instability the verifier
+      found is real, and is now shown in the notebook. Its values return when session 785956 of 2025-05-23,
+      which was not in its run and lies at the cut on side bias, is left out of the units that set the
+      axes. With that session, which passes in the converged run, the test the criterion names gives p
+      = 0.14 for ignore and 0.53 and 0.75 for switch, and five other splits into folds give at least 0.070
+      and 0.18; with the authors' 241 units p is 0.45, 0.51 and 0.35. The main set decides the outcome,
+      as for fig5g-switch-dorsal, where the same session works the other way. The notes say where the
+      absences do not hold.
+  - claim: figs16-pupil-spiking
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'tau is 3.07 or 3.43 s, within tolerance. The trial-wise correlation goes the wrong way: 7
+      positive, 31 negative. The lagged correlation is positive (0.178 at 1 s).'
+    response: Outcome kept, with 114 units in the new run.
+- date: 2026-12-29
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The claims file, the attempt record, the README, the helper modules and the full
+    executed notebooks of the revision after round 1, with their conclusions. The verifier did not download
+    data or re-run anything. It agrees with 50 of the 51 outcomes. Its report is transcripts/su-2026/verifier-2-report.md.
+    Item numbers in a reason are those of section 2 of the report. Its item 6, on a finding and no claim,
+    said that the session and the "5 of 434 trials" of the finding on reward_delay were not printed; they
+    now are, and the number is corrected to 5 of 395 trials with a value.
+  results:
+  - claim: patchseq-sample
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: patchseq-ne-identity
+    agrees: false
+    reason: 'I do not agree as argued. The conclusion does not describe the output above it. It gives
+      Dbh in 60 of 64 libraries, all four markers in 58 and at least one marker in 63, where 64, 59 and
+      64 are printed. The criterion says "reproduced when all cells with a transcriptome pass". Reading
+      (a) now gives reproduced and reading (b) gives partially reproduced. Partial can stand only if the
+      record says why (b) is preferred over (a). It is marked `assumed: true`, but no reading is named
+      as adopted. The change itself is unexplained: round 1 printed 60 of 64. The Ensembl gene sequence
+      is unpinned, so either that or the code may have changed. Until this is explained, neither count
+      is safe.'
+    response: Outcome kept. The verifier names no single outcome, so none is recorded for it. The Ensembl
+      sequence was not pinned, and the code had not changed. The code of that run, given the sequence
+      Ensembl serves now, finds no Dbh read in the four libraries that had none in round 1. Reads match
+      Dbh in every library when the repeats in the gene are kept, now printed, so repeats left unmasked
+      in that run are a possible cause. Its sequence was not kept, and unmasking single repeats of the
+      present one did not give its counts, so the cause is not established. The sequences now come from
+      a fixed assembly and are checked against a hash. Dbh is found in 60 of 64 libraries, all four markers
+      in 58 and at least one in 63, as in round 1. Reading (b) is named as adopted, with its passage,
+      and reading (a) gives the same outcome.
+  - claim: patchseq-ap-waveform-spinal-vs-cortex
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: patchseq-ap-waveform-spinal-vs-cerebellum
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: patchseq-tau-cortex-vs-spinal
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree.
+    response: No change.
+  - claim: patchseq-tau-cortex-vs-cerebellum
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree.
+    response: No change.
+  - claim: lc-definition
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: axon-density
+    agrees: true
+    outcome: blocked
+    reason: I agree with blocked. The round-1 reason reads only "See "Blocked claims" below", and nothing
+      follows. My text from that section should be added.
+    response: The text of that section is added to the reason under round 1.
+  - claim: axon-length-and-branching
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: single-neuron-primary-targets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: markov-renewal-model
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all. Item 8: "none of 50 shuffles comes near its values" is correct. It omits
+      that 18% of shuffles have both of the data''s signs, which is what the criterion looks at. The mean
+      shuffled values (+0.002, +0.005) still do not.'
+    response: The 18% is added to the conclusion and the notes.
+  - claim: cortical-innervation-by-distance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: mapseq-consistent
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: dorsal-ventral-projection-targets
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: retrograde-dorsal-cortex-ventral-spinal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: snrnaseq-single-cluster
+    agrees: true
+    outcome: blocked
+    reason: I agree with blocked. The author adopted my outcome. The criterion needs a K=1 silhouette
+      score, which does not exist.
+    response: No change. The criterion is already asked in questions/su-2026.yaml.
+  - claim: pseudospace-graded-genes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: merfish-pseudospace-dorsal-ventral
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: retroseq-projection-gene-space
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: projection-and-expression-axes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: figs12-trials-per-session
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: iti-mean
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: fig4c-choice-history
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig5a-engagement-reward-history
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig5e-switch-history
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: ed9h-spontaneous-lick-preference
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6c-choice-change-rpe
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: fig4g-go-cue-excitation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig4h-tonic-phasic-anticorrelation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: figs15f-tonic-modulation-vs-engagement
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds. Item 9: "so noise in neurons with few ignored cues explains part of the
+      gap" is an inference that was not tested.'
+    response: The sentence now says that noise could explain part of the gap and that this was not tested.
+  - claim: fig5b-baseline-predicts-ignore
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig5c-ignore-ventral
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree.
+    response: No change to this claim's text. The section on unit criteria now shows that adding switch
+      to the regression leaves R2 on the authors' units at 0.077, and that the rise to 0.152 comes with
+      their own regressions.
+  - claim: fig5d-ignore-on-anatomy-axes
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: fig5g-switch-dorsal
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I now agree with not reproduced. In the converged run p=0.056, and the criterion needs p<0.05
+      even for partial. The outcome is fragile: leaving out one session gives p=0.047, the code''s regressors
+      give p=0.017, and the authors'' units give p=0.003. Item 2, on task cell 115: the two regressions
+      differ in more than spike amplitude. The authors'' regression also has choice side and its interaction
+      with switch, and on the main set those two regressors alone raise R2 from 0.084 to 0.115. The switch
+      increase cannot be credited to amplitude alone. Item 3, on task cell 57 and the record: "it is not
+      found with the units that the files alone identify" holds only for the Methods'' regression. The
+      text gives the p-values of the code''s regressors but does not say they would be a partial result.
+      Item 7: "Switching one session ... changes two results" is true of that table only; cell 108 shows
+      a third. B7 and B15 are missing from the record. The claims file omits the Methods'' rule that spatial
+      analyses need at least 100 valid samples. The record says this has been asked.'
+    response: Outcome kept. The regressors are now added in steps in the section on unit criteria. On
+      the authors' units R2 is 0.118 with switch alone, 0.153 with side and interaction and 0.168 in the
+      authors' regressions, so most of the rise comes from side and interaction, and the text no longer
+      credits it to the amplitude. "Not found" is limited to the Methods' regression, and the text says
+      that the code's regressors would give a partial result on the same units. The third change with
+      session 785956 is named. B7 and B15 are added under round 1.
+  - claim: fig5h-switch-on-anatomy-axes
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with not reproduced.
+    response: No change.
+  - claim: fig5k-cortical-input-switch
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all. Item 4: "11 are in the files and 8 pass the criteria." Task cell 10 shows
+      all 13 are in the files. Eleven pass the optotagging columns (cell 5).'
+    response: Corrected. All 13 units are in the files, 11 pass the optotagging columns and 8 pass all
+      the criteria.
+  - claim: figs17i-baseline-axons-vs-spiking
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all. Item 4: "11 are in the files and 8 pass the criteria." Task cell 10 shows
+      all 13 are in the files. Eleven pass the optotagging columns (cell 5).'
+    response: Corrected. All 13 units are in the files, 11 pass the optotagging columns and 8 pass all
+      the criteria.
+  - claim: fig6-outcome-responsive-fraction
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6a-outcome-space
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with not reproduced.
+    response: No change.
+  - claim: figs18d-outcome-not-on-anatomy-axes
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6f-outcome-angles-nonuniform
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The author adopted my outcome.
+    response: No change.
+  - claim: fig6f-cortex-projecting-rpe-biased
+    agrees: true
+    outcome: not_reproduced
+    reason: 'I agree with not reproduced. The author adopted my outcome. Item 4: "11 are in the files
+      and 8 pass the criteria." Task cell 10 shows all 13 are in the files. Eleven pass the optotagging
+      columns (cell 5).'
+    response: Corrected. All 13 units are in the files, 11 pass the optotagging columns and 8 pass all
+      the criteria.
+  - claim: fig6g-rpe-vs-no-reward-populations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6h-opposing-behavior
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6i-axons-rpe
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all.
+    response: No change.
+  - claim: fig6j-cortical-input-more-positive
+    agrees: true
+    outcome: reproduced
+    reason: 'I agree with all. Item 4: "11 are in the files and 8 pass the criteria." Task cell 10 shows
+      all 13 are in the files. Eleven pass the optotagging columns (cell 5).'
+    response: Corrected. All 13 units are in the files, 11 pass the optotagging columns and 8 pass all
+      the criteria.
+  - claim: figs14-waveform-space
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: ed15c-waveform-axis-vs-gene-and-projection
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+  - claim: figs15q-spontaneous-vs-task-licks
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. It rests on mixing two lick sources. Neurons with video give r=0.467 and those without
+      give 0.494, both within tolerance (0.441 to 0.539). Only the pooled value, 0.365, falls outside.
+      The text omits the 0.494.
+    response: The conclusion and the notes now give 0.494 and say that only the pooled value is outside
+      tolerance. Outcome kept, as the code pools the two sources.
+  - claim: figs15t-crosscorrelogram-outcome-axis
+    agrees: true
+    outcome: reproduced
+    reason: 'I now agree with reproduced. The named test on the main set gives 0.020 (outcome), 0.14 (ignore),
+      and 0.53 and 0.75 (switch). It is also fragile, and the notes say so. The text should say outright
+      that the assumption is the ISI cut on pairs. Item 5: "1 s (main) and 1.5 s are both run." Cell 108
+      runs only the Methods'' 1 s windows and the code''s windows.'
+    response: The conclusion, the notes and a deviation now name the assumption, an ISI violation ratio
+      below 0.1 as in the code, and say that the criterion's 0.2 gives the same outcome. The deviation
+      on windows is corrected. The Methods' windows with a width of 1.5 s are not run for this claim.
+  - claim: figs16-pupil-spiking
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
+      or the direction holds.
+    response: No change.
+reconciliation:
+  earlier: su-2026-02
+  date: 2026-12-29
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 27
+    note: The blind attempt did not report it. In the same version the 8 cells still read wt/wt and C57BL6J
+      (earlier_findings.ipynb, Finding 1), and without them p for spinal cord against cortex goes from
+      0.0099 to 0.14 without a sweep rule, as before.
+  - finding: 2
+    status: still_present
+    now: 16
+    note: The blind attempt reports the same mismatch between the Methods' sweep rule and the code, with
+      26 of 96 cells left without a time constant and p = 0.0034 and 0.014 under the rule, against 0.0077
+      and 0.0025 in the earlier attempt.
+  - finding: 3
+    status: still_present
+    now: 14
+    note: The blind attempt reports the same 64 of 96 cells with a library in mapping.tsv, so 32 have
+      none.
+  - finding: 4
+    status: still_present
+    now: 28
+    note: The NeMO API still gives no file or manifest link for col-p9d5w39 and five child collections,
+      and lists a Patch-seq file under col-nuo6q49 only. The column names of the snRNA-seq cell table
+      at NeMO, read outside the notebook, include none that names the paper's 4,743 nuclei; the blind
+      attempt found them in a table of the public bucket.
+  - finding: 5
+    status: still_present
+    now: 29
+    note: The table at the same commit still lacks 14 cells, and IPFX gives a time constant for 13 of
+      them (earlier_findings.ipynb, Finding 5).
+  - finding: 6
+    status: still_present
+    now: 30
+    note: The field reads PLACEHOLDER in all 96 files of the same version.
+  - finding: 7
+    status: still_present
+    now: 13
+    note: The blind attempt reports the same empty fields of sub-1435396971 in participants.tsv.
+  - finding: 8
+    status: still_present
+    now: 31
+    note: The row of 001858 still has the URL of 001748 in the same version.
+  - finding: 9
+    status: still_present
+    now: 21
+    note: The blind attempt reports the same undefined score, and answers the earlier question from the
+      paper's code, which sets the score to 1 at K = 1.
+  - finding: 10
+    status: still_present
+    now: 32
+    note: The same version has 17 such sweeps of at least 0.8 s in 5 cells, all with holding off in the
+      lab notebook. The blind attempt counted 15 sweeps without a bias current among those it used, in
+      its notes and not as a finding.
+  outcomes:
+  - claim: lc-definition
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.1255 mm3 and 1506.9 nuclei per hemisphere, both within
+      tolerance, and 488.4 in sub-coeruleus, outside it. That last count is 210 to 680 depending on the
+      outline, which the paper does not give.
+    confidence: high
+  - claim: axon-length-and-branching
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 34.20 +- 12.83 cm, a longest neuron of 70.32 cm and
+      17.72 branches per cm, with 32.98 for the MouseLight neurons.
+    supports: reproduced
+    confidence: high
+  - claim: single-neuron-primary-targets
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got correlations of 0.649 within the forebrain and -0.646
+      between forebrain and hindbrain.
+    supports: reproduced
+    confidence: high
+  - claim: markov-renewal-model
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.373 and -0.188 for the model in steps of 10 um, against
+      0.002 and 0.005 when shuffled. The signs are those of the data and the sizes are about half or less.
+    supports: reproduced
+    confidence: high
+  - claim: mapseq-consistent
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.398 and -0.286, with forebrain-primary somata dorsal
+      to hindbrain-primary ones (4260 against 4497 um).
+    supports: reproduced
+    confidence: high
+  - claim: dorsal-ventral-projection-targets
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got a median depth of 4356 um for neurons with a forebrain
+      target and 4731 um for those with a hindbrain target.
+    supports: reproduced
+    confidence: high
+  - claim: retrograde-dorsal-cortex-ventral-spinal
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got medians of -3.751 mm for somata labelled from cortex
+      and -4.355 mm from the spinal cord.
+    supports: reproduced
+    confidence: high
+  - claim: pseudospace-graded-genes
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. This attempt read the deposited, already normalized table of those nuclei
+      in the public bucket aind-open-data (no DOI or version), and got 0.799 and 0.459 of variance explained
+      and opposite signs in both gene pairs.
+    supports: reproduced
+    confidence: high
+  - claim: merfish-pseudospace-dorsal-ventral
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. It did not fetch the MERFISH data. This attempt read both tables in the
+      public bucket aind-open-data (no DOI or version), and got 2,308 neurons and rho = 0.438 with DV,
+      against -0.326 with ML and 0.183 with AP.
+    supports: reproduced
+    confidence: high
+  - claim: retroseq-projection-gene-space
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. This attempt read the deposited tables in the public bucket aind-open-data
+      (no DOI or version), and got medians of 0.758, 0.353 and 0.038 for cortex, cerebellum and spinal
+      cord (p = 3.0e-31). Only 2 cortex nuclei pass the Methods' rule; the code's rule gives the same
+      order with 410.
+    supports: reproduced
+    confidence: high
+  - claim: projection-and-expression-axes
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got two mainly dorsal-ventral axes 19.5 degrees apart (bootstrap
+      p = 1.0e-4).
+    supports: reproduced
+    confidence: high
+  protocol: Under pilot-13 the earlier attempt was filed by dataset and tested the claims of the paper
+    on 001893 alone. Pilot-14 files records by paper, so this attempt uses one claims file of 51 claims
+    for the whole paper and both dandisets, 001893 and 001950. The claims on behaviour, spiking and photometry,
+    which the earlier attempt blocked as data_missing, are now tested on 001950 under new ids, so they
+    are not among the outcomes compared here. The two link claims the earlier author had added, patchseq-transcriptome-link
+    and tau-table-link, are not in the new claims file. The notes on pilot-14 do not change the rule that
+    outside data must be pinned, and the outcomes that differ come from how each attempt met data without
+    a DOI or version. No outcome of a claim that both attempts tested changed. This attempt was
+    compared with su-2026-02 only. The published attempt on 001950 alone, su-2026-01, was not compared
+    with it, so findings and outcomes that differ from that attempt are not explained here.

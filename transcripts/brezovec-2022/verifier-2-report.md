@@ -1,64 +1,95 @@
-**Verifier report, round 2: Brezovec et al. 2022 on DANDI 000727 (0.240106.0043)**
+# Verifier report, round 2: brezovec-2022
 
-Counts come from the claims file and attempt record: 20 claims. The record gives 8 reproduced, 5 partially reproduced, 1 not reproduced and 6 blocked. Cell indices below refer to the re-executed notebook and differ from round 1.
+I checked the record, notebook, README and claims file against each other. `docs/protocol.md` was not in my materials, so I followed the task text. All paper quotes in the claims file occur in the supplied text, and I found no place where it misreads the paper.
 
-**1. Outcomes**
+## 1. Outcomes and assumptions
 
-| Claim | Record | Agree? | Note |
-|---|---|---|---|
-| dataset-structure | reproduced | yes | Cells 3, 5, 14. |
-| fig2c-fraction-correlated | partial | yes | Cell 19: (a) 31.1%, (b) 53.5%, rolled null 0.0%. |
-| fig2c-venn-categories | partial | yes | Cell 22: under (a) the ranking holds and "all three" is 11.5%, below 20. |
-| fig2-symmetry | reproduced | yes | Cell 25: 0.823; 0.672 against 0.449; A/B 2.38 and 0.31. |
-| fig2e, fig3, fig6eg, fig7 | blocked (metadata_insufficient) | yes | I accept the author's category. A label for each voxel is metadata, not missing data. |
-| fig4bcd-pc-structure | reproduced | yes | Cell 30: all criteria pass under both readings. |
-| fig4fg-ridge-r2 | partial | yes | Cell 33: medians 0.155, 0.196, 0.212. |
-| fig4h-r2-vs-movement | partial | yes | Cell 37: ρ is positive for all three, but only VR has p < 0.05. Pooled p = 0.064. Max 0.534. |
-| fig4i-weights-stereotyped | reproduced | yes | Cell 40: rolled null median pair r ≤ 0.151, against an observed 0.646 or more. |
-| fig5a-unique-variance | partial | yes | Cell 43. |
-| fig5c-global-below-threshold | reproduced | **yes, changed from round 1** | Cell 46: I asked for a circular-shift null and it supports the result. Under (b) all 9 pass. The weakest is r = 0.013, with roll p = 0.025 against a null 95th percentile of 0.0103. The pass is still marginal: it holds under one reading only, and the left region has 4 blocks. |
-| fig5f-ipsi-contra | not reproduced | yes | Cell 49: the demixing-model variant also shows mirror blocks rising (6.5% and 18.8% fall). |
-| fig6-peak-time-range | reproduced | yes, by the criterion | Cell 54: reading (b) gives 0.32 s and −1.23 s. Every alternative timing falls outside tolerance (see 3). |
-| fig6h-peak-vs-width | reproduced | yes | Cell 57: partial r = 0.623, and the correlation is positive within all 10 planes. |
-| fig6fg-ipsi-leads-contra | reproduced | yes | Cell 60. |
-| figs2-tdtomato-control | blocked (data_missing) | yes | Cell 63: the raw-channel check does not decide the claim. |
-| figs4a-supervoxel-number | blocked (too_large) | yes | The full sweep is too large. A partial sweep on the 12 planes is still not attempted; the record states this. |
+**I agree with all 54 outcomes** (33 reproduced, 15 partially reproduced, 6 not reproduced). Two of these changed my view:
 
-**2. Text against the outputs**
+- **figs3c-width-grows-with-lag, reproduced.** I now agree. With the notch at 1.8797 Hz, Q10 gives R = 0.496 (cell 53), and the criterion asks for one reading. The match is weak: 1 of 12 values, spread over 0.10 to 0.60.
+- **fig6d-network-sizes, partially reproduced.** I now agree. Walking variable Wb with the Figure S7 contours recovers 0.59 and 0.63 of the two lists (cell 90). The record rightly calls this fragile. The adopted variable Wa recovers exactly half of the turning list, which is not enough.
 
-Contradicted by the outputs:
-- **README:** "It takes about 13 minutes". Cell 65 prints "Notebook ran in 7.3 min".
-- **Attempt record, figs4a notes:** "The 12 planes streamed here are 22.1 GB compressed and took 319 s". Cell 1 prints "streamed 12 FDA planes … in 214 s", and that figure includes 40 s of metadata.
-- **Attempt record, fig6-peak-time-range response:** "the lag of more than 1 s holds in every plane from 38 on". Cell 54 gives 1st percentiles of −0.84, −0.88, −0.88 and −0.84 s for planes 38, 45, 52 and 80. Only planes 59 to 73 exceed a 1 s lag. Cell 55 and the claim's notes state this correctly ("at least 0.84 s").
+Agreements that need a caveat:
 
-Not supported by the outputs:
-- **Cell 26, and the attempt record (fig2-symmetry response):** "each fly's brain mask overlaps its own mirror image at 0.804 to 0.916", offered as evidence that no fly is flipped. A mask's overlap with its own mirror is unchanged by a left-right flip, so it cannot show this. I suggested the check in round 1; it was the wrong test.
-- **Cell 26:** the comparison of each fly's map with the pooled map against the mirrored pooled map includes that fly in the pooled map. This favours the unflipped answer, and the fly_105 margins are small (0.418 against 0.240, 0.299 against 0.220). A leave-one-out pooled map would settle it.
-- **Cell 61:** "largest in the planes from 17 to 38 (0.20 to 0.33 s)". This is approximately right; for VR, planes 45 and 52 (0.22) exceed plane 38 (0.20).
+- **fig2e-fsb-layers, not reproduced.** Read literally, the criterion is met. Forward peaks at bins 6 and 10 and ipsilateral peaks at bins 5 and 9 agree within one voxel, with a trough between them (cell 36). I still agree, because the troughs are only 2 to 10% deep and the forward peaks move when a fly is left out. This is a judgement that overrides the letter of the criterion.
+- **figs3d-acceleration-same-pattern, partially reproduced.** This depends on which sign is a right turn, not only on the pairing of turn and side.
+  - If positive dRotLabZ is a left turn, the panel's right turn is `zneg`. Its values are 0.824 to 0.881, all above 0.8 (cell 63), and the claim would be reproduced.
+  - Cell 110 says positive is a left turn if neither image is mirrored. The record gives the numbers but not this consequence.
+- **fig5a-state-not-unique, not reproduced.** This rests on requiring the code's definition of walking. The record states that and gives the alternative.
 
-Everything else matches the printed numbers: all other "**Result:" cells, the Summary (cell 66), the remaining README rows and the record's notes and findings.
+**Assumptions**
 
-My round-1 reasons are recorded faithfully in my own words. The exception is B7 (the clock-check null was not comparable): it appears under no claim, though cell 11 has fixed it. My B6 remark that fly_105's half-difference correlates negatively with rotation (cell 11) and that its VF R2 is −0.50 is also left out.
+- **Pairing of turn and side.** It is stated and now reasonable. The video and the registration together support it if neither image is mirrored, or if both are.
+- **Contrary evidence is left out.** The deviation calls it "the paper's own pairing". The claims file header says the paper's scripts order positive dRotLabZ as the left turn. I raised this in round 1, and neither the record nor the notebook mentions it.
+- **Other assumptions.** The notch rate, recovered slice times, affine registration, walking variable and Figure S7 contours are stated and reasonable.
+- **Missing flag.** `fig5a-unique-maps-sparser` and `fig5a-forward-state-similar` lack `assumed: true`, although they use the same recovered slice times as flagged outcomes. Their results hold under every reading.
 
-**3. Round-1 points**
+## 2. Sentences the outputs do not support
 
-Resolved:
-- B1: roll null added; I withdraw the fig5c downgrade.
-- B3: demixing variant added.
-- B4 and B5: now stated in the text.
-- B7: the null now uses the same 101 lags.
-- B9: rolled null added.
-- B10: denominator fixed, now 53.5%.
-- B11: the AVIs and every array are listed.
-- B12: colour range is now ±0.100.
-- C requests met: roll nulls for fig2c and fig5c, the raw tdTomato check, per-plane leads, the within-plane lag-width correlation and the fly_105 orientation check.
-- B2 for fig6h: plane is controlled for (partial r = 0.623, positive in all 10 planes).
+**Wrong**
 
-Remaining points that bear on a conclusion:
-- **fig6-peak-time-range (B2):** "reproduced" depends on the 0.32 s 99th percentile, which falls within tolerance only with behaviour sampled at the volume midpoint. Volume-start times give 0.58 s, removing each plane's median gives 0.50 s, and reading (a) gives 0.44 s; all are outside 0.27 to 0.33 s. The cell 55 text says this. The outcome follows the criterion fixed in advance, but the earliest-lead part cannot be tested with the timing the dandiset gives. Only the lag of more than 1 s is robust.
-- **fig5c:** reproduced under reading (b) only, on a single marginal correlation (r = 0.013, roll p = 0.025) from a 4-block region. Reading (a) fails (roll p = 0.89).
-- **figs4a:** the partial sweep on the 12 planes is still not attempted; the claim stays blocked.
+1. **figs6a**, cell 99, the record's note and its response: "both distances exceed the null in five of the nine flies."
+   - Cell 98 shows **four**: 087, 089, 097 and 098, using the 90–100 um bin.
+   - With the 100–110 um bin it is two (087 and 097). Fly 100 fails at 5 um.
+2. **figs6a**, cell 99 and note: "The absolute values are hundreds of times the paper's."
+   - This is true per voxel only. Per um3, the criterion's other reading, dividing by the printed 33.8 gives about 8 to 24 times.
+   - My round-1 reason made the same mistake: 17 against 0.71 is about 24 times.
+3. **fig3cd-angular-motor-regions-lead**, cell 60 and note: "With the other pairing of turn and side two or three of the six lead by the 10th percentile."
+   - This covers only filters chosen by peak (cell 106). The outcome rests on filters chosen by correlation.
+   - For those, the other pairing equals the printed contralateral result, **5 of 6** (cell 59). That would be a partial reproduction.
+4. **Cell 8**: "The other pairing is run for every result that depends on it." The README says the same: "the notebook shows the other one."
+   - It was not run for the lobula and fan-shaped body profiles, the filters chosen by correlation, the network searches or the NBLAST replacement.
+5. **Cell 8**: "What the results need is only that these two belong together." This is false for figs3d (section 1).
+6. **Summary (cell 119)** and the walking-variable deviation: the other two readings are run "in every result that uses the regions or masks."
+   - They were not run for figs6c (cell 87) or figs7 (cell 103), and both carry this deviation.
+7. **Finding 12**: "median correlation 0.34 to 0.49." Cell 66 now gives 0.345 to 0.480. The claim's own note has the correct 0.34 to 0.48.
+8. **Finding 7**: "no region's mode is later than 720 ms after deconvolution." This holds with the notch at the volume rate. The Q2 variant at 1.8 Hz gives 740 ms (cell 50).
 
-Remaining points that do not bear on a conclusion:
-- B6: the orientation evidence is weak, as described in section 2.
-- B8: alpha is still selected on the test folds; the nested variant shows the effect is small.
+**Incomplete or without printed support**
+
+9. **figs6a** `measured` gives 1766 and 143.8, while cell 98 prints 1754 and 143.7. "It varies by about 1% between runs" has no output behind it.
+10. **figs6a** note: "The outcome is the same under all five seeds." Cell 98 prints only the number of bins passed, not whether the 5 and 100 um bins pass.
+11. **fig3cd-turning-input-regions-lead**, cell 60: "with every notch factor at the volume rate." This needs "after deconvolution". Without it, 2 of 4 regions lead by mode and 1 of 4 by median (cell 59).
+12. **fig6b-other-dns-high-rank**, cell 88: the note omits that DNa04 leaves the top 1% with the other walking variables (rank 404 with Wb, 650 with Wc, cell 87).
+13. **fig2e** response: "The result says that this is a judgement." Only the record's note says so. The result in cell 37 does not.
+
+All other result sentences, Summary counts and table entries, README statements and notes agree with the outputs.
+
+**My round-1 reasons in the record.** All 54 are carried over, 53 word for word and one with "rather than" changed to "instead of". Two qualifiers were dropped:
+- The † mark on 12 claims, meaning the outcome depends on the turn sign.
+- "(weak)" on fig2a-plp-column.
+
+## 3. Round-1 points
+
+| point | status |
+|---|---|
+| 1. Turn sign | Mostly resolved. Mirroring evidence was added and most other-pairing runs are shown. Items 3 to 5 above and the omitted code labelling remain. |
+| 2. Notch frequency | Resolved. The gain at 1.8797 Hz is 0.0 at every Q (cell 48). |
+| 3. Walking variables downstream | Resolved for the Figure 5C regions and the networks. Not run for figs6c and figs7. |
+| 4. Unique walking inside the brain | Resolved. Wc stays below 1% and Wa above it (cell 76). |
+| 5. Affine-only registration | Resolved as a sensitivity test with 4 um shifts (cells 45 and 87). It shows that NO coverage and the exact Dice ranks are not firm, and the record says so. |
+| 6. Contours read by eye | Resolved. The derivation is stated and 30 settings are shown. |
+| 7. Range across variables | Resolved (cell 50). |
+| 8. Edge bins as peaks | Resolved. |
+| 9. Table S1 readings | Resolved. The limit is stated and the missing cell is named. |
+| 10. Approximations | Stated. No action needed. |
+
+**What remains that bears on a conclusion**
+
+- Whether exactly one image is mirrored cannot be settled from the files. If so, these change:
+  - fig1-turning-ipsilateral, fig3cd-ipsilateral-first and fig4ij would fail.
+  - fig4a-lh-angular-gradient and fig3cd-angular-motor would become partial.
+  - fig2a-plp-column, fig2h, fig3cd-turning-input, fig6ab and fig6b would weaken or fail.
+  - The network results are untested under that pairing.
+- figs3d changes to reproduced if positive dRotLabZ is a left turn.
+- figs3c and fig6d-network-sizes each depend on one favourable setting.
+
+## 4. Critical findings
+
+**No finding is rated `critical`.** Five of the 15 findings carry a severity: two `major` and three `minor`. No finding gives `versions` or `fixed_in`.
+
+I would not raise any of them to `critical`. The closest is finding 2 (turn sign, side and mirrored movie), and cell 111 shows what it states. It establishes missing documentation and a reversed z axis, not that the data are filed under the wrong side, so `major` is right. It should also mention the paper's scripts that label positive as left.
+
+Cells 109, 113, 115 and 117 show what the other four rated findings state, and I agree with their ratings.
+
+Findings 10 and 11 ask the same question about the contours and could be merged.
