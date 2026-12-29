@@ -62,6 +62,8 @@ differences from the paper's method, is
 
 - `reproduce_chartrand_2023.ipynb`: the analysis. It takes up to about 30 minutes, 5 of them streaming
   the 460 recordings. With a slow connection to the archive the streaming alone has taken 40 minutes.
+- `earlier_findings.ipynb`: checks of the findings of the earlier attempt `chartrand-2023-01` that this one did
+  not report, for the record's `reconciliation`. It takes about 7 minutes.
 - `l1ephys.py`: reading the NWB files, sweep QC and all electrophysiology features. Other notebooks
   on either dandiset can import it.
 - `l1stats.py`: the paper's cell tables, and the statistics, discriminants, mixtures and classifier.

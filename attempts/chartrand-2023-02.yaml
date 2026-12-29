@@ -889,6 +889,59 @@ findings:
     mouse groups of 8 and 6 cells and a human group of 4. With the legend's rule only mouse LAMP5 has
     enough reconstructed cells, so the text's statement that mouse VIP is distinct in all modalities would
     have no morphology behind it.
+- kind: format_error
+  severity: major
+  found: on_prompt
+  statement: In 145 of 210 files, 2587 long square sweeps stop before the end of the current step, and
+    the samples that were not acquired are stored as zeros, with no missing value or note. Read as recorded,
+    the potential jumps to 0 mV, by 82 mV in the median sweep. In 2568 of these sweeps spike detection
+    then finds more spikes than in the recorded part. The data set class of IPFX 2.2.0 sets trailing zeros
+    missing when it reads a sweep; a reader that does not must cut them.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-3
+- kind: format_error
+  severity: minor
+  found: on_prompt
+  statement: bias_current is stored in pA in all 210 files (13,630 series, median absolute value 6.75),
+    with a unit attribute of pA, where the NWB schema fixes amperes. A reader that follows the schema
+    gets values 10^12 times too large.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  statement: The two files of donor 922967568 (sessions 923103553 and 923113568) give the age as P0.0D,
+    where the paper's table has it as unknown. The species is written Homo Sapiens in 192 files and Homo
+    sapiens in 18.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  found: on_prompt
+  statement: The dandiset's description does not say how its 210 cells were selected. They are the Seattle
+    cells of the paper's strict L1 set whose long square features were extracted. The other 12 Seattle
+    cells of that set, whose extraction failed, and the 39 Seattle cells of the paper's table outside
+    it have no file.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7
+- kind: methods_unavailable
+  found: on_prompt
+  statement: 'The paper does not say what d'' counts as high in Fig. 6A, where LAMP5 NMBR against LAMP5
+    LCP2 is called the only within-subclass pair with a high d''. At the Methods'' grouping threshold
+    of 2.2 this holds under all five seeds here. Against the median d'' between subclasses it holds under
+    three of five (d'' 2.52 to 2.69 against medians of 2.48 to 2.60). Question for the authors: which
+    d'' was taken as high?'
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-10
+- kind: code_mismatch
+  found: on_prompt
+  statement: The paper compares human L1 with mouse VISp L1 (Methods; Fig. 3E legend), but l1_cross_species.ipynb
+    (cell 5) takes mouse cells of every visual area, here 185 cells against 148 in VISp. With VISp alone
+    the species effect on spike height (peak_deltav_ramp) has FDR p = 6.9e-38 with the code's ANOVA and
+    8.8e-32 on ranks without PAX6, which has one VISp cell. Both are above the 1e-38 of the Fig. 3D legend.
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-15
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1511,3 +1564,197 @@ verifications:
     outcome: partially_reproduced
     reason: '"I agree with all 41 outcomes."'
     response: No change needed.
+reconciliation:
+  earlier: chartrand-2023-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 4
+    note: The files still carry no t-type, subclass, layer or region, and the labels are joined through
+      the session id in the table's nwb_path. Finding 3 covers the donor's medical condition.
+  - finding: 2
+    status: still_present
+    now: 6
+    note: The same 6 files hold a date and time in place of the cell's name; the other 204 carry the name.
+  - finding: 3
+    status: still_present
+    now: 19
+    note: Not reported by the blind attempt, whose helper sets the trailing zeros missing on reading.
+      The check finds 2587 such sweeps in 145 files (2586 before, by a slightly different rule).
+  - finding: 4
+    status: still_present
+    now: 20
+    note: Not reported by the blind attempt. All 13,630 bias_current values are in pA, 13,503 with the
+      unit pA and 127 with the text b'pA'.
+  - finding: 5
+    status: still_present
+    now: 8
+    note: Finding 8 reports the sex of session 977186103. The check finds the rest unchanged, two files
+      with age P0.0D and two spellings of the species, now finding 21.
+  - finding: 6
+    status: still_present
+    now: 1
+    note: None of the 22 Amsterdam and 28 Szeged cells of the strict L1 set has a file.
+  - finding: 7
+    status: still_present
+    now: 22
+    note: Not reported by the blind attempt. All 210 files are Seattle cells of the strict set with long
+      square features, the 12 whose extraction failed have none, and the description gives no rule.
+  - finding: 8
+    status: still_present
+    now: 3
+    note: The same counts, 86 of 194 cells and 20 of 71 reconstructed cells with a condition in the public
+      table.
+  - finding: 9
+    status: fixed
+    note: The feature code is public, in the IPFX fork that the paper's environment.yml installs (tmchartrand/ipfx,
+      commit 6f2c160 of September 2022), so this was missed by the earlier attempt and not mended since.
+      With its definitions the six adaptation ratios agree with the paper's values within 1% for 98 to
+      99% of cells, against 4 to 53% before; finding 13 gives the mismatch with the Methods that caused
+      this.
+  - finding: 10
+    status: still_present
+    now: 23
+    note: A question to the authors that the blind attempt did not ask, though its outcome for fig6a-ephys-dprime-subclass-structure
+      turns on it. The two readings of high still disagree under two of five seeds.
+  - finding: 11
+    status: still_present
+    now: 15
+    note: The same mismatch between legend, Methods and code. Finding 15 also gives the largest FDR p
+      as 1.5e-37 on ranks with Type II and 2e-43 with the code's version.
+  - finding: 12
+    status: still_present
+    now: 14
+    note: Finding 14 answers part of the question. The fork's limits are 0.3 and 2 mV, not the Methods'
+      0.2 and 0.5 mV, and they reproduce the published values for more cells (median 95% against 91%).
+      The Methods' text still differs.
+  - finding: 13
+    status: still_present
+    now: 12
+    note: R2 is 0.356 on the authors' table and 0.359 in the saved output of their notebook, against 0.74
+      in the legend.
+  - finding: 14
+    status: still_present
+    now: 9
+    note: The same 22 of 272 strict mouse cells have no file, one of them a Lamp5 Krt73 cell. Finding
+      10 reports the 15 TEa cells.
+  - finding: 15
+    status: still_present
+    now: 24
+    note: Not reported by the blind attempt, which used every visual area itself (see fig3d-ephys-species
+      under outcomes). The code's filter is still structure contains VIS.
+  - finding: 16
+    status: still_present
+    now: 2
+    note: The same 38 human files hold nucleated-patch sweeps with no patch size.
+  outcomes:
+  - claim: dandiset-cell-link
+    earlier: partially_reproduced
+    cause: label
+    confidence: high
+    note: Both match all 210 files one to one, with equal ages in 208 of 208 and one file whose sex is
+      unknown where the table gives M. The earlier attempt counted that file as a record that does not
+      agree, this one as a value that cannot be compared. The feature agreement also rose (39 of 44 features
+      above half of the cells before, all 67 long square features now), but it met the criterion in both.
+  - claim: figs3a-sag-adaptation
+    earlier: not_reproduced
+    cause: claims_changed
+    supports: partially_reproduced
+    confidence: high
+    note: A reader's answer of 2026-12-28 reversed the direction the criterion asks for, so the negative
+      slope that both found (-0.61 and -0.50) now passes, and this record says that this moved its outcome
+      from not_reproduced. R2 fails in both, 0.334 with the paper's ratios and 0.273 with the third over
+      first spike computed here, against 0.74.
+  - claim: fig2c-lamp5-gradient
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: high
+    note: In both the initial rate passes (FDR p 2.6e-5 and 5e-5) and sag has the right direction but
+      misses 0.001 (0.022 and 0.0020). The criterion names no partial level; the earlier attempt took
+      that as not reproduced, this one used the protocol's meaning of partial. The sag values differ because
+      this attempt follows the paper's IPFX fork and its sweep QC.
+  - claim: fig4b-adarb2-irregular-firing
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: high
+    note: In both, conditions (iii) and (iv) hold and (i) fails, as ADARB2 MC4R is more irregular than
+      SST CHRNA4 without significance (FDR p 0.18 and 0.11). Condition (ii) failed narrowly before on
+      the paper's values (SST CHRNA4 above LAMP5, FDR p 0.046) and holds on the values recomputed here
+      (0.12), but the outcomes differ because only this attempt allows a partial level the criterion does
+      not name.
+  - claim: fig6a-ephys-dprime-subclass-structure
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: medium
+    note: In both, d' is smaller within subclasses (1.24 to 1.31 against 2.48 to 2.54, and 1.30 against
+      2.61), and LAMP5 NMBR against LCP2 is the only high pair at 2.2 but not above the median between
+      subclasses (2.54 against 2.60 here). The earlier attempt recorded a failed part as not reproduced,
+      this one as partial. The second reading turns on the seed, and three of the four other seeds here
+      would give reproduced.
+  - claim: fig3d-ephys-species
+    earlier: partially_reproduced
+    cause: error
+    error_in: this
+    supports: partially_reproduced
+    confidence: high
+    note: The criterion asks for mouse VISp L1 cells, but cell_sets in reproduce_chartrand_2023.ipynb
+      (the second code cell) keeps every structure that contains VIS and prints it as the VISp set, 185
+      L1 cells against 148 in VISp, and no deviation says so. With VISp alone the readings no longer disagree,
+      as spike height has FDR p 8.8e-32 on ranks (without PAX6, which has one cell) and 6.9e-38 on raw
+      values, both above 1e-38, with the directions unchanged (earlier_findings.ipynb, finding-earlier-15).
+      The earlier attempt met the same disagreement with every visual area and corrected it to VISp.
+  - claim: fig4d-mouse-no-rosehip-ephys
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: medium
+    note: The same numbers. MC4R has the higher median sag (0.141 to 0.147 against 0.041 to 0.042), 4
+      of 18 MC4R cells are irregular, LAMP5 holds 15 of 30 irregular cells before and 15 of 32 here, and
+      the largest type is Lamp5 Plch2 Dock5 (8) in both. The criterion names no partial level, and only
+      this attempt counted the sag part as a partial result; the part on irregular firing fails in both.
+  - claim: fig5d-mouse-pax6-doublets
+    earlier: not_reproduced
+    cause: label
+    supports: partially_reproduced
+    confidence: high
+    note: The same numbers. The depolarizing sag of Lamp5 Krt73 is the highest (0.273) and its initial
+      rate (97.7 Hz) is above LAMP5 and MC4R but below L1 VIP (171 Hz). The criterion names no partial
+      level, and the earlier attempt recorded one failed half as not reproduced, this one as partial.
+  - claim: fig3b-l1-cytoarchitecture
+    earlier: blocked
+    cause: error
+    error_in: both
+    supports: reproduced
+    confidence: high
+    note: The authors' l1_depth_revisions.ipynb (cells 9, 12 and 13) rescales the deposited values by
+      scan resolution. The earlier attempt blocked the claim because the resolutions are in a private
+      database, but the saved output of cell 8 prints them; this attempt tested the deposited values without
+      rescaling and does not say so (cell claim:fig3b-l1-cytoarchitecture). Rescaled as in those cells
+      (earlier_findings.ipynb, check-fig3b-rescaled), temporal cortex against TEa gives a thickness of
+      223 against 130 um (FDR p 1.4e-11), somata of 83 against 98 um2 (0.0097) and a density of 11,161
+      against 11,057 (0.82), so the claim holds, but the recorded 151 um, 190 um2 and higher human density
+      do not.
+  - claim: fig1e-subclass-proportions
+    earlier: blocked
+    cause: data_used
+    confidence: high
+    note: The earlier attempt blocked the claim because the public mouse table holds no cells of deeper
+      t-types. This one took 278 mouse L1 cells from the Allen Institute's public patch-seq metadata in
+      their place, an assumption it records, and found PAX6, LAMP5 and the other L1 types below 0.001
+      but MC4R (FDR p 0.0054) and the deeper types (0.0015) above it.
+  protocol: chartrand-2023-01 was made under pilot-12 and chartrand-2023-02 under pilot-20. docs/pilot-notes.md
+    has sections only up to pilot-14; the later changes are read from docs/protocol.md, and the pilot-12
+    text is not in this checkout. Pilot-13 raised the notebook limit to 60 minutes; the earlier notebook
+    had run into the 30 minute limit, and the one here takes 28 minutes with the transcriptomic claims
+    in it. Pilot-14 files records by paper and asks for every dataset the paper rests on; both attempts
+    used DANDI 000020 as an input. The later versions have findings about the data rated by severity (pilot-18),
+    findings name their notebook cell (pilot-19) and passed checks left out of the findings (pilot-20),
+    and seeds now come from the claim with four more beside it, which showed that fig6a-ephys-dprime-subclass-structure
+    depends on the seed. No difference in outcome comes from a changed rule of the protocol. Five come
+    from how the attempts label a claim that fails in one part when its criterion names no partial level,
+    which the protocol does not settle, and figs3a-sag-adaptation from a criterion amended on 2026-12-28.
