@@ -51,15 +51,20 @@
 #   subtracted. A CCEP is a peak 9 to 100 ms after the pulse, negative and above 2.6 baseline SD in
 #   ECoG, of either sign and above 3.5 baseline SD in sEEG. Both contacts of the stimulated pair are
 #   connected to each contact with a CCEP, and the matrix is made symmetric.
+# - The code departs from the Methods in two details, so the Methods come first and these are
+#   variants: its baseline is -2 to -0.1 s (Methods, the 2 s before stimulation), and its reference
+#   (rerefCCEPdata.m) takes every signal with less variance than the common average, filled up to
+#   10% of the signals when there are fewer (Methods, the 10% with the lowest variance).
 # - Where the Methods are silent, the code settles these: a floor on the baseline SD (50 uV in ECoG,
-#   16 uV in sEEG), a baseline of -2 to -0.1 s, and a visual check in which a rater kept or rejected
-#   every detected CCEP (visualRating_ccep.m). The networks were built from the checked CCEPs (the
+#   16 uV in sEEG), and a visual check in which a rater kept or rejected every detected CCEP
+#   (visualRating_ccep.m). The networks were built from the checked CCEPs (the
 #   variable "checked"). The Methods name only the automatic detector. The checked CCEPs are
 #   therefore the paper's data, and networks from the detector alone are a variant.
 # - A network rebuilt from the raw recordings or images is a check or a variant when the paper's own
 #   matrices are at hand. If they are not, it is the author's to say how the rebuilt one differs.
 #
-# FDR correction. The Methods name the Benjamini-Hochberg procedure at 0.05 over the 13 patients.
+# FDR correction. The Methods name the Benjamini-Hochberg procedure at 0.05. That the 13 patients are
+# the family, for each measure apart, is from the code (m = 13 in the figure scripts).
 # The code's figure scripts compare each p-value with its own rank / 13 x 0.05, without the
 # step-up rule (a p-value above its line is dropped even when a larger one passes). The Methods are
 # followed and the code's rule is a variant.
@@ -135,11 +140,11 @@ claims:
     densities (Methods, equation 1.2), and the test is the Jaccard/Tanimoto similarity test of Chung
     et al. (2019) from the R package 'jaccard' (Methods, Inter-modal similarity), run as in the
     code, jaccard.test.mca with accuracy 1e-05 and its other settings at their defaults
-    (STReEF04_Rmodel.R), with FDR correction over patients. The paper does not say
-    which entries of the symmetric matrices enter the test. The readings are (a) the whole matrix,
-    with each pair twice and the diagonal, as the code passes it, and (b) each pair of electrodes
-    once. Reproduced when, under both readings, the observed index exceeds the expected one and p <
-    0.0001 in all 13 patients. Partially reproduced when that holds in more than half of the
+    (STReEF04_Rmodel.R), with FDR correction over patients. The Methods do not say
+    which entries of the symmetric matrices enter the test. The code settles it and is followed,
+    passing the whole matrix, with each pair twice and the diagonal. A test on each pair of
+    electrodes once is shown as a variant. Reproduced when the observed index exceeds the expected
+    one and p < 0.0001 in all 13 patients. Partially reproduced when that holds in more than half of the
     patients. The median expected index is reported beside the value the paper prints only in its
     abstract (0.1, interquartile range 0.07 to 0.17), which does not decide the outcome. The code
     takes the densities over N squared entries; shown as a variant.
@@ -212,7 +217,8 @@ claims:
   statement: The betweenness centrality of effective and structural connectivity is correlated in
     four patients, three after FDR correction, so there is no consistent correlation at patient
     level.
-  source: Results, Network topology, paragraph 1; Figure S5
+  source: Results, Network topology, paragraph 1; Figure S5; the lack of a consistent correlation at
+    patient level is stated in Discussion, paragraph 1
   quote: We found a correlation between betweenness centrality of effective connectivity and
     structural connectivity for four patients. After FDR correction, three patients remained
     significant (3/13).
@@ -234,7 +240,8 @@ claims:
     than seven patients, less than half, are significant after correction. The signs are reported,
     as the supplement disagrees with itself. The legend of Figure S5 says the correlation is
     positive in 3 of 5 ECoG patients, while the figure prints p < 0.05 with rs = -0.25 for patient
-    1, rs = 0.39 for patients 2 and 5, and p = 0.047 with rs = 0.26 for patient 3. The code's rule
+    1, rs = 0.39 for patients 2 and 5, and p = 0.047 with rs = 0.26 for patient 3. The fit line is
+    drawn for patients 1, 2 and 5 only, so these are read as the three that remain. The code's rule
     for the FDR correction is shown as a variant.
 - id: fig7-icc
   statement: Differences between patients account for a considerable part of the variance in the
@@ -286,8 +293,7 @@ claims:
     positive and within tolerance but p is 0.05 or more. The t-value is reported beside 2.79.
 - id: fig7b-np-predicts-scd
   statement: At group level node proximity is negatively related to the structural connectivity
-    degree (regression coefficient -0.13, 95% CI -0.21 to -0.06), so nodes far from the others have
-    fewer structural connections.
+    degree (regression coefficient -0.13, 95% CI -0.21 to -0.06, p < 0.0001).
   source: Results, Network topology, paragraph 2; Figure 7B
   quote: The node proximity was negatively correlated to the structural connectivity degree with a
     regression coefficient (β) of −0.13, 95 %-CI [−0.21, −0.06], t(852) = −3.47, p < 0.0001
@@ -312,9 +318,8 @@ claims:
     more. The t-value and p-value are reported. The printed p does not decide the outcome, as a
     two-sided test of t(852) = -3.47 gives about 0.0005 and not p < 0.0001.
 - id: fig7b-model-r2
-  statement: The final model's fixed effects explain little of the variance in the structural
-    connectivity degree (marginal R2 0.04), and most of what the model explains comes with the
-    differences between patients (conditional R2 0.42).
+  statement: The final multilevel model of the structural connectivity degree has a marginal R2 of
+    0.04 and a conditional R2 of 0.42.
   source: Results, Network topology, paragraph 2
   quote: t(852) = 2.79, p = 0.0054, marginal R 2 = 0.04, conditional R 2 = 0.42
   expected:
@@ -452,7 +457,9 @@ claims:
   criterion: Per patient, the included electrodes marked as SOZ divided by all included electrodes
     (Table 1 lists both counts). The paper does not say how patients 9 and 13, whose SOZ was not
     determined, enter. The readings are (a) the eleven patients with a delineated SOZ and (b) all 13
-    with these two at zero, as the code's soz_select has them. The quartile definition is open as
+    with these two at zero, as they are in the code when no electrode is marked as SOZ
+    (STReEF02). The counts of Table 1 give a median of 19.0% under (a) and 18.0% under (b). The
+    quartile definition is open as
     in ji-median. Reproduced when the median and both quartiles are within tolerance under one
     combination of readings. Partially reproduced when only the median is.
 - id: soz-low-node-proximity
@@ -467,3 +474,23 @@ claims:
     and (b) more than half of all SOZ nodes are below the median node proximity of their own
     patient's included nodes. Reproduced when both hold and not reproduced when neither does. When
     they differ, the outcome rests on an assumption about the reading.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, effective networks. The baseline of -2 to -0.1 s was listed as a detail on which the Methods are silent, but they name the 2 s before stimulation. It is now a variant of the code. The code's different choice of reference signals (rerefCCEPdata.m) was missing and was added as a variant.
+  - Header, FDR correction. The Methods do not say that the 13 patients are the family of tests. This is now cited to the code.
+  - fig4a-ji-above-chance, criterion. It required p < 0.0001 under two readings of which matrix entries are tested, although the code settles this by passing the whole matrix. The code is now followed and the test on each pair once is a variant (protocol, Reader, step 2).
+  - figs5-betweenness-correlation, source and criterion. Added Discussion, paragraph 1, where the lack of a consistent correlation is stated, and that Figure S5 draws the fit line for patients 1, 2 and 5 only.
+  - fig7b-np-predicts-scd, statement. Removed "so nodes far from the others have fewer structural connections", which the cited passage does not say, and added its p-value.
+  - fig7b-model-r2, statement. The paper prints the two R2 values without comment. The interpretation of them was removed.
+  - soz-share-of-nodes, criterion. Added the medians that the counts of Table 1 give under each reading (19.0% and 18.0%), and made the wording on patients 9 and 13 match what the code does.
+  - Quotes. The five quotes from the supplement are not in the main text file, so the checker reports them as not found when run on that file alone. Run with the text of the supplement's Word file added, it finds all 20.
+  - Not settled, main figures. The images of Figures 4, 6 and 7 were not available, so per-patient values and the t-values of the elimination steps could not be checked or recorded.
+  - Not settled, fig7b-np-predicts-scd. The printed p < 0.0001 does not follow from t(852) = -3.47, which gives about 0.0005. The paper's value is recorded and does not decide the outcome.
+  - Not settled, fig7b-model-r2. Neither the paper nor the code says how the two R2 values were computed, so the outcome rests on the usual definition.
+  - Not settled, network-density. The paper does not say whether 0.20 and 0.23 are medians or means. Both readings are kept.
+  - Not settled, soz-low-node-proximity and fig4b-ecog-ratio-varies. The paper gives no measure for "often low" or "differed per patient". The criteria are the registry's readings and say so.
+  - Not covered. The post-hoc power analysis (more than 150 patients needed to assess the SOZ; Strengths and limitations, paragraph 1) has no claim, as neither the paper nor the code gives its method.
