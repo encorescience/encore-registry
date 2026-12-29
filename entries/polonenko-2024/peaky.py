@@ -15,9 +15,16 @@ Where each parameter comes from:
 
 from __future__ import annotations
 
+import hashlib
+import importlib
 import io
 import json
+import pathlib
+import subprocess
+import sys
+import tarfile
 import time
+import types
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 import h5py
@@ -47,6 +54,8 @@ BAND_CODE = (1.0, 2000.0)               # Hz, the raw filter of the code (claims
 NOTCHES = (60, 180, 300, 420)           # Hz (claims A; the highest is from the code)
 NOTCH_WIDTH = 5.0                       # Hz (Methods, Preprocessing)
 TUBE_SAMPLES = 8       # 0.8 ms, already added to events.tsv (claims A; README of the dataset)
+
+SATURATED = 8000.0     # uV; the recordings clip near 8150 (standard choice, for a data check only)
 
 KEEP = (-200.0, 40.0)  # ms of each ABR kept in memory (standard choice; all windows lie inside)
 T_MS = np.round(np.arange(int(KEEP[0] * 10), int(KEEP[1] * 10)) / 10.0, 1)
@@ -241,6 +250,9 @@ def subject_abrs(args):
     Returns arrays over (stimulus, f0, ...): `all` (Methods: raw EEG filtered at 150 to 2000 Hz),
     `half` (even and odd trials in order of presentation), `null` (each trial paired with another
     trial's pulses, the code's shuffle), and `code_all`, `code_half` (the code's order of filters).
+    `trial_sd` and `saturated` give, per condition and trial in order of presentation, the SD of each
+    channel (the weights are its inverse square) and the seconds of the 12 s epoch and of the 10 s
+    trial in which either channel is beyond SATURATED.
     """
     files, sub, pinds = args
     t0 = time.time()
@@ -251,7 +263,9 @@ def subject_abrs(args):
     n = len(T_MS)
     out = {k: np.zeros((3, 3, n)) for k in ("all", "null", "code_all")}
     out |= {k: np.zeros((3, 3, 2, n)) for k in ("half", "code_half")}
-    out["trial_sd"] = {}
+    out["trial_sd"], out["saturated"] = {}, {}
+    beyond = np.concatenate([[0], np.cumsum((np.abs(raw) > SATURATED).any(1))]) / FS
+    out["saturated_total"] = float(beyond[-1])
     out["raw_range"] = [float(raw.min()), float(raw.max())]
     out["n_samples"] = len(raw)
     for kind, band, post in (("", BAND, None), ("code_", BAND_CODE, BAND)):
@@ -275,6 +289,9 @@ def subject_abrs(args):
                         derive(xf[h], yf[h], var[h], npul_h, s), post)
                 if not kind:
                     out["trial_sd"][s, f] = np.sqrt(var)
+                    k = e["sample"].values
+                    out["saturated"][s, f] = np.stack([beyond[k - PAD + N_EPOCH] - beyond[k - PAD],
+                                                       beyond[k + DUR * FS] - beyond[k]], 1)
                     out["null"][si, fi] = _window(derive(np.roll(xf, 2, 0), yf, var, npul, s), post)
         del y
     out |= dict(sub=sub, ratio=ratio, n_pairs=n_pairs, seconds=(t_read, time.time() - t0))
@@ -311,6 +328,32 @@ def pick_window(w, lo=2.0, hi=12.0):
     """Maximum minus minimum strictly inside 2 to 12 ms (code, analysis_plotting.py)."""
     i = np.flatnonzero((T_MS > lo) & (T_MS < hi))
     return w[..., i].max(-1) - w[..., i].min(-1)
+
+
+def pick_checks(w, lo=6.5, hi=10.0, end=12.0):
+    """Is the picked wave V the most prominent peak of its window? For each waveform: the number of
+    local maxima from `lo` to `hi`, whether the picked one has the largest prominence
+    (scipy.signal.peak_prominences on 0 to 15 ms), and the prominence of the runner-up over its own
+    (0 if there is none)."""
+    j = between(0, 15)
+    rows = []
+    for v in w.reshape(-1, w.shape[-1]):
+        x, t = v[j], T_MS[j]
+        k = signal.find_peaks(x)[0]
+        k = k[(t[k] >= lo) & (t[k] <= hi)]
+        prom = signal.peak_prominences(x, k)[0]
+        i = x[k].argmax()
+        rest = np.delete(prom, i)
+        rows.append((len(k), prom[i] >= prom.max(), rest.max() / prom[i] if len(rest) else 0.0))
+    return np.array(rows, float).reshape(w.shape[:-1] + (3,))
+
+
+def refine(w, lat):
+    """Peak latency below the sampling step: the vertex of the parabola through the picked sample and
+    its two neighbours (standard choice)."""
+    k = np.rint((np.asarray(lat) - KEEP[0]) * 10).astype(int)[..., None]
+    a, b, c = (np.take_along_axis(w, k + d, -1)[..., 0] for d in (-1, 0, 1))
+    return lat + 0.1 * 0.5 * (a - c) / (a - 2 * b + c)
 
 
 # ---------------------------------------------------------------- mixed models
@@ -437,7 +480,7 @@ def model_abr(waves, pinds, stim, gains=(1, 1, 1), shifts=(0, 0, 0)):
     for t, ears in enumerate(pinds):
         for e, p in enumerate(ears):
             x[t, e, (p * FS / FS_STIM).astype(int)] = 1.0
-    y = sum(_shift(waves[:, :, i] * g, int(FS * s * 1e-3 + 1e-9))
+    y = sum(_shift(waves[:, :, i] * g, int(round(FS * s * 1e-3)))
             for i, (g, s) in enumerate(zip(gains, shifts)))
     nfft = next_fast_len(n, real=True)
     xf, yf = rfft(x, nfft), rfft(y, nfft)
@@ -448,3 +491,86 @@ def model_abr(waves, pinds, stim, gains=(1, 1, 1), shifts=(0, 0, 0)):
         w = irfft(num[0] / (np.abs(xf[:, 0]) ** 2).mean(0), nfft)
     w = np.concatenate([w[-PAD:], w[:PAD]]) * 1e6
     return bandpass(w, BAND)[PAD + _IDX]
+
+
+# ---------------------------------------------------------------- the auditory nerve model itself
+
+# The package the paper ran (README of its code: https://pypi.org/project/cochlea/), GPL v3 or later.
+COCHLEA = ("https://files.pythonhosted.org/packages/2d/e1/6db5737d90d17354be5e4a13225ffc2264cc8ca142e672e552be2967d3e1/"
+           "cochlea-2.tar.gz")
+COCHLEA_SHA256 = "11aff75b69b853ce284341154f90894cd10f2b35110daef266cb4865fa0e9c87"
+CFS = 2 ** np.arange(np.log2(125), np.log2(16e3 + 1), 1 / 6)     # amp_models.anm
+FS_MODEL = 100_000                                              # amp_models.anm
+LEVEL_DB, RMS_AT_LEVEL = 65, 0.01                               # create_regressors.py, amp_models.anm
+
+_BUILD = """
+from setuptools import Extension, setup
+from Cython.Build import cythonize
+import numpy
+d = "cochlea/zilany2014/"
+src = [d + f for f in ("_zilany2014.pyx", "model_IHC.c", "model_Synapse.c", "complex.c")]
+ext = Extension("cochlea.zilany2014._zilany2014", src, include_dirs=[numpy.get_include()])
+setup(name="z", packages=[], ext_modules=cythonize([ext], language_level=2), script_args=["build_ext", "--inplace"])
+"""
+
+
+def build_nerve_model(folder):
+    """Compile the Zilany et al. (2014) model of cochlea 2 in `folder`, which needs a C compiler.
+
+    The package does not install under a current Python: its complex.h hides the system's header of
+    that name. The file is renamed; the model's code is not changed. Only this model is compiled."""
+    blob = _get(COCHLEA)
+    if hashlib.sha256(blob).hexdigest() != COCHLEA_SHA256:
+        raise RuntimeError("the cochlea source is not the pinned one")
+    with tarfile.open(fileobj=io.BytesIO(blob)) as t:
+        t.extractall(folder, filter="data")
+    root = pathlib.Path(folder) / "cochlea-2"
+    d = root / "cochlea" / "zilany2014"
+    (d / "_zilany2014.c").unlink()
+    (d / "complex.h").rename(d / "zcomplex.h")
+    for name in ("complex.c", "model_IHC.c", "model_Synapse.c"):
+        f = d / name
+        f.write_text(f.read_text(encoding="latin-1").replace('"complex.h"', '"zcomplex.h"'), encoding="latin-1")
+    (root / "build_model.py").write_text(_BUILD)
+    r = subprocess.run([sys.executable, "build_model.py"], cwd=root, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("the nerve model did not compile: " + r.stderr[-500:])
+    return str(root)
+
+
+def _nerve_channel(args):
+    """Rate of one high spontaneous rate fiber (cochlea's run_zilany2014_rate with the defaults and
+    the settings of amp_models.get_rates), resampled to the rate of the audio."""
+    root, x, cf = args
+    for name in ("cochlea", "cochlea.zilany2014"):      # skip the package's own imports, which fail
+        if name not in sys.modules:
+            m = types.ModuleType(name)
+            m.__path__ = [str(pathlib.Path(root, *name.split(".")))]
+            sys.modules[name] = m
+    z = importlib.import_module("cochlea.zilany2014._zilany2014")
+    v = z.run_ihc(signal=x, cf=float(cf), fs=float(FS_MODEL), species="human", cohc=1.0, cihc=1.0)
+    s = z.run_synapse(fs=float(FS_MODEL), vihc=v, cf=float(cf), anf_type="hsr", powerlaw="approximate",
+                      ffGn=False)
+    return signal.resample(s / (1 + 0.75e-3 * s), DUR * FS_STIM)
+
+
+def compare_nerve_model(files, names, root, workers=4):
+    """Run the nerve model anew on stimuli given by name (such as male_low_000) and set the result
+    beside the stored output (anm, row 0), leaving out the first and last 0.1 s, where the paper's
+    resampling pads. One row per stimulus and ear."""
+    rows = []
+    with ProcessPoolExecutor(workers) as pool:
+        for name in names:
+            url = files[f"stimuli/{name.rsplit('_', 1)[0]}/{name}_regress.hdf5"]["urls"][0]
+            with h5py.File(io.BytesIO(_get(url)), "r") as h:
+                x = np.atleast_2d(h["expyfun/key_x"][()])
+                stored = np.atleast_2d(h["expyfun/key_anm"][0])
+            for ear in range(len(x)):
+                up = signal.resample(x[ear], DUR * FS_MODEL) * 20e-6 / RMS_AT_LEVEL * 10 ** (LEVEL_DB / 20)
+                rate = sum(pool.map(_nerve_channel, [(root, up, cf) for cf in CFS]))
+                new = np.roll(M1 * rate, int(FS_STIM * ANM_SHIFT_MS / 1000))
+                a, b = (v[FS_STIM // 10:-FS_STIM // 10] for v in (new, stored[ear]))
+                rows.append({"stimulus": name, "ear": ear, "correlation": np.corrcoef(a, b)[0, 1],
+                             "slope new on stored": np.polyfit(b, a, 1)[0],
+                             "rms difference / SD": np.sqrt(((a - b) ** 2).mean()) / b.std()})
+    return pd.DataFrame(rows)

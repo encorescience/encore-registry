@@ -33,6 +33,10 @@ inputs:
     the paper's analysis code, read for the details the claims file cites.
   source: https://github.com/polonenkolab/peaky_pitchshift at commit
     052235eaf000754ef1899ab59ad8398b0d439568
+- what: The auditory nerve model of Zilany et al. (2014) that the paper ran, the Python package cochlea
+    2, compiled in the notebook to check the stored model output (anm) on two trials. The archive is
+    pinned by its SHA-256 in peaky.py.
+  source: https://pypi.org/project/cochlea/2/
 outcomes:
 - claim: fig1b-natural-ratio
   outcome: reproduced
@@ -85,7 +89,10 @@ outcomes:
     183 Hz (0.939) is outside 0.83 ± 0.083. With the code's order the statistics are exactly the
     paper's (W = 10, 28 and 44, p = 0.008, 0.109 and 0.389), the medians are 0.957, 0.927 and 0.863,
     all within tolerance, and the claim would be reproduced. The claims file makes the Methods the
-    main result, so the outcome follows them.
+    main result, so the outcome follows them. The shortfall therefore comes from the order of
+    filtering, not from the data. It comes from the trial weights, as adding only the code's extra
+    filter to the Methods' ABRs gives W = 13, 50 and 34. The exact match also speaks against the
+    claims file's concern that the paper exchanged the two sets of medians.
   deviations:
   - The raw EEG is filtered at 150 to 2000 Hz before the ABRs are derived, as the Methods say; the
     paper's own numbers come from the code's order, shown as a variant.
@@ -196,7 +203,8 @@ outcomes:
   measured: -0.424
   notes: Clicks are earlier with p < 0.001, by 0.424 ms (SE 0.036) against male speech and 0.496 ms
     against the mean of the narrators, both outside 0.35 ± 0.03. With the code's order of filters the
-    first is 0.386 ms, also outside. Picking by rule may explain the difference.
+    first is 0.386 ms, also outside. The picked peak is the most prominent one in its window in all
+    135 waveforms. Whether the authors' picks by eye differ cannot be checked.
   deviations:
   - Wave V is picked by rule (B2 and B3 of the claims file), not by eye. The authors' picks are not
     in the dataset or the code repository. Both rules give the same outcome.
@@ -217,22 +225,23 @@ outcomes:
   - The mixed model is computed in closed form, which is exact for this balanced design, in place of
     lme4 and lmerTest. Coefficients and standard errors agree with statsmodels' REML fit.
 - claim: fig3a-clicks-distinct-early-waves
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_polonenko_2024.ipynb
   output: claim:fig3a-clicks-distinct-early-waves
-  assumed: true
-  notes: The largest early wave (at 2.9 ms) is larger for clicks at all three rates (25.0, 18.6 and 20.1
-    nV against 6.1 to 13.9 for speech). The second is not (1.6 to 2.3 nV for clicks, 4.2 to 10.5 for
-    speech), and every speech waveform has at least three local maxima, so reading (a) fails at every
-    rate. Both readings count a deflection of the speech ABRs near 1 ms, before wave I. From 2 ms on,
-    both of the clicks' waves are the larger ones at 123 and 150 Hz and only the first at 183 Hz. With
-    the code's order of filters the first wave is not the largest at 183 Hz (19.8 against 21.7 nV).
-    Question for the authors. In what latency windows were waves I and III picked, and by what
-    measure are they more distinct for clicks?
+  notes: The claim fails the registry's measure of distinctness, as both readings fail at all three rates.
+    It is not evidence against the paper's description. Reading (a) fails because every speech
+    waveform has at least three local maxima, and still fails when waves below 1, 2 or 4 nV are left
+    out. In reading (b) the largest early wave (at 2.9 ms) is larger for clicks at every rate (25.0,
+    18.6 and 20.1 nV against 6.1 to 13.9 for speech), and the second is not (1.6 to 2.3 nV for clicks,
+    4.2 to 10.5 for speech). Both readings count a deflection of the speech ABRs near 1 ms, before
+    wave I. From 2 ms on, outside the criterion, (b) holds at 123 and 150 Hz and fails at 183 Hz. The
+    waveforms show clear waves of the click ABR near 2.9 and 5.4 ms. With the code's order of filters
+    the first wave is not the largest at 183 Hz (19.8 against 21.7 nV). Question for the authors. In
+    what latency windows were waves I and III picked, and by what measure are they more distinct for
+    clicks?
   deviations:
-  - Assumed that reading (b), nearest to the Discussion's "less distinct earlier component waves",
-    decides, and that a larger first wave without a larger second is a partial reproduction. The
-    paper gives no measure of distinctness. Under reading (a) alone the claim is not reproduced.
+  - The paper gives no measure of distinctness and no latency windows for waves I and III. The two
+    readings are the claims file's, and they give the same outcome.
 - claim: click-speech-gap-smaller-than-before
   outcome: blocked
   notebook: reproduce_polonenko_2024.ipynb
@@ -259,12 +268,16 @@ outcomes:
   output: claim:fig4-model-speech-f0-trend
   notes: Male 101, 92 and 70 nV at 7.3, 7.3 and 7.5 ms; female 111, 88 and 58 nV at 7.3, 7.4 and 7.7 ms.
     Readings (b) and (c) agree. The grid search against this attempt's click ABR gives scales 1.4, 2.2
-    and 4.9 and added shifts 0, 0.6 and 0.3 ms. Without them the amplitudes still fall, and male
-    latency stays at 7.2 ms.
+    and 4.9 and added shifts 0, 0.6 and 0.3 ms, on edges of the paper's grid, and the fit is loose
+    (summed error 0.72 of 1.81 µV). A wider grid with its best point on no edge gives the same trends.
+    Interpolated between samples, male latency rises at both steps (0.05 and 0.14 ms), so the tie at
+    7.3 ms is one of sampling. Without the scales and shifts the amplitudes still fall, and male
+    latency stays at 7.2 ms (a rise of 0.06 ms when interpolated).
   deviations:
-  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
-    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
-    later stages are linear, so they are applied to the stored sum over frequencies.
+  - The auditory nerve model is not run again for all stimuli. Its output for every stimulus is stored
+    in the dataset (anm), made by the paper's create_regressors.py with the settings of the modeled
+    ABRs, and the later stages are linear, so they are applied to the stored sum over frequencies. A
+    new run of the model on one click and one speech trial correlates with the stored output at 0.9999.
   - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
     the dataset.
 - claim: fig4-model-clicks-larger-earlier
@@ -273,9 +286,10 @@ outcomes:
   output: claim:fig4-model-clicks-larger-earlier
   notes: Clicks larger by 57 nV or more and earlier by 0.3 ms or more than either narrator at each rate.
   deviations:
-  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
-    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
-    later stages are linear, so they are applied to the stored sum over frequencies.
+  - The auditory nerve model is not run again for all stimuli. Its output for every stimulus is stored
+    in the dataset (anm), made by the paper's create_regressors.py with the settings of the modeled
+    ABRs, and the later stages are linear, so they are applied to the stored sum over frequencies. A
+    new run of the model on one click and one speech trial correlates with the stored output at 0.9999.
   - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
     the dataset.
 - claim: fig4-model-click-latency-flat
@@ -285,9 +299,10 @@ outcomes:
   notes: Modeled click latency 7.0, 7.0 and 6.9 ms, within one sample, so reading (a) holds. The
     measured mean latency rises by 0.15 ms from 123 to 183 per s.
   deviations:
-  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
-    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
-    later stages are linear, so they are applied to the stored sum over frequencies.
+  - The auditory nerve model is not run again for all stimuli. Its output for every stimulus is stored
+    in the dataset (anm), made by the paper's create_regressors.py with the settings of the modeled
+    ABRs, and the later stages are linear, so they are applied to the stored sum over frequencies. A
+    new run of the model on one click and one speech trial correlates with the stored output at 0.9999.
   - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
     the dataset.
 - claim: fig4-model-no-talker-difference
@@ -298,18 +313,20 @@ outcomes:
     measured, so both readings hold. The two modeled waveforms correlate at 0.98 or more. At 183 Hz the
     model gives a difference in the measured direction.
   deviations:
-  - The auditory nerve model is not run again. Its output for every stimulus is stored in the dataset
-    (anm), made by the paper's create_regressors.py with the settings of the modeled ABRs, and the
-    later stages are linear, so they are applied to the stored sum over frequencies.
+  - The auditory nerve model is not run again for all stimuli. Its output for every stimulus is stored
+    in the dataset (anm), made by the paper's create_regressors.py with the settings of the modeled
+    ABRs, and the later stages are linear, so they are applied to the stored sum over frequencies. A
+    new run of the model on one click and one speech trial correlates with the stored output at 0.9999.
   - Wave V is picked by rule (readings b and c), as the authors' picks and modeled ABRs are not in
     the dataset.
 findings:
 - kind: code_mismatch
   statement: The Methods filter the raw EEG at 150 to 2000 Hz before deriving the ABRs. The code
     (analysis_eeg.py) filters it at 1 to 2000 Hz and filters the ABRs at 150 to 2000 Hz afterwards,
-    which changes the trial weights. The published numbers come from the code's order. It gives the
-    paper's Wilcoxon statistics exactly (W = 10, 28 and 44), where the Methods' order gives 12, 50
-    and 34.
+    which changes the trial weights and leaves a second low-pass at 2000 Hz in the ABRs (about 0.07 ms
+    of delay). The published numbers come from the code's order. It gives the paper's Wilcoxon
+    statistics exactly (W = 10, 28 and 44), where the Methods' order gives 12, 50 and 34. The weights
+    make that difference, not the extra filter.
   notebook: reproduce_polonenko_2024.ipynb
   output: claim:fig3a-correlation-split-half
 - kind: methods_unavailable
@@ -365,8 +382,9 @@ findings:
 - kind: metadata_insufficient
   severity: minor
   statement: One male_high trial of sub-02 holds 1.3 s of amplifier saturation (beyond 8000 µV) that no
-    column or annotation marks. The other saturated stretches of that recording lie between trials.
-    Weighting trials by inverse variance removes its effect.
+    column or annotation marks. The other saturated stretches of that recording, and those of sub-05
+    (295 s), sub-13 and sub-14 (0.1 s or less), lie outside the trials. Weighting trials by inverse
+    variance removes the effect, as the trial gets about 0.0002 of the median trial's weight.
   versions: [1.0.2, 1.0.4]
   notebook: reproduce_polonenko_2024.ipynb
   output: finding-saturation
@@ -377,3 +395,125 @@ findings:
     sidecar (task-peaky_pitch_eeg.json) that are not in the snapshot.
   notebook: reproduce_polonenko_2024.ipynb
   output: finding-descriptions
+verifications:
+- date: 2026-12-29
+  kind: agent
+  by: Claude Code (claude-opus-5-6), a separate run without the author's context
+  reviewed: Round 1, on the executed notebook of commit d1fc18c3 with the conclusion cells and the summary
+    removed, the helper module, the claims file and the paper. The verifier did not download the data
+    or run the notebook. The cell numbers in its reasons are those of the notebook it was given.
+  results:
+  - claim: fig1b-natural-ratio
+    agrees: true
+    outcome: reproduced
+    reason: "Ratio is 1.786 (max − min), 1.797 (B3) and 1.778 (B2), against 1.80 ± 0.14 (cell 18). The code variant gives 1.797 ± 0.139."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked. The picked peak is the most prominent in its window in all 135 waveforms."
+  - claim: fig1b-natural-male-earlier
+    agrees: true
+    outcome: reproduced
+    reason: "Male is earlier by 0.5 ms on the grand average and by 0.46 ms on the participant mean, in 15 of 15 (cell 20)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig1b-ratio-as-in-previous-work
+    agrees: true
+    outcome: blocked
+    reason: "blocked (data_missing). It needs the ABRs of the 11 participants from 2021. They are not in ds005340, and Dryad refuses anonymous downloads. Anonymous requests returned 401 from the API and 403 from the web link. Only this study's 15 ratios can be computed."
+    response: "Kept `dataset_missing` as the reason, where the verifier gives `data_missing`. The recordings are public on Dryad and need an account to download, so they are a dataset this attempt could not use, listed under `missing_datasets`, and are not missing from public archives. The outcome is the same."
+  - claim: fig3a-correlation-male-female
+    agrees: true
+    outcome: reproduced
+    reason: "Reading (a) gives 0.944, 0.925, 0.877, all within tolerance (183 Hz only just, 0.077 against 0.08). Reading (b) misses at 183 Hz. The code variant gives 0.895, 0.892, 0.800 (cell 22)."
+    response: "Added each participant's coefficients under both readings and both orders of filters."
+  - claim: fig3a-correlation-split-half
+    agrees: true
+    outcome: partially_reproduced
+    reason: "The test pattern holds under Methods (adjusted p = 0.013, 0.599, 0.227), but the 183 Hz median is 0.939 against 0.83 ± 0.083. The code variant with reading (a) matches the paper exactly, W = 10, 28, 44 and p = 0.008, 0.109, 0.389 (cell 24). The split-half shortfall comes from the pipeline, not the data. This also speaks against the exchanged-labels concern in the claims file. The conclusion should say both."
+    response: "The conclusion now says both. Corrected the statement that only the trial weights differ between the two orders, and added a cell that separates the weights from the code's extra filter. The filter delays wave V by 0.05 to 0.07 ms and the weights account for the correlations. Added each participant's coefficients."
+  - claim: matched-f0-reduces-talker-difference
+    agrees: true
+    outcome: reproduced
+    reason: "Matched differences are smaller than natural ones at all three f0s, in nV, ratio and ms, under every variant (cell 26)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-male-larger
+    agrees: true
+    outcome: reproduced
+    reason: "11.97 nV, p = 0.0094, inside 11.2 to 21.4 but near the lower edge. B2 gives 14.49 (cell 28)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-male-earlier
+    agrees: true
+    outcome: reproduced
+    reason: "−0.145 ms, p = 9.8e-5, inside −0.20 to −0.14 but near the edge (cell 30)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-talker-difference-largest-at-150
+    agrees: true
+    outcome: reproduced
+    reason: "Differences are 3.0, 20.8 and 13.0 nV. The largest is at 150 Hz under all variants (cell 32). The latency difference is largest at 183 Hz, which does not decide."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-amplitude-falls-with-f0
+    agrees: true
+    outcome: reproduced
+    reason: "Slopes are −0.85 (male) and −1.00 nV/Hz (female). Both readings of the test give p < 1e-8 (cell 34)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-latency-rises-with-f0
+    agrees: true
+    outcome: reproduced
+    reason: "Slopes are +0.0038 (male) and +0.0059 ms/Hz (female). The two readings give p = 0.00038 and 4.9e-10 (cell 36)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-narrator-slopes-similar
+    agrees: true
+    outcome: reproduced
+    reason: "The interactions have p = 0.41 (amplitude) and 0.14 (latency) (cell 38)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-female-smallest-latest
+    agrees: true
+    outcome: reproduced
+    reason: "True at every rate under every variant (cell 40)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-clicks-larger
+    agrees: true
+    outcome: reproduced
+    reason: "Clicks minus male is 36.91 nV, p = 5e-13, inside 30.0 to 40.2. Against mean speech it is 42.9, outside. One reading suffices (cell 42)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3b-clicks-earlier
+    agrees: true
+    outcome: partially_reproduced
+    reason: "The test holds, but −0.424 and −0.496 ms are both outside −0.38 to −0.32. The code variant (−0.386) also misses, narrowly (cell 44)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked. The conclusion no longer offers the automatic pick as the explanation. It says that the authors' picks may differ and that this cannot be checked."
+  - claim: fig3b-click-slopes-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: "Both click slopes go the right way (−0.539 nV/Hz, +0.0024 ms/Hz) and the amplitude slope difference of 0.308 fits. The latency slope difference of −0.00135 is outside 0.003 ± 0.001, signed or by size (cell 46)."
+    response: "Added the 15 by 9 tables of wave V amplitude and latency, and each participant's waveforms with the picks marked."
+  - claim: fig3a-clicks-distinct-early-waves
+    agrees: false
+    outcome: not_reproduced
+    reason: "Reading (a) fails at all three rates. Reading (b) also fails at all three, as the largest early wave is bigger for clicks and the second is not (cell 48). The measure is the registry's, not the paper's. The outcome should be worded as \"fails the registry's measure\", not as evidence against the paper."
+    response: "Changed from partially_reproduced to not_reproduced. Both readings of the criterion fail at every rate, so no assumption is needed to choose between them, and `assumed` is removed. The conclusion, summary and notes now say that the claim fails the registry's measure and that this is not evidence against the paper. Added the counts of early waves with a minimum size of 1, 2 and 4 nV, under which reading (a) still fails."
+  - claim: click-speech-gap-smaller-than-before
+    agrees: true
+    outcome: blocked
+    reason: "blocked (data_missing). The criterion needs outside click and speech amplitudes, and neither cited study gives both. Only the matched ratios can be reported (cell 65)."
+  - claim: fig2-isi-distributions
+    agrees: true
+    outcome: reproduced
+    reason: "All three click conditions hold. Speech reading (a) holds in all six conditions. Reading (b) fails, with only 29 to 32% of intervals within 10%, but one reading suffices (cell 51). Two speech conditions pass reading (a) only just, male_mid at −9.85% and female_high at +9.90%, against a 10% limit. With 200 bins all six still pass."
+    response: "The conclusion already states the two narrow margins and the result with 200 bins."
+  - claim: fig4-model-speech-f0-trend
+    agrees: true
+    outcome: reproduced
+    reason: "Amplitude falls for both narrators. Latency is 7.3, 7.3, 7.5 (male) and 7.3, 7.4, 7.7 ms (female), and the male tie is allowed (cells 53, 56). The best grid point lies on grid edges, the fit is loose, and the male latency trend is fragile."
+    response: "Added peak latencies interpolated between samples, where male latency rises at both steps (0.05 and 0.14 ms), and a wider grid search with its best point on no edge, which gives the same trends. The conclusion states the grid edges and the loose fit. Added a new run of the nerve model on one click and one speech trial, which correlates with the stored output at 0.9999."
+  - claim: fig4-model-clicks-larger-earlier
+    agrees: true
+    outcome: reproduced
+    reason: "Clicks are larger by 57 to 61 nV and earlier by 0.3 to 0.6 ms at each rate (cell 58)."
+    response: "Added the wider grid, with margins of 47 nV or more and 0.3 ms or more, and the check of the stored nerve model output."
+  - claim: fig4-model-click-latency-flat
+    agrees: true
+    outcome: reproduced
+    reason: "Modeled latencies are 7.0, 7.0, 6.9 ms, a range of one sample. Measured latency rises 0.15 ms (cell 60)."
+    response: "Added interpolated latencies, which fall by 0.05 ms, and the check of the stored nerve model output."
+  - claim: fig4-model-no-talker-difference
+    agrees: true
+    outcome: reproduced
+    reason: "Male minus female is −9.7, 3.8, 12.1 nV, mean 2.1 against 12.0 measured. Both readings hold (cell 62)."
+    response: "Added the wider grid, where the mean is 1.9 nV, and the check of the stored nerve model output."
