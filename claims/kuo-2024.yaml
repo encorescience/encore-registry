@@ -19,9 +19,11 @@
 # - 62 right-handed people aged 18 to 33 recruited; one did not return for the EEG session; 16 of
 #   the other 61 exceeded a 25% epoch rejection rate; 45 analysed (23 female, 21 male, 1 other).
 #   The abstract's 62 is the number recruited. Every result is on the 45.
-# - Session 1 (video call): questionnaires, a 72-question Python knowledge test (percent correct;
-#   mean 73.09, SD 13.91, range 30.56 to 94.44, Table S10). The Nelson-Denny Reading Comprehension
-#   test gives English proficiency (percent; mean 81.81, SD 17.15, Table S10).
+# - Session 1 (video call): questionnaires and tasks on demographics, language background and
+#   programming experience. A 72-question Python knowledge test (percent correct; mean 73.09, SD
+#   13.91, range 30.56 to 94.44, Table S10). The Nelson-Denny Reading Comprehension test gives English
+#   proficiency (percent; mean 81.81, SD 17.15, Table S10). The paper does not say in which session
+#   these two tests were taken.
 # - Session 2 (EEG): 160 lines of Python, 40 in each of four conditions, in 4 blocks of 40: (1)
 #   well-formed, (2) semantically implausible, (3) syntactically invalid, (4) doubly anomalous.
 #   Two code structures (for loops, list comprehensions); the critical item is a variable or a
@@ -35,7 +37,7 @@
 #
 # "The final sample" (Methods, Participants; EEG cleaning): the 45 participants with an epoch
 # rejection rate of 25% or less. If the dataset marks the 45, use its marking. Otherwise apply the
-# rejection rule below, and report who is kept.
+# rejection rule below, with open readings O1, O2, O6 and O7, and report who is kept.
 #
 # "The ERP amplitudes" (Methods, EEG acquisition, EEG cleaning, EEG analysis):
 # - Re-reference to the average of the left and right mastoid electrodes.
@@ -78,32 +80,45 @@
 #   said to catch "excessive eye movement"; (b) the 32 scalp electrodes only.
 #   For O1 and O2 the paper's printed rejection rates (claim artifact-rejection-rates) are the
 #   evidence for which reading it used; the reading that comes closest to the mean of 6.8% is the one
-#   the paper best supports if the outcomes differ.
+#   the paper best supports if the outcomes differ. The Methods give one more such number: the two
+#   participants with 159 and 158 trials each have a rejection rate of 3.8%.
 # - O3, the amplitude measure. The Methods say only "ERP responses (Amplitude)" in a time window.
 #   (a) the mean voltage over the window; (b) the peak in the window, most negative for N400 and
 #   most positive for P600. (a) is best supported: the N400 intercept is -0.02 uV, which a negative
-#   peak would not give, and the N400 window is said to pick up the start of the P600 effect.
+#   peak would not give.
 # - O4, the denominator of the acceptability percentage. (a) all trials presented in the condition;
 #   (b) trials with a response. The text says "percentage of trials that participants considered to
 #   be acceptable".
 # - O5, whether trials rejected for EEG artifacts count in the acceptability percentage. (a) all
 #   trials, as the text names no exclusion for behaviour; (b) kept epochs only. (a) is best supported.
+# - O6, what the 25% limit is applied to; it matters only if the dataset does not mark the 45. The text
+#   says "exceeded the maximum 25% rejection rate threshold for their averaged ERPs". (a) the rate over
+#   all of a participant's trials; (b) the rate in any one of the four condition averages. (a) is best
+#   supported: the EEG cleaning paragraph speaks of participants "who had a > 25% artifact rejection
+#   rate", one rate each.
+# - O7, the 100 uV rule at Cz, "changes within a sliding 200 ms window". (a) the largest minus the
+#   smallest value in the window; (b) the difference between the first and last sample of the window.
+#   O7 is judged against the printed rejection rates, as O1 and O2 are. Wherever a criterion names O1
+#   and O2, O7 applies too, and O6 where the 45 are not marked.
 # Open, but unable to change an outcome, so a standard choice is made and named: the step of the
-# sliding window (one sample), the inclusion of window end points, the SD of the z-transform (n - 1),
-# and the mixed-model software. The filter is the recording's 0.01 to 30 Hz; the paper names no
+# sliding window (one sample), the inclusion of window end points, and the mixed-model software. The
+# SD of the z-transform is not stated either; divisor n is used, because the printed SEs of the
+# Expertise terms (1.96 and 2.69, Table S2) fit it better than n - 1 (1.98 and 2.72). The choice moves
+# the Expertise estimates by about 1%. The filter is the recording's 0.01 to 30 Hz; the paper names no
 # offline filter. If the deposited data are not already band-limited so, the author applies that band
 # and records it.
 #
 # HOW AN EFFECT IS JUDGED ("the effect rule"), used where a criterion names it. Reproduced when the
-# estimate has the reported sign, its p-value is below 0.05 (the paper's alpha, notes to Tables S1
-# to S8), and the estimate lies within the tolerance, which is the half-width of the paper's 95%
-# confidence interval. Partially reproduced when sign and significance hold but the estimate is
+# estimate has the reported sign, its p-value is below 0.05 (the paper's alpha, notes to Tables S1,
+# S2, S4, S5, S7 and S8), and the estimate lies within the tolerance, which is the half-width of the
+# paper's 95% confidence interval. Partially reproduced when sign and significance hold but the estimate is
 # outside the tolerance. Not reproduced otherwise.
 #
 # SLIPS IN THE PAPER, found by comparing text and tables:
 # - Acceptability, syntax: the text prints the CI as [45.51, 55.94], Table S2 as [45.41, 55.94]. The
 #   table fits the estimate and SE and is recorded here. The intercept's upper bound (49.25 in the
 #   text, 49.43 in Table S2) is not used.
+# - Acceptability, semantics by expertise: the text prints SE = 2.70 (recorded here), Table S2 2.69.
 # - N400, syntax: the text prints [1.01, 1.70], Table S5 [1.01, 1.79]. The table fits and is recorded.
 # - P600, electrodes: see claim p600-electrode-differences.
 # - Tables S15 and S18 say Expertise was z-transformed, but its estimates (0.04 and 0.07, against
@@ -112,12 +127,15 @@
 #
 # Not made a claim: the doubly anomalous waveform (Figure 3C) and the expert and novice waveforms
 # (Figure 5, plotted "for visualization purposes"). No sentence or test states a result for them.
+# Nor the model intercepts (45.59, -0.02 and 2.07), which carry no finding, or the main effect of
+# Expertise in the N400 window, which is not significant in Table S4 (p = 0.239) and which the text does
+# not mention.
 schema_version: 2
 paper: doi:10.1038/s41598-024-56090-6
 claims:
 - id: python-test-scores
-  statement: The 45 analysed participants span a wide range of Python skill (mean 73.09%, SD 13.91 on
-    the Python knowledge test); 27 scored 75% or higher (experts) and 18 scored below 75% (novices).
+  statement: The 45 analysed participants vary in Python skill (mean 73.09%, SD 13.91 on the Python
+    knowledge test); 27 scored 75% or higher (experts) and 18 scored below 75% (novices).
   source: Results, Effects of expertise on ERP responses, paragraph 2; Figure 5; Supplementary Table S10
   quote: >-
     we also plotted the mean ERP responses of Python experts ( N = 27) and Python novices ( N = 18) ...
@@ -147,7 +165,8 @@ claims:
     Partially reproduced when the mean and SD are within tolerance and the counts are not.
 - id: artifact-rejection-rates
   statement: With the paper's artifact rules 16 of the 61 recorded participants exceed the 25% rejection
-    limit; the 45 kept lose 6.8% of epochs on average, with similar rates in the four conditions.
+    limit; the 45 kept lose 6.8% of epochs on average (well-formed 7.5%, semantically implausible 6.4%,
+    syntactically invalid 6.9%, doubly anomalous 6.4%).
   source: Methods, EEG cleaning; Methods, Participants
   quote: >-
     Of the remaining 61 individuals, 16 exceeded the maximum 25% rejection rate threshold for their
@@ -181,11 +200,13 @@ claims:
     unit: '%'
   criterion: >-
     The rejection rules are those of the header (Methods, EEG cleaning), under each combination of the
-    open readings O1 (what a voltage step is) and O2 (which electrodes). These decide this number, so
+    open readings O1 (what a voltage step is), O2 (which electrodes) and O7 (what a change at Cz is), and
+    O6 (which rate the limit applies to) for the number excluded. These decide this number, so
     the rule for a reported number with several readings applies. Reproduced when, under one
     combination, the mean rate and the four condition rates are within tolerance and, if the dataset
-    holds the excluded participants, the number excluded is too. Partially reproduced when only the
-    overall mean rate is within tolerance. If the excluded participants are not in the dataset, their
+    holds the excluded participants, the number excluded is too. Partially reproduced when the
+    overall mean rate is within tolerance under some combination but the condition for reproduced is not
+    met. Not reproduced otherwise. If the excluded participants are not in the dataset, their
     number is reported as not testable and the claim is judged on the rates.
 - id: fig2-acceptability-semantics
   statement: Participants judged semantically plausible code acceptable more often than semantically
@@ -268,7 +289,8 @@ claims:
     The acceptability model (header; Methods, Behavioral code acceptability judgment task) on the final
     sample. Judged by the effect rule (header) on the Syntax by Expertise term, and in addition the
     model's slope of acceptability on expertise for syntactically invalid code must be negative, as the
-    quote states. Open readings O4 and O5.
+    quote states (the slope averaged over the two levels of Semantics). When the effect rule gives
+    reproduced but the slope is not negative, partially reproduced. Open readings O4 and O5.
 - id: fig2-acceptability-semantics-by-expertise
   statement: Higher Python expertise tends to go with higher acceptance of semantically implausible code;
     the interaction of semantic plausibility and expertise only approaches significance (p = 0.051).
@@ -296,9 +318,11 @@ claims:
     The acceptability model (header; Methods, Behavioral code acceptability judgment task) on the final
     sample. The paper reports a trend and does not define one, so the bounds are fixed here from its
     alpha of 0.05 and the usual limit of 0.10 (a standard choice, not the paper's). Reproduced when the
-    estimate is negative, within tolerance, and 0.05 <= p < 0.10. Partially reproduced when it is
-    negative and within tolerance with p outside that range (say on which side). Not reproduced
-    otherwise. Open readings O4 and O5.
+    estimate is negative, within tolerance, and 0.05 <= p < 0.10, and the model's slope of acceptability
+    on expertise for semantically implausible code (averaged over the two levels of Syntax) is positive,
+    as the quote states. Partially reproduced when the estimate is negative and within tolerance but p
+    is outside that range (say on which side) or the slope is not positive. Not reproduced otherwise.
+    Open readings O4 and O5.
 - id: acceptability-other-effects-absent
   statement: Neither Python expertise by itself nor the interaction of semantic plausibility and
     syntactic validity affects acceptability judgments.
@@ -351,7 +375,7 @@ claims:
     readings O1, O2 and O3.
 - id: fig3b-n400-syntax
   statement: In the N400 window syntactically invalid code evokes a more positive response than valid
-    code, by 1.40 uV, which the paper attributes to the start of the later P600 effect.
+    code, by 1.40 uV, which the paper says was likely driven by the later P600 effect.
   source: Results, N400 (300-500 ms) time window; Figure 3B; Supplementary Tables S4 and S5
   quote: >-
     There was also a significant effect of syntactic validity, with syntactic anomalies resulting in
@@ -714,7 +738,7 @@ claims:
     higher with English than without in all three (Table S20 has 1601.75 against 1598.46 for
     acceptability, 2659.64 against 2631.83 for N400, 2638.63 against 2606.35 for P600); partially
     reproduced when in two; not reproduced otherwise. The paper does not say how BIC is computed. The
-    printed variance components give the three BIC values without English to within 0.2 when BIC is
+    printed variance components give the three BIC values without English to within 0.3 when BIC is
     taken from the REML criterion, with all fixed and variance parameters counted and n the number of
     observations, so that is the main result. BIC from maximum likelihood fits, the usual choice when
     fixed effects differ, is shown as a variant. A REML BIC depends on the scale of the predictors, and
@@ -760,3 +784,53 @@ claims:
     P600 results hold and either N400 result does not. Not reproduced otherwise. Estimates of the
     Expertise terms are not compared, because their scale in Tables S15 and S18 does not match the
     z-transform the notes describe; the tests do not depend on that scale. Open readings O1, O2 and O3.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the supplement's tables, whose text was extracted from the PDF. The 13
+    values the checker does not find in the main text are all in Tables S1, S2, S4, S5, S7, S14 and S17
+    as recorded.
+  - Header, shared methods. The R2 values and the three BIC values without English were recomputed from
+    the printed variance components and agree with what the file says of them (BIC within 0.3, not 0.2,
+    when the z-transform divides by n). No change to the method.
+  - Header, z-transform. The file chose the SD with n - 1 as a standard choice. The SEs of the Expertise
+    terms in Table S2 (1.96 and 2.69) fit divisor n better than n - 1 (1.98 and 2.72), so n is now used.
+  - Header, O6 added. The Participants paragraph applies the 25% limit to "averaged ERPs", which can mean
+    all trials or any one condition; the file took the first without naming the second.
+  - Header, O7 added. The paper does not say how a change within the 200 ms window at Cz is measured, and
+    the file did not name this as open.
+  - Header, O1 and O2. Added the 3.8% rejection rate of the two participants with 159 and 158 trials, a
+    printed number that helps tell the readings apart.
+  - Header, O3. Removed the argument that the N400 window picks up the start of the P600 effect; the paper
+    says so of the effect, not of the amplitude measure, and it does not separate mean from peak.
+  - Header, data. The file placed the Python knowledge test in Session 1; the paper does not say in which
+    session it or the Nelson-Denny test was taken.
+  - Header, effect rule. The alpha is stated in the notes to Tables S1, S2, S4, S5, S7 and S8; S3 and S6
+    have no note.
+  - Header, slips. Added the SE of semantics by expertise, 2.70 in the text and 2.69 in Table S2.
+  - Header, not made a claim. Named the model intercepts and the main effect of Expertise in the N400
+    window, with the reason for each.
+  - python-test-scores, statement. "Span a wide range" is not the paper's wording and nothing tested it;
+    now "vary".
+  - artifact-rejection-rates, statement. The paper lists the four condition rates and does not call them
+    similar; the rates are now given.
+  - artifact-rejection-rates, criterion. Named O6 and O7. Some results had no outcome (the mean and some
+    condition rates within tolerance, or the number excluded outside it); now partially reproduced.
+  - fig2-acceptability-syntax-by-expertise, criterion. Said how the slope is averaged and what the outcome
+    is when only the slope fails.
+  - fig2-acceptability-semantics-by-expertise, criterion. The statement and quote say acceptance of
+    implausible code rises with expertise, but the criterion tested only the interaction; the slope is
+    now required to be positive (Table S2 gives -0.96 + 5.30 / 2 = 1.69).
+  - fig3b-n400-syntax, statement. The paper says the effect was "likely driven by the later P600 effect";
+    the file had turned this into an attribution to its start.
+  - Not settled, fig2-acceptability-semantics-by-expertise. The paper does not define "approached
+    significance"; the upper bound of p < 0.10 is the registry's, not the paper's.
+  - Not settled, p600-electrode-differences. The text and Table S8 give opposite directions. Table S5 has
+    Pz more positive than Cz in the N400 window, which makes Table S8 the likelier, but the paper does not
+    decide it. Both orders stay as readings.
+  - Not settled, english-proficiency-no-better-fit. The paper does not say how BIC is computed or why the
+    Expertise estimates of Tables S15 and S18 are on another scale; the readings are in the criterion.
+  - Not settled, O1 to O7. The paper does not fix these details; the readings are named and all are run.
