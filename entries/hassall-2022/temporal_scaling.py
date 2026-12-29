@@ -23,6 +23,7 @@ import scipy.io as sio
 import scipy.signal as ss
 import scipy.sparse as sp
 from numba import njit
+from scipy.fft import next_fast_len
 
 GRAPHQL = "https://openneuro.org/crn/graphql"
 DATASET, VERSION = "ds004200", "1.0.1"              # production and perception, the dataset under test
@@ -296,8 +297,11 @@ def clean(s: dict, seed: int) -> dict:
     eye = np.flatnonzero(p.argmax(1) == 2)
     mix = np.linalg.inv(unmix)
     y = x - mix[:, eye] @ (unmix[eye] @ x)
+    kept = np.setdiff1d(np.arange(len(p)), eye)
+    removed = [{"p": p[i], "map": mix[:, i] / mix[np.abs(mix[:, i]).argmax(), i], "peak": s["channels"][np.abs(mix[:, i]).argmax()]}
+               for i in eye[np.argsort(-p[eye, 2])]]
     return {"data": y, "n_eye": len(eye), "ica_steps": steps, "ica_change": change, "ica_epochs_dropped": int(bad.sum()),
-            "ica_epochs": len(bad), "p_eye": np.sort(p[:, 2])[::-1][:4]}
+            "ica_epochs": len(bad), "removed": removed, "p_eye_kept": float(p[kept, 2].max())}
 
 
 # --- imresize -----------------------------------------------------------------------------------------------------
@@ -378,10 +382,10 @@ def vif(X: sp.csr_matrix) -> np.ndarray:
     return np.diag(np.linalg.inv(cov / np.outer(d, d)))
 
 
-def glm(x: np.ndarray, X: sp.csr_matrix, bad: np.ndarray, cv_channels: list[int], rng) -> dict:
+def glm(x: np.ndarray, X: sp.csr_matrix, bad: np.ndarray, cv_channels: list[int], rng, free: bool = False) -> dict:
     """Fit with the penalty chosen by 10-fold cross-validation on cv_channels[0] (folds are random partitions of the
     samples, one partition for all penalties), with the summed squared errors of the full and fixed-only models over
-    samples where a fixed regressor is active."""
+    samples where a fixed regressor is active. With free, the weights without a penalty as well (a variant)."""
     active = np.asarray(abs(X).sum(1)).ravel() > 0
     use = active & ~bad
     A, Y = X[use], x[:, use].T
@@ -407,9 +411,69 @@ def glm(x: np.ndarray, X: sp.csr_matrix, bad: np.ndarray, cv_channels: list[int]
     fixed = np.asarray(A[:, :402].sum(1)).ravel() > 0
     full = ((Y - A @ beta)[fixed] ** 2).sum(0)
     only = ((Y - A[:, :402] @ beta_f)[fixed] ** 2).sum(0)
-    return {"beta": beta.astype(np.float32), "lambda": lam, "lambda_code": [LAMBDAS_CODE[i] for i in err.argmin(1)],
+    extra = {"beta_free": np.linalg.solve(G, B)} if free else {}
+    return {**extra, "beta": beta.astype(np.float32), "lambda": lam, "lambda_code": [LAMBDAS_CODE[i] for i in err.argmin(1)],
             "sse_full": full, "sse_fixed": only, "n_error": int(fixed.sum()), "n_samples": n,
             "removed": 1 - n / active.sum()}
+
+
+def surrogate(x: np.ndarray, X: sp.csr_matrix, use: np.ndarray, bad: np.ndarray, beta_fixed: np.ndarray, rng) -> np.ndarray:
+    """EEG with no scaled component: the fitted fixed-only model plus its residual with the phases of its spectrum drawn
+    at random, the same for all channels, which keeps the noise's spectrum and its correlation between channels."""
+    fit = (X[:, :402] @ beta_fixed).T
+    noise = x - fit
+    noise[:, bad] = 0
+    m = next_fast_len(x.shape[1], real=True)                 # padded with zeros to a length the transform is fast at
+    f = np.fft.rfft(noise, m, axis=1)
+    f *= np.exp(1j * rng.uniform(0, 2 * np.pi, f.shape[1]))
+    return fit + np.fft.irfft(f, m, axis=1)[:, :x.shape[1]]
+
+
+def fit_check(x, X, bad, lam, index, seed_list) -> dict:
+    """What the comparison of errors and the scaling index give beyond overfitting (the registry's check, not the
+    paper's). Summed squared errors, mean over channels, of the full and the fixed-only model, with the penalty lam: on the
+    data fitted ("in"), and on held-out tenths of the samples, drawn at random ("random", as in the paper's
+    cross-validation) or contiguous in time ("blocks"). The same for one surrogate without a scaled component per seed,
+    with index(fixed-only EEG, scaled-only EEG) of each."""
+    from scipy.linalg import lu_factor, lu_solve
+    use = (np.asarray(abs(X).sum(1)).ravel() > 0) & ~bad
+    A = X[use]
+    n, p = A.shape
+    fixed = np.asarray(A[:, :402].sum(1)).ravel() > 0
+    P, Pf, G = penalty(p, [201, 402]), penalty(402, [201]), (A.T @ A).toarray()
+    solvers = lambda g: (lu_factor(g + lam * P), lu_factor(g[:402, :402] + lam * Pf))
+    whole, F = solvers(G), A[fixed]
+    folds = {"random": np.random.default_rng(seed_list[0]).permutation(n) % 10, "blocks": np.arange(n) * 10 // n}
+    parts = {}
+    for name, fold in folds.items():
+        parts[name] = []
+        for k in range(10):
+            t = fold == k
+            At = A[t]
+            parts[name].append((t, t & fixed, At, A[t & fixed], solvers(G - (At.T @ At).toarray())))
+
+    def errors(Y, AT, full, only):
+        return np.array([((Y - AT @ full) ** 2).sum(0).mean(), ((Y - AT[:, :402] @ only) ** 2).sum(0).mean()])
+
+    def run(y, names):
+        Y = y[:, use].T
+        B = A.T @ Y
+        b, bf = lu_solve(whole[0], B), lu_solve(whole[1], B[:402])
+        out = {"in": errors(Y[fixed], F, b, bf)}
+        for name in names:
+            out[name] = 0
+            for t, k, At, Ak, (full, only) in parts[name]:
+                C = B - At.T @ Y[t]
+                out[name] = out[name] + errors(Y[k], Ak, lu_solve(full, C), lu_solve(only, C[:402]))
+        return out, b, bf
+    real, _, bf = run(x, ("random", "blocks"))
+    null = []
+    for seed in seed_list:
+        y = surrogate(x, X, use, bad, bf, np.random.default_rng(seed))
+        r, b, _ = run(y, ("blocks",))
+        r["index"] = index(y - (X[:, 402:] @ b[402:]).T, y - (X[:, :402] @ b[:402]).T)
+        null.append(r)
+    return {"real": real, "null": null}
 
 
 # --- epochs --------------------------------------------------------------------------------------------------------
@@ -435,6 +499,29 @@ def stretched_means(x, cue, end, cond, n_out, channel, n_cond):
 def rt_bins(rt: np.ndarray) -> np.ndarray:
     """0, 1, 2 for early, on time, late: three equal bins, with MATLAB's quantile (Hazen)."""
     return np.searchsorted(np.quantile(rt, [1 / 3, 2 / 3], method="hazen"), rt, side="left")
+
+
+def pca_bins(y, cue, cond, r, reject: bool = True) -> dict:
+    """Averages of three response-time bins per electrode and interval, cue to target time, baseline 0 to 80 ms (criterion
+    of fig5d-pc2-response-time), with the variant without a baseline, the mean over trials, the trials dropped, and the
+    size and mean response time of the bins. Without reject, epochs with artifacts are kept (a variant)."""
+    g = {"bins": {}, "bins_raw": {}, "mean": {}, "pca_dropped": [], "bin_rt": [], "bin_n": []}
+    for k, target in enumerate(TARGETS):
+        sel = cond == k
+        raw = epochs(y, cue[sel], 0, round(target * FS))
+        ep = raw - raw[:, :, :17].mean(2, keepdims=True)              # 0 to 80 ms after the cue
+        q = r[sel]
+        ok = (q >= 0.2) & (q <= 5)
+        if reject:
+            ok &= ~find_artifacts(ep)
+        b = rt_bins(q[ok])
+        g["bins"][k] = np.stack([ep[ok][b == i].mean(0) for i in range(3)]).astype(np.float32)
+        g["bins_raw"][k] = np.stack([raw[ok][b == i].mean(0) for i in range(3)]).astype(np.float32)
+        g["mean"][k] = ep[ok].mean(0).astype(np.float32)
+        g["pca_dropped"].append(int((~ok).sum()))
+        g["bin_rt"].append([q[ok][b == i].mean() for i in range(3)])
+        g["bin_n"].append([int((b == i).sum()) for i in range(3)])
+    return g
 
 
 def pca_uncentred(m: np.ndarray):
@@ -515,7 +602,7 @@ def _analyse(s: dict, tr: dict, sub: str, seed: int, first: bool = True) -> dict
         slow = np.zeros(n, bool)
         for a, b in zip(cue[(rt < 0.2) | (rt > 5)], end[(rt < 0.2) | (rt > 5)]):
             slow[a - 40:b + 41] = True
-        g = glm(x, X, noisy | slow, [fcz], rng)
+        g = glm(x, X, noisy | slow, [fcz], rng, free=name == "production")
         g["n_rt_out"] = int(((rt < 0.2) | (rt > 5)).sum())
         if first:
             g["vif"] = vif(X)                       # the same under every seed
@@ -527,20 +614,23 @@ def _analyse(s: dict, tr: dict, sub: str, seed: int, first: bool = True) -> dict
         if name != "P2":
             g["sf/original"], g["sf_dropped/original"] = stretched_means(x, cue, end, cond, SCALE_POINTS, cz, 3)
         if name == "production":
-            g["bins"], g["bins_raw"], g["mean"], g["pca_dropped"], g["bin_rt"] = {}, {}, {}, [], []
-            for k, target in enumerate(TARGETS):
-                sel = cond == k
-                ep = epochs(scaled_only, cue[sel], 0, round(target * FS))
-                raw = ep
-                ep = ep - ep[:, :, :17].mean(2, keepdims=True)              # 0 to 80 ms after the cue
-                r = t["beh_s"][sel]
-                ok = ~find_artifacts(ep) & (r >= 0.2) & (r <= 5)
-                b = rt_bins(r[ok])
-                g["bins"][k] = np.stack([ep[ok][b == q].mean(0) for q in range(3)]).astype(np.float32)
-                g["bins_raw"][k] = np.stack([raw[ok][b == q].mean(0) for q in range(3)]).astype(np.float32)  # a variant
-                g["mean"][k] = ep[ok].mean(0).astype(np.float32)
-                g["pca_dropped"].append(int((~ok).sum()))
-                g["bin_rt"].append([r[ok][b == q].mean() for q in range(3)])
+            r = t["beh_s"]
+            g.update(pca_bins(scaled_only, cue, cond, r))
+            free = pca_bins(x - (X[:, :402] @ g.pop("beta_free")[:402]).T, cue, cond, r)          # a variant, no penalty
+            g["bins_free"] = free["bins"]
+            if first:                                                     # more variants, for the cause of a difference
+                g["bins_kept"] = pca_bins(scaled_only, cue, cond, r, reject=False)["bins"]
+                x0 = s["data"]
+                h = glm(x0, X, basicrap(x0) | slow, [fcz], np.random.default_rng(seed))
+                g["bins_no_ica"] = pca_bins(x0 - (X[:, :402] @ h["beta"][:402].astype(float)).T, cue, cond, r, reject=False)["bins"]
+                ok = {"both limits": (rt >= 0.2) & (rt <= 5), "up to 5 s": rt <= 5, "up to 10 s": rt <= 10}
+                g["vif_without"] = {k: vif(design(n, cue[v], end[v], end[v], N_SCALED, False)) for k, v in ok.items()}
+        if first:
+            def index(*signals):
+                w = [stretched_means(y, cue, end, cond, SCALE_POINTS, cz, 3)[0] for y in signals]
+                return [[scaling_index(v, q) for v in w] for q in "ab"]
+            g["check"] = fit_check(x, X, noisy | slow, g["lambda"][0], index,
+                                   [k + 1 for k in seeds("fig3-model-fit-" + task)])
         out[name] = g
     return out
 
@@ -704,7 +794,7 @@ def process_dm(args) -> dict:
         x, cue, end, ch = s["data"], s["cue"], s["end"], s["channels"]
         X = design(x.shape[1], cue, end, end, N_SCALED_DM, False)
         cv = [ch.index("FCz"), ch.index("Pz")]                # the Methods, and the code
-        fits = [glm(x, X, s["bad"], cv, np.random.default_rng(seed)) for seed in seed_list]
+        fits = [glm(x, X, s["bad"], cv, np.random.default_rng(seed), free=(k == 0)) for k, seed in enumerate(seed_list)]
         g = fits[0]
         g["lambda_by_seed"] = [f["lambda"] for f in fits]
         rt = (end - cue) / FS
@@ -716,6 +806,19 @@ def process_dm(args) -> dict:
         # "original_code": the code takes the original EEG before re-referencing (task4_dm/analysis_04_sf_and_beh.m)
         kinds = {"original": x, "original_code": s["before"], "fixed": x - (X[:, 402:] @ beta[402:]).T,
                  "scaled": x - (X[:, :402] @ beta[:402]).T}
+        # The code resizes every epoch to 64 rows and reads row 35. Its regressed EEG has 62 channels, so that row is not C1.
+        rows = imresize_matrix(len(ch), 64, "cubic")
+        g["row_35"] = {ch[i]: float(w) for i, w in enumerate(rows[34]) if abs(w) > 0.001}
+        for kind in ("fixed", "scaled"):
+            y = rows @ kinds[kind]
+            g[f"sf/{kind}_row"], _ = stretched_means(y, cue, end, half, points, 34, 2)
+            g[f"sf_code/{kind}_row"], _ = stretched_means(y, cue, end, code_split, 153, 34, 2)
+
+        def index(*signals):
+            w = [stretched_means(y, cue, end, half, points, c1, 2)[0] for y in signals]
+            return [[scaling_index(v, q) for v in w] for q in "ab"]
+        g["check"] = fit_check(x, X, s["bad"], g["lambda"][0], index,
+                               [k + 1 for k in seeds("fig3-model-fit-decision")])
         for kind, y in kinds.items():
             g[f"sf/{kind}"], g[f"sf_dropped/{kind}"] = stretched_means(y, cue, end, half, points, c1, 2)
             g[f"sf_code/{kind}"], _ = stretched_means(y, cue, end, code_split, 153, c1, 2)
@@ -723,6 +826,9 @@ def process_dm(args) -> dict:
         bad, b = find_artifacts(ep), rt_bins(rt)
         g["bins"] = np.stack([ep[~bad & (b == q)].mean(0) for q in range(3)]).astype(np.float32)
         g["pca_dropped"], g["bin_rt"] = int(bad.sum()), [rt[b == q].mean() for q in range(3)]
+        ep = epochs(x - (X[:, :402] @ g.pop("beta_free")[:402]).T, cue, 0, 160)                  # a variant, no penalty
+        ok = ~find_artifacts(ep)
+        g["bins_free"] = np.stack([ep[ok & (b == q)].mean(0) for q in range(3)]).astype(np.float32)
     return g
 
 

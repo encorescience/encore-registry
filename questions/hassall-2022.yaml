@@ -1,0 +1,23 @@
+# Questions from attempt hassall-2022-01 (author revision after verifier round 1, 2026-12-29) about
+# the claims file claims/hassall-2022.yaml. Asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: openneuro:ds004200
+paper: doi:10.1073/pnas.2214638119
+questions:
+- claim: fig4d-scaling-index-decision
+  asked: 2026-12-29
+  question: The criterion takes the scaling index at C1 and cites the code for it. The code names C1 in
+    a comment, but does it read C1 for all three signals? It resizes every epoch to 64 rows and takes
+    row 35. The fixed-only and scaled-only EEG have 62 channels (TP7 and TP8 are dropped after
+    re-referencing), so for them row 35 is F2 (weight 0.985). Only for the original EEG with 64
+    channels is it C1. Should the criteria of this claim and of fig4d-original-is-mixture-decision say
+    so, and should the code's row be a reading or a variant next to C1?
+  passage: task4_dm/analysis_04_sf_and_beh.m, "iElectrode = 35; % C1, where the scaled signal was
+    maximal" and "imresize(fixedEpoch,[64,dmPnts(1)])"; task4_dm/analysis_01_dm_rerp.m, "nElectrodes
+    = 62" with doReref. The Methods (Scaling index) name no channel.
+  why: For this claim the outcome is the same with either channel, t(17) = 5.94 and 8.48 at C1 and
+    5.03 and 5.30 with the code's row, for formulas (a) and (b). For
+    fig4d-original-is-mixture-decision the channel changes which formula passes. At C1 the
+    re-referenced original lies between the other two with (b) only, and with the code's row with (a)
+    only. With the code's row and the original before re-referencing, as in the code, both pass, which
+    would make that claim reproduced.

@@ -13,7 +13,7 @@ prediction task is in Dryad (doi:10.5061/dryad.5vb8h), whose files cannot be dow
 | Perception judgements follow the distance from the target | Reproduced |
 | Conventional averages ramp differently for short, medium and long | Reproduced |
 | Production: scaled component, 36 to 87% of the interval | Reproduced |
-| Perception: scaled component, 42 to 100% of the interval | Partially reproduced (depends on the seed) |
+| Perception: scaled component, 42 to 100% of the interval | Partially reproduced (borderline, depends on the seed) |
 | Production and perception: negative and central | Reproduced (rests on an assumption) |
 | Production and perception: scalp maps distinct from the fixed components | Partially reproduced (rests on an assumption) |
 | Production: the scaled component improves the fit | Reproduced |
@@ -25,7 +25,7 @@ prediction task is in Dryad (doi:10.5061/dryad.5vb8h), whose files cannot be dow
 | Production and perception: original EEG is a mixture | Reproduced (rests on an assumption) |
 | Production: PC1 and PC2 match the scaled waveform and its derivative | Partially reproduced |
 | Production: PC1 explains 89% and PC2 4 to 5% of the variance | Not reproduced |
-| Production: PC2 shifts the peak in time | Partially reproduced (rests on an assumption, depends on the seed) |
+| Production: PC2 shifts the peak in time | Partially reproduced (borderline, rests on an assumption, depends on the seed) |
 | Production: PC2 score depends on the response time | Reproduced |
 | Production and perception: low variance inflation | Reproduced |
 | Decision making: decision time of 763 ms | Reproduced |
@@ -41,7 +41,18 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 paper's method.
 
 The assumption that matters most is the span of the scaled regressor in perception. The Methods say it ends at the probe and the
-code that it ends at the target time. Both are shown, and the code's is adopted where they disagree.
+code that it ends at the target time. Both are shown, and the code's is adopted where they disagree, because only it gives the variance
+inflation of the paper's SI Fig. 9. The first notebook shows the comparison.
+
+What the reproduced outcomes do and do not show:
+
+- The better fit of the model with a scaled component is measured on the data used for the fit. The same test also favours that model
+  on surrogate EEG without a scaled component, and on held-out contiguous data it is not better. These outcomes follow the paper's test
+  and are not evidence for a scaled component. In decision making the scaling index, too, is higher for scaled-only EEG in most surrogates.
+- The variances of SI Table 5 for production, not reproduced with the regression the Methods describe, come out within tolerance when the
+  regression has no penalty.
+- The ICA of sub-11 and sub-12 was trained on few epochs. Without them the production cluster, the distinct scalp maps and the scaling
+  index in perception would get a lower outcome.
 
 Checks made on ds004200, all shown in the first notebook: counts of participants, channels and trials; that EEG events and the
 behaviour tables agree in time, and that the beep evokes a response at the same delay in both halves of every session; that no
@@ -51,7 +62,7 @@ Problems found in the files have cells tagged `finding-...`.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/hassall-2022-01.yaml`](../../attempts/hassall-2022-01.yaml).
 
-- `reproduce_hassall_2022.ipynb`: production, perception and the simulation. It takes about 12 minutes, most of it ICA, which is run
-  five times per participant.
-- `decision_making.ipynb`: the decision-making task, and the attempt to read the prediction data. It takes about three minutes.
+- `reproduce_hassall_2022.ipynb`: production, perception and the simulation. It takes about 15 minutes, most of it ICA, which is run
+  five times per participant, and the checks on surrogate EEG.
+- `decision_making.ipynb`: the decision-making task, and the attempt to read the prediction data. It takes about four minutes.
 - `temporal_scaling.py`: loading, the EEG preprocessing and the measures. Other notebooks on these datasets can import it.
