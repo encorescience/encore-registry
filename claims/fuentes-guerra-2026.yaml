@@ -1,0 +1,470 @@
+# Claims for Fuentes-Guerra Toral et al. (2026), "Exogenously Driven Neural Reactivation of Spatially
+# Matching Visual Working-Memory Contents", eNeuro, doi:10.1523/eneuro.0076-26.2026.
+#
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-29,
+# protocol as stated in docs/protocol.md. The reader did not look at the dataset's data or files.
+#
+# Text read: the full text served by PubMed Central (PMC13075773, open access JATS), with its
+# Methods, legends and Table 1. No PDF was supplied, so Figures 1 to 4 were read through their
+# legends only. The paper's "Supplementary Materials" are one figure in its OSF project (animacy
+# decoding run separately for left and right cue trials), read there.
+#
+# Code read: the OSF project the paper links (osf.io/e3gxj, view-only link in the paper; it has no
+# commits, files dated 2025-12-11 to 2026-03-04), read 2026-12-29. Files named in the criteria, with
+# the start of their SHA-256:
+#   get_1_prd_eeg_cutOutAndPreprocess_adapted.m (6fb53357a0f5) and its probe twin get_1_1 (3a3cf90a64bb)
+#   get_2_prs_eeg_ica_adapted.m (01a448e08e46)
+#   get_3_prs_eeg_usableTrialsEEG_adapted.m (2158e716dfd3) and its probe twin get_3_1 (2ed70003be68)
+#   get_6_cr_decoding_animatevsinanimate_adapted.m (0e97287a11bf), GA_6_cr_decoding (7f3d1ff28e1e)
+#   get_6_cr_topography_decoding (9ac2771c7726), GA_6_cr_topography_decoding (fd01d23d672a)
+#   get_prs_eeg_ERP_adapted.m (65b9b1d34365), GA_prs_eeg_ERP_adapted.m (c7497cda33db)
+#   Experiment_ExoEEG_behav_neutlat.R (a4367e290444), hddm_model_creation.py (664217ac38c7)
+#   and the task scripts under TASK/. Not opened, as they hold data or results: behavioral_data.zip,
+#   the two .jasp files, the R workspace "glmms", designfiles.zip and stimuli.zip.
+#
+# Data the paper used. 35 volunteers, 25 analysed (18 female, 7 male, mean age 23). Excluded: 1 for
+# triggers, 1 for noisy EEG, 8 for accuracy below 60%. The code names the 25 kept as exo_eeg 1, 4, 5,
+# 6, 7, 8, 10, 12, 13, 14, 17, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35, and the
+# excluded as 3 (triggers), 15 (electrodes) and 2, 9, 11, 16, 18, 19, 25, 29 (behaviour). One session:
+# two runs of 299 trials (280 regular, 19 catch) with one placeholder cued, then a neutral run of 206
+# trials (200 regular, 6 catch) with both cued. The neutral run is in no analysis below. Trial:
+# encoding display 1000 ms (one animate and one inanimate image, one on orange and one on green),
+# delay 500 ms, retro-cue 50 ms, 200 to 300 ms, central probe 1200 ms, bimanual response.
+# EEG: 63 channels, 500 Hz, online reference Cz, ground Fpz.
+#
+# Codes, from the paper's scripts. Triggers are a condition (10 to 80) plus 1 at encoding, 2 at the
+# retro-cue, 3 at the probe and 6 at a catch probe. Congruent 10, 20, 50, 80; incongruent 30, 40, 60,
+# 70; neutral 90 to 120. Cue on the left 10, 40, 60, 80; on the right 20, 30, 50, 70. In the
+# behavioural files cueing is 0 congruent, 1 incongruent, 2 neutral; leftRight is the side of the cue
+# (0 left, 1 right); the task script fills cueing_location with the side of the probed item, not of
+# the cue. Image numbers 1 to 900, 2001 to 2183 and 5001 to 5209 are animate; 901 to 1800, 3001 to
+# 3209 and 4001 to 4183 are inanimate. A trial with no response is logged as incorrect, RT 1.2 s.
+#
+# Left open by the paper and its code for every EEG claim: the ICA components removed and the trials
+# rejected were chosen by eye, and the lists are not among the scripts. The criteria name the readings.
+schema_version: 2
+paper: doi:10.1523/eneuro.0076-26.2026
+claims:
+- id: fig2ab-rt-cueing-effect
+  statement: Participants respond faster when the probe tests the item at the cued location
+    (congruent, mean 678 ms) than when it tests the other item (incongruent, 715 ms), a cueing
+    effect of -37 ms.
+  source: Results, Retrospective selection of spatially matching memories affects performance,
+    paragraph 1; Figure 2A and 2B
+  quote: participants responded significantly faster on congruent trials ( M = 678 ms; SD = 99 ms)
+    compared with incongruent trials ( M = 715 ms; SD = 98 ms; Fig. 2 A , left top panel). The
+    average cueing effect (congruent–incongruent trials) was −37 ms (SE = 4.28 ms
+  statistics:
+  - test: Type 3 Wald chi-square test on a generalized linear mixed model, main effect of cueing
+    statistic: χ²(1, N = 25) = 31.21
+    p: 0.001
+    p_relation: "<"
+    n: 25 participants
+  expected:
+  - quantity: mean RT, congruent trials
+    value: 678
+    tolerance: 67.8
+    unit: ms
+  - quantity: mean RT, incongruent trials
+    value: 715
+    tolerance: 71.5
+    unit: ms
+  - quantity: mean cueing effect, congruent minus incongruent
+    value: -37
+    tolerance: 4.28
+    unit: ms
+  criterion: Regular (noncatch) trials with a correct response, congruent and incongruent only
+    (Methods, GLMMs), of the 25 participants kept. The means are taken per participant and condition,
+    then over participants, and the effect is the mean of the participants' differences
+    (Experiment_ExoEEG_behav_neutlat.R). The test is a Type 3 Wald chi-square on cueing in a mixed
+    model of single-trial RT with cueing as fixed effect and random intercepts and cueing slopes for
+    participants and for trials (Results; the code's M5, trial being the trial number in the run). The
+    family is not in the text; the code uses an inverse Gaussian with identity link and
+    sum-to-zero contrasts, and is followed. The paper gives no RT trimming for this analysis and the
+    code fits the untrimmed trials; dropping RTs below 200 ms or above 1200 ms, which the script does
+    for another table, is a variant. Reproduced when cueing has p < 0.05 with congruent faster and the
+    three values are within tolerance; partially reproduced when the test holds and a value does not.
+    The tolerance of the effect is its reported SE. The SDs of the means are spreads between
+    participants, not uncertainties of the mean, so the means have 10%.
+- id: fig2cd-accuracy-no-cueing-effect
+  statement: Cueing does not significantly change accuracy, which is high for congruent (0.90) and
+    incongruent (0.89) trials.
+  source: Results, Retrospective selection of spatially matching memories affects performance,
+    paragraph 2; Figure 2C and 2D
+  quote: the main effect of cueing on accuracy scores was not statistically significant ( χ 2 (1, N =
+    25) = 2.12; p = 0.145) ... participants achieved high accuracy in both conditions
+  statistics:
+  - test: Type 3 Wald chi-square test on a generalized linear mixed model, main effect of cueing
+    statistic: χ²(1, N = 25) = 2.12
+    p: 0.145
+    n: 25 participants
+  expected:
+  - quantity: mean accuracy, congruent trials
+    value: 0.90
+    tolerance: 0.09
+    unit: proportion correct
+  - quantity: mean accuracy, incongruent trials
+    value: 0.89
+    tolerance: 0.089
+    unit: proportion correct
+  - quantity: mean cueing effect on accuracy, congruent minus incongruent
+    value: 0.008
+    tolerance: 0.004
+    unit: proportion correct
+  criterion: A claim of absence, judged on the paper's test. Regular (noncatch) congruent and
+    incongruent trials of the 25 participants (Methods, GLMMs), a missing response counting as
+    incorrect (task script). A mixed model of single-trial accuracy with cueing as fixed effect and a
+    random intercept for participants (Results), binomial with logit link (the code's M1_acc; the text
+    does not name the family), and a Type 3 Wald chi-square on cueing. The means are over participants'
+    values. Reproduced when the test gives p of 0.05 or more and the values are within tolerance;
+    partially reproduced when the test finds no effect and a value is out; not reproduced when p < 0.05.
+    The tolerance of the effect is its reported SE; the means have 10%, as their SDs are spreads
+    between participants. The deposited script runs its last Wald test on an RT model (M2), not
+    on an accuracy model; the text is followed.
+- id: accuracy-bayes-factor
+  statement: The Bayes factor for a cueing effect on accuracy (BF10 = 0.28) is moderate evidence for
+    no effect.
+  source: Results, Retrospective selection of spatially matching memories affects performance,
+    paragraph 2
+  quote: we computed the Bayes factor (BF 10 ) derived from the BIC comparison between the experimental
+    model and a null model (intercept-only). This yielded a BF 10 = 0.28, which indicates moderate
+    evidence in favor of the null hypothesis
+  expected:
+    quantity: BF10, cueing model against null model, accuracy
+    value: 0.28
+    tolerance: 0.028
+  criterion: BF10 = exp((BIC of the null model minus BIC of the cueing model) / 2), the BIC
+    approximation of Wagenmakers (2007) that the Results cite for the RT models, with the accuracy
+    model and trials of fig2cd-accuracy-no-cueing-effect. The deposited code has no null model for
+    accuracy, and "intercept-only" can be read as (a) cueing removed and the random intercept for
+    participants kept, or (b) no predictor and no random effect. Reading (a) is the main one, as it
+    differs from the cueing model by cueing alone. The number of observations in the BIC is taken as
+    the number of trials, as lme4 does. The Results give the BIC of the cueing model as 8,995.41, a check
+    on the model and the trials. The reported numbers do not agree with each other under (a). With
+    about 14,000 trials (25 participants, 560 regular trials each), a chi-square of 2.12 for one added
+    parameter gives a BF10 near exp((2.12 minus ln 14,000) / 2) = 0.024, not 0.28. The notes must say so
+    if the attempt finds the same. Reproduced when BF10 is within tolerance under one reading; partially
+    reproduced when it is not but lies below 1/3 under (a), so that it favours the null model; not
+    reproduced otherwise. The bound of 1/3 is the conventional one for moderate evidence, not given in
+    the paper; a BF10 below 1/10 is conventionally strong evidence, and the notes say so if it is found.
+- id: table1-hddm-model-selection
+  statement: Of three drift diffusion models, in which cueing changes drift rate and nondecision time,
+    drift rate only, or nondecision time only, the authors select the drift-rate-only model, whose DIC
+    (-3,806.83) is the closest to zero.
+  source: Methods, HDDM, paragraph 3; Table 1; Results, Retrospective selection of spatially matching
+    memories affects performance, paragraph 3
+  quote: we selected the second model as the most parsimonious model for interpretation ( Table 1 )
+    since it was closest to zero
+  expected:
+  - quantity: DIC, model 1 (drift rate and nondecision time)
+    value: -4078.29
+    tolerance: 407.829
+  - quantity: DIC, model 2 (drift rate only)
+    value: -3806.83
+    tolerance: 380.683
+  - quantity: DIC, model 3 (nondecision time only)
+    value: -4079.76
+    tolerance: 407.976
+  criterion: The three models fitted as in fig2ef-drift-rate. The rule for choosing has two readings.
+    (a) The one the Methods state, the DIC closest to zero with differences above 5. (b) The lowest DIC,
+    which is what hddm_model_creation.py picks and the usual meaning of a best fit; on the paper's own
+    Table 1 it picks model 3, not model 2. The claim is judged on (a), as the Methods come before
+    the code, and (b) is shown beside it. Reproduced when the three DICs are within tolerance and model 2
+    is above both others by more than 5; partially reproduced when only the order holds; not reproduced
+    when model 2 is not above both others by more than 5, whatever the values. The notes must
+    say which model (b) selects, as the 10% tolerances are wider than the differences between models.
+    The code writes the DIC of the last of four chains; whether Table 1 holds that or a DIC over all
+    chains is not stated, and both are shown.
+- id: fig2ef-drift-rate
+  statement: Evidence accumulates faster in congruent than in incongruent trials, the drift rate being
+    lower for incongruent trials by about 0.31.
+  source: Results, Retrospective selection of spatially matching memories affects performance,
+    paragraph 3; Figure 2E and 2F
+  quote: We found a main effect of cueing ( b = −0.315; 95% HDI = [−0.369, −0.264]; pd = 100%) ... and
+    suggesting that evidence accumulation was faster in congruent compared with incongruent trials (
+    Fig. 2 E ). The average cueing effect (congruent–incongruent trials) was 0.313 (posterior SD =
+    0.028
+  statistics:
+  - about: effect of cueing on drift rate, incongruent against congruent
+    test: hierarchical drift diffusion model, 95% highest density interval
+    statistic: b = -0.315, pd = 100%
+    ci:
+      level: 0.95
+      low: -0.369
+      high: -0.264
+    n: 25 participants
+  expected:
+  - quantity: effect of cueing on drift rate, incongruent relative to congruent (b)
+    value: -0.315
+    tolerance: 0.051
+  - quantity: mean cueing effect on drift rate, congruent minus incongruent
+    value: 0.313
+    tolerance: 0.028
+  criterion: Regular congruent and incongruent trials, correct and incorrect, RT in seconds, RTs
+    below 200 ms excluded (Methods, HDDM). hddm_model_creation.py also drops RTs of 1.2 s or more, which
+    are the trials with no response, and is followed; the Methods do not mention it, and keeping them
+    is a variant. HDDMRegressor with v ~ C(cueing), congruent as reference, response coded by accuracy,
+    p_outlier 0.05, four chains of 10,000 samples, burn-in 1,000, thinning 2 (Methods and code), R-hat
+    below 1.05. The effect is the posterior mean of the cueing coefficient over the pooled chains, with
+    its 95% highest density interval. The paper gives 0.315 for the coefficient and 0.313 for the average
+    effect without saying how they differ; the same posterior mean, with its sign changed, is compared
+    with both, and the difference is well inside the tolerances. Reproduced when the interval excludes zero, drift is lower for
+    incongruent trials and both values are within tolerance; partially reproduced when the interval
+    excludes zero in that direction and a value is out. Tolerances are the nearer bound of the reported
+    interval and the reported posterior SD.
+- id: fig3a-animacy-decoding
+  statement: After the retro-cue, the animacy of the memorized item at the cued location can be decoded
+    above chance from posterior electrodes, in a cluster from 128 to 520 ms after cue onset.
+  source: Results, Exogenous retro-cues selectively revive neural traces of spatially matching WM
+    content, paragraph 1; Figure 3A
+  quote: The cluster-based permutation test revealed a significant positive cluster from 128 to 520 ms
+    after cue onset, indicating above-chance animacy decoding over posterior electrodes following cue
+    presentation
+  statistics:
+  - test: cluster-based permutation test, two-sided dependent-sample t test, 10,000 permutations
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-based permutation
+    n: 25 participants
+  expected:
+  - quantity: start of the significant positive cluster after cue onset
+    value: 128
+    tolerance: 12.8
+    unit: ms
+  - quantity: end of the significant positive cluster after cue onset
+    value: 520
+    tolerance: 52
+    unit: ms
+  criterion: >-
+    Preprocessing (Methods, EEG data acquisition and preprocessing, with get_1, get_2 and get_3).
+    Epochs of -500 to 1500 ms around the retro-cue, demeaned, 500 to 250 Hz by keeping every second
+    sample; noisy channels replaced by the mean of the neighbours that get_1 lists per participant;
+    runica (50 components in the code, fitted after a first rejection of trials by eye in get_2, then
+    applied to all trials), eyeblink and horizontal eye movement components removed; trials
+    of excessive variance rejected on unfiltered, 4 to 7 Hz and 8 to 30 Hz data. No re-referencing is
+    mentioned in the text or present in the code, so the Cz reference is kept.
+    Decoding (Methods, MVPA, with get_6_cr_decoding). Trials with one placeholder cued, congruent and
+    incongruent together. Catch trials are kept, as the code does. The text does not say so, but its mean
+    of 572 trials left is more than the 560 regular ones, so they must be among them. Class is the animacy of the item at the cued side. Equal numbers
+    of trials drawn at random from animate left, animate right, inanimate left and inanimate right. Channels
+    Pz, P3, P5, P7, P4, P6, P8, Oz, O1, O2, POz, PO3, PO4, PO7, PO8. Leave one trial out; at each time
+    the Mahalanobis distance of the test trial to the mean of the other class minus that to the mean of
+    its own class, averaged over trials. The code settles what the text omits, namely the baseline of
+    -250 to 0 ms, the 30 Hz low-pass, the covariance over all training trials at that time point with
+    1e-6 added to its diagonal, and the 100 ms moving mean over each participant's time course before the
+    test.
+    Test (Methods, Cluster-based permutation tests, with GA_6_cr_decoding). Participants' time courses
+    against zero, dependent-sample t, cluster-forming alpha 0.05, sum of t, 10,000 permutations, over 0
+    to 600 ms (the code's window; the text gives none).
+    Reproduced when a positive cluster with p < 0.05 has both bounds within tolerance; partially
+    reproduced when a positive cluster with p < 0.05 overlaps 128 to 520 ms and a bound is out; not
+    reproduced when there is none.
+    Open, with the readings to run. (1) Sampling rate of the decoding, 250 Hz (Methods) or a further
+    resampling to 128 Hz (code); 250 Hz is the main one, and the reported bounds are multiples of its 4 ms
+    step. (2) Components and trials, chosen by eye and not listed. The readings are a selection that
+    follows the described steps by a stated rule, aiming at the reported mean of 770 trials left (287
+    congruent, 285 incongruent, 198 neutral), which is the main one, and no trial rejection. (3) The
+    level of the two-sided cluster test, 0.05 for the positive clusters alone (code, main) or 0.025. The
+    random draw of trials is seeded in the code (MATLAB rng(1)); in other software any seed is a
+    standard choice, and the spread over several seeds is reported.
+- id: fig3a-preprobe-decoding
+  statement: Animacy decoding of the cued item is already above chance before the probe, in the mean
+    Mahalanobis distance from 0 to 250 ms after the cue.
+  source: Results, Exogenous retro-cues selectively revive neural traces of spatially matching WM
+    content, paragraph 1
+  quote: a one-sample t test on the mean Mahalanobis distance within the preprobe interval (0–250 ms)
+    confirmed that animacy decoding was already significantly above chance ( t (24) = 2.174; p =
+    0.0398)
+  statistics:
+  - test: one-sample t test
+    statistic: t(24) = 2.174
+    p: 0.0398
+    n: 25 participants
+  criterion: The decoding time courses of fig3a-animacy-decoding, under the readings named there,
+    averaged per participant from 0 to 250 ms after the cue and compared with zero by a one-sample t
+    test (Results). The text does not give the sides; the reported p is the two-sided one for t(24) =
+    2.174, so the test is two-sided. No code for this test is deposited, and the text does not say
+    whether the 100 ms moving mean of the group script was applied first. The readings are (a) smoothed
+    time courses, those of Figure 3A, and (b) unsmoothed ones. Reading (a) is the main one, but it lets
+    samples up to 50 ms after the interval, when a probe can be on the screen, into the mean, so (b)
+    must be shown. Reproduced when the mean is above zero with p < 0.05; not reproduced otherwise.
+- id: suppl-decoding-by-cue-side
+  statement: Animacy decoding holds when it is run separately for left-cue and right-cue trials and then
+    averaged, with a significant cluster from 200 to 1,000 ms after the cue, so cue side does not
+    account for it.
+  source: Results, Exogenous retro-cues selectively revive neural traces of spatially matching WM
+    content, paragraph 1; supplementary figure in the OSF project
+  quote: the complementary analysis—in which decoding was performed separately for right- and left-cue
+    trials within each animacy class and subsequently averaged—also revealed a significant cluster
+    between 200 and 1,000 ms
+  expected:
+  - quantity: start of the significant positive cluster after cue onset
+    value: 200
+    tolerance: 20
+    unit: ms
+  - quantity: end of the significant positive cluster after cue onset
+    value: 1000
+    tolerance: 100
+    unit: ms
+  criterion: As fig3a-animacy-decoding, with the same readings, but the leave-one-out decoding is run
+    within left-cue trials and within right-cue trials, animate against inanimate, and the two time
+    courses are averaged per participant (Methods, MVPA, paragraph 1). No code for it is deposited. The
+    average gives each side equal weight, which equals pooling the trials when the four conditions are
+    balanced. The cluster test must run beyond the 600 ms of the deposited script to give the reported
+    end; the supplementary figure shows 0 to 1000 ms, with the cluster reaching its edge, so 0 to 1000
+    ms is the main window. The other reading is 0 ms to the end of the epoch, 1500 ms. The threshold for
+    significance is the paper's p < 0.05 (Figure 3A legend). Reproduced when a positive cluster with p <
+    0.05 has both bounds within tolerance; partially reproduced when a positive cluster with p < 0.05
+    overlaps 200 to 1000 ms and a bound is out; not reproduced when there is none.
+- id: suppl-preprobe-decoding-by-cue-side
+  statement: With left-cue and right-cue trials decoded separately and averaged, animacy decoding is
+    also above chance in the preprobe interval.
+  source: Results, Exogenous retro-cues selectively revive neural traces of spatially matching WM
+    content, paragraph 1
+  quote: the mean Mahalanobis distance remained significantly above chance when focusing specifically on
+    the preprobe interval ( t (24) = 2.464; p = 0.0211
+  statistics:
+  - test: one-sample t test
+    statistic: t(24) = 2.464
+    p: 0.0211
+    n: 25 participants
+  criterion: The time courses of suppl-decoding-by-cue-side, averaged and tested as in
+    fig3a-preprobe-decoding (0 to 250 ms, two-sided one-sample t test against zero), with the same two
+    readings, smoothed (main) and unsmoothed. Reproduced when the mean is above zero with p < 0.05; not
+    reproduced otherwise.
+- id: fig3b-searchlight-posterior
+  statement: In a searchlight over all electrodes, the decoding of the cued item's animacy comes
+    predominantly from posterior electrodes.
+  source: Results, Exogenous retro-cues selectively revive neural traces of spatially matching WM
+    content, paragraph 1; Figure 3B
+  quote: The searchlight decoding analysis corroborated a predominantly posterior contribution to this
+    decoding ( Fig. 3 B )
+  criterion: >-
+    The decoding of fig3a-animacy-decoding repeated for each of the 63 electrodes with its immediate
+    neighbours, one for electrodes on the edge and two for the others (Methods, MVPA, paragraph 3),
+    taken from the neighbour list in get_6_cr_topography_decoding. That list is by channel number, so its
+    channel order must be checked against the data's; entries that contradict the Methods (such as P6,
+    listed with P4 and itself) are followed as the code has them and named. The code applies a surface
+    Laplacian first (ft_scalpcurrentdensity, order 2, before the ICA components are removed) and balances
+    animate against inanimate without regard to cue side. The Methods mention no Laplacian and say "the
+    same decoding analysis as above", so the main result has no Laplacian and four balanced conditions, and
+    the code's choices are a variant. The map is the mean over participants of the continuous distance
+    (Figure 3B legend), smoothed with the 100 ms moving mean as in GA_6_cr_topography_decoding and averaged
+    over the cluster window. The deposited participant script saves only the proportion of trials
+    classified correctly, though the group script reads the continuous distance; the legend is followed. The Results, the Figure 3A legend and the code give 128 to 520 ms
+    (main); the Figure 3B legend gives 128 to 504 ms (the other reading).
+    The paper reports no test and no measure of "predominantly posterior", which is a gap to record as a
+    deviation. Two readings follow from what it does define. (a) The mean over the 15 posterior channels of
+    interest (Methods) exceeds the mean over the other 48 and is above zero. (b) Of the five electrodes the
+    group script prints, those with the highest group-average distance at any time from 128 to 520 ms, at
+    least three are among those 15. The comparison of means in (a) and the majority of three in (b) are
+    this file's choices, not the paper's, so the outcome rests on an assumption. Reproduced when both hold; partially reproduced when one does; not
+    reproduced when neither does. The map is shown either way.
+- id: fig4b-early-congruency-erp
+  statement: Posterior event-related potentials to the probe are less positive for congruent than for
+    incongruent probes in an early cluster, 136 to 284 ms after probe onset.
+  source: Results, Congruency effects emerge at early stages following WM probe presentation, paragraph
+    1; Figure 4B
+  quote: "Two significant clusters emerged: an early cluster between 136 and 284 ms and a later cluster
+    between 536 and 756 ms postprobe. Both clusters indicate relatively greater negativity (smaller
+    positivity) for congruent probes compared with incongruent probes"
+  statistics:
+  - test: cluster-based permutation test, two-sided dependent-sample t test, 10,000 permutations
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-based permutation
+    n: 25 participants
+  expected:
+  - quantity: start of the early cluster after probe onset
+    value: 136
+    tolerance: 13.6
+    unit: ms
+  - quantity: end of the early cluster after probe onset
+    value: 284
+    tolerance: 28.4
+    unit: ms
+  criterion: >-
+    Preprocessing as in fig3a-animacy-decoding, on epochs of -500 to 2000 ms around the probe (Methods;
+    get_1_1 and get_3_1). Regular trials only, as the code epochs on the probe trigger that catch trials
+    lack, congruent against incongruent, correct and incorrect (neither the text nor the code selects on
+    accuracy). Baseline -250 to 0 ms, 30 Hz low-pass (Methods, ERPs), mean over trials, then over the 15
+    posterior channels of the decoding. The ICA components removed are those found on the cue-locked epochs
+    (get_3_1 and get_prs_eeg_ERP load the same file); no separate ICA is run on the probe epochs.
+    GA_prs_eeg_ERP also smooths each participant's average with gsmooth, a function that is not deposited,
+    called with a width of 3 samples (10 ms divided by 4 ms, rounded), which the Methods do not mention. It
+    is followed as a Gaussian. Whether the width is a standard deviation or a full width at half maximum is
+    not known; the standard deviation is the main reading, the full width the other, and no smoothing is a
+    variant.
+    Test (Methods, Cluster-based permutation tests). Participants' congruent minus incongruent waves
+    against zero, dependent-sample t, cluster-forming alpha 0.05, sum of t, 10,000 permutations, over 0 to
+    1000 ms (the group script's window; the text gives none).
+    Reproduced when a negative cluster with p < 0.05 has both bounds within tolerance; partially
+    reproduced when a negative cluster with p < 0.05 overlaps 136 to 284 ms and a bound is out; not
+    reproduced when there is none. One cluster spanning this window and that of
+    fig4b-late-congruency-erp counts as partial for both.
+    Open, with the readings to run. (1) Components and trials, chosen by eye and not listed, with the
+    readings of fig3a-animacy-decoding; the reported mean of trials left is 727 (267 congruent, 268
+    incongruent, 192 neutral). (2) The level of the two-sided cluster test, 0.05 for the negative clusters
+    alone (main) or 0.025. The group script marks only positive clusters, though the reported ones are
+    negative in the difference it computes; the text is followed.
+- id: fig4b-late-congruency-erp
+  statement: A second, later cluster, 536 to 756 ms after probe onset, also shows less positive
+    posterior potentials for congruent than for incongruent probes.
+  source: Results, Congruency effects emerge at early stages following WM probe presentation, paragraph
+    1; Figure 4B
+  quote: "a later cluster between 536 and 756 ms postprobe. Both clusters indicate relatively greater
+    negativity (smaller positivity) for congruent probes compared with incongruent probes"
+  statistics:
+  - test: cluster-based permutation test, two-sided dependent-sample t test, 10,000 permutations
+    p: 0.05
+    p_relation: "<"
+    corrected: cluster-based permutation
+    n: 25 participants
+  expected:
+  - quantity: start of the late cluster after probe onset
+    value: 536
+    tolerance: 53.6
+    unit: ms
+  - quantity: end of the late cluster after probe onset
+    value: 756
+    tolerance: 75.6
+    unit: ms
+  criterion: The waves, test and readings of fig4b-early-congruency-erp. Reproduced when a negative
+    cluster with p < 0.05 has both bounds within tolerance; partially reproduced when a negative cluster
+    with p < 0.05 overlaps 536 to 756 ms and a bound is out; not reproduced when there is none.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the deposited scripts (the hashes in the opening comment match) and the
+    supplementary figure. No behavioural or EEG data were opened. Statements, quotes, sources, statistics,
+    expected values and tolerances needed no correction.
+  - accuracy-bayes-factor, criterion. Added that the reported BF10 of 0.28 does not follow from the
+    reported chi-square of 2.12 and about 14,000 trials, which give about 0.024 under the main reading.
+    Added the reported BIC as a check, the outcome when BF10 is 1/3 or more, which was missing, and that
+    the bounds of 1/3 and 1/10 are conventions and not the paper's.
+  - table1-hddm-model-selection, criterion. DICs within tolerance with the wrong order had no outcome; now
+    not reproduced.
+  - fig2ef-drift-rate, criterion. Named that the paper gives 0.315 and 0.313 for what reads as one effect
+    without explaining the difference, and what is compared with each.
+  - fig3a-animacy-decoding, criterion. The use of catch trials was given as settled by the code alone; the
+    reported mean of 572 trials left exceeds the 560 regular ones, so the paper's numbers require them.
+    Added the first rejection of trials before the ICA (get_2), which was left out.
+  - fig3b-searchlight-posterior, criterion. Added the 100 ms smoothing of the group script, and that the
+    deposited participant script does not save the continuous distance the group script reads. The
+    comparison of means and the count of three of five electrodes were said to follow from the paper; they
+    are now marked as this file's choices.
+  - fig4b-early-congruency-erp, criterion. Added that the ICA components come from the cue-locked epochs.
+    The smoothing was given as a Gaussian of 10 ms; the code passes 3 samples to a function that is not
+    deposited, so the meaning of the width is now open, with two readings.
+  - Not settled, accuracy-bayes-factor. How the authors obtained 0.28. The code for it is not deposited.
+  - Not settled, table1-hddm-model-selection. The paper calls the model with the highest DIC the best
+    fitting one, while its script picks the lowest, which on Table 1 is model 3.
+  - Not settled, all EEG claims. The components and trials removed were chosen by eye and are not among
+    the scripts, so exact cluster bounds may not be recoverable.
+  - Not settled, fig3b-searchlight-posterior. The paper gives no test or measure of a predominantly
+    posterior contribution, and its two windows for the map (128 to 520 and 128 to 504 ms) disagree.
+  - Not settled, suppl-decoding-by-cue-side. The window of its cluster test is not stated; 0 to 1000 ms is
+    read from the axis of the supplementary figure, where the cluster reaches the edge.
