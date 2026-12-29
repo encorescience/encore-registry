@@ -20,6 +20,8 @@
 # of the printed LFP and power tables; no use was made of them. The stored figure outputs of the
 # notebooks were not opened. From the archive, only the dataset's title and description were read.
 #
+# Data version. The paper cites doi:10.18112/openneuro.ds006136.v1.0.0 (Data and code availability).
+#
 # Data the paper used. Patients with epilepsy, intracranial macroelectrodes (depth or subdural),
 # 30 kHz brought to 1 kHz, bipolar re-referenced, epoched into trials, artifact trials removed.
 #   - Utah cohort, 7 subjects (P1 to P7), central fixation throughout. Broadband-modulated
@@ -54,7 +56,9 @@
 #     paired t statistic over channels (or channel pairs) of the window mean against the mean of
 #     400 to 600 ms; 1000 permutations; windows with |t| > 1.96 joined into clusters of one sign;
 #     cluster statistic the summed |t| (code, stats.py). Windows starting from 100 to 6100 ms are
-#     read (code, the plotted range).
+#     read (code, the plotted range). The paper's own range went further. A comment in
+#     figure_5.ipynb says window starts of 100 to 6400 ms were used for the paper, and Figures S4
+#     and S6 mark windows up to about 6500 ms. Windows to the end of the trial are a variant.
 #   CLUSTER-PERF. The same between correct and incorrect trials, paired by channel (or pair).
 #     For burst rates, windows of 200 ms with 75% overlap (step 50 ms) after subtracting the mean
 #     of 200 to 800 ms (Figure 4 legend). For PBC and PPL, 50% overlap.
@@ -87,6 +91,10 @@
 #   PBC. For each pair, trials common to both channels; beta phase (12 to 30 Hz) of the first,
 #     high gamma bursts of the second, 18 bins of 20 degrees; counts summed over 150 ms from t
 #     and over trials that have a burst; PBC(t) = (ln 18 - entropy) / ln 18 (Methods; coupling.py).
+#     The phase is the angle of the Hilbert transform after a Butterworth band-pass of order 6,
+#     forward and backward (coupling.py; the Methods give no order for the phase). Later commits of
+#     the toolbox redefine PBC with a penalty for low counts. The paper's formula and its pinned
+#     commit (README, bc43e00) have none, so the later form is not used.
 #   BALANCED PBC. As the supplement says (PBC versus WM performance). Per pair, correct trials
 #     are shuffled and split into n parts of the size of the incorrect set, PBC is computed for each
 #     part, and the one incorrect PBC is repeated n times. The shuffle's seed is a standard choice.
@@ -692,8 +700,8 @@ claims:
     of the condition; the phase of scipy's spectrogram (default windows of 256 samples, 224 step);
     dPLI is the share of trials with LMFG phase ahead, less 0.5; the mean of time bins 1 to 3
     (centres 0.35 to 0.80 s) is subtracted; frequencies between 10 and 40 Hz; paired t against
-    that baseline, 1000 permutations, clusters over time and frequency, |t| > 1.96, quantile 0.975
-    of the largest cluster (0.95 as a variant). The phase difference is open. (a) Wrapped to -180
+    that baseline, 1000 permutations, clusters over time and frequency, |t| > 1.96, quantile 0.95
+    of the largest cluster (p < 0.05, Figure 5 legend, as in N-a; the code's 0.975 is a variant). The phase difference is open. (a) Wrapped to -180
     to 180 degrees before its sign is taken, as in Stam and van Straaten (2012), whom the paper
     cites for the measure; (b) the raw difference of phases from scipy's mode "phase", which
     unwraps them, as the code does. Both are run. Reproduced when correct trials have a positive
@@ -720,16 +728,11 @@ claims:
   source: Figure 5b legend
   quote: Delay-period PBC in the LMFG-RMTG pair was significantly different from fixation (pairwise
     post-hoc tests, Tukey correction)
-  statistics:
-  - about: fixation against delay (printed on Figure S9a, trial-balanced data)
-    test: post-hoc pairwise test
-    p: 0.001
-    p_relation: "<"
-    corrected: Tukey
   criterion: PBC with LMFG phase and RMTG bursts, correct trials, 66 pairs, averaged over F, E and D
     (PERIODS). A 1-way ANOVA on period with Tukey's test, as in glme_anova_1d.m. Reproduced when
-    delay against fixation has p < 0.05 with the delay higher. The legend does not print the p of
-    Figure 5b. The trial-balanced 2-way version is in figs9-pbc-performance.
+    delay against fixation has p < 0.05 with the delay higher. The legend gives no p for Figure 5b,
+    so none is recorded. Figure S9a prints p < 0.001 for the same comparison in the trial-balanced
+    2-way ANOVA, which is a different test (see figs9-pbc-performance).
 - id: fig5c-pbc-top-down
   statement: PBC between LMFG beta phase and RMTG high gamma bursts is elevated relative to fixation
     during encoding and delay in correct trials.
@@ -1116,7 +1119,8 @@ claims:
     only one of the two.
 - id: figs17c-mu7-pbc
   statement: In patient MU7, PBC between LMFG and RMTG is elevated above fixation, in both directions.
-  source: Results, WM task variation tested in a separate cohort of patients, paragraph 3; Figure S17c
+  source: Results, WM task variation tested in a separate cohort of patients, paragraph 3 (which cites
+    Figure S18); Figure S17c and its legend; Figure S18a
   quote: Fronto-temporal beta-gamma PBC was elevated for this patient as well
   statistics:
   - test: cluster-based permutation test
@@ -1152,4 +1156,45 @@ claims:
     tolerance: 0.5
     unit: "%"
   criterion: Percentages of MU7's trials, under the two readings of fig1b-performance. Reproduced when all
-    four are within tolerance under one reading.
+    four are within tolerance under one reading. The paper gives no test of the comparison with the
+    other subjects. It is reported beside the values of fig1b-performance and
+    figs14a-missouri-performance and does not decide.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement (docx text and the images of Figures S1 and S3 to S18) and
+    the code at the two commits the file names. The checker run on the .txt alone reports 15 problems,
+    all quotes or p-values of the supplement. With the text of the docx added it reports none.
+  - Opening comment, data version. The paper cites version 1.0.0 of ds006136 and the file did not say so;
+    added.
+  - Opening comment, CLUSTER-FIX. The window range was given as the code's plotted range only. A code
+    comment and Figures S4 and S6 show that the paper's range went to the end of the trial; added as a
+    variant.
+  - Opening comment, PBC. The filter order for the phase was missing (6 in coupling.py, the Methods give
+    none); added. Also added that later toolbox commits redefine PBC, so that the pinned commit is used.
+  - fig5a-dpli-correct (and fig5a-dpli-incorrect, which follows it), criterion. The main quantile was the
+    code's 0.975, against the file's own rule N-a and the legend's p < 0.05. It is now 0.95, with 0.975 as
+    the variant.
+  - fig5b-pbc-delay-raw, statistics removed. The p < 0.001 recorded there is printed on Figure S9a, for the
+    trial-balanced 2-way ANOVA, and is not the test of Figure 5b, whose legend gives no p. The criterion
+    now says so.
+  - figs17c-mu7-pbc, source. The quoted sentence cites Figure S18, not S17; both are now named.
+  - mu7-performance, criterion. The statement compares MU7 with the two cohorts and the criterion was silent
+    on it. The paper gives no test, so the comparison is reported and does not decide.
+  - Open. The images of main Figures 1 to 5 are not under paper/. Claims on them rest on the text and
+    legends, and any p-value printed only on those panels is not recorded.
+  - Open. figs8b-parallel-dynamics is judged by a measure the paper does not apply to this finding, as its
+    criterion says. An outcome rests on that assumption.
+  - Open. figs12-mutual-information, the estimator cannot be recovered from the paper or the code, as its
+    criterion says.
+  - Open. figs15c-missouri-mtg-anticorrelation, the Results (r = -0.008, 8 of 14 channels, "opposite") and
+    Figure S15c (r = -0.04, 8 of 12 channels, anticorrelated) contradict each other. Both values are kept
+    as readings.
+  - Open. figs5-short-window-correlations, "not patient-specific" is printed with ps < 0.05, which would
+    usually mean the opposite. The ANOVA is reported and does not decide.
+  - Open. Secondary results shown only in the supplement have no claim of their own. They are the absence of
+    period differences in the Missouri trial-by-trial rates (Figure S15a), the Missouri LMTG and RMFG burst
+    rates (Figure S15b) and the RMFG comparison of correct and incorrect trials (Figure S7b and S7c).
