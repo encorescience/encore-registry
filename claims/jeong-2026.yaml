@@ -89,7 +89,9 @@
 # - The Figure 6D legend says Type 2 units were discriminative and then that Type 2 and Others were not;
 #   the text says Type 1 and others were not, and is followed.
 # - Supplementary file 1 prints t(39) = 4.544 for both the -3 to -1 s window (p = .008) and the -2 to 0 s
-#   window (p < .001); one of the two t values is probably a slip.
+#   window (p < .001); a t of 4.544 fits p < .001, so the -3 to -1 s row holds the slip.
+# - The -1 to +1 s window has t(39) = 8.505 in Supplementary file 1 and t(39) = 10.06 in the text for
+#   Figure 6B, which is read as the same window; the two may come from separate runs of the classifier.
 schema_version: 2
 paper: doi:10.7554/elife.93994
 claims:
@@ -100,15 +102,17 @@ claims:
     foraging under threat, paragraph 5
   quote: Despite the use of two distinct attack times (3 s and 6 s), there was no noticeable increase
     in head withdrawals around the 3 s mark in ‘Attack in 6 s’ trials
-  criterion: 'Withdrawal time is the valid beam release (header, Events) minus the start of the trial''s
-    clock, pooled over all trials of all sessions, with trials split into 3 s and 6 s attacks by whether
-    the attack came more than 4.5 s after the first lick (code, getAttackSeconds.m). Start of the clock,
-    open in the text, has two readings, both in the code: (a) the first lick (ConcatAllBehaviors.m at
-    2e792ed); (b) the first beam break (AnalyzeEventClassifierData.m). Histogram in 0.2 s bins from
-    0 to 6.2 s (ConcatAllBehaviors.m). The paper judges this by eye and names no test or threshold.
-    The rule used here is a choice the paper does not make: reproduced when, in 6 s trials, none of
-    the four bins between 2.6 and 3.4 s has a count above the mean plus 2 SD of the other bins between
-    1 and 5 s; not reproduced when one does.'
+  criterion: 'Withdrawal time is the valid beam release (header, Events) minus the start of the
+    trial''s clock, pooled over all trials of the 40 Lobsterbot recording sessions
+    (ConcatAllBehaviors.m loops over 40; the legend says "across all subjects"), with trials split
+    into 3 s and 6 s attacks by whether the attack came more than 4.5 s after the first lick (code,
+    getAttackSeconds.m). Start of the clock, open in the text, has two readings, both in the code:
+    (a) the first lick (ConcatAllBehaviors.m at 2e792ed); (b) the first beam break
+    (AnalyzeEventClassifierData.m). Histogram in 0.2 s bins from 0 to 6.2 s (ConcatAllBehaviors.m).
+    The paper judges this by eye and names no test or threshold. The rule used here is a choice the
+    paper does not make: reproduced when, in 6 s trials, none of the four bins between 2.6 and 3.4 s
+    has a count above the mean plus 2 SD of the other bins between 1 and 5 s; not reproduced when
+    one does.'
 - id: fig1s2-behavior-changes-with-lobsterbot
   statement: From the last shuttling session through the three Lobsterbot sessions before surgery, the
     number of approaches, the number of licks, the lick latency and the licks per trial all changed
@@ -141,15 +145,19 @@ claims:
     p_relation: <
     n: 5 rats
   criterion: 'For each of the five rats and each of Sht3, Lob1, Lob2 and Lob3, the number of trials,
-    the number of licks, the licks per trial and the lick latency after gate opening (Results; Figure
-    1-figure supplement 2 legend). A Friedman test over the four sessions for each measure, at p < 0.05
-    (Methods, Statistical analysis). Reproduced when all four are significant, partially reproduced
-    when two or three are. Open: whether licks per trial and latency are summarised by the mean or the
-    median over trials (both run), and whether the p is exact or from the chi-square approximation (both
-    given; with five rats they differ). Two of the five rats did not approach in Lob2 (Figure 1F legend);
-    how their latency and licks per trial were entered is not stated. The readings are zero licks per
-    trial with the session length as latency, and leaving those values out with the test the missing
-    values allow.'
+    the number of licks, the licks per trial and the lick latency after gate opening (Results;
+    Figure 1-figure supplement 2 legend). A Friedman test over the four sessions for each measure,
+    at p < 0.05 (Methods, Statistical analysis). Reproduced when all four are significant, partially
+    reproduced when two or three are. The p is the exact one: with five rats and four sessions, the
+    exact distribution of the printed statistics gives the printed p-values (0.017 for 9.240, 0.044
+    for 7.800), and the chi-square approximation does not (0.026 and 0.050); the approximation is
+    reported as a variant. Open: whether licks per trial and latency are summarised by the mean or
+    the median over trials (both run). Two of the five rats did not approach in Lob2 (Figure 1F
+    legend); how their latency and licks per trial were entered is not stated. The printed
+    statistics are those of five complete rats (9.240, 12.60 and 13.08 cannot arise with three, and
+    7.800 with three would give an exact p of 0.017), so a value was ranked for every rat in every
+    session. The reading is zero licks per trial and the session length as latency, which rank those
+    sessions lowest and highest; leaving the two rats out is a variant.'
 - id: fig1s2-licks-drop-and-recover
   statement: The number of licks and the licks per trial fell in the first Lobsterbot session and were
     back at the shuttling level by the third.
@@ -171,11 +179,13 @@ claims:
     p: 0.999
     p_relation: '>'
     n: 5 rats
-  criterion: 'Dunn''s multiple comparisons test after the Friedman test of fig1s2-behavior-changes-with-lobsterbot,
-    comparing Lob1 and Lob3 with Sht3 (Results). Reproduced when, for both measures, Lob1 is lower than
-    Sht3 at corrected p < 0.05 and Lob3 against Sht3 is not significant; partially reproduced when this
-    holds for one measure. The number of comparisons corrected for is open: each Lobsterbot session
-    against Sht3 (three), or all pairs (six).'
+  criterion: Dunn's multiple comparisons test after the Friedman test of
+    fig1s2-behavior-changes-with-lobsterbot, comparing Lob1 and Lob3 with Sht3 (Results). Reproduced
+    when, for both measures, Lob1 is lower than Sht3 at corrected p < 0.05 and Lob3 against Sht3 is
+    not significant; partially reproduced when this holds for one measure. The correction is for
+    three comparisons, each Lobsterbot session against Sht3. The text does not say so, but the
+    printed p-values fit three (mean rank differences of 2.2 and 2.0 over five rats give 0.021 and
+    0.043) and no rank difference gives them with all six pairs, which is a variant.
   depends_on:
   - fig1s2-behavior-changes-with-lobsterbot
 - id: aw-ew-trial-proportions
@@ -477,15 +487,17 @@ claims:
     value: -0.43
     tolerance: 0.08
     unit: cm per unit
-  criterion: 'Ordinary least squares over the 49 sessions, error = b0 + b1 units + b2 experiment + b3
-    site, with experiment coded 0 for Lobsterbot and 1 for control and site coded 0 for PL and 1 for
-    IL (Methods, Statistical analysis). With this coding the printed 2.76 is the extra error in the
-    control sessions. The Methods write MSE for the outcome and the Results decoding error. Readings:
-    (a) session MAE in cm, which the size of the coefficients fits; (b) session mean squared error.
-    Reproduced when, under one reading, the experiment coefficient is positive and the units coefficient
-    negative, both at p < 0.05, the site has p > 0.05, and R2 is within tolerance. Partially reproduced
-    when the signs and significance of experiment and units hold but another part does not. Tolerances
-    for the coefficients are the printed standard errors.'
+  criterion: 'Ordinary least squares over the 49 sessions, error = b0 + b1 units + b2 experiment +
+    b3 site, with experiment coded 0 for Lobsterbot and 1 for control and site coded 0 for PL and 1
+    for IL (Methods, Statistical analysis). With this coding the printed 2.76 is the extra error in
+    the control sessions. The Methods write MSE for the outcome and the Results decoding error.
+    Readings: (a) session MAE in cm, which the size of the coefficients fits; (b) session mean
+    squared error. Reproduced when, under one reading, the experiment coefficient is positive and
+    the units coefficient negative, both at p < 0.05, the site has p > 0.05, R2 is within tolerance
+    and, under (a), the two coefficients are within tolerance (under (b) they are in other units and
+    are only reported). Partially reproduced when the signs and significance of experiment and units
+    hold but another part does not. Tolerances for the coefficients are the printed standard
+    errors.'
   depends_on:
   - fig2d-distance-decoded-above-shuffle
   - control-decoding-above-shuffle
@@ -669,8 +681,9 @@ claims:
     components (LDABatchTesting.py); (b) the first two (getZonePCA in SwitchingHelper.py, used for Figure
     4A). Reproduced when within is smaller than between at p < 0.05.'
 - id: fig4b-e-zone-most-distinct
-  statement: The distances between zone centroids in the PCA space differed; N and F were closest (0.72),
-    then F and E (0.94), then N and E (1.44), with N-E significantly larger than both others.
+  statement: The distances between zone centroids in the PCA space differed; N and F were closest
+    (0.72), then F and E (0.94), then N and E (1.44), with N-E significantly different from both
+    others and no significant difference between N-F and F-E.
   source: Results, Population analysis reveals a different functional mode in the E-zone, paragraph
     2; Figure 4B
   quote: a significant difference between N-F and N-E pairs (p<0.001) and N-E and F-E pairs (p<0.001)
@@ -707,13 +720,14 @@ claims:
   - quantity: N-E centroid distance
     value: 1.44
     tolerance: 0.144
-  criterion: Euclidean distances between the three zone centroids per session (header, PCA), a Friedman
-    test over 40 sessions, then Dunn's multiple comparisons over the three pairs (Figure 4B legend).
-    D is read as (a) the mean over sessions, as the bars are, or (b) the median, crossed with all components
-    or the first two (as in pca-within-zone-closer). Reproduced when, under one reading, the Friedman
-    test and both N-E comparisons are significant at p < 0.05, the order is N-F, F-E, N-E, and the three
-    values are within tolerance; partially reproduced when the tests and the order hold without the
-    values. The N-F against F-E comparison, not significant in the paper, is reported.
+  criterion: Euclidean distances between the three zone centroids per session (header, PCA), a
+    Friedman test over 40 sessions, then Dunn's multiple comparisons over the three pairs (Figure 4B
+    legend). D is read as (a) the mean over sessions, as the bars are, or (b) the median, crossed
+    with all components or the first two (as in pca-within-zone-closer). Reproduced when, under one
+    reading, the Friedman test and both N-E comparisons are significant at p < 0.05, the N-F against
+    F-E comparison is not, the order is N-F, F-E, N-E, and the three values are within tolerance;
+    partially reproduced when the Friedman test, both N-E comparisons and the order hold but a value
+    does not match or N-F against F-E is significant.
 - id: fig4s1-distances-without-critical-events
   statement: The same order of centroid distances was found after removing the data within 1 s of head
     entry and head withdrawal, so events alone do not make the E-zone distinct.
@@ -969,7 +983,8 @@ claims:
   - fig5d-head-withdrawal-clusters
 - id: fig6b-aw-ew-decoded
   statement: A naive Bayesian classifier told avoidance from escape withdrawals from 2 s of ensemble
-    activity around the withdrawal with 72.71% accuracy, above the shuffled dataset (51.62%).
+    activity around the withdrawal with 72.71% accuracy, above the theoretical chance level (50%)
+    and the shuffled dataset (51.62%).
   source: Results, Population activities in the E-zone encode success and failure of avoidance with
     high accuracy, paragraph 1; Figure 6B
   quote: the classifier based on the original dataset achieved a significantly higher prediction accuracy
@@ -990,11 +1005,12 @@ claims:
     value: 51.62
     tolerance: 5.162
     unit: '%'
-  criterion: Classifier as in the header (Classifier), window -1 to +1 s around the valid beam release
-    (code, Batch_generateEventClassifierDataset.m; the Methods say 2 s around the onset). Balanced accuracy
-    per session, original against shuffled, two-tailed paired t-test over 40 sessions. Reproduced when
-    the original is higher at p < 0.05 and both means are within tolerance; partially reproduced when
-    only the test holds.
+  criterion: Classifier as in the header (Classifier), window -1 to +1 s around the valid beam
+    release (code, Batch_generateEventClassifierDataset.m; the Methods say 2 s around the onset).
+    Balanced accuracy per session, original against shuffled, two-tailed paired t-test over 40
+    sessions. Reproduced when the original is higher at p < 0.05 and both means are within
+    tolerance; partially reproduced when only the test holds. The paper prints no test against 50%;
+    the mean accuracy is compared with it.
 - id: fig6b-no-pl-il-difference-event
   statement: Classification of avoidance and escape did not differ between PL and IL sessions.
   source: Results, Population activities in the E-zone encode success and failure of avoidance with
@@ -1124,13 +1140,15 @@ claims:
     p: 0.596
     n: 239 units
   criterion: The classifier trained on -2 to 0 s before withdrawal (Methods). For each unit and fold
-    the log likelihoods P(bin active | class) of its 40 bins are added, averaged over the five folds,
-    and entered in the log odds ratio of the Methods, AW over EW (code, FeatureImporatanceMainScript.m
-    and oddRatio.m). Two-tailed one-sample t-tests against zero for Type 1, Type 2 and the other units.
-    Reproduced when Type 2 is above zero at p < 0.05 and the other two have p > 0.05; partially reproduced
-    when Type 2 is but another group is significant as well. The code computes the index from a result
-    file whose window may be -1 to +1 s; that window is a variant. The printed t(94) for 94 units should
-    have 93 degrees of freedom.
+    the log likelihoods P(bin active | class) of its 40 bins are added, averaged over the five
+    folds, and entered in the log odds ratio of the Methods, AW over EW (code,
+    FeatureImporatanceMainScript.m and oddRatio.m). Two-tailed one-sample t-tests against zero for
+    Type 1, Type 2 and the other units. Reproduced when Type 2 is above zero at p < 0.05 and the
+    other two have p > 0.05; partially reproduced when Type 2 is but another group is significant as
+    well. The code's formula multiplies by 1 - P(unit|AW) where the Methods divide by it
+    (oddRatio.m); the Methods are followed, and the difference is negligible for joint likelihoods
+    over 40 bins. The code computes the index from a result file whose window may be -1 to +1 s;
+    that window is a variant. The printed t(94) for 94 units should have 93 degrees of freedom.
   depends_on:
   - fig5s2-type1-type2-overlap
   - fig6b-aw-ew-decoded
@@ -1201,13 +1219,17 @@ claims:
   - quantity: 95th percentile of importance for the event classifier
     value: 0.06
     tolerance: 0.005
-  criterion: 'For each unit, balanced accuracy of the classifier of fig6b-aw-ew-decoded minus that after
-    shuffling the unit over trials, on held-out folds, averaged over 10 repeats; units of sessions where
-    the original accuracy does not exceed the shuffled one get zero (code, HierarchicalEventClassifier.py
-    and permutation_feature_importance.m). What is shuffled is open: (a) the unit''s 40 bins together
-    (the code as committed); (b) each bin on its own (commented out in the code). Tolerances are 0.005,
-    half a unit of the last printed digit, as 10% would be finer than the paper''s rounding. Reproduced
-    when both values are within tolerance under one reading; partially reproduced when one is.'
+  criterion: 'For each unit, balanced accuracy of the classifier of fig6b-aw-ew-decoded minus that
+    after shuffling the unit over trials, on held-out folds, averaged over 10 repeats; units of
+    sessions where the original accuracy does not exceed the shuffled one get zero (code,
+    HierarchicalEventClassifier.py and permutation_feature_importance.m). What is shuffled is open:
+    (a) the unit''s 40 bins together (the code as committed); (b) each bin on its own (commented out
+    in the code). The script that computes the scores loads a result file named "fullshuffle"
+    (FeatureImporatanceMainScript.m), while the classifier as committed writes one named
+    "unitshffle", so the committed shuffle may not be the one behind the figure. Tolerances are
+    0.005, half a unit of the last printed digit, as 10% would be finer than the paper''s rounding.
+    Reproduced when both values are within tolerance under one reading; partially reproduced when
+    one is.'
   depends_on:
   - fig6b-aw-ew-decoded
 - id: fig7e-event-without-top-units
@@ -1240,15 +1262,17 @@ claims:
     statistic: r = 0.077
     p: 0.062
     n: 632 units before outliers are left out
-  criterion: 'A claim of absence, judged on the paper''s test, Pearson''s r between the two scores after
-    leaving out "the 1% of outliers" (Methods, Statistical analysis), at p < 0.05. The Results say the
-    correlation was calculated for each session, but one r is printed and the legend gives N = 632,
-    so the test is pooled over units; r per session is a variant. How the outliers are found is open:
-    (a) Prism''s ROUT method at Q = 1%, as the statistics were done in Prism; (b) the 1% of units with
-    the most extreme scores. Reproduced when p > 0.05 under both, not reproduced when p < 0.05 under
-    both; if they differ, (b) is followed as the plainer sense of the words and the outcome rests on
-    that. r is given. The code correlates the distance score with a cross-entropy score by session (FeatureImporatanceMainScript.m),
-    a variant.'
+  criterion: 'A claim of absence, judged on the paper''s test, Pearson''s r between the two scores
+    after leaving out "the 1% of outliers" (Methods, Statistical analysis), at p < 0.05. The Results
+    say the correlation was calculated for each session, but one r is printed and the legend gives N
+    = 632, so the test is pooled over units; r per session is a variant. How the outliers are found
+    is open: (a) Prism''s ROUT method at Q = 1%, as the statistics were done in Prism; (b) the 1% of
+    units with the most extreme scores. Reproduced when p > 0.05 under both, not reproduced when p <
+    0.05 under both; if they differ, (a) is followed and the outcome rests on that. The printed r
+    and p support it: r = 0.077 with p = 0.062 needs about 590 units, some 40 fewer than 632, while
+    leaving out 1% (626 units) would give p = 0.054. ROUT at Q = 1% can remove that many and (b)
+    cannot. r is given. The code correlates the distance score with a cross-entropy score by session
+    (FeatureImporatanceMainScript.m), a variant.'
   depends_on:
   - fig7b-distance-importance-small
   - fig7d-event-importance-small
@@ -1283,3 +1307,56 @@ claims:
     the closest to the words and the outcome rests on that.'
   depends_on:
   - fig7b-distance-importance-small
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - fig1s1-withdrawal-times-no-3s-peak, the criterion pooled "all sessions"; it now names the 40
+    Lobsterbot recording sessions, which is what the code behind the histogram loops over
+    (ConcatAllBehaviors.m).
+  - fig1s2-behavior-changes-with-lobsterbot, exact against approximate p is no longer open; the
+    printed p-values 0.017 and 0.044 are the exact ones for 9.240 and 7.800 with five rats and four
+    sessions, and the approximation gives 0.026 and 0.050.
+  - fig1s2-behavior-changes-with-lobsterbot, leaving out the two rats without approaches in Lob2 is
+    now a variant and not a reading; the printed statistics and p-values can only come from five
+    complete rats.
+  - fig1s2-licks-drop-and-recover, the number of comparisons is no longer open; the printed 0.021
+    and 0.043 follow from three comparisons and from no rank difference with six.
+  - glm-decoding-error, the criterion gave tolerances for the two coefficients without saying
+    whether they count; it now requires them under the reading in cm.
+  - fig4b-e-zone-most-distinct, the statement left out that N-F and F-E did not differ (p = 0.353),
+    which the quoted sentence says, and the criterion only reported it; both now include it. The
+    statement says "different", as the paper does, for the N-E comparisons.
+  - fig6b-aw-ew-decoded, the statement now also names the theoretical chance level (50%), as the
+    quoted sentence does; the criterion says that no test against it is printed.
+  - fig6d-type2-discriminates-aw, the criterion cited oddRatio.m without saying that its formula
+    departs from the Methods (it multiplies by a term the Methods divide by); now said, with the
+    Methods followed.
+  - fig7d-event-importance-small, added that the scoring script loads a "fullshuffle" file and the
+    committed classifier writes a "unitshffle" one, which bears on which of the two readings made
+    the figure.
+  - fig7f-importance-scores-uncorrelated, when the two outlier readings differ the ROUT reading is
+    now followed and not the removal of 1% of units; the printed r = 0.077 and p = 0.062 need about
+    590 units, and 626 would give p = 0.054.
+  - Header, the note on Supplementary file 1 now says which row holds the slip (t = 4.544 cannot
+    give p = .008 after correction for nine or ten tests), and the two t values printed for the -1
+    to +1 s window (8.505 and 10.06) are listed as a disagreement.
+  - Checked without change, the exchanged chi-square values (the printed counts give 34.85 for Type
+    1 and 18.07 for Type 2), the reading of printed spreads as standard deviations (they give t(47)
+    = 3.02), and ten tests in the correction of Figure 6C (p = .701 for t = 1.62). The two values
+    the quote checker does not find, 0.008 and 0.701, are in Supplementary file 1.
+  - Open, head entry is the beam break in the Results and the first lick in the code of Figure 5;
+    both are run, and the clusters and types may depend on it.
+  - Open, the clustering in the Methods (average response of the two units) and in the code (average
+    linkage) are different algorithms; the published cluster sizes may come from the code.
+  - Open, fig1s1, fig2b, fig5s1 and fig5s4 were judged by eye in the paper; their thresholds are
+    choices of the claims file and are marked as such, or the claim may be blocked (fig2b).
+  - Open, the paper names no test for type-no-difference-distance-importance and no method for
+    distance-units-modulated-in-e-zone; the readings are the claims file's.
+  - Open, the drop in approach attempts in Lob1 and the rise in lick latency are described in the
+    Results and the legend of Figure 1-figure supplement 2 without a post hoc test, so only the
+    overall change is claimed.
+  - Open, no figure was available, so values and labels that only a figure shows (such as the
+    settings of Figure 5-figure supplement 4) were not checked.
