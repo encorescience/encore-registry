@@ -59,8 +59,12 @@ shortfalls in the cluster sizes, the overlap, the PL and IL percentages and the 
 Methods and the code, not a failure of the data. With the code's clusters the claim that the types do not differ in importance for
 distance would not be reproduced.
 
-Two more outcomes are close calls. The importance for the event classifier matches under the claim's seed and under none of four others.
-The error without the top 20% of units misses its tolerance by 0.12 cm, and the entry's shorter training schedule could account for that.
+Three more outcomes are close calls. The importance for the event classifier matches under the claim's seed and under none of four others.
+The error without the top 20% of units misses its tolerance by 0.12 cm, and the median importance for distance by 0.03 cm. The entry's shorter
+training schedule could account for either miss, as runs of the code's own schedule on ten sessions show.
+
+The regressor's shuffled control is trained for 1500 steps and keeps its last weights, where the code trains it beside the original and restores
+it from the original's best step. Its error is the same with 4500 steps, and by the code's rule in five sessions.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jeong-2026-01.yaml`](../../attempts/jeong-2026-01.yaml).
@@ -71,10 +75,12 @@ own stamps.
 
 - `behaviour_and_events.ipynb`: the data check, the problems found in the files, behaviour, zones, event responses, clusters and the
   avoidance classifier. About 3 minutes.
-- `distance_regressor.ipynb`: the network that decodes distance, and the claims that rest on it. About 45 minutes.
-- `equalised_data_and_other_decoders.ipynb`: the network on equalised data, and other algorithms. About 36 minutes.
+- `distance_regressor.ipynb`: the network that decodes distance, and the claims that rest on it. About 56 minutes.
+- `equalised_data_and_other_decoders.ipynb`: the network on equalised data, and other algorithms. About 38 minutes.
 - `training_schedule_and_unit_checks.ipynb`: the code's own training schedule against the one used, the clock of one session, and the
-  results without doubtful units. Decides no claim. About 38 minutes.
+  results without doubtful units. Decides no claim. About 41 minutes.
+- `importance_and_control_by_the_codes_schedule.ipynb`: the importance of units and the shuffled control under the code's own training
+  schedule, in ten sessions. Decides no claim. About 46 minutes.
 - `lobster.py`: loading, event vectors, clustering and the classifier.
 - `ann.py`: the network and its training.
 - `prism.py`: the statistical tests.

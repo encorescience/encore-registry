@@ -83,7 +83,10 @@ class Net:
 # the test fold (`best`). What does not: the code takes up to 20000 steps on the whole training set at a learning rate
 # of 0.005 on a GPU. Here a fit takes STEPS steps on random batches of BATCH bins, the learning rate falling along a
 # cosine from LR. The gradient is clipped in nearly every step, so the length of a step is set by the learning rate.
-# training_schedule_and_unit_checks.ipynb runs the code's schedule (`train_code`) to its own stopping point and compares the two.
+# The control takes STEPS_CONTROL steps and keeps its last weights, where the code trains it beside the original, stops both on
+# the original's test loss and restores the control from the original's best step (EarlyStopping in LocationRegressor.py).
+# training_schedule_and_unit_checks.ipynb and importance_and_control_by_the_codes_schedule.ipynb run the code's schedule
+# (`train_code`) to its own stopping point and compare the two.
 
 STEPS, STEPS_CONTROL, BATCH, LR, FLOOR, EVERY = 4500, 1500, 512, 0.09, 0.02, 200
 POOL = 200_000
@@ -119,11 +122,12 @@ def train(X, y, rng, steps=STEPS, watch=None):
     return net, last
 
 
-def train_code(X, y, watch, rng, epochs=20000, tolerance=1000, lr=0.005):
+def train_code(X, y, watch, rng, epochs=20000, tolerance=1000, lr=0.005, stop_at=None):
     """One network by the code's own schedule (LocationRegressor.py): every step on the whole training set, learning rate
     0.005 cut tenfold by ReduceLROnPlateau(patience=300, cooldown=100) on the step's training loss, at most 20000
     steps, stopped when the loss on the test fold (`watch`) has not improved for 1000 steps, best weights restored.
-    Returns the network, the step of the best weights and the number of steps taken."""
+    Returns the network, the step of the best weights and the number of steps taken. With `stop_at`, for the control,
+    `watch` is not used and the weights are those after that many steps, the original's best."""
     m1, m2 = _masks()
     net, n, y = Net(X.shape[1], rng), len(X), y[:, None]
     low, keep, best, wait = np.inf, None, 0, 0
@@ -139,6 +143,10 @@ def train_code(X, y, watch, rng, epochs=20000, tolerance=1000, lr=0.005):
             cool, bad = cool - 1, 0
         if bad > 300:
             lr, cool, bad = lr * 0.1, 100, 0
+        if stop_at is not None:
+            if s + 1 == stop_at:
+                return net, stop_at, stop_at
+            continue
         test = float(np.mean([((net.predict(watch[0][i:i + 1024]) - watch[1][i:i + 1024]) ** 2).sum() for i in range(0, len(watch[1]), 1024)]) * -(-len(watch[1]) // 1024) / len(watch[1]))
         if test < low:
             low, keep, best, wait = test, net.copy(), s + 1, 0
@@ -159,6 +167,21 @@ def make_folds(strata, kind="shuffled", k=5):
     return list(StratifiedKFold(k, shuffle=True, random_state=622).split(np.zeros(n), strata))
 
 
+def shuffled_errors(net, X, test, y, repeats, rng):
+    """Permutation importance: for each unit, |error| (cm) at every test bin with that unit's values shuffled over the whole
+    session and the test rows then taken (LocationRegressor.py), averaged over `repeats`. X all bins, y (px) the test bins."""
+    W, b, Xe = net.W, net.b, X[test]
+    a0 = Xe @ W[0] + b[0]
+    for u in range(X.shape[1]):
+        total = np.zeros(len(test))
+        for _ in range(repeats):
+            new = X[rng.choice(len(X), len(test), replace=False), u]
+            h = np.maximum(a0 + np.outer(new - Xe[:, u], W[0][u]), 0)
+            h = np.maximum(h @ W[1] + b[1], 0)
+            total += np.abs((np.tanh(h @ W[2] + b[2]) @ W[3] + b[3])[:, 0] - y) * PX2CM
+        yield total / repeats
+
+
 def cross_validate(job: dict) -> dict:
     """One session: X, dist (cm), strata, seed; optional `control` (default True), `folds`, `repeats` (permutation
     importance), `zone` (importance by zone as well), `n_folds` (score only the first folds; the other bins stay NaN).
@@ -176,17 +199,9 @@ def cross_validate(job: dict) -> dict:
         net, last = train(X[tr], y[tr], rng, watch=(Xe, ye))
         out["pred"][te] = net.predict(Xe) * PX2CM
         if rep:
-            W, b = net.W, net.b
-            a0 = Xe @ W[0] + b[0]
             z = job["zone"][te]
-            for u in range(nu):
-                for _ in range(rep):
-                    # the unit's values shuffled over the whole session, then the test rows taken (code)
-                    new = X[rng.choice(n, len(te), replace=False), u]
-                    h = np.maximum(a0 + np.outer(new - Xe[:, u], W[0][u]), 0)
-                    h = np.maximum(h @ W[1] + b[1], 0)
-                    e = np.abs((np.tanh(h @ W[2] + b[2]) @ W[3] + b[3])[:, 0] - ye) * PX2CM
-                    err[u] += np.r_[e.sum(), np.bincount(z, e, 3)] / rep
+            for u, e in enumerate(shuffled_errors(net, X, te, ye, rep, rng)):
+                err[u] += np.r_[e.sum(), np.bincount(z, e, 3)]
         net.restore(last)
         out["last"][te] = net.predict(Xe) * PX2CM
         if "fake" in out:
