@@ -8,18 +8,30 @@ code"), used where this paper is silent, as the claims file says.
   63, 177 to 183 and 197 to 203 Hz by their neighbours follows lpf_smooth_x4.m.
 - Welch spectrum (600-sample Hamming window, 300 overlap, 600-point FFT, no detrending, as MATLAB's
   pwelch) and trapezoidal band power: S.
-- Butterworth bandpass, butter(6, band) as second-order sections run forward and backward
-  (create_filter.m, FilterDataNewGeneralized.m), and Burg's LPC: L.
+- Butterworth bandpass, butter(6, band) as second-order sections run forward and backward, and Burg's LPC: L.
+  create_filter.m has "Order=6; ... [z,p,k] = butter(Order,Ws); [sos,g] = zp2sos(z,p,k);" and
+  FilterDataNewGeneralized.m "M1=filtfilt(sos,g,double(M1));", so the code uses sections, not the transfer
+  function, and a filter of 12 poles applied twice. The paper says "6th order"; butter(3, band), which has
+  6 poles, is run in filter_checks.ipynb.
 - Class subspaces, distances and index: L, equations 2 to 6 of the paper, read as the text has them.
 - Folds are stratified by class: V. How participants are dealt to folds is a standard choice.
 - Spearman partial correlation given age, two-sided p from t with N - 3 degrees of freedom: R.
+
+Rounding. LPC of order 7 to 10 in a narrow band is close to rounding precision, so for some combinations of
+the search the last digit matters. The compiled code is therefore made for one instruction set (AVX2 with
+FMA) on every x86-64 processor, which gives the same numbers on each, and the coefficients are centred before
+the fold means are taken. The notebook shows what a change in the last digit does.
 """
 import concurrent.futures as cf
 import io
 import json
 import os
+import platform
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+if platform.machine() in ("x86_64", "AMD64"):                 # the same machine code on every x86-64 processor
+    os.environ["NUMBA_CPU_NAME"] = "haswell"                  # (AVX2 and FMA), see "Rounding" above
+    os.environ["NUMBA_CPU_FEATURES"] = ""
 import numba as nb
 import numpy as np
 import pandas as pd
@@ -138,14 +150,19 @@ def band_power(f, P, relative=False):
 
 
 # ---------------------------------------------------------------- L, filter and LPC
-def design(bands):
-    """butter(6, band) as six sections g (1 - z^-2) / (1 + a1 z^-1 + a2 z^-2): rows g, a1, a2"""
-    S = np.zeros((len(bands), 6, 3))
+def design(bands, order=6):
+    """butter(order, band) as sections g (1 - z^-2) / (1 + a1 z^-1 + a2 z^-2): rows g, a1, a2. As in
+    create_filter.m of the 2020 code ("[z,p,k] = butter(Order,Ws); [sos,g] = zp2sos(z,p,k);", Order = 6), the
+    sections come from the poles and not from the transfer function; the band-pass has 2 x order poles."""
+    S = np.zeros((len(bands), order, 3))
     for i, b in enumerate(bands):
-        _, p, k = signal.butter(6, b, "bandpass", fs=FS, output="zpk")
-        p = p[p.imag > 0]
-        p = p[np.argsort(np.abs(p))]
-        S[i] = np.column_stack([np.full(6, k ** (1 / 6)), -2 * p.real, np.abs(p) ** 2])
+        _, p, k = signal.butter(order, b, "bandpass", fs=FS, output="zpk")
+        c = p[p.imag > 1e-12]
+        c = c[np.argsort(np.abs(c))]
+        real = np.sort(p[np.abs(p.imag) <= 1e-12].real)       # a wide band of odd order has two real poles
+        a1 = np.concatenate([-(real[::2] + real[1::2]), -2 * c.real])
+        a2 = np.concatenate([real[::2] * real[1::2], np.abs(c) ** 2])
+        S[i] = np.column_stack([np.full(order, k ** (1 / order)), a1, a2])
     return S
 
 
@@ -154,6 +171,7 @@ def _filtfilt(x, s, buf, z1, z2):
     """x [time, lane]; the zero-phase result is buf[PAD:PAD + time] (odd reflection at both ends)"""
     T, L = x.shape
     N = T + 2 * PAD
+    J = s.shape[0]
     for i in range(PAD):
         for l in range(L):
             buf[i, l] = 2 * x[0, l] - x[PAD - i, l]
@@ -164,14 +182,14 @@ def _filtfilt(x, s, buf, z1, z2):
     for d in range(2):
         a = 0 if d == 0 else N - 1
         st = 1 - 2 * d
-        for q in range(6):                                    # steady state for the first value
+        for q in range(J):                                    # steady state for the first value
             for l in range(L):
                 u = -s[q, 0] * buf[a, l] if q == 0 else 0.0
                 z1[q, l] = u
                 z2[q, l] = u
         for t in range(N):
             r = buf[a + st * t]
-            for q in range(6):
+            for q in range(J):
                 g = s[q, 0]; a1 = s[q, 1]; a2 = s[q, 2]
                 p1 = z1[q]; p2 = z2[q]
                 for l in range(L):
@@ -220,19 +238,26 @@ def _burg(y, f, b, refl):
 
 
 @nb.njit(fastmath=FM, error_model="numpy")
+def _dot(a, b):
+    s = 0.0
+    for i in range(a.shape[0]):
+        s += a[i] * b[i]
+    return s
+
+
+@nb.njit(error_model="numpy")
 def _autocorr(y, out):
     T = y.shape[0]
     out[:] = 0
     for i in range(0, T, 1024):
         for m in range(KMAX + 1):
-            s = 0.0
-            for t in range(i, min(i + 1024, T - m)):
-                s += y[t] * y[t + m]
-            out[m] += s
+            e = min(i + 1024, T - m)
+            if e > i:
+                out[m] += _dot(y[i:e], y[i + m:e + m])
 
 
 @nb.njit(parallel=True, error_model="numpy")
-def _extract(X, S, refl, ac, L, nt):
+def _extract(X, S, refl, ac, L, nt, want_ac):
     C, T = X.shape
     B = S.shape[0]
     G = (C + L - 1) // L
@@ -244,7 +269,7 @@ def _extract(X, S, refl, ac, L, nt):
     W = np.empty((nt, T + 2 * PAD, L))
     Y = np.empty((nt, 3, T))
     for h in nb.prange(nt):
-        z1 = np.empty((6, L)); z2 = np.empty((6, L))
+        z1 = np.empty((S.shape[1], L)); z2 = np.empty((S.shape[1], L))
         buf = W[h]; y = Y[h, 0]
         for w in range(h, G * B, nt):
             g = w // B
@@ -254,16 +279,17 @@ def _extract(X, S, refl, ac, L, nt):
                 c = g * L + l
                 for t in range(T):
                     y[t] = buf[PAD + t, l]
-                _autocorr(y, ac[c, b])
+                if want_ac:
+                    _autocorr(y, ac[c, b])
                 _burg(y, Y[h, 1], Y[h, 2], refl[c, b])
 
 
-def encode(X, bands):
-    """Burg reflection coefficients [channel, band, 10] and autocorrelations [channel, band, 11]"""
+def encode(X, bands, order=6, autocorr=False):
+    """Burg reflection coefficients [channel, band, 10] and, if asked for, autocorrelations [channel, band, 11]"""
     refl = np.empty((len(X), len(bands), KMAX))
-    ac = np.empty((len(X), len(bands), KMAX + 1))
-    _extract(np.ascontiguousarray(X), design(bands), refl, ac, min(20, len(X)), 4)
-    return refl, ac
+    ac = np.empty((len(X), len(bands), KMAX + 1)) if autocorr else np.empty((1, 1, 1))
+    _extract(np.ascontiguousarray(X), design(bands, order), refl, ac, min(20, len(X)), 4, autocorr)
+    return (refl, ac) if autocorr else refl
 
 
 def yule_walker(ac):
@@ -301,14 +327,6 @@ def lpc_matrix(R, K):
 
 
 # ---------------------------------------------------------------- L, index and cross-validation
-@nb.njit(fastmath=FM, error_model="numpy")
-def _dot(a, b):
-    s = 0.0
-    for i in range(a.shape[0]):
-        s += a[i] * b[i]
-    return s
-
-
 @nb.njit(error_model="numpy")
 def components(V):
     """principal directions (rows, largest variance first) of centred data V [K, participant]:
@@ -351,7 +369,7 @@ def components(V):
                     p = x[d]; q = y[d]
                     x[d] = c * p - w * q
                     y[d] = w * p + c * q
-        if off < 1e-14:
+        if off < 1e-8:                                        # convergence is quadratic
             break
     sv = np.empty(K)
     for i in range(K):
@@ -392,9 +410,25 @@ def _dist2(A, train, test, out):
 
 
 @nb.njit(error_model="numpy")
+def centred(A):
+    """A less its mean over participants. Distances do not change, and the fold means then lose no digits
+    against the spread along the smallest components, which for high orders is close to rounding"""
+    B = np.empty_like(A)
+    for k in range(A.shape[1]):
+        s = 0.0
+        for i in range(A.shape[0]):
+            s += A[i, k]
+        s /= A.shape[0]
+        for i in range(A.shape[0]):
+            B[i, k] = A[i, k] - s
+    return B
+
+
+@nb.njit(error_model="numpy")
 def cv_index(A, low, fold):
     """held-out index [participant, n - 1] for n = 1 to K-1; low marks the impaired class"""
     N, K = A.shape
+    A = centred(A)
     d = np.empty((2, N, K - 1))
     for v in range(fold.max() + 1):
         test = fold == v
@@ -408,6 +442,7 @@ def cv_index(A, low, fold):
 def loo_index(A, low, n):
     """the same for leave-one-out and one n: a class is refitted only when it loses its member"""
     N, K = A.shape
+    A = centred(A)
     d = np.empty((2, N, K - 1))
     for c in range(2):
         mine = low == (c == 0)
@@ -563,17 +598,16 @@ def regression(index, score, degree):
 
 # ---------------------------------------------------------------- whole-dataset passes
 def encode_all(raw, bands, report=25):
-    """for every participant: Burg reflection coefficients, autocorrelations and Welch spectra
-    (after E), and the Welch spectra after E with the mean removed first (a variant)"""
-    R, C, P, D = [], [], [], []
+    """for every participant: Burg reflection coefficients and Welch spectra (after E), and the Welch
+    spectra after E with the mean removed first (a variant)"""
+    R, P, D = [], [], []
     for i, x in enumerate(raw):
         X = prep(x)
-        r, c = encode(X, bands)
         f, p = welch(X)
-        R.append(r); C.append(c); P.append(p); D.append(welch(prep(x, True))[1])
+        R.append(encode(X, bands)); P.append(p); D.append(welch(prep(x, True))[1])
         if report and (i + 1) % report == 0:
             print(i + 1, "recordings encoded", flush=True)
-    return np.stack(R), np.stack(C), f, np.stack(P), np.stack(D)
+    return np.stack(R), f, np.stack(P), np.stack(D)
 
 
 @nb.njit(parallel=True, error_model="numpy")

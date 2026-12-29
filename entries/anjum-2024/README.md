@@ -50,11 +50,17 @@ differences from the paper's method.
 
 The LEAPD electrodes and parameters are chosen on the participants that test them, as in the paper. In this
 attempt the same procedure gives a similar correlation on shuffled scores when the search is repeated on them
-(rho 0.60 to 0.72, against 0.656), and 0.22 on the true scores when the search is kept inside the training
-folds. A reproduced LEAPD claim means that the paper's procedure gives the paper's number.
+(rho 0.60 to 0.75 over 60 shuffles, against 0.656; p = 0.61), and 0.20 to 0.23 on the true scores when the search
+is kept inside the training folds. A reproduced claim on the combined index, its advantage over beta power and its
+detection of impairment included, means that the paper's procedure gives the paper's number. It is not evidence that
+the index measures cognition.
+
+The two outcomes of Figure 2a that are not "reproduced" rest on the reading of band power fixed before the data were
+seen (S-a). The paper probably divided each spectrum by its total power (S-b), and with that step both are reproduced.
 
 Checks made on the data: sampling rate, durations and channel names against the sidecar files; original file
-names against participants.tsv; no repeated recordings, by checksum and by correlation; and group sizes, sex,
+names against participants.tsv; no sign of a recording deposited twice, in whole or in part, by checksum and by
+correlation at every lag (Cz); and group sizes, sex,
 age, MoCA, UPDRS and recording lengths against Table 1, in PD and controls and in the two MoCA classes. All
 agree.
 
@@ -62,6 +68,9 @@ The attempt record, with the reasons and the differences from the paper's method
 [`attempts/anjum-2024-01.yaml`](../../attempts/anjum-2024-01.yaml).
 
 - `reproduce_anjum_2024.ipynb`: the analysis. It takes about 50 minutes, most of it filtering and encoding every
-  electrode in 406 frequency bands.
+  electrode in 406 frequency bands, and repeating the search on shuffled scores.
+- `filter_checks.ipynb`: the search on the paper's eight electrodes with a filter of lower order, narrower bands and
+  Yule-Walker LPC. It takes about 11 minutes and decides no outcome.
 - `leapd.py`: loading the recordings, the preprocessing, band power, the LPC encoding, the LEAPD index with
-  its parameter search and cross-validation, and the statistics.
+  its parameter search and cross-validation, and the statistics. Its compiled code is the same on every x86-64
+  processor, because the highest LPC orders work close to rounding precision.
