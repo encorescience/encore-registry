@@ -15,7 +15,7 @@ passive listening.
 | `fig2de-bidirectional` | Reproduced |
 | `fig3bc-a1-general-enhancement` | Reproduced (assumption) |
 | `fig3c-a1-not-selective` | Reproduced |
-| `fig3c-a1-distractor-smaller-than-target` | Partially reproduced (assumption) (seed), change to not reproduced proposed |
+| `fig3c-a1-distractor-smaller-than-target` | Not reproduced (assumption) (seed) |
 | `fig3e-dpeg-target-catch-enhanced` | Reproduced |
 | `fig3f-dpeg-selective-enhancement` | Partially reproduced (assumption) (seed) |
 | `fig3s2-dpeg-selective-without-pupil-correction` | Not reproduced (assumption) (seed) |
@@ -40,7 +40,7 @@ passive listening.
 | `choice-gain-sufficient` | Blocked (methods underspecified) |
 
 "(assumption)" marks an outcome that rests on a choice the paper leaves open, "(seed)" one that is not
-the same under all five seeds. A proposed change waits for a third verification round.
+the same under all five seeds.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
@@ -49,6 +49,9 @@ Most of the differences come from places where the published code departs from t
 attempt follows the Methods and shows the code's choice beside it. The code's choices do not account for
 all of them: two of the simulation claims match the paper under every seed only when the code's choices are
 combined with z-scoring, which the code does not do.
+
+`fig3c-a1-distractor-smaller-than-target` fails very narrowly (p = 0.0539 with z-scored responses, 0.0342 with
+spike counts; the paper has 0.048). It is inconclusive, not evidence against the paper.
 
 Checks made on the data: counts of sites, animals and units against the paper; a shared clock of spikes
 and epochs at every site; equal spike counts in the 10 and 50 Hz files; no site deposited twice; units

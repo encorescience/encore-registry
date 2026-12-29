@@ -152,7 +152,7 @@ outcomes:
     (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
     further shift of 0.8 s, run as a check, leaves the outcome as it is.
 - claim: fig3c-a1-distractor-smaller-than-target
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
   output: claim:fig3c-a1-distractor-smaller-than-target
   assumed: true
@@ -160,33 +160,30 @@ outcomes:
   notes: 18 sites. D vs. D minus T vs. T -0.066 with p = 0.0539 when z-scored (five seeds 0.0539, 0.0599,
     0.0987, 0.0066, 0.0737; median 0.0599), and -0.079 with p = 0.0342 for spike counts (0.0342, 0.0432,
     0.0814, 0.0304, 0.0737; median 0.0432); the paper has p = 0.048. The authors' cached results give
-    p = 0.0665. The criterion defines no partial outcome. The outcome recorded and reviewed in round 2
-    combined the two readings; a change to not reproduced is proposed. With the catch left uncorrected
-    for pupil, as in the code, the z-scored p is 0.0483 (five seeds 0.0483, 0.0898, 0.1084, 0.0066, 0.0814).
-    Question for the paper's authors. The Methods (Neural population d-prime) decode "z-scored population
-    activity" and do not say over which trials each neuron was z-scored; the code that made the figures
-    decodes spike counts that are not z-scored. Was the activity z-scored, and over which trials?
+    p = 0.0665. The two readings differ, so the outcome is that of the adopted assumption, z-scoring.
+    The failure is very narrow and is inconclusive, not evidence against the paper. With 18 sites, 0.0539
+    is the next p-value the exact test can give above 0.0483, which rounds to the paper's 0.048. With
+    hit and correct reject trials only, p = 0.0013 z-scored and 0.0093 with counts (claim's seed only),
+    so the failure depends on the choice of trials as well as on z-scoring. With the catch left uncorrected
+    for pupil, as in the code, the z-scored p is 0.0483 (five seeds 0.0483, 0.0898, 0.1084, 0.0066, 0.0814;
+    median 0.0814), and with counts 0.0432 (0.0432, 0.0539, 0.0814, 0.0342, 0.0737; median 0.0539). Question
+    for the paper's authors. The Methods (Neural population d-prime) decode "z-scored population activity"
+    and do not say over which trials each neuron was z-scored; the code that made the figures decodes
+    spike counts that are not z-scored. Was the activity z-scored, and over which trials?
   deviations:
   - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
     neuron is z-scored over all its single-trial responses in the session, active and passive together
     (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
     The code's spike counts (reading (b)) give a different outcome, which is shown.
-  - The criterion gives no rule for a partial outcome. It was used because the direction holds and the
-    test passes under one of the two readings of D3. The change under `proposed` drops it.
+  - Hit, correct reject and miss trials are used, as the claims file sets (D2). The paper's Results say
+    "we focused only on correct trials in our decoding analysis"; that choice is shown as a variant and
+    meets the criterion.
   - The claims file asks for the median over seeds, the protocol for the result under the claim's own
     seed. The protocol is followed.
   - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
     to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
     (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
     further shift of 0.8 s, run as a check, gives p = 0.0814 z-scored and 0.0599 with counts.
-  proposed:
-    outcome: not_reproduced
-    reason: The criterion asks for a smaller gain with p < 0.05 and gives no partial outcome. The two
-      readings of D3 differ, so the outcome is the one under the adopted assumption, z-scoring, where
-      p = 0.0539 under the claim's seed and four of the five seeds fail. The partial outcome came from
-      combining the readings, which that rule does not allow. fig3s2-dpeg-selective-without-pupil-correction
-      has the same pattern and is not reproduced. The round-2 verifier gives the same outcome. The claim's
-      cell prints the criterion under every seed and reading.
 - claim: fig3e-dpeg-target-catch-enhanced
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -1209,3 +1206,25 @@ verifications:
       the reverse share for the two groups of pairs, and counts four A1 pairs in the 481. The cell now
       prints that share, the pairs in the paper's counts, and the search of the README, metadata and file
       attributes for a mark.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The one outcome with a proposed change, fig3c-a1-distractor-smaller-than-target, and the analysis
+    behind it, in the executed notebook of the second revision, with the helper module, the claims file
+    and this record (transcripts/heller-2024/verifier-3-report.md). Nothing else was reviewed. The verifier
+    found no misreading of the paper in the claims file for this claim.
+  results:
+  - claim: fig3c-a1-distractor-smaller-than-target
+    agrees: true
+    outcome: not_reproduced
+    reason: The direction matches the paper, but the adopted z-scored reading gives p = 0.0539, so the
+      p < 0.05 part of the criterion fails (cell 44). The criterion has no partial outcome. The failure
+      is very narrow and should be read as inconclusive, not as evidence against the paper. A variant
+      that supports the claim is not mentioned. With hit and correct reject trials only, p is 0.0013 z-scored
+      and 0.0093 with spike counts. This replaces my round-1 outcome.
+    response: Changed from partially reproduced to not reproduced, and the proposal removed. The conclusion
+      and the notes now give the variant with hit and correct reject trials, say that the failure is narrow
+      and inconclusive, and give the five seeds or their median for the catch left uncorrected, also with
+      spike counts. The conclusion now gives the p of the authors' cached results (0.0665). The deviation
+      that explained the partial outcome is replaced by one on the choice of trials. The outcome stays
+      marked as assumed and seed_sensitive.
