@@ -70,6 +70,7 @@ Files:
 - `su_2026_task_physiology.ipynb`: behaviour, spiking, axonal calcium and pupil in the task (31 claims)
 - `su_2026_patchseq.ipynb`: Patch-seq recordings and the identity of the cells (6 claims)
 - `su_2026_anatomy_genes.ipynb`: anatomy and gene expression (14 claims, two blocked)
+- `earlier_findings.ipynb`: findings of an earlier attempt that this one, made without sight of it, did not report, checked on 001893 (no claims)
 - `lcne_data.py`: streaming readers for both dandisets
 - `lcne.py`, `lcne_claims.py`, `lcne_qmodel.py`: measures and tests of part 1, and the Q-learning model
 - `lcne_patch.py`, `lcne_reads.py`: slice recordings, and marker genes in raw reads

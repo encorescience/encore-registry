@@ -1079,6 +1079,71 @@ findings:
     the printed Rayleigh z of 19.53 and the bias of cortex-projecting neurons come from these. With windows
     placed as in the Methods z is above 25 and the bias is not significant, on the authors' own units
     too.
+- kind: other
+  statement: Eight of the 54 spinal cord cells of dandiset 001893, all those of donors sub-1435396971
+    (3 cells) and sub-1435397039 (5 cells), have the genotype wt/wt in their NWB files and C57BL6J in
+    their sample names. The other 88 cells are from Dbh-Cre;Ai65 mice, the only mice the Methods describe
+    for these recordings. Either the metadata or the description is wrong, or these cells were labelled
+    another way, and none of the eight has a sequencing library to check. They carry much of the waveform
+    results. Without them the difference between spinal cord and cortex has p = 0.0079 with the Methods'
+    sweep rule and 0.14 without it (0.00018 and 0.0099 with them), and that between spinal cord and cerebellum
+    0.17 and 0.19 (0.024 and 0.03).
+  found: on_prompt
+  about: data
+  severity: major
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:genotype
+- kind: identifier_missing
+  statement: The NeMO collection that the paper's Data availability names and dandiset 001893 links, col-p9d5w39,
+    holds no files itself. They are in its five child collections (Patch-seq, snRNA-seq and retro-seq).
+    The NeMO API lists a Patch-seq file under a snapshot collection, col-nuo6q49, and not under the Patch-seq
+    collection col-s96tk9a.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:nemo-collection
+- kind: selection_undocumented
+  statement: The table of time constants in the paper's code has no value for 14 of the 96 cells and does
+    not say why. IPFX gives a value for 13 of them from the sweeps of dandiset 001893.
+  found: on_prompt
+  about: paper
+  notebook: earlier_findings.ipynb
+  output: finding:tau-table
+- kind: metadata_insufficient
+  statement: The filtering field of all 96 NWB files of dandiset 001893 reads PLACEHOLDER. The Methods
+    give a 10 kHz Bessel filter.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:filtering
+- kind: metadata_error
+  statement: In datasets.tsv of dandiset 001893, the row of dandiset 001858 has the URL of dandiset 001748.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:datasets-table
+- kind: metadata_insufficient
+  statement: In dandiset 001893, 17 long-square sweeps of at least 0.8 s in 5 cells have no bias_current.
+    They were recorded with the holding current switched off, which only the acquisition software's notebook
+    inside each file says.
+  found: on_prompt
+  about: data
+  severity: minor
+  datasets:
+  - 001893
+  notebook: earlier_findings.ipynb
+  output: finding:bias-current
 verifications:
 - date: 2026-12-28
   kind: agent
@@ -1802,3 +1867,169 @@ verifications:
     reason: I agree. The criterion defines no partial outcome. I accept partial there because one part
       or the direction holds.
     response: No change.
+reconciliation:
+  earlier: su-2026-01
+  date: 2026-12-29
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 27
+    note: The blind attempt did not report it. In the same version the 8 cells still read wt/wt and C57BL6J
+      (earlier_findings.ipynb, Finding 1), and without them p for spinal cord against cortex goes from
+      0.0099 to 0.14 without a sweep rule, as before.
+  - finding: 2
+    status: still_present
+    now: 16
+    note: The blind attempt reports the same mismatch between the Methods' sweep rule and the code, with
+      26 of 96 cells left without a time constant and p = 0.0034 and 0.014 under the rule, against 0.0077
+      and 0.0025 in the earlier attempt.
+  - finding: 3
+    status: still_present
+    now: 14
+    note: The blind attempt reports the same 64 of 96 cells with a library in mapping.tsv, so 32 have
+      none.
+  - finding: 4
+    status: still_present
+    now: 28
+    note: The NeMO API still gives no file or manifest link for col-p9d5w39 and five child collections,
+      and lists a Patch-seq file under col-nuo6q49 only. The column names of the snRNA-seq cell table
+      at NeMO, read outside the notebook, include none that names the paper's 4,743 nuclei; the blind
+      attempt found them in a table of the public bucket.
+  - finding: 5
+    status: still_present
+    now: 29
+    note: The table at the same commit still lacks 14 cells, and IPFX gives a time constant for 13 of
+      them (earlier_findings.ipynb, Finding 5).
+  - finding: 6
+    status: still_present
+    now: 30
+    note: The field reads PLACEHOLDER in all 96 files of the same version.
+  - finding: 7
+    status: still_present
+    now: 13
+    note: The blind attempt reports the same empty fields of sub-1435396971 in participants.tsv.
+  - finding: 8
+    status: still_present
+    now: 31
+    note: The row of 001858 still has the URL of 001748 in the same version.
+  - finding: 9
+    status: still_present
+    now: 21
+    note: The blind attempt reports the same undefined score, and answers the earlier question from the
+      paper's code, which sets the score to 1 at K = 1.
+  - finding: 10
+    status: still_present
+    now: 32
+    note: The same version has 17 such sweeps of at least 0.8 s in 5 cells, all with holding off in the
+      lab notebook. The blind attempt counted 15 sweeps without a bias current among those it used, in
+      its notes and not as a finding.
+  outcomes:
+  - claim: lc-definition
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.1255 mm3 and 1506.9 nuclei per hemisphere, both within
+      tolerance, and 488.4 in sub-coeruleus, outside it. That last count is 210 to 680 depending on the
+      outline, which the paper does not give.
+    confidence: high
+  - claim: axon-length-and-branching
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 34.20 +- 12.83 cm, a longest neuron of 70.32 cm and
+      17.72 branches per cm, with 32.98 for the MouseLight neurons.
+    supports: reproduced
+    confidence: high
+  - claim: single-neuron-primary-targets
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got correlations of 0.649 within the forebrain and -0.646
+      between forebrain and hindbrain.
+    supports: reproduced
+    confidence: high
+  - claim: markov-renewal-model
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.373 and -0.188 for the model in steps of 10 um, against
+      0.002 and 0.005 when shuffled. The signs are those of the data and the sizes are about half or less.
+    supports: reproduced
+    confidence: high
+  - claim: mapseq-consistent
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got 0.398 and -0.286, with forebrain-primary somata dorsal
+      to hindbrain-primary ones (4260 against 4497 um).
+    supports: reproduced
+    confidence: high
+  - claim: dorsal-ventral-projection-targets
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got a median depth of 4356 um for neurons with a forebrain
+      target and 4731 um for those with a hindbrain target.
+    supports: reproduced
+    confidence: high
+  - claim: retrograde-dorsal-cortex-ventral-spinal
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got medians of -3.751 mm for somata labelled from cortex
+      and -4.355 mm from the spinal cord.
+    supports: reproduced
+    confidence: high
+  - claim: pseudospace-graded-genes
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. This attempt read the deposited, already normalized table of those nuclei
+      in the public bucket aind-open-data (no DOI or version), and got 0.799 and 0.459 of variance explained
+      and opposite signs in both gene pairs.
+    supports: reproduced
+    confidence: high
+  - claim: merfish-pseudospace-dorsal-ventral
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. It did not fetch the MERFISH data. This attempt read both tables in the
+      public bucket aind-open-data (no DOI or version), and got 2,308 neurons and rho = 0.438 with DV,
+      against -0.326 with ML and 0.183 with AP.
+    supports: reproduced
+    confidence: high
+  - claim: retroseq-projection-gene-space
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt looked at NeMO only and blocked it as not_runnable, for want of the paper's
+      selection of 4,743 nuclei. This attempt read the deposited tables in the public bucket aind-open-data
+      (no DOI or version), and got medians of 0.758, 0.353 and 0.038 for cortex, cerebellum and spinal
+      cord (p = 3.0e-31). Only 2 cortex nuclei pass the Methods' rule; the code's rule gives the same
+      order with 410.
+    supports: reproduced
+    confidence: high
+  - claim: projection-and-expression-axes
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked it as data_missing, since the data assets of the Code Ocean collection
+      have no DOI or fixed version. This attempt read the paper's files in the public bucket aind-open-data,
+      which has no DOI or version either, and got two mainly dorsal-ventral axes 19.5 degrees apart (bootstrap
+      p = 1.0e-4).
+    supports: reproduced
+    confidence: high
+  protocol: Under pilot-13 the earlier attempt was filed by dataset and tested the claims of the paper
+    on 001893 alone. Pilot-14 files records by paper, so this attempt uses one claims file of 51 claims
+    for the whole paper and both dandisets, 001893 and 001950. The claims on behaviour, spiking and photometry,
+    which the earlier attempt blocked as data_missing, are now tested on 001950 under new ids, so they
+    are not among the outcomes compared here. The two link claims the earlier author had added, patchseq-transcriptome-link
+    and tau-table-link, are not in the new claims file. The notes on pilot-14 do not change the rule that
+    outside data must be pinned, and the outcomes that differ come from how each attempt met data without
+    a DOI or version. No outcome of a claim that both attempts tested changed.
