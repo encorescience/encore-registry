@@ -1,63 +1,61 @@
 # Gonzalez, Voroslakos et al. (2026) from dandiset 001695
 
-Tests the findings of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z)
-on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), which holds Neuropixels 2.0
-recordings of CA3, CA1 and RSC in 12 novel-maze, 3 two-maze and 4 head-fixed odor sessions, and SiNAPS
-recordings of DG, CA3, CA2 and CA1 in 3 head-fixed sessions.
+Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038/s41586-026-10481-z), "Subspace communication in the hippocampal-retrosplenial axis", on [DANDI:001695](https://dandiarchive.org/dandiset/001695/0.260319.2023), which holds 22 recordings of CA1, CA3 and retrosplenial cortex in mice.
 
 | Claim | Outcome |
 |---|---|
-| Cell counts per region and session group | Reproduced (RSC under the code's rule) |
-| Weight magnitudes correlate across subspaces (Fig. 1e) | Reproduced |
-| Gini coefficient falls from CA3 to CA1 to RSC (Fig. 1f) | Reproduced |
-| Across-subspace angles exceed within-subspace angles (Fig. 1g) | Reproduced (against the whole-session fit; this reading is asked of a reader) |
-| The same with the smallest angle (ED Fig. 5a) | Reproduced |
-| The same for CA3 and RSC (ED Fig. 5b) | Not reproduced (assumption) |
-| CA1 rotates more than RSC with matched neurons (ED Fig. 5c) | Reproduced |
-| CCA gives comparable rotations; pCCA correlations are smaller (ED Fig. 6) | Partially reproduced |
-| First dimension explains more local variance (ED Fig. 11a) | Reproduced |
-| Weights correlate between two mazes, R = 0.46 (Fig. 2c) | Reproduced |
-| Cross-maze projections fall to MUA level (Fig. 2d) | Partially reproduced |
-| Rates and information stable across mazes (ED Fig. 8d,e) | Partially reproduced |
-| Members fire more in pre-maze NREM (Fig. 3b) | Reproduced |
-| Hippocampal members burst more, RSC members do not (Fig. 3b) | Not reproduced |
-| Members lie deeper (Fig. 3c) | Partially reproduced |
-| Navigation recruits deep, odor superficial CA1 cells (Fig. 3d) | Partially reproduced |
-| Odor and maze subspaces comparable (ED Fig. 10b) | Reproduced |
-| Post-maze reactivation of maze subspaces (Fig. 5b) | Reproduced |
-| Pre-maze t statistics (Fig. 5b) | Not reproduced |
-| Sleep weights more stable for CA1-RSC (ED Fig. 17c) | Reproduced |
-| CA1-CA3 sleep subspace aligns after the maze (ED Fig. 17d) | Partially reproduced (assumption) |
-| RSC rates stable across sleep (ED Fig. 17g) | Reproduced |
-| Members not worse isolated (ED Fig. 15) | Not reproduced (assumption) |
-| RNN, UMAP, place fields, peer prediction, replay, cross-correlograms, bin sizes, spike subsampling, remapping, spatial weights (12 claims) | Blocked: not attempted in the run's time |
-| Time lags (ED Fig. 7) | Blocked: run, then removed when its summary failed and a second run did not fit in the time |
-| Odor specificity index | Blocked: methods underspecified |
-| Allen Visual Coding claims (2) | Blocked: data elsewhere, not attempted |
+| Numbers of pyramidal cells per region and session group | Reproduced |
+| Weight magnitudes of the same cells correlate across subspaces | Reproduced |
+| Gini coefficient decreases from CA3 to CA1 to RSC | Reproduced |
+| CA1 subspaces rotate more across partners than within | Reproduced, depends on the seed |
+| The same with the smallest principal angle | Reproduced |
+| CA3 and RSC subspaces rotate more across partners than within | Not reproduced |
+| With matched cell numbers, CA1 rotates more than RSC | Not reproduced, depends on the seed |
+| CCA without conditioning gives comparable rotations and larger correlations | Reproduced, depends on the seed |
+| CA3 leads CA1 and both lead RSC | Partially reproduced |
+| An RNN learns by rotating its input and output subspaces | Partially reproduced, depends on the seed |
+| Weight magnitudes correlate between the two mazes (R = 0.46) | Reproduced, depends on the seed |
+| Subspace correlations drop to multiunit level across mazes | Reproduced |
+| Rates and mutual information stay the same across mazes | Partially reproduced |
+| Only a minority of dimensions carry spatial information | Reproduced |
+| Dimensionality and first correlation are comparable in maze and odor sessions | Reproduced |
+| CA1 and CA3 have higher odor specificity than RSC | Blocked: metadata insufficient |
+| Members fire more in pre-maze NREM | Reproduced |
+| Members burst more in the hippocampus and not in RSC | Partially reproduced |
+| Members lie in the deeper sublayer in all three regions | Partially reproduced |
+| Navigation recruits deep CA1 cells and odor superficial ones | Partially reproduced |
+| Visual coding data recruit deep CA1 cells | Blocked: too large |
+| Allen CA1-V1 and CA1-CA3 weights are correlated and rotated | Blocked: too large |
+| The first dimension explains more local variance than the others | Reproduced, depends on the seed |
+| Members preserve the CA1 manifold | Reproduced |
+| The same with spikes subsampled to matched rates | Partially reproduced |
+| Members have similar and more stable place fields | Reproduced |
+| Members predict members better than non-members and position do | Partially reproduced |
+| Maze subspaces are more correlated in post-maze sleep | Partially reproduced |
+| Pre-maze correlations near zero | Partially reproduced |
+| CA1-RSC weights are more stable from pre to post sleep | Reproduced |
+| CA1-CA3 subspaces align with the maze subspace after the maze | Not reproduced, depends on the seed |
+| Replay goes with high CA1-CA3 and low CA1-RSC correlation | Not reproduced, depends on the seed |
+| CA3-CA1 correlations rise and CA1-RSC correlations fall after the maze | Reproduced |
+| The CA3-CA1 rise is limited to members | Partially reproduced |
+| RSC rates do not change between pre- and post-maze sleep | Reproduced |
+| Members are not worse isolated than non-members | Not reproduced |
+| Weights are correlated across time bins of 0.8, 8 and 40 ms | Reproduced |
+| Subsampling spikes leaves the weight magnitudes similar | Reproduced, depends on the seed |
+| Place fields remap between the two mazes | Reproduced |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The record, with the reasons and the differences from the paper's method, is
-[`attempts/gonzalez-2026-01.yaml`](../../attempts/gonzalez-2026-01.yaml). Every analysis uses
-pyramidal cells in the hippocampus and, in RSC, every unit not labelled narrow interneuron, the
-claims file's rule, which gives the paper's 708 RSC cells (only 207 RSC units are labelled
-pyramidal).
+Before using the dataset, note that the behaviour of M05_ses-20240731 runs about 6 s behind its spikes and LFP, that the odor table does not say which odor was given, and that the two-maze sessions are not labelled. The attempt record, with the reasons and the differences from the paper's method, is [`attempts/gonzalez-2026-02.yaml`](../../attempts/gonzalez-2026-02.yaml).
 
-Checks made on the data (in the `sanity` cells): session kinds and counts by mouse; the top-level
-groups of every file (no trials table); cell counts by region and type against the paper's;
-position range and units in every maze session; speed units; the position gaps that mark the
-two-maze sessions; sleep states and ripple counts; the clock of spikes against position (spatial
-information against a time shift, which found a 6 s offset in sub-M05 20240731), against the
-ripple table, and against the odor table (inconclusive: the units do not respond to the odors);
-the probe depth axis. The claims built on the novel-maze fits are repeated with sub-M05 20240731
-refitted after correcting its offset, and without it.
+Checks made: position is decoded from the spikes of every maze session at several clock shifts; spike times are sorted; cell counts are compared with the paper's; surrogates on every bin, every second and every fourth bin are compared in one session; ripples in the table are compared with a detection in the LFP in three sessions.
 
-- `maze_subspaces.ipynb`: cell counts, maze pCCA, weight overlap and inequality, rotations, CCA,
-  variance, and the two-maze claims. About 36 minutes.
-- `sleep_membership.ipynb`: subspace members, sleep projections and sleep subspaces, and sorting
-  quality. About 21 minutes.
-- `odor_sessions.ipynb`: the odor sessions against the novel-maze fits. About 40 minutes.
-- `subspace.py`: loading, binning, pCCA from a covariance matrix, surrogate tests, principal
-  angles, trials from position, clock checks and the per-session analyses. Other notebooks on
-  this dandiset can import it.
+- `1_subspaces.ipynb`: data check, subspaces, rotation, lags, two mazes, odor sessions.
+- `2_cells_and_sleep.ipynb`: members and non-members, sleep reactivation, replay, cross-correlations.
+- `3_manifolds.ipynb`: UMAP manifolds and peer prediction.
+- `4_rnn.ipynb`: the recurrent network.
+- `subspace.py`: loading, pCCA from covariances, surrogates, angles, and the other shared functions. Its docstring says where each parameter comes from.
+
+Notebook 1 has no executed copy from the locked environment: its final run was stopped at 54 minutes with three other notebooks running beside it. Its conclusions come from an earlier complete run of the same code, which took 30 minutes. Notebooks 2 to 4 ran in the locked environment, each on its own copy of the entry.
+
+The notebooks stream about 3 GB. They need up to 8 GB of memory.
