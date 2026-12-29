@@ -19,10 +19,10 @@ which hold calcium imaging, whisker video and behavior of eight mice in 137 sess
 | Whisking fraction rises early in training | Reproduced |
 | Ensembles of ten neurons discriminate at a flat 75 to 78% | Partially reproduced |
 | Rfit vectors stabilize during learning | Reproduced |
-| Share of later days that differ falls during learning | Partially reproduced |
+| Share of later days that differ falls during learning | Not reproduced |
 | Most touch neurons are direction tuned | Reproduced |
 | More touch neurons without the neuropil correction | Reproduced |
-| Direction tuning stable across days (Figure S7) | Blocked: too few neurons under the claim's rule |
+| Direction tuning stable across days (Figure S7) | Not reproduced |
 | Claims by layer, cell class or barrel column (21 claims) | Blocked: metadata insufficient |
 | Claims on L4 axons, anesthetized mice, dendrite pairs, nuclei counts, full trimming (12 claims) | Blocked: data missing |
 | Single action potentials found by the event detector | Blocked: methods underspecified |
@@ -34,6 +34,7 @@ differences from the paper's method. The attempt record is
 - `reproduce_peron_2015.ipynb`: data check, counts, behavior, whisking and direction tuning.
 - `reproduce_peron_2015_learning.ipynb`: touch and whisking neurons, ensembles and stability during learning.
 - `reproduce_peron_2015_neuropil.ipynb`: touch neurons with and without the neuropil correction, from raw frames.
+- `reproduce_peron_2015_controls.ipynb`: the penalty scale on a wider grid, and the session without touches.
 - `peron.py`: loading the CRCNS files, event detection, the encoding model, and the other measures, with the
   passage of the paper each parameter comes from. Other notebooks on these datasets can import it.
 

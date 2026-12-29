@@ -5,8 +5,15 @@ claims/peron-2015.yaml, which cites the paper. EP = Experimental Procedures of t
 
 Loading
 - One MATLAB file per session is read into memory from the public bucket and reduced; nothing is
-  written to disk. The five sessions of ssc-1 are byte-identical in size to their copies in ssc-2, and
-  each recording is used once.
+  written to disk. The five sessions of ssc-1 are also in ssc-2, with the same values (one of the five files
+  differs in size by 197 bytes), and each recording is used once.
+- Excitatory neurons. The files carry no class label, but the reference image of each plane has the red
+  channel, and the paper marks excitatory nuclei with mCherry in Emx1-Cre x LSL-H2B-mCherry mice (Results,
+  Imaging Large Neuronal Populations, paragraph 3; Figure 2C). red_index measures the red signal at the
+  centre of each ROI. The paper gives no rule for calling a nucleus red; ASSUMED, an index above 3 (background
+  SDs), which lies between the two modes of the index. A ROI with a red nucleus is taken as an L2/3 excitatory
+  neuron, as L1 holds no pyramidal neurons (L1-L2 border, Two Photon Imaging, paragraph 4) and apical dendrites
+  hold no nucleus.
 - Curvature change is set to zero outside the verified touches. The files hold a small non-zero
   curvature there; the paper's is zero (Figure 5B legend, "Curvature change (Dk; left) was zero for
   non-touch periods").
@@ -161,6 +168,88 @@ def load(name, imaging=True, whisker=True, keep=None, struct=None):
     return out
 
 
+RED_CUT = 3.0  # background SDs, see the module docstring
+
+
+def red_index(struct):
+    """{ROI id: index} of the red signal at the centre of each ROI, from the two-channel reference image of its plane.
+
+    Green bleed-through is removed with the slope of red on green over pixels outside ROIs. The value of a ROI is the
+    mean within 3.5 pixels (4 um; nuclei are about 10 um wide) of its centre minus the median of a ring 10 to 18
+    pixels away, less the median of the same measure at random places outside ROIs, over the SD of those places (from
+    their lower side, which nuclei without a ROI do not raise). Empty when the image has one channel (an171923)."""
+    from scipy.ndimage import gaussian_filter
+    out = {}
+    for d in A(struct.timeSeriesArrayHash.descrHash)[1:]:
+        for p in A(d.value[0]):
+            m = np.asarray(p.masterImage, float)
+            if m.ndim != 3 or not hasattr(p, "rois"):
+                continue
+            R = [(int(x.id), A(x.indicesWithinImage).astype(int) - 1) for x in A(p.rois) if np.size(x.indicesWithinImage)]
+            if len(R) < 3:
+                continue
+            g, r = m[..., 0], m[..., 1]
+            taken = np.zeros((512, 512), bool)
+            for _, q in R:
+                taken[q % 512, q // 512] = True
+            free = ((g > 0) | (r > 0)) & ~taken
+            hp = lambda z: z - gaussian_filter(z, 15)
+            z = r - np.polyfit(hp(g)[free], hp(r)[free], 1)[0] * g
+            def value(cy, cx):
+                y0, x0 = max(0, int(cy) - 20), max(0, int(cx) - 20)
+                w, t = z[y0:int(cy) + 21, x0:int(cx) + 21], taken[y0:int(cy) + 21, x0:int(cx) + 21]
+                dist = np.hypot(*(np.ogrid[y0:y0 + w.shape[0], x0:x0 + w.shape[1]][k] - c for k, c in ((0, cy), (1, cx))))
+                ring = (dist > 10) & (dist < 18) & ~t
+                return w[dist <= 3.5].mean() - np.median(w[ring]) if ring.sum() > 30 else np.nan
+            rng = np.random.default_rng(seed("results-gaba-fraction"))
+            null = np.array([value(a, b) for a, b in rng.uniform(20, 490, (400, 2)) if not taken[int(a) - 4:int(a) + 5, int(b) - 4:int(b) + 5].any()])
+            null = null[np.isfinite(null)]
+            if len(null) < 20:
+                continue
+            c = np.median(null)
+            for i, q in R:
+                out[i] = (value((q % 512).mean(), (q // 512).mean()) - c) / max(c - np.percentile(null, 16), 1e-6)
+    return out
+
+
+def red_session(name):
+    return red_index(raw_struct(name))
+
+
+def centre_contrast(struct, med):
+    """{class: (ROIs, green, red)}: median raw signal at the ROI centre minus a ring 10 to 18 pixels around it, for ROIs
+    with and without a red nucleus."""
+    q = {"red nucleus": [], "no red nucleus": []}
+    yy, xx = np.mgrid[:512, :512]
+    for d in A(struct.timeSeriesArrayHash.descrHash)[1:]:
+        for p in A(d.value[0]):
+            m = np.asarray(p.masterImage, float)
+            if m.ndim != 3 or not hasattr(p, "rois"):
+                continue
+            for x in A(p.rois):
+                i = A(x.indicesWithinImage).astype(int) - 1
+                if len(i) and int(x.id) in med:
+                    cy, cx = int(round((i % 512).mean())), int(round((i // 512).mean()))
+                    s = np.s_[max(0, cy - 18):cy + 19, max(0, cx - 18):cx + 19]
+                    r = np.hypot(yy[s] - cy, xx[s] - cx); w = m[s]
+                    q["red nucleus" if med[int(x.id)] > RED_CUT else "no red nucleus"].append(w[r <= 2].mean(0) - np.median(w[(r > 10) & (r < 18)], 0))
+    return {k: (len(v), *map(float, np.median(v, 0))) for k, v in q.items() if v}
+
+
+def red_median(maps):
+    """{ROI id: median index} over the sessions of one mouse; ROI ids are stable within a mouse."""
+    q = {}
+    for m in maps:
+        for i, v in m.items():
+            if np.isfinite(v):
+                q.setdefault(i, []).append(v)
+    return {i: float(np.median(v)) for i, v in q.items()}
+
+
+def is_red(ids, med, cut=RED_CUT):
+    return np.array([med.get(int(i), -np.inf) > cut for i in ids], bool)
+
+
 def shift_imaging(s, before, by=-1):
     """Imaging trials below `before` moved to the trial `by` later, times included. For an194672_2013_01_31, where
     the imaging of the trials before 163 agrees with the video of the trial before (first notebook)."""
@@ -220,7 +309,7 @@ BANK, BANK_LEN, BANK_WIN, BANK_PAR = _bank()
 
 
 @nb.njit(cache=False, fastmath=True)
-def _detect(y, sigma, factor, bank, blen, bwin, maxev, on, amp, tid):
+def _detect(y, sigma, factor, ampf, bank, blen, bwin, maxev, on, amp, tid):
     T = len(y)
     res = y.copy()
     H = 3
@@ -262,7 +351,7 @@ def _detect(y, sigma, factor, bank, blen, bwin, maxev, on, amp, tid):
                         b = bank[i, j]; v = res[o + j]
                         sy += b * v; ss += b * b; yy += v * v; st += b
                     a = sy / ss
-                    if a * st / L <= sigma:
+                    if a * st / L <= ampf * sigma:
                         continue
                     r = (yy - a * sy) / L
                     if r < best:
@@ -283,10 +372,10 @@ def _detect(y, sigma, factor, bank, blen, bwin, maxev, on, amp, tid):
 
 
 @nb.njit(parallel=True, cache=False)
-def _detect_all(Y, sig, factor, bank, blen, bwin, maxev, on, amp, tid, n):
+def _detect_all(Y, sig, factor, ampf, bank, blen, bwin, maxev, on, amp, tid, n):
     for i in nb.prange(Y.shape[0]):
         if sig[i] > 0:
-            n[i] = _detect(Y[i], sig[i], factor, bank, blen, bwin, maxev, on[i], amp[i], tid[i])
+            n[i] = _detect(Y[i], sig[i], factor, ampf, bank, blen, bwin, maxev, on[i], amp[i], tid[i])
 
 
 def prepare(dff):
@@ -325,13 +414,14 @@ def prepare(dff):
     return Y, sig.astype(np.float32)
 
 
-def detect(dff, factor=None, flip=False, maxev=3000):
-    """Events of each ROI: dict of padded arrays on (onset frame), amp, tid (template), n."""
+def detect(dff, factor=None, flip=False, maxev=3000, ampf=1.0):
+    """Events of each ROI: dict of padded arrays on (onset frame), amp, tid (template), n. factor and ampf are the
+    RMS and mean amplitude limits in units of sigma, both 1 in the paper."""
     Y, sig = prepare(-dff if flip else dff)
     N = len(Y)
     on = np.zeros((N, maxev), np.int32); amp = np.zeros((N, maxev), np.float32)
     tid = np.zeros((N, maxev), np.int16); n = np.zeros(N, np.int64)
-    _detect_all(Y, sig, RMS_FACTOR if factor is None else factor, BANK, BANK_LEN, BANK_WIN, maxev, on, amp, tid, n)
+    _detect_all(Y, sig, RMS_FACTOR if factor is None else factor, ampf, BANK, BANK_LEN, BANK_WIN, maxev, on, amp, tid, n)
     m = max(int(n.max()), 1) if N else 1
     return dict(on=on[:, :m].copy(), amp=amp[:, :m].copy(), tid=tid[:, :m].copy(), n=n, sigma=sig)
 
@@ -910,9 +1000,16 @@ def neurometric(s, u, ev, day, seeds=(0, 1000, 2000, 3000, 4000)):
     return res
 
 
-def penalty_scan(name, nroi=100):
+SCAN = 10.0 ** np.arange(-2, 4)  # a wider grid than LAMBDAS, for the controls notebook
+
+
+def wide_scan(name):
+    return penalty_scan(name, grid=SCAN)
+
+
+def penalty_scan(name, nroi=100, grid=LAMBDAS):
     """Mean Rfit over a random subset of ROIs for each penalty scale (EP, "determined from a cross-validated
-    inspection of a random subset of ROIs"): {var: (len(LAMBDAS), nroi)}."""
+    inspection of a random subset of ROIs"): {var: (len(grid), nroi)}."""
     rng = np.random.default_rng(seed(SEEDC["kappa"], 13))
     s = load(name)
     out = {}
@@ -923,11 +1020,11 @@ def penalty_scan(name, nroi=100):
         for var in ("kappa", "theta"):
             kn = knots(touch_values(s, var), KNOTS["main"][var])
             D, vid, _ = design(s, u, var, kn)
-            res = np.full((len(LAMBDAS), len(r)), np.nan)
+            res = np.full((len(grid), len(r)), np.nan)
             for g, ok in fit_groups(u):
                 fr = np.flatnonzero(vid & ok)
                 F = Fitter(D[fr], fr, make_folds(u["trial"][fr], rng), var, kn)
-                for i, l in enumerate(LAMBDAS):
+                for i, l in enumerate(grid):
                     res[i, g] = F.rfit(R[g], l)[0]
             out[var] = res
     return out
@@ -1008,9 +1105,9 @@ def survey(name, struct=None):
         h = whisking_amplitude(th)
         p = s["pole"].get(int(k), (np.nan, np.nan))
         m = (t >= p[0]) & (t <= p[1])
-        rows.append((k, np.ptp(th), np.ptp(th[m]) if m.sum() > 10 else np.nan, h.max(), np.percentile(th, 99) - np.percentile(th, 1)))
+        rows.append((k, np.ptp(th), np.ptp(th[m]) if m.sum() > 10 else np.nan, h.max(), np.percentile(th, 99) - np.percentile(th, 1), np.abs(th).max()))
         vec.append(np.interp(grid, t, th).astype(np.float32)); vt.append((ty[k], p[0], p[1]))
-    keep["whisk_rows"] = np.array(rows, float).reshape(-1, 5)
+    keep["whisk_rows"] = np.array(rows, float).reshape(-1, 6)
     if len(s["sub"]) <= 1 and vec:  # training videography: stereotypy (Supplemental Experimental Procedures)
         V, vt = np.array(vec), np.array(vt)
         out = {}
@@ -1164,8 +1261,9 @@ def volume_session(name, frac=0.2):
     st = raw_struct(name)
     out = survey(name, struct=st)
     s = load(name, struct=st)
+    out["red"] = red_index(st)
     del st
-    out["data"] = dict(trial=s["trial"], start=s["start"], wt=s["wt"], wtrial=s["wtrial"].astype(np.int32), theta=s["theta"],
+    out["data"] = dict(name=name, trial=s["trial"], start=s["start"], type=s["type"], wt=s["wt"], wtrial=s["wtrial"].astype(np.int32), theta=s["theta"],
                        kappa=s["kappa"], touch=s["touch"], sub=[])
     for u, keep in zip(s["sub"], out["sub"]):
         if u["single"]:
@@ -1214,6 +1312,8 @@ def volume_plane(args):
     fr = np.flatnonzero(np.concatenate(use)); trial = np.concatenate(trial); reg = [np.concatenate(g) for g in reg]
     R = event_trace(ev, T0)
     out = dict(mouse=mouse, plane=plane, ids=ids, n_events=n, ntrials=len(np.unique(trial[fr])), frames=len(fr), r={}, thr={})
+    out["task"] = task_related(parts, ev)
+    out["range_kappa"] = np.round(kn["range", "kappa"][[0, -1]], 4).tolist()
     F = {}
     for var, c in (("kappa", SEEDC["kappa"]), ("theta", SEEDC["theta"])):
         rng = np.random.default_rng(seed("fig3d-principal-touch-whisking-equal") + int(plane) + (var == "theta") * 7)
@@ -1258,6 +1358,67 @@ def volume_plane(args):
     return out
 
 
+@nb.njit(cache=False)
+def _task_peak(on, n, amp_trial, amp_bin, ntr, nbin, nshuf, scope, lo, hi, sd):
+    """Peak fraction of trials with an event in a time bin, and its shuffled 95th percentile, for one trial type.
+    amp_trial: trial index of each frame, -1 outside the trials of the type; amp_bin: its time bin, -1 past 10 s.
+    scope 0: each event goes to a random frame of its own trial; 1: to a random frame of the whole recording."""
+    np.random.seed(sd)
+    N, T = len(n), len(amp_trial)
+    peak = np.zeros(N); thr = np.zeros(N)
+    stamp = np.zeros((max(ntr, 1), nbin), np.int64); k = 0
+    cnt = np.zeros(nbin); q = np.zeros(nshuf)
+    for i in range(N):
+        for s in range(-1, nshuf):
+            k += 1; cnt[:] = 0; m = 0.0
+            for e in range(n[i]):
+                f = on[i, e]
+                if s >= 0:
+                    f = np.random.randint(0, T) if scope else np.random.randint(lo[f], hi[f])
+                t, b = amp_trial[f], amp_bin[f]
+                if t < 0 or b < 0 or stamp[t, b] == k:
+                    continue
+                stamp[t, b] = k; cnt[b] += 1
+                if cnt[b] > m:
+                    m = cnt[b]
+            if s < 0:
+                peak[i] = m / max(ntr, 1)
+            else:
+                q[s] = m / max(ntr, 1)
+        thr[i] = np.percentile(q, 95)
+    return peak, thr
+
+
+def task_related(parts, ev, nshuf=10000, extra=0):
+    """M3 for the ROIs of one plane, pooled over its sessions: (2 shuffle scopes, N), true when the peak exceeds the
+    95th percentile of the shuffled peaks for correct left or correct right trials. Bins of one frame, 0 to 10 s."""
+    lab, tid, lo, hi, T0 = [], [], [], [], 0
+    base = 0
+    for s, p in parts:
+        st, ty = dict(zip(s["trial"], s["start"])), dict(zip(s["trial"], s["type"]))
+        tr = p["trial"]
+        c = np.r_[0, np.flatnonzero(np.diff(tr)) + 1, len(tr)]
+        for a, b in zip(c[:-1], c[1:]):
+            rel = ((p["t"][a:b] - st.get(tr[a], np.nan)) / DT)
+            rel = np.where(np.isfinite(rel) & (rel >= 0) & (rel < 70), rel, -1).astype(int)
+            lab.append(rel); tid.append(np.full(b - a, base)); base += 1
+            lo.append(np.full(b - a, T0 + a)); hi.append(np.full(b - a, T0 + b))
+            tid[-1] = np.stack([tid[-1], np.full(b - a, ty.get(tr[a], -1))])
+        T0 += len(tr)
+    lab, tid, lo, hi = np.concatenate(lab), np.concatenate(tid, 1), np.concatenate(lo), np.concatenate(hi)
+    out = np.zeros((2, len(ev["n"])), bool)
+    for scope in (0, 1):
+        for side in (0, 1):  # HitL, HitR
+            g = tid[1] == side
+            u = np.unique(tid[0][g])
+            if len(u) < 5:
+                continue
+            t = np.where(g, np.searchsorted(u, tid[0]), -1); t[~g] = -1
+            peak, thr = _task_peak(ev["on"].astype(np.int64), ev["n"], t, lab, len(u), 70, nshuf, scope, lo, hi, (seed("fig3b-task-related", extra) + scope * 2 + side) % 2**32)
+            out[scope] |= peak > thr
+    return out
+
+
 _SHARED = {}
 
 
@@ -1270,13 +1431,13 @@ def survey_or_volume(name):
     return survey(name) if learning else volume_session(name, frac=0.35)
 
 
-def run_volume(sessions, lam, nmax=80, procs=4, only=None):
+def run_volume(sessions, lam, nmax=80, procs=4, only=None, mice=None, skip=()):
     """volume_plane for every imaging plane of the volume mice. Workers are forked, so that the pooled
     data are shared and not copied."""
     import multiprocessing as mp
     _SHARED.clear()
-    for m in SPARED:
-        D = [s["data"] for s in sessions if s["mouse"] == m and "data" in s and s["name"] != "an198503_2013_03_21"]
+    for m in mice or SPARED:
+        D = [s["data"] for s in sessions if s["mouse"] == m and "data" in s and s["name"] not in ("an198503_2013_03_21", *skip)]
         if not D:
             continue
         kn = {("main", "kappa"): np.linspace(*FIG_KAPPA, NTENT),
@@ -1370,6 +1531,7 @@ def raw_plane(args):
             break
     q, ids = q[0], A(q[0].ids).astype(int)
     rois = {int(r.id): A(r.indicesWithinImage).astype(int) - 1 for p in A(d.value[0]) if hasattr(p, "rois") for r in A(p.rois)}
+    red = red_index(s)
     files = [str(f).split("/")[-1] for f in A(q.sourceFileList)]
     idx = np.asarray(q.sourceFileFrameIdx).astype(int)  # file number and frame number of each time point
     cube = {}
@@ -1434,7 +1596,7 @@ def raw_plane(args):
     kn = knots(touch_values(sess, "kappa"), KNOTS["main"]["kappa"])
     X, vid, _ = design(sess, u, "kappa", kn)
     fr = np.flatnonzero(vid & use)
-    out = dict(name=name, mouse=name[:8], plane=plane, ids=ids, n_all=len(flat), frames=len(fr), missing=int((~ok).sum()), ntrials=len(np.unique(u["trial"][fr])),
+    out = dict(name=name, mouse=name[:8], plane=plane, ids=ids, red=is_red(ids, red), n_all=len(flat), frames=len(fr), missing=int((~ok).sum()), ntrials=len(np.unique(u["trial"][fr])),
                excluded=float((hc > .2).mean()), ring=float(np.median([len(r) for r in rings])), r={}, thr={}, rate={}, match={}, level=(float(np.median(F)), float(np.median(B))))
     g = np.isfinite(own) & use
     for k, x in D.items():
@@ -1501,3 +1663,29 @@ def fraction(r, thr):
 
 def trial_types(name):
     return load(name, imaging=False, whisker=False)["type"]
+
+
+# ---------------------------------------------------------------- the session without touches (controls notebook)
+def whisker_reach(name, nvideo=3):
+    """How far the longest whisker reaches in the first whisker videos of a session with raw data: per frame, the
+    lowest image row of the dark region joined to the fur at the top, and the row of the pole's tip. Videos are read
+    from the start of the archive's tar file."""
+    import tarfile
+    import av
+    from scipy.ndimage import grey_closing, label
+    out = []
+    with urllib.request.urlopen(BUCKET + f"{RAW}{name}/whisk_mp4.tar.gz", timeout=300) as r, tarfile.open(fileobj=r, mode="r|gz") as tar:
+        for m in tar:
+            if not m.name.endswith(".mp4"):
+                continue
+            with av.open(io.BytesIO(tar.extractfile(m).read())) as v:
+                F = np.stack([f.to_ndarray(format="gray") for i, f in enumerate(v.decode(video=0)) if i % 50 == 0])
+            reach = []
+            for f in F[:, :, 300:600].astype(float):              # the columns between the holder and the image's edge
+                dark = (f < .9 * grey_closing(f, (15, 15))) | (f < 40)  # thin dark lines, and the fur
+                lab, _ = label(dark, np.ones((3, 3)))
+                top = np.unique(lab[0]); top = top[top > 0]
+                reach.append(np.flatnonzero(np.isin(lab, top).any(1)).max() if len(top) else 0)
+            out.append(dict(file=m.name.split("/")[-1], frames=len(F), reach=np.array(reach), image=F[len(F) // 3], height=F.shape[1]))
+            if len(out) == nvideo:
+                return out
