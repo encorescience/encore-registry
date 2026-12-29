@@ -74,8 +74,11 @@
 #   into 120 bins, the first with 11 samples, so its "100 to 110 ms" bin holds samples 101 to 110; one
 #   sample of shift is a standard choice.
 # G, geometric variants (Analyses of Geometric Invariance; 00_get_orth_model_rdms.py). Letters drawn at 75
-#   pixels. "-" compares the cropped images at their default positions (aligned at the top left); R, S and
-#   T minimise the distance over rotation, scale (log scale, 0.5 to 2) and translation, and RS, RT, ST and
+#   pixels. "-" compares the cropped images at their default positions, which the paper does not define for
+#   the two measures apart. In the code (scold/) the Wasserstein images share their top left corner, and the
+#   Jaccard images are padded to equal size and centred on each other (pad_for_translation, pad=False). This
+#   holds for every variant without T (-, R, S, RS) and is followed here; Jaccard images aligned at the top
+#   left, the origin the Methods name for translation, are shown as a variant. R, S and T minimise the distance over rotation, scale (log scale, 0.5 to 2) and translation, and RS, RT, ST and
 #   RST over their combinations, with Nelder-Mead from five equidistant starting values per dimension
 #   (Jaccard translation by the cross-correlation peak instead). G-W is the Gromov-Wasserstein distance
 #   between the mass-scaled images; the code uses Euclidean pixel distances within each image, each
@@ -94,12 +97,18 @@
 #   o-, u-umlaut, eszett. If so, those four letters are mislabelled in the code's neural RDMs (110 of 435
 #   pairs) when they are joined to the model RDMs. The noise ceiling is not affected.
 # V3, ICA copy. In 02_preprocessing.py the 1 to 100 Hz copy is made from the data already filtered to 0.1 to
-#   40 Hz, so the ICA was in effect fitted to 1 to 40 Hz. Supp. B reports that this cutoff changes little.
+#   40 Hz, so the ICA was in effect fitted to 1 to 40 Hz. The scripts behind the figures of Supp. B differ
+#   from each other in this. 99_plot_ica_N_change_examples.py (Supp. Figures 3 to 5) makes the 1 to 100 Hz
+#   copy from the unfiltered data, as the Methods say; 99_plot_ica_filter_change_examples.py (Supp. Figures
+#   6 and 7) makes both of its copies from the 0.1 to 40 Hz data.
 # V4, prior. For the time-resolved models of G and of the ANNs the code uses LKJ eta 1, and for those of the
 #   Jaccard variants 4 chains of 2500 + 2500 iterations; Supp. E says eta 1.5 and 8 chains. No outcome
 #   depends on it.
 # V5, translation bounds. The Methods bound translation between -x and 2x; the code between -0.99 and 0.99
 #   times the larger image dimension, on a logistic scale.
+# V6, breaks. The Methods fit the ICA without the between-block breaks. 02_preprocessing.py and the two
+#   scripts of Supp. B have no step that finds or cuts them; ica.fit gets the whole recording, less any
+#   segment the raw file itself marks as bad. V6 is shown together with V3, wherever V3 is.
 #
 # Open details, which neither the text nor the code fixes.
 # O1, epochs dropped for a response. The text drops an epoch when a letter trial has a response "either
@@ -158,9 +167,9 @@ claims:
 - id: supp-c-no-exclusions
   statement: All 15 participants met the inclusion criteria, namely no more than 50 behavioural errors, no
     more than 8 bad channels, and at least 10 epochs kept for each of the 30 letters.
-  source: Materials and Methods, Preprocessing, paragraph 4; the criteria are in Supplementary Materials C
-  quote: Finally, we verified that all participants satisfied the criteria for inclusion in the analysis
-    concerning minimal trial numbers
+  source: Supplementary Materials C, paragraph 1; Materials and Methods, Preprocessing, paragraph 4 (trial
+    numbers only)
+  quote: No participants were excluded according to these criteria.
   criterion: Supp. C. Errors are failures to respond to a target within 750 ms plus responses to
     non-targets, over the 918 trials, taken from the accuracy recorded with the events as in the code.
     Bad channels as in preprocessing-channels-interpolated, epochs per letter as in
@@ -181,7 +190,8 @@ claims:
   - {quantity: 'total variance explained, 64 components', value: 4.1, tolerance: 0.41, unit: '%'}
   - {quantity: 'total variance explained, 32 components', value: 97.0, tolerance: 9.7, unit: '%'}
   criterion: P up to the ICA for sub-12, fitted once with 64 and once with 32 components (extended infomax,
-    random_state 97, 1 to 100 Hz copy). Explained variance is MNE's get_explained_variance_ratio on the EEG
+    random_state 97, 1 to 100 Hz copy made from the unfiltered data, as in the script of these figures, so
+    V3 does not apply; V6 is shown as a variant). Explained variance is MNE's get_explained_variance_ratio on the EEG
     data, as in fig_code/99_plot_ica_N_change_examples.py, and refers to the 0.1 to 40 Hz data (Supp.
     Figure 6 legend). The 64-component fit is numerically unstable, as the paper itself shows, so its
     exact percentage may not repeat. Reproduced when both percentages are within tolerance and ICLabel
@@ -200,7 +210,11 @@ claims:
   - {quantity: 'total variance explained, 32 components, 1 to 40 Hz copy', value: 97.3, tolerance: 9.73, unit: '%'}
   - {quantity: 'total variance explained, 32 components, 1 to 100 Hz copy', value: 97.0, tolerance: 9.7, unit: '%'}
   criterion: A claim of similarity for which the paper gives no measure or test; it shows one participant's ERPs
-    averaged over all letters (sub-12). Both fits as in supp-b-ica-64-components-fail with 32 components. Supp.
+    averaged over all letters (sub-12). Both fits as in supp-b-ica-64-components-fail with 32 components, each copy
+    made from the unfiltered data, as the text describes. The code's way, both copies made from the 0.1 to 40 Hz
+    data (99_plot_ica_filter_change_examples.py, see V3), is shown as a variant; it makes the two copies nearly the
+    same by construction, and Supp. Figure 7 was drawn from it. The ERPs average all letter epochs without the
+    amplitude rejection, as in that script. V6 is shown as a variant. Supp.
     Figure 7 sets the two cleaned ERPs beside the ERP without ICA, and that is the comparison used. Reproduced
     when both percentages are within tolerance and the root-mean-square difference between the two cleaned
     ERPs, over channels and samples from -200 to 1000 ms, is smaller than the difference of either from the
@@ -340,7 +354,7 @@ claims:
   - fig4-h2-wasserstein-above-jaccard
 - id: supp-d-controls-do-not-explain
   statement: Adding RDMs of letter size, letter frequency, dominant phoneme and letter name to the planned model leaves
-    a similar pattern for Jaccard and Wasserstein distance; Wasserstein distance keeps unique variance.
+    a similar pattern for Jaccard and Wasserstein distance; Wasserstein distance still accounts for much unique variance.
   source: Results, Planned Analysis, last paragraph; Supplementary Materials D, Results, and its Figure 9a
   quote: This analysis revealed a similar pattern of results for Jaccard and Wasserstein distance to that detailed above
   data: with_inputs
@@ -352,7 +366,8 @@ claims:
     of the planned analysis, (a) the Wasserstein median above the Jaccard median in the plain and in the partial
     correlations, (b) the Wasserstein partial median above zero and the Jaccard partial median below zero.
     Reproduced when (a) and (b) hold; partially reproduced when (a) alone holds. In the figure the 89% HDI of the
-    Wasserstein partial correlation just includes zero, so it is reported and does not decide. Variants V1 and V2
+    Wasserstein partial correlation just includes zero, so it is reported and does not decide. "Much" unique variance has
+    no measure in the paper; the size of the partial correlation is reported. Variants V1 and V2
     are shown.
 - id: supp-d-visual-size-early
   statement: The difference in visual size between letters explains much of the neural dissimilarity in early periods, and
@@ -365,8 +380,10 @@ claims:
     does not bound "early periods". Readings are (a) the bins of 80 to 130 ms, the paper's own early window; (b) the
     single bin in which the correlation of visual size peaks, provided it lies before 150 ms. Reproduced when,
     under one reading, the 89% HDI of the visual size correlation is above zero in every bin concerned and its partial
-    correlation is smaller than its plain correlation. The paper infers the
-    sharing from this drop; the correlation of the size RDM with the Jaccard RDM in the same model is reported beside it. Variants V1 and V2 are shown.
+    correlation is smaller than its plain correlation. The paper does not say what shows the sharing. The drop from the
+    plain to the partial correlation, both drawn in Figure 9b, is used as an assumption; it can also come from the other
+    RDMs of the model, so the correlation of the size RDM with the Jaccard RDM in the same model is reported beside it.
+    Variants V1 and V2 are shown.
 - id: supp-d-letter-frequency-late
   statement: Letter frequency has no clear effect on the neural dissimilarities until later than 500 ms.
   source: Supplementary Materials D, Results, paragraph 4; Supplementary Figure 9b, left panels
@@ -473,9 +490,9 @@ claims:
     ( Figure 7A ) and Jaccard distance ( Figure 7B ) did not seem to greatly increase the correlation
   criterion: A claim of absence with no test named; what the paper shows is each variant's posterior median and 89% HDI. The seven
     variants R, S, T, RS, RT, ST and RST of each measure (G) are compared with the default-position variant "-" of the same measure,
-    the reference of Figure 7. Reproduced when no variant has an 89% HDI wholly above that of "-"; not reproduced when one has.
+    the first model in each panel of Figure 7. Reproduced when no variant has an 89% HDI wholly above that of "-"; not reproduced when one has.
     G-W is not part of it, as it is not made by optimisation. The comparison with the planned, overlap-aligned RDMs is
-    reported as a variant, and so are V1, V2 and V5.
+    reported as a variant, and so are V1, V2, V5 and the Jaccard images aligned at the top left (G).
 - id: fig7a-p1-gromov-lowest
   statement: In the 80 to 130 ms window the correlation is very high for the Wasserstein variants, while Gromov-Wasserstein, the most
     invariant measure, has the lowest.
@@ -497,7 +514,7 @@ claims:
     that of the eight Wasserstein medians (G-W left out). (2) The best Jaccard variant is scale-optimised, read as (a) variant S or (b) any
     variant that optimises scale (S, RS, ST, RST); the figure has RS highest and S second. (3) At least one of the seven invariant
     Jaccard variants has a lower median than "-". Reproduced when all three hold under one reading of (2); partially reproduced when two
-    do. Variants V1, V2 and V5 are shown.
+    do. Variants V1, V2, V5 and the Jaccard images aligned at the top left (G) are shown.
 - id: fig7b-jaccard-translation-worst
   statement: The translation-only Jaccard variant, the method of the planned analysis, is among the worst of the Jaccard variants in the 150 to
     225 ms window.
@@ -505,7 +522,8 @@ claims:
   quote: performed among the worst of all the Jaccard distance variants compared for the period of interest
   criterion: Models G in the 150 to 225 ms window, posterior medians of the eight Jaccard variants. "Among the worst" is read as (a) one of the
     two lowest medians, as the figure shows, or (b) one of the four lowest. Reproduced under (a); when only (b) holds the
-    outcome is reproduced on the weaker reading and the notes say so. Variants V1 and V2 are shown.
+    outcome is reproduced on the weaker reading and the notes say so. Variants V1, V2 and the Jaccard images aligned at the
+    top left (G) are shown.
 - id: fig7-wasserstein-outperforms-jaccard
   statement: Across the geometric variants Wasserstein distance predicts the neural dissimilarities better than Jaccard distance somewhat
     consistently.
@@ -516,7 +534,7 @@ claims:
     distance. The sentence follows one on the period of interest and names no window, so the readings are (a) the 150 to 225 ms window
     (eight pairs) and (b) both windows (sixteen pairs). "Somewhat consistently" is read as more than half of the pairs. Reproduced when
     Wasserstein has the higher median in more than half of the pairs under (a) or (b); the number of pairs is reported. Variants
-    V1 and V2 are shown.
+    V1, V2, V5 and the Jaccard images aligned at the top left (G) are shown.
 - id: fig7a-gromov-later
   statement: Gromov-Wasserstein distance predicts the early activity around 100 ms somewhat worse than the Wasserstein variants, but later activity
     much better, with a marked peak at around 160 ms and a lasting advantage through the epoch.
@@ -567,8 +585,8 @@ claims:
   quote: both ResNet-50 and CORnet-Z showed a pattern in which the layers which aligned best with neural activity were generally deep in the model,
     but not final
   data: with_inputs
-  criterion: Fits of fig8-anns-similar-to-wasserstein. For each of the six networks and two windows, the layer with the highest posterior median. It
-    counts as deep but not final when it is in the second half of the layers and is not the last one (blocks 3.1 to 4.1 of ResNet-50, block
+  criterion: Fits of fig8-anns-similar-to-wasserstein. For each of the six networks and two windows, the layer with the highest posterior median. The
+    paper does not define "deep"; as an assumption, a layer counts as deep but not final when it is in the second half of the layers and is not the last one (blocks 3.1 to 4.1 of ResNet-50, block
     numbers from 0 as in Figure 8; V4 of CORnet-Z). "Generally" is read as more than half, of (a) the 12 cases or (b) the six cases of
     each window taken alone. Reproduced when it holds under (a) or in both windows of (b); the count per architecture is reported.
   depends_on:
@@ -586,3 +604,44 @@ claims:
   criterion: It needs the authors' trained networks, which the paper does not say are deposited and which were not found in the repository, and uses no EEG.
     Networks trained anew as Supp. G describes would test the training recipe, not this result, since which letter is missed depends on the
     training run.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the main text, the supplement (text extracted from the PDF, and its Figures 9 and 10 as
+    images), the paper's code at commit cb102ba, the figure files in its fig/ folder and rsatoolbox 0.1.3. The
+    repository's EEG, epochs, neural RDMs, noise ceilings, estimates and preprocessing table were not opened.
+  - All 32 quotes are found when the supplement's text is given to the checker with the main text. The one
+    value it does not find, -0.008 in fig4-jaccard-correlation, is printed "-008" and agrees with Figure 4.
+  - Opening comment, G, the file said that all images at default positions are aligned at the top left. In
+    the code that is true of Wasserstein distance only; Jaccard images without T are centred on each other.
+    Corrected, with the top left alignment as a variant.
+  - fig7-invariance-no-gain-poi, fig7b-p1-jaccard-variability, fig7b-jaccard-translation-worst and
+    fig7-wasserstein-outperforms-jaccard, that variant added, since each uses Jaccard variants without T. V5
+    added to the last, which also uses the Wasserstein variants with T.
+  - fig7-invariance-no-gain-poi, "the reference of Figure 7" replaced; the paper calls no variant a reference.
+  - Opening comment, V3, removed the remark that Supp. B shows the cutoff to matter little. The script of Supp.
+    Figures 6 and 7 filters both copies from data already low-passed at 40 Hz, so it cannot show this for the ERPs.
+  - Opening comment, V6 added. The Methods leave the breaks out of the ICA fit and the code has no such step.
+  - supp-b-ica-64-components-fail, says from which data the 1 to 100 Hz copy is made; the script of these figures
+    uses the unfiltered data, unlike 02_preprocessing.py.
+  - supp-b-ica-lowpass-similar, the text's method (copies from the unfiltered data) is the main test and the
+    script's is a variant; the epochs averaged, which the script settles, are now given.
+  - supp-c-no-exclusions, the quote covered trial numbers only and the statement covers three criteria; replaced by
+    the sentence of Supp. C that states the finding, and the source put in that order.
+  - supp-d-controls-do-not-explain, the statement left out "much" (Supp. D, "still accounted for much unique
+    variance"); added, and named as without a measure.
+  - supp-d-visual-size-early, the criterion said that the paper infers the shared variance from the drop between
+    plain and partial correlation. The paper does not say so; it is now marked as an assumption.
+  - fig8-deep-not-final-layers, the second half of the layers as the meaning of "deep" is not in the paper; now
+    marked as an assumption.
+  - Not settled, fig7-invariance-no-gain-poi, the paper names no test for "did not seem to greatly increase".
+    The criterion compares the 89% HDIs, which the figure plots, and the outcome rests on that choice.
+  - Not settled, supp-b-ica-lowpass-similar, supp-d-letter-frequency-late, fig8-anns-similar-to-wasserstein and
+    fig8-architectures-compared, the paper gives no measure for "similar" or "clear", so the outcomes rest on
+    the readings named in the criteria.
+  - Not settled, O1, the window for responses that drop an epoch is ambiguous in the text and absent from the code.
+  - Not settled, V1 and V2 were confirmed by reading the source only. If they hold, the printed numbers come from
+    RDMs that differ from those the Methods describe.
