@@ -162,9 +162,10 @@ def unit_table(name, units, st, spikes):
                          "spikes": spikes})
 
 
-def pass_one(row, name, lag, arrays, k, extra=0, fine=False):
+def pass_one(row, name, lag, arrays, k, extra=0, fine=False, events=None):
     """One session: a dict of tables. arrays: bank -> array id (the code's table); k: session
-    number; extra: added to every seed; fine: latencies also from the code's 10-ms steps."""
+    number; extra: added to every seed; fine: latencies also from the code's 10-ms steps; events: the session's
+    digital events (fv.ttl_events), which mark the trials with a fixation dot."""
     s = fv.Session(row, lag)
     f = s.fix
     out = dict(session=name, subject=row["subject"], start=row["start"], identifier=s.identifier,
@@ -176,8 +177,11 @@ def pass_one(row, name, lag, arrays, k, extra=0, fine=False):
     out["hash"] = hashlib.md5(np.r_[s.pres.t0.values, f.sx.values[:200]].round(3).tobytes()).hexdigest()
     # model inputs of Fig. 6b: distinct image patches centred on fixations, on a 1-dva grid
     g = f.iloc[s.fsel]
-    q = pd.DataFrame({"f": [s.files[i][-36:-4] for i in g.file], "x": np.round(g.x).astype(int).values,
-                      "y": np.round(g.y).astype(int).values}).drop_duplicates()
+    q = pd.DataFrame({"f": [s.files[i][-36:-4] for i in g.file], "x": fv.grid_patch(g.x, s.im_dva[0]),
+                      "y": fv.grid_patch(g.y, s.im_dva[1])}).drop_duplicates()
+    out["n_zeroth"], out["n_places"] = int(g.zeroth.sum()), len(s.pres[["x", "y"]].round(1).drop_duplicates())
+    dot = s.trials.trial[fv.dot_trials(events, s.trials)].values
+    out["n_trials"], out["n_dot"] = f.trial.nunique(), int(np.isin(f.trial.unique(), dot).sum())
     out["patches"] = pd.util.hash_pandas_object(q, index=False).values
     # Fig. 1c-e: sums per session, so that a monkey's mean is over all its fixations or saccades
     nz = ~f.zeroth.values
@@ -240,14 +244,21 @@ def pass_one(row, name, lag, arrays, k, extra=0, fine=False):
         out["lat"] = t.assign(session=name)
     if fine and t is not None:
         out["lat10"] = latency_fix(gen, R10, T10, pairs["cur"], pairs["prev"], nd, parent, M).assign(session=name)
-    # image-onset latency (script_2c, script_2u2): zeroth fixations, half the peak, upward crossing
-    gen = fv.rng("fig5c-fixation-faster-than-image", extra, k)
-    p, n = sample_pairs(gen, f.image.values[z], f.x.values[z], f.y.values[z], within=1)
-    out["n_pairs"]["zeroth"] = n
-    if n >= 2:
-        out["stim"] = latency_stim(gen, C["stim"], T_STIM, p, nd, parent, M).assign(session=name)
-        if fine:
-            out["stim10"] = latency_stim(gen, C["stim10"], T_STIM10, p, nd, parent, M).assign(session=name)
+    # image-onset latency (script_2c, script_2u2): zeroth fixations, half the peak, upward crossing. Trials with a
+    # fixation dot are left out unless every trial had one (script_2c); 'stim_all' keeps them
+    zt = f.trial.values[z]
+    free = np.ones(len(z), bool) if out["n_dot"] == out["n_trials"] else ~np.isin(zt, dot)
+    for key, use, stream in (("stim", free, 0), ("stim_all", np.ones(len(z), bool), 1)):
+        if key == "stim_all" and (fine or extra):
+            continue                          # the variant is only reported by 01_claims.ipynb
+        gen = fv.rng("fig5c-fixation-faster-than-image", extra + stream, k)
+        i = np.flatnonzero(use)
+        p, n = sample_pairs(gen, f.image.values[z[i]], f.x.values[z[i]], f.y.values[z[i]], within=1)
+        out["n_pairs"][{"stim": "zeroth_free", "stim_all": "zeroth"}[key]] = n
+        if n >= 2:
+            out[key] = latency_stim(gen, C["stim"], T_STIM, i[p], nd, parent, M).assign(session=name)
+            if fine and key == "stim":
+                out["stim10"] = latency_stim(gen, C["stim10"], T_STIM10, i[p], nd, parent, M).assign(session=name)
     if out["mode_dur"] == 1500:
         out["sc4c"], out["n4c"] = trial_level(fv.rng("fig4c-no-integration", extra, k), ft, tr4, C["4c"])
     if name == "Pa200515":                    # Fig. 3e example neuron
@@ -341,14 +352,14 @@ def pass_two(row, name, lag, k, units, lat, rf, face, extra=0):
         for c, w in (("ret", 1), ("same", np.inf)):
             q, _ = sample_pairs(gen, im[g], x[g], y[g], within=w)
             P[c + tag] = g[q]
-    out["ed2"] = {q: np.stack([pair_r(W[q], P[c]) for c in ("ret0", "ret1", "same0", "same1")]) for q in reads}
+    out["ed2"] = {q: np.stack([pair_r(W[q], P[c]) for c in ("ret0", "ret1", "same0", "same1")]) for q in reads if q != "c"}
     # Fig. 4a: all pairs (as Fig. 3b), and the code's pairs (decorrelated, across presentations)
     gen = fv.rng("fig4a-spatial-precision", extra, k)
     plain = [sample_pairs(gen, im, x, y, within=w)[0] for w in THRES]
     pos = np.searchsorted(F, B)
     deco = [pos[sample_pairs(gen, im[pos], x[pos], y[pos], within=w, trial=tr[pos], which="different",
                              other=(f.x.values[A], f.y.values[A]), far=4)[0]] for w in THRES]
-    out["prec"] = {q: np.stack([[pair_r(W[q], p) for p in ps] for ps in (plain, deco)]) for q in reads}
+    out["prec"] = {q: np.stack([[pair_r(W[q], p) for p in ps] for ps in (plain, deco)]) for q in reads if q != "c"}
     # Fig. 5h, 5i: return pairs against pairs of match saccades
     gen = fv.rng("fig5hi-no-individual-feature-prediction", extra, k)
     xy = dict(sx=f.x.values[A], sy=f.y.values[A], ex=f.x.values[B], ey=f.y.values[B])
@@ -356,8 +367,8 @@ def pass_two(row, name, lag, k, units, lat, rf, face, extra=0):
     cand = np.flatnonzero(np.any([(out["t3"][q][0] >= .1) & (out["t3"][q][1] < .05) for q in reads], axis=0))
     out["m5"] = {}
     X25 = np.moveaxis(R25[..., cand], 2, 0)          # one block per unit, read once
-    for tag, closer in (("closer", True), ("any", False)):
-        p0, p1 = fv.match_pairs(gen, src, f.image.values[B], **xy, closer=closer)
+    for tag in ("closer",):               # without that condition: match_seeds, for V2 and V4
+        p0, p1 = fv.match_pairs(gen, src, f.image.values[B], **xy)
         out["n_pairs"]["match_" + tag] = len(p0)
         obs, pv = (np.full((len(T25), len(units)), np.nan, np.float32) for _ in range(2))
         r0, r1 = obs.copy(), obs.copy()
@@ -370,6 +381,37 @@ def pass_two(row, name, lag, k, units, lat, rf, face, extra=0):
         out["m5"][tag] = dict(diff=obs, p=pv, r=r0, match=r1)
     if face.any() and np.isfinite(rf[face]).all(1).any():
         out["face"] = face_pass(s, name, k, np.flatnonzero(face & np.isfinite(rf).all(1)), idx, lat, rf, extra)
+    return out
+
+
+def match_seeds(row, name, lag, k, units, extras):
+    """Fig. 5h, 5i for given units of one session under several seeds, on the 25-ms grid; under the first also on the
+    code's 10-ms grid ('p10') and with matches that may start further apart than the templates ('pany'): P, the share of defined null draws, and how many matched pairs, distinct template saccades and
+    distinct match saccades there were. The pairs under a seed are those of pass_two."""
+    s = fv.Session(row, lag)
+    f = s.fix
+    out = dict(session=name, units=np.array(units))
+    if s.sacc.shape[1] < 2:
+        return out
+    A, B = s.sacc
+    t0 = f.t0.values[B]
+    (R25, R10), _, _ = count_spikes(s, [(edges(t0, T25), 50), (edges(t0, T10), 50)], pd.Index(s.names).get_indexer(units))
+    xy = dict(sx=f.x.values[A], sy=f.y.values[A], ex=f.x.values[B], ey=f.y.values[B])
+    image = f.image.values[B]
+    for e in extras:
+        gen = fv.rng("fig5hi-no-individual-feature-prediction", e, k)
+        src, _ = sample_pairs(gen, image, xy["ex"], xy["ey"], within=1)
+        p0, p1 = fv.match_pairs(gen, src, image, **xy)
+        out[f"n{e}"] = len(p0), len(np.unique(p0)), len(np.unique(p1))
+        if len(p0) < 2:
+            continue
+        runs = [(f"p{e}", R25, p0, p1)]
+        if e == extras[0]:
+            runs += [("p10", R10, p0, p1), ("pany", R25, *fv.match_pairs(gen, src, image, **xy, closer=False))]
+        for tag, R, a, b in runs:
+            v = [fv.perm_two_conditions_p(gen, *(fv.feats(R[q[:, 0], :, u], R[q[:, 1], :, u]) for q in (a, b)),
+                                          paired=True, share=True) for u in range(len(units))]
+            out[tag], out[tag + "_share"] = np.stack([x[1] for x in v], 1), np.stack([x[2] for x in v], 1)
     return out
 
 

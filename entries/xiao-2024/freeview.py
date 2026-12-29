@@ -100,6 +100,44 @@ def code_table(name, **kw):
     return pd.read_csv(io.BytesIO(raw), compression="gzip" if name.endswith(".gz") else None, **kw)
 
 
+OSF_EVENTS = ("https://osf.io/download/ja4md/?version=1", "db71d1ab3c9da56302130b441d19f402")   # sde8m, ttl_events.zip
+
+
+def ttl_events():
+    """session -> HDF5 file (bytes) of its digital events, from the paper's OSF deposit (sde8m), which the paper's
+    Data availability names. The MD5 is the one OSF lists for version 1 of the file."""
+    import hashlib
+    import zipfile
+    raw = get(OSF_EVENTS[0])
+    if hashlib.md5(raw).hexdigest() != OSF_EVENTS[1]:
+        raise ValueError("ttl_events.zip is not the pinned file")
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        return {n.split("/")[-1][:-len("-events.h5")]: z.read(n) for n in z.namelist() if n.endswith("-events.h5")}
+
+
+def dot_trials(events, trials):
+    """Mask of the trials that showed a fixation dot (script_2c, "Exclude trials showing fixation point unless all
+    did"): the word for fixation-dot onset (5) between 50 ms before the trial and 50 ms after it, words up to a
+    trial header (3, 2, 1, 255, 255) left out."""
+    with h5py.File(io.BytesIO(events), "r") as f:
+        t, w = f["events/times"][()], f["events/words"][()]
+    a, b = np.searchsorted(t, trials.t0.values - 50), np.searchsorted(t, trials.t1.values + 50)
+    out = np.zeros(len(trials), bool)
+    for i, (j, k) in enumerate(zip(a, b)):
+        v = w[j:k]
+        for h in np.flatnonzero(v == 3):
+            if np.array_equal(v[h:h + 5], [3, 2, 1, 255, 255]):
+                j = a[i] + h + 5
+        out[i] = (w[j:k] == 5).any()
+    return out
+
+
+def grid_patch(x, size):
+    """Centre (dva from the image centre) of the 4 x 4 dva patch nearest to x on the 1-dva grid of
+    script_cache_stim_grid_repr, for an image `size` dva wide."""
+    return np.floor(np.asarray(x) + size / 2 - 1.5) + 2 - size / 2
+
+
 def seed(claim, extra=0):
     return zlib.crc32(f"{PAPER}/{claim}".encode()) + extra
 
@@ -628,13 +666,14 @@ def feats(x, y):
     return np.stack([x + y, x * y, x * x + y * y])
 
 
-def perm_two_conditions_p(gen, f0, f1, paired, n_perm=10000):
+def perm_two_conditions_p(gen, f0, f1, paired, n_perm=10000, share=False):
     """Self-consistency of condition 0 minus condition 1 and its one-tailed P (greater), permuting pairs
-    between the conditions, or exchanging the two pairs of a match when paired."""
+    between the conditions, or exchanging the two pairs of a match when paired. Draws in which either r is undefined
+    (no variance) are left out of the null, as the code masks them. share: also the fraction of draws that are defined."""
     n0, n1 = f0.shape[1], f1.shape[1]
     nc = f0.shape[2]
     if min(n0, n1) < 2:
-        return np.full(nc, np.nan), np.full(nc, np.nan)
+        return (np.full(nc, np.nan),) * (3 if share else 2)
     t0, t1 = f0.sum(1, dtype=np.float64), f1.sum(1, dtype=np.float64)
     obs = r_from_sums(*t0, n0) - r_from_sums(*t1, n1)
     if paired:
@@ -644,7 +683,7 @@ def perm_two_conditions_p(gen, f0, f1, paired, n_perm=10000):
     tot, base = (t0 + t1).astype(np.float32), np.float32(base)
     F = sfft.rfft(d, axis=1)                    # single precision
     k = _orders(n, n_perm)
-    ge = np.zeros(nc)
+    ge, valid = np.zeros(nc), np.zeros(nc)
     for _ in range(k):
         s = np.zeros(n, np.float32)
         if paired:
@@ -657,7 +696,9 @@ def perm_two_conditions_p(gen, f0, f1, paired, n_perm=10000):
         diff = r_from_sums(*S0, n0) - r_from_sums(*S1, n1)
         with np.errstate(invalid="ignore"):
             ge += (diff >= obs - 1e-6).sum(0)
-    return obs, np.where(np.isfinite(obs), np.maximum(ge / (k * n), 1 / (k * n + 1)), np.nan)
+        valid += np.isfinite(diff).sum(0)
+    p = np.where(np.isfinite(obs) & (valid > 0), np.maximum(ge / np.maximum(valid, 1), 1 / (valid + 1)), np.nan)
+    return (obs, p, valid / (k * n)) if share else (obs, p)
 
 
 def link_sessions(assets):

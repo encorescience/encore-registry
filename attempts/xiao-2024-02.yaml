@@ -26,7 +26,13 @@ inputs:
       latency of each unit (per_unit_latency-fix_on.csv.gz, reading b), the RF centre and size of each
       unit (per_unit_rf.csv.gz) and the face and other ROIs of the images (ROIs/Stimuli).
     source: https://github.com/willwx/free_viewing at commit 8b0c4af8e93d2855696dd46644ba107660038ae3
-  - what: From the same repository, for comparison only, the unit lists (db/units.csv.gz, db/unit_sel,
+  - what: From the paper's OSF deposit, ttl_events.zip (version 1, MD5 db71d1ab3c9da56302130b441d19f402), the digital
+      events that mark trials with a fixation dot, and Stimuli.z01 and Stimuli.zip (version 1), the images used
+      in the reduced test of fig6b.
+    source: https://osf.io/sde8m/
+  - what: The weights of the vision transformer the paper names, vit_large_patch16_384 in timm (augreg_in21k_ft_in1k).
+    source: https://huggingface.co/timm/vit_large_patch16_384.augreg_in21k_ft_in1k at revision 1a0edc93ef27935b955ce67a344087b140f85d47
+  - what: From the repository of the paper's code, for comparison only, the unit lists (db/units.csv.gz, db/unit_sel,
       Summary/unit_sel/fig2b.csv.gz) and the published latency estimates (Postprocessing/Latency/summary).
     source: https://github.com/willwx/free_viewing at commit 8b0c4af8e93d2855696dd46644ba107660038ae3
 outcomes:
@@ -63,9 +69,11 @@ outcomes:
       - 1
       - 1
     notes: V1, V2, V4 and PIT match. The code's db/bank_array_regions.csv has CIT units in 9 monkeys (paper
-      8) and AIT units in 8 (paper 7). CIT in Re (416 units) and Ve (591) and AIT in Ot (200) fall under
-      the paper's 5% rule when only visually selective units are counted, which may be why one of them
-      is not in the paper's counts. The files hold no area information.
+      8) and AIT units in 8 (paper 7). The paper's rule for rare monkeys (under 5% of an area's median count), applied to the code's own
+      list of selective units, drops Re from CIT (28 units) and Ot from AIT (7) and gives 8 and 7. Applied
+      to the units selected here it also drops Ve from CIT, which gives 7. The criterion counts every unit,
+      so the mismatch stands, but it comes from what is counted, not from different data. The files hold
+      no area information.
     deviations:
       - The regions come from the code's table, the variant the criterion names, as the dandiset has no
         electrode or array metadata.
@@ -93,12 +101,13 @@ outcomes:
     outcome: partially_reproduced
     notebook: 01_claims.ipynb
     output: claim:fig1g-fr-follows-presentation
-    notes: The CIs before and during the presentation are apart, and the rate returns, in V2, PIT and
-      CIT. In V4 (3 monkeys) and AIT (7) the mean rises and returns but the CIs overlap, since the bootstrap
-      over monkeys carries their different baselines. Within units the AIT rise is +0.090 with a CI of
-      +0.038 to +0.153, and the V4 rise +0.146 with a CI that includes 0. In V1 (2 monkeys) the mean goes
-      from 0.805 to 0.814 and is 0.844 after offset. The CIT intervals are apart under two of five seeds
-      and touch under three; the outcome is the same under all.
+    notes: The CIs before and during the presentation are apart, and the rate returns, in V2 and PIT, under
+      all five seeds. In V4 (3 monkeys), CIT (9) and AIT (7) the mean rises and returns but the CIs overlap,
+      since the bootstrap over monkeys carries their different baselines. Within units the rise is +0.136 in
+      CIT (CI +0.054 to +0.231), +0.090 in AIT (+0.034 to +0.153) and +0.136 in V4 with a CI that includes
+      0. In V1 (2 monkeys) the mean goes from 0.793 to 0.811 and is 0.871 after offset. Only bins that
+      lie inside the criterion's windows are used. With bins chosen by their centres, where the window before
+      onset reaches 50 ms after it, the CIs in CIT are apart.
     deviations:
       - Units are kept by the Methods' rule (Neuron selection, halves compared with each other). The code
         compares the second half with the whole session (script_0a), run as a variant.
@@ -117,6 +126,10 @@ outcomes:
       the code's dilation on all sessions the values are 7,487, 3,090 and 41.3%. With nonface fixations
       only from images with a face they are 7,582, 2,009 and 26.5%. RF centres, RF sizes and face ROIs
       are the code's.
+      The Methods and the claims file differ on which nonface fixations to use, and questions/xiao-2024.yaml asks a reader.
+      The 31 sessions the code left out hold 1,250 of the neurons. In 29 of them 1 to 42% of images have
+      a ROI, where the median of the code's sessions is 71%. With latency reading a the 127 sessions give 6,334
+      neurons and 2,462 face neurons (38.9%), or 6,274 and 2,636 (42.0%) with the code's ROI dilation.
     deviations:
       - ROIs are dilated by the RF size r (Methods, within 1 s.d. of the neuronal RF center). The code
         dilates by r / 2 (script_1a), run as a variant.
@@ -132,7 +145,9 @@ outcomes:
     measured:
       - 0.642
     notes: r is 0.626 with the code's ROI dilation and 0.512 with nonface fixations only from images with
-      a face. The permutation P is below 1e-4 under all five seeds.
+      a face. The permutation P is below 1e-4 under all five seeds. 0.512 is outside
+      the tolerance, so the claim would not meet its criterion under the Methods' rule.
+      The Methods and the claims file differ on which nonface fixations to use, and questions/xiao-2024.yaml asks a reader.
     deviations:
       - ROIs are dilated by the RF size r (Methods, within 1 s.d. of the neuronal RF center). The code
         dilates by r / 2 (script_1a), run as a variant.
@@ -151,7 +166,8 @@ outcomes:
     notes: Few neurons differ, but the counts are about three to four times the paper's. The fraction
       over all neurons is 5.4%, above the criterion's 5%, and that over face neurons is 4.4%. With the
       code's ROI dilation they are 3.0% and 2.3%. Most of the neurons that differ are from M1 (384 of
-      412).
+      412). With nonface fixations only from images with a face the fractions are 8.0% and 6.3%.
+      The Methods and the claims file differ on which nonface fixations to use, and questions/xiao-2024.yaml asks a reader.
     deviations:
       - ROIs are dilated by the RF size r (Methods, within 1 s.d. of the neuronal RF center). The code
         dilates by r / 2 (script_1a), run as a variant.
@@ -183,6 +199,7 @@ outcomes:
       0.623. With nonface fixations only from images with a face, M1 has 0.543 and 0.540 over the whole
       window. Up to 65 or 75 ms responses are higher after a face fixation, in line with the face still
       driving the neuron.
+      The Methods and the claims file differ on which nonface fixations to use, and questions/xiao-2024.yaml asks a reader.
     deviations:
       - The median is over neurons of each neuron's mean from 0 to 200 ms.
       - ROIs are dilated by the RF size r (Methods, within 1 s.d. of the neuronal RF center). The code
@@ -196,6 +213,7 @@ outcomes:
     output: claim:ed1-large-saccades
     notes: Significant from -375, -375 and -65 ms in M1, M2 and M3 under all five seeds. With nonface
       fixations only from images with a face, the only significant bin of M3 before onset is at -5 ms.
+      The Methods and the claims file differ on which nonface fixations to use, and questions/xiao-2024.yaml asks a reader.
     deviations:
       - ROIs are dilated by the RF size r (Methods, within 1 s.d. of the neuronal RF center). The code
         dilates by r / 2 (script_1a), run as a variant.
@@ -290,7 +308,8 @@ outcomes:
       mean difference is -0.017), but its P is 8.3e-11, not below 1e-156. For same-image self-consistency
       r and the difference (mean 0.063, median 0.068) are outside. The values depend on sessions with
       few zeroth return pairs, on which the paper gives no rule. With at least 10 such pairs r is 0.439
-      and 0.458, the median differences 0.046 and 0.083, and P for return fixations 1.4e-150. The result
+      and 0.458, the median differences 0.046 and 0.083, and P for return fixations 1.4e-150. On the units the paper's code selected
+      r is 0.281 and 0.227 and the median differences 0.025 and 0.064, so the selection of units does not explain the mismatch. The result
       was computed once on all sessions under the claim's seed. In 02_seeds.ipynb both passes run under
       five seeds on every fifteenth session. The r values range over 0.014 and 0.012.
     deviations:
@@ -320,7 +339,8 @@ outcomes:
       in V1 and AIT, 29 in V4 and CIT and 23 in V2 (62 neurons, 1 monkey). It fails in the bin centred
       on image onset in every area, before responses begin. Reading (b) fails, with all CIs apart in at
       most 12 of 30 bins. The shares under the other seeds are at most 0.53. All three measures drop from
-      their peak to the last bin.
+      their peak to the last bin. From the first bin to the last, as the criterion words it, they rise, as the
+      bin at 0 ms precedes the response.
     deviations:
       - Self-consistency counts each pair in both orders and the permutation nulls are drawn by FFT from
         random orderings, checked in the notebook against direct permutation. The code draws one random
@@ -353,19 +373,21 @@ outcomes:
     notebook: 01_claims.ipynb
     output: claim:fig5c-fixation-faster-than-image
     measured:
-      - 1864
-      - 0.339
-      - 23.3
+      - 1772
+      - 0.342
+      - 22.7
     notes: The direction, the size of the difference and both P values agree. The number of neurons and
-      r do not. The code's strict rule gives 1,811 neurons, r = 0.373 and 21.9 +/- 32.2 ms. On 46 sessions
-      the code's 10-ms steps keep 155 units with both latencies where 25-ms steps keep 193, so the step
-      explains part of the excess. The code also leaves out trials that began with a fixation dot, which
-      the files do not mark.
+      r do not. Trials that showed a fixation dot are left out as in the code, 44,462 trials of 350 sessions.
+      The code's strict rule gives 1,720 neurons, r = 0.371 and 21.4 +/- 32.4 ms. With all trials there are
+      1,869 neurons, r = 0.335 and 23.1 +/- 35.3 ms, so the dot trials explain little of the excess. On 46 sessions
+      the code's 10-ms steps keep 123 units with both latencies where 25-ms steps keep 145, so the step
+      explains part of the excess.
     deviations:
       - Time courses use the Methods' 25-ms steps (Return-fixation self-consistency). The code samples
         every 10 ms (script_2a).
-      - All zeroth fixations are used. The code excludes trials with a fixation dot from the image-onset
-        analysis (script_2c), which the Methods do not state.
+      - Image-onset latencies leave out trials with a fixation dot unless every trial of the session had
+        one. The Methods do not mention it. The code does this (script_2c, Exclude trials showing fixation
+        point unless all did), from the events on OSF. All trials are run as a variant.
   - claim: fig5f-no-individual-face-prediction
     outcome: reproduced
     notebook: 01_claims.ipynb
@@ -391,16 +413,19 @@ outcomes:
       and V4 sessions with 20 to 765 matched pairs. None is in the bins centred from -150 to -25 ms, where
       up to 1,826 are after onset. Corrected per time bin over all neurons, none is significant before
       onset. Corrected over all neurons and bins together, 385 (2.0%) are. The paper corrects per analysis
-      and does not say what forms one, so the family is a question for its authors. The neurons that are
-      significant are few and far from the saccade, so this is weak evidence against the claim. On 46
-      sessions 1 to 5 neurons are significant before onset under each of five seeds.
+      and does not say what forms one, so the family is a question for its authors. The neurons of a
+      session share its matched pairs, so the 24 are not independent findings, and this is weak evidence against
+      the claim. In 02_seeds.ipynb, on all V2 and V4 sessions with the code's list of selective units, 7 to 28
+      neurons are significant before onset under each of five seeds and 5 under all five, all 5 from session
+      Na210824, whose 383 matched pairs use 236 template and 138 match saccades. The code's 10-ms grid gives 33 and
+      matches without the condition on their starts 39. All null draws of the first seed's neurons were defined.
     deviations:
       - Assumed that the FDR is corrected per time bin and area, as in Summary/Fig 5hi of the code, since
         the Methods (Center estimates and statistical tests) say only per analysis.
       - Match saccades end at least 4 dva from the template, as the legend of Fig. 5d and the Results
         state. script_2b does not check this.
       - Match saccades start no further apart than the templates, a condition of script_2b that the paper
-        does not state. Without it 44 neurons are significant before onset.
+        does not state. 02_seeds.ipynb runs V2 and V4 without it.
       - Time courses use the Methods' 25-ms steps (Return-fixation self-consistency). The code samples
         every 10 ms (script_2a).
       - Self-consistency counts each pair in both orders and the permutation nulls are drawn by FFT from
@@ -410,47 +435,52 @@ outcomes:
   - claim: fig6b-models-predict-free-viewing
     outcome: blocked
     blocked_by: too_large
-    notebook: 01_claims.ipynb
-    output: model-cost
-    notes: The model needs features of a ViT-L/16 at 384 pixels for 1,119,030 distinct image patches,
-      about 210 GFLOP each. The matrix products alone would take about 300 h on this machine and about
-      20 h for one median session of each of the 24 pairs of monkey and area. No patch was computed.
+    notebook: 03_models.ipynb
+    output: reduced-fig6b
+    notes: The claim averages monkeys over all sessions, which needs features for 1,123,412 image patches. At the
+      0.67 s per patch measured here that takes 208 h.
+      A reduced test on five sessions, one per area with V2 and V4 sharing one, and 3,355 patches does not decide the claim.
+      Models of nonzeroth fixations predict better than with shuffled responses in all six areas, and
+      models of zeroth fixations, fitted on 126 to 270 fixations, only in CIT and AIT. The CIs of the normalised
+      fits overlap in V4, PIT, CIT and AIT. With as many nonzeroth as zeroth fixations the
+      nonzeroth fits fall to 0.09 or less in every area but CIT, so the number of fixations decides much of the comparison.
+      The areas that pass are the same under five seeds for the folds.
+    deviations:
+      - The reduced test uses one session per area, at most 700 patches per session, units from the code's
+        list of selective units and latencies from the code's table (reading b).
+      - Pixel values are passed from 0 to 1, as in the code (lib/modeling/models.py), which builds the model's own
+        normalisation and does not apply it. The Methods do not say.
+      - Patches are centred on the fixation (Methods, Computational model, and the criterion). script_5a centres
+        them on each unit's RF, which was not run.
   - claim: fig6d-example-rf
     outcome: blocked
     blocked_by: too_large
     notebook: 01_claims.ipynb
     output: model-cost
-    notes: The model needs features of a ViT-L/16 at 384 pixels for 1,119,030 distinct image patches,
-      about 210 GFLOP each. The matrix products alone would take about 300 h on this machine and about
-      20 h for one median session of each of the 24 pairs of monkey and area. No patch was computed. Depends
-      on fig6b. The RF maps need a 15 x 15 grid of patches per fixation.
+    notes: One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a
+      15 x 15 grid of patches per fixation. The images and the model are public. No session shows images smaller than
+      8 x 8 dva, so the dandiset holds no session of small flashed stimuli, and the agreement with conventional RFs cannot be tested from it. Depends on fig6b.
   - claim: fig6f-rf-follows-saccade
     outcome: blocked
     blocked_by: too_large
     notebook: 01_claims.ipynb
     output: model-cost
-    notes: The model needs features of a ViT-L/16 at 384 pixels for 1,119,030 distinct image patches,
-      about 210 GFLOP each. The matrix products alone would take about 300 h on this machine and about
-      20 h for one median session of each of the 24 pairs of monkey and area. No patch was computed. Depends
-      on fig6d.
+    notes: One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a
+      15 x 15 grid of patches per fixation, for each time bin and anchor. Depends on fig6d.
   - claim: fig7d-no-expansion-limited-prediction
     outcome: blocked
     blocked_by: too_large
     notebook: 01_claims.ipynb
     output: model-cost
-    notes: The model needs features of a ViT-L/16 at 384 pixels for 1,119,030 distinct image patches,
-      about 210 GFLOP each. The matrix products alone would take about 300 h on this machine and about
-      20 h for one median session of each of the 24 pairs of monkey and area. No patch was computed. Depends
-      on fig6f.
+    notes: One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a
+      15 x 15 grid of patches per fixation, with models for match saccades too. Depends on fig6f.
   - claim: ed9b-well-fit-prediction
     outcome: blocked
     blocked_by: too_large
     notebook: 01_claims.ipynb
     output: model-cost
-    notes: The model needs features of a ViT-L/16 at 384 pixels for 1,119,030 distinct image patches,
-      about 210 GFLOP each. The matrix products alone would take about 300 h on this machine and about
-      20 h for one median session of each of the 24 pairs of monkey and area. No patch was computed. Depends
-      on fig7d.
+    notes: One patch per fixation would take 208 h for all sessions (03_models.ipynb), and this claim needs a
+      15 x 15 grid of patches per fixation. Depends on fig6b and fig7d.
 findings:
   - kind: metadata_insufficient
     severity: major
@@ -471,7 +501,7 @@ findings:
     severity: minor
     statement: The files do not mark which presentations followed a fixation dot, though the paper's code
       leaves those trials out of the image-onset latency analysis. The times are in the TTL events on
-      OSF (sde8m).
+      OSF (sde8m), where 350 sessions have such trials beside trials without a dot.
     notebook: 01_claims.ipynb
     output: finding-no-tracker-lag
   - kind: metadata_insufficient
@@ -512,9 +542,265 @@ findings:
       where the Methods say 1 s.d. Time courses are sampled every 10 ms, where the Methods say 25 ms.
   - kind: paper_inconsistency
     statement: The paper counts 8 monkeys with CIT and 7 with AIT recordings, while the code's db/bank_array_regions.csv
-      and units.csv.gz give 9 and 8.
+      and units.csv.gz give 9 and 8. The counts match when monkeys with fewer than 5% of an area's median number
+      of selective units are left out, which the paper states for its plots and not for these counts.
   - kind: other
     about: paper
     statement: The mean negative latency reported for V2, -32 ms (-41 to -23 ms), is the mean of 2 of
       28 neurons in the code's published table (fix_on_latency-more.csv.gz with fixation_selective.csv.gz),
       so its interval is the range of two values. The paper does not give the number.
+  - kind: code_mismatch
+    statement: The Methods take nonface fixations only from images containing faces (Face-specific analysis). script_1a
+      takes them from every image of a folder with ROIs. Here the Methods' rule gives 26.5% face neurons and
+      a FSI correlation of 0.51, and the code's gives 38.3% and 0.64, nearer the paper's 42.5% and 0.63.
+  - kind: code_mismatch
+    statement: get_image_patch (script_cache_stim_grid_repr) scales x by an image's number of rows and y by its number
+      of columns. On images that are not square, such as those of 20.9 x 10.2 and 26.4 x 10.2 dva, the patches given to the models of
+      Figs. 6 and 7 are then not at the fixation and have the wrong size. Square images are not affected.
+  - kind: code_mismatch
+    statement: get_preprocessor_by_model_name (lib/modeling/models.py) builds the model's normalisation of pixel values
+      but does not add it to the transform, so the network receives values from 0 to 1 where it was trained on
+      values from -1 to 1. The Methods do not mention the scaling.
+  - kind: methods_unavailable
+    statement: The Methods do not say that trials with a fixation dot are left out of the image-onset latencies, which
+      script_2c does unless every trial had one. Is that how the 787 neurons of Fig. 5c were obtained?
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Both executed notebooks with the conclusion cells and the summary removed, the three helper modules, the
+    claims file and the paper. The verifier ran the statistical helpers on synthetic data, read the paper''s
+    code at the pinned commit, and queried the DANDI and OSF APIs. It did not re-run the notebook or
+    download the dataset. Its report is transcripts/xiao-2024/verifier-1-report.md.'
+  results:
+  - claim: code-db-link
+    agrees: true
+    outcome: reproduced
+    reason: 'All 679 sessions and 66,745 of 66,745 units match. The stability rule returns exactly db/units.csv.gz. 94.8
+      to 98.8% of the code''s selective units are selected here (needs 90%).'
+    response: 'No change.'
+  - claim: dataset-scale
+    agrees: true
+    outcome: reproduced
+    reason: '679 sessions, 883.4 h, 13 subjects, and 4,564,834 fixations overlapping a presentation. The post-selection
+      count, 3.72 M, is outside tolerance, but the criterion accepts either.'
+    response: 'No change.'
+  - claim: areas-per-monkey
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'V1, V2, V4 and PIT match exactly. CIT has 9 monkeys (paper 8) and AIT has 8 (paper 7), with zero tolerance.
+      The extra monkeys in areas-per-monkey come from the counting rule (cell 15). The code''s summaries
+      drop AIT/Ot and CIT/Re as rare, which gives the paper''s 8 and 7. The notebook''s version of the rule
+      also drops CIT/Ve, giving 7 for CIT. The criterion counts all units, so the mismatch stands, but it
+      does not indicate different data.'
+    response: 'The notebook now applies the paper''s 5% rule to the code''s own list of selective units, which drops Re
+      from CIT and Ot from AIT and gives 8 and 7. The conclusion, the notes and the finding say that the
+      mismatch comes from what is counted. Outcome unchanged.'
+  - claim: presentation-design
+    agrees: true
+    outcome: reproduced
+    reason: '418 sessions at 1.5 s (410 ± 41) and 487 at 16 x 16 dva (487).'
+    response: 'No change.'
+  - claim: fig1cde-eye-movements
+    agrees: true
+    outcome: reproduced
+    reason: '275.8 ± 48.5 ms, 49.7 ± 4.7 ms and 5.42 ± 0.93 dva, all within tolerance.'
+    response: 'No change.'
+  - claim: fig1g-fr-follows-presentation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The mean rises in all six areas, but CIs separate only in V2 and PIT, plus CIT in 2 of 5 seeds. V1, V4 and
+      AIT fail, and V1 does not return to baseline. fig1g windows are wider than stated (cell 21). Bins are
+      200 ms wide and selected by centre, so "before" reaches +50 ms and "during" covers 0 to 1,600 ms. The
+      failures in V1, V4 and AIT come mainly from spread between monkeys.'
+    response: 'Only bins that lie wholly inside the criterion''s windows are used now, and the earlier choice is shown as
+      a variant. The CIs in CIT now overlap, so V2 and PIT are the areas that pass, under all five seeds.
+      Outcome unchanged.'
+  - claim: fig2b-face-neurons
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main reading: 7,584 neurons (limit 6,943) fails, 2,901 face neurons passes, and 38.25% sits on the lower
+      limit. All three pass only when restricted to the code''s 127 sessions with the half reading (6,268;
+      2,655; 42.4%). The Methods'' nonface rule is only a side variant (cells 42 to 57; claims file,
+      fig2b-face-neurons). The Methods say "we considered only nonface fixations on images containing
+      faces". The criterion cites that section but uses "images from folders with face ROIs", which is the
+      code''s rule, and does not flag the conflict. This looks like a misreading in the claims file. Under
+      the Methods'' rule: Face neurons fall to 2,009 (26.5%). FSI r falls to 0.512. 8.0% of face neurons
+      differ in FSI. M1 adaptation reverses.'
+    response: 'The disagreement between the Methods'' nonface rule and the claims file is now a question for a reader in
+      questions/xiao-2024.yaml, and the conclusion gives the result under the Methods'' rule. The notebook
+      also lists the 31 sessions the code did not analyse with their image sets, and gives the counts of the
+      127-session subset under latency reading a. Outcome unchanged.'
+  - claim: fig2b-fsi-correlated
+    agrees: true
+    outcome: reproduced
+    reason: 'r = 0.626 to 0.645 with P < 1e-4 under the criterion''s two readings. It fails under the Methods'' nonface
+      rule (r = 0.51; problem 1).'
+    response: 'The disagreement between the Methods'' nonface rule and the claims file is now a question for a reader in
+      questions/xiao-2024.yaml, and the conclusion gives the result under the Methods'' rule. The notes say
+      that r would fall outside the tolerance under that rule. Outcome unchanged.'
+  - claim: fig2b-few-fsi-differ
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Counts miss under every reading (64 to 164 against 39; 193 to 506 against 108). Both fractions are below 5%
+      only under half (2.1 to 3.0%); 1sd gives 5.4% of all neurons.'
+    response: 'The disagreement between the Methods'' nonface rule and the claims file is now a question for a reader in
+      questions/xiao-2024.yaml, and the conclusion gives the result under the Methods'' rule. Outcome
+      unchanged.'
+  - claim: fig2e-face-responses-follow-fixation
+    agrees: true
+    outcome: reproduced
+    reason: 'Nonface-to-face is higher after onset in M1 to M3, with significant bins before 0 ms in all three (M3 from
+      -95 ms), under every reading and seed.'
+    response: 'Tested under both nonface rules, with the same result. The question to a reader on the rule names this
+      claim. Outcome unchanged.'
+  - claim: fig2e-face-adaptation
+    agrees: true
+    outcome: reproduced
+    reason: 'The 0 to 200 ms median is lower for face-to-face in all monkeys, with significant bins from about 85 ms. M1
+      is marginal (0.524 against 0.540) and reverses under the Methods'' nonface rule (0.543 against
+      0.540).'
+    response: 'The disagreement between the Methods'' nonface rule and the claims file is now a question for a reader in
+      questions/xiao-2024.yaml, and the conclusion gives the result under the Methods'' rule. Outcome
+      unchanged.'
+  - claim: ed1-large-saccades
+    agrees: true
+    outcome: reproduced
+    reason: 'Significant bins lie before 0 ms in all three monkeys (M3 from -65 ms; only -5 ms under the Methods''
+      nonface rule).'
+    response: 'The disagreement between the Methods'' nonface rule and the claims file is now a question for a reader in
+      questions/xiao-2024.yaml, and the conclusion gives the result under the Methods'' rule. Outcome
+      unchanged.'
+  - claim: fig3b-visually-selective
+    agrees: true
+    outcome: reproduced
+    reason: '63,735 units, 26,448 selective, 41.5%. All latency and stability readings are within tolerance.'
+    response: 'No change.'
+  - claim: fig3c-gaze-specific
+    agrees: true
+    outcome: reproduced
+    reason: '96.3% higher and 62.7% significant with the test the criterion names. The equal-split variant gives 75.5%,
+      so the second figure depends on the code''s pair allocation. Undefined null draws are miscounted
+      (perm_two_conditions_p). Undefined draws count as non-exceedances but stay in the denominator, while
+      the paper''s code masks them. In my simulations this could halve P for very sparse units (as few as
+      48% of draws valid). It created no false positives at P < 0.001. The notebook''s own check (cell 9)
+      used 1,500 pairs and 12 units, so it could not reveal this.'
+    response: 'Undefined null draws are now left out of the denominator, as in the code. No number printed for this claim
+      changed. The check cell now also compares the test with direct permutation on 60 pairs of the 12 units
+      with the fewest spikes, where 76 to 98% of draws are defined. The question to the authors on the pair
+      allocation stays in the findings. Outcome unchanged.'
+  - claim: fig3e-example-neuron
+    agrees: true
+    outcome: reproduced
+    reason: 'With all pairs, 0.556, 0.288, 0.593 and 0.338 are all within tolerance.'
+    response: 'No change.'
+  - claim: fig3h-gaze-specific-dynamics
+    agrees: true
+    outcome: reproduced
+    reason: 'Every area has significant bins in both directions, under both tests, both time grids and all seeds.'
+    response: 'No change.'
+  - claim: ed2a-within-between
+    agrees: true
+    outcome: reproduced
+    reason: 'Holds for both pair types when pooled. Per area, between-presentation PIT (n = 173) shows none.'
+    response: 'No change.'
+  - claim: ed2bc-zeroth-vs-nonzeroth
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Return r = 0.293 and median difference +0.029 pass. Same-image r = 0.256 (0.35 ± 0.035) and difference
+      0.063 to 0.068 (0.08 ± 0.008) fail. Return P = 8e-11 misses 1e-156, and the return mean difference is
+      negative (-0.017).'
+    response: 'Added r and the differences on the units the paper''s code selected, as asked. They are 0.281 and 0.227,
+      with median differences 0.025 and 0.064, so the selection of units does not explain the mismatch.
+      Outcome unchanged.'
+  - claim: fig4a-spatial-precision
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Holds to 0.25 dva in V2, V4 and AIT, but only to 0.5 dva in V1, PIT and CIT, under all seeds.'
+    response: 'No change.'
+  - claim: fig4c-no-integration
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The ordering holds in 23 to 29 of 30 bins, never all, so (a) fails strictly in every area. CIs separate in
+      0 to 12 of 30 bins, so (b) fails. Return minus distant is positive in every monkey. The fig4c drop is
+      not the one the criterion asks for (cell 37). The notebook prints peak to last bin; the criterion asks
+      for first to last. The 0 ms bin precedes the response, so the figure shows a rise by that measure. The
+      criterion''s first bin is a poor choice.'
+    response: 'The notebook now prints the change from the first to the last bin beside the drop from the peak. The
+      conclusion says that the measures rise by the criterion''s wording, because the bin at 0 ms precedes
+      the response. Outcome unchanged.'
+  - claim: fig5ab-latency
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Under the code''s input rule, V1, AIT and PIT pass and latency increases to AIT. The V2 negative latency is
+      -9.4 ms (interval -41 to -23), from 5 neurons.'
+    response: 'No change.'
+  - claim: fig5c-fixation-faster-than-image
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'The difference (23.3 ms) and both P values pass. The count (1,864 against 787) and r (0.339 against 0.27 ±
+      0.027) fail. Fixation-dot trials are kept for image-onset latency (cell 40). The notebook says the
+      dataset does not mark them. That is true of the NWB files, but script_2c excludes them using event
+      files, and the claims file''s header says the TTL events are on OSF. The code keeps 2,400 image-onset
+      estimates against 5,593 here (strict rule), so this may explain part of the failed count and r.'
+    response: 'Trials with a fixation dot are now left out by the rule of script_2c, from the events on OSF, and all
+      trials are the variant. The count goes from 1,869 to 1,772 and r from 0.335 to 0.342, so this explains
+      little of the mismatch. Outcome unchanged.'
+  - claim: fig5f-no-individual-face-prediction
+    agrees: true
+    outcome: reproduced
+    reason: 'Under reading (b), unmatched exceeds chance before onset in M1 to M3, and matched does so only after onset.
+      Chance is 0.01, as in the criterion. The code''s alignment breaks this in M1. The fig5f alignment
+      departs from the code (cells 56 and 57). Match responses are aligned to the second fixation. I
+      confirmed that script_1b indexes the first. The notebook''s choice fits the paper''s description, is
+      disclosed, and is shown both ways.'
+    response: 'No change. Both alignments stay in the notebook. Outcome unchanged.'
+  - claim: fig5hi-no-individual-feature-prediction
+    agrees: true
+    outcome: not_reproduced
+    reason: 'With FDR per bin and area (the code''s family), 24 of 19,158 neurons (0.13%) are significant before onset,
+      and the criterion fails on any. The all-bins family gives 385; the per-bin family gives 0. The fig5hi
+      result depends on the FDR family (cell 59). The paper says only "per analysis". The hits come from
+      five V2 or V4 sessions, mostly in bins from -375 to -175 ms, not just before onset. Neurons in a
+      session share the same matched pairs, so these are not 24 independent findings. The violation is
+      small. The 4-dva match rule is not in the code (cell 58). I confirmed that script_2b never checks it.
+      The paper states it, so applying it is right, and it is disclosed.'
+    response: 'The conclusion now says that the neurons share matched pairs and are not independent findings. The
+      notebooks add their P values, the share of defined null draws, the distinct saccades in the matched
+      pairs, and, on all V2 and V4 sessions, five seeds and the 10-ms grid. 7 to 28 neurons are significant
+      before onset under each seed and 5 under all five. The FDR family stays a question to the authors.
+      Outcome unchanged.'
+  - claim: fig6b-models-predict-free-viewing
+    agrees: true
+    outcome: blocked
+    reason: 'Not run. A reduced test looks feasible (problem 3). fig6b was blocked without a reduced attempt (cells 60
+      to 62). The notebook''s own output gives 0.4 h for a median session, against a 5 h limit and about 50
+      min used by the main passes. One session per area is about 2.4 h of matrix products. That would not
+      meet the full criterion, but it would test whether fits are above zero and similar for zeroth and
+      nonzeroth fixations. The blocked text contradicts its own output (cell 62 against cell 61). The text
+      says about 300 h and 20 h; the output says 145 h and 10 h.'
+    response: 'Added 03_models.ipynb, which fits the models on one session per area with at most 700 patches each.
+      Nonzeroth fits exceed shuffled responses in all six areas and zeroth fits in two, with 126 to 270
+      zeroth fixations. This is too little to judge the claim, so it stays blocked. The text on cost no
+      longer gives numbers that differ from the output. Outcome unchanged.'
+  - claim: fig6d-example-rf
+    agrees: true
+    outcome: blocked
+    reason: 'Needs a dense 2 x 2 dva patch grid.'
+    response: 'The notebook now says that no session shows images smaller than 8 x 8 dva, so the dandiset holds no session
+      of small flashed stimuli for conventional RFs. Outcome unchanged.'
+  - claim: fig6f-rf-follows-saccade
+    agrees: true
+    outcome: blocked
+    reason: 'Needs the RF grid for each time bin and anchor.'
+    response: 'No change.'
+  - claim: fig7d-no-expansion-limited-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Same reason, plus match-saccade models.'
+    response: 'No change.'
+  - claim: ed9b-well-fit-prediction
+    agrees: true
+    outcome: blocked
+    reason: 'Depends on fig6b and fig7d.'
+    response: 'No change.'

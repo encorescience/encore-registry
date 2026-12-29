@@ -40,25 +40,38 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Most counts agree closely with the paper. The main differences are these.
 
-- `fig5hi`: a few V2 and V4 neurons (24 of 19,158) are significant 175 to 375 ms before fixation onset under the
+- `fig5hi`: a few V2 and V4 neurons (24 of 19,158, in four sessions) are significant 175 to 375 ms before fixation onset under the
   FDR correction of the paper's code. None is when each time bin is corrected over all neurons. The paper does
   not say which neurons and bins it corrected together.
+- `fig2b`, `fig2e`: the paper's Methods take nonface fixations only from images with a face, while its code and the
+  claims file take them from any image with outlines. Under the Methods' rule 26.5% of neurons are face neurons
+  and the FSI correlation is 0.51, outside the tolerance. A reader is asked which the claims file should use.
 - `fig2b`: 7,584 neurons have a valid face selectivity index, against 6,312. In the sessions the paper's code
   analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one.
-- `fig5c`: more than twice as many neurons have both latencies as in the paper.
+- `fig5c`: 1,772 neurons have both latencies, more than twice the paper's 787, with trials that showed a fixation dot
+  left out as in the paper's code.
+- `areas-per-monkey`: one more monkey than the paper in CIT and in AIT. The paper's rule for rare monkeys, applied to its
+  code's selective units, drops both.
 - `fig3c`: the fraction of significant neurons depends on how the test divides its pairs (62.7% with the code's
   rule, 75.5% with equal numbers).
 
+`fig6b` stays blocked, but `03_models.ipynb` tries it on one session per area. Models of nonzeroth fixations predict
+above shuffled responses in all six areas and models of zeroth fixations in two, with too few fixations to judge the claim.
+
 The dandiset does not hold the area of each array, the eye-tracker lag, RF estimates or face outlines. They come
 from the `db` folder of the paper's code ([willwx/free_viewing](https://github.com/willwx/free_viewing) at commit
-8b0c4af). The notebooks also check that all sessions and units match the code's tables, that no session is
+8b0c4af). The events that mark fixation dots, and the images, come from the paper's OSF deposit
+([sde8m](https://osf.io/sde8m/)). The notebooks also check that all sessions and units match the code's tables, that no session is
 deposited twice, that no trial holds several presentations, and that the permutation tests agree with direct
 permutation. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/xiao-2024-02.yaml`](../../attempts/xiao-2024-02.yaml).
 
 - `01_claims.ipynb`: every claim, on all sessions. It takes about 50 minutes on 4 CPUs and streams 6.4 GB.
 - `02_seeds.ipynb`: the same analysis on every fifteenth session under five seeds, and with the code's time step.
+  It also repeats the matched comparison of `fig5hi` on all V2 and V4 sessions.
+- `03_models.ipynb`: the reduced test of `fig6b`. It takes about 40 minutes, most of it for image features.
 - `freeview.py`: loading a session (presentations, corrected and selected fixations, spike counts), pairs of
   fixations, self-consistency, latencies, permutation tests and FDR. Other notebooks on this dandiset can import it.
 - `passes.py`: what is computed for each session.
 - `population.py`: summaries over neurons and monkeys.
+- `vit.py`: images from OSF, image patches, features of the vision transformer and cross-validated ridge models.
