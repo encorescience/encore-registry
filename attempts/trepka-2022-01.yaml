@@ -1,0 +1,676 @@
+schema_version: 3
+id: trepka-2022-01
+datasets:
+- archive: dryad
+  id: x3ffbg7p2
+  version: '205977'
+  doi: 10.5061/dryad.x3ffbg7p2
+  relation: primary
+paper: doi:10.7554/elife.79322
+date: '2026-12-29'
+entry: trepka-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52443487247
+inputs:
+- what: Depths of the layer borders in each session (helpers/split_layers_at_mean.m), which the claims
+    file names for every claim on layers.
+  source: https://github.com/et22/functional_connections_macaque_v1 at commit 39dda9dffab8f6e54069fb6514d2230200412472
+- what: The authors' stored CCG measures, tuning and clusters (output/final/ccg_attributes_large_.mat
+    and cluster_outputzscore.mat), used for comparison only. No outcome rests on them.
+  source: https://github.com/et22/functional_connections_macaque_v1 at commit 39dda9dffab8f6e54069fb6514d2230200412472
+outcomes:
+- claim: neuron-and-pair-yield
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:neuron-and-pair-yield
+  measured:
+  - 802
+  - 115
+  - 221
+  - 68579
+  notes: Reading (a), the inclusion flag, gives 121, 202, 221, 143 and 115 neurons in sessions 1 to 5,
+    802 in all, and 68,579 pairs (6,555 to 24,310 per session). Reading (b), at least 3 spikes/s over
+    the stimulus, gives 284 neurons and 8,672 pairs. Of the 802 included neurons 590 fire below 3 spikes/s
+    on average.
+- claim: fig1b-contacts-per-neuron
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the waveforms, or the contacts on which each neuron was seen. The dataset holds spike trains,
+    depths, layers, waveform classes, inclusion flags and modulation ratios only, and the paper's repository
+    holds no waveforms either. The paper also does not say what amplitude counts as a measurement.
+- claim: simple-complex-counts
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:simple-complex-counts
+  measured:
+  - 236
+  - 566
+  notes: Reading (a), the stored ratio MI_max against 1. By session 19, 75, 63, 49 and 30 simple neurons.
+    39 neurons lie within 0.05 of the threshold. Reading (b), the ratio computed from the spikes, needs
+    the preferred stimulus of each neuron, which the dataset does not give.
+  deviations:
+  - The modulation ratio is the stored one and was not checked against the spikes.
+- claim: fig1d-significant-ccgs
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig1d-significant-ccgs
+  measured:
+  - 10246
+  - 14.94
+  - 755
+  - 3022
+  notes: 755, 3,022, 2,453, 1,690 and 2,326 pairs in sessions 1 to 5, the numbers the paper's notebook
+    prints. The CCGs equal those stored in the paper's repository to single precision, and no peak lag
+    differs. 18,739 pairs pass at 5 SD and 7,796 at 8 SD. 130 pairs pass 7 SD with a peak 40 to 49 ms
+    from zero. 121 pairs have flanks with no spread and are never significant.
+- claim: table2-inhibitory-ccgs-rare
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:table2-inhibitory-ccgs-rare
+  measured:
+  - 10246
+  - 136
+  - 18739
+  - 603
+  notes: The ratio of peaks to troughs is 75.3 at 7 SD, 51.9 at 6 SD and 31.1 at 5 SD, as in Table 2.
+    The Methods' "approximately 40x" does not match the table.
+- claim: double-counted-spikes-rare
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_trepka_2022.ipynb
+  output: bound-double-counted
+  notes: Needs spike times at 30 kHz, and the dataset holds 1 ms bins. Counting spikes in the same or
+    a neighbouring bin bounds the count from above, at 681 pairs within 50 um as a share of either neuron's
+    spikes and 33 as a share of both together, too loose to test the paper's 7. The paper also does not
+    say what the 20% is a share of.
+- claim: fig2b-lag-grows-with-distance
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig2b-lag-grows-with-distance
+  measured:
+  - 1.292
+  - 0.417
+  notes: Slope 1.292 ms per 500 um (2.58 ms/mm, as the panel prints), Spearman r = 0.417, p below 1e-5,
+    over 10,246 pairs. The correlation is positive in every session.
+- claim: fig2c-efficacy-decays-with-distance
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig2c-efficacy-decays-with-distance
+  measured:
+  - 153.6
+  - -0.343
+  notes: lambda = 0.00451 per um over 9,785 pairs (461 outlying peaks left out), as in Figure 2c; Spearman
+    r = -0.343, p = 5e-280. The fitted curve as a whole never reaches half its value at zero, as its offset
+    is 0.0131 of 0.0215. A least-squares fit gives 194.8 um.
+- claim: fig2s1-s2-distance-every-session
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig2s1-s2-distance-every-session
+  notes: r_s for lag 0.430, 0.447, 0.486, 0.194 and 0.255, and for efficacy -0.379, -0.312, -0.415, -0.124
+    and -0.269, in sessions 1 to 5, all with p below 1e-5 and all equal to the printed values once rounded.
+- claim: fig2s3-distance-within-and-between-layers
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig2s3-distance-within-and-between-layers
+  notes: Lag 0.215 within (4,048 pairs) and 0.329 between (6,198); efficacy -0.257 and -0.173; all p below
+    1e-5. By monkey, the efficacy of pairs between layers has r_s = -0.088 in M1 and 0.165 in M2, so the
+    decay between layers does not hold in M2. 143 pairs have a neuron outside the borders and count as
+    between.
+  deviations:
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig3a-shared-preferred-orientation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the tuning stored in the paper's repository,
+    91.7, 48.0, 76.5, 77.6 and 64.3% of the neurons of sessions 1 to 5 are within 30 degrees of the session's
+    orientation under reading (a), and 87.6, 47.5, 76.5, 77.6 and 64.3% under (b), so session 2 falls
+    short of the reader's rule of one half. This decides nothing, as the stored tuning is the authors'
+    measurement and not a label, and the claims file does not list it as an input.
+- claim: signal-correlation-means
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: finding-no-condition-labels
+  notes: The dataset has no variable that names the stimulus of each trial. The README mentions none,
+    though the paper's code reads one (data.conditionID, compute_ccgs.m), and the Methods say the order
+    was pseudorandom. The order does not cycle or sort by condition; guessed orders give tuning that correlates
+    with the authors' stored tuning at -0.12 to 0.10. With each neuron's mean response to the 36 directions
+    as stored in the paper's repository (output/final/ccg_attributes_large_.mat), the means are 0.252
+    over all pairs and 0.330 over significant pairs. That tuning averages to the deposited spikes' mean
+    response within 4e-18, so it is of the same trials. This decides nothing, as the stored tuning is
+    the authors' measurement and not a label, and the claims file does not list it as an input.
+- claim: fig3c-lag-falls-with-signal-correlation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the slope is -1.489
+    ms per unit and r_s = -0.2225 (p = 4e-115). This decides nothing, as the stored tuning is the authors'
+    measurement and not a label, and the claims file does not list it as an input.
+- claim: fig3d-efficacy-rises-with-signal-correlation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the slope is 0.00851
+    by least squares and 0.00856 by absolute error, and r_s = 0.436. This decides nothing, as the stored
+    tuning is the authors' measurement and not a label, and the claims file does not list it as an input.
+- claim: fig3cd-half-lag-twice-efficacy
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the ratios of lag
+    and efficacy are 0.52 and 1.68 (reading a), 0.46 and 2.01 (b), and 0.50 and 1.56 (c). This decides
+    nothing, as the stored tuning is the authors' measurement and not a label, and the claims file does
+    not list it as an input.
+- claim: fig3s1-s2-tuning-every-session
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning r_s for lag is -0.131,
+    -0.212, -0.239, -0.040 and -0.190 in sessions 1 to 5 (session 4 p = 0.098, session 1 p = 3e-4), and
+    for efficacy 0.326 to 0.576. This decides nothing, as the stored tuning is the authors' measurement
+    and not a label, and the claims file does not list it as an input.
+- claim: distance-matching-is-close
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:distance-matching-is-close
+  measured: 99.12
+  notes: 5,078 of 5,123 matched pairs differ by less than 2 um and 45 by more, the numbers in the paper's
+    notebook. 1,337 matched pairs join two CCGs of the same session.
+- claim: fig3e-matched-lag-vs-signal-correlation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the slope is -0.965
+    and r_s = -0.140 (p = 1e-23), over 5,123 matched pairs. This decides nothing, as the stored tuning
+    is the authors' measurement and not a label, and the claims file does not list it as an input.
+- claim: fig3f-matched-efficacy-vs-signal-correlation
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the slope is 0.00732
+    by least squares and 0.00670 by absolute error, and r_s = 0.353. This decides nothing, as the stored
+    tuning is the authors' measurement and not a label, and the claims file does not list it as an input.
+- claim: fig3-matched-correlations-smaller
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the correlations are
+    -0.140 after matching against -0.2225 before for lag, and 0.353 against 0.436 for efficacy. This decides
+    nothing, as the stored tuning is the authors' measurement and not a label, and the claims file does
+    not list it as an input.
+- claim: glm-peak-lag
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the intercept is 2.481
+    ms, the coefficients 0.941 (distance) and -0.378 (signal correlation) ms per SD, and R2 0.191. This
+    decides nothing, as the stored tuning is the authors' measurement and not a label, and the claims
+    file does not list it as an input.
+- claim: glm-peak-efficacy
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning the intercept is 0.01785,
+    the coefficients -0.00170 (distance) and 0.00289 (signal correlation) per SD, and R2 0.195. This decides
+    nothing, as the stored tuning is the authors' measurement and not a label, and the claims file does
+    not list it as an input.
+- claim: fig4a-four-clusters-chosen
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig4a-four-clusters-chosen
+  notes: The silhouette is highest at k = 3 under all five seeds. It is 0.526, 0.528, 0.529, 0.527 and
+    0.560 at 3, and 0.492, 0.496, 0.511, 0.511 and 0.495 at 4. Four clusters explain 0.638 of the variance
+    against 0.563 for three in run 0. On the authors' stored embedding this notebook's k-means and silhouette
+    give 0.521 at 3. An earlier version with scikit-learn's own kernel and exaggeration, not run in the
+    notebook, had its highest silhouette at 6; it departed from MATLAB's documentation, which the criterion
+    asks for.
+  deviations:
+  - MATLAB cannot be run here. Its t-SNE is replaced by scikit-learn's Barnes-Hut t-SNE with the settings
+    MATLAB documents (perplexity 30, exaggeration 4 for the first 99 steps, learning rate 500, theta 0.5,
+    1,000 iterations, one degree of freedom), two of which the helper sets because scikit-learn does not
+    offer them. k-means is scikit-learn's, with 50 starts and at most 100 iterations.
+- claim: fig4-four-classes
+  outcome: partially_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig4-four-classes
+  measured: 3
+  assumed: true
+  seed_sensitive: true
+  notes: Run 0 has a sharp class (width 1.5 ms, peak at 0), a wider one (7.8 ms, peak at 1 ms), and forward
+    and reverse classes with a median absolute lag of 3 ms each. The broad class has 0.071 of density
+    after zero and 0.049 before, an imbalance of 0.179. With a limit of 0.2 run 0 is reproduced. Under
+    the five seeds the outcome is partial, partial, reproduced, reproduced and partial, and the median
+    lag of the asynchronous classes is 3 ms except for the reverse class of run 4 (4 ms). With the authors'
+    stored clusters the claim is reproduced (imbalance -0.04). The question for the authors is how even
+    the broad class has to be, and whether the clustering was repeated from other starts.
+  deviations:
+  - MATLAB cannot be run here. Its t-SNE is replaced by scikit-learn's Barnes-Hut t-SNE with the settings
+    MATLAB documents (perplexity 30, exaggeration 4 for the first 99 steps, learning rate 500, theta 0.5,
+    1,000 iterations, one degree of freedom), two of which the helper sets because scikit-learn does not
+    offer them. k-means is scikit-learn's, with 50 starts and at most 100 iterations.
+  - The criterion asks for "about equal density on both sides" of the broad class and neither the paper
+    nor its code gives a number. An imbalance, the difference over the sum of the two sides, below 0.1
+    is assumed, set before the classes were computed; the asynchronous classes have about 0.65.
+- claim: class-sizes
+  outcome: not_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:class-sizes
+  measured:
+  - 2212
+  - 8.09
+  - 6.85
+  - 21.59
+  - 24.27
+  - 24.16
+  - 29.98
+  seed_sensitive: true
+  notes: Run 0 has 2,212 sharp pairs; the asynchronous and synchronous classes are 8.09 and 6.85% of all
+    pairs, just outside their tolerances (8.1 and 6.6). Under the five seeds the sharp class holds 2,212,
+    2,015, 1,524, 1,472 and 2,528 pairs, and the outcome is not reproduced, partial, reproduced, reproduced
+    and not reproduced. With the authors' stored clusters all seven values are within tolerance.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+- claim: class-peak-efficacies
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:class-peak-efficacies
+  measured:
+  - 0.0208
+  - 0.0191
+  - 0.014
+  - 0.0145
+  notes: Reading (a) as measured; reading (b), both directions, gives 0.0208, 0.0193, 0.0140 and 0.0144.
+    Over the five seeds the medians under (a) are 0.0205 to 0.0213 sharp, 0.0182 to 0.0201 broad, 0.0140
+    to 0.0150 forward and 0.0131 to 0.0148 reverse, all reproduced.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+- claim: fig5a-async-pairs-farther-apart
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig5a-async-pairs-farther-apart
+  notes: Medians in run 0 are 94 (sharp), 166 (broad), 444 (forward) and 390 um (reverse). The largest
+    of the four p-values is 1e-107 in run 0 and 7e-58 over the five seeds. The order holds in every session
+    in run 0.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+- claim: fig5b-async-pairs-less-similar
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning and this attempt's
+    classes the medians in run 0 are 0.462 (sharp), 0.466 (broad), 0.279 (forward) and 0.258 (reverse),
+    and all four comparisons have p below 1e-5 under every seed. This decides nothing, as the stored tuning
+    is the authors' measurement and not a label, and the claims file does not list it as an input.
+- claim: fig5a-broad-farther-than-sharp
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig5a-broad-farther-than-sharp
+  notes: Medians 158 um (broad) and 94 um (sharp), p = 6e-29 in run 0 and smaller under the other seeds.
+    By session the broad median is larger in all five, most weakly in session 4 (p = 0.043).
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+- claim: fig5b-broad-more-similar-than-sharp
+  outcome: blocked
+  blocked_by: metadata_insufficient
+  notebook: reproduce_trepka_2022.ipynb
+  output: variant-stored-tuning
+  notes: The dataset does not say which stimulus each trial showed, so no neuron's orientation tuning
+    can be computed (see signal-correlation-means). With the authors' stored tuning and this attempt's
+    classes the broad class is not clearly more similar than the sharp one in run 0 (medians 0.466 and
+    0.462, p = 0.77), and is in runs 2 and 3 (p below 1e-5). With the authors' stored classes as well
+    it is (0.498 and 0.436), at p = 5e-5 for one random draw of directions. This decides nothing, as the
+    stored tuning is the authors' measurement and not a label, and the claims file does not list it as
+    an input.
+- claim: fig5s1-classes-differ-across-layers
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig5s1-classes-differ-across-layers
+  notes: chi-squared = 1,701 over 28 undirected layer pairings (81 degrees of freedom, p = 2e-301) and
+    10,103 pairs. 12 expected counts are below 5. p is below 1e-5 in each monkey, under every seed, and
+    with the reference neuron's layer first.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig5c-within-vs-between-layers
+  outcome: not_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig5c-within-vs-between-layers
+  measured:
+  - 0.607
+  - 0.488
+  - 0.248
+  - 0.284
+  seed_sensitive: true
+  notes: In run 0 the sharp, broad and reverse shares are within tolerance and the forward share (0.248)
+    is not; the broad class does not differ from 0.5 (p = 0.22). The sharp, forward and reverse classes
+    differ from 0.5 with p below 1e-5 under every seed, sharp above it and the asynchronous ones below.
+    Over the seeds the shares are 0.595 to 0.650, 0.452 to 0.522, 0.248 to 0.307 and 0.198 to 0.291, and
+    the outcome is not reproduced, partial, reproduced, reproduced and not reproduced. With the authors'
+    stored clusters it is reproduced (0.653, 0.522, 0.276, 0.285).
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: table1-layer-effect-beyond-distance
+  outcome: not_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:table1-layer-effect-beyond-distance
+  measured:
+  - 0.192
+  - 0.087
+  - -0.204
+  seed_sensitive: true
+  notes: The quantiles are 86.6 and 309.4 um, with 2,998 pairs. In run 0 p is 0.047 (sharp), 0.32 (broad)
+    and 0.011 (asynchronous), so only the asynchronous effect is as stated; all three coefficients are
+    within tolerance. Over the seeds the layer coefficient is 0.084 to 0.192 (sharp), 0.072 to 0.273 (broad)
+    and -0.279 to -0.145 (asynchronous), and the outcome is not reproduced, partial, reproduced, reproduced
+    and not reproduced. With the authors' stored clusters it is reproduced.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: table1-distance-effect
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:table1-distance-effect
+  measured:
+  - -0.0043
+  - -0.0017
+  - 0.0041
+  seed_sensitive: true
+  notes: p is 6e-8 (sharp), 0.017 (broad) and 5e-11 (asynchronous) in run 0; the asynchronous coefficient
+    is close to its bound (0.0042). Over the seeds the coefficients are -0.0046 to -0.0035, -0.0024 to
+    -0.0003 and 0.0032 to 0.0041, and the outcome is reproduced, partial, reproduced, reproduced and partial,
+    as the broad effect is not significant in runs 1 and 4 (p = 0.32 and 0.62). With the authors' stored
+    clusters it is reproduced.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: cell-type-pairings
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:cell-type-pairings
+  measured:
+  - 5.24
+  - 63.0
+  - 31.76
+  notes: 3,254 simple-complex pairs, the number in Figure 5d. p = 1e-152 for the complex-complex share
+    against 0.5. Complex-complex pairs are 48.8% of all pairs. By session the share is 53.5 to 84.4%.
+- claim: fig5d-simple-leads-complex
+  outcome: partially_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig5d-simple-leads-complex
+  seed_sensitive: true
+  notes: In run 0 forward CCGs are 898 and reverse 873, p = 0.55 against equal counts (a) and 0.0012 against
+    the class sizes (b). Forward leads under every seed (1,158 to 738, 1,076 to 903, 1,093 to 885 and
+    1,202 to 500 in runs 1 to 4), and the outcome is partial in runs 0 and 2 and reproduced in runs 1,
+    3 and 4. Without classes, the peak lag has the simple cell leading in 1,430 pairs and the complex
+    cell in 1,107; in session 1 it is 28 against 42. With the authors' stored clusters forward outnumbers
+    reverse 35.9 to 26.0% (p = 8e-13 under a). With forward and reverse exchanged, as on the code's mirrored
+    axis, the claim fails. The question for the authors is which expectation the test of the text used.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+- claim: fig6b-sharp-within-input-layers
+  outcome: partially_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig6b-sharp-within-input-layers
+  seed_sensitive: true
+  notes: 233, 126 and 129 pairs, as in the paper. In run 0 the sharp class is highest in all three (4.62,
+    2.26 and 1.62%), with p across classes 5e-15, 1e-6 and 0.25, and p against the broad class 2e-7, 2e-7
+    and 0.17, so 6 with 6 fails. The outcome is partial, partial, reproduced, reproduced and not reproduced
+    under the five seeds. With the authors' stored clusters it is reproduced.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig6c-no-class-dominates-4ca-4cb
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig6c-no-class-dominates-4ca-4cb
+  notes: 114 pairs; 1.48, 0.99, 0.82 and 1.19% (sharp, broad, forward, reverse), p = 0.17 in run 0 and
+    0.021, 0.28, 0.51 and 0.38 in runs 1 to 4, all above the corrected level of 0.0021.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: input-layer-pair-distances
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:input-layer-pair-distances
+  measured:
+  - 106.0
+  - 80.8
+  notes: Reading (a), significant pairs, 114 and 129 of them. Reading (b), all pairs, gives 140.7 and
+    98.2 um, outside tolerance.
+  deviations:
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig6d-layer6-leads-4c
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig6d-layer6-leads-4c
+  notes: 58 and 42 pairs, as in the paper. In run 0 forward is highest (1.68 and 1.15%), the sharp class
+    0 and 0.046%, p across classes 8e-16 and 1e-9, and p of sharp against forward 1e-9 and 2e-6. Reproduced
+    under every seed. With forward and reverse exchanged the claim fails.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig7b-forward-into-layer23
+  outcome: partially_reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig7b-forward-into-layer23
+  seed_sensitive: true
+  notes: 519, 728, 97, 88 and 995 pairs, as in the paper. Forward is highest in all five in every run.
+    In run 0 p is 1e-73, 4e-135, 2e-6, 0.0022 and 7e-86 from layers 6, 5, 4c-beta, 4c-alpha and 4A/B;
+    the fourth misses the corrected level of 0.0021. Runs 1 to 4 are reproduced. With forward and reverse
+    exchanged the claim fails.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: fig7c-synchronous-within-layer23
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:fig7c-synchronous-within-layer23
+  notes: 14.0 (sharp), 13.7 (broad), 10.5 (forward) and 10.9% (reverse) over 1,245 pairs; p = 4e-5 across
+    classes and 0.78 between sharp and broad. Reproduced under every seed, with p across classes between
+    2e-9 and 4e-5.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The layer borders are those of helpers/split_layers_at_mean.m in the paper's code, as the criterion
+    says; the dataset's own labels do not separate 4c-alpha from 4c-beta or 5 from 6.
+- claim: async-ccgs-mostly-narrow
+  outcome: reproduced
+  notebook: reproduce_trepka_2022.ipynb
+  output: claim:async-ccgs-mostly-narrow
+  measured: 82.8
+  notes: Reading (a), the code's width, gives 82.8% and reading (c), interpolated crossings, 78.3%, both
+    within tolerance; reading (b), in bins, gives 77.0%, just below it. Over the five seeds (a) is 82.3
+    to 83.2%. 150 of 5,555 widths are negative under (a), an artefact of the code. The question for the
+    authors is how the width was measured, as none of the readings gives 86%.
+  deviations:
+  - The classes come from the substituted t-SNE described under fig4a-four-clusters-chosen.
+  - The clustering has the seed of fig4a-four-clusters-chosen, and one CCG per pair is drawn with this
+    claim's seed; runs 1 to 4 add 1000 to 4000 to both. The paper used MATLAB's generator, whose draws
+    cannot be repeated. The CCGs and the clustered values are rounded so that a seed repeats exactly;
+    before that, differences in the last bit changed the classes between runs of this attempt, and the
+    rounding moved table1-layer-effect-beyond-distance from partial to not reproduced and table1-distance-effect
+    from partial to reproduced.
+  - The paper does not define the width of the peak; the criterion's three readings are run, and two match.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_trepka_2022.ipynb
+  output: finding-no-condition-labels
+  statement: The files do not say which stimulus each trial showed. No field has one value per trial,
+    the README mentions none, and the paper's code reads one (data.conditionID). The order was pseudorandom
+    and shows no cycle. Orientation tuning, spatial frequency and eye cannot be analysed, which blocks
+    13 of the paper's findings, all of Figure 3 among them.
+- kind: selection_undocumented
+  about: data
+  severity: minor
+  notebook: reproduce_trepka_2022.ipynb
+  output: finding-minimum-rate
+  statement: The Methods say that only neurons with a minimum firing rate of 3 spikes/s were included.
+    Of the 802 neurons marked as included, 590 average less than that over the stimulus, and 72 units
+    above it are not included. The README names a minimum rate as a criterion and does not say how it
+    was measured.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_trepka_2022.ipynb
+  output: finding-layer-codes
+  statement: The README names layer code 1 as layer 6 and code 4 as layer 2. By the borders in the paper's
+    code, code 1 holds layers 5 and 6, and code 4 holds layer 2/3. The dataset gives no split of layers
+    5 and 6 or of 4c-alpha and 4c-beta, on which Figures 5 to 7 rest; it needs the borders in helpers/split_layers_at_mean.m.
+    The README calls depth 0 the deeper end, but in sessions 4 and 5 depth grows towards white matter.
+- kind: data_missing
+  severity: minor
+  statement: The dataset holds spikes in 1 ms bins, with no spike times at the sampling rate and no waveforms,
+    though the paper says that all the raw data are public. The number of contacts per neuron (Figure
+    1b) and the check for double-counted spikes cannot be tested.
+- kind: other
+  about: paper
+  statement: The four classes depend on the random start of the t-SNE. Under five seeds the sharply synchronous
+    class holds 1,472 to 2,528 of the 10,246 significant pairs (the paper has 1,408), and eight findings
+    on the classes change outcome with the seed. With the clusters stored in the paper's repository all
+    of them are reproduced. The paper reports one start.
+- kind: code_mismatch
+  statement: The code stores CCGs from lag +100 to -100 in the sense of the Methods (positive when the
+    reference neuron fires first) and plot_figure4.m draws them on an axis from -10 to 10, so the lag
+    axis of Figure 4c is mirrored. sort_clusters_by_lag.m orders the classes by mean absolute lag, which
+    does not tell forward from reverse. In the stored clusters the class the code calls forward is forward
+    in the sense of the Methods, so the results in the text stand.
+- kind: code_mismatch
+  statement: For the forward and reverse counts of Figure 5d, plot_figure5.m tests against an expectation
+    it calls uniform, which sets each expected count to the full total and not half of it. That test is
+    significant for any counts, equal ones included.
+- kind: methods_unavailable
+  statement: Three questions for the authors. Which expectation did the forward against reverse test of
+    simple-complex pairs use (Figure 5d; the text gives only the p-value)? How was the width of a peak
+    measured for the 86% of asynchronous CCGs under 5 ms (Discussion)? Was the clustering repeated from
+    other random starts, and how even about zero lag does the broadly synchronous class have to be?
+- kind: paper_inconsistency
+  statement: The Methods say that significant troughs are approximately 40 times rarer than peaks; Table
+    2 and the data give 75 times at 7 SD. The Methods give 5,122 distance-matched pairs, of which 5,067
+    (98.9%) are within 2 um and call this more than 99%; 10,246 CCGs make 5,123 pairs, as Figure 3 prints,
+    and 5,078 (99.1%) are within 2 um.
