@@ -28,7 +28,7 @@ the paper's method.
 
 **Checks made on the data.** The design against the event tables (sequences, trial counts, balance, intervals); one
 marker per event and a shared clock between the EEG and the stimulus computer; units and amplitudes; the preprocessing
-against the authors' preprocessed files and stored epochs; the decoder against the authors' stored accuracies on OSF,
+against the authors' preprocessed files and the first three time points of their stored epochs; the decoder against the authors' stored accuracies on OSF,
 which it equals in all participants; the event tables against the stimulus program's tables in `sourcedata/`; no
 recording deposited twice; the two snapshots against each other; and decoding before and after stimulus onset, which 19
 of 20 participants pass (participant 14 shows no orientation decoding).

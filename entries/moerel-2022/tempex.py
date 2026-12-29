@@ -59,6 +59,14 @@ def files(tag=TAG):
     return {f["filename"]: dict(size=f["size"], id=f["id"], url=f["urls"][0]) for f in listing if not f["directory"]}
 
 
+def snapshots():
+    """{version: time it was made} for every snapshot of the dataset, from OpenNeuro's GraphQL API."""
+    query = '{ dataset(id: "%s") { snapshots { tag created } } }' % DATASET
+    req = urllib.request.Request("https://openneuro.org/crn/graphql", data=json.dumps({"query": query}).encode(),
+                                 headers={"content-type": "application/json"})
+    return {s["tag"]: s["created"] for s in json.loads(_open(req))["data"]["dataset"]["snapshots"]}
+
+
 def _open(req, tries=5):
     for k in range(tries):
         try:
