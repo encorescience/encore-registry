@@ -31,7 +31,7 @@ over all four sets, are blocked.
 | 24% of units silhouette selective, across neuropils | Partially reproduced (across neuropils, not 24%) |
 | Scramble selectivity in the lateral protocerebrum like front wasp selectivity | Partially reproduced (shapes differ, the proportion is not similar; resting on a reading of "within 10%") |
 | No relationship between scramble and front wasp rates by body | Reproduced |
-| Scramble SI drops below front wasp and silhouette SI | Partially reproduced (a change to reproduced is proposed, to be verified) |
+| Scramble SI drops below front wasp and silhouette SI | Reproduced in the population (below silhouettes only to about 540 ms; 4 of 33 single cells agree, where the paper says single units do too) |
 | Face CV above body CV in all cells | Not reproduced |
 | 12 of 35 cells vary more across faces (F-test) | Not reproduced |
 | Face CV higher with 10 faces subsampled | Not reproduced |

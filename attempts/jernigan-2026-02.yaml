@@ -374,35 +374,32 @@ outcomes:
     on all indices, kept when the front wasp SI agrees within 0.05), as the dandiset's unit ids are not the paper's
     unit numbers (data-s1-unit-link).
 - claim: fig4d-scramble-si-declines
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_jernigan_2026.ipynb
   output: claim:fig4d-scramble-si-declines
   notes: 'Scramble SI is lower than front wasp and silhouette SI over 0 to 1080 ms (differences 0.389 and 0.203, p
-    < 1e-8 pooled; 0.393 and 0.202 with cell as random intercept). Category interacts with time (F = 8.9, p = 7e-17).
-    After its peak at 60 ms the scramble SI is below both others from 100 to 540 ms without a break, in the observed
-    bin means and in the 6 df fit, but not in every later bin: it is below both in 16 of the 25 later bins in the
-    observed means, 14 of 25 with a penalised spline of mgcv''s default kind, and 12 to 17 with 4 to 16 df. The per-cell
-    model agrees in 4 of 33 cells after Benjamini-Hochberg. 374 of 2673 cell-bin-category SI values were undefined
-    and dropped. In the model with a spline per category, averaged over the 27 bins, scramble SI is lower than front
-    wasp SI by 0.369 and than silhouette SI by 0.181 (p < 1e-6), and by 0.373 and 0.179 with cell as random intercept.
-    "Partially reproduced" rests on asking for "below both" in every later bin, which the criterion does not ask;
-    see the proposed change.'
+    < 1e-8 pooled; 0.393 and 0.202 with cell as random intercept). In the model with a spline per category,
+    averaged over the 27 bins, it is lower by 0.369 and 0.181 (p < 1e-6), and by 0.373 and 0.179 with cell as
+    random intercept. Category interacts with time (F = 8.9, p = 7e-17). The scramble smooth falls below both in
+    the first bin after its 60 ms peak and stays there from 100 to 540 ms, in the 6 df fit and in the observed bin
+    means. The criterion''s "falls below both after its first peak bin" is read as this drop after the peak, not as
+    below both in every later bin, which would give partially reproduced: scramble is below both in 12 of the 25
+    later bins in the 6 df fit, 16 in the observed means, 14 with a penalised spline similar to mgcv''s default,
+    and 12 to 17 with 4 to 16 df. The unbroken drop below silhouettes is confined to about 100 to 540 ms. From 580
+    ms on, scramble SI is above silhouette SI in 12 of 13 bins of the fit and 9 of 13 of the observed means. The
+    per-cell model agrees in only 4 of 33 cells after Benjamini-Hochberg. This differs from the paper, whose
+    Methods say the patterns "remain significant for both individual unit analyses and population analyses"; the
+    criterion has the count reported, not judged. 374 of 2673 SI values were undefined and dropped (scramble 132,
+    front wasp 109, silhouette 133, of 891 each). On the 734 cell-bins with all three defined the differences are
+    0.377 and 0.217 (p < 1e-9).'
   deviations:
   - Units are the preprint table's (reading U(b)), linked to the dandiset by selectivity indices (one-to-one assignment
     on all indices, kept when the front wasp SI agrees within 0.05), as the dandiset's unit ids are not the paper's
     unit numbers (data-s1-unit-link).
   - mgcv is not available; the GAM is replaced by a least-squares B-spline of time (6 df) per category, with the category
     test in the additive model and the category by time interaction tested apart. Splines of 4 to 16 df, a penalised
-    spline per category (basis of 10, smoothness by GCV) and the observed means are shown.
-  proposed:
-    outcome: reproduced
-    reason: 'The criterion asks that the scramble SI be lower than both other categories with p < 0.05 and that the
-      scramble smooth fall "below both after its first peak bin". Both hold: p < 1e-6 against each, in the additive
-      model and in the model with a spline per category, pooled and with cell as random intercept, and the smooth
-      falls below both in the first bin after its 60 ms peak and stays there to 540 ms. The recorded outcome asked
-      for "below both" in every later bin, which neither the criterion nor the paper says ("quickly dropped lower
-      than either the front wasps or their silhouettes, particularly after the initial onset response"). Raised by
-      the round-2 verifier; the analysis is in cell claim:fig4d-scramble-si-declines.'
+    spline per category, similar to mgcv's default (basis of 10, smoothness by GCV, but cubic B-splines where mgcv uses
+    thin plate splines), and the observed means are shown.
 - claim: fig4f-scramble-u-shape
   outcome: blocked
   blocked_by: metadata_insufficient
@@ -1426,3 +1423,26 @@ verifications:
     outcome: blocked
     reason: The 15 blocks stand.
     response: No change of outcome.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 3. The one proposed change of outcome, fig4d-scramble-si-declines, and the analysis behind it.
+    The verifier worked from the code, the printed outputs and the figure, did not re-run the notebook and opened
+    no NWB data. It read the notebook before the outputs added in reply. Cell numbers in its reason are those of
+    the notebook it read.'
+  results:
+  - claim: fig4d-scramble-si-declines
+    agrees: true
+    outcome: reproduced
+    reason: 'Both parts of the criterion hold in cell 78. Scramble SI is below both other categories with p < 0.05
+      in every population model. The scramble smooth falls below both in the first bin after its 60 ms peak and
+      stays there to 540 ms. This change follows my own round-2 view, so my agreement is not independent of the
+      suggestion. From 580 ms on, the fitted scramble SI is above the silhouette SI in 12 of 13 bins. Only 4 of 33
+      cells agree after Benjamini-Hochberg correction.'
+    response: 'Outcome changed from partially_reproduced to reproduced, and the proposal removed. As the verifier
+      asked, the result and the notes now state the later reversal against silhouettes, the per-cell count as a
+      difference from the paper, and the reading of the criterion that was used. The penalised spline is called
+      similar to mgcv''s default. The undefined SI values are printed by category, and the test is repeated on the
+      cell-bins where all three categories are defined. The verifier also reports that the claim leaves out the
+      paper''s statement on single units; it calls this a gap and not a misreading, so the claims file is left as
+      it is.'
