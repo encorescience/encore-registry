@@ -2,8 +2,9 @@
 
 Tests the findings of [Ribeiro and Castelo-Branco (2022)](https://doi.org/10.7554/elife.75722) on
 [ds003690](https://openneuro.org/datasets/ds003690/versions/1.0.0), version 1.0.0, which holds the raw EEG and pupil
-recordings of 36 young and 39 older adults. All 75 claims are tested: 52 are reproduced, 18 partially
-reproduced and 5 not reproduced.
+recordings of 36 young and 39 older adults. All 75 claims are tested: 52 are recorded as reproduced, 18 as partially
+reproduced and 5 as not reproduced. For two of the reproduced ones the present run gives partially reproduced. That change is
+proposed and waits for another round of verification; with it the counts are 50, 20 and 5.
 
 | Claim | Outcome |
 |---|---|
@@ -20,7 +21,7 @@ reproduced and 5 not reproduced.
 | The CNV was on average stronger (more negative) in the older group, with significant group differences that were largest in left central electrodes. | Partially reproduced, on an assumption |
 | Trial-by-trial variability of the CNV amplitude at FCz was lower in the older group. | Reproduced |
 | The group difference in CNV variability was largest in parieto-occipital electrodes, a different distribution from that of the CNV amplitude. | Reproduced, on an assumption |
-| Single-trial CNV amplitude correlated with reaction time in a left frontocentral cluster of electrodes that includes C5, over all participants. | Reproduced, on an assumption |
+| Single-trial CNV amplitude correlated with reaction time in a left frontocentral cluster of electrodes that includes C5, over all participants. | Reproduced, on an assumption; a change to partially reproduced is proposed |
 | The correlation between CNV amplitude and reaction time was on average closer to zero in the young group but did not differ significantly between groups. | Reproduced |
 | At C5, fast responses went with more negative CNV amplitudes in both groups. | Reproduced |
 | The cue elicited a pupil dilation response that peaked around 3 s after cue onset. | Not reproduced |
@@ -64,7 +65,7 @@ reproduced and 5 not reproduced.
 | Run, time-on-task and alpha power did not contribute to the pupil dilation amplitude. | Partially reproduced, on an assumption |
 | None of the coefficients of the pupil models differed between groups. | Reproduced, on an assumption |
 | After regressing out the slow fluctuation, CNV amplitude correlated with reaction time in more electrodes than before, including frontal electrodes where no correlation was seen without the adjustment. | Reproduced, on an assumption |
-| The correlation of CNV amplitude with reaction time was slightly more positive with the adjustment than without it, significantly so in three channels (F4, C1 and C4). | Reproduced, on an assumption |
+| The correlation of CNV amplitude with reaction time was slightly more positive with the adjustment than without it, significantly so in three channels (F4, C1 and C4). | Reproduced, on an assumption; a change to partially reproduced is proposed |
 | After regressing out the slow pupil fluctuation, larger pupil dilation responses went with faster reaction times. | Reproduced |
 | The correlation of pupil dilation amplitude with reaction time was significantly more negative with the adjustment than without it. | Reproduced |
 | After regressing out the slow fluctuation at cue onset, CNV variability was still lower in the older group. | Reproduced, on an assumption |
@@ -74,7 +75,7 @@ reproduced and 5 not reproduced.
 | The mean CNV and pupil correlation showed no effect of group, no group x adjustment and no three-way interaction. | Reproduced |
 | Models of single-trial reaction time explained on average 2% (young) and 2% (older) of the variance with the adjusted pupil response, 2% and 4% with the adjusted CNV, and 4% and 7% with both. | Partially reproduced, on an assumption |
 | The model with both CNV and pupil responses explained more reaction time variance than either alone, so each contributes independently. | Reproduced |
-| The reaction time variance explained by the pupil only and the CNV only models did not differ, and there was no group x model interaction. | Reproduced |
+| The reaction time variance explained by the pupil only and the CNV only models did not differ, and there was no group x model interaction. | Reproduced, on an assumption |
 | The evoked responses explained more reaction time variance in the older than in the young group. | Not reproduced, on an assumption |
 | The sine term of the slow EEG fluctuation at cue onset predicted reaction time in two left temporal channels (FT7 and T7), with negative coefficients, so faster responses came in the descending phase. | Not reproduced, on an assumption |
 | The cosine term of the slow EEG fluctuation did not predict reaction time in any channel, and neither term differed between groups. | Reproduced |
@@ -88,10 +89,12 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 The authors rejected independent components, EEG periods and pupil epochs by eye and published neither rule nor lists. Here
 rules do this. Every EEG result is shown with all nonbrain or only ocular components removed, and with an artefact limit of 200 uV (the
 main analysis), 100 uV or none. The pupil's blinks are corrected with a copy of the paper's stublinks.m, and a second blink rule is a variant.
+The independent components of a recording are not unique: a second fit changes 11 of the 47 outcomes that use the EEG, all near a limit, and
+the notebook shows which. `agingcue.py` fixes the processor instructions so that a new run repeats the first fit.
 "On an assumption" marks the outcomes that depend on such a choice. The attempt record, with the
 reasons, is [`attempts/ribeiro-2022-01.yaml`](../../attempts/ribeiro-2022-01.yaml).
 
-- `reproduce_ribeiro_2022.ipynb`: the analysis. It takes about 13 minutes, nearly all of it streaming and preprocessing
+- `reproduce_ribeiro_2022.ipynb`: the analysis. It takes about 40 minutes, nearly all of it streaming and preprocessing
   23 GB of recordings in four processes.
 - `agingcue.py`: reads the recordings and repeats the preprocessing. Other notebooks on this dataset can import it.
 - `measures.py`: the measures of each participant, and the driver for all participants.

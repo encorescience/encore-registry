@@ -1,7 +1,8 @@
 """Within-participant measures for every claim, computed from the output of agingcue.process_participant.
 
 `within(r, trials)` returns one dictionary per participant: `eeg[(components, rejection)]` and `pupil[rejection]`.
-components: A1 (ocular components removed) or A2 (all nonbrain components removed); rejection: "rej" (epochs with
+components: A1 (ocular components removed), A2 (all nonbrain components removed) or "A2 refit" (A2 with a second fit of the components,
+for rejection "rej" only; docstring of agingcue.py); rejection: "rej" (epochs with
 artefacts left out by the rules in agingcue.py, 200 uV for the EEG), "strict" (the same with 100 uV; the pupil as in "rej") or "all"
 (no epoch left out). `pupil` also has "step", with the second blink rule in place of stublinks.m. Trial sets B1/B2 and alpha settings D1/D2
 are those of the claims header. Amplitudes are uV (EEG) and % of the mean diameter of the run (pupil), alpha is log10 power.
@@ -81,12 +82,14 @@ def within(r, trials):
     if "A1" not in r:
         return out
     fcz, c5 = r["chans"].index("FCz"), r["chans"].index("C5")
-    for v in ("A1", "A2"):
+    for v in ("A1", "A2", "A2 refit"):
         R = r[v]
         amp, slow, p_erp, p_pre, alpha = (pool(R[k], GNG) for k in ("amp", "slow", "p2p_erp", "p2p_pre", "alpha"))
         out["counts", v] = {(w, uv): int((use & (pool(R[key], GNG) <= uv)).sum()) for w, key in (("-0.2 to 1.5 s", "p2p_short"), ("-0.2 to 6 s", "p2p_erp"))
                             for uv in (75, 100, 125, 150, 200, np.inf)}
         for rej, limit in P2P.items():
+            if v == "A2 refit" and rej != "rej":
+                continue
             ok, okp = p_erp <= limit, p_pre <= limit
             k = use & ok
             a, s, t = amp[k], slow[k], rt[k]
@@ -140,7 +143,7 @@ def analyse(sub, urls):
     r = process_participant(sub, {(t, k): urls[f"{t}{k}_eeg.set"] for t, k in [("passive", 1)] + TASKS},
                             {c: v.to_numpy() for c, v in pos.iterrows()}, bad, has_eeg=sub not in NO_EEG, has_pupil=sub not in NO_PUPIL)
     w = within(r, trials)
-    for v in ("A1", "A2"):             # single trials are no longer needed
+    for v in ("A1", "A2", "A2 refit"):             # single trials are no longer needed
         for k in ("amp", "slow", "fcz", "c5", "alpha"):
             r.get(v, {}).pop(k, None)
     r.pop("pupil", None)

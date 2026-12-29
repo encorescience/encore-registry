@@ -29,9 +29,20 @@ paper or its Matlab code; "code" is github.com/CIBIT-ICNAS/2021_Ribeiro_BrainVar
   median, or next to a step above 0.2 mm in 1/240 s, with 50 ms on each side, interpolated linearly.
 - Pupil runs are cut to the first and last event. In the task runs these are the start and end marks of the recording (codes 9 and 10),
   to which preprocessing_pupil/pupil_analysis_1.m cuts them too, so the mean of the run is taken over the same span as in the code.
-- Standard choices that cannot change a result: ICA by Picard (the extended infomax likelihood) started from the identity,
-  fitted on every 20th sample (over 50,000 per participant); ICLabel reads the first 10 minutes.
+- ICA by Picard (the extended infomax likelihood) started from the identity, fitted on every 20th sample (over 50,000 per participant),
+  in place of EEGLAB's runica; ICLabel reads the first 10 minutes. This choice CAN change a result. The fit stops at a tolerance, and
+  rounding in the last digits or other samples lead it to another decomposition, in which other components are removed; outcomes near a
+  limit then change. Two measures deal with this. FIXED_CPU sets the instructions and threads of the libraries before numpy is
+  loaded, so import this module first; the same data then give the same fit (`digest`) on x86-64 machines with AVX2. "A2 refit" repeats
+  A2 with a second fit, on the samples halfway between those of the first, to show how much the results depend on the decomposition.
 """
+import os
+
+# Set before numpy is loaded: one thread, and the same instructions (AVX2) on every x86-64 machine with AVX2 or newer.
+FIXED_CPU = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell",
+             "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR", "NUMBA_CPU_NAME": "haswell"}
+os.environ.update(FIXED_CPU)
+import hashlib
 import io
 import json
 import re
@@ -163,7 +174,8 @@ def interpolation(pos, good):
 
 # ---------------------------------------------------------------- ICA and component classes
 def fit_ica(x):
-    """x: channels by samples. Returns unmixing W (components by channels) and mixing A."""
+    """x: channels by samples. Returns unmixing W (components by channels) and mixing A. The result depends on the last digits of
+    the sums (see the docstring of this module), so the libraries must run with FIXED_CPU."""
     from picard import picard
     x = x - x.mean(1, keepdims=True)
     d, E = np.linalg.eigh(np.cov(x))
@@ -431,18 +443,25 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
     n = X.shape[1] // 250 * 250
     big = np.ptp(X[:, :n].reshape(good.sum(), -1, 250), axis=2).max(0) > 800      # extreme seconds are not used for the ICA fit
     use = np.repeat(~big, 250)
-    W, A = fit_ica(X[:, :n][:, use][:, ::10].astype(float))
-    S = (W @ X[:, :n]).astype("f4")
-    r = np.abs(np.corrcoef(np.r_[S[:, use], eog[:, :n][:, use]])[:len(S), len(S):])
-    prob = label_components(S[:, :600 * FS // 2], A, np.array(chans)[good], pos[good], FS / 2)
-    top = prob.argmax(1)                                    # 0 brain, 1 muscle, 2 eye, 3 heart, 4 line, 5 channel, 6 other
-    ocular = (np.nanmax(r, 1) >= 0.5) | (top == 2)
-    nonbrain = ocular | np.isin(top, [1, 2, 3, 4, 5])
-    out["ica"] = {"components": len(S), "ocular": int(ocular.sum()), "nonbrain": int(nonbrain.sum()), "excluded_s": int(big.sum()),
-                  "classes": np.bincount(top, minlength=7), "eog_r": np.nanmax(r, 0)}
-    del X, S, ica_x
     I = interpolation(pos, good)
-    M = {"A1": I @ (np.eye(good.sum()) - A[:, ocular] @ W[ocular]), "A2": I @ (np.eye(good.sum()) - A[:, nonbrain] @ W[nonbrain])}
+    M = {}
+    for fit, start in (("A2", 0), ("A2 refit", 5)):         # the refit takes the samples halfway between those of the first fit
+        W, A = fit_ica(X[:, :n][:, use][:, start::10].astype(float))
+        S = (W @ X[:, :n]).astype("f4")
+        r = np.abs(np.corrcoef(np.r_[S[:, use], eog[:, :n][:, use]])[:len(S), len(S):])
+        prob = label_components(S[:, :600 * FS // 2], A, np.array(chans)[good], pos[good], FS / 2)
+        top = prob.argmax(1)                                # 0 brain, 1 muscle, 2 eye, 3 heart, 4 line, 5 channel, 6 other
+        ocular = (np.nanmax(r, 1) >= 0.5) | (top == 2)
+        nonbrain = ocular | np.isin(top, [1, 2, 3, 4, 5])
+        shape = np.abs(I @ A) / np.abs(I @ A).max(0)        # scalp maps, each scaled to a maximum of 1
+        parts = {**{k: top == i for i, k in enumerate(("brain", "muscle", "eye", "heart", "line", "channel", "other"))}, "removed A1": ocular}
+        out["ica" if start == 0 else "ica refit"] = {
+            "maps": {k: shape[:, m].mean(1) for k, m in parts.items() if m.any()}, "components": len(S), "ocular": int(ocular.sum()), "nonbrain": int(nonbrain.sum()), "excluded_s": int(big.sum()),
+            "classes": np.bincount(top, minlength=7), "eog_r": np.nanmax(r, 0), "digest": hashlib.sha256(W.tobytes()).hexdigest()[:12]}
+        if start == 0:
+            M["A1"] = I @ (np.eye(good.sum()) - A[:, ocular] @ W[ocular])
+        M[fit] = I @ (np.eye(good.sum()) - A[:, nonbrain] @ W[nonbrain])
+    del X, S, ica_x
     fcz, c5, poz = (chans.index(c) for c in ("FCz", "C5", "POz"))
     res = {v: {k: [] for k in ("amp", "slow", "p2p_erp", "p2p_short", "p2p_pre", "psd", "alpha", "fcz", "c5", "bad_s", "taken")} for v in M}
     for run_i, (y, cue) in enumerate(zip(hp, cues)):
@@ -487,6 +506,8 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
     for v, R in res.items():
         R = {k: np.array(a) for k, a in R.items()}
         for rej, limit in P2P.items():
+            if v == "A2 refit" and rej != "rej":                                    # run for the main analysis only
+                continue
             ok = R["p2p_pre"] <= limit
             for task, runs in (("gng", GNG), ("srt", SRT)):
                 k = np.concatenate([ok[r] for r in runs])
