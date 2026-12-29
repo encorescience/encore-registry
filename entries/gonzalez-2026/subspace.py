@@ -12,6 +12,8 @@ Where the parameters come from. `C` is the claims file's criterion, `P` the pape
 - Trials split at the turning points of the median-filtered position (A). The hollow Gaussian of `pair_ncc` and its width (S).
 - UMAP with 3 dimensions (P), 15 neighbours and min_dist 0.1 (S, package defaults), 200 epochs (A, for time).
 - Structure index with 10 bins and 15 neighbours (S). Alignment is 1 minus the Procrustes disparity (A).
+- `umap_embed` keeps the rows in time order; identical silent bins then link to their neighbours in time. shuffle=True avoids it.
+- `window_fits` fits two halves without overlap, each with its own surrogates and dimensions (A).
 - `hill`, the refractory violation estimate of Hill et al. (2011) (S).
 """
 import json
@@ -21,7 +23,6 @@ import zlib
 import h5py
 import numba
 import numpy as np
-import remfile
 from scipy.linalg import subspace_angles
 
 DANDISET = "001695"
@@ -39,16 +40,40 @@ def list_sessions():
     return dict(sorted(out.items()))
 
 
+def fetch(url, part=10_000_000, threads=4):
+    """A file of the dandiset (27 to 240 MB) as an in-memory buffer, read in ranges; a range that stalls is asked for again."""
+    import io
+    import time
+    import requests
+    def go(a, n=6):
+        for i in range(n):
+            try:
+                r = requests.get(url, headers={"Range": f"bytes={a}-{a + part - 1}"}, timeout=(10, 20))
+                r.raise_for_status()
+                return r.content, int(r.headers["Content-Range"].split("/")[1])
+            except requests.RequestException:
+                if i == n - 1:
+                    raise
+                time.sleep(2 ** i)
+    first, size = go(0)
+    with ThreadPoolExecutor(threads) as e:
+        rest = list(e.map(lambda a: go(a)[0], range(part, size, part)))
+    data = first + b"".join(rest)
+    if len(data) != size:
+        raise OSError(f"read {len(data)} of {size} bytes")
+    return io.BytesIO(data)
+
+
 def load(url, lfp=False, interneurons=False):
     """One session. Spike times of interneurons outside RSC-wide units are dropped to save memory unless asked for."""
-    f = h5py.File(remfile.File(url), "r")
+    f = h5py.File(fetch(url), "r")
     u = f["units"]
     dec = lambda x: np.array([i.decode() if isinstance(i, bytes) else str(i) for i in x])
     st = u["spike_times"][()]
     idx = np.r_[0, u["spike_times_index"][()].astype(int)]
     s = dict(desc=f["session_description"][()].decode(), area=dec(u["cell_area"][()]), type=dec(u["cell_type"][()]),
              x=u["x_position_probe"][()], y=u["y_position_probe"][()], ch=u["maxWaveformCh"][()],
-             spikes=[])
+             burst=u["burstIndex_Mizuseki2012"][()], spikes=[])
     drop = (s["type"] == "Narrow Interneuron") | ((s["type"] == "Wide Interneuron") & (s["area"] != "RSC"))
     s["n_spikes"], s["last_spike"] = np.diff(idx), max(st[b - 1] for a, b in zip(idx[:-1], idx[1:]) if b > a)
     s["sorted"] = all((np.diff(st[a:b]) >= 0).all() for a, b in zip(idx[:-1], idx[1:]))
@@ -254,7 +279,9 @@ def shifted(X, A, shifts):
 
 
 NP_PAIRS = {"CA1-CA3": ("CA1", "CA3", ("RSC",)), "CA1-RSC": ("CA1", "RSC", ("CA3",)), "CA3-RSC": ("CA3", "RSC", ("CA1",))}
+V1_PAIRS = {"CA1-CA3": ("CA1", "CA3", ("V1",)), "CA1-V1": ("CA1", "V1", ("CA3",))}      # Allen data (notebook 5)
 SI_PAIRS = {f"CA1-{b}": ("CA1", b, tuple(c for c in ("CA2", "CA3", "DG") if c != b)) for b in ("CA2", "CA3", "DG")}
+SI_ONE = [{p: (x, y, z[j:j + 1]) for p, (x, y, z) in SI_PAIRS.items()} for j in (0, 1)]      # conditioned on one other region (claims file, reading b)
 
 
 def claim_seed(claim, k=0):
@@ -285,7 +312,7 @@ class Fit:
     def __init__(self, s, segs, vmin, seeds=(0,), pairs=NP_PAIRS, dec=1, null_dec=(4, 4), spikes=None, fs=FS, k=KERNEL,
                  n_shift=100, keep_A=False, cca=False, seed_claim="fig1e-weight-overlap", cells=None):
         R = cells or region_cells(s)
-        names = [a for a in ("CA1", "CA3", "RSC", "CA2", "DG") if a in R and any(a in (p[0], p[1]) + p[2] for p in pairs.values())]
+        names = [a for a in ("CA1", "CA3", "RSC", "CA2", "DG", "V1") if a in R and any(a in (p[0], p[1]) + p[2] for p in pairs.values())]
         A, self.keep = matrix(s, np.concatenate([R[a] for a in names]), segs, fs, k, vmin, spikes, dec)
         sd = A.std(axis=1, dtype=np.float64) if A.shape[1] < 3e5 else np.array([a.std(dtype=np.float64) for a in A])
         ok = sd > 0
@@ -404,6 +431,31 @@ def within_angles(f, dims, n_blocks=200, n_start=100):
     return res
 
 
+def window_fits(f, starts=(0,), n_blocks=200, claim="fig1g-rotation-within-vs-across", n_shift=100, dec=4):
+    """Subspaces of a half-session window and of its complement, each with its own significant dimensions: for every
+    start, a pair of {pair: (x weights, y weights)} cut to the dimensions that pass the surrogates of that half."""
+    e, out = np.linspace(0, f.T, n_blocks + 1).astype(int), []
+    M, S, n = block_moments(f.A, e)
+    Ad = np.ascontiguousarray(f.A[:, ::dec])
+    block = np.searchsorted(e, np.arange(0, f.T, dec), side="right") - 1
+    for i in starts:
+        w, both = np.zeros(n_blocks, bool), []
+        w[i:i + n_blocks // 2] = True
+        for h, pick in enumerate((w, ~w)):
+            C, A = corr_of(M, S, n, pick)[0], np.ascontiguousarray(Ad[:, pick[block]])
+            A[~zscore(A)] = 0
+            sh = np.random.default_rng(claim_seed(claim) + 2 * i + h).integers(1, A.shape[1], n_shift)
+            B, r = bank(A, f.I, f.pairs, sh), {}
+            for p, (x, y, z) in f.pairs.items():
+                iz = cat(f.I, z)
+                c, wx, wy = pcca(C, f.I[x], f.I[y], iz)
+                d = nsig(c, null_first(C, B[x], f.I[x], f.I[y], iz))
+                r[p] = wx[:, :d], wy[:, :d]
+            both.append(r)
+        out.append(both)
+    return out
+
+
 # ---------------------------------------------------------------- behaviour
 def track(s, maze="maze"):
     """Position along the track (cm), speed and frame times of a maze (frames are 40 ms)."""
@@ -477,7 +529,8 @@ def halves(f, s):
     M, S, n = block_moments(f.A, e)
     lab = tr[e[:-1]]
     out = {}
-    for name, g in (("a halves", lab < (lab.max() + 1) / 2), ("b alternate", lab % 2 == 0)):
+    # consecutive runs have opposite directions, so (b) also separates the directions; (b2) alternates pairs of runs
+    for name, g in (("a halves", lab < (lab.max() + 1) / 2), ("b alternate", lab % 2 == 0), ("b2 alternate pairs of runs", lab // 2 % 2 == 0)):
         part = [corr_of(M, S, n, g), corr_of(M, S, n, ~g)]
         for p, (rx, ry, rz) in f.pairs.items():
             ix, iy, v = f.I[rx], f.I[ry], []
@@ -666,11 +719,18 @@ def hill(st, T, tr=0.0015):
 
 
 # ---------------------------------------------------------------- manifolds (notebook 3)
-def umap_embed(X, seed, epochs=200):
+def umap_embed(X, seed, epochs=200, shuffle=False):
+    """The embedding of the rows of X. The rows are put in random order first and back after: identical rows (bins in
+    which every cell is silent) otherwise get neighbours in row order, which is time order, and the embedding of an
+    almost silent population then shows a temporal structure that is not in the spikes (notebook 3 shows this)."""
     import warnings
     import umap
     warnings.filterwarnings("ignore")
-    return umap.UMAP(n_components=3, n_neighbors=15, min_dist=0.1, n_epochs=epochs, random_state=seed, n_jobs=1).fit_transform(X)
+    o = np.random.default_rng(seed).permutation(len(X)) if shuffle else np.arange(len(X))
+    E = umap.UMAP(n_components=3, n_neighbors=15, min_dist=0.1, n_epochs=epochs, random_state=seed, n_jobs=1).fit_transform(X[o])
+    out = np.empty_like(E)
+    out[o] = E
+    return out
 
 
 def structure_index(X, f, n_bins=10, k=15):

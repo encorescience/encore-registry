@@ -7,11 +7,11 @@ Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038
 | Numbers of pyramidal cells per region and session group | Reproduced |
 | Weight magnitudes of the same cells correlate across subspaces | Reproduced |
 | Gini coefficient decreases from CA3 to CA1 to RSC | Reproduced |
-| CA1 subspaces rotate more across partners than within | Reproduced, depends on the seed |
+| CA1 subspaces rotate more across partners than within | Partially reproduced, depends on the seed |
 | The same with the smallest principal angle | Reproduced |
 | CA3 and RSC subspaces rotate more across partners than within | Not reproduced |
-| With matched cell numbers, CA1 rotates more than RSC | Not reproduced, depends on the seed |
-| CCA without conditioning gives comparable rotations and larger correlations | Reproduced, depends on the seed |
+| With matched cell numbers, CA1 rotates more than RSC | Partially reproduced, depends on the seed |
+| CCA without conditioning gives comparable rotations and larger correlations | Partially reproduced, depends on the seed |
 | CA3 leads CA1 and both lead RSC | Partially reproduced |
 | An RNN learns by rotating its input and output subspaces | Partially reproduced, depends on the seed |
 | Weight magnitudes correlate between the two mazes (R = 0.46) | Reproduced, depends on the seed |
@@ -30,11 +30,11 @@ Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038
 | Members preserve the CA1 manifold | Reproduced |
 | The same with spikes subsampled to matched rates | Partially reproduced |
 | Members have similar and more stable place fields | Reproduced |
-| Members predict members better than non-members and position do | Partially reproduced |
+| Members predict members better than non-members and position do | Reproduced |
 | Maze subspaces are more correlated in post-maze sleep | Partially reproduced |
 | Pre-maze correlations near zero | Partially reproduced |
 | CA1-RSC weights are more stable from pre to post sleep | Reproduced |
-| CA1-CA3 subspaces align with the maze subspace after the maze | Not reproduced, depends on the seed |
+| CA1-CA3 subspaces align with the maze subspace after the maze | Partially reproduced, depends on the seed |
 | Replay goes with high CA1-CA3 and low CA1-RSC correlation | Not reproduced, depends on the seed |
 | CA3-CA1 correlations rise and CA1-RSC correlations fall after the maze | Reproduced |
 | The CA3-CA1 rise is limited to members | Partially reproduced |
@@ -56,6 +56,6 @@ Checks made: position is decoded from the spikes of every maze session at severa
 - `4_rnn.ipynb`: the recurrent network.
 - `subspace.py`: loading, pCCA from covariances, surrogates, angles, and the other shared functions. Its docstring says where each parameter comes from.
 
-Notebook 1 has no executed copy from the locked environment: its final run was stopped at 54 minutes with three other notebooks running beside it. Its conclusions come from an earlier complete run of the same code, which took 30 minutes. Notebooks 2 to 4 ran in the locked environment, each on its own copy of the entry.
+Notebooks 1 and 2 were run again after the first verification round, in the locked environment. Notebooks 3 and 4 are unchanged in code since their earlier run there, and their executed copies come from that run; a run of all four together was stopped by a time limit. The conclusions were edited after the runs.
 
 The notebooks stream about 3 GB. They need up to 8 GB of memory.
