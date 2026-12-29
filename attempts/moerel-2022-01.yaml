@@ -1,0 +1,312 @@
+schema_version: 3
+id: moerel-2022-01
+datasets:
+- archive: openneuro
+  id: ds004043
+  version: 1.1.0
+  doi: 10.18112/openneuro.ds004043.v1.1.0
+  relation: primary
+paper: doi:10.1038/s41598-022-10687-x
+date: 2026-12-29
+entry: moerel-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52539424724
+inputs:
+- what: The paper's code, read for method details only (step1_preprocessing.m sha256 8c8cfbdf, step2_run_decoding.m
+    8a02849c, step3_summarise_results.m 318feaac, step4_stats.m a470152f). No data or results were taken from it.
+  source: https://doi.org/10.17605/OSF.IO/5B8K6
+outcomes:
+- claim: behaviour-hit-rate
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:behaviour-hit-rate
+  measured: [60.33, 57.01]
+  notes: Mean over 20 participants, SD 11.74 and 11.57, range 34.69 to 85.42% and 34.69 to 76.92% (paper SD 11.60 and
+    11.49, range 36.73 to 85.42% and 36.73 to 78.85%). With the onset of the stimulus on which the press was logged as
+    the time of the press, 59.91% and 56.90%. Readings (a) and (b) are the same, as two targets or foils are never less
+    than 5.28 s apart.
+  deviations:
+  - The paper's code does not cover behaviour. The 2000 ms window is applied with the experiment's own scoring (the
+    columns `correct` and `rt`, whose largest value is 1.992 s), and with stimulus onsets as a variant, because the
+    dataset does not give the time of a key press.
+- claim: behaviour-foil-false-alarms
+  outcome: not_reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:behaviour-foil-false-alarms
+  measured: [9.22, 8.33]
+  notes: Both means are below the accepted ranges (10.01 to 12.23% and 8.90 to 10.88%). SD 6.29 and 6.52, range 0.00 to
+    26.09% and 0.00 to 25.00% (paper SD 6.46 and 6.43, range 0.00 to 28.26% and 0.00 to 25.00%). Readings (a) and (b) are
+    the same. With stimulus onsets as press times, 9.00% and 8.33%; counting every press, 9.32% and 8.33%. Windows of
+    3.5 and 4 s give means within tolerance (10.47% and 9.35%, 11.22% and 9.75%) but highest participants above the
+    paper's (30.43% and 26.53%, 34.78% and 30.61%), and the paper states 2000 ms. The difference is less than one foil per participant and condition. The false alarms on
+    non-targets, from the same scoring, match the paper. How the paper counted presses on foils is a question for its
+    authors (see findings).
+  deviations:
+  - The paper's code does not cover behaviour. The 2000 ms window is applied with the experiment's own scoring (the
+    columns `correct` and `rt`, whose largest value is 1.992 s), and with stimulus onsets as a variant, because the
+    dataset does not give the time of a key press.
+- claim: behaviour-nontarget-false-alarms
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:behaviour-nontarget-false-alarms
+  measured: [0.338, 0.338]
+  notes: Reading (a), 104 analysed stimuli per sequence, matches, with SD 0.41 and 0.45 and ranges 0.00 to 1.68% and 0.03
+    to 1.95%, all as printed in the paper. Reading (b), padding included, gives 0.265% and 0.264%, outside tolerance.
+  deviations:
+  - The paper does not say which trials form the denominator. Both readings of the criterion were run, and reading (a)
+    matches.
+  - The 2000 ms window is applied with the experiment's own scoring. With stimulus onsets as press times, reading (a)
+    gives 0.347% and 0.341%, also within tolerance.
+- claim: behaviour-discriminate-colours
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:behaviour-discriminate-colours
+  notes: Hits 60.33% against foils 9.22% at constant ISI and 57.01% against 8.33% at varied ISI. Hits exceed foils in 20 of
+    20 participants in both conditions, by at least 28.5 points under either measure of the press time.
+  deviations:
+  - The paper's code does not cover behaviour. The 2000 ms window is applied with the experiment's own scoring (the
+    columns `correct` and `rt`, whose largest value is 1.992 s), and with stimulus onsets as a variant, because the
+    dataset does not give the time of a key press.
+- claim: fig2a-cued-onset
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig2a-cued-onset
+  measured: 84
+  notes: 84 ms under S1 and S2, from the raw EEG and from the authors' preprocessed files. With one participant left out,
+    80 or 84 ms. Largest group mean 53.49% at 260 ms.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig2a-uncued-onset
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig2a-uncued-onset
+  measured: 80
+  notes: 80 ms under S1 and S2, from the raw EEG and from the authors' preprocessed files, and with any one participant left
+    out. One isolated point before 0 ms has BF > 10.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig2b-attention-onset
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig2b-attention-onset
+  measured: 232
+  notes: 232 ms under S1 and S2, from the raw EEG and from the authors' preprocessed files. 224 ms with BF > 3 and 256 ms with
+    BF > 30. With one participant left out, 224 to 244 ms. The largest difference is 1.93 points at 280 ms.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig2-initially-equal
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig2-initially-equal
+  notes: From 80 to 208 ms one of 33 points has BF > 10 (132 ms), 10 are inconclusive and 22 have BF < 1/10. The mean
+    difference is 0.18 points (95% interval -0.12 to 0.47), against 1.19 points from 232 to 400 ms. Up to 228 ms the points
+    with BF > 10 are 132, 220 and 228 ms, none consecutive.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig2a-cued-maintained-uncued-decreases
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig2a-cued-maintained-uncued-decreases
+  notes: Both readings hold. (a) 99 cued against 53 uncued points after 200 ms with BF > 10, of 149. (b) Mean accuracy after
+    200 ms less that at 200 ms is -1.43 points for uncued and -1.13 for cued. Reading (b) holds narrowly, as the uncued
+    change is the lower one in 11 of 20 participants. The claim's "maintained" holds only relative to the uncued
+    orientation. Cued accuracy is 52.25% at 200 ms, 52.90% from 204 to 300 ms, 51.75% from 304 to 400 ms and 50.43% from
+    504 ms.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig3a-constant-varied-onsets
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig3a-constant-varied-onsets
+  measured: [88, 84]
+  notes: 88 and 84 ms under S1 and S2, from the raw EEG and from the authors' preprocessed files.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig3b-no-expectation-effect
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig3b-no-expectation-effect
+  notes: After 300 ms, 14 of 124 points have BF > 10, 70 are inconclusive and 40 have BF < 1/10. Runs with BF > 10 are 304 to
+    308, 392 to 400 and 544 to 548 ms, so the paper's onset rule would give an onset at 308 ms. The mean difference after
+    300 ms is 0.34 points (95% interval 0.16 to 0.52, 14 of 20 participants above zero), so a small advantage of constant
+    ISI over the whole period is not excluded. Up to 300 ms, one of 101 points has BF > 10 and the mean difference is -0.01 points.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig3b-few-points-constant-stronger
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig3b-few-points-constant-stronger
+  notes: 14 of 124 points after 300 ms have BF > 10, at 304, 308, 392, 396, 400, 476, 488, 500, 512, 544, 548, 556, 636 and 656
+    ms, with differences of 0.50 to 0.82 points. 15 points from the authors' preprocessed files.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig4a-attention-onset-constant
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig4a-attention-onset-constant
+  measured: 248
+  notes: 248 ms under S1 and S2, from the raw EEG and from the authors' preprocessed files. 13 of 225 points have BF > 10. With
+    one participant left out the onset is 260 ms in 10 of 20 cases and 236 to 252 ms in the others, all within tolerance.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig4b-attention-onset-varied
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig4b-attention-onset-varied
+  measured: 240
+  notes: 240 ms from the raw EEG and 232 ms from the authors' preprocessed files, under S1 and S2. The BF at 232 ms is 7.35
+    from the raw EEG, just under the threshold. With one participant left out, 216 to 240 ms.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig4c-no-interaction
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig4c-no-interaction
+  notes: BF > 10 at two points, 176 and 336 ms, not consecutive. BF < 1/10 at 179 of 225 points (80%), and at 159 of 200 from 0 ms.
+    From 232 to 400 ms the effect of attention at constant less that at varied ISI is -0.44 points (95% interval -0.97 to
+    0.09).
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+- claim: fig4c-few-points-varied-larger
+  outcome: reproduced
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:fig4c-few-points-varied-larger
+  notes: Reading (a), BF > 10, gives two points (176 and 336 ms), the least the criterion accepts. Reading (b), BF > 3, gives
+    five (-84, -52, 176, 188 and 336 ms), two of them before stimulus onset. No point favours constant ISI.
+  deviations:
+  - The preprocessing, classifier and Bayes factors are written in Python from the definitions of the EEGLAB, CoSMoMVPA
+    and BayesFactor functions the paper used. The preprocessed data correlate with the authors' files at 0.99998 or more
+    in every channel and participant.
+  - The Methods do not state the anti-aliasing filter of the downsampling. It is the default of EEGLAB's pop_resample, which
+    the paper's code calls (step1_preprocessing.m, "Downsample").
+  - Epochs start from the 250 Hz sample at or before the marker, as EEGLAB's pop_epoch does (step1_preprocessing.m). The
+    Methods do not say. The epochs cut this way equal the authors' stored ones (checked in participant 1).
+findings:
+- kind: metadata_error
+  severity: major
+  statement: The `onset` column of every events.tsv is in samples of the 250 Hz preprocessed data, counted from 1, and
+    `duration` is in milliseconds (100). BIDS defines both in seconds, and no sidecar states the units. Read as
+    milliseconds, as the duration suggests, the onsets are too small by a factor of 4. The onset in seconds from the start
+    of the raw recording is (onset - 1) / 250.
+  versions: ['1.0.0', '1.1.0']
+  notebook: reproduce_moerel_2022.ipynb
+  output: finding-onset-units
+- kind: metadata_insufficient
+  severity: major
+  statement: The `rt` column is not the time of the key press and nothing says so. Its values follow the stimulus onsets, a
+    median 108 ms less than the time from the target or foil to the stimulus on which the press was logged. At constant ISI
+    73% of the scored values are within 10 ms of 192, 492 or 792 ms. 9 values are negative, and the 450 presses that were
+    not scored as a response to a target or foil have 0. Reaction times cannot be taken from it to better than about one stimulus (300 ms).
+  versions: ['1.0.0', '1.1.0']
+  notebook: reproduce_moerel_2022.ipynb
+  output: finding-rt
+- kind: metadata_insufficient
+  severity: minor
+  statement: There is no events.json, participants.tsv, channels.tsv or electrodes.tsv. The codes of `is_target` (0 to 3),
+    `timing_predictability`, `target_col` and `correct` are not described; the first two and `correct` can be worked out
+    from the design and the paper's code, and which value of `target_col` is blue cannot be read from the files. The
+    participants' age, sex and handedness, which the paper summarises, are not given.
+  versions: ['1.0.0', '1.1.0']
+  notebook: reproduce_moerel_2022.ipynb
+  output: finding-undocumented
+- kind: metadata_insufficient
+  severity: minor
+  statement: Channel PO8 of participant 20 has a standard deviation of 1473 to 2646 uV in three consecutive tenths of the
+    recording, against 25 to 60 uV in the rest, and channel AF8 one of 3486 uV in one tenth, against 57 to 91 uV in the
+    rest. The dataset has no channel status or note on them.
+  versions: ['1.0.0', '1.1.0']
+  notebook: reproduce_moerel_2022.ipynb
+  output: finding-noisy-channel
+- kind: other
+  about: data
+  severity: minor
+  statement: The false alarm rates on foils from the event tables, 9.22% (constant ISI) and 8.33% (varied ISI), are lower
+    than the 11.12% and 9.89% the paper prints, by less than one foil per participant and condition. The hit rates are
+    lower by 0.6 and 1.1 points, and the false alarms on non-targets match. No window from 1.5 to 5 s gives the paper's
+    means and its ranges together.
+  versions: ['1.0.0', '1.1.0']
+  notebook: reproduce_moerel_2022.ipynb
+  output: claim:behaviour-foil-false-alarms
+- kind: methods_unavailable
+  statement: Question for the authors. How were button presses assigned to targets and foils for the rates in the first
+    paragraph of the Results? The text gives a window of 2000 ms after onset, and the code on OSF does not cover behaviour.
+    With the experiment's own scoring in the event tables (`correct`), the false alarms on non-targets equal the
+    paper's, but those on foils come out at 9.22% and 8.33%, against 11.12% and 9.89%.
+- kind: paper_inconsistency
+  statement: The Methods (Stimuli and design) give blue as RGB 239, 159, 115 and orange as RGB 72, 179, 217. The first is an
+    orange and the second a blue, so the two appear to be swapped. No claim depends on it.
