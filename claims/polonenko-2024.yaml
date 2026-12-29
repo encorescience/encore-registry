@@ -49,12 +49,17 @@
 #    linear, so only the trial weights change. The Methods are the main result, the code a variant.
 #    (2) The Methods correct a 0.9 ms tubing delay; the code computes 11 inches over 343 m/s, which
 #    rounds to 0.8 ms. This moves all latencies alike and changes no claim here.
+#    One more, in the stimuli. The Methods say all stimuli were played diotically, but the click code
+#    (pip_trains_rme.py, exp_peaky_pitch.py) draws an independent click train for each ear. This is
+#    why the click cross correlation is computed per ear. Use the trains as they are stored.
 # B. Wave V measure (Methods, Statistical analyses). Amplitude is the most prominent wave V peak
 #    minus its following trough; latency is that of the peak. The authors picked both by eye with
 #    peak_picker_code_pitch2.py, in two passes ("mp" and "mjp"); statistics_lmer.Rmd uses the
 #    second, and the Figure 3(b) code averages the two. The rule is not written down and the picks
 #    are not in the paper or its repository. OPEN. Readings, named before the analysis:
-#      (B1) the authors' second-pass picks ("mjp"), if the dataset holds them;
+#      (B1) the authors' second-pass picks ("mjp"), if the dataset holds them; for the claims read
+#           from the means of Figure 3(b) without a test, the average of the two passes, which that
+#           figure plots, is shown beside them;
 #      (B2) the paper's own automatic picker (compile_peaks.py), the maximum and the minimum of the
 #           ABR from 6.5 to 10 ms, latency at the maximum;
 #      (B3) the maximum from 6.5 to 10 ms, and the lowest point after it up to 12 ms. This follows
@@ -75,7 +80,14 @@
 # - In analysis_plotting.py the loop that prints the correlation medians has its two labels
 #   exchanged: the array's first entry is even/odd, and it is printed as "m/f". If the medians in
 #   the Results were copied from that print, the male/female and split-half values are exchanged.
-#   The text alone cannot settle this. See the two fig3a-correlation claims.
+#   The text alone cannot settle this. The Discussion says the even/odd correlations were high
+#   ("(>0.9; see Sec. 3.2 )"). That fits the printed split-half medians at 123 and 150 Hz (0.96, 0.93)
+#   but not at 183 Hz (0.83), and fits none of the values printed for male/female (0.89, 0.89, 0.80),
+#   so it speaks for the text as printed. See the two fig3a-correlation claims.
+# - The paper cites version 1.0.2 of the dataset, the README of its code version 1.0.4.
+# - create_model.py as deposited ends at the grid search. The step that applies the chosen settings to
+#   all nine stimuli is described in the README and its output (w_model_adj_clicks, w_model_adj_speech)
+#   is read by the analysis scripts, but the code of that step is not in the repository.
 # - The reported tests fit their p-values: with 15 pairs, W of 10, 28 and 44 give exact two-sided p
 #   which, FDR-corrected over the three f0s, are 0.008, 0.109 and 0.389.
 # - The paper states no alpha. Where a criterion needs one, 0.05 is used; the paper treats adjusted
@@ -139,7 +151,8 @@ claims:
     (2021), which this paper cites and does not say where to find; the code loads them from a file
     (exp_elife2_data.hdf5) that is not in its repository. They are filtered at 150 to 2000 Hz as in
     A (analysis_plotting.py) and the ratio measured as in fig1b-natural-ratio. A claim of absence,
-    judged on the paper's test, a two-sided Mann-Whitney U test of the 11 against the 15 ratios.
+    judged on the paper's test, a Mann-Whitney U test of the 11 against the 15 ratios, two-sided as in
+    analysis_plotting.py (scipy's default).
     Reproduced when p is 0.05 or more, not reproduced when it is below; the two mean ratios and
     their difference are reported either way.
 - id: fig3a-correlation-male-female
@@ -302,8 +315,10 @@ claims:
     supplement, which was not read. The Results do not say which test of f0 the p-value is. The
     readings are (a) the coefficient of rate, which is the slope for male speech; (b) the main effect
     of rate in the model's ANOVA (lmerTest), which statistics_lmer.Rmd also prints and which takes in
-    the clicks. Reproduced when amplitude falls with f0 for both narrators and the effect has p < 0.05
-    under both readings. The slopes in nV/Hz are reported.
+    the clicks. The slope for female speech is the coefficient of rate plus that of female speech by
+    rate. Reproduced when both narrators' slopes are negative and the effect has p < 0.05 under both
+    readings; if the readings differ, the outcome rests on an assumption. The slopes in nV/Hz are
+    reported.
 - id: fig3b-latency-rises-with-f0
   statement: Wave V of the speech ABR becomes later with increasing f0.
   source: Results, Measured ABRs to the same mean f0 or rate are similar, independent of talker,
@@ -315,8 +330,9 @@ claims:
     p_relation: "<"
     n: 15 participants
   criterion: As fig3b-amplitude-falls-with-f0, with the latency model of C and the same two readings
-    of the test. Reproduced when latency rises with f0 for both narrators and the effect has p < 0.05
-    under both readings. The slopes in ms/Hz are reported.
+    of the test. Reproduced when both narrators' slopes are positive and the effect has p < 0.05 under
+    both readings; if the readings differ, the outcome rests on an assumption. The slopes in ms/Hz are
+    reported.
 - id: fig3b-narrator-slopes-similar
   statement: The rates at which wave V amplitude and latency change with f0 do not differ between the
     two narrators (slope differences 0.07 ± 0.21 nV/Hz and 0.001 ± 0.001 ms/Hz).
@@ -422,7 +438,7 @@ claims:
     are reported beside the printed p < 0.001 and do not decide the outcome.
 - id: fig3a-clicks-distinct-early-waves
   statement: At matched mean rate the click ABR has a more distinct morphology than the speech ABRs,
-    with waves I and III visible.
+    its waves I and III being more distinct.
   source: Results, Measured ABRs to the same mean f0 or rate are similar, independent of talker,
     paragraph 2; Figure 3(a)
   quote: the click ABRs are still earlier and larger and have a more distinct morphology (i.e., waves I
@@ -433,7 +449,8 @@ claims:
     picker's display) to 6.5 ms (the start of the code's wave V window). The readings are (a) the click
     waveform has at least two local maxima there, each followed by a trough, and each speech waveform
     has fewer; (b) the two largest peak-to-following-trough amplitudes there are both larger for
-    clicks than for either narrator. Each is applied at each of the three rates. Reproduced when both
+    clicks than for either narrator, which is nearest to the Discussion's "less distinct earlier
+    component waves" for speech. Each is applied at each of the three rates. Reproduced when both
     hold at all three rates; when they differ, the outcome rests on an assumption and the waveforms
     are shown.
 - id: click-speech-gap-smaller-than-before
@@ -452,7 +469,9 @@ claims:
     Polonenko and Maddox, 2021, as cited in the Discussion). This paper prints none of their values,
     runs no test and does not say which study or rate is meant. It can be judged only with those
     studies' click and speech wave V amplitudes. The measure is the ratio of click to speech wave V
-    amplitude (methods A and B), averaged over participants, at each matched rate. Reproduced when it
+    amplitude (methods A and B), averaged over participants, at each matched rate. The paper does not
+    say which narrator's speech is meant. The readings are (a) male speech and (b) female speech, each
+    against the same narrator in the earlier study where it reports them apart. Reproduced when it
     is nearer to 1 at all three rates than the ratio in each of the two cited studies that reports
     both. Without outside values the matched ratios are reported and the claim is not judged.
 - id: fig2-isi-distributions
@@ -467,11 +486,12 @@ claims:
     condition and the 30 of a click condition (both ears' trains pooled), with speech intervals of 80
     ms or more left out; Figure 2 bins each set into 100 equal bins as a density. The paper gives no
     measure of "close" and no test of fit. OPEN. For speech, the readings are (a) the
-    fullest bin lies within 10% (the registry's default tolerance) of the inverse of the mean f0
+    centre of the fullest bin lies within 10% (the registry's default tolerance) of the inverse of the mean f0
     (8.13, 6.67 and 5.46 ms); (b) more than half of the intervals do ("most"). For clicks, the
-    Discussion calls the distribution exponential, which is judged by its shape; the fullest bin is
-    among the shortest intervals, not near the inverse of the rate, and the standard deviation is
-    within 10% of the mean, as an exponential has. Reproduced when the click condition holds at all
+    Discussion calls the distribution exponential, which is judged by its shape with two
+    checks that are the registry's, not the paper's. The fullest bin is nearer to zero than to the
+    inverse of the rate, and the standard deviation is within 10% of the mean, as the two are equal in
+    an exponential. Reproduced when the click condition holds at all
     rates and one speech reading holds in all six speech conditions; partially reproduced when only
     the click or only the speech part holds.
 - id: fig4-model-speech-f0-trend
@@ -481,6 +501,7 @@ claims:
     paragraph 1; Figure 4(b)
   quote: Wave V peak amplitudes decreased (left) and latencies (right) increased with increasing rate/f0,
     except the pattern did not hold for click wave V latencies
+  data: with_inputs
   depends_on:
   - fig3b-amplitude-falls-with-f0
   - fig3b-latency-rises-with-f0
@@ -493,7 +514,10 @@ claims:
     in steps of 0.1 with numpy's arange (which leaves out the end point, except 1.6 for m1, by rounding), scale factors m1 from
     1.2 to 1.6, m3 from 1.8 to 2.3 and m5 from 4.9 to 5.4, and added shifts from 0 to 0.4, 0.4 to 0.7
     and 0.3 to 0.6 ms for waves I, III and V, and minimizes the summed absolute difference
-    from 0 to 8.5 ms after the 150 to 2000 Hz filter. The same settings are used for all nine stimuli.
+    from 0 to 8.5 ms after the 150 to 2000 Hz filter. The same settings are used for all nine stimuli
+    (README of the code). The auditory nerve model is run with the Python package cochlea
+    (https://pypi.org/project/cochlea/) and the later stages with ic_cn2018.py from
+    https://github.com/HearingTechnology/Verhulstetal2018Model, as the README says.
     The simulated EEG is cross correlated (clicks) or deconvolved (speech) with the pulse trains,
     without trial weights, and filtered at 150 to 2000 Hz. Wave V of the modeled ABR was picked by hand
     (OPEN, as in B). The readings are (a) the authors' picks, if the dataset holds them; (b) the maximum
@@ -501,7 +525,7 @@ claims:
     the maximum from 6 to 12 ms and the lowest point after it up to 12 ms. There is one modeled ABR per
     stimulus and no test. Reproduced when, for each narrator, amplitude falls and latency rises from
     123 to 150 to 183 Hz (a tie of one 0.1 ms sample in one step of latency is allowed if the rise from
-    123 to 183 Hz holds). Partially reproduced when only amplitude or only latency behaves so. If the
+    123 to 183 Hz holds; this allowance is the registry's, for the sampling step). Partially reproduced when only amplitude or only latency behaves so. If the
     dataset holds the authors' modeled ABRs, these are used and running the model anew is a variant."
 - id: fig4-model-clicks-larger-earlier
   statement: The model reproduces the difference between clicks and speech, with wave V to clicks
@@ -509,6 +533,7 @@ claims:
   source: Results, Modeled ABRs show similar trends to measured ABRs for amplitude but not latency,
     paragraph 1; Figure 4(a) and 4(b)
   quote: Modeled click responses were larger and earlier
+  data: with_inputs
   depends_on:
   - fig3b-clicks-larger
   - fig3b-clicks-earlier
@@ -522,6 +547,7 @@ claims:
   source: Results, Modeled ABRs show similar trends to measured ABRs for amplitude but not latency,
     paragraph 1; Figure 4(b), right
   quote: but they did not show any latency changes with increasing click rate the measured ABRs showed
+  data: with_inputs
   depends_on:
   - fig3b-click-slopes-similar
   criterion: Modeled ABRs and their wave V as in fig4-model-speech-f0-trend. A claim of absence for which
@@ -539,11 +565,58 @@ claims:
     but not click latencies or small talker differences
   quote: replicated the main changes for speech ABRs, except the small male/female amplitude differences
     were not replicated
+  data: with_inputs
   depends_on:
   - fig3b-male-larger
   criterion: Modeled ABRs and their wave V as in fig4-model-speech-f0-trend. A claim of absence for which
-    the paper has no test and no threshold. "Not replicated" can be read as (a) male wave V is not
-    larger than female at all three f0s in the model; (b) the modeled male minus female amplitude,
-    averaged over the three f0s, is smaller than the measured one (fig3b-male-larger). Reproduced when both hold. If only one holds, the outcome rests on an
-    assumption. The Pearson correlation of the two modeled waveforms from 2 to 12 ms at each f0, the
+    the paper has no test and no threshold. "Not replicated" can be read as (a) in the model, male wave
+    V is no larger than female at one f0 or more, so that the measured ordering is not found
+    throughout; (b) the modeled male minus female amplitude, averaged over the three f0s, is smaller
+    than the measured one (fig3b-male-larger). Reproduced when both hold. If only one holds, the
+    outcome rests on an assumption. The Pearson correlation of the two modeled waveforms from 2 to 12 ms at each f0, the
     paper's measure for the recorded ABRs, is reported for "very similar" and does not decide.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the paper's code at the commit named in the opening comment. All
+    quotes, statistics and expected values agree with the text; none was changed.
+  - Header A. Added that the click code draws an independent train for each ear, while the Methods say
+    diotic; the file had taken "diotically" as it stands.
+  - Header B1. Added the average of the two picking passes for the claims read from Figure 3(b) means,
+    because analysis_plotting.py plots that average.
+  - Header notes. Added what the Discussion says of the even/odd correlations (above 0.9), which bears
+    on the possible exchange of labels and was not mentioned.
+  - Header notes. Added that the paper and the README cite different dataset versions, and that the
+    step applying the fitted model settings to all stimuli is missing from the deposited code.
+  - fig1b-ratio-as-in-previous-work, criterion. The Methods do not say the test is two-sided; the code
+    is now cited for it.
+  - fig3b-amplitude-falls-with-f0 and fig3b-latency-rises-with-f0, criterion. Said how each narrator's
+    slope is read from the model, and what follows if the two readings of the p-value differ.
+  - fig3a-clicks-distinct-early-waves, statement. "Visible" replaced by "more distinct"; the paper
+    compares distinctness and does not say the waves are absent from speech. The criterion now cites
+    the Discussion's wording for reading (b).
+  - click-speech-gap-smaller-than-before, criterion. Which narrator's speech enters the ratio was
+    neither given nor named as open; two readings added.
+  - fig2-isi-distributions, criterion. The place of the fullest bin and "among the shortest intervals"
+    were undefined; both are now defined, and the checks of the exponential shape are marked as the
+    registry's, since the paper gives none.
+  - fig4-model-speech-f0-trend, criterion. Cited the README for the use of one setting for all stimuli
+    and for where the two outside models are; marked the one-sample allowance as the registry's.
+  - The four fig4 claims, data. Set to with_inputs, because their test runs two outside models
+    (Zilany et al., 2014; Verhulst et al., 2018), which the protocol (Reader, step 4) counts as outside
+    data.
+  - fig4-model-no-talker-difference, criterion. Reading (a), "not larger than female at all three f0s",
+    could be taken in two ways; it now says at one f0 or more.
+  - Not settled. The supplement (individual ABRs with the picked peaks, mixed model tables) was not
+    supplied. The slopes of amplitude and latency on f0 therefore have no expected value, and which
+    test their p < 0.001 belongs to stays open.
+  - Not settled, fig3a-correlation claims. Whether the printed medians were exchanged between
+    male/female and split-half cannot be decided from the text and the code.
+  - Not settled, fig3b-click-slopes-similar. The amplitude slope difference (0.32, SE 0.21) does not
+    fit its printed p < 0.001, and the text calls the slopes similar. The criterion leaves the p-value
+    out of the outcome.
+  - Not settled. The rule for picking wave V by eye is not written down, so every wave V claim rests on
+    the readings of B unless the authors' picks are available.
