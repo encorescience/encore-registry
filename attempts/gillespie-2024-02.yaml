@@ -973,6 +973,34 @@ findings:
     the public code that prints this over both trial types (durs_both, last part of dfs_rips_vsctrlrats.m)
     correlates pre-reward duration with post-reward SWR rate. Both were run here and neither has one sign in
     all rats at p < 0.05.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets:
+  - '000115'
+  - '000629'
+  notebook: earlier_findings.ipynb
+  output: finding-raw-only-no-cell-layer
+  statement: >-
+    The files of both cohorts hold the raw 30 kHz voltage (9.1 TB in 000115 and 16.8 TB in 000629) and
+    no LFP, SWR times, sorted units or decoded positions, so every SWR and replay analysis of the paper
+    starts from the raw signal. The electrode table gives the location None for every channel in all 171
+    files. The electrode groups give a location per tetrode (ca1 for 15 to 27 of them per control file),
+    but none says which CA1 tetrodes are in the cell layer, on which the paper detects SWRs.
+- kind: metadata_insufficient
+  about: data
+  severity: minor
+  found: on_prompt
+  datasets:
+  - '000115'
+  notebook: earlier_findings.ipynb
+  output: finding-control-epoch-flags
+  statement: >-
+    The files of the control cohort do not mark the epoch flags that the paper's code selects on (forage
+    assist, online SWR threshold, decode quality). The epoch and task tables have no column for them,
+    and all 116 run epochs have the same task name and description. Jaq has 27 run epochs where Figures
+    4 and 5 use 24, and despereaux 24 where they use 23, and nothing says which were left out.
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1655,3 +1683,378 @@ verifications:
     reason: I agree with all 36. Starting bernard at session 20 would give reproduced, but the trial counts
       decide against it (cell 15).
     response: Nothing changed.
+reconciliation:
+  earlier: gillespie-2024-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 17
+    note: >-
+      Not reported by the blind attempt. Checked in earlier_findings.ipynb, no file of either dandiset
+      holds an LFP, SWR times or units, the electrode table gives None throughout, and no electrode
+      group names the cell layer.
+  - finding: 2
+    status: still_present
+    now: 18
+    note: >-
+      The blind attempt reports missing epoch flags for 000629 only (finding 2). Checked in
+      earlier_findings.ipynb, the 57 files of 000115 have no column or description for them, and jaq has
+      27 run epochs against the paper's 24.
+  - finding: 3
+    status: still_present
+    now: 9
+    note: >-
+      Finding 9 reports the same NaN position timestamps in 000115, up to 4 in a series, in all 57 files
+      (sleep series counted too, where the earlier count was 110 of 116 run epochs).
+  - finding: 4
+    status: still_present
+    now: 4
+    note: >-
+      Finding 4 reports the same spurious pulses in the port events of remy (from session 14 on) and gus
+      (sessions 16 and 17), and adds series in remy sessions 6 to 11 and gus sessions 13 and 15. It
+      confirms that the logs in the same files hold the true pokes, which let gillespie-2024-02 use
+      remy.
+  - finding: 5
+    status: still_present
+    now: 7
+    note: >-
+      Finding 7 reports the conversion of 0 in all 114 files of 000629, and finding 6 the
+      session_start_time of 1970-01-01 in all 29 files of remy.
+  - finding: 6
+    status: still_present
+    now: 2
+    note: >-
+      Finding 2 reports the same pretraining descriptions and unmarked neurofeedback days, threshold and
+      stable period, and finding 3 that nothing says which center port is the neurofeedback port.
+  - finding: 7
+    status: still_present
+    now: 10
+    note: >-
+      Finding 10 asks the same question. The trial counts give the same days (gus 26 to 30, bernard 19
+      to 28, fievel 18 to 29), and it adds remy (16 days) and a comment in the public code that agrees
+      for gus and fievel but has bernard at 20 to 28.
+  - finding: 8
+    status: still_present
+    now: 11
+    note: >-
+      Finding 11 reports the undefined leaveRW and the trial parser that is not public. The part on
+      label_trial_interval.m no longer stands, as the function is public in Gillespie_Neuron_2021
+      (utilities, commit 48108d8) and defines a redundant search as a revisit of an arm within the
+      block.
+  outcomes:
+  - claim: fig2s1c-control-prereward-swr-counts
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds 3143, 580, 2009 and 5226 SWRs, jaq 18% above the
+      paper, on an assumed smoothing of the head speed.
+    confidence: medium
+  - claim: fig2s1a-trigger-size-increase
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds r = 0.89, 0.63, 0.84 and 0.80, positive in all four
+      rats under every variant, though weak in gus (0.27) over the epochs with 8 tetrodes used.
+    supports: reproduced
+    confidence: medium
+  - claim: fig2s1b-faster-than-predicted
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds actual over predicted waits of 0.052 to 0.080 under
+      reading (a) and 0.108 to 0.356 under (b).
+    supports: reproduced
+    confidence: medium
+  - claim: fig2s1c-swr-size-not-increased
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds larger SWRs on NF trials in remy and gus only, the two
+      rats of the paper, and no cohort effect (p = 0.41 and 0.36).
+    supports: reproduced
+    confidence: medium
+  - claim: fig2s1d-twice-events-all-sizes
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds more SWRs on NF trials in every size bin, with fold
+      changes of 1.42 to 4.03 and only fievel within 1.5 to 2.5 in every bin.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig2c-prereward-rate
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds NF above delay in all four rats, both above control,
+      and a ratio of 2.13, also with other smoothings of the speed.
+    supports: reproduced
+    confidence: medium
+  - claim: fig2s1e-prereward-rate-excluding-suprathreshold
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds all six tests significant, delay against control at p
+      = 0.022, which is lost with raw speed (p = 0.051) and the median across tetrodes (p = 0.10).
+    confidence: medium
+  - claim: fig2c-postreward-rate
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds the rate higher on delay trials in three of four rats
+      (gus p = 0.36), on an assumed definition of leaving the port.
+    confidence: medium
+  - claim: fig2s1f-rate-change-post-minus-pre
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds the change lower on NF trials in all four rats, on an
+      assumed definition of leaving the port.
+    confidence: medium
+  - claim: fig2s1f-control-rate-increase
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. For this claim the earlier attempt put one epoch per control
+      rat, enough for a sign, at 0.8 h of reading in four processes. This attempt finds median rises of
+      0.50, 0.46, 0.60 and 0.26 Hz, but medians of 0 in jaq and roquefort with the first beam release as
+      exit.
+    confidence: medium
+  - claim: fig2b-control-timecourse
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds ratios of the rate before to after reward of 0.25,
+      0.04, 0.19 and 0.46.
+    supports: reproduced
+    confidence: medium
+  - claim: fig2b-manipulation-timecourse
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds part 1 to hold and part 2 to fail under every reading,
+      the control mean after reward (0.561 Hz) lying below delay trials (0.602 Hz).
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig2c-combined-rate
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds the within-rat tests to hold, and NF trials 0.16 Hz
+      above control (p = 0.0015) where the paper has no difference.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig2d-swr-counts
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds every part to hold but one, NF against control over
+      the whole port time (p = 0.039), which some variants move above 0.05.
+    confidence: medium
+  - claim: fig2e-postreward-dwell
+    earlier: partially_reproduced
+    cause: data_used
+    note: >-
+      The earlier attempt left out remy, whose port event series are corrupted, and this one recovers
+      remy from the behaviour logs in the same files. The medians of the other three rats agree (3.88
+      against 4.63, 4.61 against 4.79 or 4.80, 2.76 against 4.87 s). Remy's longer stays (5.28 and 5.69
+      s) move the NF over control ratio from 0.376, just outside 0.4 to 0.6, to 0.41, and complete the
+      four rats.
+    supports: reproduced
+    confidence: high
+  - claim: fig2s1h-control-dwell-increases
+    earlier: partially_reproduced
+    cause: reading
+    choice: >-
+      When does the rat leave the center port after reward? The earlier attempt ran the first exit
+      longer than 200 ms and the last beam release before the next port and adopted neither, and this
+      attempt adopted the last beam release before the rat pokes elsewhere.
+    note: >-
+      With the last beam release before the next port the two agree (r = 0.495, 0.319, 0.648 and 0.516
+      earlier, 0.50, 0.32, 0.65 and 0.52 here). The earlier attempt also ran the first exit over 200 ms,
+      under which roquefort has r = -0.129, and recorded what both readings give. This attempt did not
+      run that reading. Its own other reading, the first release of any length, gives three negative
+      correlations.
+    confidence: high
+  - claim: fig2s1g-no-refractory
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds the rate after a large SWR to reach the mean
+      pre-reward rate in all four rats, on an assumed reference and a one-bin rule, and in three under
+      the other reference.
+    confidence: medium
+  - claim: fig3a-speed-below-immobility
+    earlier: partially_reproduced
+    cause: data_used
+    note: >-
+      The earlier attempt found every condition to hold in gus, bernard and fievel and gave a partial
+      outcome because remy was left out for its corrupted port events. This attempt recovers remy from
+      the logs, and every condition holds in all four rats at 0.1 s smoothing (largest median 3.10 cm/s,
+      3.02 earlier). Unsmoothed speeds, which only this attempt ran, exceed 4 cm/s.
+    supports: reproduced
+    confidence: high
+  - claim: fig3bc-speed-matched-rates
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds the fast NF trials above the slow delay trials in all
+      four rats, fievel at p = 0.046, which is lost with raw speed and with the last 10 or 7 days.
+    confidence: medium
+  - claim: trialwise-pre-post-correlation
+    earlier: blocked
+    cause: error
+    error_in: earlier
+    note: >-
+      The earlier attempt blocked the claim as too_large on the read rate of its own reader and on
+      reading whole epochs (its cell too-large-estimate, 1082 GB for the control cohort and 1943 GB for
+      the neurofeedback cohort). This attempt read the port time and a sample of the rest of each epoch
+      by parallel range requests, about 0.75 TB over both cohorts in a notebook of about 50 minutes, so
+      the size did not prevent the test. It finds r = -0.106, 0.196, 0.132 and -0.051, with gus above
+      the limit of 0.143 under every smoothing and choice of days shown.
+    supports: not_reproduced
+    confidence: medium
+  - claim: fig5a-search-efficiency
+    earlier: not_reproduced
+    cause: error
+    error_in: this
+    note: >-
+      phases() in neurofeedback.py starts a goal block at the first trial after a goal change and counts
+      it as a search trial, where label_trial_interval.m (goalbounds = 1+find(diff(goal))) gives that
+      trial to the old block. With the function ported line by line (earlier_findings.ipynb, cell
+      diagnosis-fig5a-search-efficiency), delay trials are above control by 0.043 with p = 0.211, not
+      0.076 with p = 0.023, and by 0.026 with p = 0.488 without remy. The earlier attempt (+0.012, p =
+      0.65) lacked remy and had a labelling error of its own, as label_task_phase in nfbehavior.py takes
+      goals from rewards and labels the unfinished last search of an epoch as repeat errors, but its
+      outcome stands under the ported function.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig5b-redundant-search-balanced
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      Both find gus biased to NF (median 0.600, p = 0.013 earlier; 0.624, p = 0.0074 here) and no bias
+      in the other rats tested. The earlier attempt held that the criterion names no partial level, and
+      this one recorded three balanced rats of four, remy among them, as partial. With the paper's own
+      trial labels gus still has p = 0.049 (earlier_findings.ipynb), and the bias depends on which 14 of
+      its 20 epochs the paper used.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig5c-repeat-accuracy-unchanged
+    earlier: partially_reproduced
+    cause: data_used
+    note: >-
+      No test is significant in either attempt. The earlier outcome was partial only because remy was
+      left out for its corrupted port events, and this attempt recovers remy from the logs. With the
+      paper's own trial labels the smallest p is 0.335 (earlier_findings.ipynb).
+    supports: reproduced
+    confidence: high
+  - claim: fig5d-repeat-errors-balanced
+    earlier: partially_reproduced
+    cause: data_used
+    note: >-
+      Both find fievel alone biased (p = 0.015 earlier, 0.011 here), the paper's pattern. The earlier
+      outcome was partial only because remy was left out for its corrupted port events, and this attempt
+      recovers remy from the logs and finds no bias (p = 0.49, and 0.38 with the paper's own trial
+      labels).
+    supports: reproduced
+    confidence: high
+  - claim: fig1s1c-prereward-dwell-matched
+    earlier: not_reproduced
+    cause: label
+    note: >-
+      The numbers agree. NF over delay medians differ by -1.1%, 10.2% and 7.9% in gus, bernard and
+      fievel earlier, and the ratios are 0.989, 1.1005 and 1.079 here, with remy added at 0.963. Bernard
+      is just outside 10% in both. The earlier attempt held that the criterion names no partial level,
+      and this one recorded three rats of four within 10% as partial.
+    supports: partially_reproduced
+    confidence: high
+  protocol: >-
+    gillespie-2024-01 was made under pilot-19 and gillespie-2024-02 under pilot-20. docs/pilot-notes.md
+    has no section after pilot-14, so the change is taken from docs/protocol.md. Pilot-20 stopped
+    recording a check that passed as a finding rated none. Neither record has such a finding, so it
+    changed nothing here. The claims file was also rewritten between the attempts, which names the
+    datasets of each claim, defines redundant search from the code and adds
+    trialwise-rate-dwell-correlation, tested only by gillespie-2024-02. No outcome difference comes from
+    the protocol.
