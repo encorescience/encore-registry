@@ -1,0 +1,469 @@
+# Claims for Jelsma et al. (2025), "Structural and effective brain connectivity in focal epilepsy",
+# NeuroImage: Reports, doi:10.1016/j.ynirp.2025.100274.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-29,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the full text as served by PubMed Central (PMC12489785, open access JATS flattened to
+# text), with its Methods, and the supplement (Multimedia component 1, a Word file: its text,
+# legends and the images of Figures S1 to S5). The main figures were not supplied and no PDF was
+# there, so main figures were read from their legends only: the per-patient Jaccard indices and
+# ratios of Figure 4, the per-patient coefficients of Figure 6 and the t-values of the elimination
+# steps in Figure 7A are not recorded here. The per-patient values quoted from Figures S1, S2, S4
+# and S5 were read from the supplement's images.
+#
+# Code read: https://github.com/UMCU-EpiLAB/umcuEpi_CCEP_DTI at commit
+# a06c6e6768e941fdfe3b9e1074a0cfd4d58f15c4 ("the code" below). It holds the MATLAB detection of
+# CCEPs (STReEF01), the building of the effective networks (STReEF02), the table for the model
+# (STReEF03), the R script for the Jaccard test and the multilevel models (STReEF04) and the figure
+# scripts (STReEF05, STReEF06). It does not hold the diffusion processing or the tractography. It
+# reads its networks from a derivatives folder: per patient, <sub>_ses-1_Structural_Connectivity.mat
+# (SC_matrix, VEA), <sub>_ses-1_Effective_Connectivity.mat (EC_matrix, ch_select, soz_select,
+# x_select, y_select, z_select, modality) and <run>_N1sChecked.mat, and input_LMM_model.csv
+# (subj, SCD, ECD, NP, SOZ, VEA). Whether the dataset holds these is for the author to find. This
+# reader saw only the dataset's title on the archive ("STReEF").
+#
+# Data the paper used. 13 people with drug-resistant focal epilepsy (UMC Utrecht, RESPect database,
+# 2018 to 2021), named STREEF01 to STREEF13 in the code, with a diffusion-weighted MRI (62
+# directions, b = 1600, 2 mm), T1-weighted MRI, a CT after implantation, and intracranial EEG at
+# 2048 Hz with single pulse electrical stimulation (SPES) of adjacent contact pairs (ten monophasic
+# 1 ms pulses at 0.2 Hz; 8 or 4 mA for ECoG, 2 or 1 mA for sEEG). Table 1, as included electrodes
+# (all electrodes), electrodes in the seizure onset zone (SOZ):
+#   ECoG  1  104 (112) 37 | 2 71 (72) 4 | 3 61 (64) 4 | 4 67 (80) 15 | 5 58 (64) 11
+#   sEEG  6  44 (67) 14 | 7 47 (88) 4 | 8 50 (78) 9 | 9 101 (121) SOZ not determined |
+#         10 68 (90) 21 | 11 47 (89) 11 | 12 58 (103) 4 | 13 81 (142) SOZ not determined
+# The included electrodes sum to 857, which agrees with the 852 degrees of freedom of the final
+# model (857 nodes less five parameters).
+#
+# "The paper's networks", used by every criterion below, are one binary structural and one binary
+# effective matrix per patient over the included electrodes.
+# - Nodes. Electrodes not in the grey matter or with noisy signals are excluded (Methods, iEEG
+#   recording and SPES). In the code (STReEF02), sEEG contacts marked screw, csf, or white matter
+#   and not grey matter are excluded, ECoG contacts marked silicon are excluded, and so is any
+#   contact with status bad in any run.
+# - Structural (Methods, Structural connectivity). Each contact's area is the closest grey-white
+#   boundary voxels, at most 64 (64 mm3), a shared voxel going to the nearest contact. Streamlines
+#   come from anatomically constrained iFOD2 tractography in MRtrix3 (6000 seeds per voxel, FOD
+#   threshold 0.15, maximal angle 70 degrees, length 4 to 400 mm; Dhollander response, two-tissue
+#   MSMT-CSD). Two areas are connected when streamlines divided by the volume of the two areas
+#   exceed 0.1. The code has no script for this and loads SC_matrix.
+# - Effective (Methods, Effective connectivity). Epochs of -2 to 2 s, re-referenced to the median
+#   of the 10% of signals with the lowest variance, averaged over the ten pulses, baseline median
+#   subtracted. A CCEP is a peak 9 to 100 ms after the pulse, negative and above 2.6 baseline SD in
+#   ECoG, of either sign and above 3.5 baseline SD in sEEG. Both contacts of the stimulated pair are
+#   connected to each contact with a CCEP, and the matrix is made symmetric.
+# - Where the Methods are silent, the code settles these: a floor on the baseline SD (50 uV in ECoG,
+#   16 uV in sEEG), a baseline of -2 to -0.1 s, and a visual check in which a rater kept or rejected
+#   every detected CCEP (visualRating_ccep.m). The networks were built from the checked CCEPs (the
+#   variable "checked"). The Methods name only the automatic detector. The checked CCEPs are
+#   therefore the paper's data, and networks from the detector alone are a variant.
+# - A network rebuilt from the raw recordings or images is a check or a variant when the paper's own
+#   matrices are at hand. If they are not, it is the author's to say how the rebuilt one differs.
+#
+# FDR correction. The Methods name the Benjamini-Hochberg procedure at 0.05 over the 13 patients.
+# The code's figure scripts compare each p-value with its own rank / 13 x 0.05, without the
+# step-up rule (a p-value above its line is dropped even when a larger one passes). The Methods are
+# followed and the code's rule is a variant.
+#
+# Quartiles. The paper does not say how it computed them. With 13 patients the quantile definitions
+# of MATLAB (prctile) and R (type 7) differ slightly. Both programs were used, so both are readings.
+#
+# Partial outcomes. The paper sets no rule for a count that comes out near its own. Where a claim is
+# a count of patients, the criterion says what is taken as partial; that is a rule for judging, not
+# a method of the paper.
+schema_version: 2
+paper: doi:10.1016/j.ynirp.2025.100274
+claims:
+- id: network-density
+  statement: The structural networks are less dense than the effective networks (0.20 against
+    0.23).
+  source: Discussion, Strengths and limitations, paragraph 3 (last sentence); the same densities are
+    given in Discussion, paragraph 3
+  quote: the density of the structural connectivity was lower than the density of the effective
+    connectivity (0.20 vs 0.23)
+  expected:
+  - quantity: density of the structural networks over the 13 patients
+    value: 0.20
+    tolerance: 0.02
+  - quantity: density of the effective networks over the 13 patients
+    value: 0.23
+    tolerance: 0.023
+  criterion: On the paper's networks (defined in the opening comment from the Methods and the code),
+    the density is the sum of the binary matrix divided by N(N - 1), with N the number of included
+    electrodes (Methods, equation 1.3). The paper does not say how the 13 densities are summarised.
+    The readings are (a) the median over patients, as the paper summarises the Jaccard index and as
+    the values it compares with from Parker et al. are given beside medians, and (b) the mean over
+    patients. Reproduced when, under one reading, both values are within tolerance and the
+    structural one is the lower. Partially reproduced when the structural value is the lower under
+    both readings but no reading puts both within tolerance. The code (jaccard.m) divides by N
+    squared when it computes the expected Jaccard index; shown as a variant.
+- id: ji-median
+  statement: The median inter-modal similarity between structural and effective connectivity,
+    measured with the Jaccard index, is 0.25 (interquartile range 0.20 to 0.29).
+  source: Results, Inter-modal similarity, paragraph 1; Figure 4A
+  quote: The median inter-modal similarity, measured with the JI, between structural and effective
+    connectivity, was 0.25 (interquartile range (IQR) = 0.20–0.29).
+  expected:
+  - quantity: median Jaccard index over the 13 patients
+    value: 0.25
+    tolerance: 0.025
+  - quantity: Jaccard index, first quartile
+    value: 0.20
+    tolerance: 0.02
+  - quantity: Jaccard index, third quartile
+    value: 0.29
+    tolerance: 0.029
+  criterion: Per patient, the number of connections present in both networks divided by the number
+    present in either (Methods, equation 1.1; jaccard.m in the code), on the paper's networks. The
+    tolerance is 10% of each value, not the interquartile range, because that range describes the
+    spread between patients and not the uncertainty of the median. The quartile definition is not
+    given; the readings are (a) R's default (type 7) and (b) MATLAB's prctile. Reproduced when the
+    median and, under one reading, both quartiles are within tolerance. Partially reproduced when
+    only the median is.
+- id: fig4a-ji-above-chance
+  statement: In all 13 patients the Jaccard index is higher than expected by chance given the
+    densities of the two networks (p < 0.0001).
+  source: Results, Inter-modal similarity, paragraph 1; Figure 4A
+  quote: The JI was higher (p < 0.0001) than expected by chance given the densities of the networks
+    in all patients
+  statistics:
+  - test: Jaccard/Tanimoto similarity hypothesis test (R package 'jaccard')
+    p: 0.0001
+    p_relation: "<"
+    corrected: FDR
+    n: 13 patients, each tested
+  criterion: Per patient, the expected index is dSC dEC / (dSC + dEC - dSC dEC), with d the
+    densities (Methods, equation 1.2), and the test is the Jaccard/Tanimoto similarity test of Chung
+    et al. (2019) from the R package 'jaccard' (Methods, Inter-modal similarity), run as in the
+    code, jaccard.test.mca with accuracy 1e-05 and its other settings at their defaults
+    (STReEF04_Rmodel.R), with FDR correction over patients. The paper does not say
+    which entries of the symmetric matrices enter the test. The readings are (a) the whole matrix,
+    with each pair twice and the diagonal, as the code passes it, and (b) each pair of electrodes
+    once. Reproduced when, under both readings, the observed index exceeds the expected one and p <
+    0.0001 in all 13 patients. Partially reproduced when that holds in more than half of the
+    patients. The median expected index is reported beside the value the paper prints only in its
+    abstract (0.1, interquartile range 0.07 to 0.17), which does not decide the outcome. The code
+    takes the densities over N squared entries; shown as a variant.
+- id: fig4b-seeg-more-effective
+  statement: Among the connections present in only one of the two networks, all eight sEEG patients
+    have more effective than structural connections.
+  source: Results, Inter-modal similarity, paragraph 1; Figure 4B
+  quote: In the set of difference connections, the ratio between structural and effective
+    connections showed more effective connections in all sEEG patients
+  criterion: Per patient, the base-10 logarithm of the number of structural-only connections divided
+    by the number of effective-only connections (Methods, equation 1.4; ratio_SC_EC.m). Reproduced
+    when it is below zero in all eight sEEG patients (6 to 13). Partially reproduced when it is
+    below zero in five to seven of them. The paper reports no test.
+- id: fig4b-ecog-ratio-varies
+  statement: In the ECoG patients the balance between structural-only and effective-only connections
+    differs from patient to patient.
+  source: Figure 4B legend; Discussion, paragraph 3
+  quote: For ECoG patients the ratio between structural and effective connections differed per
+    patient.
+  criterion: The ratio of fig4b-seeg-more-effective, in the five ECoG patients (1 to 5). The paper
+    gives no measure or test of "differed". The sentence is set against the sEEG patients, who all
+    have the same sign, so it is read as a lack of a common sign. Reproduced when the five
+    ratios include both positive and negative values, not reproduced when all five have one
+    sign. The five values and their range are reported either way.
+- id: fig5-example-patients
+  statement: ECoG patient 5 has a Jaccard index of 0.36, with similar numbers of effective-only and
+    structural-only connections; ECoG patient 4 has a Jaccard index of 0.21, with more
+    structural-only than effective-only connections.
+  source: Figure 5A and 5B legend
+  quote: ECoG patient 5 with a JI of 0.36. ... The ratio indicates that the number of only effective
+    connections (green) is similar to that of only structural connections (blue). B ) ECoG patient 4
+    with a JI of 0.21 ... The ratio indicates that the number of only structural connections (blue)
+    is larger than the number of only effective connections.
+  expected:
+  - quantity: Jaccard index, patient 5
+    value: 0.36
+    tolerance: 0.036
+  - quantity: Jaccard index, patient 4
+    value: 0.21
+    tolerance: 0.021
+  criterion: Jaccard index as in ji-median and ratio as in fig4b-seeg-more-effective, for patients 5
+    and 4 (STREEF05 and STREEF04; the code's Figure 3 script draws these two). The paper gives no
+    bound for "similar". It contrasts the two patients, so patient 5 counts as similar when its
+    ratio is closer to zero than that of patient 4. Reproduced when both indices are within
+    tolerance, the ratio of patient 4 is above zero, and that of patient 5 is the closer to zero.
+    Partially reproduced when both indices are within tolerance but a ratio is not as described, or
+    when one index is. The number of connections of each kind is reported.
+- id: fig6-degree-correlation
+  statement: The structural connectivity degree of the nodes correlates positively with their
+    effective connectivity degree in 9 of 13 patients; no correlation is found in ECoG patients 1
+    and 4 and sEEG patients 10 and 12.
+  source: Results, Network topology, paragraph 1; Figure 6; the four patients without a correlation
+    are named in Discussion, paragraph 4
+  quote: We observed a positive correlation between effective connectivity degree and structural
+    connectivity degree in 9/13 patients
+  expected:
+  - quantity: patients with a significant positive correlation of structural and effective degree
+    value: 9
+    tolerance: 0
+    unit: patients of 13
+  criterion: Per patient, the degree of each included electrode is its number of connections in each
+    network (Methods, equation 1.5), and Spearman's rho between the two degrees is tested across
+    electrodes, two-sided as in the code (MATLAB corr, type Spearman), with Benjamini-Hochberg
+    correction at 0.05 over the 13 patients (Methods, Network topology). A count is exact, so it has
+    no tolerance. Reproduced when nine patients have a significant positive correlation. Partially
+    reproduced when seven, eight or more than nine do. Which patients lack it is compared with the
+    four the Discussion names and reported. The code's rule for the FDR correction is shown as a
+    variant.
+- id: figs5-betweenness-correlation
+  statement: The betweenness centrality of effective and structural connectivity is correlated in
+    four patients, three after FDR correction, so there is no consistent correlation at patient
+    level.
+  source: Results, Network topology, paragraph 1; Figure S5
+  quote: We found a correlation between betweenness centrality of effective connectivity and
+    structural connectivity for four patients. After FDR correction, three patients remained
+    significant (3/13).
+  expected:
+  - quantity: patients with p < 0.05 before correction
+    value: 4
+    tolerance: 0
+    unit: patients of 13
+  - quantity: patients significant after FDR correction
+    value: 3
+    tolerance: 0
+    unit: patients of 13
+  criterion: Per patient, the betweenness centrality of each included electrode in each binary
+    undirected network, the sum over pairs of other nodes of the share of their shortest paths that
+    pass through it (Methods, equation 1.6; MATLAB centrality with 'betweenness' in the code), then
+    Spearman's rho across electrodes, two-sided, and Benjamini-Hochberg correction at 0.05 over the
+    13 patients. Counts are exact, so they have no tolerance, and are of either sign, as the Results
+    state them. Reproduced when both counts match. Partially reproduced when they do not but fewer
+    than seven patients, less than half, are significant after correction. The signs are reported,
+    as the supplement disagrees with itself. The legend of Figure S5 says the correlation is
+    positive in 3 of 5 ECoG patients, while the figure prints p < 0.05 with rs = -0.25 for patient
+    1, rs = 0.39 for patients 2 and 5, and p = 0.047 with rs = 0.26 for patient 3. The code's rule
+    for the FDR correction is shown as a variant.
+- id: fig7-icc
+  statement: Differences between patients account for a considerable part of the variance in the
+    structural connectivity degree (intraclass correlation 0.37).
+  source: Results, Network topology, paragraph 2
+  quote: The ICC was 0.37, which indicates that the inter-patient variance caused a considerable
+    amount of the variance in the data.
+  expected:
+  - quantity: intraclass correlation of the structural connectivity degree
+    value: 0.37
+    tolerance: 0.037
+  criterion: The between-patient variance divided by the sum of the between-patient and
+    within-patient variances (Methods, equation 1.7), from an intercept-only linear multilevel model
+    of the structural degree with a random intercept per patient, fitted with lme4 (Methods, Network
+    topology). The code fits it to the electrodes of all 13 patients with lmer's default
+    estimation, SCD ~ 1 + (1|subj), which is followed. The sentence before it in the Results speaks
+    of the eleven patients with a delineated SOZ, so the value for those eleven is shown as a
+    variant. Settled by the expected value.
+- id: fig7b-ecd-predicts-scd
+  statement: At group level the effective connectivity degree is positively related to the
+    structural connectivity degree after accommodating for node proximity (regression coefficient
+    0.13, 95% CI 0.04 to 0.21, p = 0.0054).
+  source: Results, Network topology, paragraph 2; Figure 7B
+  quote: The effective connectivity degree was positively correlated to the structural connectivity
+    degree after accommodating for node proximity with a regression coefficient (β) of 0.13, 95
+    %-Confidence Interval (CI) [0.04, 0.21], t(852) = 2.79, p = 0.0054
+  statistics:
+  - test: linear multilevel model, coefficient of the effective connectivity degree
+    statistic: t(852) = 2.79
+    p: 0.0054
+    ci:
+      level: 0.95
+      low: 0.04
+      high: 0.21
+    n: all included electrodes of 13 patients
+  expected:
+  - quantity: regression coefficient of the effective connectivity degree
+    value: 0.13
+    tolerance: 0.085
+  criterion: The final model, fitted to the electrodes of all 13 patients (Figure 7B legend) with
+    lme4 (Methods), the structural degree as dependent variable, the effective degree and node
+    proximity as fixed effects and a random intercept per patient, SCD ~ 1 + ECD + NP + (1|subj)
+    with lmer's defaults and unstandardised variables (STReEF04_Rmodel.R). Node proximity is the
+    median Euclidean distance in mm from an electrode to the other included electrodes of the
+    patient (Methods; calculate_topology.m). The p-value and interval come from the t-value with
+    residual degrees of freedom, as the code's parameters package gives them and as t(852) shows.
+    The tolerance is half the width of the reported confidence interval. Reproduced when the
+    coefficient is within tolerance and positive with p < 0.05. Partially reproduced when it is
+    positive and within tolerance but p is 0.05 or more. The t-value is reported beside 2.79.
+- id: fig7b-np-predicts-scd
+  statement: At group level node proximity is negatively related to the structural connectivity
+    degree (regression coefficient -0.13, 95% CI -0.21 to -0.06), so nodes far from the others have
+    fewer structural connections.
+  source: Results, Network topology, paragraph 2; Figure 7B
+  quote: The node proximity was negatively correlated to the structural connectivity degree with a
+    regression coefficient (β) of −0.13, 95 %-CI [−0.21, −0.06], t(852) = −3.47, p < 0.0001
+  statistics:
+  - test: linear multilevel model, coefficient of the node proximity
+    statistic: t(852) = -3.47
+    p: 0.0001
+    p_relation: "<"
+    ci:
+      level: 0.95
+      low: -0.21
+      high: -0.06
+    n: all included electrodes of 13 patients
+  expected:
+  - quantity: regression coefficient of the node proximity
+    value: -0.13
+    tolerance: 0.075
+    unit: connections per mm
+  criterion: The same model as fig7b-ecd-predicts-scd. The tolerance is half the width of the
+    reported confidence interval. Reproduced when the coefficient is within tolerance and negative
+    with p < 0.05. Partially reproduced when it is negative and within tolerance but p is 0.05 or
+    more. The t-value and p-value are reported. The printed p does not decide the outcome, as a
+    two-sided test of t(852) = -3.47 gives about 0.0005 and not p < 0.0001.
+- id: fig7b-model-r2
+  statement: The final model's fixed effects explain little of the variance in the structural
+    connectivity degree (marginal R2 0.04), and most of what the model explains comes with the
+    differences between patients (conditional R2 0.42).
+  source: Results, Network topology, paragraph 2
+  quote: t(852) = 2.79, p = 0.0054, marginal R 2 = 0.04, conditional R 2 = 0.42
+  expected:
+  - quantity: marginal R2 of the final model
+    value: 0.04
+    tolerance: 0.005
+  - quantity: conditional R2 of the final model
+    value: 0.42
+    tolerance: 0.042
+  criterion: For the model of fig7b-ecd-predicts-scd. Neither the Methods nor the code says how the
+    two values are computed. They are read in the usual sense of the terms for a random-intercept
+    model, the variance of the fixed-effect predictions (marginal), or that plus the between-patient
+    variance (conditional), divided by the sum of the fixed-effect, between-patient and residual
+    variances. The paper names no other definition, so an outcome here rests on this assumption. The tolerance of
+    the marginal value is the rounding of a number printed to two decimals (0.005), which is wider
+    than 10%. Settled by the expected values.
+- id: fig7a-soz-vea-not-predictors
+  statement: Neither the seizure onset zone nor the volume of the electrode contact areas is a
+    significant predictor of the structural connectivity degree in the multilevel model.
+  source: Results, Network topology, paragraph 2; Figure 7A
+  quote: The volume of electrode areas (VEA) and SOZ nodes did not significantly influence this
+    correlation nor were they correlated themselves to the structural connectivity degree
+  criterion: A claim of absence, judged on the paper's test, the backward elimination of predictors
+    in linear multilevel models of the structural degree (Methods, Network topology), in the eleven
+    patients with a delineated SOZ (without 9 and 13; Results). As in STReEF04_Rmodel.R, step one is
+    SCD ~ 1 + ECD + NP + SOZ + VEA + (1|subj) and, at each step, the predictor with the highest
+    p-value is removed until all have p < 0.05, with p from the t-value and residual degrees of
+    freedom. Reproduced when both VEA and SOZ are removed, so that neither has p < 0.05 at the step
+    where it leaves. Not reproduced when either stays in the final model. The order of removal is
+    compared with the paper's (VEA first, then SOZ; Figure 7A legend), and the coefficient, interval
+    and t-value of each are reported. "Influence this correlation" would call for an interaction
+    term, but the Methods and the code have none, so it is read as the predictor's own effect. The
+    line drawn in Figure 7 is qt(0.05, 670) in the code, about 1.65, which is a two-sided p of 0.10;
+    whether either t-value crosses it is shown as a variant. The paper itself says that its sample is too small
+    to assess the SOZ reliably (Strengths and limitations, paragraph 1).
+- id: fig7a-final-model-eleven-patients
+  statement: In the eleven patients with a delineated seizure onset zone, the model left after
+    elimination contains the effective connectivity degree, with a positive relation to the
+    structural degree, and node proximity, with a negative one.
+  source: Figure 7A legend
+  quote: We included the eleven patients with a defined SOZ in these models. What can be seen is that
+    the final model includes the effective connectivity degree and the node proximity, with
+    respectively a positive and negative correlation.
+  criterion: The last step of the elimination in fig7a-soz-vea-not-predictors, SCD ~ 1 + ECD + NP +
+    (1|subj) in the eleven patients (model3 in STReEF04_Rmodel.R). Reproduced when ECD has a
+    positive and NP a negative coefficient, each with p < 0.05. Partially reproduced when both signs
+    hold but only one is significant. If the elimination ends in another model, that is reported and
+    this model is still the one judged.
+- id: figs1-np-structural-degree
+  statement: Node proximity correlates negatively with the structural connectivity degree in 10 of
+    13 patients; patient 1 shows a positive correlation and patients 6 and 11 show none.
+  source: Supplement, paragraph 1; Figure S1
+  quote: In 10/13 patients the node proximity was negatively correlated with the degree of
+    structural networks. Patient 1 showed a significant positive correlation and patients 6 and 11
+    showed no significant correlation.
+  expected:
+  - quantity: patients with a significant negative correlation
+    value: 10
+    tolerance: 0
+    unit: patients of 13
+  - quantity: patients with a significant positive correlation
+    value: 1
+    tolerance: 0
+    unit: patients of 13
+  criterion: Per patient, Spearman's rho across included electrodes between node proximity (as in
+    fig7b-ecd-predicts-scd) and the structural degree, two-sided, with Benjamini-Hochberg correction
+    at 0.05 over the 13 patients (supplement, paragraph 1 and Figure S1 legend). Counts are exact,
+    so they have no tolerance. Reproduced when both counts match. Partially reproduced when they do
+    not but at least seven patients have a significant negative correlation. The coefficients are
+    reported beside those printed in Figure S1 (patients 1 to 13, 0.26, -0.44, -0.43, -0.54, -0.62,
+    0.14, -0.46, -0.45, -0.34, -0.48, -0.25, -0.43, -0.35).
+- id: figs2-np-effective-degree
+  statement: Node proximity correlates negatively with the effective connectivity degree in 12 of 13
+    patients; patient 6 shows no correlation.
+  source: Supplement, paragraph 1; Figure S2
+  quote: In 12/13 patients the node proximity was negatively correlated with the degree of effective
+    networks. Patient 6 showed no significant correlation.
+  expected:
+  - quantity: patients with a significant negative correlation
+    value: 12
+    tolerance: 0
+    unit: patients of 13
+  criterion: As figs1-np-structural-degree, with the effective degree. Reproduced when twelve
+    patients have a significant negative correlation. Partially reproduced when seven to eleven, or
+    all 13, do. The coefficients are reported beside those printed in Figure S2 (patients 1 to 13,
+    -0.54, -0.59, -0.76, -0.32, -0.75, 0.0013, -0.79, -0.86, -0.73, -0.55, -0.58, -0.38, -0.68).
+- id: figs3-vea-distribution
+  statement: Most electrode contact areas have a volume between 48 and 64 mm3, the maximum.
+  source: Figure S3
+  quote: Most electrode contact areas had a volume between 48 and 64 mm3.
+  criterion: The volume of each included electrode's contact area (VEA) as the paper's structural
+    networks define it, at most 64 mm3 (Methods, Structural connectivity), counted in bins of 16 mm3
+    from 0 to 64 as in Figure S3 (visual_VEA.m). "Most" is read as more than half. The legend
+    speaks of the areas together, without naming patients, so it is judged on the areas of all 13
+    patients pooled. Reproduced when more than half of them are in the 48 to 64 bin, both ends
+    included. The share in each patient, which the figure shows, is reported.
+- id: figs4-vea-structural-degree
+  statement: The volume of the electrode contact areas has no consistent correlation with the
+    structural connectivity degree; it is uncorrelated in 11 of 13 patients, negatively correlated
+    in patient 2 and positively in patient 9.
+  source: Supplement, paragraph 2; Figure S4
+  quote: In 11/13 patients the volume of electrode areas was not correlated with the degree of
+    structural networks. Patient 2 showed a significant negative correlation and patients 9 showed a
+    significant positive correlation.
+  expected:
+  - quantity: patients without a significant correlation
+    value: 11
+    tolerance: 0
+    unit: patients of 13
+  criterion: Per patient, Spearman's rho across included electrodes between VEA and the structural
+    degree, two-sided, with Benjamini-Hochberg correction at 0.05 over the 13 patients (supplement,
+    paragraph 2 and Figure S4 legend). The count is exact, so it has no tolerance. Reproduced when
+    eleven patients have no significant correlation and the other two have opposite signs. Partially
+    reproduced when the count differs but more than half of the patients have no significant
+    correlation. Figure S4 prints rs = -0.53 for patient 2, 0.29 for patient 9, and p = 0.043 before
+    correction for patient 6.
+- id: soz-share-of-nodes
+  statement: A median of 18% (interquartile range 7 to 25%) of the included nodes are in the seizure
+    onset zone.
+  source: Discussion, paragraph 6
+  quote: A median of 18 % [IQR = 7–25 %] of the included nodes were SOZ nodes
+  expected:
+  - quantity: median share of included electrodes in the SOZ
+    value: 18
+    tolerance: 1.8
+    unit: "%"
+  - quantity: share in the SOZ, first quartile
+    value: 7
+    tolerance: 0.7
+    unit: "%"
+  - quantity: share in the SOZ, third quartile
+    value: 25
+    tolerance: 2.5
+    unit: "%"
+  criterion: Per patient, the included electrodes marked as SOZ divided by all included electrodes
+    (Table 1 lists both counts). The paper does not say how patients 9 and 13, whose SOZ was not
+    determined, enter. The readings are (a) the eleven patients with a delineated SOZ and (b) all 13
+    with these two at zero, as the code's soz_select has them. The quartile definition is open as
+    in ji-median. Reproduced when the median and both quartiles are within tolerance under one
+    combination of readings. Partially reproduced when only the median is.
+- id: soz-low-node-proximity
+  statement: Nodes in the seizure onset zone often have a low node proximity, that is, many
+    electrode contacts nearby.
+  source: Supplement, paragraph 1; Figures S1 and S2
+  quote: As expected, the nodes in de SOZ often had low node proximity.
+  criterion: The paper shows this in the scatter plots only and gives no measure, threshold or test,
+    so what "low" is compared with is open. Node proximity as in fig7b-ecd-predicts-scd, in the
+    eleven patients with a delineated SOZ. The readings are (a) per patient, the median node
+    proximity of the SOZ nodes is below that of the other nodes, in more than half of the patients,
+    and (b) more than half of all SOZ nodes are below the median node proximity of their own
+    patient's included nodes. Reproduced when both hold and not reproduced when neither does. When
+    they differ, the outcome rests on an assumption about the reading.
