@@ -17,7 +17,7 @@ import statsmodels.formula.api as smf
 from scipy import stats
 from scipy.stats import norm
 from sklearn.impute import KNNImputer
-from sklearn.metrics import f1_score, roc_auc_score
+from sklearn.metrics import roc_auc_score
 from sklearn.mixture import GaussianMixture
 from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import PowerTransformer, RobustScaler
@@ -199,11 +199,12 @@ def auc_dprime(y, score):
 
 
 def forest_dprime(X, labels, types, seed, folds=5):
-    """Pairwise d' from random forest probabilities under stratified cross-validation."""
+    """Pairwise d' from random forest probabilities under stratified cross-validation. attrs["auc_1"] is
+    the number of pairs with an AUC of 1, whose d' is set by the number of cells."""
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.model_selection import cross_val_predict
     labels = np.asarray(labels)
-    out = pd.DataFrame(0.0, index=types, columns=types)
+    out, full = pd.DataFrame(0.0, index=types, columns=types), 0
     for a, b in combinations(types, 2):
         s = np.isin(labels, [a, b])
         y = labels[s] == a
@@ -211,6 +212,8 @@ def forest_dprime(X, labels, types, seed, folds=5):
         clf = RandomForestClassifier(class_weight="balanced_subsample", random_state=seed)
         score = cross_val_predict(clf, X[s], y, method="predict_proba", cv=k)[:, 1]
         out.loc[a, b] = out.loc[b, a] = auc_dprime(y, score)
+        full += bool(np.isclose(roc_auc_score(y, score), 1))
+    out.attrs["auc_1"] = full
     return out
 
 
@@ -222,16 +225,26 @@ def pair_values(matrix, sub):
                          for a, b in combinations(t, 2)])
 
 
-def gmm_search(X, names, target, seed=0):
-    """Best F1 of a two-component Gaussian mixture over single features and pairs."""
-    subsets = [(i,) for i in range(X.shape[1])] + list(combinations(range(X.shape[1]), 2))
-    rows = []
-    for s in subsets:
+def gmm_labels(X, seed=0, subsets=None):
+    """Cluster of every cell (0 or 1) in a two-component Gaussian mixture on each single feature and each
+    pair of features. The fits do not use the subclass labels, so they serve every target."""
+    if subsets is None:
+        subsets = [(i,) for i in range(X.shape[1])] + list(combinations(range(X.shape[1]), 2))
+    out = np.zeros((len(subsets), len(X)), bool)
+    for k, s in enumerate(subsets):
         np.random.seed(seed)
-        lab = GaussianMixture(2, init_params="kmeans", n_init=5).fit_predict(X[:, s])
-        major = int(lab[target].mean() > 0.5)
-        rows.append((f1_score(target, lab == major), ", ".join(names[i] for i in s)))
-    return sorted(rows, reverse=True)
+        out[k] = GaussianMixture(2, init_params="kmeans", n_init=5).fit_predict(X[:, s]).astype(bool)
+    return subsets, out
+
+
+def cluster_f1(clusters, target):
+    """F1 of the component that holds most of the target's cells, for each row of clusters. target may be
+    one boolean vector, or cells x permutations."""
+    t = np.asarray(target, float).reshape(clusters.shape[1], -1)
+    hit, size, n = clusters @ t, clusters.sum(axis=1)[:, None], t.sum(axis=0)
+    major = hit / n > 0.5
+    tp, cells = np.where(major, hit, n - hit), np.where(major, size, clusters.shape[1] - size)
+    return 2 * tp / (cells + n)
 
 
 def power_impute(X):

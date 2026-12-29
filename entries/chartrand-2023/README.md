@@ -60,8 +60,8 @@ problems found are in the cells tagged `finding-...`. The attempt record, with t
 differences from the paper's method, is
 [`attempts/chartrand-2023-02.yaml`](../../attempts/chartrand-2023-02.yaml).
 
-- `reproduce_chartrand_2023.ipynb`: the analysis. It takes 22 to 28 minutes, a third of it streaming the
-  460 recordings.
+- `reproduce_chartrand_2023.ipynb`: the analysis. It takes about 17 minutes, 5 of them streaming the
+  460 recordings. With a slow connection to the archive the streaming alone has taken 40 minutes.
 - `l1ephys.py`: reading the NWB files, sweep QC and all electrophysiology features. Other notebooks
   on either dandiset can import it.
 - `l1stats.py`: the paper's cell tables, and the statistics, discriminants, mixtures and classifier.

@@ -6,6 +6,7 @@ commit 7777857). The ZINB curve fits of the paper are not public and are refitte
 """
 import io
 import itertools
+import json
 import re
 import warnings
 import zipfile
@@ -14,6 +15,7 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.csv as pacsv
+from scipy.interpolate import make_smoothing_spline
 from scipy.optimize import curve_fit
 from scipy.special import expit, gammaln
 from scipy.stats import norm
@@ -103,6 +105,18 @@ def pair_markers(expr, labels, types, n):
     return sorted(out)
 
 
+def published_dprime():
+    """The d' matrix of the human reference t-types saved in the authors' notebook l1_dprime.ipynb (the
+    output of the cell `facs_dprime`), read from the paper's repository at the pinned commit."""
+    url = ("https://raw.githubusercontent.com/AllenInstitute/patchseq_human_L1/"
+           "7777857c1b89b19735e45fd9c9bd7493cc1d805c/notebooks/l1_dprime.ipynb")
+    cell = next(c for c in json.loads(download(url))["cells"] if "".join(c["source"]).strip() == "facs_dprime")
+    html = "".join(cell["outputs"][0]["data"]["text/html"])
+    rows = [re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", r, re.S) for r in re.findall(r"<tr.*?</tr>", html, re.S)]
+    rows = [r for r in rows if len(r) == len(rows[0])]
+    return pd.DataFrame([r[1:] for r in rows if r[0]], index=[r[0] for r in rows if r[0]], columns=rows[0][1:]).astype(float)
+
+
 def linked(matrix, below):
     """Groups of types joined by any pair with d' below the threshold."""
     group = {a: {a} for a in matrix.index}
@@ -136,23 +150,54 @@ def _auc_dprime(ll1, ll2):
     return abs(np.sqrt(2) * norm.ppf(area))
 
 
-def pairwise(data, labels, types, estimate, llr, folds, seed=0):
-    """Cross-validated log-likelihood-ratio d' of every pair of types (cv_dprime in dprime.py)."""
+def pairwise(data, labels, types, estimate, llr, folds, seed=0, genes=None):
+    """Cross-validated log-likelihood-ratio d' of every pair of types (cv_dprime in dprime.py).
+
+    An AUC of 1 is set to (n - 1)/n as in the code, so d' then depends on the number of cells only. The
+    result's attrs give, per pair, the AUC before that step (`auc`, above 0.5) and a d' without this
+    ceiling (`parametric`): the difference of the mean log-likelihood ratios over their pooled standard
+    deviation, which the Methods name as the typical form ("the separation of means divided by the
+    standard deviation"). genes, if given, holds the columns to use in each fold.
+    """
     labels = np.asarray(labels)
     out = pd.DataFrame(0.0, index=types, columns=types)
+    auc, par = out.copy(), out.copy()
     kf = KFold(n_splits=folds, random_state=seed, shuffle=True)
     for a, b in itertools.combinations(types, 2):
         ia, ib = np.flatnonzero(labels == a), np.flatnonzero(labels == b)
         la, lb = [], []
-        for (tra, tea), (trb, teb) in zip(kf.split(ia), kf.split(ib)):
-            pa_, pb_ = estimate(data[ia[tra]]), estimate(data[ib[trb]])
-            la += list(llr(data[ia[tea]], pa_, pb_))
-            lb += list(llr(data[ib[teb]], pa_, pb_))
+        for k, ((tra, tea), (trb, teb)) in enumerate(zip(kf.split(ia), kf.split(ib))):
+            g = slice(None) if genes is None else genes[k]
+            pa_, pb_ = estimate(data[ia[tra]][:, g]), estimate(data[ib[trb]][:, g])
+            la += list(llr(data[ia[tea]][:, g], pa_, pb_))
+            lb += list(llr(data[ib[teb]][:, g], pa_, pb_))
         out.loc[a, b] = out.loc[b, a] = _auc_dprime(la, lb)
+        area = roc_auc_score(np.r_[np.zeros(len(la)), np.ones(len(lb))], np.r_[la, lb])
+        auc.loc[a, b] = auc.loc[b, a] = max(area, 1 - area)
+        par.loc[a, b] = par.loc[b, a] = abs(np.mean(la) - np.mean(lb)) / np.sqrt((np.var(la) + np.var(lb)) / 2)
+    out.attrs = {"auc": auc.values, "parametric": par.values}
     return out
 
 
-def nb_dprime(data, labels, types, folds=5, r=1.0, reg_num=1e-4, code_mean=False, seed=0):
+def fold_markers(expr, labels, types, n, folds, seed):
+    """pair_markers from the training cells of each fold of pairwise() with the same seed, as columns of
+    the cells x genes matrix of expr. The test cells then take no part in choosing the genes."""
+    labels = np.asarray(labels)
+    kf = KFold(n_splits=folds, random_state=seed, shuffle=True)
+    train = [[] for _ in range(folds)]
+    for a in types:
+        i = np.flatnonzero(labels == a)
+        for k, (tr, _) in enumerate(kf.split(i)):
+            train[k].append(i[tr])
+    unique = expr.loc[~expr.index.duplicated()]
+    out = []
+    for t in train:
+        t = np.concatenate(t)
+        out.append(np.flatnonzero(unique.index.isin(pair_markers(unique.iloc[:, t], labels[t], types, n))))
+    return unique, out
+
+
+def nb_dprime(data, labels, types, folds=5, r=1.0, reg_num=1e-4, code_mean=False, seed=0, genes=None):
     """Negative binomial d' with fixed dispersion r on cells x genes.
 
     code_mean=True divides the summed expression by the number of genes, not of cells, as
@@ -165,7 +210,7 @@ def nb_dprime(data, labels, types, folds=5, r=1.0, reg_num=1e-4, code_mean=False
 
     def llr(x, p1, p2):
         return x @ (np.log(p1) - np.log(p2)) + r * (np.log1p(-p1) - np.log1p(-p2)).sum()
-    return pairwise(data, labels, types, estimate, llr, folds, seed)
+    return pairwise(data, labels, types, estimate, llr, folds, seed, genes)
 
 
 # ---- zero-inflated negative binomial with parameters tied to the mean -------------------------
@@ -193,18 +238,40 @@ def fit_gene(y):
     return np.exp(np.clip(res.x[1], -30, 30)), res.x[2], expit(res.x[0])
 
 
+_densities = {}
+
+
+def _density(x, bw, jobs):
+    """Gaussian kernel density of x at its own points, as scikit-learn's KernelDensity gives it. It does not
+    depend on the seed, so it is computed once for each data set."""
+    from joblib import Parallel, delayed
+    from sklearn.neighbors import KernelDensity
+    key = (x.tobytes(), float(bw))
+    if key not in _densities:
+        kde = KernelDensity(bandwidth=bw).fit(x[:, None])
+        _densities[key] = np.exp(np.concatenate(Parallel(jobs)(delayed(kde.score_samples)(part[:, None])
+                                                              for part in np.array_split(x, 4 * jobs))))
+    return _densities[key]
+
+
 def zinb_curves(data, seed, n_genes=2000, min_cells=5, jobs=4):
-    """Curves of phi (kernel regression) and pi (sigmoid) against the NB mean, from cells x genes."""
+    """Curves of phi and pi against the NB mean, from cells x genes, and the gene fits behind them.
+
+    Methods, Discriminant analysis: "We parametrized these curves (phi with a spline fit, pi with a
+    sigmoid)". Returns two sets of curves with the same pi. "spline" is a cubic smoothing spline, its
+    penalty chosen by generalized cross-validation (a standard choice, as the Methods give none).
+    "kernel" is the local linear kernel regression that zinb_fit.py uses. Both are fitted to
+    log10(1 + mu phi) as in zinb_fit.py. n_genes=2000 is that file's default (n_genes_for_reg).
+    """
     from joblib import Parallel, delayed
     from scipy.signal import argrelmax
     from scipy.stats import iqr
-    from sklearn.neighbors import KernelDensity
     rng = np.random.default_rng(seed)
     data = data[:, (data > 0).sum(axis=0) >= min_cells]
     lm = np.log10(data.mean(axis=0))
     bw = 1.06 * len(lm) ** (-1 / 5) * min(np.std(lm), iqr(lm) * 1.34)
     if n_genes < data.shape[1]:
-        dens = np.exp(KernelDensity(bandwidth=bw).fit(lm[:, None]).score_samples(lm[:, None]))
+        dens = _density(lm, bw, jobs)
         pick = rng.choice(data.shape[1], n_genes, replace=False, p=(1 / dens) / (1 / dens).sum())
         data = data[:, pick]
     fits = np.array(Parallel(jobs, batch_size=25)(delayed(fit_gene)(data[:, i].astype(float))
@@ -222,15 +289,39 @@ def zinb_curves(data, seed, n_genes=2000, min_cells=5, jobs=4):
         den = s0 * s2 - s1 ** 2
         smooth.append(((s2 - s1 * (x - g)) * w * disp).sum() / den if den > 1e-12 else np.nan)
     smooth = pd.Series(smooth).interpolate(limit_direction="both").to_numpy()
-    smooth = np.maximum(smooth, np.percentile(disp, 5))
+    # genes with nearly the same mean make the spline's equations ill-conditioned: average within 0.01 log10 units
+    _, inverse = np.unique(np.round(x, 2), return_inverse=True)
+    count = np.bincount(inverse)
+    ux = np.bincount(inverse, x) / count
+    spline = make_smoothing_spline(ux, np.bincount(inverse, disp) / count, w=count.astype(float))(grid)
     order = np.argsort(x)
     run = np.convolve(pi[order], np.ones(200), mode="same") / 200
     peak = argrelmax(run, order=200)[0]
     start = x[order][peak[-1]] if len(peak) else x.min()
     (a, x0), _ = curve_fit(lambda v, a, x0: expit(-a * (v - x0)), x[x > start], pi[x > start],
                            p0=[1, 1], bounds=([0, -np.inf], [np.inf, np.inf]))
-    return dict(mu=10 ** grid, phi=(10 ** smooth - 1) / 10 ** grid, pi=expit(-a * (grid - x0)),
-                a=a, x0=x0, n=int(ok.sum()))
+    out = {}
+    for name, y in (("spline", spline), ("kernel", smooth)):
+        y = np.maximum(y, np.percentile(disp, 5))
+        out[name] = dict(mu=10 ** grid, phi=(10 ** y - 1) / 10 ** grid, pi=expit(-a * (grid - x0)), a=a, x0=x0,
+                         n=int(ok.sum()), tried=len(ok))
+    return out
+
+
+def curve_table(curves, at=(1, 10, 100, 1000)):
+    """phi and pi of a set of curves at a few NB means."""
+    i = [min(np.searchsorted(curves["mu"], m), len(curves["mu"]) - 1) for m in at]
+    return {f"mean {m}": (round(float(curves["phi"][k]), 2), round(float(curves["pi"][k]), 2)) for m, k in zip(at, i)}
+
+
+def saturation(matrix):
+    """Over the pairs of a d' matrix of pairwise(): number of pairs, those with an AUC of exactly 1 (d'
+    set by the number of cells), and the medians of the AUC and of the d' without a ceiling."""
+    up = np.triu_indices(len(matrix), 1)
+    auc, par = matrix.attrs["auc"][up], matrix.attrs["parametric"][up]
+    return dict(pairs=len(auc), auc_1=int((auc == 1).sum()), auc_median=round(float(np.median(auc)), 4),
+                auc_min=round(float(auc.min()), 3), parametric_median=round(float(np.median(par)), 2),
+                parametric_mean=round(float(par.mean()), 2))
 
 
 def zinb_dprime(data, labels, types, curves, folds=5, reg_num=1.0, reg_den=1.0, seed=0):

@@ -16,9 +16,12 @@ Sweep selection. The Methods (Electrophysiology recording) give sweep QC criteri
 below 0.2 mV (1.5 ms) and 0.5 mV (500 ms). The files do not state which sweeps passed. The QC of the
 fork ("Ephys QC Criteria hIVSCC-MET", qc_criteria.json) is wider: 0.3 mV and 2 mV. It is applied
 here to every current clamp sweep, because it gives the paper's per-cell values for more cells than
-the Methods' thresholds do; the notebook compares the two. The series under processing/spikes are
+the Methods' thresholds do; the notebook compares the two. Every feature is also computed with the
+Methods' thresholds (cell()["features_methods"]), and the notebook repeats the main tests on those.
+The series under processing/spikes are
 not used to select sweeps, as they include truncated sweeps.
 """
+import copy
 import io
 import json
 import time
@@ -110,7 +113,7 @@ def _scalar(f, path):
     return x.decode() if isinstance(x, bytes) else str(x)
 
 
-def sweep_qc(s, kind):
+def sweep_qc(s, kind, qc):
     """Reasons a current clamp sweep fails QC (empty: passes). Follows current_clamp_sweep_qc_features,
     check_sweep_integrity and qc_current_clamp_sweep of the fork with its qc_criteria.json ("Ephys QC
     Criteria hIVSCC-MET"): rms noise in 1.5 ms before the stimulus and at the end 0.3 mV, rms in the
@@ -129,21 +132,20 @@ def sweep_qc(s, kind):
     e0, n = max(a - int(0.5 * hz), 0), int(0.0015 * hz)
     pre = v[max(a - 1 - int(0.5 * hz), 0):a - 1]
     out = []
-    if v[e0:e0 + n].std() > QC["noise"]:
+    if v[e0:e0 + n].std() > qc["noise"]:
         out.append("pre noise")
-    if pre.std() > QC["slow"]:
+    if pre.std() > qc["slow"]:
         out.append("slow noise")
     if not long_end:
-        if v[end - n:end].std() > QC["noise"]:
+        if v[end - n:end].std() > qc["noise"]:
             out.append("post noise")
-        if abs(pre.mean() - v[end - int(0.5 * hz):end].mean()) > QC["vm_delta"]:
+        if abs(pre.mean() - v[end - int(0.5 * hz):end].mean()) > qc["vm_delta"]:
             out.append("vm delta")
     return out
 
 
 QC_CODE = {"noise": 0.3, "slow": 2.0, "vm_delta": 2.0}  # the fork's qc_criteria.json
-QC_METHODS = {"noise": 0.2, "slow": 0.5, "vm_delta": 2.0}  # the Methods' text
-QC = dict(QC_CODE)
+QC_METHODS = {"noise": 0.2, "slow": 0.5, "vm_delta": 2.0}  # the Methods' text; its sweeps are a subset
 
 
 def _start(series):
@@ -188,20 +190,22 @@ def read_nwb(raw):
         nz = np.flatnonzero(v)
         if not len(nz):
             continue
-        checks[n] = [(nz[-1] + 1) / m, "not read"]
+        checks[n] = [(nz[-1] + 1) / m, "not read", False]
         v[nz[-1] + 1:] = np.nan  # trailing zeros: not recorded, as in the IPFX NWB reader
         try:
             s = Sweep(np.arange(m) / rate, v, i, "CurrentClamp", rate, n)
         except Exception:
             continue
-        s.code, s.fail = code, sweep_qc(s, k)
-        checks[n][1] = ", ".join(s.fail)
+        s.code, s.fail = code, sweep_qc(s, k, QC_CODE)
+        s.strict = not sweep_qc(s, k, QC_METHODS)
+        checks[n][1:] = ", ".join(s.fail), s.strict
         if not s.fail:
             sweeps[k][n] = s
     cols = ["sweep", "code", "clamp", "kind", "rate", "dur", "in_spikes", "t0", "unit", "conversion", "same_clock"]
     table = pd.DataFrame(table, columns=cols).sort_values("sweep")
     table["recorded"] = table.sweep.map({n: c[0] for n, c in checks.items()})  # share before trailing zeros
     table["qc_fail"] = table.sweep.map({n: c[1] for n, c in checks.items()})  # empty: passes
+    table["passes_methods"] = table.sweep.map({n: c[2] for n, c in checks.items()})
     return meta, table, sweeps
 
 
@@ -545,27 +549,99 @@ def chirp(sws, lo=0.4, hi=40.0):
     return {c + "_chirp": x for c, x in out.items()}
 
 
-def cell(asset, qc=None):
-    """Everything the notebook uses from one file: metadata, sweep table, features."""
-    warnings.filterwarnings("ignore")
-    np.seterr(all="ignore")
-    QC.update(qc or QC_CODE)
-    raw = fetch(asset["asset_id"])
-    meta, table, sweeps = read_nwb(raw)
-    meta["path"], meta["asset_id"] = asset["path"], asset["asset_id"]
+# ------------------------------------------------------------- nucleated patches (voltage clamp)
+def _steps(f, code):
+    """Voltage clamp sweeps of one stimulus code: {step in mV from the holding potential: [current, pA]}.
+    The step is the command at 1.6 s; every sweep has a +10 mV test pulse at 45 ms and its step from 1.1 s
+    to 2.1 s."""
+    stim = {int(o.attrs["sweep_number"]): o for o in f["stimulus/presentation"].values()}
+    out = {}
+    for o in f["acquisition"].values():
+        n = int(o.attrs["sweep_number"])
+        if not str(o.attrs["stimulus_description"]).startswith(code + "_DA_") or n not in stim:
+            continue
+        hz = float(o["starting_time"].attrs["rate"])
+        d = stim[n]["data"]
+        v = d[()] * float(d.attrs["conversion"]) * 1e3
+        y = o["data"][()].astype(float) * float(o["data"].attrs["conversion"]) * 1e12
+        if min(len(v), len(y)) < 2.1 * hz or not np.any(y[int(2.0 * hz):int(2.1 * hz)]):
+            continue
+        y = y - np.median(y[int(0.9 * hz):int(0.99 * hz)])
+        k = int(hz / 5000)  # to 5 kHz, by the mean
+        y = y[:len(y) // k * k].reshape(-1, k).mean(axis=1)
+        out.setdefault(int(round(v[int(1.6 * hz)])), []).append(y[:10500])
+    return {step: np.mean(t, axis=0) for step, t in out.items()}
+
+
+def nucleated(f):
+    """Peak A-type and D-type K+ currents of a nucleated patch at each voltage (Methods, Voltage clamp
+    experiments), in pA. No surface area is in the files, so these are currents, not densities.
+
+    NucVCLS0 steps from -90 mV to -50 ... +70 mV (total current). NucVCprepulse is the same after 100 ms
+    at -20 mV, which inactivates the A-type current. NucVCSus0 steps from -20 mV (sustained current).
+    NucVCLS1Leak and NucVCSus1Leak are -10 mV steps. "Linear leakage and capacitive currents were
+    digitally subtracted by scaling traces at smaller command voltages": the mean -10 mV trace, scaled by
+    the step (and shifted for the prepulse), is subtracted. A = total - prepulse, D = prepulse -
+    sustained, each the peak of the difference trace. Standard choices, as the Methods do not give them:
+    traces averaged to 5 kHz, a running mean of 1 ms, and the peak taken from 2 ms after the step (the
+    rest of the capacitive transient is left out) to 200 ms for A and to its end for D.
+
+    The resistance of the patch in MOhm is from the end of the -10 mV leak step. The Methods measure
+    patches "with a high nucleated patch resistance (>1000 MOhm)".
+    """
+    ls, pre, sus = (_steps(f, c) for c in ("NucVCLS0", "NucVCprepulse", "NucVCSus0"))
+    leak, leak_sus = (_steps(f, c).get(-10) for c in ("NucVCLS1Leak", "NucVCSus1Leak"))
+    if not ls or leak is None:
+        return None
+    smooth = lambda x: np.convolve(x, np.ones(5) / 5, mode="same")
+    earlier = np.r_[leak[500:], np.full(500, leak[-600:-500].mean())]  # the leak step 100 ms sooner
+    drop = -np.median(leak[8000:10400])  # pA for 10 mV
+    a, rows, resistance = 5500, [], 1e4 / drop if drop > 0 else np.nan
+    for step, y in ls.items():
+        row = {"mV": step - 90, "resistance": resistance, "total": smooth(y + step / 10 * leak)[a + 10:a + 5000].max()}
+        if step in pre:
+            after = pre[step] + 7 * earlier + (step - 70) / 10 * leak
+            row["A"] = smooth(y + step / 10 * leak - after)[a + 10:a + 1000].max()
+            if step - 70 in sus and leak_sus is not None:
+                row["D"] = smooth(after - (sus[step - 70] + (step - 70) / 10 * leak_sus))[a + 10:a + 5000].max()
+        rows.append(row)
+    return pd.DataFrame(rows).sort_values("mV").reset_index(drop=True)
+
+
+def _features(sweeps):
     feats, errors = {}, {}
     for k, fn in zip(KINDS, (long_square, short_square, ramp, chirp)):
         if not sweeps[k]:
             errors[k] = "no sweeps"
             continue
         try:
-            feats.update(fn(sweeps[k]))
+            feats.update(fn({n: copy.copy(s) for n, s in sweeps[k].items()}))  # fn moves a sweep's time and epoch
         except Exception as e:
             errors[k] = f"{type(e).__name__}: {e}"
-    return {"meta": meta, "sweeps": table, "features": feats, "errors": errors}
+    return feats, errors
 
 
-def cells(asset_list, qc=None, jobs=4):
+def cell(asset):
+    """Everything the notebook uses from one file: metadata, sweep table, features with the sweep QC of
+    the fork and with that of the Methods, and the K+ currents of a nucleated patch."""
+    warnings.filterwarnings("ignore")
+    np.seterr(all="ignore")
+    raw = fetch(asset["asset_id"])
+    meta, table, sweeps = read_nwb(raw)
+    meta["path"], meta["asset_id"] = asset["path"], asset["asset_id"]
+    feats, errors = _features(sweeps)
+    strict = {k: {n: s for n, s in v.items() if s.strict} for k, v in sweeps.items()}
+    same = all(len(strict[k]) == len(sweeps[k]) for k in KINDS)
+    feats_m, errors_m = (feats, errors) if same else _features(strict)
+    nuc = None
+    if table.code.str.startswith("NucVC").any():
+        with h5py.File(io.BytesIO(raw), "r") as f:
+            nuc = nucleated(f)
+    return {"meta": meta, "sweeps": table, "features": feats, "errors": errors, "features_methods": feats_m,
+            "errors_methods": errors_m, "nucleated": nuc}
+
+
+def cells(asset_list, jobs=4):
     """cell() over many files, in parallel processes; each file is held in memory only while read."""
     from joblib import Parallel, delayed
-    return Parallel(jobs, batch_size=1)(delayed(cell)(a, qc) for a in asset_list)
+    return Parallel(jobs, batch_size=1)(delayed(cell)(a) for a in asset_list)
