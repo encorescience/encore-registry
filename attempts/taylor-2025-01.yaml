@@ -1,0 +1,724 @@
+schema_version: 3
+id: taylor-2025-01
+datasets:
+- archive: openneuro
+  id: ds005594
+  version: 1.0.3
+  doi: 10.18112/openneuro.ds005594.v1.0.3
+  relation: primary
+paper: doi:10.1162/nol.a.19
+date: '2026-12-29'
+entry: taylor-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52570548011
+inputs:
+- what: Stand-in fonts for the letter images (Arimo, Roboto and Open Sans, variable fonts), in place of
+    the paper's Arial Light.
+  source: https://github.com/google/fonts at commit d50d12f162efc7bde4ce60f64b03949c56c9f317
+- what: SUBTLEX-DE word counts, for the letter frequency control RDM (data_repository/corpora/SUBTLEX-DE.tsv).
+  source: https://github.com/JackEdTaylor/orthoPE at commit 75392ebb40e1e913c4de0cee7616dbc1a353a5ad
+- what: PanPhon articulatory features, for the two phonological control RDMs (the Python package panphon,
+    version in the lock file).
+  source: https://pypi.org/project/panphon/
+outcomes:
+- claim: preprocessing-epochs-kept
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:preprocessing-epochs-kept
+  measured:
+  - 1.16
+  - 8.67
+  - 0
+  - 45
+  - 20
+  - 25
+  notes: 'Under reading (a) of the response rule a mean of 8.67 epochs per participant is excluded (1.16%),
+    and 8.53 under (b); both means lie above the tolerance around 7.47. The range (0 to 45) and the 20
+    to 25 epochs per letter agree. The difference is the response rule itself: with the amplitude rule
+    alone all six values are within tolerance (mean 6.93, range 0 to 43). The paper''s largest value,
+    43, equals the 43 letter trials lost from sub-01''s recording, so that participant''s two letter trials
+    with a key press cannot have been excluded in the paper. Question for the authors. Were letter trials
+    with a key press excluded? "Epochs were excluded if the participant responded to no-go (i.e., letter)
+    trials" (Preprocessing) does not fit a largest value of 43, which is the number of letter trials missing
+    from sub-01''s recording.'
+  deviations:
+  - Two readings of the response rule (O1) and two bases of the percentage were run; none gives a mean
+    within tolerance.
+  - The extended infomax was run in a compiled version with 32-bit data and the random numbers of seed
+    97 in another order; electrode positions are MNE's standard_1005 template.
+- claim: preprocessing-channels-interpolated
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:preprocessing-channels-interpolated
+  measured:
+  - 1.53
+  - 5
+  notes: The channel tables mark a mean of 1.53 EEG channels per participant as bad, and at most 5.
+- claim: supp-c-no-exclusions
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-c-no-exclusions
+  notes: No participant has more than 12 errors, 5 bad channels, or fewer than 20 epochs for a letter,
+    under either pipeline and either reading of the response rule.
+- claim: supp-b-ica-64-components-fail
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-b-ica-64-components-fail
+  measured:
+  - 0.0
+  - 96.1
+  notes: With 32 components the ICA explains 96.1% of the variance and ICLabel finds an eye component
+    (probability 0.997). With 64 components it explains none (0.0%, where the paper has 4.1%) and no component
+    reaches the eye threshold (largest probability below 0.5). The failure is the same in kind; its exact
+    percentage depends on rounding.
+  deviations:
+  - The 64-component fit was stopped 60 passes after its last restart, when its weights no longer moved.
+  - The variant V6 was not run for 64 components, for lack of time.
+- claim: supp-b-ica-lowpass-similar
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-b-ica-lowpass-similar
+  measured:
+  - 96.6
+  - 96.1
+  notes: The two fits explain 96.1% and 96.6%. The cleaned ERPs differ from each other by 0.38 uV (root
+    mean square), less than either differs from the ERP without ICA (0.86 and 0.91 uV), and correlate
+    at 0.97. The difference is about a quarter of the ERP's own size, so "almost identical" is too strong
+    for copies made from the unfiltered data; for copies made as the paper's script makes them it is 0.09
+    uV. ICLabel removes 13 components with the 100 Hz copy and 2 with the 40 Hz copy. The other seed gives
+    the same values. Question for the authors. How was the similarity judged?
+  deviations:
+  - The paper names no measure of similarity; the criterion's comparison with the ERP without ICA is used
+    as an assumption.
+  - One seed besides 97 was run, not four, for lack of time.
+  assumed: true
+- claim: fig2d-model-rdm-correlation
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig2d-model-rdm-correlation
+  measured: 0.583
+  notes: The rank correlation is 0.583, and 0.546 to 0.611 over the other fonts, against 0.57 in the paper.
+    This does not test the paper's own images.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  assumed: true
+- claim: fig4-h1-wasserstein-positive
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-h1-wasserstein-positive
+  measured: 0.053
+  notes: 'The median correlation is 0.053 (89% HDI 0.033 to 0.073), higher than the paper''s 0.035 but
+    within tolerance, and the Bayes factor is far above 15 under both readings, all seeds, all variants
+    and all fonts. The match of the median is close to the edge: with Wasserstein distance taken at 75
+    pixels it is 0.056, just outside. The correlation is positive in 11 of 15 participants. The seeds
+    change the median by 0.0002 at most.'
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-jaccard-correlation
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-jaccard-correlation
+  measured: 0.042
+  notes: The Jaccard median (0.042) is below the Wasserstein median (0.053), but it is higher than the
+    paper's 0.014 by more than the tolerance and its 89% HDI (0.023 to 0.063) excludes zero. With the
+    samples of the window averaged, as the paper's code does (V1), it is 0.009 with an HDI that includes
+    zero, as in the paper. Question for the authors. Were the vectors behind the printed numbers concatenated
+    over the 75 samples, as the Methods say, or averaged over time, as 03_get_neural_rdms.py is reported
+    to do?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-partial-wasserstein
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-partial-wasserstein
+  measured: 0.034
+  notes: The partial correlation has a median of 0.034 (HDI 0.014 to 0.054), the paper's value, and is
+    above that of Jaccard distance (0.015).
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-partial-jaccard
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-partial-jaccard
+  measured: 0.015
+  notes: The partial correlation of Jaccard distance is small but positive (median 0.015, 12% of draws
+    below zero). With the samples averaged over time (V1) it is -0.019, with 94% of draws below zero,
+    as in the paper. The sign therefore depends on whether the window's samples are concatenated, as the
+    Methods say, or averaged, as the code does. Question for the authors. Were the vectors behind the
+    printed numbers concatenated over the 75 samples, as the Methods say, or averaged over time, as 03_get_neural_rdms.py
+    is reported to do?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-h2-wasserstein-above-jaccard
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-h2-wasserstein-above-jaccard
+  notes: Wasserstein is above Jaccard distance with equal Bayes factors for H2a and H2b, but they are
+    4.4, below the 15 the paper asks for and below its 23.37. With samples averaged over time (V1) they
+    are above 100 in both pipelines, and with the mislabelled letters alone (V2) about 14. Question for
+    the authors. Were the vectors behind the printed numbers concatenated over the 75 samples, as the
+    Methods say, or averaged over time, as 03_get_neural_rdms.py is reported to do?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+  assumed: true
+- claim: fig4-noise-ceiling
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig4-noise-ceiling
+  measured:
+  - 0.235
+  - 0.387
+  notes: With concatenated samples the noise ceiling is 0.235 to 0.387, above both medians but far from
+    the paper's 0.085 to 0.297. With samples averaged over time (V1) it is 0.094 to 0.302, close to the
+    figure. The noise ceiling uses no model RDM and no font, so this points to V1 as the way the printed
+    numbers were made. Question for the authors. Were the vectors behind the printed numbers concatenated
+    over the 75 samples, as the Methods say, or averaged over time, as 03_get_neural_rdms.py is reported
+    to do?
+  deviations:
+  - Which responses drop an epoch is open (O1); both readings were run and give the same outcome.
+- claim: supp-f-prior-sensitivity
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-f-prior-sensitivity
+  notes: Wasserstein stays above Jaccard distance in both correlations, with its 89% HDI above zero, for
+    all 50 values of eta. The medians move only for eta above about 100.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: supp-d-controls-do-not-explain
+  outcome: not_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-controls-do-not-explain
+  notes: With the control RDMs in the model the partial correlation of Wasserstein distance is about zero
+    (-0.005) and that of Jaccard distance is positive (0.022); letter size takes the variance (partial
+    0.078). With samples averaged over time (V1) the paper's pattern returns (0.030 and -0.016), and it
+    holds in the V1 with V2 variants of both pipelines. Question for the authors. Were the vectors behind
+    the printed numbers concatenated over the 75 samples, as the Methods say, or averaged over time, as
+    03_get_neural_rdms.py is reported to do?
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched. SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: supp-d-visual-size-early
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-visual-size-early
+  notes: In all five bins from 80 to 130 ms the correlation of visual size is 0.055 to 0.118 with an 89%
+    HDI above zero, and its partial correlation is about half as large. That this drop shows variance
+    shared with Jaccard distance is an assumption; the size RDM correlates with the Jaccard RDM at 0.20
+    and with the Wasserstein RDM at 0.47, so more of it may be shared with Wasserstein distance.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched. SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: supp-d-letter-frequency-late
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-letter-frequency-late
+  notes: The largest median (0.080) comes at 660 ms and exceeds every earlier one (at most 0.051), and
+    the 89% HDI at 150 to 225 ms includes zero while 49 of 50 bins from 500 ms have one above zero. Before
+    500 ms, though, 17 of 50 bins also have an HDI above zero, so "no clear effect" rests on the readings
+    used.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched. SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: supp-d-no-phonological-effect
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-no-phonological-effect
+  notes: The 89% HDI includes zero for both phonological RDMs, plain and partial, in all variants. The
+    largest median is 0.017.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched. SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: supp-d-all-channels-similar
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:supp-d-all-channels-similar
+  notes: Over all 64 channels Wasserstein is above Jaccard distance in both correlations, its partial
+    median is positive (0.009) and that of Jaccard distance negative (-0.002), and the phonological HDIs
+    include zero. Both partial medians are small and their HDIs include zero. With samples averaged over
+    time (V1) the plain HDI of the phoneme RDM is wholly below zero.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The phoneme transcriptions are standard German ones chosen to match the features drawn in Supplementary
+    Figure 8, as the authors' epitran mapping and letter-name transcriptions could not be fetched. SUBTLEX-DE
+    counts come from a copy in the first author's public repository; they are about 15% above those in
+    Supplementary Figure 8.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig5a-early-peak
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-early-peak
+  measured:
+  - 0.155
+  - 100
+  - 0.119
+  - 110
+  notes: The Wasserstein correlation peaks at 0.155 in the bin at 100 ms and the Jaccard correlation at
+    0.119 in the bin at 110 ms, the paper's bins. The Jaccard height misses the lower limit of 0.12 by
+    about 0.001.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  - The Jaccard height is so close to its limit that the untested reading (b) could change the outcome.
+  assumed: true
+- claim: fig5b-partial-peaks
+  outcome: partially_reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5b-partial-peaks
+  measured:
+  - 0.116
+  - 100
+  - 0.069
+  - 280
+  notes: The Wasserstein partial correlation peaks at 0.116 in the bin at 100 ms, within tolerance, and
+    is the higher of the two. The largest Jaccard partial correlation (0.069) comes at 280 ms, not at
+    110 ms, where a smaller, earlier maximum of 0.043 lies.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig5a-poi-difference
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-poi-difference
+  notes: The mean difference over the window is +0.02 in favour of Wasserstein distance, and the largest
+    difference (0.056) is in the bin at 140 ms, in every variant.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig5c-evidence-periods
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5c-evidence-periods
+  notes: Every bin of both periods has a Bayes factor above 1000, and the median of each period is above
+    that of the bins from 160 to 230 ms (15). Most bins between them, from 100 to 130 ms, are above 15
+    as well, and so are 47 of the 77 later bins, where both correlations are small or negative.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig5a-jaccard-negative-late
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig5a-jaccard-negative-late
+  notes: From 400 to 1000 ms the Jaccard median is below zero in 56 of 60 bins and its 89% HDI in 43;
+    the longest run of negative medians is 52 bins.
+  deviations:
+  - The paper's font, Arial Light, could not be fetched (the authors' GIN repository answered HTTP 403).
+    Assumed that Arimo, an open font with Arial's metrics, thinned by 0.0134 em on each side, stands in
+    for it. The thinning makes the mean ink per letter equal to that of Supplementary Figure 8 and was
+    fixed before any neural data were compared with a model. Four other fonts are shown for the planned
+    analysis.
+  - Wasserstein distance is computed on letters of 100 pixels, not 250, as exact transport at 250 pixels
+    did not finish in the time available. Supplement A says the approach "preserves the rank ordering
+    of letters with changes in font size"; between 100 and 150 pixels the rank correlation is 0.998 (40
+    pairs), between 75 and 100 pixels 0.962 (435 pairs).
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7-invariance-no-gain-poi
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7-invariance-no-gain-poi
+  notes: 'No optimised variant has an 89% HDI wholly above that of the default one. The gains are not
+    nil: up to 0.03 for Wasserstein (RST) and 0.04 for Jaccard distance (RS). Against the planned, overlap-aligned
+    RDMs some variants do have higher intervals. With the last four letters mislabelled (V2), Jaccard
+    distance optimised for rotation and scale is wholly above the default.'
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7a-p1-gromov-lowest
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7a-p1-gromov-lowest
+  notes: 'All eight Wasserstein variants correlate more in the 80 to 130 ms window (0.137 to 0.187) than
+    in the later one, and Gromov-Wasserstein distance is the lowest of the nine (0.109). Reading (a) does
+    not hold: only two of the eight reach the lower bound of the noise ceiling.'
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7b-p1-jaccard-variability
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7b-p1-jaccard-variability
+  notes: The Jaccard medians span 0.107 and the Wasserstein medians 0.050, scale-optimised Jaccard distance
+    is the best (0.188), and six of the seven invariant variants are below the default one.
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7b-jaccard-translation-worst
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7b-jaccard-translation-worst
+  notes: The translation-only variant is the lowest of the eight Jaccard variants in every variant of
+    the analysis (0.042 in the main one).
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7-wasserstein-outperforms-jaccard
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7-wasserstein-outperforms-jaccard
+  notes: Wasserstein distance is higher in 5 of 8 pairs in the 150 to 225 ms window and in 11 of 16 over
+    both windows. The majority is narrow in the main analysis, and larger with samples averaged over time
+    (8 of 8).
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig7a-gromov-later
+  outcome: reproduced
+  notebook: reproduce_taylor_2025.ipynb
+  output: claim:fig7a-gromov-later
+  measured: 155
+  notes: Gromov-Wasserstein distance is below all eight Wasserstein variants at 80 to 130 ms, has a local
+    peak in the bin centred on 155 ms (0.147 against at most 0.099), and is above the best of them in
+    66 of the 83 bins from 170 ms.
+  deviations:
+  - The font is a stand-in, drawn at the 75 pixels of the claims file. The paper's font, Arial Light,
+    could not be fetched (the authors' GIN repository answered HTTP 403). Assumed that Arimo, an open
+    font with Arial's metrics, thinned by 0.0134 em on each side, stands in for it. The thinning makes
+    the mean ink per letter equal to that of Supplementary Figure 8 and was fixed before any neural data
+    were compared with a model. Four other fonts are shown for the planned analysis.
+  - The optimiser alternates between the transport plan and the transformation for Wasserstein distance,
+    from the five starting values per dimension of the Methods for rotation and scale and from the meeting
+    of the centres of mass for translation. The paper runs Nelder-Mead on the distance itself. The code's
+    optimiser could not be read.
+  - The posterior is sampled with an independence Metropolis chain in place of Stan, a standard choice.
+  - Which responses drop an epoch is open (O1), and only reading (a) was run for this claim. Reading (b)
+    was not tested here; it changes the four planned correlations of Figure 4 by at most 0.0003.
+  assumed: true
+- claim: fig8-anns-similar-to-wasserstein
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the RDMs of six networks. The RDMs and the four letter-trained networks are not in the
+    dataset. The RDMs are public in the authors' GIN repository (stim_sim/ANNs), but that server refused
+    curl, git and Python requests from this machine (HTTP 403, "Request forbidden by administrative rules"),
+    and no other copy was found. The two networks trained on ImageNet alone are public, but the criterion
+    compares all three training sets. No part was tested.
+- claim: fig8-architectures-compared
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the RDMs of six networks. The RDMs and the four letter-trained networks are not in the
+    dataset. The RDMs are public in the authors' GIN repository (stim_sim/ANNs), but that server refused
+    curl, git and Python requests from this machine (HTTP 403, "Request forbidden by administrative rules"),
+    and no other copy was found. The two networks trained on ImageNet alone are public, but the criterion
+    compares all three training sets. No part was tested.
+- claim: fig8-deep-not-final-layers
+  outcome: blocked
+  blocked_by: not_runnable
+  notes: Needs the RDMs of six networks. The RDMs and the four letter-trained networks are not in the
+    dataset. The RDMs are public in the authors' GIN repository (stim_sim/ANNs), but that server refused
+    curl, git and Python requests from this machine (HTTP 403, "Request forbidden by administrative rules"),
+    and no other copy was found. The two networks trained on ImageNet alone are public, but the criterion
+    compares all three training sets. No part was tested.
+- claim: supp-g-ann-letter-accuracy
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Needs the authors' trained networks. The paper names no deposit of them, the claims file reports
+    that none was found in the authors' repository, and the first author's public GitHub repositories
+    and the OSF registration (xwma2) were looked through without finding them.
+findings:
+- kind: metadata_insufficient
+  severity: major
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-no-stimuli
+  statement: The snapshot holds no stimulus images and no font file, only the letter's identity and, in
+    its title and task description, the font names. Every comparison with letter shape needs the exact
+    glyphs of Arial Light, a font that is not free, and the one public source found, the authors' GIN
+    repository, refused access. The files also give no electrode positions.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-sub01-boundary
+  statement: The README says that the point where sub-01's two recordings are joined is marked with a
+    boundary event. Neither events.tsv nor the .vmrk file has one. The gap is visible from the trials,
+    869 of 918, with 82 in block 10 and 1 in block 11, so that block numbers around the join are not reliable
+    either.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-event-rows
+  statement: Rows of type 'BAD incorrect' repeat the stimulus, accuracy and block of the trial they follow,
+    so that selecting trials by the stimulus column counts these letter trials twice (25 rows in 11 recordings).
+    events.json does not describe the type, and names 'BAD_keypress' where the files have 'BAD keypress'.
+- kind: metadata_error
+  severity: minor
+  notebook: reproduce_taylor_2025.ipynb
+  output: finding-event-rows
+  statement: events.json says that accuracy is n/a when the participant did not respond. The 28 targets
+    without a response have accuracy 0.
+- kind: code_mismatch
+  statement: The Methods concatenate the samples of the 150 to 225 ms window into each letter's vector;
+    the authors' code, as the claims file describes it, averages them over time. The noise ceiling, which
+    uses no model and no font, is 0.235 to 0.387 with concatenation and 0.094 to 0.302 with averaging;
+    the paper's Figure 4 shows about 0.085 to 0.297. The averaged version also gives the paper's signs
+    for Jaccard distance and a Bayes factor for H2 above 15, though a much larger one (691) than the 23.37
+    printed. The printed numbers therefore appear to come from averaged vectors. Question for the authors.
+    Were the vectors behind the printed numbers concatenated over the 75 samples, as the Methods say,
+    or averaged over time, as 03_get_neural_rdms.py is reported to do?
+- kind: paper_inconsistency
+  statement: The paper excludes letter epochs with a response, and reports at most 43 excluded epochs
+    for a participant. Sub-01 lacks 43 letter trials in the recording and has two more with a key press,
+    so the rule as written gives 45. With the amplitude rule alone all six reported values are met. Question
+    for the authors. Were letter trials with a key press excluded? "Epochs were excluded if the participant
+    responded to no-go (i.e., letter) trials" (Preprocessing) does not fit a largest value of 43, which
+    is the number of letter trials missing from sub-01's recording.
+- kind: methods_unavailable
+  statement: The authors' GIN repository, the paper's only source for the font, the phoneme transcriptions,
+    the geometric optimiser and the neural-network RDMs, refused every automated request from this attempt
+    (HTTP 403). Question for the authors. Can the letter images, the model RDMs and the network RDMs be
+    deposited with the dataset, for example under stimuli/ and derivatives/?
+- kind: methods_unavailable
+  statement: Question for the authors. How was it judged that the ERPs after the 1 to 40 Hz and the 1
+    to 100 Hz fits are "almost identical" (Supplement B)? No measure is given. With copies made from the
+    unfiltered data ICLabel removes 13 components after one fit and 2 after the other.
