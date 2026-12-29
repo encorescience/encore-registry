@@ -15,6 +15,10 @@ Everything is streamed from snapshot 1.0.1 of the dataset into memory. Where a p
 - Bayes factors: ttestBF of the R package BayesFactor as called by stats_decoding.m, stats_timegen.m and
   stats_decoding_interactions.m: Cauchy prior of scale sqrt(2)/2 and the complement of a null interval.
 - Onset, peak and jackknife: Methods, "Statistical inference", and stats_decoding.m.
+- Reference: the online one, as recorded. The Methods and run_preprocessing.m name no other, and the authors'
+  published results (results/ in the paper's repository) have 127 channels for every participant (`published`).
+- Searchlight: a channel and its 4 nearest neighbours (Methods; Figure 2A legend). The code's version, a count of 4
+  with the channel itself on FieldTrip's layout, is a variant (`layout_neighbours`).
 """
 import os
 
@@ -120,7 +124,8 @@ def read_events_tsv(files, sub):
 def open_derivative(files, sub):
     """The authors' epochs (CoSMoMVPA, MATLAB v7.3), opened for reading by ranges."""
     name = f"derivatives/cosmomvpa/sub-{sub:02d}_task-rsvp_cosmomvpa.mat"
-    return h5py.File(fsspec.open(files[name]["url"], block_size=2 ** 20, cache_type="readahead").open(), "r")
+    return h5py.File(fsspec.open(files[name]["url"], block_size=2 ** 22, cache_type="blockcache",
+                                 cache_options={"maxblocks": 32}).open(), "r")
 
 
 def derivative_events(h):
@@ -314,7 +319,8 @@ def decode(X, stim, labels, K, fold, weights, neighbours, sl_from, sl_to, lam=LA
     X (time, sequence, stimulus, channel); stim (set, n) the stimuli of each set; labels (set, target, n) their
     classes, balanced; fold (sequence) the fold each sequence is the test set of. weights, when its first
     dimension is not 0, receives (target, fold, time, class, channel + 1), the last entry the offset, for set 0.
-    neighbours (map, channel, 5) and the time points sl_from to sl_to give the channel searchlights, for set 0.
+    neighbours (map, channel, 5), filled with -1 where a channel has fewer, and the time points sl_from to sl_to
+    give the channel searchlights, for set 0.
     Returns accuracy (set, target, time) and searchlight accuracy (map, target, time, channel)."""
     T, S, _, C = X.shape
     nset, Q, n = labels.shape
@@ -391,8 +397,9 @@ def decode(X, stim, labels, K, fold, weights, neighbours, sl_from, sl_to, lam=LA
                     if searchlight:
                         for v in range(nmap):
                             for c in range(centres):
+                                ch = neighbours[v, c]
                                 slhits[v, c] += _small(Zt, first[f], first[f + 1], n, labels[m, q], W, M,
-                                                       neighbours[v, c], lam, *work)
+                                                       ch[ch >= 0], lam, *work)
                 acc[m, q, t] = hits / (S * n)
                 if searchlight:
                     sl[:, q, t - sl_from] = slhits / (S * n)
@@ -743,6 +750,24 @@ def nearest_channels(pos, count=4, flat=False):
     return np.argsort(d, axis=1, kind="stable")[:, :count + 1]
 
 
+FIELDTRIP = "https://raw.githubusercontent.com/fieldtrip/fieldtrip/1dc3bf1d56f7641564e4dc2e9427fd2fd3140c80/"
+
+
+def layout_neighbours(names, count):
+    """The `count` channels nearest to each channel, itself among them, on FieldTrip's EEG1005 layout, as
+    CoSMoMVPA's cosmo_meeg_chan_neighbors finds them: distances in the plane, and channels tied for the last place
+    all taken. O9 and O10 are looked up as I1 and I2, as run_searchlight_decoding.m does. Filled with -1 to 5."""
+    rows = [r.split() for r in _get(FIELDTRIP + "template/layout/EEG1005.lay").decode().splitlines()]
+    at = {r[5]: (float(r[1]), float(r[2])) for r in rows if len(r) == 6}
+    p = np.array([at[{"O9": "I1", "O10": "I2"}.get(n, n)] for n in names])
+    d = np.linalg.norm(p[:, None] - p[None], axis=2)
+    out = np.full((len(names), 5), -1)
+    for c, order in enumerate(np.argsort(d, axis=1, kind="stable")):
+        near = order[d[c, order] <= d[c, order[count - 1]] + 1e-12]
+        out[c, :len(near)] = near
+    return out
+
+
 # ---------------------------------------------------------------- statistics
 _bf_tables = {}
 
@@ -1010,6 +1035,66 @@ def feature_models(levels):
     return out
 
 
+# ---------------------------------------------------------------- checks
+def published(name):
+    """A result file of the paper's repository (results/), at the commit of the code. Used only to compare with."""
+    url = f"https://raw.githubusercontent.com/{BEHAVIOUR_REPO}/{BEHAVIOUR_COMMIT}/results/{name}"
+    return h5py.File(io.BytesIO(_get(url)), "r")
+
+
+def epoch_agreement(files, sub, cont, ev, times):
+    """Correlation over all trials of every recorded channel's epochs made here with the authors' deposited ones,
+    (time, channel). cont must have the channels of the deposited file, in its order."""
+    h = open_derivative(files, sub)["ds/samples"]
+    n = h.shape[0] // len(TIMES)
+    out = []
+    for t in times:
+        k = int(np.argmax(TIMES == t))
+        a = h[n * k:n * (k + 1)][:127]
+        b = cont[:127, ev.marker.values // 4 + k - PRE].astype(np.float64)
+        a, b = a - a.mean(1, keepdims=True), b - b.mean(1, keepdims=True)
+        out.append((a * b).sum(1) / np.sqrt((a ** 2).sum(1) * (b ** 2).sum(1)))
+    return np.array(out)
+
+
+def null_curves(cont, ev, seeds, sub):
+    """Time courses at 6.67 Hz with the stimuli of every sequence put in a random order of its own, so that labels say
+    nothing about the EEG: (seed, feature, time). One set of labels for all sequences would not do, since responses to
+    the same stimulus repeat across sequences. Folds and classifier are those of the main decoding."""
+    X, seqs = epochs(cont, ev, RATES["6.67 Hz"])
+    labels = stimulus_levels(ev).T[None].copy()
+    out = []
+    for seed in seeds:
+        rng = np.random.default_rng([seed, sub])
+        for q in range(len(seqs)):
+            X[:, q] = X[:, q][:, rng.permutation(256)]
+        acc, _ = decode(X, np.arange(256)[None], labels, 4, np.arange(len(seqs)), _none,
+                        np.zeros((0, X.shape[3], 5), np.int64), 0, 0)
+        out.append(acc[0])
+    return np.array(out)
+
+
+def conjunctions_exact(x, cells, combos, lam=LAMBDA):
+    """decode_conjunctions at one time point (sequence, stimulus, channel), with each left-out classifier's matrix
+    built in full in double precision and solved directly."""
+    S, _, C = x.shape
+    out = np.empty((len(cells), len(combos)))
+    npc = 32 * (S - 1)
+    for p in range(len(cells)):
+        for q, four in enumerate(combos):
+            Z = x[:, np.concatenate([cells[p, k] for k in four])].astype(np.float64)
+            Z -= Z.mean((0, 1))
+            m = np.stack([Z[:, :32].sum(1), Z[:, 32:].sum(1)], axis=1)
+            M = (m.sum(0) - m) / npc
+            G = np.matmul(Z.transpose(0, 2, 1), Z)
+            W = (G.sum(0) - G - npc * np.matmul(M.transpose(0, 2, 1), M)) / (2 * npc)
+            W += lam * np.trace(W, axis1=1, axis2=2)[:, None, None] / C * np.eye(C)
+            w = np.linalg.solve(W, (M[:, 0] - M[:, 1])[:, :, None])[:, :, 0]
+            y = np.matmul(Z, w[:, :, None])[:, :, 0] - 0.5 * (w * M.sum(1)).sum(1)[:, None]
+            out[p, q] = ((y >= 0) == (np.arange(64) < 32)).mean()
+    return out
+
+
 # ---------------------------------------------------------------- one recording
 SEARCHLIGHT = (int(np.argmax(TIMES == 80)), int(np.argmax(TIMES == 224)))      # 80 to 220 ms
 WINDOWS = (int(np.argmax(TIMES == 88)), int(np.argmax(TIMES == 136)))          # 88 to 132 ms, all peak windows
@@ -1020,7 +1105,8 @@ def analyse_decoding(cont, ev, neighbours):
     """Every decoding result of one recording, by rate: main (feature, time); searchlight (map, feature, time,
     channel) from 80 to 220 ms; interactions {(feature, by, level): time} from 88 to 132 ms; conjunctions
     (pair, contrast, time); and at 6.67 Hz the time generalisation (feature, training time, test time) with one
-    sequence left out and with two folds (odd and even sequences in order of presentation)."""
+    sequence left out and with two folds. The two folds are every other sequence in order of presentation, which is what
+    cosmo_chunkize(ds, 2) gives when every sequence has each class equally often (get_balanced_chunkization)."""
     levels = stimulus_levels(ev)
     all_stim, all_labels = np.arange(256)[None], levels.T[None].copy()
     keys, istim, ilab = interaction_design(levels)

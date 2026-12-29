@@ -7,19 +7,21 @@ people viewing streams of 256 gratings at 6.67 and 20 Hz. Everything is computed
 | Claims | Outcome |
 |---|---|
 | Decoding of orientation, spatial frequency, colour and contrast: onsets, peaks, their order, both rates, sensors, double peak, duration, single participants (12) | Reproduced |
-| Two stages in the time generalisation | Reproduced; weak for orientation |
-| Interactions between features (7) | Reproduced; one of them, no variation with orientation, rests on an assumption about the EEG reference |
+| Two stages in the time generalisation | Reproduced under the more lenient of two readings; weak for orientation |
+| Interactions between features (7) | Reproduced; one of them, no variation with orientation, holds for the data as recorded and not with the average reference of the deposited epochs |
 | Conjunctions of features: which are decoded, onsets, peaks, order, duration (9) | Reproduced |
 | Feature models are orthogonal | Reproduced |
 | Behaviour against the feature models (data in the paper's repository) | Reproduced |
 | Neural dissimilarity against behaviour: timing and duration (2, with the repository's data) | Reproduced |
 
 Found about the dataset: the event table of sub-02 lists the wrong sequences, so its labels are wrong for
-the recording; the deposited epochs of sub-07 to sub-16 have an average reference that nothing documents;
+the recording; the deposited epochs of sub-07 to sub-16 have an average reference that nothing documents, and are not the
+ones behind the paper's published results;
 and the EEG sidecar gives a wrong channel count and reference.
 
 Checks made that passed: marker times against the stimulus log, stimulus levels and counts in every
-recording, sampling rate, channel names, participants, and the preprocessing against the authors' epochs.
+recording, sampling rate, channel names, participants, the preprocessing against the authors' epochs, and the
+decoding against the authors' published results for each participant.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/grootswagers-2024-01.yaml`](../../attempts/grootswagers-2024-01.yaml).

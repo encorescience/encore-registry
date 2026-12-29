@@ -25,26 +25,33 @@ inputs:
       and jatos_results_20210817095644.txt, from the paper's code repository. Used by fig6b-behaviour-feature-models
       and the two fig6d claims.
     source: https://github.com/Tijl/features-eeg at commit dfc05dc5fb88d074b4e96cbf9f100b76b71faf3c
+  - what: The authors' own results for each participant, results/sub-*_decoding.mat, sub-*_decoding_searchlight.mat
+      and sub-*_decoding_interactions.mat, from the paper's code repository. Used only to compare with, and to establish
+      which EEG reference the reported analyses used. No number of an outcome comes from them.
+    source: https://github.com/Tijl/features-eeg at commit dfc05dc5fb88d074b4e96cbf9f100b76b71faf3c
+  - what: FieldTrip's EEG1005 channel layout, template/layout/EEG1005.lay. Used only for the variants of fig2a-central-occipital
+      that take neighbours as the paper's code does.
+    source: https://github.com/fieldtrip/fieldtrip at commit 1dc3bf1d56f7641564e4dc2e9427fd2fd3140c80
 outcomes:
   - claim: fig2a-features-decodable
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-features-decodable
-    notes: Onsets at 6.67 Hz are 92, 68, 72 and 72 ms and at 20 Hz 96, 72, 80 and 80 ms (orientation,
-      spatial frequency, colour, contrast). Reading (b) holds. Reading (a), every onset below 90 ms, does
-      not, because of orientation, as in the paper's Table 1. The highest group Bayes factor is above
-      1000 for each of the eight.
+    notes: Onsets at 6.67 Hz are 92, 68, 72 and 72 ms and at 20 Hz 96, 72, 80 and 80 ms (orientation, spatial frequency,
+      colour, contrast). Reading (b) holds. Reading (a), every onset below 90 ms, does not, because of orientation,
+      as in the paper's Table 1. The highest group Bayes factor is above 1000 for each of the eight.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
-      - The text says below 90 ms and Table 1 gives 92 and 96 ms for orientation; both readings of the
-        criterion are shown.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
+      - The text says below 90 ms and Table 1 gives 92 and 96 ms for orientation; both readings of the criterion
+        are shown.
   - claim: table1-feature-onsets
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
@@ -58,18 +65,21 @@ outcomes:
       - 72
       - 80
       - 80
-    notes: All eight onsets are within tolerance and seven equal Table 1. Spatial frequency at 6.67 Hz
-      starts at 68 ms, where BF is 10.3, against 72 in the paper. With the deposited referencing the onsets
-      are 92, 68, 64, 72, 84, 72, 80 and 80 ms, all within tolerance.
+    notes: All eight onsets are within tolerance and seven equal Table 1. Spatial frequency at 6.67 Hz starts at
+      68 ms, where BF is 10.3, against 72 in the paper. With the deposited referencing the onsets are 92, 68, 64,
+      72, 84, 72, 80 and 80 ms, all within tolerance. Three single points before the stimulus also have BF > 10
+      for spatial frequency at 6.67 Hz (-100, -76 and -52 ms, BF 119, 70 and 14, accuracy 0.254 at most). They are
+      not consecutive, so they do not set the onset. Their cause was not tested.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: table1-feature-peaks
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
@@ -83,322 +93,344 @@ outcomes:
       - 112
       - 112
       - 96
-    notes: All eight peaks are within tolerance and seven equal Table 1. Contrast at 20 Hz peaks at 96
-      ms, against 100 in the paper; with the deposited referencing it peaks at 100 ms and all eight are
-      equal.
+    notes: All eight peaks are within tolerance and seven equal Table 1. Contrast at 20 Hz peaks at 96 ms, against
+      100 in the paper; with the deposited referencing it peaks at 100 ms and all eight are equal.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig2a-peak-order
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-peak-order
-    notes: Contrast 96 ms, spatial frequency and colour 112 ms, orientation 124 ms (6.67 Hz) and 120 ms
-      (20 Hz). The order holds in all 120 leave-two-out subsets at each rate.
+    notes: Contrast 96 ms, spatial frequency and colour 112 ms, orientation 124 ms (6.67 Hz) and 120 ms (20 Hz).
+      The order holds in all 120 leave-two-out subsets at each rate.
     deviations:
       - Rests on the timing results of the main analysis, with the same differences (see table1-feature-onsets).
   - claim: fig2a-orientation-weakest
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-orientation-weakest
-    notes: Peak accuracy of orientation is 0.266 at 6.67 Hz and 0.263 at 20 Hz, against 0.343 to 0.381
-      and 0.314 to 0.348 for the others. Its onset is the latest at both rates. All four features have
-      BF > 10 together at 49 and 20 time points. The orientation peak is lower than each other feature's
-      in all 16 participants.
+    notes: Peak accuracy of orientation is 0.266 at 6.67 Hz and 0.263 at 20 Hz, against 0.343 to 0.381 and 0.314
+      to 0.348 for the others. Its onset is the latest at both rates. All four features have BF > 10 together at
+      49 and 20 time points. The orientation peak is lower than each other feature's in all 16 participants.
     deviations:
       - Rests on the timing results of the main analysis, with the same differences (see table1-feature-onsets).
   - claim: fig2a-onset-overlap
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-onset-overlap
-    notes: Intervals 68 to 72 ms (spatial frequency), 64 to 80 ms (colour) and 72 to 72 ms (contrast)
-      share 72 ms. With percentiles 2.5 and 97.5 they share 68 to 72 ms.
+    notes: Intervals 68 to 72 ms (spatial frequency), 64 to 80 ms (colour) and 72 to 72 ms (contrast) share 72 ms.
+      With percentiles 2.5 and 97.5 they share 68 to 72 ms.
     deviations:
       - Rests on the timing results of the main analysis, with the same differences (see table1-feature-onsets).
-      - The paper calls the intervals 95% while its code takes the 5th and 95th percentiles; both were
-        run and agree.
+      - The paper calls the intervals 95% while its code takes the 5th and 95th percentiles; both were run and agree.
   - claim: fig2a-20hz-later-onset
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-20hz-later-onset
-    notes: Colour and contrast start at 72 ms at 6.67 Hz and 80 ms at 20 Hz. The delay is present in 120
-      of 120 leave-two-out subsets for contrast and 87 for colour.
+    notes: Colour and contrast start at 72 ms at 6.67 Hz and 80 ms at 20 Hz. The delay is present in 120 of 120
+      leave-two-out subsets for contrast and 87 for colour.
     deviations:
       - Rests on the timing results of the main analysis, with the same differences (see table1-feature-onsets).
   - claim: fig2a-peaks-same-across-rates
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-peaks-same-across-rates
-    notes: The peak at 20 Hz differs from that at 6.67 Hz by -4 ms for orientation and 0 ms for the other
-      three.
+    notes: The peak at 20 Hz differs from that at 6.67 Hz by -4 ms for orientation and 0 ms for the other three.
     deviations:
       - Rests on the timing results of the main analysis, with the same differences (see table1-feature-onsets).
   - claim: fig2a-higher-accuracy-667
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-higher-accuracy-667
-    notes: Peak accuracy 0.266, 0.381, 0.343 and 0.350 at 6.67 Hz against 0.263, 0.348, 0.321 and 0.314
-      at 20 Hz. The mean from 0 ms is also higher at 6.67 Hz for all four, in 11 (orientation), 16, 14
-      and 16 of 16 participants.
+    notes: Peak accuracy 0.266, 0.381, 0.343 and 0.350 at 6.67 Hz against 0.263, 0.348, 0.321 and 0.314 at 20 Hz.
+      The mean from 0 ms is also higher at 6.67 Hz for all four, in 11 (orientation), 16, 14 and 16 of 16 participants.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig2a-central-occipital
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-central-occipital
-    notes: Under reading (b) the best channel is in the set for all 16 maps (four features, two peaks,
-      two rates). Under reading (a) it is for 15; at the second peak of orientation at 20 Hz it is O9
-      (accuracy 0.257). At 180 ms, the code's time, 7 of 8 are in set (a) and 8 of 8 in set (b).
+    notes: Under reading (b) the best channel is in the set for all 16 maps (four features, two peaks, two rates).
+      Under reading (a) it is for 15; at the second peak of orientation at 20 Hz it is O9 (accuracy 0.257). At 180
+      ms, the code's time, 7 of 8 are in set (a) and 8 of 8 in set (b). Neighbours from FieldTrip's layout, and
+      the code's count of 4 with the channel itself included, give the same counts for the data as recorded. With
+      the code's count and the deposited referencing together one of the 16 (orientation, second peak at 20 Hz,
+      P5) is outside both sets, which would be partially reproduced.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
-      - The Methods say the nearest 4 neighbouring channels (Stimulus feature decoding) and not from which
-        positions. The electrode directions in the recordings' headers are used, in space and, as a variant,
-        on a flat projection; the code uses a FieldTrip layout. Both give the same counts.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
+      - The Methods say the nearest 4 neighbouring channels (Stimulus feature decoding) and not from which positions.
+        The electrode directions in the recordings' headers are used. FieldTrip's EEG1005 layout, which the code
+        uses, is a variant, with 4 neighbours and with the code's count of 4, which includes the channel itself.
+        The last agrees with the authors' published searchlight results to 0.0003 or better on average. For the
+        data as recorded all give the same outcome.
   - claim: fig2a-double-peak
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2a-double-peak
-    notes: At 6.67 Hz the maxima are at 124 and 168 ms (orientation), 112 and 172 (spatial frequency),
-      112 and 164 (colour), 96 and 168 (contrast), the second always lower, with lower accuracy between.
-      At 20 Hz all four show the pattern too, with second maxima at 156, 160, 176 and 148 ms, two of them
-      before 160 ms and inside the range only as the criterion widens it.
+    notes: At 6.67 Hz the maxima are at 124 and 168 ms (orientation), 112 and 172 (spatial frequency), 112 and 164
+      (colour), 96 and 168 (contrast), the second always lower, with lower accuracy between. At 20 Hz all four show
+      the pattern too, with second maxima at 156, 160, 176 and 148 ms, two of them before 160 ms and inside the
+      range only as the criterion widens it.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig2b-two-stages
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig2b-two-stages
-    notes: Under reading (b) all four features show the whole pattern. Under reading (a) spatial frequency
-      and contrast do. The blocks between the stages have means of 0.248 and 0.248 for orientation (BF
-      0.45 and 1.3), 0.221 and 0.209 for spatial frequency, 0.244 and 0.232 for colour (BF 8.2 and 440)
-      and 0.236 and 0.223 for contrast. Below-chance generalisation is weak for orientation. Two folds,
-      as in run_decoding_timegen.m, give the same counts.
+    notes: The outcome rests on reading (b), the more lenient, under which all four features show the whole pattern.
+      Under reading (a) only spatial frequency and contrast do, which alone would be partially reproduced. The blocks
+      between the stages have means of 0.248 and 0.248 for orientation (BF 0.45 and 1.3), 0.221 and 0.209 for spatial
+      frequency, 0.244 and 0.232 for colour (BF 8.2 and 440) and 0.236 and 0.223 for contrast. Below-chance generalisation
+      in both directions is firm for spatial frequency and contrast and weak for orientation, where 9 of 16 participants
+      are below chance with training on the first stage. With training before the stimulus no window meets reading
+      (b) for three features, and 12 of 31 overlapping windows do for contrast at one test stage, each with a single
+      point. Two folds, as in run_decoding_timegen.m, give the same counts.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
-      - The Methods imply one sequence left out and the code uses two folds. cosmo_chunkize decides the
-        code's two folds; here they are the odd and even sequences in order of presentation, a standard
-        choice for a variant that agrees with the main result.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
+      - The Methods imply one sequence left out and the code uses two folds. The two folds here are every other
+        sequence in order of presentation, which is what cosmo_chunkize gives when every sequence holds each class
+        equally often (get_balanced_chunkization in CoSMoMVPA). The variant agrees with the main result.
   - claim: fig3-individual-subjects
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig3-individual-subjects
-    notes: By the legend's rule all 16 participants show spatial frequency, colour and contrast, and 15
-      show orientation (not sub-08), so reading (b) holds and (a) does not. By the code's rule 14 show
-      orientation. The legend's rule also marks 17% to 46% of the points after 400 ms. A participant's
-      time course correlates with the mean of the others at a median of 0.60 (orientation) to 0.93 (spatial
-      frequency); the lowest is 0.03, for orientation.
+    notes: By the legend's rule all 16 participants show spatial frequency, colour and contrast, and 15 show orientation
+      (not sub-08), so reading (b) holds and (a) does not. By the code's rule 14 show orientation. The legend's
+      rule also marks 17% to 46% of the points after 400 ms. A participant's time course correlates with the mean
+      of the others at a median of 0.60 (orientation) to 0.93 (spatial frequency); the lowest is 0.03, for orientation.
+      With the stimuli of every sequence shuffled, the legend's rule passes in 6% of time courses under the claim's
+      seed (6%, 6%, 9%, 6% and 11% over the five seeds), and the code's rule in 0% to 5%. The criterion does not
+      judge similar temporal dynamics. A participant's own highest accuracy lies at 90 to 130 ms in 15, 16 and 16
+      participants for spatial frequency, colour and contrast and in 8 for orientation, so that part holds for the
+      three strong features and is not shown for orientation.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: disc-prolonged-decoding
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:disc-prolonged-decoding
-    notes: Reading (c) holds for both features and rates; the share of points with BF > 10 is 0.93 and
-      0.93 from 70 to 500 ms at 6.67 Hz and 0.88 and 0.76 from 100 to 300 ms at 20 Hz (spatial frequency,
-      contrast). Reading (a) gives ends at 496, 476, 276 and 240 ms and fails for contrast at 20 Hz. Reading
-      (b) gives 560, 536, 276 and 324 ms and fails for spatial frequency at 6.67 Hz. The 20 Hz onsets
-      are 72 and 80 ms and not about 100.
+    notes: Reading (c) holds for both features and rates; the share of points with BF > 10 is 0.94 and 0.93 from
+      70 to 500 ms at 6.67 Hz and 0.88 and 0.76 from 100 to 300 ms at 20 Hz (spatial frequency, contrast). Reading
+      (a) gives ends at 496, 476, 276 and 240 ms and fails for contrast at 20 Hz. Reading (b) gives 560, 536, 276
+      and 324 ms and fails for spatial frequency at 6.67 Hz. The 20 Hz onsets are 72 and 80 ms and not about 100.
+      The outcome rests on reading (c) alone, whose threshold of half the points is the registry's. The end times
+      the paper states are not recovered in every case.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig4-colour-contrast-by-sf
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-colour-contrast-by-sf
-    notes: Colour decoding is 0.392, 0.366, 0.326 and 0.293 and contrast decoding 0.357, 0.357, 0.338
-      and 0.293 at spatial frequency levels 1 to 4. All pairs marked in Figure 4 have BF > 10 (lowest
-      136), and levels 1 and 2 of contrast decoding have BF 0.013. Level 4 is below level 1 in 16 of 16
-      participants for both.
+    notes: Colour decoding is 0.392, 0.366, 0.326 and 0.293 and contrast decoding 0.357, 0.357, 0.338 and 0.293
+      at spatial frequency levels 1 to 4. All pairs marked in Figure 4 have BF > 10 (lowest 136), and levels 1 and
+      2 of contrast decoding have BF 0.013. Level 4 is below level 1 in 16 of 16 participants for both.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig4-sf-contrast-by-colour
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-sf-contrast-by-colour
-    notes: Spatial frequency decoding is 0.321, 0.350, 0.421 and 0.415 and contrast decoding 0.307, 0.326,
-      0.356 and 0.336 at colour levels 1 to 4. The pairs the criterion names have BF > 10; levels 2 and
-      4 of contrast decoding have BF 4.7. The mean of levels 3 and 4 is higher in 16 of 16 participants
-      for both.
+    notes: Spatial frequency decoding is 0.321, 0.350, 0.421 and 0.415 and contrast decoding 0.307, 0.326, 0.356
+      and 0.336 at colour levels 1 to 4. The pairs the criterion names have BF > 10; levels 2 and 4 of contrast
+      decoding have BF 4.7. The mean of levels 3 and 4 is higher in 16 of 16 participants for both.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig4-sf-by-contrast
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-sf-by-contrast
-    notes: Spatial frequency decoding is 0.385, 0.382, 0.371 and 0.331 at contrast levels 1 to 4. BF 16
-      for levels 1 and 3 and above 10000 for 1 and 4. Levels 1 and 2 do not differ (BF 0.03).
+    notes: Spatial frequency decoding is 0.385, 0.382, 0.371 and 0.331 at contrast levels 1 to 4. BF 16 for levels
+      1 and 3 and above 10000 for 1 and 4. Levels 1 and 2 do not differ (BF 0.03).
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig4-colour-not-by-contrast
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-colour-not-by-contrast
-    notes: No pair has BF > 10; the largest is 0.18 and the means differ by 0.007 at most. At 20 Hz, which
-      does not decide, colour decoding does vary with contrast (0.318 to 0.297, three pairs with BF >
-      10).
+    notes: No pair has BF > 10; the largest is 0.18 and the means differ by 0.007 at most. At 20 Hz, which does
+      not decide, colour decoding does vary with contrast (0.318 to 0.297, three pairs with BF > 10).
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig4-no-orientation-interactions
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-no-orientation-interactions
-    assumed: true
-    notes: As recorded, none of the 36 pairs has BF > 10, with the orientation window at 120 or 124 ms.
-      The largest is spatial frequency decoding between orientation levels 2 and 4, BF 6.9, difference
-      0.0095. With the average reference of the deposited epochs (sub-07 to sub-16) that pair has BF 12.6,
-      difference 0.010, and the claim would be not reproduced. At 20 Hz, which does not decide, three
-      pairs have BF > 10. Question for the paper's authors. Which reference did the reported analyses
-      use for sub-07 to sub-16? The Methods say data were online referenced to FCz and name no other;
-      the deposited epochs of those participants have an average reference.
+    notes: As recorded, none of the 36 pairs has BF > 10, with the orientation window at 120 or 124 ms. The largest
+      is spatial frequency decoding between orientation levels 2 and 4, BF 6.9, difference 0.0095. The authors'
+      own accuracies for each participant also give none of 36, with BF 7.2 for the same pair. The outcome depends
+      on the reference. With the average reference of the deposited epochs (sub-07 to sub-16) that pair has BF 12.6,
+      difference 0.010, and the claim would be not reproduced. At 20 Hz, which does not decide, three pairs have
+      BF > 10.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
-      - Assumption. The data are used against the online reference for all participants. The Methods (EEG
-        recording and preprocessing) and run_preprocessing.m name no re-reference, and the results as
-        recorded are at least as close to the paper's Table 1. The average reference found in the deposited
-        epochs of sub-07 to sub-16 is the other reading; it was run and gives the other outcome.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
+      - The data are used against the online reference for all participants. The Methods (EEG recording and preprocessing)
+        and run_preprocessing.m name no re-reference. The authors' published results settle it. Their channel searchlight
+        has 127 channels for every participant, where the deposited epochs of sub-07 to sub-16 have 128, and their
+        accuracies for those ten participants are nearer to the ones here as recorded in each. In round 1 this was
+        recorded as an assumption. The average reference of the deposited epochs was run as a variant and gives
+        the other outcome.
   - claim: fig4-orientation-above-chance
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig4-orientation-above-chance
-    notes: Reading (a) holds; the mean is above 0.25 in 12 of 12 subsets (0.256 to 0.266). Reading (b)
-      holds in 9 of 12; the others have BF 2.2 (spatial frequency level 1), 3.2 and 7.7 (contrast levels
-      2 and 4). Between 10 and 15 of 16 participants are above 0.25 in each subset.
+    notes: Reading (a) holds; the mean is above 0.25 in 12 of 12 subsets (0.256 to 0.266). Reading (b) holds in
+      9 of 12; the others have BF 2.2 (spatial frequency level 1), 3.2 and 7.7 (contrast levels 2 and 4). Between
+      10 and 15 of 16 participants are above 0.25 in each subset.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: s6-interactions-20hz
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:s6-interactions-20hz
-    notes: All five interactions have the same direction at 20 Hz and BF > 10 between levels 1 and 4,
-      with the contrast window at 100 or 96 ms. Of the absences reported at 6.67 Hz, colour by contrast
-      is not absent at 20 Hz (three pairs with BF > 10), and three of the 36 pairs with orientation have
-      BF > 10. These do not decide.
+    notes: The outcome covers the five interactions the criterion names. All five have the same direction at 20
+      Hz and BF > 10 between levels 1 and 4, with the contrast window at 100 or 96 ms. The absences reported at
+      6.67 Hz do not all carry over and do not decide. At 20 Hz colour decoding varies with contrast (BF 54, 2470
+      and 18 for levels 1-4, 2-4 and 3-4), spatial frequency decoding with orientation (BF about 120 and 15 for
+      levels 1-3 and 3-4), and orientation decoding with contrast (BF 20 for levels 1-4).
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig5b-conjunctions-reliable
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig5b-conjunctions-reliable
-    notes: Onsets at 88 ms (colour x contrast), 84 (SF x contrast), 80 (SF x colour) and 104 (orientation
-      x SF), with 38, 49, 45 and 28 points at BF > 10. The highest mean accuracies are 0.510, 0.514, 0.535
-      and 0.505. The mean from 80 to 200 ms is above 0.5 in 14, 16, 16 and 14 of 16 participants.
+    notes: Onsets at 88 ms (colour x contrast), 84 (SF x contrast), 80 (SF x colour) and 104 (orientation x SF),
+      with 38, 49, 45 and 28 points at BF > 10. The highest mean accuracies are 0.510, 0.514, 0.535 and 0.505. The
+      mean from 80 to 200 ms is above 0.5 in 14, 16, 16 and 14 of 16 participants.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig5b-orientation-conjunctions-absent
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig5b-orientation-conjunctions-absent
-    notes: Neither conjunction has three consecutive points with BF > 10. Orientation x contrast has no
-      single such point and a highest accuracy of 0.5015. Orientation x colour has two (168 and 244 ms)
-      and 0.5031. After 90 ms, 9 and 52 of 127 points have a BF between 0.1 and 10.
+    notes: Neither conjunction has three consecutive points with BF > 10. Orientation x contrast has no single such
+      point and a highest accuracy of 0.5015. Orientation x colour has two (168 and 244 ms) and 0.5031. After 90
+      ms, 9 and 52 of 127 points have a BF between 0.1 and 10.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: table1-conjunction-onsets
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
@@ -413,17 +445,20 @@ outcomes:
       - 96
       - 128
       - 120
-    notes: All nine onsets equal Table 1 and the three empty cells have none. With the deposited referencing
-      two differ, within tolerance (SF x colour 88 ms and orientation x SF 104 ms at 20 Hz).
+    notes: All nine onsets equal Table 1 and the three empty cells have none. With the deposited referencing two
+      differ, within tolerance (SF x colour 88 ms and orientation x SF 104 ms at 20 Hz). The solver of these classifiers
+      was compared with an exact LDA for sub-06 and sub-09 at 100 and 148 ms; single contrasts differ by 3 trials
+      at most and the mean of the 36 by 0.00006 at most.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: table1-conjunction-peaks
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
@@ -441,59 +476,61 @@ outcomes:
       - 116
       - 108
       - 112
-    notes: All twelve peaks equal Table 1, the eight that decide included. With the deposited referencing
-      colour x contrast at 6.67 Hz peaks at 100 ms, within tolerance.
+    notes: All twelve peaks equal Table 1, the eight that decide included. With the deposited referencing colour
+      x contrast at 6.67 Hz peaks at 100 ms, within tolerance. Over the 37 times of Table 1 in this notebook the
+      data as recorded match 35 exactly and the deposited referencing 31; with the four behaviour times, 39 and
+      35 of 41.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: fig5b-onset-progression
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig5b-onset-progression
-    notes: 80, 84, 88 and 104 ms at 6.67 Hz, strictly increasing, in 117 of 120 leave-two-out subsets.
-      At 20 Hz (96, 88, 96 and 120 ms) the order does not hold, as in Table 1.
+    notes: 80, 84, 88 and 104 ms at 6.67 Hz, strictly increasing, in 117 of 120 leave-two-out subsets. At 20 Hz
+      (96, 88, 96 and 120 ms) the order does not hold, as in Table 1.
     deviations:
       - Rests on table1-conjunction-onsets, with the same differences.
   - claim: fig5b-conjunction-onset-later
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig5b-conjunction-onset-later
-    notes: At 6.67 Hz the conjunction starts 16 ms (colour x contrast), 12 (SF x contrast), 8 (SF x colour)
-      and 12 (orientation x SF) after the later of its features. At 20 Hz the differences are 16, 8, 16
-      and 24 ms.
+    notes: At 6.67 Hz the conjunction starts 16 ms (colour x contrast), 12 (SF x contrast), 8 (SF x colour) and
+      12 (orientation x SF) after the later of its features. At 20 Hz the differences are 16, 8, 16 and 24 ms.
     deviations:
       - Rests on table1-feature-onsets and table1-conjunction-onsets, with the same differences.
   - claim: fig5b-sf-colour-peak-later
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:fig5b-sf-colour-peak-later
-    notes: SF x colour peaks at 120 ms and both features at 112 ms, a difference of 8 ms, in 120 of 120
-      leave-two-out subsets. At 20 Hz the difference is 12 ms.
+    notes: SF x colour peaks at 120 ms and both features at 112 ms, a difference of 8 ms, in 120 of 120 leave-two-out
+      subsets. At 20 Hz the difference is 12 ms.
     deviations:
       - Rests on table1-feature-peaks and table1-conjunction-peaks, with the same differences.
   - claim: disc-conjunction-shorter
     outcome: reproduced
     notebook: reproduce_decoding.ipynb
     output: claim:disc-conjunction-shorter
-    notes: Points with BF > 10 (reading a) are 38, 49, 45 and 28 for the conjunctions, against at least
-      72, 103, 72 and 49 for the shorter of their features. Durations (reading b) are 140, 204, 192 and
-      120 ms against at least 256, 404, 256 and 172 ms. Both features have BF > 10 at 98% or more of each
-      conjunction's points.
+    notes: Points with BF > 10 (reading a) are 38, 49, 45 and 28 for the conjunctions, against at least 72, 103,
+      72 and 49 for the shorter of their features. Durations (reading b) are 140, 204, 192 and 120 ms against at
+      least 256, 404, 256 and 172 ms. Both features have BF > 10 at 98% or more of each conjunction's points.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
   - claim: methods-models-orthogonal
     outcome: reproduced
     notebook: reproduce_similarity.ipynb
@@ -501,8 +538,7 @@ outcomes:
     measured:
       - -0.0076
       - -0.0073
-    notes: r = -0.0076 (p = .171) between orientation and each other model and -0.0073 (p = .189) between
-      the others.
+    notes: r = -0.0076 (p = .171) between orientation and each other model and -0.0073 (p = .189) between the others.
   - claim: fig6b-behaviour-feature-models
     outcome: reproduced
     notebook: reproduce_similarity.ipynb
@@ -512,9 +548,9 @@ outcomes:
       - 0.497
       - 0.118
       - 0.054
-    notes: r = 0.567, 0.497, 0.118 and 0.054, each p < .001, equal to the paper to three decimals. 530
-      participants with 500 trials each; every pair of stimuli was judged 7 to 50 times. The order is
-      the same in each half of the participants. The data are in the paper's repository, not in the dataset.
+    notes: r = 0.567, 0.497, 0.118 and 0.054, each p < .001, equal to the paper to three decimals. 530 participants
+      with 500 trials each; every pair of stimuli was judged 7 to 50 times. The order is the same in each half of
+      the participants. The data are in the paper's repository, not in the dataset.
   - claim: fig6d-neural-behaviour-timing
     outcome: reproduced
     notebook: reproduce_similarity.ipynb
@@ -524,37 +560,39 @@ outcomes:
       - 84
       - 108
       - 112
-    notes: All four times equal Table 1, also with the deposited referencing. The highest mean correlation
-      is 0.216 at 6.67 Hz and 0.144 at 20 Hz. Each participant's own peak is between 104 and 124 ms. The
-      behavioural input gives the paper's own correlations with the feature models (fig6b-behaviour-feature-models),
-      and its stimulus numbers and levels match the dataset's for all 256 stimuli.
+    notes: All four times equal Table 1, also with the deposited referencing. The highest mean correlation is 0.216
+      at 6.67 Hz and 0.144 at 20 Hz. Each participant's own peak is between 104 and 124 ms. The behavioural input
+      gives the paper's own correlations with the feature models (fig6b-behaviour-feature-models), and its stimulus
+      numbers and levels match the dataset's for all 256 stimuli.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
-      - Folds are odd and even sequence numbers, as in run_make_rdm.m. Within a rate they are unequal
-        in most participants (down to 11 against 18 sequences in sub-02), and the two directions are averaged
-        with equal weight as in the code.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
+      - Folds are odd and even sequence numbers, as in run_make_rdm.m. Within a rate they are unequal in most participants
+        (down to 11 against 18 sequences in sub-02), and the two directions are averaged with equal weight as in
+        the code.
   - claim: fig6d-neural-behaviour-sustained
     outcome: reproduced
     notebook: reproduce_similarity.ipynb
     output: claim:fig6d-neural-behaviour-sustained
-    notes: At 6.67 Hz the correlation lasts 268 ms (80 to 348 ms), with BF > 10 at 94% of the points between,
-      so reading (a) holds. At 20 Hz it lasts 104 ms, so reading (b), both rates, does not.
+    notes: At 6.67 Hz the correlation lasts 268 ms (80 to 348 ms), with BF > 10 at 94% of the points between, so
+      reading (a) holds. At 20 Hz it lasts 104 ms, so reading (b), both rates, does not.
     deviations:
       - Preprocessing and LDA are written in Python after EEGLAB's defaults and cosmo_classify_lda (regularisation
-        0.01). The epochs correlate above 0.9999 with the authors' deposited ones under the matching reference.
-      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference
-        but the online one, FCz, so the data are used as recorded. The authors' deposited epochs, which
-        their decoding scripts read, have an average reference for sub-07 to sub-16; that variant was
-        run and gives the same outcome.
-      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from
-        the authors' deposited epochs, since its events.tsv lists other sequences.
+        0.01). On all 127 channels at nine times the epochs correlate at 0.9999 or more with the authors' deposited
+        ones under the matching reference.
+      - The paper (Methods, EEG recording and preprocessing) and run_preprocessing.m name no reference but the online
+        one, FCz, so the data are used as recorded. The authors' published results for each participant (results/
+        in the paper's repository) have 127 channels and agree with the data as recorded. The authors' deposited
+        epochs have an average reference for sub-07 to sub-16; that variant was run and gives the same outcome.
+      - sub-02 has 60 whole sequences (29 at 6.67 Hz, 31 at 20 Hz) and not 80. Its event rows come from the authors'
+        deposited epochs, since its events.tsv lists other sequences.
 findings:
   - kind: metadata_error
     severity: critical
@@ -563,13 +601,12 @@ findings:
       - 1.0.1
     notebook: reproduce_decoding.ipynb
     output: finding-sub02-events
-    statement: The events.tsv of sub-02 lists the wrong stimuli for its recording. The recording holds
-      sequences 20 to 79 of the experiment, with the last 220 stimuli of the sequence before them, while
-      the table lists sequences 0 to 59. The stimulus rate it gives agrees with the spacing of the onset
-      markers for 55% of its rows. With its labels no feature can be decoded from sub-02 (highest accuracy
-      0.265, chance 0.25), and with the rows of the authors' deposited epochs for the same recording decoding
-      reaches 0.355. The right rows are in derivatives/cosmomvpa/sub-02_task-rsvp_cosmomvpa.mat (ds.sa),
-      for the last 15360 onset markers. The files are the same in 1.0.0 and 1.0.1.
+    statement: The events.tsv of sub-02 lists the wrong stimuli for its recording. The recording holds sequences
+      20 to 79 of the experiment, with the last 220 stimuli of the sequence before them, while the table lists sequences
+      0 to 59. The stimulus rate it gives agrees with the spacing of the onset markers for 55% of its rows. With
+      its labels no feature can be decoded from sub-02 (highest accuracy 0.265, chance 0.25), and with the rows
+      of the authors' deposited epochs for the same recording decoding reaches 0.355. The right rows are in derivatives/cosmomvpa/sub-02_task-rsvp_cosmomvpa.mat
+      (ds.sa), for the last 15360 onset markers. The files are the same in 1.0.0 and 1.0.1.
   - kind: metadata_insufficient
     severity: major
     versions:
@@ -577,12 +614,13 @@ findings:
       - 1.0.1
     notebook: reproduce_decoding.ipynb
     output: finding-derivative-reference
-    statement: The deposited epochs (derivatives/cosmomvpa) are not referenced alike. Those of sub-01
-      to sub-06 have the 127 channels as recorded. Those of sub-07 to sub-16 have 128, with the online
-      reference added as a second channel named Cz (Cz is also a recorded electrode) and the average of
-      the 128 subtracted. Nothing in the dataset, the paper or its preprocessing script says so. Oz of
-      sub-07 at 100 ms correlates at 0.907 with the epochs made from the recording as it is and at 0.999999
-      after the average reference.
+    statement: The deposited epochs (derivatives/cosmomvpa) are not referenced alike. Those of sub-01 to sub-06
+      have the 127 channels as recorded. Those of sub-07 to sub-16 have 128, with the online reference added as
+      a second channel named Cz (Cz is also a recorded electrode) and the average of the 128 subtracted. Nothing
+      in the dataset, the paper or its preprocessing script says so. Oz of sub-07 at 100 ms correlates at 0.907
+      with the epochs made from the recording as it is and at 0.999999 after the average reference. The paper's
+      published results come from epochs with 127 channels for every participant, so they were not computed from
+      these files for sub-07 to sub-16.
   - kind: metadata_error
     severity: minor
     versions:
@@ -590,11 +628,10 @@ findings:
       - 1.0.1
     notebook: reproduce_decoding.ipynb
     output: finding-sidecars
-    statement: task-rsvp_eeg.json gives 63 EEG channels and a Cz reference. The recordings have 127 channels,
-      Cz is one of them, and the paper names FCz as the online reference. The duration column of the events
-      tables is in milliseconds (16 or 17) where BIDS has seconds, and its sample column is not described.
-      There are no channels.tsv or electrodes.tsv files; the electrode positions are only in the BrainVision
-      headers.
+    statement: task-rsvp_eeg.json gives 63 EEG channels and a Cz reference. The recordings have 127 channels, Cz
+      is one of them, and the paper names FCz as the online reference. The duration column of the events tables
+      is in milliseconds (16 or 17) where BIDS has seconds, and its sample column is not described. There are no
+      channels.tsv or electrodes.tsv files; the electrode positions are only in the BrainVision headers.
   - kind: data_missing
     severity: minor
     versions:
@@ -602,8 +639,8 @@ findings:
       - 1.0.1
     notebook: reproduce_decoding.ipynb
     output: finding-sidecars
-    statement: The stimulus logs under sourcedata/eventscsv are there for sub-06 to sub-16 only. The log
-      of sub-02, which would settle its event table, is among the five that are missing.
+    statement: The stimulus logs under sourcedata/eventscsv are there for sub-06 to sub-16 only. The log of sub-02,
+      which would settle its event table, is among the five that are missing.
   - kind: data_missing
     severity: minor
     versions:
@@ -611,20 +648,203 @@ findings:
       - 1.0.1
     notebook: reproduce_decoding.ipynb
     output: finding-sub02-events
-    statement: sub-02 has 60 whole sequences (29 at 6.67 Hz and 31 at 20 Hz) of the 80 the paper describes
-      for each participant. Neither the paper nor the dataset says so.
-  - kind: methods_unavailable
-    statement: Question for the authors. Which EEG reference did the reported analyses use? The Methods
-      and the preprocessing script name the online reference FCz and no re-reference, while the deposited
-      epochs of sub-07 to sub-16, which the decoding scripts read, have an average reference. The choice
-      changes one outcome, whether spatial frequency decoding varies with orientation (largest BF 6.9
-      as recorded, 12.6 with the average reference).
-  - kind: paper_inconsistency
-    statement: The Results say that all four features are discriminated from below 90 ms, while Table
-      1 gives orientation onsets of 92 and 96 ms. The Discussion says that decoding at 20 Hz lasts from
-      about 100 ms, while Table 1 gives onsets of 72 and 80 ms for the two features it names.
+    statement: sub-02 has 60 whole sequences (29 at 6.67 Hz and 31 at 20 Hz) of the 80 the paper describes for each
+      participant. Neither the paper nor the dataset says so.
   - kind: code_mismatch
-    statement: The code differs from the Methods in places. run_decoding_timegen.m uses two folds where
-      the Methods say the same approach as the main decoding, which leaves one of 40 sequences out, and
-      stats_decoding_interactions.m compares the time-resolved accuracy of the interactions with 0.5 where
-      chance is 0.25. No outcome here depends on either.
+    notebook: reproduce_decoding.ipynb
+    output: finding-results-reference
+    statement: The decoding scripts read the deposited epochs, but the results published in the same repository
+      were not computed from the deposited files of sub-07 to sub-16. Those files have 128 channels and an average
+      reference, while the published searchlight results have 127 channels for every participant, and the published
+      accuracies of those ten participants are nearer to the ones from the data as recorded. Running the scripts
+      on the deposited epochs changes one outcome, whether spatial frequency decoding varies with orientation (largest
+      BF 6.9 as recorded, 12.6 with the average reference). Question for the authors. Were the deposited epochs
+      of these participants made again after the analyses?
+  - kind: paper_inconsistency
+    statement: The Results say that all four features are discriminated from below 90 ms, while Table 1 gives orientation
+      onsets of 92 and 96 ms. The Discussion says that decoding at 20 Hz lasts from about 100 ms, while Table 1
+      gives onsets of 72 and 80 ms for the two features it names.
+  - kind: code_mismatch
+    statement: The code differs from the Methods in places. run_decoding_timegen.m uses two folds where the Methods
+      say the same approach as the main decoding, which leaves one of 40 sequences out, and stats_decoding_interactions.m
+      compares the time-resolved accuracy of the interactions with 0.5 where chance is 0.25. The searchlight script
+      passes a neighbour count of 4, which in CoSMoMVPA includes the channel itself, where the Methods say 4 neighbours
+      and the legend of Figure 2A a window of 5 channels. No outcome here depends on these.
+verifications:
+  - date: '2026-12-29'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+    reviewed: Round 1, commit 7ff75767. The executed notebooks without their conclusions and summary, the helper
+      module and the claims file (transcripts/grootswagers-2024/verifier-1-report.md).
+    results:
+      - claim: fig2a-features-decodable
+        agrees: true
+        outcome: reproduced
+        reason: All eight onsets exist (68 to 96 ms). Reading (b) holds. Reading (a), all below 90 ms, fails because
+          orientation is 92 and 96 ms (cell 15).
+      - claim: table1-feature-onsets
+        agrees: true
+        outcome: reproduced
+        reason: '8 of 8 are within tolerance. Only SF at 6.67 Hz is not exact: 68 against 72 ms, with BF 10.3 at
+          68 ms (cell 17).'
+        response: Agreed. The three points with BF > 10 before the stimulus for spatial frequency at 6.67 Hz (problem
+          10) are now listed with their times and Bayes factors, and discussed.
+      - claim: table1-feature-peaks
+        agrees: true
+        outcome: reproduced
+        reason: 8 of 8 are within tolerance. Contrast at 20 Hz is 96 against 100 ms (cell 19).
+        response: Agreed. The accuracies of every participant are now attached to the notebook's output, so that
+          peaks, onsets and Bayes factors can be computed again.
+      - claim: fig2a-peak-order
+        agrees: true
+        outcome: reproduced
+        reason: The order holds at both rates and in 120 of 120 subsets (cell 21).
+      - claim: fig2a-orientation-weakest
+        agrees: true
+        outcome: reproduced
+        reason: Orientation has the lowest peak and the latest onset at both rates. All four features have BF >
+          10 together at 49 and 20 points (cell 23).
+      - claim: fig2a-onset-overlap
+        agrees: true
+        outcome: reproduced
+        reason: The three intervals share 72 ms, or 68 to 72 ms with central 95% intervals (cell 25).
+      - claim: fig2a-20hz-later-onset
+        agrees: true
+        outcome: reproduced
+        reason: Colour and contrast are both 8 ms later at 20 Hz. Colour is later in only 87 of 120 subsets (cell
+          27).
+      - claim: fig2a-peaks-same-across-rates
+        agrees: true
+        outcome: reproduced
+        reason: Differences are -4, 0, 0 and 0 ms (cell 29).
+      - claim: fig2a-higher-accuracy-667
+        agrees: true
+        outcome: reproduced
+        reason: 6.67 Hz is higher for all four features under both readings (cell 31).
+      - claim: fig2a-central-occipital
+        agrees: true
+        outcome: reproduced
+        reason: The best channel is in the wider set (b) in 16 of 16 cases. It is in the strict set (a) in 15 of
+          16; the exception is 20 Hz orientation, second peak, at O9 (cell 33).
+        response: Agreed. The code's neighbour count of 4 (problem 7) and FieldTrip's layout are now run as variants,
+          the neighbour lists are printed, and the counts are the same for the data as recorded.
+      - claim: fig2a-double-peak
+        agrees: true
+        outcome: reproduced
+        reason: 4 of 4 features show the pattern at both rates (cell 35).
+      - claim: fig2b-two-stages
+        agrees: true
+        outcome: reproduced
+        reason: Reading (b) holds for 4 of 4. Reading (a), the block-mean BF, holds only for SF and contrast, which
+          alone would be partial (cell 38). Problem 3 of the report adds that the result rests on the lenient reading
+          (b), and that below-chance transfer in both directions is firmly supported only for SF and contrast.
+        response: Agreed. The conclusion and notes now say that the outcome rests on the lenient reading (problem
+          3), that both directions are firm for spatial frequency and contrast only, and how often the reading is
+          met with training before the stimulus. The two folds were checked against the source of cosmo_chunkize
+          and are the same (problem 8).
+      - claim: fig3-individual-subjects
+        agrees: true
+        outcome: reproduced
+        reason: 'Reading (b) holds: 16 of 16 for SF, colour and contrast, and 15 of 16 for orientation. Reading
+          (a) fails on sub-08 (cell 41).'
+        response: Agreed. The rate at which the rule passes by chance is now computed on the recordings with shuffled
+          stimuli (problem 5), and the notes say that similar temporal dynamics is not judged and not shown for
+          orientation.
+      - claim: disc-prolonged-decoding
+        agrees: true
+        outcome: reproduced
+        reason: Only reading (c) holds in all four cases, with shares of 0.93, 0.93, 0.88 and 0.76. Reading (a)
+          fails for 20 Hz contrast (end 240 ms) and (b) for 6.67 Hz SF (end 560 ms) (cell 43). Problem 4 of the
+          report adds that it is met only by the registry's own threshold of more than half the points.
+        response: Agreed. The conclusion and notes now say that only the registry's threshold is met and that the
+          stated end times are not recovered in every case (problem 4).
+      - claim: fig4-colour-contrast-by-sf
+        agrees: true
+        outcome: reproduced
+        reason: Both features fall with SF, and every pair marked in Figure 4 has BF > 10 (cell 47).
+      - claim: fig4-sf-contrast-by-colour
+        agrees: true
+        outcome: reproduced
+        reason: Levels 3 and 4 exceed 1 and 2, and all needed pairs have BF > 10 (cell 49).
+      - claim: fig4-sf-by-contrast
+        agrees: true
+        outcome: reproduced
+        reason: Level 1 is highest. BF is 16.3 against level 3 and 3.2e4 against level 4 (cell 51).
+      - claim: fig4-colour-not-by-contrast
+        agrees: true
+        outcome: reproduced
+        reason: No pair has BF > 10, and the largest BF is 0.177 (cell 53).
+      - claim: fig4-no-orientation-interactions
+        agrees: true
+        outcome: reproduced
+        reason: 0 of 36 pairs have BF > 10 as recorded. The deposited variant has 1 of 36 (cell 55; see B1). Problem
+          1 of the report adds that the outcome depends on the reference, that the recorded reference is the better
+          main analysis, and that the conclusion should state this sensitivity.
+        response: Outcome kept. The conclusion states the dependence on the reference and the counts of exact matches
+          to Table 1 are printed (problem 1). The authors' published results for each participant were then compared.
+          They have 127 channels and agree with the data as recorded, so the reference is no longer recorded as
+          an assumption.
+      - claim: fig4-orientation-above-chance
+        agrees: true
+        outcome: reproduced
+        reason: 'Reading (a): 12 of 12 means are above 0.25. Reading (b) holds for only 9 of 12 (cell 57).'
+      - claim: s6-interactions-20hz
+        agrees: true
+        outcome: reproduced
+        reason: All five directions hold with BF(1-4) > 10, with the contrast window at 100 or 96 ms (cell 59; see
+          B2). Problem 2 of the report adds that the absences reported at 6.67 Hz do not all hold at 20 Hz, and
+          that "Reproduced" covers only the five named interactions.
+        response: Outcome kept. The conclusion and notes now say that it covers the five named interactions only,
+          and list the pairs that differ at 20 Hz with their Bayes factors (problem 2).
+      - claim: fig5b-conjunctions-reliable
+        agrees: true
+        outcome: reproduced
+        reason: All four have onsets, at 80 to 104 ms (cell 63).
+      - claim: fig5b-orientation-conjunctions-absent
+        agrees: true
+        outcome: reproduced
+        reason: Neither has three consecutive points. Orientation x colour has two single points, 168 and 244 ms
+          (cell 65).
+      - claim: table1-conjunction-onsets
+        agrees: true
+        outcome: reproduced
+        reason: 9 of 9 onsets match exactly, and the three empty cells are empty (cell 67).
+        response: Agreed. The solver is now compared with an exact LDA on the recordings of sub-06 and sub-09, and
+          the epochs with the authors' on every channel at nine times.
+      - claim: table1-conjunction-peaks
+        agrees: true
+        outcome: reproduced
+        reason: The 8 deciding peaks, and all 12, match exactly (cell 69).
+      - claim: fig5b-onset-progression
+        agrees: true
+        outcome: reproduced
+        reason: Onsets are 80, 84, 88 and 104 ms, in strict order in 117 of 120 subsets (cell 71).
+      - claim: fig5b-conjunction-onset-later
+        agrees: true
+        outcome: reproduced
+        reason: Differences are 16, 12, 8 and 12 ms (cell 73).
+      - claim: fig5b-sf-colour-peak-later
+        agrees: true
+        outcome: reproduced
+        reason: The difference is +8 ms, in 120 of 120 subsets (cell 75).
+      - claim: disc-conjunction-shorter
+        agrees: true
+        outcome: reproduced
+        reason: 4 of 4 are shorter under both readings, and the features are maintained in 4 of 4 (cell 77).
+      - claim: methods-models-orthogonal
+        agrees: true
+        outcome: reproduced
+        reason: r = -0.00757 (p = .171) and -0.00727 (p = .189) (S cell 5).
+      - claim: fig6b-behaviour-feature-models
+        agrees: true
+        outcome: reproduced
+        reason: r = .567, .497, .118 and .054, all p < .001 (S cell 7).
+      - claim: fig6d-neural-behaviour-timing
+        agrees: true
+        outcome: reproduced
+        reason: Onsets of 80 and 84 ms and peaks of 108 and 112 ms are exact (S cell 13).
+        response: Agreed. Every participant's correlations are now attached to the notebook's output.
+      - claim: fig6d-neural-behaviour-sustained
+        agrees: true
+        outcome: reproduced
+        reason: 'Reading (a) holds: 268 ms at 6.67 Hz. Reading (b) fails, as 20 Hz lasts 104 ms (S cell 15).'
