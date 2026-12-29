@@ -7,25 +7,34 @@ the loading, cvxEDA, the FOCUSS+ and GCV-FOCUSS+ deconvolution with the interior
 the rise and decay times, and the arousal state-space model with the High Arousal Index; its
 docstring says where each parameter comes from.
 
-Outcomes, from `reproduce_wickramasuriya_2019.ipynb`: reproduced are table1-participants,
-table2-goodness-of-fit, fig4-participant1, 3, 4, 5 and 6, fig4-cognitive-above-emotional and
-fig4-state-follows-hai; partially reproduced are table2-time-constants and
-table3-simulated-recovery (both change with the random seed) and fig4-participant2;
-table2-impulse-counts is not reproduced (38 to 54 impulses against the paper's 8 to 35).
+Of the 13 claims, 9 are reproduced, 2 partially reproduced and 2 not reproduced.
 
-All but the first rest on two things. The paper does not give p of its lp penalty or FOCUSS+'s
+- Reproduced: table1-participants, table2-goodness-of-fit, fig4-participant1, 3, 4, 5 and 6,
+  fig4-cognitive-above-emotional and fig4-state-follows-hai (`reproduce_wickramasuriya_2019.ipynb`).
+- Partially reproduced: fig4-participant2 (same notebook), and table2-impulse-counts
+  (`paper_order.ipynb`). The latter agrees with the paper on which participants have the fewest and
+  the most impulses, not on the counts, which are 1.6 to 10.1 times the paper's, and the ranking does
+  not hold under every random seed.
+- Not reproduced (`paper_order.ipynb`): table2-time-constants (0 to 5 of 12 values within 10% in
+  every run) and table3-simulated-recovery (one of three parts holds, in every draw).
+
+All but the first rest on assumed settings. The paper does not give p of its lp penalty or FOCUSS+'s
 lambda_max; p = 0.5 and an amplitude-dependent lambda_max are assumed, chosen on simulated data
-with known impulses by the check the paper reports in its Table 3. The paper does give the order
-of the steps, FOCUSS+ once per start and then GCV-FOCUSS+ (Methods 1.2.2), and the main notebook
-departs from it by using FOCUSS+ in every round, because in the paper's order this implementation
-passes at most 4 of 12 simulated cases.
+with known impulses by the check the paper reports in its Table 3. p = 1 is run too.
 
-`paper_order.ipynb` runs Tables 2 and 3 and Figure 4 in the paper's order, at p = 0.5 and p = 1. Three
-outcomes differ there, and the record proposes them for a third verification round:
-table2-time-constants not reproduced (0 to 5 of 12 values within 10% in every run),
-table3-simulated-recovery not reproduced (every draw), and table2-impulse-counts partially
-reproduced (the paper's ranking holds under the claim's seed, not under every seed). The Figure 4
-outcomes are the same at p = 0.5; at p = 1 those of participants 5 and 6 are partial.
+The two notebooks differ in the order of the steps. The paper uses FOCUSS+ once per start and then
+GCV-FOCUSS+ (Methods 1.2.2, last paragraph). `paper_order.ipynb` follows this and decides the three
+Table 2 and 3 claims named above, as the third verification round agreed. The main notebook departs
+from it by using FOCUSS+ in every round, because in the paper's order this implementation passes at
+most 4 of 12 simulated cases; both outcomes of not reproduced may therefore belong to the
+implementation. With FOCUSS+ in every round the three claims would be partially reproduced (time
+constants, simulated recovery) and not reproduced (impulse counts). The Figure 4 outcomes, from the main notebook,
+are the same in the paper's order at p = 0.5; at p = 1 those of participants 5 and 6 are partial.
+
+Two choices were not tested: GCV-FOCUSS+ stops after at most 30 steps in the later rounds of the
+paper's order (the paper says "until convergence"), and impulses below 0.01 are removed in every
+round (the paper says "finally"). The z-scored cvxEDA input and a later counting segment were run
+only with FOCUSS+ in every round.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.

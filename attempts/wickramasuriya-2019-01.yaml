@@ -38,130 +38,113 @@ outcomes:
   - The paper gives no rule for discarding recordings, so the choice of six is not retested, as the criterion
     says.
 - claim: table2-time-constants
-  outcome: partially_reproduced
+  outcome: not_reproduced
   assumed: true
-  seed_sensitive: true
-  notebook: reproduce_wickramasuriya_2019.ipynb
+  notebook: paper_order.ipynb
   output: claim:table2-time-constants
   measured:
-  - 0.797
-  - 0.655
-  - 0.975
-  - 0.95
-  - 0.615
-  - 0.641
-  - 2.288
-  - 2.448
-  - 1.808
-  - 2.009
-  - 3.248
-  - 2.683
-  notes: 'Measured values are under the adopted settings, resampling (a) and the claim''s own seed. Of
-    the 12 times 6 are within 10% of Table 2 (tau_r and tau_d of participants 4, 5 and 6), the lower edge
-    of the criterion''s 6 to 9 for a partial outcome; under resampling (b) 5 are. The outcome depends
-    on the seed. The seeds plus 1000, 2000, 3000 and 4000 give 4 each, which would be not reproduced,
-    and the smallest squared error over all 50 starts of the five seeds also gives 4 (both times of participants
-    5 and 6). The paper''s long rise and short decay times of participants 2 and 3 are not found in any
-    setting tabulated. Several solutions have similar squared error (participant 3, 0.975 and 1.808 s
-    or 0.543 and 2.628 s), as the paper''s Discussion 3.1 warns. Readings and variants, number within
-    10%: z-scored cvxEDA input 7 (a) and 6 (b); the counting task taken from the later part of the period
-    6; p = 0.2 5; p = 0.5 with one FOCUSS+ initialisation 4; lambda_max fixed at 1e-3 2; kappa 0.01 2;
-    p = 1 with one initialisation (the first-round setting) 1. Of the 10 starts, 2 to 10 converged within
-    30 rounds under (a). The outcome was not reproduced in the first round; it changed because the sparse
-    recovery was found to fail on simulated data and its settings were revised. Participant 4 counts as
-    a match only because the claim''s seed kept a solution with a larger squared error (0.00097) than
-    three of the other seeds found (0.00077). With the 120-round fits of participants 5 and 6 in the table,
-    5 are within. In the paper''s own order of steps (paper_order.ipynb) 0 to 5 are within in all 16 runs
-    (p = 0.5 and 1, both resamplings, five seeds, 30 or 120 rounds), 3 at p = 0.5 and 2 at p = 1 under
-    the claim''s seed, and the smallest squared error over 50 starts gives 3 and 1. A change to not reproduced
-    is proposed. The question on the settings is for the paper''s authors (finding 4).'
+  - 0.4587
+  - 0.4021
+  - 0.526
+  - 0.8733
+  - 0.4738
+  - 0.4679
+  - 2.3808
+  - 2.5474
+  - 2.3222
+  - 2.1517
+  - 2.8374
+  - 2.8998
+  notes: Measured values are in the paper's order of steps (FOCUSS+ once per start) with p = 0.5, resampling
+    (a), the claim's own seed and 30 rounds. Of the 12 times 3 are within 10% of Table 2 (tau_d of participants
+    1 and 5, tau_r of participant 4), and at p = 1 2 are; the criterion asks for 6 for a partial outcome.
+    In all 16 runs (p = 0.5 and 1, both resamplings, five seeds, 30 or 120 rounds) 0 to 5 are within.
+    Under the five seeds with resampling (a) the numbers are 3, 2, 3, 2 and 5 at p = 0.5 and 2, 1, 2,
+    0 and 1 at p = 1, so the outcome is the same under every seed. The smallest squared error over the
+    50 starts of the five seeds gives 3 and 1. After 30 rounds at most 2 of the 6 kept starts have converged,
+    after 120 rounds 4 to 6 have, and the number within 10% stays the same. The failure may belong to
+    this implementation and not to the paper, since in this order it passes at most 4 of 12 cases of the
+    simulated-data check at any setting tried. With FOCUSS+ in every round (reproduce_wickramasuriya_2019.ipynb,
+    a departure from the paper) 6 are within under the claim's seed with resampling (a), 5 with (b) and
+    4 under each other seed, and the smallest squared error over 50 starts gives 4. The outcome recorded
+    before the third verification round, partially reproduced, came from that run. The z-scored cvxEDA
+    input gave 7 and 6 there and the later counting segment 6; neither was run in the paper's order, which
+    is a gap. The question on the settings is for the paper's authors (finding 4).
   deviations:
-  - Departs from the paper's order of steps. FOCUSS+ initialises u again in every round of the coordinate
-    descent. The paper uses it once per start (Methods 1.2.2, "randomly initializing τ and performing
-    the initialization step for u using FOCUSS+. Thereafter, we proceed with coordinate descent using
-    GCV-FOCUSS+ and the interior point method"). The departure was made because, in the paper's order,
-    this implementation passes at most 4 of 12 cases of the simulated-data check at any setting tried
-    (p = 0.5 and 1, four values of lambda_max, 3 or 10 starts), against 12 of 12 with FOCUSS+ in every
-    round. The paper's order is run in paper_order.ipynb. An earlier version of this record said that
-    the paper leaves the order open, which was wrong.
+  - FOCUSS+ initialises u once per start, then GCV-FOCUSS+ and the interior point step alternate, as Methods
+    1.2.2, last paragraph, gives it ("randomly initializing τ and performing the initialization step for
+    u using FOCUSS+. Thereafter, we proceed with coordinate descent using GCV-FOCUSS+ and the interior
+    point method") and as the claims header reads it. An earlier paragraph of the same section, on the
+    u step ("We initialize GCV-FOCUSS+ with the result from FOCUSS+ and then run the IRLS until convergence"),
+    could, read alone, allow FOCUSS+ in every round. The main notebook does that, because in the paper's
+    order this implementation passes at most 4 of 12 cases of the simulated-data check (p = 0.5 and 1,
+    four values of lambda_max, 3 or 10 starts), against 12 of 12 with FOCUSS+ in every round.
   - Assumed p = 0.5 and FOCUSS+ lambda_max = 0.03 rms(y)^1.5. The paper gives neither (Methods 1.2.2,
     "We consider lp-norm penalization in this particular formulation"). They were chosen on simulated
     data only, by the check the paper reports in Table 3 (tau within 10%, counts within 3, R2 above 0.98
-    at 25 dB), on random impulse trains with Table 2's tau and counts. With FOCUSS+ in every round the
-    adopted setting passes all 12 cases, and again with the same 12 trains at one fifth of the amplitude;
-    since lambda_max is built to scale with amplitude, this is close to 12 independent cases, and they
-    are the ones used to choose the setting. p = 1 passes 0 of 12 with FOCUSS+ in every round and 1 of
-    12 with one initialisation. Against the choice, Methods 1.2.2 calls the u step "a sparse recovery
-    problem with a constrained convex optimization formulation", which holds for p of 1 or more, as the
-    reader's answer to the attempt's question notes. The claims header names p = 1 as a standard choice;
-    it is shown as a variant.
+    at 25 dB), on random impulse trains with Table 2's tau and counts, with FOCUSS+ in every round, where
+    p = 0.5 passes 12 of 12 and p = 1 none. In the paper's order p = 0.5 passes 4 of 12 with 10 starts
+    and p = 1 passes 1. Against the choice, Methods 1.2.2 calls the u step "a sparse recovery problem
+    with a constrained convex optimization formulation", which holds for p of 1 or more, and the claims
+    header names p = 1 as a standard choice. p = 1 is therefore run too, with the same outcome.
   - Assumed that the EDA enters cvxEDA in microsiemens as recorded. The paper does not say how the input
     was scaled (Discussion 3.1, the parameter "depends on how the data is scaled in reality"); the introduction
     gives SCR thresholds of 0.01 to 0.05 uS and Methods 1.2.2 a minimum impulse amplitude of 0.01. The
-    z-scored input that Greco et al. (2016) recommend is run as a reading under both resampling readings
-    and gives the same outcome.
+    z-scored input that Greco et al. (2016) recommend was run only with FOCUSS+ in every round, not in
+    the paper's order.
   - The backward counting task is taken as the first 180 s of the CognitiveStress annotation, which covers
     counting and Stroop together (346 to 364 s). Methods 1.1 says subjects "had to count backwards in
     7's beginning at 2,485 for 3 min and then perform the Stroop test". The wrist movement rises at 180
     to 210 s in all six recordings, which is consistent with this. A segment that starts 300 s before
-    the end of the period is run as a variant and gives the same outcome.
+    the end of the period was run only with FOCUSS+ in every round.
   - cvxEDA is run on each subject's whole recording, then the counting segment is taken. The paper does
     not say on which span cvxEDA was run (a standard choice; cvxEDA is local through its 10 s knots).
-  - The IRLS stopping (relative change below 1e-6, at most 60 FOCUSS+ and 100 GCV-FOCUSS+ steps), the
-    pruning of IRLS entries below 1e-6, 10 random starts uniform in the box and a coordinate-descent stop
-    when tau changes by less than 1e-4 s (at most 30 rounds) are choices; the paper gives none of them.
-    With up to 120 rounds and 2 starts, participants 5 and 6 converge to 0.911 and 2.760 s and 0.649 and
-    2.672 s.
+  - The IRLS stopping rule is a choice. FOCUSS+ runs at most 60 steps and GCV-FOCUSS+ at most 100 in the
+    first u step of a start and at most 30 in each later round, each stopping when the relative change
+    is below 1e-6, where the paper says "until convergence" (Methods 1.2.2). No output shows the effect
+    of the limits.
+  - Impulses below the 0.01 minimum amplitude are removed after every u step, where the paper says "We
+    finally constrain the minimum amplitude" (Methods 1.2.2), which can mean once at the end. In the paper's
+    order an impulse once removed cannot return. No output shows the effect of this choice.
+  - The pruning of IRLS entries below 1e-6, 10 random starts uniform in the box and a coordinate-descent
+    stop when tau changes by less than 1e-4 s (at most 30 rounds, 120 in a check) are choices; the paper
+    gives none of them.
   - y0 is estimated by least squares at each step. The interior point step uses scipy's trust-constr method.
-  proposed:
-    outcome: not_reproduced
-    reason: In the paper's order of steps 0 to 5 of the 12 values are within 10% in all 16 runs (p = 0.5
-      and 1, both resamplings, five seeds, 30 or 120 rounds), below the 6 a partial outcome needs. The
-      analysis is in paper_order.ipynb. The paper fixes the order of the steps (Methods 1.2.2, last paragraph)
-      and the claims header reads it the same way, so its order decides, and the recorded outcome comes
-      from a run that departs from it. Even with FOCUSS+ in every round, the solution with the smallest
-      squared error over all 50 starts gives 4.
 - claim: table2-impulse-counts
-  outcome: not_reproduced
+  outcome: partially_reproduced
   assumed: true
-  notebook: reproduce_wickramasuriya_2019.ipynb
+  seed_sensitive: true
+  notebook: paper_order.ipynb
   output: claim:table2-impulse-counts
   measured:
-  - 38
-  - 40
-  - 43
-  - 44
-  - 54
-  - 49
-  notes: Under the adopted settings the counts are 38, 40, 43, 44, 54 and 49 with resampling (a) and 38,
-    46, 42, 46, 52 and 49 with (b), 1.5 to 5.5 times the paper's 20, 17, 14, 8, 35 and 28 under (a), and
-    none is within 10%. Participant 5 is highest, as in the paper, but participant 1 is lowest, not participant
-    4, so the ranking fails and the criterion's partial outcome does not hold. The four other seeds give
-    the same outcome (participant 1 37 to 38, 2 43 to 44, 3 35, 4 45 to 46, 5 51 to 54, 6 49), and so
-    does the z-scored input (38, 52, 40, 47, 57, 49 and 37, 54, 33, 48, 53, 49). On simulated trains of
-    8 to 35 impulses the same procedure is at most 3 off, so the excess is not a general over-detection
-    of the implementation; its cause on the recordings is only partly known. GCV fits these signals more
-    closely than the paper did; with lambda raised until R2 is about the paper's, the counts fall to 18,
-    27, 26, 22, 44 and 32 (paper_order.ipynb), still 2 to 3 times the paper's for participants 3 and 4.
-    Among the settings of the main notebook the ranking holds only at p = 1 with one initialisation (42,
-    106, 55, 37, 325, 144), which fails on simulated data. The outcome was partially reproduced in the
-    first round, for the ranking alone at p = 1. In the paper's order of steps with 10 starts (paper_order.ipynb)
-    no count is within 10%, but the ranking holds under the claim's seed at p = 0.5 (68, 59, 46, 41, 79,
-    58) and p = 1 (120, 113, 73, 64, 325, 167) and under both resamplings. It holds under 1 of 5 seeds
-    at p = 0.5 and 3 of 5 at p = 1. A change to partially reproduced is proposed.
+  - 68
+  - 59
+  - 46
+  - 41
+  - 79
+  - 58
+  notes: The outcome shows agreement on which participants have the fewest and the most impulses, not
+    on the counts, and it is weak evidence. In the paper's order of steps, under the claim's seed with
+    resampling (a), the counts are 68, 59, 46, 41, 79 and 58 at p = 0.5 (the measured values) and 120,
+    113, 73, 64, 325 and 167 at p = 1, 2.1 to 9.3 times the paper's 20, 17, 14, 8, 35 and 28. Over all
+    16 runs the ratio is 1.6 to 10.1, and no count is within 10% in any of them. Participant 4 is lowest
+    and participant 5 highest under the claim's seed at both p, under both resamplings and with 30 or
+    120 rounds, which the criterion calls partially reproduced. The ranking depends on the seed. At p
+    = 0.5 it holds under the claim's seed only; the seeds plus 1000, 2000, 3000 and 4000 give (39, 49,
+    49, 59, 87, 60), (33, 54, 43, 57, 85, 97), (32, 47, 46, 50, 84, 88) and (55, 65, 44, 45, 97, 72).
+    At p = 1 it holds under 3 of 5 seeds; the four others give (99, 99, 75, 69, 330, 191), which holds,
+    (61, 97, 70, 73, 327, 270) and (75, 94, 71, 72, 323, 255), which fail, and (132, 117, 73, 66, 352,
+    250), which holds. In the smallest-error solutions over 50 starts it fails at p = 0.5 (participant
+    3 is lowest) and holds at p = 1 by one impulse (72 against 73). The main notebook's own run of this
+    order at p = 0.5, with 5 starts and other random starts, also fails it (93, 55, 33, 35, 82, 63). With
+    FOCUSS+ in every round, the main notebook's departure from the paper, the counts are 38, 40, 43, 44,
+    54 and 49 and participant 1 is lowest, which was recorded as not reproduced before the third verification
+    round. The z-scored input was not run in the paper's order. GCV fits these signals more closely than
+    the paper did; in the main notebook's fits, raising lambda until R2 is about the paper's brings the
+    counts to 18, 27, 26, 22, 44 and 32, still 2 to 3 times the paper's for participants 3 and 4.
   deviations:
-  - Same deconvolution, segment and assumed settings as table2-time-constants, with its departure from
-    the paper's order of steps (FOCUSS+ in every round, where the paper uses it once per start).
-  proposed:
-    outcome: partially_reproduced
-    reason: In the paper's order of steps the ranking (participant 4 lowest, participant 5 highest) holds
-      under the claim's seed at p = 0.5 and p = 1 and under both resamplings, which the criterion calls
-      partially reproduced; no count is within 10%. The analysis is in paper_order.ipynb. The paper fixes
-      the order of the steps (Methods 1.2.2, last paragraph) and the claims header reads it the same way,
-      so its order decides, and the recorded outcome comes from a run that departs from it. The outcome
-      would be seed-sensitive (the ranking holds under 1 of 5 seeds at p = 0.5 and 3 of 5 at p = 1), and
-      it is weak evidence, as the counts are 2.1 to 9.3 times the paper's. It is proposed for consistency
-      with the two other changes, which rest on the same runs.
+  - Same deconvolution, segment and assumed settings as table2-time-constants, in the paper's order of
+    steps, with the same choices for the IRLS limits and the 0.01 minimum amplitude.
 - claim: table2-goodness-of-fit
   outcome: reproduced
   assumed: true
@@ -181,37 +164,34 @@ outcomes:
     about whether the paper's fits were found. In the paper's order of steps (paper_order.ipynb) the lowest
     value is 0.9915, the same outcome.
   deviations:
-  - Same deconvolution, segment and assumed settings as table2-time-constants, with its departure from
-    the paper's order of steps (FOCUSS+ in every round, where the paper uses it once per start).
+  - Same segment and assumed settings as table2-time-constants, but the values are from the main notebook,
+    which departs from the paper's order of steps (FOCUSS+ in every round, where the paper uses it once
+    per start) because this implementation then passes the simulated-data check.
 - claim: table3-simulated-recovery
-  outcome: partially_reproduced
+  outcome: not_reproduced
   assumed: true
-  seed_sensitive: true
-  notebook: reproduce_wickramasuriya_2019.ipynb
+  notebook: paper_order.ipynb
   output: claim:table3-simulated-recovery
-  notes: In the first noise draw (the claim's seed) two of the three parts hold. R2 is 0.9894 to 0.9948;
-    both tau errors are below 10% for five of six participants (participant 3 has 12.9% for tau_d); the
-    counts differ from the truth by -1, -2, -6, -2, -6 and 0, where at most 3 is allowed. Draws plus 1000,
-    3000 and 4000 also give partially reproduced (tau within 10% for 5, 5 and 6 participants; count differences
-    up to 6, 11 and 6); draw plus 2000 gives not reproduced (4 participants, differences up to 9). The
-    trains hold 38 to 54 impulses, more than the paper's 8 to 35, because the ground truth is this attempt's
-    own fit. The paper's Table 3 has count differences of 1 to 3 and its large tau errors at participant
-    4. In the paper's order of steps (paper_order.ipynb), used for the fit that gives the truth and for
-    the fit of the simulated signal, only the R2 part holds in all five draws at both p = 0.5 and p =
-    1. Under the claim's draw both tau errors are below 10% for 3 and 1 participants and the counts are
-    off by up to 29 and 159. A change to not reproduced is proposed.
+  notes: In the paper's order of steps, used for the fit that gives the truth and for the fit of the simulated
+    signal, only one of the three parts (R2 above 0.98) holds, in all five noise draws at both p = 0.5
+    and p = 1, and a partial outcome needs two. In the first draw (the claim's seed), which decides, both
+    tau errors are below 10% for 3 of 6 participants at p = 0.5 and 1 of 6 at p = 1, where 5 are needed,
+    and the counts are off by up to 29 and 159, where 3 is allowed. The other draws give 1, 1, 2 and 2
+    participants at p = 0.5 and 0, 0, 0 and 1 at p = 1, and every draw has a count off by more than 3.
+    The lowest R2 is 0.9838. The truth is this attempt's own fit, as the criterion requires; only 1 of
+    the 6 kept fits had converged after 30 rounds at each p, and the trains hold 41 to 79 impulses at
+    p = 0.5 and 64 to 325 at p = 1, against the paper's 8 to 35. The five draws vary the noise and the
+    starts, not the truth, and the test was run only with resampling (a) and truth fits of 30 rounds.
+    The failure may belong to this implementation and not to the paper, since in this order it passes
+    at most 4 of 12 simulated cases with Table 2's tau and counts at any setting tried. With FOCUSS+ in
+    every round (reproduce_wickramasuriya_2019.ipynb, a departure from the paper) two parts hold in the
+    first draw and in three of the four others, which was recorded as partially reproduced before the
+    third verification round.
   deviations:
-  - Same deconvolution, segment and assumed settings as table2-time-constants, with its departure from
-    the paper's order of steps (FOCUSS+ in every round, where the paper uses it once per start).
+  - Same deconvolution, segment and assumed settings as table2-time-constants, in the paper's order of
+    steps, with the same choices for the IRLS limits and the 0.01 minimum amplitude.
   - The noise SD is set from the power of the simulated signal and y0 = 0, the standard choices named
     in the criterion.
-  proposed:
-    outcome: not_reproduced
-    reason: In the paper's order of steps only one of the three parts (R2 above 0.98) holds, in all five
-      draws and at both p = 0.5 and p = 1; both tau errors are below 10% for at most 3 of 6 participants
-      and the counts are off by more than 3 in every draw. The analysis is in paper_order.ipynb. The paper
-      fixes the order of the steps (Methods 1.2.2, last paragraph) and the claims header reads it the
-      same way, so its order decides, and the recorded outcome comes from a run that departs from it.
 - claim: fig4-participant1
   outcome: reproduced
   assumed: true
@@ -685,3 +665,48 @@ verifications:
     response: Outcome kept. The paper's order is now run in paper_order.ipynb at p = 0.5 (five seeds,
       both resamplings) and p = 1, and its use in every round is recorded as a departure. There, the lowest
       correlation is 0.939 at p = 0.5 and 0.789 at p = 1, the same outcome.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The three proposed changes of outcome and the analysis behind them in paper_order.ipynb,
+    with the helper module, the claims file, the attempt record and the paper's full text. The verifier
+    did not re-run anything; it read the code and recomputed the tallies from the printed values. It agrees
+    with all three, weakly for table2-impulse-counts. It found that the paper's order was not selected
+    for agreement with the paper, and no misreading of the paper in the claims file that affects these
+    claims. It asked that two implementation choices be listed (the limit of 30 GCV-FOCUSS+ steps after
+    the first round and the 0.01 cut in every round), which the deviations, the notebook and the helper
+    now do. It qualified its round-2 wording on the order of steps, since an earlier paragraph of Methods
+    1.2.2 read alone could allow FOCUSS+ in every round; the record now quotes it. Its report is transcripts/wickramasuriya-2019/verifier-3-report.md.
+  results:
+  - claim: table2-time-constants
+    agrees: true
+    outcome: not_reproduced
+    reason: Between 0 and 5 of the 12 values are within 10% in all 16 runs (cell 8), and partial needs
+      6. Under the claim's seed with resampling (a), 3 are within at p = 0.5 and 2 at p = 1. The smallest
+      squared error over 50 starts gives 3 and 1. The z-scored cvxEDA input was not run in the paper's
+      order. The header does not list it as a reading, so this does not block the change, but the record
+      should state the gap.
+    response: Outcome changed to not_reproduced. The measured values, notebook and output now come from
+      paper_order.ipynb, whose cells carry the claim tags. The notes and deviations state that the z-scored
+      input and the later counting segment were not run in the paper's order. The seed_sensitive flag
+      is removed, as the outcome is the same under all five seeds.
+  - claim: table2-impulse-counts
+    agrees: true
+    outcome: partially_reproduced
+    reason: Yes, weakly. No count is within 10% in any run. Participant 4 is lowest and participant 5
+      highest under the claim's seed, at both p values and both resamplings (cell 10). The criterion calls
+      that partial. It must be marked seed-sensitive. This outcome shows agreement on which participants
+      are lowest and highest, not on the counts. The outcome note should say so.
+    response: Outcome changed to partially_reproduced and marked seed_sensitive. The notes open with what
+      the outcome does and does not show, and now give the counts under every seed, the ratio over all
+      16 runs (1.6 to 10.1) and the main notebook's run of this order with 5 starts, which fails the ranking.
+  - claim: table3-simulated-recovery
+    agrees: true
+    outcome: not_reproduced
+    reason: Only the R2 part holds, in all five draws at both p values (cell 14), and partial needs two
+      parts. In the deciding first draw, both tau errors are below 10% for 3 of 6 participants (p = 0.5)
+      and 1 of 6 (p = 1). Counts are off by up to 29 and 159. The five draws vary the noise and the starts,
+      not the truth. The test was run only with resampling (a) and 30-round truth fits.
+    response: Outcome changed to not_reproduced, from paper_order.ipynb. The notes state the limits the
+      verifier names (own fits as the truth, 1 of 6 converged, one resampling, draws that do not vary
+      the truth). The seed_sensitive flag is removed, as every draw gives the same outcome.

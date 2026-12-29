@@ -27,14 +27,21 @@ Where each parameter comes from:
   restart=False, run in paper_order.ipynb. The default here, restart=True, uses FOCUSS+ in every
   round and DEPARTS from the paper. With it and p = 0.5 the calibration recovers tau within 10% and
   the counts within 3 in all 12 cases; in the paper's order at most 4 of 12 pass at any setting
-  tried. The main notebook uses restart=True.
+  tried. The main notebook uses restart=True. An earlier paragraph of Methods 1.2.2, on the u step
+  ("We initialize GCV-FOCUSS+ with the result from FOCUSS+ and then run the IRLS until
+  convergence"), read alone, could allow FOCUSS+ in every round.
 - FOCUSS+ lambda_max = KAPPA * rms(y)^(2 - p) with KAPPA = 0.03: the paper gives no value. The
   dependence on the signal's size follows from the scaling of the squared error and the lp
   penalty; KAPPA is the value with the most passes in the same calibration. A fixed 1e-3 (this
   attempt's first setting) and KAPPA = 0.01 are run as variants. The whole-recording recovery uses
   the lambda_max of the participant's counting segment.
 - 10 random tau initialisations, at most 30 rounds, stop when tau changes by less than 1e-4 s, and
-  the IRLS stopping rule: not given by the paper; standard choices.
+  the IRLS stopping rule: not given by the paper; standard choices. The IRLS stops at a relative
+  change below 1e-6 or after 60 steps (FOCUSS+), 100 steps (GCV-FOCUSS+ after FOCUSS+) or 30 steps
+  (GCV-FOCUSS+ started from the previous u, the later rounds of the paper's order). The paper says
+  "until convergence" (Methods 1.2.2); the effect of the limits was not measured.
+- Impulses below 0.01 are removed after every u step. The paper says "We finally constrain the
+  minimum amplitude" (Methods 1.2.2), which can mean once at the end; the effect was not measured.
 - Input scale of cvxEDA: microsiemens as recorded (assumed; the introduction gives SCR
   thresholds of 0.01 to 0.05 uS and Methods 1.2.2 a minimum amplitude of 0.01). The z-scored
   input that Greco et al. (2016) recommend is run as a reading (scale="z").
