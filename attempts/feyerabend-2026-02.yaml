@@ -164,7 +164,10 @@ outcomes:
   seed_sensitive: true
   notes: PPV 99.4% for FSI, 93.8% for EXC and 67.4% for NFSI, all within tolerance. True EXC are 24.5%
     of predicted NFSI (3228 of 13193), just above the upper limit of 24.1%. The further seeds give 23.4
-    to 26.4%, and one of them (23.4%) is within the limit.
+    to 26.4%, and one of them (23.4%) is within the limit. The result also depends on the processor, as
+    UMAP with one seed gives another embedding when the numerical libraries use other instructions. An
+    earlier run without a fixed instruction set, not run in the notebook, fell within the limit. The
+    entry now fixes the instruction set.
   deviations:
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
     defaults (scikit-learn), since the Methods name only a random forest with uniform priors.
@@ -443,14 +446,24 @@ outcomes:
   assumed: true
   notes: As 1 minus the ratio of last to first bin, adaptation is 0.775 in LPFC and 0.68 in V1 for EXC
     (corrected p = 0.0080), 0.46 and 0.585 for FSI (p = 0.011), and does not differ in NFSI (0.50 and
-    0.50, p = 0.42). The three readings the criterion lists do not give the paper's values; (a) is 0.225,
-    0.32, 0.54 and 0.415 with the same p-values, and (b) shows no difference. The question is put to a
-    reader. With the labels of the new classification the p-values are 0.093 and 0.11.
+    0.50, p = 0.42). None of the three readings the criterion lists meets it. (a) is 0.225, 0.32, 0.54
+    and 0.415 with the same p-values and the opposite directions, (b) shows no difference, and (c) has
+    the opposite direction in EXC and no difference in FSI. With the labels of the new classification
+    the p-values are 0.093 and 0.11. A reader was asked whether 1 minus (a) should be among the readings.
+    The answer changed "adaptation" in the statement to "adaptation ratio" and left the expected values,
+    the readings and the criterion as they were. It left the formula to this attempt as an assumption,
+    because the paper does not settle it. The outcome is the same as before the answer. The comparison
+    of every reading with the paper's per-cell values was added.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - Assumed measure is 1 minus reading (a). The Source Data's adaptation equals it within 0.006 in 78.7%
-    of cells, and the paper's medians are matched. The paper does not describe the subtraction.
+  - Assumed measure is 1 minus reading (a), which the criterion does not list. Supplementary Table 2 says
+    only "Ratio is calculated by first bin and last bin with non-zero value", and LPsummary.m divides the
+    last bin by the first. The Source Data's adaptation agrees with 1 minus (a) within 0.006 in 78.7%
+    of 450 cells, against 4.4% for (a), 0.4% for (b) and 12.2% for (c). "Increases in burst firing correlated
+    with increases in adaptation ratio" (Results, Differences in burst firing and adaptation, paragraph
+    1) also fits it, as the correlation in V1 EXC is 0.503 with it and -0.503 with (a). "Low adaptation"
+    for V1 FSI (Discussion) fits (a) better.
 - claim: fig5d-burst-adaptation-correlation
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -704,9 +717,13 @@ findings:
     code gives a third version, with the first interval halved. The choice decides whether FSI differ
     between areas. Question for the authors: which index do Figure 5 and Table 1 show?'
 - kind: methods_unavailable
-  statement: 'The adaptation of Figure 5B and Table 1 is not defined in the paper. It equals 1 minus the
-    ratio of spike counts in the last and first bin, which Supplementary Table 2 defines. This was assumed.
-    Question for the authors: is that the measure?'
+  statement: 'The paper does not say how the adaptation ratio of Figure 5B and Table 1 is computed. Supplementary
+    Table 2 describes a ratio of the first and the last non-empty bin, and the published code divides
+    the last by the first. Neither subtracts it from 1. The printed medians and 78.7% of the cells in
+    the Source Data agree with 1 minus that ratio, and with the ratio itself the directions of Figure
+    5B are reversed. The text points both ways, as V1 FSI are said to have low adaptation while their
+    printed ratio is the higher one. 1 minus the ratio was assumed. Question for the authors: is that
+    the measure?'
 - kind: selection_undocumented
   about: paper
   statement: 'The Source Data hold two sets of labels. In the final set (Figures 4 and 5) 14 spiny cells

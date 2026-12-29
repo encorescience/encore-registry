@@ -20,12 +20,19 @@ import json
 import math
 import os
 import re
+import sys
 import time
 import urllib.request
 import warnings
 
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMBA_NUM_THREADS"):
     os.environ.setdefault(_k, "1")                             # many small fits run in parallel
+# UMAP with one seed gives another embedding on another processor, because numba, OpenBLAS and numpy each choose
+# their instructions by the processor and the last digits differ. All three are held to AVX2 here, which every
+# recent x86 processor has. A standard choice, for repeatability; it must be set before numpy is first imported.
+PINNED = "numpy" not in sys.modules
+os.environ.update(OPENBLAS_CORETYPE="Haswell", NUMBA_CPU_NAME="haswell", NUMBA_CPU_FEATURES="", NPY_DISABLE_CPU_FEATURES=(
+    "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"))
 
 import h5py
 import numpy as np
@@ -41,15 +48,36 @@ SOURCE_DATA = ("https://pmc-oa-opendata.s3.amazonaws.com/PMC13402634.1/"
 # ---------------------------------------------------------------- listing and streaming
 
 
-def _get(url, tries=5):
-    for k in range(tries):
+def _get(url, tries=5, slow=30):
+    """The bytes at a url. Some connections to the archive slow to a trickle while others are fast, so one that falls
+    under 1 MB/s after its first 5 seconds is dropped and the rest is asked for on a new one, up to `slow` times."""
+    got, size, errors, dropped = bytearray(), None, 0, 0
+    while True:
         try:
-            with urllib.request.urlopen(url, timeout=120) as r:
-                return r.read()
+            q = urllib.request.Request(url, headers={"Range": f"bytes={len(got)}-"} if got else {})
+            with urllib.request.urlopen(q, timeout=120 if dropped >= slow else 15) as r:
+                if got and r.status != 206:                    # the server sent the whole again
+                    got = bytearray()
+                if not got:
+                    size = r.headers.get("Content-Length")
+                t, n0 = time.time(), len(got)
+                while b := r.read1(1 << 20):
+                    got += b
+                    dt = time.time() - t
+                    if dropped < slow and dt > 5 and (len(got) - n0) / dt < 1e6:
+                        break
+            if size is None or len(got) >= int(size):
+                if size is None and b:
+                    raise OSError("dropped a reply of unknown length")
+                return bytes(got)
+            dropped += 1
         except Exception:
-            if k == tries - 1:
+            errors += 1
+            if errors >= tries + slow:
                 raise
-            time.sleep(2 * (k + 1))
+            time.sleep(min(2 * errors, 10))
+            if size is None:
+                got = bytearray()
 
 
 def list_assets(version=VERSION):

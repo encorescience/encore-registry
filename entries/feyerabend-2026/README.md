@@ -32,7 +32,7 @@ interneurons and NFSI other interneurons.
 | Sag ratio is higher in V1 for all three types | Reproduced |
 | Burst index is higher in LPFC for EXC and FSI | Not reproduced |
 | Burst index falls from EXC to NFSI to FSI | Partially reproduced |
-| Adaptation is higher in LPFC for EXC and in V1 for FSI | Reproduced (on an assumption) |
+| Adaptation ratio is higher in LPFC for EXC and in V1 for FSI | Reproduced (on an assumption) |
 | Burst index and adaptation correlate in V1 EXC, not in LPFC EXC or in FSI | Partially reproduced |
 | 3 of 22 LPFC FSI burst at rheobase, none in V1 | Partially reproduced |
 | FSI burst index rises with latency and with the trough after the spike | Partially reproduced |
