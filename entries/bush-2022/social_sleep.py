@@ -166,17 +166,23 @@ def fragmentation(score):
             "arousals_a": sum(n == 1 for n in wake), "arousals_b": sum(n <= 2 for n in wake)}
 
 
-def avoidance_fig1():
+FIG1_FILES = {"before": "FIG1_Chronic_sleep_dep_study_-_BSLN.csv",
+              "after": "FIG_1_Chronic_sleep_dep_study-_post_defeat_and_sleep_restriction.csv"}
+
+
+def avoidance_fig1(second=False):
     """Seconds in each zone per mouse, defeat (before, after) and session (1 empty cage, 2 CD1 mouse).
-    The two trials of a mouse are taken in file order: the Methods give the empty cage first."""
+    The two trials of a mouse are taken in file order: the Methods give the empty cage first.
+    Each file has two sets of zone columns for the same trials; `second` reads the second (`Arena2` and on)."""
     zones = {"before": {"nose interact": "For nose-point in Interaction 1", "center interact": "For center-point in Interaction 1",
                         "nose approach": "For nose-point in approach", "center approach": "For center-point in approach"},
              "after": {"nose interact": "For nose-point in Interact", "center interact": "For center-point in Interact",
                        "nose approach": "nose-point in Approach", "center approach": "For center-point in Approach"}}
-    names = {"before": "FIG1_Chronic_sleep_dep_study_-_BSLN.csv",
-             "after": "FIG_1_Chronic_sleep_dep_study-_post_defeat_and_sleep_restriction.csv"}
+    if second:
+        zones = {"before": {f"{p} {z}": f"For {p}-point in {c} 2" for p in ("nose", "center") for z, c in (("interact", "Interaction"), ("approach", "approach"))},
+                 "after": {f"{p} {z}": f"For {p}-point in {c}2" for p in ("nose", "center") for z, c in (("interact", "Interact"), ("approach", "Approach"))}}
     out = []
-    for when, name in names.items():
+    for when, name in FIG1_FILES.items():
         d = pd.read_csv(ROOT / name).rename(columns=str.strip)
         d["session"] = d.groupby("animal #").cumcount() + 1
         t = d[["animal #", "session"]].rename(columns={"animal #": "mouse"}).assign(when=when)
