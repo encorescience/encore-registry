@@ -13,9 +13,9 @@ are reproduced, 8 partially reproduced and 6 not reproduced.
 | `hd-fraction-hd-shanks` | Reproduced |  |
 | `ensemble-sizes` | Not reproduced |  |
 | `sleep-duration` | Reproduced |  |
-| `adn-pos-peak-rate` | Reproduced |  |
+| `adn-pos-peak-rate` | Reproduced | yes |
 | `adn-pos-hd-information` | Reproduced |  |
-| `supfig2a-unimodality` | Not reproduced |  |
+| `supfig2a-unimodality` | Not reproduced | yes |
 | `fig2a-rates-preserved` | Reproduced |  |
 | `fig2b-pair-correlations-preserved` | Reproduced |  |
 | `fig2f-sws-tenfold-faster` | Partially reproduced |  |
@@ -53,6 +53,9 @@ The attempt record, with the numbers, the assumptions and the differences from t
 - `thhd.py`: loading both archives, and the measures (tuning, HD classification, information, speed fit,
   decoders, coherence, spike train prediction, jittered correlograms, connections).
 
+A few printed values move slightly between processors, through rounding: speed fits whose speed the data do not
+determine, packet coherence, and cells predicted at almost 0 bits per spike. No outcome depends on them.
+
 ## Checks of the data that passed
 
 - 42 sessions of 7 mice; head direction in radians, 0 to 2 pi; spike times sorted in every unit.
@@ -61,5 +64,6 @@ The attempt record, with the numbers, the assumptions and the differences from t
 archive holds.
 - All 14 spike trains of Mouse24-131213 are identical in the two archives, and all 49 thalamic units of
 Mouse32-140822 have the same spike counts.
-- The HD flags stored in the files give the 242 thalamic and 111 post-subicular HD cells of the paper once its
-sessions are selected.
+- The HD flags stored in the files give the 111 post-subicular HD cells of the paper. In the 29 thalamic sessions
+used they give its 242 as well, but this is not an independent check, since the sessions were chosen partly on
+the numbers of flagged cells.
