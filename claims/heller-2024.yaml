@@ -60,10 +60,13 @@
 # D5 d-prime. In the plane, d-prime squared is dmu' inv(Sigma) dmu, with Sigma the mean of the two
 #    stimulus covariances, in each state separately; d-prime is its square root. Not cross-validated.
 # D6 Pairs. All pairs within target vs. target (T vs. T), distractor vs. distractor (D vs. D) and
-#    target vs. catch (T vs. C). Each stimulus needs at least 5 active and 5 passive trials.
+#    target vs. catch (T vs. C). Each stimulus needs at least 5 active and 5 passive trials. The legend
+#    of Figure 1 calls the catch a distractor too; the code puts pairs of a distractor with the catch in
+#    a class of their own, which no figure uses, so D vs. D leaves them out.
 # D7 Change. (active - passive) / (active + passive) for each pair (Figure 3 legend), averaged over the
-#    pairs of a category within a session. Tests are two-sided Wilcoxon signed-rank tests across
-#    sessions, alpha 0.05 (Methods, Statistical tests). No correction is mentioned.
+#    pairs of a category within a session. Tests are Wilcoxon signed-rank tests across sessions, alpha
+#    0.05 (Methods, Statistical tests), two-sided as in the code (the scipy default; the text does not
+#    say). No correction is mentioned.
 # D8 Pupil correction. For each neuron and stimulus, a linear fit of the response on pupil size over
 #    all trials, whose pupil-dependent part is subtracted while the mean response is kept (Methods,
 #    Pupil-indexed arousal control). In helpers/preprocessing.py the fit is made in each time bin on
@@ -113,7 +116,7 @@ paper: doi:10.7554/elife.89936
 claims:
 - id: fig1b-psychometric-dependence
   statement: Behavioral d-prime for detecting the target against the catch rises with target SNR,
-    from near chance at the lowest SNR to its highest value for the pure tone, across sessions and
+    from values approaching chance at low SNR to its highest value for the pure tone, across sessions and
     the four animals.
   source: Results, Psychometric tone-in-noise detection behavior, paragraph 2; Figure 1B
   quote: performance showed a clear psychometric dependence on target SNR ... All animals could
@@ -124,7 +127,8 @@ claims:
     over animals (Figure 1B). As in fig1_and_S1.py, an SNR enters for an animal only when it was
     used in more than 10 sessions. The paper gives no test. Reproduced when the mean over animals
     rises at each step from -10 to -5 to 0 to Inf dB, and every animal's value for Inf dB is above 0
-    and is its highest. Partially reproduced when only the mean over animals behaves so. The paper
+    and is its highest. Partially reproduced when only the mean over animals behaves so. The paper sets
+    no bound for "approached the chance level", so the mean at each SNR is reported beside 0. The paper
     does not say how a response rate of 0 or 1 is handled in Z. This is open, with d-prime values
     deposited by the authors used first. If they must be recomputed, the readings are (a) such
     sessions left out and (b) rates moved by half a trial, a standard choice.
@@ -147,7 +151,10 @@ claims:
   criterion: Per neuron, d-prime between the Inf dB target and the catch, from single-trial responses
     in the 300 ms sound window (0.1 to 0.4 s of the epoch at 10 Hz). It is the absolute difference of
     the means over the square root of the mean of the two variances (cache_singleNeuronDprime.py and
-    the dDR package). Significant when above the 95th percentile of 100 values obtained with
+    the dDR package). The Methods and the Figure 2D legend give d-prime as the difference of the mean
+    z-scored responses, without saying over which trials the z-score is taken; the code settles it, and
+    the difference of means after z-scoring each neuron over all its single-trial responses is shown as
+    a variant. Significant when above the 95th percentile of 100 values obtained with
     stimulus identity shuffled across trials (Methods, Statistical tests). Main result, the Methods,
     with active trials being hit, correct reject and miss. Variant, the code, with hit and correct
     reject only and a null that draws equal numbers per stimulus with replacement before
@@ -469,7 +476,9 @@ claims:
   criterion: A claim of absence, judged on the paper's test. Choice probability as in
     fig4s1-choice-above-chance, averaged in each session over targets and over the windows before the
     lick window opens, which are 0 to 0.1 s and 0.1 to 0.2 s of the epoch (fig4/S1.py), for the first
-    distractor and for the target. Wilcoxon signed-rank test across sessions in each area. Reproduced
+    distractor and for the target. The Methods open the lick window 0.2 s after target onset, and the
+    epoch starts 0.1 s before the sound (D1), so the window from 0.2 to 0.3 s also precedes licking; the
+    result with it included is shown as a variant. Wilcoxon signed-rank test across sessions in each area. Reproduced
     when neither area has p < 0.05, partially when one does. The mean difference is reported. The
     script tests all target SNRs together, though it plots -5, 0 and Inf dB only.
 - id: fig5s1a-loading-similarity
@@ -517,11 +526,13 @@ claims:
     responses (method F, header) and the target vs. catch discrimination axis, in each state (Methods,
     Alignment of population covariability axes), averaged over targets in each session. Reproduced when
     the active mean is larger with p < 0.05 by a Wilcoxon signed-rank test across sessions. The
-    discrimination axis is open. Readings (a) the optimal linear axis of D5 taken back to neuron space,
-    which the Methods call the discrimination axis; (b) the difference of the mean responses, which
-    fig5b.py uses and the Methods call the sound discrimination or signal axis. In both, each state
-    has its own axis. Variants from the code are the active state's axis used for both states, and
-    target-catch pairs as samples (F1).
+    discrimination axis is the difference of the mean responses to target and catch, which the Methods name the "sound
+    discrimination axis (signal axis)", the term the Results use for this figure, and which fig5b.py
+    uses. The Methods also call the optimal linear axis of D5 a discrimination axis. Readings (a) the
+    difference of the mean responses; (b) the optimal linear axis of D5 taken back to neuron space. In
+    both, each state has its own axis. Variants from the code are the difference of means projected on
+    the dDR plane (D4), the active state's axis used for both states, and target-catch pairs as samples
+    (F1).
 - id: fig5b-dpeg-alignment-unchanged
   statement: In dPEG the alignment of the main covariability axis with the sound discrimination axis is
     low in both states and does not change with task engagement.
@@ -529,7 +540,7 @@ claims:
   quote: in dPEG alignment was low in both the passive and engaged states
   criterion: A claim of absence, judged on the paper's test. As for fig5b-a1-alignment-increases, on the
     dPEG sessions. Reproduced when the Wilcoxon signed-rank test across sessions has p of 0.05 or more,
-    judged on reading (a) of the discrimination axis, with reading (b) and the code's variants shown.
+    judged on reading (a) of the discrimination axis (the difference of the mean responses), with reading (b) and the code's variants shown.
     The paper sets no bound for "low". The mean alignment in each state is reported beside the A1
     values and does not decide the outcome.
 - id: fig5cd-dpeg-gain-sufficient
@@ -588,13 +599,14 @@ claims:
     supplement 2A
   quote: the changes in covariance had no impact on emergent behavioral selectivity in dPEG or on the mean
     generalized improvement in sound coding in A1
-  criterion: The paper gives no test. Simulations S (header) as in
-    fig5s2-a1-covariability-improves-prediction; the mean predicted change over A1 samples with
-    covariability fixed (independent variance model) and with it changing (shared variance model).
-    Readings (a) the two means lie within one standard error of each other, as the shading of panel A
-    displays; (b) the session means of the two models do not differ by a Wilcoxon signed-rank test at
-    p < 0.05, the paper's test for pairwise comparisons. The gain only model against the shared variance
-    model is shown as well.
+  criterion: A claim of absence for which the paper reports no test of its own. Simulations S (header)
+    as in fig5s2-a1-covariability-improves-prediction, on the A1 sessions, comparing the predicted change
+    with covariability fixed (independent variance model) and with it changing (shared variance model).
+    Each session's value is the mean of its T vs. T and T vs. C changes. Judged on the paper's test for
+    pairwise comparisons in Figure 5 (Methods, Statistical tests). Reproduced when the two models do not
+    differ across sessions by a Wilcoxon signed-rank test (p of 0.05 or more), not reproduced when they
+    do. The two means, their difference and their standard errors, which the shading of panel A
+    displays, are reported. The gain only model against the shared variance model is shown as well.
 - id: choice-gain-sufficient
   statement: In simulations for A1 and dPEG, gain modulation alone reproduces the choice information found
     in the recorded activity.
@@ -616,3 +628,23 @@ claims:
     (b) as in S2, the gain only model's correlation with the recorded values across sessions does not
     differ from that of the shared variance model. Judged in each area; reproduced when it holds in
     both, partially when in one.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Checked against the text, the code at the commit named in the header, and the version 1 images of Figures 2, 3 and 5 and of supplements 2-S2, 3-S1, 3-S2, 4-S1, 5-S1 and 5-S2. The counts, directions and significance marks the claims read from these panels are right.
+  - fig5b-a1-alignment-increases, criterion. The two readings of the discrimination axis were in the wrong order. The Methods name the difference of means the "sound discrimination axis (signal axis)", the Results use that term for Figure 5B, and fig5b.py computes it, so it is now reading (a) and the optimal linear axis is (b). The code's projection on the dDR plane was added as a variant.
+  - fig5b-dpeg-alignment-unchanged, criterion. As a claim of absence it is judged on reading (a), which was the optimal linear axis. It is now judged on the difference of means, for the reason above.
+  - fig5s2a-a1-mean-gain-without-covariability, criterion. It offered two readings, which the protocol does not allow for a claim of absence, and never said when the claim is reproduced. It is now judged on the paper's pairwise test for Figure 5, on one value per session, and the standard errors are reported.
+  - fig2bc-a1-discriminable-neurons, criterion (used by the other three count claims of Figure 2). It did not say that the paper defines d-prime as a difference of mean z-scored responses. The code's formula stays the main result, as the Methods leave the z-score open, and the text's form is a variant.
+  - fig4s1-choice-early-late-same, criterion. The script stops at 0.2 s of the epoch, but by the Methods licks count from 0.2 s after target onset, which is 0.3 s of the epoch. The third window was added as a variant.
+  - fig1b-psychometric-dependence, statement and criterion. "Near chance at the lowest SNR" said more than the paper's "approached the chance level" for lower SNR targets. The wording was changed, and the mean at each SNR is now reported.
+  - Header D7. The text does not say that the Wilcoxon tests are two-sided. This is now credited to the code.
+  - Header D6. Added that pairs of a distractor with the catch are left out of D vs. D, as in the code.
+  - Not settled, header D3. The Methods z-score the population activity without saying over which trials, and the code does not z-score. Both readings are run.
+  - Not settled, fig5s1a-loading-similarity. The p-value printed for dPEG cannot come from a two-sided exact test on 12 sessions, which contradicts the Methods and the n in the legend. The code tests single stimuli.
+  - Not settled, fig2de-bidirectional. The paper gives no count per direction. At a two-sided 5% threshold about 24 of 481 and 19 of 377 neurons are expected by chance, on both sides, so a reproduced outcome is weak evidence.
+  - Not settled, choice-gain-sufficient. The paper shows no figure, number or test, and the repository lacks load_choice_FA_model, so most of the method is a reading. It may have to be blocked as methods_underspecified.
+  - Not settled, fig4-dpeg-behavior-correlation and fig4-a1-no-behavior-correlation. The paper does not say whether pupil correction applies in Figure 4. The code applies none, and that is followed.
