@@ -6,7 +6,7 @@ Where each parameter comes from:
   `*_eeg.set` file (`ch++` marks the onset of the answer choices, `TRSP` the scored response).
   Cell 1 (`Op+`) is addition and cell 2 (`Op-`) subtraction with one operator. Cells 3 (`Op++`) and
   4 (`Op+-`) have two operators. The paper analyses problems of "two operands" (Experimental
-  Design), so cells 3 and 4 are left out.
+  Design), so cells 3 and 4 are left out. The variant "with two operators" adds them.
 - Band-pass 0.1 to 57 Hz, common average reference, independent component analysis with removal of eye
   and heart components, spherical spline interpolation of "less than ten" channels: Data
   Acquisition/Pre-processing.
@@ -26,7 +26,11 @@ Assumptions, because the paper did these steps by eye or does not describe them:
   the paper's limit for a recording; the segment is dropped when ten or more are, or when a channel is
   still above 100 microvolts. The rule as printed (any channel drops the segment) is run as a variant; it
   keeps far fewer segments than the paper reports. The rule was set on the number of segments kept in
-  four subjects, before any comparison of groups.
+  four subjects, before any comparison of groups, so the counts are not independent evidence on the
+  paper's number of accepted segments. A channel with zero variance in a segment is treated like one
+  above the threshold; the variance is taken on the data as recorded.
+- A recording with ten or more bad channels keeps the nine worst interpolated. The paper left such EEG
+  out; the notebook names the recording and repeats the tests without it.
 - The visual inspection of segments has no substitute here.
 
 Standard choices for details that the paper leaves open: a zero-phase FIR filter applied to each
@@ -66,6 +70,8 @@ ROI = {
     "left parietal": [47, 51, 52, 53, 59, 60],
     "centro-parietal": [61, 62, 67, 72, 77, 78],
 }
+EXAMPLES = ("sub-01", "sub-02")                   # the first two, to show segments before and after ICA
+EXAMPLE_CHANNELS = ("E9", "E11", "E62", "E75")     # Fp2, above the right eye, Fz, Pz, Oz
 FRONTAL, POSTERIOR = list(ROI)[:3], list(ROI)[3:]
 COMPONENTS = {"P150": (100, 200, 1, FRONTAL), "P300": (200, 400, 1, FRONTAL),
               "N400": (300, 500, -1, POSTERIOR)}
@@ -233,6 +239,13 @@ def _process(args):
     with threadpool_limits(1):
         X = EEG.data[:129]
         del EEG.data
+        # channels with zero variance in a segment, on the data as recorded: after the average reference a
+        # dead channel carries the negative of the average and no longer looks flat. Cz, the recording
+        # reference, is zero throughout and is left out.
+        dead = np.zeros((len(tr), 129), bool)
+        for i, s in enumerate(np.round(tr["sample"]).astype(int)):
+            if s >= 100 and s + 500 <= X.shape[1]:
+                dead[i, :128] = np.ptp(X[:128, s - 100:s + 500], axis=1) == 0
         # stretches between breaks in the recording, from the first that holds trials
         edges = [b for b in info["boundaries"] if b < tr["sample"].iloc[-1]] + [X.shape[1]]
         parts, where, offset = [], np.full(len(tr), -1), 0
@@ -276,31 +289,42 @@ def _process(args):
         for name, which in (("main", np.ones(len(U), bool)), ("eye and heart only", eye_heart),
                             ("no ica", np.zeros(len(U), bool))):
             g = clean(which)
-            over = (np.abs(g).max(2) > 100) & rest
+            over = ((np.abs(g).max(2) > 100) | dead) & rest
             e, many = interpolate_segments(g, over, bad)
-            flat = (e.std(2) == 0).any(1)
-            keep = inside & ~flat & ~many & (np.abs(e).max((1, 2)) <= 100)
+            keep = inside & ~many & (np.abs(e).max((1, 2)) <= 100)
             averages[name] = (base(e), keep & right)
             if name != "main":
                 continue
             averages["all accepted"] = (base(e), keep)
-            tr["accepted"], tr["n_interpolated"], tr["flat"] = keep, over.sum(1), flat
+            tr["accepted"], tr["n_interpolated"], tr["n_dead"] = keep, over.sum(1), (dead & rest).sum(1)
             # the threshold on every channel, with no interpolation inside a segment
             e, _ = interpolate_segments(g, np.zeros_like(over), bad)
-            strict = inside & (np.abs(e).max((1, 2)) <= 100)
+            strict = inside & ~(dead & rest).any(1) & (np.abs(e).max((1, 2)) <= 100)
             tr["accepted_strict"] = strict
             averages["whole segment"] = (base(e), strict & right)
             averages["no rejection"] = (base(e), inside & right)
             # the threshold after the baseline correction
             g = base(g)
-            e, many = interpolate_segments(g, (np.abs(g).max(2) > 100) & rest, bad)
-            averages["after baseline"] = (base(e), inside & ~many & (np.abs(e).max((1, 2)) <= 100) & right)
+            e, many = interpolate_segments(g, ((np.abs(g).max(2) > 100) | dead) & rest, bad)
+            tr["accepted_after_baseline"] = inside & ~many & (np.abs(e).max((1, 2)) <= 100)
+            averages["after baseline"] = (base(e), tr["accepted_after_baseline"].to_numpy() & right)
         for name, (e, keep) in averages.items():
             for cond, cell in CONDITIONS.items():
                 pick = keep & (tr.cell == cell).to_numpy()
                 out[name, cond] = e[pick].mean(0).astype("f4") if pick.any() else np.full((129, 600), np.nan, "f4")
                 out["n", name, cond] = int(pick.sum())
-        out["quality"] = dict(bad=[CHANNELS[i] for i in bad], n_over=n_over, **ic)
+        # the main rule with the two-operator problems added: Op++ to addition, Op+- to subtraction
+        e, keep = averages["main"]
+        for cond, cell in CONDITIONS.items():
+            pick = keep & tr.cell.isin([cell, cell + 2]).to_numpy()
+            out["with two operators", cond] = e[pick].mean(0).astype("f4") if pick.any() else np.full((129, 600), np.nan, "f4")
+            out["n", "with two operators", cond] = int(pick.sum())
+        if sub in EXAMPLES:
+            pick, ch = np.where(inside)[0][:60], [CHANNELS.index(c) for c in EXAMPLE_CHANNELS]
+            out["example"] = dict(before=base(ep)[pick][:, ch].astype("f4"), after=base(clean(np.ones(len(U), bool)))[pick][:, ch].astype("f4"),
+                                  trial=pick, accepted=tr["accepted"].to_numpy()[pick])
+        count = (dead & rest).sum(0)
+        out["quality"] = dict(dead={CHANNELS[i]: int(count[i]) for i in np.where(count)[0]}, bad=[CHANNELS[i] for i in bad], n_over=n_over, **ic)
     return out
 
 
@@ -317,8 +341,21 @@ def erp_array(results, subs, rule, condition):
     return np.stack([results[s][rule, condition] for s in subs]).astype("f8")
 
 
-def localizer_windows(results, subs, rule="main"):
-    """Reading W2: a window half as wide as the printed range, centred on the peak that the average over
+def move_zero(results, rule, ms):
+    """Adds the averages of `rule` with time zero moved `ms` later (an even number) and the baseline moved
+    with it, as the rule "<rule> <ms> ms later". Times past the end of the segment are missing."""
+    k, name = ms // 2, f"{rule} {ms} ms later"
+    for r in results.values():
+        for c in CONDITIONS:
+            x = r[rule, c]
+            y = np.full_like(x, np.nan)
+            y[:, :600 - k] = x[:, k:] - x[:, k:k + 100].mean(1, keepdims=True)
+            r[name, c] = y
+    return name
+
+
+def localizer_windows(results, subs, rule="main", share=0.5):
+    """Reading W2: a window `share` (half) as wide as the printed range, centred on the peak that the average over
     conditions, subjects and the component's regions has inside the range, and kept inside it. The
     width is an assumption, as the paper gives no rule."""
     G = np.nanmean([erp_array(results, subs, rule, c) for c in CONDITIONS], (0, 1))
@@ -327,10 +364,27 @@ def localizer_windows(results, subs, rule="main"):
         w = np.mean([G[np.array(ROI[r]) - 1].mean(0) for r in rois], 0)
         inside = (TIMES >= lo) & (TIMES <= hi)
         peak = TIMES[inside][np.argmax(sign * w[inside])]
-        half = (hi - lo) / 4
+        half = (hi - lo) * share / 2
         centre = np.clip(peak, lo + half, hi - half)
         out[comp] = (centre - half, centre + half)
     return out
+
+
+def observed_windows(results, subs, rule="main"):
+    """Windows not bounded by the printed ranges: half as wide as each, centred on the local peak of the
+    component's polarity (0 to 800 ms, collapsed average of its regions) nearest to the printed range's
+    centre. Returns the windows and every local peak."""
+    from scipy.ndimage import uniform_filter1d
+    from scipy.signal import find_peaks
+    G = np.nanmean([erp_array(results, subs, rule, c) for c in CONDITIONS], (0, 1))
+    out, peaks = {}, {}
+    for comp, (lo, hi, sign, rois) in COMPONENTS.items():
+        w = uniform_filter1d(np.mean([G[np.array(ROI[r]) - 1].mean(0) for r in rois], 0), 11)   # 22 ms
+        at = [i for i in find_peaks(sign * w, prominence=0.2)[0] if 0 <= TIMES[i] <= 800]
+        peaks[comp] = [(float(TIMES[i]), round(float(w[i]), 2)) for i in at]
+        centre = TIMES[min(at, key=lambda i: abs(TIMES[i] - (lo + hi) / 2))]
+        out[comp] = (centre - (hi - lo) / 4, centre + (hi - lo) / 4)
+    return out, peaks
 
 
 def measures(X, component, roi, window=None):
@@ -345,18 +399,22 @@ def measures(X, component, roi, window=None):
 
 # --- statistics ------------------------------------------------------------------
 
-def anova(y, weight, skill):
+def anova(y, weight, skill, covariate=None):
     """Two-way between-subject ANOVA, F(1, n - 4), with type III and type II sums of squares.
 
-    Equals the between-subject part of the paper's design (the claims file, SHARED TEST)."""
+    Equals the between-subject part of the paper's design (the claims file, SHARED TEST). A covariate,
+    not in the paper's design, is added to every model when given."""
     from scipy.stats import f as F
     y, a = np.asarray(y, float), np.where(np.asarray(weight) == "obese", 1.0, -1.0)
     b = np.where(np.asarray(skill) == "low", 1.0, -1.0)
     ok = np.isfinite(y)
     y, a, b = y[ok], a[ok], b[ok]
     one = np.ones(len(y))
-    sse = lambda *c: np.sum((y - np.stack(c, 1) @ np.linalg.lstsq(np.stack(c, 1), y, rcond=None)[0]) ** 2)
-    full, df = sse(one, a, b, a * b), len(y) - 4
+    if covariate is not None:
+        c = np.asarray(covariate, float)[ok]
+        one = np.stack([one, c - c.mean()], 1)
+    sse = lambda *c: np.sum((y - np.column_stack(c) @ np.linalg.lstsq(np.column_stack(c), y, rcond=None)[0]) ** 2)
+    full, df = sse(one, a, b, a * b), len(y) - 4 - (covariate is not None)
     main = sse(one, a, b)
     out = dict(df=df)
     for name, three, two in (("weight", sse(one, b, a * b) - full, sse(one, b) - main),
@@ -385,16 +443,18 @@ def fdr(p):
     return false_discovery_control(np.asarray(p, float))
 
 
-def erp_tests(results, people, rule="main", windows=None):
-    """Every ANOVA of the paper's ERP analysis: one row per condition, component, region, measure, effect."""
+def erp_tests(results, people, rule="main", windows=None, covariate=None, flip=1):
+    """Every ANOVA of the paper's ERP analysis: one row per condition, component, region, measure, effect.
+
+    `flip=-1` reverses the polarity of the data."""
     rows = []
     subs = list(people.participant_id)
     for cond in CONDITIONS:
-        X = erp_array(results, subs, rule, cond)
+        X = flip * erp_array(results, subs, rule, cond)
         for comp, (_, _, _, rois) in COMPONENTS.items():
             for roi in rois:
                 for meas, y in measures(X, comp, roi, windows and windows[comp]).items():
-                    a = anova(y, people.weight, people.skill)
+                    a = anova(y, people.weight, people.skill, covariate)
                     m = {f"{w} {s}".strip(): np.nanmean(y[((people.weight == w) & ((people.skill == s) | (s == ""))).to_numpy()])
                          for w in ("obese", "non-obese") for s in ("", "low", "high")}
                     for effect in ("weight", "skill", "interaction"):

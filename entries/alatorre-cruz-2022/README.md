@@ -42,6 +42,10 @@ The groups, BMI and response times match the paper nearly exactly. The group eff
 found, and the parietal amplitude at 300 to 500 ms is positive here where the paper has a negative N400. The paper cleaned
 the EEG by eye; an automatic substitute is used here, so every ERP outcome rests on that assumption.
 
+Checks beside the main analysis add the problems with two operators, leave out four children whose event timing could not be confirmed, account
+for the two versions of the task, and move the windows and time zero. With time zero about 400 ms after the onset of the answer choices, some of the
+paper's results come nearer, but no single offset gives them all. When the averages were locked is a question for the paper's authors.
+
 Checks made that passed: group sizes, sexes and BMI against Table 2, the sampling rate, RT against the response events in the
 EEG files, and the alignment of events and EEG across children (four children's averages were too unlike the others to
 confirm it). The problems found are in the attempt record,
