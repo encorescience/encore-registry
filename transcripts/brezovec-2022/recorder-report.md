@@ -1,92 +1,11 @@
-I ran `tools/readme_row.py 000727 --write`. It added the row `| 000727 | Brezovec et al. 2022 | 8 | 5 | 1 | 6 | 000727-brezovec-2022 |` to README.md. I then added the subsection below at the end of docs/pilot-notes.md. It has no em dashes and no "rather". The attempt, claims and entry are unchanged, and nothing is committed.
+# brezovec-2022, Brezovec et al. 2022, second attempt
 
-### 000727, Brezovec et al. 2022
+Ten claims reproduced on the dataset, four partially and two not reproduced; the 38 claims that also use outside data, the neuropil atlas or the hemibrain connectome (`with_inputs`), are counted apart, with 23 reproduced, 11 partially and four not reproduced. None is blocked. All outcomes but `figs1e-walking-bouts` and `fig3-movement-threshold-sd` rest on an assumption, most often that the imaging plane of each voxel, recovered by matching its activity to the raw movie, gives its time. The first verification round agreed with 52 of the 54 outcomes and gave `fig2c-lobula-bands` as not reproduced where the record had partially, which the author took, and `figs3c-width-grows-with-lag` as partially reproduced, where the author kept reproduced; the runs it asked for also moved `fig6d-network-sizes` from not to partially reproduced. The second round agreed with all 54 and nothing was proposed after it, so there was no third round. The attempt was made blind to the first (brezovec-2022-01), whose 20 claims came from the preprint and share no claim id with these, so no outcome can be compared. It pins version 0.240106.0043. The paper, Brezovec, Berger, Hao, Chen, Druckmann and Clandinin, "Mapping the neural dynamics of locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), images the whole brain of nine walking flies and reports that signals related to walking are widespread, that forward velocity is mapped symmetrically and turning on the ipsilateral side, that peak times run from before to after the change in velocity, and that the maps, registered to the connectome, point to networks for turning and forward velocity. The claims were written from the author manuscript in PubMed Central, its supplement and the paper's code, without the images of the main figures. Every claim could be tested, on every second plane of the registered movie and with an affine-only alignment of the atlas and connectome, but the 0.2 threshold of `figs6a-turning-voxels-connected` leaves at most one cluster per fly and was replaced by 0.1, and `fig6d-two-turning-subnetworks` and `fig6f-three-dns-receive-network-input` rest on the paper's own Table S1, which tests its list and not the imaging data. 37.3% of the brain volume is correlated with walking on the voxel map, against 39%, though the supervoxel map, the reading the text best supports, gives 53 to 62%. The forward map correlates with its reflection at r = 0.75 and 0.78, the ipsilateral side peaks first in 89% (mode) and 96% (median) of 28 paired regions, and the dorsal half of the lateral horn leads forward velocity while the ventral half follows it. Not reproduced are the share of voxels that respond to all three velocity components (17 to 18% against 10%), peaks more than 1 s after the change in velocity (the latest region is at 720 ms), the bands of the lobula, the two layers of the fan-shaped body, the absence of a unique contribution of walking state and the separation of the two networks, which share three cells. The fan-shaped body outcome is a judgement against the letter of the criterion, as the troughs between its peaks are 0.90 to 0.98 of the lower peak. Walking state has a unique contribution in 4.5 to 5.9% of supervoxels with the code's definition and in 0.4 to 0.8% with the movement threshold, under which the claim would be reproduced. DNa02 ranks 18th of 25,144 neurons for overlap with the turning map, against 6th of 24,691, and the networks have 64 and 45 cells against 48 and 54, a fragile result. If exactly one of the camera and microscope images is mirrored, ipsilateral and contralateral change places: `fig1-turning-ipsilateral`, `fig3cd-ipsilateral-first` and `fig4ij-optic-lobe-order` would fail, the turning network would have at most 12 cells, and the lobula claim would meet its criterion. Round 1 found that the turn sign was assumed against the evidence in the files, that the notch filter sat at 1.8 Hz and not at the files' volume rate of 1.8797 Hz, and that other definitions of walking were not run downstream; the filter was moved and the runs added. Round 2 found sentences the outputs did not support, among them a wrong count of flies for `figs6a-turning-voxels-connected`, and that a script comment in the paper's code labels positive turns as left, which the record had left out; these were corrected. The author asked a reader no questions. The first full run failed after 194 s on the wrong connectome table, which was fixed; the notebook then ran in 2122 s with peak memory 10.4 GB, and in 39 minutes with 11.4 GB at the end. At the reconciliation the main notebook failed twice, 90 s in, as Zenodo answered the download of the atlas registration with a 403, so the full entry run did not pass there; the notebook was unchanged since the author's last run, which passed.
 
-Eight claims reproduced, five partially, one not reproduced and six blocked,
-all on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with 19 of the 20; it gave
-partially reproduced for `fig5c-global-below-threshold`, as the pass under
-one reading rests on r = 0.013 with a p-value that treats autocorrelated
-samples as independent. The author kept reproduced and added a null of 200
-rolls of each fly's behaviour in time, against which the weakest correlation
-has p = 0.025 (null 95th percentile 0.010), and round 2 agreed. Round 1 would
-also have blocked the four region-level claims as `data_missing`; the author
-kept `metadata_insufficient`, as the voxel data are deposited and only their
-labels are missing, and round 2 accepted it. Round 1 also found a wrong
-denominator in reading (b) of `fig2c-fraction-correlated`, which moved 54.9%
-to 53.5% and no outcome. Round 2 agreed with all 20 and nothing was proposed,
-so there was no third round. The preprint reports that whole-brain imaging of
-nine walking flies shows activity correlated with forward and turning
-velocity across much of the brain, organized by neuropil and mirror-symmetric
-for forward velocity, that linear models on the principal components predict
-behaviour with weights stereotyped across flies, that turning raises activity
-on one side and lowers it on the other, and that peak correlation times range
-from leading to lagging behaviour, with lagging voxels broader in time. The
-dataset structure, the share and tuning of correlated voxels, the symmetry,
-the PC structure, the ridge R2 and its relation to movement, the weights, the
-unique variance of forward velocity and walking state, the below-threshold
-correlations of the demixed regions, the ipsilateral and contralateral
-changes, the peak time range, lag against width and the ipsilateral lead were
-tested on 12 of 91 planes with 6 x 6 voxel blocks in place of supervoxels.
-The four region-level claims are blocked as `metadata_insufficient`, the
-tdTomato control as `data_missing` and the supervoxel number sweep as
-`too_large`. Some outcomes rest on weak ground: `fig6-peak-time-range` gives
-0.32 s with behaviour at the volume midpoint, but 0.58 s at the volume start
-and 0.50 s with each plane's median removed, so only the lag of more than 1 s
-is robust; `fig5c-global-below-threshold` holds under reading (b) only, with a
-left region of 4 blocks; and in `fig2-symmetry` a left-right flip of fly_105
-is not excluded. The author used the full text of bioRxiv version 1, as the
-Current Biology version is paywalled, and took parameters where the Methods
-are silent from the paper's code at commit 8e2b275.
+The dataset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb). The files do not say which sign of dRotLabZ is a right turn, nor which side of the registered brain is the fly's right (major): in the camera videos a positive value goes with a leftward shift of the ball's near surface (r = -0.55 to -0.98 in nine flies), a left turn if the image is not mirrored, while the paper's Figure 1B calls positive velocities clockwise, and in all nine flies the registered movie is a mirror image of the raw stack, which the files do not mention. They hold no slice times and no map from the registered GCaMP movie to the raw one, only one start time and one rate (1.88 Hz) per movie, where the paper used a time stamp per slice; a registered plane mixes 20 to 34 of the 49 imaging planes, recorded 172 to 292 ms apart (major). The FicTrac times are nominal and the files do not say so: every series and video starts at 0 s at exactly 50 Hz, as the conversion code made them, and its notes list the synchronization data as missing, so the two streams are consistent with one clock only to within a few hundred milliseconds, where the paper's filters have steps of 20 ms (major). The other findings on the data are minor. All FicTrac series have the unit meters and the conversion 0.0045 but hold radians, radians per frame or an error score, and RotationDeltaError, described as radians, holds values between 1048 and 11130 (fly 087). The registered movie has a grid spacing of 1 in an unknown unit, and its 314 x 146 x 91 voxels fit the common atlas at 2 um, which is stated nowhere. The files hold no atlas image, mean brain, region labels or warp and name no source for them, and no supervoxel labels, depth map or motion-corrected tdTomato movie. The metadata link only the bioRxiv preprint, not the published paper or its analysis code. Of the ten findings of the first attempt seven are still present, two are partly fixed and one is fixed, the last three because the published paper replaced the preprint and not through a change in the files. The paper's code calls np.sqrt on two arguments, so its walking variable ignores the rotational velocity, and it prunes networks by synapses divided by each cell's total where the Methods use the average number. The text gives 48 cells for the turning network and Table S1 lists 59, the Introduction calls the two networks completely distinct while Table S1 lists LHCENT3_R in both, and the Results cite for the Nodulus Figure 2G, which the legend calls the Ellipsoid Body. The questions put to the paper's authors are which width and frequency the notch filter had and whether Figure S3C shows deconvolved filters, how the latest peak was measured, which sign is a right turn and whether an image was mirrored, how walking was defined for Figure 5A, which contours were used in the four network searches, and how the movement threshold was applied to the temporal filters.
 
-The dandiset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb).
-The processed volumes are registered into the Functional Drosophila Atlas, a
-space from a later paper of the lab, while the preprint analyses its data in
-its own mean brain, and the dandiset holds no neuropil labels, atlas or
-template for that space, nor the paper's mean brain and registered atlas, so
-none of the region-level results (Figures 2E to I, 3, 6E to G, 7) can be
-tested; nor does it say how the FDA series relates to the preprint's analysis
-space. The per-plane acquisition times are not in the files, which give only
-a volume rate, and sampling behaviour at the start in place of the middle of
-each volume changes the correlated share of the brain from 31.1% to 39.2% and
-the 99th percentile of forward-velocity lead from 0.32 to 0.58 s. The
-supervoxel labels, the z-depth maps and the motion-corrected tdTomato channel
-are not deposited. The processed series has grid spacing 1, 1, 1 in unit
-"unknown", and nothing states which half of the volume is the fly's left.
-Imaging and FicTrac both start at 0 s, as the conversion code set FicTrac
-timestamps to a uniform 50 Hz from 0 because synchronisation data were
-missing, which the dandiset does not say; the data are consistent with a
-shared start (brain-wide activity follows walking speed by 0.4 to 0.8 s in
-every fly) to within a few hundred milliseconds. Every FicTrac SpatialSeries
-has unit "meters" and conversion 0.0045 (the ball radius), while most hold
-angles in radians, and SpatialSeriesRotationDeltaError, described as an error
-in radians, has medians of 6067 to 10,435. Other findings: the paper's code
-computes the walking state with np.sqrt(a, b), which reduces it to forward
-velocity alone, and the two versions mark 47.2% and 57.3% of time points as
-walking; the Methods cite Figure 3F and 3G for panels in Figure 4, and Figure
-3G is the Nodulus in the Results and the Ellipsoid Body in the legend; and the
-preprint says the data were deposited at Dryad, where no record was found,
-while the dandiset links neither Dryad nor the analysis code, which was found
-as ClandininLab/brezovec_volition_2023 under a different title.
+The author's points on the protocol: five seeds are impractical for a random step inside a long pass over the data, and the supervoxel projection was drawn under the claim's seed only; it is unclear whether an atlas or connectome matched by space needs a link claim, and none was added but the fit of the labels was shown; no rule covers a main threshold that selects nothing, and `figs6a-turning-voxels-connected` was judged at the lower thresholds its criterion names; none covers method details left open beyond the criterion's readings when their results differ, and a match under any of them was counted and marked as assumed; for a criterion with no partial outcome (`fig2c-lobula-bands`) the protocol's general definition was used at first; `seed_sensitive` does not cover a result that changes with tiny numerical differences, which was described in the notes; the cell IDs of Table S1 sit uneasily with the rule against embedded numbers, and were kept under the 200-number limit with their source cited; and the README places `docs/design.md` in another repository, so it was not read.
 
-The notebook ran in 483 s in the first clean run and in 12.3 minutes in the
-latest run. h5py over the network read at 2.6 MB/s, so the helper reads the
-gzip chunks by HTTP range requests at about 98 MB/s, matching h5py in all
-nine files; bioRxiv rate-limited the downloads and after round 1 the paper
-could not be fetched again, and the GitHub API reached its limit, so the
-repositories were cloned with git. Round 2 found statements the outputs
-contradicted (the README run time, the time to stream the 12 planes, and a
-round-1 response saying the lag of more than 1 s held in every plane from 38)
-and a flip check, the overlap of each brain mask with its mirror, that cannot
-detect a flip; these were corrected and the check replaced with leave-one-out
-maps. Untracked files in the repository root that the author did not create
-were left alone. The author's points on the protocol: a paper that names no
-code repository, with the code found by search under another title; outside
-resources the dandiset's processed data depend on but the paper does not
-use; no rule for testing on a sample of a dataset too large to stream; where
-the data check ends when prototypes are needed to find the left-right axis; a
-clock check that cannot resolve the sub-volume alignment some claims need;
-no definition of partially reproduced for a single expected value; what to
-record as measured when no reading matches; following code that tunes on test
-data; and a default 10% tolerance, kept for "approximately 0.3", which is
-strict.
+Summary:
+
+Most of the paper's main findings held up in this data: walking signals are widespread (37.3% of brain volume against 39%), forward velocity maps are mirror symmetric, and some regions lead movement while the optic lobes lag. Turning signals were stronger and earlier on the side of the turn, assuming an image orientation the files do not state. Walking state made a unique contribution where the paper found none, likely because its definition of walking is unclear. The latest reported activity peaks did not appear, likely because the filter settings are not given. The descending neuron DNa02 overlapped the turning map strongly, but the proposed neural networks were only partly recovered, as their search settings are not fully given.

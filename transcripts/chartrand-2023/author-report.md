@@ -1,85 +1,102 @@
-I've finished steps 1 to 5 of the Author section for DANDI:000630 (version 0.230915.2257) and built the handover (step 6) in `executed/000630-chartrand-2023/handover/`. Nothing is committed.
+The blind repeat attempt on `chartrand-2023` is finished. The entry passes `tools/entry.py check` and ran from a clean environment in 22 minutes, and the handover package is built. I did not verify my own work, did not commit, and came across no earlier attempt's results.
 
-**Pinned version.** I pinned 0.230915.2257 because it is the version the paper cites and the only published one. The draft holds the same 210 assets.
+Files, relative to the repository root:
+- `entries/chartrand-2023/`: the entry
+- `attempts/chartrand-2023-02.yaml`: the record
+- `questions/chartrand-2023.yaml`: one question to a reader
 
-**What I wrote.**
-- An entry with three notebooks and a helper module, `entries/000630-chartrand-2023/`.
-- The record, `attempts/000630-chartrand-2023-01.yaml`.
-- Two added link claims (`dandiset-cell-link`, `mouse-cell-link`) in the claims file, plus `depends_on` entries on the claims that use them. No claim's statement, expected values or criterion was changed.
-- One question for a reader, `questions/000630.yaml`.
+## 1. Outcomes
 
-### 1. Outcomes (41 claims)
+There are 41 claims: 17 reproduced, 16 partially reproduced, 2 not reproduced and 6 blocked. "FDR p" means corrected for multiple tests.
 
-| Claim | Outcome |
-|---|---|
-| dandiset-cell-link (added) | reproduced |
-| patchseq-counts | reproduced (194, 96, 35, 33, 15, 15; exactly Table S2) |
-| fig2c-subclass-ephys-differences | partially reproduced: initial firing rate FDR p 4.7e-7 on features computed here (1.7e-8 on the paper's own values), against the claim's 1e-7 |
-| fig2b-subclass-ephys-profiles | not reproduced: L1 VIP, not PAX6, has the highest initial rate; asked of a reader |
-| figs3a-sag-adaptation | not reproduced: R² 0.33 here, 0.36 on the paper's own values, against 0.74 |
-| fig2c-lamp5-gradient | partially reproduced (sag gradient too weak) |
-| figs6-donor-condition-ephys | reproduced |
-| figs6c-region-ephys | reproduced |
-| fig4b-mc4r-sag-irregularity | reproduced |
-| fig4b-adarb2-irregular-firing | partially reproduced |
-| fig5b-tnfaip8l3-ephys | reproduced |
-| fig6a-ephys-dprime-subclass-structure | reproduced, resting on an assumption |
-| fig6d-gmm-subclass-f1 | reproduced |
-| figs8a-classifier-cv | reproduced (83.5%) |
-| figs8b-classifier-holdout | blocked, data_missing |
-| mouse-cell-link (added) | partially reproduced (250 of 272 mouse cells found in DANDI:000020) |
-| fig3d-ephys-species | blocked, methods_underspecified: the criterion requires this when the two ANOVA readings (O2) disagree |
-| fig3g-variability-dimensions | reproduced |
-| fig4d-mouse-no-rosehip-ephys, fig5d-mouse-pax6-doublets | partially reproduced |
-| fig2d-subclass-morphology, fig4b-mc4r-axon, fig5b-tnfaip8l3-dendrites | partially reproduced, on the paper's deposited morphology features |
-| figs6a-tumor-dendrite-branching, fig3b-l1-cytoarchitecture | blocked, metadata_insufficient |
-| fig3e-tea-validation, fig3f-a-type-conductance | blocked, data_missing |
-| fig6b plus 13 transcriptomic and other `elsewhere` claims | blocked, `other` (not attempted) |
+| Claim | Outcome | Key result |
+|---|---|---|
+| dandiset-cell-link | reproduced | 210 of 210 files match |
+| mouse-cell-link | partial | 250 of 272 cells have a file |
+| patchseq-counts | reproduced | 194; 96, 35, 33, 15, 15 |
+| fig1a-human-types-separated | not reproduced | median d' 3.45 human, 3.60 mouse |
+| fig1b-three-subclasses | partial | 10 human types, 9 mouse types, 1 subclass (paper 10, 8, 3) |
+| fig1d-four-homology-subclasses | reproduced | all 8 mouse types match |
+| fig1e-subclass-proportions | partial | MC4R and deeper types miss 0.001 |
+| figs1d-marker-correlation | reproduced | r = 0.842 |
+| figs2a-patchseq-vs-snrnaseq | reproduced | all three differences found |
+| fig2b-subclass-ephys-profiles | reproduced | all three orderings hold |
+| fig2c-subclass-ephys-differences | reproduced | FDR p 8e-20 and 3e-9 |
+| fig2c-lamp5-gradient | partial | sag FDR p 0.002, above 0.001 |
+| fig2d-subclass-morphology | partial | dendrite branch number misses 0.001 |
+| figs3a-sag-adaptation | not reproduced | R² 0.36, paper 0.74 |
+| fig3b-l1-cytoarchitecture | reproduced | human L1 thicker, cell bodies smaller |
+| figs3c-size-similar | partial | human dendrites are narrower |
+| fig3d-ephys-species | blocked, methods_underspecified | directions hold; the two ANOVA readings disagree at 1e-38 |
+| fig3d-morphology-species | reproduced | three features below 1e-7 |
+| fig3e-tea-validation | blocked, data_missing | no mouse TEa recordings found |
+| figs3e-k-channel-genes | reproduced | higher in mouse |
+| fig3f-a-type-conductance | blocked, data_missing | no patch sizes |
+| fig3g-variability-dimensions | reproduced | both conditions hold |
+| figs3g-morphology-input-resistance | blocked, not_runnable | Brain Image Library times out |
+| fig4b-mc4r-sag-irregularity | reproduced | FDR p 5e-19 and 6e-5 |
+| fig4b-adarb2-irregular-firing | partial | irregularity FDR p 0.11 |
+| fig4b-mc4r-axon | partial | path distance FDR p 0.003, above 1e-4 |
+| fig4c-mc4r-genes | partial | HTR1F also high in two VIP types |
+| fig4d-mouse-no-rosehip-ephys | partial | irregular firing is not mainly in LAMP5 |
+| fig5b-tnfaip8l3-ephys | reproduced | 2 cells |
+| fig5b-tnfaip8l3-dendrites | partial | branch number FDR p 0.085 |
+| fig5c-cacna1g | partial | CDH12 only partly fits the α7 signature |
+| fig5d-mouse-pax6-doublets | partial | initial rate below L1 VIP |
+| figs6-donor-condition-ephys | reproduced | no feature significant; condition known for 86 of 194 cells |
+| figs6a-tumor-dendrite-branching | blocked, metadata_insufficient | condition known for 20 of 71 cells |
+| figs6c-region-ephys | reproduced | FDR p 0.02 |
+| fig6a-ephys-dprime-subclass-structure | partial, seed-sensitive | reproduced under 3 of the 4 other seeds |
+| fig6b-dprime-correlation | partial | r 0.41 to 0.64 |
+| fig6c-subclass-distinctness-species | partial | mouse part holds, human part does not |
+| fig6d-gmm-subclass-f1 | reproduced | 0.81, 0.67, 0.86, 0.51 |
+| figs8a-classifier-cv | reproduced | 84.6% |
+| figs8b-classifier-holdout | blocked, data_missing | published features give 77% |
 
-Totals: 10 reproduced, 9 partially reproduced, 2 not reproduced, 20 blocked.
+## 2. Findings, assumptions and questions
 
-### 2. The dataset, assumptions and questions
+**Dataset, major**
+- The 50 Amsterdam and Szeged cells the paper uses are absent.
+- 38 files have nucleated-patch sweeps but no patch size.
+- Donor medical condition is in no file, and is incomplete in the paper's table.
 
-**What the dataset holds.**
-- It holds exactly the paper's primary set: the 210 Seattle cells of the strict L1 set whose features were extracted. The Amsterdam and Szeged recordings are not in it.
-- The files carry no t-type, subclass, layer, region or medical condition. They link to the paper's cell table only through the LIMS number in `session_id`.
-- 6 files carry a timestamp in place of the cell name.
+**Dataset, minor**
+- The files carry no cell type, layer or region labels.
+- No field marks which sweeps passed quality control.
+- Six files have a date in place of the cell name.
+- One file has malformed units, and one has sex `unknown`.
 
-**Format and metadata problems.**
-- 2,586 sweeps that stopped early (in 145 files) hold zeros where IPFX expects missing values. IPFX then reads a spurious spike, so I left those sweeps out.
-- `bias_current` is stored in pA, where the NWB schema fixes amperes.
-- Two files give age P0D where the donor's age is unknown, and one gives sex "unknown" where the paper's table says M.
-- The public table gives a medical condition for only 86 of 194 cells.
+**Paper and code**
+- The authors' own saved notebook also gives R² = 0.36 for fig. S3A, not 0.74.
+- The Methods and the code differ on adaptation ratios, sweep quality control, the ANOVA and the d' calculation.
+- 22 mouse cells are missing from DANDI 000020.
 
-**Features.** Features I computed with IPFX agree with the paper's table within 1% for 71 to 98% of cells, feature by feature. Code for 55 of the paper's 94 features was never released, so for those I used the paper's own values, as the claims file allows. I added a `methods_unavailable` finding asking for that code.
+**Assumptions**
+- The paper's marker gene lists are not public, so I derived them from the Methods' description. The ZINB curve fits are not public either, so I refitted them.
+- 13 claims have no criterion. I named a rule for each and recorded it.
 
-**Assumption.** For fig6a I took "high d'" as d′ ≥ 2.2, the Methods' threshold for grouping t-types. This is put to the paper's authors in a finding.
+**Questions for the paper's authors**
+1. Which ANOVA gave p < 1e-38 in Fig. 3D?
+2. Where are the mouse TEa recordings?
+3. Can the patch diameters be released, and are the mouse recordings of Fig. 3F those in DANDI 000020?
+4. Can the medical condition be given for every donor?
+5. Will the Amsterdam and Szeged recordings be deposited?
 
-**Other questions for the paper's authors.** Which ANOVA Fig. 3D used. Also, the paper's own per-cell values with its own regression code give R² 0.36, not the 0.74 of Fig. S3A; this is recorded as a `code_mismatch` finding.
+The missing marker lists, the ZINB fits and the fig. S3A R² are recorded as findings, not as questions.
 
-**Question to a reader.** In fig2b, does a "high initial firing rate" mean the highest of the four subclasses, or above LAMP5 and MC4R? Under the narrower reading the claim would be reproduced.
+**Question for a reader:** in `figs3a-sag-adaptation`, does "inverse relationship" mean less adaptation, or a falling ratio? The answer does not change the outcome.
 
-### 3. Where the protocol was unclear or did not fit
+## 3. Protocol problems
 
-1. The protocol says outside data supply only labels, but the claims file allows judging on the paper's per-cell features. I followed the claims file, ran every analysis both ways, and recorded it as a deviation.
-2. Nothing says when recomputed features count as agreeing. I used a feature if it was within 1% for at least half the cells, and stated this.
-3. The fig3d criterion forces methods_underspecified when readings disagree, while step 1.6 allows adopting the best-supported reading. I followed the criterion.
-4. There is no `blocked_by` reason for claims not attempted because time went to the dataset claims. I used `other`.
-5. The protocol says only reader runs write the claims file, yet authors add link claims there. I added them.
-6. Some `elsewhere` claims have no criterion. I took the threshold from the figure legends and recorded it as a deviation.
-7. There is no place for findings about an outside input (22 mouse cells missing from DANDI:000020). I used `other`.
-8. The clock check is written for trial tables. I used a stimulus-onset contrast instead: −24 mV at the true onset, about 0 with the onset shifted.
+1. The `fig3d-ephys-species` criterion orders a block when readings disagree, while step 1.6 allows a stated assumption. I followed the criterion.
+2. `fig6d` fixes seed 0, while the protocol wants seeds from the claim name. I used seed 0 and ran the five claim seeds on the 30 best feature sets only.
+3. Many `elsewhere` claims have no criterion, so their outcomes rest on my rules.
+4. The `fig1a` measure saturates with cell number, so its outcome says little against the paper. I applied it as written and said so.
+5. Several criteria define no partial outcome. I used the protocol's general definition.
+6. `not_runnable` has to be shown in the notebook, so that section makes one 25-second request to the host.
 
-### 4. Runtime and failures
+## 4. Runtime and failures
 
-The run took about 2 h 25 min (01:28 to 03:54 UTC). In the final clean run all three notebooks pass:
-
-| Notebook | Runtime |
-|---|---|
-| `reproduce_chartrand_2023.ipynb` | 14.8 min |
-| `mouse_comparison.ipynb` | 7.6 min |
-| `morphology_tables.ipynb` | 6 s |
-
-`entry.py check` reports 0 errors. Nothing failed in the final run.
-
-The repository root has untracked dotfiles and a `scripts` entry. They are /dev/null mounts from the sandbox, created before the run, and should not be committed.
+- **Runtime:** 22 minutes, above the 10-minute aim. About 5 minutes is streaming the 460 recordings; most of the rest is the d' and mixture fits.
+- **Failed runs:** two full runs failed before the final one. One was a temporary GitHub 503, so downloads now retry. The other was a bug in a check I had added, now fixed.
+- **Not reachable:** the Brain Image Library download host timed out on every try, and Data S1 to S4 could not be obtained.

@@ -1,65 +1,103 @@
-**Verifier report, round 1: Chartrand et al. 2023 (doi:10.1126/science.adf0805) on DANDI:000630 0.230915.2257**
+# Verification report, round 1: chartrand-2023 on DANDI:000630
 
-Materials checked: the claims file has 41 claims (15 `with_labels`, 8 `with_inputs`, 18 `elsewhere`). I read three executed notebooks: `reproduce_chartrand_2023.ipynb` (R), `mouse_comparison.ipynb` (M) and `morphology_tables.ipynb` (Mo). I ran the helper statistics on synthetic data in a temporary environment, and they behave correctly: `dprime_auc` returns 1.03 for a true d′ of 1; `run_kw_dunn` gives epsilon² = H/(n−1); `run_twosamp` gives exact p of 9.9e-5 for 2 against 200 cells; `run_correlations(filter_dropouts=True)` drops any feature with no values above 1.
+I read the notebook outputs, the three helper modules, the claims file and the paper. I also:
+- queried the DANDI API and read the paper's public code at commit 7777857, including its saved outputs
+- ran `l1stats.py`, `l1tx.py` and two small functions of `l1ephys.py` on synthetic inputs
 
-### A. Outcomes
+`docs/protocol.md` and `docs/archives/` were not among my files. Where a criterion defines only "reproduced", the split between partially and not reproduced is my judgement.
 
-| Claim | My outcome | Reason |
+The claims file has 41 claims. My outcomes are 18 reproduced, 13 partially reproduced, 4 not reproduced and 6 blocked.
+
+## A. Outcomes
+
+| Claim | Outcome | Reason |
 |---|---|---|
-| dandiset-cell-link | partially_reproduced | R c14: all 210 files match 210 distinct rows. Sex agrees for 209/210 (one file says "unknown"). Age agrees for 207/208, with one off by 1 year under the notebook's own floor(x+0.05) rounding. 39 of 44 computed features agree within 1% for at least half the cells. The criterion asks every record to agree, so this is partial (≥90%). |
-| mouse-cell-link | partially_reproduced | M c5: 250 of the 272 strict mouse cells (91.9%) have a file in 000020, and all 250 names match. Most features agree within 1%. |
-| patchseq-counts | reproduced | R c20: 194 cells, and 96/35/33/15/15 by subclass, all exact. No dandiset file is outside P. |
-| fig2c-subclass-ephys-differences | partially_reproduced | R c22, reading (a), which is O1's primary reading: sag FDR p 6.6e-20, but first_isi_inv_hero FDR p 4.7e-7, which is not below 1e-7. Reading (b) passes both (1.7e-8). |
-| fig2b-subclass-ephys-profiles | reproduced | R c25: (i), (ii) and (iii) all hold under both readings. |
-| figs3a-sag-adaptation | not_reproduced | R c28: R² is 0.334 (a) and 0.359 (b), against 0.74 ± 0.074. The t-type-median variant gives 0.28–0.31. p < 1e-13 holds only in (b). |
-| fig2c-lamp5-gradient | partially_reproduced | R c30: first_isi_inv_hero has FDR p 2.6e-5 with positive rho. Sag has positive rho but FDR p 0.022 (a) and 0.0020 (b), and 0.0039 in the three-site variant; it needs < 0.001. First-ISI medians are not monotone (DBP 18.6 < LCP2 22.5). |
-| figs6-donor-condition-ephys | reproduced | R c32: no feature reaches FDR p < 0.05 for condition, sex or age under either reading. Smallest uncorrected p: sag 0.0027 (condition), rheobase 0.011 (sex), peak_deltav_hero 0.039 (age). |
-| figs6c-region-ephys | reproduced | R c34: input_resistance_ss FDR p 0.029. The only region with a median below MTG is SFG (222 vs 234), with Dunn p 0.13. |
-| fig4b-mc4r-sag-irregularity | reproduced | R c36, reading (a), MC4R subclass: sag FDR 1.6e-18 and ir_late_mean FDR 1.2e-5, both higher in MC4R. ADARB2 MC4R alone also passes. |
-| fig4b-adarb2-irregular-firing | not_reproduced | R c38: (i) fails, because ADARB2 against CHRNA4 on ir_late_mean has Dunn FDR 0.18. (ii) fails, because CHRNA4 is above LAMP5 with FDR 0.046. (iii) and (iv) hold under both readings of "faster". |
-| fig5b-tnfaip8l3-ephys | reproduced | R c40: first_isi_inv_rheo FDR 0.0081 / 0.0077 and postap_slope_rheo FDR 0.0051, both higher. This rests on n=2, and postap_slope comes only from the paper's table. |
-| fig6a-ephys-dprime-subclass-structure | partially_reproduced | R c42: mean within-subclass d′ is below between-subclass d′ in all 6 runs. NMBR/LCP2 is the only high within-subclass pair under "≥2.2" in 4 of 6 runs (only seed 0 under (b)). Under "above median between" no within pair is high, so the criterion's "both readings" condition fails. |
-| fig6d-gmm-subclass-f1 | reproduced | R c44: all four F1 values are within tolerance under both O3 readings (lowest margin: all others 0.490 against a floor of 0.45). Run on feature reading (a) only. |
-| figs8a-classifier-cv | reproduced | R c46: accuracy 78.8–84.6% and balanced accuracy 74.5–78.8%, all within 82 ± 8.2. Chance is 52.4% for the majority class and 25% balanced; the paper states no chance level. |
-| figs8b-classifier-holdout | blocked (data_missing) | All 210 files are AIBS (R c3, c17), and the archive confirms it. See C for possible other deposits. |
-| fig3d-ephys-species | blocked (methods_underspecified) | M c8: directions and the within-subclass condition hold under both O2 readings. peak_deltav_ramp has species FDR 2.6e-38 under O2 (a), against 1e-38 required, and passes under (b). The readings disagree, so the criterion's rule applies. Substantively it is partial or full. |
-| fig3e-tea-validation | blocked (data_missing) | No public mouse TEa electrophysiology; a DANDI search for "TEa" finds nothing relevant. The Allen TEa subset is unchecked (C). |
-| fig3f-a-type-conductance | blocked (data_missing) | Patch diameters and mouse nucleated-patch recordings are missing. The human nucleated-patch sweeps are in the dandiset (problem 10). |
-| fig3g-variability-dimensions | reproduced | M c10: (i) and (ii) hold under both readings. Selection deviates from the claims file (problem 4). |
-| fig4d-mouse-no-rosehip-ephys | not_reproduced | M c12: MC4R sag is above LAMP5's. But only 15 of 30 irregular cells are LAMP5 (not "most"), and the largest group is Lamp5 Plch2 Dock5 (8), not Ntn1 Npy2r (6). Both fail under both readings. 11 L1 VIP cells are irregular. |
-| fig5d-mouse-pax6-doublets | not_reproduced | M c14: PAX6's sag_depol median is the highest, but its first_isi_inv_hero median (97.7, n=2) is below L1 VIP's (171). |
-| fig6b-dprime-correlation | blocked (other: not attempted) | The data are public (Zenodo), so this is not a data block. |
-| fig2d-subclass-morphology | partially_reproduced | Mo c4: dendrite orientation FDR 2.0e-4 and axon extent 4.1e-4 pass; dendrite branches 3.4e-3 misses 1e-3. Tested on the paper's deposited features, not the dandiset. |
-| fig4b-mc4r-axon | partially_reproduced | Mo c6: branch frequency FDR 1e-6 passes; max path distance FDR 0.0029 misses 1e-4. |
-| fig5b-tnfaip8l3-dendrites | partially_reproduced | Mo c8: extent FDR 0.017 passes and both cells exceed 550 µm, but one other cell is at 571 µm. Branches FDR 0.085. |
-| figs6a-tumor-dendrite-branching | blocked (metadata_insufficient) | Mo c10: 51 of 71 cells have no condition in the public table, and the MTG LAMP5 control cannot be run. |
-| fig3b-l1-cytoarchitecture | blocked (metadata_insufficient) | This is the notebook's stated reason (unpublished scanner resolutions). I could not verify it. |
-| fig1a, fig1b, fig1d, fig1e, figs2a, figs1d, fig3d-morphology-species, figs3c, figs3g, figs3e, fig4c, fig5c, fig6c (13) | blocked (other: not attempted) | `elsewhere` claims the attempt did not run. Not data_missing: fig1e is testable from the label tables already loaded (problem 10). |
+| dandiset-cell-link | reproduced | All 210 files match one row each. Age is equal in 208 of 208 and sex in 209 of 210 (the other is "unknown"). Most cells agree within 1% in 67 of 67 long-square features. Six cell names differ. |
+| mouse-cell-link | partially_reproduced | 250 of 272 strict cells (91.9%) have a file, and those agree. The criterion needs all cells for "reproduced". |
+| patchseq-counts | reproduced | 194 cells: 96, 35, 33, 15 and 15, all exact. |
+| fig2c-subclass-ephys-differences | reproduced | FDR p is 7.9e-20 for sag and 3.0e-9 for initial rate, both below 1e-7. |
+| fig2b-subclass-ephys-profiles | reproduced | All three orderings are True in cell 28. |
+| figs3a-sag-adaptation | not_reproduced | R² is 0.273 (3rd/1st spike), 0.359 (4th/1st) and 0.356 (paper's values), against 0.74 ± 0.074. The slope is negative as stated. The paper's own saved output also gives R² = 0.359. |
+| fig2c-lamp5-gradient | partially_reproduced | Initial rate passes (FDR 5e-5). Sag has the right sign but FDR 0.00197, above 0.001. It passes only when published values from other sites are added. |
+| fig2d-subclass-morphology | partially_reproduced | Two of the three plotted features have FDR p < 1e-3. Dendrite branch number has 0.0034. |
+| figs6-donor-condition-ephys | reproduced | No feature has FDR p < 0.05 for condition, sex or age. The condition test has low power (B8). |
+| figs6a-tumor-dendrite-branching | blocked (metadata_insufficient) | Condition is known for 20 of 71 reconstructed cells. On those (7 against 13), p = 0.35, which is uninformative. |
+| figs6c-region-ephys | reproduced | `input_resistance_ss` has FDR 0.0205, and no region is significantly below MTG. |
+| fig3b-l1-cytoarchitecture | reproduced | MTG against TEa: thicker (FDR 1.6e-4), denser rather than less dense, smaller somata (6e-7). |
+| fig3d-morphology-species | reproduced | With all subclasses (raw, Type I), axon contraction, branch number and axon above dendrites are all below 1e-7. Dendrite contraction has the right direction at 3e-6. |
+| figs3c-size-similar | partially_reproduced | Human axons are wider, with no vertical or diameter difference. Human dendrites are narrower (134 against 184 µm, Mann-Whitney FDR 3e-4). |
+| fig3d-ephys-species | blocked (methods_underspecified) | Directions and subclass counts hold. Reading (b) passes. Reading (a) fails for AP height (1.5e-37, and 2.35e-38 uncorrected). The criterion says disagreeing readings give this outcome. |
+| fig3e-tea-validation | blocked (data_missing) | I confirmed that none of the 15 TEa sessions is in 000020, published or draft. |
+| fig3f-a-type-conductance | blocked (data_missing) | Patch diameters are absent, so densities cannot be computed. A partial test was possible (B9). |
+| figs3g-morphology-input-resistance | blocked (other) | The Brain Image Library download host also timed out for me at 55 s, on the root and on the paper's path. |
+| figs3e-k-channel-genes | reproduced | All three genes are higher in mouse, and each has a pooled AP correlation at FDR < 0.05. See B10. |
+| fig3g-variability-dimensions | reproduced | ε² for sag is 0.57 human against 0.23 mouse, and for upstroke adaptation 0.46 against 0.16. ISI adaptation and AHP features are larger in mouse. The feature counts (54 and 77) are not "similar", but that is outside the outcome. |
+| fig4b-mc4r-sag-irregularity | reproduced | Under reading (a), FDR is 5e-19 for sag and 6.5e-5 for irregularity. ADARB2 MC4R alone also passes. |
+| fig4b-adarb2-irregular-firing | partially_reproduced | Parts (ii), (iii) and (iv) hold under both readings of "faster". Part (i), ADARB2 against CHRNA4, has FDR 0.113. |
+| fig4b-mc4r-axon | partially_reproduced | Branch frequency passes (1.5e-6). Path distance has 0.0029, above 1e-4. |
+| fig4c-mc4r-genes | partially_reproduced | GRM5 and RELN are lower in ADARB2 MC4R. HTR1F does not mark the subclass: VIP PCDH20 (9.09) and VIP TSPAN12 (8.16) exceed ADARB2 MC4R (5.91). |
+| fig4d-mouse-no-rosehip-ephys | not_reproduced | It fails under both readings. LAMP5 is 47% of irregular cells, not most. The largest LAMP5 group is Plch2 Dock5, not Ntn1 Npy2r. Four of 18 MC4R cells exceed 0.4. |
+| fig5b-tnfaip8l3-ephys | reproduced | FDR is 0.0076 and 0.0051, both higher in TNFAIP8L3 (n = 2). |
+| fig5b-tnfaip8l3-dendrites | partially_reproduced | Extents are 583 and 819 µm (FDR 0.017). Branch number has FDR 0.085. |
+| fig5d-mouse-pax6-doublets | partially_reproduced | Depolarizing sag is highest (0.273). Initial rate (97.7 Hz, 2 cells) is below L1 VIP (171 Hz). |
+| fig5c-cacna1g | reproduced (weak) | CACNA1G is higher than in the pooled other types, with AUC only about 0.67 and SST BAGE2 ranking first. NDNF is above 1 CPM in 49% of PAX6 CDH12 nuclei, so "NDNF−" barely holds. |
+| fig1a-human-types-separated | not_reproduced | Median d′ is 3.39–3.45 in human against 3.59–3.61 in mouse. The measure is saturated (B1). |
+| fig1b-three-subclasses | not_reproduced | Mouse gives 9 types, not 8. Human gives 10, but with VIP LBH in place of PAX6 TNFAIP8L3. The main list gives 1–2 groups. The repository list gives the paper's three groups in 1 of 5 seeds. |
+| fig1d-four-homology-subclasses | reproduced | All 8 mouse types match their subclass. SST BAGE2 and VIP PCDH20 match types outside the eight. |
+| fig1e-subclass-proportions | partially_reproduced | PAX6, LAMP5 and "other" pass, and L1 VIP has p = 1. MC4R (0.0054) and deeper types (0.0015) miss 0.001. |
+| figs2a-patchseq-vs-snrnaseq | reproduced | All three stated differences have FDR < 0.05. The smallest MERFISH FDR is 0.186, matching "p > 0.18". |
+| figs1d-marker-correlation | reproduced | r = 0.842–0.844 with the 715-gene list. This depends on the list (B2). |
+| fig6a-ephys-dprime-subclass-structure | partially_reproduced | Mean within is below mean between in all seeds. Reading (a) always holds. Reading (b) fails with the claim's seed and one other. |
+| fig6b-dprime-correlation | partially_reproduced | At the claim's seed r is 0.41–0.64, with 2 of 4 combinations in tolerance and all p < 0.05. Other seeds go down to r = 0.22, p = 0.19. |
+| fig6c-subclass-distinctness-species | partially_reproduced | Human transcriptomic d′ exceeds mouse in only 1 of 5 seeds. Mouse VIP is the most distinct in electrophysiology and morphology. |
+| fig6d-gmm-subclass-f1 | reproduced | F1 is 0.810, 0.674/0.693, 0.862 and 0.507, all in tolerance under both readings. |
+| figs8a-classifier-cv | reproduced | Accuracy is 81.7–84.6%. It is 83.5% with donors kept apart and 23–34% with shuffled labels. |
+| figs8b-classifier-holdout | blocked (data_missing) | No Amsterdam or Szeged file is in the dandiset. The variant on published features gives 76.9%, or 82.5% balanced, both in tolerance. |
 
-### B. Problems
+## B. Problems
 
-1. **figs3a, claims-file misreading** [does not affect a conclusion]. The paper says only "inverse relationship" (Fig. S3A legend). With the ratio as third over first, which matches the paper's table (R c15), the data show that more sag means a lower ratio, so a larger drop in upstroke. That is the opposite of the claims file's "less change". R c28 never states the direction. The outcome fails on R² regardless.
-2. **R c16, how reading (a) is built** [affects a conclusion: fig2c]. The rule "use the computed feature if at least 50% of cells are within 1% of the paper's value" is the author's own and is not stated as an assumption tied to the claims file. In first_isi_inv_hero, 14% of cells disagree and are never inspected. That disagreement is what moves fig2c from reproduced to partial.
-3. **Inconsistent "soma in L1" selection** [may affect fig6d, figs8a, fig3d]. R c44 and c46 use the depth-table `layer` only, giving 164 core cells. M c6 fills missing values from `layer_lims` "as the code does", giving 176. Only one of these can match the code, and the other was not run.
-4. **M c8 and c10 use all visual areas (`M.vis`)** where the claims file says VISp for fig3d and fig3g [likely does not affect]. About 49 of the strict cells are non-VISp, and the effect was not shown.
-5. **M c6 builds the mouse tables only from the 250 cells that have files**, even under reading (b), where the paper's values exist for all 272 [may affect fig4d]. fig4d's LAMP5 share sits at exactly 15/30. This may also explain why fig5d lists 3 Lamp5 Krt73 cells where the claims file says 4; the missing cell is unexplained, but it cannot change fig5d.
-6. **R c30, fig2c-lamp5-gradient, uses `filter_dropouts=False` without saying why**, although the code's default is True [does not affect]. Under True, sag (all values below 1) would be dropped entirely. The sag p-value under (a), 0.0064 uncorrected, cannot reach 0.001 under any correction.
-7. **R c32, figs6 donor condition** [does not affect the outcome, weakens it]. Medical condition is missing for 108 of 194 cells, so this absence-of-effect test has little power. The dropout filter the claims file requires leaves 36 of 92 features for age, so sag and all ratio features are never tested against age. Neither point is stated as a limitation.
-8. **R c44 and c46, GMM and classifier, run only on feature reading (a)**, despite R c0 saying "Every analysis is run on both" [does not affect, given the margins].
-9. **`pairwise_dprime` and `preproc_pipeline` fit scaling, imputation and LOF on all cells before cross-validation** [does not affect]. No labels are used, so there is no label leakage, and the code does the same. The classifier in R c46 fits these steps inside the folds, which is correct.
-10. **The blocked statuses in the R c0 table are partly inaccurate** [affects blocked claims].
-    - fig3f: the "not in the files" reason is wrong for the human half. Nucleated-patch voltage-clamp sweeps (`NucVCLS0`, 38 files; `NucVCLS1Leak`, 35) are in the dandiset (R c5), and the archive summary lists VoltageClampSeries. Human IKA and IKD conductances could be computed; per-area density and the mouse side are missing.
-    - fig1e: testable from the label tables the notebook already loads (`labels`, `mlabels`).
-    - fig6b and fig3d-morphology: their inputs are public.
-11. **R c14 matches age with an ad hoc floor(x+0.05) rounding** [does not affect]. One mismatch remains.
+1. **[affects a conclusion] The d′ ceiling is misreported (cell 77, `_auc_dprime`).** An AUC of 1 is replaced by (n−1)/n, so d′ then depends on cell number.
+   - With 13 cells per type that value is 2.501, which I confirmed synthetically. It is exactly the printed median for both species in all five seeds.
+   - "Pairs at the ceiling 0.02–0.11" compares with the maximum, which can exceed 2.501, so it hides the saturation.
+   - The fig1a result is therefore weak evidence against the paper. The same limit affects the transcriptomic d′ in fig6b and fig6c.
+2. **[affects a conclusion] The marker list decides outcomes (cells 75, 79, 87, 98).**
+   - The main list is derived by the author, although the repository publishes `human_markers.csv` (278 genes). No reason is given in the notebook.
+   - The paper's code uses a 747-gene list that is not public, so 715 genes is a defensible stand-in, but this should be stated.
+   - With the repository list, figs1d gives r = 0.926–0.928, just outside tolerance (upper limit 0.924).
+3. **[affects a conclusion] Marker selection leaks into cross-validation (`pair_markers`, cell 77).** Markers are chosen using the labels of all reference cells, including test folds. This pushes d′ towards the ceiling.
+4. **[affects a conclusion] The ZINB fit departs from the criterion (cell 98, `zinb_curves`).**
+   - The criterion and Methods give a spline for phi. The helper uses kernel regression, as the paper's code does, but the notebook does not say so.
+   - It fits 600 genes where the code's default is 2000. This is not stated or tested, and r varies strongly by seed.
+5. **[affects a conclusion] The legend's exclusion rule is missed in fig6c (cell 100).**
+   - The Fig. 6C legend says "Groups with N<10 excluded". The notebook uses mouse PAX6 (3–4 cells) and morphology groups of 4, 6 and 8.
+   - Applying the rule would leave no mouse morphology pair, so "in all modalities" could not be tested.
+   - The transcriptomic part would still fail on the matrices shown.
+6. **[affects a conclusion] The fig3d-ephys-species criterion conflicts with itself.** It calls this result both "partially reproduced" (directions hold, not all below 1e-38) and "methods_underspecified" (readings disagree). I followed the last sentence. The notebook also drops 13 features from the reading (a) correction, but AP height fails before correction too.
+7. **[affects a conclusion] The mouse cells for fig1e come from an outside table (cell 83).** The paper's table holds no deeper-type cells, so they come from general Allen metadata. The paper's saved output gives MC4R FDR 5.2e-4 and deeper types 1.5e-5, both passing. The miss may reflect the substitute.
+8. **[does not affect a conclusion] The donor-condition test has low power (cell 34).** It uses 65 against 21 cells, where the paper's code had 152 against 42. The paper's AP-width effect (p = 0.03) is not seen (p = 0.32 for `width_ramp`). An absence on 86 of 194 cells is weaker than the paper's.
+9. **[does not affect a conclusion] Partial tests of blocked claims were not run.**
+   - fig3f: the ratio of A-type to D-type conductance does not need patch area. Sweeps exist for 18 human and 10 mouse LAMP5 cells (cell 56).
+   - fig3e: 14 of the 15 Allen TEa cells have published features in `aibs_mouse_features_E.csv`. A variant like the one in figs8b was possible.
+10. **[does not affect a conclusion] The gene and AP correlations are mostly a species difference (cell 93).** Within human no pair is significant, and within mouse only KCNH7 is. Pooling two species that differ in both variables produces a correlation.
+11. **[does not affect a conclusion] `input_resistance_ss` is the least well recomputed feature.** Only 68% of cells are within 1%, yet it decides figs6c, and the test was not repeated on the paper's values. The paper's saved output gives FDR 0.029, which agrees.
+12. **[does not affect a conclusion] Sweep QC thresholds were chosen by agreement with the paper's values.** This is disclosed in `l1ephys.py` and compared in cell 10 (0.949 against 0.881). No claim was rerun with the Methods' thresholds.
+13. **[does not affect a conclusion] Outlier removal precedes cross-validation (cells 96, 104).** It uses all cells but no labels. In figs8a the code reading, without that step, also passes.
+14. **[does not affect a conclusion] No chance level is given for the F1 search (cell 102).** It takes the best of about 3,500 subspaces. On pure noise with only 20 features I got 0.64 for a group of 86 in 177 and 0.36 for 28 in 177. The LAMP5 and "all others" scores are less impressive than they look.
+15. **[does not affect a conclusion] Points in the claims file to report.**
+    - figs3a does not mention that the paper's saved output gives R² = 0.359, not 0.74.
+    - figs3c has no criterion, although the legend gives one: only axon Euclidean distance is significant, and all effects are below 0.12.
+    - fig6c omits the N<10 rule.
+    - fig5c omits that the paper says SST BAGE2 also matches the α7 signature.
 
-### C. What I could not check, and the output that would have let me
+**Checked without finding a problem:** `kruskal`, `dunn`, `two_sample`, `species_anova`, `nb_dprime`, `forest_dprime`, `irregularity` and `norm_diff` behave correctly on synthetic data. The axon branch frequency formula and the three Fig. 2D features match the paper's code.
 
-- Whether IPFX extraction and sweep QC are right in detail (I did not download any files). Would help: for each computed feature, the cells outside 1% with both values and the rheobase and hero sweep amplitudes from each side, especially for first_isi_inv_hero.
-- Which "layer" rule the code uses, and how fig6d, figs8a and fig3d change under the other rule. Would help: both counts and both results.
-- fig3d and fig3g restricted to VISp. Would help: re-running both on VISp cells only.
-- fig4d and fig5d on all 272 strict mouse cells using the paper's values. Would help: that re-run, plus the specimen ids of the 22 cells without files and the missing fourth Lamp5 Krt73 cell.
-- figs3a direction. Would help: the slope with the ratio order and its sign spelled out against the paper's Fig. S3A.
-- The one donor whose age disagrees. Would help: its raw days and its table value.
-- figs8b: DANDI 000228 (Tamás and Molnár contributors, "U01 Lein PatchSeq") and 000337 (Mansvelder lab human patch-seq) may hold the Szeged and Amsterdam held-out cells. I could not match their cells to `tamas_features_E.csv` or `mansvelder_features_E.csv` without the tables. Would help: cross-referencing those dandisets' session ids with the label table.
-- fig3e and fig3f: whether 000020 holds Allen mouse TEa cells or mouse nucleated-patch (`NucVC`) sweeps. Would help: the stimulus-code counts M c3 already computed (`m_feats.codes`), and the structure counts for 000020.
+## C. What I could not check
+
+- **Feature extraction from NWB files.** I did not download data or run the IPFX-based functions, so I rely on the agreement table in cell 10. A per-cell table of recomputed against published values would allow a direct check.
+- **Sensitivity to sweep QC.** The main electrophysiology tests rerun with the Methods' thresholds would show it.
+- **How saturated d′ is.** The number of pairs with AUC exactly 1, and the raw AUC values, for fig1a, fig6b and fig6c would show it.
+- **Stability of the ZINB curves.** The fitted phi and pi curves, plus one run with 2000 genes, would separate fitting noise from fold noise.
+- **fig6c under the legend's rule.** A summary without groups below 10 cells is needed.
+- **Mouse cells used in fig1e.** The overlap between the Allen metadata cells and the paper's table would show how close the substitute is.
+- **fig3f.** Leak-subtracted currents per cell, or their A/D ratio, would allow the partial test.
+- **Donor condition.** Data S1 is not in my files, so I could not check whether it fills the 108 cells without a condition.

@@ -1,488 +1,531 @@
-# 000727 · recorder · run 39099562569
+# brezovec-2022 · recorder · run 52518256821
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-python tools/readme_row.py 000727 --write; git diff; ls transcripts/000727/ claims/000727/; cat attempts/000727-brezovec-2022-01.yaml; python -c "import json;d=json.load(open('targets/dandisets.json'));e=[x for x in (d if isinstance(d,list) else d.get('dandisets',d.values())) if '000727' in json.dumps(x)];print(json.dumps(e,indent=1))"
+for f in $(git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5); do echo "=== $f"; cat $f; done; ls docs/pilot-notes | head -80; ls -la transcripts/brezovec-2022 summaries claims/brezovec-2022.yaml attempts/brezovec-2022*; python tools/readme_row.py brezovec-2022; cat docs/pilot-notes/knierim-2000-02.md
 ```
 
 ```
 <persisted-output>
-Output too large (221.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/23c5ce17-5fba-460a-af8d-f09ea3ed570f/tool-results/b6qukvbpi.txt
+Output too large (91.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bw1ejfj3a.txt
 
 Preview (first 2KB):
-diff --git a/README.md b/README.md
-index 30fe037..9a407eb 100644
---- a/README.md
-+++ b/README.md
-@@ -87,6 +87,7 @@ please [open an issue](https://github.com/catalystneuro/reproduction-registry/is
- | [000559](https://dandiarchive.org/dandiset/000559) | [Markowitz et al. 2023](https://doi.org/10.1038/s41586-022-05611-2) | 7 | 3 | 2 | 12 | [`000559-markowitz-2023`](entries/000559-markowitz-2023) |
- | [000718](https://dandiarchive.org/dandiset/000718) | [Zaki et al. 2024](https://doi.org/10.1038/s41586-024-08168-4) | 2 (+1) | 0 | 2 | 21 | [`000718-zaki-2024`](entries/000718-zaki-2024) |
- | [000691](https://dandiarchive.org/dandiset/000691) | [Scherrer et al. 2023](https://doi.org/10.1038/s41592-023-01806-1) | 6 | 0 | 0 | 7 | [`000691-scherrer-2023`](entries/000691-scherrer-2023) |
-+| [000727](https://dandiarchive.org/dandiset/000727) | [Brezovec et al. 2022](https://doi.org/10.1101/2022.03.20.485047) | 8 | 5 | 1 | 6 | [`000727-brezovec-2022`](entries/000727-brezovec-2022) |
- 
- Counts are of claims that rest on the dandiset, including those that take
- names for its own codes from elsewhere. Claims that also use data from
-claims/000727/:
-10.1101-2022.03.20.485047.yaml
+=== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
 
-transcripts/000727/:
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/brezovec-2022-02.yaml; python -c "
+import json
+d=json.load(open('targets/dandisets.json'))
+def w(o):
+    if isinstance(o,dict):
+        if '000727' in str([v for v in o.values() if isinstance(v,(str,int))]): print(json.dumps(o,indent=1))
+        for k,v in o.items():
+            if '000727' in k: print(k,json.dumps(v,indent=1))
+            w(v)
+    elif isinstance(o,list):
+        for x in o: w(x)
+w(d)"
+```
+
+```
+<persisted-output>
+Output too large (147.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/b7vtois3r.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: brezovec-2022-02
+datasets:
+  - archive: dandi
+    id: '000727'
+    version: 0.240106.0043
+    doi: 10.48324/dandi.000727/0.240106.0043
+    relation: primary
+paper: doi:10.1016/j.cub.2023.12.063
+date: 2026-12-29
+entry: brezovec-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
 [... 30 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -n "^| Dandiset\|^| ---\|^|--" README.md | head; cat attempts/000727-brezovec-2022-01.yaml; python -c "import json;d=json.load(open('targets/dandisets.json'));e=[x for x in (d if isinstance(d,list) else d.get('dandisets',d.values())) if '000727' in json.dumps(x)[:300]];print(json.dumps(e,indent=1)[:3000])"
+cat claims/brezovec-2022.yaml
 ```
 
 ```
 <persisted-output>
-Output too large (41.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/23c5ce17-5fba-460a-af8d-f09ea3ed570f/tool-results/blmejmfd7.txt
+Output too large (79.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bm38n6wbr.txt
 
 Preview (first 2KB):
-49:| Dandiset | Paper | Reproduced | Partially | Not reproduced | Blocked | Entry |
-50:|---|---|---|---|---|---|---|
-schema_version: 1
-id: 000727-brezovec-2022-01
-dandiset: '000727'
-dandiset_version: 0.240106.0043
-paper: doi:10.1101/2022.03.20.485047
-date: 2026-10-18
-entry: 000727-brezovec-2022
-provenance:
-  kind: agent
-  accountable:
-    name: CatalystNeuro
-  agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
+# Claims for Brezovec, Berger, Hao, Chen, Druckmann & Clandinin, "Mapping the neural dynamics of
+# locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), on
+# dandiset 000727.
+#
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-28, protocol as stated in docs/protocol.md.
+#
+# Text read: the author manuscript in PubMed Central (PMC13747254), full text with STAR Methods,
+# and its supplement (NIHMS1956144-supplement-2.pdf: Figures S1 to S7 and Table S1). The version of
+# record was not read. The images of the main Figures 1 to 7 were not supplied, only their legends;
+# no number below was read from a main figure. Figures S2 to S7 were viewed as images.
+#
+# Code read: https://github.com/lukebrez/brezovec_topography, commit bc5b65c (2023-08-16). It holds
+# scripts for preprocessing, supervoxels, correlation, linear models, cross-correlation filters,
+# deconvolution, and the connectome analyses. It holds no script for the peak time or width of a
+# filter, the category map of Figure 1D, the functional regions of Figure 5B to 5E, or the NBLAST
+[... 14 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd transcripts/brezovec-2022; for f in *report.md; do echo "=== $f"; cat $f; done
+```
+
+```
+<persisted-output>
+Output too large (42.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/b2py8q9q7.txt
+
+Preview (first 2KB):
+=== author-report.md
+The attempt on `brezovec-2022` is complete: of 54 claims, 33 are reproduced, 15 partially reproduced, 6 not reproduced and none blocked. The final clean run passed in 35 minutes, `check` gives 0 errors and the handover is written. I did not verify my own work, and nothing was committed or pushed. I saw no earlier attempt.
+
+- **Entry:** `entries/brezovec-2022/`
+- **Record:** `attempts/brezovec-2022-02.yaml`
+- **Handover:** `executed/brezovec-2022/handover/`
+
+## 1. Outcomes
+
+**Not reproduced (6)**
+
+| claim | found |
+|---|---|
+| `fig1d-tuning-preference` | 17 to 18%, paper 10% |
+| `fig2e-fsb-layers` | layer pattern not found |
+| `fig3-peak-time-range` | earliest peaks fit (-320 to -420 ms); latest is at most 880 ms, not over 1 s |
+[... 24 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/b2py8q9q7.txt"
+}
+```
+
+```
+1	=== author-report.md
+2	The attempt on `brezovec-2022` is complete: of 54 claims, 33 are reproduced, 15 partially reproduced, 6 not reproduced and none blocked. The final clean run passed in 35 minutes, `check` gives 0 errors and the handover is written. I did not verify my own work, and nothing was committed or pushed. I saw no earlier attempt.
+3	
+4	- **Entry:** `entries/brezovec-2022/`
+5	- **Record:** `attempts/brezovec-2022-02.yaml`
+6	- **Handover:** `executed/brezovec-2022/handover/`
+7	
+8	## 1. Outcomes
+9	
+10	**Not reproduced (6)**
+11	
+12	| claim | found |
+13	|---|---|
+14	| `fig1d-tuning-preference` | 17 to 18%, paper 10% |
+15	| `fig2e-fsb-layers` | layer pattern not found |
+16	| `fig3-peak-time-range` | earliest peaks fit (-320 to -420 ms); latest is at most 880 ms, not over 1 s |
+17	| `fig5a-state-not-unique` | 4.5% with the code's walking definition, 0.4% with the Figure 5B threshold |
+18	| `fig6d-network-sizes` | 64 and 45 cells; exactly half of Table S1's turning cells recovered, where more than half is needed |
+19	| `fig6d-networks-distinct` | the two networks share 3 cells |
+20	
+[... 451 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 29000 /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bw1ejfj3a.txt
+```
+
+```
+=== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
+
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
+the figure images, so counts printed only in figures are not held to a value.
+Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+BK49's own dependence on session type could not. Cell type depends on session
+type in every reading (chi-square 28.2, p = 1.1e-07 in the adopted one, against
+[... 383 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python tools/readme_row.py brezovec-2022; ls docs/pilot-notes summaries | grep -E -- '-0[2-9]|brezovec'; ls transcripts/brezovec-2022 attempts | grep -E 'brezovec|report'; cat docs/pilot-notes/knierim-2000-02.md | head -40; tail -c 12000 /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/b7vtois3r.txt
+```
+
+```
+| [000727](https://dandiarchive.org/dandiset/000727) | [Brezovec et al. 2022](https://doi.org/10.1016/j.cub.2023.12.063) | 10 (+23) | 4 (+11) | 2 (+4) | 0 | [`brezovec-2022`](entries/brezovec-2022) |
+amjad-2025-02.md
+arbabi-2023-02.md
+asari-2009-02.md
+azcorra-2023-02.md
+bakker-2025-02.md
+barzo-2025-02.md
+boran-2022-02.md
+brezovec-2022-01.md
+calvigioni-2023-02.md
+chang-2023-02.md
+chen-2026-02.md
+chen-2026-03.md
+choi-2025-02.md
+churchland-2010-02.md
+churchland-2010-03.md
+churchland-2010-04.md
+churchland-2012-02.md
+cowley-2024-02.md
+dard-2022-02.md
+[... 511 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -n 3 -q docs/pilot-notes/*-0[2-7].md | grep '^#' ; cat docs/pilot-notes/brezovec-2022-01.md summaries/pagan-2025-02.md summaries/abramson-2023-01.md summaries/zhu-2023-02.md; git log --diff-filter=A --name-only --format= -- docs/pilot-notes | grep -E -- '-0[2-9]' | head -3; python - <<'E'
+import yaml
+d=yaml.safe_load(open('attempts/brezovec-2022-02.yaml'))
+print(d.keys())
+for o in d['outcomes']:
+    print('-',{k:v for k,v in o.items() if k not in('notes','note')}); print('   N:',o.get('notes') or o.get('note'))
+E
+```
+
+```
+<persisted-output>
+Output too large (100.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bxtrxo3hb.txt
+
+Preview (first 2KB):
+# amjad-2025, Amjad et al. 2025, second attempt
+# arbabi-2023, Arbabi et al. 2023, second attempt
+# asari-2009, Asari et al. 2009, second attempt
+# azcorra-2023, Azcorra et al. 2023, second attempt
+# bakker-2025, Bakker et al. 2025, second attempt
+# barzo-2025, Barzo et al. 2025, second attempt
+# boran-2022, Boran et al. 2022, again (blind repeat of boran-2022-01)
+# calvigioni-2023, Calvigioni et al. 2023, second attempt
+# chang-2023, Chang et al. 2023, second attempt
+# 001933 again, Chen et al. 2026, under pilot-7 (2026-10-15)
+# chen-2026, Chen et al. 2026, third attempt
+# choi-2025, Choi et al. 2025, second attempt
+# 000138, Churchland et al. 2010
+# 000139, Churchland et al. 2010
+# 000140, Churchland et al. 2010
+# churchland-2012, Churchland et al. 2012, second attempt
 [... 28 more lines not kept]
 ```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/23c5ce17-5fba-460a-af8d-f09ea3ed570f/tool-results/blmejmfd7.txt"
-}
-```
-
-```
-1	49:| Dandiset | Paper | Reproduced | Partially | Not reproduced | Blocked | Entry |
-2	50:|---|---|---|---|---|---|---|
-3	schema_version: 1
-4	id: 000727-brezovec-2022-01
-5	dandiset: '000727'
-6	dandiset_version: 0.240106.0043
-7	paper: doi:10.1101/2022.03.20.485047
-8	date: 2026-10-18
-9	entry: 000727-brezovec-2022
-10	provenance:
-11	  kind: agent
-12	  accountable:
-13	    name: CatalystNeuro
-14	  agent:
-15	    harness: Claude Code (GitHub Actions)
-16	    model: claude-opus-5-5
-17	    protocol: pilot-7
-18	inputs:
-19	- what: Procedures and parameters, no data. The behaviour variables (FicTrac dRotLabY and dRotLabZ, Savitzky-Golay
-20	    25 frames order 3, clipping into forward, left and right, the 4.5 mm ball radius), the walking state,
-[... 647 more lines not kept]
-```
-
 **Agent calls Bash**
 
 ```bash
-grep -n "000727" targets/dandisets.json | head; grep -n -B3 -A25 '"000727"' targets/dandisets.json | head -60; grep -n "^##" docs/pilot-notes.md | tail -8; wc -l docs/pilot-notes.md
-```
-
-```
-3071:   "dandiset": "000727",
-3068-   ]
-3069-  },
-3070-  {
-3071:   "dandiset": "000727",
-3072-   "name": "Mapping the Neural Dynamics of Locomotion across the Drosophila Brain",
-3073-   "published_version": "0.240106.0043",
-3074-   "asset_count": 18,
-3075-   "size_gb": 609.57,
-3076-   "data_standards": [
-3077-    "Neurodata Without Borders (NWB)"
-3078-   ],
-3079-   "species": [
-3080-    "Drosophila melanogaster - Fruit fly"
-3081-   ],
-3082-   "approaches": [
-3083-    "behavioral approach",
-3084-    "microscopy approach; cell population imaging"
-3085-   ],
-3086-   "papers": [
-[... 19 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-sed -n 3095,3102p targets/dandisets.json; sed -n 2489,2946p docs/pilot-notes.md
+python - <<'E'
+import yaml
+d=yaml.safe_load(open('attempts/brezovec-2022-02.yaml'))
+for k,v in d.items():
+    if k not in('outcomes','verification','inputs','reconciliation'): print('#####',k); print(yaml.safe_dump(v,sort_keys=False,width=200,allow_unicode=True))
+E
 ```
 
 ```
 <persisted-output>
-Output too large (31.6KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/23c5ce17-5fba-460a-af8d-f09ea3ed570f/tool-results/bcmrjn0ee.txt
+Output too large (45.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bpczb5srt.txt
 
 Preview (first 2KB):
-   "catalystneuro": [
-    "conversion code at https://github.com/catalystneuro/clandinin-lab-to-nwb",
-    "contributor Mayorquin, Heberto of CatalystNeuro",
-    "contributor Trapani, Alessandra of CatalystNeuro"
-   ]
-  },
-  {
-   "dandiset": "000773",
-### 000552, Huszar et al. 2022
+##### schema_version
+3
+...
 
-Five claims reproduced, four partially, three not reproduced and twenty-three
-blocked, all on the dandiset. Round 1 gave its own outcome for each claim
-from the notebook with its conclusions removed and agreed with 34 of the 35;
-it gave reproduced for `cohort-birthdates`, as the sex field differs between
-files of the same mouse and each mouse's majority value gives the paper's 12
-males and 5 females, and the author changed that claim from not reproduced
-[... 19 more lines not kept]
-```
+##### id
+brezovec-2022-02
+...
 
-**Agent calls Read**
+##### datasets
+- archive: dandi
+  id: '000727'
+  version: 0.240106.0043
+  doi: 10.48324/dandi.000727/0.240106.0043
+  relation: primary
 
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/23c5ce17-5fba-460a-af8d-f09ea3ed570f/tool-results/bcmrjn0ee.txt",
- "offset": 180
-}
-```
-
-```
-180	its 289 of 417.
-181	
-182	The notebook ran in 272 s in the first clean run and in 289 s after round 3.
-183	The author's own choice of control maps as all time without light, made
-184	before noticing that the paper's control epochs are 20 ms intervals between
-185	pulses, was kept with time-matched windows as a variant, and that variant
-186	decided `fig3g-spatial-information`. After round 1 the paper could not be
-187	downloaded again (PMC returned 429 and 503 errors and Europe PMC a 500), the
-188	round-2 verifier could not run the new field rule as numpy was not installed,
-189	and untracked files in the repository root that the author did not create
-190	were left alone. The author's points on the protocol: no rule for when the
-191	paper's Methods cannot be obtained; reading the code the paper links to does
-192	not fit a general toolbox without scripts for the paper; no guidance for data
-193	a claim needs that exist for only a few sessions; the duplicate check does not
-194	cover every session deposited twice as a full and a no-raw-data file; a 10%
-195	tolerance narrower than sampling error for correlations; no category for a
-196	named data location without a pinned identifier; and no rule for what to
-197	record as measured when only a later reading of the criterion matches.
-198	
-199	### 000559, Markowitz et al. 2023
-[... 268 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/000727; wc -l *-report.md; cat author-report.md
-```
-
-```
-51 author-report.md
-   26 author-revise-1-report.md
-   19 author-revise-2-report.md
-   64 verifier-1-report.md
-   64 verifier-2-report.md
-  224 total
-I've finished steps 1 to 5 and ran the handover (step 6). The entry is `entries/000727-brezovec-2022/`. It passes `check`, and `all` ran clean twice in a fresh environment with identical numbers. Nothing is committed.
-
-I used the full text of bioRxiv v1 (21 March 2022, CC BY-NC-ND), the only preprint version, saved under `paper/`. The later Current Biology version is paywalled and was not used. I pinned 0.240106.0043, the only published version. The paper cites no DANDI version, and the draft has the same 18 assets with metadata-only changes.
-
-## 1. Outcomes (8 reproduced, 5 partial, 1 not reproduced, 6 blocked)
-
-| Claim | Outcome |
-|---|---|
-| dataset-structure (9 flies, 30,456 volumes, 1.88 Hz, 1.6M voxels, 50 Hz tracking) | reproduced |
-| fig2c-fraction-correlated (39%) | partially: 31.1% at voxel level. Sampling behaviour at volume start instead of the midpoint gives 39.2% (variant only) |
-| fig2c-venn-categories (15 / 20 / 4 / 10%) | partially: 11.9 / 15.9 / 3.2 / 11.5%, ranking holds |
-| fig2-symmetry | reproduced (forward map vs its mirror r = 0.82; left and right turning on opposite halves) |
-| fig4bcd-pc-structure | reproduced |
-| fig4fg-ridge-r2 (R² ≈ 0.3) | partially: medians 0.155, 0.196, 0.212. Interleaved folds give 0.318, 0.252, 0.271 (variant only) |
-[... 37 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/000727; cat author-revise-1-report.md author-revise-2-report.md; cat verifier-1-report.md verifier-2-report.md | head -140
-```
-
-```
-No outcome changed. The 14 tested outcomes stay at 7 reproduced, 5 partially reproduced, 1 not reproduced and 1 reproduced but disputed (fig5c), with 6 blocked. The entry was re-run twice from a clean environment, passes `check`, and both runs give identical numbers in about 12.5 minutes. The round is recorded under `verifications` in `attempts/000727-brezovec-2022-01.yaml`, and nothing is committed.
-
-**Outcome disagreements**
-- **fig5c-global-below-threshold:** I kept "reproduced" and recorded the disagreement; the verifier would give "partially reproduced". Its objection was that the p = 0.031 behind the pass ignores autocorrelation. I added the null it asked for: 200 circular shifts of each fly's behaviour, which keep the autocorrelation. Under reading (b) all nine below-threshold correlations still beat it. The weakest, r = 0.013, has p = 0.025 against a null 95th percentile of 0.010. Reading (a) still fails.
-- **The four region-level claims (fig2e, fig3, fig6eg, fig7):** the verifier agrees they are blocked but would give `data_missing`. I kept `metadata_insufficient`, because the voxel data are in the dandiset and only the labels are missing. The disagreement is recorded.
-
-**Added or corrected, by verifier point**
-- **fig2c, reading (b):** fixed the denominator, so 54.9% becomes 53.5%. A null with shifted behaviour gives 0.0% under both readings. The fig2c-venn reading (b) value moved with it (VF and turning 40.4% to 39.4%).
-- **Clock check:** the null is now the largest |r| over the same 101 lags, so it is comparable with the observed peak. Its 99th percentile is at most 0.103, against observed peaks of 0.412 or more.
-- **fig2-symmetry:**
-  - Both turn directions are on the expected side in 6 of 9 flies, not 5 as the verifier counted (fly_097's left-turn difference is small but positive).
-  - No fly appears flipped: every fly's maps correlate more with the pooled maps than with their mirror images (fly_105: 0.418 against 0.240).
-  - I recorded that the 0.7 th
-[... 160 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  head -40 claims/000727/*.yaml; grep -n "statement:" claims/000727/*.yaml | head -30
-```
-
-```
-# Claims for Brezovec, Berger, Druckmann & Clandinin (2022) on dandiset 000727.
-# Source: the full text of the bioRxiv preprint, version 1 (posted 21 March 2022, CC BY-NC-ND),
-# read from its Results, figure legends and STAR Methods. It is the only version on bioRxiv.
-#
-# What the author had seen when these criteria were written. The data check: the file list,
-# metadata, shapes, rates, units and FicTrac series of all nine files; the per-voxel means and
-# spreads of the processed planes; the brain masks of each fly. Before that, the correlations of
-# one fly's FDA plane 50 with VF, VL and VR, summed by image half (left turns on one half, right
-# turns on the other), which identified the left-right axis. Then one prototype analysis, of
-# the voxel correlations behind fig2c-fraction-correlated, fig2c-venn-categories and
-# fig2-symmetry, on the 12 planes used here. With behaviour sampled at the midpoint of each
-# volume (fixed in the helper module before this was run) 31.1% of in-brain voxels passed
-# p < 1e-4, 11.9% forward only, 15.9% forward and turning, 3.2% turning only, all three 11.5% of
-# the correlated voxels; with behaviour sampled at the start of each volume 39.2%, 11.6%, 24.1%,
-# 3.5% and 25.8%. The forward map correlated with its mirror image at r = 0.82, the left and
-# right maps with their own mirror images at 0.45 and 0.33. The volume midpoint stays the main
-# choice, as decided before; the start of the volume is a variant. No other claim's analysis
-# had been run.
-#
-# The dandiset holds, for each of the nine flies, the raw volumes, the processed GCaMP6f volumes
+##### paper
 [... 40 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat >> docs/pilot-notes.md <<'EOF'
-
-### 000727, Brezovec et al. 2022
-
-Eight claims reproduced, five partially, one not reproduced and six blocked,
-all on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with 19 of the 20; it gave
-partially reproduced for `fig5c-global-below-threshold`, as the pass under
-one reading rests on r = 0.013 with a p-value that treats autocorrelated
-samples as independent. The author kept reproduced and added a null of 200
-rolls of each fly's behaviour in time, against which the weakest correlation
-has p = 0.025 (null 95th percentile 0.010), and round 2 agreed. Round 1 would
-also have blocked the four region-level claims as `data_missing`, the author
-kept `metadata_insufficient`, as the voxel data are deposited and only their
-labels are missing, and round 2 accepted it. Round 1 also found a wrong
-denominator in reading (b) of `fig2c-fraction-correlated`, which moved 54.9%
-to 53.5% and no outcome. Round 2 agreed with all 20 and nothing was proposed,
-so there was no third round. The preprint reports that whole-brain imaging of
-nine walking flies shows activity correlated with forward and turning
-velocity across much of the brain, organized by neuropil and mirror-symmetric
-for forward velocity, that linear models on the principal components predict
-behaviour with weights stereotyped across flies, that turning raises activity
-on one side and lowers it on the other, and that peak correlation times range
-from leading to lagging behaviour, with lagging voxels broader in time. The
-dataset structure, the share and tuning of correlated voxels, the symmetry,
-the PC structure, the ridge R2 and its relation to movement, the weights, the
-unique variance of forward velocity and walking state, the below-threshold
-correlations of the demixed regions, the ipsilateral and contralateral
-changes, the peak time range, lag against width and the ipsilateral lead were
-tested on 12 of 91 planes with 6 x 6 voxel blocks in place of supervoxels.
-The four region-level claims are blocked as `metadata_insufficient`, the
-tdTomato control as `data_missing` and the supervoxel number sweep as
-`too_large`. Some outcomes rest on weak ground: `fig6-peak-time-range` gives
-0.32 s with behaviour at the volume midpoint, but 0.58 s at the volume start
-and 0.50 s with each plane's median removed, so only the lag of more than 1 s
-is robust; `fig5c-global-below-threshold` holds under reading (b) only, with a
-left region of 4 blocks; and in `fig2-symmetry` a left-right flip of fly_105
-is not excluded. The author used the full text of bioRxiv version 1, as the
-Current Biology version is paywalled, and took parameters where the Methods
-are silent from the paper's code at commit 8e2b275.
-
-The dandiset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb).
-The processed volumes are registered into the Functional Drosophila Atlas, a
-space from a later paper of the lab, while the preprint analyses its data in
-its own mean brain, and the dandiset holds no neuropil labels, atlas or
-template for that space, nor the paper's mean brain and registered atlas, so
-none of the region-level results (Figures 2E to I, 3, 6E to G, 7) can be
-tested; nor does it say how the FDA series relates to the preprint's analysis
-space. The per-plane acquisition times are not in the files, which give only
-a volume rate, and sampling behaviour at the start in place of the middle of
-each volume changes the correlated share of the brain from 31.1% to 39.2% and
-the 99th percentile of forward-velocity lead from 0.32 to 0.58 s. The
-supervoxel labels, the z-depth maps and the motion-corrected tdTomato channel
-are not deposited. The processed series has grid spacing 1, 1, 1 in unit
-"unknown", and nothing states which half of the volume is the fly's left.
-Imaging and FicTrac both start at 0 s, as the conversion code set FicTrac
-timestamps to a uniform 50 Hz from 0 because synchronisation data were
-missing, which the dandiset does not say; the data are consistent with a
-shared start (brain-wide activity follows walking speed by 0.4 to 0.8 s in
-every fly) to within a few hundred milliseconds. Every FicTrac SpatialSeries
-has unit "meters" and conversion 0.0045 (the ball radius), while most hold
-angles in radians, and SpatialSeriesRotationDeltaError, described as an error
-in radians, has medians of 6067 to 10,435. Other findings: the paper's code
-computes the walking state with np.sqrt(a, b), which reduces it to forward
-velocity alone, and the two versions mark 47.2% and 57.3% of time points as
-walking; the Methods cite Figure 3F and 3G for panels in Figure 4, and Figure
-3G is the Nodulus in the Results and the Ellipsoid Body in the legend; and the
-preprint says the data were deposited at Dryad, where no record was found,
-while the dandiset links neither Dryad nor the analysis code, which was found
-as ClandininLab/brezovec_volition_2023 under a different title.
-
-The notebook ran in 483 s in the first clean run and in 12.3 minutes in the
-latest run. h5py over the network read at 2.6 MB/s, so the helper reads the
-gzip chunks by HTTP range requests at about 98 MB/s, matching h5py in all
-nine files; bioRxiv rate-limited the downloads and after round 1 the paper
-could not be fetched again, and the GitHub API reached its limit, so the
-repositories were cloned with git. Round 2 found statements the outputs
-contradicted (the README run time, the time to stream the 12 planes, and a
-round-1 response saying the lag of more than 1 s held in every plane from 38)
-and a flip check, the overlap of each brain mask with its mirror, that cannot
-detect a flip; these were corrected and the check replaced with leave-one-out
-maps. Untracked files in the repository root that the author did not create
-were left alone. The author's points on the protocol: a paper that names no
-code repository, with the code found by search under another title; outside
-resources the dandiset's processed data depend on but the paper does not
-use; no rule for testing on a sample of a dataset too large to stream; where
-the data check ends when prototypes are needed to find the left-right axis; a
-clock check that cannot resolve the sub-volume alignment some claims need;
-no definition of partially reproduced for a single expected value; what to
-record as measured when no reading matches; following code that tunes on test
-data; and a default 10% tolerance, kept for "approximately 0.3", which is
-strict.
-EOF
-grep -c "—\|rather" <(sed -n '/### 000727/,$p' docs/pilot-notes.md)
+python - <<'E'
+import yaml
+d=yaml.safe_load(open('claims/brezovec-2022.yaml'))
+c=d['claims'] if isinstance(d,dict) else d
+for x in c: print(x.get('id'),'|',x.get('source'),'|',x.get('statement'),'|',x.get('data'))
+E
+sed -n 25,110p claims/brezovec-2022.yaml
 ```
 
 ```
-0
+figs1e-walking-bouts | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure S1D and S1E | In darkness, tethered flies walk spontaneously in bouts, separated by periods without walking that last tens of seconds. | None
+fig3-movement-threshold-sd | Results, The temporal relationship between neural activity and behavior varies across brain regions, last paragraph | A threshold of 0.75 standard deviations of the behavior corresponds to 1.8 mm/s for forward velocity and 60 degrees/s for rotational velocity. | None
+fig1c-39-percent-correlated | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure 1C and 1D | Signals related to walking are widespread. 39% of the brain volume correlates with at least one of forward velocity, left and right rotational velocity. | None
+fig1d-tuning-category-volumes | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure 1D | Of the brain volume, 15% correlates with forward velocity only, 20% with several variables, and 4% with turning only, so that most voxels tuned to turning are also tuned to forward velocity. | None
+fig1d-tuning-preference | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure 1D | 90% of the voxels correlated with behavior prefer some velocity components over others, and only 10% respond to all three. | None
+fig1-forward-mirror-symmetric | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure 1C and 1E | The map of correlations with forward velocity is strongly mirror symmetric across the midline. | None
+fig1-turning-ipsilateral | Results, Neural encoding of velocity space is widespread across the brain, paragraph 1; Figure 1C and 1D | Correlations with turning are anti-symmetric. Right turns correlate with activity in the right hemisphere and left turns with activity in the left, with fewer correlated voxels on the c
+[... 133 more lines not kept]
 ```
 
-**Agent calls Edit**
+**Agent calls Bash**
 
-```json
-{
- "replace_all": false,
- "file_path": "docs/pilot-notes.md",
- "old_string": "`data_missing`, the author\nkept",
- "new_string": "`data_missing`; the author\nkept"
-}
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bpczb5srt.txt; head -c 26000 $F
 ```
 
 ```
-The file docs/pilot-notes.md has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
+##### schema_version
+3
+...
+
+##### id
+brezovec-2022-02
+...
+
+##### datasets
+- archive: dandi
+  id: '000727'
+  version: 0.240106.0043
+  doi: 10.48324/dandi.000727/0.240106.0043
+  relation: primary
+
+##### paper
+doi:10.1016/j.cub.2023.12.063
+...
+
+##### date
+[... 364 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bpczb5srt.txt; tail -c +26001 $F
+```
+
+```
+mage is mirrored. The ranks with the synapses moved by 4 um in 16 directions were added. All stay in the top 1%.
+  - claim: figs6c-dns-enriched
+    agrees: true
+    outcome: reproduced
+    reason: (†) 0 of 10000 samples reach 0.0087, under five seeds. Not run for the other sign. † means the outcome depends on taking positive dRotLabZ as a right turn, which the evidence in the files does
+      not support.
+    response: The run with the other sign was added. The enrichment holds with it too (0.0051, highest random set 0.0033).
+  - claim: fig6d-network-sizes
+    agrees: true
+    outcome: not_reproduced
+    reason: 45 and 74 cells, or 64 and 45; no pair matches. Recovery of the turning list is 0.45 or 0.50, not above half.
+    response: Changed from not_reproduced to partially_reproduced after the runs the verifier asked for. With the walking variable that combines both speeds, a listed reading, and the contours of Figure
+      S7, the networks recover 59 and 63% of the two lists of Table S1, and more than half of both is the criterion's partial rule. The derivation of the contours and 30 settings around them were added,
+      and the result says that it is fragile.
+  - claim: fig6d-two-turning-subnetworks
+    agrees: true
+    outcome: reproduced
+    reason: 'Table S1 reading only: 89% in two communities, one with five DNs, one 85% LH with none; 999 and 2349 synapses with the forward network, 0 with each other. The data-derived networks hold only
+      two DNs and fail.'
+    response: The result now says that this reading tests the paper's own list and not the imaging data, and that the recovered network does not pass. The notebook prints that one listed cell is missing
+[... 307 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bxtrxo3hb.txt; head -c 29000 $F
+```
+
+```
+# amjad-2025, Amjad et al. 2025, second attempt
+# arbabi-2023, Arbabi et al. 2023, second attempt
+# asari-2009, Asari et al. 2009, second attempt
+# azcorra-2023, Azcorra et al. 2023, second attempt
+# bakker-2025, Bakker et al. 2025, second attempt
+# barzo-2025, Barzo et al. 2025, second attempt
+# boran-2022, Boran et al. 2022, again (blind repeat of boran-2022-01)
+# calvigioni-2023, Calvigioni et al. 2023, second attempt
+# chang-2023, Chang et al. 2023, second attempt
+# 001933 again, Chen et al. 2026, under pilot-7 (2026-10-15)
+# chen-2026, Chen et al. 2026, third attempt
+# choi-2025, Choi et al. 2025, second attempt
+# 000138, Churchland et al. 2010
+# 000139, Churchland et al. 2010
+# 000140, Churchland et al. 2010
+# churchland-2012, Churchland et al. 2012, second attempt
+# cowley-2024, Cowley et al. 2024, second attempt
+# dard-2022, Dard et al. 2022, second attempt
+# dunn-2025, Dunn et al. 2025, second attempt
+# 000006, Economo et al. 2018, second attempt
+[... 232 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bxtrxo3hb.txt; tail -c +29001 $F | head -c 29000
+```
+
+```
+ive velocities clockwise, and the connectome code sets the mask of positive dRotLabZ (index 1) against the right hemisphere, which the atlas puts at low x, but a comment in another script (find_temporal_break_point.py) calls index 1 a left turn. The pairing follows from the files if neither the camera image nor the microscope image is mirrored, or if both are. It would be wrong if exactly one of them is, which the files do not say. Then ipsilateral and contralateral change places.', "Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.", "The files give no slice times. The imaging plane of each registered voxel is recovered by matching its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.", 'The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains, JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part of BIFROST only.', 'The way of measuring the diameter is open; the width matches, the circle does not.'], 'assumed': True}
+   N: With signed forward velocity, the largest PLP cluster significant for forward velocity and ipsilateral turning is longest along the dorsal-ventral axis on both sides. Its mean medial-lateral width is 17.3 um on the right and 14.8 um on the left, within 15 +/- 2.6. The circle with its mean cross-section is wider (27.3 and 21.6 um). With clipped forward velocity the right side is 18.4 um, just outside. With the other pairing of turn and side the widths are 11.3 and 13.3 um, and the right side is outside. The measured value is the mean of the two sides.
+- {'claim': 'fig2b-ips-compartments', 'outcome': 'reproduced', 'notebook': 'reproduce_brezovec_2022.ipynb', 'output': 'claim:fig2b-ips-compartments', 'deviations': ["Every second plane of the deposited registered movie is read (43 pl
+[... 29 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bxtrxo3hb.txt; tail -c +58001 $F | head -c 29000
+```
+
+```
+e side of the brain. If positive dRotLabZ is a left turn, the panel's right turn is the other direction, both of its correlations are 0.824 or higher, and the claim would be reproduced.
+- {'claim': 'figs3b-velocity-above-acceleration', 'outcome': 'partially_reproduced', 'notebook': 'reproduce_brezovec_2022.ipynb', 'output': 'claim:figs3b-velocity-above-acceleration', 'measured': [0.0373, 0.0196], 'deviations': ["The files give no slice times. The imaging plane of each registered voxel is recovered by matching its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.", "Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only, since the pass over the movies takes over ten minutes."], 'assumed': True}
+   N: The mean absolute correlation with clipped forward velocity is 0.037, within tolerance of 0.038. No reading for the acceleration gives 0.028; the highest is 0.024. The correlation with velocity is higher than that with acceleration in every reading.
+- {'claim': 'fig3-threshold-little-effect', 'outcome': 'reproduced', 'notebook': 'reproduce_brezovec_2022.ipynb', 'output': 'claim:fig3-threshold-little-effect', 'deviations': ['The notch is put at 1.8797 Hz, the volume rate of the files, since the Methods remove a peak "at exactly the volume imaging rate (1.8 Hz)" (Cross-Correlation Analysis). 1.8 Hz as printed is shown as a variant. The filter\'s quality factor is given nowhere; 2, 10 and 30 are run, with both readings of the strongest 40%.', "The files give no slice times. The imaging plane of each registered voxel is recovered by matching its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.", "Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside the brain, at 2000 per plane as a density. The projection
+[... 32 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/a7b66102-3834-449f-b630-1f92bbb72413/tool-results/bxtrxo3hb.txt; tail -c +87001 $F; cat docs/pilot-notes/zhu-2023-02.md docs/pilot-notes/brezovec-2022-01.md
+```
+
+```
+locities clockwise, and the connectome code sets the mask of positive dRotLabZ (index 1) against the right hemisphere, which the atlas puts at low x, but a comment in another script (find_temporal_break_point.py) calls index 1 a left turn. The pairing follows from the files if neither the camera image nor the microscope image is mirrored, or if both are. It would be wrong if exactly one of them is, which the files do not say. Then ipsilateral and contralateral change places.', "The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); the two other readings of the criterion are run as well, here and in every result that uses the regions or masks.", '25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.', 'Contours read from the right panels of Figure S7, namely 50 cells and Dice 0.25 (A), 100 and 0.25 (B), 50 and 0.43 (C), 50 and 0.44 (D). Each outline was placed among the contours of the panels to its left (the cell contours are 20.4 cells apart). The reading is by eye, and 30 other settings are shown.', "The files give no slice times. The imaging plane of each registered voxel is recovered by matching its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.", "Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only, since the pass over the movies takes over ten minutes."], 'assumed': True}
+   N: No combination of the criterion's readings gives both sizes, but one walking variable recovers more than half of both lists of Table S1. With the variable that combines both speeds and the contours of Figure S7, the search on the fitted data gives 72 turning and 37 forward cells, with 59 and 63% of the two lists. With the code's walking variable it gives 64 and 45 cells with these contours (50 and 74%), and 45 and 74 with the code's t
+[... 206 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/n.py <<'E'
+import textwrap,re,yaml
+H="# brezovec-2022, Brezovec et al. 2022, second attempt"
+P=["""Ten claims reproduced on the dataset, four partially and two not reproduced; the 38 claims that also use outside data, the neuropil atlas or the hemibrain connectome (`with_inputs`), are counted apart, with 23 reproduced, 11 partially and four not reproduced. None is blocked. All outcomes but `figs1e-walking-bouts` and `fig3-movement-threshold-sd` rest on an assumption, most often that the imaging plane of each voxel, recovered by matching its activity to the raw movie, gives its time. The first verification round agreed with 52 of the 54 outcomes and gave `fig2c-lobula-bands` as not reproduced where the record had partially, which the author took, and `figs3c-width-grows-with-lag` as partially reproduced, where the author kept reproduced; the runs it asked for also moved `fig6d-network-sizes` from not to partially reproduced. The second round agreed with all 54 and nothing was proposed after it, so there was no third round. The attempt was made blind to the first (brezovec-2022-01), whose 20 claims came from the preprint and share no claim id with these, so no outcome can be compared. It pins version 0.240106.0043. The paper, Brezovec, Berger, Hao, Chen, Druckmann and Clandinin, "Mapping the neural dynamics of locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), images the whole brain of nine walking flies and reports that signals related to walking are widespread, that forward velocity is mapped symmetrically and turning on the ipsilateral side, that peak times run from before to after the change in velocity, and that the maps, registered to the connectome, point to networks for turning and forward velocity. The claims were written from the author manuscript in PubMed Central, its supplement and the paper's code, without the images of the main figures. Every claim could be tested, on every second plane of the registered movie and with an affine-only alignment of the atlas and connectome, but the 0.2 threshold of `figs6a-turning-voxels-connected` leaves at most one cluster per fly and was replaced by 0.1, and `fig6d-two-turning-subnetworks` and `fig6f-three-dns-receive-network-input` rest on the paper's own Table S1, which tests its list and not the imaging data. 37.3% of the brain volume is correlated with walking on the voxel map, against 39%, though the supervoxel map, the reading the text best supports, gives 53 to 62%. The forward map correlates with its reflection at r = 0.75 and 0.78, the ipsilateral side peaks first in 89% (mode) and 96% (median) of 28 paired regions, and the dorsal half of the lateral horn leads forward velocity while the ventral half follows it. Not reproduced are the share of voxels that respond to all three velocity components (17 to 18% against 10%), peaks more than 1 s after the change in velocity (the latest region is at 720 ms), the bands of the lobula, the two layers of the fan-shaped body, the absence of a unique contribution of walking state and the separation of the two networks, which share three cells. The fan-shaped body outcome is a judgement against the letter of the criterion, as the troughs between its peaks are 0.90 to 0.98 of the lower peak. Walking state has a unique contribution in 4.5 to 5.9% of supervoxels with the code's definition and in 0.4 to 0.8% with the movement threshold, under which the claim would be reproduced. DNa02 ranks 18th of 25,144 neurons for overlap with the turning map, against 6th of 24,691, and the networks have 64 and 45 cells against 48 and 54, a fragile result. If exactly one of the camera and microscope images is mirrored, ipsilateral and contralateral change places: `fig1-turning-ipsilateral`, `fig3cd-ipsilateral-first` and `fig4ij-optic-lobe-order` would fail, the turning network would have at most 12 cells, and the lobula claim would meet its criterion. Round 1 found that the turn sign was assumed against the evidence in the files, that the notch filter sat at 1.8 Hz and not at the files' volume rate of 1.8797 Hz, and that other definitions of walking were not run downstream; the filter was moved and the runs added. Round 2 found sentences the outputs did not support, among them a wrong count of flies for `figs6a-turning-voxels-connected`, and that a script comment in the paper's code labels positive turns as left, which the record had left out; these were corrected. The author asked a reader no questions. The first full run failed after 194 s on the wrong connectome table, which was fixed; the notebook then ran in 2122 s with peak memory 10.4 GB, and in 39 minutes with 11.4 GB at the end. At the reconciliation the main notebook failed twice, 90 s in, as Zenodo answered the download of the atlas registration with a 403, so the full entry run did not pass there; the notebook was unchanged since the author's last run, which passed.""",
+"""The dataset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb). The files do not say which sign of dRotLabZ is a right turn, nor which side of the registered brain is the fly's right (major): in the camera videos a positive value goes with a leftward shift of the ball's near surface (r = -0.55 to -0.98 in nine flies), a left turn if the image is not mirrored, while the paper's Figure 1B calls positive velocities clockwise, and in all nine flies the registered movie is a mirror image of the raw stack, which the files do not mention. They hold no slice times and no map from the registered GCaMP movie to the raw one, only one start time and one rate (1.88 Hz) per movie, where the paper used a time stamp per slice; a registered plane mixes 20 to 34 of the 49 imaging planes, recorded 172 to 292 ms apart (major). The FicTrac times are nominal and the files do not say so: every series and video starts at 0 s at exactly 50 Hz, as the conversion code made them, and its notes list the synchronization data as missing, so the two streams are consistent with one clock only to within a few hundred milliseconds, where the paper's filters have steps of 20 ms (major). The other findings on the data are minor. All FicTrac series have the unit meters and the conversion 0.0045 but hold radians, radians per frame or an error score, and RotationDeltaError, described as radians, holds values between 1048 and 11130 (fly 087). The registered movie has a grid spacing of 1 in an unknown unit, and its 314 x 146 x 91 voxels fit the common atlas at 2 um, which is stated nowhere. The files hold no atlas image, mean brain, region labels or warp and name no source for them, and no supervoxel labels, depth map or motion-corrected tdTomato movie. The metadata link only the bioRxiv preprint, not the published paper or its analysis code. Of the ten findings of the first attempt seven are still present, two are partly fixed and one is fixed, the last three because the published paper replaced the preprint and not through a change in the files. The paper's code calls np.sqrt on two arguments, so its walking variable ignores the rotational velocity, and it prunes networks by synapses divided by each cell's total where the Methods use the average number. The text gives 48 cells for the turning network and Table S1 lists 59, the Introduction calls the two networks completely distinct while Table S1 lists LHCENT3_R in both, and the Results cite for the Nodulus Figure 2G, which the legend calls the Ellipsoid Body. The questions put to the paper's authors are which width and frequency the notch filter had and whether Figure S3C shows deconvolved filters, how the latest peak was measured, which sign is a right turn and whether an image was mirrored, how walking was defined for Figure 5A, which contours were used in the four network searches, and how the movement threshold was applied to the temporal filters.""",
+"""The author's points on the protocol: five seeds are impractical for a random step inside a long pass over the data, and the supervoxel projection was drawn under the claim's seed only; it is unclear whether an atlas or connectome matched by space needs a link claim, and none was added but the fit of the labels was shown; no rule covers a main threshold that selects nothing, and `figs6a-turning-voxels-connected` was judged at the lower thresholds its criterion names; none covers method details left open beyond the criterion's readings when their results differ, and a match under any of them was counted and marked as assumed; for a criterion with no partial outcome (`fig2c-lobula-bands`) the protocol's general definition was used at first; `seed_sensitive` does not cover a result that changes with tiny numerical differences, which was described in the notes; the cell IDs of Table S1 sit uneasily with the rule against embedded numbers, and were kept under the 200-number limit with their source cited; and the README places `docs/design.md` in another repository, so it was not read."""]
+S="""Most of the paper's main findings held up in this data: walking signals are widespread (37.3% of brain volume against 39%), forward velocity maps are mirror symmetric, and some regions lead movement while the optic lobes lag. Turning signals were stronger and earlier on the side of the turn, but only under an assumed image orientation that the files do not state. Walking state made a unique contribution where the paper found none, likely because its definition of walking is unclear. The latest reported activity peaks did not appear, likely because the filter settings are not given. The descending neuron DNa02 overlapped the turning map strongly, but the proposed neural networks were only partly recovered, as their search settings are not fully described."""
+w=lambda p:textwrap.fill(p,79,break_long_words=False,break_on_hyphens=False)
+open('docs/pilot-notes/brezovec-2022-02.md','w').write(H+"\n\n"+"\n\n".join(map(w,P))+"\n")
+open('summaries/brezovec-2022-02.md','w').write(S+"\n")
+print(len(S.split()),[len(p.split()) for p in P])
+print(re.findall(r'\brather\b|—|\*\*',' '.join(P)+S))
+d=yaml.safe_load(open('attempts/brezovec-2022-02.yaml'))
+print([o['claim'] for o in d['outcomes'] if not o.get('assumed')])
+E
+python $TMPDIR/n.py; git status --short; wc -l docs/pilot-notes/brezovec-2022-02.md; tail -c 60 summaries/zhu-2023-02.md | xxd | tail -1; cat docs/pilot-notes/brezovec-2022-02.md
+```
+
+```
+123 [790, 520, 178]
+[]
+['figs1e-walking-bouts', 'fig3-movement-threshold-sd']
+?? .bash_profile
+?? .bashrc
+?? .gitconfig
+?? .idea
+?? .mcp.json
+?? .profile
+?? .ripgreprc
+?? .vscode
+?? .zprofile
+?? .zshrc
+?? docs/pilot-notes/brezovec-2022-02.md
+?? scripts
+?? summaries/brezovec-2022-02.md
+122 docs/pilot-notes/brezovec-2022-02.md
+00000030: 6865 2064 6174 6173 6574 2e0a            he dataset..
+# brezovec-2022, Brezovec et al. 2022, second attempt
+
+[... 121 more lines not kept]
 ```
 
 **Agent**
 
-I ran `tools/readme_row.py 000727 --write`. It added the row `| 000727 | Brezovec et al. 2022 | 8 | 5 | 1 | 6 | 000727-brezovec-2022 |` to README.md. I then added the subsection below at the end of docs/pilot-notes.md. It has no em dashes and no "rather". The attempt, claims and entry are unchanged, and nothing is committed.
+The notes are written. The summary is 123 words, over the limit, so I'm trimming it now.
 
-### 000727, Brezovec et al. 2022
+**Agent calls Bash**
 
-Eight claims reproduced, five partially, one not reproduced and six blocked,
-all on the dandiset. Round 1 gave its own outcome for each claim from the
-notebook with its conclusions removed and agreed with 19 of the 20; it gave
-partially reproduced for `fig5c-global-below-threshold`, as the pass under
-one reading rests on r = 0.013 with a p-value that treats autocorrelated
-samples as independent. The author kept reproduced and added a null of 200
-rolls of each fly's behaviour in time, against which the weakest correlation
-has p = 0.025 (null 95th percentile 0.010), and round 2 agreed. Round 1 would
-also have blocked the four region-level claims as `data_missing`; the author
-kept `metadata_insufficient`, as the voxel data are deposited and only their
-labels are missing, and round 2 accepted it. Round 1 also found a wrong
-denominator in reading (b) of `fig2c-fraction-correlated`, which moved 54.9%
-to 53.5% and no outcome. Round 2 agreed with all 20 and nothing was proposed,
-so there was no third round. The preprint reports that whole-brain imaging of
-nine walking flies shows activity correlated with forward and turning
-velocity across much of the brain, organized by neuropil and mirror-symmetric
-for forward velocity, that linear models on the principal components predict
-behaviour with weights stereotyped across flies, that turning raises activity
-on one side and lowers it on the other, and that peak correlation times range
-from leading to lagging behaviour, with lagging voxels broader in time. The
-dataset structure, the share and tuning of correlated voxels, the symmetry,
-the PC structure, the ridge R2 and its relation to movement, the weights, the
-unique variance of forward velocity and walking state, the below-threshold
-correlations of the demixed regions, the ipsilateral and contralateral
-changes, the peak time range, lag against width and the ipsilateral lead were
-tested on 12 of 91 planes with 6 x 6 voxel blocks in place of supervoxels.
-The four region-level claims are blocked as `metadata_insufficient`, the
-tdTomato control as `data_missing` and the supervoxel number sweep as
-`too_large`. Some outcomes rest on weak ground: `fig6-peak-time-range` gives
-0.32 s with behaviour at the volume midpoint, but 0.58 s at the volume start
-and 0.50 s with each plane's median removed, so only the lag of more than 1 s
-is robust; `fig5c-global-below-threshold` holds under reading (b) only, with a
-left region of 4 blocks; and in `fig2-symmetry` a left-right flip of fly_105
-is not excluded. The author used the full text of bioRxiv version 1, as the
-Current Biology version is paywalled, and took parameters where the Methods
-are silent from the paper's code at commit 8e2b275.
+```bash
+cat > summaries/brezovec-2022-02.md <<'E'
+Most of the paper's main findings held up in this data: walking signals are widespread (37.3% of brain volume against 39%), forward velocity maps are mirror symmetric, and some regions lead movement while the optic lobes lag. Turning signals were stronger and earlier on the side of the turn, but only under an assumed image orientation that the files do not state. Walking state made a unique contribution where the paper found none, likely because its definition of walking is unclear. The latest reported activity peaks did not appear, likely because the filter settings are not given. The descending neuron DNa02 overlapped the turning map strongly, but the proposed neural networks were only partly recovered, as their search settings are not fully given.
+E
+wc -w summaries/brezovec-2022-02.md; sed -i 's/walking signals are widespread/walking signals are widespread/; s/, but only under an assumed image orientation that the files do not state/, assuming an image orientation the files do not state/' summaries/brezovec-2022-02.md; wc -w summaries/brezovec-2022-02.md; cat summaries/brezovec-2022-02.md; git diff --stat
+```
 
-The dandiset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb).
-The processed volumes are registered into the Functional Drosophila Atlas, a
-space from a later paper of the lab, while the preprint analyses its data in
-its own mean brain, and the dandiset holds no neuropil labels, atlas or
-template for that space, nor the paper's mean brain and registered atlas, so
-none of the region-level results (Figures 2E to I, 3, 6E to G, 7) can be
-tested; nor does it say how the FDA series relates to the preprint's analysis
-space. The per-plane acquisition times are not in the files, which give only
-a volume rate, and sampling behaviour at the start in place of the middle of
-each volume changes the correlated share of the brain from 31.1% to 39.2% and
-the 99th percentile of forward-velocity lead from 0.32 to 0.58 s. The
-supervoxel labels, the z-depth maps and the motion-corrected tdTomato channel
-are not deposited. The processed series has grid spacing 1, 1, 1 in unit
-"unknown", and nothing states which half of the volume is the fly's left.
-Imaging and FicTrac both start at 0 s, as the conversion code set FicTrac
-timestamps to a uniform 50 Hz from 0 because synchronisation data were
-missing, which the dandiset does not say; the data are consistent with a
-shared start (brain-wide activity follows walking speed by 0.4 to 0.8 s in
-every fly) to within a few hundred milliseconds. Every FicTrac SpatialSeries
-has unit "meters" and conversion 0.0045 (the ball radius), while most hold
-angles in radians, and SpatialSeriesRotationDeltaError, described as an error
-in radians, has medians of 6067 to 10,435. Other findings: the paper's code
-computes the walking state with np.sqrt(a, b), which reduces it to forward
-velocity alone, and the two versions mark 47.2% and 57.3% of time points as
-walking; the Methods cite Figure 3F and 3G for panels in Figure 4, and Figure
-3G is the Nodulus in the Results and the Ellipsoid Body in the legend; and the
-preprint says the data were deposited at Dryad, where no record was found,
-while the dandiset links neither Dryad nor the analysis code, which was found
-as ClandininLab/brezovec_volition_2023 under a different title.
+```
+123 summaries/brezovec-2022-02.md
+119 summaries/brezovec-2022-02.md
+Most of the paper's main findings held up in this data: walking signals are widespread (37.3% of brain volume against 39%), forward velocity maps are mirror symmetric, and some regions lead movement while the optic lobes lag. Turning signals were stronger and earlier on the side of the turn, assuming an image orientation the files do not state. Walking state made a unique contribution where the paper found none, likely because its definition of walking is unclear. The latest reported activity peaks did not appear, likely because the filter settings are not given. The descending neuron DNa02 overlapped the turning map strongly, but the proposed neural networks were only partly recovered, as their search settings are not fully given.
+```
 
-The notebook ran in 483 s in the first clean run and in 12.3 minutes in the
-latest run. h5py over the network read at 2.6 MB/s, so the helper reads the
-gzip chunks by HTTP range requests at about 98 MB/s, matching h5py in all
-nine files; bioRxiv rate-limited the downloads and after round 1 the paper
-could not be fetched again, and the GitHub API reached its limit, so the
-repositories were cloned with git. Round 2 found statements the outputs
-contradicted (the README run time, the time to stream the 12 planes, and a
-round-1 response saying the lag of more than 1 s held in every plane from 38)
-and a flip check, the overlap of each brain mask with its mirror, that cannot
-detect a flip; these were corrected and the check replaced with leave-one-out
-maps. Untracked files in the repository root that the author did not create
-were left alone. The author's points on the protocol: a paper that names no
-code repository, with the code found by search under another title; outside
-resources the dandiset's processed data depend on but the paper does not
-use; no rule for testing on a sample of a dataset too large to stream; where
-the data check ends when prototypes are needed to find the left-right axis; a
-clock check that cannot resolve the sub-volume alignment some claims need;
-no definition of partially reproduced for a single expected value; what to
-record as measured when no reading matches; following code that tunes on test
-data; and a default 10% tolerance, kept for "approximately 0.3", which is
-strict.
+**Agent**
+
+# brezovec-2022, Brezovec et al. 2022, second attempt
+
+Ten claims reproduced on the dataset, four partially and two not reproduced; the 38 claims that also use outside data, the neuropil atlas or the hemibrain connectome (`with_inputs`), are counted apart, with 23 reproduced, 11 partially and four not reproduced. None is blocked. All outcomes but `figs1e-walking-bouts` and `fig3-movement-threshold-sd` rest on an assumption, most often that the imaging plane of each voxel, recovered by matching its activity to the raw movie, gives its time. The first verification round agreed with 52 of the 54 outcomes and gave `fig2c-lobula-bands` as not reproduced where the record had partially, which the author took, and `figs3c-width-grows-with-lag` as partially reproduced, where the author kept reproduced; the runs it asked for also moved `fig6d-network-sizes` from not to partially reproduced. The second round agreed with all 54 and nothing was proposed after it, so there was no third round. The attempt was made blind to the first (brezovec-2022-01), whose 20 claims came from the preprint and share no claim id with these, so no outcome can be compared. It pins version 0.240106.0043. The paper, Brezovec, Berger, Hao, Chen, Druckmann and Clandinin, "Mapping the neural dynamics of locomotion across the Drosophila brain" (Current Biology, doi:10.1016/j.cub.2023.12.063), images the whole brain of nine walking flies and reports that signals related to walking are widespread, that forward velocity is mapped symmetrically and turning on the ipsilateral side, that peak times run from before to after the change in velocity, and that the maps, registered to the connectome, point to networks for turning and forward velocity. The claims were written from the author manuscript in PubMed Central, its supplement and the paper's code, without the images of the main figures. Every claim could be tested, on every second plane of the registered movie and with an affine-only alignment of the atlas and connectome, but the 0.2 threshold of `figs6a-turning-voxels-connected` leaves at most one cluster per fly and was replaced by 0.1, and `fig6d-two-turning-subnetworks` and `fig6f-three-dns-receive-network-input` rest on the paper's own Table S1, which tests its list and not the imaging data. 37.3% of the brain volume is correlated with walking on the voxel map, against 39%, though the supervoxel map, the reading the text best supports, gives 53 to 62%. The forward map correlates with its reflection at r = 0.75 and 0.78, the ipsilateral side peaks first in 89% (mode) and 96% (median) of 28 paired regions, and the dorsal half of the lateral horn leads forward velocity while the ventral half follows it. Not reproduced are the share of voxels that respond to all three velocity components (17 to 18% against 10%), peaks more than 1 s after the change in velocity (the latest region is at 720 ms), the bands of the lobula, the two layers of the fan-shaped body, the absence of a unique contribution of walking state and the separation of the two networks, which share three cells. The fan-shaped body outcome is a judgement against the letter of the criterion, as the troughs between its peaks are 0.90 to 0.98 of the lower peak. Walking state has a unique contribution in 4.5 to 5.9% of supervoxels with the code's definition and in 0.4 to 0.8% with the movement threshold, under which the claim would be reproduced. DNa02 ranks 18th of 25,144 neurons for overlap with the turning map, against 6th of 24,691, and the networks have 64 and 45 cells against 48 and 54, a fragile result. If exactly one of the camera and microscope images is mirrored, ipsilateral and contralateral change places: `fig1-turning-ipsilateral`, `fig3cd-ipsilateral-first` and `fig4ij-optic-lobe-order` would fail, the turning network would have at most 12 cells, and the lobula claim would meet its criterion. Round 1 found that the turn sign was assumed against the evidence in the files, that the notch filter sat at 1.8 Hz and not at the files' volume rate of 1.8797 Hz, and that other definitions of walking were not run downstream; the filter was moved and the runs added. Round 2 found sentences the outputs did not support, among them a wrong count of flies for `figs6a-turning-voxels-connected`, and that a script comment in the paper's code labels positive turns as left, which the record had left out; these were corrected. The author asked a reader no questions. The first full run failed after 194 s on the wrong connectome table, which was fixed; the notebook then ran in 2122 s with peak memory 10.4 GB, and in 39 minutes with 11.4 GB at the end. At the reconciliation the main notebook failed twice, 90 s in, as Zenodo answered the download of the atlas registration with a 403, so the full entry run did not pass there; the notebook was unchanged since the author's last run, which passed.
+
+The dataset was converted by CatalystNeuro (catalystneuro/clandinin-lab-to-nwb). The files do not say which sign of dRotLabZ is a right turn, nor which side of the registered brain is the fly's right (major): in the camera videos a positive value goes with a leftward shift of the ball's near surface (r = -0.55 to -0.98 in nine flies), a left turn if the image is not mirrored, while the paper's Figure 1B calls positive velocities clockwise, and in all nine flies the registered movie is a mirror image of the raw stack, which the files do not mention. They hold no slice times and no map from the registered GCaMP movie to the raw one, only one start time and one rate (1.88 Hz) per movie, where the paper used a time stamp per slice; a registered plane mixes 20 to 34 of the 49 imaging planes, recorded 172 to 292 ms apart (major). The FicTrac times are nominal and the files do not say so: every series and video starts at 0 s at exactly 50 Hz, as the conversion code made them, and its notes list the synchronization data as missing, so the two streams are consistent with one clock only to within a few hundred milliseconds, where the paper's filters have steps of 20 ms (major). The other findings on the data are minor. All FicTrac series have the unit meters and the conversion 0.0045 but hold radians, radians per frame or an error score, and RotationDeltaError, described as radians, holds values between 1048 and 11130 (fly 087). The registered movie has a grid spacing of 1 in an unknown unit, and its 314 x 146 x 91 voxels fit the common atlas at 2 um, which is stated nowhere. The files hold no atlas image, mean brain, region labels or warp and name no source for them, and no supervoxel labels, depth map or motion-corrected tdTomato movie. The metadata link only the bioRxiv preprint, not the published paper or its analysis code. Of the ten findings of the first attempt seven are still present, two are partly fixed and one is fixed, the last three because the published paper replaced the preprint and not through a change in the files. The paper's code calls np.sqrt on two arguments, so its walking variable ignores the rotational velocity, and it prunes networks by synapses divided by each cell's total where the Methods use the average number. The text gives 48 cells for the turning network and Table S1 lists 59, the Introduction calls the two networks completely distinct while Table S1 lists LHCENT3_R in both, and the Results cite for the Nodulus Figure 2G, which the legend calls the Ellipsoid Body. The questions put to the paper's authors are which width and frequency the notch filter had and whether Figure S3C shows deconvolved filters, how the latest peak was measured, which sign is a right turn and whether an image was mirrored, how walking was defined for Figure 5A, which contours were used in the four network searches, and how the movement threshold was applied to the temporal filters.
+
+The author's points on the protocol: five seeds are impractical for a random step inside a long pass over the data, and the supervoxel projection was drawn under the claim's seed only; it is unclear whether an atlas or connectome matched by space needs a link claim, and none was added but the fit of the labels was shown; no rule covers a main threshold that selects nothing, and `figs6a-turning-voxels-connected` was judged at the lower thresholds its criterion names; none covers method details left open beyond the criterion's readings when their results differ, and a match under any of them was counted and marked as assumed; for a criterion with no partial outcome (`fig2c-lobula-bands`) the protocol's general definition was used at first; `seed_sensitive` does not cover a result that changes with tiny numerical differences, which was described in the notes; the cell IDs of Table S1 sit uneasily with the rule against embedded numbers, and were kept under the 200-number limit with their source cited; and the README places `docs/design.md` in another repository, so it was not read.
+
+Summary:
+
+Most of the paper's main findings held up in this data: walking signals are widespread (37.3% of brain volume against 39%), forward velocity maps are mirror symmetric, and some regions lead movement while the optic lobes lag. Turning signals were stronger and earlier on the side of the turn, assuming an image orientation the files do not state. Walking state made a unique contribution where the paper found none, likely because its definition of walking is unclear. The latest reported activity peaks did not appear, likely because the filter settings are not given. The descending neuron DNa02 overlapped the turning map strongly, but the proposed neural networks were only partly recovered, as their search settings are not fully given.
 
 ## End of run
 
-12 turns, 1 minutes, result: success.
+19 turns, 2 minutes, $1.41 at API prices, result: success.
