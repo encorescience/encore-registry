@@ -745,6 +745,61 @@ findings:
       the lag asymmetry, the UMAP settings, the alignment score, the sign of the replay score, the odor specificity
       index, how position enters peer prediction, and which direction along the shank is deep. Question for
       the authors, can the analysis code for these be shared?
+  - kind: metadata_error
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: In all 15 maze files position has unit 'centimeters' and conversion 0.01, while the stored values are
+      already centimetres in 14 of them (a track of 94 to 111 units). Applying the conversion gives a track about
+      1 cm long.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-4
+  - kind: other
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: In the two-maze sessions each maze holds 14.1 to 29.0 minutes of position, where the legend of the
+      two-maze protocol gives 30 minutes per maze. The Methods say the first maze ended after 30 trials, and the files
+      hold 44 to 59 runs in it.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-5
+  - kind: data_missing
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The four odor files hold the times of the odors and no respiration, inhalation or valve times. The
+      paper aligns its odor responses to the first inhalation after the valve opens, which cannot be done from the
+      files.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-6
+  - kind: methods_unavailable
+    about: paper
+    found: on_prompt
+    statement: The paper does not say how the number of dimensions of the pre- and post-maze sleep subspaces was chosen
+      for Extended Data Fig. 17d. Its legend says only that all significant subspaces were used. Question for the
+      authors, did the sleep subspaces have a surrogate test of their own?
+  - kind: paper_inconsistency
+    about: paper
+    found: on_prompt
+    statement: The Methods give cell counts per session as a mean and a spread without naming the spread. All ten
+      spreads equal the standard error over sessions (CA1 in the novel maze 97.6 ± 12.3, where the standard deviation
+      is 42.6).
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-9
+  - kind: data_missing
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: No file holds a trials table, though the paper splits the maze data by trials for Figure 2d. Runs from
+      one end of the track to the other can be taken from position.
+    notebook: earlier_findings.ipynb
+    output: earlier-finding-11
+  - kind: methods_unavailable
+    about: paper
+    found: on_prompt
+    statement: The paper names Hill's method with a 1.5 ms threshold for the refractory violation rate (Methods, Sorting
+      quality metrics; Extended Data Fig. 15) and gives neither the form of the measure nor a censored period. Question
+      for the authors, which form was used?
 verifications:
   - date: '2026-12-29'
     kind: agent
@@ -1262,3 +1317,206 @@ verifications:
         response: The statement now gives the shift of each third and the range found in steps of 0.25 s. The
           file was checked, and "Nothing in the file shows it" was wrong, because its position timestamps are
           irregular. They do not show a shift or its size, so the rating stays.
+reconciliation:
+  earlier: gonzalez-2026-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+    - finding: 1
+      status: still_present
+      now: 3
+      note: Finding 3 reports the same three sessions with the novel-maze description and no mark of the change
+        of maze, found from gaps of 128, 119 and 22 s in position (the earlier record gave 22 to 128 s).
+    - finding: 2
+      status: still_present
+      now: 7
+      note: Finding 7 reports the same 207 novel-maze RSC cells labelled pyramidal against the paper's 708, which
+        are the units not labelled narrow interneuron. This attempt rates it minor where the earlier one rated it
+        major.
+    - finding: 3
+      status: still_present
+      now: 6
+      note: Finding 6 reports the same file, M05_ses-20240729, with position from -0.5 to 0.6 where the others hold
+        centimetres. It does not repeat the 4 NaN values along the track, and rates the problem minor where the
+        earlier attempt rated it major.
+    - finding: 4
+      status: still_present
+      now: 13
+      note: Not reported by the blind attempt. All 15 maze files still have unit centimeters and conversion 0.01
+        on values that are centimetres in 14 of them (earlier_findings.ipynb, earlier-finding-4).
+    - finding: 5
+      status: still_present
+      now: 14
+      note: Not reported by the blind attempt. The six mazes hold 14.1 to 29.0 minutes of position against the legend's
+        30 (earlier_findings.ipynb, earlier-finding-5).
+    - finding: 6
+      status: still_present
+      now: 15
+      note: Not reported by the blind attempt, whose finding 2 on the odor table is about the lost odor identity.
+        No object in the four odor files holds respiration, inhalation or valve times (earlier_findings.ipynb, earlier-finding-6).
+    - finding: 7
+      status: still_present
+      now: 11
+      note: Finding 11 asks the same question, what each half-window subspace was compared with, and also finds
+        that only the comparison with the whole session gives the direction of Figure 1g. It does not ask how many
+        dimensions the half-window fits keep, which this attempt records as an assumption in its deviations.
+    - finding: 8
+      status: still_present
+      now: 16
+      note: Not reported by the blind attempt, which ran surrogates on the sleep epochs. The paper's text and the
+        legend of Extended Data Fig. 17d do not say how the dimensions of the sleep subspaces were chosen.
+    - finding: 9
+      status: still_present
+      now: 17
+      note: Not reported by the blind attempt. All ten spreads in the Methods equal the standard error over sessions,
+        for example 12.3 for novel-maze CA1 where the standard deviation is 42.6 (earlier_findings.ipynb, earlier-finding-9).
+    - finding: 10
+      status: still_present
+      now: 1
+      note: Finding 1 reports the same offset in M05_ses-20240731, about 6 s, from position decoding (median error
+        24.4 cm as deposited and 9.9 cm with the behaviour moved by 6 s). The earlier record found it from spatial
+        information, and both rate it critical.
+    - finding: 11
+      status: still_present
+      now: 18
+      note: Not reported by the blind attempt as a finding, though a deviation says that the files hold no trials.
+        The only interval tables are the sleep states and the odors (earlier_findings.ipynb, earlier-finding-11).
+    - finding: 12
+      status: still_present
+      now: 19
+      note: Not reported by the blind attempt, which used Hill's full form without a censored period. The Methods
+        and the legend of Extended Data Fig. 15 give the 1.5 ms threshold or the method's name and no form.
+  outcomes:
+    - claim: fig1g-rotation-within-vs-across
+      earlier: reproduced
+      cause: label
+      note: In both attempts only reading (b) meets the criterion at the claim's seed (61.8 against 74.2 deg, p
+        = 0.040 earlier; 42.9 against 73.0 deg, p = 0.021 here), and the criterion asks for one reading. The earlier
+        attempt recorded that as reproduced. This one lowered it after its verifier noted that (a) and (c) fail,
+        that the two fits of (b) share data, and that seeds plus 1000, 2000 and 3000 meet no reading.
+      confidence: high
+    - claim: ed5c-hippocampus-rotates-more
+      earlier: reproduced
+      cause: reading
+      note: The earlier attempt cut each subsampled fit to the full fit's number of dimensions (p = 0.020 under
+        all five seeds, 10 sessions), and this one ran surrogates on every subsample (p = 0.10 at the claim's seed,
+        0.010 to 0.054 under the others, 11 sessions). In a check outside the entry, this attempt's own fits with
+        the earlier rule give p = 0.049 at the claim's seed and 0.037 to 0.049 under the five, so the choice moves
+        the test across 0.05. CA1 is larger by the median in every run.
+      choice: How many dimensions does each region's subspace keep after the cells are subsampled to matched numbers;
+        the earlier attempt kept the number found with all cells, and this one tested the dimensions again in every
+        subsample.
+      confidence: high
+    - claim: ed7-feedforward-lags
+      earlier: blocked
+      cause: error
+      error_in: earlier
+      note: The earlier attempt ran the lagged fits on all 12 sessions, but its summary cell failed on sessions
+        with fewer than ten dimensions (subspace.lag_profiles leaves the missing dimensions as NaN), and it removed
+        the notebook for lack of time to run it again. This attempt ran the claim and finds CA1 and CA3 leading
+        RSC (p = 9e-15 and 5e-8) and CA3 not leading CA1 (p = 0.071).
+      confidence: high
+    - claim: fig1i-rnn-rotation
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here the fixed networks learn worse in 10 of 10 sessions,
+        and loss and rotation are not negatively correlated in most sessions.
+    - claim: fig2d-cross-maze-generalization
+      earlier: partially_reproduced
+      cause: reading
+      note: The different-maze values agree (medians -0.025, -0.012 and -0.005 earlier, -0.025, -0.011 and -0.005
+        here), and the outcomes part on the same-maze value of CA3-RSC, 0.011 earlier (p = 0.075) and 0.035 here
+        (p = 0.011). The earlier trials leave out the time in the end zones, and in a check outside the entry they
+        hold 37 to 55% of this attempt's running bins and bring its CA3-RSC value down to 0.012. The different-maze
+        values use all running bins in both attempts, so the comparison here is like with like, and the earlier
+        attempt's own halves of running time also hold for all three pairs (p = 0.00075 to 0.015).
+      choice: Does a trial, one run from one water well to the other, include the running near the wells; the earlier
+        attempt took only the stretch between the outer 15% zones of the track, and this one split the whole session
+        at the turning points.
+      supports: reproduced
+      confidence: high
+    - claim: ed9-weights-not-spatial
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here 0.32 of the dimensions have spatial projections
+        and 0.37 spatial weights in the novel maze, below half as the criterion asks.
+    - claim: fig3b-members-burst-more
+      earlier: not_reproduced
+      cause: label
+      note: The numbers agree. Members burst more in CA1 and CA3 under every reading, and so do RSC members (0.0535
+        against 0.0348, p = 0.012 earlier; 0.053 against 0.032, p = 0.013 here), so the absence in RSC fails in
+        both. The criterion has no partial clause; the earlier attempt called that not reproduced, and this one
+        used the protocol's partial outcome for a result that holds only in part, as the earlier attempt itself
+        did for fig3c-members-deep.
+      supports: partially_reproduced
+      confidence: high
+    - claim: fig4c-members-preserve-manifold
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here members are higher on all three measures for both
+        subspaces (p = 0.034 or lower).
+    - claim: ed14c-subsampled-members
+      earlier: blocked
+      note: Not tested earlier, as it depends on fig4c-members-preserve-manifold, which the earlier run did not
+        attempt; no cause in the protocol's list fits, so none is given. Here alignment and the spatial index hold
+        at every quantile and the temporal index mostly does not.
+    - claim: ed16-place-field-stability
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Its note adds that the files have no trial table; this
+        attempt took the trials from position and finds members' fields more stable in 11 of 11 sessions (p = 0.001).
+    - claim: fig4e-peer-prediction
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here members beat non-members in every comparison (each
+        p = 0.0005), and position when it enters as one linear regressor.
+    - claim: fig5b-post-sleep-reactivation
+      earlier: reproduced
+      cause: reading
+      note: The attempts agree on every test but CA1-RSC in ripples, which should show no change, with post above
+        pre in 8 of 12 sessions in both and p = 0.052 earlier against 0.043 here. In a check outside the entry the
+        same projections give p = 0.0425 when the 0.8 ms bins cut by a ripple's edges are counted, as here, and
+        0.0522 when they are not, as earlier; the clock correction and the smoothing change neither value. The test
+        sits at 0.05, so it favours neither outcome.
+      choice: Do the time bins that a ripple covers only in part count as ripple bins; the earlier attempt left
+        them out, and this one counted them.
+      confidence: high
+    - claim: fig5b-pre-sleep-near-zero
+      earlier: not_reproduced
+      cause: data_used
+      note: The outcomes turn on whether the CA1-RSC ripple test is below 0.05. The earlier attempt used all 12
+        sessions (t = 2.09, p = 0.061), as the paper's S(11) implies, and this one left out M02_ses-20240312, which
+        has no significant CA1-RSC dimension (t = 2.55, p = 0.029); with the same 11 sessions the earlier variant
+        (a') gives t = 2.38, p = 0.038. A check outside the entry gives this attempt's t over all 12 sessions as
+        2.20, p = 0.0497, so with 12 sessions the test sits at the threshold.
+      confidence: high
+    - claim: fig5d-replay-and-subspace-correlation
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here no reading relates an event's replay score to
+        its subspace correlation at the claim's seed.
+    - claim: fig5e-population-ccg
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here CA3 to CA1 rises (p = 0.001) and CA1 to RSC falls
+        (p = 0.009) over the entire sleep epochs.
+    - claim: fig5f-member-ccg
+      earlier: blocked
+      note: Not tested earlier, as it depends on fig5e-population-ccg, which the earlier run did not attempt; no
+        cause in the protocol's list fits, so none is given. Here the CA3 to CA1 part holds and the fall for CA1
+        non-members misses the threshold (p = 0.052).
+    - claim: ed3b-weights-across-bins
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here every comparison is positive with p < 0.05 in
+        at least 10 of 12 sessions.
+    - claim: ed12-subsampled-weights
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here every pooled correlation is positive with p <
+        0.05, the weakest r = 0.13 (p = 0.039).
+    - claim: ed8c-two-maze-remapping
+      earlier: blocked
+      note: Not tested earlier. The earlier attempt recorded it as not attempted within its five-hour run, and no
+        cause in the protocol's list fits, so none is given. Here the median population vector correlation between
+        mazes is 0.42 and 0.41, under the assumed limit of 0.5.

@@ -54,6 +54,7 @@ Checks made: position is decoded from the spikes of every maze session at severa
 - `2_cells_and_sleep.ipynb`: members and non-members, sleep reactivation, replay, cross-correlations.
 - `3_manifolds.ipynb`: UMAP manifolds and peer prediction.
 - `4_rnn.ipynb`: the recurrent network.
+- `earlier_findings.ipynb`: checks, on the same version, the findings of the earlier attempt gonzalez-2026-01 that this attempt did not report. It tests no claim and takes about a minute.
 - `subspace.py`: loading, pCCA from covariances, surrogates, angles, and the other shared functions. Its docstring says where each parameter comes from.
 
 Runs. The conclusions of notebooks 3 and 4 were written from a complete run of their present code. Those of notebook 1 come from the last complete run with five seeds, and its checks added since (halves without overlap, alternate pairs of runs, a session as deposited) from a run of the whole notebook with the claim's seed only, which gave the same numbers elsewhere to the last digit or two. Notebook 2 is unchanged but for a line that prints memory. Notebooks 3 and 4 fix the number of threads, because their results drift slightly when it changes.
