@@ -1,116 +1,13 @@
-# feyerabend-2026, Feyerabend et al. 2026
+I wrote the notes to `docs/pilot-notes/feyerabend-2026-02.md` and the summary to `summaries/feyerabend-2026-02.md`. No other file was changed, and nothing was committed.
 
-Twelve claims reproduced on the dataset, three partially, thirteen not
-reproduced and five blocked, four for missing data and one for insufficient
-metadata; the five classifier claims, which also need the Allen Institute
-(AIBS) mouse and human cells (`with_inputs`), are counted apart and are all
-blocked as `other`, as they were not attempted though nothing in the data
-blocks them, and the link claim `etype-labels` is reproduced. 25 outcomes rest
-on an assumption, the link and every claim that uses the e-type labels, which
-the files do not hold and which were taken from the paper's Source Data by
-matching feature values. The first verification round agreed with 31 of the 39
-outcomes. It gave `fig4e-exc-surface-correlations`,
-`fig5f-residual-burst-correlation`, both `fig6b` dendrite claims and
-`fig3e-dendritic-type-by-prediction` as not reproduced where the record had
-partially reproduced, and the author took all five; it gave
-`table1-fsi-rin-rheobase` as not reproduced, which the author, after changing
-the labels, recorded as reproduced; and it gave the two soma depth claims as
-blocked for insufficient metadata, where the author kept missing data and
-recorded the disagreement. The second round agreed with 37 of the 39 and held
-that `table1-exc-rin-rheobase` and `fig4b-exc-length-rin` should be not
-reproduced, as their criteria have no partial rule; the author proposed that
-change, and a third round reviewed those two claims and agreed. It pins
-version 0.261007.1914, the only published version; the paper cites none. The
-paper, Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate
-for cortical area specialization in primate vision" (Nature Communications,
-doi:10.1038/s41467-026-73734-5), records 483 neurons that passed quality
-control in LPFC and V1 of 51 marmosets, labels them EXC, FSI or NFSI with a
-random forest trained on AIBS mouse cells in a UMAP space, and reports how
-each type differs between the areas: in LPFC EXC lower input resistance,
-higher rheobase and wider action potentials, in FSI the reverse input
-resistance and rheobase difference, higher sag in V1, area differences in
-bursting and adaptation, and longer dendrites and deeper somata in LPFC EXC
-with larger FSI axons. The claims were written from the version of record and
-its Supplementary Information, without the Source Data; the features follow
-the authors' MATFX code (commit b825115), and the paper links no code for the
-classifier, the statistics or the morphology. The cohort claims reproduce
-exactly (33 male and 18 female, median age 5.08 years), and the features
-computed from the traces equal the Source Data's per-cell values for most
-cells (Rin 81%, rheobase 95%, AP half-width 93%, sag ratio 94%). The wider
-action potentials of LPFC EXC and FSI, the NFSI input resistance, the sag
-ratio, the FSI and NFSI correlations of Figure 4 and the rheobase model fit
-reproduce, as does the FSI input resistance and rheobase difference, though
-its Rin test passes at corrected p = 0.047 only because the files place 3 of
-the paper's FSI in layer 4 or deeper (0.061 in the paper's 450 cells). The
-EXC input resistance and rheobase effects hold in full, but the V1 rheobase
-median is 30 against 25 plus or minus 2.5, and the EXC length to Rin tau is
--0.614 against -0.715 plus or minus 0.0715; with the classifier labels of
-sheet 'Table 1' both would be reproduced. FSI differ in 6 features against 8,
-and the mixed model of AP width gives an adjusted R2 of 0.180 against 0.304.
-The FSI burst index difference fails (corrected p = 0.18): the Source Data's
-burst indices equal the hero-sweep value for 16% of 382 cells, and a mean over
-the sweeps up to the hero sweep, in no source, fits 43% and gives the FSI
-result. No reading of adaptation meets `fig5b-adaptation`, but the Source
-Data's Figure 5 measure is 1 minus AdaRatB1BLast, on which the claim holds in
-full. The rheobase bursts (5 of 20 LPFC FSI against 3), the FSI burst
-correlations and the EXC residual correlation fail. With 20 reconstructions
-that have an apical dendrite (15 LPFC, 5 V1, against 20 and 11) the LPFC
-dendrites are longer with more endings, but at corrected p = 0.051; predicted
-NFSI are 45.5% spiny against 20.3%, on Western cells alone. Soma depth, the
-FSI morphology and the amplifier effect are blocked. Round 1 found that the
-value link accepted pairs that agree on 3 of 9 features, that the paper's own
-450 cells went unused, that Vrest, tau and the adaptation measure did not
-follow the paper's values, and that the classifier claims were recorded as
-blocked when nothing blocks them; in reply the labels of the paper's
-cross-area analysis (sheet 'Figure 4') were adopted, the 'Table 1' labels, the
-paper's 450 cells and the Supplementary Table 2 definitions became variants,
-an identifier check on 7 cells named in their SWC tables was added, and the
-adaptation scale went to a reader in `questions/feyerabend-2026.yaml`. Round 2
-found sentences the outputs did not support, among them no LPFC FSI
-reconstruction where there is one and a stimulus difference under 1 pA where
-it is 5.15 pA, and a finding worded wrongly, which were corrected; the label
-check it recommended showed the 14 cells made EXC are all spiny, and a second
-question went to a reader on whether the claims file misses the rule that
-spiny cells are EXC. The author's work took about 1.5 hours, and the notebook
-ran in about 6.3 minutes at first, with about 0.5 GB per worker, and 402 s at
-the end. Nothing failed in the final run; a one-sample offset in AP width and
-latency was fixed during development.
+# feyerabend-2026, Feyerabend et al. 2026, second attempt
 
-The files do not hold the paper's e-type labels, on which all its cross-area
-analyses rest, and no identifier links them to the Source Data (major): the
-files' numeric cell_id values appear nowhere in it, only the SWC tables of the
-24 reconstructions name their source file, and labels could be attached only
-by matching feature values (456 of 464). The histology is missing for most
-cells (major): DendriticType is given for 110 of 483 files and SomaLayerLoc
-for 131, against 212 dendritic types and 179 layers in the Source Data, and
-none of the 278 Göttingen files has either, including 11 with a
-reconstruction. The files hold 24 reconstructions (17 PFC, 7 V1) against the
-paper's 45, only 3 with an FSI label, and no soma depth or pia position, as
-the SWC coordinates are not referenced to the pia (major). In the paper, the
-Source Data give 16 cells two e-types, the classifier's in sheet 'Table 1'
-and another in sheet 'Figure 4', whose counts Supplementary Table 1 follows,
-and the paper does not say it overrode the classifier; its per-cell tau and
-Vm follow MATFX, not the definitions of Supplementary Table 2. Three files of
-subject M24G give the location as NA (211 V1 cells against 214), one file
-gives its layer as 'S', the PyrID column carries the description of
-DendriticType, the 147 Göttingen files name their amplifier only as 'Patch
-clamp amplifier', and in 105 of them the stimulus sits off zero by up to
-433.6 pA, unexplained. The files hold one cell each, with no recording
-deposited twice, and the pulse timing matches the traces. Three questions are
-put to the paper's authors: how the published burst indices were computed,
-which adaptation measure Table 1 reports, and how cells without a layer were
-treated.
+Fifteen claims reproduced on the dataset, eight partially and six not reproduced, and four are blocked for missing data; the five claims that also use mouse and human cells of the Allen Institute (`with_inputs`) are counted apart, with two reproduced, one partially and two not reproduced, and the link claim `etype-labels` is left out of these counts and is partially reproduced. Ten outcomes rest on an assumption, and `fig3d-ppv` is marked seed sensitive. The first verification round disagreed with six of the 39 outcomes: the author changed five from partially to not reproduced (`sfig4c-human-accuracy`, `fig5c-lpfc-fsi-rheobase-bursts`, `fsi-burst-latency-ahp` and the two dendrite claims of Figure 6B) and kept `etype-labels` as partial where the verifier had reproduced. The second round agreed with all 39, and nothing was proposed after it, so there was no third round. It pins version 0.261007.1914. The paper, Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate for cortical area specialization in primate vision" (Nature Communications, doi:10.1038/s41467-026-73734-5), records neurons by whole-cell patch clamp in slices of lateral prefrontal cortex (LPFC) and V1 from 51 marmosets, sorts them into excitatory (EXC), fast-spiking (FSI) and non-fast-spiking (NFSI) cells with a classifier trained on mouse cells, and reports that their intrinsic properties, burst firing and dendrites differ between the two areas. The claims were written from the version of record, its supplement and the feature code (MATFX), without the Source Data. The claims on soma depth and on FSI axons and dendrites could not be tested, nor could the 535 recorded neurons, as the dataset holds only the 483 that passed quality control. No identifier links the files to the paper's cells, so its labels were matched on 18 feature values, which places all 464 labelled cells; `etype-labels` is partial because the criterion's fallback, a new classification, gives 19 and 11 FSI against 22 and 16. EXC cells have lower input resistance in LPFC (209.3 against 471.7 MOhm), higher rheobase and wider action potentials (0.92 against 0.80 ms), the claim on the first two being partial because the V1 rheobase is 30 pA against 25. FSI also have wider action potentials in LPFC, but their input resistance does not differ (corrected p = 0.060), which depends on one V1 cell; with the paper's value for that cell p is 0.032. The burst index is higher in LPFC for EXC but not for FSI (p = 0.17). `fig5b-adaptation` reproduces only with 1 minus the ratio of the last to the first bin, a formula the paper does not give and that fits 78.7% of its per-cell values, while `fig5d-burst-adaptation-correlation` is partial on another measure. Raw features classify marmoset cells better than UMAP features (88.6 against 84.3%), the reverse of the paper, under every forest setting tried, but the paper's settings and scaling are unknown and the record does not call this a clean refutation. The dendrites of EXC cells are longer and have more endings in LPFC, as claimed, but the corrected p is 0.052 with 20 of 31 reconstructions, 5 of 11 in V1, which is weak evidence against the paper. On one median per animal 5 of 19 significant area differences are lost. Round 1 found that a mean burst index had been found by matching the Source Data and must not decide, that the supplement's own definitions of the hero sweep, time constant and fast trough had not been shown, and that the port kept spikes under 1 ms apart; in reply the index was labelled, the definitions were run and put to a reader, and the spike rule was added, none of which changed an outcome. With the supplement's time constant `fig4d-ap-width-mixed-model` would not be met. Round 2 found sentences the outputs did not support, among them that the seven weakly matched cells change no tested comparison and that the failed FSI test depends on two cells, which were corrected; without the seven cells `fig5a-burst-order` would be reproduced. A question on the adaptation formula was answered before round 1 and changed one word of the claim and no outcome; the three on the definitions are open. The attempt was blind, and 15 of 39 outcomes differ from `feyerabend-2026-01`: six blocked claims were tested, five of which the first attempt had no time for, five differ because of how an outcome was labelled on much the same evidence, two because of the cells used, one because of the reading of the criterion, and `fig4d-ap-width-mixed-model` is traced with medium confidence to an error in the earlier time constant. The notebook ran in 27 minutes at first and 34 at the end. The publisher's site returned 503 errors, so the Source Data came from PubMed Central; one re-run took 49 minutes on slow downloads, and the helper now drops and resumes slow connections; and the same re-run moved `fig3d-ppv` across its limit on another processor, so the entry now fixes the instruction set.
 
-The author's points on the protocol: the link claim's criterion did not
-foresee Source Data with labels but no identifier, and the summary-value route
-of author step 1.4 was used and recorded as a deviation and an assumption; it
-does not say which `blocked_by` to use for a claim left unrun to save time,
-and `other` was used; several criteria define only reproduced, and the
-protocol's own definition of partial was applied to them; it does not say
-whether reading each whole file into memory counts as streaming, which was
-done as opening files remotely took about 28 s each; and it is silent on two
-blocked claims sharing one claim tag.
+Dendritic type and layer are 'NA' in all 278 files recorded in Goettingen, and in the 205 Western files the dendritic type is 'NA' in 95 and the layer in 74, so claims on either cannot be tested on the files for these cells (major). Only 23 of the 45 reconstructions the paper reports are in the dataset, 20 of 31 EXC and 3 of 14 FSI, and a 24th file holds a spiny cell that matches none of the paper's EXC cells (major). The files give neither the paper's cell type nor an identifier found in its Source Data (major), and no soma depth, which the paper reports for 27 cells (major). The other findings on the data are minor. Three files of subject M24G have the location 'NA' where the Source Data have V1. 12 of the 24 reconstructions use SWC type codes from 16 to 29 that nothing explains. `bridge_balance` is in ohms in the files of one Goettingen laboratory and in megaohms in the others, and `bias_current` is in amperes in the files of the Institute for Neuroanatomy and in picoamperes in the others. In that institute's files the stimulus trace includes the holding current, which they do not say. Five sweeps of sub-A24W_ses-20220629T200610 have current steps about 1000 times too large. The description of PyrID is a copy of that of DendriticType, one file has the layer 'S', and the experimenter is 'Unknown' in all Western files. Of the 13 findings of the first attempt 12 are still present; the other, on an unnamed amplifier, was a mistake and is recorded as fixed though nothing in the dataset changed. In the paper, the Source Data hold a mean burst index over sweeps where the Methods define it on the hero sweep, and with that mean FSI also differ between areas (p = 0.017). The supplement and the code define the hero sweep, the time constant and the fast trough differently, the effect size called rank-biserial is the correlation of ranks with area, and the published code cannot give the paper's input resistance for two FSI and compares `bias_current` with its limit whatever the unit. Ten questions are put to the paper's authors: which burst index is shown, whether adaptation is 1 minus the ratio, by what rule 16 cell labels were changed, whether the classification code and the manual sweep flags can be shared, what the 9 amplifier levels of the mixed model are, what counts as a burst at rheobase, which definitions of the three features were used, which sweeps and code version gave the input resistances of the two FSI, and how cells without a layer were treated in choosing the 450.
 
----
+The author's points on the protocol: the link criterion allows only an identifier or a new classification while the protocol also allows matching on published values; "partial" is defined more narrowly in some criteria than in the protocol, and the criterion was followed where it had a rule; it does not rank Source Data that contradict the Methods, and the Methods were followed; it does not say what to do when none of a criterion's readings can give the expected values, and a fourth was adopted as an assumption and put to a reader; it is unclear whether `data_missing` fits data that are public only in the supplement, as soma depth is, and those claims were blocked; filling missing dendritic types from the paper makes a test circular, so `fig3e-dendritic-type-by-prediction` was judged on the dataset's types alone; five seeds are costly for a slow analysis, and the four further seeds had 50 repetitions against 500; and seeds are defined per claim, so one claim's seed served all four classifier claims that share a simulation.
 
-The paper's main finding, that each marmoset cell type differs in its intrinsic properties between LPFC and V1, held up in part, with cell types taken from the paper's Source Data as the files carry none. Wider action potentials in LPFC excitatory and fast-spiking cells, the fast-spiking input resistance and rheobase differences, and higher sag in V1 reproduced; the excitatory differences held in direction, with one median outside tolerance. The burst and adaptation differences did not: the published burst values do not follow the stated formula, and adaptation holds only on a measure the paper does not name. Dendrite differences were not significant with 24 of 45 reconstructions deposited; soma depth, axons and the classifier were not tested.
+**Summary**
+
+Most differences between marmoset prefrontal cortex and V1 hold in this data, but two main findings do not. Prefrontal excitatory cells have lower input resistance, higher rheobase and wider spikes, and fast-spiking cells also have wider spikes; the reversed input resistance difference in fast-spiking cells just misses significance, because of one V1 cell. Higher prefrontal bursting holds for excitatory but not fast-spiking cells, where the paper's values follow a different burst index from its Methods. UMAP features did not classify marmoset cells better than raw features, though the paper omits its classifier settings. Longer excitatory dendrites in prefrontal cortex narrowly failed the corrected test, and larger fast-spiking axons could not be tested, because many reconstructions are missing.
