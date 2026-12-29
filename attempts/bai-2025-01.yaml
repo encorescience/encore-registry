@@ -1,0 +1,1038 @@
+schema_version: 3
+id: bai-2025-01
+datasets:
+  - archive: openneuro
+    id: ds004902
+    version: 1.0.8
+    doi: 10.18112/openneuro.ds004902.v1.0.8
+    relation: primary
+paper: doi:10.3390/brainsci15040423
+date: 2026-12-29
+entry: bai-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52543547815
+inputs:
+  - what: The published microstate template Koenig2002 (maps of classes A to D), read at run time, and
+      the definitions and defaults of MICROSTATELAB, which the helper follows.
+    source: https://github.com/ThomasKoenigBern/microstates at commit af25c6e
+  - what: The trained ICLabel network, which classifies ICA components, as shipped in the Python package
+      mne-icalabel.
+    source: https://pypi.org/project/mne-icalabel/0.10.0/
+outcomes:
+  - claim: table1-participants
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:table1-participants
+    measured:
+      - 71
+      - 20.0
+      - 47.89
+      - 5.05
+      - 7.51
+    notes: All five values hold, 71 participants, mean age 20.00, 47.89% female, mean PSQI 5.05 and mean
+      diary rating 7.51. The numbers of valid values match for PSQI (66) and the SC diary (53); the SD
+      diary is not in the dataset.
+  - claim: fig1a-kss-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig1a-kss-increase
+    measured:
+      - 4.67
+      - 6.7
+    notes: KSS rises from 4.67 to 6.70 with t = -5.72 over 33 pairs, the paper's own numbers. It also
+      holds after Benjamini-Hochberg correction.
+  - claim: fig1b-rt-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig1b-rt-increase
+    measured:
+      - 317.82
+      - 359.03
+    notes: Median RT rises from 317.8 to 359.0 ms (t = -7.31, 30 pairs), within tolerance of 315.54 and
+      355.26. It also holds with medians taken from the trial files under each participant's own name,
+      with all responses (t = -6.26), without those under 100 ms (-6.22) and without lapses (-6.96). The
+      scores of participants.tsv leave lapses out of the median, which the paper does not say.
+    deviations:
+      - 30 pairs of PVT scores, where the paper has 38.
+      - The scores of participants.tsv leave lapses out of the median, which the paper does not state;
+        medians of all responses are shown.
+  - claim: table1-rt-variability-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:table1-rt-variability-increase
+    measured:
+      - 57.87
+      - 80.33
+    notes: The standard deviation of RT rises from 57.9 to 80.3 ms (t = -4.72, 30 pairs), within tolerance
+      of 58.27 and 78.55. These scores leave lapses out; with all responses the values are 98.4 and 208.9
+      ms (t = -2.22, p = 0.035).
+    deviations:
+      - 30 pairs of PVT scores, where the paper has 38.
+      - The scores of participants.tsv leave lapses out; the standard deviation of all responses is shown.
+  - claim: table1-lapses-unchanged
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:table1-lapses-unchanged
+    measured:
+      - 2.47
+      - 2.43
+    notes: Lapses do not differ (2.47 and 2.43, t = 0.04, p = 0.967, 30 pairs). The absence depends on
+      the longer threshold after deprivation, with 500 ms in both conditions, lapses rise from 2.55 to
+      6.97 (t = -3.88, p = 0.00058).
+    deviations:
+      - 30 pairs of PVT scores, where the paper has 38.
+  - claim: fig1c-positive-affect-decrease
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig1c-positive-affect-decrease
+    measured:
+      - 27.96
+      - 23.19
+    notes: On the 37 rows that hold PANAS scores for both sessions, positive affect falls (t = 2.49, p
+      = 0.018; 0.018 and 0.021 after correction over four and six tests). The means over all valid values
+      are 27.96 and 23.19, and over the pairs 27.54 and 23.19, within tolerance of 27.96 and 21.72. With
+      the file as it is, the SD mean is 30.21 and there is no fall (p = 0.19), so the paper cannot have
+      used the column as deposited.
+    deviations:
+      - The 31 rows whose PANAS scores after deprivation repeat the SAI scores are left out. 37 pairs,
+        where the paper has 68 scores after deprivation.
+  - claim: fig1c-negative-affect-unchanged
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig1c-negative-affect-unchanged
+    measured:
+      - 17.05
+      - 19.59
+    notes: On the 37 rows that hold PANAS scores for both sessions, negative affect rises from 17.05 to
+      19.59 (t = -2.97, p = 0.0053). The paper's SD mean of 16.63 over 68 participants would need a mean
+      of 13.09 in the 31 rows whose scores are missing. The paper's result may still hold on its full
+      data, which the dataset does not contain.
+    deviations:
+      - The 31 rows whose PANAS scores after deprivation repeat the SAI scores are left out. 37 pairs,
+        where the paper has 68 scores after deprivation.
+  - claim: methods-data-quality-equal
+    outcome: blocked
+    blocked_by: data_missing
+    notes: The claim is about the authors' manual cleaning. The dataset holds no cleaned data, no list
+      of rejected segments or interpolated electrodes and no list of excluded participants, and the paper
+      links none. The cleaning used here kept 281.70 and 285.27 s and interpolated 1.03 and 0.75 electrodes
+      over 71 participants; that tests this attempt's rule and not the claim.
+  - claim: methods-explained-variance
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:methods-explained-variance
+    measured:
+      - 66.3
+      - 67.2
+      - 68.8
+      - 69.7
+      - 70.5
+      - 71.3
+      - 71.8
+      - 72.7
+    assumed: true
+    notes: Under no reading are all eight values within 10% of the printed ones, and under none is the
+      rise from four to seven classes within the bound (4.73 and 4.62 points). With the grand mean maps,
+      four classes explain 61.4% in SC and 61.2% in SD (paper 54.6 and 60.4), and seven explain 5.3 and
+      4.9 points more (paper 4.3 and 4.2). The five seeds agree. The SD values are close to the paper's;
+      the SC values are higher. With the names as stored, the grand mean maps give 51.0 and 58.6%, all
+      eight values are within 10% and the claim is reproduced in part. The paper names no test for "no
+      significant increase"; paired t-tests of the individual clustering give t of 24.6 to 44.0 for more
+      classes against four. Open questions for the authors are the electrode names, the cleaning, the
+      excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The paper does not say how explained variance was computed. All readings of the criterion are
+        run (in the clustering, and in backfitting with three choices of maps) and none meets it, so the
+        outcome does not rest on this choice. The measured values are those of the first reading, the
+        individual clustering.
+  - claim: fig2a-canonical-topographies
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2a-canonical-topographies
+    assumed: true
+    notes: In SC the maps labelled A, B, C and D fit classes A, C, C and D best; in SD they fit C, B,
+      C and D best. So two maps share a best class in each condition, and the labels do not follow without
+      a conflict. The outcome is the same under all five seeds and with the names as stored. One of the
+      six cleaning and montage readings (ica_first, 61 electrodes) gives a clean match in SD only, which
+      would be partial. The maps still resemble the classes they are given, the correlations with their
+      own class are 0.66 to 0.94 in SC and 0.81 to 0.97 in SD, and in the main reading the grand mean
+      maps match all four classes one to one. The rule is the registry's; the paper gives no measure for
+      "highly similar". Under the five seeds the outcome is the same. The template is not named in the
+      paper; which one was used is a question for the authors.
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+  - claim: fig2b-duration-b-decrease
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2b-duration-b-decrease
+    assumed: true
+    notes: The mean duration of B is 60.04 ms in SC and 59.84 in SD (t = 0.30, p = 0.77; paper t = 2.82).
+      No seed gives a shorter duration in SD; one gives a longer one (t = -2.43). Of the 48 readings,
+      5 reproduce the claim, all with maps of each condition. With the names as stored, four of five seeds
+      reproduce it. Under the five seeds t = 0.30 (p 0.77), 0.17 (p 0.87), 0.60 (p 0.55), 0.59 (p 0.56),
+      -2.43 (p 0.018). Open questions for the authors are the electrode names, the cleaning, the excluded
+      participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: fig2b-duration-c-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2b-duration-c-increase
+    assumed: true
+    seed_sensitive: true
+    notes: The mean duration of C rises from 69.56 to 76.00 ms (t = -2.42, p = 0.018; paper t = -3.32).
+      It passes a correction within the parameter (0.037) and just misses one over 12 tests (0.055). It
+      depends on the seed, three of five reproduce it (t from -2.46 to -1.31). Of the 48 readings, 21
+      reproduce it. Among participants whose names needed no correction, all five seeds do. Under the
+      five seeds t = -2.42 (p 0.018), -2.46 (p 0.017), -2.46 (p 0.017), -1.94 (p 0.057), -1.31 (p 0.2).
+      Open questions for the authors are the electrode names, the cleaning, the excluded participants
+      and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: fig2c-occurrence-c-increase
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2c-occurrence-c-increase
+    assumed: true
+    notes: The occurrence of C is 4.25 per s in SC and 4.17 in SD (t = 1.06, p = 0.29; paper t = -3.12),
+      so it does not rise. No seed gives a rise, and one gives a significant fall (t = 2.22). Of the 48
+      readings, 6 reproduce the claim, all with maps of each condition. With the names as stored, four
+      of five seeds do. Under the five seeds t = 1.06 (p 0.29), 0.93 (p 0.36), 1.04 (p 0.3), 2.22 (p 0.03),
+      1.67 (p 0.1). Open questions for the authors are the electrode names, the cleaning, the excluded
+      participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: fig2c-occurrence-a-decrease
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2c-occurrence-a-decrease
+    assumed: true
+    seed_sensitive: true
+    notes: The occurrence of A falls from 3.91 to 3.72 per s, which misses the threshold (t = 1.93, p
+      = 0.059; paper t = 2.77). It depends on the seed, one of five is significant (t from 1.66 to 2.56).
+      Of the 48 readings, 3 reproduce the claim. Among participants whose names needed no correction all
+      five seeds do, so a fall in A is plausible. Under the five seeds t = 1.93 (p 0.059), 1.94 (p 0.057),
+      1.66 (p 0.1), 1.68 (p 0.097), 2.56 (p 0.013). Open questions for the authors are the electrode names,
+      the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: fig2c-occurrence-b-decrease
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig2c-occurrence-b-decrease
+    assumed: true
+    seed_sensitive: true
+    notes: The occurrence of B falls from 3.96 to 3.67 per s (t = 4.40, p = 0.00004; paper t = 3.42),
+      and passes both corrections. Four of five seeds reproduce it, and the fifth has t = 1.94, p = 0.057.
+      Of the 48 readings, 34 reproduce it. Among participants whose names needed no correction, all five
+      seeds do. Under the five seeds t = 4.40 (p 4.2e-05), 4.32 (p 5.5e-05), 4.34 (p 5.1e-05), 3.97 (p
+      0.00019), 1.94 (p 0.057). Open questions for the authors are the electrode names, the cleaning,
+      the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: occurrence-d-no-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:occurrence-d-no-increase
+    assumed: true
+    notes: The occurrence of D is 3.85 per s in SC and 3.77 in SD (t = 0.85, p = 0.40), with no rise under
+      any of the five seeds or the 48 readings. Of the other parameters the paper leaves out of its changes,
+      the duration of A and the coverage of D do not change (p = 0.52 and 0.43), but the duration of D
+      rises here (58.05 to 60.54 ms, p = 0.0070). Under the five seeds t = 0.85 (p 0.4), 0.96 (p 0.34),
+      0.97 (p 0.33), 0.72 (p 0.47), 0.90 (p 0.37). Open questions for the authors are the electrode names,
+      the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+  - claim: results-coverage-a-decrease
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:results-coverage-a-decrease
+    assumed: true
+    seed_sensitive: true
+    notes: The coverage of A is 24.27% in SC and 23.38% in SD (t = 1.25, p = 0.22; paper t = 2.65). It
+      depends on the seed, one of five is significant (t from 0.76 to 2.19). Of the 48 readings, 1 reproduces
+      the claim. With the names as stored, all five seeds do. Under the five seeds t = 1.25 (p 0.22),
+      1.26 (p 0.21), 0.84 (p 0.4), 0.76 (p 0.45), 2.19 (p 0.032). Open questions for the authors are the
+      electrode names, the cleaning, the excluded participants and the maps used for backfitting (see
+      the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: results-coverage-b-decrease
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:results-coverage-b-decrease
+    assumed: true
+    seed_sensitive: true
+    notes: The coverage of B falls from 23.73 to 21.95% (t = 4.07, p = 0.00013; paper t = 3.79), and passes
+      both corrections. Four of five seeds reproduce it; the fifth has t = -1.57, p = 0.12. Of the 48
+      readings, 26 reproduce it. Among participants whose names needed no correction, all five seeds do.
+      Under the five seeds t = 4.07 (p 0.00013), 3.91 (p 0.00023), 4.21 (p 8.1e-05), 3.66 (p 0.00052),
+      -1.57 (p 0.12). Open questions for the authors are the electrode names, the cleaning, the excluded
+      participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: results-coverage-c-increase
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:results-coverage-c-increase
+    assumed: true
+    notes: The coverage of C rises from 29.53 to 31.66%, which misses the threshold (t = -1.86, p = 0.068;
+      paper t = -4.24). No seed is significant (t from -1.93 to 0.87). Of the 48 readings, 11 reproduce
+      the claim. Among participants whose names needed no correction all five seeds do (t from -3.03 to
+      -2.09), so a rise is plausible. Under the five seeds t = -1.86 (p 0.068), -1.93 (p 0.057), -1.92
+      (p 0.059), -0.80 (p 0.43), 0.87 (p 0.39). Open questions for the authors are the electrode names,
+      the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - No FDR correction decides the outcome. The legend of Figure 2 states one for the asterisks, but
+        the p printed for t = 2.82 is below 0.01 only without it. Both corrections are shown.
+  - claim: fig3a-kss-occurrence-b
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig3a-kss-occurrence-b
+    measured: -0.07
+    assumed: true
+    notes: The change in KSS does not go with the change in the occurrence of B (r = -0.07, p = 0.70,
+      29 participants; paper r = -0.40). The interval, -0.43 to 0.30, just includes the paper's value.
+      No seed gives a significant negative correlation, nor do the names as stored. Of the 48 readings,
+      4 reproduce the claim and 6 do so in part. Under the five seeds r = -0.07 (p 0.7), -0.05 (p 0.82),
+      -0.04 (p 0.82), -0.23 (p 0.23), 0.14 (p 0.47). Open questions for the authors are the electrode
+      names, the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+  - claim: fig3b-kss-occurrence-c-none
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig3b-kss-occurrence-c-none
+    assumed: true
+    notes: The change in KSS is not significantly correlated with the change in the occurrence of C (r
+      = 0.27, p = 0.15; paper r = 0.19). This holds under all five seeds and 44 of 48 readings. With 29
+      participants the interval is wide (-0.10 to 0.58). Under the five seeds r = 0.27 (p 0.15), 0.28
+      (p 0.15), 0.26 (p 0.17), 0.24 (p 0.21), 0.23 (p 0.23). Open questions for the authors are the electrode
+      names, the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+  - claim: fig3c-rt-duration-b
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig3c-rt-duration-b
+    measured: -0.05
+    assumed: true
+    notes: The change in RT does not go with the change in the duration of B (r = -0.05, p = 0.78, 28
+      participants; paper r = -0.37). The interval, -0.42 to 0.32, includes the paper's value. No seed
+      gives a significant correlation, nor do the names as stored or RT from the trial files (r = -0.16).
+      Of the 48 readings, 4 reproduce the claim and 1 does so in part. The number of lapses in place of
+      RT gives r = -0.46 (p = 0.014). Under the five seeds r = -0.05 (p 0.78), -0.07 (p 0.73), -0.06 (p
+      0.78), 0.05 (p 0.81), -0.19 (p 0.32). Open questions for the authors are the electrode names, the
+      cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - Uses the PVT scores of participants.tsv, 30 pairs where the paper has 38. 18 of the 67 scores
+        do not match the trial file of their own participant and session; a variant uses the trial files.
+  - claim: fig3d-rt-duration-c-none
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig3d-rt-duration-c-none
+    assumed: true
+    seed_sensitive: true
+    notes: The change in RT is not significantly correlated with the change in the duration of C (r =
+      -0.26, p = 0.17, 28 participants; paper r = -0.13). It depends on the seed, four of five agree,
+      and one gives r = -0.40, p = 0.034. 46 of 48 readings agree. The interval is wide (-0.58 to 0.12).
+      Under the five seeds r = -0.26 (p 0.17), -0.24 (p 0.22), -0.27 (p 0.16), -0.40 (p 0.034), -0.06
+      (p 0.77). Open questions for the authors are the electrode names, the cleaning, the excluded participants
+      and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - Uses the PVT scores of participants.tsv, 30 pairs where the paper has 38. 18 of the 67 scores
+        do not match the trial file of their own participant and session; a variant uses the trial files.
+  - claim: kss-only-occurrence-b
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:kss-only-occurrence-b
+    assumed: true
+    notes: The change in KSS is not significantly correlated with the change in occurrence of A, C or
+      D (p = 0.92, 0.15 and 0.58), under all five seeds and 43 of 48 readings. Nor is it with any change
+      in duration or coverage. The positive part, the correlation with B, is not found here (fig3a-kss-occurrence-b),
+      so the word "only" has no support in this attempt. Under the five seeds r = 0.27 (p 0.15), 0.28
+      (p 0.15), 0.26 (p 0.17), 0.31 (p 0.1), 0.23 (p 0.23). Open questions for the authors are the electrode
+      names, the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+  - claim: mood-change-no-correlation
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:mood-change-no-correlation
+    assumed: true
+    seed_sensitive: true
+    notes: None of the 24 correlations is significant; the smallest p is 0.079 (positive affect with coverage
+      of B, r = -0.30, 36 participants). It depends on the seed, four of five agree and one is partial.
+      Of the 48 readings, 30 reproduce the claim and 18 do so in part, with a significant test that does
+      not involve B and positive affect. Under the five seeds r = -0.30 (p 0.079), -0.29 (p 0.087), -0.29
+      (p 0.083), -0.31 (p 0.063), 0.41 (p 0.012). Open questions for the authors are the electrode names,
+      the cleaning, the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - The 31 rows whose PANAS scores after deprivation repeat the SAI scores are left out.
+  - claim: fig4a-pa-duration-b-sd
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig4a-pa-duration-b-sd
+    measured: 0.09
+    assumed: true
+    notes: After deprivation positive affect does not go with the duration of B (r = 0.09, p = 0.61, 36
+      participants; paper r = 0.38). The interval, -0.25 to 0.41, includes the paper's value. The scores
+      of 31 participants are missing from the file, so the paper's test, on nearly twice as many participants,
+      cannot be repeated. No seed gives a significant correlation. Of the 48 readings, 2 reproduce the
+      claim and 2 do so in part. Under the five seeds r = 0.09 (p 0.61), 0.10 (p 0.56), 0.12 (p 0.5),
+      0.16 (p 0.35), 0.01 (p 0.93). Open questions for the authors are the electrode names, the cleaning,
+      the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - The 31 rows whose PANAS scores after deprivation repeat the SAI scores are left out.
+  - claim: fig4b-pa-duration-b-sc-none
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:fig4b-pa-duration-b-sc-none
+    assumed: true
+    notes: After normal sleep positive affect is not correlated with the duration of B (r = -0.07, p =
+      0.57, 65 participants; paper r = -0.05), under all five seeds and all 48 readings. Under the five
+      seeds r = -0.07 (p 0.57), -0.07 (p 0.6), -0.06 (p 0.65), 0.06 (p 0.61), 0.15 (p 0.24). Open questions
+      for the authors are the electrode names, the cleaning, the excluded participants and the maps used
+      for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+  - claim: results-pa-coverage-b-sd
+    outcome: not_reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:results-pa-coverage-b-sd
+    measured: 0.18
+    assumed: true
+    notes: After deprivation positive affect does not go significantly with the coverage of B (r = 0.18,
+      p = 0.29, 36 participants; paper r = 0.32). The interval, -0.16 to 0.48, includes the paper's value,
+      and 31 scores are missing from the file. No seed gives a significant correlation. Of the 48 readings,
+      10 reproduce the claim. Under the five seeds r = 0.18 (p 0.29), 0.18 (p 0.3), 0.20 (p 0.25), 0.25
+      (p 0.14), -0.06 (p 0.74). Open questions for the authors are the electrode names, the cleaning,
+      the excluded participants and the maps used for backfitting (see the findings).
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - The paper does not say which maps were backfitted. Assumed the grand mean maps for all recordings,
+        as Methods 2.5 speaks of combining group mean maps into grand mean maps; the other three choices
+        are shown.
+      - The clustering settings and the template are not stated (Methods 2.5). Assumed MICROSTATELAB's
+        defaults at commit af25c6e and its Koenig2002 template, as P4 of the claims file says. The mean
+        maps use 200 random starts, where the toolbox stops 20 starts after the last improvement.
+      - The generator is seeded by the claim fig2a-canonical-topographies, as all microstate claims rest
+        on one clustering.
+      - The 31 rows whose PANAS scores after deprivation repeat the SAI scores are left out.
+  - claim: figs1-theta-cz-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:figs1-theta-cz-increase
+    assumed: true
+    notes: The mean spectrum at Cz is higher after deprivation at every frequency from 4 to 8 Hz, by 1.23
+      to 1.68 dB, and also at every frequency from 2 to 40 Hz. Theta power at Cz differs with t = -6.40
+      (p < 0.001), and all three cleanings and both sets of participants agree, as do the participants
+      whose names needed no correction (t = -5.07). All cleanings and both sets of participants agree.
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - Welch's window and overlap are not given (File S1). An 8192-point FFT, from the dataset's script
+        code/FIGURE4and5.m, and a 4 s Hamming window with half overlap are used, a standard choice.
+  - claim: figs2-theta-increase
+    outcome: reproduced
+    notebook: reproduce_bai_2025.ipynb
+    output: claim:figs2-theta-increase
+    assumed: true
+    notes: Theta power over the scalp is higher after deprivation under both readings and all cleanings,
+      over participants t = -6.86 (p < 0.001, n = 65), over electrodes t = -33.34 (n = 61). Only the second
+      is near the size of the printed -26.23, which suggests that the paper's pairs are electrodes. All
+      cleanings and both sets of participants agree. Open for the authors is what the pairs behind t =
+      -26.23 are.
+    deviations:
+      - The paper cleaned the recordings by hand and does not give the rules (Methods 2.4, paragraph 2).
+        Assumed automatic rules in place of each manual step, as P3 of the claims file allows; bad electrodes
+        by the PREP criteria, noisy 1 s windows by a robust z, and ICA components that ICLabel calls eye
+        or muscle with probability 0.9 or more (EEGLAB's default flag). More data are kept (282 and 285
+        s against 225 and 231 s).
+      - Methods 2.4 does not say whether the filter came before the ICA, nor whether FCz was put back.
+        Assumed filter first and 61 electrodes, the number Methods 2.4 names and Figure S2 shows; the
+        other choices are shown. The main reading was not fixed blind, as exploratory runs of several
+        readings had been seen.
+      - The electrode names of 15 recordings are corrected, as those stored in their files do not fit
+        the signals (finding on electrode names). The names as stored are shown as a variant.
+      - The six excluded participants are not named (Methods 2.4, paragraph 1). Assumed the six with the
+        most artifact by the cleaning used here (sub-02, sub-03, sub-44, sub-47, sub-53 and sub-63); results
+        with all 71 are shown.
+      - Welch's window and overlap are not given (File S1). An 8192-point FFT, from the dataset's script
+        code/FIGURE4and5.m, and a 4 s Hamming window with half overlap are used, a standard choice.
+findings:
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: In participants.tsv the 31 rows of sub-39 to sub-69 hold the state anxiety scores in the
+      PANAS columns for sleep deprivation. PANAS_P_SD equals SAI_NS and PANAS_N_SD equals SAI_SD in every
+      row that has SAI scores, and 4 of them exceed 50, the end of the PANAS scale. The mean PANAS_P_SD
+      is 30.21 with these rows and 23.19 without them; the paper has 21.72. The true PANAS scores of these
+      participants after deprivation are not in the dataset.
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+      - 1.0.3
+      - 1.0.4
+      - 1.0.5
+      - 1.0.6
+      - 1.0.7
+      - 1.0.8
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-panas-sai
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: The electrode names stored in the .set files of 15 eyes-open recordings do not belong to
+      their signals (session 1 of sub-14, 19, 30, 32, 33, 35, 36, 40, 50, 67, 70 and 71, and session 2
+      of sub-19, 29 and 31). Under the stored names the correlation of the signals between electrodes
+      is hardly related to their distance (0.14 or less); another order of the same names gives 0.62 to
+      0.86, near the median of the other recordings (0.81). channels.tsv is one file for all recordings
+      and has the wrong order for 29 of them. Twelve of the 15 are from normal sleep, so the error can
+      look like a difference between the conditions.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-electrode-names
+  - kind: metadata_error
+    about: data
+    severity: critical
+    statement: 18 of 67 PVT scores in participants.tsv do not equal those computed from the trial file
+      of the same participant and session, while the other 49 match exactly once lapses are left out.
+      14 of the 18 equal the file of another participant or session, mostly a shift by one or more rows
+      among sub-01 to sub-13, and sub-23 has its two sessions exchanged. The data do not say whether the
+      table or the files are misplaced.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-pvt-rows
+  - kind: format_error
+    about: data
+    severity: major
+    statement: The eyes-open signal files of session 2 of sub-01, sub-28 and sub-44 are cut short. They
+      hold 227.9, 241.1 and 236.9 s, and end within a sample, where the header and the sidecar's RecordingDuration
+      say 300 s.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-truncated
+  - kind: data_missing
+    about: data
+    severity: major
+    statement: Scores the paper used are not in the dataset. There are 30 pairs of PVT scores where the
+      paper has 38, and no diary ratings for sleep deprivation, for which the paper has 51.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-missing
+  - kind: selection_undocumented
+    about: data
+    severity: major
+    statement: The six participants the paper excluded for EEG artifacts are not named in the dataset
+      or the paper, and the dataset has no record of rejected segments, interpolated electrodes or removed
+      components. The 65 participants of the microstate results cannot be selected.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-missing
+  - kind: other
+    about: data
+    severity: major
+    statement: The paper says that EEG was recorded between 9:00 and 10:00 a.m. In participants.tsv 31
+      of 71 participants have their eyes-open EEG at 13:00 or later in both sessions, among them 31 of
+      the 33 with KSS scores.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-recording-times
+  - kind: other
+    about: data
+    severity: minor
+    statement: Three eyes-open recordings of session 2 are sampled at 5000 Hz (sub-39, sub-43 and sub-44,
+      as their sidecars say), where the paper states 500 Hz for all.
+    notebook: reproduce_bai_2025.ipynb
+    output: sanity
+  - kind: other
+    about: data
+    severity: minor
+    statement: The eyes-open recordings of session 1 of sub-01 and sub-06 were already high-pass filtered,
+      unlike the others, and nothing in the dataset says so.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-headers
+  - kind: other
+    about: data
+    severity: minor
+    statement: The .set headers keep the file name of the original recording, in all 12 that were read.
+      Such names can point to participants, so the data owner may want to remove them.
+    notebook: reproduce_bai_2025.ipynb
+    output: finding-headers
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Were the electrode names used as stored in the files? For 15
+      recordings they do not belong to the signals. With the names as stored, 7, 8, 8, 8 and 2 of the
+      paper's eight microstate changes are significant over five seeds, and the explained variance is
+      51.0% (SC) and 58.6% (SD), near the pattern of the paper's 54.6 and 60.4%. With corrected names
+      it is 3, 3, 3, 2 and 2 changes, and 61.2% in both. This is consistent with the names having been
+      used as stored but does not prove it.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which six participants were excluded, which segments and electrodes
+      were rejected and by what rule, which ICA algorithm was used and how components were chosen, whether
+      the filter came before the ICA, and whether FCz was put back? Methods 2.4 leaves these open and
+      several microstate outcomes depend on them.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which clustering settings, random starts, template for the labels
+      A to D and maps for backfitting (grand mean, condition or individual) were used in MICROSTATELAB?
+      Methods 2.5 does not say. The outcomes for class C and for the duration of B change with the maps,
+      and several change with the random seed.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which method and which family of tests does the FDR correction
+      in the legends of Figures 1 and 2 refer to, and are the printed p-values corrected? The Methods
+      do not mention it. The p printed for the duration of B (t = 2.82, p below 0.01) fits an uncorrected
+      test.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. What are the pairs behind t = -26.23 for theta power in File
+      S1? Over electrodes this attempt has t = -33.34 and over participants -6.86, so electrodes are likely.
+      Such a test does not generalise over participants.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Were lapses left out of the median and the standard deviation
+      of reaction time? The scores in the dataset leave them out and Methods 2.3 does not say so. With
+      all responses the standard deviations are 98.4 and 208.9 ms, where the paper has 58.27 and 78.55.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. What are the PANAS scores after sleep deprivation of sub-39 to
+      sub-69? The dataset holds anxiety scores in their place. They are needed to test negative affect
+      and the correlations of positive affect with microstate B.
