@@ -1,0 +1,1127 @@
+# Claims for Grootswagers, Robinson, Shatek & Carlson (2024), PLoS Computational Biology, tested on
+# OpenNeuro ds004357.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-29, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC10798643, JATS), main text, Methods,
+# Table 1, all figure legends and the captions of S1 to S8 Figs. The two supplementary documents
+# supplied (s009, s010) are the reviewers' comments and the authors' response, used only as background.
+# The S1 to S8 image files were not supplied. Figures 2, 3, 4, 5, 6 and the supplementary searchlight
+# (6.67 Hz) and 20 Hz interaction figures were viewed as the image files in the paper's repository.
+#
+# Code read: github.com/Tijl/features-eeg at commit dfc05dc5fb88d074b4e96cbf9f100b76b71faf3c. It holds
+# the experiment script, the MATLAB scripts for preprocessing, decoding, statistics and figures, the
+# raw text of the online triplet task (data_online_triplets/) and the paper's result files (results/).
+# The result files were not opened. The default of the LDA classifier was read in CoSMoMVPA
+# (mvpa/cosmo_classify_lda.m, master branch, 2026-12-29). The dataset's data were not looked at.
+#
+# Data the paper used. EEG: 16 participants (11 female, 5 male, 18 to 27 years), 128 channels, BrainVision
+# ActiChamp, online reference FCz, 1000 Hz. 256 gratings, all combinations of 4 orientations (22.5, 67.5,
+# 112.5, 157.5 degrees), 4 spatial frequencies (2.17, 1.58, 0.98, 0.39 cycles per degree), 4 colours (RGB
+# 66,10,104; 147,38,103; 221,81,58; 252,165,10, each with its complement) and 4 contrasts (0.9, 0.7, 0.5,
+# 0.3). Each sequence shows all 256 stimuli once; 80 sequences, 40 at 6.67 Hz (soaduration 0.15 s in the
+# code) and 40 at 20 Hz (0.05 s), so 10240 events per rate. In the code the levels are f_ori, f_sf,
+# f_color and f_contrast, 0 to 3, in the order given above; "level 1 to 4" below is that order, so
+# spatial frequency and contrast fall from level 1 to level 4. Behaviour: 530 other participants, 500
+# odd-one-out triplets each.
+#
+# Method shared by the EEG claims (each criterion names what it adds):
+# - Preprocessing (Methods, EEG recording and preprocessing; run_preprocessing.m): 0.1 Hz high pass, then
+#   100 Hz low pass, EEGLAB default Hamming windowed sinc FIR, zero phase; downsampled to 250 Hz (the code
+#   does this before epoching); epochs from -100 to 600 ms; all events, target events included, no
+#   interpolation or artefact rejection. Neither text nor code applies a baseline correction or a new
+#   reference. Where a recording has fewer sequences than the event list, the code drops the first ones.
+# - Decoding (Methods, Stimulus feature decoding; run_decoding.m): per participant, rate and time point,
+#   regularised LDA on all channels, leave-one-sequence-out (40 folds), accuracy over test trials. The
+#   Methods do not give the regularisation; the code uses the CoSMoMVPA default, 0.01.
+# - Bayes factors (Methods, Statistical inference; stats_decoding.m): one-sample ttestBF of the BayesFactor
+#   R package over the 16 participants against chance, Cauchy prior of medium width, alternative limited to
+#   effect sizes above 0.5 (the Methods say "small effect sizes to infinity"; the code sets 0.5, by
+#   nullInterval=c(-Inf,0.5) and the complementary Bayes factor).
+# - Onset (Methods; Table 1): the first of the first three consecutive time points with BF > 10. The code
+#   searches the whole epoch from -100 ms. Peak: the time of the highest group mean.
+# - Confidence intervals: leave-two-participants-out, 120 subsets. The paper calls them 95%; the code takes
+#   the 5th and 95th percentiles of the 120 values. They are recorded as the paper names them.
+#
+# Tolerance of the times in Table 1: the distance from the value to the further bound of the paper's
+# interval, or 4 ms where that is smaller. Many printed intervals have no width, and the paper states a
+# temporal resolution of 4 ms, so no time can be known better than one sample.
+#
+# Where the paper disagrees with itself: (1) the Results say all four features are discriminated from
+# "<90ms", while Table 1 gives orientation 92 ms (6.67 Hz) and 96 ms (20 Hz); (2) the Discussion says
+# 20 Hz decoding of spatial frequency and contrast lasts from about 100 ms, while Table 1 gives onsets of
+# 72 and 80 ms; (3) the Methods centre the orientation window of the interaction analysis on 120 ms, while
+# Table 1 gives its 6.67 Hz peak as 124 ms; (4) the Methods say time generalisation used the same decoding
+# approach, while run_decoding_timegen.m uses two folds; (5) the Results cite Fig 6C for the correlation of
+# neural dissimilarity with behaviour, which the legend and the figure show in panel D. The claims concerned
+# say how each is handled.
+#
+# The paper gives no rule for a partial result. The counts and cut-offs that separate reproduced, partially
+# reproduced and not reproduced are the registry's wherever a criterion does not cite the paper for them.
+#
+# Not made into claims: the 2-dimensional embedding (Figure 6C) and the correlations of conjunction models
+# with behaviour (Figure 6B, right), which the text does not interpret; the correlations of neural with
+# feature models, named in the Methods with no result reported; the statement that about three stimuli are
+# held at once, which is drawn from the durations; "slightly different patterns of generalisation"
+# between features, for which the paper gives no measure; and the remark in the legends of S7 and S8 Figs
+# that the 36 contrasts of a conjunction differ in accuracy but are consistent in dynamics, which is
+# judged by eye and has no measure.
+schema_version: 2
+paper: doi:10.1371/journal.pcbi.1011760
+claims:
+- id: fig2a-features-decodable
+  statement: Orientation, spatial frequency, colour and contrast can each be decoded from the EEG at
+    both 6.67 Hz and 20 Hz, from early stages of processing (below about 90 ms).
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2A
+  quote: all four features could be discriminated in the neural signal beginning from <90ms, at very
+    early stages of processing
+  criterion: Four-class decoding of each feature against chance 0.25, with the shared method in the
+    header (Methods, Stimulus feature decoding and Statistical inference). Decodable means that an onset
+    exists after 0 ms by the paper's rule, three consecutive time points with BF > 10. The text says
+    below 90 ms for all four features, but Table 1 gives orientation 92 and 96 ms. The readings of "<90ms"
+    are (a) every onset is below 90 ms; (b) the onsets of spatial frequency, colour and contrast are
+    below 90 ms and that of orientation is within the tolerance of its Table 1 value. Reproduced when
+    all eight feature and rate pairs are decodable and one reading holds; partially reproduced when
+    all eight are decodable and neither reading holds; not reproduced when any pair has no onset.
+- id: table1-feature-onsets
+  statement: Decoding onsets are 92, 72, 72 and 72 ms for orientation, spatial frequency, colour and
+    contrast at 6.67 Hz, and 96, 72, 80 and 80 ms at 20 Hz.
+  source: Table 1, Individual, onset time columns
+  inferred: Numbers from Table 1; no sentence states them.
+  depends_on:
+  - fig2a-features-decodable
+  statistics:
+  - about: orientation, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 88
+      high: 92
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: spatial frequency, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 68
+      high: 72
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 64
+      high: 80
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: contrast, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 72
+      high: 72
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 100
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: spatial frequency, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 68
+      high: 80
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 80
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: contrast, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 76
+      high: 84
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  expected:
+  - quantity: orientation, onset, 6.67 Hz
+    value: 92
+    tolerance: 4
+    unit: ms
+  - quantity: spatial frequency, onset, 6.67 Hz
+    value: 72
+    tolerance: 4
+    unit: ms
+  - quantity: colour, onset, 6.67 Hz
+    value: 72
+    tolerance: 8
+    unit: ms
+  - quantity: contrast, onset, 6.67 Hz
+    value: 72
+    tolerance: 4
+    unit: ms
+  - quantity: orientation, onset, 20 Hz
+    value: 96
+    tolerance: 16
+    unit: ms
+  - quantity: spatial frequency, onset, 20 Hz
+    value: 72
+    tolerance: 8
+    unit: ms
+  - quantity: colour, onset, 20 Hz
+    value: 80
+    tolerance: 4
+    unit: ms
+  - quantity: contrast, onset, 20 Hz
+    value: 80
+    tolerance: 4
+    unit: ms
+  criterion: Onset by the three-consecutive-points rule on the group Bayes factors (Methods, Statistical
+    inference; stats_decoding.m). Reproduced when all eight onsets are within tolerance; partially reproduced
+    when five to seven are; not reproduced otherwise. An onset before 0 ms, which the code's search
+    from -100 ms would allow, is reported and counts as outside. The jackknife intervals are shown and
+    do not decide.
+- id: table1-feature-peaks
+  statement: Decoding peaks at 124, 112, 112 and 96 ms for orientation, spatial frequency, colour and
+    contrast at 6.67 Hz, and at 120, 112, 112 and 100 ms at 20 Hz.
+  source: Table 1, Individual, peak time columns
+  inferred: Numbers from Table 1; no sentence states them.
+  depends_on:
+  - fig2a-features-decodable
+  statistics:
+  - about: orientation, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 124
+      high: 124
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: spatial frequency, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 108
+      high: 112
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 108
+      high: 112
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: contrast, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 96
+      high: 96
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 120
+      high: 120
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: spatial frequency, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 112
+      high: 112
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 108
+      high: 112
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: contrast, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 96
+      high: 100
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  expected:
+  - quantity: orientation, peak, 6.67 Hz
+    value: 124
+    tolerance: 4
+    unit: ms
+  - quantity: spatial frequency, peak, 6.67 Hz
+    value: 112
+    tolerance: 4
+    unit: ms
+  - quantity: colour, peak, 6.67 Hz
+    value: 112
+    tolerance: 4
+    unit: ms
+  - quantity: contrast, peak, 6.67 Hz
+    value: 96
+    tolerance: 4
+    unit: ms
+  - quantity: orientation, peak, 20 Hz
+    value: 120
+    tolerance: 4
+    unit: ms
+  - quantity: spatial frequency, peak, 20 Hz
+    value: 112
+    tolerance: 4
+    unit: ms
+  - quantity: colour, peak, 20 Hz
+    value: 112
+    tolerance: 4
+    unit: ms
+  - quantity: contrast, peak, 20 Hz
+    value: 100
+    tolerance: 4
+    unit: ms
+  criterion: Peak is the time of the highest group mean accuracy in the epoch (stats_decoding.m). Reproduced
+    when all eight peaks are within tolerance; partially reproduced when five to seven are; not reproduced
+    otherwise. The jackknife intervals are shown and do not decide.
+- id: fig2a-peak-order
+  statement: Contrast coding peaks earliest, followed by spatial frequency and colour, and then orientation.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2A; Table 1
+  quote: Contrast information peaked earliest, followed by spatial frequency and colour, and then orientation.
+  depends_on:
+  - table1-feature-peaks
+  criterion: Group peak times as in table1-feature-peaks. Reproduced when, at both rates, the contrast
+    peak is earlier than those of spatial frequency and colour, and both of these are earlier than that
+    of orientation; partially reproduced when this holds at one rate. The order of spatial frequency
+    and colour is not judged, as Table 1 gives them the same time.
+- id: fig2a-orientation-weakest
+  statement: Orientation coding is lower overall than that of the other features and has a later onset,
+    while still being decodable in parallel with them.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2A; Table 1
+  quote: Orientation coding was lower overall, and that corresponded with a later onset of decoding,
+    but it was still decodable in parallel with the other features.
+  depends_on:
+  - table1-feature-onsets
+  criterion: Reproduced when, at both rates, the peak group mean accuracy of orientation is below that
+    of each other feature, its onset is later than each of theirs, and at least one time point has BF
+    > 10 for all four features. Partially reproduced when the accuracy part holds and the onset part
+    does not, or when all hold at one rate only. The paper gives no test of the difference in accuracy,
+    so the means are compared as in Figure 2A.
+- id: fig2a-onset-overlap
+  statement: At 6.67 Hz the onset intervals of spatial frequency, colour and contrast are similar, so
+    the coding of these features overlaps in time.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2A; Table 1
+  quote: 95% confidence intervals of the onset times for the 6.67 Hz frequency were similar for spatial
+    frequency, colour and contrast, indicating highly overlapping coding of these features in time
+  depends_on:
+  - table1-feature-onsets
+  criterion: Onset intervals from the leave-two-participants-out jackknife (Methods, Statistical inference),
+    with the percentiles of stats_decoding.m (5th rounded down and 95th rounded up to a time point).
+    Percentiles 2.5 and 97.5, a central 95% interval, are shown as a variant. "Similar" is read from
+    Table 1, where the intervals share a time point. Reproduced when the three intervals have a time
+    point in common; not reproduced otherwise.
+- id: fig2a-20hz-later-onset
+  statement: Onsets of colour and contrast decoding are slightly later at 20 Hz than at 6.67 Hz.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Table 1
+  quote: Onset times were slightly later for colour and contrast in the 20Hz condition relative to the
+    6.67Hz condition
+  depends_on:
+  - table1-feature-onsets
+  criterion: Reproduced when the group onsets of colour and of contrast are both later at 20 Hz than
+    at 6.67 Hz; partially reproduced when one is. Table 1 gives 72 against 80 ms for both. The paper
+    reports no test of the difference.
+- id: fig2a-peaks-same-across-rates
+  statement: Peak decoding times of each feature are nearly identical at the two presentation rates.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Table 1
+  quote: peak times for decoding of each feature were nearly identical for the two presentation conditions,
+    suggesting that feature processing was not affected by masking
+  depends_on:
+  - table1-feature-peaks
+  criterion: A claim of similarity for which the paper reports no test. "Nearly identical" is read from
+    Table 1, where the largest difference between rates is 4 ms, one time point. Reproduced when the
+    group peak times at the two rates differ by at most 4 ms for all four features; partially reproduced
+    when they do for three; not reproduced otherwise.
+- id: fig2a-higher-accuracy-667
+  statement: Classification accuracy is numerically higher at 6.67 Hz than at 20 Hz.
+  source: Figure 2A legend
+  quote: The dynamics of feature coding were very similar regardless of presentation rate, though there
+    was numerically higher classification accuracy for 6.67Hz compared to 20Hz.
+  depends_on:
+  - fig2a-features-decodable
+  criterion: A numerical comparison, as the legend says, with no test reported. The readings are (a)
+    the peak group mean accuracy; (b) the group mean accuracy averaged from 0 ms to the end of the epoch.
+    Reproduced when, under one reading, it is higher at 6.67 Hz for all four features; partially reproduced
+    when it is for three.
+- id: fig2a-central-occipital
+  statement: Central occipital sensors contain the most feature information, both at the peak of decoding
+    and at the second peak.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2A head maps;
+    S1 and S2 Figs
+  quote: sensor searchlight analyses showed central occipital sensors contained the most feature information
+    not only at the peak of decoding ( Fig 2A ), but also for the second peak
+  depends_on:
+  - fig2a-features-decodable
+  criterion: 'Channel searchlight (Methods, Stimulus feature decoding; run_searchlight_decoding.m):
+    for each channel, itself and its 4 nearest neighbours, the same leave-one-sequence-out LDA, accuracy
+    stored at the centre channel, averaged over participants. The code renames O9 and O10 to I1 and
+    I2 to find neighbours, and passes a count of 4 to the CoSMoMVPA neighbourhood function; the Methods
+    (4 neighbours) and the Figure 2A legend (window size 5 channels) decide, so 5 channels are used. The
+    maps are taken at each feature''s peak (plot_decoding.m) and at the second
+    peak. plot_decoding.m indexes the searchlight results of the two rates in the opposite order to the
+    decoding results, so the head maps printed in Figure 2A may be under the wrong rate; here each
+    rate''s own maps are used. The time of the second peak is not given for the maps; it is the highest group mean from 160
+    to 200 ms (Discussion, The time course of multiple simple features, paragraph 2), and the code''s
+    map at 180 ms is the variant. The paper does not name the sensors, so
+    both sets are the registry''s readings of "central occipital". The readings are (a) channels
+    labelled O, PO, POO, OI or I with z or a number from 1 to 4, with or without h; (b) all channels
+    with those letters. Reproduced when, under one reading, the channel with the highest accuracy is
+    in the set for all four features at both peaks and both rates; partially reproduced when this holds
+    for all four features at the first peak at 6.67 Hz.'
+- id: fig2a-double-peak
+  statement: Coding of each feature has two peaks, the first at about 90 to 130 ms and a smaller second
+    one at about 160 to 200 ms.
+  source: Discussion, The time course of multiple simple features, paragraph 2; Figure 2A
+  quote: Coding of each feature exhibited a pronounced double-peak response, with the first peak around
+    90-130ms and a smaller second peak around 160-200ms
+  depends_on:
+  - fig2a-features-decodable
+  criterion: On the group mean accuracy, a feature shows the pattern when it has a local maximum in
+    the first range and one in the second, each range widened by 10% of its bounds (81 to 143 ms and
+    144 to 220 ms), the second maximum is lower than the first, and the accuracy between them falls
+    below both. Where a range holds several local maxima, the highest is taken. The paper gives no test for a peak, so no smoothing or threshold is added. The text
+    does not say which rate is meant. The readings are (a) 6.67 Hz, the rate of the time generalisation
+    maps (Figure 2B) that the sentence compares with; (b) both rates. Reproduced when all four features
+    show the pattern under one reading; partially reproduced when three do.
+- id: fig2b-two-stages
+  statement: Time generalisation shows two stages of processing per feature, with above-chance generalisation
+    within a stage and below-chance decoding from one stage to the other.
+  source: Results, Dynamic visual feature coding in the EEG signal, paragraph 1; Figure 2B
+  quote: Time generalisation results revealed two pronounced stages of processing per feature ( Fig
+    2B ), with above-chance generalisation for training and testing on similar time points, and below-chance
+    decoding for generalisation from one stage to the other
+  criterion: 'A classifier trained at each time point is tested at all time points, at 6.67 Hz. Folds:
+    the Methods say the same approach as the main decoding, so leave-one-sequence-out is the main result;
+    run_decoding_timegen.m uses two folds of sequences, shown as a variant. Bayes factors against 0.25
+    are two-sided, null interval -0.5 to 0.5 (stats_timegen.m), and Figure 2B shows only points with
+    BF > 10 (plot_decoding.m). The stages are taken as 90 to 130 ms and 160 to 200 ms, the two peaks
+    which the Discussion says correspond to the two stages. The paper does not say how a stage is judged
+    from the map. The readings are (a) accuracy averaged over a block of training and test times, tested
+    across participants with the same Bayes factor; (b) the block mean lies on the expected side of
+    0.25 and the block holds at least one point on that side with BF > 10. The pattern is above chance
+    in both within-stage blocks and below chance in both between-stage blocks. Reproduced when all four
+    features show it under one reading; partially reproduced when at least two features do, or when
+    all four show it with only one of the two between-stage blocks; not reproduced otherwise.'
+- id: fig3-individual-subjects
+  statement: The feature coding seen in the group is found in each individual participant, with similar
+    temporal dynamics.
+  source: Figure 3 and its legend; Results, Dynamic visual feature coding in the EEG signal, paragraph
+    1
+  quote: The individual plots show that feature coding observed at the group level ( Fig 2A ) is highly
+    reliable and replicable at the individual subject level, with similar temporal dynamics overall.
+  criterion: Per participant and feature, at 6.67 Hz (plot_decoding_individual.m plots this rate). A
+    time point is marked when its accuracy exceeds 95% of the participant's baseline accuracies. The
+    baseline is the pre-stimulus period in the legend (main result); the code uses all points up to
+    50 ms and an FDR threshold (q 0.05) on the share of baseline points at or above the value (variant).
+    The paper gives no count or rule for "highly reliable". A participant is taken to show a feature
+    when three consecutive marked points, the paper's own onset rule, lie at least partly within 90
+    to 130 ms, its range for the first peak. The readings are (a) all 16 participants for all four features;
+    (b) all 16 for spatial frequency, colour and contrast and more than half for orientation, which
+    the paper calls lower overall. Reproduced when one reading holds; partially reproduced when at least
+    12 of 16 show each of spatial frequency, colour and contrast. These counts are the registry's.
+- id: disc-prolonged-decoding
+  statement: Spatial frequency and contrast can be decoded for prolonged periods, from about 70 to 500
+    ms at 6.67 Hz and about 100 to 300 ms at 20 Hz.
+  source: Discussion, Prolonged feature coding and cascading processes in early visual regions, paragraph
+    1; Figure 2A
+  quote: spatial frequency and contrast could be decoded from ~70–500 ms in the 6.67Hz condition and
+    from ~100–300 in the 20Hz condition
+  depends_on:
+  - fig2a-features-decodable
+  criterion: From the group Bayes factors of fig2a-features-decodable. The paper does not say how the
+    ends were read, and Table 1 puts the 20 Hz onsets at 72 and 80 ms, not 100. The readings are (a)
+    the interval runs from the Table 1 onset rule to the last point of the last run of three consecutive
+    points with BF > 10; (b) the same with the last single point with BF > 10; (c) the feature is decodable
+    through the stated range, more than half of its time points having BF > 10 (the registry's threshold). For (a) and (b) the
+    start must be at most 77 ms at 6.67 Hz and at most 110 ms at 20 Hz, and the end 450 to 550 ms and
+    270 to 330 ms (10%); an earlier start at 20 Hz is accepted because Table 1 reports one. Reproduced
+    when one reading holds for both features at both rates; partially reproduced when one holds for
+    both features at one rate.
+- id: fig4-colour-contrast-by-sf
+  statement: Colour and contrast decoding decrease as spatial frequency decreases.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, rows 3 and
+    4, SF column
+  quote: Notably, colour and contrast decoding decreased as spatial frequency decreased.
+  criterion: Decoding of each feature within each level of another (Methods, Feature interactions; run_decoding_interactions.m),
+    four classes, leave-one-sequence-out, a quarter of the trials. Per participant, accuracy is averaged
+    over the 20 ms window (5 time points) centred on the time the Methods give (120 ms orientation,
+    112 ms spatial frequency, 112 ms colour, 96 ms contrast). Pairs of levels are compared by a Bayes
+    factor on the paired differences, two-sided, null interval -0.5 to 0.5, medium prior (stats_decoding_interactions.m);
+    a pair differs when BF > 10 (Figure 4 legend). At 6.67 Hz. Figure 4 marks all six pairs for colour,
+    and all but levels 1 and 2 for contrast. Reproduced when, for both features, mean accuracy falls
+    from level 1 to level 4 without a rise (levels 1 and 2 of contrast may be in either order, as the
+    figure marks no difference) and the pairs marked in the figure have BF > 10; partially reproduced
+    when, for both, level 4 is lower than level 1 with BF > 10 but the rest does not hold.
+- id: fig4-sf-contrast-by-colour
+  statement: Spatial frequency and contrast decoding depend on the colour of the stimuli, and are higher
+    for the bluer/redder than for the greener/purpler stimuli.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, rows 2 and
+    4, Colour column
+  quote: spatial frequency and contrast decoding varied considerably depending on the colour of the
+    stimuli, with higher decoding for the bluer/redder versus greener/purpler stimuli
+  criterion: 'Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 6.67 Hz. The example
+    stimuli in Figure 4 show which colours are meant: levels 3 and 4 (RGB 221,81,58 and 252,165,10 with
+    their blue complements) are bluer/redder, levels 1 and 2 (66,10,104 and 147,38,103 with their green
+    complements) greener/purpler. Reproduced when, for both features, levels 3 and 4 each have a higher
+    mean than levels 1 and 2 and these pairs have BF > 10, except contrast levels 2 and 4, which the
+    figure does not mark; partially reproduced when, for both features, the mean of levels 3 and 4 is
+    above that of levels 1 and 2 and at least one such pair has BF > 10.'
+- id: fig4-sf-by-contrast
+  statement: Spatial frequency decoding varies with contrast and is highest at the highest contrast.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, row 2, Contrast
+    column
+  quote: Spatial frequency, but not colour, varied by contrast, such that the highest contrast resulted
+    in the highest decoding accuracy.
+  criterion: Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 6.67 Hz. Figure
+    4 marks every pair except levels 1 and 2. Reproduced when level 1 (contrast 0.9) has the highest
+    mean and differs from levels 3 and 4 with BF > 10; partially reproduced when level 1 differs from
+    level 4 with BF > 10 and is higher, but the rest does not hold.
+- id: fig4-colour-not-by-contrast
+  statement: Colour decoding does not vary with contrast.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, row 3, Contrast
+    column; Discussion, Reliable coding of feature interactions, paragraph 1
+  quote: contrast coding varied across colour, but colour decoding was not influenced by contrast, a
+    result that indicates a difference in the modulatory role of each feature
+  criterion: Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 6.67 Hz. A claim
+    of absence, judged on the paper's test. Reproduced when none of the six pairs of contrast levels
+    has BF > 10; not reproduced when any has. The Bayes factors and differences are given either way,
+    as BF below 10 is not by itself evidence for the null.
+- id: fig4-no-orientation-interactions
+  statement: Decoding of spatial frequency, colour and contrast does not vary consistently with orientation,
+    and orientation decoding does not vary reliably with the levels of the other features.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, row 1 and
+    Orientation column
+  quote: Classification of each feature did not vary consistently as a function of orientation, and
+    orientation coding did not vary reliably across the levels of the other features.
+  criterion: Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 6.67 Hz. The orientation
+    window is centred on 120 ms as the Methods and code have it; 124 ms, the Table 1 peak, is a variant.
+    A claim of absence, judged on the paper's test. Reproduced when none of the 36 pairs (six feature
+    and level combinations, six pairs each) has BF > 10, as Figure 4 marks none; not reproduced when
+    any has. The number and size of any differences are given.
+- id: fig4-orientation-above-chance
+  statement: Orientation decoding is low but above chance within every level of the other features.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; Figure 4, top row
+  quote: classification appeared above chance for each subset, showing that orientation information
+    was reliably present in the neural responses despite its low signal
+  criterion: Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 6.67 Hz, 12 subsets
+    (four levels of three features). The paper reports no test for this sentence. The readings are (a)
+    the mean accuracy in the window is above 0.25, as the bars of Figure 4 show; (b) the group Bayes
+    factor of the window means against 0.25, with the prior of the main decoding, is above 10. Reproduced
+    when one reading holds for all 12; partially reproduced when (a) holds for at least 10. The time-resolved
+    Bayes factors in stats_decoding_interactions.m are computed against 0.5, not the 0.25 the Methods
+    state; 0.25 is used.
+- id: s6-interactions-20hz
+  statement: The interactions between features show the same trend at 20 Hz as at 6.67 Hz.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 1; S4 to S6 Figs
+  quote: Although Fig 4 shows only 6.67Hz results, the same trend in results was seen for 20Hz presentation
+  criterion: 'Windows and pairwise Bayes factors as in fig4-colour-contrast-by-sf. At 20 Hz the windows
+    are centred on 120, 112, 112 and 100 ms, from stats_decoding_interactions.m and the rule of the
+    Methods, which centre the window on the peak of the original feature analysis (Table 1 gives these
+    times at 20 Hz). The Methods print only 96 ms for contrast, its 6.67 Hz peak, which is a variant.
+    The trend is that of the interactions reported in Figure
+    4: colour and contrast decoding fall from the highest to the lowest spatial frequency, spatial frequency
+    and contrast decoding are higher for colour levels 3 and 4 than for 1 and 2, and spatial frequency
+    decoding is higher at contrast level 1 than at level 4. Reproduced when all five have the same direction
+    at 20 Hz and the extreme pair of each (levels 1 and 4) has BF > 10; partially reproduced when all
+    five have the same direction only. The 20 Hz figure marks no reliable pairs, so BF > 10 is taken from
+    the code, which runs the same test at both rates. The absences reported at 6.67 Hz (colour by contrast,
+    and orientation) are shown at 20 Hz and do not decide, as the sentence does not name them.'
+- id: fig5b-conjunctions-reliable
+  statement: Conjunctions of colour and contrast, spatial frequency and contrast, spatial frequency
+    and colour, and orientation and spatial frequency are reliably decoded at 6.67 Hz.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 3; Figure 5B
+  quote: These analyses showed reliable decoding for colour × contrast, spatial frequency × contrast,
+    spatial frequency × colour and orientation × spatial frequency, reflecting specific neural processes
+    for binding of these feature combinations.
+  criterion: 'Conjunction decoding (Methods, Feature conjunctions; run_decoding_conjunctions.m): for
+    a pair of features, two levels of each; class 1 holds the stimuli with levels a/c and b/d, class
+    2 those with b/c and a/d, over all levels of the other two features. LDA, leave-one-sequence-out
+    (from the code, the Methods do not say). Accuracy is averaged over the 36 level combinations per
+    participant and compared with 0.5 by the Bayes factor of the main decoding (stats_decoding_conjunction.m).
+    Reliable means that an onset exists after 0 ms, three consecutive points with BF > 10. Reproduced
+    when all four conjunctions are reliable; partially reproduced when two or three are.'
+- id: fig5b-orientation-conjunctions-absent
+  statement: Conjunctions of orientation with contrast and with colour are not reliably decoded above
+    chance for any prolonged time at 6.67 Hz.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 3; Figure 5B; Table 1
+  quote: Orientation × contrast, and orientation × colour did not show reliable above-chance decoding
+    for any prolonged amount of time
+  criterion: 'Decoding and Bayes factors as in fig5b-conjunctions-reliable. A claim of absence, judged
+    on the paper''s test: "prolonged" is its onset rule, three consecutive points with BF > 10, for
+    which Table 1 gives no value. Reproduced when neither conjunction has such a run after 0 ms at 6.67
+    Hz; not reproduced when either has. The number of single points with BF > 10 and the points after
+    90 ms with BF between 0.1 and 10, which the paper calls uncertain evidence, are reported.'
+- id: table1-conjunction-onsets
+  statement: Conjunction decoding begins at 88 ms (colour x contrast), 84 ms (SF x contrast), 80 ms
+    (SF x colour) and 104 ms (orientation x SF) at 6.67 Hz, and at 96, 88, 96 and 120 ms at 20 Hz, where
+    orientation x contrast has an onset at 128 ms.
+  source: Table 1, Interactions, onset time columns
+  inferred: Numbers from Table 1; no sentence states them.
+  depends_on:
+  - fig5b-conjunctions-reliable
+  statistics:
+  - about: colour x contrast, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 88
+      high: 88
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x contrast, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 84
+      high: 84
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x colour, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 80
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x SF, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 104
+      high: 124
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour x contrast, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 96
+      high: 96
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x contrast, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 88
+      high: 88
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x colour, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 84
+      high: 100
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x contrast, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 88
+      high: 164
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x SF, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 100
+      high: 120
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  expected:
+  - quantity: colour x contrast, onset, 6.67 Hz
+    value: 88
+    tolerance: 4
+    unit: ms
+  - quantity: SF x contrast, onset, 6.67 Hz
+    value: 84
+    tolerance: 4
+    unit: ms
+  - quantity: SF x colour, onset, 6.67 Hz
+    value: 80
+    tolerance: 4
+    unit: ms
+  - quantity: orientation x SF, onset, 6.67 Hz
+    value: 104
+    tolerance: 20
+    unit: ms
+  - quantity: colour x contrast, onset, 20 Hz
+    value: 96
+    tolerance: 4
+    unit: ms
+  - quantity: SF x contrast, onset, 20 Hz
+    value: 88
+    tolerance: 4
+    unit: ms
+  - quantity: SF x colour, onset, 20 Hz
+    value: 96
+    tolerance: 12
+    unit: ms
+  - quantity: orientation x contrast, onset, 20 Hz
+    value: 128
+    tolerance: 40
+    unit: ms
+  - quantity: orientation x SF, onset, 20 Hz
+    value: 120
+    tolerance: 20
+    unit: ms
+  criterion: Onsets by the rule of table1-feature-onsets on the Bayes factors of fig5b-conjunctions-reliable
+    (stats_decoding_conjunction.m). Orientation x colour has no onset at either rate and orientation
+    x contrast none at 6.67 Hz. Reproduced when all nine onsets are within tolerance and the three empty
+    cells have no onset; partially reproduced when at least seven of the twelve cells agree; not reproduced
+    otherwise.
+- id: table1-conjunction-peaks
+  statement: Conjunction decoding peaks at 148, 172, 120, 100, 168 and 136 ms at 6.67 Hz and at 100,
+    104, 124, 116, 108 and 112 ms at 20 Hz (colour x contrast, SF x contrast, SF x colour, orientation
+    x contrast, orientation x colour, orientation x SF).
+  source: Table 1, Interactions, peak time columns
+  inferred: Numbers from Table 1; no sentence states them.
+  depends_on:
+  - fig5b-conjunctions-reliable
+  statistics:
+  - about: colour x contrast, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 100
+      high: 148
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x contrast, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 92
+      high: 176
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x colour, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 120
+      high: 124
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x contrast, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 96
+      high: 124
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x colour, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 168
+      high: 168
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x SF, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 136
+      high: 184
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: colour x contrast, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 100
+      high: 100
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x contrast, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 104
+      high: 104
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: SF x colour, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 124
+      high: 124
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x contrast, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 116
+      high: 328
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x colour, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 192
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: orientation x SF, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 112
+      high: 120
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  expected:
+  - quantity: colour x contrast, peak, 6.67 Hz
+    value: 148
+    tolerance: 48
+    unit: ms
+  - quantity: SF x contrast, peak, 6.67 Hz
+    value: 172
+    tolerance: 80
+    unit: ms
+  - quantity: SF x colour, peak, 6.67 Hz
+    value: 120
+    tolerance: 4
+    unit: ms
+  - quantity: orientation x contrast, peak, 6.67 Hz
+    value: 100
+    tolerance: 24
+    unit: ms
+  - quantity: orientation x colour, peak, 6.67 Hz
+    value: 168
+    tolerance: 4
+    unit: ms
+  - quantity: orientation x SF, peak, 6.67 Hz
+    value: 136
+    tolerance: 48
+    unit: ms
+  - quantity: colour x contrast, peak, 20 Hz
+    value: 100
+    tolerance: 4
+    unit: ms
+  - quantity: SF x contrast, peak, 20 Hz
+    value: 104
+    tolerance: 4
+    unit: ms
+  - quantity: SF x colour, peak, 20 Hz
+    value: 124
+    tolerance: 4
+    unit: ms
+  - quantity: orientation x contrast, peak, 20 Hz
+    value: 116
+    tolerance: 212
+    unit: ms
+  - quantity: orientation x colour, peak, 20 Hz
+    value: 108
+    tolerance: 84
+    unit: ms
+  - quantity: orientation x SF, peak, 20 Hz
+    value: 112
+    tolerance: 8
+    unit: ms
+  criterion: Peak is the time of the highest group mean accuracy (stats_decoding_conjunction.m). Some
+    intervals are wide and the tolerances with them. The two conjunctions without a reliable onset (orientation
+    with contrast and with colour) are compared but do not decide, as their peak is the maximum of a
+    curve the paper does not call reliable. Reproduced when the eight peaks of the other four conjunctions
+    are within tolerance; partially reproduced when five to seven are; not reproduced otherwise.
+- id: fig5b-onset-progression
+  statement: Conjunction coding begins in the order SF x colour, SF x contrast, colour x contrast, orientation
+    x SF.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 3; Figure 5B; Table 1
+  quote: There was a reliable progression in interaction coding onset, with the earliest coding for
+    SF × colour, then SF × contrast then colour × contrast and finally orientation × SF.
+  depends_on:
+  - table1-conjunction-onsets
+  criterion: Group onsets at 6.67 Hz from table1-conjunction-onsets. Reproduced when the four onsets
+    are in strictly increasing order; partially reproduced when SF x colour is earliest or tied for
+    it and orientation x SF is latest. The share of the 120 jackknife subsets that keep the order is
+    reported, as "reliable" is not defined.
+- id: fig5b-conjunction-onset-later
+  statement: Each conjunction is coded later than both of its individual features, by at least 8 ms.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 3; Figure 5B; Table 1
+  quote: these onset times were later than coding of their respective individual features, indicating
+    that feature binding was a subsequent stage of processing after individual feature coding, at least
+    8ms later
+  depends_on:
+  - table1-feature-onsets
+  - table1-conjunction-onsets
+  criterion: At 6.67 Hz, for the four reliable conjunctions, the group onset minus the later of the
+    onsets of its two features. Reproduced when the difference is at least 8 ms for all four; partially
+    reproduced when it is above 0 for all four, or at least 8 ms for three.
+- id: fig5b-sf-colour-peak-later
+  statement: The conjunction of spatial frequency and colour peaks at least 8 ms later than either feature
+    alone.
+  source: Results, Interactions and conjunctions of feature coding, paragraph 3; Figure 5B; Table 1
+  quote: it was particularly evident for colour × SF that the peak occurred at least 8ms later than
+    the peak of information for each feature alone
+  depends_on:
+  - table1-feature-peaks
+  - table1-conjunction-peaks
+  criterion: At 6.67 Hz, the group peak time of SF x colour minus the later of the peak times of spatial
+    frequency and colour. Reproduced when it is at least 8 ms; partially reproduced when it is 4 ms,
+    one time point; not reproduced otherwise.
+- id: disc-conjunction-shorter
+  statement: Conjunction coding lasts for a shorter time than individual feature coding, which is maintained
+    while conjunctions are coded.
+  source: Discussion, Separable neural processes for conjunction coding, paragraph 2; Figures 2A and
+    5B
+  quote: Conjunction coding was shorter than that for individual features, which could signify a transitory
+    phase to processing conjunctions of more than two features. Crucially, individual feature coding
+    was maintained during conjunction coding
+  depends_on:
+  - fig2a-features-decodable
+  - fig5b-conjunctions-reliable
+  criterion: At 6.67 Hz, for the four reliable conjunctions against their two features. The paper does
+    not say how duration was measured. The readings are (a) the number of time points after 0 ms with
+    BF > 10; (b) the time from the onset to the last point of the last run of three consecutive points
+    with BF > 10. Maintained means that both features have BF > 10 at more than half of the points with
+    BF > 10 for the conjunction (the paper gives no threshold). Reproduced when, under one reading,
+    each conjunction is shorter than both of its features and both features are maintained; partially
+    reproduced when one of the two parts holds for all four.
+- id: methods-models-orthogonal
+  statement: The four feature models are orthogonal, with r = -.008 (p = .171) between orientation and
+    each other model and r = -.007 (p = .189) between the others.
+  source: Methods, Representational similarity analysis, paragraph 1; Figure 6A
+  quote: each of the four feature models were orthogonal (orientation versus other models r = -.008,
+    p = .171; the others r = -.007, p = .189)
+  statistics:
+  - about: orientation model against each other model
+    test: Spearman correlation
+    statistic: r = -.008
+    p: 0.171
+    n: 32640 stimulus pairs
+  - about: other pairs of models
+    test: Spearman correlation
+    statistic: r = -.007
+    p: 0.189
+    n: 32640 stimulus pairs
+  expected:
+  - quantity: correlation of the orientation model with each other model
+    value: -0.008
+    tolerance: 0.0008
+  - quantity: correlation between the other models
+    value: -0.007
+    tolerance: 0.0007
+  criterion: 'Models over the 32640 pairs of the 256 stimuli: difference in level for spatial frequency,
+    colour and contrast (0 to 3), circular distance for orientation (0 to 2), as the Methods define
+    them. Spearman correlation between models (Methods; plot_RSA.m). They follow from the stimulus design
+    alone. Tolerance is 10%. Reproduced when all six correlations are within tolerance and none has
+    p < 0.05; partially reproduced when none has p < 0.05 but a value is outside.'
+- id: fig6b-behaviour-feature-models
+  statement: Perceptual dissimilarity correlates with the models of all four features, strongly for
+    spatial frequency (r = .567) and colour (r = .497), and less for contrast (r = .118) and orientation
+    (r = .054).
+  source: Results, Representations of visual features and their relationship to behaviour, paragraph
+    2; Figure 6B
+  quote: There were particularly high correlations between behaviour and models of spatial frequency
+    ( r = .567, p < .001) and colour ( r = .497, p < .001). Lower, but still reliable correlations were
+    observed between behaviour and contrast, ( r = .118, p < .001), and behaviour and orientation, (
+    r = .054, p < .001)
+  data: elsewhere
+  where: GitHub Tijl/features-eeg at commit dfc05dc5fb88d074b4e96cbf9f100b76b71faf3c, data_online_triplets/
+  statistics:
+  - about: behaviour against the spatial frequency model
+    test: Spearman correlation
+    statistic: r = .567
+    p: 0.001
+    p_relation: <
+    n: 32640 stimulus pairs; 530 participants, 265,000 judgements
+  - about: behaviour against the colour model
+    test: Spearman correlation
+    statistic: r = .497
+    p: 0.001
+    p_relation: <
+    n: 32640 stimulus pairs; 530 participants, 265,000 judgements
+  - about: behaviour against the contrast model
+    test: Spearman correlation
+    statistic: r = .118
+    p: 0.001
+    p_relation: <
+    n: 32640 stimulus pairs; 530 participants, 265,000 judgements
+  - about: behaviour against the orientation model
+    test: Spearman correlation
+    statistic: r = .054
+    p: 0.001
+    p_relation: <
+    n: 32640 stimulus pairs; 530 participants, 265,000 judgements
+  expected:
+  - quantity: correlation of behaviour with the spatial frequency model
+    value: 0.567
+    tolerance: 0.0567
+  - quantity: correlation of behaviour with the colour model
+    value: 0.497
+    tolerance: 0.0497
+  - quantity: correlation of behaviour with the contrast model
+    value: 0.118
+    tolerance: 0.0118
+  - quantity: correlation of behaviour with the orientation model
+    value: 0.054
+    tolerance: 0.0054
+  criterion: 'Behavioural dissimilarity (Methods, Online behavioural experiment; plot_RSA.m): for each
+    pair, 1 minus the number of trials with the pair shown together and neither chosen as odd one out,
+    over all trials with the pair. Spearman correlation with each feature model over the 32640 pairs.
+    The triplet data are in the paper''s code repository; the paper does not say that the EEG dataset
+    holds them. Tolerance is 10%. Reproduced when all four correlations are within tolerance, positive
+    and with p < .001; partially reproduced when all are positive with p < .001 and in the same order
+    but a value is outside.'
+- id: fig6d-neural-behaviour-timing
+  statement: Neural dissimilarity correlates with perceptual dissimilarity from very early stages, with
+    onset at 80 ms and peak at 108 ms at 6.67 Hz, and the same trend at 20 Hz (84 and 112 ms).
+  source: Results, Representations of visual features and their relationship to behaviour, paragraph
+    2 (the text cites Fig 6C, the legend gives panel D); Figure 6D; Table 1, Behaviour
+  quote: There were high correlations between neural and perceptual similarity from very early stages
+    of processing (onset = 80ms), indicating that early visual responses ... were relevant for behaviour.
+    The same trend was observed for the 6.67 Hz and 20 Hz presentation rates.
+  data: with_inputs
+  statistics:
+  - about: behaviour, onset, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 84
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: behaviour, onset, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 80
+      high: 88
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: behaviour, peak, 6.67 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 108
+      high: 108
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  - about: behaviour, peak, 20 Hz
+    test: leave-two-participants-out jackknife
+    ci:
+      level: 0.95
+      low: 112
+      high: 112
+      unit: ms
+    n: 120 leave-two-out subsets of 16 participants
+  expected:
+  - quantity: behaviour, onset, 6.67 Hz
+    value: 80
+    tolerance: 4
+    unit: ms
+  - quantity: behaviour, onset, 20 Hz
+    value: 84
+    tolerance: 4
+    unit: ms
+  - quantity: behaviour, peak, 6.67 Hz
+    value: 108
+    tolerance: 4
+    unit: ms
+  - quantity: behaviour, peak, 20 Hz
+    value: 112
+    tolerance: 4
+    unit: ms
+  criterion: 'Neural dissimilarity is the accuracy of pairwise LDA decoding of all 32640 stimulus pairs,
+    per participant, rate and time point (Methods, Representational similarity analysis). The Methods
+    do not give the folds; run_make_rdm.m uses two, odd and even sequence numbers, each trained on the
+    other, and averages them. Behavioural dissimilarity (Methods, Online behavioural experiment; plot_RSA.m):
+    for each pair, 1 minus the number of trials with the pair shown together and neither chosen as odd
+    one out, over all trials with the pair. The behavioural data come from the paper''s repository (data_online_triplets/).
+    Spearman correlation over the pairs per participant, Bayes factors against 0 with the prior of the
+    main decoding, onset and peak as in Table 1 (plot_RSA.m). Reproduced when all four times are within
+    tolerance; partially reproduced when both rates have an onset below 100 ms but a time is outside.
+    The bound of 100 ms for "very early" is the registry''s.'
+- id: fig6d-neural-behaviour-sustained
+  statement: The correlation between neural and perceptual dissimilarity remains for hundreds of milliseconds.
+  source: Results, Representations of visual features and their relationship to behaviour, paragraph
+    2; Figure 6D
+  quote: the neural-perceptual correlation remained for hundreds of milliseconds, suggesting that prolonged
+    neural feature representations are useful and important for perception
+  data: with_inputs
+  depends_on:
+  - fig6d-neural-behaviour-timing
+  criterion: Correlations and Bayes factors as in fig6d-neural-behaviour-timing. The time from the onset
+    to the last point of the last run of three consecutive points with BF > 10. "Hundreds of milliseconds"
+    is taken as at least 200 ms. The text does not say which rate is meant. The readings are (a) 6.67
+    Hz, the rate of the 80 ms onset the paragraph quotes; (b) both rates. Reproduced when the duration
+    is at least 200 ms under one reading; not reproduced otherwise. Both durations are reported.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the code at the commit named above, and the repository's images of Figures
+    2 to 6, of the 20 Hz interaction peaks and of the 6.67 Hz searchlight. Every value and interval of
+    Table 1, every tolerance and every pair said to be marked in Figure 4 agrees. No statement, quote,
+    statistic or expected value was changed. The dataset's data and the result files were not opened.
+  - methods-models-orthogonal, recomputed from the stimulus design alone, gives r = -0.0076 (p = .171) and
+    r = -0.0073 (p = .189), as printed; no change.
+  - Opening comment, added that the paper cites Fig 6C for what panel D shows, that cut-offs for partial
+    results not cited to the paper are the registry's, and that the S7 and S8 remark on the 36 contrasts
+    has no claim, since these were not said.
+  - fig2a-central-occipital, the code passes a neighbour count of 4 while the Methods and legend give 5
+    channels with the centre; the criterion now says the Methods decide.
+  - fig2a-central-occipital, added that plot_decoding.m indexes the two rates of the searchlight in the
+    opposite order to the decoding results, so the printed head maps may be swapped; each rate's own maps
+    are used.
+  - fig2a-central-occipital, the two channel sets are now said to be the registry's, as the paper names no
+    sensors.
+  - fig2a-double-peak, the criterion did not say which local maximum to take when a range holds several;
+    the highest is taken.
+  - disc-prolonged-decoding, the threshold of half the time points in reading (c) is not in the paper; now
+    said to be the registry's.
+  - s6-interactions-20hz, the 100 ms window for contrast was given to the code alone, but it also follows
+    from the Methods' rule of centring on the feature's own peak; reason added.
+  - s6-interactions-20hz, added that the 20 Hz figure marks no reliable pairs, so the BF > 10 test is from
+    the code, and that the absences seen at 6.67 Hz are shown without deciding.
+  - fig6d-neural-behaviour-timing, the source now says that the text cites Fig 6C for panel D.
+  - Not settled, fig2a-features-decodable, the text says all four onsets are below 90 ms and Table 1 gives
+    92 and 96 ms for orientation; both readings are kept.
+  - Not settled, fig2b-two-stages, the paper gives no rule for judging a stage from the map, and its code
+    uses two folds where the Methods imply 40; readings and a variant are kept.
+  - Not settled, fig3-individual-subjects, the legend's baseline (before the stimulus) and the code's (up
+    to 50 ms, with FDR) differ, and "highly reliable" has no count; the counts are the registry's.
+  - Not settled, disc-prolonged-decoding and disc-conjunction-shorter, the paper does not say how a duration
+    was measured; readings are kept.
+  - Not settled, the paper calls the jackknife intervals 95% while the code takes the 5th and 95th percentiles;
+    they decide only fig2a-onset-overlap, which names the variant.
+  - Not settled, the image files of S1 to S8 Figs were not supplied; the repository's versions were used
+    where they exist.

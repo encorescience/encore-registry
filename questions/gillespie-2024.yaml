@@ -1,20 +1,28 @@
-dandiset: "000115"
+dandiset: "000629"
 paper: doi:10.7554/elife.90944
 questions:
-- claim: fig1s1c-prereward-dwell-matched
-  asked: 2026-11-26
-  question: >-
-    Does a 10% limit on the difference of the per-rat median NF and delay pre-reward durations
-    fit "approximately matched"? The paper calls the durations approximately matched while its
-    own tests find significant NF against delay differences in rats 3 and 4 (p = 0.005 and
-    0.002), and it gives no threshold. Here bernard (rat 3) differs by 10.2% under the adopted
-    plateau reading, just over the limit.
-  passage: >-
-    The delay period length was randomly chosen from the pre-reward duration of recent
-    neurofeedback trials, such that the amount of time spent waiting at each of the center ports
-    was approximately matched (Figure 1-figure supplement 1C; and see Methods). (Results, A
-    neurofeedback paradigm to promote SWRs)
-  why: >-
-    The claim is not reproduced because one rat is 0.2 percentage points outside the 10% limit.
-    A wider limit, or a criterion that follows the paper's description of the ranksums, could
-    make it reproduced on the three rats that can be tested. The round-3 verifier raised this.
+- claim: fig2s1c-swr-size-not-increased
+  asked: 2026-12-29
+  question: The header of the claims file (Shared methods, SWRs) says that the size of an SWR "is the peak
+    in sd". The Methods define it as the highest threshold at which the event would have been detected,
+    and detection needs at least 15 ms above threshold, so the size is the highest level held for 15 ms,
+    which is below the peak. The criterion of this claim says "maximum threshold in sd". Should the header
+    say the same?
+  passage: SWR size was calculated as the maximum threshold value at which the event would have been detected
+    (in units of sd) (Methods, Offline SWR detection); a threshold set 2 sd above the behavioral epoch mean
+    and a minimum suprathreshold duration of 15ms (same section).
+  why: The size of every SWR would be larger under the header's definition, which bears on this claim, on
+    fig2s1a-trigger-size-increase, fig2s1b-faster-than-predicted and fig2s1d-twice-events-all-sizes. The
+    attempt follows the Methods. The peak was not run.
+- claim: fig5c-repeat-accuracy-unchanged
+  asked: 2026-12-29
+  question: The header of the claims file (Shared methods, Goals and trial kinds) says that a visit to the
+    goal that is unrewarded because the goal has just changed is not an error (phase fraction .9). In
+    label_trial_interval.m a trial counts as a success whenever the arm visited is the current goal, so
+    the branch that gives .9 can never be reached. Should the header say that the code never uses this
+    rule?
+  passage: gtrials = [gtrials, gtrials(:,1)==gtrials(:,2)]; % add success indicator (label_trial_interval.m,
+    Gillespie_Neuron_2021 at 48108d8); if gtrials(gg,3)==1 ... elseif ... if gtrials(gg,1)==goals(g) % if you
+    visit the goal arm but didnt get reward, must be end (same file).
+  why: It could change which trials count as repeat errors, and so this claim and fig5d-repeat-errors-balanced,
+    if trials were labelled by the reward delivered. The attempt labels trials as the code does.

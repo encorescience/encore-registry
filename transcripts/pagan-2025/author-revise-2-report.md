@@ -1,19 +1,21 @@
-I worked through the round-2 report. No outcome changed and nothing is proposed for round 3: the verifier agreed with all 23 outcomes. I re-ran the entry twice with `python tools/entry.py all`; both runs passed with 0 errors and every claim's numbers came out the same as before. `entry.py check` also passes. Nothing is committed.
+The round 2 revision of `pagan-2025-02` is finished, and no outcome changed. The verifier agreed with all 23: 17 reproduced, 3 partially reproduced, 2 not reproduced and 1 blocked. Nothing is proposed for a third round. The entry ran clean in 28 minutes, its checks report 0 errors, and the conclusions I changed match the new numbers.
 
-**Corrections to statements the outputs did not support:**
-- **Run time (README):** now says 10 to 15 minutes, with 4 to 5 of them on the kernel fits. The last run printed 856 s in total and 253 s for the fits.
-- **P127 (ed4, cell 49 and notes):** now "lower but not significantly" (0.603 against 0.634, p = 0.55).
-- **Link to the paper's tables (Summary):** "links one to one ... identical" is gone. It now gives the 0.99996 pulse-bin agreement, the 627 sessions with no per-trial record in the paper's tables to compare, and the 6 dandiset sessions missing from those tables.
-- **Relative weights:** the Summary no longer says the stored log rate ratios give the paper's own values. It now gives 0.898 matching, 861 more after capping at 1, 627 missing on both sides and 60 differing with both values present. The session-link notes and cell 13 use the same counts, and I dropped the cell 13 guess about why values are missing, since no output showed it.
-- **Neural-link (Summary):** session counts now give 110 and 113 under the contiguous rule, alongside 112 and 115 with gaps allowed.
-- **Choice-axis test against 0:** the notes, the conclusion in cell 58, the criterion in the claims file (with a note that it was corrected) and the code_mismatch finding now say the Methods do describe a permutation test over context labels. I listed the paper's repository: neither `ExtDataFigure5ag.m` nor any other script implements it.
+## Corrected
+- **`fig5d-behaviour-neural`:** I removed the sentence saying the gap from the paper's -0.73 was not in the behaviour, because the verifier was right that it is.
+    - The gap comes from one session, P059 170331a. The paper's published relative weights appear to be limited to 0 to 1, which excludes that session.
+    - Without it, the code's penalty gives r = -0.731, and all five seeds meet the criterion. It stays in the main result, because the Methods state no such limit.
+- **Plain ridge (`ed3g-halfsplit`, `fig5d-behaviour-neural`):** "would be partially reproduced" now applies only to the claim's own seed. The text names the seeds and fixed weights that give another result, including one "not reproduced" for `fig5d-behaviour-neural`.
+- **`fig5c-engineered-rnn`:** the penalty grid is now stated as an assumption. The text says where the anti-correlation fails, and that frequency is significantly positive under one seed.
+- **`fig1f-irrelevant-encoded`:** the full result without rat P100 is given. The four tests are not all significant under any seed.
+- **Smaller points:** I fixed the block percentage, saved-weight match, training-step time, README run times and P167 agreement. Three sentences missing from the recorded round 1 reasons were added.
 
-**Output added:** cell 11 now breaks down the 692 sessions whose relative weights still differ after capping, with a table of the 60 that differ with both values present. Those 60 are spread over 22 rats, have a median difference of 0.87, and 3 of them are in the paper's selection. I could not explain them, and the record says so.
+## Added
+- **Outputs:** the `fig5d-behaviour-neural` fits without the P059 session, the network results with the rats' penalty grid, and a cell comparing the two penalty forms with the paper's saved kernels.
+- **Finding 19 (about the paper):** the limit on the published weights is not documented in the Methods or the code.
+- **Findings 9 and 10:** both now point to cells that show them.
+- **Round 2 record:** it covers all 23 claims. No finding is rated critical, so there were none to review.
 
-**Minor point added:** the fig3h conclusion and notes now say three neural location slope indices are negative (P049 −0.221, P101 −0.045, P095 −0.007), while the Methods say they were "only positive (or zero)". The criterion does not test this.
-
-**Record:** round 2 is under `verifications` in `attempts/001550-pagan-2025-01.yaml`, with the verifier's reasons in its words and my response per claim. The paper text is saved as `paper/PMC11903320.txt`; that folder is gitignored, so it will not be committed.
-
-**Not done:**
-- **Permutation test:** I did not run it. It needs the per-neuron kernels refitted for every shuffle, and the repository has no shuffled fits. The mean angle decides the outcome, so this does not change it.
-- **Still open, no outcome affected:** the 60 unexplained relative-weight sessions, which three rats the paper used for ed4, and how fragile fig5d is. All three are disclosed in the notebook and the record.
+## Not done
+- **The paper's three optogenetic rats and the per-rat choice-axis angles** are shown only in figure images, so I could not compare them.
+- **The test of the angles against 0** was not run, because the criterion excludes it.
+- **No new reader question:** the verifier found no misreading of the paper that changes an outcome. The earlier question on `ed2g-learning-2-5-months` is still unanswered.

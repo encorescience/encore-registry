@@ -1,26 +1,25 @@
-I've answered every point in the round-2 report. No outcome changed: the verifier disagreed with two, and I've written the change it asked for under `proposed` on each, for a third round to settle. The entry passes `python tools/entry.py all entries/feyerabend-2026` with 0 errors in 7.5 minutes, and every number in the new run matches the one before.
+The round-2 revision is finished. The verifier agreed with all 39 outcomes, and none changed: 17 reproduced, 10 partially reproduced, 8 not reproduced and 4 blocked. I propose no changes, so no third round is needed.
 
-**Outcomes**
-- **`table1-exc-rin-rheobase` and `fig4b-exc-length-rin`:** both stay partially reproduced, with not reproduced proposed. I agree with the verifier: neither criterion has a partial rule, and on the labels this attempt assumes, both miss tolerance (V1 rheobase median 30 against 25 ± 2.5; tau −0.614 against −0.715 ± 0.0715). With the classifier's own labels both would be reproduced. The notebook, record, summary and README now state this dependency.
-- **`fig3e-dendritic-type-by-prediction`:** now marked as resting on an assumption (`assumed: true`), as the verifier pointed out.
+`python tools/entry.py all entries/feyerabend-2026` passed in 34 minutes with 0 check errors. All earlier results came out the same.
 
-**Added**
-- **The label check the verifier recommended.** The Source Data's Figure 3E gives each cell a dendritic type, in the same row order as the classifier's sheet (all 464 labels line up). The 14 cells relabelled from NFSI to EXC are all spiny, no spiny cell stays NFSI, and the 2 relabelled to FSI are aspiny. This backs the Methods rule that spiny cells count as EXC, so the label choice is better supported than before.
-- **Why the FSI result differs between cell sets.** The files place 4 of the paper's 450 cells in layer 4 or deeper, and the main set drops them. Three are FSI (2 LPFC, 1 V1). Dropping them is what keeps `table1-fsi-rin-rheobase` reproduced.
-- **A cell of its own for finding 11** (`finding-stimulus-holding-current`).
-- **The missing Result cells** for the three blocked claims (the two FSI morphology claims and the amplifier claim).
-- **The round-2 entry under `verifications`:** all 39 claims, with the verifier's reasons and my responses. No finding is rated critical, so none needed its review.
-- **A question for a reader** in `questions/feyerabend-2026.yaml`: the claims file gives each cell its majority classifier label and seems to miss the rule that spiny cells are EXC. The claim itself is unchanged.
+## Corrected
+- **FSI input resistance:** the failed test depends on one V1 cell, not two cells. With the paper's value for that cell alone, corrected p is 0.032 against 0.060.
+- **Reconstructions (finding 2):** 23 of the paper's 45 are in the files and 22 are missing. The 24th file matches none of the paper's cells.
+- **Dendritic type (finding 1):** it now adds that 95 Western files have no dendritic type.
+- **`fig4e-exc-surface-correlations`:** now marked as resting on an assumption.
+- **Adaptation claims:** the record now says `fig5b-adaptation` and `fig5d-burst-adaptation-correlation` rest on different measures.
+- **Other wording:** I fixed the other sentences the report listed, plus the two round-1 reasons it wanted corrected.
 
-**Corrected**
-- **Finding 11 was wrong as worded.** The new cell shows that the Göttingen stimulus series with the offset (105 of 147 files, up to 433.6 pA) are not described as "generated"; that description belongs to another lab's files. The finding now says the offset is unexplained, and its kind is now `metadata_insufficient` in place of `metadata_error`, still rated minor.
-- **Finding 12** now says the 14 cells made EXC are all spiny, in line with the Methods rule. The paper still doesn't say it overrode the classifier's labels, and nothing explains the 2 cells made FSI.
-- **The text points the verifier raised:**
-  - The header now says the dataset has one LPFC FSI reconstruction, not none.
-  - The data-check text now gives the largest stimulus difference as 5.15 pA, not under 1 pA.
-  - The reconstruction text now says Rin matches the paper for 16 of 18 cells, not all 18, and that 4 reconstructions are not checked.
-  - The README's "24 of the paper's 45" is now "24 against the paper's 45".
-  - The `table1-nfsi-rin` notes now say where the RinSS reading fails.
-  - The notes for `table1-feature-counts` now say that the NFSI tau difference is significant only with MATFX's tau, which does not change that outcome.
+## Added
+- **The untraced V1 cell:** the paper's two values fit a line through steps the published code would leave out. A random pair would fit about 3% of the time, so this is suggestive, not proof.
+- **Seven weakly matched cells:** I repeated the claims that use the matched labels without them. `fig5a-burst-order` would then be reproduced. I kept the verified outcome, because the criterion gives no ground for dropping matched cells.
+- **Animal medians:** a full table shows that 5 of the 19 significant differences are lost.
+- **Spikes under 1 ms apart:** the notebook now shows that this rule changes 28 values in 8 cells, not 11 files as written before.
+- **Soma position:** it follows the paper's depths in the Goettingen files but not in the Western ones. The depth claims stay blocked, because the files don't say where zero is and only one of those cells is in V1.
 
-**Not done:** I didn't run a new analysis. All the changes are new outputs, corrected text and the `proposed` entries. I also didn't commit, as instructed.
+## Not done
+- The classification was not repeated without the seven weak cells or without the 1 ms rule. Only the `fig2b-aspiny-two-clusters` embedding was run without that rule.
+- The earlier run mentioned in the `fig3d-ppv` note is still not in the notebook. The note says so, and it decides nothing.
+- The M13G outlines could be layer borders but remain unidentified.
+- I added no reader questions, since the verifier found no new misreading of the paper. The three on the hero sweep, time constant and fast trough are still open.
+- No finding is rated critical, so round 2 has no `findings` review.

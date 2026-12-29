@@ -1,0 +1,1795 @@
+schema_version: 3
+id: huang-2025-01
+datasets:
+- archive: dandi
+  id: 001349
+  version: 0.250604.1510
+  doi: 10.48324/dandi.001349/0.250604.1510
+  relation: primary
+paper: doi:10.1016/j.isci.2025.112104
+date: 2026-11-10
+entry: huang-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-5
+    protocol: pilot-14
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/catalystneuro/encore/actions/runs/42748936595
+inputs:
+- what: Quiescent window of each imaging field (Time_start, Time_end), used to cut every series, with the per-dataset
+    values of the paper's measures, used to check the link, the readings of open details and the tests (Kmean_CovM_SummaryDevAll_CorrDistanceArea.xlsx,
+    Kmean_CovM_SummaryDlxGsDREADD_CorrDistanceArea.xlsx, Kmean_CovM_MI_Corr.xlsx, Kmean_CovM_SummaryDlxGsDREADD_MICorr.xlsx,
+    under Statistical_Script_Data).
+  source: https://github.com/EdnaHuang/SubnetworkAssembley2024 at commit 28e1b6d79c830b77831ceb97738ab423f9fc333f
+- what: Per-dataset values of the six clustering methods (Kmean_CovM, Kmean_Cosine, Kmean_Jaccard, CommDetectUni_CovM,
+    CommDetectAsy_CovM and DBSCAN_CovM _SummaryDevAll_CorrDistanceArea.xlsx, under Statistical_Script_Data/Analysis_Develop_WT/data),
+    used only to check the clustering code and to compare outcomes.
+  source: https://github.com/EdnaHuang/SubnetworkAssembley2024 at commit 28e1b6d79c830b77831ceb97738ab423f9fc333f
+- what: Figure S9 histology counts, P15_VGAT_SYT2_20230318.xlsx under Statistical_Script_Data/Analysis_VGAT-Syt2/data
+    (neuropil puncta densities per image and perisomatic puncta and soma volume per soma), for the two Figure
+    S9 claims.
+  source: https://github.com/EdnaHuang/SubnetworkAssembley2024 at commit 28e1b6d79c830b77831ceb97738ab423f9fc333f
+outcomes:
+- claim: quiescent-window-link
+  outcome: partially_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:quiescent-window-link
+  notes: '399 of 455 developmental rows (87.7%) and 56 of 96 DREADD rows (58.3%) match a file, below the 95%
+    the criterion asks; most of the rest belong to three mice with no file. The matched records agree: age
+    in 397 of 399, sex in 387 (the others are files with sex U), and the recomputed Pearson correlation equals
+    the table''s in both tables (r = 1.000), after CNO as well as before. A 30 s shift of the window lowers
+    that agreement to r = 0.833 and 0.776 (developmental) and 0.848 and 0.792 (DREADD), so the windows are
+    on the files'' clock.'
+  deviations:
+  - Rows with no file are left out; ties of two candidate files are broken by age (2 cases).
+- claim: fig1d-event-frequency-decline
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig1d-event-frequency-decline
+  notes: P11 minus P21 is 0.617 events/s (0.416 to 0.820, p < 0.001) over cells with events and 0.621 over
+    all cells, the same in the four groups because the selected model has no interaction. All variants agree.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: fig1f-synchrony-decline
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig1f-synchrony-decline
+  notes: P11 minus P21 is 0.389 synchrony events/s (0.229 to 0.542, p < 0.001) with Step7's threshold and 0.435
+    (0.339 to 0.537, p < 0.001) with the Methods', in all groups. All variants agree.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs2f-pearson-decline-females
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs2f-pearson-decline-females
+  notes: In females the correlation falls by 0.155 in L2/3 (p = 0.0002) and 0.096 in L4 (p = 0.0102). In males
+    the changes are 0.068 (p = 0.1433) and -0.015 (p = 0.4893). The male L2/3 estimate is not far from the
+    threshold, so the absence there is weakly supported.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs2f-pearson-l23-above-l4-p11
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs2f-pearson-l23-above-l4-p11
+  notes: L4 minus L2/3 at P11 is -0.033 in females (p = 0.0482, close to the threshold) and -0.052 in males
+    (p < 0.001). All variants agree.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs2g-mi-decline
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs2g-mi-decline
+  notes: The MI of the claims file does not follow the paper's (data check), so its result does not test the
+    claim. With 256 bins MI does not fall (P11 minus P21 -0.176, p = 0.1860). With 8 to 32 bins it falls in
+    all four groups, as it does with the paper's own values on the same datasets (0.188 in females, 0.093 in
+    males, p = 0.0034 or less).
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs2g-mi-male-above-female-p21
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs2g-mi-male-above-female-p21
+  notes: The MI of the claims file does not follow the paper's (data check), so its result does not test the
+    claim. No number of bins gives a sex difference at P21 (256 bins -0.076, p = 0.3094; 16 bins 0.066, p =
+    0.1561). The paper's own values give 0.086 (p = 0.0243) on all its datasets and 0.059 (p = 0.0827) on those
+    in the dandiset.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs2g-mi-l4-below-l23
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs2g-mi-l4-below-l23
+  notes: The MI of the claims file does not follow the paper's (data check), so its result does not test the
+    claim. With 256 bins L4 is not below L2/3 (0.084, p = 0.0986); with 8 to 20 bins it is, in every group
+    (16 bins -0.031, p < 0.001), as with the paper's own values (-0.021 on the same datasets, p < 0.001).
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: fig2e-subnetworks-present-same-number
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig2e-subnetworks-present-same-number
+  notes: 'Every one of the 86 P11 datasets has a subnetwork, and P11 minus P21 is 0.50 (-0.51 to 1.64, p =
+    0.3260) in all groups. This rests on the code''s participation test: with the Methods'' 95th percentile
+    and 100 runs P21 has 1.38 more subnetworks (p = 0.0230), which would be partially reproduced. The criterion
+    does not separate structure from chance: with each cell''s events at random frames, 98.8% of P11 datasets
+    still have a subnetwork (5.14 on average, against 4.70 in the data with the same 10 runs). With the code''s
+    test the data exceed chance from P13 on (at P21 4.33 against 1.76); with the 95th percentile chance exceeds
+    the data at every age (8.63 against 5.12 at P11, 8.02 against 6.16 at P21). The presence of more subnetworks
+    than chance gives at P11 is not shown by this measure.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives partially
+    reproduced. The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - Datasets in which no subnetwork is found count as 0 (n = 387). clustering_methods.ipynb leaves them out,
+    as the paper's tables do (n = 384), and gives a contrast of 0.29 in place of 0.50, with the same outcome.
+- claim: fig2d-silhouette-increase
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig2d-silhouette-increase
+  notes: 'The silhouette value rises by 0.203 (0.164 to 0.255, p < 0.001) from P11 to P21 in all groups with
+    100 runs, and by 0.202 with 10. All variants agree. The rise is also met by chance: with events at random
+    frames the value goes from 0.056 at P11 to 0.304 at P21, as in the data (0.095 to 0.305), and the excess
+    over chance does not change significantly (P11 minus P21 0.040, p = 0.1144). The silhouette value follows
+    event frequency (rho = -0.883), so its rise may reflect fewer events, not tighter clusters.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: figs3c-tcc-inside-above-outside
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs3c-tcc-inside-above-outside
+  notes: 'Inside exceeds outside in all eight groups and in each of 134 datasets; the median difference is
+    0.188 at P11 (n = 86) and 0.172 at P21 (n = 48), p < 0.001 at both. All readings and variants agree. The
+    sign of the difference is built into the clustering: with events at random frames inside also exceeds outside
+    in every dataset (0.132 against 0.183 in the data, medians, code''s test). Both values are higher in the
+    data than at chance (inside 0.601 against 0.092, outside 0.392 against -0.088), which reflects correlation
+    among all neurons, not subnetworks. What is specific to subnetworks is the larger difference, 0.183 against
+    0.132.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The Wilcoxon test is the claims file's standard choice; the paper names none.
+- claim: fig2f-tcc-increase-l23
+  outcome: partially_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig2f-tcc-increase-l23
+  notes: 'Within-subnetwork tCC rises by 0.064 (0.002 to 0.128, p = 0.0446) from P11 to P21 in L2/3 of both
+    sexes; the selected model has no layer interaction, so the L4 rise is the same and significant, where the
+    paper has a trend. The paper''s own values give the same outcome with this test (L4 0.066, p = 0.0352 on
+    all its datasets; the paper prints 0.051), so the L4 part is a matter of a p-value at the threshold. The
+    outcome rests on the adopted reading: the other three do not reproduce the claim (0.048, p = 0.1932 with
+    10 runs and the code''s test; -0.003 and -0.006 with the 95th percentile). Of 10 k-means seeds, 9 give
+    this outcome (`kmeans_seeds.ipynb`).'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds.ipynb repeats the
+    test with 10 seeds.
+- claim: figs3d-neuron-number-not-related
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs3d-neuron-number-not-related
+  measured: -0.031
+  notes: Spearman rho is -0.031 (p = 0.721, n = 137), within 0.08 of -0.063, and -0.057 and -0.013 with the
+    other seeds. With the Methods' participation test it is -0.215 and -0.210, outside the tolerance, so the
+    outcome rests on the code's test. The table's values for the same datasets give -0.045.
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: figs3e-time-interval-not-related
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs3e-time-interval-not-related
+  measured: 0.194
+  notes: Rho is 0.194 (p = 0.023, n = 137), within 0.08 of 0.233. One of the two other seeds gives 0.145, just
+    outside, and the other 0.192. With the Methods' participation test it is 0.087 and 0.101, so the outcome
+    rests on the code's test. The table's values for the same datasets give 0.220. Of 10 seeds, 9 are within
+    the tolerance (`kmeans_seeds.ipynb`).
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds.ipynb repeats the
+    test with 10 seeds.
+- claim: fig3a-single-cluster-decline
+  outcome: partially_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig3a-single-cluster-decline
+  notes: 'The share of single-cluster neurons falls in all four groups, with p < 0.05 in two: 23.6 points in
+    F L2/3 (p = 0.0002) and 28.4 in M L4 (p < 0.001), against 9.4 in F L4 (p = 0.0847) and 13.6 in M L2/3 (p
+    = 0.0624). The selected model has all interactions, so each group is judged on its own data. The result
+    depends on the k-means draw: seed 1 selects a model without interactions and gives 19.3 points in all groups
+    (p < 0.001), as the paper''s values for these datasets do (16.8, p < 0.001); of 10 seeds, 9 give partially
+    reproduced (`kmeans_seeds.ipynb`). Of the other readings, three with the 95th percentile reproduce the
+    claim and one does not. A fall is present in every case; its presence in each group is not established.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds.ipynb repeats the
+    test with 10 seeds.
+- claim: fig3b-non-cluster-increase
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig3b-non-cluster-increase
+  notes: 'The share of non-cluster neurons rises by 19.8 points (12.3 to 28.5, p < 0.001) in all groups, as
+    with the paper''s values for the same datasets (19.8). It rests on the code''s participation test: with
+    the 95th percentile the rise is 2.5 to 8.4 points and has p < 0.05 in at most two groups.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig3c-multiple-cluster-unchanged
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig3c-multiple-cluster-unchanged
+  notes: P11 minus P21 is -0.4 points (-9.6 to 8.5, p = 0.9204) and no reading or variant has p < 0.05. The
+    interval allows changes of about nine points either way, and the 95th percentile readings have estimates
+    of -7.0 to -10.7.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig3ef-subnetwork-size-unchanged
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig3ef-subnetwork-size-unchanged
+  notes: 'P11 minus P21 is -5.2 pixels (-14.8 to 4.0, p = 0.2460) for distances between neurons and 1.4 (-6.1
+    to 9.0, p = 0.7372) for distances to the centroid. It rests on the code''s participation test: with the
+    95th percentile subnetworks are larger at P21 (18.5 and 9.3 pixels with 100 runs, p = 0.0054 or less).'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig3g-centroid-distances-decrease
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig3g-centroid-distances-decrease
+  notes: Distances between centroids fall by 57.8 pixels (38.7 to 77.1, p < 0.001) from P11 to P21 in all groups,
+    and in every group of every reading and variant.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig4a-event-frequency-trajectory
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4a-event-frequency-trajectory
+  notes: 'The largest contrast is P11 minus P21 (0.617), not P11 minus P18 (0.579). The two are close: P18
+    is below P21 in 0.32 of the bootstrap replicates. The paper''s values give P18 as the lowest age on all
+    its datasets (0.640 against 0.595) and P21 on those in the dandiset (0.641 against 0.634), so the missing
+    datasets may account for the difference; on the dandiset''s datasets the paper''s two contrasts are nearly
+    equal too, with P18 below P21 in 0.45 of replicates. The decline up to P18 itself is present.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: fig4b-synchrony-gradual-decline
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4b-synchrony-gradual-decline
+  notes: The mean falls at each of the four steps (0.015, 0.031, 0.254 and 0.088 events/s with Step7's threshold),
+    and P11 minus P21 is 0.389 (p < 0.001). Most of the fall is between P15 and P18; the Methods' threshold
+    gives a more even decline (0.065, 0.114, 0.187, 0.069).
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs4a-pearson-trajectory
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs4a-pearson-trajectory
+  notes: In females the correlation falls by 0.155 from P11 to P21 in L2/3 (p = 0.0002), and in L4 most from
+    P11 to P18 (0.102, p < 0.001). In males it falls from P11 to P15 (0.072 and 0.070, p = 0.0006 and 0.0084)
+    and rises to P18 (0.047 and 0.088, p = 0.0225 and below 0.001). All variants agree.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs4b-mi-trajectory
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs4b-mi-trajectory
+  notes: 'The MI of the claims file does not follow the paper''s (data check), so its result does not test
+    the claim. With 256 bins both parts fail (females -0.176, p = 0.1860). With 8 to 20 bins both hold (16
+    bins: 0.231 in females, 0.182 in males, L2/3 above L4 by 0.031, all p < 0.001), as with the paper''s own
+    values.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: figs4b-mi-sex-p21
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs4b-mi-sex-p21
+  notes: The MI of the claims file does not follow the paper's (data check), so its result does not test the
+    claim. With 256 bins female minus male at P21 is 0.076 (p = 0.3094), and no number of bins gives a difference.
+    The paper's own values give the opposite sign (-0.086, p = 0.0243 on all its datasets), in line with its
+    Figure S2G sentence and against this one.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+- claim: fig4c-subnetwork-number-transient-p15
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4c-subnetwork-number-transient-p15
+  notes: 'P15 has 1.31 more subnetworks than P21 (p = 0.0008), but its excess over P11 is 0.81 (-0.39 to 1.90,
+    p = 0.1750); the highest mean is at P13 (6.11, against 5.94 at P15). The outcome rests on the adopted reading:
+    100 runs with the 95th percentile reproduce the claim (2.66 and 1.28, p = 0.0090 or less), and 10 runs
+    with either test only in females. The paper''s values reproduce it on all its datasets (1.12, p = 0.0318)
+    but not on those in the dandiset, where it holds in females only, so the missing datasets matter here.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig4d-silhouette-gradual-increase
+  outcome: partially_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4d-silhouette-gradual-increase
+  notes: 'The silhouette value rises at every step (0.051, 0.051, 0.056 and 0.046, p = 0.013 or less) in all
+    groups, but no sex difference at P15 is found: the selected model has no age by sex interaction, and male
+    minus female is 0.011 (p = 0.7116). The paper''s values for the same datasets do give one (0.072, p = 0.0388),
+    with an interaction in the model, so this part depends on small differences in the values. The rise is
+    also met by chance rasters (see fig2d).'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig4e-tcc-maximum-earlier-l23
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4e-tcc-maximum-earlier-l23
+  notes: The largest rise from P11 is at P18 in both layers (0.104, p < 0.001; 0.073 at P15), since the selected
+    model has no age by layer interaction. No reading or seed gives an earlier maximum in L2/3. The paper's
+    values for the same datasets do (L2/3 0.100 at P15 and L4 0.097 at P18), but there the L2/3 values at P13
+    and P15 are nearly equal (0.098 and 0.100).
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig4e-tcc-l4-below-l23-p15
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4e-tcc-l4-below-l23-p15
+  notes: 'L4 minus L2/3 at P15 is -0.014 (-0.031 to 0.007, p = 0.1842) in both sexes: the direction claimed,
+    but not significant, with every seed. The outcome rests on the code''s participation test; with the 95th
+    percentile it is -0.046 (p = 0.0014) and -0.054 (p = 0.0018), which reproduces the claim, as do the paper''s
+    values for the same datasets (-0.055, p = 0.0006).'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig4fgh-configuration-trajectory
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig4fgh-configuration-trajectory
+  notes: Of the three parts only the rise of non-cluster neurons holds. Single-cluster neurons fall most from
+    P11 to P21, not to P18, in three of four groups (in two of them by less than 1.5 points), and multiple-cluster
+    neurons differ between P13 and P15 and between P15 and P18 (8 of 40 contrasts with p < 0.05). The paper's
+    values fail the multiple-cluster part in the same way (partially reproduced). With 10 runs and the code's
+    test the outcome is partially reproduced, so it rests on the adopted reading.
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced,
+    the same. The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: figs4-distance-trajectory
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs4-distance-trajectory
+  notes: The largest contrast is P13 to P21 for distances between neurons (20.0 pixels) but P11 to P13 for
+    distances to the centroid (12.4, against 11.0 for P13 to P21), and centroid distances fall most by P21
+    in L4 (57.8), not by P18 (51.4). With the 95th percentile the size part holds (partially reproduced), so
+    the outcome rests on the code's test. The paper's own values fail both parts, with P13 to P18 the largest
+    size contrast (22.1 and 12.9 pixels on all datasets).
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives partially
+    reproduced. The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig5cd-cno-reduces-events-synchrony
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig5cd-cno-reduces-events-synchrony
+  notes: After CNO event frequency is lower by 0.337 events/s (0.092 to 0.567, p = 0.0051) and synchrony by
+    0.365 (0.156 to 0.569, p = 0.0007; 0.214, p = 0.0333 with the Methods' threshold). No CNO by sex term is
+    selected, so the groups share one estimate. It rests on six animals with data on both sides, one of which
+    (a male) shows no fall.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (9.1 to 9.7% of replicates
+    here).
+- claim: figs6ab-cno-correlation-unchanged
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs6ab-cno-correlation-unchanged
+  notes: 'The Pearson correlation of all pairs is 0.049 higher after CNO (0.019 to 0.076, p = 0.0020), which
+    settles the claim whatever the MI. The paper''s own values also give a rise on all its datasets (0.029,
+    p = 0.0328). The MI part cannot be judged: the paper''s values show no change (p = 0.3726), 256 bins a
+    fall (0.314).'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (9.3 to 10.0% of replicates
+    here).
+- claim: fig5e-cno-silhouette-increase
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig5e-cno-silhouette-increase
+  notes: The silhouette value is 0.085 higher after CNO (0.044 to 0.125, p = 0.0002) with 100 runs and 0.084
+    with 10, in all groups. With events at random frames it rises as much (0.104, p < 0.001), so the rise may
+    follow from the lower event frequency after CNO.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (none here, a linear model).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: figs6c-cno-subnetwork-number-unchanged
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs6c-cno-subnetwork-number-unchanged
+  notes: 'Before minus after is 0.76 subnetworks (-0.14 to 1.72, p = 0.0938) in all groups; the other seeds
+    give p = 0.2294 and 0.7920, and the paper''s values for the same datasets 1.08 (p = 0.0502). The interval
+    leaves room for a fall of up to 1.7, so the absence is weakly supported. It rests on the adopted reading:
+    100 runs with the 95th percentile give a fall in females (2.18, p = 0.0004). A male-specific change, which
+    round 1 of this attempt reported and which rests on two mice, is not found here in any reading, but it
+    returns with 5 of 20 k-means seeds; 14 of the 20 reproduce the claim (`kmeans_seeds_dreadd.ipynb`).'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (24 of 10,000 here, a linear
+    model).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds_dreadd.ipynb repeats
+    the test with 20 seeds.
+- claim: figs6d-cno-tcc-females
+  outcome: reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs6d-cno-tcc-females
+  notes: Within-subnetwork tCC is 0.114 higher after CNO (0.063 to 0.143, p < 0.001) in females in both layers,
+    in every reading and variant. No CNO by sex term is selected, so males get the same estimate; the two males
+    differ (a rise of 0.111 in one and a fall of 0.029 in the other), so nothing can be said here about the
+    paper's absence of an effect in males.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (9.2 to 9.9% of replicates
+    here).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: fig5fgh-cno-configuration
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:fig5fgh-cno-configuration
+  notes: 'Of the three parts only the rise of multiple-cluster neurons holds (13.3 points, p = 0.0002). Single-cluster
+    neurons fall by 4.6 points (-1.6 to 10.3, p = 0.1788) and non-cluster neurons fall by 9.2 (p = 0.0432).
+    This outcome is fragile: with seeds 1 and 2 the single-cluster part also holds (7.1 and 8.3 points), which
+    is partially reproduced, as it is when subjects are resampled in place of rows (non-cluster p = 0.1103);
+    with 10 runs and this seed all three parts hold. Of 20 seeds, 11 give not reproduced and 9 partially reproduced
+    (`kmeans_seeds_dreadd.ipynb`). It rests on the adopted reading: the claims file''s main reading gives partially
+    reproduced. The paper''s values reproduce the claim on all its datasets, but on the 56 in the dandiset
+    only the multiple-cluster part holds.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives partially
+    reproduced. The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (9.5 to 9.6% of replicates
+    for single- and multiple-cluster neurons, none for non-cluster neurons, a linear model).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is that of the first seed; kmeans_seeds_dreadd.ipynb repeats
+    the test with 20 seeds.
+- claim: figs6efg-cno-topography-unchanged
+  outcome: reproduced
+  notebook: kmeans_seeds_dreadd.ipynb
+  output: claim:figs6efg-cno-topography-unchanged
+  notes: 'Under the adopted reading 11 of 20 k-means seeds find no change in any of the three distances and 9
+    find one (`kmeans_seeds_dreadd.ipynb`), and the outcome is the one that more than half of the seeds give.
+    The count is close to even (95% interval of the share about 32 to 77%), so read the claim as undetermined.
+    The first seed gives not reproduced. Its distances within subnetworks do not change (-3.2 pixels, p = 0.5927,
+    and -1.9, p = 0.6358), but a CNO by sex term is selected for distances between centroids, which fall by
+    47.1 pixels in males (p < 0.001) and not in females (0.9, p = 0.9410). Under the adopted reading each of
+    the 9 failures is of this kind, in males, two animals whose bootstrap p-value has no meaning; without the
+    CNO by sex term the first seed gives 11.7 pixels (p = 0.3570). The paper''s values for the same datasets
+    reproduce the claim. The absence is weakly supported too, since the first seed''s interval for centroid
+    distances in females is -33 to 31 pixels. The other three readings give not reproduced with 13 (10 runs,
+    code''s test), 15 (100 runs, 95th percentile) and 16 (10 runs, 95th percentile) of 20 seeds, and not only
+    through the two males: with 10 runs and the 95th percentile the first seed fails on both distances within
+    subnetworks in all groups (p = 0.0352 and 0.0069). Changed from not reproduced after verification round
+    3 agreed with the change proposed after round 2.'
+  assumed: true
+  deviations:
+  - Assumed that O4 is the code's 1 - 0.05/NCl participation quantile, because the paper's own per-dataset
+    tables match it (non-cluster ROIs, medians, 22.1% with the code's test, 6.8% with the Methods', 25.0% in
+    the table), and O3 the Methods' 100 k-means runs, since the tables fit 100 and 10 runs about equally. (O2
+    is taken as Step7's synchrony threshold, closer to the tables but not matching them; this claim does not
+    use it.) The claims file names the Methods' test with 100 runs as the main reading, which gives not reproduced.
+    The readings give different outcomes for this claim, and every one is shown in the notebook.
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 56 DREADD datasets of 7 mice, two of them male and one with no data after CNO (the tables have 96 of 10
+    mice). Bootstrap replicates in which a sex or condition is missing are dropped (9.5 to 10.0% of replicates
+    here).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - The paper gives no k-means seed. The outcome is the one that more than half of 20 seeds give (kmeans_seeds_dreadd.ipynb),
+    a rule of this attempt that the criterion does not have. The first seed gives not reproduced.
+- claim: figs7a-events-clustered
+  outcome: not_reproduced
+  notebook: reproduce_huang_2025.ipynb
+  output: claim:figs7a-events-clustered
+  measured:
+  - 13.69
+  - 0.4
+  - 21.51
+  notes: 13.69% of frames are in a cluster, 0.40% in several, and 21.51% at P11, against 25%, 1% and 30%. No
+    reading comes closer. The repository's table gives 13.46%, 0.35% and 21.62% on the same datasets and 15.15%,
+    0.43% and 22.98% on all its datasets, so the paper's own table does not hold the numbers of its text.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome.
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+- claim: figs7-method-comparison
+  outcome: partially_reproduced
+  notebook: clustering_methods.ipynb
+  output: claim:figs7-method-comparison
+  measured:
+  - 6.93
+  - 5.589
+  notes: 'All five orderings hold, in every reading: the covariance matrix clusters the most events (13.8%
+    against 6.1% for cosine and 6.3% for Jaccard) and gives the most subnetworks (5.59 against 3.31 and 2.80);
+    Louvain clusters 16.1% and 17.1%, within 5 points of k-means; DBSCAN has the highest silhouette value (0.665);
+    and k-means finds more subnetworks than Louvain (3.21 and 3.51) or DBSCAN (1.89). The two numbers do not
+    hold: DBSCAN clusters 6.93% of events, not 10 +/- 1%, and k-means finds 5.59 subnetworks, not 4 +/- 0.4.
+    The paper''s own tables give 6.86% and 5.52 on the same datasets, so its text and tables differ here. The
+    criterion defines only "reproduced"; "partially" is this attempt''s grading, for orderings that hold with
+    numbers that do not.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome (variant "sex U as M" of the
+    notebook).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - Louvain consensus clustering and DBSCAN are Python implementations of the repository's code (clusters.py),
+    with 500 iterations for the uniform and 100 for the asymmetric null model. Datasets in which a method finds
+    no subnetwork are left out of its tests, as in the paper's tables; counting them as zero changes no outcome.
+  - The criterion defines only "reproduced". Partially reproduced is this attempt's grading, for orderings
+    that all hold with expected numbers that do not.
+- claim: figs7-silhouette-increase-all-methods
+  outcome: reproduced
+  notebook: clustering_methods.ipynb
+  output: claim:figs7-silhouette-increase-all-methods
+  notes: The silhouette value is higher at P21 than at P11 with p < 0.001 in all four groups for all six methods,
+    by 0.097 (Louvain asymmetric) to 0.280 (DBSCAN, males). The imaging notebook shows for k-means that events
+    placed at random frames give a similar rise, so it may follow from the falling event frequency.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome (variant "sex U as M" of the
+    notebook).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - Louvain consensus clustering and DBSCAN are Python implementations of the repository's code (clusters.py),
+    with 500 iterations for the uniform and 100 for the asymmetric null model. Datasets in which a method finds
+    no subnetwork are left out of its tests, as in the paper's tables; counting them as zero changes no outcome.
+- claim: figs7-subnetwork-number-stable
+  outcome: not_reproduced
+  notebook: clustering_methods.ipynb
+  output: claim:figs7-subnetwork-number-stable
+  notes: The number is stable for two of six methods, k-means on covariance (0.29, p = 0.5400) and on Jaccard.
+    It rises from P11 to P21 for cosine (0.69, p = 0.0178) and both Louvain models (0.89 and 0.73, p < 0.001),
+    and falls for DBSCAN (0.72, p < 0.001). The paper's tables give the same pattern, as its own printed output
+    does, and no reading has more than three stable methods.
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome (variant "sex U as M" of the
+    notebook).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - Louvain consensus clustering and DBSCAN are Python implementations of the repository's code (clusters.py),
+    with 500 iterations for the uniform and 100 for the asymmetric null model. Datasets in which a method finds
+    no subnetwork are left out of its tests, as in the paper's tables; counting them as zero changes no outcome.
+- claim: figs8-configuration-all-methods
+  outcome: partially_reproduced
+  notebook: clustering_methods.ipynb
+  output: claim:figs8-configuration-all-methods
+  notes: 'Both changes hold for three of four methods: Louvain uniform (single-cluster 35.2 points down, non-cluster
+    29.2 up), Louvain asymmetric (32.2 and 27.5) and DBSCAN (31.0 and 29.0), all p < 0.001. For k-means the
+    non-cluster rise holds (19.9, p < 0.001) but the single-cluster fall has p < 0.05 in only two of four groups
+    (F L4 9.4, p = 0.0849; M L2/3 12.5, p = 0.0896). Every reading gives three of four; the paper''s tables
+    give four of four on the same datasets.'
+  deviations:
+  - The quiescent windows are the repository tables' Time_start and Time_end (O1 reading a); the dandiset holds
+    no behavioural video, so reading b could not be run.
+  - Test T1 or T2 is re-implemented in Python (lmm.py) with the Kenward-Roger model selection and the full
+    refit in each bootstrap replicate of the R code. Estimates are those of the full data, where the repository
+    prints bootstrap medians. On the paper's own tables it gives the repository's printed F values, and its
+    contrasts closely (data check).
+  - 387 developmental datasets of 30 subjects (the tables have 453 after dropping Location 4), after leaving
+    out 12 files of two subjects with sex U; three subjects of litter C57-C4-3 and some fields are not in the
+    dandiset. Giving the 12 files the table's sex does not change this outcome (variant "sex U as M" of the
+    notebook).
+  - k-means is a Python implementation of kmeansopt (k-means++ starts, runs with a cluster of one frame never
+    kept, as in MATLAB); participation thresholds are exact hypergeometric quantiles in place of 5,000 shuffles;
+    the cluster significance test of Modol_script.m, which the later steps do not use, is not run.
+  - Louvain consensus clustering and DBSCAN are Python implementations of the repository's code (clusters.py),
+    with 500 iterations for the uniform and 100 for the asymmetric null model. Datasets in which a method finds
+    no subnetwork are left out of its tests, as in the paper's tables; counting them as zero changes no outcome.
+- claim: figs5e-mostly-glutamatergic
+  outcome: blocked
+  blocked_by: other
+  notes: The claims file names the paper's Mendeley deposit (data.mendeley.com/preview/nztp6242zk). On 2026-11-10
+    the preview link redirected to a login page (HTTP 401) and the public API answered 404 for the dataset,
+    so it is not public; the code repository holds no Figure S5 counts. The data claim says elsewhere, but
+    no public source of these counts was found.
+- claim: figs5f-hm3dq-mostly-gabaergic
+  outcome: blocked
+  blocked_by: other
+  notes: The claims file names the paper's Mendeley deposit (data.mendeley.com/preview/nztp6242zk). On 2026-11-10
+    the preview link redirected to a login page (HTTP 401) and the public API answered 404 for the dataset,
+    so it is not public; the code repository holds no Figure S5 counts. The data claim says elsewhere, but
+    no public source of these counts was found.
+- claim: figs9-no-sex-difference-gabaergic-input
+  outcome: reproduced
+  notebook: histology_figs9.ipynb
+  output: claim:figs9-no-sex-difference-gabaergic-input
+  notes: None of the 12 sex contrasts has p < 0.05. Male minus female averaged over layers is 0.85 puncta per
+    100 um3 (p = 0.33) for VGAT, 0.53 (p = 0.34) for Syt2 and 0.63 (p = 0.33) for VGAT/Syt2 density in the
+    neuropil (80 images of 10 animals, 5 per sex), and -0.57 (p = 0.16) for the perisomatic VGAT/Syt2 density
+    (136 somata); within each layer p is 0.26 to 0.54. The repository printed p from 0.103 to 0.28.
+  deviations:
+  - The data are the repository's P15_VGAT_SYT2_20230318.xlsx (sheets Sorted-ForMultilevel and Somatic_input_ForMultilevel,
+    those VGAT_Syt2_20230321.R and the somatic script read), not the dandiset, which holds no histology.
+  - The model of VGAT_Syt2_Function_20230319.R (layer by sex, random intercepts for animal and animal by image,
+    case bootstrap over animals, 10,000 replicates) is re-implemented (lmm.py), with the full refit in each
+    replicate. Estimates are those of the full data, where the repository prints bootstrap medians. Contrasts
+    are averaged over the other factor as emmeans does, and also given within each level.
+- claim: figs9-layer-differences
+  outcome: partially_reproduced
+  notebook: histology_figs9.ipynb
+  output: claim:figs9-layer-differences
+  notes: L4 minus L2/3, averaged over sex, is 5.42 Syt2 puncta per 100 um3 (5.04 to 5.78, p < 0.0001), -494
+    um3 of soma volume (p < 0.0001) and -51.5 VGAT puncta on the soma (p < 0.0001), each in both sexes; the
+    normalized perisomatic VGAT/Syt2 density is also lower (-1.89, p < 0.0001). The VGAT density is higher
+    in L4 by 0.96 (0.55 to 1.39, p < 0.0001), so the VGAT part, a claim of absence, does not hold, as the claims
+    file notes for the repository's output (0.95, p < 0.001).
+  deviations:
+  - The data are the repository's P15_VGAT_SYT2_20230318.xlsx (sheets Sorted-ForMultilevel and Somatic_input_ForMultilevel,
+    those VGAT_Syt2_20230321.R and the somatic script read), not the dandiset, which holds no histology.
+  - The model of VGAT_Syt2_Function_20230319.R (layer by sex, random intercepts for animal and animal by image,
+    case bootstrap over animals, 10,000 replicates) is re-implemented (lmm.py), with the full refit in each
+    replicate. Estimates are those of the full data, where the repository prints bootstrap medians. Contrasts
+    are averaged over the other factor as emmeans does, and also given within each level.
+  - Fewer perisomatic GABAergic inputs is read as fewer VGAT puncta on the soma (the sheet's raw count); the
+    normalized VGAT/Syt2 column gives the same direction.
+findings:
+- kind: data_missing
+  statement: The dandiset holds no behavioural video, limb or face tracking, or the quiescent windows the paper
+    selected from them, although its keywords list behavior and pose estimation and its description mentions
+    synchronized behavioral video. Every imaging measure of the paper is computed in those windows; here they
+    are taken from the code repository's tables.
+- kind: data_missing
+  statement: Three mice of the paper's tables (C57-C4-3-ALBR, C57-C4-3-AR, C57-C4-3-BL; 40 of 455 developmental
+    and 28 of 96 DREADD rows) and the P13 and P15 fields of C57-C6-2-AL (12 developmental and 12 DREADD rows)
+    have no file. The dandiset has 32 subjects; the paper reports 34 mice at P11 and 10 DREADD mice.
+- kind: metadata_error
+  statement: sub-C57-C2-1-AL_ses-0 gives the age as P190D, with session date 2022-03-12 and birth date 2021-09-03;
+    the subject's other sessions are at P11 to P21 in September 2021, and the file matches the paper's P11
+    row P11_C2-1_AL_L1_140.
+- kind: metadata_error
+  statement: The 12 files of C57-C6-2-AL and C57-C6-2-AR give sex as U; the paper's tables give M. The subject
+    description gives the line as Cre Chrm3q for every subject, including the C57BL/6J, FGF9 and hM4Di animals,
+    and the genotype field is empty.
+- kind: metadata_insufficient
+  statement: The ca_events series is described only as Ca_Events with unit a.u. Its non-zero frames are the
+    events of the paper's Step2 detection (98.5% of them are found by Step2 run on the file's own Z score,
+    over all 422 datasets), but its values (of order 0.001) are not the Z-score amplitudes Step2 stores and
+    are not explained. The CNO condition is coded only in the session description (CNOInjection and P15CNO),
+    and the imaging plane's indicator is unknown, not jRGECO1a.
+- kind: methods_unavailable
+  statement: The paper's MI cannot be recomputed. calculate_mi_matrix_trace.m of the repository, which no script
+    calls, takes 256 bins by default; on the dataset's Z-scored traces in the paper's windows it gives a median
+    of 10.2 times the MI in Kmean_CovM_MI_Corr.xlsx (ZF_R_allpair_mean), uncorrelated with it over 387 datasets
+    (r = 0.089) and dependent on the window length (r = -0.840, against -0.171 for the table's MI), as finite-sample
+    bias would be. With 12 to 16 bins the values follow the table's (r = 0.955 and 0.971) at 1.2 to 1.3 times
+    their size; no number of bins tried gives them. The Methods say only that MI was computed on Z-score normalized
+    traces during quiescence. The question for the authors is which bins and normalization produced the table's
+    MI.
+- kind: methods_unavailable
+  statement: The Methods and the code disagree on three details, two of which change 14 outcomes here. The
+    Methods describe a synchrony threshold from the peaks of 100 rate-preserving shuffles, 100 k-means runs
+    per cluster number and a 95th-percentile participation test; Step7 uses pooled circular shifts, and Modol_script.m
+    calls kmeansopt with 10 runs and tests participation at the 1 - 0.05/NCl quantile. The participation test
+    and the number of runs change the 14 outcomes; the synchrony threshold changes none. The paper's tables
+    match the code's participation test (median non-cluster ROIs 25.0%, 22.1% with the code's test and 6.8%
+    with the Methods'), are closer to the code's synchrony threshold without matching it (1.45 events/s, against
+    1.60 and 0.91; 28.7% of datasets within 5%) and fit 100 and 10 runs about equally. The authors could confirm
+    which were used.
+- kind: paper_inconsistency
+  statement: The Discussion says k-means grouped about 25% of events, 1% in multiple clusters and about 30%
+    at P11 (Figure S7 legend); the repository's own table (No_assemblies, M_assemblies) gives 13.5%, 0.35%
+    and 21.6% over the datasets in the dandiset, which this attempt reproduces (13.7%, 0.40% and 21.5%).
+- kind: code_mismatch
+  statement: The event rasters behind about half of the paper's tables are not those of the deposited traces.
+    The paper's Step2 detection run on the files' Z scores gives the table's event frequency within 0.5% in
+    48% of the matched developmental datasets and a higher value in 50%, while the Pearson correlation of the
+    same Z scores equals the table's in all (r = 1.000). Nothing in the repository or the dandiset says which
+    events were removed.
+- kind: paper_inconsistency
+  statement: The Discussion gives about 10% of events in clusters for DBSCAN and about 4 subnetworks for k-means;
+    the repository's own tables give 6.86% and 5.52 over the datasets in the dandiset. It also calls the number
+    of subnetworks stable for all six clustering methods, where the tests on those tables show a change from
+    P11 to P21 for four (cosine, both Louvain models and DBSCAN).
+- kind: code_mismatch
+  statement: The repository's Modol_script_uniform.m and Modol_script_asymmetry.m hold unresolved merge conflicts
+    at the number of Louvain iterations (nreps), so they do not run as published, and the number used for the
+    paper's tables is not certain.
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The first executed notebooks with the conclusions and the summary removed, the helper
+    module and the claims file. The verifier did not re-run the notebook or download the dataset; it tested
+    the helpers on synthetic data, compared them with the paper''s repository at the cited commit and ran the
+    notebook''s test functions on the repository''s per-dataset tables. It judged on the readings the claims
+    file names as main (O2 Methods, O3 100 runs, O4 95th percentile), without the author''s assumption. B1
+    to B12 in the responses are the numbered problems of its report. In reply, the tests were rewritten with
+    the paper''s Kenward-Roger model selection, a full refit in each replicate and rows resampled for linear
+    models (B6, B9, B10), k-means runs with a cluster of one frame are never kept (B11), the other clustering
+    methods were run (B1), and the outputs it asked for were added: agreement for the DREADD table, MI by number
+    of bins, the datasets with sex U as males, the variance components of each fit, the tests on the paper''s
+    values for the same datasets, two further k-means seeds and a chance level.'
+  results:
+  - claim: quiescent-window-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: '399/455 (87.7%) and 56/96 (58.3%) rows match, below the 95% bound. Matched developmental records
+      agree: Pearson r = 1.000, age 397/399, sex 387/399 with the other 12 "U" (cells 6, 11). See B7.'
+    response: The 30 s shift is now shown for the Pearson correlation (r falls to 0.833 and 0.776) and the
+      agreement for the DREADD table, before and after CNO (r = 1.000; 0.848 and 0.792 when shifted) (B7).
+      Outcome unchanged.
+  - claim: fig1d-event-frequency-decline
+    agrees: true
+    outcome: reproduced
+    reason: P11-P21 is 0.617 (O6 a) and 0.621 (O6 b), p < 0.001, in all groups (cell 20).
+    response: 'Added: the comparison with the paper''s values on the same datasets, the 12 datasets with sex
+      U as males, and Step2 on every file, which shows that the table''s event rasters differ in about half
+      of the datasets (B8, B12). Outcome unchanged.'
+  - claim: fig1f-synchrony-decline
+    agrees: true
+    outcome: reproduced
+    reason: 0.435 (Methods) and 0.389 (Step7), p < 0.001, in all groups (cell 22).
+    response: Recomputed with the corrected tests (B9, B10) and with the 12 datasets with sex U as males (B8).
+      Outcome unchanged.
+  - claim: figs2f-pearson-decline-females
+    agrees: true
+    outcome: reproduced
+    reason: Females 0.155 (p = 0.0002) and 0.096 (p = 0.010). Males p = 0.158 and 0.464 (cell 24).
+    response: Recomputed with the corrected tests; the notes say that the absence in males is weakly supported
+      in L2/3. Outcome unchanged.
+  - claim: figs2f-pearson-l23-above-l4-p11
+    agrees: true
+    outcome: reproduced
+    reason: L4-L2/3 is -0.033 (p = 0.048, marginal) in females and -0.052 (p < 0.001) in males (cell 26).
+    response: Recomputed with the corrected tests (p = 0.0482 in females, still marginal). Outcome unchanged.
+  - claim: figs2g-mi-decline
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). As run, 0 of 4 groups hold. The MI computed does not track the
+      paper's (r = 0.089, about 10 times larger). See B2.
+    response: 'MI was run with 8 to 256 bins and on the whole recording: 12 to 16 bins follow the table (r
+      = 0.955 and 0.971) but no choice gives its values (B2). A question on the 256 bins is in questions/huang-2025.yaml.
+      Outcome unchanged.'
+  - claim: figs2g-mi-male-above-female-p21
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). Same reason; as run, 0 of 2 layers hold (cell 30).
+    response: 'MI was run with 8 to 256 bins and on the whole recording: 12 to 16 bins follow the table (r
+      = 0.955 and 0.971) but no choice gives its values (B2). A question on the 256 bins is in questions/huang-2025.yaml.
+      Outcome unchanged.'
+  - claim: figs2g-mi-l4-below-l23
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). Same reason; as run, 0 of 4 hold (cell 32).
+    response: 'MI was run with 8 to 256 bins and on the whole recording: 12 to 16 bins follow the table (r
+      = 0.955 and 0.971) but no choice gives its values (B2). A question on the 256 bins is in questions/huang-2025.yaml.
+      Outcome unchanged.'
+  - claim: fig2e-subnetworks-present-same-number
+    agrees: false
+    outcome: partially_reproduced
+    reason: Presence holds in 100% of P11 datasets. Equal number fails in F L2/3 (p = 0.040) and M L4 (p =
+      0.047), but holds under both code-test readings (cell 34). See B5.
+    response: 'Kept, with the disagreement recorded: under the adopted reading the number does not differ (p
+      = 0.3260), as in both of the code-test readings the verifier names; under the reading it judged on, the
+      claim is still partially reproduced here. A chance level was added: 98.8% of P11 datasets have a subnetwork
+      when events are at random frames (B5). All readings and two further k-means seeds are shown, and the
+      outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support the code''s
+      participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig2d-silhouette-increase
+    agrees: true
+    outcome: reproduced
+    reason: P21 exceeds P11 by 0.206 (100 runs) and 0.185 (10 runs), p < 0.001 (cell 36).
+    response: Added the silhouette value of chance rasters, which rises from 0.056 to 0.304 with age as the
+      data do, and its relation to event frequency (B5). Runs with a cluster of one frame are no longer kept,
+      and no dataset lacks a value now (B11). Outcome unchanged.
+  - claim: figs3c-tcc-inside-above-outside
+    agrees: true
+    outcome: reproduced
+    reason: 8 of 8 groups and Wilcoxon p < 1e-12 at both ages, in all readings (cell 38). See B5.
+    response: 'Added the chance level: inside exceeds outside in every chance raster too (0.132 against 0.183),
+      and the conclusion says so (B5). Outcome unchanged.'
+  - claim: fig2f-tcc-increase-l23
+    agrees: true
+    outcome: not_reproduced
+    reason: Main reading -0.009, p = 0.82. Only 100 runs with the code test reaches "partial" (cell 40).
+    response: 'Changed to partially_reproduced, because the adopted reading now has 100 runs with the code''s
+      test, the reading the verifier found to reach partial. The disagreement is recorded: under the reading
+      it judged on, the claim is not reproduced here either. All readings and two further k-means seeds are
+      shown, and the outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support
+      the code''s participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: figs3d-neuron-number-not-related
+    agrees: false
+    outcome: not_reproduced
+    reason: Main rho is -0.253, outside -0.063 ± 0.08. Code-test readings are inside (-0.090, -0.119) (cell
+      42).
+    response: 'Kept, with the disagreement recorded: it follows from the participation test (rho -0.031 with
+      the code''s, -0.215 with the Methods''), and the table''s own numbers give -0.045 on these datasets.
+      All readings and two further k-means seeds are shown, and the outcome is marked as assumed (B4). The
+      assumption was revised: the paper''s tables support the code''s participation test but not its 10 runs,
+      so the Methods'' 100 are used.'
+  - claim: figs3e-time-interval-not-related
+    agrees: true
+    outcome: reproduced
+    reason: Main rho is 0.177, inside 0.233 ± 0.08. One reading (10 runs, 95th) is outside (cell 42).
+    response: 'Rho is now 0.194; the notes say that one other seed gives 0.145, outside the tolerance, and
+      that the outcome rests on the code''s test. Under the reading the verifier judged on it is now 0.087,
+      outside the tolerance. Outcome unchanged. All readings and two further k-means seeds are shown, and the
+      outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support the code''s
+      participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig3a-single-cluster-decline
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 groups in all eight readings (cell 45).
+    response: 'Changed to partially_reproduced, a new disagreement: under the reading the verifier judged on,
+      the claim still reproduces here (13.9 points in all groups, p = 0.0328). With the corrected k-means and
+      tests (B10, B11) the fall has p < 0.05 in two of four groups under the adopted reading, and in all four
+      with one other seed and with the paper''s values. All readings and two further k-means seeds are shown,
+      and the outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support the
+      code''s participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig3b-non-cluster-increase
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Main with O5 a: 2 of 4 groups, females only. With O5 b: 0 of 4. Code test: 4 of 4 (cell 46).'
+    response: 'Kept, with the disagreement recorded: 4 of 4 groups with the code''s test, as the verifier also
+      found. Under its main reading (O5 a) the recomputed result is now 0 of 4 groups, not 2 of 4. The paper''s
+      values for the same datasets give the same change. All readings and two further k-means seeds are shown,
+      and the outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support the
+      code''s participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig3c-multiple-cluster-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Main p = 0.103 and 0.077, but the estimates are -13 to -14 points. With 10 runs and the 95th percentile,
+      p < 0.05 (cell 47). Weak evidence of absence.
+    response: The notes now give the interval and say that the 95th percentile readings have estimates of -7.0
+      to -10.7 points; no reading has p < 0.05 now, so the outcome is no longer marked as assumed. Outcome
+      unchanged.
+  - claim: fig3ef-subnetwork-size-unchanged
+    agrees: false
+    outcome: not_reproduced
+    reason: Main neuron-to-neuron contrast is -15.0 px, p = 0.004. Holds under the code test (cell 49).
+    response: 'Kept, with the disagreement recorded: the claim holds with the code''s test, as the verifier
+      found, and not with the 95th percentile. All readings and two further k-means seeds are shown, and the
+      outcome is marked as assumed (B4). The assumption was revised: the paper''s tables support the code''s
+      participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig3g-centroid-distances-decrease
+    agrees: true
+    outcome: reproduced
+    reason: 54 to 80 px, p < 0.001, in all readings (cell 51).
+    response: Recomputed with the corrected k-means and tests. Outcome unchanged.
+  - claim: fig4a-event-frequency-trajectory
+    agrees: true
+    outcome: not_reproduced
+    reason: The largest contrast is P11-P21 (0.617), not P11-P18 (0.579). They are close, as in the paper (cell
+      53).
+    response: 'Added: P18 is below P21 in 0.32 of replicates, and the paper''s values put the maximum at P18
+      on all its datasets but at P21 on those in the dandiset. Outcome unchanged.'
+  - claim: fig4b-synchrony-gradual-decline
+    agrees: true
+    outcome: reproduced
+    reason: Means fall at every step in both readings (cell 55).
+    response: Recomputed with the corrected tests. Outcome unchanged.
+  - claim: figs4a-pearson-trajectory
+    agrees: true
+    outcome: reproduced
+    reason: All three parts hold (cell 57).
+    response: Recomputed with the corrected tests. Outcome unchanged.
+  - claim: figs4b-mi-trajectory
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). As for the other MI claims. As run, both parts fail (cell 59).
+    response: 'MI was run with 8 to 256 bins and on the whole recording: 12 to 16 bins follow the table (r
+      = 0.955 and 0.971) but no choice gives its values (B2). A question on the 256 bins is in questions/huang-2025.yaml.
+      Outcome unchanged.'
+  - claim: figs4b-mi-sex-p21
+    agrees: true
+    outcome: blocked
+    reason: Blocked (methods_underspecified). As run, p = 0.33. The paper also contradicts itself here (cell
+      61).
+    response: 'MI was run with 8 to 256 bins and on the whole recording: 12 to 16 bins follow the table (r
+      = 0.955 and 0.971) but no choice gives its values (B2). A question on the 256 bins is in questions/huang-2025.yaml.
+      Outcome unchanged.'
+  - claim: fig4c-subnetwork-number-transient-p15
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Main: 1 of 4 groups. Holds in 4 of 4 only with 10 runs and the code test (cell 63).'
+    response: 'Changed to not_reproduced, the outcome the verifier gave, but on another reading: under the
+      adopted reading the excess of P15 over P11 has p = 0.1750. Under the reading the verifier judged on,
+      the recomputed results now reproduce the claim (P15 above P11 by 2.66 and above P21 by 1.28, p = 0.0090
+      or less). All readings and two further k-means seeds are shown, and the outcome is marked as assumed
+      (B4). The assumption was revised: the paper''s tables support the code''s participation test but not
+      its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig4d-silhouette-gradual-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: The increase holds. The P15 sex difference does not (0.006, p = 0.81) (cell 65).
+    response: Added the paper's values for the same datasets, which do give the P15 sex difference (0.072,
+      p = 0.0388). Outcome unchanged.
+  - claim: fig4e-tcc-maximum-earlier-l23
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading holds in all groups. Main has no significant rise from P11 (cell 67).
+    response: Recomputed; no reading or seed gives an earlier maximum in L2/3. Outcome unchanged.
+  - claim: fig4e-tcc-l4-below-l23-p15
+    agrees: true
+    outcome: reproduced
+    reason: Main -0.041, p = 0.003, in both sexes. Fails with 100 runs and the code test (p = 0.17) (cell 69).
+    response: 'Changed to not_reproduced, with the disagreement recorded: with 100 runs and the code''s test
+      the contrast is -0.014, p = 0.1842, the failure the verifier names; with the Methods'' test it still
+      reproduces. All readings and two further k-means seeds are shown, and the outcome is marked as assumed
+      (B4). The assumption was revised: the paper''s tables support the code''s participation test but not
+      its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig4fgh-configuration-trajectory
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Main: only the single-cluster part holds; 16 of 40 multiple-cluster contrasts have p < 0.05 (cell
+      71).'
+    response: 'Recomputed; under the adopted reading only the non-cluster part holds. Outcome unchanged. All
+      readings and two further k-means seeds are shown, and the outcome is marked as assumed (B4). The assumption
+      was revised: the paper''s tables support the code''s participation test but not its 10 runs, so the Methods''
+      100 are used.'
+  - claim: figs4-distance-trajectory
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Main: the size part holds. The L4 centroid maximum is P11-P21, not P11-P18 (cell 73).'
+    response: 'Kept, with the disagreement recorded: the size part holds with the 95th percentile, as the verifier
+      found, and not with the code''s test; the paper''s own values fail it too. All readings and two further
+      k-means seeds are shown, and the outcome is marked as assumed (B4). The assumption was revised: the paper''s
+      tables support the code''s participation test but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: fig5cd-cno-reduces-events-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: Events 0.337 (p = 0.002); synchrony 0.214 (p = 0.025) and 0.365 (p < 0.001) (cell 77).
+    response: Recomputed with the corrected tests. The DREADD windows are now checked before and after CNO,
+      and each animal's change is printed. Outcome unchanged. The DREADD part of the notebook now says that
+      male results rest on two mice, and the notebook prints every animal's change and a model without the
+      CNO by sex term (B3).
+  - claim: figs6ab-cno-correlation-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: Pearson rises after CNO by 0.045, p = 0.004. This settles the claim without MI and matches the
+      paper's own output (cell 79).
+    response: The model now keeps the subject variance that the optimizer error had dropped (0.536 of the residual)
+      and gives p = 0.0020 (B6). The outcome rests on the Pearson part alone, as the verifier says. Outcome
+      unchanged.
+  - claim: fig5e-cno-silhouette-increase
+    agrees: true
+    outcome: reproduced
+    reason: After exceeds before by 0.092 and 0.077, p ≤ 0.004 (cell 81).
+    response: Added the chance rasters, whose silhouette value rises as much after CNO (0.104) (B5). Outcome
+      unchanged.
+  - claim: figs6c-cno-subnetwork-number-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: Males have p < 0.001 in every reading, but this rests on two male mice (cell 83). See B3.
+    response: 'Changed to reproduced: with the corrected k-means and the paper''s model selection no CNO by
+      sex term is chosen under the adopted reading, and before minus after is 0.76, p = 0.0938. Under the reading
+      the verifier judged on, the claim still fails, now in females (2.18, p = 0.0004). The verifier called
+      the earlier failure fragile, since it rested on two males. The notes say that the absence is weakly supported.
+      The DREADD part of the notebook now says that male results rest on two mice, and the notebook prints
+      every animal''s change and a model without the CNO by sex term (B3).'
+  - claim: figs6d-cno-tcc-females
+    agrees: true
+    outcome: reproduced
+    reason: Females +0.127, p < 0.001, in both layers. Males rise equally here, unlike in the paper (cell 85).
+    response: The notes now say that the two males differ in direction, so nothing is concluded on males. Outcome
+      unchanged. The DREADD part of the notebook now says that male results rest on two mice, and the notebook
+      prints every animal's change and a model without the CNO by sex term (B3).
+  - claim: fig5fgh-cno-configuration
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Main: single and multiple hold; non-cluster falls by 7.8 points (p < 0.001), so "unchanged" fails.
+      Other O3/O4 readings give not_reproduced (cell 87).'
+    response: 'Kept, with the disagreement recorded: under the adopted reading two of the three parts fail.
+      The notes say that it is fragile, since the two other seeds give partially reproduced, as does the reading
+      the verifier judged on. All readings and two further k-means seeds are shown, and the outcome is marked
+      as assumed (B4). The assumption was revised: the paper''s tables support the code''s participation test
+      but not its 10 runs, so the Methods'' 100 are used.'
+  - claim: figs6efg-cno-topography-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: Main neuron-to-neuron contrast is 11.8 px, p < 0.001. Holds only with 100 runs and the code test
+      (cell 89).
+    response: 'Unchanged, but the notes now call it weak evidence: the failure is a male contrast between centroids
+      resting on two mice, and it is absent without the CNO by sex term, with two other seeds and in the paper''s
+      values for the same datasets. All readings fail, so the outcome is no longer marked as assumed. The DREADD
+      part of the notebook now says that male results rest on two mice, and the notebook prints every animal''s
+      change and a model without the CNO by sex term (B3).'
+  - claim: figs7a-events-clustered
+    agrees: true
+    outcome: not_reproduced
+    reason: 13.5% against 25%, 0.26% against 1%, and 21.7% against 30% at P11. The repository table gives 13.46%,
+      0.35% and 21.62% on the same datasets (cell 91).
+    response: Recomputed (13.69%, 0.40% and 21.51%). Outcome unchanged.
+  - claim: figs7-method-comparison
+    agrees: false
+    outcome: not_reproduced
+    reason: Not reproduced on the tested part. The k-means mean must be 4 ± 0.4. From cell 63 I get about 6.1,
+      4.7, 5.9 and 4.6 across the four readings. The orderings are untested.
+    response: 'Run now, in clustering_methods.ipynb, with all six methods (B1). Changed to partially_reproduced:
+      both expected numbers fail, as the verifier says of the k-means mean, but all the orderings, which it
+      could not test, hold.'
+  - claim: figs7-silhouette-increase-all-methods
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run). The archive has the data needed. Only k-means on covariance was run,
+      and it holds.'
+    response: 'Run now for all six methods (B1), and changed to reproduced: the value rises with p < 0.001
+      in each.'
+  - claim: figs7-subnetwork-number-stable
+    agrees: false
+    outcome: not_reproduced
+    reason: Not reproduced on the main reading. The criterion fails if any method has p < 0.05, and k-means
+      does (cell 34). Under the code test it stays undecided.
+    response: 'Run now for all six methods (B1), and changed to not_reproduced, as the verifier has it: the
+      number changes for four of six methods, and k-means on covariance is stable under the adopted reading
+      (p = 0.5400).'
+  - claim: figs8-configuration-all-methods
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (other: not run). The data are available. On the main reading k-means already fails the
+      non-cluster part, so at best this would be partial.'
+    response: 'Run now for the four methods of Figure S8 (B1), and changed to partially_reproduced: both changes
+      hold for three of four.'
+  - claim: figs5e-mostly-glutamatergic
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). The archive's 422 assets are all NWB imaging files, with no histology.
+      The Mendeley API returned "dataset not found".
+    response: 'Kept as blocked, with other as the reason: the claims file places these data elsewhere, and
+      the registry''s check does not allow data_missing, which means missing from the dataset, for such claims.
+      The notes say that the counts are not public.'
+  - claim: figs5f-hm3dq-mostly-gabaergic
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Same reason.
+    response: Kept as blocked, with other as the reason, as for figs5e-mostly-glutamatergic.
+  - claim: figs9-no-sex-difference-gabaergic-input
+    agrees: true
+    outcome: reproduced
+    reason: 0 of 12 sex contrasts have p < 0.05; the smallest is 0.157 (histology cell 4).
+    response: Recomputed with the full refit in each replicate; no contrast crosses 0.05. Outcome unchanged.
+  - claim: figs9-layer-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: Syt2, soma volume and perisomatic parts hold. VGAT is higher in L4 (0.956, p < 0.001), so the absence
+      part fails (histology cell 6).
+    response: Recomputed with the full refit in each replicate. Both columns that could be the perisomatic
+      inputs are still shown, and agree. Outcome unchanged.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The three notebooks with their conclusions, the helper modules, the claims file and the
+    record. The verifier compared the record's notes and its own quoted reasons with their sources by script,
+    and did not re-run the notebooks or download the dataset. Report in transcripts/huang-2025/verifier-2-report.md.
+    It agreed with 45 of 46 outcomes, and found the assumption reasonable with three limits (the participation
+    test well supported, the synchrony threshold closer but not matched, the number of runs undecided). It
+    asked that the attempt say in one place that the adopted reading is not the claims file's main one and
+    that 12 of the 13 assumed outcomes differ from it. In reply, the Summary, the README and each assumption
+    now say so; the sentences it found overstated were corrected in the notebook, the README and the record;
+    two notebooks were added that repeat the k-means with 10 and 20 seeds; the variant with the 12 sex U files
+    was added to clustering_methods.ipynb; and five round-1 responses were corrected. It could not check from
+    the outputs that the assumption was chosen without regard to the outcomes, or that the first seed was fixed
+    before the others were run; the first sentence now says that this cannot be shown, and the second was removed.
+  results:
+  - claim: quiescent-window-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig1d-event-frequency-decline
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig1f-synchrony-decline
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs2f-pearson-decline-females
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs2f-pearson-l23-above-l4-p11
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs2g-mi-decline
+    agrees: true
+    outcome: blocked
+    reason: Agree. No bin number gives the table's values.
+    response: No change needed. The question on the 256 bins, which the claims file lists as fixed by the Methods
+      and the code, is already in questions/huang-2025.yaml.
+  - claim: figs2g-mi-male-above-female-p21
+    agrees: true
+    outcome: blocked
+    reason: Agree. No bin number gives the table's values.
+    response: No change needed. The question on the 256 bins, which the claims file lists as fixed by the Methods
+      and the code, is already in questions/huang-2025.yaml.
+  - claim: figs2g-mi-l4-below-l23
+    agrees: true
+    outcome: blocked
+    reason: Agree. No bin number gives the table's values.
+    response: No change needed. The question on the 256 bins, which the claims file lists as fixed by the Methods
+      and the code, is already in questions/huang-2025.yaml.
+  - claim: fig2e-subnetworks-present-same-number
+    agrees: true
+    outcome: reproduced
+    reason: Agree. "The data exceed chance from P13 on" is true only with the code's test; with the 95th percentile,
+      chance exceeds the data at every age (8.63 against 5.12 at P11, 8.02 against 6.16 at P21; cell 51). The
+      two notebooks treat datasets with no subnetwork differently; the contrast is 0.50 in one and 0.29 in
+      the other, and no outcome changes.
+    response: The sentence now gives both tests. The different treatment of datasets with no subnetwork is
+      stated in both notebooks and as a deviation.
+  - claim: fig2d-silhouette-increase
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Meets its criterion without showing structure beyond event rates; the README says so only
+      in general terms.
+    response: The README and the Summary now name the claim.
+  - claim: figs3c-tcc-inside-above-outside
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree. "What the data add is the level" is overstated: the outside value rises as much (0.392
+      against -0.088). The level reflects correlation among all neurons, not subnetworks. The subnetwork-specific
+      gain is 0.183 against 0.132.'
+    response: Corrected in the conclusion and the note.
+  - claim: fig2f-tcc-increase-l23
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree; p = 0.0446, and both other seeds agree.
+    response: Added a run of 10 k-means seeds; 9 give the recorded outcome.
+  - claim: figs3d-neuron-number-not-related
+    agrees: true
+    outcome: reproduced
+    reason: Agree.
+    response: The deviation and the Summary now say what the claims file's main reading gives.
+  - claim: figs3e-time-interval-not-related
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, fragile: seed 1 fails.'
+    response: Added a run of 10 k-means seeds; 9 give a rho within the tolerance.
+  - claim: fig3a-single-cluster-decline
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agree, fragile: seed 1 reproduces.'
+    response: Added a run of 10 k-means seeds; 9 give partially reproduced. The round-1 response now records
+      the disagreement on the verifier's reading.
+  - claim: fig3b-non-cluster-increase
+    agrees: true
+    outcome: reproduced
+    reason: Agree.
+    response: The deviation and the Summary now say what the claims file's main reading gives. The round-1
+      response is corrected.
+  - claim: fig3c-multiple-cluster-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig3ef-subnetwork-size-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agree.
+    response: The deviation and the Summary now say what the claims file's main reading gives.
+  - claim: fig3g-centroid-distances-decrease
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig4a-event-frequency-trajectory
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. "So the missing datasets, not the measure, decide this claim" is too firm. On the paper's
+      values for the same datasets the gap is 0.641 against 0.634, and P18 is below P21 in 0.45 of replicates.
+    response: The sentence now says that the missing datasets may account for the difference, and gives these
+      numbers.
+  - claim: fig4b-synchrony-gradual-decline
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs4a-pearson-trajectory
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs4b-mi-trajectory
+    agrees: true
+    outcome: blocked
+    reason: Agree. No bin number gives the table's values.
+    response: No change needed. The question on the 256 bins, which the claims file lists as fixed by the Methods
+      and the code, is already in questions/huang-2025.yaml.
+  - claim: figs4b-mi-sex-p21
+    agrees: true
+    outcome: blocked
+    reason: Agree. No bin number gives the table's values.
+    response: No change needed. The question on the 256 bins, which the claims file lists as fixed by the Methods
+      and the code, is already in questions/huang-2025.yaml.
+  - claim: fig4c-subnetwork-number-transient-p15
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree.
+    response: The deviation and the Summary now say what the claims file's main reading gives. The round-1
+      response is corrected.
+  - claim: fig4d-silhouette-gradual-increase
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig4e-tcc-maximum-earlier-l23
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: fig4e-tcc-l4-below-l23-p15
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree; the paper's own values also reproduce it.
+    response: The deviation and the Summary now say what the claims file's main reading gives.
+  - claim: fig4fgh-configuration-trajectory
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Only this assumed claim has the same outcome under the adopted reading and the claims file's
+      main reading.
+    response: The Summary now says so.
+  - claim: figs4-distance-trajectory
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree.
+    response: The deviation and the Summary now say what the claims file's main reading gives.
+  - claim: fig5cd-cno-reduces-events-synchrony
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: The deviation now gives the share of bootstrap replicates dropped for this claim.
+  - claim: figs6ab-cno-correlation-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: The deviation now gives the share of bootstrap replicates dropped for this claim.
+  - claim: fig5e-cno-silhouette-increase
+    agrees: true
+    outcome: reproduced
+    reason: Agree. Meets its criterion without showing structure beyond event rates; the README says so only
+      in general terms. The share of replicates dropped is wrong for the linear models; the figure is 0 of
+      10,000 for fig5e.
+    response: The README and the Summary now name the claim, and the deviation says that no replicate is dropped.
+  - claim: figs6c-cno-subnetwork-number-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agree, weak evidence of absence. The share of bootstrap replicates dropped is wrong for the linear
+      models; the figure is 24 for figs6c.
+    response: The deviation now gives 24 of 10,000. Added a run of 20 k-means seeds; 14 reproduce the claim.
+      The male-specific change of round 1 returns with 5 of them, so the sentence that no reading finds it
+      is limited to the first seed.
+  - claim: figs6d-cno-tcc-females
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: The deviation now gives the share of bootstrap replicates dropped for this claim.
+  - claim: fig5fgh-cno-configuration
+    agrees: false
+    outcome: partially_reproduced
+    reason: 'Disagree: partially reproduced. "Not reproduced" comes from one k-means seed. Seeds 1 and 2 both
+      give partially reproduced. Resampling subjects instead of rows also gives partially reproduced, because
+      the non-cluster p goes from 0.0432 to 0.1103. The claims file''s main reading gives partially reproduced
+      too. The paper''s values on the same datasets do give not reproduced.'
+    response: Kept, with the disagreement recorded. Added a run of 20 k-means seeds, with a rule written before
+      it that takes the outcome of more than half of the seeds; 11 give not reproduced and 9 partially reproduced,
+      so no change is proposed. The count is close to even, and the notes, the README and the Summary say that
+      the outcome is fragile. The subject-resampling result is in the note; it is not the paper's test, which
+      resamples rows for a linear model. Over the 20 seeds it gives 4 reproduced, 9 partially and 7 not reproduced.
+  - claim: figs6efg-cno-topography-unchanged
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree; correct by the letter of the criterion, since all four readings fail. The adopted failure
+      rests on a male p-value from two animals that the author says "has no meaning". Seeds 1 and 2 reproduce
+      the claim. Read it as undetermined. The README should carry the caveat that is in the note.
+    response: The README, the Summary and the note now call it undetermined. Added a run of 20 k-means seeds;
+      11 reproduce the claim and 9 do not. The outcome is kept as verified, and a change to reproduced is written
+      under proposed for a third round.
+  - claim: figs7a-events-clustered
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs7-method-comparison
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, but the criterion defines only "reproduced". "Partially" is the author's grading and should
+      be stated as such.
+    response: Stated in the conclusion, the note and a deviation. Added the variant with the 12 sex U files
+      counted as male.
+  - claim: figs7-silhouette-increase-all-methods
+    agrees: true
+    outcome: reproduced
+    reason: Agree, now that it has been run. The variant with the table's sex for the 12 files is not run in
+      clustering_methods.ipynb.
+    response: Added that variant.
+  - claim: figs7-subnetwork-number-stable
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, now that it has been run. The variant with the table's sex for the 12 files is not run in
+      clustering_methods.ipynb.
+    response: Added that variant.
+  - claim: figs8-configuration-all-methods
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, now that it has been run. The variant with the table's sex for the 12 files is not run in
+      clustering_methods.ipynb.
+    response: Added that variant.
+  - claim: figs5e-mostly-glutamatergic
+    agrees: true
+    outcome: blocked
+    reason: Agree. I accept the reason given for not using data_missing.
+    response: No change needed.
+  - claim: figs5f-hm3dq-mostly-gabaergic
+    agrees: true
+    outcome: blocked
+    reason: Agree. I accept the reason given for not using data_missing.
+    response: No change needed.
+  - claim: figs9-no-sex-difference-gabaergic-input
+    agrees: true
+    outcome: reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+  - claim: figs9-layer-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree ("I agree with all 33" outcomes not marked as assumed).
+    response: No change needed.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 3. The one change of outcome proposed after round 2 (figs6efg-cno-topography-unchanged) and
+    the analysis behind it, from the notebooks, the helper modules, the claims file and the paper. The verifier
+    did not re-run anything or download the dataset, and did not have docs/protocol.md. It agreed with the
+    change on the condition that the outcome is marked as assumed and keeps its "undetermined" caveat. Report
+    in transcripts/huang-2025/verifier-3-report.md.
+  results:
+  - claim: figs6efg-cno-topography-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, if it is marked `assumed: true` and keeps its "undetermined" caveat. Under the adopted reading,
+      11 of 20 k-means seeds have p ≥ 0.05 for all three distances (`kmeans_seeds_dreadd.ipynb`, cell 13).
+      The stated rule takes the majority outcome (cell 0). All 9 failures are centroid distances in males,
+      which rest on two animals. The other three readings mostly give not reproduced. The majority is not decisive.
+      With 11 of 20, the 95% interval for the share of seeds that reproduce is about 32 to 77%. The outcome
+      follows from the rule and does not show that the claim holds. Not every failure in the other readings
+      comes from the two males. It is weak evidence of absence.'
+    response: Outcome changed to reproduced and the proposal removed. The outcome is marked as assumed, with the
+      assumption text of the other assumed claims, and is still called undetermined in the note, the notebooks,
+      the Summary and the README. The deviation on the seed now gives the majority rule, and the first seed's
+      result stays in the note. The statements that the distances within subnetworks change with no seed and
+      that each failure is in males are limited to the adopted reading. The counts of assumed outcomes are now
+      14, of which 13 differ from the claims file's main reading, and the claim is in the tables of those. The
+      sentence on bootstrap seeds in kmeans_seeds_dreadd.ipynb is corrected. The record now names kmeans_seeds_dreadd.ipynb
+      as the claim's notebook, since the outcome comes from its 20 seeds.
