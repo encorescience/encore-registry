@@ -1,104 +1,69 @@
-dandiset: "000630"
+# Question from attempt chartrand-2023-02 (author, 2026-12-28) about the claims file
+# claims/chartrand-2023.yaml. It is asked under docs/protocol.md, "Author", step 1.6. The attempt
+# applied the criterion as written.
+dataset: dandi:000630
 paper: doi:10.1126/science.adf0805
 questions:
-- claim: fig2b-subclass-ephys-profiles
-  asked: 2026-10-31
-  question: Part (iii) of the criterion requires PAX6 to have the highest median initial firing
-    rate (first_isi_inv_hero) of the four subclasses. The paper says PAX6 cells have a "high
-    initial firing rate" and does not compare them with L1 VIP cells on this feature. Should (iii)
-    be read as PAX6 above LAMP5 and MC4R, the subclasses the paragraph contrasts it with, in place
-    of the highest of all four?
-  passage: PAX6 cells had similar axons to LAMP5 cells, occasionally with descending branches, and
-    sparse downward dendrites, along with minimal sag and high initial firing rate at the onset of
-    response to depolarizing current injection (Fig. 2A-B). (Results, Morpho-electric diversity in
-    human L1, paragraph 2)
-  why: The median initial firing rate is 49.3 Hz in PAX6 and 54.6 Hz in L1 VIP (Dunn FDR p 0.39 to
-    1 between them), so (iii) fails and the claim is not reproduced. PAX6 is above LAMP5 (about
-    32 Hz) and MC4R (about 29 to 31 Hz) with Dunn FDR p of 3.4e-5 or less, so under the narrower
-    reading parts (i) to (iii) all hold and the claim would be reproduced.
-  answer: Changed. The paper says PAX6 cells have "minimal sag and high initial firing rate at the
-    onset of response to depolarizing current injection (Fig. 2A-B)" right after describing LAMP5
-    cells, and it nowhere ranks PAX6 above L1 VIP on this feature, so "highest of the four" read
-    more into the text than it states. Part (iii) of the criterion now requires the PAX6 median
-    first_isi_inv_hero to exceed those of LAMP5 and of MC4R, which keeps "high" as above most other
-    subclasses without a comparison with L1 VIP that the paper does not make.
-  answered: 2026-10-31
 - claim: figs3a-sag-adaptation
-  asked: 2026-10-31
-  question: The criterion requires that "cells with more sag show less change of spike upstroke
-    from the first to the third spike". The paper says only that spike adaptation properties show
-    a "strong inverse relationship" with sag. With the upstroke adaptation ratio as third spike over
-    first, the order that matches the paper's per-cell table, all ratios are below 1 and the slope
-    on sag is negative, so cells with more sag have a larger fall of upstroke, which is more change.
-    Should the direction part of the criterion be read as a negative slope of the ratio on sag
-    (the inverse relationship the paper states), in place of less change with more sag?
-  passage: Spike adaptation properties showed a strong inverse relationship with sag across the
-    dataset (Fig. S3A). (Results, Morpho-electric diversity in human L1, paragraph 1); Trendline
-    from linear regression (right) with shading showing bootstrapped 95% CI (R2=0.74, p<10-13).
-    (Fig. S3 legend, panel A)
-  why: The slope is -0.61 on the features computed here and -0.64 on the paper's values, so the
-    direction holds under the paper's words and fails under the criterion's. It cannot change the
-    outcome of this attempt, which fails on R2 (0.33 and 0.36 against 0.74 +/- 0.074), but a later
-    attempt that matched R2 would be judged on the direction.
-- claim: figs8b-classifier-holdout
-  asked: 2026-10-31
-  question: The criterion blocks the claim as data_missing when the dandiset does not hold the
-    held-out Amsterdam and Szeged cells. DANDI 000228 (version 0.260829.2040, contributors include
-    Chartrand, Tamas and Molnar) holds 91 Szeged files from the donors of 15 of the 17 held-out
-    Szeged cells, and DANDI 000337 (version 0.260917.2218, Mansvelder lab) holds 21 Amsterdam
-    files. Neither is cited by the paper. Should the claims file name them as outside inputs for
-    this claim, with a link claim that matches their files to the held-out cells?
-  passage: After excluding features for which the distributions strongly differed from the primary
-    dataset, we found comparable classification performance (81%, Fig. S8B) (Results,
-    Cross-modality relationships of L1 subclasses and t-types, paragraph 2)
-  why: The 000228 file paths carry no session id (subjects are named by donor), so a link would
-    have to match their features to the paper's tamas_features_E.csv within each
-    donor; none of the 9 held-out Amsterdam cells has its LIMS session id among the 000337 files.
-    If the files can be linked, the Szeged half of the held-out test could be run, and the claim
-    would no longer be blocked as data_missing.
-- claim: fig5d-mouse-pax6-doublets
-  asked: 2026-10-31
-  question: The criterion requires the median first_isi_inv_hero of the mouse Lamp5 Krt73 cells to
-    exceed that of every other mouse subclass, L1 VIP included. The paper says only that these cells
-    "tended to fire in doublets at stimulus onset" and does not compare their initial firing rate
-    with L1 VIP cells. Should the doublet part be read as Lamp5 Krt73 above LAMP5 and MC4R, the
-    comparison a reader adopted for part (iii) of fig2b-subclass-ephys-profiles, in place of above
-    every other subclass?
-  passage: In mouse L1, the homologous PAX6 subclass was extremely rare, comprising only a few cells
-    in the Lamp5 Krt73 t-type. These cells tended to fire in doublets at stimulus onset ...
-    sometimes followed by a delayed ADP (Fig. 5C). (Results, Bursting PAX6 TNFAIP8L3
-    cells, paragraph 2)
-  why: The Lamp5 Krt73 median initial firing rate is 97.7 Hz (two cells with a value), above LAMP5
-    (20 Hz) and MC4R (26 Hz) but below L1 VIP (171 to 177 Hz), so the claim fails only on the
-    comparison with L1 VIP and is not reproduced. The depolarizing sag ratio part holds. Under the
-    narrower reading both parts hold and the claim would be reproduced.
-- claim: fig2c-lamp5-gradient
-  asked: 2026-10-31
-  question: The criterion requires sag and first_isi_inv_hero each to have FDR p < 0.001 in the
-    code's run_correlations test (cell 59, filter_dropouts=False, Benjamini-Hochberg across
-    features). On the paper's own per-cell values this test gives sag FDR p = 0.0020 over the 96
-    Seattle LAMP5 cells and 0.0039 with the 14 Amsterdam and Szeged cells added. Does the criterion
-    prescribe the test that produced the paper's "p<10−3" (for example the cell set, the features
-    corrected over, or the dropout filter), or should sag be read under a different test?
-  passage: 'Within the LAMP5 subclass, sag and initial firing rate decreased from the NMBR t-type to
-    DBP to LCP2 t-types (Fig. 2C: strip plots within boxplot; Spearman correlation FDR-corrected
-    p<10−3). (Results, Morpho-electric diversity in human L1, paragraph 2)'
-  why: Raised by the round-3 verifier. Sag fails the threshold under every reading, including the
-    paper's own values, so either the criterion's method differs from what produced the paper's
-    statement or the statement does not hold for sag. The claim is not reproduced on the criterion
-    as written.
-- claim: fig6a-ephys-dprime-subclass-structure
-  asked: 2026-10-31
-  question: The criterion tests "the only within-subclass pair with high d' is LAMP5 NMBR against
-    LAMP5 LCP2" on the electrophysiological d' matrix alone. In the paper the sentence follows the
-    cross-modality comparison (Fig. 6B). Should it be read as referring to the transcriptomic
-    matrix, or to both matrices, in place of the electrophysiological one alone?
-  passage: Of note, d’ metrics were highly correlated between modalities ... (Pearson r=0.59,
-    p=0.00016; Fig. 6B). The single within-subclass pair with a high d’ was LAMP5 NMBR and LAMP5
-    LCP2, which sit at opposite ends of the LAMP5 continuum. (Results, Cross-modality relationships
-    of L1 subclasses and t-types, paragraph 1)
-  why: Raised by the round-3 verifier. On the electrophysiological matrix the claim fails under the
-    criterion's second reading of high (above the median between-subclass d', 2.40 to 2.62), where
-    no within-subclass pair is high, NMBR against LCP2 included (2.39). If the sentence is about
-    the transcriptomic matrix, this part of the claim would need the transcriptomic d', which the
-    dandiset does not hold.
+  asked: 2026-12-28
+  question: The criterion asks that cells with more sag show less change of spike upstroke from the
+    first to the third spike. Does "strong inverse relationship with sag" in the text mean less
+    adaptation with more sag, as the criterion reads it, or a falling adaptation ratio with more sag,
+    which is a larger change, as the ratio is below 1 in most cells?
+  passage: Results, Morpho-electric diversity in human L1, paragraph 1, "Spike adaptation properties
+    showed a strong inverse relationship with sag across the dataset (Fig. S3A)".
+  why: In the dandiset and in the paper's own feature table the ratio falls with sag (slope -0.64), so
+    the upstroke changes more in cells with more sag. The criterion's direction cannot hold on the
+    paper's own values. The outcome does not depend on the answer, as R2 is 0.36 against 0.74.
+  answer: Changed. "Inverse relationship" describes the adaptation ratio, which falls as sag rises. It
+    does not mean less adaptation. The Fig. S3A legend gives only "correlation to sag" and a "Trendline
+    from linear regression", but the code's plot of upstroke_adapt_ratio against sag
+    (l1_subclass_distinctness.ipynb, cell 16, saved output) shows a falling trendline with ratios below
+    1. Cell 15 shows width ratios above 1, which fits third spike over first and the "spike
+    broadening" of the next sentence in the Results. A lower upstroke ratio is therefore a larger
+    change, and the criterion had the direction backwards. It now asks for a negative slope with the
+    ratio as third over first, and the statement and note O1 say the same. The quote, source and
+    expected values are unchanged, since the legend prints "R2=0.74, p<10-13". The saved output of
+    cell 17 gives R2 = 0.359 and p = 3.3e-14 (192 cells), so the notebook agrees with the legend's p
+    but not its R2. That mismatch is within the paper and its code, a point for the paper's authors,
+    and not a misreading by the claims file. The PDF page of Fig. S3 could not be rendered here, so
+    the direction rests on the notebook's plot.
+  answered: 2026-12-28
+- claim: fig3d-ephys-species
+  asked: 2026-12-29
+  question: The criterion gives two outcomes for one result. Its next to last sentence calls it partially
+    reproduced when the directions hold with FDR p < 0.05 but not all below 1e-38. Its last sentence calls
+    it methods_underspecified when the readings disagree. Here reading (b) passes and reading (a) has
+    the directions at FDR p of at most 1.5e-37. Which of the two applies?
+  passage: Figure 3D legend, on the 2-way ANOVA on ranks with FDR-corrected p < 1e-38, and the criterion
+    of the claim.
+  why: The attempt followed the last sentence and recorded the claim as blocked, methods_underspecified.
+    With the other sentence it would be partially_reproduced. The verifier of round 1 reported the conflict
+    (B6).
+- claim: figs3c-size-similar
+  asked: 2026-12-29
+  question: The claims file gives no criterion for this claim. Should it take the one in the legend of
+    Fig. S3C, where only the axon's Euclidean distance has a species effect and all effects are small?
+  passage: Figure S3C legend, which names axon Euclidean distance as the only species effect at p < 0.05
+    (2-way ANOVA on ranks), with partial eta2 below 0.12 for every feature and no interaction with subclass.
+  why: The attempt used its own rule, a larger horizontal extent in human and no effect in the others.
+    By the legend's rule the claim holds only in part too, as the horizontal extent of the dendrites also
+    differs. The verifier of round 1 reported the omission (B15).
+- claim: fig6c-subclass-distinctness-species
+  asked: 2026-12-29
+  question: The claims file does not give the legend's rule on group size. Should the claim be tested
+    only on groups of at least 10 cells, and what then stands for the morphology part of "all modalities"?
+  passage: Figure 6C legend, "Groups with N<10 excluded".
+  why: With that rule mouse morphology has one group left (LAMP5, 28 cells; L1 VIP has 8 and MC4R 6),
+    so no pair can be compared. The authors' code plots the smaller groups. The attempt applied the legend's
+    rule and shows both; the outcome is the same. The verifier of round 1 reported the omission (B5, B15).
+- claim: fig5c-cacna1g
+  asked: 2026-12-29
+  question: The statement names only the two PAX6 t-types as matching the alpha7 signature. Should it
+    also say that the paper names SST BAGE2 as a match, so that a high CACNA1G in SST BAGE2 is not read
+    as evidence against the claim?
+  passage: Results, Bursting PAX6 TNFAIP8L3 cells, paragraph 3, where both PAX6 types match the signature
+    "along with the SST BAGE2 t-type".
+  why: In the reference SST BAGE2 has the highest mean CACNA1G of the ten t-types, and the signature in
+    68% of its nuclei against 49% in PAX6 CDH12. The outcome here does not depend on the answer. The verifier
+    of round 1 reported the omission (B15).

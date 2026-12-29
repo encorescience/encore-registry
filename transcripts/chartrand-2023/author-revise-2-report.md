@@ -1,32 +1,22 @@
-No outcome changed. Round 2 doesn't allow it, so I proposed three changes under `proposed` for a third round to review. The entry re-ran cleanly (`tools/entry.py all`: 0 errors, all three notebooks pass), and the final run's outputs match the previous run's. Nothing is committed.
-
-**Proposed outcome changes**
-- **fig2c-subclass-ephys-differences: partially reproduced → reproduced.** The verifier asked me to check the "rheobase + 40 pA" sweep. The index is correct: the 6 cells it flagged are IPFX's own fallback, which picks a lower sweep when no sweep passing QC lies 39 to 61 pA above rheobase. In 7 of the 9 fallback cells that disagree with the paper, the paper's value comes from an in-range sweep that fails only the Methods' 500 ms noise criterion (rms below 0.5 mV) as measured here.
-  - I added a variant (a') that extracts the features without that criterion. It brings 38 of the 39 computed features closer to the paper's values. Under it the initial firing rate has FDR p = 3.9e-9, below the claim's 1e-7, against 4.7e-7 with the criterion.
-  - The proposal would rest on that choice as an assumption. I added a finding that asks the authors how this noise was measured.
-  - No other claim's outcome changes under (a').
-- **fig2c-lamp5-gradient and fig6a-ephys-dprime-subclass-structure: partially reproduced → not reproduced.** I agree with the verifier: their criteria name no partial level, the rule already applied to three other claims. Both disagreements are recorded.
-
-**Added**
-- A table of the 16 fallback cells, showing values with and without the noise criterion, and a per-feature comparison with the paper's values.
-- Variant (a') in every reading loop of the human and mouse notebooks.
-- A variant using the adaptation ratios computed here, for figs3a, fig6d and fig3g. No outcome changes: figs3a gives R2 0.20, fig6d stays within tolerance, and fig3g still holds.
-- A printed fig2c breakdown of the 28 disagreeing cells, and the session-id check behind figs8b.
-- A question for a reader on fig5d, whose criterion compares against L1 VIP although the paper makes no such comparison. The claim itself is unchanged.
-- The round-2 entry under `verifications`, with all 41 claims (39 agree, 2 disagree).
+No outcome changed this round, and I propose no changes. The verifier agreed with all 41 outcomes: 17 reproduced, 17 partially reproduced, 1 not reproduced and 6 blocked. No finding is rated `critical`, so there were no critical ratings to review. The full run passed in 28 minutes, the entry's check gives 0 errors, and every earlier analysis number came out the same.
 
 **Corrected**
-- Agreement figures: the 39 features used agree for 53 to 98% of cells, the five ratios left out for 4 to 37%, and the Spearman range is 0.886 to 0.997.
-- The strict set left out of the dandiset is 50 Amsterdam and Szeged cells plus 12 Seattle cells that failed feature extraction, not "62 Amsterdam and Szeged cells". I removed the unprinted "136".
-- The figs3a description: reading (a) uses the paper's ratio with sag computed here.
-- fig6d's figures on the paper's values alone, and "38 features" for the four mouse claims.
-- PLACEHOLDER is in the paths of DANDI 000337, not 000228 (record and question both fixed).
-- Morphology counts are now 78 and 71, matching the outputs. The voltage-clamp sentence in the notebook header is fixed.
-- README run times are now about 20 and 10 minutes, and the table gains rows for fig3e, fig3f, fig1e, fig3b and fig6b.
-- The fig2b round-1 wording is clarified. The round-1 reasons for 11 not-attempted claims are now in the verifier's words.
+- **fig6b:** r for the log scale with 4 folds is 0.504, not 0.484. Spline and kernel curves differ by at most 0.016, not 0.021.
+- **fig1b:** I removed the claim that one subclass always forms. The full LAMP5 group forms under only 2 of 5 seeds with the main marker list. The outcome's stated reasons are rewritten, and so is the round 1 response that repeated the error.
+- **fig4d:** the conclusion now says irregular firing is in 22% of MC4R cells against 9% of LAMP5 cells, the reverse of the claim. The difference is not significant (p = 0.10).
+- **fig1e:** now marked `assumed: true`, because all 278 mouse cells are a substitute for the paper's.
+- **Wording:** fixed in fig4c, fig5c, the Summary and the README running time. The notes on the four claims disputed in round 1 now say the verifier agrees.
+
+**Added**
+- **Mouse gene list (fig1a, fig6c):** the main mouse list has 613 genes against the paper's 4,020, so I also tested a list of 4,052.
+    - **fig1a:** the result is the same.
+    - **fig6c:** the outcome holds under the legend's rule of at least 10 cells per group. With the longer list and the smaller groups included, every part of the claim would hold.
+    - The text now calls the species contrast in both figures unsettled.
+- **Recording dates:** these are now compared with the paper's table. 208 of 210 match, and the other two recordings started after midnight.
+- **Authors' values:** the numbers quoted from the authors' notebooks are now read from those notebooks and printed.
 
 **Not done**
-- I did not search other public mouse patch-seq metadata for fig1e, which the verifier noted as unchecked. Its outcome is kept.
-- The 50% rule is not marked `assumed`, because the variants show no outcome depends on it.
+- **Claims file points:** the four the verifier raised (fig3d-ephys-species, figs3c, fig6c, fig5c) were already asked in `questions/chartrand-2023.yaml` in round 1. They are still unanswered, so I added no new question.
+- **Donor condition:** it stays unknown for 108 cells, because it is not public.
 
-There are untracked dotfiles in the repo root (`.bashrc`, `.idea` and others) that I did not create or touch.
+Round 2 is recorded under `verifications` for all 41 claims. Nothing was committed or pushed.
