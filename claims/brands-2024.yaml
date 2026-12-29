@@ -53,6 +53,9 @@
 #   the mean of all trial maxima by more than 2 SD are dropped (Methods; "mean plus" from the code).
 #   Per run, percent signal change against the mean of the prestimulus baseline over all epochs,
 #   subtract and divide. Baseline is 100 to 0 ms before onset (Methods); the code uses 200 to 0 ms (variant).
+#   Check. The Methods report 3.25% of epochs rejected on average (1.81 to 3.80% per participant).
+#   modelling_computeData.py, which builds the 72 time courses for the fits, also drops the trials marked for
+#   another electrode (it indexes the exclusion table by list position); a variant, not the Methods.
 #
 # (V) Visually responsive electrodes. Methods, Data selection, on duration trials. Included when the mean
 #   response has an onset and the z-score (mean over SD) exceeds 0.2. Onset is the first of the 150 samples
@@ -65,7 +68,9 @@
 #   from onset to the end of the longest stimulus (samples 102 to 374).
 #   Groups, by either atlas (Benson, Wang maximum probability), tested in this order: V1-V3 (V1, V2, V3);
 #   VOTC (hV4, VO1, VO2); LOTC (all other atlas areas but SPL1 and FEF; the code lists only V3a, V3b,
-#   LO1, LO2, TO1, TO2). Six responsive electrodes with no atlas label were assigned by hand (S3 Table:
+#   LO1, LO2, TO1, TO2; S2 Table adds IPS but not PHC1 and PHC2, which the Methods' rule puts in LOTC, so
+#   report any PHC electrode). The Methods report 37% of atlas-labelled electrodes included on average (14
+#   to 57%), a check. Six responsive electrodes with no atlas label were assigned by hand (S3 Table:
 #   2 in p12, 3 in p13, 1 in p14). The paper does not name them. Readings: (a) the authors' own electrode
 #   list, if the dataset holds it; (b) atlas-labelled electrodes only (73). Figure file names in the
 #   code (mkFigure/V1-V3) name the 17 V1-V3 electrodes: p13 LO01-03; p14 DLIL01-06, DLSL03-06, LO01-03, LT01.
@@ -81,7 +86,9 @@
 #   category's mean response; (b) the code's, over the time-averaged responses of single trials. Whether
 #   "other" includes scrambled is open. Readings: (i) no, "excluding scrambled"; (ii) yes, as the code.
 #   The code also tests the onset on the least preferred category, asks for a z-score above 0.2 there
-#   and for an atlas label (variant).
+#   and for an atlas label, and mkFigure8.py and mkFigure9.py drop electrodes whose largest d' over all six
+#   categories is for scrambled (variant). The Methods give no time range for d'; the code uses the whole epoch.
+#   S4 Table counts one V1-V3 electrode at 0.5, though the Results speak of LOTC and VOTC; it is kept.
 #
 # (P) Preferred and non-preferred. For all electrodes (S2, S4, S5 Figs) the preferred category is the one
 #   eliciting the maximum response, non-preferred all others together (Results). For category-selective
@@ -107,6 +114,7 @@
 #   mean time course, then the metric; median and 68% interval over resamples. Two-tailed sign test:
 #   p is the smaller of the fractions of resample differences below and above zero; significant below
 #   0.025, or below 0.008 for the three area pairs. The seed is open and cannot be recovered.
+#   mkFigure8.py plots the mean over resamples; the Methods and legend say median, which is followed.
 #
 # (M) DN model. Equations 2 to 7 with six category scaling factors on the stimulus. h1 is a gamma
 #   function normalized to sum 1 and h2 an exponential normalized to sum 1 (code). Fit per electrode to
@@ -119,6 +127,7 @@
 #   predictions; area predictions average the predictions for the six categories (code). The code last
 #   committed scales the predicted response instead of the stimulus for category-selective electrodes
 #   (mkFigure8.py, mkFigure9.py, setting "P"); the text scales the stimulus, which is followed.
+#   (The Figure 3B legend allows "either the height of the stimulus or predicted neural time course".)
 #   The review reply says that scaling the prediction gives equal suppression for both kinds of stimulus.
 #
 # (R) Cross-validated R2. Methods, Model evaluation. 12 folds of 6 conditions, one per category, drawn at
@@ -299,6 +308,26 @@ claims:
     durations. Reproduced when growth is positive for both areas and LOTC's difference, averaged over
     durations, exceeds VOTC's; partially when growth is positive for LOTC only. From the figure, LOTC minus V1-V3 goes from about 0.06 to 0.22 s and VOTC
     minus V1-V3 from about 0.02 to 0.22 s, so at 533 ms the two areas are equal.
+- id: fig4c-lotc-more-sustained-than-votc
+  statement: Responses to single stimuli are more sustained in LOTC than in VOTC.
+  source: Figure 4C, circle markers; Discussion, Differences in temporal dynamics between ventral and lateral
+    occipital cortex, paragraph 1
+  quote: In contrast, our data show a more sustained response in LOTC compared to VOTC
+  statistics:
+  - about: VOTC against LOTC, neural data, FWHM at 67 and 267 ms
+    test: bootstrap test, two-tailed
+    p: 0.05
+    p_relation: "<"
+    corrected: Bonferroni
+    n: 15 VOTC and 47 LOTC electrodes
+  depends_on:
+  - electrodes-visually-responsive
+  criterion: The Discussion cites Figure 4C, so the measure is the FWHM (S) per duration, bootstrap and test (T).
+    The paper does not say at how many durations the difference must hold. Readings are (a) a larger median
+    in LOTC averaged over the six durations and (b) a larger median in LOTC at both 67 and 267 ms, the
+    starred ones. Reproduced when the reading holds and LOTC is significantly wider at 67 and at 267 ms;
+    partially when it holds with one or none of the two significant. From the figure, about 0.09 against 0.18 s
+    at 67 ms, 0.24 against 0.34 s at 267 ms, and equal at 533 ms.
 - id: fig4-dn-predicts-response-shape
   statement: The DN model predicts the slower rise and wider transients of LOTC compared to V1-V3, with
     intermediate values for VOTC.
@@ -327,10 +356,12 @@ claims:
   criterion: Metrics (S) of the predictions of the fitted model (M), bootstrap and test (T). Reproduced when
     time-to-peak is ordered V1-V3, VOTC, LOTC, median FWHM is ordered so at five or more of six durations,
     and LOTC differs significantly from V1-V3 in time-to-peak and in FWHM at five or more durations.
-    Partially when this holds for one of the two metrics. From the figure, time-to-peak is about 0.09, 0.125 and 0.19 s.
+    Partially when this holds for one of the two metrics. The figure stars all six durations for LOTC; one less
+    is allowed for the bootstrap's randomness, a margin the paper does not give. From the figure,
+    time-to-peak is about 0.09, 0.125 and 0.19 s.
 - id: s2-single-stimulus-independent-of-preference
-  statement: The area differences in transient-sustained dynamics are the same for preferred and
-    non-preferred image categories.
+  statement: Neural and DN model time courses to single stimuli overall show the same area differences for
+    preferred and for non-preferred image categories.
   source: S2 Fig; Results, Higher visual areas exhibit slower and prolonged responses to single stimuli,
     paragraph 4
   quote: the neural and DN model time courses overall exhibit the same area-specific differences regardless of
@@ -346,8 +377,8 @@ claims:
   criterion: Time-to-peak and FWHM (S, T) separately for preferred and for non-preferred duration trials
     (P). The paper makes no direct test of preferred against non-preferred here. Reproduced when in the
     neural data, for both kinds of stimulus, time-to-peak and FWHM at 533 ms have higher medians in VOTC
-    and LOTC than in V1-V3, and time-to-peak differs significantly between V1-V3 and LOTC. Partially when this holds for one kind. The model's
-    values (M) are shown beside them. In S2 Fig time-to-peak of VOTC differs significantly from V1-V3 for non-preferred stimuli only.
+    and LOTC than in V1-V3, and time-to-peak differs significantly between V1-V3 and LOTC. Partially when this holds for one kind. The same
+    medians and test are reported for the model (M), and the notes say whether that part holds. In S2 Fig time-to-peak of VOTC differs significantly from V1-V3 for non-preferred stimuli only.
 - id: fig5a-repetition-suppression
   statement: In all visual areas the response to a repeated image is suppressed, most at the shortest
     intervals, and recovers gradually as the interval grows.
@@ -546,7 +577,8 @@ claims:
     when it is lower in both, in which case the notes say that the result agrees with the figure;
     partially when higher in one. The same figure's tau2 (30, 30, 41) lies outside the code's bounds for
     tau2 (0.01 to 2 s) and matches the start value and range of the shift, so its panels may not show the
-    parameters they name; tau2, sigma and shift are therefore reported too.
+    parameters they name; the interval drawn for sigma in VOTC also passes
+    the code's upper bound of 1. tau2, sigma and shift are therefore reported too.
 - id: fig8-preferred-long-term-recovery
   statement: In category-selective electrodes repetition suppression is stronger, and long-term recovery lower,
     for preferred than for non-preferred image categories.
@@ -598,6 +630,19 @@ claims:
     non-preferred predictions average the five other categories (code). Reproduced when long-term
     recovery is significantly lower for preferred stimuli; partially when lower without significance. Scaling the prediction instead of the stimulus is
     the code's variant; there one scaling factor cancels in each electrode's ratio. From the figure, about 68 against 80%.
+- id: fig8c-dn-overestimates-nonpreferred-recovery
+  statement: In category-selective electrodes the DN model slightly overestimates the recovery for non-preferred
+    stimuli at the shorter intervals.
+  source: Figure 8C, right; Results, Stronger RS for preferred image categories in category-selective electrodes,
+    paragraph 3
+  quote: although it slightly overestimating the degree of recovery for non-preferred stimuli for shorter ISIs
+  depends_on:
+  - electrodes-category-selective
+  criterion: No test is reported. Recovery (S, T) for non-preferred stimuli (P) of the model (M) minus that of the
+    data at each ISI, electrodes at d' 0.5. "Shorter" is not defined. Readings are (a) the mean over the four
+    ISIs up to 133 ms and (b) over the three up to 67 ms. Reproduced when the difference of the medians is
+    positive. The longer ISIs are shown beside them. From the figure, the model is above the data by about 13,
+    10, 5 and 15 points at 17, 33, 67 and 133 ms, and by about 3 at 267 and 533 ms.
 - id: s7-s8-preference-effect-by-threshold
   statement: The difference in recovery between preferred and non-preferred categories persists, and becomes larger, with a
     stricter threshold for category selectivity.
@@ -623,7 +668,7 @@ claims:
     pronounced" can be read as (a) a larger median difference at 1 than at 0.5 or (b) a rise at each
     step. Reproduced when the difference is significant at 0.75 and at 1 in data and model, and larger by one reading in both; partially when it
     is significant at both thresholds in the data but not larger, or not so in the model. From the figures the neural difference is about 16,
-    15 and 22 points, which meets (a) and not (b).
+    15 and 22 points, which meets (a) and not (b); the model's is about 12, 14 and 21.
 - id: fig9-lingering-normalization-preferred
   statement: In the fitted model the normalization lingering at the second stimulus far exceeds the
     semi-saturation term for preferred stimuli, and is much smaller relative to it for non-preferred
@@ -672,3 +717,23 @@ claims:
     model's average recovery is above the neural one in all three areas and the range of its area medians is
     larger at 17 ms than at 533 ms; partially when one of the two holds. From the figure, model recovery is near 100% in all areas at
     267 and 533 ms and about 75, 58 and 52% at 17 ms.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Added claim fig4c-lotc-more-sustained-than-votc. The Discussion states this finding, Figure 4C stars it at 67 and 267 ms, and no claim covered it.
+  - Added claim fig8c-dn-overestimates-nonpreferred-recovery. The Results state this model failure (paragraph 3 of the category-selective section) and no claim covered it.
+  - s2-single-stimulus-independent-of-preference. The statement left out the DN model and the word "overall", both in the quoted sentence; restored, and the model's result is now reported in the notes.
+  - fig4-dn-predicts-response-shape. The margin of five of six durations was not marked as the reader's own; it now is, as in fig4c-fwhm.
+  - fig7c-exponent. Added that the sigma interval for VOTC in Figure 7C passes the code's upper bound of 1, further evidence that the panels may be mislabelled.
+  - s7-s8-preference-effect-by-threshold. Added the model's differences read from Figure 8D, S7D and S8D, since the criterion also judges the model.
+  - Header (E). Added the reported epoch rejection rates (Methods, Trial selection) as a check, and the extra exclusions made by modelling_computeData.py as a variant.
+  - Header (V). Added that S2 Table lists IPS but not PHC1 and PHC2 under LOTC, unlike the Methods' rule, and the reported inclusion rates (Methods, Selection of visually-responsive electrodes) as a check.
+  - Header (C). Added that the figure scripts drop electrodes that prefer scrambled images, that d' has no stated time range, and that S4 Table counts one V1-V3 electrode.
+  - Header (T) and (M). Added that mkFigure8.py plots means where the legend says medians, and that the Figure 3B legend allows scaling of the prediction.
+  - Not settled. The text and Figure 7C disagree on the direction of the exponent n; the text is the claim, and only the authors can say which is right.
+  - Not settled. The six electrodes assigned by hand are not named in the paper, so the 79 electrodes cannot be recovered by rule.
+  - Not settled. The broadband bands kept, the time base of the z-score and of d', and the residual used in the fits stay open, with readings in the header.
+  - Not settled. The paper gives no measure for the sustained level, the decay of the second response, the rise of the normalization pool or an offset response; the criteria name the measures used as readings, not as the paper's.
