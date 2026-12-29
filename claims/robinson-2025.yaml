@@ -77,6 +77,10 @@
 #   (a) is the better supported for a time course, as the figures show scattered points with BF > 10 where
 #   the text reports no reliable effect (Figure 6, ipsilateral). For a claim of absence (a) is the test,
 #   and the number of time points with BF > 3 and with BF > 10 is given.
+#   Exception. In the paper's own plots two effects it states have BF > 10 only in short, broken clusters, with
+#   no visible run of 10 time points: Figure 2C, ipsilateral (as drawn in the linked repository) and Figure
+#   S12, RVF stimuli, contralateral. There (a) cannot be what backs the statement and (b) is the better
+#   supported. Because (b) asks for one time point among 800, the notes say how many there are and when.
 # M6 Split-half RDMs (Methods, Representational similarity analyses; run_half_decoding.m,
 #   stats_rsa_across.m). Two RDMs (630 pairwise accuracies) per participant, condition, hemifield, cluster
 #   and time point, from odd and from even sequences, with sixfold cross-validation. Across hemispheres,
@@ -87,6 +91,8 @@
 #   this gives six folds as the Methods say. (b) As in the code, halves are alternate sequences in order of
 #   presentation (streamnumber) and folds are the sequence numbers present in a half, which can be more
 #   than six. Both are run. In the dual peripheral condition the code's version gives six folds.
+#   run_half_decoding.m also passes normalization = 'demean' to CoSMoMVPA (each feature centered, with the
+#   training set's mean), which the Methods do not mention and run_decoding.m does not use; it is followed.
 # M7 Behavioral RDMs (Methods, Behavioral similarity task; run_behavioural_analysis.m). Per task, over all
 #   trials and participants, the dissimilarity of a pair is the mean over trials in which both appeared of
 #   1 when either was the odd one out and 0 when neither was.
@@ -95,6 +101,8 @@
 # when that is larger, because several intervals are 0 to 2 ms wide and come from subsamples of one
 # analysis, so they do not cover the random draw of word trials. Peak accuracies: 10% of the distance from
 # the 50% chance level, because 10% of the accuracy itself would include chance. All others: 10%.
+# Where a jackknife interval is lopsided, `tolerance` holds the wider side only. For every onset and peak time
+# the limit on each side is that side's own interval bound, or 10% of the value when that is farther.
 #
 # Slips in the paper that bear on the tests. The Results count 18 nonface objects, the supplement and code
 # 20 (24 images less 4 faces). The supplement describes the 24 objects of Figure S10 as without faces, but
@@ -185,9 +193,21 @@ claims:
   - {quantity: peak time RVF left hemisphere (contralateral), value: 152, tolerance: 49, unit: ms}
   - {quantity: peak time RVF right hemisphere (ipsilateral), value: 241, tolerance: 24.1, unit: ms}
   criterion: Decoding and peak as in M1, M2 and M4 (header). For each hemifield the peak time is compared between
-    the two hemispheres. Reproduced when the contralateral peak is earlier for both hemifields and the four
-    values are within tolerance. Partially reproduced when the order holds for both but a value is
+    the two hemispheres. Two intervals are lopsided (129 to 243 ms around 214, 152 to 201 ms around 152),
+    so the limits are set side by side (Tolerances, header), 129 to 243 ms and 136.8 to 201 ms. Reproduced
+    when the contralateral peak is earlier for both hemifields and the four values are within tolerance. Partially reproduced when the order holds for both but a value is
     outside tolerance, or the order holds for one hemifield only.
+- id: fig2-fig3-ipsilateral-above-chance
+  statement: Each hemisphere also holds information about ipsilateral stimuli, decoded above chance both when a
+    stimulus is shown alone and when two are shown at once.
+  source: Discussion, paragraph 2; Figures 2 and 3, A and B
+  quote: there were still relevant representations for ipsilateral stimuli, indexed by above-chance decoding ... This
+    remained true even for the dual peripheral condition
+  criterion: Decoding and Bayes factors against chance as in M1 to M3 (header), for the left cluster with LVF stimuli
+    and the right cluster with RVF stimuli, in the single and the dual peripheral condition. Above-chance
+    decoding is judged by the paper's sustained rule, 10 consecutive time points after stimulus onset with
+    BF > 10 (M4), which Table 1 reports as met by an onset for all four. Reproduced when all four meet it;
+    partially reproduced when at least one does.
 - id: fig2c-single-right-stronger-contra
   statement: With single peripheral stimuli, contralateral stimuli are decoded better over the right hemisphere
     than over the left.
@@ -209,8 +229,9 @@ claims:
   criterion: As in stats_decoding_peripheral.m, per participant and time point the accuracy of the right cluster for
     RVF stimuli minus that of the left cluster for LVF stimuli, with the Bayes factor for a nonzero
     difference (M1 to M3, header). Reproduced when the difference is positive and reliable under
-    the rules of M5, both of which are run. The legend of Figure 2 names this result for contralateral
-    stimuli only, which is noted with the outcome.
+    the rules of M5, both of which are run; if they differ, rule (b) is adopted, as the paper's plot shows
+    no run of 10 time points with BF > 10 (M5, exception). The legend of Figure 2 names this result for
+    contralateral stimuli only, which is noted with the outcome.
 - id: figs6-nonface-objects-right-stronger
   statement: The right hemisphere advantage is not driven by faces, as nonface objects analyzed alone are also
     decoded better over the right hemisphere.
@@ -319,7 +340,8 @@ claims:
     compared with the ipsilateral one within each hemisphere (as the figure draws them) and within each
     hemifield (as the Results do for single stimuli); in Table 1 the order holds both ways. The two wide
     tolerances come from one-sided jackknife intervals (114 to 215 and 111 to 254 ms), so on the side where
-    the interval ends at the value, the limit is 10% of the value. Reproduced when the contralateral
+    the interval ends at or near the value, the limit is 10% of the value (103.5 to 215 ms and 111 to
+    279.4 ms). Reproduced when the contralateral
     peak is earlier in all of these comparisons and the four values are within tolerance. Partially
     reproduced when the order holds in all but a value is outside, or holds in only some.
 - id: fig3c-dual-right-stronger-contra
@@ -546,7 +568,9 @@ claims:
   - fig6-ipsi-within-equals-across
   criterion: The analysis of Figure 6 without averaging over hemifields. For each hemifield the within contralateral
     minus across and within ipsilateral minus across differences are tested for a nonzero value (M3,
-    header). The first is judged under both rules of M5, the second, an absence, by the sustained rule.
+    header). The first is judged under both rules of M5, the second, an absence, by the sustained rule. For
+    RVF stimuli Figure S12 shows the first only in short clusters, so if the rules differ there, rule (b)
+    is adopted (M5, exception).
     Reproduced when both hold for both hemifields; partially reproduced when both hold for one, or the
     contralateral result holds for both and the absence fails.
 - id: fig7-image-model-correlations
@@ -589,6 +613,8 @@ claims:
   statement: Dissimilarities from the image task and the concept task are correlated with each other (0.61).
   source: Results, Behavioral relevance of neural representations, paragraph 2; Table S1
   quote: The two behavioral RDMs were significantly correlated ( r = 0.61, P < 0.001
+  criterion: Behavioral RDMs as in M7 (header), Spearman correlation over the 630 unique pairs. Reproduced when the
+    value is within tolerance with p < 0.001.
   statistics:
   - {test: Spearman correlation, statistic: r = 0.61, p: 0.001, p_relation: '<', n: 630 stimulus pairs}
   expected: {quantity: Spearman r image task and concept task, value: 0.61, tolerance: 0.061}
@@ -638,6 +664,19 @@ claims:
     positive and reliable for both tasks under the rules of M5, both of which are run; partially reproduced
     when for one task. RDMs from the full 12-fold decoding (M2), which the Methods' wording also allows,
     are shown as a variant.
+- id: fig8b-ipsi-reflects-behavior
+  statement: Neural dissimilarities in the ipsilateral hemisphere also correlate reliably with behavior on both tasks,
+    more weakly than in the contralateral hemisphere, above all for the image task.
+  source: Figure 8 legend, B
+  quote: Behavior from the image and concept tasks was reliably reflected in the neural signal in both hemispheres,
+    although with less fidelity in the ipsilateral hemisphere particularly for the image task
+  data: with_inputs
+  criterion: Correlations as in fig8b-contra-reflects-behavior, averaged over the two ipsilateral combinations, each
+    task tested for a nonzero value (M3, header) under both rules of M5. "Less fidelity" has no test in the
+    paper and is judged on the peak group mean correlation. Reproduced when the ipsilateral correlation is
+    positive and reliable for both tasks, its peak is below the contralateral peak for both, and the fall is
+    larger for the image task. Partially reproduced when it is reliable for one task only, or for both
+    without the stated order of the peaks.
 - id: fig8b-contra-image-above-concept
   statement: In the contralateral hemisphere the neural-behavior correlation is higher for the image task than for the
     concept task.
@@ -727,8 +766,11 @@ claims:
     both. A time point is significant when its estimate exceeds all 1000 estimates from permuted neural
     RDMs (P < 0.001). Open are the unit of the regression, (a) the group mean contralateral or ipsilateral
     RDM or (b) each participant's RDM with the estimates averaged; and the permutation, (i) of
-    the stimulus labels of the RDM or (ii) of its 630 cells. The combinations are run, on RDMs from the
-    12-fold decoding (M2, header) in the single peripheral condition. No minimum number of
+    the stimulus labels of the RDM or (ii) of its 630 cells. The combinations are run. The paper does not
+    say which neural RDMs enter. Those of the 12-fold decoding (M2, header) in the single peripheral
+    condition are used, as the Methods keep split halves for analyses comparing hemispheres and
+    make_neural_rdms.m builds group mean contralateral and ipsilateral RDMs from that decoding, which also
+    supports (a); the mean of the two split-half RDMs (M6) is shown as a variant. No minimum number of
     significant time points is given; the result is read as present when there are at least 10
     consecutive ones, the paper's own rule for a sustained effect, and the count is reported. Reproduced
     when it is present in both hemispheres; partially reproduced when in one.
@@ -791,10 +833,12 @@ claims:
   criterion: As in run_ch_searchlight_multiclass.m, for each electrode with its nearest neighbors (4 channels) and
     time point, a linear discriminant classifier over all 36 stimuli with sixfold cross-validation over
     sequences and balanced partitions, per condition and hemifield, averaged over participants. The maps
-    of Figure S2 are at 0, 90, 180 and 270 ms; 0 ms precedes any response and is not judged. The
+    of Figure S2 are at 0, 90, 180 and 270 ms, each the mean over 5 ms either side in
+    plot_FigS1_ch_searchlight_peripheral.m; 0 ms precedes any response and is not judged. The
     supplement's statement is that LVF stimuli have the highest accuracy over the right hemisphere and RVF
     stimuli over the left. Reproduced when, in all 12 maps (two conditions, two hemifields, 90, 180 and
-    270 ms), the electrode with the highest group mean accuracy is on the contralateral side;
+    270 ms), the electrode with the highest group mean accuracy is on the contralateral side (a midline
+    electrode is not);
     partially reproduced when in at least the four maps at 180 ms, where the figure's contrast is
     strongest.
 - id: figs3s4-larger-clusters
@@ -810,8 +854,8 @@ claims:
     than ipsilateral stimuli; partially reproduced when the peak order holds in all four but an onset
     order fails.
 - id: figs5-frontal-minimal-decoding
-  statement: Frontal electrodes give minimal decoding above chance, and later than posterior electrodes, so the
-    results are unlikely to come from stimulus-specific eye movements.
+  statement: Frontal electrodes give minimal decoding above chance, and later than posterior electrodes, which the
+    authors read as likely activity in frontal cortex and not stimulus-specific eye movements.
   source: Supplementary Text, Decoding using different clusters, paragraph 2; Figure S5
   inferred: Stated in the Supplementary Text, in the supplement PDF. The main text does not report it.
   depends_on:
@@ -833,3 +877,24 @@ claims:
     and condition, contralateral stimuli have the higher peak, and contralateral decoding peaks higher
     over the right than the left hemisphere in both conditions; partially reproduced when only the first
     part holds. Onsets are reported.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header M5, fig2c-single-right-stronger-ipsi, figs12-consistency-each-hemifield. The sustained rule was preferred for every effect, but Figure 2C (ipsilateral, repository version) and Figure S12 (RVF, contralateral) show BF > 10 only in short broken clusters, so the paper's own result would have failed it. For these two the pointwise rule is adopted when the rules differ.
+  - Header M6. Added the demean normalization that run_half_decoding.m applies and the Methods omit.
+  - Header tolerances, table1-single-peak-times, table1-dual-peak-times. Lopsided jackknife intervals were narrowed side by side for the dual condition only. The same rule now holds for every onset and peak time, with the limits written out for the four wide peak intervals.
+  - Added claim fig2-fig3-ipsilateral-above-chance, a finding of Discussion paragraph 2 (ipsilateral stimuli decoded above chance in both conditions) that had no claim.
+  - Added claim fig8b-ipsi-reflects-behavior, a finding of the Figure 8 legend (behavior reflected in the ipsilateral hemisphere too, with less fidelity) that had no claim.
+  - fig7-tasks-correlated. Had no criterion; added one that cites M7 and the 630 pairs.
+  - fig8c-image-unique-both. The criterion fixed the 12-fold RDMs as if the paper gave them. Said it is open, with the support for the choice (Methods; make_neural_rdms.m) and split-half RDMs as a variant. The other fig8c claims take their readings from it.
+  - figs2-searchlight-contralateral. Added the averaging over 5 ms either side of each map time from the plotting code, and said how a midline electrode counts.
+  - figs5-frontal-minimal-decoding. The statement said the results are unlikely to come from eye movements; the supplement says only that the later frontal decoding likely reflects frontal cortex and not eye movements. Reworded.
+  - Checked without change. All Table 1 values and intervals, Table S1, the electrode lists, the code parameters cited in M1 to M7, and the z values computed from Table S1 in fig7-task-model-asymmetry (20.98 and -9.69, 20.24 and -9.59, 22.31 and -9.82).
+  - Open. The paper never says which rule (sustained or pointwise) backs a statement that one time course exceeds another. The pointwise rule is lenient, one time point among 800.
+  - Open. fig5c-contra-times-earlier. The text does not limit the result to one condition, but in the repository's version of Figure 5C the dual condition shows few reliable points and no clear order, so a partial outcome there may match the paper's own plot.
+  - Open. fig8b-ipsi-tasks-similar and fig8b-contra-image-above-concept. The code's Bayes factor for the task difference is computed on the undifferenced correlations, so the plotted evidence for these two is not a test of the difference.
+  - Open. The CSD spline settings, the split-half folds in the single condition, the test behind the z values, the commonality regression unit and permutation, and the condition of Figure S5 are not given by the paper or code; the criteria name the readings or the standard choice.
+  - Open. The final Figures 5D and 8C were not seen, as their images are not under paper/; those claims rest on the legends and the Results.
