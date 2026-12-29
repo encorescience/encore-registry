@@ -12,7 +12,8 @@ Where the parameters come from. `C` is the claims file's criterion, `P` the pape
 - Trials split at the turning points of the median-filtered position (A). The hollow Gaussian of `pair_ncc` and its width (S).
 - UMAP with 3 dimensions (P), 15 neighbours and min_dist 0.1 (S, package defaults), 200 epochs (A, for time).
 - Structure index with 10 bins and 15 neighbours (S). Alignment is 1 minus the Procrustes disparity (A).
-- `umap_embed` keeps the rows in time order; identical silent bins then link to their neighbours in time. shuffle=True avoids it.
+- `umap_embed` keeps the rows in time order; identical silent bins then link to their neighbours in time. shuffle=True avoids it
+  and is run as a variant (notebook 3).
 - `window_fits` fits two halves without overlap, each with its own surrogates and dimensions (A).
 - `hill`, the refractory violation estimate of Hill et al. (2011) (S).
 """
@@ -61,7 +62,16 @@ def fetch(url, part=10_000_000, threads=4):
     data = first + b"".join(rest)
     if len(data) != size:
         raise OSError(f"read {len(data)} of {size} bytes")
+    USAGE["bytes"] += len(data)
     return io.BytesIO(data)
+
+
+USAGE = {"bytes": 0}
+
+
+def usage():
+    import resource
+    return f"read {USAGE['bytes'] / 1e9:.1f} GB from the archive; peak memory of the notebook's process {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB"
 
 
 def load(url, lfp=False, interneurons=False):
@@ -279,7 +289,6 @@ def shifted(X, A, shifts):
 
 
 NP_PAIRS = {"CA1-CA3": ("CA1", "CA3", ("RSC",)), "CA1-RSC": ("CA1", "RSC", ("CA3",)), "CA3-RSC": ("CA3", "RSC", ("CA1",))}
-V1_PAIRS = {"CA1-CA3": ("CA1", "CA3", ("V1",)), "CA1-V1": ("CA1", "V1", ("CA3",))}      # Allen data (notebook 5)
 SI_PAIRS = {f"CA1-{b}": ("CA1", b, tuple(c for c in ("CA2", "CA3", "DG") if c != b)) for b in ("CA2", "CA3", "DG")}
 SI_ONE = [{p: (x, y, z[j:j + 1]) for p, (x, y, z) in SI_PAIRS.items()} for j in (0, 1)]      # conditioned on one other region (claims file, reading b)
 
@@ -312,7 +321,7 @@ class Fit:
     def __init__(self, s, segs, vmin, seeds=(0,), pairs=NP_PAIRS, dec=1, null_dec=(4, 4), spikes=None, fs=FS, k=KERNEL,
                  n_shift=100, keep_A=False, cca=False, seed_claim="fig1e-weight-overlap", cells=None):
         R = cells or region_cells(s)
-        names = [a for a in ("CA1", "CA3", "RSC", "CA2", "DG", "V1") if a in R and any(a in (p[0], p[1]) + p[2] for p in pairs.values())]
+        names = [a for a in ("CA1", "CA3", "RSC", "CA2", "DG") if a in R and any(a in (p[0], p[1]) + p[2] for p in pairs.values())]
         A, self.keep = matrix(s, np.concatenate([R[a] for a in names]), segs, fs, k, vmin, spikes, dec)
         sd = A.std(axis=1, dtype=np.float64) if A.shape[1] < 3e5 else np.array([a.std(dtype=np.float64) for a in A])
         ok = sd > 0
@@ -445,11 +454,11 @@ def window_fits(f, starts=(0,), n_blocks=200, claim="fig1g-rotation-within-vs-ac
             C, A = corr_of(M, S, n, pick)[0], np.ascontiguousarray(Ad[:, pick[block]])
             A[~zscore(A)] = 0
             sh = np.random.default_rng(claim_seed(claim) + 2 * i + h).integers(1, A.shape[1], n_shift)
-            B, r = bank(A, f.I, f.pairs, sh), {}
+            B, r, Cs = bank(A, f.I, f.pairs, sh), {}, (A @ A.T / A.shape[1]).astype(float)      # Cs from the same bins as B, so that every surrogate covariance is valid
             for p, (x, y, z) in f.pairs.items():
                 iz = cat(f.I, z)
                 c, wx, wy = pcca(C, f.I[x], f.I[y], iz)
-                d = nsig(c, null_first(C, B[x], f.I[x], f.I[y], iz))
+                d = nsig(c, null_first(Cs, B[x], f.I[x], f.I[y], iz))
                 r[p] = wx[:, :d], wy[:, :d]
             both.append(r)
         out.append(both)
@@ -720,9 +729,9 @@ def hill(st, T, tr=0.0015):
 
 # ---------------------------------------------------------------- manifolds (notebook 3)
 def umap_embed(X, seed, epochs=200, shuffle=False):
-    """The embedding of the rows of X. The rows are put in random order first and back after: identical rows (bins in
-    which every cell is silent) otherwise get neighbours in row order, which is time order, and the embedding of an
-    almost silent population then shows a temporal structure that is not in the spikes (notebook 3 shows this)."""
+    """The embedding of the rows of X. With shuffle, the rows are put in random order first and back after. Identical rows
+    (bins in which every cell is silent) otherwise get neighbours in row order, which is time order, and the embedding of
+    an almost silent population then shows a temporal structure that is not in the spikes (notebook 3 shows this)."""
     import warnings
     import umap
     warnings.filterwarnings("ignore")

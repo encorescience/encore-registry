@@ -13,7 +13,7 @@ Tests the claims of [Gonzalez, Voroslakos et al. (2026)](https://doi.org/10.1038
 | With matched cell numbers, CA1 rotates more than RSC | Partially reproduced, depends on the seed |
 | CCA without conditioning gives comparable rotations and larger correlations | Partially reproduced, depends on the seed |
 | CA3 leads CA1 and both lead RSC | Partially reproduced |
-| An RNN learns by rotating its input and output subspaces | Partially reproduced, depends on the seed |
+| An RNN learns by rotating its input and output subspaces | Partially reproduced |
 | Weight magnitudes correlate between the two mazes (R = 0.46) | Reproduced, depends on the seed |
 | Subspace correlations drop to multiunit level across mazes | Reproduced |
 | Rates and mutual information stay the same across mazes | Partially reproduced |
@@ -56,6 +56,6 @@ Checks made: position is decoded from the spikes of every maze session at severa
 - `4_rnn.ipynb`: the recurrent network.
 - `subspace.py`: loading, pCCA from covariances, surrogates, angles, and the other shared functions. Its docstring says where each parameter comes from.
 
-Notebooks 1 and 2 were run again after the first verification round, in the locked environment. Notebooks 3 and 4 are unchanged in code since their earlier run there, and their executed copies come from that run; a run of all four together was stopped by a time limit. The conclusions were edited after the runs.
+Runs. The conclusions of notebooks 3 and 4 were written from a complete run of their present code. Those of notebook 1 come from the last complete run with five seeds, and its checks added since (halves without overlap, alternate pairs of runs, a session as deposited) from a run of the whole notebook with the claim's seed only, which gave the same numbers elsewhere to the last digit or two. Notebook 2 is unchanged but for a line that prints memory. Notebooks 3 and 4 fix the number of threads, because their results drift slightly when it changes.
 
-The notebooks stream about 3 GB. They need up to 8 GB of memory.
+Each notebook prints at its end how much it read and its peak memory. Notebook 1 streamed 7.6 GB and used 6.8 GB of memory with one seed, and notebooks 3 and 4 streamed 3.1 GB each and used 3.9 and 4.5 GB. The notebooks take about 30 to 85 minutes each on four cores.
