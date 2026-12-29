@@ -1,0 +1,568 @@
+schema_version: 3
+id: heller-2024-01
+datasets:
+- archive: dryad
+  id: z08kprrp4
+  version: '307094'
+  doi: 10.5061/dryad.z08kprrp4
+  relation: primary
+paper: doi:10.7554/elife.89936
+date: 2026-12-29
+entry: heller-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52455539171
+inputs:
+- what: The paper's analysis code, read for the method details the text leaves open and for the variants.
+    None of it is run.
+  source: https://github.com/crheller/eLife2024_Task at commit 1e9dea8e63d63f4f5fd2d18d0455ce215aad7e9a
+- what: The authors' package for dimensionality reduction and d-prime, read for the same purpose. None
+    of it is run.
+  source: https://github.com/crheller/dDR at commit 5ba8ee78be76531f09f2d1bef8a1d895610823c7
+outcomes:
+- claim: fig1b-psychometric-dependence
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig1b-psychometric-dependence
+  notes: Mean over animals of the session means 0.146 (sem 0.055, two animals), 0.334 (0.039), 0.594 (0.071)
+    and 0.858 (0.093) for -10, -5, 0 and Inf dB. Inf dB is the highest value of each animal (0.658 to
+    1.025). In the two animals with all four SNRs the means are 0.146, 0.290, 0.506 and 0.842. During
+    the 36 recordings the deposited d-prime averages -0.081, 0.265, 0.532 and 0.638 at the same SNRs.
+    The paper gives no bound for approaching chance; the value at -10 dB is 0.146 above 0.
+  deviations:
+  - The d-prime per session is the one the authors deposited (behavior_training); the training sessions
+    hold no trials from which to recompute it.
+- claim: fig2bc-a1-discriminable-neurons
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig2bc-a1-discriminable-neurons
+  measured:
+  - 138
+  - 143
+  notes: Reading (a) 138 passive and 143 active of 481 (0.287 and 0.297; five seeds 137 to 142 and 143
+    to 145). Reading (b), at least 5 trials, 129 and 136 of 430 (0.300 and 0.316). None is within 10%
+    of the paper's 123 and 116, or of the fractions 0.256 and 0.241. The code's procedure gives 127 and
+    119 (five seeds 119 to 128 and 118 to 121), and the deposited table of the authors 128 and 119. The
+    deposited d-primes are matched to 1e-14, so the difference lies in the null and the trials and not
+    in the data.
+  deviations:
+  - Active trials are hit, correct reject and miss, and the null shuffles stimulus identity (Methods,
+    Single neuron evoked activity and Statistical tests).
+  - The count claims have two expected values and no rule for one match. Both within tolerance is taken
+    as reproduced, one as partial, none as not reproduced.
+- claim: fig2s2-dpeg-discriminable-neurons
+  outcome: partially_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig2s2-dpeg-discriminable-neurons
+  measured:
+  - 113
+  - 153
+  seed_sensitive: true
+  notes: Reading (a) 113 passive and 153 active of 377 (0.300 and 0.406). The five seeds give 113, 118,
+    114, 114 and 117 passive, where the tolerance ends at 113.3, and 153, 149, 144, 144 and 145 active.
+    Reading (b), at least 5 trials, 117 and 143, neither within tolerance. The outcome is the better of
+    the two readings and rests on the seed. Without the duplicate units the passive fraction is 0.303,
+    just out of tolerance. The code's procedure gives 100 and 112 (five seeds 100 to 105 and 108 to 113),
+    and the authors' deposited table 103 and 116.
+  deviations:
+  - Active trials are hit, correct reject and miss, and the null shuffles stimulus identity (Methods,
+    Single neuron evoked activity and Statistical tests).
+  - One of the two expected values within tolerance is taken as partial, as the claim has no rule for
+    it.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig2d-a1-dprime-change
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig2d-a1-dprime-change
+  measured: 54
+  notes: Reading (a) 54 of 481 (0.112; five seeds 52 to 54). Reading (b) 50 of 430 (0.116; five seeds
+    49 to 54), where 0.083 is expected. The code's procedure gives 40 (five seeds 37 to 41), and the authors'
+    deposited table 37.
+  deviations:
+  - Active trials are hit, correct reject and miss, and the null shuffles stimulus identity (Methods,
+    Single neuron evoked activity and Statistical tests).
+- claim: fig2e-dpeg-dprime-change
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig2e-dpeg-dprime-change
+  measured: 57
+  notes: Reading (a) 57 of 377 (0.151; five seeds 57 to 61). Reading (b) 60 (five seeds 59 to 64). The
+    code's procedure gives 36 (five seeds 29 to 36), and the authors' deposited table 31.
+  deviations:
+  - Active trials are hit, correct reject and miss, and the null shuffles stimulus identity (Methods,
+    Single neuron evoked activity and Statistical tests).
+- claim: fig2de-bidirectional
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig2de-bidirectional
+  notes: Reading (a) A1 42 up and 14 down of 481, dPEG 52 up and 13 down of 377; both directions occur
+    under every seed and in every variant. About 12 and 9 neurons per direction are expected by chance,
+    so the decreases are near the chance count, while the increases are 3.5 to 6 times it. The paper gives
+    no count per direction and no test.
+  deviations:
+  - The counts come from this claim's own seed and differ by a few neurons from those of the two claims
+    it depends on.
+- claim: fig3bc-a1-general-enhancement
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3bc-a1-general-enhancement
+  assumed: true
+  notes: 18 sites. z-scored, mean change (sem) D vs. D 0.074 (0.016), T vs. T 0.141 (0.028), T vs. C 0.135
+    (0.036); active against passive p = 0.0040, 0.0001 and 0.0016. Spike counts, 0.058 (0.016), 0.123
+    (0.034), 0.106 (0.035); p = 0.0539, 0.0066 and 0.0028. Reading (a) of the criterion holds for all
+    three categories in both; reading (b) holds for all three when z-scored and for two of three with
+    counts. All five seeds agree. Question for the paper's authors. The Methods (Neural population d-prime)
+    decode "z-scored population activity" and do not say over which trials each neuron was z-scored; the
+    code that made the figures decodes spike counts that are not z-scored. Was the activity z-scored,
+    and over which trials?
+  deviations:
+  - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
+    neuron is z-scored over all its single-trial responses in the session, active and passive together
+    (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
+    The code's spike counts (reading (b)) give a different outcome, which is shown.
+- claim: fig3c-a1-not-selective
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3c-a1-not-selective
+  notes: 18 sites. T vs. C minus T vs. T -0.013, p = 0.8317 (five seeds 0.4683 to 0.8317); T vs. C minus
+    D vs. D +0.066, p = 0.1415 (five seeds 0.1297 to 0.1964). With spike counts -0.011 (p = 1.0) and +0.061
+    (p = 0.0987). With hit and correct reject trials only, T vs. C against D vs. D has p = 0.0232 (z-scored)
+    and 0.0056 (counts).
+  deviations:
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig3c-a1-distractor-smaller-than-target
+  outcome: partially_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3c-a1-distractor-smaller-than-target
+  assumed: true
+  seed_sensitive: true
+  notes: 18 sites. D vs. D minus T vs. T -0.066 with p = 0.0539 when z-scored (five seeds 0.0539, 0.0599,
+    0.0987, 0.0066, 0.0737), and -0.079 with p = 0.0342 for spike counts (0.0342, 0.0432, 0.0814, 0.0304,
+    0.0737); the paper has p = 0.048. The authors' cached results give p = 0.0665. The criterion defines
+    no partial outcome. The direction holds and one of the two readings passes, so the effect is recorded
+    as present in part. Question for the paper's authors. The Methods (Neural population d-prime) decode
+    "z-scored population activity" and do not say over which trials each neuron was z-scored; the code
+    that made the figures decodes spike counts that are not z-scored. Was the activity z-scored, and over
+    which trials?
+  deviations:
+  - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
+    neuron is z-scored over all its single-trial responses in the session, active and passive together
+    (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
+    The code's spike counts (reading (b)) give a different outcome, which is shown.
+  - The criterion gives no rule for a partial outcome. It is used here because the direction holds and
+    the test passes under one of the two readings of D3.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig3e-dpeg-target-catch-enhanced
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3e-dpeg-target-catch-enhanced
+  notes: 12 sites. T vs. C change 0.120 (sem 0.043) z-scored and 0.134 (0.034) with counts; active against
+    passive p = 0.0093 (five seeds 0.0068 to 0.0425) and 0.0015. D vs. D 0.012 and T vs. T 0.034 (z-scored).
+    By animal the T vs. C change is 0.252, 0.024, 0.211 and 0.114 for ARM, CLT, CRD and JLY; in CLT it
+    is no larger than the other categories.
+  deviations:
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig3f-dpeg-selective-enhancement
+  outcome: partially_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3f-dpeg-selective-enhancement
+  assumed: true
+  seed_sensitive: true
+  notes: 12 sites. z-scored, T vs. C minus D vs. D +0.108, p = 0.0425 (five seeds 0.0425, 0.0342, 0.0425,
+    0.021, 0.021), and minus T vs. T +0.108, p = 0.0771 (0.0771, 0.0771, 0.0425, 0.0771, 0.0269). Spike
+    counts, +0.128 and +0.126, p = 0.021 for both, with every seed below 0.05. The paper has p = 0.003
+    and 0.005; the authors' cached results give 0.0093 for both. Without the duplicate units the z-scored
+    p are 0.0425 and 0.0425. One animal (CLT) shows no selectivity (T vs. C -0.009). Question for the
+    paper's authors. The Methods (Neural population d-prime) decode "z-scored population activity" and
+    do not say over which trials each neuron was z-scored; the code that made the figures decodes spike
+    counts that are not z-scored. Was the activity z-scored, and over which trials?
+  deviations:
+  - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
+    neuron is z-scored over all its single-trial responses in the session, active and passive together
+    (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
+    The code's spike counts (reading (b)) give a different outcome, which is shown.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig3s2-dpeg-selective-without-pupil-correction
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s2-dpeg-selective-without-pupil-correction
+  assumed: true
+  seed_sensitive: true
+  notes: 12 sites. z-scored, T vs. C minus D vs. D +0.098, p = 0.0522 (five seeds 0.0522, 0.064, 0.0269,
+    0.1099, 0.0771), and minus T vs. T +0.092, p = 0.2334 (0.1099 to 0.2661). One seed gives a partial
+    outcome. Spike counts, +0.120 and +0.133, p = 0.0122 for both, under every seed below 0.05, close
+    to the paper's 0.013 and 0.017; the authors' cached results give 0.021 and 0.0161. Question for the
+    paper's authors. The Methods (Neural population d-prime) decode "z-scored population activity" and
+    do not say over which trials each neuron was z-scored; the code that made the figures decodes spike
+    counts that are not z-scored. Was the activity z-scored, and over which trials?
+  deviations:
+  - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
+    neuron is z-scored over all its single-trial responses in the session, active and passive together
+    (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
+    The code's spike counts (reading (b)) give a different outcome, which is shown.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig3s2-a1-not-selective-without-pupil-correction
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s2-a1-not-selective-without-pupil-correction
+  notes: 18 sites. D vs. D minus T vs. T -0.030 (p = 0.3038), T vs. C minus D vs. D +0.017 (p = 0.6705),
+    T vs. C minus T vs. T -0.013 (p = 0.6397). Over five seeds the smallest p is 0.1415. Spike counts,
+    p = 0.4171, 0.3247 and 0.8986.
+  deviations:
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig3s2-larger-gain-without-pupil-correction
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s2-larger-gain-without-pupil-correction
+  notes: Without minus with correction, z-scored, A1 +0.065, +0.033 and +0.034 and dPEG +0.070, +0.053
+    and +0.037 for D vs. D, T vs. T and T vs. C; the mean over categories +0.044 and +0.054. Spike counts,
+    +0.047 and +0.056. The gain is largest for distractor pairs. For T vs. C in dPEG the difference across
+    sites is not significant (p = 0.339).
+  deviations:
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig3s1a-pupil-larger-active
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s1a-pupil-larger-active
+  notes: 36 sites. First 0.2 s, active 0.584 against passive 0.461, larger in 32 sites, p = 5.1e-08. First
+    4 s, 0.598 against 0.465, p = 2.2e-08. With correct reject and miss trials only, p = 7.1e-07. The
+    paper has p = 1.48e-6 over 39 sessions.
+  deviations:
+  - 36 sites, where the paper has 39 sessions; the dataset holds 36.
+- claim: fig3s1b-baseline-pupil-outcome
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s1b-baseline-pupil-outcome
+  notes: 36 sites. Means hit 0.581, correct reject 0.581, miss 0.543, false alarm 0.603. Hit against correct
+    reject p = 0.39, miss p = 2.8e-05, false alarm p = 2.1e-06; the paper has 0.36, 8.81e-05 and 2.83e-05.
+  deviations:
+  - 36 sites, where the paper has 39 sessions; the dataset holds 36.
+- claim: fig3s1c-evoked-pupil-outcome
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig3s1c-evoked-pupil-outcome
+  notes: 36 sites. Means hit 0.074, correct reject 0.074, miss 0.036, false alarm 0.046. Hit against correct
+    reject p = 0.35, miss p = 5.6e-05, false alarm p = 9.9e-06; the paper has 0.29, 3.01e-05 and 1.62e-05.
+    In CLT the difference between hit and false alarm is absent (0.039 against 0.040).
+  deviations:
+  - 36 sites, where the paper has 39 sessions; the dataset holds 36.
+  - 61 of 4649 active trials are shorter than 4 s; the mean trace uses the trials that reach each bin,
+    and dropping such bins changes nothing.
+- claim: fig4-dpeg-behavior-correlation
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig4-dpeg-behavior-correlation
+  notes: 40 targets. r = 0.453 z-scored (null 0.294; five seeds 0.453 to 0.548) and 0.478 with counts
+    (null 0.308; five seeds 0.388 to 0.489), one-sided p below 0.001 for both. Pupil corrected variants,
+    r = 0.380 (p = 0.004) and 0.253 (p = 0.064). With behavioral d-prime recomputed from trial outcomes,
+    r = 0.433 (p = 0.003) and 0.333 (p = 0.017). The deposited and recomputed values correlate at 0.83.
+  deviations:
+  - 40 target and catch pairs, where the paper states 44; the dataset has 40 dPEG targets with at least
+    5 trials in both states.
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig4-a1-no-behavior-correlation
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig4-a1-no-behavior-correlation
+  notes: 60 targets, as in the paper. r = 0.199, null 97.5th percentile 0.235, one-sided p = 0.053 (five
+    seeds r 0.112 to 0.235, none above its null). Spike counts r = 0.169, p = 0.078. Pupil corrected variants
+    r = 0.135 and 0.115. With behavioral d-prime recomputed from trial outcomes in the recordings (hit
+    against miss, incorrect hit against correct reject), r = 0.456, p below 0.001, so the claimed difference
+    between A1 and dPEG is not robust to how behavior is measured. The deposited and recomputed values
+    correlate at 0.80. Question for the paper's authors. From which trials was the deposited behavioral
+    d-prime (all_trials.pickle) computed?
+  deviations:
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+  - The three A1 sites with two catch stimuli have two deposited d-prime values per target; they are averaged,
+    as fig4a-b.py does.
+- claim: fig4s1-choice-above-chance
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig4s1-choice-above-chance
+  notes: 16 A1 and 11 dPEG sites with a target that has 5 hits and 5 misses. Mean over windows 0.736 in
+    A1 and 0.728 in dPEG; every window exceeds 0.5 by more than its sem, and both readings hold under
+    every seed. With labels shuffled before the plane is found, the baseline is 0.705 and 0.709. A1 exceeds
+    it (p = 0.0052, five seeds 0.0042 to 0.0443) and dPEG does not under the claim's seed (p = 0.0830,
+    five seeds 0.0244 to 0.083). With labels shuffled after the plane is found, the script's option, the
+    baseline is 0.503 and 0.504. The criterion compares with 0.5 and is met; against the shuffled baseline
+    the excess is small in A1 and not established in dPEG.
+  deviations:
+  - Spike counts without z-scoring or pupil correction, as in cache_popChoiceDecoding.py; z-scored responses
+    are a variant and agree.
+- claim: fig4s1-choice-early-late-same
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig4s1-choice-early-late-same
+  seed_sensitive: true
+  notes: Windows to 0.2 s, A1 difference +0.047, p = 0.088 (five seeds 0.088, 0.14, 0.047, 0.375, 0.058);
+    dPEG -0.003, p = 0.898 (0.331 to 0.966). With the window to 0.3 s included, p = 0.056 and 0.52. z-scored,
+    A1 p = 0.049 and dPEG 0.32.
+  deviations:
+  - Spike counts as in cache_popChoiceDecoding.py.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig5s1a-loading-similarity
+  outcome: partially_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5s1a-loading-similarity
+  notes: Catch responses, site means. A1 active 0.115 against passive 0.157, p = 0.0987 over 18 sites;
+    dPEG 0.108 against 0.219, p = 0.0093 over 12 sites. The direction is the same in every animal. With
+    every target and catch as a sample, A1 n = 83, p = 0.00017 and dPEG n = 52, p = 0.00011. Averaging
+    all sounds within a site gives p = 0.0013 and 0.0049. The paper's p = 6.9e-5 for dPEG cannot come
+    from a two-sided signed-rank test on 12 sessions.
+  deviations:
+  - The factor analysis uses the exact singular value decomposition in place of scikit-learn's randomized
+    one, so no seed enters; a standard choice.
+- claim: fig5s1bc-dimensionality-shared-variance-unchanged
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5s1bc-dimensionality-shared-variance-unchanged
+  notes: Catch responses, site means. Dimensionality A1 1.194 against 1.861 (p = 0.2476), dPEG 1.000 against
+    1.083 (p = 1.0). Shared variance A1 0.219 against 0.218 (p = 0.6705), dPEG 0.199 against 0.208 (p
+    = 0.6772). The code's sounds and dimensionality give no p below 0.05 either. 242 of 270 models have
+    one factor.
+  deviations:
+  - The factor analysis uses the exact singular value decomposition; a standard choice.
+- claim: fig5b-a1-alignment-increases
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5b-a1-alignment-increases
+  notes: Reading (a) active 0.397 against passive 0.333, p = 0.1964 over 18 sites. Reading (b) 0.203 against
+    0.150, p = 0.1415 (five seeds 0.1084 to 0.1964). By animal the difference is 0.439 against 0.429 (CLT),
+    0.431 against 0.188 (CRD) and 0.260 against 0.299 (JLY), so it comes from one animal. With the active
+    axis for both states, 0.397 against 0.295, p = 0.0159. No variant reaches the paper's p < 0.001.
+  deviations:
+  - All target and catch pairs of a site are averaged, also where a site has two target frequencies, as
+    the code forms the pairs.
+- claim: fig5b-dpeg-alignment-unchanged
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5b-dpeg-alignment-unchanged
+  notes: Reading (a) active 0.226 against passive 0.376, p = 0.0522 over 12 sites; lower in the active
+    state in all four animals. Reading (b) 0.169 against 0.211, p = 0.1294. Over 40 pairs p = 0.0022 and
+    0.0641. With the active axis for both states p = 0.1763. The absence holds by the paper's test alone;
+    the data lean towards a fall in alignment with engagement.
+  deviations:
+  - All target and catch pairs of a site are averaged, as the code forms them.
+- claim: fig5cd-dpeg-gain-sufficient
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5cd-dpeg-gain-sufficient
+  assumed: true
+  seed_sensitive: true
+  notes: 12 sites. z-scored, mean selectivity gain only -0.002 (sem 0.037), shared variance 0.082, actual
+    0.082; r = 0.56 (97.5th percentile 0.91) against 0.96. The null model gives -0.046 (0.022), and -0.017
+    to -0.040 under the other seeds, although its two states are drawn from one distribution; the responses
+    of each state are read out on that state's own axis in the recorded data, which differs between states.
+    Against that baseline gain adds about 0.044, so the failure of the first condition is weak evidence
+    against the claim. The five seeds give not reproduced, not, not, partial, not. Spike counts, 0.083
+    (0.053), r = 0.78 (percentile 0.94) against 0.96, partial. With the code's departures the claim holds
+    under every seed in both readings. There the shared variance model predicts less well (r = 0.73 and
+    0.75), which makes the comparison easier to pass. Question for the paper's authors. The Methods (Neural
+    population d-prime) decode "z-scored population activity" and do not say over which trials each neuron
+    was z-scored; the code that made the figures decodes spike counts that are not z-scored. Was the activity
+    z-scored, and over which trials?
+  deviations:
+  - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
+    neuron is z-scored over all its single-trial responses in the session, active and passive together
+    (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
+    The code's spike counts (reading (b)) give a different outcome, which is shown.
+  - The simulations follow the Methods' definitions of the models. The three departures of the code (header
+    S1) are made together in a variant.
+  - The claims file asks for the median over seeds, the protocol for the result under the claim's own
+    seed. The protocol is followed.
+- claim: fig5d-only-null-model-worse
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5d-only-null-model-worse
+  notes: z-scored, A1 r = 0.21, 0.75, 0.86 and 0.97 for null, gain only, independent and shared variance,
+    with 97.5th percentiles 0.53, 0.91 and 0.94; dPEG r = -0.39, 0.29, 0.38 and 0.93, with 0.56, 0.86
+    and 0.96. Spike counts fail in both areas too, and all five seeds agree. With the code's departures
+    the shared variance model's r falls to 0.86 and 0.74 (z-scored) and the pattern holds in both areas
+    under the claim's seed.
+  deviations:
+  - The simulations follow the Methods' definitions of the models. The three departures of the code (header
+    S1) are made together in a variant.
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig5s2-a1-covariability-improves-prediction
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5s2-a1-covariability-improves-prediction
+  notes: 36 values from 18 sites. z-scored r = 0.16, 0.62, 0.77 and 0.97 (97.5th percentiles 0.42, 0.81
+    and 0.90). Spike counts r = 0.27, 0.63, 0.80 and 0.97. With the code's departures the independent
+    variance model does not differ from the shared variance model by the 97.5th percentile (0.93 against
+    0.93, and 0.90 against 0.89), and does by the code's 95th.
+  deviations:
+  - The simulations follow the Methods' definitions of the models. The three departures of the code (header
+    S1) are made together in a variant.
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig5s2-dpeg-covariability-no-improvement
+  outcome: not_reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5s2-dpeg-covariability-no-improvement
+  notes: 24 values from 12 sites. z-scored r = -0.04, 0.13, 0.54 and 0.94 (97.5th percentiles 0.41, 0.53
+    and 0.83). Spike counts r = 0.26, 0.52, 0.70 and 0.94 (percentiles 0.58, 0.85 and 0.88). With the
+    code's departures r = 0.07, 0.09, 0.49 and 0.72 z-scored, which reproduces the claim under every seed,
+    and 0.12, 0.44, 0.73 and 0.77 with counts, which is partial.
+  deviations:
+  - The simulations follow the Methods' definitions of the models. The three departures of the code (header
+    S1) are made together in a variant.
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: fig5s2a-a1-mean-gain-without-covariability
+  outcome: reproduced
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:fig5s2a-a1-mean-gain-without-covariability
+  notes: 18 sites. Shared variance minus independent variance +0.009, p = 0.265 (five seeds 0.099 to 0.347);
+    minus gain only +0.035, p = 0.167. Spike counts +0.002, p = 1.0, and +0.019, p = 0.702. The actual
+    change is 0.139.
+  deviations:
+  - The simulations follow the Methods' definitions of the models. The three departures of the code (header
+    S1) are made together in a variant.
+  - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
+    responses and no z-scoring, as in the code, are both shown and agree.
+- claim: choice-gain-sufficient
+  outcome: blocked
+  blocked_by: methods_underspecified
+  notebook: reproduce_heller_2024.ipynb
+  output: claim:choice-gain-sufficient
+  notes: The paper gives no figure, number or test, and the function that loads the choice simulations
+    (load_choice_FA_model) is not in its repository. What was run is one construction of four open choices
+    (which outcome keeps its covariance, which windows, how factor models are fitted to so few trials,
+    what counts as recapitulating). Reading (a) fails in both areas, with the gain only model at 0.822
+    against 0.747 recorded in A1 and 0.801 against 0.703 in dPEG. Reading (b) holds in both, r = 0.70
+    (percentile 0.89) against 0.85 and 0.83 (0.94) against 0.82. All five seeds agree within each reading.
+    Of the 12560 factor fits used to choose the number of factors 8 stopped at the iteration limit; all
+    416 final fits converged. Questions for the paper's authors. Which outcome's covariance was fixed
+    in the gain only choice simulation, over which windows, and by what comparison was it found sufficient?
+    Can load_choice_FA_model be shared?
+  deviations:
+  - The construction of the simulation is the one the criterion names; four of its parts are not in the
+    paper.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: Nine pairs of units, one pair at each of nine sites (CLT008a, CRD017c, JLY023d, JLY024c and
+    JLY025c in A1; CLT019a, CRD010b, JLY012d and JLY031c in dPEG), are the same neuron deposited as two.
+    Between 0.846 and 0.985 of the smaller unit's spikes fall within 0.1 ms of a spike of the other, against
+    at most 0.016 when one train is shifted by 0.5 s and at most 0.069 for any other pair with correlated
+    counts. Nothing in the files marks them. The paper's counts of 481 and 377 neurons include them.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-duplicate-units
+- kind: other
+  about: data
+  severity: major
+  statement: The deposited factor models (FA_perstim_PR.pickle) are not the fitted ones. The first factor
+    of all 270 models has unit length, because the authors' code normalizes it in place before it stores
+    the shared covariance, so the stored covariance does not describe the data (its total variance is
+    0.41 to 1.09 of that of the catch responses, where a fitted model gives 1). The files named as pupil
+    corrected also hold catch models fitted to uncorrected responses (33 of 33 are identical in both versions).
+    The deposited simulations are built on these models.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-cached-factor-models
+- kind: format_error
+  severity: minor
+  statement: Spike times are not in ascending order in 1157 of 1180 units. The steps back are small, and
+    sorting is enough.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-unsorted-spikes
+- kind: metadata_insufficient
+  severity: minor
+  statement: Six of the 36 sites have the area codes BRD (5) and BS (1), with 267 units. Neither the README
+    nor the paper says what these areas are, or that the dataset holds recordings outside A1 and dPEG.
+    The per-site files good_trials.pickle are not described either.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-readme
+- kind: metadata_error
+  severity: minor
+  statement: The README names a file tarvscat.csv that does not exist; the file is tar_vs_cat.csv, and
+    its columns are not those the README shows for it.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-readme
+- kind: data_missing
+  severity: minor
+  statement: The dataset holds 36 recording sites, all with pupil traces, where the paper's pupil analysis
+    (Figure 3, figure supplement 1) has 39 sessions.
+  notebook: reproduce_heller_2024.ipynb
+  output: finding-pupil-sessions
+- kind: other
+  about: data
+  severity: minor
+  statement: In dPEG 40 targets have at least 5 trials in both states, where Figure 4 of the paper has
+    44 target and catch combinations. In A1 the count is the paper's 60.
+  notebook: reproduce_heller_2024.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: Question for the paper's authors. The Methods (Neural population d-prime) decode "z-scored
+    population activity" and do not say over which trials each neuron was z-scored; the code that made
+    the figures decodes spike counts that are not z-scored. Was the activity z-scored, and over which
+    trials? The choice changes the outcome of five claims tested here (fig3bc-a1-general-enhancement,
+    fig3c-a1-distractor-smaller-than-target, fig3f-dpeg-selective-enhancement, fig3s2-dpeg-selective-without-pupil-correction,
+    fig5cd-dpeg-gain-sufficient).
+- kind: methods_unavailable
+  statement: The simulation behind the statement that gain modulation alone recapitulates choice information
+    (Results, Changes in evoked response gain, paragraph 4) has no figure, number, test or description,
+    and its loading function (load_choice_FA_model) is not in the repository. Question for the paper's
+    authors. Which outcome's covariance was fixed, over which windows, and what comparison showed that
+    gain was sufficient?
+- kind: code_mismatch
+  statement: The counts of significant neurons in Figure 2 fit the published code and not the Methods.
+    The Methods shuffle stimulus identity over hit, correct reject and miss trials; the code uses hit
+    and correct reject trials and draws equal numbers with replacement before it shuffles. The Methods'
+    test gives more neurons (A1 138 and 143, dPEG 113 and 153) than the code's (127 and 119, 100 and 112).
+    Question for the paper's authors. Which procedure is the intended one?
+- kind: code_mismatch
+  statement: The simulations of Figure 5C, 5D and figure supplement 2 differ from the Methods in three
+    ways in the published code. The null model takes its mean over active and passive trials, the independent
+    variance model keeps the active correlations and not the covariance, and the first factor is scaled
+    to unit length before the shared covariance is stored. With the Methods' definitions the shared variance
+    model predicts dPEG better than every simpler model tested with spike counts, and three claims are
+    not reproduced (fig5cd-dpeg-gain-sufficient, fig5d-only-null-model-worse, fig5s2-dpeg-covariability-no-improvement).
+    With the code's departures all three hold under the claim's seed when responses are z-scored.
+- kind: code_mismatch
+  statement: fig5b.py compares the passive covariability axis with the active state's discrimination axis,
+    where the Methods describe an axis for each state. The increase in alignment in A1 is significant
+    here only with the code's choice (p = 0.0159 against 0.1964).
+- kind: code_mismatch
+  statement: The pupil correction in the published code (helpers/preprocessing.py) selects sounds named
+    STIM or TAR_ only, so catch responses stay uncorrected, where the Methods say each stimulus was corrected.
+    The outcomes of the Figure 3 claims do not depend on it.
+- kind: paper_inconsistency
+  statement: The Methods and legends say values were averaged within a session before the tests of Figure
+    5B and Figure 5, figure supplement 1. The p-value given for dPEG (6.9e-5) cannot come from a two-sided
+    signed-rank test on 12 sessions, whose smallest value is 0.00049; the code tests single sounds. With
+    session means the A1 effect on loading similarity is not significant (p = 0.0987).
+- kind: other
+  about: paper
+  statement: Choice probability is compared with 0.5, but the reduced plane is found on the same trials
+    that are then classified, and only the axis within it is cross-validated. With hit and miss labels
+    shuffled before the plane is found, the procedure gives 0.705 in A1 and 0.709 in dPEG, close to the
+    recorded 0.736 and 0.728. The shuffle option of the script permutes labels after the plane is found
+    and gives 0.50, so it does not show this.
+- kind: other
+  about: paper
+  statement: The absence of a correlation between behavior and decoding in A1 (Figure 4) depends on the
+    deposited behavioral d-prime. Behavioral d-prime recomputed from the trial outcomes in the recordings
+    gives r = 0.456 in A1, above the null and as strong as in dPEG (0.433). How the deposited values were
+    computed is not described.
