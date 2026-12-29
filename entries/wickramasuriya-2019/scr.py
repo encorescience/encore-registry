@@ -16,13 +16,25 @@ Where each parameter comes from:
   Greco et al. (2016)'s published Python function (the QP form).
 - x1(0) = 0 and an estimated initial phasic level y0: Methods 1.2.1. y0 is profiled out by
   least squares at every step (an implementation choice that gives the least-squares y0).
-- p of the lp penalty (readings 1 and 0.5; p = 1 is the claims header's standard
-  choice, assumed; Methods 1.2.2 calls the u step "a sparse recovery problem with a
-  constrained convex optimization formulation", which holds for p >= 1, as the reader's
-  answer to the attempt's question notes), 10 random tau initialisations, at most 30 GCV-FOCUSS+ steps when warm-started, stopping of the coordinate descent
-  when tau changes by less than 1e-4 s (at most 30 rounds), the FOCUSS+ lambda_max of 1e-3 and
-  the IRLS stopping rule: not given by the paper; standard choices, named in the claims
-  header as choices the outcomes rest on.
+- The lp penalty and the use of FOCUSS+. The paper gives no value of p ("We consider lp-norm
+  penalization in this particular formulation", Methods 1.2.2) and does not say whether FOCUSS+
+  initialises u once or in every round of the coordinate descent ("We initialize GCV-FOCUSS+
+  with the result from FOCUSS+ and then run the IRLS until convergence"). Assumed: p = 0.5 and
+  FOCUSS+ in every round (restart=True). Basis: the paper's own validation (Table 3, simulated
+  data at 25 dB). On impulse trains made from Table 2's tau and counts, this combination
+  recovers tau within 10% and the counts within 3 in every case, and p = 1 in at most 1 of 12
+  (calibration section of the notebook; no real recording is used there). p = 1, p = 0.2 and a
+  single initialisation (restart=False) are run as variants.
+- FOCUSS+ lambda_max = KAPPA * rms(y)^(2 - p) with KAPPA = 0.03: the paper gives no value. The
+  dependence on the signal's size follows from the scaling of the squared error and the lp
+  penalty; KAPPA is the value with the most passes in the same calibration. A fixed 1e-3 (this
+  attempt's first setting) and KAPPA = 0.01 are run as variants. The whole-recording recovery uses
+  the lambda_max of the participant's counting segment.
+- 10 random tau initialisations, at most 30 rounds, stop when tau changes by less than 1e-4 s, and
+  the IRLS stopping rule: not given by the paper; standard choices.
+- Input scale of cvxEDA: microsiemens as recorded (assumed; the introduction gives SCR
+  thresholds of 0.01 to 0.05 uS and Methods 1.2.2 a minimum amplitude of 0.01). The z-scored
+  input that Greco et al. (2016) recommend is run as a reading (scale="z").
 - Arousal model: random walk z_j, Bernoulli s_j with p_j = 1 / (1 + exp(-(alpha + z_j))),
   alpha = log(p0 / (1 - p0)), forward filter with Newton's method, fixed-interval smoother,
   M-step for sigma_eps^2 and z_0, stop when both change by at most 1e-8: Methods 1.3 and
@@ -43,6 +55,7 @@ import cvxopt.solvers
 import numba
 import numpy as np
 import pandas as pd
+import scipy.linalg
 import scipy.optimize
 import scipy.sparse
 import scipy.sparse.linalg
@@ -190,13 +203,17 @@ def cvxeda(y, delta, tau0=2.0, tau1=0.7, delta_knot=10.0, alpha=8e-4, gamma=1e-3
     return (np.array(M * q).ravel(), np.array(A * q).ravel(), np.array(t).ravel())
 
 
-def phasic_2hz(eda, reading):
+def phasic_2hz(eda, reading, scale="raw"):
     """Phasic component at Ty = 0.5 s under the two resampling readings of the claims header.
 
     "a": cvxEDA at the recorded 8 Hz, phasic then decimated by 4 (FIR anti-alias filter,
     zero phase: a standard choice). "b": EDA decimated by 4 first, cvxEDA at 2 Hz.
+    scale "raw": microsiemens as recorded; "z": the EDA is z-scored over the recording first and
+    everything after it, the 0.01 threshold included, is in those units.
     Returns (phasic, tonic, eda) at 2 Hz.
     """
+    if scale == "z":
+        eda = (eda - eda.mean()) / eda.std()
     if reading == "a":
         r, _, t = cvxeda(eda, 1.0 / FS)
         dec = lambda x: scipy.signal.decimate(x, 4, ftype="fir", zero_phase=True)
@@ -244,6 +261,7 @@ def design(tau_r, tau_d, m, ty=TY, tu=TU, cut=1e-9):
     return A
 
 
+KAPPA = 3e-2       # FOCUSS+ lambda_max = KAPPA * rms(y)^(2 - p), see lam_max_for
 Y0_WEIGHT = 1e3   # IRLS weight of the y0 column: large, so y0 is in effect unpenalised
 PRUNE = 1e-6      # IRLS entries below this are set to zero (numerical choice, << 0.01)
 
@@ -256,19 +274,44 @@ def _weights(x, p):
     return act, w
 
 
-def focuss_plus(A, y, p=1.0, lam_max=1e-3, iters=60, tol=1e-6):
+def _gram(A):
+    """A'A as a dense array for a short segment (computed once per solve), None for a long one."""
+    if A.shape[0] > 400:
+        return None
+    D = A.toarray()
+    return D.T @ D
+
+
+def _weighted_gram(A, gram, act, w):
+    """Aw'Aw for Aw = A[:, act] diag(w)."""
+    if gram is not None:
+        i = np.flatnonzero(act)
+        return gram[np.ix_(i, i)] * w[:, None] * w[None, :]
+    Aw = (A[:, act] @ scipy.sparse.diags(w)).tocsc()
+    return (Aw.T @ Aw).toarray()
+
+
+def focuss_plus(A, y, p=0.5, lam_max=1e-3, iters=60, tol=1e-6):
     """FOCUSS+ (Murray 2005): nonnegative IRLS, lambda = lam_max (1 - ||y - Ax|| / ||y||).
     x[0] is y0 and is not constrained or penalised."""
     m, n = A.shape
     x = np.ones(n)
     lam = lam_max
     eye = scipy.sparse.identity(m, format="csc")
+    gram, aty = _gram(A), A.T @ y
     for _ in range(iters):
         act, w = _weights(x, p)
-        Aw = A[:, act] @ scipy.sparse.diags(w)
-        v = scipy.sparse.linalg.splu((Aw @ Aw.T + lam * eye).tocsc()).solve(y)
         xn = np.zeros(n)
-        xn[act] = w * (Aw.T @ v)
+        if len(w) < min(m, 600):   # same ridge step, solved in the smaller space of impulses
+            G = _weighted_gram(A, gram, act, w)
+            G[np.diag_indices(len(w))] += lam
+            e, V = np.linalg.eigh(G)   # eigendecomposition: stable when lambda is near zero
+            k = e > 1e-14 * e[-1]
+            xn[act] = w * (V[:, k] @ ((V[:, k].T @ (w * aty[act])) / e[k]))
+        else:
+            Aw = A[:, act] @ scipy.sparse.diags(w)
+            v = scipy.sparse.linalg.splu((Aw @ Aw.T + lam * eye).tocsc()).solve(y)
+            xn[act] = w * (Aw.T @ v)
         neg = xn < 0
         neg[0] = False
         xn[neg] = 0
@@ -293,25 +336,27 @@ def _gcv_lambda(s, uy, m, rest):
 
     top = np.log(max(s2.max(), 1e-300))
     grid = np.linspace(top - 35, top + 5, 81)
-    k = int(np.argmin([g(v) for v in grid]))
+    f = np.exp(grid)[:, None] / (s2 + np.exp(grid)[:, None])
+    k = int(np.argmin((((f * uy) ** 2).sum(1) + rest) / (f.sum(1) + extra) ** 2))
     r = scipy.optimize.minimize_scalar(g, bounds=(grid[max(k - 1, 0)], grid[min(k + 1, 80)]),
                                        method="bounded")
     return float(np.exp(r.x))
 
 
-def gcv_focuss_plus(A, y, x0, p=1.0, iters=100, tol=1e-6):
+def gcv_focuss_plus(A, y, x0, p=0.5, iters=100, tol=1e-6):
     """GCV-FOCUSS+ (Zdunek and Cichocki 2008): the FOCUSS+ step with lambda chosen by GCV at
-    each step, computed from the eigendecomposition of the active Gram matrix."""
+    each step, computed from the eigendecomposition of the active Gram matrix. Returns x and
+    the last lambda."""
     m, n = A.shape
     x = x0.copy()
+    gram, aty = _gram(A), A.T @ y
     for _ in range(iters):
         act, w = _weights(x, p)
-        Aw = (A[:, act] @ scipy.sparse.diags(w)).tocsc()
-        e, V = np.linalg.eigh((Aw.T @ Aw).toarray())
+        e, V = np.linalg.eigh(_weighted_gram(A, gram, act, w))
         keep = e > 1e-12 * e.max()
         e, V = e[keep], V[:, keep]
         s = np.sqrt(e)
-        uy = (V.T @ (Aw.T @ y)) / s
+        uy = (V.T @ (w * aty[act])) / s
         lam = _gcv_lambda(s, uy, m, max(float(y @ y - uy @ uy), 0.0))
         xn = np.zeros(n)
         xn[act] = w * (V @ (s / (e + lam) * uy))
@@ -322,31 +367,44 @@ def gcv_focuss_plus(A, y, x0, p=1.0, iters=100, tol=1e-6):
         x = xn
         if done:
             break
-    return x
+    return x, lam
 
 
-def recover_u(y, tau_r, tau_d, x0=None, p=1.0):
+def lam_max_for(y, p=0.5, kappa=KAPPA):
+    """FOCUSS+ lambda_max for a signal: kappa * rms(y)^(2 - p). When y and u are scaled by c, the
+    squared error scales with c^2 and the lp penalty with c^p, so lambda has to scale with
+    c^(2 - p) for the same impulses to be found."""
+    return float(kappa * np.sqrt(np.mean(np.asarray(y) ** 2)) ** (2 - p))
+
+
+def recover_u(y, tau_r, tau_d, x0=None, p=0.5, lam_max=None):
     """Sparse recovery of u for fixed tau (step 1 of the coordinate descent): FOCUSS+
     initialisation (unless a previous solution x0 is given), GCV-FOCUSS+, then impulses below
     0.01 removed (Methods 1.2.2) and y0 refitted by least squares.
-    Returns u (length n), y0, fitted y."""
+    Returns u (length n), y0, fitted y, the GCV lambda of the last step."""
     A = design(tau_r, tau_d, len(y))
+    lam_max = lam_max_for(y, p) if lam_max is None else lam_max
     if x0 is None:
-        x = gcv_focuss_plus(A, y, focuss_plus(A, y, p=p), p=p)
+        x, lam = gcv_focuss_plus(A, y, focuss_plus(A, y, p=p, lam_max=lam_max), p=p)
     else:
-        x = gcv_focuss_plus(A, y, np.r_[1.0, x0], p=p, iters=30)
+        x, lam = gcv_focuss_plus(A, y, np.r_[1.0, x0], p=p, iters=30)
     u = x[1:]
     u[u < MIN_AMP] = 0
     a = A[:, 0].toarray().ravel()
     hu = A[:, 1:] @ u
     y0 = a @ (y - hu) / (a @ a)
-    return u, y0, hu + a * y0
+    return u, y0, hu + a * y0, lam
 
 
 def sse_tau(tau, y, u):
-    """Squared error for tau given u, y0 at its least-squares value."""
-    h, a = kernel_matrix(tau[0], tau[1], len(y))
-    r = y - h @ u
+    """Squared error for tau given u, y0 at its least-squares value. Only the columns of
+    B_tau with a non-zero impulse are built (the others add nothing)."""
+    i = np.flatnonzero(u)
+    tk = np.arange(1, len(y) + 1) * TY
+    tc = np.clip(tk[:, None] - i * TU, 0, None)     # the kernel is 0 at t = 0
+    h = (np.exp(-tc / tau[0]) - np.exp(-tc / tau[1])) / (tau[0] - tau[1])
+    a = np.exp(-tk / tau[1])
+    r = y - h @ u[i]
     r = r - a * (a @ r) / (a @ a)
     return float(r @ r)
 
@@ -363,31 +421,34 @@ def fit_tau(y, u, tau0):
     return np.clip(r.x, bounds.lb, bounds.ub)
 
 
-def deconvolve(y, rng, p=1.0, n_init=None, max_rounds=30, tol=1e-4):
+def deconvolve(y, rng, p=0.5, n_init=None, max_rounds=30, tol=1e-4, restart=True, lam_max=None,
+               kappa=None):
     """Coordinate descent from n_init random tau (uniform in the box); keeps the run with the
-    smallest squared error (Discussion 3.1). u is initialised once by FOCUSS+ and then updated
-    by GCV-FOCUSS+ started from the previous u (Methods 1.2.2: "randomly initializing tau and
-    performing the initialization step for u using FOCUSS+. Thereafter, we proceed with
-    coordinate descent using GCV-FOCUSS+ and the interior point method"). Returns dict with
-    tau, u, y0, fit, sse, R2 (both readings) and the per-initialisation results."""
+    smallest squared error (Discussion 3.1). restart=True: u is initialised by FOCUSS+ in every
+    round before GCV-FOCUSS+ (adopted); False: by FOCUSS+ once, then GCV-FOCUSS+ starts from the
+    previous u, in which impulses once removed cannot return (see the module docstring).
+    Returns dict with tau, u, y0, fit, lam, sse, R2 (both readings) and the results of every
+    initialisation."""
     n_init = n_init or N_INIT
+    lam_max = lam_max_for(y, p, kappa or KAPPA) if lam_max is None else lam_max
     runs = []
     for _ in range(n_init):
         tau = np.array([rng.uniform(*TAU_R_BOUNDS), rng.uniform(*TAU_D_BOUNDS)])
         tau_start = tau.copy()
-        u, y0, fit = recover_u(y, *tau, p=p)
+        u, y0, fit, lam = recover_u(y, *tau, p=p, lam_max=lam_max)
         for k in range(max_rounds):
             tau_new = fit_tau(y, u, tau)
-            u, y0, fit = recover_u(y, *tau_new, x0=np.where(u > 0, u, 0.0), p=p)
+            u, y0, fit, lam = recover_u(y, *tau_new, p=p, lam_max=lam_max,
+                                        x0=None if restart else np.where(u > 0, u, 0.0))
             done = np.max(np.abs(tau_new - tau)) < tol
             tau = tau_new
             if done:
                 break
         sse = float(np.sum((y - fit) ** 2))
-        runs.append(dict(tau_start=tau_start, tau=tau, u=u, y0=y0, fit=fit, sse=sse,
+        runs.append(dict(tau_start=tau_start, tau=tau, u=u, y0=y0, fit=fit, lam=lam, sse=sse,
                          rounds=k + 1, converged=bool(done)))
     best = min(runs, key=lambda r: r["sse"])
-    out = dict(best)
+    out = dict(best, lam_max=lam_max)
     out.update(r2_sse=r2_sse(y, best["fit"]), r2_corr=r2_corr(y, best["fit"]),
                n_imp=int(np.sum(best["u"] > 0)), runs=runs)
     return out
@@ -401,12 +462,6 @@ def r2_sse(y, f):
 def r2_corr(y, f):
     """R2 reading (b): squared Pearson correlation."""
     return float(np.corrcoef(y, f)[0, 1] ** 2)
-
-
-def recover_long(y, tau_r, tau_d, p=1.0):
-    """Sparse recovery with GCV-FOCUSS+ over a long signal for fixed tau (Methods 1.2.2,
-    last sentence). Same steps as recover_u."""
-    return recover_u(y, tau_r, tau_d, p=p)
 
 
 def simulate(tau_r, tau_d, u, m, snr_db, rng, y0=0.0):
@@ -499,30 +554,44 @@ def _one_thread():
 # ---------------------------------------------------------------- jobs for pmap
 
 def tau_job(job):
-    """Deconvolution of one 3 min segment: job = (y, seed, p). Drops the per-run arrays."""
-    y, seed, p = job
-    r = deconvolve(y, np.random.default_rng(seed), p=p)
+    """Deconvolution of one 3 min segment: job = (y, seed, options of deconvolve). Drops the
+    per-run arrays."""
+    y, seed, opts = job
+    r = deconvolve(y, np.random.default_rng(seed), **opts)
     r["runs"] = [dict(tau_start=q["tau_start"], tau=q["tau"], sse=q["sse"], rounds=q["rounds"],
                       converged=q["converged"], n_imp=int(np.sum(q["u"] > 0))) for q in r["runs"]]
     return r
 
 
+def random_train(n_imp, m, rng, scale=1.0):
+    """Calibration only: n_imp impulses at random grid times (none in the last 5 s), amplitudes
+    uniform in 0.05 to 1 times scale (a choice; the paper does not print u)."""
+    u = np.zeros(int(m * TY / TU))
+    u[rng.choice(len(u) - 20, n_imp, replace=False)] = scale * rng.uniform(0.05, 1.0, n_imp)
+    return u
+
+
 def sim_job(job):
-    """Table 3: simulate from (tau, u) at 25 dB and deconvolve again; job = (tau, u, m, seed, p).
-    One generator per draw, used first for the noise and then for the tau initialisations."""
-    tau, u, m, seed, p = job
+    """Simulate from (tau, u) at 25 dB and deconvolve again; job = (tau, u, m, seed, options).
+    u may be a pair (number of impulses, amplitude scale), for a random train. One generator per
+    draw, used for the train (if random), then the noise, then the tau initialisations."""
+    tau, u, m, seed, opts = job
     rng = np.random.default_rng(seed)
+    if isinstance(u, tuple):
+        u = random_train(u[0], m, rng, u[1])
     ysim, clean = simulate(tau[0], tau[1], u, m, 25.0, rng)
-    r = deconvolve(ysim, rng, p=p)
+    r = deconvolve(ysim, rng, **opts)
     return dict(tau=r["tau"], n_imp=r["n_imp"], r2_sse=r["r2_sse"], r2_corr=r["r2_corr"],
-                true_n=int(np.sum(u > 0)), snr_check=float(10 * np.log10(
-                    np.mean(clean ** 2) / np.mean((ysim - clean) ** 2))))
+                true_n=int(np.sum(u > 0)), err_r=float(abs(r["tau"][0] / tau[0] - 1)),
+                err_d=float(abs(r["tau"][1] / tau[1] - 1)),
+                snr_check=float(10 * np.log10(np.mean(clean ** 2) / np.mean((ysim - clean) ** 2))))
 
 
 def long_job(job):
-    """Sparse recovery over a long signal with fixed tau; job = (y, tau, p). Returns u, R2."""
-    y, tau, p = job
-    u, y0, fit = recover_u(y, tau[0], tau[1], p=p)
+    """Sparse recovery with GCV-FOCUSS+ over a long signal with fixed tau (Methods 1.2.2, last
+    sentence); job = (y, tau, p, FOCUSS+ lambda_max). Returns u, R2."""
+    y, tau, p, lam_max = job
+    u, y0, fit, lam = recover_u(y, tau[0], tau[1], p=p, lam_max=lam_max)
     return dict(u=u, y0=y0, r2=r2_sse(y, fit))
 
 
@@ -599,3 +668,84 @@ def em_job(job):
     """Arousal EM on a binary series; job = (s, p0). Returns the dict of arousal()."""
     s, p0 = job
     return arousal(s, p0)
+
+
+FIG4_READINGS = [(w, z, c, k, n) for w in "ab" for z in "ab" for c in "ab"
+                 for k in ("all", "half") for n in (60, 150)]
+
+
+def fig4_eval(U, PER, workers=4):
+    """All Figure 4 measures and outcomes. U: participant (1 to 6) -> u over the whole recording
+    (or from t0 on, when U[k] is a pair (u, t0)); PER: participant -> periods.
+
+    A reading is (window, p0, cognitive tasks, "remains above 90%", start-of-emotion window), the
+    header and fig4-participant1 readings of the claims file. Returns the EM fits by (participant,
+    window, p0), the measures by (participant,) + reading, and the parts and outcome of every
+    claim by reading.
+    """
+    keys, jobs, T = [], [], {}
+    for k, u in U.items():
+        u, t0 = u if isinstance(u, tuple) else (u, 0.0)
+        s = (u > 0).astype(float)
+        t = t0 + np.arange(len(s)) * TU
+        P = PER[k]
+        for w, span in (("a", (P["instruction"][0], P["emotional"][1])),
+                        ("b", (P["relax2"][0], P["relax4"][1]))):
+            q = bins_in(t, span)
+            T[k, w] = t[q]
+            for z, p0 in (("a", s[q].mean()), ("b", s.mean())):
+                keys.append((k, w, z)); jobs.append((s[q], p0))
+    fits = dict(zip(keys, pmap(em_job, jobs, workers)))
+    for key, (s, p0) in zip(keys, jobs):
+        fits[key].update(s=s, p0=p0, t=T[key[:2]])
+    M, parts = {}, {}
+    for rd in FIG4_READINGS:
+        w, z, c, keep, win = rd
+        for k in U:
+            M[(k,) + rd] = fig4_parts(T[k, w], fits[k, w, z]["hai"], PER[k], c, keep, win)
+        m = {k: M[(k,) + rd] for k in U}
+        parts[rd] = fig4_claims(m)
+    return fits, M, parts
+
+
+def fig4_claims(m):
+    """Parts and outcome of each Figure 4 claim under one reading, m: participant -> measures.
+    The rules are the claims file's criteria."""
+    def count(parts, full, partial):
+        n = sum(parts)
+        return parts, "reproduced" if n >= full else "partially_reproduced" if n >= partial \
+            else "not_reproduced"
+    out = {}
+    for k in (1, 3):
+        out[f"fig4-participant{k}"] = count(
+            [m[k]["cog_high"], m[k]["relax_low"], m[k]["emo_increase"]], 3, 2)
+    q = m[2]
+    pr = [q["cog_high"], q["relax_low"], bool(0 < q["emo_rise"] < m[1]["emo_rise"]),
+          q["mid_relax_peak"]]
+    out["fig4-participant2"] = (pr, "not_reproduced" if not (pr[0] and pr[1]) else
+                                "reproduced" if all(pr) else "partially_reproduced")
+    q = m[4]
+    out["fig4-participant4"] = count([q["cog_episodes"] >= 2 and q["cog_dip"], q["relax_low"],
+                                      q["emo_first_above"]], 3, 2)
+    q = m[5]
+    out["fig4-participant5"] = count([q["cog_high"], q["relax_low"],
+                                      q["emo_max"] <= 0.9 and q["emo_peaks"] >= 2], 3, 2)
+    q = m[6]
+    out["fig4-participant6"] = count(
+        [q["cog_frac_above"] > m[4]["cog_frac_above"] and q["cog_frac_above"] >= 0.5,
+         q["relax_low"], q["emo_first_above"] and q["emo_first_frac_above"] < 0.5], 3, 2)
+    n1 = sum(q["cog_mean"] > q["emo_mean"] for q in m.values())
+    n2 = sum(q["emo_last_half_mean"] < q["emo_first60_mean"] for q in m.values())
+    out["fig4-cognitive-above-emotional"] = ([n1, n2], "reproduced" if n1 >= 5 and n2 >= 4 else
+                                             "partially_reproduced" if n1 >= 5 else
+                                             "not_reproduced")
+    return out
+
+
+RANK = {"not_reproduced": 0, "partially_reproduced": 1, "reproduced": 2}
+
+
+def best_outcome(parts, claim):
+    """The outcome of a claim met under any one reading, and the readings that give it."""
+    top = max((v[claim][1] for v in parts.values()), key=RANK.get)
+    return top, [rd for rd, v in parts.items() if v[claim][1] == top]

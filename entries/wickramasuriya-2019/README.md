@@ -7,11 +7,13 @@ the loading, cvxEDA, the FOCUSS+ and GCV-FOCUSS+ deconvolution with the interior
 the rise and decay times, and the arousal state-space model with the High Arousal Index; its
 docstring says where each parameter comes from.
 
-Outcomes: table1-participants reproduced; table2-time-constants not reproduced;
-table2-impulse-counts partially reproduced; table2-goodness-of-fit reproduced; the Table 3
-simulation and the eight Figure 4 claims blocked (`too_large`), because the full analysis did
-not finish within the time limits. The Table 2 outcomes rest on choices the paper does not give
-(p of the lp penalty, the sparse recovery settings, the number of starts).
+Outcomes: reproduced are table1-participants, table2-goodness-of-fit, fig4-participant1, 3, 4, 5 and
+6, fig4-cognitive-above-emotional and fig4-state-follows-hai; partially reproduced are
+table2-time-constants and table3-simulated-recovery (both change with the random seed) and
+fig4-participant2; table2-impulse-counts is not reproduced (38 to 54 impulses against the paper's 8
+to 35). All but the first rest on settings of the sparse recovery the paper does not give (p of the
+lp penalty, how FOCUSS+ is used, its lambda_max). They were chosen on simulated data with known
+impulses, by the check the paper reports in its Table 3; the notebook shows the other settings.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
