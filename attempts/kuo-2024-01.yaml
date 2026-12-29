@@ -28,8 +28,9 @@ outcomes:
   output: variant-expertise-label
   notes: The individual Python test scores are missing, so their mean and SD cannot be computed and the
     criterion cannot be applied. The labels in participants.tsv give 27 experts and 18 novices among the
-    45, as the paper reports. The scores are not in the dataset, the paper or its supplement, and a web
-    search found no other deposit; the dataset's README offers the statistics files on request.
+    45, as the paper reports. The scores are not in the dataset, the paper or its supplement (Table S10
+    gives only their mean, SD, minimum and maximum), and searches of the web, Zenodo and OSF, listed in
+    the notebook, found no other deposit; the dataset's README offers the statistics files on request.
 - claim: artifact-rejection-rates
   outcome: partially_reproduced
   notebook: reproduce_kuo_2024.ipynb
@@ -48,27 +49,34 @@ outcomes:
     (O1b/O2b) the mean is 6.09%, just outside. Any sample beyond 65 uV at any electrode (O1a) rejects
     24.9 to 26.1% and excludes 36. The authors' flags exclude exactly the 16 marked bad and give 3.8%
     for both short recordings, with means of 7.25% overall and 8.00, 7.23, 7.11 and 6.67% by condition;
-    the implausible rate is outside tolerance. The rules of the authors' code applied again agree with
-    the flags on 9677 of 9737 epochs, give 7.02, 7.67, 6.95, 6.78 and 6.67%, all within tolerance, and
-    exclude 14 (O6a) or 18 (O6b). All of these are partial.
+    the implausible rate is outside tolerance. The rules of the authors' code applied again give the same
+    flag for all 9737 epochs. Every reading that comes close is partial. The flags' rates are above the
+    printed ones in every condition; over all 480 epochs of a participant they are higher still (7.75%),
+    and the cause of the gap was not found.
   deviations:
-  - The eight readings of the claims file were run. Two were added, the authors' flags saved in the .set
-    files and the rules of the dataset's code/ProcessSessionERP_Python.m, which differ from the Methods'
-    text.
+  - The eight readings of the claims file were run. One was added, the authors' flags saved in the .set
+    files, which follow the rules of the dataset's code/ProcessSessionERP_Python.m and not the Methods'
+    text. Applying those rules again checks the flags.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: fig2-acceptability-semantics
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:fig2-acceptability-semantics
   measured: 11.93
   notes: Estimate 11.93 points, 95% CI 6.27 to 17.60, p = 5.6e-05. The readings of O4 and O5 give 11.71
-    to 12.31, all reproduced; no line is unanswered, so O4 makes no difference. With no expertise term
-    p is 0.00052. The median participant shows 3.8 points and 32 of 45 are positive.
+    to 12.31, all reproduced; no line is unanswered, so the two readings of O4 are the same numbers and
+    not independent checks. Leaving out answers within 0.1 or 0.2 s of the screen gives 11.95 and 12.32.
+    With no expertise term p is 0.00052. The effect is skewed across participants; the median shows 3.8
+    points and 32 of 45 are positive.
   deviations:
   - The answer to each line is taken from the trigger codes 100 (Yes) and 200 (No), as stimuli/PYerp2.sce
     assigns them, at the first press after the Yes/No screen, whose onset is computed from the script's
     item timings. Taking the first press after the last item changes 19 of 7197 lines and no outcome.
+  - The computed onset of the screen has 267 of 7197 answers within 0.2 s after it, 100 of them from one
+    participant (sub-038), some probably pressed in anticipation. The main result keeps them, as the Methods
+    name no exclusion; leaving them out is shown as a variant and changes no outcome.
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
@@ -77,12 +85,16 @@ outcomes:
   notebook: reproduce_kuo_2024.ipynb
   output: claim:fig2-acceptability-syntax
   measured: 50.84
-  notes: Estimate 50.84 points, 95% CI 45.17 to 56.51, p = 1.5e-36. The readings of O4 and O5 give 50.70
-    to 52.56, all reproduced. Positive in 43 of 45 participants.
+  notes: Estimate 50.84 points, 95% CI 45.17 to 56.51, p = 1.5e-36. The readings of O4 and O5 give 50.72
+    to 52.56, all reproduced. Leaving out answers within 0.1 or 0.2 s of the screen gives 50.69 and 50.41.
+    Positive in 43 of 45 participants.
   deviations:
   - The answer to each line is taken from the trigger codes 100 (Yes) and 200 (No), as stimuli/PYerp2.sce
     assigns them, at the first press after the Yes/No screen, whose onset is computed from the script's
     item timings. Taking the first press after the last item changes 19 of 7197 lines and no outcome.
+  - The computed onset of the screen has 267 of 7197 answers within 0.2 s after it, 100 of them from one
+    participant (sub-038), some probably pressed in anticipation. The main result keeps them, as the Methods
+    name no exclusion; leaving them out is shown as a variant and changes no outcome.
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
@@ -92,73 +104,81 @@ outcomes:
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 19.68 points per SD
-    of the label (p = 2.4e-10), against 22.81 per SD of the score.
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 19.68 points per SD of the label (p = 2.4e-10), against 22.81 per SD of
+    the score.
 - claim: fig2-acceptability-semantics-by-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives -5.73 points per SD
-    of the label (p = 0.047), against -5.30 per SD of the score (p = 0.051).
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives -5.73 points per SD of the label (p = 0.047), against -5.30 per SD of the
+    score (p = 0.051).
 - claim: acceptability-other-effects-absent
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The main effect of expertise needs the Python test scores. The scores are not in the dataset,
-    the paper or its supplement, and a web search found no other deposit; the dataset's README offers
-    the statistics files on request. The other half can be tested; Semantics by Syntax is not significant
-    (2.09 points, p = 0.715; paper 1.87, 0.728). Not a test of the claim, the Expert and Novice label
-    in the score's place gives -1.09 for the main effect of expertise (p = 0.574).
+    the paper or its supplement, and searches of the web, Zenodo and OSF, listed in the notebook, found
+    no other deposit; the dataset's README offers the statistics files on request. The other half can
+    be tested; Semantics by Syntax is not significant (2.09 points, p = 0.715; paper 1.87, 0.728), nor
+    under any reading of O4 and O5 or way of taking the answer (1.07 to 2.35 points, p = 0.68 to 0.86).
+    Not a test of the claim, the Expert and Novice label in the score's place gives -1.09 for the main
+    effect of expertise (p = 0.574).
 - claim: fig3a-n400-semantics
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:fig3a-n400-semantics
   measured: -1.714
-  notes: Estimate -1.714 uV, p = 9.4e-17. All 20 combinations of artifact reading and amplitude measure
-    give reproduced (-1.57 to -1.96 uV). Negative in 33 of 45 participants.
+  notes: Estimate -1.714 uV, p = 9.4e-17. All 18 combinations of artifact reading and amplitude measure
+    give reproduced (-1.57 to -1.94 uV). Negative in 33 of 45 participants.
   deviations:
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: fig3b-n400-syntax
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:fig3b-n400-syntax
   measured: 1.4
-  notes: Estimate 1.400 uV, p = 6.5e-12. All 20 combinations of artifact reading and amplitude measure
+  notes: Estimate 1.400 uV, p = 6.5e-12. All 18 combinations of artifact reading and amplitude measure
     give reproduced (1.07 to 1.56 uV). Positive in 35 of 45 participants. The attribution to the P600
     was not tested.
   deviations:
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: n400-no-semantics-by-syntax
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:n400-no-semantics-by-syntax
   assumed: true
   notes: Estimate 0.635 uV, p = 0.111 (paper 0.64, 0.112). Open are which epochs the artifact rule rejects
-    and whether the amplitude is a mean or a peak (Methods, EEG cleaning and EEG analysis). With the mean,
-    the step readings (O1b) give p = 0.085 to 0.117, and any sample beyond 65 uV at any electrode (O1a)
-    gives 0.92 to 0.99 uV with p = 0.018 to 0.024, which would be not reproduced; that reading rejects
-    a quarter of the epochs. With the peak, p is 0.044 for the authors' epochs, 0.006 for O1a and 0.128
-    to 0.179 for O1b. Without expertise terms p is 0.114, and no set of scores could bring it below 0.04.
-    The question for the paper's authors is in the findings.
+    and whether the amplitude is a mean or a peak (Methods, EEG cleaning and EEG analysis). The outcome
+    depends on them. With the mean, the step readings (O1b) give p = 0.085 to 0.117, among them O1b/O2a
+    (0.085), the combination closest to the printed 6.8%, which is the claims file's rule for a disagreement.
+    Any sample beyond 65 uV at any electrode (O1a) gives 0.92 to 0.99 uV with p = 0.018 to 0.024, which
+    would be not reproduced; that reading rejects a quarter of the epochs. With the peak, p is 0.044 for
+    the authors' epochs, 0.006 for O1a and 0.128 to 0.179 for O1b. In all, four of nine artifact readings
+    are significant with the mean and five of nine with the peak. Without expertise terms p is 0.114,
+    and no set of scores could bring it below 0.04. The question for the paper's authors is in the findings.
   deviations:
   - Assumed that the paper's epochs are those its authors flagged in the .set files. The Methods (EEG
     cleaning) say "within any electrode"; the dataset's code/ProcessSessionERP_Python.m tests eight centroparietal
@@ -170,40 +190,43 @@ outcomes:
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: n400-electrode
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:n400-electrode
   measured: -1.178
-  notes: F(2, 488) = 12.57, p = 4.7e-06; Cz minus Pz -1.178 uV, p = 1.8e-06. All 20 combinations of artifact
+  notes: F(2, 488) = 12.57, p = 4.7e-06; Cz minus Pz -1.178 uV, p = 1.8e-06. All 18 combinations of artifact
     reading and amplitude measure give reproduced. Fz minus Cz is 0.308 uV, p = 0.206 (paper 0.31, 0.208).
     Cz is below Pz in 34 of 45 participants.
   deviations:
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: fig3b-p600-syntax
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
   output: claim:fig3b-p600-syntax
   measured: 2.97
-  notes: Estimate 2.970 uV, p = 4e-41. All 20 combinations of artifact reading and amplitude measure give
+  notes: Estimate 2.970 uV, p = 4e-41. All 18 combinations of artifact reading and amplitude measure give
     reproduced (2.59 to 2.99 uV). Positive in 41 of 45 participants.
   deviations:
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: p600-no-semantics
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
@@ -219,13 +242,14 @@ outcomes:
   - Assumed that the amplitude is the mean voltage over the window, which the Methods do not say. The
     dataset's code/PlotGrandAverages_Python.m computes the mean, and the claims file finds it best supported.
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: p600-electrode-differences
   outcome: reproduced
   notebook: reproduce_kuo_2024.ipynb
@@ -238,89 +262,94 @@ outcomes:
     uV (p = 2.5e-09). The order is reading (b), Table S8, Pz > Cz > Fz (3.27, 1.78 and 1.15 uV), so the
     sentence in the text has the order reversed; every reading gives this order. Open is whether the amplitude
     is a mean or a peak (Methods, EEG analysis). With the mean every artifact reading gives reproduced.
-    With the peak the authors' flags and the rules applied again give Fz against Cz p = 0.052 and 0.051,
-    which would be partially reproduced; the other readings agree. The question for the paper's authors
-    is in the findings.
+    With the peak the authors' flags give Fz against Cz p = 0.052, which would be partially reproduced;
+    the other readings agree. The question for the paper's authors is in the findings.
   deviations:
   - Assumed that the amplitude is the mean voltage over the window, which the Methods do not say. The
     dataset's code/PlotGrandAverages_Python.m computes the mean, and the claims file finds it best supported.
   - Every artifact reading of the claims file (O1, O2, O7) and both amplitude measures (O3) were run,
-    with two readings added from the dataset's own processing code, the authors' saved flags and the same
-    rules applied again. The main numbers use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
+    with one reading added, the flags the authors' own processing code saved in the files. The main numbers
+    use the authors' flags and the window mean (code/PlotGrandAverages_Python.m).
   - The Expert and Novice label, z-transformed, stands in for the Python test score in the model, as the
     scores are not in the dataset. In this balanced design it changes the standard errors only, not the
     estimates tested.
   - The data are used as deposited, at 256 Hz and band-passed from 0.1 to 30 Hz, where the Methods (EEG
-    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored.
+    acquisition) state 200 Hz and 0.01 to 30 Hz. The band below 0.1 Hz cannot be restored. The epochs
+    end at 1199 ms, not 1205 ms, after both analysis windows.
 - claim: p600-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 0.84 uV per SD of
-    the label (p = 0.0047), against 0.83 per SD of the score.
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 0.84 uV per SD of the label (p = 0.0047), against 0.83 per SD of the score.
 - claim: fig4-p600-syntax-by-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 0.88 uV per SD of
-    the label (p = 1.5e-05; 0.88 to 1.29 over the artifact readings), against 1.04 per SD of the score.
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 0.88 uV per SD of the label (p = 1.5e-05; 0.88 to 1.29 over the artifact
+    readings), against 1.04 per SD of the score.
 - claim: n400-syntax-by-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 0.51 uV per SD of
-    the label (p = 0.010), against 0.45 per SD of the score.
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 0.51 uV per SD of the label (p = 0.010), against 0.45 per SD of the score.
 - claim: n400-semantics-independent-of-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 0.34 uV per SD of
-    the label (p = 0.088), against 0.03 per SD of the score (p = 0.887). A missing effect of the label
-    would not show a missing effect of the score. The N400 effect of semantics itself is reproduced (fig3a-n400-semantics).
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 0.34 uV per SD of the label (p = 0.088), against 0.03 per SD of the score
+    (p = 0.887). A missing effect of the label would not show a missing effect of the score. The N400
+    effect of semantics itself is reproduced (fig3a-n400-semantics).
 - claim: p600-no-semantics-by-expertise
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The test needs the Python test scores. The scores are not in the dataset, the paper or its supplement,
-    and a web search found no other deposit; the dataset's README offers the statistics files on request.
-    Not a test of the claim, the Expert and Novice label in the score's place gives 0.39 uV per SD of
-    the label (p = 0.050; 0.048 to 0.49 over the artifact readings), against -0.02 per SD of the score
-    (p = 0.907).
+    and searches of the web, Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's
+    README offers the statistics files on request. Not a test of the claim, the Expert and Novice label
+    in the score's place gives 0.39 uV per SD of the label (p = 0.050; 0.050 to 0.49 over the artifact
+    readings), against -0.02 per SD of the score (p = 0.907).
 - claim: model-explained-variance
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_kuo_2024.ipynb
   output: variant-expertise-label
   notes: The fixed effects include expertise, so the marginal and conditional values need the Python test
-    scores. The scores are not in the dataset, the paper or its supplement, and a web search found no
-    other deposit; the dataset's README offers the statistics files on request. Not a test of the claim,
-    the Expert and Novice label in the score's place gives conditional and marginal values of 70.1 and
-    64.1% (acceptability), 60.3 and 15.6% (N400) and 56.4 and 31.7% (P600).
+    scores. The scores are not in the dataset, the paper or its supplement, and searches of the web, Zenodo
+    and OSF, listed in the notebook, found no other deposit; the dataset's README offers the statistics
+    files on request. Not a test of the claim, the Expert and Novice label in the score's place gives
+    conditional and marginal values of 70.1 and 64.1% (acceptability), 60.3 and 15.6% (N400) and 56.4
+    and 31.7% (P600).
 - claim: english-proficiency-no-better-fit
   outcome: blocked
   blocked_by: data_missing
   notes: The models need each participant's Nelson-Denny score and Python test score, and neither is in
-    the dataset. The scores are not in the dataset, the paper or its supplement, and a web search found
-    no other deposit; the dataset's README offers the statistics files on request.
+    the dataset. The scores are not in the dataset, the paper or its supplement, and searches of the web,
+    Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's README offers the statistics
+    files on request.
 - claim: english-models-expertise-effects
   outcome: blocked
   blocked_by: data_missing
   notes: The models need each participant's Nelson-Denny score and Python test score, and neither is in
-    the dataset. The scores are not in the dataset, the paper or its supplement, and a web search found
-    no other deposit; the dataset's README offers the statistics files on request.
+    the dataset. The scores are not in the dataset, the paper or its supplement, and searches of the web,
+    Zenodo and OSF, listed in the notebook, found no other deposit; the dataset's README offers the statistics
+    files on request.
 findings:
 - kind: data_missing
   severity: major
@@ -347,8 +376,8 @@ findings:
   notebook: reproduce_kuo_2024.ipynb
   output: finding-recording
   statement: The recordings are sampled at 256 Hz and band-passed from 0.1 to 30 Hz, by their sidecars
-    and processing history. The paper states 200 Hz and 0.01 to 30 Hz. The sidecars give the software
-    filters as n/a.
+    and processing history. The paper states 200 Hz and 0.01 to 30 Hz. The epochs end at 1199 ms, where
+    the paper has 1205 ms. The sidecars give the software filters as n/a.
 - kind: metadata_insufficient
   severity: minor
   notebook: reproduce_kuo_2024.ipynb
@@ -366,7 +395,8 @@ findings:
   statement: The printed rejection rates (6.8% overall; 7.5, 6.4, 6.9 and 6.4% by condition) differ from
     those of the authors' flags in the files (7.25%; 8.00, 7.23, 7.11 and 6.67%), although averages over
     the unflagged epochs give the printed estimates of Semantics, Syntax, their interaction and Electrode
-    to two decimals in both windows.
+    to two decimals in both windows. Rates over all 480 epochs of a participant are higher still (7.75%),
+    so the choice of epochs counted does not explain it.
 - kind: paper_inconsistency
   statement: The Results say that in the P600 window the frontal electrode is more positive than the central,
     and the central more than the parietal. Supplementary Table S8 and the data have the reverse order
@@ -377,3 +407,192 @@ findings:
     in each window the mean voltage, as in PlotGrandAverages_Python.m? Both were assumed here, and the
     Methods settle neither. The outcomes of n400-no-semantics-by-syntax (both questions), p600-no-semantics
     and p600-electrode-differences (the second) depend on the answers.
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module pyerp.py and the claims file, with the paper. The verifier listed the 333 files of snapshot
+    1.0.0 and tested helper functions on synthetic data, fit_lmm against statsmodels REML among them.
+    It found no problem that changes an outcome and no misreading of the paper in the tested claims. It
+    did not download recordings or re-run the notebook, and had no attempt record. It also noted that
+    the epoch end of 1199 ms instead of 1205 ms was printed but not mentioned (problem 7); the data check
+    now says so. Its report is transcripts/kuo-2024/verifier-1-report.md.
+  results:
+  - claim: python-test-scores
+    agrees: true
+    outcome: blocked
+    reason: No mean or SD can be computed. The two counts can be checked from the labels and match (27
+      and 18). (Problem 9) Cell 36 says the supplement gives only means and SDs of the scores; Table S10
+      also gives the minimum and maximum. The scores are still not recoverable. (C) The notebook shows
+      no output for the statement that no other deposit exists.
+    response: The text now says that Table S10 gives the mean, SD, minimum and maximum. The searches made
+      for another deposit are listed with their results.
+  - claim: artifact-rejection-rates
+    agrees: true
+    outcome: partially_reproduced
+    reason: The deposited flags exclude exactly the 16 marked participants. The overall mean is 7.25%
+      (within 6.8 +/- 0.68), but semantically implausible is 7.23% (limit 7.04). O1b/O2a gives 6.40% overall
+      but fails well-formed and excludes 10 to 11 (13 at most under O6b). "Recomputed" passes all five
+      rates but excludes 14 (O6a) or 18 (O6b), outside 16 +/- 1.6. No reading passes everything. (Problem
+      2) The flags and the recomputed rules disagree on 60 of 9737 epochs, reported but not explained.
+      (Problem 3) The deposited flags give higher rates than the paper prints in every condition, and
+      the notebook does not discuss why.
+    response: The 60 epochs were an error of this attempt. The window step of 100 ms was rounded to 26
+      samples, where ERPLAB rounds down to 25. With 25 the rules agree with the flags on all 9737 epochs,
+      shown for each of the three tests (ERPLAB flags 2, 3 and 4), so there is no list of disagreeing
+      epochs to give. The recomputed reading therefore no longer passes all five rates; it equals the
+      flags. The rates over all 480 epochs were added (7.75% overall, 14 over the limit) and do not explain
+      the gap to the printed rates, which the notebook now discusses and leaves open. The outcome is unchanged.
+  - claim: fig2-acceptability-semantics
+    agrees: true
+    outcome: reproduced
+    reason: 11.93 points (paper 11.66 +/- 5.27), p = 5.6e-05. All O4/O5 rows agree. (Problem 4) 267 of
+      7197 answers fall within 0.2 s of the computed screen onset, 117 of them within 0.1 s; some are
+      probably anticipatory presses, and no variant excludes them. (Problem 5) The effect is skewed across
+      participants, median 3.8 points against a mean of 11.9, positive in 32 of 45; the conclusion should
+      say so. (Problem 8) No line is unanswered, so the O4 "answered" rows are identical to the "presented"
+      rows and are not an independent check.
+    response: Added two variants that leave out answers within 0.1 and 0.2 s (11.95 and 12.32 points,
+      both reproduced). The conclusion, which already gave the median, now calls the effect skewed. The
+      duplicate O4 rows are replaced by a line that shows they are identical, and the text says they are
+      not an independent check.
+  - claim: fig2-acceptability-syntax
+    agrees: true
+    outcome: reproduced
+    reason: 50.84 points (paper 50.67 +/- 5.27), p = 1.5e-36. All rows agree. (Problem 4) No variant excludes
+      the answers that fall within 0.2 s of the computed screen onset. (Problem 8) The O4 "answered" rows
+      are identical to the "presented" rows and are not an independent check.
+    response: Added two variants that leave out answers within 0.1 and 0.2 s (50.69 and 50.41 points,
+      both reproduced), and replaced the duplicate O4 rows by a line that shows they are identical.
+  - claim: fig2-acceptability-syntax-by-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: fig2-acceptability-semantics-by-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores. (Problem 6) The text omits that acceptability Semantics by Expertise
+      has p = 0.047 with the label, where the paper has 0.051. The label decides no outcome.
+    response: The text of the variant section now gives p = 0.047 against 0.051.
+  - claim: acceptability-other-effects-absent
+    agrees: true
+    outcome: blocked
+    reason: The Expertise term needs scores. The Semantics by Syntax half is testable and agrees, 2.09,
+      p = 0.715. (C) Only the main reading is printed; a table for Semantics by Syntax across O4 and O5
+      would complete the testable half of the claim.
+    response: Added that table. The interaction is not significant in any row (1.07 to 2.35 points, p
+      = 0.68 to 0.86). The claim stays blocked, as its other half needs the scores.
+  - claim: fig3a-n400-semantics
+    agrees: true
+    outcome: reproduced
+    reason: -1.714 uV (paper -1.71 +/- 0.40), p = 9.4e-17. All 20 rows agree.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and all
+      agree.
+  - claim: fig3b-n400-syntax
+    agrees: true
+    outcome: reproduced
+    reason: 1.400 uV (paper 1.40 +/- 0.39), p = 6.5e-12. All 20 rows agree.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and all
+      agree.
+  - claim: n400-no-semantics-by-syntax
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, dependent on the reading. 0.635 uV, p = 0.111 (paper 0.64, 0.112). Four of 10
+      mean-amplitude readings (all O1a) and 6 of 10 peak readings are significant. (Problem 1) The notebook
+      settles this by adopting the deposited flags, which are not one of the claims file's eight combinations.
+      The choice is stated and reasonable. The claims file's own tie-break (closest to 6.8%) picks O1b/O2a,
+      which also gives reproduced with the mean (p = 0.085). The conclusion should still state the dependence.
+    response: Notebook and notes now say that the outcome depends on the reading and count the readings
+      on each side. They also say that the flags are not one of the claims file's eight combinations and
+      that its own tie-break, O1b/O2a, gives reproduced with the mean (p = 0.085). With the duplicate
+      reading gone the counts are four of nine and five of nine.
+  - claim: n400-electrode
+    agrees: true
+    outcome: reproduced
+    reason: F(2, 488) = 12.57, Cz-Pz = -1.178 uV (paper -1.18 +/- 0.48), p = 1.8e-06. All 20 rows agree.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and all
+      agree.
+  - claim: fig3b-p600-syntax
+    agrees: true
+    outcome: reproduced
+    reason: 2.970 uV (paper 2.97 +/- 0.39), p = 4e-41. All 20 rows agree.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and all
+      agree.
+  - claim: p600-no-semantics
+    agrees: true
+    outcome: reproduced
+    reason: Semantics -0.061, p = 0.761; interaction -0.685, p = 0.089. All 10 mean readings agree. Two
+      peak readings (O1b/O2b) give interaction p = 0.033.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and the
+      two O1b/O2b peak rows remain the only ones that differ.
+  - claim: p600-electrode-differences
+    agrees: true
+    outcome: reproduced
+    reason: Reproduced, order (b) Pz > Cz > Fz. F = 39.16; sizes 0.623 and 1.495 uV, p = 0.012 and 2.5e-09.
+      All mean readings agree. Two peak readings are partial (Fz-Cz p about 0.051). The paper's sentence
+      has the order reversed; Table S8 is right.
+    response: No change to the outcome. A bug in the reading that applied the authors' rules again was
+      fixed (the 100 ms window step was 26 samples where ERPLAB takes 25); it now equals their flags for
+      every epoch, so it is a check and no longer a reading. The tables have 18 rows, not 20, and one
+      peak row is partial, not two, since the other was the duplicate.
+  - claim: p600-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: fig4-p600-syntax-by-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: n400-syntax-by-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: n400-semantics-independent-of-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: p600-no-semantics-by-expertise
+    agrees: true
+    outcome: blocked
+    reason: Needs the individual scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: model-explained-variance
+    agrees: true
+    outcome: blocked
+    reason: The R2 values depend on the scores.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: english-proficiency-no-better-fit
+    agrees: true
+    outcome: blocked
+    reason: Neither English nor Python scores are deposited.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.
+  - claim: english-models-expertise-effects
+    agrees: true
+    outcome: blocked
+    reason: Neither English nor Python scores are deposited.
+    response: No change to the outcome. The notebook now lists the searches made for another deposit,
+      with their results.

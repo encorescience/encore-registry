@@ -11,7 +11,9 @@ Where the choices come from
 - Artifact readings: O1, O2 and O7 of the claims file. The dataset's code/ProcessSessionERP_Python.m
   settles them another way: epochs beyond +/-65 uV at eight centroparietal electrodes, or with a range
   above 100 uV in a 200 ms window at Cz or at either eye electrode. The reading "authors" takes the
-  flags that code left in each .set file; "recomputed" applies the code's rules again, as a check.
+  flags that code left in each .set file; "recomputed" applies the code's rules again, as a check, and
+  gives the same flag for every epoch. ERPLAB rounds the window (200 ms) and its step (100 ms) down to
+  whole samples, 51 and 25 at 256 Hz. FLAGS names the bits of its flags.
 - Baseline: the samples up to and including time 0 (-101.6 to 0 ms), as the deposited epochs have it.
 - Window end points: excluded, as in the dataset's code/PlotGrandAverages_Python.m (cannot matter).
 - Sliding windows move by one sample, the claims file's standard choice. The authors' code moves by 100 ms.
@@ -36,6 +38,7 @@ ANOM = {"WF": (0, 0), "SEM": (1, 0), "SYN": (0, 1), "BOTH": (1, 1)}
 MIDLINE = ["Fz", "Cz", "Pz"]
 EYES = ["LIO", "ROC"]
 CENTROPARIETAL = ["C3", "Cz", "C4", "CP1", "CP2", "P3", "Pz", "P4"]  # ProcessSessionERP_Python.m
+FLAGS = {"range at Cz": 2, "range at an eye electrode": 4, "beyond 65 uV, centroparietal": 8}  # ERPLAB flags 2, 3, 4
 SCREEN_DELAY = 1.0  # s, PYerp2.sce: see add_answers
 WINDOWS = {"N400": (300, 500), "P600": (500, 800)}
 
@@ -119,7 +122,7 @@ def load_subject(files, sub):
     crit["stored_reject"] = np.atleast_1d(m["reject"].rejmanual)[crit.bepoch.to_numpy() - 1].astype(bool)
     crit["cz_range"] = _p2p(x[:, cz], w)
     crit["cz_ends"] = np.abs(x[:, cz, w - 1:] - x[:, cz, :-(w - 1)]).max(-1)
-    k = int(round(0.1 * fs))  # the authors' window step of 100 ms
+    k = int(0.1 * fs)  # the authors' window step of 100 ms: 25 samples, as ERPLAB rounds down
     crit["cz_range_100"], crit["eye_range_100"] = _p2p(x[:, cz], w, k), _p2p(x[:, eye], w, k).max(1)
     crit["sub"] = sub
     return dict(sub=sub, trials=crit.reset_index(drop=True), events=ev, names=names, times=times, fs=fs,
@@ -141,7 +144,9 @@ def add_answers(S, lists):
     delay, a 1.0 s fixation and then the Yes/No screen, which waits for a press. So the screen comes
     0.9 s per item, from the critical item on, plus 1.0 s after the critical item, and the answer is
     the first button code from then on, before the next line's critical item. Presses before the
-    screen are not answers to it; "answer_any" takes the first press after the last item instead."""
+    screen are not answers to it; "answer_any" takes the first press after the last item instead.
+    "answer_100ms" and "answer_200ms" count a line as unanswered when its answer came sooner than that
+    after the screen, too soon to be a reaction to it."""
     t, ev = S["trials"], S["events"]
     got = t.code.to_list()
     best = {}
@@ -176,6 +181,8 @@ def add_answers(S, lists):
         q = np.flatnonzero((bt > end - SCREEN_DELAY) & (bt < nx))
         first.append(bc[q[0]] if len(q) else 0)
     t["answer"], t["rt"], t["early_presses"], t["answer_any"] = ans, rt, early, first
+    for ms in (100, 200):
+        t[f"answer_{ms}ms"] = np.where(t.rt >= ms / 1000, t.answer, 0)
     return S
 
 
@@ -196,6 +203,28 @@ def reject(S, reading):
     v = S["absmax"] if a == "a" else S["step"]
     cz = t.cz_range if c == "a" else t.cz_ends
     return ((cz > 100) | (v[:, ch].max(1) > 65)).to_numpy()
+
+
+def rule_agreement(data):
+    """The code's three tests applied again, against the flag each left on the critical epochs."""
+    rows = []
+    for S in data:
+        t, cp = S["trials"], [S["names"].index(c) for c in CENTROPARIETAL]
+        again = (t.cz_range_100 > 100, t.eye_range_100 > 100, S["absmax"][:, cp].max(1) > 65)
+        rows += [(k, int(((t.flag & bit) > 0).sum()), int(np.sum(a)), int((((t.flag & bit) > 0) != a).sum()))
+                 for (k, bit), a in zip(FLAGS.items(), again)]
+    return pd.DataFrame(rows, columns=["test", "flagged in the files", "flagged again here", "epochs that differ"]).groupby("test", sort=False).sum()
+
+
+def rates_all_epochs(data):
+    """Percent of epochs with an authors' flag, over the critical item and the two after it (480 epochs)."""
+    rows = {}
+    for S in data:
+        e = S["events"][S["events"].bepoch > 0]
+        cond = (e.code - e.code % 5).map(CODE2COND)
+        r = 100 * (e.flag > 0)
+        rows[S["sub"]] = {"epochs": len(e), "all": r.mean(), **r.groupby(cond).mean()}
+    return pd.DataFrame(rows).T
 
 
 def rejection_rates(data, reading):
