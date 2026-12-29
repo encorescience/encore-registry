@@ -17,11 +17,18 @@ A = .05
 
 
 class ERP:
-    """Averages under one reading, with the ANOVAs the paper runs on them."""
+    """Averages under one reading, with the ANOVAs the paper runs on them.
+
+    For variants only: `grid`, other names for the 15 sites; `leave_out`, participants; and
+    `min_trials`, which leaves out a participant at a word position (critical or final) where any
+    of the six conditions has fewer trials."""
 
     def __init__(self, recs, scores, thr, chans, measure="abs", ref="left", hp=False,
-                 final="N400"):
+                 final="N400", grid=dr.GRID, leave_out=(), min_trials=0):
         self.amp, self.n = dr.averages(recs, thr, chans, measure, ref, hp)
+        self.grid = grid
+        stay = np.array([r["sub"] not in leave_out for r in recs])
+        self.used = {pos: stay & (n.min(1) >= min_trials) for pos, n in self.n.items()}
         self.group = np.array([r["group"] for r in recs])
         self.scores = scores
         self.final = final                     # window at the final word
@@ -32,25 +39,30 @@ class ERP:
     @functools.lru_cache(None)
     def anova(self, viol, pos, win, group=None, posterior=False):
         """group None: the group ANOVA. Otherwise the within-group ANOVA."""
-        sel = None if group is None else self.group == group
+        sel = self.used[pos] & (True if group is None else self.group == group)
         d = dr.cells(self.amp, viol, pos, self.window(pos, win), sel,
-                     slice(2, None) if posterior else slice(None))
-        return dr.anova(d, self.group if group is None else None)
+                     slice(2, None) if posterior else slice(None), self.grid)
+        return dr.anova(d, self.group[sel] if group is None else None)
 
-    def diff(self, viol, pos, win, group=None, sites=dr.GRID):
-        """mean violation minus control, uV"""
-        d = dr.diff_sites(self.amp, viol, pos, self.window(pos, win), sites)
-        return d.mean() if group is None else d[self.group == group].mean()
+    def sites(self, name):
+        """all: the 15 sites; cp: the nine central-posterior; other: the other six; left, right"""
+        g = self.grid
+        return dict(all=g, cp=g[2:], other=g[:2], left=g[:, 0], right=g[:, 2])[name]
+
+    def diff(self, viol, pos, win, group=None, sites="all"):
+        """mean violation minus control, uV (both groups: the mean of the two group means)"""
+        d = dr.diff_sites(self.amp, viol, pos, self.window(pos, win), self.sites(sites))
+        return np.mean([d[self.used[pos] & (self.group == g)].mean()
+                        for g in ([D, H] if group is None else [group])])
 
     def corr(self, viol, pos, win, group):
         d = dr.diff_sites(self.amp, viol, pos, self.window(pos, win), dr.CP9)
-        g = self.group == group
+        g = self.used[pos] & (self.group == group)
         return stats.pearsonr(d[g], self.scores[g])
 
 
 V, VL, VA, VLA = ("Violation", "Violation x Laterality", "Violation x Anteriority",
                   "Violation x Laterality x Anteriority")
-LEFT, RIGHT = dr.GRID[:, 0], dr.GRID[:, 2]
 D, H = "deaf", "hearing"
 
 
@@ -99,7 +111,7 @@ def semantic_group(e):
 def deaf_n400(viol, inter):
     def test(e):
         t = e.anova(viol, "crit", "N400", D)
-        a, cp, fr = (e.diff(viol, "crit", "N400", D, s) for s in (dr.GRID, dr.CP9, dr.FRONT6))
+        a, cp, fr = (e.diff(viol, "crit", "N400", D, s) for s in ("all", "cp", "other"))
         main = t.p[V] < A and a < 0
         rest = all(t.p[i] < A for i in inter) and cp < fr
         return (R if main and rest else P if main else N,
@@ -110,17 +122,18 @@ def deaf_n400(viol, inter):
 
 def control_group(sites):
     def test(e):
-        a = e.amp["crit"][:, 0, :, 0][:, np.ravel(sites)].mean(1)
-        r = stats.ttest_ind(a[e.group == D], a[e.group == H])
+        a = e.amp["crit"][:, 0, :, 0][:, np.ravel(e.sites(sites))].mean(1)
+        d, h = (a[e.used["crit"] & (e.group == g)] for g in (D, H))
+        r = stats.ttest_ind(d, h)
         return (R if r.pvalue >= A else N,
-                f"deaf {a[e.group == D].mean():+.2f}, hearing {a[e.group == H].mean():+.2f} uV, "
-                f"t(60) = {r.statistic:.2f}, {pv(r.pvalue)}")
+                f"deaf {d.mean():+.2f}, hearing {h.mean():+.2f} uV, "
+                f"t({len(d) + len(h) - 2}) = {r.statistic:.2f}, {pv(r.pvalue)}")
     return test
 
 
 def semantic_p600_hearing(e):
     t, h = e.anova("S", "crit", "P600"), e.anova("S", "crit", "P600", H)
-    r, l = (e.diff("S", "crit", "P600", H, s) for s in (RIGHT, LEFT))
+    r, l = (e.diff("S", "crit", "P600", H, s) for s in ("right", "left"))
     hear = h.p[VL] < A and r > l
     o = R if hear and t.p["Group x " + VL] < A else P if hear else N
     return o, (f"{f(t, 'Group x ' + VL)}; hearing {f(h, VL)}; hearing right {r:+.2f}, left "
@@ -147,7 +160,7 @@ def within_main(viol, win, group):
 
 def double_n400_hearing(e):
     t = e.anova("D", "crit", "N400", H)
-    cp, fr = (e.diff("D", "crit", "N400", H, s) for s in (dr.CP9, dr.FRONT6))
+    cp, fr = (e.diff("D", "crit", "N400", H, s) for s in ("cp", "other"))
     return (R if t.p[VA] < A and cp < 0 and cp < fr else N,
             f"{f(t, VA)}; central-posterior {cp:+.2f}, other six {fr:+.2f} uV")
 
@@ -164,7 +177,7 @@ def double_p600_group(e):
 def right_negativity(viol, win, effect):
     def test(e):
         t = e.anova(viol, "crit", win, D)
-        r, l = (e.diff(viol, "crit", win, D, s) for s in (RIGHT, LEFT))
+        r, l = (e.diff(viol, "crit", win, D, s) for s in ("right", "left"))
         return (R if t.p[effect] < A and r < 0 and r < l else N,
                 f"{f(t, effect)}; right {r:+.2f}, left {l:+.2f} uV")
     return test
@@ -172,7 +185,7 @@ def right_negativity(viol, win, effect):
 
 def double_p600_hearing(e):
     t, n = e.anova("D", "crit", "P600", H), e.anova("D", "crit", "P600", H, True)
-    d = e.diff("D", "crit", "P600", H, dr.CP9)
+    d = e.diff("D", "crit", "P600", H, "cp")
     main = n.p[V] < A and d > 0
     none = not (t.p < A).any()
     return (R if main and none else P if main else N,
@@ -193,7 +206,7 @@ def word_order_p600(e):
 
 def word_order_p600_hearing(e):
     t = e.anova("W", "crit", "P600", H)
-    a, cp, fr = (e.diff("W", "crit", "P600", H, s) for s in (dr.GRID, dr.CP9, dr.FRONT6))
+    a, cp, fr = (e.diff("W", "crit", "P600", H, s) for s in ("all", "cp", "other"))
     main = t.p[V] < A and a > 0
     return (R if main and t.p[VA] < A and cp > fr else P if main else N,
             f"{f(t, V)}; {f(t, VA)}; difference {a:+.2f}, central-posterior {cp:+.2f}, other six "
@@ -293,6 +306,17 @@ def dprime_group(d, g):
     return R if k == 4 else P if k >= 2 else N, "; ".join(out)
 
 
+def above_zero(d, g, c="A"):
+    """d' against zero, chance, in each group: one-sample t-test, two-tailed"""
+    out = []
+    for k in (D, H):
+        x = d[c][g == k]
+        t = stats.ttest_1samp(x, 0)
+        out.append(f"{k} mean {x.mean():.2f} (SD {x.std():.2f}), t({len(x) - 1}) = {t.statistic:.2f}, "
+                   f"{pv(t.pvalue)}, {(x <= 0).sum()} of {len(x)} at or below zero")
+    return "; ".join(out)
+
+
 def dprime_agreement(d, g):
     t, p1, p2 = ttest1(d["A"][g == H], d["A"][g == D])
     return R if p1 >= A else N, (f"deaf {d['A'][g == D].mean():.2f}, hearing "
@@ -364,7 +388,7 @@ EFFECT = {k: (dict(semantic="S", agreement="A", double="D", word="W")[k.split("-
 
 def count_line(e, cid):
     v, pos, win, groups = EFFECT[cid]
-    d = dr.diff_sites(e.amp, v, pos, e.window(pos, win), dr.GRID)
+    d = dr.diff_sites(e.amp, v, pos, e.window(pos, win), e.grid)
     sign, word = (-1, "negative") if win == "N400" else (1, "positive")
     return "participants with a " + word + " difference over the 15 sites: " + ", ".join(
         f"{(sign * d[e.group == g] > 0).sum()} of {(e.group == g).sum()} {g}" for g in groups)

@@ -19,7 +19,7 @@ semantic, verb agreement, double and word order violations.
 | Sensitivity (d') to word order violations was correlated with reading comprehension in the deaf readers only. | Reproduced (assumption) |
 | Across groups, semantic violations produced a larger negativity than control sentences in the N400 window at the critical word. | Reproduced |
 | The N400 effect of semantic violations was larger in deaf than in hearing readers. | Reproduced |
-| Deaf readers showed an N400 effect to semantic violations, largest over central-posterior sites. | Partially reproduced |
+| Deaf readers showed an N400 effect to semantic violations, largest over central-posterior sites. | Partially reproduced (assumption) |
 | Hearing readers showed no significant N400 effect to semantic violations, only a trend in its interaction with Anteriority. | Not reproduced (assumption) |
 | The N400 response to the correct target words did not differ between deaf and hearing readers. | Reproduced (assumption) |
 | In the P600 window semantic violations had no main effect, but hearing readers showed a greater positivity to them over right hemisphere sites, and the groups differed in this. | Reproduced (assumption) |
@@ -39,7 +39,7 @@ semantic, verb agreement, double and word order violations.
 | The final word of sentences with a double violation elicited a larger negativity than the final word of control sentences. | Reproduced |
 | Deaf readers showed a right-lateralized negativity to word order violations in the N400 window at the critical word. | Reproduced |
 | In hearing readers the effect of word order violations in the N400 window did not interact with scalp site, so the right-lateralized negativity of the deaf readers was absent. | Reproduced |
-| Word order violations produced a larger positivity (P600) than control sentences across groups, with no significant difference between the groups. | Reproduced |
+| Word order violations produced a larger positivity (P600) than control sentences across groups, with no significant difference between the groups. | Reproduced (assumption) |
 | Deaf readers showed a P600 to word order violations. | Reproduced |
 | Hearing readers showed a P600 to word order violations, larger at posterior sites. | Partially reproduced (assumption) |
 | The final word of sentences with a word order violation elicited a larger negativity than the final word of control sentences. | Reproduced |
@@ -58,6 +58,11 @@ The paper leaves some methods open: how artifacts were found, the d' formula, wh
 re-referenced, the final-word window and the error term of its Tukey tests. The notebook runs every
 reading the claims file names. Where they disagree, the outcome is that of one adopted reading and
 is marked as resting on an assumption.
+
+Nine ERP outcomes change when artifacts are sought on the eye channels alone, which comes nearer to
+the paper's rejection rates than the adopted eye and scalp channels. Five change when F7 and F8 are
+taken as the outer frontal sites in place of F3 and F4. The notebook's summary lists them. Nothing
+dated shows that the adopted readings were chosen before the results were seen.
 
 Checks made on the data: group sizes, ages, sex and handedness against the paper; no recording
 deposited twice; the order of the event codes against the stimulus lists; the condition codes against

@@ -15,7 +15,10 @@ cites the paper. "Methods" is the paper's section "Data acquisition and analysis
   baseline-corrected voltage of any channel of a set exceeds a threshold in absolute value within
   1000 ms of word onset. The two channel sets, and the rule that sets the threshold from the
   paper's rejection rates (9.3% deaf, 7.8% hearing), are the claims file's readings.
-- Reference: left mastoid as recorded, or the average of the mastoids (claims file readings).
+- Reference: left mastoid as recorded, or the average of the mastoids (claims file readings). The
+  right mastoid is in neither channel set of the artifact readings; a variant screens it too.
+- High-pass: none is applied here, but the deposited EEG was already band-pass filtered at 0.01 to
+  30 Hz (the processing history in the .set files), so no reading is free of a high-pass filter.
 """
 from __future__ import annotations
 
@@ -44,6 +47,9 @@ GRID = np.array([[CHANNELS.index(c) for c in row] for row in
                   ("P3", "Pz", "P4"), ("O1", "Oz", "O2"))])
 CP9 = GRID[2:].ravel()                    # the nine central-posterior sites
 FRONT6 = GRID[:2].ravel()                 # the other six
+# variant: F7 and F8, the outer sites of the frontal row, in place of F3 and F4
+GRID_F78 = GRID.copy()
+GRID_F78[1] = [CHANNELS.index(c) for c in ("F7", "Fz", "F8")]
 WINDOWS = {"N400": (350, 550), "P600": (600, 900), "N400r": (350, 500)}
 WKEYS = list(WINDOWS)
 # condition of each tens digit(s) of a word code; the sixth to ninth sets repeat the first four
@@ -163,8 +169,10 @@ def word_average(z, on, ok_abs=100):
     return m - m.mean(0), len(e)
 
 
-def process(files, s, ev):
-    """Everything the analysis keeps of one recording."""
+def process(files, s, ev, shift=0):
+    """Everything the analysis keeps of one recording. `shift` (ms) moves every event later, for the
+    variant that corrects the recordings whose word response is late."""
+    ev = ev.assign(sample=ev["sample"] + round(shift * FS / 1000))
     x = load_eeg(files, s)
     tr = trials(ev)
     y = _filt(x, "lowpass", 15)
@@ -205,11 +213,13 @@ def process(files, s, ev):
     return out
 
 
-def load_all(files, events, workers=4, subs=None):
+def load_all(files, events, workers=4, subs=None, shifts=None):
     """Four processes, each holding one recording (about 150 MB) and its filtered copies."""
     subs = subs or sorted(events)
+    shifts = shifts or {}
     with cf.ProcessPoolExecutor(workers) as ex:
-        return list(ex.map(process, [files] * len(subs), subs, [events[s] for s in subs]))
+        return list(ex.map(process, [files] * len(subs), subs, [events[s] for s in subs],
+                           [shifts.get(s, 0) for s in subs]))
 
 
 def lag_check(recs):
@@ -292,7 +302,8 @@ def _contrasts(k):
 
 def anova(data, group=None):
     """Repeated-measures ANOVA of data (participants x Violation x Laterality x Anteriority), with
-    a between-participants factor when `group` is given (equal group sizes). Greenhouse-Geisser p.
+    a between-participants factor when `group` is given. Greenhouse-Geisser p. With unequal groups
+    (only in variants that leave participants out) the groups are weighted equally (Type III).
     Returns the effects that involve Violation, as the paper examines (Methods, paragraph 3)."""
     N = len(data)
     dims = data.shape[1:]
@@ -311,16 +322,15 @@ def anova(data, group=None):
             q = z.shape[1]
             means = np.array([z[labels == g].mean(0) for g in range(G)])
             ns = np.bincount(labels)
-            assert len(set(ns)) == 1
             err = z - means[labels]
             sse, dfe = (err ** 2).sum(), (N - G) * q
             S = err.T @ err / (N - G)
             eps = np.trace(S) ** 2 / (q * (S ** 2).sum())
             name = " x ".join(["Violation"] + [letters[f] for f in extra])
-            todo = [(name, N * (z.mean(0) ** 2).sum(), q)]
-            if G > 1:
+            todo = [(name, G ** 2 / (1 / ns).sum() * (means.mean(0) ** 2).sum(), q)]
+            if G > 1:                          # two groups
                 todo.append(("Group x " + name,
-                             (ns[:, None] * (means - z.mean(0)) ** 2).sum(), (G - 1) * q))
+                             ((means[0] - means[1]) ** 2).sum() / (1 / ns).sum(), q))
             for nm, ss, df in todo:
                 F = (ss / df) / (sse / dfe)
                 rows.append(dict(effect=nm, df1=df, df2=dfe, F=F, eps=eps,
@@ -328,12 +338,12 @@ def anova(data, group=None):
     return pd.DataFrame(rows).set_index("effect")
 
 
-def cells(amp, viol, pos, win, sel=None, rows=slice(None)):
+def cells(amp, viol, pos, win, sel=None, rows=slice(None), grid=GRID):
     """participants x (control, violation) x laterality x anteriority."""
     a = amp[pos][:, :, :, WKEYS.index(win)]
     if sel is not None:
         a = a[sel]
-    g = GRID[rows]
+    g = grid[rows]
     return np.stack([a[:, CONDS.index(c)][:, g].transpose(0, 2, 1)
                      for c in (CONTROL[viol], viol)], 1)
 
