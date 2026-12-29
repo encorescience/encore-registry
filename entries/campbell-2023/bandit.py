@@ -289,7 +289,7 @@ NOT_EEG = ["Empty", "EKG", "AudioOutput"]
 EYES, MASTOIDS = ["Above Eye", "Below Eye"], ["Left Mastoid", "Right Mastoid"]
 CPZ = (-32.9279, 0.0, 78.363)  # position given in GC_Bandit_Step1_EEG_CLEANUP.m
 # channels the authors added by eye to the bad ones, by original id (code/APPLE_GC_Bandit.m);
-# its channel 16 of the 60 is Oz in the order of the files without eye and mastoid channels
+# its channel 16 of the 60 is O2 in code/GC_Chanlocs.mat
 BY_EYE = {10615: ["O2"], 10624: ["O2"], 10625: ["O1", "Pz"], 10634: ["O1"], 10636: ["Pz"]}
 WINDOWS = {"P3a": ("FCz", 350, 530), "P3b": ("POz", 230, 430)}  # Methods, EEG Data Preprocessing
 BASELINES = {"200": -200, "500": -500}  # code: -200 to 0 ms; the epoch's whole pre-stimulus part
