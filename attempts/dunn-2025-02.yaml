@@ -1,0 +1,1486 @@
+schema_version: 3
+id: dunn-2025-02
+datasets:
+- archive: dandi
+  id: '001623'
+  version: 0.251015.0312
+  doi: 10.48324/dandi.001623/0.251015.0312
+  relation: primary
+paper: doi:10.1016/j.cub.2025.10.018
+date: 2026-12-28
+entry: dunn-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52257597542
+inputs:
+- what: The authors' processed recordings of the dandiset's 95 sessions (dF/F, regularized derivatives,
+    neuron identities and positions, command states, stimulation times) and their tables in intermediate_datafiles.zip
+    (trial table, curation table, sine fits, decoder accuracies).
+  source: doi:10.5281/zenodo.17353307
+- what: Recording lists per strain, the manual halt or continue, stimulus target and turn direction dictionaries,
+    the parameters of the analyses, and the oscillator model of Figure 6.
+  source: https://github.com/focolab/2025-dunn-et-al-curr-biol at commit 98016334b89ef087bdf39de938dad52a2cc8a47a
+outcomes:
+- claim: zenodo-recordings-link
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:zenodo-recordings-link
+  notes: 'All 95 names occur in both deposits, and the frame counts agree in all 95 once the z axis of
+    27 half-brain files is read as time. In the four recordings compared at two neurons, brightness at
+    the neurons'' positions follows the deposited dF/F at r = 0.990 to 0.999; with the other reading of
+    the z axis the half-brain files give -0.17 to 0.22. One neuron was compared in every recording: the
+    median r is 0.997, r is above 0.9 in 92 of 95, and the recording of the same name is the best match
+    of all 95 in 93 cases. The lowest is 20230903-15-10-21 with 0.773.'
+  deviations:
+  - Pixels were compared for two neurons in four recordings, at 40 time points of the DANDI array, and
+    for one neuron in each of the 95, at 24 time points, or 32 in the half-brain files (384 volumes, as
+    each holds 12). The other neurons are matched by name and frame count only.
+- claim: awa-recording-sample
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:awa-recording-sample
+  measured:
+  - 39
+  notes: 39 of the 50 FC134 recordings have trials in the curated table. Among these 39, all last 16.0
+    to 24.0 min and 92% have 9 to 33 sequences (range 8 to 38). Over all 50 FC134 recordings 86% have
+    9 to 33 sequences, below the 90% the criterion asks. The 95 recordings have 45 to 140 neurons.
+  deviations:
+  - The 39 worms are read as those with curated trials (Figures 3E to 3H); with all 50 FC134 recordings
+    the worm count and the share of sequences miss the criterion.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig1b-directed-turns
+  outcome: blocked
+  blocked_by: data_missing
+  notes: 'The freely crawling recordings of Figure 1B are in neither deposit: all 95 recordings are of
+    immobilized worms under whole-brain imaging, and the paper''s code has only binned counts of the turn
+    angles.'
+- claim: figs1-ventral-turn-bias
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:figs1-ventral-turn-bias
+  measured:
+  - 1122
+  - 486
+  - 85
+  - 1279
+  notes: 'The ventral share is 0.669 over 1279 turns of 85 worms (binomial p 3.2e-34), and worms differ
+    more than independent turns would: chi-square 416 on 84 degrees of freedom (p 1.7e-45), variance of
+    the worm ratios 0.0765 against a simulated 95th percentile of 0.0262. The stored turn directions of
+    FC121 are unreliable (see the finding); without that strain the share is 0.650 (p 1.6e-23), chi-square
+    p 1.1e-25 and variance 0.0656 against 0.0256. Both parts hold in each other strain alone. The number
+    of worms is close to the paper''s in Figure S1B (85 against 84), and the number of turns is not (1279
+    against 945, tolerance 94.5); the counts are reported and not judged. Under the five seeds the simulated
+    95th percentile without FC121 is 0.0255 to 0.0267.'
+  deviations:
+  - 'Counts are reported, not judged: 92 recordings with states against the paper''s 124 worms in S1C
+    (1122 ventral and 486 dorsal turns here).'
+  - Shown with and without FC121, whose stored turn directions disagree with the code's manual labels.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig2c-command-projection
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2c-command-projection
+  notes: The projection is higher in REV than in FWD frames in 50 of 50 recordings under both readings
+    (largest p 5.3e-32). The median AUROC is 0.974 for PC1 of dF/F and 0.978 for the summed derivative
+    projection; the lowest are 0.704 and 0.777.
+  deviations:
+  - The test treats frames as independent, as the criterion has it; the AUROC per recording gives the
+    size of the effect.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig2d-command-complex
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2d-command-complex
+  measured:
+  - 9
+  - 50
+  notes: 'The number of classes with |mean r| above 0.77 is 9 with the summed derivative projection and
+    11 with PC1 of dF/F, both within 9 to 11; counted by the mean of |r| it is 10 and 11. All 8 named
+    locomotion classes are among the 12 largest, and OLQD, OLQV, URYD and URYV are positive (0.40 to 0.61).
+    The count moves with the threshold: 7 to 12 classes between 0.82 and 0.72. Several of the classes
+    rest on 1 to 3 neurons; of classes with more than 3 neurons, 6 or 7 pass 0.77.'
+  deviations:
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig2f-headswing-complex
+  outcome: partially_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2f-headswing-complex
+  measured:
+  - 3
+  notes: 'SMDD has the largest positive correlation (0.64), SMDV the largest negative (-0.77), and 31
+    classes (59 identified neurons) pass the 0.05 filter. Only 3 classes exceed 0.45 (SMDV, SMDD, RMDV)
+    where the paper has 6; at a threshold of 0.35 there are 5 (RIV -0.40, RMDD 0.39). The code''s projection
+    and the use of both sides give 3 as well. If the paper''s "correlation magnitude" is the mean of |r|
+    and not the size of the mean r, 4 classes pass with the Methods'' projection and 5 with the code''s
+    (RMDD 0.56, RIV 0.48), which is within 5 to 7. The claims file does not have that reading, so it does
+    not count here. The Methods also say that in some cases the projection was formed only from neurons
+    that covary with SMDV above 0.3 to 0.5. Applied to every recording, that gives 3 or 4 classes, and
+    the projection of the paper''s decoder code gives 4 (by the mean of |r| 4 or 5). The criterion names
+    no partial outcome, so this one is a judgement: SMDD, SMDV and the spread over 12 or more neurons
+    hold in the readings of the criterion, and the count of classes fails in all of them.'
+  deviations:
+  - 'Both ways of forming the headswing projection are shown (Methods: FWD residuals; code: REV plateau
+    segments).'
+  - The code's version of the projection detrends dF/F before projecting, as piecewise_pca_wrapper does
+    and the Methods do not say.
+  - The mean of |r| in place of the size of the mean r is shown as a variant. It is not a reading of the
+    criterion and does not decide the outcome.
+  - 'Variants outside the criterion: the filter the Methods apply "in some cases", without naming them
+    ("first filtering neurons with thresholded (0.3-0.5) normalized covariance to SMDV"), at 0.3, 0.4
+    and 0.5 in every recording, and the projection of the decoder code (calculate_dv_head_pca). Neither
+    decides the outcome.'
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig2h-turn-split
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2h-turn-split
+  notes: At turn onset the headswing projection separates 578 ventral from 254 dorsal turns with AUROC
+    0.092 (Methods projection, p 2.3e-78) or 0.155 (code projection), and its derivative with 0.071 or
+    0.132. The command projection does not separate them on dF/F (0.517, p 0.440) and does weakly when
+    summed (0.450); its derivative separates them less than the headswing derivative (0.257). Per worm
+    the median AUROC of the headswing projection is 0.03 with both.
+  deviations:
+  - The paper shows phase plots of one worm and names no test; the test is the criterion's.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig2j-period-nesting
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2j-period-nesting
+  measured:
+  - 0.158
+  - 343
+  - 1001
+  notes: 'In reading (a), 343 command intervals and 1001 headswing peaks of 25 worms give KS D 0.158 (p
+    3.2e-07) with the code''s projection and 0.142 (p 8.9e-06) with the Methods'' projection, both within
+    0.135 to 0.165. The share of ratios near an integer is 0.518 and 0.603 against 0.396 and 0.387 in
+    the paper''s shuffle. Reading (b) shows no enrichment (KS p 0.724 and 0.957). Much of the enrichment
+    in (a) arises without nesting: with the headswing peaks shifted in time, the near-integer share is
+    still 0.490 and 0.499, so the data exceed that control only with the Methods'' projection (p 0.209
+    and 0.007), and the KS D exceeds it with the code''s projection (p 0.013) and not clearly with the
+    Methods'' (p 0.083). Under the five seeds D is 0.158 to 0.159 with the code''s projection.'
+  deviations:
+  - The paper leaves open which intervals are meant; reading (a), the code, matches and reading (b), the
+    legend, does not.
+  - The control with shifted peaks is not in the paper and does not decide the outcome.
+  - The code's version of the projection detrends dF/F before projecting, as piecewise_pca_wrapper does
+    and the Methods do not say.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: figs1d-nesting-correct-trials
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:figs1d-nesting-correct-trials
+  notes: 'With the paper''s list of correct trials, 62 ratios of 23 worms give D 0.153 (p 0.099) with
+    the code''s projection and 61 ratios D 0.158 (p 0.085) with the Methods'' projection; the decoders
+    run here give p 0.063 to 0.825. D is close to that of all trials (0.158), and a test on 62 ratios
+    drawn from all trials reaches p < 0.05 in 61% of draws, so the sample is small for this test. The
+    result is near the threshold: with the Methods'' projection z-scored or scaled to 0 to 1 before the
+    peak search, which is not what the code does, p is 0.038 and 0.046. Under the five seeds p stays at
+    or above 0.055 in every reading of the criterion.'
+  deviations:
+  - The paper prints no numbers for S1D; the notebook of the paper printed D 0.188, p 0.0186 for 65 intervals
+    of 23 worms.
+  - The projections keep the scale the code gives them; other scalings are variants, since the peak prominence
+    of 0.05 depends on it.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3c-awa-response
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3c-awa-response
+  measured:
+  - -8.123
+  - 189
+  - 35
+  notes: 189 trials in 35 worms give t = -8.123 (p 1.79e-09) with the window as coded, which starts at
+    -10 s. The window that the coded SEM term describes, around stimulation offset, gives t = -7.836,
+    also within tolerance, and trials as rows give -12.496. Activity rises in all 35 worms, by 0.093 dF/F
+    around offset.
+  deviations:
+  - As coded, the stimulation window runs from -10 s to 7.65 s and so contains the baseline; the window
+    around offset is shown beside it.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3ef-awa-shifts-rev-timing
+  outcome: partially_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3ef-awa-shifts-rev-timing
+  measured:
+  - 0.206
+  - 156
+  notes: 'The shift is present in the curated trials: with curated trials and every onset, D is 0.206
+    (n 156) for onsets in the `low` state and 0.237 (n 209, 39 worms) for onsets since the preceding turn,
+    both p < 1e-5, with 0.20 of reversals within 5 s against 0.17 and 0.08 in the FC111 control. Both
+    are weaker than the paper''s 0.29, although the second has the paper''s number of trials and worms.
+    The paper''s own trial table, run as its notebook does, gives 0.204 with the AWA worms as control
+    and 0.230 with FC111 (n 209, 39 worms). With the last onset only, D is 0.425 and 0.537, above it.
+    One combination falls within tolerance (all REVs, last onset, `low` state, AWA worms as control: D
+    0.317). It has 252 trials of 48 worms where the paper has 213 of 39, and uses neither the curated
+    trials nor the Methods'' control, so it is not taken as a match. The shift needs the curation or the
+    choice of the last onset: with all trials and every onset against the AWA worms'' own FWD states,
+    D is 0.062 (p 0.055), with 0.15 of reversals within 5 s against 0.16. The criterion names no partial
+    outcome, so this one is a judgement.'
+  deviations:
+  - Which onsets count, the start of the FWD state, the control and the curation are open; all combinations
+    are shown.
+  - The one combination within tolerance uses the variant control and uncurated trials, with 252 trials
+    where the paper has 213; the claim is recorded as partial for that reason.
+  - The code counts FWD from the onset of the preceding turn, which the paper does not say; found by matching
+    the paper's trial table.
+  - The paper's own trial table is also run as figure_3.ipynb cells 6 and 7 do it (FWD states longer than
+    1 s, frame rate rounded to 2 decimals).
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3g-turn-delay
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3g-turn-delay
+  notes: The median delay is 47.0 s for the 105 curated trials (88% within 27 to 99 s) and 53.8 s for
+    all 252 trials (81%); counting FWD from the preceding turn gives 45.1 s (86%) and 53.6 s (78%).
+  deviations:
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3h-phase-biases-turn
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3h-phase-biases-turn
+  measured:
+  - 0.096
+  - 132
+  notes: No reading gives both a coefficient within -0.796 to -0.652 and an LLR p below 0.05. With the
+    derivative of the projection, as the paper's column name says, the 132 curated trials give -0.484
+    to +0.096 (p 0.119 to 0.775). With the projection itself the coefficient is negative in all curated
+    readings, and with box smoothing it is significant in three of four and larger than the paper's (-0.920,
+    -1.013 and -1.131; p 0.031, 0.018 and 0.014). The one coefficient of the paper's size, -0.678, has
+    p 0.073. The paper's deposited phase column gives -0.194 (p 0.536). The nearest match to the paper's
+    fit is the box-smoothed, summed Methods projection, with a log-likelihood of -74.55 and p 0.018, both
+    equal to the paper's, but a coefficient of -1.013 against -0.724. The null log-likelihood, -77.35,
+    also equals the paper's; it depends only on the counts (36 dorsal of 132 turns), so it shows that
+    the counts agree and not that the trials are the same.
+  deviations:
+  - The code's phase values come from a table that is not deposited (20241203_rev_df_butterlp.csv) and
+    their computation is not in the repository; the phase follows the Methods.
+  - Three of the readings of the projection itself agree with the paper in sign and significance but not
+    in size; with 24 regressions on curated trials, some fall below 0.05 by chance.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3i-decode-at-stim
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3i-decode-at-stim
+  measured:
+  - 0.086
+  - 0.158
+  - 0.143
+  seed_sensitive: true
+  notes: 'The match is with the paper''s own trial table. The gains over shuffled labels are 0.086 (set
+    0, AWA), 0.158 (set 2, AWA and headswing) and 0.143 (set 4, headswing), all p 1.0e-05, and set 2 exceeds
+    set 0 by 0.0765 (p 1.0e-05). It depends on the table: with the curation table''s turn directions,
+    which differ in 6 of 132 trials, AWA alone gives 0.008 (p 0.086), and features computed here from
+    curated trials give 0.088, 0.074 and -0.049 with the code''s projection, so the headswing features
+    add nothing there. Without curation the gains are 0.052 or less. AVA gives 0.004 (p 0.193) under the
+    claim''s seed and 0.011 to 0.016 (p 0.010 or below) under the four others. Under one of the four other
+    seeds the gain of set 0 is 0.076, just outside its tolerance. The p-values treat 2000 fold accuracies
+    of about 100 trials as independent, as the paper does, so they say little. Range over the five seeds:
+    set 0 0.076 to 0.086, set 2 0.153 to 0.163, set 4 0.130 to 0.143.'
+  deviations:
+  - The match is with the paper's own feature table; its phase features could not be recomputed from the
+    recordings (r 0.48 to 0.72).
+  - The permutation test treats the per-fold accuracies of 100 repeats as independent, as coded, so its
+    p-values say little about the number of trials (104 to 132).
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig3j-decode-with-rev-onset
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3j-decode-with-rev-onset
+  measured:
+  - 0.188
+  - 0.26
+  - 0.0806
+  notes: 'The match is with the paper''s own trial table. The gains are 0.188 (set 5) and 0.260 (set 7),
+    and set 7 exceeds set 5 by 0.0806, all within tolerance. Set 5 exceeds set 2 by 0.0236 (p 4.7e-04),
+    for which the claims file has no tolerance. AVA does not beat shuffled labels (-0.008, p 0.965). With
+    the curation table''s turn directions set 7 no longer beats set 5 clearly (0.0124, p 0.069). With
+    features computed here from curated trials set 7 still decodes the turn (0.188, code projection) and
+    set 5 does not (-0.001). Range over the five seeds: set 5 0.179 to 0.192, set 7 0.258 to 0.271, difference
+    0.0761 to 0.0806.'
+  deviations:
+  - The match is with the paper's own feature table, as for Figure 3I.
+  - Set 7 has 90 trials with every feature and set 5 has 132, so the two are compared on different trials,
+    as coded.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: figs4a-reversal-delay
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:figs4a-reversal-delay
+  measured:
+  - 0.247
+  - 0.299
+  notes: No reading puts both shares within tolerance. With the paper's list of correct trials, 24.7%
+    of reversals start within 5 s of the last stimulation and 29.9% after more than 20 s (n 97). Reading
+    (b) gives 25% to 35% and 24% to 40%. Counting every onset gives 15.9% and 55.0%. The delay is broad
+    in all of them.
+  deviations:
+  - The code of Figure S4A is not in the repository, so the trials it used are not known.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig4bc-fwd-rev-amplitude-frequency
+  outcome: partially_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig4bc-fwd-rev-amplitude-frequency
+  measured:
+  - 0.283
+  - 0.252
+  notes: 'Each correlation is within tolerance in one reading, and no reading has both. With the criterion''s
+    fits and the Methods'' projection the frequency correlation is 0.252 (n 78, 20 worms, p 0.026) and
+    the amplitude correlation 0.283 (n 109, p 0.003), weaker than 0.47. With the code''s projection the
+    amplitude correlation is 0.446 (n 123, p 2.4e-07) and the frequency correlation 0.025 (p 0.828). The
+    table settings give 0.242 and 0.323 for amplitude and 0.380 and 0.234 for frequency. With the trial
+    filters amplitude thus correlates in every setting, but without them the table settings give 0.038
+    and 0.066 (p 0.493 and 0.238); frequency depends on the settings and on where the fit starts (0.183
+    to 0.300 from the best start). The paper''s own deposited fits without its curation give 0.282 and
+    0.149 (p 0.102). These fits start from the paper''s values and often stop short of the best fit: in
+    20% to 41% of the FWD and REV fits the sum of squares is more than 5% above the one reached from the
+    best start, and never more than 5% below it.'
+  deviations:
+  - The fitting code is not in the repository; the claims file's reading and the settings recorded in
+    the paper's fit tables are both run, on both headswing projections.
+  - The recordings removed by the paper as having bad activity are kept, since their list does not come
+    with a rule.
+  - The bounds and box widths of the paper's fit tables are not recorded there. They were recovered from
+    the limits of the fitted values and from the box width that reproduces the stored traces (cell tagged
+    fit-settings).
+  - In the first version one setting left the frequency at its start value, which made its results invalid;
+    the start is now moved off that point. Fits from the best start of a grid are a variant that decides
+    no outcome.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: rev-headswing-internalized
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:rev-headswing-internalized
+  notes: 'With the criterion''s fits and filters the sine explains more than a line in 0.80 of REVs, REV
+    amplitude is below FWD amplitude in 0.68 of pairs (Methods'' projection, p 1.5e-04) or 0.61 (code''s,
+    p 0.006), and the late half exceeds the early half in 0.74 with both (p 3.4e-07 and 2.5e-09). The
+    first and third hold in every setting. The attenuation does not: with the code''s projection it is
+    absent over all REVs (0.51, p 0.917) and with the table settings (0.50, p 0.520), and in the paper''s
+    own fits it is 0.53 (p 0.272).'
+  deviations:
+  - The paper gives no test for these observations; the three measures are the criterion's.
+  - The attenuation depends on the projection and the fit window, both shown.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig4d-fwd-rev-phase-uncorrelated
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig4d-fwd-rev-phase-uncorrelated
+  notes: 'The claims file''s reading, whole windows and a 9 s box, gives a correlation between FWD and
+    REV phase (r 0.356 and 0.246, p 3.5e-06 and 0.001 with the two projections), and so does a better
+    search for the best fit (0.390 and 0.316). The settings of the paper''s fit tables, which leave out
+    the first 10 s of the REV, give none from the paper''s start values (r -0.090 and -0.069, p 0.248
+    and 0.347), like the paper''s own fits (-0.130, p 0.127). But fits of the same windows from the best
+    start give a weak negative one (-0.146 and -0.213, p 0.043 and 0.002), of the size the paper reports
+    (-0.18) in more trials (193 and 205 against 86). The absence of a correlation thus rests on settings
+    the paper does not state and on where the fit starts. The positive correlation may come from smoothing
+    across the onset of the REV: it goes away without smoothing (r 0.043, p 0.670) and when the first
+    10 s of the REV are left out (0.065, p 0.414), though without smoothing a weak one remains over the
+    unfiltered REVs (0.123, p 0.012). In 35% to 41% of the fits behind these numbers the paper''s start
+    values stop more than 5% short of the best start''s sum of squares, so the outcome depends on the
+    optimizer.'
+  deviations:
+  - Two sets of fit settings are run, the claims file's reading and the one recorded in 20241215_sine_fits_all_fastsmooth.csv
+    of Zenodo 17353307, the table figure_4.ipynb reads for this panel. Only the second gives no correlation,
+    and only from the paper's start values, so the claim is not taken as reproduced on the assumption
+    that it holds.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig4fgh-early-late-rev
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig4fgh-early-late-rev
+  measured:
+  - 0.503
+  - 0.179
+  - 0.418
+  notes: 'No setting puts two of the three correlations within tolerance. Amplitude correlates in all
+    (0.385 to 0.551) and is within tolerance only with the table settings and the code''s projection (0.426).
+    Frequency gives 0.147 to 0.280 from the paper''s start values and 0.036 to 0.341 from the best start,
+    against 0.45. Phase after the rotation search gives 0.281 to 0.446 against 0.52, and that test gives
+    p < 0.05 in 100% of random pairings of early and late phases (median r 0.30 for 96 pairs, 0.38 for
+    57), so its p-value cannot show that phase is kept. The size of r says more: the paper''s 0.52 at
+    n 57 is above the 95th percentile of the random pairings (0.48), while the 0.343 of its fits without
+    curation is below theirs (0.39). Without the search the circular correlation is -0.08 to 0.23. The
+    paper''s own fits without its curation give 0.431, 0.166 and 0.343.'
+  deviations:
+  - The fitting code and the rule for the paper's curation of recordings are not available; both fit settings
+    are run without curation.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig4jk-phase-stratifies-turn
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig4jk-phase-stratifies-turn
+  measured:
+  - 1.45
+  - 1.1
+  notes: 'Both statistics are below the paper''s in every setting: 1.31 to 1.75 for the REV phase against
+    2.11, and 0.74 to 1.44 for the FWD phase against 1.77. The REV phase does separate the turns in every
+    setting (p 0.016 or below), by more than the FWD phase in three of the four; with the criterion''s
+    fits and the code''s projection the FWD phase separates them more (1.44 against 1.31). With the rotation
+    search repeated in the permutations the REV result holds in three of four settings (p 0.000 to 0.103)
+    and the FWD result in one (p 0.015 to 0.472). The paper''s own fits without its curation give 1.91,
+    within tolerance, and 1.12. Fits from the best start give smaller statistics (0.71 to 1.28 for REV,
+    with p 0.057 in one setting). A few of the fits from the best start end elsewhere on another machine,
+    which moves these values. Under the five seeds the REV p stays at or below 0.017 from the paper''s
+    start values.'
+  deviations:
+  - Settings and curation as for Figure 4B and 4C.
+  - The paper's permutation keeps the rotation chosen on the data; the variant that repeats the search
+    is shown.
+  - The criterion's partial outcome, the REV test alone holding, is read as p < 0.05 with the statistic
+    within tolerance. The first version recorded partial on the p-value alone.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5cg-stimulation-terminates-rev
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5cg-stimulation-terminates-rev
+  measured:
+  - 0.427
+  - 0.213
+  - 0.248
+  - 0.1475
+  notes: 'With the stimulations in the code''s list and the code''s timing, all four D values are within
+    tolerance with p < 0.05 and equal the paper''s: SMDV 0.427 (p 5.2e-22), SMDD 0.213 (p 0.030), nrV
+    0.248 (p 1.9e-04) and nrD 0.148 (p 0.014), each with more reversals ending within 5 s than the control
+    (0.56, 0.29, 0.26 and 0.29 against 0.22, 0.18, 0.21 and 0.19). Two things limit this. First, SMDD
+    passes only with the code''s rounded frame rate: with the rounding alone D is 0.216 (p 0.027), with
+    the code''s 1 s rule for control REVs alone 0.195 (p 0.059), and with neither 0.198 (p 0.053). Second,
+    73 of the listed halts, over all targets, begin when the stored turn state has already started (63%
+    of them within one volume), and the test counts them as reversals ended at 0 s. Without them only
+    SMDV ends more reversals within 5 s than the control (0.39 against 0.21, D 0.247); SMDD differs from
+    the control (D 0.318) with as many early ends (0.18 and 0.18). nrV differs (D 0.387) in the direction
+    opposite to the claim, with half as many early ends as the control (0.10 against 0.21). nrD does not
+    differ (0.101, p 0.266). Every stimulation in a REV state gives the same picture (nrD 0.108, p 0.170).
+    That these stimulations end reversals at once is shown here for SMDV, and for the others only if the
+    manual list is right about the order of events.'
+  deviations:
+  - The code's manual dictionary selects the stimulations; it includes stimulations whose onset lies in
+    the stored turn state, after the REV had ended (finding).
+  - 'Two details come from the code and not from the Methods. Stimulation times are frames over the frame
+    rate rounded to 2 decimals while control durations use the exact rate (figure_5.ipynb cell 3), and
+    control REVs need a rise and a high state of more than 1 s each (compute_state_duration_data). Each
+    is also run without the other: the rounding decides SMDD (p 0.027 with it alone, 0.059 with the 1
+    s rule alone, 0.053 with neither).'
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5g-riv-terminates-rev
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5g-riv-terminates-rev
+  measured:
+  - 0.368
+  - 11
+  notes: 'The 11 listed stimulations in 4 worms give D 0.368 (p 0.079), outside 0.223 to 0.273. This is
+    the value the paper''s notebook printed for the p-value the paper reports, so the test itself agrees
+    and the D in the paper is likely a slip: 0.248 is the D of nrV (0.2478 here). The shift is not significant,
+    with 0.45 of reversals ending within 5 s against 0.22 in the control. Over all 13 stimulations in
+    a REV state D is 0.283 (p 0.210).'
+  deviations:
+  - Judged on the D the paper reports, as the criterion says; the paper's code printed another D for the
+    same test.
+  - The code's rounded frame rate and 1 s rule are used, as for Figures 5C to 5F; without them D is 0.365
+    (p 0.083).
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5l-no-turn-bias
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5l-no-turn-bias
+  assumed: true
+  notes: With the manual labels, stimulation of the ventral class is followed by 61 ventral and 26 dorsal
+    turns and of the dorsal class by 32 and 20 (ventral share 0.70 and 0.62, p 0.298; Fisher 0.353). The
+    result depends on these labels. With the states stored for the RIA recordings, over all listed stimulations,
+    ventral stimulation is followed by more ventral turns (0.83 against 0.68, p 0.020), as it is over
+    every RIA stimulation in a REV (0.80 against 0.64, p 0.028), and among those that halted the REV the
+    difference is 0.84 against 0.70 (p 0.241).
+  deviations:
+  - 'Assumed: the turns are the manually labelled ones (139 here, 157 in the paper''s table). The paper
+    does not say which stimulations the table counts. The stored states of the RIA recordings give p 0.020
+    over all listed stimulations and 0.028 over every stimulation in a REV.'
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5i-termination-loading
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5i-termination-loading
+  measured:
+  - 0.508
+  - 34
+  assumed: true
+  notes: 'This rests on two assumptions: the loading is the size of the standardized loading, and a neuron
+    class needs at least 20 trials. With loadings from a PCA of dF/F with every neuron scaled to unit
+    variance, as the paper''s decoder code has it, the main decoder''s accuracy correlates with the size
+    of the loading at r 0.508 (34 classes, p 0.002), within 0.465 to 0.569. These loadings equal the paper''s
+    deposited ones (r 1.00 over 22 neurons, AVA 0.159 in both), which are all positive and so are sizes.
+    The number of classes, 34, is outside the expected 23 (tolerance 2.3); the criterion judges r alone.
+    The paper does not give the smallest number of trials. A minimum of 40 meets both quantities (24 classes,
+    r 0.558); the correlation rises with it, from 0.51 at 20 trials to 0.56 at 40 (24 classes) and 0.58
+    at 50 (23 classes), and is 0.60 for the paper''s own neurons, above tolerance. The relation needs
+    the manual halt labels (with labels from timing r is -0.11 to 0.16) and scaled features (the code''s
+    unscaled decoder gives -0.10). Signed loadings give no correlation (-0.11), nor do loadings from an
+    unscaled PCA (size 0.28, p 0.106). Under the five seeds r is 0.501 to 0.519.'
+  deviations:
+  - 'Assumed: the loading is the size of the loading from a PCA of dF/F with neurons scaled to unit variance,
+    averaged over the 15 FC128 recordings. The paper does not say so; pca_wrapper scales by default, the
+    decoder code uses that default, and the result equals the deposited loadings.'
+  - 'Assumed: classes with at least 20 trials and 8 of each label are used, as the paper gives no smallest
+    number. This gives 34 classes where the paper has 23. From 20 to 40 trials r stays within tolerance
+    (0.51 to 0.56), from 50 on it is above (0.58 to 0.64), always positive with p at or below 0.01. No
+    minimum gives the paper''s averages of 45 halts and 40 continues per neuron (29 and 56 at 50 trials).'
+  - The labels are the code's manual ones, and features are scaled in the training folds as the Methods
+    have it; with labels from timing or the code's unscaled decoder there is no correlation.
+  - The decoder reads the volume before stimulation onset, as linear_modeling_haltcont_dv.py does (stim_on
+    is the onset volume minus 1).
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5ij-command-neurons-predict-halt
+  outcome: partially_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5ij-command-neurons-predict-halt
+  notes: At stimulation onset OLQV (0.805) and RMEV (0.773) predict whether the reversal ends, above AVA
+    (0.609). URX does not (0.476, 63 trials), and AVA lies just above the 0.6 taken as weak. The command
+    projection itself reaches 0.865. With halts labelled by timing, which leaves out stimulations after
+    the end of the REV, no neuron predicts in the main reading (0.485 to 0.502) and the command projection
+    gives 0.692. Under the five seeds the accuracies move by at most 0.007.
+  deviations:
+  - The labels are the code's manual ones. 29 of the 59 halts are stimulations with onset outside the
+    REV states, which makes them easier to tell apart by the command state itself.
+  - Unscaled 5-fold decoders, as coded, stay at chance (0.490 to 0.508) and are shown.
+  - The decoder reads the volume before stimulation onset, as the code does.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5k-ramp-time-constant
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5k-ramp-time-constant
+  measured:
+  - -0.08
+  - 461
+  notes: 'The time constant of a saturating exponential fitted from REV onset does not grow with reversal
+    duration: r is -0.08 for all 461 REVs with PC1 of dF/F and -0.06 with the summed derivative projection
+    (a few fits end in another minimum on another machine, which moves these by some hundredths), and
+    -0.24 to -0.01 in the subsets and in reading (b). In the 180 REVs longer than 30 s, a number within
+    tolerance of the paper''s 167, it is -0.17 to -0.07. These fits follow the fast rise at the start
+    (median 5.6 s). Two variants that are not readings of the criterion do correlate. Fits to the plateau
+    alone give r 0.52 to 0.57 over all REVs (0.34 to 0.70 where the time constant is shorter than the
+    REV). They do not isolate a slow process: in three of the four variants the median time constant is
+    3.2 to 4.6 s, as fast as the fits from onset, and in the fourth 555.9 s. The time constant exceeds
+    the REV''s duration in 14% to 61% of these fits, and in 5% to 19% it sits at an upper bound that grows
+    with the duration, which by itself adds correlation. A growing exponential gives 0.60 and 0.64, but
+    its time constant exceeds the REV''s duration in 100% of fits, so these fits are close to straight
+    lines whose time constant scales with their length. The legend of Figure 5K calls the quantity "the
+    rise constant of the REV command state", which supports a fit from REV onset, as the criterion has
+    it. Which 167 reversals the paper used could not be established.'
+  deviations:
+  - The equation, bounds and selection of the 167 reversals are not given by the paper; both readings
+    of the criterion are run on all 461 REVs and on subsets.
+  - Fits to the plateau alone and a growing exponential are variants outside the criterion, which starts
+    at REV onset, as the legend's "rise constant" suggests. They correlate with duration, in part because
+    the time constant is bounded by a multiple of it, and do not decide the outcome.
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig5m-headswing-predicts-turn
+  outcome: reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5m-headswing-predicts-turn
+  notes: At stimulation onset the headswing projection predicts the turn with accuracy 0.67 (Methods'
+    projection; the paper has 0.693), falling to 0.48 by 4 s before, and SMDV with 0.85 and RMDV with
+    0.60. Shuffled labels give 0.49 to 0.50. The code's projection does not predict it in the main reading
+    (0.46) and does with class weights (0.67) or with halts labelled by timing (0.77). The projection
+    of the paper's own decoder code, formed from the neurons that correlate with SMDV, gives 0.68, close
+    to the paper. With halts labelled by timing SMDV is at chance (0.49), while the Methods' projection
+    rises to 0.85. The unscaled 5-fold decoder stays at chance except with the decoder code's projection
+    (0.61). Under the four other seeds the Methods' projection gives 0.68, the decoder code's 0.67 and
+    SMDV 0.85.
+  deviations:
+  - The result rests on at most 59 stimulations with at most 19 dorsal turns.
+  - 'The headswing projection is formed in three ways: as the Methods describe it, as the code of Figure
+    2 does, and as the paper''s decoder code does (calculate_dv_head_pca, a PCA of the residuals of the
+    neurons that correlate with SMDV at |r| above 0.5, each scaled to unit variance).'
+  - The recordings, traces, identities, command states and stimulation times are the authors' own processed
+    files on Zenodo (17353307); the dandiset has only the images.
+- claim: fig6c-model-nesting
+  outcome: not_reproduced
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig6c-model-nesting
+  measured:
+  - 0.343
+  notes: 'The durations of the coupled model avoid integer multiples of the fast period: 0.35 of the k
+    = 4 ratios lie within 0.25 of an integer, where a flat distribution has 0.50, and the largest share
+    of them has a fractional part of 0.5 to 0.6. D is 0.343 (p 1.8e-37), within tolerance, only with the
+    +0.5 that the code adds to the uncoupled ratios alone, and 0.188 (p 1.9e-11) when both sets are treated
+    alike. The code also adds 0.5 to both sets in the plotted histogram; so shifted, 0.65 of the coupled
+    ratios lie near an integer, which is where the published peaks come from. Coupling does cluster the
+    durations, but halfway between integers. Under the five seeds D is 0.343 to 0.387 with the shift and
+    0.188 to 0.237 without it, and the near-integer share 0.33 to 0.35.'
+  deviations:
+  - The +0.5 of the code is not described in the paper; the test is shown with and without it, and the
+    near-integer share also with 0.5 added to both sets, as the code plots them.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The 95 NWB files hold only images (CalciumImageSeries, and NeuroPALImageRaw in 87). There
+    are no segmented traces, neuron identities, command states or stimulation times, although 1443 stimulations
+    were delivered in 95 recordings, so none of the paper's analyses can be run from the dandiset alone.
+    The authors' processed files are on Zenodo (17353307), which the dandiset could link or include.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-dandi-images-only
+- kind: metadata_error
+  severity: critical
+  statement: In the 27 half-brain recordings the last axis of CalciumImageSeries, which should be z, has
+    12 entries that are 12 consecutive volumes in time. The time axis is 12 times too short (250 or 375
+    points for 3000 or 4500 volumes), so at the stored rate of 3.125 Hz a recording of 960 or 1440 s appears
+    to last 80 or 120 s. The frame counts show it in all 27. Brightness at one neuron's position in each
+    file follows the deposited dF/F at r 0.941 to 0.999 (median 0.997) with the axis read as time, against
+    a median of -0.047 as labelled (32 time points per file), and is higher in 27 of 27. The one sign
+    of it in the files is the `dimension` field of the same object, which says 4 planes where the array
+    has 12; nothing says that the axis is time. Each file holds one image per volume, although four planes
+    were acquired. The converter in the paper's code (lib/clefNWB.py) cuts every image file into stacks
+    of 12, whatever the number of planes.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-z-axis-holds-time
+- kind: metadata_insufficient
+  severity: major
+  statement: 'Subject metadata are template values in all 95 files: strain Unknown, sex O, date of birth
+    2000-01-01, and the unedited template text as subject and session description. The strain decides
+    which experiment a file belongs to (no opsin, AWA, RIA or SMD and RIV stimulation) and can only be
+    found from the paper''s code or the Zenodo files.'
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-dandi-placeholder-metadata
+- kind: code_mismatch
+  statement: In the authors' Zenodo files (17353307, not a listed dataset of this attempt), the stored
+    command states of strain FC121 do not hold the turn direction. 14 of 15 recordings have turns of one
+    direction only (13 only ventral, 1 only dorsal), and of 27 turns the paper's code labels dorsal by
+    hand 26 are stored as ventral. Nothing in the files says so. Anyone using fall1 (V) and fall2 (D)
+    of these recordings gets wrong turn directions; the code's dictionary has the manual ones for the
+    stimulated REVs.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-fc121-turn-direction
+- kind: other
+  about: paper
+  statement: 'Three tables that the paper''s notebooks read are neither on Zenodo nor in the repository:
+    20241203_rev_df_butterlp.csv (the phases of Figure 3H), 20250201_projections_df.csv and 20240917_rev_code_labeling.csv.'
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-tables-not-deposited
+- kind: paper_inconsistency
+  statement: The turn direction of 6 of the 132 curated trials of Figure 3 differs between the paper's
+    curation table (20241108_rev_code_labeling.csv) and its trial table (20241129_rev_df_fastsmooth.csv).
+    The decoders use the trial table. With the directions of the curation table AWA alone no longer beats
+    shuffled labels (gain 0.008 against 0.086) and set 7 no longer clearly beats set 5. Which directions
+    are right, and were the 6 corrected after the decoders were run?
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-curated-labels-differ
+- kind: code_mismatch
+  statement: The Methods form the headswing projection from FWD segments of the residuals; the paper's
+    deposited fit table holds a projection that equals the code's version, formed from REV plateau segments
+    (r = 1.000 in the six recordings compared, against 0.579 to 0.974 for the Methods' version). Which
+    one the figures use matters for Figures 2J, 3H, 4 and 5M.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-headswing-from-rev
+- kind: other
+  about: paper
+  statement: The shuffled control of Figure 2J does not isolate nesting. When each worm's headswing peaks
+    are shifted in time against its command peaks, which removes any nesting, the share of ratios near
+    an integer is 0.490 to 0.499, against 0.518 and 0.603 in the data and 0.387 to 0.396 in the paper's
+    shuffle. The mean interval of the peaks inside a command interval depends on the length of that interval,
+    which shuffling removes.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-nesting-by-construction
+- kind: other
+  about: paper
+  statement: Figure 4H rotates early and late phases by the pair of shifts that gives the largest correlation
+    and then tests that correlation as if no search had been made. Random pairings of the phases give
+    p < 0.05 in 100% of 1000 cases, with a median r of 0.38 and a 95th percentile of 0.48 at the paper's
+    n of 57 (the paper reports 0.52, above it). The size of r can thus be judged against random pairings,
+    and the reported p-value cannot.
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-phase-rotation-search
+- kind: code_mismatch
+  statement: The manual halt list behind Figures 5C to 5I includes 73 stimulations (of 147) whose onset
+    lies in the stored turn state, after the REV had ended (31 of 66 for SMDV, 16 of 40 for nrD, 13 of
+    19 for nrV). 63% are within one volume of the turn's onset, where the order cannot be settled at about
+    1 Hz; others follow by up to 4.8 s. The KS tests count them as reversals ended 0 s after stimulation.
+    Without them only SMDV ends more reversals within 5 s than the control. How were these stimulations
+    timed against the end of the REV?
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-listed-stimulations-in-turn
+- kind: code_mismatch
+  statement: figure_6.ipynb adds 0.5 to the ratios of the uncoupled model before the KS test of Figure
+    6C, and to both sets of ratios in the histogram it plots. The paper mentions neither. Without the
+    shift D is 0.188 to 0.237 over five seeds in place of 0.343 to 0.387. The coupled model's durations
+    cluster near half-integers of the fast period and not near integers (0.33 to 0.35 of them within 0.25
+    of an integer, against 0.65 to 0.67 with 0.5 added), so the integer peaks of the figure come from
+    the offset. What does the 0.5 stand for?
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig6c-model-nesting
+- kind: paper_inconsistency
+  statement: 'For RIV the paper reports KS D = 0.248 with p = 0.078; its notebook printed D = 0.368 for
+    that p, and the same test here gives 0.368. The D in the paper looks like a slip: 0.248 is the D of
+    nrV (0.2478 here, printed as 0.25 in the paper).'
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5g-riv-terminates-rev
+- kind: methods_unavailable
+  statement: Questions to the paper's authors on the sine fits of Figure 4. The fitting code is not in
+    the repository. Which windows of FWD and REV, box widths and bounds were used for each panel, and
+    by what rule were recordings removed for bad activity? The columns figure_4.ipynb filters on (Bad
+    activity, head lift) are empty for all 132 rows of the deposited curation table, so its 15 or 16 worms
+    cannot be recovered. With whole windows the FWD and REV phases correlate (p at or below 0.001). With
+    the settings recorded in 20241215_sine_fits_all_fastsmooth.csv (first and last 10 s of the REV left
+    out) they do not from the paper's start values (p 0.248 and 0.347), and correlate weakly and negatively
+    when the fit starts from the best point of a grid (p 0.043 and 0.002).
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig4d-fwd-rev-phase-uncorrelated
+- kind: methods_unavailable
+  statement: Question to the paper's authors on Figure 3H. How was the headswing phase at stimulation
+    computed (signal, smoothing, peak criteria)? The deposited phase column gives a coefficient of -0.194
+    (p 0.536) where the paper has -0.724 (p 0.022), on 132 trials with the same number of dorsal turns.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig3h-phase-biases-turn
+- kind: methods_unavailable
+  statement: Questions to the paper's authors on the table of Figure S6A. Which 157 stimulations does
+    it count, and are the turns the manually labelled ones? This attempt assumed the manual labels (139
+    stimulations, p 0.298). The stored states give p 0.020 for the listed RIA stimulations and 0.028 for
+    every one in a REV.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5l-no-turn-bias
+- kind: methods_unavailable
+  statement: Question to the paper's authors on Figure 5K. Which exponential was fit to the command projection,
+    over which part of the reversal, with what bounds, and how were the 167 reversals chosen? The legend
+    speaks of a rise constant, but a saturating exponential from REV onset gives no positive correlation
+    between time constant and duration, over all 461 REVs or the 180 longer than 30 s. Fits to the plateau
+    alone give r 0.52 to 0.57, and a growing exponential r near 0.6 with time constants longer than the
+    reversal in every fit; in both a bound or a fit that scales with the duration can produce the correlation.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5k-ramp-time-constant
+- kind: methods_unavailable
+  statement: Question to the paper's authors on Figure S4A. Which trials does it hold (decoded correctly,
+    or turned toward the stimulated side), and is the delay counted from the last stimulation? No reading
+    gives 19% within 5 s and 44% after 20 s.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:figs4a-reversal-delay
+- kind: methods_unavailable
+  statement: Question to the paper's authors on Figure 5I. The deposited loadings equal the size of loadings
+    from a PCA of dF/F with neurons scaled to unit variance over the 15 FC128 recordings (r 1.00). Is
+    the size meant in the text, and how many trials did a neuron need to be included? With the size and
+    at least 20 trials the relation is reproduced (r 0.51, though over 34 classes and not 23), and with
+    at least 40 trials both numbers are (r 0.56, 24 classes); with signed loadings there is none.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5i-termination-loading
+- kind: code_mismatch
+  statement: The permutation test of Figure 1B in figure_1.ipynb pools the ventral trials' angles with
+    the 30 bin counts of the dorsal trials, not with the dorsal angles, before it shuffles. The difference
+    of mean angles is not affected (77.33 degrees from the counts in the code), and p stays at 1e-5 when
+    the trial labels themselves are permuted (shuffled differences up to 54.8 degrees in 100000).
+  notebook: reproduce_dunn_2025.ipynb
+  output: finding-figure-1b-permutation
+- kind: code_mismatch
+  statement: 'The code of Figures 5C to 5G divides stimulation times by the frame rate rounded to 2 decimals
+    (1.04 for 1.0417 Hz) and control durations by the exact rate, and takes only control REVs whose rise
+    and high states each last more than 1 s. The paper gives neither. The rounding decides whether SMDD
+    passes p < 0.05: p is 0.030 with both, 0.027 with the rounding alone, 0.059 with the 1 s rule alone
+    and 0.053 with neither. The other targets do not depend on them.'
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig5cg-stimulation-terminates-rev
+- kind: methods_unavailable
+  statement: Question to the paper's authors on the headswing projection. The Methods say that in some
+    cases neurons were first filtered by normalized covariance to SMDV (0.3 to 0.5), or the recording
+    cropped. In which recordings, at which threshold, and for which figures? With the filter in every
+    recording 3 or 4 classes pass 0.45 in Figure 2F, where the paper has 6 and the unfiltered projection
+    gives 3.
+  notebook: reproduce_dunn_2025.ipynb
+  output: claim:fig2f-headswing-complex
+- kind: metadata_error
+  severity: minor
+  found: on_prompt
+  statement: In the authors' Zenodo files (17353307), the free-text acquisition notes of seven recordings name
+    another strain than the paper's code. Three FC121 recordings (20221106-21-00-09, 20221106-21-23-19, 20221106-21-47-31)
+    say FC114, two FC111 recordings (20230506-15-01-45, 20230506-15-33-51) say FC121 and speak of one stimulation
+    where none is stored, and two FC134 recordings (20240724-14-26-00, 20240724-15-07-00) say FC133. The strain
+    field of the same metadata agrees with the code's lists in all 95 recordings, so the strain can be read
+    from there. The NWB files of these seven sessions hold no notes.
+  notebook: earlier_findings.ipynb
+  output: finding-notes-strain
+verifications:
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper modules dunn.py, zenodo_recs.py and dandi_link.py, and the claims file. The verifier queried
+    the DANDI API, tested helpers on synthetic data (sine_fit, extrema_phase, permutation_p, control_durations,
+    knn_cv, headswing_pca) and read the paper's code; it did not run the oscillator model. Its report
+    is transcripts/dunn-2025/verifier-1-report.md. Cell numbers are those of the notebook it saw.
+  results:
+  - claim: zenodo-recordings-link
+    agrees: true
+    outcome: reproduced
+    reason: 95 of 95 names match. Frame counts agree, 27 of them only as time points x 12. Pixel against
+      dF/F r is 0.990 to 0.999 in all 8 neurons checked (cells 8, 18). Only 4 recordings were pixel-checked.
+    response: One neuron is now compared in every one of the 95 recordings (median r 0.998, above 0.9
+      in 90, the recording of the same name the best match of 95 in 89).
+  - claim: awa-recording-sample
+    agrees: true
+    outcome: reproduced
+    reason: The curated set has 39 worms. 100% / 92% / 100% fall in the widened ranges for minutes, sequences
+      and neurons (cell 20). All 50 FC134 recordings miss on count and on sequences (86%).
+    response: No change; both counts are in the conclusion.
+  - claim: fig1b-directed-turns
+    agrees: true
+    outcome: blocked
+    reason: No freely crawling recordings are deposited. One part could be tested without raw data, as
+      figure_1.ipynb cell 2 contains the binned angle counts (148 V, 159 D) and prints 77.33. Those counts
+      would allow the statistic and a corrected label permutation. The notebook has no section for this
+      claim and does not say so.
+    response: Added a section that says the claim is blocked, and a cell that recomputes the statistic
+      (77.33) and permutes the trial labels (p 1e-5). The code pools bin counts with angles, recorded
+      as a finding. The claim stays blocked, as typed counts are not a test on recordings.
+  - claim: figs1-ventral-turn-bias
+    agrees: true
+    outcome: reproduced
+    reason: Without FC121 the ventral share is 0.650 (p 1.6e-23), chi-square p is 1.1e-25, and variance
+      is 0.066 against a simulated 95th percentile of 0.026. FC111 alone also passes (cell 22). Counts
+      are not comparable with the paper's.
+    response: No change.
+  - claim: fig2c-command-projection
+    agrees: true
+    outcome: reproduced
+    reason: REV is above FWD in 50 of 50 recordings under both readings (cell 24).
+    response: No change.
+  - claim: fig2d-command-complex
+    agrees: true
+    outcome: reproduced
+    reason: 9 or 11 classes exceed 0.77, all 8 named classes are in the top 12, and OLQ and URY are positive
+      (cell 28). Three to five of the counted classes have 3 neurons or fewer.
+    response: Added the count by the mean of |r| (10 and 11). The small classes were and are stated.
+  - claim: fig2f-headswing-complex
+    agrees: false
+    outcome: not_reproduced
+    reason: Only 3 classes have |mean r| > 0.45, against 5 to 7 required. SMDD is top, SMDV is -0.77,
+      and the 12+ part holds (cell 30). (B4) The paper's "correlation magnitude threshold of 0.45" could
+      mean mean |r| and not |mean r|. abs_r is computed but its count above 0.45 is not printed. RIV (-0.40)
+      and RMDD (0.39) could cross.
+    response: Kept as partially reproduced, and the disagreement stands. Three of the four parts of the
+      criterion hold (SMDD the largest positive, SMDV among the largest and negative, at least 12 pass
+      the filter) and the count fails. The count by the mean of |r| is added, 4 classes with the Methods'
+      projection and 5 with the code's, and the reading is asked in questions/dunn-2025.yaml.
+  - claim: fig2h-turn-split
+    agrees: true
+    outcome: reproduced
+    reason: Headswing AUROC is 0.092 (dF/F) and 0.071 (derivative), against 0.517 and 0.257 for command
+      (cell 32). (B12) Undeclared deviation (dunn.headswing_pca). The code detrends dF/F before computing
+      the projection; the helper projects undetrended data. On synthetic data the difference is a pure
+      linear ramp (r 0.999).
+    response: No change to the outcome. The code's projection now detrends dF/F first (B12), which moves
+      its AUROC from 0.160 to 0.155.
+  - claim: fig2j-period-nesting
+    agrees: true
+    outcome: reproduced
+    reason: D is 0.162 (code) or 0.142 (methods), p < 1e-4, and the near-integer share is above the shuffle
+      (cell 34). (B9) Figure 2J nesting is only partly specific. With time-shifted peaks, the near-integer
+      share is not exceeded for the code projection (p 0.279). KS D is not exceeded for the methods projection
+      (p 0.083).
+    response: No change to the outcome. With the detrended code projection D is 0.158 and the shifted-peak
+      p 0.209; the conclusion says that much of the enrichment arises without nesting. The scale behind
+      the 0.05 prominence cannot be confirmed, as the projections table is not deposited.
+  - claim: figs1d-nesting-correct-trials
+    agrees: true
+    outcome: not_reproduced
+    reason: 'No named reading reaches p < 0.05: COMBINED gives 0.102 and 0.085, own decoder at best 0.063
+      (cell 53). Two rescaled variants give 0.038 and 0.046. The test is underpowered (0.62).'
+    response: No change to the outcome. With the detrended code projection the COMBINED p is 0.099.
+  - claim: fig3c-awa-response
+    agrees: true
+    outcome: reproduced
+    reason: t = -8.123, 189 trials, 35 worms (cell 37).
+    response: No change.
+  - claim: fig3ef-awa-shifts-rev-timing
+    agrees: false
+    outcome: reproduced
+    reason: By the letter, weak. One combination of 20 passes, `low` start, all trials, last onset, AWA-worm
+      control, D 0.317 (cell 41). (B5) It has 252 trials and 48 worms, against 213 and 39. Taking only
+      the last onset before a REV shortens times by construction, and the control has no such selection.
+      The set closest to the paper's (209 trials, 39 worms, every onset) gives D 0.15 to 0.24, outside
+      tolerance.
+    response: Kept as partially reproduced, and the disagreement stands. The passing combination has 252
+      trials against the expected 213 +- 21.3, and for the reasons the verifier gives it is not taken
+      as a match. The paper's own trial table, run as its notebook does, is added and gives D 0.204 and
+      0.230.
+  - claim: fig3g-turn-delay
+    agrees: true
+    outcome: reproduced
+    reason: Medians are 45 to 54 s, with 78 to 88% of trials inside 27 to 99 s (cell 43).
+    response: No change.
+  - claim: fig3h-phase-biases-turn
+    agrees: true
+    outcome: not_reproduced
+    reason: No reading has both beta in -0.652 to -0.796 and LLR p < 0.05. The nearest is -0.662 at p
+      0.080 (cell 45). The table the paper used is not deposited.
+    response: No change to the outcome. With the detrended code projection the nearest is -0.678 at p
+      0.073.
+  - claim: fig3i-decode-at-stim
+    agrees: true
+    outcome: reproduced
+    reason: 'Paper''s trial table only. Gains are 0.086, 0.158 and 0.143, and set 2 beats set 0 by 0.077
+      (cell 49). Features computed from the recordings fail: set 4 gains 0.005 or less on curated trials.
+      (B10) The permutation treats 2,000 fold accuracies from about 100 trials as independent. This follows
+      the paper but makes p = 1e-5 uninformative. Set 0''s gain also falls to 0.076, below tolerance,
+      under one seed.'
+    response: No change to the outcome. The conclusion now says that the p-values say little and that
+      the headswing features computed here add nothing; the seed is stated there and the claim is marked
+      seed sensitive.
+  - claim: fig3j-decode-with-rev-onset
+    agrees: true
+    outcome: reproduced
+    reason: Paper's trial table only. Gains are 0.188 and 0.260, the difference is 0.081, and set 5 beats
+      set 2 (cell 51). It fails from own features and with the curation table's turn labels.
+    response: No change; the conclusion states both limits.
+  - claim: figs4a-reversal-delay
+    agrees: true
+    outcome: not_reproduced
+    reason: COMBINED trials give 0.247 and 0.299, against 0.19 and 0.44. No reading has both shares in
+      tolerance (cell 55).
+    response: No change.
+  - claim: fig4bc-fwd-rev-amplitude-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Frequency r is 0.252, p 0.026 (criterion, methods). Amplitude is at best 0.407, below 0.423
+      (cell 59). This rests on one reading. (B1) Figure 4C and 4D results under "table settings" are invalid,
+      as the frequency was frozen at its start value. The other settings also often miss the optimum.
+      (B13) The "recovered" table settings are asserted without showing how they were recovered.
+    response: Fixed the frozen start in dunn.sine_fit (no fit stays at exactly 0.18 now), added fits from
+      the best start of a grid, the spread of the fitted frequencies and a table of agreement with the
+      deposited fits. No change to the outcome. Amplitude is now within tolerance with the code's projection
+      (0.446), where frequency is not. A cell (fit-settings) now shows how the table settings were recovered.
+  - claim: rev-headswing-internalized
+    agrees: true
+    outcome: reproduced
+    reason: All three measures hold for criterion/methods, filtered and unfiltered, and criterion/code
+      filtered (cell 68). Attenuation fails in the paper's own fits (p 0.27).
+    response: No change to the outcome; the conclusion says where the attenuation fails.
+  - claim: fig4d-fwd-rev-phase-uncorrelated
+    agrees: false
+    outcome: not_reproduced
+    reason: Fragile. The criterion's fits give r +0.36 (p 3.5e-06) and +0.27 (p 3.3e-04) (cell 61). The
+      passing "table settings" fits are invalid (B1). The no-smoothing and cropped variants pass at p
+      0.60 and 0.66.
+    response: Changed from reproduced (assumed) to not reproduced. With the fits repaired the table settings
+      still give no correlation from the paper's start values (p 0.248 and 0.347), but a weak negative
+      one from the best start (p 0.043 and 0.002), so the absence depends on the optimizer as well as
+      on unstated settings.
+  - claim: fig4fgh-early-late-rev
+    agrees: true
+    outcome: not_reproduced
+    reason: 'At most one of the three r values is in tolerance under any reading: amplitude 0.433, table
+      settings/code (cell 63). (B11) The rotation search gives p < 0.05 in 100% of random pairings, so
+      the paper''s test cannot support that part of the claim.'
+    response: No change to the outcome with the repaired fits (amplitude 0.426 in that setting). The conclusion
+      now says the rotation test cannot show that phase is kept.
+  - claim: fig4jk-phase-stratifies-turn
+    agrees: false
+    outcome: not_reproduced
+    reason: REV statistics of 1.41 to 1.75 and FWD of 0.94 to 1.18 are all outside tolerance. Both p <
+      0.05 and REV > FWD hold in every reading (cell 66).
+    response: Changed from partially to not reproduced. The criterion's partial outcome needs the REV
+      test alone to hold, and the REV statistic is within tolerance in no setting. With the repaired fits
+      and the detrended code projection REV no longer exceeds FWD in every setting, and the FWD p is above
+      0.05 in one.
+  - claim: fig5cg-stimulation-terminates-rev
+    agrees: true
+    outcome: partially_reproduced
+    reason: SMDV, nrV and nrD pass. SMDD has D 0.198 in tolerance but p 0.053 (cell 72). (B3) The paper's
+      code divides stimulation times by the frame rate rounded to 2 decimals, but control durations by
+      the exact rate. This detail may decide between partially reproduced and reproduced, and it was not
+      run. (B6) 73 stimulations listed as halts begin in a TURN state and are scored as 0 s. Without them,
+      nrD is not significant (p 0.43), and nrV and SMDD end within 5 s less often than control. This supports
+      only a weak conclusion for fig5cg.
+    response: Changed to reproduced. Run with the code's rounding, and with its 1 s rule for control REVs,
+      SMDD gives D 0.213 and p 0.030, and all four D values equal the paper's. The exact-rate variant
+      is shown beside it. The conclusion says that the result for SMDD rests on this detail, and that
+      without the 73 stimulations only SMDV ends more reversals within 5 s than the control.
+  - claim: fig5g-riv-terminates-rev
+    agrees: true
+    outcome: not_reproduced
+    reason: D is 0.365 against 0.248 +- 0.025 (cell 75). It does match the 0.368 printed by the paper's
+      own notebook, so the published D looks like an error.
+    response: No change to the outcome. With the code's rounding D is 0.368. The finding now notes that
+      0.248 is the D of nrV.
+  - claim: fig5l-no-turn-bias
+    agrees: true
+    outcome: reproduced
+    reason: Manual labels give p 0.298 (cell 77). Stored states for RIA alone give p 0.020, which the
+      conclusion should state.
+    response: No change to the outcome; the conclusion states the p 0.020 (0.83 against 0.68).
+  - claim: fig5i-termination-loading
+    agrees: true
+    outcome: not_reproduced
+    reason: Best r is about +0.3 (loading size) with p > 0.05, and signed loading gives about 0 (cell
+      81). (B2) pca_wrapper defaults to USE_STANDARD_SCALER=True, and the Figure 5 decoder code calls
+      it that way. The notebook never runs the standardized version. Its AVA loading is 0.423 against
+      the deposited 0.159. Fig5i was therefore not tested with the loadings the code implies.
+    response: Changed to reproduced, on assumptions. With the standardized PCA of dF/F the loadings equal
+      the deposited ones (AVA 0.159, r 1.00) and their size gives r 0.508 (p 0.002), within tolerance.
+      The size reading and the smallest number of trials are assumptions, listed with a sweep over that
+      number.
+  - claim: fig5ij-command-neurons-predict-halt
+    agrees: true
+    outcome: partially_reproduced
+    reason: OLQV 0.805 and RMEV 0.773 pass. URX 0.476 fails, and AVA 0.609 is just over 0.6 (cell 83).
+      (B13) The decoder's use of the volume before onset does match the code, but no passage is cited.
+    response: No change to the outcome; the script and line behind the volume before onset are cited in
+      the deviations of Figure 5I.
+  - claim: fig5k-ramp-time-constant
+    agrees: true
+    outcome: not_reproduced
+    reason: Readings (a) and (b) give r -0.04 to -0.08 on 461 REVs (cell 87). (B7) Fits start at REV onset,
+      so the fast rise dominates (tau about 5 s). A fit to the plateau alone was not tried. The growing-exponential
+      variant gives r +0.60, but tau exceeds the REV duration in every case, so the correlation is largely
+      mechanical. The paper's 167 REVs are not identified; the notebook uses 461.
+    response: 'Fits to the plateau alone are added as variants and do correlate (r 0.52 to 0.57). The
+      outcome stays, as the criterion fits from REV onset; whether it should is asked in questions/dunn-2025.yaml.
+      Counts of REVs under several rules are printed. (Corrected in round 2: one of them, 180 REVs over
+      30 s, is within tolerance of the 167.)'
+  - claim: fig5m-headswing-predicts-turn
+    agrees: true
+    outcome: reproduced
+    reason: 'Main decoder at onset: headswing (methods) 0.67, SMDV 0.85 (cell 85). The code projection
+      gives 0.44.'
+    response: No change to the outcome (code projection 0.46 now).
+  - claim: fig6c-model-nesting
+    agrees: false
+    outcome: not_reproduced
+    reason: 'D is 0.343 only with the code''s +0.5 shift, and 0.188 without it. Coupled ratios cluster
+      at half-integers: 0.35 lie within 0.25 of an integer, against 0.50 if flat (cell 89). (B8) figure_6.ipynb
+      cell 7 adds +0.5 to the coupled ratios in the plotted histogram too, but not in the KS test. The
+      published integer peaks therefore depend on the offset, and the KS D compares unshifted with shifted
+      data.'
+    response: Changed from partially to not reproduced, as the durations avoid integers and D passes only
+      with an offset on one side. The plotted offset is shown in the notebook, added to the finding, and
+      asked in questions/dunn-2025.yaml.
+- date: '2026-12-28'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook of the first revision with its conclusions and summary,
+    the README, the claims file, the attempt record and the paper. The verifier did not re-run the notebook;
+    it ran sine_fit on synthetic data. Its report is transcripts/dunn-2025/verifier-2-report.md. Cell
+    numbers are those of the notebook it saw. It also corrected the README, where AVA is higher in reversal
+    than in forward states in 91 of 92 recordings and not in all.
+  results:
+  - claim: zenodo-recordings-link
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. On the deviation: "Pixels were compared at 40 samples per neuron ... The code
+      uses fewer time points for the 95-recording check", about 24 samples, or 8 time points for half-brain
+      files.'
+    response: The deviation now gives the time points of each check. The half-brain files are read at
+      32 time points in place of 8; r is now above 0.9 in 92 of 95 recordings (90 before) and the lowest
+      is 0.773 (0.348 before).
+  - claim: awa-recording-sample
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig1b-directed-turns
+    agrees: true
+    outcome: blocked
+    reason: Agree, blocked. No freely crawling recordings are deposited.
+    response: No change.
+  - claim: figs1-ventral-turn-bias
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. Omission: the 1279 turns are not compared with the paper''s 945 +- 94.5, although
+      the worm counts nearly match (85 against 84).'
+    response: The comparison is in the conclusion and the notes.
+  - claim: fig2c-command-projection
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig2d-command-complex
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig2f-headswing-complex
+    agrees: false
+    outcome: not_reproduced
+    reason: 'Disagree, not_reproduced. The criterion has no partial branch. Its only expected quantity,
+      6 +- 1 classes, fails with 3 in every reading (cell 37). The record applies partial branches strictly
+      for fig4jk, but not here. On the claims file: the criterion fixes "correlation magnitude" as |mean
+      r| without marking it as a choice, and the mean of |r| is also plausible; the Methods also allow
+      filtering neurons by normalized covariance to SMDV (0.3 to 0.5) "in some cases", which the file
+      does not list as a reading.'
+    response: 'Kept as partially reproduced, and the disagreement stands. Where a criterion names no partial
+      outcome the protocol''s definition applies, "the effect is present but weaker, or holds only in
+      part": SMDD, SMDV and the spread over 12 or more neurons hold, and the count of classes fails. This
+      is the same judgement as for Figure 3E and 3F. For Figure 4J and 4K the criterion itself says what
+      a partial outcome needs. The conclusion now says that it is a judgement. The filter on SMDV is run
+      at 0.3, 0.4 and 0.5 (3 or 4 classes), and asked in questions/dunn-2025.yaml beside the reading of
+      the magnitude.'
+  - claim: fig2h-turn-split
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. On the record of round 1: B12 (undeclared detrending) is cited in the fig2h
+      response, but its text appears nowhere.'
+    response: The text of B12 is added to the round-1 reason.
+  - claim: fig2j-period-nesting
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: figs1d-nesting-correct-trials
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig3c-awa-response
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig3ef-awa-shifts-rev-timing
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partially reproduced (I withdraw my round-1 "reproduced"). The one passing D (0.317)
+      has 252 trials, outside the expected 213 +- 21.3 (cell 52). This criterion has no partial branch
+      either, so the record should say the outcome is a judgement. "The shift is present" is shown for
+      curated trials. With all trials and every onset against the AWA control, D is 0.062 (p 0.055), with
+      0.15 against 0.16 within 5 s (cell 52). The conclusion does not say so.
+    response: The conclusion says that the outcome is a judgement, limits the shift to the curated trials
+      and gives the numbers for all trials.
+  - claim: fig3g-turn-delay
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig3h-phase-biases-turn
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. The null log-likelihood depends only on the counts (36 dorsal of 132), so it
+      does not show that the trials are the same. The text also omits a close match. The box-smoothed,
+      integrated Methods projection gives log-likelihood -74.55 and p 0.018, both equal to the paper's,
+      with beta -1.013 against -0.724 (cell 58).
+    response: Both are corrected in the conclusion, the notes and the question to the authors.
+  - claim: fig3i-decode-at-stim
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. Omission: AVA is given as 0.004 (p 0.193). The four other seeds give 0.011 to
+      0.016, all p <= 0.010 (cell 63).'
+    response: Added.
+  - claim: fig3j-decode-with-rev-onset
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. "all within tolerance" includes set 5 minus set 2, which has no tolerance.
+    response: Corrected.
+  - claim: figs4a-reversal-delay
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig4bc-fwd-rev-amplitude-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, partially reproduced. One correlation passes per reading (cell 79). "Amplitude thus
+      correlates in every setting" holds only with the trial filters. Without them the table settings
+      give r 0.038 and 0.066 (cell 79). Sine fits from the paper's start values often stop short of the
+      best fit; the Figure 4 outcomes therefore depend on the optimizer. The record says so for fig4bc
+      and fig4d. The second half of B13 (table settings asserted without showing how they were recovered)
+      is not recorded, though it was fixed.
+    response: 'The sentence is limited to the filtered trials. The fits'' shortfall is now measured on
+      the recordings (cell fit-agreement): 4% to 46% of the fits, by setting and window, end more than
+      5% above the best start''s sum of squares. The text of B13 is added to the round-1 reason.'
+  - claim: rev-headswing-internalized
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig4d-fwd-rev-phase-uncorrelated
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. All three (fig4d, fig4jk, fig6c) now match my round-1 outcomes (cells
+      82, 89, 121). Without smoothing, the unfiltered correlation is still significant (r 0.123, p 0.012;
+      cell 82).
+    response: Added, with the share of fits that stop short of the best start.
+  - claim: fig4fgh-early-late-rev
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. The rotation test "cannot show that phase is kept" holds for its p-value. But
+      the paper's r of 0.52 exceeds the random-pairing 95th percentile of 0.48 at n 57 (cell 86). Finding
+      9 gives both numbers without drawing this out.
+    response: 'The conclusion, the notes and finding 9 now draw the comparison: the paper''s r is above
+      random pairings, and the r of its deposited fits without curation is not. On re-running, the lowest
+      phase r of the variant fits is 0.281 (0.259 before).'
+  - claim: fig4jk-phase-stratifies-turn
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. All three (fig4d, fig4jk, fig6c) now match my round-1 outcomes (cells
+      82, 89, 121).
+    response: No change to the outcome. On re-running, the variant fits from the best start give REV statistics
+      of 0.71 to 1.28 (0.85 to 1.28 before), as a few of them end elsewhere on another machine.
+  - claim: fig5cg-stimulation-terminates-rev
+    agrees: true
+    outcome: reproduced
+    reason: 'Agree, reproduced by the letter, weak. All four D values and p-values pass with the code''s
+      list and timing (cell 97). The criterion''s reading without the list fails. SMDD and nrV differ
+      "without more early ends": for nrV there are half as many early ends, 0.10 against 0.21 (cell 98).
+      That is the opposite of the claim and should be stated. Rounding and the 1 s rule are only tested
+      together.'
+    response: 'The nrV result is stated as opposite to the claim. Rounding and the 1 s rule are run apart:
+      the rounding alone decides SMDD (p 0.027 with it alone, 0.059 with the 1 s rule alone), and the
+      conclusion, the deviation and the finding are corrected.'
+  - claim: fig5g-riv-terminates-rev
+    agrees: true
+    outcome: not_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig5l-no-turn-bias
+    agrees: true
+    outcome: reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. The assumption (manual turn labels) is stated and reasonable, because the stored
+      FC121 directions are unusable (cell 10). The conclusion gives p 0.020 for listed RIA stimulations
+      with stored states. It omits p 0.028 for every RIA stimulation in a REV (cell 104).
+    response: Added to the conclusion, the deviation and the question to the authors.
+  - claim: fig5i-termination-loading
+    agrees: true
+    outcome: reproduced
+    reason: Agree, reproduced on assumptions. r 0.508, p 0.002 (cell 109). The size of the standardized
+      loading is stated and well supported. At least 20 trials is stated, but weaker. It gives 34 classes
+      against the expected 23 +- 2.3, and the record does not say this quantity misses. A 40-trial minimum
+      satisfies both quantities (24 classes, r 0.558). The paper's own neurons give 0.60, above tolerance,
+      which is stated.
+    response: The conclusion and the deviation say that 34 misses the expected 23 and that a minimum of
+      40 meets both. The minimum of 20 stays as the assumption, since it was set before the sweep and
+      the outcome is the same with 40. The mean numbers of halts and continues are printed for each minimum;
+      none gives the paper's 45 and 40.
+  - claim: fig5ij-command-neurons-predict-halt
+    agrees: true
+    outcome: partially_reproduced
+    reason: One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated.
+    response: No change.
+  - claim: fig5k-ramp-time-constant
+    agrees: true
+    outcome: not_reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. "Fits to the plateau alone, where the projection ramps or decays slowly" is
+      not supported: median tau is 3.7 s and 3.2 s from the high state, and 4.6 s for dF/F from 5 s later
+      (cell 118), as fast as the onset fits. Tau exceeds the REV''s duration in 14 to 61% of these fits,
+      and sits at a bound that scales with duration in 5 to 19%. "The paper may have fitted the slow part"
+      also runs against the legend''s "rise constant". "none singles out the 167": cell 118 prints 180
+      REVs over 30 s, inside 167 +- 16.7, and no correlation is printed for that subset. The Figure 5K
+      legend supports fitting from REV onset, and neither the file nor the notebook mentions it.'
+    response: The description of the plateau fits is corrected and the sentence on the slow part removed.
+      The correlation over the 180 REVs is printed (r -0.17 to -0.07 from REV onset), so the outcome does
+      not change. The legend is cited in the notebook, and the question in questions/dunn-2025.yaml now
+      gives it. On re-running, r over all REVs is -0.08 and -0.06 where it was -0.05 for both, as a few
+      fits end in another minimum on another machine.
+  - claim: fig5m-headswing-predicts-turn
+    agrees: true
+    outcome: reproduced
+    reason: 'One of the 21 other claims the verifier agrees with. The printed outputs meet, or fail, the
+      criteria as stated. Omission: with halts labelled by timing, SMDV is at chance (0.49), while the
+      headswing projection rises to 0.85 (cell 115). The Methods'' filter on SMDV resembles the third
+      projection that was not run for Figure 5M.'
+    response: Added. The third projection, that of the paper's decoder code, is now run and gives 0.68
+      at onset (the paper has 0.693).
+  - claim: fig6c-model-nesting
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, not reproduced. All three (fig4d, fig4jk, fig6c) now match my round-1 outcomes (cells
+      82, 89, 121).
+    response: No change.
+  findings:
+  - finding: 2
+    agrees: true
+    severity: critical
+    reason: 'I agree with critical. By the printed metadata the files look valid, and an analysis that
+      takes them as given gets wrong planes and a time base 12 times too short. The case for major is
+      that 80 to 120 s recordings look implausible beside the paper''s 16 to 24 minutes, and the fix is
+      a simple reshape once known. Not fully shown: "Brightness at one neuron''s position in each of the
+      27 follows the deposited dF/F" is too strong. The lowest r is 0.348, and reading z as time is better
+      in only 25 of 27. The 0.159 rests on very few time points per file (about 8, by the code). The cell
+      prints array shapes, not the file''s own axis label.'
+    response: 'The half-brain files are read at 32 time points in place of 8. Read as time, r is 0.941
+      to 0.999 and better in 27 of 27; as labelled the median is -0.047. The files have no axis label,
+      but their `dimension` field, which the verifier had not seen, gives 4 planes where the array has
+      12, in these 27 files only. It is now printed and stated in the finding. The rating is kept: the
+      field contradicts the array and does not say that the axis is time, and shape and rate alone look
+      valid. A reader who takes the field as enough warning would rate the finding major.'
+reconciliation:
+  earlier: dunn-2025-01
+  date: '2026-12-28'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same, 95 files with only CalciumImageSeries and, in 87, NeuroPALImageRaw, and
+      the processed recordings on Zenodo 17353307.
+  - finding: 2
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same 27 half-brain files, the same array shapes and the same `dimension` field
+      of 4 planes. It corrects the reading, as the 12 entries of the last axis are 12 consecutive volumes with
+      one image each (r 0.941 to 0.999 with the deposited dF/F), so the quarter of the planes that the earlier
+      attempt counted spans the whole recording.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same template subject metadata in all 95 files, strain Unknown and date of
+      birth 2000-01-01 included.
+  - finding: 4
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same FC121 turn states, 13 of 15 recordings with only ventral turns and 1 with
+      only dorsal turns, and adds that 26 of 27 turns labelled dorsal by hand are stored as ventral.
+  - finding: 5
+    status: still_present
+    now: 22
+    note: Not reported by the blind attempt. Checked in earlier_findings.ipynb, the notes of the same seven
+      recordings still name another strain, while the strain field beside them agrees with the code's lists
+      in all 95.
+  - finding: 6
+    status: still_present
+    now: 13
+    note: Finding 13 asks for the unpublished Figure 4 fitting code; finding 5 lists the same three missing
+      tables, finding 16 the Figure 5K fit and its 167 reversals, and finding 18 the sign of the Figure 5I
+      loading. The state before a REV is not asked again, as this attempt recovered it from the paper's trial
+      table (note of fig3ef-awa-shifts-rev-timing), and the scaling before the peak search of Figure 2J is
+      only in its notes.
+  - finding: 7
+    status: still_present
+    now: 12
+    note: Finding 12 reports the same RIV values, D = 0.248 in the paper against 0.368 in the data at p 0.078,
+      and adds that 0.248 is the D of nrV.
+  - finding: 8
+    status: still_present
+    now: 11
+    note: Finding 11 reports the same 0.5 added in figure_6.ipynb before the KS test and in the histogram.
+      The Figure 3C window that starts at -10 s is in the deviations of fig3c-awa-response and not in a finding.
+  outcomes:
+  - claim: fig2j-period-nesting
+    earlier: partially_reproduced
+    cause: reading
+    choice: Which headswing trace is searched for peaks when the projections table is not deposited; the earlier
+      attempt took the summed projection of the derivatives, scaled from 0 to 1, and this one a projection
+      computed on dF/F, unscaled.
+    note: D is 0.124 there (272 ratios) and 0.158 or 0.142 here, against a band of 0.135 to 0.165. In a check,
+      the earlier code with only its headswing trace replaced by this attempt's dF/F projection gives D 0.142,
+      within the band. The criterion names dF/F projections for both traces; the shifted-peak control of this
+      attempt (finding 8) still limits what a match shows.
+    supports: reproduced
+    confidence: high
+  - claim: fig4bc-fwd-rev-amplitude-frequency
+    earlier: not_reproduced
+    cause: reading
+    choice: How the unpublished sine fit is run; the earlier attempt kept the best of four starting phases
+      with amplitudes free in size and sign, and this one started once from the paper's values with bounded
+      amplitudes, on both headswing projections.
+    note: With the Methods' projection the amplitude correlation misses in both (0.244 and 0.283), and the
+      frequency correlation is -0.050 (48 pairs) there and 0.252 (78 pairs) here. In a check, this attempt's
+      code started from the best point of a grid gives 0.194, and 0.131 with the amplitudes free as well, so
+      the start and the bounds explain part of the gap; scaling and the variance measure behind the trial filter
+      differ too. The amplitude match here (0.446) is with the code's projection, which the earlier attempt
+      did not run (0.191 with its own fits, in a check).
+    confidence: medium
+  - claim: rev-headswing-internalized
+    earlier: partially_reproduced
+    cause: error
+    error_in: earlier
+    note: Only part 1 differs, the sine beating a line in 41.9% of REVs there and 0.80 here. The earlier notebook
+      (cell tagged claim:rev-headswing-internalized, `allr`) takes all 418 REVs for part 1, where the criterion
+      asks for the trial filters it applies to parts 2 and 3, and scores the sine by a centred R squared where
+      the paper's tables hold an uncentred share. In a check on its own fits, the filters alone give 0.705
+      (95 REVs) and the uncentred share alone 0.711 (418 REVs), both above one half.
+    supports: reproduced
+    confidence: medium
+  - claim: fig4jk-phase-stratifies-turn
+    earlier: partially_reproduced
+    cause: label
+    note: The recorded statistics are close, 1.546 and 1.066 there against 1.45 and 1.10 here, all below the
+      tolerance of 2.11 and 1.77, with the REV test at p < 0.05 in both. The earlier attempt read the partial
+      clause, the REV test alone holds, as significance only, and this one as significance with the statistic
+      within tolerance.
+    confidence: high
+  - claim: fig5i-termination-loading
+    earlier: partially_reproduced
+    cause: label
+    note: Both take the loading in magnitude and find r within 0.465 to 0.569 at p < 0.05, 0.557 (p 0.020,
+      17 neurons) there and 0.508 (p 0.002, 34 classes) here. Both counts miss 23 plus or minus 2.3; the earlier
+      attempt lowered its outcome for that, and the criterion judges r alone.
+    supports: reproduced
+    confidence: high
+  - claim: fig5ij-command-neurons-predict-halt
+    earlier: not_reproduced
+    cause: error
+    error_in: earlier
+    note: OLQV decides it, 0.500 there and 0.805 here on the same 74 trials. The earlier `per_neuron` (code
+      cell before claim:fig5i-termination-loading) keeps the first row per trial with drop_duplicates, so where
+      both sides of a class are identified the one listed first is used, by column order and not stated. In
+      a check, its own SVM gives 0.500 with that neuron and 0.823 with the one nearest the objective. RMEV
+      holds and URX fails in both.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig5m-headswing-predicts-turn
+    earlier: not_reproduced
+    cause: reading
+    choice: Which headswing signal the decoder reads at stimulation; the earlier attempt gave it the summed
+      projection of the derivatives, and this one the projection of dF/F, each with the derivative projection.
+    note: On the same 59 halts the projection gives 0.527 there and 0.67 here against a threshold of 0.54,
+      while SMDV agrees (0.863 and 0.85). In a check at 5 folds, the earlier kind of SVM gives 0.552 with the
+      summed projection and 0.625 with the dF/F one, and this attempt's linear SVM 0.590 and 0.672, so the
+      signal explains most of the gap and the SVM the rest. The earlier value is at the threshold (0.527 to
+      0.549 over five seeds), and the code's projection fails here too (0.46).
+    confidence: medium
+  - claim: fig6c-model-nesting
+    earlier: reproduced
+    cause: label
+    note: The model runs agree, D 0.372 there and 0.343 here with the code's 0.5 shift, 0.197 to 0.238 and
+      0.188 to 0.237 without it, and in both the coupled durations cluster near half-integers (peaks at 0.7,
+      1.5 and 2.5 there). The earlier attempt judged the peaks near integers on the ratios as plotted, with
+      0.5 added, and this one on the durations themselves, which the criterion names.
+    supports: not_reproduced
+    confidence: high

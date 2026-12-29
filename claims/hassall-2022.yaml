@@ -1,0 +1,918 @@
+# Claims for Hassall et al. (2022), PNAS, "Temporal scaling of human scalp-recorded
+# potentials", doi:10.1073/pnas.2214638119, on OpenNeuro ds004200.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-29, protocol as stated in docs/protocol.md.
+#
+# Text read: the published article as served by PubMed Central (PMC9618087, open access JATS):
+# main text, figure legends and Methods; and the SI Appendix (PDF, 11 pages: Supplementary Tables
+# 1 to 8 and Supplementary Figures 1 to 9). The main figures themselves were not supplied, only
+# their legends. The SI is in the PDF only, so claims_check.py, run on the main text alone, lists
+# the confidence intervals of the SI tables as "confirm by reading"; they were checked against text
+# extracted from the PDF. "SI Table" and "SI Fig." below mean the SI Appendix.
+#
+# Code read: https://github.com/chassall/temporalscaling (the paper's link), commit
+# 8d7b8a4c3eadeb6776aebe0b50c8a7953b139a7a. MATLAB: simulations/, statsandfigures/,
+# task1-2_productionperception/ (this dataset), task3_prediction/ and task4_dm/. File names below
+# are from task1-2_productionperception/ and statsandfigures/ unless said otherwise. The code calls
+# production "do" and perception "judge". It lacks the function myrsquare, which computes the
+# scaling index.
+#
+# Data the paper used. Four tasks, two of them recorded for this paper:
+# - Production and perception (OpenNeuro ds004200, version 1.0.0 cited): 20 participants, both
+#   tasks in one session, 18 production and 18 perception blocks of 10 trials in random order. Six
+#   blocks (60 trials) per target interval would follow from an equal split, which the paper does
+#   not state. Targets 0.8 s (short), 1.65 s (medium), 2.5 s (long). Production: a beep, then the
+#   participant responds after the target time. Perception: two beeps, at one of five intervals (SI
+#   Table 1: 0.64, 0.8, 1, 1.25 and 1.5625 times the target), judged on time or not.
+#   EEG: 36 channels at 1,000 Hz, reference AFz, ground Fpz, 31 in the 10-20 layout, 2 mastoids, 3
+#   ocular. Behaviour: response time, judgement, feedback, response window.
+# - Prediction (Dryad doi:10.5061/dryad.5vb8h): 19 participants, intervals 700 and 1,300 ms.
+# - Decision making (OpenNeuro ds002734 version 1.0.2): 18 participants, choice of two snacks.
+# Claims on the last two are `data: elsewhere`.
+#
+# Codes, from analysis_01_bidsify.m and analysis_05_rerps.m. EEG events: tens digit 1, 2, 3 =
+# production short, medium, long; 4, 5, 6 = perception short, medium, long. Units digit 1 = fixation
+# cross, 2 = cue beep, 3 = response (production) or, as the analysis code uses it, the probe, the
+# second beep (perception; its label in the BIDS script is "Participant response"), 4 to 6 =
+# feedback. Behaviour columns: block (1 to 6 as above), responseTime, computerRT,
+# computerRespCondition (1 very early to 5 very late), participantJudgement. The BIDS script labels
+# judgement 1 = yes and 2 = no; analysis_02_beh.m counts 1 as yes and 0 as no.
+#
+# The participants. The Methods describe 20 university-aged participants, five male, two left
+# handed, mean age 23.40 [21.29, 25.51]. The participant table written out in analysis_01_bidsify.m
+# gives these exact figures for sub-01 to sub-10 only (recorded in 2020); sub-11 to sub-20 are
+# listed as recorded in 2022, aged 39 to 77. All 20 are analysed, in the paper (t(19)) and the code.
+#
+# Slips in the Methods that the code settles: "Data collection" swaps the behavioural measures of
+# the two tasks, and "ERPs" swaps responses and probes. Responses belong to production and probes to
+# perception, as in "Apparatus and procedure".
+#
+# METHODS SHARED BY THE CRITERIA, for production and perception.
+#
+# "The cleaned EEG" (Methods, EEG preprocessing; analysis_03_prep.m):
+# - Resample to 200 Hz; band-pass 0.1 to 20 Hz; notch at 50 Hz (48 to 52 Hz in the code; both with
+#   pop_eegfiltnew); re-reference to the mean of LM and RM, with AFz recovered (a zero channel
+#   before re-referencing); drop the ocular channels. 32 channels remain.
+# - ICA (runica with its default options) on 3-s epochs from the fixation
+#   cross. The code first drops epochs with a range over 500 uV, an absolute value over 500 uV, a
+#   step over 40 uV or a flat channel (below 0.1 uV). ICLabel; components are removed when "Eye" is
+#   their most probable class (code), from the continuous data.
+#
+# "The GLM" (Methods, Regression ERPs; analysis_05_rerps.m, private/pinv_reg.m), per task and
+# participant, on the continuous cleaned EEG at every channel:
+# - Fixed cue regressors from -200 to 800 ms and fixed response or probe regressors from -800 to
+#   200 ms, one stick per sample (201 columns each in the code, 200 in the Methods).
+# - A scaled regressor of 330 columns. An identity matrix is stretched or compressed with imresize,
+#   "box" interpolation, to the number of samples it spans (rows).
+# - What it spans in PRODUCTION: from the cue to the response, in Methods and code.
+# - What it spans in PERCEPTION is in conflict. Reading (P1), the Methods: from the cue to the
+#   probe. Reading (P2), the code (whichGLMModel = 3): from the cue to the TARGET time (0.8, 1.65 or
+#   2.5 s), whatever the probe time, and set to zero after the probe when that comes earlier. The
+#   paper's own SI Fig. 9 fits P2: the variance inflation factor of the perception task does not
+#   rise at the end of the scaled component or before the probe, as it does in production. Every
+#   claim on the perception GLM runs both. P1 is the main result, as the Methods come first; when P1
+#   and P2 give different outcomes, the author adopts the one the paper best supports, as an
+#   assumption (protocol, step 3), and shows both.
+# - Samples left out: rows with no regressor; windows of 2,000 ms, stepped by 1,000 ms, whose
+#   peak-to-peak amplitude at any channel exceeds 150 uV (basicrap); and trials with a
+#   cue-to-response time under 0.2 s or over 5 s (Methods: production; the code applies the same
+#   limits to both tasks, which removes no perception trial at the probe times of SI Table 1), from
+#   200 ms before the cue to 200 ms after the response. The Methods report 10.16% of samples removed
+#   in production and 3.75% in perception, a check on this step.
+# - Regularisation: minimise |Xb - Y|^2 + lambda |Lb|^2, L = 0.5 times the first difference. The
+#   solution is (X'X + lambda L'L)^-1 X'Y (code; the Methods print lambda L, which does not follow
+#   from their own minimisation). L does not difference across the borders between the three
+#   components; the code zeroes only the second entry of a border row, so half of the last weight of
+#   the cue component and of the response or probe component is itself penalised (not the scaled
+#   component's, which has no row after it).
+# - lambda per participant by 10-fold cross-validation at FCz, the lowest summed squared error over
+#   folds. Methods: 0.001, 0.01, 0, 1, 10, 100, 1,000, 10,000, 100,000; the code also tries 1e6 and
+#   1e7. Folds are random partitions of samples (cvpartition in the code; the Methods do not say).
+#   SI Table 7: 10,000 for 18 of 20 participants in production (1,000 for 2) and for all in
+#   perception.
+#
+# "The scaled component" is the 330 weights per channel and participant. Before the cluster test the
+# code (figures_f3_sf5_sf6_sf7_rerps.m) subtracts from each its mean over the first 5% of points
+# (points 1 to 16). The Methods do not mention this baseline, so the code is followed. For the maps,
+# the fixed components have baselines of -200 to 0 ms (cue), -800 to -750 ms (response) and -600 to
+# -550 ms (probe), also from the code.
+#
+# "Fixed-only" and "scaled-only" EEG (Methods, Scaling index and PCA; analysis_05_rerps.m): the
+# continuous cleaned EEG minus the fitted scaled part, and minus the fitted fixed parts. Both keep
+# the residual.
+#
+# "A step over 40 uV" (or 50 uV), wherever a criterion takes it from the code: find_artifacts.m tests
+# diff(data) > limit, without an absolute value, so only upward steps count. The Methods (ERPs) say
+# the sample-to-sample voltage "differed by more than 50 uV", which is either direction. Where the
+# limit comes from the Methods, use the absolute difference; where it comes from the code alone, use
+# the code's test.
+#
+# "The cluster test" (Methods, Statistics; the same figure script): one-sample t at each point and
+# channel over participants. A spatial cluster is a channel with its neighbours in FieldTrip's
+# elec1010_neighb template, limited to the recorded channels. A temporal cluster is a run of points
+# where every channel of the spatial cluster passes the threshold (two-sided alpha 0.001 in
+# production, 0.01 in perception, 0.05 in the other tasks). Its mass is the mean over channels of
+# the sum of t over the run, in absolute value. Null: 1,000 random sign flips of whole participants'
+# waveforms; the largest mass per spatial cluster, or 0. The code pools the null masses of all
+# spatial clusters and gives p as the fraction not below the observed mass; the Methods do not say
+# whether to pool, so the code is followed. Significant when the mass exceeds 95% of the null.
+# Variants to show: (i) the code sums the OBSERVED t values over the run found in the flipped data,
+# where the Methods imply those of the flipped data (the Methods are followed for the main result);
+# (ii) the maximum over all spatial clusters as the null.
+# The clusters the Methods report are P3, CP5, CP1 (production, centre P3) and F3, Fz, FCz, C3, Cz
+# (perception). The template makes the latter the neighbours of FC1, which the Methods leave out of
+# the list; the code and SI Fig. 6 have FC1 as the centre, so the cluster is these five and FC1.
+schema_version: 2
+paper: doi:10.1073/pnas.2214638119
+claims:
+- id: fig1-simulation-unmixing
+  statement: In simulated EEG made of a cue component, a response component and a scaled-time
+    component of varying duration, the regression recovers all three, while a conventional
+    event-related average obscures the scaled-time component.
+  source: Figure 1C and 1D; Introduction, paragraph 7 ("As a proof of concept")
+  quote: Our proposed method was successful in recovering all three components ( Fig. 1 C ), whereas
+    a conventional ERP approach obscured the scaled-time component ( Fig. 1 D ).
+  data: elsewhere
+  where: No recorded data. A simulation, whose code is
+    https://github.com/chassall/temporalscaling, simulations/simulate_eeg.m, commit
+    8d7b8a4c3eadeb6776aebe0b50c8a7953b139a7a
+  criterion: The simulation as in Methods, Simulations, and simulate_eeg.m ("standard"), with 50
+    trials each of three intervals (1, 2 and 3 s in the code), the code's three waveforms, Gaussian
+    noise of SD 0.5, and 1,000 columns for each of the cue, response and scaled regressors
+    ("box" stretching), solved by least squares without a penalty (lsmr). The paper judges recovery
+    by eye and gives no measure. The one fixed here is the correlation of each estimate with the
+    waveform put in, over the points where that waveform is defined. Reproduced when all three
+    correlations exceed 0.9 and the correlation of the true scaled waveform with the cue-locked
+    average, cut from cue to response in each interval, resampled to the same length and averaged
+    over intervals, is lower than that of the regression estimate. Partially reproduced when only
+    the first part holds.
+- id: fig2a-production-intervals
+  statement: In the production task participants closely matched the target intervals of 0.8, 1.65
+    and 2.5 s, producing on average 0.807, 1.634 and 2.319 s.
+  source: Results, paragraph 1 ("We used our approach"); Figure 2A; SI Table 2
+  quote: Feedback was provided, and participants were able to closely match the target intervals.
+  statistics:
+  - about: mean produced interval, short
+    ci: {level: 0.95, low: 0.770, high: 0.844, unit: s}
+    n: 20 participants
+  - about: mean produced interval, medium
+    ci: {level: 0.95, low: 1.565, high: 1.703, unit: s}
+    n: 20 participants
+  - about: mean produced interval, long
+    ci: {level: 0.95, low: 2.239, high: 2.398, unit: s}
+    n: 20 participants
+  expected:
+  - quantity: mean produced interval, short (tolerance is half the paper's 95% CI)
+    value: 0.807
+    tolerance: 0.037
+    unit: s
+  - quantity: mean produced interval, medium (half the 95% CI)
+    value: 1.634
+    tolerance: 0.069
+    unit: s
+  - quantity: mean produced interval, long (half the 95% CI)
+    value: 2.319
+    tolerance: 0.08
+    unit: s
+  criterion: Each participant's mean response time per target interval, then the mean over
+    participants (Methods, Behavioral data), with a t-based 95% CI (figures_f2_beh.m). The Methods
+    name no exclusion for this measure; the code leaves out response times under 0.2 s or over five
+    times the target (analysis_02_beh.m). Readings are (a) with the code's exclusion and (b) all
+    trials. Reproduced when, under one reading, all three means are within tolerance; partially
+    reproduced when one or two are.
+- id: fig2b-perception-judgements
+  statement: In the perception task participants judged the computer-produced interval properly. The
+    closer it was to the target, the more often they judged it on time, in each of the short, medium
+    and long conditions.
+  source: Results, paragraph 1 ("We used our approach"); Figure 2B; SI Table 3
+  quote: The closer the produced interval was to the target interval, the more likely participants
+    were to judge the response as “on time”.
+  statistics:
+  - about: percent yes, short, very early
+    ci: {level: 0.95, low: 2.19, high: 13.64, unit: "%"}
+    n: 20 participants
+  - about: percent yes, short, early
+    ci: {level: 0.95, low: 30.14, high: 47.36, unit: "%"}
+    n: 20 participants
+  - about: percent yes, short, on time
+    ci: {level: 0.95, low: 78.22, high: 90.94, unit: "%"}
+    n: 20 participants
+  - about: percent yes, short, late
+    ci: {level: 0.95, low: 28.57, high: 53.10, unit: "%"}
+    n: 20 participants
+  - about: percent yes, short, very late
+    ci: {level: 0.95, low: 4.35, high: 20.65, unit: "%"}
+    n: 20 participants
+  - about: percent yes, medium, very early
+    ci: {level: 0.95, low: 4.62, high: 17.05, unit: "%"}
+    n: 20 participants
+  - about: percent yes, medium, early
+    ci: {level: 0.95, low: 31.55, high: 48.45, unit: "%"}
+    n: 20 participants
+  - about: percent yes, medium, on time
+    ci: {level: 0.95, low: 60.96, high: 77.38, unit: "%"}
+    n: 20 participants
+  - about: percent yes, medium, late
+    ci: {level: 0.95, low: 25.06, high: 41.19, unit: "%"}
+    n: 20 participants
+  - about: percent yes, medium, very late
+    ci: {level: 0.95, low: 2.52, high: 11.23, unit: "%"}
+    n: 20 participants
+  - about: percent yes, long, very early
+    ci: {level: 0.95, low: 5.93, high: 19.90, unit: "%"}
+    n: 20 participants
+  - about: percent yes, long, early
+    ci: {level: 0.95, low: 27.02, high: 51.31, unit: "%"}
+    n: 20 participants
+  - about: percent yes, long, on time
+    ci: {level: 0.95, low: 49.92, high: 65.08, unit: "%"}
+    n: 20 participants
+  - about: percent yes, long, late
+    ci: {level: 0.95, low: 16.72, high: 29.53, unit: "%"}
+    n: 20 participants
+  - about: percent yes, long, very late
+    ci: {level: 0.95, low: 2.98, high: 8.69, unit: "%"}
+    n: 20 participants
+  expected:
+  - {quantity: "percent yes, short, very early (tolerances here are half the paper's 95% CI)", value: 7.92, tolerance: 5.73, unit: "%"}
+  - {quantity: "percent yes, short, early", value: 38.75, tolerance: 8.61, unit: "%"}
+  - {quantity: "percent yes, short, on time", value: 84.58, tolerance: 6.36, unit: "%"}
+  - {quantity: "percent yes, short, late", value: 40.83, tolerance: 12.27, unit: "%"}
+  - {quantity: "percent yes, short, very late", value: 12.50, tolerance: 8.15, unit: "%"}
+  - {quantity: "percent yes, medium, very early", value: 10.83, tolerance: 6.22, unit: "%"}
+  - {quantity: "percent yes, medium, early", value: 40.00, tolerance: 8.45, unit: "%"}
+  - {quantity: "percent yes, medium, on time", value: 69.17, tolerance: 8.21, unit: "%"}
+  - {quantity: "percent yes, medium, late", value: 33.13, tolerance: 8.07, unit: "%"}
+  - {quantity: "percent yes, medium, very late", value: 6.88, tolerance: 4.36, unit: "%"}
+  - {quantity: "percent yes, long, very early", value: 12.92, tolerance: 6.99, unit: "%"}
+  - {quantity: "percent yes, long, early", value: 39.17, tolerance: 12.15, unit: "%"}
+  - {quantity: "percent yes, long, on time", value: 57.50, tolerance: 7.58, unit: "%"}
+  - {quantity: "percent yes, long, late", value: 23.13, tolerance: 6.41, unit: "%"}
+  - {quantity: "percent yes, long, very late", value: 5.83, tolerance: 2.86, unit: "%"}
+  criterion: Per participant, condition and probe time, the percentage of yes among yes and no
+    judgements, then the mean over participants (Methods, Behavioral data; analysis_02_beh.m).
+    Reproduced when, in each condition, the mean is highest on time, lower at early and late, and
+    lowest at very early and very late, and all 15 means are within tolerance. Partially reproduced
+    when the order holds in all three conditions but a mean is outside tolerance, or the order holds
+    in two conditions.
+- id: fig2c-prediction-reaction-times
+  statement: In the prediction task participants responded quickly to targets after a rhythmic or a
+    repeated cue, with mean reaction times of 0.226 to 0.229 s in all four conditions.
+  source: Figure 2C and its legend; SI Table 4
+  quote: participants responded quickly to targets following either a rhythmic or repeated
+    (nonrhythmic) cue
+  statistics:
+  - about: rhythmic, short
+    ci: {level: 0.95, low: 0.216, high: 0.241, unit: s}
+    n: 19 participants
+  - about: rhythmic, long
+    ci: {level: 0.95, low: 0.215, high: 0.241, unit: s}
+    n: 19 participants
+  - about: repeated, short
+    ci: {level: 0.95, low: 0.212, high: 0.246, unit: s}
+    n: 19 participants
+  - about: repeated, long
+    ci: {level: 0.95, low: 0.213, high: 0.239, unit: s}
+    n: 19 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  expected:
+  - {quantity: "mean reaction time, rhythmic, short (tolerances here are half the paper's 95% CI)", value: 0.228, tolerance: 0.013, unit: s}
+  - {quantity: "mean reaction time, rhythmic, long", value: 0.228, tolerance: 0.013, unit: s}
+  - {quantity: "mean reaction time, repeated, short", value: 0.229, tolerance: 0.017, unit: s}
+  - {quantity: "mean reaction time, repeated, long", value: 0.226, tolerance: 0.013, unit: s}
+- id: fig2d-decision-time
+  statement: In the decision-making task participants took 763 ms on average to respond.
+  source: Methods, Decision-Making Task; Figure 2D
+  quote: This was not an interval timing task, and on average, participants took 763 ms, 95% CI [713,
+    813], to respond.
+  statistics:
+  - ci: {level: 0.95, low: 713, high: 813, unit: ms}
+    n: 18 participants
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  expected:
+    quantity: mean decision time (tolerance is half the paper's 95% CI)
+    value: 763
+    tolerance: 50
+    unit: ms
+- id: sifig3-erp-ramping
+  statement: The conventional ERPs of the production and perception tasks show ramping activity
+    during the delay that differs between the short, medium and long intervals.
+  source: SI Fig. 3a and 3b; Discussion, paragraph 2
+  quote: one signal of interest has been a ramping frontal–central signal called the CNV, which we
+    observed in our conventional ERP analysis ( SI Appendix , Fig. 3 )
+  criterion: Cue-locked averages at FCz per task and condition, from the cleaned EEG, epochs from
+    -200 ms to the target time (0.8, 1.65 or 2.5 s), baseline -200 to 0 ms (Methods, ERPs). Trials
+    are dropped for a sample-to-sample change over 50 uV or a range over 150 uV (Methods); the code
+    uses these limits for the short production cue epochs only and make_erp.m's defaults (range or
+    absolute value over 100 uV, step over 40 uV) for all others (analysis_04_erps.m), shown as a
+    variant. The paper names
+    no test, and no window, for the difference. What SI Fig. 3 shows is a slow negativity that is
+    deeper for the short interval at the same time after the cue. Readings of the window, within the
+    time all three intervals share, are (a) 500 to 800 ms and (b) 300 to 800 ms. Reproduced when,
+    in both tasks and under both readings, the grand-average voltage is negative in all three
+    conditions and more negative for short than for medium and for long. Partially reproduced when
+    this holds in one task. Paired t tests of short against long are given, as a variant only.
+- id: sifig3c-prediction-erp-ramping
+  statement: The conventional ERPs of the prediction task show ramping activity during the delay that
+    differs between the short and long intervals.
+  source: SI Fig. 3c and its legend
+  inferred: Read from SI Fig. 3c and its legend, which names the prediction task; the main text
+    states the finding for the conventional ERP analysis as a whole.
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  criterion: Cue-locked averages at FCz for the short (700 ms) and long (1,300 ms) intervals,
+    baseline -200 to 0 ms, artifact limits as in Methods, ERPs. The paper names no test or window.
+    Within the time both intervals share, the windows run are (a) 500 to 700 ms and (b) 300 to
+    700 ms. Reproduced when, under both, the grand-average voltage is more negative for short than
+    for long and, in (a), negative for both.
+- id: fig3a-scaled-component-production
+  statement: In the production task the scaled-time component differs significantly from zero, as a
+    negative deflection, in a cluster spanning 36 to 87% of the interval.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3A; Methods, Statistics (cluster P3, CP5,
+    CP1)
+  quote: The differences were driven by clusters spanning 36–87% in the production task ( P < 0.001)
+  statistics:
+  - test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster-based
+    n: 20 participants
+  expected:
+  - {quantity: start of the cluster, value: 36, tolerance: 3.6, unit: "% of the interval"}
+  - {quantity: end of the cluster, value: 87, tolerance: 8.7, unit: "% of the interval"}
+  criterion: The GLM for production and the cluster test at alpha 0.001 on the scaled component (both
+    in the header, from Methods and code). Judged on the largest temporal cluster of P3, CP5 and
+    CP1, the one the Methods report. Reproduced when it is significant (mass above 95% of the null),
+    its mean is negative, and its start and end are within tolerance. Partially reproduced when it
+    is significant and negative with a different extent, or when only another spatial cluster
+    qualifies. The spatial cluster with the largest mass is reported as well, and the extent at
+    alpha 0.05, which the Methods say gives longer windows.
+- id: fig3b-scaled-component-perception
+  statement: In the perception task the scaled-time component differs significantly from zero, as a
+    negative deflection, in a cluster spanning 42 to 100% of the interval.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3B; Methods, Statistics (cluster F3, Fz,
+    FCz, C3, Cz)
+  quote: The differences were driven by clusters spanning ... 42–100% in the perception task ( P <
+    0.001)
+  statistics:
+  - test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster-based
+    n: 20 participants
+  expected:
+  - {quantity: start of the cluster, value: 42, tolerance: 4.2, unit: "% of the interval"}
+  - {quantity: end of the cluster, value: 100, tolerance: 10, unit: "% of the interval"}
+  criterion: The GLM for perception, under both readings of the scaled regressor (P1, cue to probe,
+    Methods; P2, cue to target time and cut at the probe, code), and the cluster test at alpha 0.01
+    on the scaled component (header). Judged on the largest temporal cluster of FC1 with F3, Fz,
+    FCz, C3 and Cz. Reproduced when it is significant (mass above 95% of the null), its mean is
+    negative, and its start and end are within tolerance. Partially reproduced when it is
+    significant and negative with a different extent, or when only another spatial cluster
+    qualifies. The spatial cluster with the largest mass is reported as well.
+- id: fig3c-scaled-component-prediction
+  statement: In the prediction task the scaled-time component differs significantly from zero, as a
+    negative deflection, in a cluster spanning 18 to 27% of the interval.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3C; Methods, Statistics (cluster FC1,
+    FCz, FC2, C1, C2, CP1, CPz, CP2)
+  quote: The differences were driven by clusters spanning ... 18–27% in the prediction task ( P =
+    0.004)
+  statistics:
+  - test: cluster-based permutation test
+    p: 0.004
+    corrected: cluster-based
+    n: 19 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  expected:
+  - {quantity: start of the cluster, value: 18, tolerance: 1.8, unit: "% of the interval"}
+  - {quantity: end of the cluster, value: 27, tolerance: 2.7, unit: "% of the interval"}
+  criterion: The GLM of Methods, Regression ERPs, with cue and target components and 200 scaled
+    points, on valid rhythmic and repeated trials; the cluster test at alpha 0.05. The code centres
+    the cluster on Cz (figures_f3_sf5_sf6_sf7_rerps.m). Reproduced when it is significant and
+    negative with start and end within tolerance; partially reproduced when significant and negative
+    with a different extent.
+- id: fig3d-scaled-component-decision
+  statement: In the decision-making task the scaled-time component differs significantly from zero,
+    as a negative deflection, in a cluster spanning 36 to 55% of the interval.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3D; Methods, Statistics (cluster Cz, FC1,
+    FCz, FC2, C1, C2, CP1, CPz, CP2)
+  quote: The differences were driven by clusters spanning ... 36–55% in the decision-making task ( P
+    < 0.001)
+  statistics:
+  - test: cluster-based permutation test
+    p: 0.001
+    p_relation: "<"
+    corrected: cluster-based
+    n: 18 participants
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  expected:
+  - {quantity: start of the cluster, value: 36, tolerance: 3.6, unit: "% of the interval"}
+  - {quantity: end of the cluster, value: 55, tolerance: 5.5, unit: "% of the interval"}
+  criterion: The GLM of Methods, Regression ERPs, with cue and decision components and 153 scaled
+    points, on the preprocessed EEG re-referenced to TP7 and TP8 and low-passed at 20 Hz (Methods,
+    EEG preprocessing); the cluster test at alpha 0.05, cluster centred on Cz. Reproduced when it is
+    significant and negative with start and end within tolerance; partially reproduced when
+    significant and negative with a different extent.
+- id: fig3ab-scaled-negative-central
+  statement: The scaled-time components of the production and perception tasks share a negative
+    polarity and a central scalp distribution.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3A and 3B, right column
+  quote: The observed scaled-time components shared a common polarity (negative) and scalp
+    distribution (central).
+  depends_on:
+  - fig3a-scaled-component-production
+  - fig3b-scaled-component-perception
+  criterion: The map of a task is the mean over participants of the scaled component (header, with
+    its baseline) at each channel, averaged over the significant window, as in the legend of Figure
+    3. If a window differs from the paper's, the paper's (36 to 87%, 42 to 100%) is run as well. The
+    paper gives no measure of "central". The one fixed here is that the most negative channel is one
+    of F3, Fz, FC1, FCz, FC2, C3, Cz, C4, CP5, CP1, CPz, CP2 or P3, which are the channels of the
+    clusters the Methods name for the two tasks and the central ones between them. Reproduced when,
+    in both tasks, the voltage at Cz is negative and the most negative channel is in that set.
+    Partially reproduced when this holds in one task, or when only the polarity holds. Perception is
+    run under P1 and P2 (header).
+- id: fig3ab-topographies-distinct
+  statement: In the production and perception tasks the scaled-time component has a scalp topography
+    distinct from those of the fixed-time components.
+  source: Legend of Figure 3; Results, paragraph 3
+  quote: Scaled-time components were consistently observed across all four paradigms, with distinct
+    scalp topographies from fixed-time components.
+  depends_on:
+  - fig3a-scaled-component-production
+  - fig3b-scaled-component-perception
+  criterion: The paper judges the maps by eye and gives no measure. Maps are grand means over the
+    windows of the figure, taken from figures_f3_sf5_sf6_sf7_rerps.m, which are production cue 84 to
+    124 ms and response 0 to 40 ms, perception cue and probe 84 to 124 ms, and for the scaled
+    component the significant windows. Baselines as in the header. The measure is open, and two are
+    run. (a) The spatial correlation over the 32 channels of a task's scaled map with each of its
+    fixed maps is lower than the correlation between the scaled maps of the two tasks. (b) The
+    channel of largest absolute voltage of the scaled map differs from that of each fixed map.
+    Reproduced when both hold for all four fixed maps; partially reproduced when they hold for some.
+    Perception is run under P1 and P2 (header).
+- id: fig3cd-scaled-negative-central
+  statement: The scaled-time components of the prediction and decision-making tasks share a negative
+    polarity and a central scalp distribution.
+  source: Results, paragraph 3 ("In all four tasks"); Figure 3C and 3D, right column
+  quote: The observed scaled-time components shared a common polarity (negative) and scalp
+    distribution (central).
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h (prediction); OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2 (decision making)
+  depends_on:
+  - fig3c-scaled-component-prediction
+  - fig3d-scaled-component-decision
+  criterion: As for fig3ab-scaled-negative-central, with the windows 18 to 27% (prediction) and 36 to
+    55% (decision making). "Central" is again a reading fixed here, the channels of the clusters the
+    Methods name for these two tasks (Cz, FC1, FCz, FC2, C1, C2, CP1, CPz and CP2). Reproduced when,
+    in both tasks, the voltage at Cz is negative and the most negative channel is in that set.
+    Partially reproduced when this holds in one task, or when only the polarity holds.
+- id: fig3cd-topographies-distinct
+  statement: In the prediction and decision-making tasks the scaled-time component has a scalp
+    topography distinct from those of the fixed-time components.
+  source: Legend of Figure 3; Results, paragraph 3
+  quote: Scaled-time components were consistently observed across all four paradigms, with distinct
+    scalp topographies from fixed-time components.
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h (prediction); OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2 (decision making)
+  depends_on:
+  - fig3c-scaled-component-prediction
+  - fig3d-scaled-component-decision
+  criterion: As for fig3ab-topographies-distinct, with the two measures (a) and (b) given there, over
+    the channels of each task (for (a), the channels both tasks have). Windows and baselines from
+    figures_f3_sf5_sf6_sf7_rerps.m and task4_dm/analysis_01_dm_rerp.m. Windows are prediction cue 350
+    to 550 ms and target -60 to 135 ms, decision-making cue 455 to 610 ms and decision -25 to 65 ms,
+    and the significant windows for the scaled components. Baselines are -200 to 0 ms for the cue, -800
+    to -600 ms for the target and -800 to -750 ms for the decision. Reproduced when both measures
+    hold for all four fixed maps; partially reproduced when they hold for some.
+- id: fig3-model-fit-production
+  statement: In the production task a model with a scaled-time component fits the EEG better than a
+    model with fixed-time components only.
+  source: Results, paragraph 3 ("In all four tasks"); SI Table 8
+  quote: For each task, including a scaled-time component improved model fit compared with a model with
+    fixed-time components only ... t (19) = −3.97, P < 0.001, Cohen’s d = −0.89
+  statistics:
+  - about: error of the full model minus that of the fixed-only model
+    test: t test (one sample on the paired differences, as in the code)
+    statistic: t(19) = -3.97, Cohen's d = -0.89
+    p: 0.001
+    p_relation: "<"
+    n: 20 participants
+  - about: error of the full model, in 1e7 uV^2
+    ci: {level: 0.95, low: 1.1631, high: 2.2380}
+    n: 20 participants
+  - about: error of the fixed-only model, in 1e7 uV^2
+    ci: {level: 0.95, low: 1.1697, high: 2.2478}
+    n: 20 participants
+  criterion: For each participant, the squared error of the GLM and of a model with the cue and
+    response components alone, fitted to the same samples with the same lambda
+    (analysis_05_rerps.m), counted only where a fixed regressor is active (Methods, Regression
+    ERPs, last paragraph), averaged over the 32 channels (figures_f3_sf5_sf6_sf7_rerps.m). A
+    two-sided t test of the differences, full minus fixed-only. The error can be read as (a) the
+    mean over samples, as the Methods and SI Table 8 name it, or (b) the sum over samples, as the
+    code computes it and as the size of the values in SI Table 8 (1.7005 and 1.7088 times 1e7 uV^2)
+    implies. Reproduced when t is negative with p < 0.05 under both; when only one gives this, both
+    are shown and (b), which gave the printed values, decides. Under (b) the two errors are compared
+    with SI Table 8, and t and d with the values above. The error is on the data used for the fit,
+    as in the code.
+- id: fig3-model-fit-perception
+  statement: In the perception task a model with a scaled-time component fits the EEG better than a
+    model with fixed-time components only.
+  source: Results, paragraph 3 ("In all four tasks"); SI Table 8
+  quote: For each task, including a scaled-time component improved model fit compared with a model with
+    fixed-time components only ... t (19) = −5.09, P < 0.001, Cohen’s d = −1.14
+  statistics:
+  - about: error of the full model minus that of the fixed-only model
+    test: t test (one sample on the paired differences, as in the code)
+    statistic: t(19) = -5.09, Cohen's d = -1.14
+    p: 0.001
+    p_relation: "<"
+    n: 20 participants
+  - about: error of the full model, in 1e7 uV^2
+    ci: {level: 0.95, low: 1.3233, high: 2.5116}
+    n: 20 participants
+  - about: error of the fixed-only model, in 1e7 uV^2
+    ci: {level: 0.95, low: 1.3286, high: 2.5209}
+    n: 20 participants
+  criterion: As for fig3-model-fit-production, with the cue and probe components, and the scaled
+    regressor under both P1 and P2 (header). SI Table 8 gives 1.9175 (full) and 1.9247 (fixed-only)
+    times 1e7 uV^2. Reproduced when t is negative with p < 0.05 for both readings of the error; when
+    only one gives this, both are shown and the summed error, which gave the printed values,
+    decides.
+- id: fig3-model-fit-prediction
+  statement: In the prediction task a model with a scaled-time component fits the EEG better than a
+    model with fixed-time components only.
+  source: Results, paragraph 3 ("In all four tasks"); SI Table 8
+  quote: For each task, including a scaled-time component improved model fit compared with a model with
+    fixed-time components only ... t (18) = −4.90, P < 0.001, Cohen’s d = −1.12
+  statistics:
+  - test: t test (one sample on the paired differences, as in the code)
+    statistic: t(18) = -4.90, Cohen's d = -1.12
+    p: 0.001
+    p_relation: "<"
+    n: 19 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  criterion: As for fig3-model-fit-production, with the cue and target components and 200 scaled
+    points (Methods, Regression ERPs). Reproduced when t is negative with p < 0.05.
+- id: fig3-model-fit-decision
+  statement: In the decision-making task a model with a scaled-time component fits the EEG better than
+    a model with fixed-time components only.
+  source: Results, paragraph 3 ("In all four tasks"); SI Table 8
+  quote: For each task, including a scaled-time component improved model fit compared with a model with
+    fixed-time components only ... t (17) = −7.77, P < 0.001, Cohen’s d = −1.83
+  statistics:
+  - test: t test (one sample on the paired differences, as in the code)
+    statistic: t(17) = -7.77, Cohen's d = -1.83
+    p: 0.001
+    p_relation: "<"
+    n: 18 participants
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  criterion: As for fig3-model-fit-production, with the cue and decision components and 153 scaled
+    points (Methods, Regression ERPs). Reproduced when t is negative with p < 0.05.
+- id: sifig5-6-single-subject
+  statement: In many participants the scaled-time component of the production and perception tasks is
+    visible at the single-subject level.
+  source: Results, paragraph 3, last sentence; SI Figs. 5 and 6
+  quote: In many cases, scaled-time components were reliably observed at the single-subject level ( SI
+    Appendix , Figs. 5–8 ).
+  depends_on:
+  - fig3a-scaled-component-production
+  - fig3b-scaled-component-perception
+  criterion: The paper shows every participant's waveform and gives no test or count. The measure
+    fixed here is each participant's mean scaled component (baseline as in the header) over the
+    paper's significant window, at the channel SI Figs. 5 and 6 plot (P3 over 36 to 87% in
+    production, FC1 over 42 to 100% in perception). "Many" is read as more than half. Reproduced
+    when the mean is negative in more than half of the 20 participants in each task; partially
+    reproduced when in one task only. This tests the direction, not the reliability within a
+    participant, for which the paper gives no measure. The counts are reported. Perception is run
+    under P1 and P2 (header).
+- id: fig3-preprobe-fixed-vs-scaled
+  statement: Just before the response in the production task the activity is a ramping fixed-time
+    component with little scaled contribution, while just before the probe in the perception task
+    there is almost no fixed-time activity but a robust scaled-time component.
+  source: Discussion, paragraph 4 ("Although our approach makes no assumptions"); Figure 3A and 3B
+  quote: activity immediately preceding the response depended on a ramping, fixed-time, motor-related
+    component, with little contribution from a scaled component ... In contrast, preprobe activity in
+    the temporal perception task showed almost no fixed-time activity but a robust scaled-time
+    component ( Fig. 3 B ).
+  depends_on:
+  - fig3a-scaled-component-production
+  - fig3b-scaled-component-perception
+  criterion: The paper reads this from Figure 3 and gives no test or window. Scaled part, from the
+    cluster test, the significant cluster includes the last point of the interval in perception and
+    does not in production (the paper's clusters end at 100% and 87%). Fixed part, the mean of the
+    response- or probe-locked component at FCz, the channel of the figure script, with the script's
+    baselines (header), before the event. The window is open, and (a) -200 to 0 ms and (b) -100 to
+    0 ms are run. The fixed part holds when, under both, the grand mean is negative in production
+    and its absolute value is larger in production than in perception by a paired t test over
+    participants at p < 0.05. Reproduced when both parts hold, partially reproduced when one does.
+    Perception is run under P1 and P2 (header).
+- id: fig4a-scaling-index-production
+  statement: In the production task the scaling index is higher for the scaled-only than for the
+    fixed-only data.
+  source: Results, paragraph 4 ("To further validate our method"); Figure 4
+  quote: In all four tasks, the scaling index for the scaled component exceeded the scaling index for
+    the fixed component ... t (19) = 2.95, P = 0.008, Cohen’s d = 0.66
+  statistics:
+  - about: scaling index, scaled-only against fixed-only
+    test: paired-samples t test
+    statistic: t(19) = 2.95, Cohen's d = 0.66
+    p: 0.008
+    n: 20 participants
+  criterion: Fixed-only and scaled-only EEG from the production GLM (header). Epochs from cue to
+    response, each resampled to 500 samples, the longest interval of 2.5 s (Methods, Scaling index;
+    analysis_08_sf.m, imresize with its default bicubic kernel), averaged by condition. The scaling
+    index is the coefficient of determination for predicting the long waveform from the short one
+    and from the medium one, the two averaged (Methods; figures_f4_scalefactors.m). The Methods do
+    not give the channel, the baseline or the trial rejection; the code uses Cz, removes the mean of
+    the whole stretched epoch, and drops epochs with a range or absolute value over 150 uV, a step
+    over 40 uV or a flat channel, and is followed. It drops no trial for its response time. The
+    formula is open, since the code's function (myrsquare) is not in the repository. Readings are (a) 1 - SSE/SST with the shorter condition's
+    waveform itself as the prediction, which can be negative, and (b) the squared Pearson
+    correlation, which is what a regression on the shorter waveform gives. A disabled line of
+    figures_f4_scalefactors.m sets the axis of the index to -0.8 to 1.4, which hints at negative
+    values and so at (a), but does not settle it. A two-sided paired t test
+    over participants. Reproduced when scaled-only exceeds fixed-only with p < 0.05 under both
+    readings of the formula. t and d are compared with the values above under each.
+- id: fig4b-scaling-index-perception
+  statement: In the perception task the scaling index is higher for the scaled-only than for the
+    fixed-only data.
+  source: Results, paragraph 4 ("To further validate our method"); Figure 4
+  quote: In all four tasks, the scaling index for the scaled component exceeded the scaling index for
+    the fixed component ... t (19) = 2.63, P = 0.017, Cohen’s d = 0.59
+  statistics:
+  - about: scaling index, scaled-only against fixed-only
+    test: paired-samples t test
+    statistic: t(19) = 2.63, Cohen's d = 0.59
+    p: 0.017
+    n: 20 participants
+  criterion: As for fig4a-scaling-index-production, with epochs from cue to probe over all five probe
+    times (analysis_08_sf.m), under readings (a) and (b) of the formula and under both P1 and P2 for
+    the GLM that gives the fixed-only and scaled-only EEG (header). Reproduced when scaled-only
+    exceeds fixed-only with p < 0.05 under all of them.
+- id: fig4c-scaling-index-prediction
+  statement: In the prediction task the scaling index is higher for the scaled-only than for the
+    fixed-only data.
+  source: Results, paragraph 4 ("To further validate our method"); Figure 4
+  quote: In all four tasks, the scaling index for the scaled component exceeded the scaling index for
+    the fixed component ... t (18) =5.45, P < 0.001, Cohen’s d = 1.27
+  statistics:
+  - about: scaling index, scaled-only against fixed-only
+    test: paired-samples t test
+    statistic: t(18) = 5.45, Cohen's d = 1.27
+    p: 0.001
+    p_relation: "<"
+    n: 19 participants
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  criterion: As for fig4a-scaling-index-production, with epochs from cue to target resampled to the
+    long interval (1,300 ms), the long waveform predicted from the short one, at FCz
+    (task3_prediction/analysis_04_sf.m), under both readings of the formula. Reproduced when
+    scaled-only exceeds fixed-only with p < 0.05 under both.
+- id: fig4d-scaling-index-decision
+  statement: In the decision-making task the scaling index is higher for the scaled-only than for the
+    fixed-only data.
+  source: Results, paragraph 4 ("To further validate our method"); Figure 4
+  quote: In all four tasks, the scaling index for the scaled component exceeded the scaling index for
+    the fixed component ... t (17) = 5.45, P < 0.001, Cohen’s d = 1.29
+  statistics:
+  - about: scaling index, scaled-only against fixed-only
+    test: paired-samples t test
+    statistic: t(17) = 5.45, Cohen's d = 1.29
+    p: 0.001
+    p_relation: "<"
+    n: 18 participants
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  criterion: As for fig4a-scaling-index-production, with early and late decisions by a median split
+    and epochs resampled to the mean duration of the late ones (Methods, ERPs and Scaling index), at
+    C1 (the code), under both readings of the formula. The code instead splits at 0.765 s and
+    resamples to 0.765 s (task4_dm/analysis_04_sf_and_beh.m), shown as a variant. Reproduced when
+    scaled-only exceeds fixed-only with p < 0.05 under both readings.
+- id: fig4-original-is-mixture
+  statement: In the production and perception tasks the scaling index of the original EEG lies between
+    those of the fixed-only and scaled-only EEG, as a mixture of the two would.
+  source: Methods, Scaling index, last sentences; Figure 4
+  quote: Interestingly, the scaling index of the original signal appeared to be a mixture of the
+    scaling indices of the fixed-only and scaled-only signals in all tasks except for the temporal
+    prediction task ( Fig. 4 ).
+  depends_on:
+  - fig4a-scaling-index-production
+  - fig4b-scaling-index-perception
+  criterion: The paper reads this from Figure 4 and gives no test. With the scaling index of
+    fig4a-scaling-index-production and fig4b-scaling-index-perception computed also on the cleaned
+    EEG ("original"), the mean over participants of the original index lies between the fixed-only
+    and the scaled-only means. Reproduced when this holds in both tasks, partially reproduced when
+    in one. Run under both readings of the formula and, for perception, P1 and P2 (header). The
+    exception, the prediction task, is not in this dataset and is not part of the outcome.
+- id: fig4d-original-is-mixture-decision
+  statement: In the decision-making task the scaling index of the original EEG lies between those of
+    the fixed-only and scaled-only EEG, as a mixture of the two would.
+  source: Methods, Scaling index, last sentences; Figure 4
+  quote: Interestingly, the scaling index of the original signal appeared to be a mixture of the
+    scaling indices of the fixed-only and scaled-only signals in all tasks except for the temporal
+    prediction task ( Fig. 4 ).
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  depends_on:
+  - fig4d-scaling-index-decision
+  criterion: The paper reads this from Figure 4 and gives no test. With the scaling index of
+    fig4d-scaling-index-decision computed also on the EEG before anything is regressed out, the mean
+    over participants of the original index lies between the fixed-only and the scaled-only means,
+    under both readings of the formula.
+- id: fig5-pc1-pc2-shapes
+  statement: In the scaled-only EEG of the production task, the first principal component has the shape
+    of the scaled-time component and the second that of its temporal derivative, in each of the three
+    intervals.
+  source: Results, paragraph 5 ("We then examined"); SI Fig. 4, top row
+  quote: This consistently revealed a first principal component that matched the shape of the
+    scaled-time component and a second principal component that matched its temporal derivative.
+  criterion: The PCA of fig5d-pc2-response-time (its data, bins, signs and readings of the
+    electrodes). Loadings are averaged over participants and smoothed with a 25-point moving mean
+    (Methods, PCA). The paper gives no measure of "matched". The one fixed here compares absolute
+    correlations over the epoch. PC1 must correlate more with the scaled-time waveform than with its
+    first derivative, and PC2 more with the derivative than with the waveform. The waveform is the
+    grand mean of the scaled-only EEG of the condition over the same electrodes and epoch, smoothed
+    in the same way before and after differencing; the GLM's scaled component resampled to the target
+    interval is a second reading. Reproduced when both parts hold in all three intervals under every
+    reading, partially reproduced when they hold in some, or only for PC1.
+- id: sitable5-pca-variance-production
+  statement: In the production task the first principal component explains about 89% of the variance
+    and the second 4 to 5%, in each of the three intervals.
+  source: SI Table 5, rows 1 to 3; Methods, PCA
+  inferred: Numbers from SI Table 5; the main text only refers to the table.
+  statistics:
+  - {about: "PC1, short", ci: {level: 0.95, low: 85.63, high: 92.77, unit: "%"}, n: 20 participants}
+  - {about: "PC2, short", ci: {level: 0.95, low: 3.05, high: 6.02, unit: "%"}, n: 20 participants}
+  - {about: "PC1, medium", ci: {level: 0.95, low: 85.28, high: 92.39, unit: "%"}, n: 20 participants}
+  - {about: "PC2, medium", ci: {level: 0.95, low: 3.21, high: 6.84, unit: "%"}, n: 20 participants}
+  - {about: "PC1, long", ci: {level: 0.95, low: 86.55, high: 92.80, unit: "%"}, n: 20 participants}
+  - {about: "PC2, long", ci: {level: 0.95, low: 2.91, high: 5.55, unit: "%"}, n: 20 participants}
+  expected:
+  - {quantity: "variance explained by PC1, short (tolerances here are half the paper's 95% CI)", value: 89.20, tolerance: 3.57, unit: "%"}
+  - {quantity: "variance explained by PC2, short", value: 4.54, tolerance: 1.49, unit: "%"}
+  - {quantity: "variance explained by PC1, medium", value: 88.84, tolerance: 3.56, unit: "%"}
+  - {quantity: "variance explained by PC2, medium", value: 5.03, tolerance: 1.82, unit: "%"}
+  - {quantity: "variance explained by PC1, long", value: 89.68, tolerance: 3.13, unit: "%"}
+  - {quantity: "variance explained by PC2, long", value: 4.23, tolerance: 1.32, unit: "%"}
+  criterion: The mean over participants of the variance explained in the PCA of
+    fig5d-pc2-response-time. The number depends on how many electrodes enter the PCA, where the
+    paper gives more than one account (readings a to c there). Reproduced when all six values are
+    within tolerance under one of them, partially reproduced when the three PC1 values are.
+- id: sifig4-pc2-shifts-latency
+  statement: In the production task, adding the second principal component to the first moves the peak
+    of the scaled-time activity earlier and subtracting it moves the peak later.
+  source: SI Fig. 4, bottom row; Results, paragraph 5
+  quote: Crucially, adding or subtracting the second principal component captures variation in the
+    latency of the scaled-time component ( SI Appendix , Fig. 4 ).
+  depends_on:
+  - fig5-pc1-pc2-shapes
+  criterion: From the PCA of fig5d-pc2-response-time, the mean PC1 projection plus a multiple of the
+    mean PC2 loading, both smoothed with a 25-point moving mean (Methods, PCA;
+    analysis_06_pca.m). The multiples are the average minimum and maximum PC2 score of each
+    interval, computed here, and also the paper's own ranges (-21 to 15 short, -41 to 38 medium, -40
+    to 55 long). The code takes the PC1 projection as the mean, and the PC2 scores as the minimum and
+    maximum, over all rows of a participant's PCA (electrodes by bins), then averages over
+    participants (figures_f5_pca.m); the legend of SI Fig. 4 says only electrode P3 is shown. Both
+    are run, the second with the rows of P3 alone where P3 is in the PCA. The peak is the time of the minimum, as in the code. The direction rests on the
+    code's sign rule for PC2. Reproduced when, in all three intervals, the peak is earlier with the
+    maximum score added than for PC1 alone, and with the minimum score added it is later than for
+    PC1 alone, or no earlier when the PC1 peak is already at the end of the epoch. Partially
+    reproduced when this holds in one or two intervals. Run under the readings of the electrodes
+    given there.
+- id: fig5d-pc2-response-time
+  statement: In the production task the PC2 score of the scaled-only EEG depends on the response time.
+    It is highest for early and lowest for late responses, so the scaled-time component peaks earlier
+    when the response is faster.
+  source: Results, paragraph 5; Figure 5D; SI Table 6
+  quote: Across response time quantiles, we found that PC2 scores ( SI Appendix , Table 6 ) were
+    significantly related to response times ( Fig. 5 D ) ( F (2,38) = 6.18, P = 0.005, η p 2 = 0.25,
+    η g 2 = 0.19). This implies that the earlier in time that the scaled-time component peaked, the
+    faster the subject would respond on that trial.
+  statistics:
+  - about: PC2 score by response-time bin
+    test: repeated-measures ANOVA
+    statistic: F(2,38) = 6.18, partial eta squared 0.25, generalized eta squared 0.19
+    p: 0.005
+    n: 20 participants
+  - about: mean PC2 score, early
+    ci: {level: 0.95, low: 1.24, high: 21.87}
+    n: 20 participants
+  - about: mean PC2 score, on time
+    ci: {level: 0.95, low: -8.65, high: 6.53}
+    n: 20 participants
+  - about: mean PC2 score, late
+    ci: {level: 0.95, low: -21.50, high: -1.51}
+    n: 20 participants
+  criterion: Scaled-only EEG from the production GLM (header). Epochs from the cue to the target time
+    (0.8, 1.65 or 2.5 s), whatever the response time; per participant and interval, trials in three
+    equal bins of response time (early, on time, late), averaged per electrode; one PCA per
+    participant and interval on the electrode-by-bin averages; PC2 scores averaged over the three
+    intervals for each bin; a repeated-measures ANOVA over the bins (all Methods, PCA). From
+    analysis_06_pca.m, as the Methods are silent, a baseline of 0 to 80 ms after the cue; trials with
+    a response time under 0.2 s or over 5 s, a range or absolute value over 150 uV, a step over 40
+    uV or a flat channel are dropped before binning; the PCA is not centred; PC1 is flipped to a
+    negative mean loading, and PC2 is flipped when the mean loading of its first half exceeds that of
+    the whole; p is not corrected for sphericity. The electrodes are open, as the paper contradicts
+    itself. Readings are (a) FC1, FCz, FC2, Cz, CP1, CPz and CP2 in the PCA, with scores averaged
+    over them (Methods, PCA); (b) P3, CP5 and CP1 in the PCA, with scores averaged over them (SI Fig.
+    4 legend); (c) all 32 channels in the PCA, with the scores of P3 used (the code). Reproduced when
+    the bin effect has p < 0.05 and the mean score falls from early to on time to late under all
+    three. The means are compared with SI Table 6 (11.56, -1.06 and -11.50) and F with the value
+    above, under each.
+- id: fig5e-pc2-decision-time
+  statement: The relation between PC2 score and response time is replicated in the decision-making
+    task.
+  source: Results, paragraph 5, last sentence; Figure 5E; SI Table 6
+  quote: This result was replicated in the decision-making task ( F (2,34) = 4.18, P = 0.02, η p 2 =
+    0.20, η g 2 = 0.18) ( Fig. 5 E ).
+  statistics:
+  - about: PC2 score by response-time bin
+    test: repeated-measures ANOVA
+    statistic: F(2,34) = 4.18, partial eta squared 0.20, generalized eta squared 0.18
+    p: 0.02
+    n: 18 participants
+  - about: mean PC2 score, early
+    ci: {level: 0.95, low: 2.70, high: 12.41}
+    n: 18 participants
+  - about: mean PC2 score, on time
+    ci: {level: 0.95, low: -0.24, high: 4.97}
+    n: 18 participants
+  - about: mean PC2 score, late
+    ci: {level: 0.95, low: -7.70, high: 3.10}
+    n: 18 participants
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  criterion: As for fig5d-pc2-response-time, on scaled-only EEG epochs of 0 to 800 ms from the cue,
+    with one PCA per participant and no baseline (task4_dm/analysis_02_dm_pca.m). Unlike the
+    production script, this one bins all trials by response time first, drops the trials with
+    artifacts from the bin averages afterwards, and has no response-time limits. Readings of the
+    electrodes are (a) the 18 central ones listed in Methods, PCA, last paragraph, with scores
+    averaged over them, and (b) all channels in the PCA, with the scores of Cz used (the code).
+    Reproduced when the bin effect has p < 0.05 and the mean score falls from early to late under
+    both. SI Table 6 gives 7.55, 2.36 and -2.30.
+- id: sitable5-pca-variance-decision
+  statement: In the decision-making task the first two principal components explain about 79% and 10%
+    of the variance.
+  source: SI Table 5, row 4
+  inferred: Numbers from SI Table 5; the main text only refers to the table.
+  statistics:
+  - {about: PC1, ci: {level: 0.95, low: 74.06, high: 83.11, unit: "%"}, n: 18 participants}
+  - {about: PC2, ci: {level: 0.95, low: 7.89, high: 11.69, unit: "%"}, n: 18 participants}
+  data: elsewhere
+  where: OpenNeuro ds002734 version 1.0.2, doi:10.18112/openneuro.ds002734.v1.0.2
+  expected:
+  - {quantity: variance explained by PC1 (tolerance is half the paper's 95% CI), value: 78.58, tolerance: 4.53, unit: "%"}
+  - {quantity: variance explained by PC2 (half the 95% CI), value: 9.79, tolerance: 1.90, unit: "%"}
+  criterion: The mean over participants of the variance explained in the PCA of
+    fig5e-pc2-decision-time. Reproduced when both values are within tolerance under one of its two
+    readings of the electrodes.
+- id: sifig9-vif-low
+  statement: In the production and perception tasks the variance inflation factor of the regressors is
+    below 10 at nearly all points other than the start and end of the interval.
+  source: Methods, Regression ERPs, paragraph 2; SI Fig. 9, rows 1 and 2
+  quote: As a result, the VIF was low (<10) at nearly all points other than the start/end ( SI Appendix
+    , Fig. 9 ).
+  criterion: The VIF of every column of the design matrix of the GLM (header), before any sample is
+    removed (figures_sf9_VIF.m), as the diagonal of the inverse of the correlation matrix of the
+    columns (uf_vif, in simulations/uf_vif.m), averaged over participants. "Nearly all" is read here
+    as at least 95% of the columns, a bound the paper does not give. Reproduced when, in both tasks,
+    at least 95% of columns have a mean VIF below 10 and any others lie within 5% of the start or end
+    of the interval, also a bound the paper does not give. For the cue and the response or probe
+    columns, the start and end of the interval are time 0 of the component, and 5% is taken of the
+    medium target (83 ms). Partially reproduced when this holds in one task. Perception is run under
+    P1 and P2 (header).
+- id: sifig9-vif-high-prediction
+  statement: In the prediction task the variance inflation factor exceeds 10, unlike in the other
+    tasks.
+  source: Methods, Regression ERPs, paragraph 2; SI Fig. 9, row 3
+  quote: This was true in all tasks except for the temporal prediction task (VIFs > 10)
+  data: elsewhere
+  where: Dryad doi:10.5061/dryad.5vb8h
+  criterion: VIF as in sifig9-vif-low, on the design matrix of the prediction task. The paper does not
+    say at which points it exceeds 10; SI Fig. 9 shows it over most of the delay. Reproduced when the
+    mean VIF is above 10 for more than half of the scaled regressors.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Read against the main text, the SI Appendix (text and page images of SI Figs. 3 to 6 and 9) and the code at commit 8d7b8a4. The checker lists 78 values as not found on the main text alone, all from the SI tables, and none once the SI text is given to it as well. All statistics, expected values and half-interval tolerances agree with SI Tables 2 to 6 and 8.
+  - Header, regularisation. It said the last weight of each component is penalised at the borders. pinv_reg.m has border rows only after the cue and the response or probe components, so the scaled component is not affected. Corrected.
+  - Header, artifact steps. Added that find_artifacts.m counts only upward steps, which the criteria that follow the code did not say, and when to use the absolute difference.
+  - sifig3-erp-ramping, criterion. It said the code uses 100 and 40 uV throughout. analysis_04_erps.m passes the limits 150 and 50 uV for the short production cue epochs. Corrected.
+  - fig4a-scaling-index-production, criterion. Added that the code drops no trial for its response time, and that a disabled axis limit of -0.8 to 1.4 in the figure script hints at reading (a) of the formula. Both readings stay.
+  - sifig4-pc2-shifts-latency, criterion. It did not say which rows of the PCA give the PC1 projection and the PC2 range. The code uses all electrodes and bins, the SI legend says P3 only. Both are now named.
+  - fig5e-pc2-decision-time, criterion. "As for fig5d" implied artifacts are dropped before binning and response-time limits apply. task4_dm/analysis_02_dm_pca.m bins first and has no limits. Corrected.
+  - sifig9-vif-low, criterion. The 5% margin was undefined for the cue and response columns and not marked as a choice. Both are now stated.
+  - Added fig3cd-scaled-negative-central, fig3cd-topographies-distinct and fig4d-original-is-mixture-decision. The paper states these findings for all four tasks (the last for all but prediction) and the file covered production and perception only. All three are data elsewhere.
+  - Not settled, the span of the scaled regressor in perception. The Methods say cue to probe (P1), the code says cue to target (P2), and SI Fig. 9 fits P2, so the printed perception numbers probably come from P2. Both are run.
+  - Not settled, the electrodes of the PCA (Methods, SI Fig. 4 legend and code all differ) and the formula of the scaling index (myrsquare is not in the repository). Only the paper's authors can say.
+  - Not settled, the measures for findings the paper judges by eye (topographies, single participants, activity before the response or probe, shapes of PC1 and PC2, ERP ramping). They are the registry's and each criterion says so.
+  - Not settled, the main figures were not supplied, so what Figures 1 to 5 show beyond their legends was not checked.
+  - Not given a claim, the Discussion's remark that activity just before the target or the decision is fixed-time with little scaled contribution. It has no test, and fig3-preprobe-fixed-vs-scaled holds the contrast this dataset can test.
