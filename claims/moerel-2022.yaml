@@ -1,0 +1,326 @@
+# Claims for Moerel, Grootswagers, Robinson, Shatek, Woolgar, Carlson & Rich (2022), Scientific Reports,
+# tested on OpenNeuro ds004043.
+# Provenance: written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"),
+# 2026-12-29, protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC9050682, JATS flattened to text), main
+# text, Methods and all figure legends. The text cites no supplement. No PDF or figure image was supplied,
+# so no claim rests on reading a curve from a figure.
+#
+# Code read: the paper's OSF project 10.17605/OSF.IO/5B8K6, folder code/, files dated 2022-02-24. OSF has
+# no commits, so the files are pinned by the start of their SHA-256: step1_preprocessing.m (8c8cfbdf),
+# step2_run_decoding.m (8a02849c), step3_summarise_results.m (318feaac), step4_stats.m (a470152f). There is
+# no code for the behaviour, for the onset times or for the figures. The project's folder results/
+# (per-participant decoding outputs) was listed and not opened. Two functions the code calls were read for
+# their defaults: cosmo_classify_lda.m (github.com/CoSMoMVPA/CoSMoMVPA, master, last changed in 8c328fba,
+# 2025) and bayesfactor_R_wrapper.m (github.com/LinaTeichmann1/BFF_repo at 863eb8d7; the paper does not say
+# which copy it used). The dataset's data and files were not looked at.
+#
+# Data the paper used: EEG of 20 healthy adults (12 female, 8 male; 19 right-handed; mean age 23.80 years,
+# range 18 to 59), 64 electrodes, BrainVision ActiChamp, 1000 Hz, online reference Cz. Stimuli
+# are overlaid blue and orange line gratings, 100 ms each, always 45 degrees apart. Non-target orientations
+# are 22.5, 67.5, 112.5 and 157.5 degrees, 8 combinations. There are 64 sequences, each with a cued target
+# (0 or 90 degrees, blue or orange). The interval between stimuli (ISI) is constant at 200 ms in half of the
+# sequences, and takes one of 13 values from 100 to 300 ms in the other half. Each sequence has 104
+# non-target stimuli for analysis, 1 or 2 targets, 1 or 2 foils (target orientation in the uncued colour),
+# and padding stimuli (4 at the start and end, 3 before and 4 after each target or foil). Participants
+# pressed a button to targets. Variables the code reads from the event list are is_target, ori_pair_num,
+# timing_predictability (1 constant, 2 varied), att_ori, unatt_ori and stream_number.
+#
+# Method shared by the EEG claims. Criteria call it "the shared method" and name what they add.
+# - Trials (Methods, Stimuli and design; step2, is_target==0): the 104 non-target stimuli of each sequence.
+#   Targets, foils and padding are removed.
+# - Preprocessing (Methods, EEG acquisition and pre-processing; step1): Hamming windowed FIR filters, 0.1 Hz
+#   high pass and 100 Hz low pass (EEGLAB pop_eegfiltnew, default order), average reference, downsampling to
+#   250 Hz, epochs from -100 to 800 ms around stimulus onset. The code adds Cz back as a channel, and
+#   re-references before filtering where the Methods filter first; both steps are linear, so the order
+#   should not matter. Neither text nor code applies a baseline correction, artefact rejection, or channel
+#   interpolation, so none is applied.
+# - Decoding (Methods, Decoding analysis; Figure 1B legend; step2): per participant and time point, all
+#   channels, regularised linear discriminant analysis, leave-one-sequence-out cross-validation, accuracy.
+#   Cued orientation is decoded as 22.5 against 112.5 and as 67.5 against 157.5 degrees; uncued orientation
+#   likewise, within the same analysis groups. Accuracies are averaged over the two pairs; chance is 50%. The
+#   Methods do not give the regularisation; the code leaves the CoSMoMVPA default, 0.01 (that fraction of
+#   the mean variance is added to the diagonal of the pooled within-class covariance).
+# - Conditions: cued and uncued over all sequences ("collapsed"); or separately trained and tested within
+#   the constant and within the varied ISI sequences. The constant and the varied ISI time-courses of Figure
+#   3 are the mean of the cued and uncued accuracies of that ISI condition (Methods; step3).
+# - Bayes factors (Methods, Statistical inference; step4): at each time point, one-sample ttestBF of the R
+#   package BayesFactor over the 20 participants, against the point null d = 0. Directional tests use a
+#   half-Cauchy of width 0.707 with 0 < d < 0.5 excluded, nullInterval=c(0.5,Inf), first Bayes factor
+#   returned. The interaction uses the whole Cauchy with -0.5 < d < 0.5 excluded, nullInterval=c(-0.5,0.5),
+#   the complementary (second) Bayes factor returned.
+# - Thresholds (Methods, Statistical inference): BF > 10 strong evidence for the alternative, BF < 1/10
+#   strong evidence for the null, between them inconclusive (Figure 2 legend).
+# - Onset (Methods, Statistical inference): the second consecutive time point with BF > 10, that is, the
+#   later point of the first such pair. Neither text nor code says where the search starts. Two readings are
+#   allowed. (S1) from stimulus onset, 0 ms, as the onsets are given "after stimulus onset"; (S2) from the
+#   start of the epoch, -100 ms, as Bayes factors were computed "for each point in time". They differ only
+#   if a pair of consecutive points that includes a point before 0 ms has BF > 10.
+# The bootstrap confidence intervals are for plotting only (Methods) and no claim uses them.
+#
+# Tolerances are 10% of the reported value. For the behavioural means the paper gives an SD and a range over
+# participants. These describe the spread of the participants, not the uncertainty of the mean, and the test
+# uses the same participants, so they do not set the tolerance.
+#
+# The paper gives Bayes factors only as thresholds, and no p-value or confidence interval in numbers, so no
+# claim has a `statistics` field. It gives no rule for a partial result; the rules that separate reproduced,
+# partially reproduced and not reproduced are the registry's wherever no passage is cited.
+#
+# Oddity in the paper: the RGB values printed for blue (239, 159, 115) and orange (72, 179, 217) look
+# swapped. No claim uses them.
+#
+# Not made into claims: the remark that the few time points favouring constant ISI are "likely driven by more
+# sustained decoding of the uncued orientation in the constant condition" (Discussion, paragraph 5), an
+# explanation offered without a measure; comparisons with earlier studies; and the channel searchlight
+# that the code computes and the paper does not report.
+schema_version: 2
+paper: doi:10.1038/s41598-022-10687-x
+claims:
+- id: behaviour-hit-rate
+  statement: Participants detected the targets with a mean hit rate of 60.96% in the constant interval
+    condition and 58.06% in the varied interval condition.
+  source: Results, paragraph 1
+  quote: Participants performed the target-detection task in the constant interval condition with a mean
+    hit rate of 60.96% (SD = 11.60%, range = 36.73–85.42%) ... On the varied interval condition, participants
+    had a mean hit rate of 58.06% (SD = 11.49%, range = 36.73–78.85%)
+  expected:
+  - quantity: mean hit rate, constant ISI
+    value: 60.96
+    tolerance: 6.1
+    unit: "%"
+  - quantity: mean hit rate, varied ISI
+    value: 58.06
+    tolerance: 5.81
+    unit: "%"
+  criterion: Per participant and ISI condition, the percentage of target events with a button press within
+    2000 ms after target onset (Results, paragraph 1), then the mean over the 20 participants. The paper's
+    code does not cover behaviour. Reproduced when both means are within tolerance, partially reproduced
+    when one is. The SD and range over participants are reported beside the paper's.
+- id: behaviour-foil-false-alarms
+  statement: Participants responded to foils, which show the target orientation in the uncued colour, at a
+    mean rate of 11.12% in the constant and 9.89% in the varied interval condition.
+  source: Results, paragraph 1
+  quote: a mean false alarm rate on foils (target orientation in uncued colour) of 11.12% (SD = 6.46%, range
+    = 0.00–28.26%) ... a mean false alarm rate on foils of 9.89% (SD = 6.43, range = 0.00–25.00%)
+  expected:
+  - quantity: mean false alarm rate on foils, constant ISI
+    value: 11.12
+    tolerance: 1.11
+    unit: "%"
+  - quantity: mean false alarm rate on foils, varied ISI
+    value: 9.89
+    tolerance: 0.99
+    unit: "%"
+  criterion: Per participant and ISI condition, the percentage of foil events with a button press within
+    2000 ms after foil onset (Results, paragraph 1), then the mean over the 20 participants. The paper does
+    not say what happens to a press that falls within 2000 ms of both a target and a foil. The readings are
+    (a) it counts for both events; (b) it counts only for the event that came last before it. Reproduced
+    when, under one reading, both means are within tolerance; partially reproduced when no reading puts
+    both within tolerance and at least one reading puts one; not reproduced otherwise.
+- id: behaviour-nontarget-false-alarms
+  statement: False alarms on non-target trials were rare, with a mean rate of 0.34% in both interval
+    conditions.
+  source: Results, paragraph 1
+  quote: a mean false alarm rate on the non-target trials of 0.34% (SD = 0.41%, range 0.00–1.68%) ... a mean
+    false alarm rate on non-target trials of 0.34% (SD = 0.45%, range 0.03–1.95%)
+  expected:
+  - quantity: mean false alarm rate on non-target trials, constant ISI
+    value: 0.34
+    tolerance: 0.034
+    unit: "%"
+  - quantity: mean false alarm rate on non-target trials, varied ISI
+    value: 0.34
+    tolerance: 0.034
+    unit: "%"
+  criterion: Per participant and ISI condition, the button presses that are not within 2000 ms after a target
+    or foil (the window of Results, paragraph 1), as a percentage of non-target trials, then the mean over
+    the 20 participants. The paper does not say which trials form the denominator. The readings are (a) the
+    104 analysed non-target stimuli per sequence, 3328 per condition, which fits the printed range, as one
+    press in 3328 is 0.03%, 56 are 1.68% and 65 are 1.95%; (b) all non-target stimuli, padding included.
+    Reproduced when both means are within tolerance under one reading, partially reproduced when only one
+    mean is under any reading.
+- id: behaviour-discriminate-colours
+  statement: Participants were engaged in the task and told apart the orientations of the cued and the uncued
+    colour, responding more often to targets than to foils in both interval conditions.
+  source: Results, paragraph 1
+  quote: This indicates that the participants were engaged in the task and managed to discriminate between
+    the orientations of the cued and uncued colour.
+  depends_on:
+  - behaviour-hit-rate
+  - behaviour-foil-false-alarms
+  criterion: The paper draws this from the rates alone and reports no test. Reproduced when the mean hit
+    rate is above the mean false alarm rate on foils in both ISI conditions, under every reading of
+    behaviour-foil-false-alarms; partially reproduced when in one condition only. The number of participants
+    whose hit rate exceeds their foil rate is reported.
+- id: fig2a-cued-onset
+  statement: The orientation in the cued colour can be decoded above chance from 84 ms after stimulus onset.
+  source: Results, paragraph 2; Figure 2A and legend
+  quote: The cued orientation could be decoded from 84 ms after the onset of the stimulus, and the uncued
+    orientation from 80 ms after stimulus onset.
+  expected:
+    quantity: onset of above-chance decoding, cued orientation
+    value: 84
+    tolerance: 8.4
+    unit: ms
+  criterion: The shared method in the header, cued orientation collapsed over ISI conditions, directional
+    Bayes factor of accuracy against 50%. Reproduced when the onset, under reading S1 or S2, is within
+    tolerance; partially reproduced when there is an onset after 0 ms outside tolerance; not reproduced when
+    no two consecutive points have BF > 10.
+- id: fig2a-uncued-onset
+  statement: The orientation in the uncued colour can be decoded above chance from 80 ms after stimulus
+    onset.
+  source: Results, paragraph 2; Figure 2A and legend
+  quote: There was strong evidence for above chance decoding of both the cued and uncued orientation from
+    approximately 80 ms after stimulus onset (84 ms and 80 ms respectively).
+  expected:
+    quantity: onset of above-chance decoding, uncued orientation
+    value: 80
+    tolerance: 8
+    unit: ms
+  criterion: As fig2a-cued-onset, for the uncued orientation, with the same rules for the outcome.
+- id: fig2b-attention-onset
+  statement: Attention strengthens the coding of the cued compared with the uncued orientation from 232 ms
+    after stimulus onset, in an analysis of non-target trials only.
+  source: Results, paragraph 2; Figure 2B and legend
+  quote: There was strong evidence for an effect of attention, defined as stronger coding of the cued compared
+    to uncued orientation, from 232 ms
+  expected:
+    quantity: onset of the effect of attention, cued minus uncued
+    value: 232
+    tolerance: 23.2
+    unit: ms
+  criterion: The shared method in the header, both ISI conditions together. The measure is each participant's
+    cued minus uncued accuracy, with the directional Bayes factor (cued higher) against zero (Methods,
+    Statistical inference, paragraph 2; step4, bf_att_diff). Reproduced when the onset, under reading S1 or
+    S2, is within tolerance; partially reproduced when there is an onset after 0 ms outside tolerance; not
+    reproduced when no two consecutive points have BF > 10.
+- id: fig2-initially-equal
+  statement: The cued and uncued orientations are at first coded to a similar extent, from about 80 ms until
+    the effect of attention emerges.
+  source: Results, paragraph 2; Discussion, paragraph 1; Figure 2A and 2B
+  quote: This suggests the brain initially represented both the cued and uncued stimuli to a similar extent,
+    but later prioritised the processing of the attended information.
+  depends_on:
+  - fig2a-cued-onset
+  - fig2a-uncued-onset
+  - fig2b-attention-onset
+  criterion: A claim of absence, judged on the paper's test, the directional Bayes factor of cued minus uncued
+    accuracy with the rule of two consecutive points with BF > 10 (Methods, Statistical inference), over
+    all ISI conditions. The period runs from 80 ms, the earlier decoding onset the paper reports, to 228 ms,
+    the last sample before its attention onset. Reproduced when both orientations have a decoding onset
+    before 228 ms and no two consecutive points of the period have BF > 10 for the difference; not
+    reproduced otherwise. The test is one-sided, so the mean difference over the period and the numbers of
+    points with BF < 1/10 and with inconclusive evidence are reported either way.
+- id: fig2a-cued-maintained-uncued-decreases
+  statement: Coding of the attended orientation is maintained after 200 ms, while coding of the unattended
+    orientation decreases after 200 ms.
+  source: Discussion, paragraph 3, describing Figure 2A
+  quote: Our results show that the coding of the attended information is maintained after 200 ms, whereas the
+    stimulus coding of the unattended information decreases after 200 ms.
+  criterion: The shared method in the header, cued and uncued orientation over all ISI conditions. The paper
+    gives no measure of "maintained" or "decreases". The readings are (a) evidence, the number of time points
+    after 200 ms to the end of the epoch with BF > 10 for above-chance decoding is larger for the cued than for
+    the uncued orientation; (b) level, the group mean accuracy averaged over the time points after 200 ms,
+    minus that at 200 ms, is negative for the uncued orientation and lower than the same change for the
+    cued orientation. Reproduced when both readings hold; when they disagree the author adopts the one the
+    paper best supports, as the protocol says; not reproduced when neither holds.
+- id: fig3a-constant-varied-onsets
+  statement: Orientation can be decoded from 88 ms after stimulus onset when stimuli come at a constant ISI
+    and from 84 ms when they come at a varied ISI.
+  source: Figure 3A legend
+  quote: The orientations of stimuli presented at a constant ISI or varied ISI could be decoded from 88 and 84
+    ms after stimulus onset respectively.
+  expected:
+  - quantity: onset of above-chance decoding, constant ISI
+    value: 88
+    tolerance: 8.8
+    unit: ms
+  - quantity: onset of above-chance decoding, varied ISI
+    value: 84
+    tolerance: 8.4
+    unit: ms
+  criterion: The shared method in the header, decoding within each ISI condition, then the mean of cued and
+    uncued accuracy, with the directional Bayes factor against 50%. Reproduced when both onsets are within
+    tolerance under reading S1 or S2; partially reproduced when one is, or when both conditions have an onset
+    after 0 ms outside tolerance; not reproduced when either condition has no onset.
+- id: fig3b-no-expectation-effect
+  statement: Temporal expectation has no reliable effect on the coding of orientation; most time points after
+    300 ms give inconclusive evidence or strong evidence for no difference between constant and varied ISI.
+  source: Results, paragraph 3; Figure 3B and legend
+  quote: There was no reliable effect of temporal expectation on the processing of visual information. Although
+    a few time-points after 300 ms showed evidence for stronger orientation coding for the constant compared to
+    varied ISI conditions (BF 10 > 10), most time-points after 300 ms showed either inconclusive evidence or
+    strong evidence for no effect (BF 10 < 1/10).
+  criterion: A claim of absence, judged on the paper's test. The measure is each participant's accuracy at
+    constant minus varied ISI, each the mean of cued and uncued (shared method in the header), with the
+    directional Bayes factor (constant higher) against zero (Methods, Statistical inference, paragraph 2; step4,
+    bf_pred_diff). The paper judges it by most time points, not by the onset rule, and does not say whether
+    its few points with BF > 10 are consecutive. Reproduced when more than half of the time points after
+    300 ms, to the end of the epoch, have BF of 10 or less; not reproduced otherwise. The numbers of points
+    with BF > 10, inconclusive, and BF < 1/10, any run of two or more points with BF > 10, the result up to
+    300 ms, and the size of the difference are reported either way.
+- id: fig3b-few-points-constant-stronger
+  statement: At a few time points after 300 ms, orientation coding is stronger for constant than for varied
+    ISI.
+  source: Results, paragraph 3; Figure 3B legend
+  quote: A few time-points after 300 ms showed stronger orientation coding for the constant compared to varied
+    ISI conditions
+  criterion: The measure and Bayes factor of fig3b-no-expectation-effect. The Results give the threshold, BF > 10,
+    and no count. "A few" is taken as at least two and fewer than half of the time points after 300 ms to the
+    end of the epoch, a bound of the registry's. Reproduced when the count of points with BF > 10 is in that
+    range; partially reproduced when it is one; not reproduced otherwise. The count and the times are
+    reported.
+- id: fig4a-attention-onset-constant
+  statement: With a constant, predictable ISI, the effect of attention on orientation coding starts at 248 ms
+    after stimulus onset.
+  source: Results, paragraph 4; Figure 4A, 4C and legend
+  quote: We observed an effect of attention for both timing conditions, starting at 248 ms after stimulus onset
+    for the constant timing condition, and at 232 ms after stimulus onset for the varied timing condition.
+  expected:
+    quantity: onset of the effect of attention, constant ISI
+    value: 248
+    tolerance: 24.8
+    unit: ms
+  criterion: As fig2b-attention-onset, with decoding within the constant ISI sequences only (Methods, Decoding
+    analysis, last paragraph; step4, bf_interaction row 5), and the same rules for the outcome.
+- id: fig4b-attention-onset-varied
+  statement: With a varied, unpredictable ISI, the effect of attention on orientation coding starts at 232 ms
+    after stimulus onset.
+  source: Results, paragraph 4; Figure 4B, 4C and legend
+  quote: starting at 248 ms after stimulus onset for the constant ISI condition, and at 232 ms after stimulus
+    onset for the varied ISI condition
+  expected:
+    quantity: onset of the effect of attention, varied ISI
+    value: 232
+    tolerance: 23.2
+    unit: ms
+  criterion: As fig2b-attention-onset, with decoding within the varied ISI sequences only (Methods, Decoding
+    analysis, last paragraph; step4, bf_interaction row 6), and the same rules for the outcome.
+- id: fig4c-no-interaction
+  statement: The effect of attention does not depend on temporal expectation; no two consecutive time points
+    show strong evidence for a difference between the ISI conditions, and most show strong evidence for none.
+  source: Results, paragraph 4; Figure 4C and legend
+  quote: no two consecutive time-points showed strong evidence (BF 10 > 10) for this difference, and the
+    majority of time-points showed strong evidence for no effect (BF 10 < 1/10)
+  criterion: A claim of absence, judged on the paper's test. The measure is each participant's cued minus uncued
+    accuracy at constant ISI, minus the same at varied ISI (shared method in the header), with the two-sided
+    Bayes factor that excludes effect sizes from -0.5 to 0.5 (Methods, Statistical inference, paragraph 2;
+    step4, bf_interaction row 7). Reproduced when no two consecutive time points have BF > 10 and more than
+    half have BF < 1/10; partially reproduced when only the first holds; not reproduced when two consecutive
+    points have BF > 10. The paper limits neither statement to a part of the epoch, so all time points from
+    -100 ms count; the result from 0 ms on is shown as a variant. The size of the difference is reported
+    either way.
+- id: fig4c-few-points-varied-larger
+  statement: At a few isolated time points, the effect of attention is larger with a varied than with a
+    constant ISI.
+  source: Results, paragraph 4; Figure 4C
+  quote: Although a few time-points showed evidence for a larger effect of attention in the varied ISI condition,
+    no two consecutive time-points showed strong evidence (BF 10 > 10) for this difference
+  criterion: The measure and Bayes factor of fig4c-no-interaction, counting points where the group mean effect of
+    attention is larger at varied than at constant ISI, as the test is two-sided. The strength of "evidence"
+    is not given for these points. The readings are (a) BF > 10, the paper's threshold for strong evidence;
+    (b) BF > 3, which its Methods call substantial evidence. "A few" is taken as at least two and fewer than
+    half of all time points, a bound of the registry's. Reproduced when the count is in that range under one
+    reading; partially reproduced when the highest count under any reading is one; not reproduced
+    otherwise. The times are reported.
