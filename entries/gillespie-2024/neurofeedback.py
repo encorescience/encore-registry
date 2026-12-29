@@ -11,14 +11,20 @@ Where each parameter comes from ("header" is the opening comment of claims/gille
 - The neurofeedback cue is the one that follows a "riptime" line in the log (time from poke to
   trigger, written only on neurofeedback trials); it is the click for remy and gus, the beep for
   bernard and fievel.
-- RWstart is the first beam break of the port visit that ends in reward, leaveRW the last beam
-  release at the port before the rat's next port. The public code uses RWstart, RWend and leaveRW
-  but the trial parser that makes them is not public. ASSUMPTION, from "exit from the center port"
-  (Methods, Timewise SWR rate quantification) and "until the rat leaves the port" (claims header);
-  leave1, the first beam release after reward, is kept as the other reading.
+- The public code uses RWstart, RWend and leaveRW, but the trial parser that makes them is not public.
+  RWstart is the first beam break of the port visit that ends in reward, "initial center port nosepoke"
+  (Methods, Timewise SWR rate quantification). The behaviour programme, whose source is in the logs,
+  starts its own clock there (ripstart), lets the nose leave for up to proxTime (200 or 250 ms), and
+  locks the rat out after a longer break. start1, the last beam break before reward, is a variant.
+- leaveRW is the last beam release at the port before the rat's next port. ASSUMPTION, from "exit from
+  the center port" (Methods, same section) and "until the rat leaves the port" (claims header); leave1,
+  the first beam release after reward, is kept as the other reading.
+- Type 1 of the control cohort is the port whose cue is the beep. ASSUMPTION: the public code calls type 1
+  the neurofeedback port, and the control rats have none. It is used only for the 25th percentile of
+  speed in fig3bc, where all control trials are the other reading.
 - One channel of each tetrode is read, the first not marked bad. Every CA1 tetrode is used, as in the
-  paper, in the control sessions, the stable period and the baseline days.
-- N_TET, BG_LEN, BG_STEP: ASSUMPTIONS made for size (the raw data are 26 TB). In the days of rising
+  paper, in the control sessions, the stable period, the baseline days and the last 10 training days.
+- N_TET, BG_LEN, BG_STEP: ASSUMPTIONS made for size (the raw data are 26 TB). In the other days of rising
   threshold, used only for the size of trigger SWRs, SWRs are detected on N_TET CA1 tetrodes evenly
   spaced over the array. The epoch mean and sd are estimated from all port time plus BG_LEN s of every
   BG_STEP s of the rest, weighted by the time each stands for.
@@ -27,7 +33,8 @@ Where each parameter comes from ("header" is the opening comment of claims/gille
 - PX_CM: 0.2 cm per pixel, the conversion of the control files' run epochs. The neurofeedback files
   give a conversion of 0; their tracked range in pixels is the same.
 - SPEED_SD: smoothing of the head position, open in the paper (Figure 3A legend, "smoothed").
-  ASSUMPTION, 0.1 s; the unsmoothed speed and 0.25 s are returned beside it.
+  ASSUMPTION, 0.1 s; the unsmoothed speed and 0.25 s are returned beside it, for the speed of a trial
+  and for the rule that an SWR starts and ends below V_IMMOBILE.
 """
 import re
 import struct
@@ -134,13 +141,14 @@ def parse_trials(text, ctrl):
     cues = [(m[0] / 1000, m[1]) for m in msg if m[1] in ("BEEP", "CLICK") and m[2] == 1]
     ct = np.array([c[0] for c in cues])
     goals = [(m[0] / 1000, m[2]) for m in msg if m[1] == "CURRENTGOAL IS"]
-    rip = np.array([m[0] / 1000 for m in msg if m[1].startswith("riptime")])
+    rip, ript = (np.array([m[k] for m in msg if m[1].startswith("riptime")], float) for k in (0, 2))
+    rip = rip / 1000
     end = st[-1, 0] / 1000 + 1
     out = []
     for i, h in enumerate(hp):
         nx = hp[i + 1] if i + 1 < len(hp) else end
         r = dict(start=h, next=nx, cue="", near_rip=False, RWstart=np.nan, RWend=np.nan, leaveRW=np.nan, leave1=np.nan,
-                 arm=0, goal=0, rewarded=0, lock=np.nan)
+                 start1=np.nan, pokes=0, away=np.nan, riptime=np.nan, port=0, arm=0, goal=0, rewarded=0, lock=np.nan)
         j = np.where((ct > h) & (ct < nx))[0]
         lk = np.where((lock > h) & (lock < nx))[0]
         if len(lk):
@@ -150,6 +158,7 @@ def parse_trials(text, ctrl):
         if len(j) and not (len(lk) and lock[lk[0]] < ct[j[0]]):
             tc, r["cue"] = cues[j[0]]
             r["near_rip"] = bool(len(rip) and np.abs(rip - tc).min() < 0.5)
+            r["riptime"] = ript[np.abs(rip - tc).argmin()] / 1000 if r["near_rip"] else np.nan
             pw = [(p[(p > tc - 0.5) & (p < tc + 1.5)], w) for w, p in cp.items()]
             pw = [(p[0], w) for p, w in pw if len(p)]
             if pw:
@@ -160,7 +169,9 @@ def parse_trials(text, ctrl):
                 while k > 0 and wu[k - 1][1] == w:
                     k -= 1
                 if wu and wu[k][1] == w:
-                    r["RWstart"] = wu[k][0]
+                    r["RWstart"], r["start1"], r["pokes"] = wu[k][0], wu[-1][0], len(wu) - k
+                    off = cu[w][1]
+                    r["away"] = max([t - off[off < t].max() for t, _ in wu[k + 1:] if (off < t).any()], default=0.0)
                 o = [t for t, x in pokes if p < t <= nx + 1e-6 and x != w]
                 o = o[0] if o else nx
                 dn = cu[w][1]
@@ -278,7 +289,7 @@ def load_behaviour(row):
         i = num.index(n)
         t, st, trig = parse_trials(text, ctrl)
         g, q = align(st, ev, ctrl, a[i], b[i])
-        for c in ("start", "next", "RWstart", "RWend", "leaveRW", "leave1", "lock"):
+        for c in ("start", "next", "RWstart", "start1", "RWend", "leaveRW", "leave1", "lock"):
             t[c] = g(t[c].values)
         trig = g(trig)
         t["trig"] = [trig[(trig >= x) & (trig <= y)].tolist() for x, y in zip(t.start, t.next)]
@@ -288,7 +299,9 @@ def load_behaviour(row):
         t["trial"] = np.arange(len(t))
         t["ep"] = n
         T.append(t)
-        E.append(dict(ep=n, t0=a[i], t1=b[i], nf_cue=nf, n_trig=len(trig), state_lines=int((st[:, 2] > 0).any() and len(re.findall(r'^\d+ \d+ \d+[ \r]*$', text[:300000], re.M)) > 20), **q, **info))
+        E.append(dict(ep=n, t0=a[i], t1=b[i], nf_cue=nf, nf_port=int(t[(t.cue == nf) & (t.port > 0)].port.mode().iloc[0]) if nf else 0, n_trig=len(trig),
+                      program=(re.findall(r"^#<(.*?)>", text, re.M) or [""])[0], prox=(re.findall(r"^#int proxTime *= *(\d+)", text, re.M) or [""])[0],
+                      thresh_lines=sorted({x.strip()[:90] for x in re.findall(r"^.*thresh.*$", text, re.M | re.I)}), state_lines=int((st[:, 2] > 0).any() and len(re.findall(r'^\d+ \d+ \d+[ \r]*$', text[:300000], re.M)) > 20), **q, **info))
     T, E = pd.concat(T, ignore_index=True), pd.DataFrame(E)
     for d in (T, E):
         d.insert(0, "rat", row["rat"])
@@ -415,11 +428,17 @@ def to_lfp(x):
     return resample_poly(y / 4, 1, 5)
 
 
+def spaced(n, k):
+    """k positions evenly spaced over n"""
+    return np.unique(np.round(np.linspace(0, n - 1, min(n, k))).astype(int))
+
+
 def consensus(lfp):
-    """tetrodes x time, 1500 Hz: root of the smoothed sum (Methods) and median (figure legend) of ripple power"""
+    """tetrodes x time, 1500 Hz: root of the smoothed sum (Methods) and median (figure legend) of ripple power,
+    and the sum over N_TET evenly spaced tetrodes"""
     p = sosfiltfilt(_sos, lfp, axis=-1) ** 2
     sm = lambda x: np.sqrt(np.maximum(np.convolve(x, _g, mode="same"), 0)).astype(np.float32)
-    return sm(p.sum(0)), sm(np.median(p, 0))
+    return sm(p.sum(0)), sm(np.median(p, 0)), sm(p[spaced(len(p), N_TET)].sum(0))
 
 
 def detect(z):
@@ -460,17 +479,19 @@ def plan(tr, a, b, full):
     return port, bg
 
 
-def pick_channels(f, n_tet):
-    """(tetrode, channel, reference channel) of up to n_tet CA1 tetrodes: the first good channel of each"""
+def pick_channels(f, n_tet, rank=0):
+    """(tetrode, channel, reference channel) of up to n_tet CA1 tetrodes: the first good channel of
+    each, or the one after it (rank 1), used to see what the choice of channel does"""
     g = f["general/extracellular_ephys"]
     loc = {int(k): g[k].attrs.get("location") for k in g if k != "electrodes"}
     bad, nt = g["electrodes/bad_channel"][()], g["electrodes/ntrode_id"][()]
     first = {k: next((i for i in np.where(nt == k + 1)[0] if not bad[i]), None) for k in loc}
     ca1 = sorted(k for k, v in loc.items() if v in ("ca1", "Cornu ammonis 1 (CA1)") and first[k] is not None)
     ref = {k: np.where(nt == k + 1)[0][0] if first[k] is None else first[k] for k, v in sorted(loc.items(), key=lambda x: x[1]) if v in ("can1ref", "can2ref")}
-    use = [ca1[i] for i in np.unique(np.round(np.linspace(0, len(ca1) - 1, n_tet)).astype(int))] if len(ca1) > n_tet else ca1
+    use = [ca1[i] for i in spaced(len(ca1), n_tet)]
+    good = lambda k: [i for i in np.where(nt == k + 1)[0] if not bad[i]]
     side = lambda k: ([r for r in ref if (r < 15) == (k < 15)] or list(ref))[0]
-    return [(k, int(first[k]), int(ref[side(k)])) for k in use], len(ca1)
+    return [(k, int(good(k)[min(rank, len(good(k)) - 1)]), int(ref[side(k)])) for k in use], len(ca1)
 
 
 def head_speed(ts, xy, sd):
@@ -488,10 +509,8 @@ def head_speed(ts, xy, sd):
     return grid, v
 
 
-def load_swrs(job):
-    """SWRs, trial speeds and epoch statistics of one session. job: (row, trials, epochs, {ep: full})"""
-    row, T, E, full = job
-    t_run = time.time()
+def open_voltage(row):
+    """thread pool, file, voltage chunks, and a function that turns a time into a sample index"""
     pool = ThreadPoolExecutor(THREADS)
     rd = _Reader(row["asset"], pool)
     f = h5py.File(rd, "r")
@@ -518,7 +537,15 @@ def load_swrs(job):
                 lo, hi = (m, hi) if stamp(m) <= t else (lo, m)
             i, e = lo, t - stamp(lo)
         return i, abs(e)
-    chans, n_ca1 = pick_channels(f, N_TET if (E.role == "rising").all() else 99)
+    return pool, rd, f, volt, sample
+
+
+def load_swrs(job):
+    """SWRs, trial speeds and epoch statistics of one session. job: (row, trials, epochs, {ep: full})"""
+    row, T, E, full = job
+    t_run = time.time()
+    pool, rd, f, volt, sample = open_voltage(row)
+    chans, n_ca1 = pick_channels(f, 99 if any(full.values()) else N_TET)
     cols = sorted({c for _, c, _ in chans} | {r for _, _, r in chans})
     ps = f["processing/behavior/position"]
     series = {k: ps[k]["timestamps"][0] for k in ps}
@@ -572,22 +599,53 @@ def load_swrs(job):
             wp, wb = (w * m[0][3], (1 - w) * m[1][3]) if only_still else (w, 1 - w)
             mu = (wp * m[0][1] + wb * m[1][1]) / (wp + wb)
             return mu, np.sqrt((wp * m[0][2] + wb * m[1][2]) / (wp + wb) - mu ** 2)
-        st = {"sum": (0, *moments(0, False)), "median": (1, *moments(1, False)), "immobile": (0, *moments(0, True))}
+        st = {"sum": (0, *moments(0, False)), "median": (1, *moments(1, False)), "immobile": (0, *moments(0, True)), "eight": (2, *moments(2, False))}
         for name, (which, mu, sd) in st.items():
             for (a, _), tr in zip(port, traces[:np_]):
                 ev = detect((tr[which] - mu) / sd)
-                slow = np.interp(a + ev[:, :2] / LFS, g, s) < V_IMMOBILE   # start and end in immobility (header, SWRs)
-                swr += [(e.ep, name, a + x / LFS, a + y / LFS, size, bool(q.all())) for (x, y, size), q in zip(ev, slow)]
+                # start and end in immobility (header, SWRs), by each smoothing of the speed
+                slow = [(np.interp(a + ev[:, :2] / LFS, *sp[k]) < V_IMMOBILE).all(1) for k in SPEED_SD]
+                swr += [(e.ep, name, a + x / LFS, a + y / LFS, size, *map(bool, q)) for (x, y, size), *q in zip(ev, *slow)]
         eps.append(dict(ep=e.ep, full=full[e.ep], n_ca1=n_ca1, n_used=len(chans), read_s=sum(b - a for a, b in iv), port_s=t_port,
                         mean=st["sum"][1], sd=st["sum"][2], mean_still=st["immobile"][1], sd_still=st["immobile"][2], clock_err=clock_err, gap_s=gaps,
                         speed_cover=float((min(g[-1], e.t1) - max(g[0], e.t0)) / (e.t1 - e.t0))))
     f.close()
     pool.shutdown()
-    S, P, R = pd.DataFrame(swr, columns=["ep", "det", "t0", "t1", "size", "still"]), pd.DataFrame(eps), pd.concat(trs)
+    S, P, R = pd.DataFrame(swr, columns=["ep", "det", "t0", "t1", "size", "still0", "still", "still25"]), pd.DataFrame(eps), pd.concat(trs)
     for x in (S, P, R):
         x.insert(0, "rat", row["rat"])
         x.insert(1, "ses", row["ses"])
     return S, P, R, nbytes, time.time() - t_run
+
+
+def full_epoch(row, T, e, rank=0):
+    """one run epoch read in full, without sampling: mean and sd of the ripple trace over every sample, and SWRs that
+    start before and after reward on valid trials. rank 1 takes the next good channel of each tetrode"""
+    pool, rd, f, volt, sample = open_voltage(row)
+    chans, _ = pick_channels(f, 99, rank)
+    cols = sorted({c for _, c, _ in chans} | {r for _, _, r in chans})
+    i0, i1 = sample(e.t0)[0], sample(e.t1)[0]
+    volt.locate([(i0, i1)], pool, set(cols))
+    step, pad, out = 60 * FS, FS, []
+    for i in range(i0, i1 - step // 60, step):
+        a, b = max(i0, i - pad), min(i1, i + step + pad)
+        X = dict(zip(cols, pool.map(lambda c: to_lfp(volt.read(a, b, "<i2", c)), cols)))
+        y = consensus(np.array([X[c] - X[r] for _, c, r in chans]))[0]
+        out.append(y[(i - a) // 20:(min(i + step, i1) - a) // 20])
+    y = np.concatenate(out)
+    ps = f["processing/behavior/position"]
+    k = min(ps, key=lambda k: abs(ps[k]["timestamps"][0] - e.t0))
+    d, pt = ps[k]["data"][()].astype(float)[:, -4:], ps[k]["timestamps"][()]
+    g, v = head_speed(pt, np.c_[(d[:, 0] + d[:, 2]) / 2, (d[:, 1] + d[:, 3]) / 2], 0.1)
+    ev = detect((y - y.mean(dtype=float)) / y.std(dtype=float))
+    ev = ev[(np.interp(e.t0 + ev[:, :2] / LFS, g, v) < V_IMMOBILE).all(1)]
+    t = np.sort(e.t0 + ev[:, 0] / LFS)
+    q = T[T.valid]
+    n = lambda a, b: int((np.searchsorted(t, b) - np.searchsorted(t, a)).sum())
+    f.close()
+    pool.shutdown()
+    return dict(mean=float(y.mean(dtype=float)), sd=float(y.std(dtype=float)), pre=n(q.RWstart, q.RWend), post=n(q.RWend, q.leaveRW.fillna(q.RWend)),
+                hours=len(y) / LFS / 3600, GB=2 * (i1 - i0) * len(cols) / 1e9)
 
 
 # ---------------------------------------------------------------- which epochs
@@ -629,11 +687,14 @@ def label_epochs(T, E, start):
 
 
 def jobs(A, T, E):
+    """one job per session. An epoch is read in full unless it is one of the days of rising threshold before the last
+    10 training days (those 10 are a variant of the stable period, so every port visit in them is needed)"""
+    late = {(r, s) for r in MANIP for s in sorted(E[(E.rat == r) & (E.nf_cue != "")].ses.unique())[-10:]}
     out = []
     for r in A.to_dict("records"):
         e = E[(E.rat == r["rat"]) & (E.ses == r["ses"]) & (E.role != "no clock")]
         if len(e):
-            out.append((r, T[(T.rat == r["rat"]) & (T.ses == r["ses"])], e, {x.ep: x.role != "rising" for x in e.itertuples()}))
+            out.append((r, T[(T.rat == r["rat"]) & (T.ses == r["ses"])], e, {x.ep: x.role != "rising" or (x.rat, x.ses) in late for x in e.itertuples()}))
     return sorted(out, key=lambda j: -sum(j[3].values()))
 
 
@@ -665,15 +726,16 @@ def phases(T):
     return T.join(q)
 
 
-def tables(T, E, S, R, det="sum", shift=True, leave="post", roles=("stable", "control")):
+def tables(T, E, S, R, det="sum", shift=True, leave="post", roles=("stable", "control"), still="still", start="RWstart"):
     """per-trial table and per-SWR table. An SWR belongs to a period when its start falls in it (header, SWRs).
-    supra marks an SWR that contains an online trigger; shift takes off the rat's detection delay first"""
+    supra marks an SWR that contains an online trigger; shift takes off the rat's detection delay first.
+    still names the speed smoothing of the immobility rule; start the beginning of the pre-reward period"""
     e = E[E.role.isin(roles)].sort_values(["rat", "ses", "ep"])[["rat", "ses", "ep", "role"]].copy()
     e["order"] = e.groupby("rat").cumcount() + 1
     D = T[T.valid].merge(e, on=["rat", "ses", "ep"]).merge(R, on=["rat", "ses", "ep", "trial"], how="left")
     D = D[~D.lost.fillna(False).astype(bool)].sort_values(["rat", "ses", "ep", "trial"]).reset_index(drop=True)
-    D["post"] = D[leave].where(D[leave] > 0)
-    s = S[(S.det == det) & S.still]
+    D["post"], D["pre"] = D[leave].where(D[leave] > 0), D.RWend - D[start]
+    s = S[(S.det == det) & S[still]]
     s = {k: v for k, v in s.groupby(["rat", "ses", "ep"])}
     out = []
     for k, d in D.groupby(["rat", "ses", "ep"]):
@@ -684,7 +746,7 @@ def tables(T, E, S, R, det="sum", shift=True, leave="post", roles=("stable", "co
         t0, t1, z = q.t0.values, q.t1.values, q["size"].values
         trig = np.sort(np.concatenate([np.asarray(x, float) for x in d.trig] or [[]])) - (DELAY.get(k[0], 0) if shift else 0)
         sup = np.searchsorted(trig, t1, side="right") > np.searchsorted(trig, t0, side="left")
-        for i, a, b, p in zip(d.index, d.RWstart, d.RWend, d.post):
+        for i, a, b, p in zip(d.index, d[start], d.RWend, d.post):
             for per, x, y in (("pre", a, b), ("post", b, b + p if np.isfinite(p) else b)):
                 for j in range(np.searchsorted(t0, x), np.searchsorted(t0, y)):
                     out.append((i, per, t0[j] - b, t1[j] - b, z[j], sup[j]))
