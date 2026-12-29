@@ -50,12 +50,15 @@ What the reproduced outcomes do and do not show:
   on surrogate EEG without a scaled component, and on held-out contiguous data it is not better. These outcomes follow the paper's test
   and are not evidence for a scaled component. In decision making the scaling index, too, is higher for scaled-only EEG in most surrogates.
 - The variances of SI Table 5 for production, not reproduced with the regression the Methods describe, come out within tolerance when the
-  regression has no penalty.
+  regression has no penalty and all 32 channels enter the PCA, as in the paper's code. With the other two sets of electrodes they do not, and
+  the amplitudes of SI Fig. 4 are not matched, so the penalty is a plausible cause and not a proven one. Without a penalty the claim that
+  PC2 shifts the peak would be reproduced, and the one on the shapes of PC1 and PC2 would stay partial.
 - The ICA of sub-11 and sub-12 was trained on few epochs. Without them the production cluster, the distinct scalp maps and the scaling
   index in perception would get a lower outcome.
 
 Checks made on ds004200, all shown in the first notebook: counts of participants, channels and trials; that EEG events and the
-behaviour tables agree in time, and that the beep evokes a response at the same delay in both halves of every session; that no
+behaviour tables agree in time, and that the beep evokes a response at the same delay, within 10 ms, in both halves of every session
+(except sub-05 in production, 110 and 50 ms, where the second peak is less clear); that no
 recording or behaviour table is there twice; the unit and size of the signal; and that versions 1.0.0 and 1.0.1 hold the same data.
 Problems found in the files have cells tagged `finding-...`.
 

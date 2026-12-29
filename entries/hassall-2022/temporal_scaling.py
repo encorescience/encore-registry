@@ -616,8 +616,9 @@ def _analyse(s: dict, tr: dict, sub: str, seed: int, first: bool = True) -> dict
         if name == "production":
             r = t["beh_s"]
             g.update(pca_bins(scaled_only, cue, cond, r))
-            free = pca_bins(x - (X[:, :402] @ g.pop("beta_free")[:402]).T, cue, cond, r)          # a variant, no penalty
-            g["bins_free"] = free["bins"]
+            b_free = g.pop("beta_free")                                    # a variant, no penalty
+            free = pca_bins(x - (X[:, :402] @ b_free[:402]).T, cue, cond, r)
+            g.update(bins_free=free["bins"], mean_free=free["mean"], scaled_free=b_free[402:].astype(np.float32))
             if first:                                                     # more variants, for the cause of a difference
                 g["bins_kept"] = pca_bins(scaled_only, cue, cond, r, reject=False)["bins"]
                 x0 = s["data"]
