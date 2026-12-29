@@ -68,8 +68,10 @@
 #   r cos(theta), r sin(theta) and a constant.
 # [tmax] Methods, Single-trial amplitude; code mult_comp_perm_t1, mult_comp_perm_t2 and mult_comp_perm_corr
 #   by D. Groppe. Permutation test on the t (or r) statistic, two-sided, family-wise alpha 0.05 by
-#   the maximum statistic over the 59 channels. The number of permutations and the seed are not
-#   given; at least 5000 permutations with any seed is a standard choice.
+#   the maximum statistic over the 59 channels. The Methods give neither the number of permutations nor
+#   the seed. The Figure7A scripts set n_perm = 5000 without passing it on, so 5000 is used, any seed.
+#   Where the paper says only that an effect was significant after this correction, the statistics record
+#   p < 0.05, the level the legend of Figure 2 states and the default of the functions.
 # [Skipped r] Methods, Correlation between single trial amplitude and reaction time; Pearson's skipped
 #   correlation of the Robust Correlation toolbox, per participant over trials of both runs.
 # Group t tests are young minus older (code), two-sided, equal variances (Matlab ttest2), alpha 0.05.
@@ -89,14 +91,17 @@
 # [C] Slow responses in the reaction time results. The Methods call responses slower than 700 ms errors; the
 #   code (Figure1/a1) keeps them in the reaction times and drops the trial after them. (C1) slow
 #   responses kept, as the code; (C2) slow responses left out.
-# [D] Alpha band in single trials. (D1) 8 to 13 Hz with peak width [1 inf] and at most 2 peaks, as the
-#   code for POz; (D2) 7 to 14 Hz with the settings of [EEG spectra], as the Methods give them.
+# [D] FOOOF of single trials. The Methods give band and settings for the averaged spectra only and say
+#   nothing of them for the single trials at POz. (D1) 8 to 13 Hz with peak width [1 inf] and at most 2
+#   peaks, as the code for POz, which settles what the Methods leave open; (D2) 7 to 14 Hz with the
+#   settings of [EEG spectra], if those are meant to hold here too.
 # [E] Regions of the scalp. "Left central", "frontal", "parieto-occipital" and "posterior" are not defined
 #   by electrode lists. Readings by the 10-20 names are given in each criterion.
 #
 # DISAGREEMENTS TO KNOW OF. Some degrees of freedom do not fit the stated samples (t(70) for the pupil
 # spectra where 73 participants give 71; F(1, 70) for the CNV adjusted for slow power where 74 give
-# 72; F(2, 70) in Figure 12B where 72 give 140). They are recorded as printed and are not targets.
+# 72; F(2, 70) in Figure 12B where 72 give 140; t(71) for the group test of time-on-task in the pupil
+# models where 72 give 70). They are recorded as printed and are not targets.
 # In code Figure7_Figure8/ERPvariability_adjusted4spectral_properties.m the table passed to SPSS
 # holds, under the go/no-go CNV variability adjusted for offset, the residuals of the simple RT
 # task (Res(:, 1) in place of Res(:, 2)). See fig8-cnv-adjustment-interaction.
@@ -288,6 +293,16 @@ claims:
     rejection by hand (open detail A). Tolerances are the SDs the paper states. Groups compared with an
     independent samples t-test (code Figure2C). Reproduced when the four means are within tolerance and
     neither test has p < 0.05, partially reproduced when only one of these holds.
+- id: fig2c-cnv-strongest-at-fcz
+  statement: The cue elicited a frontocentral negative potential (the CNV) in both groups, strongest at FCz.
+  source: Results, Variability in the amplitude of preparatory evoked responses, paragraph 1; Figure 2A
+    and 2C
+  quote: a frontocentral negative potential (the CNV) could be observed in the EEG of both groups of
+    participants with strongest amplitude in the frontocentral electrode FCz
+  criterion: CNV amplitude per participant and channel from [EEG trials], averaged over the participants of
+    each group (Figure 2C). The paper gives no test. Reproduced when the group mean at FCz is negative and
+    is the most negative of the 59 channels in both groups, partially reproduced when it is negative in
+    both groups but the most negative channel of one or both is another one. That channel is named.
 - id: fig2b-cnv-amplitude-fcz-no-difference
   statement: CNV amplitude at FCz did not differ significantly between groups after correction across
     channels.
@@ -345,8 +360,8 @@ claims:
   criterion: The t values of fig2b-cnv-variability-fcz at all channels. Reproduced when the channel with
     the largest absolute t is parieto-occipital, the older group is lower there with corrected p < 0.05,
     and that channel is not the one with the largest t for CNV amplitude. "Parieto-occipital" (open detail
-    E) is read as (a) the PO channels, or (b) the P, PO, O and CB channels. The legend swaps the letters
-    of panels D and E, which changes nothing here.
+    E) is read as (a) the PO channels, or (b) the P, PO, O and CB channels. The Results cite Figure
+    2E and F for the group differences, the legend puts them in D and F; the legend is followed.
   depends_on:
   - fig2d-cnv-amplitude-stronger-left-central
 - id: fig3a-cnv-rt-correlation
@@ -357,10 +372,9 @@ claims:
     electrodes (one-sample t -tests including all participants; Figure 3A )
   statistics:
   - about: correlation coefficients at C5 against zero
-    test: one-sample t-test, permutation test with tmax
+    test: one-sample t-test
     p: 0.01
     p_relation: "<"
-    corrected: tmax over 59 channels
     n: 74 participants
   criterion: "[Skipped r] between CNV amplitude and reaction time over [EEG trials], per participant and channel, and
     the coefficients of all participants tested against zero with [tmax] (Methods, Correlation between single
@@ -522,9 +536,13 @@ claims:
     were associated with lower exponents and offsets ... This relationship was evident in both groups of
     participants
   criterion: At FCz, Pearson correlation of Fisher's Z of R with exponent and with offset across the
-    participants of each group (figure supplement 1C; code Figure5). The threshold is not stated for this
-    test; p < 0.05 is the one used throughout. Reproduced when all four correlations are positive with
-    p < 0.05, partially reproduced when all are positive and two or three are significant.
+    participants of each group, as the text says both groups show it (figure supplement 1C for the channel).
+    The threshold is not stated for this test; p < 0.05 is the one used throughout. Reproduced when all
+    four correlations are positive with p < 0.05, partially reproduced when all are positive and two or
+    three are significant. The code (Figure5) for panel C pools the two groups, and its task index points at
+    the simple RT runs; its tests per group use the first channel in place of FCz and leave out
+    participants with a z-score of R beyond 2.5. The pooled correlation at FCz and the exclusion are
+    shown as variants.
 - id: fig6-pupil-exponent-reduced
   statement: The spectral exponent of the ongoing pupil signal in the passive run was lower in the older
     group.
@@ -603,6 +621,22 @@ claims:
     with offset at FCz [EEG spectra], p not corrected (legend; code Figure7_Figure8). Reproduced when all
     four correlations are positive with p < 0.05, partially reproduced when all are positive and at least
     two are significant. The r and p values are printed in the figure only.
+- id: fig7b-aperiodic-other-channels
+  statement: The association of CNV variability with the spectral exponent and offset was also seen in EEG
+    channels other than FCz, including those where CNV amplitude correlated with reaction time.
+  source: Results, Reduced variability in the evoked responses of older adults, paragraph 1; Figure 7B
+  quote: Similar findings were observed in the other EEG channels, including the ones presenting significant
+    correlations with behavior ( Figure 7B
+  criterion: Pearson correlation per channel and group of CNV variability with exponent and with offset of the
+    same channel, corrected with [tmax] on r (legend of Figure 7B; code
+    ERPvariability_adjusted4spectral_properties_allchannels). How many channels "the other EEG channels"
+    are is open, as the marked ones are in the figure only. The readings are (a) C5, the channel the paper
+    shows for the correlation with behavior (Figure 3), and (b) more than half of the 58 channels other
+    than FCz. Reproduced when, in both groups and for both parameters, the correlations of the reading
+    are positive with corrected p < 0.05, partially reproduced when this holds in one group or for one
+    parameter. The number of significant channels is reported.
+  depends_on:
+  - fig3a-cnv-rt-correlation
 - id: fig7b-alpha-only-young-posterior
   statement: Alpha power correlated positively with CNV variability only in the young group and in
     posterior channels.
@@ -658,11 +692,12 @@ claims:
     0.977 Hz bin and (b) from the 1.95 Hz bin.
 - id: fig7s1-pd-variability-slow-frequency
   statement: The variability of the pupil dilation response correlated most strongly with raw pupil power
-    around 0.44 Hz, less so at lower frequencies.
+    around 0.44 Hz, less so at lower frequencies, and also correlated with the aperiodic fit.
   source: Results, Reduced variability in the evoked responses of older adults, paragraph 1; Figure 7, figure
     supplement 1A and 1C
-  quote: In the total spectral power, the correlation between PD variability and spectral power was highest
-    around 0.44 Hz and decreased for lower frequencies
+  quote: the correlations were significant in both the aperiodic component of the fitted (FOOOF) spectra and
+    in the raw (total) power spectra. In the total spectral power, the correlation between PD variability
+    and spectral power was highest around 0.44 Hz and decreased for lower frequencies
   statistics:
   - test: Pearson correlation per frequency, permutation test with the maximum statistic
     p: 0.05
@@ -675,12 +710,16 @@ claims:
     tolerance: 0.12
     unit: Hz
   criterion: Per group, Pearson correlation of PD variability with log10 of the raw PSD of the passive run at
-    each frequency above 0 and below 2 Hz, corrected by the maximum statistic (code Figure7A). The code
-    (Pupil_variability_adjusted4spectral_properties) calls 0.4394 Hz the average of the peaks, so the
-    peak frequency is averaged over the groups; the legend of the supplement gives 0.4 Hz. The tolerance is
-    one frequency bin (0.117 Hz), as the peak cannot be read more finely. Reproduced when the mean peak is
-    within tolerance, the correlation there is positive and significant in both groups, and r is lower at
-    the lowest bin.
+    each frequency above 0 and below 2 Hz, and with the aperiodic fit (offset minus exponent times log10
+    frequency), each corrected by the maximum statistic (code Figure7A). The code
+    (Pupil_variability_adjusted4spectral_properties) calls 0.4394 Hz the average peak without saying over
+    what. It is 3.75 bins, which four peaks can average to and two cannot, so it is not the mean of the
+    two groups alone. The mean of the two groups in the go/no-go task is used, and the peak of each group is
+    shown; the legend of the supplement gives 0.4 Hz. The tolerance is one frequency bin (0.117 Hz), as
+    the peak cannot be read more finely. Reproduced when the mean peak is within tolerance, the correlation
+    at the bin nearest to it is positive and significant in both groups, r is lower at the lowest bin,
+    and the aperiodic fit has a significant positive correlation at some frequency in both groups.
+    Partially reproduced when the mean peak is within tolerance and another part fails.
 - id: fig8-cnv-adjustment-interaction
   statement: Adjusting CNV variability at FCz for the spectral exponent, offset or slow power markedly
     reduced the group difference, shown by adjustment x group interactions.
@@ -757,8 +796,9 @@ claims:
   criterion: The regression of fig8-cnv-adjustment-interaction run per channel with the spectral parameter of
     that channel, and the residuals compared between groups with [tmax] (code
     ERPvariability_adjusted4spectral_properties_allchannels). Reproduced when no channel is significant for
-    offset and slow power and at most two are for the exponent, both among the P, PO, O and CB channels.
-    Partially reproduced when this holds for one or two of the three parameters. Whether PO8 and CB2 are
+    offset and slow power and one or two are for the exponent, all among the P, PO, O and CB channels.
+    Partially reproduced when this holds for one or two of the three parameters, which includes the case
+    of no channel left for the exponent. Whether PO8 and CB2 are
     the ones is reported. In this script the slow power comes from the second simple RT run and the first
     go/no-go run (run indices 3 and 4 of five), against its own comment; the go/no-go runs are used
     here and the code's choice is a variant.
@@ -1161,10 +1201,9 @@ claims:
     time in frontal electrodes that was not observed without the adjustment
   statistics:
   - about: correlation coefficients at C5 against zero, with adjustment
-    test: one-sample t-test, permutation test with tmax
+    test: one-sample t-test
     p: 0.001
     p_relation: "<"
-    corrected: tmax over 59 channels
     n: 74 participants
   criterion: "[Skipped r] between the [Adjusted amplitudes] of each channel and reaction time, tested against
     zero over all participants with [tmax] (code Figure11). Reproduced when more channels are significant
@@ -1278,12 +1317,14 @@ claims:
     n: 72 participants
   criterion: "Trials kept in both [EEG trials] and [Pupil trials], matched by trial number (code Figure12). Per
     participant and channel, [Skipped r] between CNV amplitude (1 to 1.5 s) and PD amplitude in each of three
-    windows (1 to 1.5, 1.5 to 2 and 2 to 2.5 s), with and without the adjustment, tested against zero over
+    windows (1 to 1.5, 1.5 to 2 and 2 to 2.5 s), with and without the adjustment, which is fitted on the
+    matched trials and for each window (code), tested against zero over
     all participants with [tmax]. Reproduced when, with the adjustment, each window has significant channels
     and the channel with the largest absolute mean r is posterior. Partially reproduced when channels are
     significant but the largest is not posterior, or only some windows have any. \"Posterior\" (open detail
     E) is read as (a) P, PO, O and CB channels, or (b) these with the CP and TP channels. The sign is not
-    stated in the text; it is reported."
+    stated in the text; the colour scale in the code runs from -0.08 to 0, so it is expected negative. It
+    is reported."
 - id: fig12b-cnv-pd-correlation-window-and-adjustment
   statement: The CNV and pupil correlation was strongest for the pupil window 500 ms after the CNV window and
     stronger after adjustment; the effect of window was stronger in the older group and the effect of
@@ -1316,8 +1357,10 @@ claims:
     p_relation: "<"
   criterion: The coefficients of fig12a-cnv-pd-correlation averaged over the 59 channels, mixed ANOVA with
     window (3) and adjustment (2) within and group between subjects. Reproduced when the four effects have
-    p < 0.05, the mean r is furthest from zero for the 1.5 to 2 s window and it is further from zero with the
-    adjustment. Partially reproduced when at least two effects hold in the stated direction. Whether p was
+    p < 0.05, the mean r is furthest from zero for the 1.5 to 2 s window, it is further from zero with the
+    adjustment, the spread of the mean r over the windows is larger in the older group, and the change with
+    the adjustment is larger in both later windows than in the first. Partially reproduced when at least
+    two effects hold in the stated direction. Whether p was
     corrected for sphericity is not said; the printed degrees of freedom are whole numbers, so
     uncorrected p is used and the Greenhouse-Geisser p shown.
   depends_on:
@@ -1557,3 +1600,44 @@ claims:
     those with it are further from zero in the same direction by a paired t-test with p < 0.05, partially
     reproduced when one of the two holds. The other equivalent results are not claimed one by one, as the
     paper shows none of them.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the Matlab scripts of the paper's repository at the commit the header names.
+    No figure image was at hand and no .mat file was opened.
+  - Header, [tmax]. It said the number of permutations is not given; the Figure7A scripts name 5000. Added
+    that p < 0.05 is recorded where the paper says only "significant" after the correction.
+  - Header, open detail D. It said the Methods give reading D2 for single trials. They give those settings for
+    the averaged spectra only, so the code (D1) settles an open detail and D2 is the variant.
+  - Header, disagreements. Added t(71) for time-on-task in the pupil models, which 72 participants do not
+    give.
+  - fig2f-cnv-variability-parieto-occipital, the criterion said the legend swaps panel letters. The mismatch
+    is between the Results (E and F) and the legend (D and F), and nothing shows the legend to be wrong.
+  - fig3a-cnv-rt-correlation and fig11a-adjusted-cnv-rt-more-electrodes, the p at C5 was recorded as corrected
+    with tmax. The legends name a one-sample t-test and do not say that the stars are corrected; removed.
+  - fig5s1-eeg-fit-quality-correlates, the criterion cited the code for a test per group at FCz. The code pools
+    the groups in panel C, on the simple RT runs, and tests groups at another channel. The criterion now
+    rests on the text, with the code's choices as variants.
+  - fig7s1-pd-variability-slow-frequency, the criterion took 0.4394 Hz for the mean of the two groups, which
+    bins of 0.117 Hz cannot give; restated. The correlation with the aperiodic fit, which the paper
+    reports for both signals, was missing and is added. A partial outcome is defined.
+  - fig8-cnv-adjusted-other-channels, no channel left for the exponent counted as reproduced, although the
+    statement says a difference remained in two; now partially reproduced.
+  - fig12a-cnv-pd-correlation, added that the adjustment is fitted on the matched trials (code) and that the
+    colour scale in the code points to negative correlations.
+  - fig12b-cnv-pd-correlation-window-and-adjustment, the directions of the two interactions are in the
+    statement but were not in the criterion; added.
+  - fig2c-cnv-strongest-at-fcz, new claim. The Results state it, the later analyses at FCz rest on it, and no
+    claim covered it.
+  - fig7b-aperiodic-other-channels, new claim. The exponent and offset maps of Figure 7B had no claim.
+  - Not settled, the electrodes marked in Figures 2, 3, 5, 7, 11 and 12 and the r and p values printed in Figure
+    7 are in the images only. The readings of the scalp regions (open detail E) and the "more than half"
+    limits are this file's own and are not in the paper.
+  - Not settled, whether the stars at C5 and FCz in Figures 3, 11 and figure supplement 1 of Figure 11 are for
+    corrected p-values.
+  - Not settled, what the average peak of 0.4394 Hz in the code was taken over.
+  - Not settled, which trials gave the printed results of Figures 9 and 10 (open detail B). The Methods and the
+    code differ, and only the authors can say.
