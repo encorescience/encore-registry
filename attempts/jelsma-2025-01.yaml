@@ -1,0 +1,371 @@
+schema_version: 3
+id: jelsma-2025-01
+datasets:
+- archive: openneuro
+  id: ds005448
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds005448.v1.0.0
+  relation: primary
+paper: doi:10.1016/j.ynirp.2025.100274
+date: '2026-12-29'
+entry: jelsma-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52633699700
+outcomes:
+- claim: network-density
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:network-density
+  measured:
+  - 0.2004
+  - 0.24
+  notes: Medians over patients (reading a) 0.200 structural and 0.240 effective, both within tolerance.
+    Means (reading b) 0.192 and 0.276, the effective one outside. Structural is the less dense in 10
+    of 13 patients (not in 1, 3 and 4). Divided by N squared, the medians are 0.198 and 0.235. Networks
+    from the detector without the visual check have a median density of 0.363.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The paper does not say whether its densities are medians or means. Both are shown; the claim is
+    met with medians only.
+- claim: ji-median
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:ji-median
+  measured:
+  - 0.2521
+  - 0.2135
+  - 0.2841
+  notes: Median 0.252. Quartiles 0.213 and 0.284 (R type 7) or 0.207 and 0.288 (MATLAB prctile), within
+    tolerance under both. Range 0.168 to 0.383. From the detector without the visual check the median
+    would be 0.208.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The quartile definition is not given; both readings of the criterion match.
+- claim: fig4a-ji-above-chance
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig4a-ji-above-chance
+  notes: The index is above its expectation in all 13 patients (smallest ratio 1.31), adjusted p < 0.0001
+    in each. The package's sum is 0 in every patient, as no configuration it covers is as extreme; over
+    all configurations the largest adjusted p is 1.3e-20, and 1.5e-10 with each pair of electrodes counted
+    once. Median expected index 0.103 (0.072 to 0.163, or 0.070 to 0.171), beside the abstract's 0.1
+    (0.07 to 0.17). The test takes connections as independent, which connections sharing an electrode
+    are not.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The test of the R package jaccard (0.1.2) was written in Python from its source. It adds up configurations
+    in order of probability as the package does, and also over the whole distribution.
+- claim: fig4b-seeg-more-effective
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig4b-seeg-more-effective
+  notes: Log ratio of structural-only to effective-only connections below zero in 8 of 8 sEEG patients
+    (-1.03 to -0.03). Patient 8 is close to zero (184 against 199 connections).
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+- claim: fig4b-ecog-ratio-varies
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig4b-ecog-ratio-varies
+  notes: Log ratios of patients 1 to 5 are 0.13, -0.40, 0.19, 0.23 and -0.03, three positive and two
+    negative.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+- claim: fig5-example-patients
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig5-example-patients
+  measured:
+  - 0.3651
+  - 0.2135
+  notes: Patient 5 has an index of 0.365 with 240 structural-only and 259 effective-only connections
+    (log ratio -0.03). Patient 4 has 0.213 with 346 and 203 (0.23).
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+- claim: fig6-degree-correlation
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig6-degree-correlation
+  measured: 9
+  notes: Nine patients have a significant positive correlation after correction (rho 0.27 to 0.58).
+    The four without are 1, 4, 10 and 12, as the Discussion names. Patient 10 has p = 0.047 before correction,
+    above its line of 0.038.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
+    the step-up gives the same counts.
+- claim: figs5-betweenness-correlation
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:figs5-betweenness-correlation
+  measured:
+  - 4
+  - 3
+  notes: p < 0.05 in patients 1, 2, 3 and 5; 1, 2 and 5 remain after correction. The correlation of
+    patient 1 is negative (-0.25), those of 2 and 5 are 0.39.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
+    the step-up gives the same counts.
+- claim: fig7-icc
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7-icc
+  measured: 0.3724
+  notes: 0.372 over the 13 patients (between-patient variance 60.5, within 102.0); 0.351 over the eleven
+    with a delineated seizure onset zone.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+- claim: fig7b-ecd-predicts-scd
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7b-ecd-predicts-scd
+  measured: 0.1253
+  notes: Coefficient 0.125, 95% CI 0.037 to 0.214, t(852) = 2.78, p = 0.0055. With the node proximity
+    of the authors' table, 0.126, t = 2.79, p = 0.0054, the paper's values. Leaving out any one patient
+    gives 0.094 to 0.175 with p < 0.05.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: fig7b-np-predicts-scd
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7b-np-predicts-scd
+  measured: -0.1326
+  notes: Coefficient -0.133 per mm, 95% CI -0.208 to -0.058, t(852) = -3.47, p = 0.00055. The printed
+    p < 0.0001 does not hold; the authors' deposited model output has 0.00055 too.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: fig7b-model-r2
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7b-model-r2
+  measured:
+  - 0.0362
+  - 0.4211
+  assumed: true
+  notes: Marginal 0.036 and conditional 0.421 by the variance ratio (fixed effects 6.1, between patients
+    64.7, residual 97.4), both within tolerance. By another definition, the squared correlation of the
+    degree with the prediction, the conditional value is 0.42 but the marginal one 0.006, outside tolerance.
+    Question for the paper's authors, which function or formula gave the marginal and conditional R2
+    (Results, Network topology, paragraph 2)? Neither the Methods nor the code says.
+  deviations:
+  - Assumed that the two values are the variance ratios of a random-intercept model, the usual meaning
+    of marginal and conditional R2 and the one the criterion gives.
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: fig7a-soz-vea-not-predictors
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7a-soz-vea-not-predictors
+  notes: In the eleven patients VEA leaves first (-0.003 per mm3, 95% CI -0.10 to 0.10, t = -0.05, p
+    = 0.96) and the SOZ second (-0.94 connections, 95% CI -3.13 to 1.24, t = -0.85, p = 0.40), the paper's
+    order. Neither t-value crosses the line of 1.65 drawn in Figure 7. The interval for the SOZ is wide,
+    as the paper says of its sample.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: fig7a-final-model-eleven-patients
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:fig7a-final-model-eleven-patients
+  notes: ECD 0.144 (t = 2.52, p = 0.012) and NP -0.133 (t = -3.07, p = 0.0023) in 675 electrodes of
+    eleven patients. The elimination ends in this model.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The model was fitted in Python by restricted maximum likelihood, in place of lme4. On the authors'
+    table it returns their deposited t-values to within 1e-7.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: figs1-np-structural-degree
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:figs1-np-structural-degree
+  measured:
+  - 10
+  - 1
+  notes: Ten significant negative correlations, one positive (patient 1), none in patients 6 and 11.
+    All coefficients are within 0.005 of those printed in Figure S1.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
+    the step-up gives the same counts.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: figs2-np-effective-degree
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:figs2-np-effective-degree
+  measured: 12
+  notes: Twelve significant negative correlations, none in patient 6. All coefficients are within 0.005
+    of those printed in Figure S2.
+  deviations:
+  - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
+    the step-up gives the same counts.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+- claim: figs3-vea-distribution
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:figs3-vea-distribution
+  notes: 690 of 857 areas (81%) are 48 to 64 mm3; by patient 59% (patient 9) to 98% (patient 3). Twelve
+    areas are above 64 mm3 (up to 73) and are not in that count.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+- claim: figs4-vea-structural-degree
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:figs4-vea-structural-degree
+  measured: 11
+  notes: No significant correlation in 11 patients. Patient 2 has rho = -0.53 and patient 9 has 0.29;
+    patient 6 has p = 0.043 before correction, as Figure S4 prints.
+  deviations:
+  - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
+    not in the dataset.
+  - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
+    the step-up gives the same counts.
+- claim: soz-share-of-nodes
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:soz-share-of-nodes
+  measured:
+  - 18.0
+  - 6.56
+  - 23.4
+  notes: With all 13 patients and patients 9 and 13 at zero (reading b), median 18.0%, quartiles 6.6
+    and 23.4 (R type 7) or 6.3 and 25.3 (MATLAB), all within tolerance. With the eleven delineated patients
+    (reading a) the median is 19.0% and one quartile is outside under either definition (7.70 against
+    a limit of 7.7, or 29.0 against 27.5).
+  deviations:
+  - The paper does not say how patients 9 and 13 enter; all of the criterion's readings are shown. The
+    claim is met with these two counted as having no onset zone nodes, though theirs was not determined.
+- claim: soz-low-node-proximity
+  outcome: reproduced
+  notebook: reproduce_jelsma_2025.ipynb
+  output: claim:soz-low-node-proximity
+  notes: Both readings hold. (a) SOZ nodes have the lower median node proximity in 8 of 11 patients
+    (not in 2, 3 and 7, with four SOZ nodes each). (b) 92 of 134 SOZ nodes (69%) are below their patient's
+    median.
+  deviations:
+  - The paper gives no measure for 'often low'; the two readings of the criterion are used and agree.
+  - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
+    say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
+    applies nonzeros, which would drop it); shown as a variant, same outcome.
+findings:
+- kind: data_missing
+  statement: The diffusion MRI, T1 MRI and CT images the structural networks were made from are not
+    in the dataset, so those networks cannot be checked or rebuilt. Each coordsystem.json names a T1w
+    image under IntendedFor that is not there.
+  severity: major
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-no-images
+- kind: metadata_error
+  statement: Every electrode of patients 9 and 13 is marked soz = no in electrodes.tsv, though the paper
+    says their seizure onset zone could not be determined. Nothing in the dataset says so, and an analysis
+    of onset zone electrodes would take these 263 electrodes as outside it.
+  severity: major
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-soz-undetermined
+- kind: metadata_error
+  statement: Sex in participants.tsv is the reverse of the paper's Table 1 for patients 12 (female in
+    the file, male in the paper) and 13 (male and female), and age is one year lower for patients 2,
+    5 and 10. The files do not show which source is right.
+  severity: major
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-age-sex
+- kind: other
+  statement: Twelve electrode contact areas have a volume (VEA) of 65 to 73 mm3, over the paper's stated
+    maximum of 64 mm3, and one included electrode (MCL5 of patient 9) has a volume of 0.
+  about: data
+  severity: minor
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-vea-range
+- kind: metadata_error
+  statement: In all channels.tsv files low_cutoff holds 468 Hz and high_cutoff 0.15 Hz. BIDS defines
+    low_cutoff as the high-pass edge and high_cutoff as the low-pass edge, so the two are swapped; the
+    ieeg.json files have them right.
+  severity: minor
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-cutoffs-swapped
+- kind: metadata_error
+  statement: The field dataName inside ten N1sChecked.mat files of seven patients (3, 4, 5, 7, 8, 9,
+    10) names another patient's recording, such as sub-STREEF10 in the file of sub-STREEF09. The contents
+    belong to the patient the file is filed under; the amplitudes were matched to that recording for
+    one stimulated pair per run.
+  severity: minor
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-dataname
+- kind: metadata_insufficient
+  statement: The files under derivatives have no description, and the Structural_Connectivity.mat files
+    carry no electrode names. Their rows are assumed to follow ch_select in the Effective_Connectivity.mat
+    file, which fits the distances between electrodes in all 13 patients.
+  severity: minor
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-derivatives-undescribed
+- kind: methods_unavailable
+  statement: Question for the paper's authors. How were the marginal and conditional R2 of the final
+    model (0.04 and 0.42) computed? Neither the Methods nor the code says. The variance-ratio definition
+    gives 0.036 and 0.421; the squared correlation with the prediction gives 0.006 and 0.42.
+- kind: paper_inconsistency
+  statement: The p-value printed for node proximity in the final model, p < 0.0001, does not follow
+    from t(852) = -3.47. It is 0.00055 here and in the authors' deposited output_LMM_model.csv.
+- kind: paper_inconsistency
+  statement: The legend of Figure S5 says betweenness is positively correlated in 3 of 5 ECoG patients.
+    Of the three patients significant after correction, patient 1 has a negative correlation (-0.25,
+    as the figure itself prints).
+- kind: code_mismatch
+  statement: Node proximity in the authors' model table (input_LMM_model.csv) is the median over all
+    electrodes with the zero distance to itself included. The Methods define it over the other electrodes,
+    and calculate_topology.m in the published code drops zeros. The difference is at most 2.1 mm and
+    changes no outcome.
+- kind: other
+  statement: The median of 18% of nodes in the seizure onset zone counts patients 9 and 13, whose onset
+    zone was not determined, as having none. Over the eleven patients with a delineated zone it is 19%.
+  about: paper
