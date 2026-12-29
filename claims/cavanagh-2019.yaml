@@ -47,8 +47,12 @@
 #   - ERP baseline: -200 to 0 ms in the Methods, -300 to -200 ms in STEP2_PROCESS.m.
 #   - Punishment region 4 to 8 Hz and reward region 2 to 3 Hz in the Methods; the code's bins are
 #     4.27 to 8.07 Hz (19 to 27) and 1.78 to 2.87 Hz (8 to 14).
-#   - Bad channels: the Methods name FASTER and pop_rejchan together; the code computes both but
-#     interpolates the FASTER ones only.
+#   - Mastoid reference: after the ICA in the Methods, before epoch rejection and the ICA in
+#     APPLE_Dep.m. The data end up on the same reference; only the decomposition can differ.
+# Where the Methods are open and the code settles it (the code is followed):
+#   - Bad channels and epochs: the Methods name "a conjunction" of FASTER and pop_rejchan without
+#     saying how the two lists are joined. The code computes both for channels but interpolates the
+#     FASTER ones only, and rejects epochs on FASTER alone.
 # Tolerances are 10% of the reported value unless a criterion gives another reason.
 schema_version: 2
 paper: doi:10.1162/cpsy_a_00024
@@ -158,8 +162,10 @@ claims:
     with the higher probability of reward was chosen (STEP1_PREPROC.m, over codes 10 to 21 for
     training and 200 to 229 for test); Go and NoGo as in fig2a-anxiety-learning-bias; A over B from
     test codes 200 and 201 (the paper places its choice measures in the test phase, Methods, Task).
-    The number of trials is the number of training trials with a feedback, as STEP1_PREPROC.m
-    numbers them. The group means are reported beside those of Table 1.
+    The paper does not define the number of trials; it is taken as the number of training trials with
+    a feedback, as STEP1_PREPROC.m numbers them. The treatment of test trials without a response is
+    open, with the readings of fig2a-anxiety-learning-bias. The group means are reported beside those
+    of Table 1.
 - id: anxiety-depression-correlated
   statement: Within the DEP group, anxiety and depression scores are positively correlated (rho =
     0.56).
@@ -310,8 +316,9 @@ claims:
     trials, each over (a) all answered trials of the condition or (b) those with the better stimulus
     chosen. The sign is also unclear. The text names Go minus NoGo, for which faster NoGo responding
     with unchanged Go responding would give a positive rho, while STEP3_FIGURES.m subtracts its
-    column 29 (labelled Go) from column 30 (labelled NoGo), which gives a negative one. The sign is
-    therefore judged as higher anxiety going with relatively faster NoGo responses. Two-tailed
+    column 29 (labelled Go) from column 30 (labelled NoGo), which gives a negative one. The legend of
+    Figure 2B settles the direction ("nominally faster reaction times (RTs) for NoGo versus Go
+    conditions"), so it is judged as higher anxiety going with relatively faster NoGo responses. Two-tailed
     Spearman, n = 46. Reproduced when, under one reading of the RT, the relation has that direction,
     p is 0.05 or more and the absolute rho is within tolerance; partially reproduced when the
     direction holds, p is 0.05 or more and the size is outside tolerance.
@@ -443,8 +450,8 @@ claims:
     to 1 by a logistic transform and the softmax gain above 0 by an exponential (same files). Fit by
     maximum likelihood with Nelder-Mead from 10 starting points, the best kept (Methods;
     SETUP_RLMEM.m). Pseudo-R2 is relative to choice at 0.5, averaged over participants. AIC is
-    averaged over participants; the code's parameter count is 3 and 5, one more or less than twice
-    the number of parameters (4 and 6), which leaves the difference unchanged, and both are shown.
+    averaged over participants; the code's penalty is 3 and 5, one less than twice the number of
+    parameters (4 and 6), which leaves the difference unchanged, and both are shown.
     The likelihood ratio test takes twice the mean difference in log likelihood between models on a
     chi-square with 1 degree of freedom (STEP3_FIGURES.m), which gives the printed p from 8.17.
     Averages are over the 121 participants of the paper; the code averages over every processed
@@ -563,7 +570,9 @@ claims:
     APPLE_Dep.m). Epochs of -2,000 to 2,000 ms around training feedback; CB1, CB2 and the eye and EKG
     channels removed; bad channels interpolated and bad epochs rejected with FASTER at 3 SD (channel
     variance and Hurst exponent, epoch deviation, variance and amplitude range as the code selects
-    them), mastoid reference, ICA, removal of blink components. ERP (Methods). 0.1 to 20 Hz filter,
+    them; the channel measures on data referenced to FCz, STEP1_PREPROC.m), ICA, removal of blink
+    components, reference to averaged mastoids. The code takes the mastoid reference before epoch
+    rejection and the ICA, which is a variant. ERP (Methods). 0.1 to 20 Hz filter,
     baseline -200 to 0 ms, mean over trials with a recorded choice (MODEL_RL.m drops the others). The
     Rew-P is the mean from 250 to 350 ms at FCz after correct feedback. The FRN is the amplitude at
     376 ms (P3) minus that at 276 ms (N2) at FCz after incorrect feedback, at those fixed times for
@@ -635,7 +644,9 @@ claims:
     time windows.
   criterion: >-
     Coupling at each time sample as in fig3c-frn-pe-anxiety. A one-sample t test against zero,
-    two-tailed, uncorrected, p < 0.05, over all participants of both groups (STEP3_FIGURES.m). The
+    two-tailed, uncorrected, p < 0.05, over all participants of both groups (STEP3_FIGURES.m; the
+    legend does not name the group). The code's test takes every processed file, which may include
+    subject 544; the 121 participants of the paper are used and the other is a variant. The
     legend does not say how much of the window the bars must cover. The readings are (a) every sample
     of the window; (b) the coupling averaged over the window. The windows are 276 to 376 ms for
     punishment and 250 to 350 ms for reward. Reproduced when, under one reading, both conditions are
@@ -910,6 +921,25 @@ claims:
     and 6; partially reproduced when it includes one or two of them.
   depends_on:
   - model-comparison
+- id: fig5ab-ctl-pe-split-erps
+  statement: In the CTL group, the contrast of high against low prediction errors brings out the N2 to
+    P3 complex after punishment and the Rew-P after reward.
+  source: Figure 5A and 5B legend; Results, Source Estimation, paragraph 1
+  quote: >-
+    the N2–P3 complex was specifically highlighted by the pairwise contrast of high versus low
+    prediction errors ... the Rew-P was specifically highlighted by the pairwise contrast of
+    high versus low prediction errors
+  criterion: >-
+    The ERPs of the high and low thirds of absolute prediction error, split as in
+    fig5a-ctl-punishment-pe-source, at FCz, the channel STEP3_FIGURES.m plots, in the 75 CTL
+    participants. ERPs as in fig3b-rewp-depression. The measures are those of the Methods (Source
+    Estimation), P3 minus N2 (376 and 276 ms) after incorrect feedback and the mean from 250 to 350 ms
+    after correct feedback. The paper tests the contrast only on sources and gives no test on the
+    ERPs. As an assumption, the paired contrast is made at FCz with a two-tailed paired t test at
+    p < 0.05. Reproduced when both measures are larger for high prediction errors with p < 0.05;
+    partially reproduced when one is. The difference waves are shown.
+  depends_on:
+  - model-comparison
 - id: fig5a-dep-anxiety-source
   statement: In the DEP group, anxiety correlates positively with estimated source activity after
     punishment in the same mid-cingulate and supplementary motor areas.
@@ -995,8 +1025,8 @@ claims:
   depends_on:
   - anxiety-depression-correlated
 - id: unique-variance-unchanged
-  statement: The conclusions on anxiety and depression hold when each score is replaced by its residual
-    after accounting for the other, apart from two small exceptions.
+  statement: The conclusions on anxiety and depression hold, and most are stronger, when each score is
+    replaced by its residual after accounting for the other, apart from two small exceptions.
   source: Results, Unique Variance, paragraph 1
   quote: All conclusions described in the Results were unchanged (indeed, most were stronger), with the
     exception of two small differences.
@@ -1005,16 +1035,21 @@ claims:
     on TAI, and of TAI on the depression score (Methods, Statistical Analyses; the regress block of
     STEP3_FIGURES.m). The correlations the paper reports as significant are repeated with the residual
     in place of the score, two-tailed Spearman, n = 46. They are anxiety with the learning bias, with
-    NoGo accuracy, with NoGo RT and with FRN-PE coupling, and depression with the Rew-P. Reproduced
-    when all five keep their sign with p < 0.05; partially reproduced when three or four do. The
-    correlations reported as absent are shown too, and whether each absolute rho is larger than with
-    the raw score.
+    NoGo accuracy, with NoGo RT and with FRN-PE coupling, and depression with the Rew-P, each of which
+    holds when it keeps its sign with p < 0.05, and depression with reward delta power, which holds
+    when the cluster test of fig4d-delta-depression again gives a kept negative cluster in the delta
+    band that overlaps the reward region. Anxiety with theta power is left out, as the paper names it
+    as an exception (unique-variance-exceptions). "Most were stronger" is judged on the five rho, as
+    more than half having a larger absolute value than with the raw score. Reproduced when all six
+    hold and most are stronger; partially reproduced when at least four of the six hold. The
+    correlations reported as absent and the other Meng tests are shown too.
   depends_on:
   - fig2a-anxiety-learning-bias
   - fig2a-anxiety-nogo-learning
   - fig2b-anxiety-nogo-rt
   - fig3c-frn-pe-anxiety
   - fig3b-rewp-depression
+  - fig4d-delta-depression
 - id: unique-variance-exceptions
   statement: With the residual scores, the correlation of anxiety with FRN-PE coupling no longer differs
     from that of depression with Rew-P-PE coupling, and anxiety no longer correlates with theta power
@@ -1049,9 +1084,52 @@ claims:
     and does not say that they were significant. Reproduced when both have the sign found by the paper
     for FRN-PE coupling (positive with TAI, negative with the bias) and a smaller absolute rho than
     FRN-PE coupling has here; partially reproduced when this holds for one of the two. The
-    p-values are reported. STEP3_FIGURES.m keeps only the punishment page of the power coupling when it
-    changes its sign, so its reward values repeat the punishment ones; reward coupling is therefore
-    computed anew, from STEP2_PROCESS.m, and only reported.
+    p-values are reported. STEP3_FIGURES.m multiplies the power coupling of both conditions by -1, the
+    reward one too, though only the negative prediction error is meant to be turned into an absolute
+    value; reward coupling is therefore taken without the change of sign, from STEP2_PROCESS.m, and
+    only reported.
   depends_on:
   - fig3c-frn-pe-anxiety
   - frn-pe-learning-bias
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and against the paper's scripts (STEP1, STEP2, STEP3 and STEP3b, APPLE_Dep.m,
+    Run_Thresh.m, mengz_JFC.m, MODEL_RL.m, SETUP_RLMEM.m, Vanilla.m, Vanilla2.m, Triggers.docx) at the
+    paper's link. No subject data were opened.
+  - Header. The order of the mastoid reference and the ICA differs between the Methods and the code and was
+    not listed; added, with the Methods followed and the code as a variant.
+  - Header. The bad-channel rule was listed as a disagreement where the Methods are followed, while the
+    criterion of fig3b-rewp-depression follows the code. The Methods' "conjunction" does not say how the
+    lists are joined, so it is now listed as open and settled by the code, which also rejects epochs on
+    FASTER alone.
+  - fig3b-rewp-depression, criterion. Order of ICA and mastoid reference put as in the Methods, and the FCz
+    reference used for the FASTER channel measures added from STEP1_PREPROC.m.
+  - table1-performance-no-group-difference, criterion. The definition of the number of trials and the
+    handling of test trials without a response are not in the paper; both are now named as open.
+  - fig2b-anxiety-rt-bias, criterion. The direction was argued from the code alone; the legend of Figure 2B
+    states it and is now cited.
+  - model-comparison, criterion. The code's AIC penalty (3 and 5) was called one more or less than twice the
+    number of parameters; it is one less (STEP3_FIGURES.m).
+  - fig3cd-pe-coupling-robust, criterion. The code's one-sample test takes every processed file, so it may
+    include subject 544, and the legend names no group; both are now said, with a variant.
+  - fig5ab-ctl-pe-split-erps. Added. The legend of Figure 5A and 5B reports that the split by prediction
+    error brings out the N2 to P3 complex and the Rew-P in the ERPs, and no claim covered it.
+  - unique-variance-unchanged, statement and criterion. The paper says most conclusions were stronger, which
+    the statement left out; added and judged. The list of significant correlations lacked depression with
+    reward delta power (Figure 4D), which is not among the exceptions; added.
+  - power-pe-coupling-weaker, criterion. It said that STEP3_FIGURES.m keeps only the punishment page, so that
+    reward values repeat it. The array has three dimensions, so the index keeps both pages and both change
+    sign; corrected.
+  - Not settled, reaction times. The script that made the RT columns is not in the folder, so mean or median
+    and which trials enter stay open; all four readings are run.
+  - Not settled, blink components. The hand-made list belongs to the authors' own ICA decomposition, which
+    the scripts do not give; the EEG claims may depend on the components removed.
+  - Not settled, source claims (Figure 5). The paper gives no threshold for the maps, and the reading without a
+    threshold has no count of voxels in the paper, so an outcome that rests on it alone is weak evidence.
+  - Not settled, fig4ab-theta-and-delta, fig5cd-quartile-erps and fig5e-topography-over-time. The paper gives
+    no test or measure for these; the ones in the criteria are the reader's and are marked as readings or
+    assumptions.
