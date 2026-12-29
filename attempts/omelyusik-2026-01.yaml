@@ -116,8 +116,8 @@ outcomes:
   deviations:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - Bursts cut by the border of a period are left out, as the toolbox's extract_burst_bounds does; the
     paper does not say.
 - claim: figs3-lmfg-delay-rate
@@ -133,8 +133,8 @@ outcomes:
   deviations:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - The end of the delay (6000 or 6500 ms) and the handling of bursts across its border are open; all
     combinations match.
 - claim: fig2c-lmfg-burst-rate
@@ -254,8 +254,8 @@ outcomes:
   deviations:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - Spearman's p values at 1 ms ignore the autocorrelation of the rates; the paper's test is kept.
 - claim: fig3a-rmtg-power
   outcome: partially_reproduced
@@ -266,7 +266,9 @@ outcomes:
     by the period rule. Beta has no cluster. All variants and seeds agree. By subject the encoding suppression
     is -0.65 in P6 and -0.19 in P7, and near zero in P1, P2 and P5 (-0.03, +0.01 and -0.07). Without the
     RMTG channels whose coordinates are in the left hemisphere (cell `opposite-hemisphere`) the suppression
-    has no significant cluster and the claim would not be reproduced.
+    has no significant cluster and the claim would not be reproduced. That does not show that their labels
+    are wrong, as leaving out any 3 of the other 6 RMTG channels of P6 changes the outcome too (in 20
+    of 20 choices, 7 of them without the suppression; cell `opposite-hemisphere-control`).
   deviations:
   - The cluster test uses the null of Maris and Oostenveld (2007), which the Methods cite and the criterion
     makes the main result (N-a), with permutations done as sign flips of the paired differences and a
@@ -311,8 +313,8 @@ outcomes:
   deviations:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - The end of the delay (6000 or 6500 ms) and the handling of bursts across its border are open; all
     combinations match.
 - claim: figs6c-lmtg-beta-late-delay
@@ -380,7 +382,9 @@ outcomes:
   - -0.0083
   - 12
   notes: The average r is -0.0083 over all channels (-0.0108 over the significant ones), with p < 0.05
-    in 12 of 15, against the paper's -0.01 and 12. Only 7 of the 12 are negative. An average this small
+    in 12 of 15, against the paper's -0.01 and 12. Only 7 of the 12 are negative. With the toolbox's edge
+    rule alone the averages are -0.018 to -0.024 and no reading matches, so the claim would be partially
+    reproduced. With that rule and the toolbox's order 6 filter it is reproduced. An average this small
     is not distinguishable from chance. With one rate shifted in time, 79 or 80% of channels have p <
     0.05, and the mean r is as low as observed in 30 to 43% of shifts over the five seeds.
   deviations:
@@ -392,7 +396,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    as the variant "toolbox edges". With it alone this claim is partially reproduced, and with its order
+    6 filter as well it is reproduced.
 - claim: fig4a-lmfg-gamma-performance
   outcome: not_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -461,7 +466,11 @@ outcomes:
     gamma has p = 0.014. With effects coding high gamma has a period effect (p = 0.012) and beta a performance
     effect (p = 0.013). The paper reports none of these. The interaction is not significant in any coding
     (p = 0.056 for beta, 0.428 for high gamma). The high gamma effect is the rise of the delay average
-    (0.029 against -0.002 in fixation, correct trials) that the paper's own Figure 2 describes.
+    (0.029 against -0.002 in fixation, correct trials) that the paper's own Figure 2 describes. With the
+    toolbox's burst detection (its edge rule and its order 6 filter) the period effect on beta has p =
+    0.051 with fixation and incorrect as the references, the coding closest to the printed F values, and
+    the claim would be reproduced under that coding and not under most others. With the edge rule alone
+    nothing changes (cell `toolbox-edges`).
   deviations:
   - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
     the paper's script calls.
@@ -470,7 +479,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    in the cell `toolbox-edges` and gives the same outcome alone. With the toolbox's order 6 filter as
+    well the claim is reproduced under the coding closest to the printed F values.
 - claim: fig4b-rmtg-beta-period
   outcome: partially_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -481,9 +491,12 @@ outcomes:
     not hold in every coding. It holds in four of the six reference codings (p = 0.170 to 0.911) and fails
     with delay as the reference (p = 0.035) and with effects coding (p = 0.038). The criterion takes the
     outcome that G-a and G-b both give. G-b gives partially reproduced, so the claim is not reproduced
-    in full, although the coding closest to the paper's printed F values would give reproduced. Without
-    the RMTG channels whose coordinates are in the left hemisphere (cell `opposite-hemisphere`) the period
-    effect has p = 0.062 with the closest coding and p < 0.0001 with effects coding.
+    in full, although the coding closest to the paper's printed F values would give reproduced. The toolbox's
+    burst detection gives the same outcome (cell `toolbox-edges`). Without the RMTG channels whose coordinates
+    are in the left hemisphere (cell `opposite-hemisphere`) the period effect has p = 0.062 with the closest
+    coding and p < 0.0001 with effects coding. Leaving out 3 other RMTG channels of P6 changes the outcome
+    in 16 of 20 choices (cell `opposite-hemisphere-control`), so this may reflect fewer channels and not
+    wrong labels.
   deviations:
   - The coding of the GLME's factors is not stated in the paper, and the codings disagree. The criterion
     takes the outcome that reference coding (G-a) and effects coding (G-b) both give. Reference coding
@@ -493,8 +506,8 @@ outcomes:
     the paper's script calls.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs7a-raw-rate-performance
   outcome: partially_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -502,7 +515,10 @@ outcomes:
   notes: In RMTG performance has an effect on both raw rates, with beta higher (+0.0168) and high gamma
     lower (-0.0062) in correct trials (F = 6.34, p = 0.013 and F = 4.77, p = 0.030; paper 7.02 and 5.01).
     The absence of any effect in LMFG fails, as period has p = 0.040 for beta in the adopted coding. Every
-    coding finds some effect in LMFG, and the outcome is the same in all seven.
+    coding finds some effect in LMFG, and the outcome is the same in all seven. With the toolbox's burst
+    detection (its edge rule and its order 6 filter) period on LMFG beta has p = 0.052 and the claim would
+    be reproduced under the adopted coding, though not under most others. With the edge rule alone nothing
+    changes (cell `toolbox-edges`).
   deviations:
   - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
     the paper's script calls.
@@ -511,7 +527,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    in the cell `toolbox-edges` and gives the same outcome alone. With the toolbox's order 6 filter as
+    well the claim is reproduced under the coding closest to the printed F values.
 - claim: figs7a-rmfg-lmtg-raw-rate
   outcome: partially_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -531,8 +548,8 @@ outcomes:
     the paper's script calls.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs7bc-lmtg-gamma-incorrect
   outcome: partially_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -564,16 +581,23 @@ outcomes:
   notebook: reproduce_omelyusik_2026.ipynb
   output: claim:figs3-trial-by-trial-glme
   notes: For RMTG beta, period has an effect (F = 3.10, p = 0.047; paper 3.72) and performance falls just
-    short under the adopted coding (F = 3.73, p = 0.055; paper 6.57). Two post hoc comparisons hold, the
-    rise of RMTG beta from fixation to delay (Tukey p = 0.0006) and the higher RMTG beta rate in correct
-    trials in the delay (p = 0.0033). The rise of LMFG high gamma from fixation to delay (+0.723 bursts/s)
-    has p = 0.060. All four readings of the periods and all seven codings give the same outcome; in them
-    the LMFG comparison has p = 0.060 to 0.132. Of the legend's other effects, period on LMFG beta, performance
-    on RMFG beta and performance on RMTG high gamma hold under the adopted coding, and the interaction
-    on LMFG beta (p = 0.052) and period on LMTG beta (p = 0.108) do not. Without the RMTG channels whose
-    coordinates are in the left hemisphere (cell `opposite-hemisphere`) the RMTG beta effects of period
-    and performance have p = 0.081 and 0.064 under the adopted coding, and both post hoc comparisons still
-    hold.
+    short under the adopted coding (F = 3.73, p = 0.055; paper 6.57). With bursts that cross a border
+    of a period left out, two post hoc comparisons hold, the rise of RMTG beta from fixation to delay
+    (Tukey p = 0.0006) and the higher RMTG beta rate in correct trials in the delay (p = 0.0033). The
+    rise of LMFG high gamma from fixation to delay (+0.723 bursts/s) has p = 0.060. When such bursts are
+    counted, other parts carry the outcome. Performance then has an effect (p = 0.004 and 0.003 for the
+    two ends of the delay) and period does not (p = 0.287 and 0.327), the rise from fixation to delay
+    fails (p = 0.196 and 0.451) and the higher rate in correct trials holds (p = 0.007 and 0.017). All
+    four readings of the periods and all seven codings give the same outcome; in them the LMFG comparison
+    has p = 0.060 to 0.132. With the toolbox's edge rule and order 6 filter both main effects hold (p
+    = 0.031 and 0.034), the LMFG comparison does not (p = 0.060), and the outcome is the same (cell `toolbox-edges`).
+    Of the legend's other effects, period on LMFG beta, performance on RMFG beta and performance on RMTG
+    high gamma hold under the adopted coding, and the interaction on LMFG beta (p = 0.052) and period
+    on LMTG beta (p = 0.108) do not. Without the RMTG channels whose coordinates are in the left hemisphere
+    (cell `opposite-hemisphere`) the RMTG beta effects of period and performance have p = 0.081 and 0.064
+    under the adopted coding, and both post hoc comparisons still hold, so the claim would not be reproduced
+    under that coding. Leaving out 3 other RMTG channels of P6 does the same in 5 of 20 choices (cell
+    `opposite-hemisphere-control`).
   deviations:
   - The GLME is fitted by maximum likelihood in Python (owm.lme_fit), not with MATLAB's fitglme, which
     the paper's script calls.
@@ -581,8 +605,8 @@ outcomes:
     Every combination is run and gives the same outcome.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs16-scales-with-number-correct
   outcome: reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -599,8 +623,8 @@ outcomes:
     as a variant.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - Beside the criterion's 1000 permutations, a finer null (all sign flips for 15 pairs or fewer, 10,000
     otherwise) is shown. It does not decide the outcome.
 - claim: figs8b-parallel-dynamics
@@ -618,8 +642,8 @@ outcomes:
     measure for two burst rates over a trial.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: fig5a-dpli-correct
   outcome: not_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -673,22 +697,23 @@ outcomes:
     no value and are left out of the averages.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: fig5c-pbc-top-down
   outcome: reproduced
   notebook: reproduce_omelyusik_2026.ipynb
   output: claim:fig5c-pbc-top-down
   notes: PBC of LMFG phase and RMTG bursts is above fixation over 1300 to 1900, 2000 to 3900 and 4000
-    to 6300 ms, in encoding and in the delay, under every null, variant and seed. Two results limit what
-    this means. First, when the phase of one trial is paired with the bursts of another, PBC rises just
-    as much (0.0107, 0.0171 and 0.0241 in fixation, encoding and delay, against 0.0109, 0.0184 and 0.0235
-    observed), with a cluster that starts between 1100 and 1900 ms and ends at 6300 ms under all five
-    seeds, and observed less mismatched PBC has no cluster. The rise is therefore not evidence of coupling
-    between the regions within a trial. PBC from few samples is biased upward, and the number of burst
-    samples per ms falls from 3.28 in fixation to 2.26 in the delay. Second, the effect is P6's (delay
-    +13.8 x 1000, P1 +1.1). Leaving out the 3 P6 channels whose coordinates are in the left hemisphere
-    keeps it (+[1900-3100], +[3400-3900] and +[4000-5800]).
+    to 6300 ms, in encoding and in the delay. Both periods hold under every null, variant and seed. The
+    cluster at 1300 to 1900 ms is absent at the 0.975 quantile of N-a, where encoding rests on the start
+    of the cluster at 2000 ms. Two results limit what this means. First, when the phase of one trial is
+    paired with the bursts of another, PBC rises just as much (0.0107, 0.0171 and 0.0241 in fixation,
+    encoding and delay, against 0.0109, 0.0184 and 0.0235 observed), with a cluster that starts between
+    1100 and 1900 ms and ends at 6300 ms under all five seeds, and observed less mismatched PBC has no
+    cluster. The rise is therefore not evidence of coupling between the regions within a trial. PBC from
+    few samples is biased upward, and the number of burst samples per ms falls from 3.28 in fixation to
+    2.26 in the delay. Second, the effect is P6's (delay +13.8 x 1000, P1 +1.1). Leaving out the 3 P6
+    channels whose coordinates are in the left hemisphere keeps it (+[1900-3100], +[3400-3900] and +[4000-5800]).
   deviations:
   - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
     no value and are left out of the averages.
@@ -709,10 +734,11 @@ outcomes:
   notes: The claim is one of no change, and the test finds a decrease of PBC of RMTG phase and LMFG bursts
     below fixation over 4600 to 5400 ms (summed |t| 19.8 against 11.2), under both nulls and all seeds.
     There is no increase, so the paper's point that PBC rises in one direction only holds. The decrease
-    is small on average (delay -0.3 x 1000) and disappears with the toolbox's edge rule and order 6 filter,
-    the settings of the paper's code, under which the claim would be reproduced. Without the RMTG channels
-    whose coordinates are in the left hemisphere (cell `opposite-hemisphere`) there is no cluster and
-    the claim would be reproduced.
+    is small on average (delay -0.3 x 1000) and stays with the toolbox's edge rule alone. It disappears
+    when the toolbox's order 6 filter is used as well, the settings of the paper's code, under which the
+    claim would be reproduced. Without the RMTG channels whose coordinates are in the left hemisphere
+    (cell `opposite-hemisphere`) there is no cluster and the claim would be reproduced. Leaving out 3
+    other RMTG channels of P6 removes the cluster in 3 of 20 choices (cell `opposite-hemisphere-control`).
   deviations:
   - Bins of the phase and the 150 ms sum follow the criterion; windows in which a pair has no burst give
     no value and are left out of the averages.
@@ -723,7 +749,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges". With it and its order 6 filter this claim is reproduced.
+    as the variant "toolbox edges". Alone it gives the same outcome, and with its order 6 filter as well
+    this claim is reproduced.
   - Beside the criterion's 1000 permutations, a finer null (all sign flips for 15 pairs or fewer, 10,000
     otherwise) is shown. It does not decide the outcome.
 - claim: figs18-pbc-by-patient
@@ -765,8 +792,8 @@ outcomes:
     shown, and only the code's, 66 pairs times 4500, matches.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: fig5d-preferred-phase
   outcome: reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -783,13 +810,15 @@ outcomes:
     stand out little. The highest bin of the first direction is 0.0601 against 0.0556 for a uniform distribution,
     with an SEM of 0.0044. Without the RMTG channels whose coordinates are in the left hemisphere (cell
     `opposite-hemisphere`) 5 of 48 and 8 of 48 pairs pass, and their modes are -20 and 20, and -20 and
-    -60 degrees, so the second direction no longer matches.
+    -60 degrees, so the second direction no longer matches. Leaving out 3 other RMTG channels of P6 also
+    breaks the match in 10 of 20 choices (cell `opposite-hemisphere-control`), so the modes are not stable
+    against the choice of channels.
   deviations:
   - The pairs are those of the code's Bonferroni correction (66 times 4500), the only reading that matches.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs9-pbc-performance
   outcome: reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -816,8 +845,8 @@ outcomes:
     as a variant.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
   - The supplement speaks of "~5 partitions" of the correct trials per pair. Its procedure and its mean
     trial numbers give 2.36 whole parts here, and that is what is used.
 - claim: figs9-pbc-bottom-up-performance
@@ -837,6 +866,10 @@ outcomes:
     fragile. The mismatched trials show the same early clusters, so the difference is not evidence of
     coupling within trials. Without the RMTG channels whose coordinates are in the left hemisphere (cell
     `opposite-hemisphere`) the claim holds under its own seed with the first baseline, and under all five.
+    The same happens when 3 other RMTG channels of P6 are left out, in 17 of 20 choices (cell `opposite-hemisphere-control`).
+    With the code's null N-b the claim holds under its own seed with the first baseline. With the toolbox's
+    edge rule and order 6 filter it holds under all five seeds with that baseline, and with the edge rule
+    alone nothing changes (cell `toolbox-edges`).
   deviations:
   - The baseline is not stated for this figure. Both readings of the criterion, 400 to 600 ms and 200
     to 800 ms, are run.
@@ -849,7 +882,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    in the cell `toolbox-edges` and gives the same outcome alone. With the toolbox's order 6 filter as
+    well the claim is reproduced.
   - The split of the correct trials is random. Beside the five seeds, 100 random splits are shown. They
     do not decide the outcome.
 - claim: figs10-pbc-other-rois
@@ -886,17 +920,24 @@ outcomes:
   assumed: true
   notes: With the adopted choices, two of the three comparisons have a delay cluster with correct above
     incorrect, RMTG phase with LMFG bursts (13 pairs, all P6; for example +[4200-4800]) and within LMTG
-    (3 channels; +[3100-4400]). Within RMTG (6 channels) there is none. With a baseline of 200 to 800
-    ms all three have one, and the claim would be reproduced. With the pairs ranked by the other direction,
-    as the figure's legend says, RMTG phase with LMFG bursts has none in the delay under any seed. Each
-    reading gives the same outcome under all five seeds. Three checks weaken what holds. First, the channels
-    are chosen for high PBC in the correct trials that are then tested. When one half of the correct trials
-    chooses them and the other half is tested, with the adopted choices the first comparison holds in
-    2 of 5 splits and the other two in none, though half the trials also give less power. Second, with
-    one value per pair or channel only the first comparison holds. The 30 rows within LMTG come from 3
-    channels, whose 8 sign flips cannot reach p < 0.05. Third, with phase and bursts from different trials
-    the clusters with correct above incorrect mostly remain. The selected channels are also not those
-    of Figure S11, which has 2 subjects within RMTG and 1 within LMTG, against 3 and 2 here. Which ranking
+    (3 channels; +[3100-4400]). Within RMTG (6 channels) there is none. The size of the effect, as raw
+    delay PBC in correct and incorrect trials, is 0.0992 and 0.0551 for RMTG phase with LMFG bursts, 0.2276
+    and 0.1722 within RMTG, and 0.2153 and 0.2339 within LMTG. Within LMTG raw delay PBC is thus lower
+    in correct trials, and the cluster there appears only after the baseline is subtracted. With a baseline
+    of 200 to 800 ms all three have one, and the claim would be reproduced. With the pairs ranked by the
+    other direction, as the figure's legend says, RMTG phase with LMFG bursts has none in the delay under
+    any seed. Each reading gives the same outcome under all five seeds. With the code's null N-b all three
+    have a delay cluster under the adopted choices, and so they do with the toolbox's edge rule and order
+    6 filter under the claim's own seed (2, 1, 2 and 2 of 3 under the other seeds; cell `toolbox-edges`).
+    Three checks weaken what holds. First, the channels are chosen for high PBC in the correct trials
+    that are then tested. When one half of the correct trials chooses them and the other half is tested,
+    with the adopted choices the first comparison holds in 2 of 5 splits and the other two in none, though
+    half the trials also give less power. Second, with one value per pair or channel only the first comparison
+    holds. The 30 rows within LMTG come from 3 channels, whose 8 sign flips cannot reach p < 0.05. Third,
+    with phase and bursts from different trials the clusters with correct above incorrect mostly remain,
+    and within LMTG observed less mismatched PBC has clusters below zero late in the delay (for example
+    -[5500-6300]) under all three seeds and both baselines. The selected channels are also not those of
+    Figure S11, which has 2 subjects within RMTG and 1 within LMTG, against 3 and 2 here. Which ranking
     and which baseline were used is a question for the paper's authors.
   deviations:
   - The top 20% of RMTG phase and LMFG burst pairs are assumed to be ranked by their own PBC, as the supplement's
@@ -913,7 +954,8 @@ outcomes:
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
     burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    in the cell `toolbox-edges` and gives the same outcome alone. With the toolbox's order 6 filter as
+    well the claim is reproduced under the claim's own seed.
   - The channels are selected and tested on the same correct trials, as in the paper. A selection on one
     half of the correct trials and a test on the other is shown as a check.
 - claim: figs12-mutual-information
@@ -924,11 +966,12 @@ outcomes:
   notes: Under the adopted coding no term is significant with either estimator (smallest p 0.215 with
     probabilities over samples and 0.058, the interaction, with probabilities over bursts). This is weak
     support, as it depends on the coding. The absence holds in 6 of the 9 codings with the first estimator
-    and in 2 of 9 with the second. With effects coding performance has an effect with both (p = 0.0009
-    and 0.0001), with lower mutual information in correct trials. Neither estimator is the paper's. The
-    means are 0.005 and 0.199 bits and the highest value of any pair 0.029 and 0.523, while the bars of
-    Figure S12 lie at about 0.3 to 0.5 bits with points up to about 1.5. What the estimator was is a question
-    for the paper's authors.
+    and in 2 of 9 with the second. With the toolbox's edge rule and order 6 filter the outcome is the
+    same, and the absence holds in 3 of 9 and 1 of 9 codings (cell `toolbox-edges`). With effects coding
+    performance has an effect with both (p = 0.0009 and 0.0001), with lower mutual information in correct
+    trials. Neither estimator is the paper's. The means are 0.005 and 0.199 bits and the highest value
+    of any pair 0.029 and 0.523, while the bars of Figure S12 lie at about 0.3 to 0.5 bits with points
+    up to about 1.5. What the estimator was is a question for the paper's authors.
   deviations:
   - The mutual information estimator, "adapted" from Gribkova et al. (2018) (SI Methods and Results, Mutual
     information), is not described and is not in the code. The two readings of the criterion are assumed
@@ -942,8 +985,8 @@ outcomes:
     the paper's script calls.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs13-ppl-frontotemporal
   outcome: reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -1020,13 +1063,14 @@ outcomes:
     both within 0.005 of 0.04. Over the whole trial the values are 0.0376 and 0.0348, and the Missouri
     one is just outside. Channels vary widely (0.0045 to 0.1437 in Utah). Without the RMTG channels whose
     coordinates are in the left hemisphere (cell `opposite-hemisphere`) the Missouri mean is 0.0229 (8
-    channels) and the claim would not be reproduced.
+    channels) and the claim would not be reproduced. Leaving out any 4 of the 12 channels moves the mean
+    outside the tolerance in 53% of the 495 choices, and to a value this low in 4 of them (cell `opposite-hemisphere-control`).
   deviations:
   - The span of the average is not stated; it matches for the delay and not for the whole trial.
   - A run above threshold that touches the first or last sample of a trial is tested for duration like
     any other burst, as the Methods ask that power exceed the threshold "for at least 3 cycles" (Methods,
-    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule is shown
-    as the variant "toolbox edges".
+    burst detection). The paper's toolbox never tests such runs, so short ones stay. Its rule, alone and
+    with the toolbox's order 6 filter, is shown in the cell `toolbox-edges` and gives the same outcome.
 - claim: figs15c-missouri-lmfg-anticorrelation
   outcome: not_reproduced
   notebook: reproduce_omelyusik_2026.ipynb
@@ -1036,12 +1080,13 @@ outcomes:
   - 9
   notes: The average r is -0.013, against the paper's -0.04, and only 4 of 11 channels are negative with
     p < 0.05, so neither the values nor the partial rule hold. The five negative channels of MU4 carry
-    the average, and MU1 and MU5 are mostly positive. With the toolbox's edge rule r is -0.018 to -0.036
-    and 5 or 6 channels are negative, still outside tolerance in every reading, but over the whole trial
-    6 of 11 channels are negative and the claim would be partially reproduced. The outcome therefore depends
-    on how bursts cut by the edge of a trial are treated. With one rate shifted in time, 74 to 77% of
-    channels have p < 0.05, and the mean r is as low as observed in 17 to 30% of shifts over the five
-    seeds.
+    the average, and MU1 and MU5 are mostly positive. With the toolbox's edge rule, with or without its
+    order 6 filter, r is -0.018 to -0.036 and 5 or 6 channels are negative. One of these averages, -0.0359
+    over the significant channels, is within 0.005 of -0.04, but 10 channels have p < 0.05 there where
+    the paper has 9, so no reading matches both values. Over the whole trial 6 of 11 channels are negative
+    and the claim would be partially reproduced. The outcome therefore depends on how bursts cut by the
+    edge of a trial are treated. With one rate shifted in time, 74 to 77% of channels have p < 0.05, and
+    the mean r is as low as observed in 17 to 30% of shifts over the five seeds.
   deviations:
   - The span of the correlation, the count of channels and the average are open in the paper; all combinations
     the criterion names are shown.
@@ -1152,9 +1197,11 @@ findings:
     of the other 108 the coordinate lies in the hemisphere opposite to the label (P6 RMTG-57, 58 and 59,
     MU1 RMTG-107, MU4 RMTG-139 and 140, MU5 RMTG-159), and all 7 are among the modulated channels the
     paper analyses. P3 LMTG-18 and LMFG-16 are given coordinates about 69 mm apart, yet their signals
-    correlate at r = -0.70 within trials. Without the 7 channels seven claims on RMTG have another outcome
-    and an eighth cannot be tested (cell opposite-hemisphere). The files do not settle whether the labels
-    or the coordinates are wrong.
+    correlate at r = -0.70 within trials. Without the 7 channels seven claims on RMTG have another outcome,
+    two of them (fig4b-rmtg-beta-period and figs3-trial-by-trial-glme) only under the adopted coding of
+    the model, and an eighth cannot be tested (cell opposite-hemisphere). This is no evidence that the
+    labels are wrong, as leaving out as many other channels often changes the same outcomes (cell opposite-hemisphere-control).
+    The files do not settle whether the labels or the coordinates are wrong.
   notebook: reproduce_omelyusik_2026.ipynb
   output: finding-electrode-locations
   versions: *id001
@@ -1172,8 +1219,8 @@ findings:
   severity: minor
   statement: Only trials kept after artifact rejection are in the dataset, and the performed trials that
     were removed are not listed. The Utah cohort has 1415 trials, where the degrees of freedom of the
-    paper's behavioural models imply 1469. The gaps in trial_idx show that trials are missing but not
-    why.
+    paper's behavioural models imply 1469. The gaps in trial_idx, a column that only 1.0.1 has, show that
+    trials are missing but not why.
   notebook: reproduce_omelyusik_2026.ipynb
   output: finding-behaviour-only-kept-trials
   versions: *id001
@@ -1181,10 +1228,11 @@ findings:
   about: data
   severity: minor
   statement: The sidecar files describe the recordings wrongly. RecordingDuration is 6499, which is about
-    the length of one trial in ms, while the EDF of P1 lasts 1489 s. Channels are typed EEG though they
-    are intracranial, SoftwareFilters is n/a though the paper filtered the data, and the EDF labels hold
-    a number without the region that channels.tsv gives. The trialids table of MU3 lists 22 channels where
-    its EDF has 5.
+    the length of one trial in ms, in all 14 recordings, while the EDFs last 501 to 1547 s. Channels are
+    typed EEG though they are intracranial, SoftwareFilters is n/a though the paper filtered the data,
+    and the EDF labels hold a number without the region that channels.tsv gives. In 1.0.1, the only version
+    with trialids tables, those of all seven Missouri recordings list more channels than the EDF holds
+    (22 against 5 for MU3).
   notebook: reproduce_omelyusik_2026.ipynb
   output: finding-sidecar-metadata
   versions: *id001
@@ -1205,10 +1253,11 @@ findings:
     the null of Maris and Oostenveld (2007), which the Methods cite. It passes windows by permutations
     to a function that expects permutations by windows, so the null's largest clusters run across permutations
     within one window. On sign-flipped data without an effect it finds a cluster in 52% (LMFG high gamma)
-    and 60% (RMTG beta) of tests, against 7% and 2% for the cited method. Seven claims that are not or
+    and 60% (RMTG beta) of tests, against 7% and 2% for the cited method. Nine claims that are not or
     only partly reproduced here are reproduced with the code's null (fig2a-lmfg-power, fig2c-lmfg-burst-rate,
-    fig3c-rmtg-beta-burst-rate, figs6c-lmtg-beta-late-delay, fig4a-lmfg-gamma-performance, fig4a-lmfg-beta-performance
-    and figs7bc-lmtg-gamma-incorrect).
+    fig3c-rmtg-beta-burst-rate, figs6c-lmtg-beta-late-delay, fig4a-lmfg-gamma-performance, fig4a-lmfg-beta-performance,
+    figs7bc-lmtg-gamma-incorrect, and with a baseline of 400 to 600 ms figs9-pbc-bottom-up-performance
+    and figs11-top-pbc-performance).
 - kind: code_mismatch
   about: paper
   statement: The paper's code computes the directional phase lag index (Figure 5a) from the raw difference
@@ -1241,10 +1290,10 @@ findings:
 - kind: methods_unavailable
   about: paper
   statement: For the top 20% of PBC (Figure S11) the supplement's text and the legend can be read as two
-    rankings for the RMTG to LMFG direction, and the baseline subtracted is not stated. All three comparisons
-    hold only with the direction's own ranking and a baseline of 200 to 800 ms. The selected channels
-    also differ. Figure S11 has 2 subjects within RMTG and 1 within LMTG, against 3 and 2 here. Which
-    ranking and baseline were used?
+    rankings for the RMTG to LMFG direction, and the baseline subtracted is not stated. With the cited
+    null and the burst detection of the Methods, all three comparisons hold only with the direction's
+    own ranking and a baseline of 200 to 800 ms. The selected channels also differ. Figure S11 has 2 subjects
+    within RMTG and 1 within LMTG, against 3 and 2 here. Which ranking and baseline were used?
 - kind: methods_unavailable
   about: paper
   statement: The text of Figure 5d says "Bonferroni-corrected" without the number of tests. The paper's
@@ -1280,9 +1329,14 @@ findings:
   about: paper
   statement: The Methods ask that a burst exceed the threshold "for at least 3 cycles". The paper's toolbox
     (bursts.py of burst_toolbox at bc43e00) does not test the duration of runs above threshold that touch
-    the first or last sample of a trial, so short ones stay. Four outcomes depend on it. With the toolbox's
-    detection fig2d-lmfg-anticorrelation, figs4d-rmfg-anticorrelation and fig5c-pbc-bottom-up (with the
-    order 6 filter) are reproduced, and figs15c-missouri-lmfg-anticorrelation is partially reproduced.
+    the first or last sample of a trial, so short ones stay. It also filters with order 6 where the Methods
+    give order 5. Nine outcomes depend on these two settings. With the edge rule alone fig2d-lmfg-anticorrelation
+    and figs4d-rmfg-anticorrelation are reproduced, and figs15c-missouri-lmfg-anticorrelation and figs6d-lmtg-anticorrelation
+    partially reproduced. With the order 6 filter as well, figs6d-lmtg-anticorrelation is reproduced again,
+    and so are fig5c-pbc-bottom-up, fig4b-lmfg-period-averages and figs7a-raw-rate-performance (both under
+    the adopted coding of the model), figs9-pbc-bottom-up-performance, and figs11-top-pbc-performance
+    under the claim's own seed (cell toolbox-edges and the claims' own cells). For these five the edge
+    rule alone changes nothing. Which settings gave the published figures?
 - kind: paper_inconsistency
   about: paper
   statement: The supplement (PBC versus WM performance) gives "~5 partitions" of the correct trials per
@@ -1389,8 +1443,8 @@ verifications:
   - claim: fig3c-rmtg-beta-burst-rate
     agrees: false
     outcome: reproduced
-    reason: Borderline. The delay cluster is robust. The encoding cluster (17.1 against 17.4) passes in
-      3 of 5 seeds; the main seed alone gives partial.
+    reason: reproduced, borderline. The delay cluster is robust. The encoding cluster (17.1 against 17.4)
+      passes in 3 of 5 seeds; the main seed alone gives partial.
     response: 'Kept as partially reproduced; the disagreement stands. The protocol takes the outcome under
       the claim''s own seed and marks the claim seed_sensitive when the seeds differ, so a majority of
       seeds does not decide. Added a finer null (problem 7). With 10,000 permutations the encoding cluster
@@ -1424,8 +1478,8 @@ verifications:
   - claim: figs6d-lmtg-anticorrelation
     agrees: true
     outcome: reproduced
-    reason: (values only). r = -0.008 with 12 of 15 channels. Only 7 are negative, and 30 to 43% of time
-      shifts do as well.
+    reason: reproduced (values only). r = -0.008 with 12 of 15 channels. Only 7 are negative, and 30 to
+      43% of time shifts do as well.
     response: The cell now prints the outcome under each burst detection. The time-shift reference is
       in the conclusion (problem 10).
   - claim: fig4a-lmfg-gamma-performance
@@ -1491,7 +1545,8 @@ verifications:
   - claim: figs16-scales-with-number-correct
     agrees: true
     outcome: reproduced
-    reason: (weak). Both differences are positive and shrink. The shrinkage has p = 0.21 and 0.08.
+    reason: reproduced (weak). Both differences are positive and shrink. The shrinkage has p = 0.21 and
+      0.08.
     response: 'Added the check without the RMTG channels whose coordinates are in the left hemisphere
       (problem 12): the pattern in RMTG holds.'
   - claim: figs8b-parallel-dynamics
@@ -1513,7 +1568,8 @@ verifications:
   - claim: fig5a-dpli-incorrect
     agrees: true
     outcome: not_reproduced
-    reason: As above.
+    reason: As above (fig5a-dpli-correct). No cluster with the wrapped phase difference. The raw difference
+      gives one (B3).
     response: 'The conclusion now says that the paper''s code reproduces the claim and that the outcome
       rests entirely on wrapping the difference. The deviation explains why the definition is followed
       here while the coding of the GLMEs is chosen by fit (problem 3). The text now says that scipy unwraps
@@ -1559,8 +1615,8 @@ verifications:
   - claim: fig5d-preferred-phase
     agrees: true
     outcome: reproduced
-    reason: (weak). Under (b) the modes are 40/20 and -20/80. Under (a) neither direction matches. The
-      first-mode excess (0.0045) is about one SEM (0.0044, 7 pairs).
+    reason: reproduced (weak). Under (b) the modes are 40/20 and -20/80. Under (a) neither direction matches.
+      The first-mode excess (0.0045) is about one SEM (0.0044, 7 pairs).
     response: 'Added the check without the RMTG channels whose coordinates are in the left hemisphere
       (problem 12): the second direction''s modes no longer match.'
   - claim: figs9-pbc-performance
@@ -1575,8 +1631,8 @@ verifications:
   - claim: figs9-pbc-bottom-up-performance
     agrees: false
     outcome: reproduced
-    reason: Fragile. It holds in 4 of 5 seeds under (a) and 3 of 5 under (b), but not with the main seed.
-      It never holds with one value per pair.
+    reason: reproduced, fragile. It holds in 4 of 5 seeds under (a) and 3 of 5 under (b), but not with
+      the main seed. It never holds with one value per pair.
     response: 'Kept as not reproduced; the disagreement stands. The protocol takes the outcome under the
       claim''s own seed and marks the claim seed_sensitive when the seeds differ, so a majority of seeds
       does not decide. Added 100 random splits of the correct trials (problem 7). The claim holds in 93%
@@ -1609,8 +1665,8 @@ verifications:
   - claim: figs12-mutual-information
     agrees: true
     outcome: reproduced
-    reason: (weak). Both estimators show no effect under the adopted coding. Under G-b, performance has
-      p = 0.0009 and 0.0001 (B6).
+    reason: reproduced (weak). Both estimators show no effect under the adopted coding. Under G-b, performance
+      has p = 0.0009 and 0.0001 (B6).
     response: 'The conclusion now gives the number of codings under which the absence holds (6 of 9 and
       2 of 9) and the mean values against Figure S12, and says that neither estimator is the paper''s
       (problem 6). Added the check without the RMTG channels whose coordinates are in the left hemisphere
@@ -1682,10 +1738,416 @@ verifications:
   - claim: figs17c-mu7-pbc
     agrees: true
     outcome: blocked
-    reason: Same.
+    reason: Same (figs17b-mu7-rmtg-beta). MU7 is not in the archive.
     response: No change.
   - claim: mu7-performance
     agrees: true
     outcome: blocked
-    reason: Same.
+    reason: Same (figs17b-mu7-rmtg-beta). MU7 is not in the archive.
+    response: No change.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision, with its conclusions and summary, the helper
+    module, the claims file and the attempt record. The verifier did not download the recordings or run
+    the notebook again, and docs/protocol.md was not in its materials. It rated round 1's points resolved
+    except where the reasons below say otherwise, and found no misreading of the paper that changes an
+    outcome, so no question was asked of a reader. No finding is rated critical and the verifier would
+    raise none to critical, so no review of findings is recorded. Beyond the claims, the revision corrected
+    the count of claims that depend on the code's null (nine, not seven), findings 2, 4, 5, 7 and 18,
+    the text on the data check, and the README on PBC. After round 2 the cells `toolbox-edges` and `opposite-hemisphere-control`
+    and three printed lines were added. Its report is transcripts/omelyusik-2026/verifier-2-report.md.
+  results:
+  - claim: fig1b-performance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: behaviour-no-learning
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: behaviour-no-position-effect
+    agrees: true
+    outcome: blocked
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs1-broadband-modulated
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. My round-1 question on why
+      it fails is also answered. Edge transients do not explain the zeros.
+    response: No change.
+  - claim: fig2a-lmfg-power
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig2b-single-trial-bursts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell.
+  - claim: figs3-lmfg-delay-rate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change to the outcome. The outcome with the toolbox's edge rule alone, which was not
+      printed, is in the cell `toolbox-edges` and is the same.
+  - claim: fig2c-lmfg-burst-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs4a-rmfg-power
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs4c-rmfg-burst-rate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig2d-lmfg-anticorrelation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs4d-rmfg-anticorrelation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs5-short-window-correlations
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell.
+  - claim: fig3a-rmtg-power
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. No reference removes the
+      same number of other channels, so a changed outcome may reflect fewer channels and not wrong labels.
+      The conclusions that cite this cell should say so.
+    response: Added the cell `opposite-hemisphere-control`, which leaves out as many other channels. The
+      outcome changes in all 20 of its choices, 7 of them to not reproduced, and the conclusion says so.
+  - claim: fig3c-rmtg-beta-burst-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: I now agree with partially reproduced. The encoding cluster has p = 0.0535 with 10,000 flips.
+    response: No change.
+  - claim: figs3-rmtg-delay-rate
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change to the outcome. The outcome with the toolbox's edge rule alone, which was not
+      printed, is in the cell `toolbox-edges` and is the same.
+  - claim: figs6c-lmtg-beta-late-delay
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs6a-lmtg-power
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig3d-rmtg-anticorrelation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs6d-lmtg-anticorrelation
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. This claim does change with
+      the edge rule alone, to partially reproduced. Neither its conclusion nor the finding says so.
+    response: The conclusion, the deviation, finding 18, the summary and the README now say so.
+  - claim: fig4a-lmfg-gamma-performance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig4a-lmfg-beta-performance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig4a-rmtg-beta-performance
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig4b-lmfg-period-averages
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The edge rule alone changes nothing. With the order 6 filter the period effect
+      on beta has p = 0.051 and the claim is reproduced under the adopted coding, which the conclusion
+      and finding 18 now say. The Methods give order 5, so the outcome stands.
+  - claim: fig4b-rmtg-beta-period
+    agrees: true
+    outcome: partially_reproduced
+    reason: The record now gives the outcome I gave. The cell still prints a first "OUTCOME ... reproduced"
+      line before the final one. The record says of the toolbox's edge rule that it "is shown as the variant
+      'toolbox edges'". No such variant is printed for this claim. "Seven claims on RMTG have another
+      outcome" holds for this claim only under the adopted coding. No reference removes the same number
+      of other channels, so a changed outcome may reflect fewer channels and not wrong labels. The conclusions
+      that cite this cell should say so.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The first line of the cell no longer reads
+      OUTCOME. Finding 2 now says that the change holds only under the adopted coding. Added the cell
+      `opposite-hemisphere-control`, which leaves out as many other channels. The outcome changes in 16
+      of its 20 choices, and the conclusion says so.
+  - claim: figs7a-raw-rate-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim. Several of these have p values near 0.05, for example 0.040.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The edge rule alone changes nothing. With the order 6 filter that p value is 0.052
+      and the claim is reproduced under the adopted coding, which the conclusion and finding 18 now say.
+      The Methods give order 5, so the outcome stands.
+  - claim: figs7a-rmfg-lmtg-raw-rate
+    agrees: true
+    outcome: partially_reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. Six of seven codings give the outcome.
+      The record says of the toolbox's edge rule that it "is shown as the variant 'toolbox edges'". No
+      such variant is printed for this claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell.
+  - claim: figs7bc-lmtg-gamma-incorrect
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs3-trial-by-trial-glme
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"Two post hoc comparisons hold" is true only when bursts across a border are left out. When
+      they are counted, fixation to delay has p = 0.196 and 0.451, and period is not significant under
+      the adopted coding. The outcome is the same, but different parts carry it. The record says of the
+      toolbox''s edge rule that it "is shown as the variant ''toolbox edges''". No such variant is printed
+      for this claim. No reference removes the same number of other channels, so a changed outcome may
+      reflect fewer channels and not wrong labels. The conclusions that cite this cell should say so.'
+    response: The conclusion now says which parts carry the outcome in each reading. Added the variant
+      in the cell `toolbox-edges`, with the edge rule alone and with the order 6 filter as well. The outcome
+      is the same with both, and with the order 6 filter both main effects hold. Added the cell `opposite-hemisphere-control`,
+      which leaves out as many other channels. The outcome changes in 5 of its 20 choices. Finding 2 says
+      that the change holds only under the adopted coding.
+  - claim: figs16-scales-with-number-correct
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change to the outcome. The outcome with the toolbox's edge rule alone, which was not
+      printed, is in the cell `toolbox-edges` and is the same.
+  - claim: figs8b-parallel-dynamics
+    agrees: true
+    outcome: reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. Set by the claims file. The record says
+      of the toolbox's edge rule that it "is shown as the variant 'toolbox edges'". No such variant is
+      printed for this claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell.
+  - claim: fig5a-dpli-correct
+    agrees: true
+    outcome: not_reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. It is the definition the paper cites.
+      The record says the paper's code gives the opposite outcome.
+    response: No change.
+  - claim: fig5a-dpli-incorrect
+    agrees: true
+    outcome: not_reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. It is the definition the paper cites.
+      The record says the paper's code gives the opposite outcome.
+    response: No change.
+  - claim: fig5b-pbc-delay-raw
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change to the outcome. The outcome with the toolbox's edge rule alone, which was not
+      printed, is in the cell `toolbox-edges` and is the same.
+  - claim: fig5c-pbc-top-down
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The spans, including 1300-1900
+      ms, are said to hold "under every null, variant and seed". The 1300-1900 ms cluster is absent at
+      N-a, quantile 0.975. The outcome is not affected.
+    response: Corrected. The conclusion now says that both periods hold throughout and that this cluster
+      is absent at the 0.975 quantile.
+  - claim: fig5c-pbc-bottom-up
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. This claim does not change
+      with the edge rule alone. Its cluster stays under "toolbox edges" and goes only when order 6 is
+      added. No reference removes the same number of other channels, so a changed outcome may reflect
+      fewer channels and not wrong labels. The conclusions that cite this cell should say so.
+    response: The conclusion, the deviation, finding 18, the summary and the README now say this. Added
+      the cell `opposite-hemisphere-control`, which leaves out as many other channels. The cluster goes
+      in 3 of its 20 choices, and the conclusion says so.
+  - claim: figs18-pbc-by-patient
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: fig5d-nonuniform-pairs
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change to the outcome. The outcome with the toolbox's edge rule alone, which was not
+      printed, is in the cell `toolbox-edges` and is the same.
+  - claim: fig5d-preferred-phase
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. No reference removes the
+      same number of other channels, so a changed outcome may reflect fewer channels and not wrong labels.
+      The conclusions that cite this cell should say so.
+    response: Added the cell `opposite-hemisphere-control`, which leaves out as many other channels. The
+      outcome changes in 10 of its 20 choices, and the conclusion says so. The outcome with the toolbox's
+      edge rule alone, which was not printed, is in the cell `toolbox-edges` and is the same.
+  - claim: figs9-pbc-performance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell.
+  - claim: figs9-pbc-bottom-up-performance
+    agrees: false
+    outcome: reproduced
+    reason: reproduced, fragile. The claim holds in 93 of 100 splits with the 400-600 ms baseline. Averaged
+      over splits, with one value per pair, p = 0.011. It holds in only 27 of 100 with the other baseline.
+      If the seed rule is as the record quotes it, the recorded outcome follows it, is marked `seed_sensitive`,
+      and the evidence against it is disclosed. The record says of the toolbox's edge rule that it "is
+      shown as the variant 'toolbox edges'". No such variant is printed for this claim. No reference removes
+      the same number of other channels, so a changed outcome may reflect fewer channels and not wrong
+      labels. The conclusions that cite this cell should say so.
+    response: Kept as not reproduced; the disagreement stands. docs/protocol.md, step 3, takes the outcome
+      under the claim's own seed, and no change is proposed for that reason. Added the variant in the
+      cell `toolbox-edges`, with the edge rule alone and with the order 6 filter as well. The edge rule
+      alone changes nothing. With the order 6 filter as well the claim holds under all five seeds with
+      the first baseline, and the conclusion says so. The cell now prints the outcome under the code's
+      null, which holds with that baseline, and the claim is added to the count of those that depend on
+      that null. Added the cell `opposite-hemisphere-control`, which leaves out as many other channels.
+      The claim holds in 17 of its 20 choices.
+  - claim: figs10-pbc-other-rois
+    agrees: false
+    outcome: partially_reproduced
+    reason: With all 32768 sign flips, which leaves nothing to random draws, the within-LMTG cluster has
+      p = 0.058. It also fails in the other four seeds and at quantile 0.975. If the seed rule is as the
+      record quotes it, the recorded outcome follows it, is marked `seed_sensitive`, and the evidence
+      against it is disclosed.
+    response: 'Kept as reproduced; the disagreement stands. docs/protocol.md, which the verifier did not
+      have, says in step 3 "The outcome is the one under the claim''s own seed: the criterion is applied
+      as it is written." No change is proposed, since the rule and not an analysis settles it. The conclusion
+      already says that the exact test gives partially reproduced. The README no longer counts this claim
+      among those whose rise remains with mismatched trials.'
+  - claim: figs11-top-pbc-performance
+    agrees: true
+    outcome: partially_reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. All four combinations are shown. The
+      conclusion says the within-LMTG comparison has "a delay cluster with correct above incorrect". That
+      is true only after baseline subtraction. Raw delay PBC within LMTG is lower in correct trials, 0.2153
+      against 0.2339. Observed less mismatched PBC within LMTG has negative clusters late in the delay.
+      The criterion asks for the size of the effect, and the conclusion does not give it. The record says
+      of the toolbox's edge rule that it "is shown as the variant 'toolbox edges'". No such variant is
+      printed for this claim.
+    response: The conclusion now gives raw delay PBC in correct and incorrect trials for the three comparisons,
+      says that within LMTG it is lower in correct trials, and reports the negative clusters. Added the
+      variant in the cell `toolbox-edges`, with the edge rule alone and with the order 6 filter as well.
+      The edge rule alone changes nothing, and with the order 6 filter the claim is reproduced under its
+      own seed and not under the others. The cell now prints the outcome under the code's null, which
+      is reproduced with the adopted choices, and the claim is added to that count.
+  - claim: figs12-mutual-information
+    agrees: true
+    outcome: reproduced
+    reason: Its assumption (`assumed`) is stated and reasonable. This is the weakest one. The outcome
+      holds in 6 of 9 and 2 of 9 codings, and neither estimator is the paper's. The conclusion says so.
+      The record says of the toolbox's edge rule that it "is shown as the variant 'toolbox edges'". No
+      such variant is printed for this claim.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. With the order 6 filter the absence holds in
+      3 of 9 and 1 of 9 codings, which the conclusion now says.
+  - claim: figs13-ppl-frontotemporal
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs13-plv-rmtg
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs14a-missouri-performance
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs14c-missouri-burst-rates
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs14c-rmtg-beta-rate-cohorts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. The record says of the toolbox's
+      edge rule that it "is shown as the variant 'toolbox edges'". No such variant is printed for this
+      claim. No reference removes the same number of other channels, so a changed outcome may reflect
+      fewer channels and not wrong labels. The conclusions that cite this cell should say so.
+    response: Added the variant in the cell `toolbox-edges`, with the edge rule alone and with the order
+      6 filter as well. The outcome is the same with both. The deviation now names the cell. Added the
+      cell `opposite-hemisphere-control`, which leaves out as many other channels. The mean leaves the
+      tolerance in 53% of the 495 choices of 4 channels and is as low as without the channels in doubt
+      in 4, and the conclusion says so.
+  - claim: figs15c-missouri-lmfg-anticorrelation
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones. "Still outside tolerance
+      in every reading". The value -0.0359 is within 0.005 of -0.04. It is the channel count (10 or 6
+      against 9) that fails.
+    response: Corrected in the conclusion.
+  - claim: figs15c-missouri-mtg-anticorrelation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs15c-missouri-rmfg-positive
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs14e-missouri-pbc
+    agrees: true
+    outcome: reproduced
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change. Without the channels in doubt no pair is left, so the check with fewer other
+      channels does not apply.
+  - claim: figs17b-mu7-rmtg-beta
+    agrees: true
+    outcome: blocked
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: figs17c-mu7-pbc
+    agrees: true
+    outcome: blocked
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
+    response: No change.
+  - claim: mu7-performance
+    agrees: true
+    outcome: blocked
+    reason: I agree with 54 of the 56 outcomes, including the 4 blocked ones.
     response: No change.

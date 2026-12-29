@@ -684,10 +684,11 @@ def glme_table(cells, subjects, label, codings=CODINGS):
     return out
 
 
-def by_coding(rule, codings=CODINGS, adopted=ADOPTED):
+def by_coding(rule, codings=CODINGS, adopted=ADOPTED, final=True):
+    """The outcome under each coding, and under the adopted one; final=False where the criterion takes another rule."""
     out = {k: rule(k) for k in codings}
     print("   outcome by coding: " + "; ".join(f"{k}: {v}" for k, v in out.items()))
-    print(f"   OUTCOME under the adopted coding ({adopted}): {out[adopted]}; "
+    print(f"   {'OUTCOME under' if final else 'under'} the adopted coding ({adopted}): {out[adopted]}; "
           + ("every coding agrees" if len(set(out.values())) == 1 else "the codings DIFFER"))
     return out[adopted]
 
