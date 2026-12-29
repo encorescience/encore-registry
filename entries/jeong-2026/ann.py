@@ -37,6 +37,36 @@ class Net:
             v *= np.float32(momentum); v += c * x
             p -= np.float32(lr) * v
 
+    def gradient(self, X, y, m1, m2):
+        """Summed squared error and its gradient, over the rows given, by weights and biases."""
+        W, b = self.W, self.b
+        a1 = X @ W[0] + b[0]; h1 = np.maximum(a1, 0) * m1
+        a2 = h1 @ W[1] + b[1]; h2 = np.maximum(a2, 0) * m2
+        h3 = np.tanh(h2 @ W[2] + b[2])
+        out = h3 @ W[3] + b[3]
+        d4 = 2 * (out - y)
+        d3 = (d4 @ W[3].T) * (1 - h3 * h3)
+        d2 = (d3 @ W[2].T) * m2 * (a2 > 0)
+        d1 = (d2 @ W[1].T) * m1 * (a1 > 0)
+        return float(((out - y) ** 2).sum()), [X.T @ d1, h1.T @ d2, h2.T @ d3, h3.T @ d4, d1.sum(0), d2.sum(0), d3.sum(0), d4.sum(0)]
+
+    def step_whole(self, X, y, m1, m2, lr, chunk=1024):
+        """As `step`, on many rows: the gradient is summed over chunks that fit the cache. Returns the loss before the step."""
+        loss, g = 0.0, None
+        for i in range(0, len(X), chunk):
+            j = slice(i, i + chunk)
+            l, k = self.gradient(X[j], y[j], m1[j], m2[j])
+            loss, g = loss + l, k if g is None else [p + q for p, q in zip(g, k)]
+        self.update([p / np.float32(len(X)) for p in g], lr)
+        return loss / len(X)
+
+    def update(self, g, lr, momentum=0.3, clip=5.0):
+        norm = np.sqrt(sum(float(np.vdot(x, x)) for x in g))
+        c = np.float32(min(1.0, clip / (norm + 1e-6)))
+        for p, v, x in zip(self.W + self.b, self.v, g):
+            v *= np.float32(momentum); v += c * x
+            p -= np.float32(lr) * v
+
     def copy(self):
         return [p.copy() for p in self.W + self.b]
 
@@ -53,7 +83,7 @@ class Net:
 # the test fold (`best`). What does not: the code takes up to 20000 steps on the whole training set at a learning rate
 # of 0.005 on a GPU. Here a fit takes STEPS steps on random batches of BATCH bins, the learning rate falling along a
 # cosine from LR. The gradient is clipped in nearly every step, so the length of a step is set by the learning rate.
-# The notebook compares the two on whole-set training.
+# training_schedule_and_unit_checks.ipynb runs the code's schedule (`train_code`) to its own stopping point and compares the two.
 
 STEPS, STEPS_CONTROL, BATCH, LR, FLOOR, EVERY = 4500, 1500, 512, 0.09, 0.02, 200
 POOL = 200_000
@@ -87,6 +117,37 @@ def train(X, y, rng, steps=STEPS, watch=None):
     if keep is not None:
         net.restore(keep)
     return net, last
+
+
+def train_code(X, y, watch, rng, epochs=20000, tolerance=1000, lr=0.005):
+    """One network by the code's own schedule (LocationRegressor.py): every step on the whole training set, learning rate
+    0.005 cut tenfold by ReduceLROnPlateau(patience=300, cooldown=100) on the step's training loss, at most 20000
+    steps, stopped when the loss on the test fold (`watch`) has not improved for 1000 steps, best weights restored.
+    Returns the network, the step of the best weights and the number of steps taken."""
+    m1, m2 = _masks()
+    net, n, y = Net(X.shape[1], rng), len(X), y[:, None]
+    low, keep, best, wait = np.inf, None, 0, 0
+    plateau, bad, cool = np.inf, 0, 0                          # PyTorch's scheduler, relative threshold 1e-4
+    for s in range(epochs):
+        a, b = rng.integers(0, POOL - n, 2)
+        loss = net.step_whole(X, y, m1[a:a + n], m2[b:b + n], lr)
+        if loss < plateau * (1 - 1e-4):
+            plateau, bad = loss, 0
+        else:
+            bad += 1
+        if cool > 0:
+            cool, bad = cool - 1, 0
+        if bad > 300:
+            lr, cool, bad = lr * 0.1, 100, 0
+        test = float(np.mean([((net.predict(watch[0][i:i + 1024]) - watch[1][i:i + 1024]) ** 2).sum() for i in range(0, len(watch[1]), 1024)]) * -(-len(watch[1]) // 1024) / len(watch[1]))
+        if test < low:
+            low, keep, best, wait = test, net.copy(), s + 1, 0
+        else:
+            wait += 1
+            if wait > tolerance:
+                break
+    net.restore(keep)
+    return net, best, s + 1
 
 
 def make_folds(strata, kind="shuffled", k=5):
@@ -140,7 +201,8 @@ def cross_validate(job: dict) -> dict:
 
 
 def run_all(jobs: list[dict], workers: int = 4) -> list[dict]:
-    """cross_validate over jobs in parallel. Set OPENBLAS_NUM_THREADS=1 before numpy is imported."""
+    """cross_validate over jobs in parallel. Set OPENBLAS_NUM_THREADS=1 before numpy is imported, and OPENBLAS_CORETYPE and
+    NPY_DISABLE_CPU_FEATURES as the notebooks do, so that every machine takes the same code path and gives the same digits."""
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(workers) as ex:
         return list(ex.map(cross_validate, jobs))

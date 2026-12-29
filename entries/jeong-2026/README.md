@@ -45,7 +45,7 @@ rats have behaviour only, and the sessions before surgery are absent.
 | Type 2 units favour avoidance | Reproduced (rests on an assumption) |
 | Unit importance for distance is small | Partially reproduced |
 | Distance decoded without the top 20% of units | Partially reproduced |
-| Unit importance for the event classifier is small | Reproduced |
+| Unit importance for the event classifier is small | Reproduced (under the claim's seed only) |
 | Events decoded without the top 20% of units | Reproduced |
 | Importance scores uncorrelated | Not reproduced (rests on an assumption) |
 | Types do not differ in importance for distance | Reproduced |
@@ -54,18 +54,27 @@ rats have behaviour only, and the sessions before surgery are absent.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The clustering claims need care. The Methods describe one way of merging units and the paper's code uses another. The entry follows the
-Methods, as the claims file asks, and shows the code's result beside it. The code gives every printed cluster count exactly.
+Methods, as the claims file asks, and shows the code's result beside it. The code gives every printed cluster count exactly, so the
+shortfalls in the cluster sizes, the overlap, the PL and IL percentages and the robustness to hyperparameters are a mismatch between the
+Methods and the code, not a failure of the data. With the code's clusters the claim that the types do not differ in importance for
+distance would not be reproduced.
+
+Two more outcomes are close calls. The importance for the event classifier matches under the claim's seed and under none of four others.
+The error without the top 20% of units misses its tolerance by 0.12 cm, and the entry's shorter training schedule could account for that.
 
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/jeong-2026-01.yaml`](../../attempts/jeong-2026-01.yaml).
 
 Checks made on the data: counts of sessions, trials and units, sessions or units deposited twice, the size of the arena, the timing of
-attacks and gates, the deposited activity vectors against the spikes, and the clock of the spikes against the trials and the tracking.
+attacks and gates, the deposited activity vectors against the spikes, and the clock of the spikes, the trials and the tracking against the recording system's
+own stamps.
 
 - `behaviour_and_events.ipynb`: the data check, the problems found in the files, behaviour, zones, event responses, clusters and the
   avoidance classifier. About 3 minutes.
-- `distance_regressor.ipynb`: the network that decodes distance, and the claims that rest on it. About 36 minutes.
-- `equalised_data_and_other_decoders.ipynb`: the network on equalised data, and other algorithms. About 28 minutes.
+- `distance_regressor.ipynb`: the network that decodes distance, and the claims that rest on it. About 45 minutes.
+- `equalised_data_and_other_decoders.ipynb`: the network on equalised data, and other algorithms. About 36 minutes.
+- `training_schedule_and_unit_checks.ipynb`: the code's own training schedule against the one used, the clock of one session, and the
+  results without doubtful units. Decides no claim. About 38 minutes.
 - `lobster.py`: loading, event vectors, clustering and the classifier.
 - `ann.py`: the network and its training.
 - `prism.py`: the statistical tests.
