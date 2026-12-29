@@ -5,6 +5,7 @@ control, face neurons."""
 import hashlib
 import io
 import re
+import time
 import warnings
 
 import numba
@@ -654,3 +655,32 @@ def face_pass(s, name, k, fu, idx, lat, rf, extra):
 
 
 T10c = np.arange(-375, 376, 10)                       # script_1a time points
+
+
+# ---------------------------------------------------------------- the eye tracker and its delay
+def tracker_name(asset):
+    """The description of the eye tracker in a _behavior file, read without downloading the file."""
+    import h5py
+    import remfile
+    for k in range(5):
+        try:
+            with h5py.File(remfile.File(f"{fv.API}/assets/{asset}/download/"), "r") as f:
+                return f["general/devices/eye_tracker/description"][()].decode()
+        except OSError:
+            if k == 4:
+                raise
+            time.sleep(2 ** k)
+
+
+def fixation_courses(row, bank_array, ms):
+    """The summed firing of each array around the selected nonzeroth fixations, at the times the files give (no delay
+    subtracted), in 20-ms windows centred on `ms` and divided by its mean: (number of fixations, {array: course})."""
+    s = fv.Session(row, 0)
+    t = np.round(s.fix.t0.values[s.sacc[1]]).astype(int)
+    out = {}
+    for u, name in enumerate(s.names):
+        c = s.cumulative(u)
+        x = np.array([(c[t + a + 10] - c[t + a - 10]).mean() for a in ms])
+        a = bank_array.get((int(re.match(r"\d+", name)[0]) - 1) // 32)
+        out[a] = out.get(a, 0) + x
+    return len(t), {a: x / x.mean() for a, x in out.items()}

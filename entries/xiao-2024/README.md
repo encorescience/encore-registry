@@ -41,13 +41,15 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 Most counts agree closely with the paper. The main differences are these.
 
 - `fig5hi`: a few V2 and V4 neurons (24 of 19,158, in four sessions) are significant 175 to 375 ms before fixation onset under the
-  FDR correction of the paper's code. None is when each time bin is corrected over all neurons. The paper does
-  not say which neurons and bins it corrected together.
+  FDR correction of the paper's code. With other seeds, a 10-ms grid or a looser match a few hits also lie 55 to 145 ms before
+  onset. No neuron is significant when each time bin is corrected over all neurons. The paper does not say which neurons and bins it
+  corrected together.
 - `fig2b`, `fig2e`: the paper's Methods take nonface fixations only from images with a face, while its code and the
   claims file take them from any image with outlines. Under the Methods' rule 26.5% of neurons are face neurons
   and the FSI correlation is 0.51, outside the tolerance. A reader is asked which the claims file should use.
 - `fig2b`: 7,584 neurons have a valid face selectivity index, against 6,312. In the sessions the paper's code
-  analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one.
+  analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one. Five of the
+  31 other sessions show only images the code's sessions show too, so why they were left out is not known.
 - `fig5c`: 1,772 neurons have both latencies, more than twice the paper's 787, with trials that showed a fixation dot
   left out as in the paper's code.
 - `areas-per-monkey`: one more monkey than the paper in CIT and in AIT. The paper's rule for rare monkeys, applied to its
@@ -57,8 +59,13 @@ Most counts agree closely with the paper. The main differences are these.
 
 `fig6b` stays blocked, but `03_models.ipynb` tries it on one session per area. Models of nonzeroth fixations predict
 above shuffled responses in all six areas and models of zeroth fixations in two, with too few fixations to judge the claim.
+Only in CIT is the mean correlation above 0, with its interval, for both.
 
-The dandiset does not hold the area of each array, the eye-tracker lag, RF estimates or face outlines. They come
+The fixation times in the dandiset still carry the delay of the eye tracker, 5 to 46 ms, and the files do not say so. In array 1 of monkey Pa the
+firing dips 65, 43, 28 and 16 ms after the fixation times in the files with trackers whose delays are 5, 24, 37 and 46 ms. Subtract the delay before
+aligning spikes to fixations. The `_behavior` files name the tracker of each session, and the paper's Methods give the delay of each tracker.
+
+The dandiset does not hold the area of each array, the eye-tracker delay, RF estimates or face outlines. They come
 from the `db` folder of the paper's code ([willwx/free_viewing](https://github.com/willwx/free_viewing) at commit
 8b0c4af). The events that mark fixation dots, and the images, come from the paper's OSF deposit
 ([sde8m](https://osf.io/sde8m/)). The notebooks also check that all sessions and units match the code's tables, that no session is
@@ -66,10 +73,11 @@ deposited twice, that no trial holds several presentations, and that the permuta
 permutation. The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/xiao-2024-02.yaml`](../../attempts/xiao-2024-02.yaml).
 
-- `01_claims.ipynb`: every claim, on all sessions. It takes about 50 minutes on 4 CPUs and streams 6.4 GB.
+- `01_claims.ipynb`: every claim, on all sessions. It takes 30 to 50 minutes on 4 CPUs and streams 6.4 GB.
 - `02_seeds.ipynb`: the same analysis on every fifteenth session under five seeds, and with the code's time step.
   It also repeats the matched comparison of `fig5hi` on all V2 and V4 sessions.
-- `03_models.ipynb`: the reduced test of `fig6b`. It takes about 40 minutes, most of it for image features.
+- `03_models.ipynb`: the reduced test of `fig6b`. It takes 10 to 25 minutes, depending on how fast the machine
+  computes the image features.
 - `freeview.py`: loading a session (presentations, corrected and selected fixations, spike counts), pairs of
   fixations, self-consistency, latencies, permutation tests and FDR. Other notebooks on this dandiset can import it.
 - `passes.py`: what is computed for each session.
