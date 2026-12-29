@@ -40,9 +40,10 @@ paper's method.
 
 The seven outcomes that fall short rest on two random steps: the t-SNE behind the clusters, here a substitute for MATLAB's, and the
 direction in which each pair is read. Under other seeds each of these claims is reproduced, and with the clusters the authors stored
-in their repository all of them are. They are not evidence against the paper. Three outcomes turn on the direction draw alone. With the same
-clusters, 144 of 200 other draws reproduce the layer effect of Table 1 and 183 reproduce Figure 7b, and 136 make the distance effect of Table 1
-only partly reproduced. The CCGs themselves equal the authors' stored ones for every pair.
+in their repository all of them are. They are not evidence against the paper. With the clusters of the
+claims' own seed held fixed, three outcomes turn on the direction draw: 144 of 200 other draws reproduce the layer effect of Table 1 and 183
+reproduce Figure 7b, and 136 make the distance effect of Table 1 only partly reproduced. The clusters matter for Table 1 too: with those of one
+other seed all 200 draws reproduce both effects, and with those of another 64 and 9 do. The CCGs themselves equal the authors' stored ones for every pair.
 
 The trials have no stimulus labels, so no claim on orientation tuning can be tested. The notebook shows what those claims
 would give with the tuning the authors stored; it decides nothing.
