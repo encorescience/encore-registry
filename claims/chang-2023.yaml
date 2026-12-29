@@ -1,0 +1,970 @@
+# Claims for Chang, Finkel, Xu & O'Connor (2024), "Rule-based modulation of a sensorimotor
+# transformation across cortical areas", eLife 12:RP92620, on DANDI:000232.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-28,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the version of record (eLife, 6 June 2024, doi 10.7554/eLife.92620.3), full text as in
+# paper/10.7554-elife.92620.txt: Abstract, Introduction, Results, Discussion, Materials and methods,
+# Table 1, the legends of Figures 1 to 6, Data availability. No PDF was supplied. The paper's
+# supplement is its figure supplements (Figure 1 S1 and S2, Figure 3 S1, Figure 4 S1, Figure 5 S1,
+# Figure 6 S1 and S2). Their legends are NOT in the text supplied. Every number used here from a
+# figure supplement is printed in the Results, which is quoted; what the panels show was read from
+# the README files of the paper's code. Figures 1, 5 and 6 were looked at as the images in
+# the code repository.
+#
+# Code read: https://github.com/YitingChang/cross_modal_task at commit
+# 227631ee133709df979b9914c9031cfa992c3736 (2024-05-31). The paper archives commit
+# 278d6db031bbbed1da53d58f824fd29fffe09e63 (Software Heritage); the later commits add only a licence
+# and a README reference. MATLAB scripts, one folder per figure; CM_data_array.m builds the firing
+# rate arrays, +CM/Process.m the trial outcomes, session filter and transitions, +CM/Inhibition.m the
+# lick data of the inhibition sessions, +CM/Statistics.m the bootstrap and shuffle. The code reads
+# the authors' own processed files, not the NWB files. The test of tactile hits against tactile false
+# alarms (claim disc-thit-tfa-similar) is the last section, "Permutation test", of Figure_1/CM_zScore.m.
+#
+# Data the paper used, as it reports them.
+# - Task. Head-fixed mice, tactile (single right whisker, 20 Hz, 0.15 s) and visual (470 nm LED,
+#   0.15 s) stimuli interleaved at random, in alternating respond-to-touch and respond-to-light
+#   blocks (4 to 6 blocks per session, 54 to 66 trials per block). Lick right to touch in
+#   respond-to-touch blocks, lick left to light in respond-to-light blocks. Answer period 0.1 to 2 s
+#   from stimulus onset. On the 9th trial of a block a free drop from the correct port cues the switch.
+# - Recordings. 12 mice (EF0147, EF0148, EF0150, EF0151, JL005, YT071, YT080, YT081, YT083, YT084,
+#   YT085, YT086 in Table 1), 64-channel silicon probes in the left hemisphere, one area per session,
+#   Kilosort and Phy. S1 6 mice, 10 sessions, 177 neurons; S2 5 mice, 8 sessions, 162 neurons; MM 7
+#   mice, 9 sessions, 140 neurons; ALM 8 mice, 13 sessions, 256 neurons. AMM was recorded too. The
+#   code calls MM "left wM2".
+# - Inhibition, cross-modal task. 7 Pvalb-cre;Ai32 mice (YT053, YT080, YT081, YT083 to YT086),
+#   bilateral 473 nm light. S1/S2 4 mice, 10 sessions; MM 4 mice, 11 sessions; ALM 4 mice, 10
+#   sessions; AMM 7 mice, 21 sessions; PPC 7 mice, 21 sessions; sham 7 mice, 28 sessions. The code
+#   calls S1/S2 "S1" and PPC "Prt".
+# - Inhibition, simple tactile detection task. 5 Pvalb-cre;Ai32 mice (YT091 to YT095). S1/S2 3 mice,
+#   3 sessions; MM 3 mice, 5; ALM 3 mice, 4; AMM 3 mice, 4; PPC 3 mice, 4; sham 5 mice, 9 sessions.
+# - Variables used: spike times of curated units and their area, stimulus type and onset, block type,
+#   right and left lick times or the scored response, laser onset and offset, inhibited area.
+# - Deposits. NWB at DANDI:000232 (paper's version 0.240510.2038); processed MATLAB tables at Zenodo
+#   doi:10.5281/zenodo.11176244 (named by the code as cm_ephy_10msBin.mat, cm_ephy_100msBin.mat,
+#   cm_inh.mat, td_inh.mat). Which of these experiments the dandiset holds is the author's to find.
+#
+# Shared method, from the Methods and, where they are silent, the code (cited). The claims use it
+# unless they say otherwise.
+# - Trial types. tHit, right lick to touch in respond-to-touch blocks; tCR, no lick to touch in
+#   respond-to-light blocks; vHit, left lick to light in respond-to-light blocks; vCR, no lick to
+#   light in respond-to-touch blocks. Misses are no licks to the relevant stimulus. False alarms are
+#   licks to the irrelevant stimulus or at the wrong port. Correct trials are the first four.
+# - Trials removed. The last 20 trials of each session; trials with a lick in the grace (0 to 0.1 s)
+#   or censor (-0.2 to 0 s) period; for the neural analyses, trials with a lick in the 1 s before
+#   the stimulus (about 25%). Trials with the free drop have block type "Change" in the code and
+#   belong to no trial type (Process.m, CM_data_array.m header).
+# - Sessions removed. Overall performance below 60% correct, either block below 55%, or tactile or
+#   visual hit rate below 35% (Methods). The code also drops recording sessions with fewer than 2
+#   trials of any of ten of the twelve block by stimulus by response types (CM_data_array.m).
+# - Units removed. Inter-spike-interval violations (1.5 ms) above 0.5%, L-ratio above 0.1, spikes
+#   present in less than 90% of the session, or cumulative drift above 40 um (Methods). The code also
+#   drops units with a mean rate above 50 Hz (CM_data_array.m); the Methods do not say so.
+# - Rates. Evoked analyses use 10 ms bins smoothed with a Gaussian kernel (50 ms; in the code a
+#   5-bin window of MATLAB smoothdata 'gaussian'). Pre-stimulus analyses use one 100 ms bin,
+#   unsmoothed. The array runs from -1 to 2.5 s.
+# - Soft normalization for population analyses, (response - mean)/(range + 5) per neuron (Methods).
+#   The code takes mean and range over the trial-averaged responses of all twelve trial types from
+#   -0.1 to 0.15 s (Figure 4 scripts).
+# - Discriminability. Area under the ROC curve (AUC) per neuron, bootstrap of trials within each
+#   class, 1000 samples. The confidence interval is Bonferroni corrected for the neurons of the area,
+#   0.05/N; with 1000 samples the code's bounds are the smallest and largest of the samples. A
+#   neuron's AUC is the mean of its bootstrap samples (CM_ROC_tHit_tCR.m, CM_ROC_block_stimulus.m).
+# - Bootstrap confidence intervals. Hierarchical non-parametric bootstrap, 1000 iterations, 95%
+#   percentile bounds (Methods). For decoding, transitions and coding dimensions the code resamples
+#   sessions, then neurons, then trials, and averages over sessions. For inhibition it resamples mice,
+#   then sessions, then trials, and averages over sessions within a mouse and then over mice; it uses
+#   10000 iterations. An effect is significant when the interval does not include 0.
+# - Tolerances. The printed s.e.m. or the smaller half-width of the printed 95% interval when the
+#   paper gives one, otherwise 10% of the value. Other tolerances give their reason in the criterion.
+#
+# Differences between Methods and code, and details left open, that bear on several claims.
+# - Mice in the decoding bootstrap. The Methods list mice among the levels resampled but test decoding
+#   "across sessions"; the code does not resample mice. The code's scheme is used; resampling mice
+#   first is a variant.
+# - Soft normalization constant. The Methods add 5 to the range. The code adds nothing (Figure 4b, c),
+#   5 to the reference and 0.01 to the projected trials (Figure 4e, f), or 0.01 (coding dimensions).
+#   The Methods are used for the main result, the code's constant is a variant. The Methods apply the
+#   soft normalization to the decoders too, but the code gives them a z-score over the single trials of
+#   all types in the decoded bin, (x - mean)/(sd + 0.01). Rescaling each neuron cannot change a linear
+#   discriminant or a forest except by rounding, but it can change a support vector machine (see
+#   fig3s1a-svm-rule-decoding).
+# - Centering in the PCA. The Methods say PCA; the Figure 4 code takes a singular value decomposition of
+#   the normalized data, whose mean over the analysed window is not 0. The code is followed; a PCA that
+#   removes that mean is a variant.
+# - Bin offset. In the Figure 4 scripts the first bin taken is number 90, which by our reading of
+#   CM_data_array.m covers -0.11 to -0.10 s, so the code's windows start 10 ms before the stated
+#   ones. The stated windows are used, the shifted ones are a variant.
+# - Discriminant type. The Methods say MATLAB 'fitcdiscr' only; the Figure 3 code sets the diagonal
+#   linear type (pooled variances, no covariances), with class priors from the training trials. The
+#   code is followed; the full linear discriminant is a variant.
+# - Random seeds, folds and splits are random; the standard choice is one fixed seed.
+schema_version: 2
+paper: doi:10.7554/elife.92620
+claims:
+- id: fig1d-trial-outcomes
+  statement: The fractions of hits, correct rejections, misses and false alarms are similar under the
+    two rules, 36, 38, 13 and 13% in respond-to-touch blocks and 35, 40, 14 and 12% in
+    respond-to-light blocks.
+  source: Figure 1d and its legend
+  quote: The fractions of trial outcomes were similar between the respond-to-touch and respond-to-light
+    rules
+  expected:
+  - {quantity: "hits, respond-to-touch", value: 36, tolerance: 1, unit: "%"}
+  - {quantity: "hits, respond-to-light", value: 35, tolerance: 2, unit: "%"}
+  - {quantity: "correct rejections, respond-to-touch", value: 38, tolerance: 1, unit: "%"}
+  - {quantity: "correct rejections, respond-to-light", value: 40, tolerance: 1, unit: "%"}
+  - {quantity: "misses, respond-to-touch", value: 13, tolerance: 1, unit: "%"}
+  - {quantity: "misses, respond-to-light", value: 14, tolerance: 1, unit: "%"}
+  - {quantity: "false alarms, respond-to-touch", value: 13, tolerance: 1, unit: "%"}
+  - {quantity: "false alarms, respond-to-light", value: 12, tolerance: 1, unit: "%"}
+  criterion: Per session, the count of each outcome over all scored trials of the block type; averaged
+    over a mouse's sessions, then over the 12 recorded mice (CM_behavioral_performance.m and
+    Process.m, GetBehavPerf). Sessions are the S1, S2, MM and ALM recordings. Tolerances are the
+    printed s.e.m. The paper names no test for "similar", so the claim is judged on the values,
+    rounded to whole percent as printed. Reproduced when all eight are within tolerance; partially
+    reproduced when at least five are. The code computes this after removing trials with a lick from
+    -1 to 0.1 s; the Methods state the 1 s rule for neural activity only. Readings are (a) the code's
+    trials and (b) only grace and censor licks removed.
+- id: fig1d-performance-equal
+  statement: Mice perform equally well under the two rules, about 75% correct in each (74% touch, 75%
+    light), with no significant difference.
+  source: Results, first section, paragraph 2; Figure 1d
+  quote: yielded performance of approximately 75% correct for both respond-to-touch and respond-to-light
+    blocks
+  statistics:
+  - test: paired sample t-test
+    p: 0.56
+    n: 12 mice
+  expected:
+  - {quantity: "correct, respond-to-touch blocks", value: 74, tolerance: 1, unit: "%"}
+  - {quantity: "correct, respond-to-light blocks", value: 75, tolerance: 1, unit: "%"}
+  criterion: Percent correct is hits plus correct rejections over all trials of the block type
+    (Methods), averaged over sessions within a mouse (CM_behavioral_performance.m). A claim of
+    absence, judged on the paper's two-tailed paired t-test over 12 mice. Reproduced when p >= 0.05
+    and both means, rounded to whole percent, are within tolerance (the printed s.e.m.); partially
+    reproduced when only the test agrees; not reproduced when p < 0.05. The two readings of the trials
+    removed are those of fig1d-trial-outcomes.
+- id: fig1-lick-onsets-after-stimulus
+  statement: Almost all lick onsets (97%) come more than 150 ms after stimulus onset, so the 0 to 150
+    ms window is little affected by licking.
+  source: Results, first section, paragraph 4; repeated in the Discussion, paragraph 2
+  quote: We restricted analysis to the 150 ms period of stimulus delivery, to focus on rule-dependent
+    processing that was not influenced by overt movements (97% of lick onsets occurred >150 ms after
+    stimulus onset).
+  expected:
+    quantity: share of lick onsets later than 150 ms
+    value: 97
+    tolerance: 3
+    unit: "%"
+  criterion: The tolerance is 3 points because the share is bounded at 100% and 10% of the value would
+    accept almost any result. The paper does not say which licks are counted. Readings are the first
+    lick after the stimulus in (a) tHit trials, the only lick trials in the tHit and tCR comparison
+    the sentence is about; (b) all trials with a lick response, both stimuli and both rules. Trials
+    with licks at 0 to 0.1 s are already removed (Methods), so the early licks counted lie between
+    0.1 and 0.15 s. Reproduced when one reading is within tolerance.
+- id: fig1g-alm-gating
+  statement: In ALM the response to tactile stimuli in respond-to-light blocks is reduced but still
+    present, while visual stimuli evoke no response.
+  source: Discussion, paragraph 3; Figure 1g
+  quote: Responses to tactile stimuli within a respond-to-light block were significantly reduced but
+    still observable in ALM ... In contrast, we did not observe visually evoked activity in ALM
+  criterion: As in Figure 1g and CM_zScore.m, each neuron's trial-averaged rate for correct trials is
+    z-scored by the mean and standard deviation of its rate from -1 to 0 s over all trials and bins,
+    then averaged over the 256 ALM neurons with a bootstrap 95% interval over neurons, 1000 samples.
+    The paper names no test for this sentence, so it is judged on these intervals. The window is the
+    0 to 150 ms of stimulus delivery, the paper's window for evoked activity free of licking.
+    Reproduced when, for the mean over the window, the tCR interval lies above 0, the tCR and tHit
+    intervals do not overlap, and the vCR interval includes 0. vCR is the visual condition without
+    a lick; vHit is shown too, as its later rise in the figure comes with licking. Partially
+    reproduced when two of the three hold. Readings of the measure are (a) the window mean and (b) the
+    10 ms bins of the window, where a response is at least three consecutive bins with an
+    interval above 0, the paper's rule for Figure 1h.
+- id: fig1s1k-amm-visual
+  statement: The anteromedial motor cortex (AMM) shows visually evoked activity in the task.
+  source: Results, inhibition section, paragraph 1; Figure 1, figure supplement 1i to 1k
+  quote: We recorded from AMM in our cross-modal sensory selection task and observed visually evoked
+    activity
+  criterion: Population activity in AMM z-scored and averaged as in fig1g-alm-gating (the code
+    repository's README gives the same normalization for panel k). The paper names no test and gives no
+    number of AMM neurons. Reproduced when the bootstrap 95% interval of the mean z-score lies above 0
+    for visual trials. The paper does not say which visual trials or window. Readings are (a) vHit and
+    (b) vCR trials, each over the 0 to 150 ms window; three consecutive 10 ms bins above 0 in that
+    window also count, as in fig1g-alm-gating.
+- id: fig1s2b-rates-span-orders
+  statement: Activity varies by orders of magnitude across neurons.
+  source: Results, first section, paragraph 3; Figure 1, figure supplement 2b
+  quote: Across neurons, activity varied by orders of magnitude
+  criterion: Figure supplement 2b shows, per area, the distribution of each neuron's peak
+    trial-averaged rate during the stimulus (0 to 150 ms, 10 ms bins, smoothed) in tHit and in tCR
+    trials (CM_grand_average_and_peak_activity.m). Reproduced when the largest peak is at least 100
+    times the smallest non-zero peak ("orders", so two or more) over the neurons of the four
+    areas pooled, for both trial types. Each area alone, and the 5th to 95th percentile ratio, are
+    reported.
+- id: fig1h-thit-tcr-discriminability
+  statement: Between 18 and 33% of neurons in each area discriminate tactile hits from tactile correct
+    rejections during the stimulus, 28.8% in S1, 17.9% in S2, 32.9% in MM and 23.4% in ALM.
+  source: Results, first section, paragraph 4; Figure 1h
+  quote: We found that 18-33% of neurons in these cortical areas had area under the receiver-operating
+    curve (ROC) (AUC) values significantly different from 0.5, and therefore discriminated between tHit
+    and tCR trials
+  expected:
+  - {quantity: "significant neurons, S1", value: 28.8, tolerance: 2.9, unit: "%"}
+  - {quantity: "significant neurons, S2", value: 17.9, tolerance: 1.8, unit: "%"}
+  - {quantity: "significant neurons, MM", value: 32.9, tolerance: 3.3, unit: "%"}
+  - {quantity: "significant neurons, ALM", value: 23.4, tolerance: 2.3, unit: "%"}
+  criterion: AUC of tHit against tCR per 10 ms bin (smoothed rates) from 0 to 150 ms. A neuron is
+    significant when the Bonferroni corrected 95% interval excludes 0.5 in at least three consecutive
+    bins (Methods, legend, CM_ROC_tHit_tCR.m; the code does not require the three bins to have the
+    same sign). Reproduced when all four percentages are within tolerance; partially reproduced when
+    two or three are.
+- id: fig1h-enhanced-when-relevant
+  statement: Most neurons that discriminate tactile hits from tactile correct rejections respond more
+    strongly when the touch is behaviorally relevant (AUC above 0.5).
+  source: Results, first section, paragraph 4; Figure 1h
+  quote: the distribution of AUC values for discriminative neurons showed that the majority had enhanced
+    responses (AUC >0.5) to tactile stimuli that were behaviorally relevant
+  depends_on: [fig1h-thit-tcr-discriminability]
+  criterion: Among the significant neurons of fig1h-thit-tcr-discriminability, the share with a mean
+    AUC above 0.5 over the 0 to 150 ms bins, tHit as the positive class (CM_ROC_tHit_tCR.m).
+    Reproduced when it exceeds 50% in each of the four areas; partially reproduced when it does so for
+    the areas pooled only.
+- id: disc-thit-tfa-similar
+  statement: Responses to rewarded tactile hits and unrewarded tactile false alarms are similar; almost
+    no neuron differs (S1 0 of 177, S2 2 of 162, MM 0 of 140, ALM 6 of 256).
+  source: Discussion, paragraph 2; Methods, comparison of tHit and tactile false alarms
+  quote: neural responses on tHit and tactile false alarms were similar, despite the fact that hits but
+    not false alarms were rewarded
+  expected:
+  - {quantity: "differing neurons, S1", value: 0, tolerance: 2, unit: neurons}
+  - {quantity: "differing neurons, S2", value: 2, tolerance: 2, unit: neurons}
+  - {quantity: "differing neurons, MM", value: 0, tolerance: 2, unit: neurons}
+  - {quantity: "differing neurons, ALM", value: 6, tolerance: 2, unit: neurons}
+  criterion: Per neuron, the Euclidean distance between the mean PSTHs of tHit and of tactile false
+    alarms with a right lick in respond-to-light blocks, 0 to 250 ms from onset, tested against the
+    distances after permuting trial labels, at 0.05 Bonferroni corrected for the area's neurons
+    (Methods). The tolerance of 2 neurons is a counting allowance, as 10% of 0 is 0. A claim of
+    absence, judged on this test. Reproduced when all four counts are within tolerance; not
+    reproduced when more than 5% of the neurons of any area differ; partially reproduced between.
+    The Methods leave the bins, the number of permutations and the tail open; the code settles them
+    (CM_zScore.m, section "Permutation test", lick right). It uses 10 ms smoothed bins and 1000
+    shuffles, p is the share of shuffled distances at least as large (one-tailed), and a neuron counts
+    when p is below 0.05 over the number of neurons that have both trial types, so only p = 0 passes.
+    Enough permutations to resolve the corrected level (at least 20 N/0.05) are a variant.
+- id: disc-no-lick-mostly-cr
+  statement: Most no-lick trials are correct rejections, 75% in respond-to-touch and 76% in
+    respond-to-light blocks.
+  source: Discussion, paragraph on no-lick trials
+  quote: >-
+    While the majority of no-lick trials were correct rejections (respond-to-touch: 75%;
+    respond-to-light: 76%)
+  expected:
+  - {quantity: "correct rejections among no-lick trials, respond-to-touch", value: 75, tolerance: 7.5, unit: "%"}
+  - {quantity: "correct rejections among no-lick trials, respond-to-light", value: 76, tolerance: 7.6, unit: "%"}
+  criterion: Correct rejections over correct rejections plus misses, per block type, in the recording
+    sessions. The paper does not say how trials are pooled. Readings are (a) all trials pooled; (b) the
+    mean over sessions; (c) the mean over mice, as in Figure 1d. Reproduced when one reading puts both
+    values within tolerance.
+- id: disc-wrong-port-rare
+  statement: Mice rarely lick to the unrewarded port; such licks are 0.13 of licks in respond-to-touch
+    and 0.11 in respond-to-light blocks.
+  source: Discussion, paragraph on no-lick trials
+  quote: mice rarely licked to the unrewarded water port
+  expected:
+  - {quantity: "share of licks to the unrewarded port, respond-to-touch", value: 0.13, tolerance: 0.013}
+  - {quantity: "share of licks to the unrewarded port, respond-to-light", value: 0.11, tolerance: 0.011}
+  criterion: The unrewarded port is the left one in respond-to-touch and the right one in
+    respond-to-light blocks. The paper gives "# of licks" and not what a lick is. Readings are (a)
+    trials counted by their scored response, the unit of the coding dimension analysis the sentence
+    explains; (b) all lick onsets in the answer period (0.1 to 2 s); each pooled over trials or
+    averaged over sessions. Reproduced when one reading puts both values within tolerance; partially
+    reproduced when none does but both shares are below 0.2 under every reading.
+- id: fig2b-both-preferences
+  statement: Before the stimulus some neurons are more active in respond-to-touch blocks and others in
+    respond-to-light blocks.
+  source: Results, first section, paragraph 5; Figure 2a and 2b
+  quote: A preference for the respond-to-touch rule (i.e. with activity higher in respond-to-touch blocks
+    compared with respond-to-light blocks) and a preference for the respond-to-light rule were both
+    observed
+  depends_on: [fig2c-rule-discriminability]
+  criterion: The paper shows this with example units and a heatmap without a test. It is judged on the
+    significant neurons of fig2c-rule-discriminability, the paper's measure of rule preference.
+    Reproduced when, over the four areas pooled, there are neurons with a significant AUC above 0.5
+    (respond-to-touch) and neurons with a significant AUC below 0.5 (respond-to-light). The counts per
+    area are reported.
+- id: fig2c-rule-discriminability
+  statement: Pre-stimulus activity discriminates the two rules in more neurons of the motor areas (MM
+    21.4%, ALM 10.2%) than of the sensory areas (S1 4.5%, S2 2.5%).
+  source: Results, first section, paragraph 5; Figure 2c
+  quote: Less than 5% of neurons in S1 and S2 showed significant rule discriminability, while MM and ALM
+    had around 10-20% significant neurons
+  expected:
+  - {quantity: "significant neurons, S1", value: 4.5, tolerance: 0.6, unit: "%"}
+  - {quantity: "significant neurons, S2", value: 2.5, tolerance: 0.7, unit: "%"}
+  - {quantity: "significant neurons, MM", value: 21.4, tolerance: 2.1, unit: "%"}
+  - {quantity: "significant neurons, ALM", value: 10.2, tolerance: 1.0, unit: "%"}
+  criterion: AUC of respond-to-touch (tHit and vCR) against respond-to-light (vHit and tCR) trials on
+    the rate from -100 to 0 ms, one bin. Significant when the Bonferroni corrected 95% interval
+    excludes 0.5 (Methods, CM_ROC_block_stimulus.m). The tolerance is 10%, or one neuron where that
+    is larger (S1, S2). Reproduced when all four are within tolerance; partially reproduced when
+    not, but both sensory areas are below 5% and both motor areas are above both sensory areas.
+- id: fig2d-no-stimulus-discriminability-before
+  statement: Before stimulus onset almost no neuron discriminates tactile from visual trials (0% in S1,
+    S2 and MM, 0.8% in ALM).
+  source: Results, first section, paragraph 6; Figure 2d
+  quote: As expected, single-unit activity before stimulus onset did not discriminate between tactile and
+    visual trials
+  expected:
+  - {quantity: "significant neurons, S1", value: 0, tolerance: 0.8, unit: "%"}
+  - {quantity: "significant neurons, S2", value: 0, tolerance: 0.8, unit: "%"}
+  - {quantity: "significant neurons, MM", value: 0, tolerance: 0.8, unit: "%"}
+  - {quantity: "significant neurons, ALM", value: 0.8, tolerance: 0.8, unit: "%"}
+  criterion: As fig2c-rule-discriminability, with the correct trials split by stimulus, tactile (tHit,
+    tCR) against visual (vHit, vCR), -100 to 0 ms (Methods). A claim of absence. The tolerance of
+    0.8 points is the largest share the paper itself calls almost none. Reproduced when all four are
+    within tolerance; not reproduced when any area exceeds 5%; partially reproduced between.
+- id: fig2e-stimulus-discriminability-after
+  statement: In the first 100 ms after onset more than 35% of neurons in the sensory areas (S1 37.3%, S2
+    35.2%) and about 15% in the motor areas (MM 15%, ALM 14.1%) discriminate tactile from visual trials.
+  source: Results, first section, paragraph 6; Figure 2e
+  quote: After stimulus onset, more than 35% of neurons in the sensory cortical areas and approximately
+    15% of neurons in the motor cortical areas showed significant stimulus discriminability
+  expected:
+  - {quantity: "significant neurons, S1", value: 37.3, tolerance: 3.7, unit: "%"}
+  - {quantity: "significant neurons, S2", value: 35.2, tolerance: 3.5, unit: "%"}
+  - {quantity: "significant neurons, MM", value: 15, tolerance: 1.5, unit: "%"}
+  - {quantity: "significant neurons, ALM", value: 14.1, tolerance: 1.4, unit: "%"}
+  criterion: As fig2d-no-stimulus-discriminability-before, on the rate from 0 to 100 ms, one bin
+    (Methods). Reproduced when all four are within tolerance; partially reproduced when not, but both
+    sensory areas are above both motor areas.
+- id: fig2f-prestim-predicts-touch-response
+  statement: Among neurons with a pre-stimulus rule preference, the preference correlates with the
+    difference between their early responses to touch under the two rules, significantly in MM (r =
+    0.93) and ALM (r = 0.83) and not in the few neurons of S1 (0.69) and S2 (0.91).
+  source: Results, first section, paragraph 7; Figure 2f
+  quote: We found that neurons with stronger preference for the respond-to-touch rule before stimulus
+    onset showed larger touch-evoked activity in the respond-to-touch blocks, whereas neurons with a
+    preference for the respond-to-light rule showed larger touch-evoked activity in the respond-to-light
+    blocks
+  statistics:
+  - {about: S1, test: Pearson correlation, statistic: r = 0.69, p: 0.056, n: 8 neurons}
+  - {about: S2, test: Pearson correlation, statistic: r = 0.91, p: 0.093, n: 4 neurons}
+  - {about: MM, test: Pearson correlation, statistic: r = 0.93, p: 0.001, p_relation: "<", n: 30 neurons}
+  - {about: ALM, test: Pearson correlation, statistic: r = 0.83, p: 0.001, p_relation: "<", n: 26 neurons}
+  depends_on: [fig2c-rule-discriminability]
+  expected:
+  - {quantity: "r, S1", value: 0.69, tolerance: 0.07}
+  - {quantity: "r, S2", value: 0.91, tolerance: 0.09}
+  - {quantity: "r, MM", value: 0.93, tolerance: 0.09}
+  - {quantity: "r, ALM", value: 0.83, tolerance: 0.08}
+  criterion: Over the neurons significant in fig2c-rule-discriminability, the Pearson correlation of the
+    rule AUC (-100 to 0 ms) with the mean tHit against tCR AUC over the 10 ms bins from 0 to 50 ms
+    (legend, CM_ROC_block_stimulus.m). Reproduced when MM and ALM have p < 0.001 and r within
+    tolerance; S1 and S2 are reported and do not decide, as they rest on 8 and 4 neurons. Partially
+    reproduced when MM and ALM are positive with p < 0.05 but an r is outside tolerance. The two
+    measures share trials, and smoothing (50 ms) lets spikes before onset into the early bins; the
+    correlation on unsmoothed rates is a variant.
+- id: fig3b-lda-rule-decoding
+  statement: The rule can be decoded from pre-stimulus population activity in every area better than
+    from shuffled labels (median accuracy per session, S1 0.61 against 0.5, S2 0.62 against 0.53, MM 0.7
+    against 0.52, ALM 0.68 against 0.55).
+  source: Results, population section, paragraph 2; Figure 3b
+  quote: Pre-stimulus states in S1, S2, MM, and ALM could each be used to decode the block type
+  expected:
+  - {quantity: "median accuracy, S1, true", value: 0.61, tolerance: 0.061}
+  - {quantity: "median accuracy, S1, shuffled", value: 0.5, tolerance: 0.05}
+  - {quantity: "median accuracy, S2, true", value: 0.62, tolerance: 0.062}
+  - {quantity: "median accuracy, S2, shuffled", value: 0.53, tolerance: 0.053}
+  - {quantity: "median accuracy, MM, true", value: 0.7, tolerance: 0.07}
+  - {quantity: "median accuracy, MM, shuffled", value: 0.52, tolerance: 0.052}
+  - {quantity: "median accuracy, ALM, true", value: 0.68, tolerance: 0.068}
+  - {quantity: "median accuracy, ALM, shuffled", value: 0.55, tolerance: 0.055}
+  criterion: Per session, a linear discriminant on the rates of all its neurons from -100 to 0 ms, one
+    vector per correct trial, with block type as the class, accuracy from 10-fold cross-validation
+    (Methods). The code uses the diagonal linear type, drops neurons with zero variance, and takes one
+    shuffle of the labels per session (CM_Classification_correctTrials.m). MATLAB forms the folds at
+    random, stratified by class. Reproduced when the median over sessions is within tolerance for the
+    four true values and the true median exceeds the shuffled one in every area; partially reproduced
+    when the order holds in every area but a true value is outside tolerance. The shuffled values
+    depend on one random draw, so they are compared but do not decide.
+- id: fig3s1a-svm-rule-decoding
+  statement: A support vector machine decodes the rule from pre-stimulus activity about as well as the
+    linear discriminant (medians S1 0.6, S2 0.61, MM 0.71, ALM 0.65, against 0.51 to 0.53 for shuffled
+    labels).
+  source: Results, population section, paragraph 2; Figure 3, figure supplement 1a
+  quote: Support vector machine (SVM) and Random Forests classifiers showed similar decoding abilities
+  expected:
+  - {quantity: "median accuracy, S1", value: 0.6, tolerance: 0.06}
+  - {quantity: "median accuracy, S2", value: 0.61, tolerance: 0.061}
+  - {quantity: "median accuracy, MM", value: 0.71, tolerance: 0.071}
+  - {quantity: "median accuracy, ALM", value: 0.65, tolerance: 0.065}
+  criterion: As fig3b-lda-rule-decoding with MATLAB 'fitcsvm' at its defaults (linear kernel, box
+    constraint 1) and 10-fold cross-validation (Methods and the commented lines of
+    CM_Classification_correctTrials.m). fitcsvm does not rescale its inputs by default, so the
+    normalization matters. The main result uses the soft normalization, (response - mean)/(range + 5),
+    which the Methods state for all population analyses; the code's z-score, (x - mean)/(sd + 0.01), is
+    a variant. The Methods do not say over which responses a decoder's mean and range are taken; they
+    are taken over the values the code uses for its z-score, the single trials of all types in the
+    -100 to 0 ms bin. Reproduced when the four true medians are within
+    tolerance and exceed the shuffled medians (printed as 0.53, 0.51, 0.51, 0.52); partially reproduced
+    when only the order holds.
+- id: fig3s1b-random-forest-rule-decoding
+  statement: A Random Forest decodes the rule from pre-stimulus activity about as well as the linear
+    discriminant (medians S1 0.59, S2 0.6, MM 0.65, ALM 0.7, against 0.49 to 0.52 for shuffled labels).
+  source: Results, population section, paragraph 2; Figure 3, figure supplement 1b
+  quote: Support vector machine (SVM) and Random Forests classifiers showed similar decoding abilities
+  expected:
+  - {quantity: "median accuracy, S1", value: 0.59, tolerance: 0.059}
+  - {quantity: "median accuracy, S2", value: 0.6, tolerance: 0.06}
+  - {quantity: "median accuracy, MM", value: 0.65, tolerance: 0.065}
+  - {quantity: "median accuracy, ALM", value: 0.7, tolerance: 0.07}
+  criterion: As fig3b-lda-rule-decoding with MATLAB 'TreeBagger' and 500 trees (Methods). The Methods
+    state 10-fold cross-validation for the discriminant and do not say how the forest was scored; the
+    code uses one minus the out-of-bag error and is followed, 10-fold cross-validation is a variant.
+    Reproduced when the four true medians are within tolerance and exceed the shuffled medians
+    (printed as 0.52, 0.52, 0.49, 0.5); partially reproduced when only the order holds.
+- id: fig3c-motor-rule-decoding-robust
+  statement: Rule decoding from pre-stimulus activity is robust in the motor areas; the 95% intervals for
+    true and shuffled data do not overlap in MM or ALM.
+  source: Results, population section, paragraph 3; Figure 3c
+  quote: Interestingly, activity in the motor cortical areas allowed robust block-type classification (no
+    overlap between bootstrap 95% CIs for the true and shuffled data
+  statistics:
+  - {about: "MM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.60, high: 0.73}, n: 9 sessions}
+  - {about: "MM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.48, high: 0.53}, n: 9 sessions}
+  - {about: "ALM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.56, high: 0.66}, n: 13 sessions}
+  - {about: "ALM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.49, high: 0.54}, n: 13 sessions}
+  criterion: Session-averaged accuracy of the discriminant of fig3b-lda-rule-decoding in a
+    hierarchical bootstrap (1000 iterations) that resamples sessions, then neurons, then trials
+    separately within the training and test sets of ten random partitions, so that no trial is in
+    both; the shuffled data permute the class labels within each set
+    (CM_Classification_correctTrials.m, as saved with 1000 iterations). Reproduced when the true and
+    shuffled 95% intervals do not overlap in MM and in ALM; partially reproduced when that holds in
+    one. Resampling mice first is a variant (see the header).
+- id: fig3c-sensory-rule-decoding-limited
+  statement: Rule decoding from pre-stimulus activity is limited in the sensory areas; the 95% intervals
+    for true data in S1 and S2 lie above 0.5 but overlap those for shuffled data.
+  source: Results, population section, paragraph 3; Figure 3c
+  quote: In contrast, the sensory cortical areas showed limited block-type discriminability ( Figure 3c ;
+    bootstrap 95% CIs for the true data were above 0.5 but overlapped with the bootstrap 95% CIs for the
+    shuffled data
+  statistics:
+  - {about: "S1, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.52, high: 0.61}, n: 10 sessions}
+  - {about: "S1, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.49, high: 0.55}, n: 10 sessions}
+  - {about: "S2, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.53, high: 0.63}, n: 8 sessions}
+  - {about: "S2, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.49, high: 0.54}, n: 8 sessions}
+  criterion: The bootstrap of fig3c-motor-rule-decoding-robust for S1 and S2. Reproduced when in both
+    areas the true interval lies above 0.5 and overlaps the shuffled interval; partially reproduced
+    when both hold in one area.
+- id: fig3e-stimulus-decoding-after
+  statement: Population activity in the first 100 ms after onset discriminates tactile from visual
+    stimuli.
+  source: Results, population section, paragraph 3; Figure 3e and Figure 3, figure supplement 1d
+  quote: we found that neural population activity could be used to discriminate between stimulus types
+    (tactile vs visual) after stimulus onset
+  criterion: The bootstrap of fig3c-motor-rule-decoding-robust with stimulus type as the class (tHit and
+    tCR against vHit and vCR) on the rates from 0 to 100 ms (Methods). The paper prints no values and
+    does not single out areas. Reproduced when the true and shuffled 95% intervals do not overlap, the
+    paper's criterion for robust classification, in all four areas; partially reproduced when that
+    holds in two or three.
+- id: fig3d-no-stimulus-decoding-before
+  statement: Population activity in the 100 ms before onset does not discriminate tactile from visual
+    trials.
+  source: Results, population section, paragraph 3; Figure 3d and Figure 3, figure supplement 1c
+  quote: after stimulus onset ... but not before stimulus onset
+  criterion: As fig3e-stimulus-decoding-after on the rates from -100 to 0 ms. A claim of absence, judged
+    on the paper's bootstrap intervals. Reproduced when the true and shuffled 95% intervals overlap in
+    all four areas; not reproduced when they are separate in any. Whether each true interval includes
+    0.5 is reported.
+- id: fig4c-prestim-distance-predicts-poststim
+  statement: Sessions in which the tactile hit and correct rejection trajectories lie further apart
+    before the stimulus also have them further apart after it (top against bottom half, p < 0.001).
+  source: Results, trajectory section, paragraph 1; Figure 4c
+  quote: The top 50% group showed a larger mean distance between tHit and tCR trajectories after stimulus
+    onset compared with the bottom 50% group
+  statistics:
+  - test: permutation test, one-tailed
+    p: 0.001
+    p_relation: "<"
+    n: 40 sessions
+  criterion: Per session, a PCA on the trial-averaged, soft-normalized tHit and tCR responses from -100
+    to 150 ms (10 ms bins); single trials are projected on the top three components and the Euclidean
+    distance at each bin is averaged over all tHit and tCR trial pairs (Methods). The code obtains the
+    components by a singular value decomposition of the normalized data without removing the mean
+    again, and needs more than 3 neurons (CM_PCA_distnace.m). The 40 sessions of the four areas are
+    split at the median of their mean distance from -100 to 0 ms. The statistic is the Euclidean
+    distance between the two groups' mean distance traces from 0 to 150 ms, against 1000 shuffles of
+    the group labels, p the share of shuffles at least as large. Reproduced when p < 0.001 and the top
+    half has the larger mean; partially reproduced when p < 0.05. The code normalizes by the range
+    without the constant 5; that is a variant. Smoothing lets activity cross onset, so unsmoothed
+    rates are shown as a variant too.
+- id: fig4e-subspace-overlap-lower
+  statement: In every area activity on tactile correct rejections overlaps less with the tactile hit
+    subspace than held-out tactile hits do (tCR minus control tHit, S1 -0.23, S2 -0.23, MM -0.36, ALM
+    -0.35).
+  source: Results, subspace section, paragraph 1; Figure 4e
+  quote: For S1, S2, MM, and ALM, subspace overlaps for tCR trials were significantly lower than the
+    corresponding subspace overlaps for the control tHit trials
+  statistics:
+  - {about: S1, test: paired t-test, p: 0.0016, n: 8 sessions}
+  - {about: S2, test: paired t-test, p: 0.0086, n: 7 sessions}
+  - {about: MM, test: paired t-test, p: 0.001, p_relation: "<", n: 5 sessions}
+  - {about: ALM, test: paired t-test, p: 0.001, p_relation: "<", n: 11 sessions}
+  expected:
+  - {quantity: "tCR minus control tHit, S1", value: -0.23, tolerance: 0.023}
+  - {quantity: "tCR minus control tHit, S2", value: -0.23, tolerance: 0.023}
+  - {quantity: "tCR minus control tHit, MM", value: -0.36, tolerance: 0.036}
+  - {quantity: "tCR minus control tHit, ALM", value: -0.35, tolerance: 0.035}
+  criterion: Per session, tHit trials are split at random into equal reference and control halves. PCA on
+    the trial-averaged, soft-normalized reference (0 to 150 ms, 10 ms bins) gives the top three
+    components. The overlap of tCR or control tHit is the variance their trial average has on these
+    components over the variance on its own top three (Methods). As in the code, components come from
+    a singular value decomposition and variance is the sum of squares, without removing the mean again
+    (CM_Subspace_overlap.m). Sessions with fewer than 10 units are left out (Methods; the code keeps
+    those with more than 10, a variant when a session has exactly 10). Two-tailed paired t-test over
+    sessions per area. Reproduced when the difference is negative with p < 0.05 in all four areas and
+    each is within tolerance; partially reproduced when all four are negative with p < 0.05 but a
+    value is outside tolerance, or when two or three areas are significant. Whether one split serves
+    all neurons is not stated. Readings are (a) one split per session, the plain sense of the Methods
+    (trials are assigned); (b) a split per neuron, as the code does. The code's normalization
+    constants (5 for the reference, 0.01 for the projected trials) are a variant, and the spread over
+    repeated random splits is reported.
+- id: fig4f-overlap-pre-post-correlated
+  statement: Across sessions the overlap of tactile correct rejection activity with the tactile hit
+    subspace before the stimulus correlates with the overlap after it (r = 0.68).
+  source: Results, subspace section, paragraph 2; Figure 4f
+  quote: We found that, across the cortical areas, the subspace overlaps for tCR trials calculated from
+    periods before and after the tactile stimulus onset were correlated
+  statistics:
+  - test: Pearson correlation
+    statistic: r = 0.68
+    p: 0.001
+    p_relation: "<"
+    n: 31 sessions
+  depends_on: [fig4e-subspace-overlap-lower]
+  expected: {quantity: Pearson r, value: 0.68, tolerance: 0.068}
+  criterion: The post-stimulus overlap of tCR is that of fig4e-subspace-overlap-lower. The pre-stimulus
+    overlap projects the tCR average from -100 to 0 ms on the same reference tHit components (from 0 to
+    150 ms) and divides by the variance on its own top three components in that window (Methods,
+    CM_Subspace_overlap.m). Pearson correlation over the sessions of the four areas with at least 10
+    units. Reproduced when p < 0.001 and r is within tolerance; partially reproduced when r is positive
+    with p < 0.05. The two readings of the split and the code's constants are those of
+    fig4e-subspace-overlap-lower.
+- id: fig4s1e-stimulus-cd-aligned
+  statement: The stimulus coding dimensions of the two block types are significantly aligned in S1, S2
+    and MM (dot product magnitude 0.5, 0.62 and 0.48, against 0.21 to 0.24 for shuffled trial types).
+  source: Results, coding dimension section, paragraph 2; Figure 4, figure supplement 1e
+  quote: In contrast, we found that S1, S2, and MM had stimulus CDs that were significantly aligned
+    between the two block types
+  statistics:
+  - {about: "S1, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.34, high: 0.66}, n: 10 sessions}
+  - {about: "S1, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.12, high: 0.34}, n: 10 sessions}
+  - {about: "S2, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.43, high: 0.78}, n: 8 sessions}
+  - {about: "S2, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.31}, n: 8 sessions}
+  - {about: "MM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.38, high: 0.59}, n: 9 sessions}
+  - {about: "MM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.16, high: 0.33}, n: 9 sessions}
+  expected:
+  - {quantity: "dot product magnitude, S1", value: 0.5, tolerance: 0.16}
+  - {quantity: "dot product magnitude, S2", value: 0.62, tolerance: 0.16}
+  - {quantity: "dot product magnitude, MM", value: 0.48, tolerance: 0.10}
+  criterion: Per session and block type, the stimulus coding dimension is the mean over 0 to 150 ms of the
+    difference between tactile and visual trial-averaged, soft-normalized activity, each the mean of
+    its rewarded-port lick (right in respond-to-touch, left in respond-to-light) and no-lick averages,
+    scaled to unit length (Methods). The measure is the absolute dot product between block types,
+    averaged over sessions in a bootstrap (1000) of sessions, neurons and trials; the shuffled data
+    permute trials among trial types within each neuron (CM_coding_dimension_bootstrapping.m,
+    Statistics.m). The value is the mean of the bootstrap samples. Significant means that the true and
+    shuffled 95% intervals do not overlap (Results). The printed S1 intervals meet at 0.34; intervals
+    that only meet when rounded to two digits count as not overlapping. Reproduced when all three areas
+    are significant and within tolerance; partially reproduced when two are. The paper reports 10, 8
+    and 9 sessions, all of them; the code keeps only sessions with more than 10 units. Readings are (a)
+    all sessions, as printed; (b) the code's filter. The code's constant of 0.01 is a variant.
+- id: fig4s1e-stimulus-cd-alm-not-aligned
+  statement: In ALM the stimulus coding dimensions of the two block types are no more aligned than for
+    shuffled trial types (0.33 against 0.21).
+  source: Results, coding dimension section, paragraph 2; Figure 4, figure supplement 1e
+  quote: In ALM, the dot product magnitudes calculated between stimulus CDs for the two block types were
+    not significantly different from those calculated after shuffling trial-type labels
+  statistics:
+  - {about: "ALM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.2, high: 0.47}, n: 13 sessions}
+  - {about: "ALM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.31}, n: 13 sessions}
+  expected: {quantity: "dot product magnitude, ALM", value: 0.33, tolerance: 0.13}
+  criterion: As fig4s1e-stimulus-cd-aligned, for ALM. A claim of absence, judged on the overlap of the two
+    95% intervals. Reproduced when they overlap, with all 13 sessions the paper reports; not
+    reproduced when they do not. The size is reported, and the code's session filter is a variant.
+- id: fig4s1f-choice-cd-not-aligned
+  statement: The choice coding dimensions of the two block types, from lick against no-lick trials, are
+    not well aligned in any area (0.28, 0.22, 0.22 and 0.27 against 0.21 to 0.22 for shuffled trial
+    types).
+  source: Results, coding dimension section, paragraph 2; Figure 4, figure supplement 1f
+  quote: In contrast, the choice CDs for the two block types were not aligned well in S1, S2, MM, or ALM
+  statistics:
+  - {about: "S1, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.15, high: 0.43}, n: 10 sessions}
+  - {about: "S1, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.12, high: 0.33}, n: 10 sessions}
+  - {about: "S2, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.11, high: 0.33}, n: 8 sessions}
+  - {about: "S2, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.32}, n: 8 sessions}
+  - {about: "MM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.33}, n: 9 sessions}
+  - {about: "MM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.14, high: 0.3}, n: 9 sessions}
+  - {about: "ALM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.16, high: 0.39}, n: 13 sessions}
+  - {about: "ALM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.31}, n: 13 sessions}
+  expected:
+  - {quantity: "dot product magnitude, S1", value: 0.28, tolerance: 0.13}
+  - {quantity: "dot product magnitude, S2", value: 0.22, tolerance: 0.11}
+  - {quantity: "dot product magnitude, MM", value: 0.22, tolerance: 0.09}
+  - {quantity: "dot product magnitude, ALM", value: 0.27, tolerance: 0.11}
+  criterion: As fig4s1e-stimulus-cd-aligned with the choice coding dimension, lick (right in
+    respond-to-touch, left in respond-to-light) against no-lick trials, each the mean of its tactile and
+    visual averages (Methods). A claim of absence, judged on the overlap of the true and shuffled 95%
+    intervals. Reproduced when they overlap in all four areas; not reproduced when they do not in any
+    area. All sessions the paper reports are used; the code's session filter is a variant.
+- id: fig4s1h-choice-cd-lick-direction
+  statement: The choice coding dimensions of the two block types are still not well aligned when both are
+    taken from right-lick against left-lick trials (0.39, 0.32, 0.35 and 0.28 against 0.18 to 0.21).
+  source: Results, coding dimension section, paragraph 3; Figure 4, figure supplement 1h
+  quote: We found that the orientation of the choice CD in a respond-to-touch block was still not aligned
+    well with that in a respond-to-light block
+  statistics:
+  - {about: "S1, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.23, high: 0.55}, n: 10 sessions}
+  - {about: "S1, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.1, high: 0.31}, n: 10 sessions}
+  - {about: "S2, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.18, high: 0.46}, n: 8 sessions}
+  - {about: "S2, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.11, high: 0.3}, n: 8 sessions}
+  - {about: "MM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.21, high: 0.48}, n: 9 sessions}
+  - {about: "MM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.11, high: 0.26}, n: 9 sessions}
+  - {about: "ALM, true", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.17, high: 0.39}, n: 13 sessions}
+  - {about: "ALM, shuffled", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.12, high: 0.31}, n: 13 sessions}
+  expected:
+  - {quantity: "dot product magnitude, S1", value: 0.39, tolerance: 0.16}
+  - {quantity: "dot product magnitude, S2", value: 0.32, tolerance: 0.14}
+  - {quantity: "dot product magnitude, MM", value: 0.35, tolerance: 0.13}
+  - {quantity: "dot product magnitude, ALM", value: 0.28, tolerance: 0.11}
+  criterion: As fig4s1f-choice-cd-not-aligned with right-lick against left-lick trials in both block
+    types, each the mean of its tactile and visual averages, skipping a trial type that a session lacks
+    (Methods, CM_coding_dimension_lick_trials.m). A claim of absence, judged on the overlap of the true
+    and shuffled 95% intervals. Reproduced when they overlap in all four areas; not reproduced when
+    they do not in any area.
+- id: fig5a-lick-switch
+  statement: Mice switch their lick side at block transitions, from left to right on entering
+    respond-to-touch blocks and from right to left on entering respond-to-light blocks.
+  source: Results, transition section, paragraph 1; Figure 5a
+  quote: The probabilities of right-licks and left-licks showed that the mice switched their motor
+    responses during block transitions depending on task rules
+  criterion: Right-lick and left-lick probability by trial number from the block switch, averaged over
+    transitions, sessions and then the 12 mice, with a bootstrap (1000) of mice, sessions and
+    transitions (CM_lickProb_rule_trainsition.m); the figure spans trials -5 to 15. The paper gives no
+    test. The means over the last 5 trials of the old block and over trials 10 to 15 of the new one
+    (after the cue on trial 9) are compared, both ends of the plotted range. Reproduced when, for both
+    directions of transition, the newly rewarded side is higher after than before and the formerly
+    rewarded side lower, all four with 95% intervals that do not overlap; partially reproduced when
+    all four changes have the right sign. The key printed in the panel gives the two colours the
+    opposite way to the legend; the task rule fixes which side is which.
+- id: fig5b-first-hit-near-cue
+  statement: Most first hits after a block switch come before or immediately after the cue on the 9th
+    trial (88 switches to respond-to-touch and 91 to respond-to-light).
+  source: Results, transition section, paragraph 1; Figure 5b
+  quote: We used the first hit trial as the mark of a successful behavioral switch and found that mice
+    switched before or immediately after the cue
+  expected:
+  - {quantity: "switches to respond-to-touch blocks", value: 88, tolerance: 8.8, unit: switches}
+  - {quantity: "switches to respond-to-light blocks", value: 91, tolerance: 9.1, unit: switches}
+  criterion: Per block after the first of a session, the trial number of the first hit counted from
+    the block's first trial with the behavior system's trial numbers, so removed trials still count
+    (Process.m, GetFirstHitInfo). The shares are over the blocks that have a first hit. Sessions are
+    the S1, S2, MM and ALM recordings. What the printed counts include is open. Readings of the count
+    are (i) the blocks after the first of a session, the plain sense of "block switches"; (ii) those
+    of them with a hit; (iii) all blocks of the type, the first of a session included, as the code
+    keeps an empty entry for each of these. The bars of Figure 5b favor (iii), as they are multiples
+    of 1/88 and 1/91 but add up to only about 63 and 74 blocks. "Most" (legend) is more than half.
+    The paper does not define "immediately after". Readings are (a) up to trial 10, the trial after
+    the cue; (b) up to trial 14, as up to 4 trials of the irrelevant stimulus may come in a row
+    before the next chance of a hit (Methods). Reproduced when, under one reading of the range, more
+    than half of first hits fall in it for both block types, and under one reading of the count both
+    counts are within tolerance; partially reproduced when only the shares hold. The share before the
+    cue (trials 1 to 8) is reported.
+- id: fig5d-motor-touch-to-light
+  statement: In MM and ALM the fraction of trials classified as respond-to-touch from pre-stimulus
+    activity falls progressively over the transition from respond-to-touch to respond-to-light blocks
+    (Kendall's tau -0.39 and -0.29).
+  source: Results, transition section, paragraph 3; Figure 5d
+  quote: For respond-to-touch to respond-to-light block transitions, the fractions of trials classified as
+    respond-to-touch for MM and ALM decreased progressively over the course of the transition
+  statistics:
+  - {about: MM, test: "Kendall's tau, bootstrap", ci: {level: 0.95, low: -0.67, high: -0.11}, n: 9 sessions}
+  - {about: ALM, test: "Kendall's tau, bootstrap", ci: {level: 0.95, low: -0.54, high: -0.04}, n: 13 sessions}
+  expected:
+  - {quantity: "Kendall's tau, MM", value: -0.39, tolerance: 0.28}
+  - {quantity: "Kendall's tau, ALM", value: -0.29, tolerance: 0.25}
+  criterion: Per session, a linear discriminant for block type is trained on 90% of the correct
+    trials, -100 to 0 ms, and applied to the held-out 10%, split by block (before and after the
+    transition), and to the early and late transition trials (Methods). As in the code, the correct
+    trials are those from the first hit of each block on, the first block has no transition, and the
+    held-out value of a block is the mean of its two correct trial types. Early transition runs from
+    the block's first trial to its first rule false alarm (the irrelevant stimulus answered at the
+    formerly rewarded port), late transition from there to the trial before the first hit; a false
+    alarm after the first hit leaves only an early period up to that hit, and blocks without one are
+    skipped (Process.m, GetTransitionInfo). Kendall's tau ranks the four periods (before, early,
+    late, after) per session, missing periods dropped, averaged over sessions; interval and value
+    come from 1000 bootstraps of sessions, neurons and trials with the full linear discriminant
+    (CM_Classification_transition.m). Reproduced when the 95% interval of tau lies below 0 and the
+    value is within tolerance in both areas; partially reproduced when that holds in one. The text
+    and legend measure the fraction of trials classified; the code plots and ranks the mean posterior
+    probability of the respond-to-touch class. The fraction is the main result, the posterior a
+    variant.
+- id: fig5e-motor-light-to-touch
+  statement: In MM and ALM the fraction of trials classified as respond-to-touch from pre-stimulus
+    activity rises progressively over the transition from respond-to-light to respond-to-touch blocks
+    (Kendall's tau 0.37 and 0.27).
+  source: Results, transition section, paragraph 3; Figure 5e
+  quote: Similarly, the fractions of trials classified as respond-to-touch increased progressively over
+    the course of transitions from respond-to-light to respond-to-touch blocks
+  statistics:
+  - {about: MM, test: "Kendall's tau, bootstrap", ci: {level: 0.95, low: 0.07, high: 0.63}, n: 9 sessions}
+  - {about: ALM, test: "Kendall's tau, bootstrap", ci: {level: 0.95, low: 0.03, high: 0.49}, n: 13 sessions}
+  expected:
+  - {quantity: "Kendall's tau, MM", value: 0.37, tolerance: 0.26}
+  - {quantity: "Kendall's tau, ALM", value: 0.27, tolerance: 0.22}
+  criterion: As fig5d-motor-touch-to-light for transitions into respond-to-touch blocks. Reproduced when
+    the 95% interval of tau lies above 0 and the value is within tolerance in both areas; partially
+    reproduced when that holds in one. The posterior probability is a variant.
+- id: fig5s1-sensory-no-trend
+  statement: In S1 and S2 the classification of trials by rule shows no clear trend across transitions in
+    either direction (intervals of Kendall's tau include 0).
+  source: Results, transition section, paragraph 3; Figure 5, figure supplement 1
+  quote: Accuracies for classification of trials by block type based on S1 and S2 activity were uniformly
+    poor and showed no clear trends across block transitions
+  statistics:
+  - {about: "S1, touch to light", test: "Kendall's tau, bootstrap", statistic: tau = -0.16, ci: {level: 0.95, low: -0.43, high: 0.1}, n: 10 sessions}
+  - {about: "S2, touch to light", test: "Kendall's tau, bootstrap", statistic: tau = -0.15, ci: {level: 0.95, low: -0.54, high: 0.21}, n: 8 sessions}
+  - {about: "S1, light to touch", test: "Kendall's tau, bootstrap", statistic: tau = 0.21, ci: {level: 0.95, low: -0.07, high: 0.5}, n: 10 sessions}
+  - {about: "S2, light to touch", test: "Kendall's tau, bootstrap", statistic: tau = 0.25, ci: {level: 0.95, low: -0.17, high: 0.63}, n: 8 sessions}
+  criterion: As fig5d-motor-touch-to-light for S1 and S2 and both directions. A claim of absence, judged
+    on the 95% interval of tau. Reproduced when all four intervals include 0; not reproduced when any
+    does not. The values of tau are reported. "Uniformly poor" accuracy has no criterion in the paper;
+    the held-out fractions are reported.
+- id: fig6c-motor-prestim-tactile
+  statement: Inhibiting MM or ALM just before the stimulus lowers the tactile detection sensitivity in
+    respond-to-touch blocks.
+  source: Results, inhibition section, paragraph 2; Figure 6c
+  quote: Tactile detection sensitivity was significantly decreased when MM and ALM but not S1 and S2 were
+    inhibited during the pre-stimulus period
+  statistics:
+  - {about: "MM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.65, high: -0.12}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.68, high: -0.02}, n: "4 mice, 10 sessions"}
+  criterion: Tactile sensitivity is the probability of a right lick to tactile stimuli minus that to
+    visual stimuli in respond-to-touch blocks; the change is trials with light from -0.8 to 0 s minus
+    trials without light in the same session (Methods). Averaged over sessions within a mouse, then
+    over mice, with a hierarchical bootstrap of mice, sessions and trials
+    (photoinhibition_analysis_CM.m). Sessions pass the behavioral filter on trials without light and
+    have laser-only lick rates no higher than 75% and no higher than the hit rate (Methods; the code
+    asks for less than the hit rate, and checks each block and laser duration separately). Reproduced
+    when the 95% interval lies below 0 for MM and for ALM; partially reproduced when it does for one.
+    The paper prints intervals and no point value; the attempt reports both. The code leaves the
+    false alarm trials unresampled and uses 10000 iterations; the Methods' 1000 with all trials
+    resampled is the main result, the code a variant.
+- id: fig6c-sensory-sham-amm-prestim-tactile
+  statement: Inhibiting S1 and S2, or AMM, before the stimulus, or sham inhibition, does not change the
+    tactile detection sensitivity.
+  source: Results, inhibition section, paragraph 2; Figure 6c
+  quote: Tactile detection sensitivity was significantly decreased when MM and ALM but not S1 and S2 were
+    inhibited during the pre-stimulus period ... Neither the negative control (sham) condition nor
+    inhibition of AMM before stimulus onset showed an effect on the detection sensitivity for tactile
+    stimuli
+  statistics:
+  - {about: "S1/S2, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.47, high: 0.08}, n: "4 mice, 10 sessions"}
+  - {about: "sham, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.12, high: 0.13}, n: "7 mice, 28 sessions"}
+  - {about: "AMM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.19, high: 0.06}, n: "7 mice, 21 sessions"}
+  criterion: As fig6c-motor-prestim-tactile. A claim of absence, judged on the 95% interval. Reproduced
+    when the interval includes 0 for S1/S2, AMM and sham; not reproduced when any does not. The size of
+    each change is reported.
+- id: fig6s1b-prestim-hit-rate
+  statement: The loss of tactile sensitivity with inhibition before the stimulus comes mainly from a lower
+    tactile hit rate, which falls for MM and ALM but not for S1/S2.
+  source: Results, inhibition section, paragraph 2; Figure 6, figure supplement 1b
+  quote: This was primarily due to a reduction in the tHit rate
+  statistics:
+  - {about: "S1/S2, change in tHit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.31, high: 0.01}, n: "4 mice, 10 sessions"}
+  - {about: "MM, change in tHit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.49, high: -0.15}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in tHit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.46, high: -0.07}, n: "4 mice, 10 sessions"}
+  depends_on: [fig6c-motor-prestim-tactile]
+  criterion: As fig6c-motor-prestim-tactile for the right-lick probability to tactile stimuli alone.
+    Reproduced when the 95% interval lies below 0 for MM and ALM and includes 0 for S1/S2, and in MM and
+    ALM the mean fall in hit rate is larger than the mean rise in visual false alarm rate
+    ("primarily"). Partially reproduced when the hit rate falls significantly in MM and ALM but another
+    part fails.
+- id: fig6d-poststim-tactile
+  statement: Inhibiting S1/S2, MM or ALM from stimulus onset lowers the tactile detection sensitivity.
+  source: Results, inhibition section, paragraph 2; Figure 6d
+  quote: inhibition of these cortical areas after stimulus onset reduced detection sensitivity for tactile
+    stimuli
+  statistics:
+  - {about: "S1/S2, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.67, high: -0.08}, n: "4 mice, 10 sessions"}
+  - {about: "MM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.6, high: -0.34}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.55, high: -0.27}, n: "4 mice, 10 sessions"}
+  criterion: As fig6c-motor-prestim-tactile with light from 0 to 2 s after stimulus onset. Reproduced when
+    the 95% interval lies below 0 for all three; partially reproduced when it does for one or two.
+- id: fig6s2g-prestim-visual
+  statement: Inhibition before the stimulus lowers the visual detection sensitivity for MM and AMM but not
+    for ALM.
+  source: Results, inhibition section, paragraph 3; Figure 6, figure supplement 2g
+  quote: For pre-stimulus-onset inhibition of the motor cortical areas, visual detection sensitivity was
+    decreased when MM and AMM but not ALM were suppressed
+  statistics:
+  - {about: "MM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.6, high: -0.18}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.5, high: 0.04}, n: "4 mice, 10 sessions"}
+  - {about: "AMM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.35, high: -0.08}, n: "7 mice, 21 sessions"}
+  criterion: Visual sensitivity is the probability of a left lick to visual stimuli minus that to tactile
+    stimuli in respond-to-light blocks (Methods); change, average and bootstrap as in
+    fig6c-motor-prestim-tactile. Reproduced when the 95% interval lies below 0 for MM and AMM and
+    includes 0 for ALM; partially reproduced when two of the three agree.
+- id: fig6s2h-poststim-visual
+  statement: Inhibiting MM, ALM or AMM from stimulus onset lowers the visual detection sensitivity.
+  source: Results, inhibition section, paragraph 3; Figure 6, figure supplement 2h
+  quote: Inhibition of any of the three motor cortical areas after stimulus onset caused a reduction in
+    visual sensitivity
+  statistics:
+  - {about: "MM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.83, high: -0.52}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.84, high: -0.39}, n: "4 mice, 10 sessions"}
+  - {about: "AMM, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.72, high: -0.36}, n: "7 mice, 21 sessions"}
+  criterion: As fig6s2g-prestim-visual with light from 0 to 2 s after stimulus onset. Reproduced when the
+    95% interval lies below 0 for all three; partially reproduced when it does for one or two.
+- id: fig6s2gh-sensory-visual-unaffected
+  statement: Inhibiting S1 and S2 before or after stimulus onset does not change the visual detection
+    sensitivity.
+  source: Results, inhibition section, paragraph 3; Figure 6, figure supplement 2g and 2h
+  quote: Visual detection sensitivity was not affected when S1 and S2 were inhibited before ... or after
+  statistics:
+  - {about: "S1/S2 before onset, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.27, high: 0.05}, n: "4 mice, 10 sessions"}
+  - {about: "S1/S2 after onset, change in visual sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.44, high: 0.04}, n: "4 mice, 10 sessions"}
+  criterion: As fig6s2g-prestim-visual for S1/S2, light before and light after onset. A claim of absence,
+    judged on the 95% interval. Reproduced when both intervals include 0; not reproduced when either
+    does not. The size of each change is reported.
+- id: fig6-ppc-sensitivity
+  statement: Inhibiting the posterior parietal cortex before or after stimulus onset lowers both the
+    tactile and the visual detection sensitivity.
+  source: Results, inhibition section, paragraph 4; Figure 6c and 6d; Figure 6, figure supplement 2g and 2h
+  quote: Detection sensitivities for both tactile and visual stimuli were decreased when PPC was inhibited
+    before ... or after the stimulus onset
+  statistics:
+  - {about: "tactile, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.4, high: -0.06}, n: "7 mice, 21 sessions"}
+  - {about: "visual, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.31, high: -0.05}, n: "7 mice, 21 sessions"}
+  - {about: "tactile, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.43, high: -0.04}, n: "7 mice, 21 sessions"}
+  - {about: "visual, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.54, high: -0.07}, n: "7 mice, 21 sessions"}
+  criterion: As fig6c-motor-prestim-tactile and fig6s2g-prestim-visual for PPC, light before and light
+    after onset. Reproduced when all four 95% intervals lie below 0; partially reproduced when two or
+    three do.
+- id: fig6s12-ppc-hit-and-fa
+  statement: Inhibiting the posterior parietal cortex before the stimulus lowers the hit rates, while
+    inhibiting it from stimulus onset raises the false alarm rates.
+  source: Results, inhibition section, paragraph 4; Figure 6, figure supplements 1b, 1f, 2b and 2f
+  quote: In general, inhibition of PPC before stimulus onset decreased the hit rate ... whereas inhibition
+    of PPC after stimulus onset increased the false alarm rate
+  statistics:
+  - {about: "tHit rate, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.36, high: -0.05}, n: "7 mice, 21 sessions"}
+  - {about: "visual hit rate, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.26, high: 0}, n: "7 mice, 21 sessions"}
+  - {about: "visual false alarm rate, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: 0.13, high: 0.38}, n: "7 mice, 21 sessions"}
+  - {about: "tactile false alarm rate, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: 0, high: 0.25}, n: "7 mice, 21 sessions"}
+  criterion: Changes and bootstrap as in fig6c-motor-prestim-tactile. Hits are right licks to touch
+    and left licks to light in their blocks; false alarms are right licks to light in
+    respond-to-touch and left licks to touch in respond-to-light blocks (Methods). Two printed bounds
+    are 0 and the paper still counts these as changes ("In general"), so a bound that rounds to 0.00
+    is accepted for the visual hit rate and the tactile false alarm rate. Reproduced when all four
+    intervals lie on the stated side of 0 with that allowance; partially reproduced when two or three
+    do.
+- id: fig6f-simple-task-prestim-unaffected
+  statement: In a simple tactile detection task without rule switching, inhibiting S1/S2, MM or ALM before
+    the stimulus does not change the tactile sensitivity.
+  source: Results, inhibition section, paragraph 5; Figure 6f
+  quote: We found that tactile sensitivity was decreased when the sensory and motor cortical areas were
+    inhibited after but not before stimulus onset
+  statistics:
+  - {about: "S1/S2, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.34, high: 0.18}, n: "3 mice, 3 sessions"}
+  - {about: "MM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.23, high: 0.06}, n: "3 mice, 5 sessions"}
+  - {about: "ALM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.28, high: 0.07}, n: "3 mice, 4 sessions"}
+  criterion: Tactile sensitivity is the lick probability on Go trials minus that on NoGo trials, 0 to 2 s
+    from stimulus (Go) or trial (NoGo) onset. The change is trials with light before onset (0.8 s, on Go
+    and on NoGo trials) minus trials without light, with the averages and the bootstrap of
+    fig6c-motor-prestim-tactile (Methods, photoinhibition_analysis_tactileDetection.m). Sessions with
+    performance below 60% or hit rate below 35% are left out (Methods). NoGo onset is 1 s after the
+    trial start in the code (Inhibition.m, GetBehavInfo_tDetection). A claim of absence, judged on
+    the 95% interval. Reproduced when all three intervals include 0; not reproduced when any does not.
+    The size of each change is reported, as 3 to 5 sessions give little power.
+- id: fig6g-simple-task-poststim
+  statement: In the simple tactile detection task, inhibiting S1/S2, MM or ALM from stimulus onset lowers
+    the tactile sensitivity, mainly through a lower hit rate.
+  source: Results, inhibition section, paragraph 5; Figure 6g; Figure 6, figure supplement 1i
+  quote: We found that tactile sensitivity was decreased when the sensory and motor cortical areas were
+    inhibited after but not before stimulus onset ... This was mainly caused by the decrease in hit rate
+    in the post-stimulus-onset inhibition
+  statistics:
+  - {about: "S1/S2, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.59, high: -0.31}, n: "3 mice, 3 sessions"}
+  - {about: "MM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.59, high: -0.25}, n: "3 mice, 5 sessions"}
+  - {about: "ALM, change in tactile sensitivity", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.45, high: -0.1}, n: "3 mice, 4 sessions"}
+  - {about: "S1/S2, change in hit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.61, high: -0.28}, n: "3 mice, 3 sessions"}
+  - {about: "MM, change in hit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.67, high: -0.2}, n: "3 mice, 5 sessions"}
+  - {about: "ALM, change in hit rate", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.73, high: -0.05}, n: "3 mice, 4 sessions"}
+  criterion: As fig6f-simple-task-prestim-unaffected with light from 0 to 2 s after onset. Reproduced when
+    the 95% intervals of the change in sensitivity and in hit rate lie below 0 for all three areas;
+    partially reproduced when the sensitivity falls significantly in at least two.
+- id: fig6fg-simple-task-amm-ppc-unaffected
+  statement: In the simple tactile detection task, inhibiting AMM or PPC before or after stimulus onset
+    does not change the tactile sensitivity.
+  source: Results, inhibition section, paragraph 5; Figure 6f and 6g
+  quote: Inhibition of AMM and PPC did not influence tactile sensitivity in either inhibition condition
+  statistics:
+  - {about: "AMM, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.25, high: 0.16}, n: "3 mice, 4 sessions"}
+  - {about: "PPC, before onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.12, high: 0.1}, n: "3 mice, 4 sessions"}
+  - {about: "AMM, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.17, high: 0.18}, n: "3 mice, 4 sessions"}
+  - {about: "PPC, after onset", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.14, high: 0.3}, n: "3 mice, 4 sessions"}
+  criterion: As fig6f-simple-task-prestim-unaffected and fig6g-simple-task-poststim for AMM and PPC.
+    A claim of absence, judged on the 95% interval. Reproduced when all four intervals include 0; not
+    reproduced when any does not. The size of each change is reported.
+- id: fig6i-lick-production-cross-modal
+  statement: In the cross-modal task, light alone over S1/S2, MM or ALM does not change the probability of
+    licking, so the effects are not due to an inability to lick.
+  source: Results, inhibition section, paragraph 6; Figure 6h and 6i
+  quote: Lick probability was unaffected during S1, S2, MM, and ALM experiments for both tasks, indicating
+    that the behavioral effects were not due to an inability to lick
+  statistics:
+  - {about: "S1/S2, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.18, high: 0.24}, n: "4 mice, 10 sessions"}
+  - {about: "MM, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.31, high: 0.03}, n: "4 mice, 11 sessions"}
+  - {about: "ALM, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.24, high: 0.16}, n: "4 mice, 10 sessions"}
+  criterion: On laser-only trials in respond-to-touch blocks, the probability of a right lick 0 to 2 s
+    after laser offset minus that in the 2 s before laser onset, with the averages and bootstrap of
+    fig6c-motor-prestim-tactile (legend of Figure 6h and 6i). The laser trials are
+    the short (0.8 s) trains, as drawn in Figure 6h and named by the comment and file name of the
+    code's Figure 6i section. The array index in that
+    section, by our reading, picks the long (2 s) trains with licks counted from laser onset
+    (photoinhibition_analysis_CM.m, Inhibition.m GetBehavInfo), against the legend; that is a variant.
+    A claim of absence, judged on the 95% interval. Reproduced when all three intervals include 0; not
+    reproduced when any does not. The size of each change is reported.
+- id: fig6j-lick-production-simple-task
+  statement: In the simple tactile detection task, light alone over S1/S2, MM or ALM does not change the
+    probability of licking.
+  source: Results, inhibition section, paragraph 6; Figure 6h and 6j
+  quote: Lick probability was unaffected during S1, S2, MM, and ALM experiments for both tasks, indicating
+    that the behavioral effects were not due to an inability to lick
+  statistics:
+  - {about: "S1/S2, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.13, high: 0.31}, n: "3 mice, 3 sessions"}
+  - {about: "MM, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.06, high: 0.45}, n: "3 mice, 5 sessions"}
+  - {about: "ALM, change in lick probability", test: hierarchical bootstrap, ci: {level: 0.95, low: -0.18, high: 0.34}, n: "3 mice, 4 sessions"}
+  criterion: As fig6i-lick-production-cross-modal in the simple task, short (0.8 s) trains, right licks 0
+    to 2 s after laser offset against the 2 s before laser onset
+    (photoinhibition_analysis_tactileDetection.m). A claim of absence, judged on the 95% interval.
+    Reproduced when all three intervals include 0; not reproduced when any does not. The size of each
+    change is reported.
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header and disc-thit-tfa-similar, criterion. The file said the code of this test is not in the repository. It is the last section of Figure_1/CM_zScore.m. That code settles the bins, the 1000 shuffles, the tail and the corrected level, so the two readings became one method, with more permutations as a variant.
+  - Header and fig3s1a-svm-rule-decoding, criterion. The rates were z-scored, cited to the Methods. The Methods state the soft normalization for all population analyses and the z-score is only in the code, so the first is now the main result and the second a variant. The header's remark that the normalization cannot matter holds for the discriminant and the forest, not for the support vector machine.
+  - fig5b-first-hit-near-cue, criterion. It left blocks without a hit out of the counts without saying that this is a choice. The three readings of the printed 88 and 91 are now named, with the evidence from the bars of Figure 5b (read from the image in the code repository) and from GetFirstHitInfo.
+  - Header, centering in the PCA (fig4c, fig4e and fig4f claims). Added the ordinary PCA, which removes the mean, as a variant, since the Methods say PCA and only the code shows the uncentered decomposition.
+  - fig6c-motor-prestim-tactile, criterion. The Methods remove sessions with a laser catch rate above the hit rate; "below the hit rate" is the code's rule. Both are now given as such.
+  - Not settled, fig3s1a-svm-rule-decoding. Over which responses the mean and range of the soft normalization are taken for a decoder. The single trials of the decoded bin are used, by analogy with the code's z-score.
+  - Not settled, fig5b-first-hit-near-cue. Which blocks the 88 and 91 switches count, and what "immediately after" the cue means.
+  - Not settled, fig5d, fig5e and fig5s1 claims. The text and the figure's axis say fraction of trials classified, the code ranks the mean posterior probability. Resampling neurons with replacement also makes the pooled covariance singular, and the paper does not say how the full linear discriminant deals with that.
+  - Not settled, fig1g-alm-gating, fig1s1k-amm-visual and fig1s2b-rates-span-orders. The paper names no test for these sentences, so the criteria rest on the figure's intervals and on a factor of 100 for "orders of magnitude".
+  - Not settled, legends of the figure supplements. They are not in the text supplied, so the panel letters were checked only against the Results and the README files of the code.
+  - No claim was added. The variance captured by the top three components (about 90 and 85%, Methods) has none, as it is given as the reason for a choice of method.

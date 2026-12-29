@@ -1,1723 +1,2013 @@
-# 000232 · author-revise-1 · run 39011171549
+# chang-2023 · author-revise-1 · run 52384353860
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat transcripts/000232/verifier-1-report.md; echo ----; ls -R entries/000232-chang-2023 | head -50; echo ----; grep -n "" docs/protocol.md | sed -n '1,400p' | grep -n -i -A40 "step 6\|Hand over" | head -120
-```
-
-```
-**A. Outcomes** (29 claims in the claims file; the notebook tests 28 and treats 1 as blocked)
-
-| Claim | Outcome | Reason |
-|---|---|---|
-| fig1e-recording-counts | reproduced | Cell 16: sessions, mice and units match exactly in every area, and AMM has 110 units. |
-| fig6-session-counts | reproduced | Cell 18: all 24 counts match. |
-| fig1d-performance | reproduced | Cell 20, reading (a): touch 73.6%, light 74.8%, paired t-test p = 0.561 (paper 0.56). |
-| fig1d-outcome-fractions | reproduced | Cell 21, reading (a): all 8 fractions within tolerance. |
-| fig1h-thit-tcr-selective | partially_reproduced | Cell 24: S1 30.5, S2 16.7 and ALM 23.0 are within tolerance; MM 36.4 is just outside (32.9 ± 3.29). 86% of selective neurons have AUC > 0.5. Other seeds give MM 35.0 to 36.4 (cell 25), so the verdict depends on the seed. |
-| fig2c-rule-prestim-units | partially_reproduced | S1 is 5.6% (10 neurons) against 4.5 ± 0.56; S2, MM and ALM are within tolerance. MM and ALM are both above S1 and S2. Seeds give S1 3.4 to 5.6. |
-| fig2d-stimulus-prestim-units | reproduced | 0, 0, 0 and 0.8%, all within one neuron. |
-| fig2e-stimulus-poststim-units | reproduced | 36.2, 35.8, 13.6 and 14.5%, all within tolerance. |
-| fig2f-prestim-predicts-touch-response | reproduced | Cell 27: MM r = 0.958 (28 neurons) and ALM r = 0.841 (25 neurons), both p < 1e-4. |
-| fig3b-rule-decoding | reproduced | Cell 29: true medians 0.606, 0.617, 0.708 and 0.682 are all within tolerance and above shuffled. The S1 shuffled median is 0.564 against the paper's 0.50; see B7. |
-| fig3c-rule-decoding-motor-stronger | reproduced | Cell 31: CIs do not overlap in MM and ALM and do overlap in S1 and S2. The shuffled CIs agree with the paper's within about 0.01. |
-| fig3de-stimulus-decoding-controls | reproduced | Cell 31: CIs overlap before the stimulus and do not overlap after it, in all four areas. |
-| figs3-svm-rf-decoding | reproduced | Cell 34: all 8 true medians within 10% of the paper, all above shuffled. |
-|
-[... 178 more lines not kept]
+date -u; ls; ls -la entries/chang-2023 transcripts/chang-2023 questions paper | head -80; cat transcripts/chang-2023/verifier-1-report.md
 ```
 
 **Agent calls Bash**
 
 ```bash
-sed -n 1,139p docs/protocol.md; sed -n 180,276p docs/protocol.md; sed -n 322,500p docs/protocol.md
+cat docs/protocol.md
+```
+
+```
+<persisted-output>
+Output too large (48.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/bzty96zan.txt
+
+Preview (first 2KB):
+# Protocol for an attempt
+
+Version: `pilot-20`. Record this version in the attempt's provenance.
+
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+
+An attempt has three roles, each a separate run with a separate context:
+
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+[... 19 more lines not kept]
+```
+
+```
+Mon Dec 28 21:08:53 UTC 2026
+LICENSE
+LICENSE-data
+README.md
+attempts
+bunfig.toml
+claims
+docs
+entries
+executed
+n-desk.png
+n-phone.png
+n-phone2.png
+node_modules
+ov-papers-rows.png
+package-lock.json
+package.json
+paper
+papers
+pnpm-lock.yaml
+[... 195 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/bzty96zan.txt; head -c 25000 $F
 ```
 
 ```
 # Protocol for an attempt
 
-Version: `pilot-7`. Record this version in the attempt's provenance.
+Version: `pilot-20`. Record this version in the attempt's provenance.
 
-This is what an agent, or a person, does to attempt a target and deposit the
-result. It is written from the eight pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
+This is what agents, or people, do to attempt a target and deposit the
+result. A target is a dataset in a public archive and a paper it names. How
+each archive's datasets are named, versioned and read is in
+[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
 
-There are two roles. The **author** makes the attempt. The **verifier** checks
-it and must not be the author: for agents, a separate run with a separate
-context that has not seen the author's reasoning.
+An attempt has three roles, each a separate run with a separate context:
 
-Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-kept in [`transcripts/<dandiset>/`](../transcripts).
-
-## Author
-
-[... 255 more lines not kept]
+- The **reader** reads the paper and writes the claims file: every finding,
+  and how each is to be tested, taken from the paper. A second reader checks
+  it against the paper. Readers never see the dataset's data.
+- The **author** tests the claims on the dataset. It reads the paper to
+  understand the claims, but the claims file binds it: it cannot change a
+  claim's statement, expected values or criterion. A method detail the file
+  lacks it takes from the paper, citing the passage, and it asks a reader
+  only when it believes the file misreads the paper.
+[... 381 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-ls attempts* records* 2>/dev/null; git show --stat HEAD HEAD~1 | head -40; cat entries/000232-chang-2023/entry.yaml
+F=/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/bzty96zan.txt; tail -c +25001 $F
 ```
 
 ```
-attempts:
-000003-senzai-2017-01.yaml
-000004-chandravadia-2020-01.yaml
-000006-economo-2018-01.yaml
-000035-scala-2021-01.yaml
-000041-watson-2016-01.yaml
-000044-grosmark-2016-01.yaml
-000056-peyrache-2015-01.yaml
-000059-petersen-2020-01.yaml
-000061-girardeau-2017-01.yaml
-000067-fujisawa-2008-01.yaml
-000070-churchland-2012-01.yaml
-000114-carcea-2021-01.yaml
-000121-even-chen-2019-01.yaml
-000127-chowdhury-2020-01.yaml
-000130-sohn-2019-01.yaml
-000147-guan-2022-01.yaml
-000207-zheng-2022-01.yaml
-000213-tingley-2018-01.yaml
-000218-tingley-2019-01.yaml
-[... 66 more lines not kept]
+nts.in`, one or more notebooks, and usually a helper
+module.
+
+- **Stream the data** from the archive, at a pinned version of the dataset
+  ([archives.md](archives.md)). Do not download files to disk or read local
+  paths.
+- **Compute every result from the data.** No embedded numbers, arrays or
+  images, and no figures read from files.
+- **Take every random seed from the claim.** Do not choose one. The seed of a
+  claim's generator is `zlib.crc32(b"<paper key>/<claim id>")`, for example
+  `np.random.default_rng(zlib.crc32(b"sohn-2019/initial-speed-biased"))`. A
+  second generator for the same claim adds 1 to the seed, a third adds 2. Two
+  attempts on a claim then start from the same seed, and each claim's section
+  has its own generator, so that adding a cell earlier does not change its
+  numbers. Never make a generator without a seed.
+- **Say how much the seed matters.** A result that depends on random draws (a
+  shuffle or permutation test, a bootstrap, a random split, a random start)
+  is computed under the claim's seed and under four more: the seed plus 1000,
+  2000, 3000 and 4000. Give the range of the measured value over the five in
+  the notes. The outcome is the one under the claim's own seed: the criterion
+[... 399 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cat attempts/000232-chang-2023-01.yaml; cat transcripts/000232/author-report.md
+ls -la attempts | grep chang; ls executed summaries claims transcripts/chang-2023 | grep -i chang; ls -la executed/chang-2023* ; cat entries/chang-2023/entry.yaml entries/chang-2023/README.md questions/chang-2023.yaml; nproc; free -g
 ```
 
 ```
+-rw-r--r--  1 runner runner  49512 Dec 28 20:59 chang-2023-02.yaml
+chang-2023.yaml
+chang-2023
+chang-2023-01.md
+transcripts/chang-2023:
+total 1188
+drwxr-xr-x 3 runner runner   4096 Dec 28 20:35 .
+drwxr-xr-x 3 runner runner   4096 Dec 28 21:08 ..
+-rw-r--r-- 1 runner runner    643 Dec 28 20:35 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 28 20:26 .venv
+-rw-r--r-- 1 runner runner 368628 Dec 28 20:29 1_behavior_and_single_neurons.ipynb
+-rw-r--r-- 1 runner runner 493894 Dec 28 20:34 2_populations.ipynb
+-rw-r--r-- 1 runner runner 329159 Dec 28 20:35 3_inhibition.ipynb
+-rw-r--r-- 1 runner runner    371 Dec 28 20:35 result.json
 schema_version: 1
-id: 000232-chang-2023-01
-dandiset: "000232"
-dandiset_version: 0.240510.2038
-paper: doi:10.1101/2023.08.21.554194
-date: 2026-10-17
-entry: 000232-chang-2023
+name: chang-2023
+type: reproduction
+title: Rule-based modulation of a sensorimotor transformation across cortical areas (Chang et al. 2024)
+description: Tests the findings of Chang, Finkel, Xu and O'Connor (2024) on dandiset 000232, which holds
+  silicon probe recordings from S1, S2, MM, ALM and AMM of mice that switch between responding to
+[... 106 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat attempts/chang-2023-02.yaml
+```
+
+```
+<persisted-output>
+Output too large (48.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/b0ylx5hve.txt
+
+Preview (first 2KB):
+schema_version: 3
+id: chang-2023-02
+datasets:
+  - archive: dandi
+    id: "000232"
+    version: 0.240510.2038
+    doi: 10.48324/dandi.000232/0.240510.2038
+    relation: primary
+paper: doi:10.7554/elife.92620
+date: 2026-12-28
+entry: chang-2023
 provenance:
   kind: agent
   accountable:
     name: CatalystNeuro
   agent:
-    harness: Claude Code (GitHub Actions)
-    model: claude-opus-5-5
-    protocol: pilot-7
-inputs:
-- what: The paper's MATLAB analysis code, read for method choices the Methods leave open (bin sizes,
-    smoothing kernel, bootstrap and Bonferroni rule, diagonal LDA, transition definitions, lick windows
-    and laser timing of the optogenetic analysis, performance criteria). No data were taken from it.
-  source: https://github.com/YitingChang/cross_modal_task at commit 227631ee133709df979b9914c9031cfa992c3736
-[... 365 more lines not kept]
+[... 37 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "entries/chang-2023/cross_modal.py"
+}
+```
+
+```
+1	"""Loading and measures for DANDI:000232 (Chang, Finkel, Xu & O'Connor 2024, "chang-2023").
+2	
+3	Where each choice comes from. "Criterion" is claims/chang-2023.yaml, which cites the paper's Methods and
+4	its code (github.com/YitingChang/cross_modal_task at commit 227631e). "Code" is that repository.
+5	
+6	- Trials. The deposited tables already lack the trials the paper removes (last 20 of a session, licks from
+7	  -1 to 0.1 s in the recordings), which the notebook's data check shows, so none is removed again.
+8	- Bins: 10 ms from -1 to 2.5 s (CM_data_array.m), smoothed over 5 bins with a Gaussian of s.d. one bin,
+9	  which is what MATLAB's smoothdata(x, 'gaussian', 5) does; its edges are renormalised. 100 ms bins raw.
+10	- Trial types: block (touch, light) x stimulus (tactile, visual) x response (right, left, none), as in the
+11	  code. Index b*6 + s*3 + d. Trials of block type "Change" (the free drop) belong to none.
+12	- Early and late transition, and trials from the first hit on: +CM/Process.m, GetTransitionInfo.
+13	- Spike times are binned with a 1 microsecond guard against floating point error at bin edges (a standard
+14	  choice; it cannot matter beyond single spikes on an edge).
+15	- Minimal regularisation of the full discriminant: see `transition_boot`.
+16	"""
+17	import multiprocessing
+18	import os
+19	import tempfile
+20	import time
+[... 934 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-grep -l "verifications:" attempts/*.yaml | head; grep -n -A30 "^verifications:" attempts/000218-tingley-2019-01.yaml | head -60; ls tools; grep -n "verif\|proposed\|agrees" tools/entry.py | head -60
+sed -n 25,330p attempts/chang-2023-02.yaml
 ```
 
 ```
-attempts/000003-senzai-2017-01.yaml
-attempts/000004-chandravadia-2020-01.yaml
-attempts/000006-economo-2018-01.yaml
-attempts/000035-scala-2021-01.yaml
-attempts/000041-watson-2016-01.yaml
-attempts/000044-grosmark-2016-01.yaml
-attempts/000056-peyrache-2015-01.yaml
-attempts/000059-petersen-2020-01.yaml
-attempts/000061-girardeau-2017-01.yaml
-attempts/000067-fujisawa-2008-01.yaml
-440:verifications:
-441-- date: 2026-10-17
-442-  kind: agent
-443-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-444-  reviewed: The executed notebook of the first run with the conclusion cells and the summary
-445-    removed, the helper module and the claims file. The attempt record was not among its materials.
-446-  results:
-447-  - claim: dataset-composition
-448-    agrees: true
-449-    outcome: partially_reproduced
-[... 40 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-grep -n -B2 -A14 "agrees: false" attempts/000218-tingley-2019-01.yaml | head -60; grep -rn "disagree" docs/*.md schema* 2>/dev/null | head; ls docs
-```
-
-```
-592-    response: Added the re-referenced values, which give the same result. No change.
-593-  - claim: fig5d-lag
-594:    agrees: false
-595-    outcome: not_reproduced
-596-    reason: The median lag is 0.00 ms under both readings, against 6.4 +- 4.2; 35% of pairs fall on
-597-      the same sample. The CCG peak criterion holds (166 SD above the flanks, at 0 ms). Problem 1,
-598-      that the LS detection channel carries the hippocampal or a common-reference 120-180 Hz signal
-599-      (same-sample pairs, 0 ms lag, jittered PLV of 0.20), and no local re-referencing was tried.
-600-    response: Added the re-referencing it asked for. On the LS channel re-referenced within its
-601-      shank, the same-sample share falls to 4.1%, the correlogram still peaks at 0 ms (53.4 SD), and
-602-      the lag is 0.00 ms (a) and 0.80 ms (b), so the lag stays out of tolerance. The outcome is kept
-603-      at partially reproduced, and the disagreement recorded. The criterion defines no partial
-604-      outcome; the claim has two parts, the coupling holds on both channels and the lag does not,
-605-      which is partial under the protocol's general definition.
-606-  - claim: fig5e-state-coupling
-607-    agrees: true
-608-    outcome: not_reproduced
---
-811-    response: No change.
-812-  - claim: fig5d-lag
-[... 29 more lines not kept]
+levels, definition of the transition periods, permutation test, array bins).
+    source: https://github.com/YitingChang/cross_modal_task at commit 227631ee133709df979b9914c9031cfa992c3736
+  - what: The authors' processed data, file cm_ephy_100msBin.mat, for the original trial number of the
+      first hit in each block, which the dandiset lacks. Used beside an estimate from the dandiset in
+      fig5b-first-hit-near-cue.
+    source: doi:10.5281/zenodo.11176244
+outcomes:
+  - claim: fig1d-trial-outcomes
+    outcome: reproduced
+    notebook: 1_behavior_and_single_neurons.ipynb
+    output: claim:fig1d-trial-outcomes
+    measured:
+      - 35.6
+      - 35.2
+      - 38.1
+      - 39.6
+      - 13.0
+      - 13.6
+      - 13.3
+      - 11.6
+[... 286 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json
-nb=json.load(open('reproduce_chang_2023.ipynb'))
+sed -n 330,700p attempts/chang-2023-02.yaml; date -u
+```
+
+```
+- claim: fig3c-sensory-rule-decoding-limited
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3c-sensory-rule-decoding-limited
+    notes: S1 0.570 (0.528 to 0.616) against shuffled 0.492 to 0.546; S2 0.572 (0.526 to 0.622) against
+      0.487 to 0.541. Both intervals are above 0.5 and overlap the shuffled ones, under all five seeds.
+      The paper prints 0.52 to 0.61 and 0.53 to 0.63.
+    deviations:
+      - The discriminant is of the diagonal type, from the code (CM_Classification_correctTrials.m); the
+        Methods name only fitcdiscr.
+      - Sessions, neurons and trials are resampled, not mice, as in the code; the Methods list mice too.
+        Resampling mice first is shown and changes no outcome.
+  - claim: fig3e-stimulus-decoding-after
+    outcome: reproduced
+    notebook: 2_populations.ipynb
+    output: claim:fig3e-stimulus-decoding-after
+    notes: S1 0.783 (0.731 to 0.830), S2 0.805 (0.705 to 0.897), MM 0.640 (0.574 to 0.716) and ALM 0.661
+      (0.602 to 0.721); the highest shuffled bound is 0.538. The intervals are apart in all four areas
+      under all five seeds and with mice resampled first.
+    deviations:
+[... 352 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/show.py <<'E'
+import json,sys
+nb=json.load(open(sys.argv[1])); sel=sys.argv[2] if len(sys.argv)>2 else None
+a,b=(map(int,sel.split('-')) if sel else (0,999))
 for i,c in enumerate(nb['cells']):
-    src=''.join(c['source'])
-    print(i,c['cell_type'],c.get('metadata',{}).get('tags'),len(src.splitlines()),repr(src[:90]))
+    if not a<=i<=b: continue
+    print(f"\n=== [{i}] {c['cell_type']} {c['metadata'].get('tags','')}")
+    print(''.join(c['source']))
+    for o in c.get('outputs',[]):
+        t=''.join(o.get('text',[])) or ''.join(o.get('data',{}).get('text/plain',[]))
+        print('--- out'); print(t)
 E
-ls ../../executed/000232-chang-2023/ ; cat README.md
+python3 -I $TMPDIR/show.py executed/chang-2023/3_inhibition.ipynb > $TMPDIR/n3.txt; python3 -I $TMPDIR/show.py executed/chang-2023/2_populations.ipynb > $TMPDIR/n2.txt; python3 -I $TMPDIR/show.py executed/chang-2023/1_behavior_and_single_neurons.ipynb > $TMPDIR/n1.txt; wc -c $TMPDIR/n?.txt; head -c 28000 $TMPDIR/n3.txt
 ```
 
 ```
-0 markdown None 53 '# Reproducing Chang et al. (2023) from dandiset 000232\n\n**Paper.** Chang Y-T, Finkel EA, X'
-1 code None 25 'import time\nimport warnings\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pan'
-2 markdown None 3 '## Data check\n\nEvery check of the description against the values is stated under its outpu'
-3 code ['sanity'] 9 'info = pd.DataFrame([{"path": f["path"], "subject": f["subject"], "genotype": f["genotype"'
-4 markdown None 2 'The descriptions name one recorded area per ephys file and one inhibited area (or sham) an'
-5 code ['sanity'] 21 'rows = []\nfor f in ephys:\n    rows.append({"session": f["path"].split("/")[1][:31], "subje'
-6 code ['sanity'] 24 '# Trial coding: block, stimulus and response against the lick times.\nrows = []\nfor f in ep'
-7 markdown None 7 '`response` agrees with the side of the first lick between 0.1 and 2 s after the stimulus i'
-8 code ['sanity'] 19 'rows = []\nfor f in ephys:\n    t = f["trials"]\n    dur = float((t.stop - t.start).sum())\n  '
-9 markdown None 7 "Spike times are sorted, each unit's observation intervals are the trial intervals, and spi"
-10 code ['sanity'] 21 '# Clock check: decoding the stimulus (tactile against visual, correct trials) in 100 ms wi'
-11 markdown None 7 'In 43 of 49 sessions the stimulus is decoded from 0 to 100 ms after the onset in the trial'
-12 code ['sanity'] 36 "# Optogenetic files: conditions, laser timing, trial labels and the code's performance che"
-13 markdown None 9 'Laser onsets fall at -0.8 s (pre-stimulus inhibition, 0.8 s long) or 0 s (from the stimulu'
-14 code ['sanity'] 15 "# Per-session arrays for the ephys analyses, and the code's session checks.\nsessions = [xm"
-15 markdown None 4 '## fig1e-recording-counts\n\n> Single units were recorded in S1 (6 mice, 10 sessions, 177 ne'
-16 code ['claim:fig1e-recording-counts'] 7 'paper = pd.DataFrame({"mice": [6, 5, 7, 8, None], "sessions": [10, 8, 9, 13, None], "units'
-17 markdown None 1 '**Result: reproduced.** 
-[... 108 more lines not kept]
+75397 /tmp/claude-1001/n1.txt
+103955 /tmp/claude-1001/n2.txt
+ 60542 /tmp/claude-1001/n3.txt
+239894 total
+
+=== [0] markdown 
+# Chang et al. (2024) from dandiset 000232, part 3. Optogenetic inhibition
+
+**Paper.** Chang YT, Finkel EA, Xu D, O'Connor DH (2024). Rule-based modulation of a sensorimotor transformation
+across cortical areas. *eLife* 12:RP92620. [doi:10.7554/eLife.92620](https://doi.org/10.7554/eLife.92620). The claims
+were written from the full text of the version of record.
+
+**Dataset.** [DANDI:000232](https://dandiarchive.org/dandiset/000232/0.240510.2038), version 0.240510.2038, the
+version the paper cites and the only published one. The files are streamed, not downloaded.
+
+**Other inputs.** The paper's code, [cross_modal_task](https://github.com/YitingChang/cross_modal_task) at commit
+227631e, for method details (cited where used). 
+
+All claims are tested, none is blocked. Each random result is computed under the claim's seed and four more
+(`cross_modal.SEED_STEPS`); the outcome is the one under the claim's own seed. Every area starts from the same seed.
+[... 439 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd ../..; python - <<'E'
-import yaml
-c=yaml.safe_load(open('claims/000232/10.1101-2023.08.21.554194.yaml'))
-for cl in c['claims']:
-    if cl['id'] in ('fig1h-thit-tcr-selective','fig2c-rule-prestim-units','fig5b-first-hit-switches','fig6c-pre-inhibition-tactile','figs6b-pre-inhibition-hit-rate','fig6ij-laser-only-licks','fig6-ppc-inhibition','figs4h-choice-right-left','fig3b-rule-decoding'):
-        print(yaml.safe_dump(cl,width=110,sort_keys=False))
-E
-head -30 claims/000232/10.1101-2023.08.21.554194.yaml
+tail -c +28001 $TMPDIR/n3.txt|head -c 29000
 ```
 
 ```
-id: fig1h-thit-tcr-selective
-statement: 18 to 33% of neurons discriminate tactile hits from tactile correct rejections in the first 150 ms after
-  the stimulus (S1 28.8%, S2 17.9%, MM 32.9%, ALM 23.4%), and most of these respond more in tactile hits (AUC above
-  0.5).
-source: Results, first section; Figure 1H
-expected:
-- quantity: S1 percent selective
-  value: 28.8
-  tolerance: 2.88
-- quantity: S2 percent selective
-  value: 17.9
-  tolerance: 1.79
-- quantity: MM percent selective
-  value: 32.9
-  tolerance: 3.29
-- quantity: ALM percent selective
-  value: 23.4
-  tolerance: 2.34
-criterion: Per neuron, AUC of tactile hits against tactile correct rejections in each 10 ms bin from 0 to 150 ms
-  (smoothed rates), 1000 bootstrap resamples of each class; a bin is significant when the Bonferroni-corrected interval
-[... 152 more lines not kept]
+les): MM [-0.596, -0.190]; ALM [-0.495, 0.041]; AMM [-0.346, -0.087]; reproduced
+
+--- out
+10000 samples, all resampled: MM [-0.608, -0.182]; ALM [-0.505, 0.048]; AMM [-0.357, -0.079]; reproduced
+per mouse, mean over its sessions:
+   MM: {'YT083': -0.4, 'YT084': -0.58, 'YT085': -0.3, 'YT086': -0.25} ; fewest trials in a cell 1
+   ALM: {'YT083': -0.16, 'YT084': -0.34, 'YT085': -0.36, 'YT086': 0.04} ; fewest trials in a cell 2
+   AMM: {'YT053': -0.25, 'YT080': -0.32, 'YT081': -0.31, 'YT083': -0.24, 'YT084': -0.29, 'YT085': -0.17, 'YT086': 0.04} ; fewest trials in a cell 2
+
+--- out
+<Figure size 540x202.5 with 1 Axes>
+
+=== [26] markdown 
+**Result: reproduced.** MM -0.38 (-0.607 to -0.172) and AMM -0.22 (-0.356 to -0.081) are below 0,
+ALM -0.21 (-0.519 to 0.049) includes 0, under all five seeds. The ALM mean is as large as that of
+AMM, over 4 mice against 7, so the difference between them is one of precision.
+
+=== [27] markdown 
+## fig6s2h-poststim-visual
+
+[... 376 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json
-nb=json.load(open('reproduce_chang_2023.ipynb'))
-for i in [1,5,10,11,14,27,29,61,62,63,70,71,72,73,74,83,84]:
-    print(f'=== {i}'); print(''.join(nb['cells'][i]['source']))
+tail -c +57001 $TMPDIR/n3.txt; python3 - <<'E'
+import re
+t=open('claims/chang-2023.yaml').read()
+print(len(t))
+for c in ['fig6j-lick','fig6i-lick','fig4s1e-stimulus-cd-aligned','fig4c-prestim','fig3s1b','fig6s1b-prestim']:
+    i=t.find('id: '+c); print(t[i-4:i+3500].split('\n  - id:')[0] if 0 else t[i-4:t.find('\n  - id:',i+5)]); print('-----')
 E
+tail -c 2500 claims/chang-2023.yaml
 ```
 
 ```
-=== 1
-import time
-import warnings
+<persisted-output>
+Output too large (160.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/buy0ay05b.txt
 
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-from scipy import stats
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.svm import SVC
+Preview (first 2KB):
+.01 [-0.263, 0.222]; MM 0.17 [-0.122, 0.417]; ALM 0.03 [-0.264, 0.274]; reproduced
+seed +4000: S1/S2 -0.01 [-0.263, 0.213]; MM 0.17 [-0.105, 0.415]; ALM 0.03 [-0.264, 0.287]; reproduced
+paper: S1/S2 [-0.13, 0.31]; MM [-0.06, 0.45]; ALM [-0.18, 0.34]
+code's variant (false alarm trials not resampled, 10000 samples): S1/S2 [-0.260, 0.227]; MM [-0.112, 0.417]; ALM [-0.271, 0.284]; reproduced
+10000 samples, all resampled: S1/S2 [-0.260, 0.227]; MM [-0.112, 0.417]; ALM [-0.271, 0.284]; reproduced
+per mouse, mean over its sessions:
+   S1/S2: {'YT091': 0.07, 'YT092': 0.12, 'YT095': -0.21} ; fewest trials in a cell 15
+   MM: {'YT091': -0.09, 'YT093': 0.35, 'YT094': 0.24} ; fewest trials in a cell 19
+   ALM: {'YT091': 0.19, 'YT092': 0.15, 'YT093': -0.25} ; fewest trials in a cell 11
 
-import xmodal as xm
-
-pd.set_option("display.width", 200)
-pd.set_option("display.max_columns", 40)
-pd.set_option("display.max_rows", 200)
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-BLUE, GRAY, ORANGE = "#2a78d6", "#8a8984", "#eb6834"
-
-started = time.time()
-[... 236 more lines not kept]
+--- out
+<Figure size 540x202.5 with 1 Axes>
+--- out
+short trains, no trial removed: S1/S2 0.11 [-0.115, 0.314]; MM 0.24 [0.016, 0.440]; ALM 0.19 [0.018, 0.366]; not all include 0
+short trains, licks from laser onset (the code): S1/S2 0.14 [-0.050, 0.311]; MM 0.26 [0.044, 0.490]; ALM 0.18 [-0.042, 0.393]; not all include 0
+long (2 s) trains from laser onset: S1/S2 -0.01 [-0.193, 0.158]; MM 0.02 [-0.248, 0.240]; ALM -0.04 [-0.322, 0.217]; all include 0
+[... 11 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/000232-chang-2023; grep -n "^def \|^[A-Z_]* = " xmodal.py; grep -n -A60 "def opto_licks\|def opto_session" xmodal.py | head -120
+head -c 29000 $TMPDIR/n2.txt
 ```
 
 ```
-/bin/bash: line 1: cd: entries/000232-chang-2023: No such file or directory
-54:DANDISET_ID = "000232"
-55:DANDISET_VERSION = "0.240510.2038"
-57:AREAS = ["S1", "S2", "MM", "ALM"]
-58:GAUSS_WINDOW = 5            # bins; code: smoothdata(..., 'gaussian', 5) on 10 ms bins
-59:SOFT_NORM_OFFSET = 5.0      # Methods: (x - mean) / (range + 5)
-63:CATEGORIES = {(b, s, d): f"{'TV'[b - 1]}{'TV'[s - 1]}{'TVN'[d - 1]}"
-70:def asset_urls() -> pd.DataFrame:
-80:def _text(value) -> str:
-89:def _ragged(group, name: str, n: int) -> list[np.ndarray]:
-96:def _column(group, name: str, n: int) -> np.ndarray:
-100:def load_file(path: str, url: str, spikes: bool = True) -> dict:
-154:def load_all(assets: pd.DataFrame, spikes: bool = True, workers: int = 16) -> list[dict]:
-161:def code_trials(trials: pd.DataFrame) -> pd.DataFrame:
-172:def is_category(t: pd.DataFrame, cat: tuple) -> np.ndarray:
-176:def licks_in(t: pd.DataFrame, lo: float, hi: float, side: str = "both", ref: str = "stim_on") -> np.ndarray:
-187:def binned_rates(spikes: list[np.ndarray], onsets: np.ndarray, t0: float, t1: float,
-199:def gauss_smooth(x: np.ndarray, window: int = GAUSS_WINDOW) -> np.ndarray:
-218:def soft_normalize(x: np.ndarray, reference: np.ndarray, offset: float = SOFT_NORM_OFFSET,
-233:def bootstrap_auc(pos: np.ndarray, neg: np.ndarray, n_boot: int, rng: np.random.Generator,
+=== [0] markdown 
+# Chang et al. (2024) from dandiset 000232, part 2. Populations and block transitions
+
+**Paper.** Chang YT, Finkel EA, Xu D, O'Connor DH (2024). Rule-based modulation of a sensorimotor transformation
+across cortical areas. *eLife* 12:RP92620. [doi:10.7554/eLife.92620](https://doi.org/10.7554/eLife.92620). The claims
+were written from the full text of the version of record.
+
+**Dataset.** [DANDI:000232](https://dandiarchive.org/dandiset/000232/0.240510.2038), version 0.240510.2038, the
+version the paper cites and the only published one. The files are streamed, not downloaded.
+
+**Other inputs.** The paper's code, [cross_modal_task](https://github.com/YitingChang/cross_modal_task) at commit
+227631e, for method details (cited where used). For fig5b-first-hit-near-cue also the authors' processed data at Zenodo, [10.5281/zenodo.11176244](https://doi.org/10.5281/zenodo.11176244), which hold the original trial numbers the dandiset lacks.
+
+All claims are tested, none is blocked. Each random result is computed under the claim's seed and four more
+(`cross_modal.SEED_STEPS`); the outcome is the one under the claim's own seed. Every area starts from the same seed.
+
+| Claim | Source | Status |
+|---|---|---|
+| fig3b-lda-rule-decoding | Results, population section, paragraph 2; Figure 3b | tested |
+| fig3s1a-svm-rule-decoding | Results, population section, paragraph 2; Figure 3, figure supplement 1a | tested |
+[... 435 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +29001 $TMPDIR/n2.txt | head -c 29500
+```
+
+```
+805 (0.705 to 0.897), MM 0.640 (0.574 to
+0.716) and ALM 0.661 (0.602 to 0.721); the highest shuffled bound is 0.538. The intervals are apart
+in all four areas under all five seeds and with mice resampled first.
+
+=== [22] markdown 
+## fig3d-no-stimulus-decoding-before
+
+Population activity in the 100 ms before onset does not discriminate tactile from visual trials.
+
+> after stimulus onset ... but not before stimulus onset
+
+(Results, population section, paragraph 3; Figure 3d and Figure 3, figure supplement 1c)
+
+The same bootstrap on the rates from -100 to 0 ms.
+
+=== [23] code ['claim:fig3d-no-stimulus-decoding-before']
+earlier = []
+for step in cm.SEED_STEPS:
+    r = decode("fig3d-no-stimulus-decoding-before", cm.AREAS, "pre", STIM, step)
+    k = sum(map(apart, r.values()))
+[... 412 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +58501 $TMPDIR/n2.txt | head -c 46000 | cut -c1-1200 | head -c 29500
+```
+
+```
+led 0.21 [0.104, 0.338] apart; S2 0.64 [0.444, 0.814] shuffled 0.20 [0.097, 0.313] apart; MM 0.31 [0.142, 0.495] shuffled 0.20 [0.086, 0.334] overlap
+
+--- out
+(b) seed +2000: S1 0.52 [0.356, 0.688] shuffled 0.21 [0.112, 0.327] apart; S2 0.64 [0.451, 0.809] shuffled 0.20 [0.104, 0.324] apart; MM 0.31 [0.159, 0.490] shuffled 0.20 [0.080, 0.346] overlap
+
+--- out
+(b) seed +3000: S1 0.52 [0.358, 0.680] shuffled 0.21 [0.113, 0.321] apart; S2 0.65 [0.446, 0.821] shuffled 0.20 [0.100, 0.325] apart; MM 0.31 [0.143, 0.509] shuffled 0.20 [0.085, 0.343] overlap
+
+--- out
+(b) seed +4000: S1 0.52 [0.329, 0.688] shuffled 0.21 [0.114, 0.332] apart; S2 0.65 [0.461, 0.833] shuffled 0.20 [0.103, 0.317] apart; MM 0.31 [0.149, 0.495] shuffled 0.20 [0.085, 0.340] overlap
+constant 0.01: S1 0.56 [0.405, 0.708] shuffled 0.25 [0.140, 0.383] apart; S2 0.62 [0.437, 0.795] shuffled 0.23 [0.118, 0.354] apart; MM 0.37 [0.210, 0.542] shuffled 0.29 [0.156, 0.447] overlap
+
+--- out
+mice resampled first: S1 0.57 [0.384, 0.741] shuffled 0.25 [0.134, 0.384] apart; S2 0.65 [0.453, 0.841] shuffled 0.23 [0.121, 0.372] apart; MM 0.38 [0.220, 0.547] shuffled 0.28 [0.147, 0.435] overlap
+
+
+=== [38] code ['claim:fig4s1e-stimulus-cd-aligned']
+def plain_dot(s, d=0, constant=5.0):
+    """The same measure without any resampling, with its mean over 200 shuffles."""
+    x = s["fr"][:, :, 90:115].astype(float)
+[... 463 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+t=open('claims/chang-2023.yaml').read()
+import re
+parts=re.split(r'\n(?=\s*- (?:id|claim): )',t)
+print(len(parts)); print(parts[0][:5000])
+for c in ['fig6j-lick','fig6i-lick','fig4s1e-stimulus-cd-aligned','fig4c-prestim','fig3s1b','fig6s1b-prestim','fig1d-perf','fig5e']:
+    for p in parts:
+        if re.match(r'\s*- (id|claim): '+c,p): print('=====\n',p[:4500])
+E
+```
+
+```
+50
+# Claims for Chang, Finkel, Xu & O'Connor (2024), "Rule-based modulation of a sensorimotor
+# transformation across cortical areas", eLife 12:RP92620, on DANDI:000232.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-28,
+# protocol as stated in docs/protocol.md (Reader, steps 1 to 4).
+#
+# Text read: the version of record (eLife, 6 June 2024, doi 10.7554/eLife.92620.3), full text as in
+# paper/10.7554-elife.92620.txt: Abstract, Introduction, Results, Discussion, Materials and methods,
+# Table 1, the legends of Figures 1 to 6, Data availability. No PDF was supplied. The paper's
+# supplement is its figure supplements (Figure 1 S1 and S2, Figure 3 S1, Figure 4 S1, Figure 5 S1,
+# Figure 6 S1 and S2). Their legends are NOT in the text supplied. Every number used here from a
+# figure supplement is printed in the Results, which is quoted; what the panels show was read from
+# the README files of the paper's code. Figures 1, 5 and 6 were looked at as the images in
+# the code repository.
+#
+# Code read: https://github.com/YitingChang/cross_modal_task at commit
+# 227631ee133709df979b9914c9031cfa992c3736 (2024-05-31). The paper archives commit
+# 278d6db031bbbed1da53d58f824fd29fffe09e63 (Software Heritage); the later commits add only a licence
+# and a README reference. MATLAB scripts, one folder per figure; CM_data_array.m builds the firing
+# rate arrays, +CM/Process.m the trial outcomes, session filter and transitions, +CM/Inhibition.m the
+[... 217 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 1,400p $TMPDIR/n1.txt | cut -c1-900 | head -c 29000
+```
+
+```
+=== [0] markdown 
+# Chang et al. (2024) from dandiset 000232, part 1. Behavior and single neurons
+
+**Paper.** Chang YT, Finkel EA, Xu D, O'Connor DH (2024). Rule-based modulation of a sensorimotor transformation
+across cortical areas. *eLife* 12:RP92620. [doi:10.7554/eLife.92620](https://doi.org/10.7554/eLife.92620). The claims
+were written from the full text of the version of record.
+
+**Dataset.** [DANDI:000232](https://dandiarchive.org/dandiset/000232/0.240510.2038), version 0.240510.2038, the
+version the paper cites and the only published one. The files are streamed, not downloaded.
+
+**Other inputs.** The paper's code, [cross_modal_task](https://github.com/YitingChang/cross_modal_task) at commit
+227631e, for method details (cited where used). 
+
+All claims are tested, none is blocked. Each random result is computed under the claim's seed and four more
+(`cross_modal.SEED_STEPS`); the outcome is the one under the claim's own seed. Every area starts from the same seed.
+
+| Claim | Source | Status |
+|---|---|---|
+| fig1d-trial-outcomes | Figure 1d and its legend | tested |
+| fig1d-performance-equal | Results, first section, paragraph 2; Figure 1d | tested |
+[... 379 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/code && cd $TMPDIR/code && B=https://raw.githubusercontent.com/YitingChang/cross_modal_task/227631ee133709df979b9914c9031cfa992c3736; curl -sS "https://api.github.com/repos/YitingChang/cross_modal_task/git/trees/227631ee133709df979b9914c9031cfa992c3736?recursive=1" | grep '"path"' | head -100; echo; date -u
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code; B=https://raw.githubusercontent.com/YitingChang/cross_modal_task/227631ee133709df979b9914c9031cfa992c3736
+curl -sS -o td.m "$B/Figure_6/photoinhibition_analysis_tactileDetection.m"; curl -sS -o cm.m "$B/Figure_6/photoinhibition_analysis_CM.m"; curl -sS -o Inh.m "$B/%2BCM/Inhibition.m"; curl -sS -o cd.m "$B/Figure_4%E2%80%93figure_supplement_1/CM_coding_dimension_bootstrapping.m"; curl -sS -o cdlick.m "$B/Figure_4%E2%80%93figure_supplement_1/CM_coding_dimension_lick_trials.m"; curl -sS -o Stat.m "$B/%2BCM/Statistics.m"; wc *.m
+cat -n td.m | sed -n 130,330p; grep -n "tDetection" -A90 Inh.m
+```
+
+```
+480   2280  27932 Inh.m
+   264    898  11912 Stat.m
+   191    691   9901 cd.m
+   207    813  11194 cdlick.m
+   712   2254  30148 cm.m
+   572   1871  23804 td.m
+  2426   8807 114891 total
+   130	                    end
+   131	                    y1 = data_bootstrapped(s,o,1);
+   132	                    y2 = data_bootstrapped(s,o,2);
+   133	                    y3 = data_bootstrapped(s,o,3);
+   134	                    errorbar(x,y1,(y1-y2),(y3-y1),'o','Color','b',...
+   135	                    'MarkerSize',6,'MarkerFaceColor','b', 'MarkerEdgeColor', 'b')
+   136	                    hold on
+   137	                end
+   138	            end
+   139	            set(gca, 'box','off','TickDir','out');
+   140	            ylim([0 1]);
+   141	            ylabel('lick probability');
+   142	            xlim([-0.5 5.5]); 
+[... 362 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code; cat -n cd.m; echo ======; sed -n 90,200p cdlick.m; grep -n "function\|rand" Stat.m Inh.m; grep -n "lickProb\|lick_prob\|6i\|6h" cm.m
+```
+
+```
+1	load('E:\Data_array\AllTrials_10bin_Smooth\data_array.mat')
+     2	% setting 
+     3	mainDir = 'E:\CM_NeuralActivity_Analysis\Coding_dimensions';
+     4	recSites = {'left S1', 'left S2', 'left wM2','left ALM'};
+     5	recSite_names = {'S1', 'S2', 'MM', 'ALM'};
+     6	B=2;
+     7	S=2;
+     8	D=3;
+     9	bin = 0.01;
+    10	
+    11	timeWindow = [-0.1 0.15]; % normalization window 
+    12	analysisOn_Bin = round((timeWindow(1)+1)*(1/bin));
+    13	analysisOff_Bin = round((timeWindow(2)+1)*(1/bin)) + 1;
+    14	time = timeWindow(1):bin:timeWindow(2)+bin;
+    15	time_bw = [time, fliplr(time)];
+    16	T = length(time);
+    17	
+    18	initialWindow = [timeWindow(1) 0]; % subspace overlap window (before stimulus onset)
+    19	initialOn_Bin = (initialWindow(1)-timeWindow(1))*(1/bin) + 1;
+    20	initialOff_Bin = (initialWindow(2)-timeWindow(1))*(1/bin);
+[... 339 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+grep -n -i "lick probab\|censor\|grace\|laser catch\|laser-only\|stimulus-absent\|light alone\|lick production\|last 20\|1 s before\|normaliz" paper/*.txt | cut -c1-1500; sed -n 700,900p attempts/chang-2023-02.yaml; sed -n 1,60p questions/README.md; ls attempts | head; grep -ln "^verifications" attempts/*.yaml | tail -3
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/code; sed -n 330,372p td.m; echo; echo ==== CM; sed -n 185,245p cm.m; sed -n 656,690p cm.m; echo; grep -n "short\|ITI\|iti" Inh.m | sed -n 1,40p; sed -n 48,140p $OLDPWD/claims/chang-2023.yaml
+```
+
+```
+% Laser short catch trials (iti vs. response window after laser offset) Figure 5F
+figure('Position', [0,0, 300, 300]); % set figure size
+for e = 1:length(inhSites) 
+    isInhSites = cellfun(@(x) strcmp(x,inhSites{e}),photoInh_bootstrapped(:,2));
+    delta_lick_prob_bootstrapped_tt = photoInh_bootstrapped{isInhSites,3}(:,4,2);
+    sorted_delta_lick_prob = sort(delta_lick_prob_bootstrapped_tt);   
+    y1 = mean(sorted_delta_lick_prob); 
+    y2 = sorted_delta_lick_prob(nboot*0.025); 
+    y3 = sorted_delta_lick_prob(nboot*0.975); 
+    x = e;
+    errorbar(x,y1,(y1-y2),(y3-y1),'o','Color','b',...
+    'MarkerSize',6,'MarkerFaceColor','b', 'MarkerEdgeColor','b')
+    hold on
+    CI(e,1) = y2;
+    CI(e,2) = y3;
+end
+set(gca, 'box','off','TickDir','out');
+ylim([-1 0.5]);
+set(gca,'Ytick',-1:0.5:0.5); 
+ylabel('delta right lick prob');
+[... 256 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import re
+t=open('paper/10.7554-elife.92620.txt').read()
+for k in ['ick probability','catch trial','aser','grace period','censor','bootstrap','ast 20','range of','inter-trial','L-ratio','soft norm']:
+    for m in re.finditer(k,t):
+        print(k,'|',t[max(0,m.start()-250):m.end()+350].replace('\n',' ')); print()
+E
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+ls -a executed/chang-2023/.venv/bin | head -30; ls tools; sed -n 1,60p tools/entry.py; cat executed/chang-2023/.clean-run.json executed/chang-2023/result.json; for f in $(ls -t attempts/*.yaml | xargs grep -l "round: 1" | head -2); do echo $f; grep -n -A45 "^verifications" $f; done; grep -n -A60 '"verifications"' schemas/*attempt*.json | head -120
+```
+
+```
+.
+..
+activate
+activate.bat
+activate.csh
+activate.fish
+activate.nu
+activate.ps1
+activate.xsh
+activate_this.py
+deactivate.bat
+debugpy
+debugpy-adapter
+f2py
+fonttools
+idna
+ipython
+ipython3
+jsonschema
+jupyter
+[... 234 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+sed -n 460,520p schemas/*attempt*.json; grep -n -A25 '"round"\|"reviewed"\|"notes"' schemas/*attempt*.json | head -60
+mkdir -p $TMPDIR/w; cp entries/chang-2023/cross_modal.py $TMPDIR/w/
+cat > $TMPDIR/w/load.py <<'E'
+import cross_modal as cm, pickle, os
+f=cm.load_all()
+pickle.dump([s for s in f if not s["recording"]],open(os.environ["TMPDIR"]+"/w/inh.pkl","wb"))
+pickle.dump([s for s in f if s["recording"]],open(os.environ["TMPDIR"]+"/w/rec.pkl","wb"))
+E
+cd $TMPDIR/w; executed/chang-2023/.venv/bin/python -c "import numpy" ; ls -la executed/chang-2023/.venv/bin/ | grep python; which uv python3; time executed/chang-2023/.venv/bin/python load.py; ls -la
+```
+
+```
+}
+          },
+          "reviewed": {
+            "description": "What was reviewed, e.g. a commit, when the attempt changed afterwards.",
+            "type": "string"
+          },
+          "findings": {
+            "description": "From protocol pilot-18, in round 2: what the verifier said of each finding the record rates `critical` (docs/protocol.md, the attempt record).",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "finding",
+                "agrees"
+              ],
+              "properties": {
+                "finding": {
+                  "description": "The finding's number in this record's `findings`, from 1.",
+                  "type": "integer",
+[... 121 more lines not kept]
+```
+
+**Agent**
+
+Loading takes under 30 s and is cached now. I'll run the inhibition checks and the coding-dimension carry-over check in parallel.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w
+grep -n ">10\|isSession" ../code/cdlick.m
+cat > a.py <<'E'
+import pickle,os,numpy as np, cross_modal as cm, time
+t0=time.time()
+inh=pickle.load(open(os.environ["TMPDIR"]+"/w/inh.pkl","rb"))
+near_all=[]
+def lick(x,a,z): return cm.licked(x,a,z)
+for s in inh:
+    s["counts"]=cm.inhibition_counts(s)
+    on,dur=np.round(s["opto_on"],1),np.round(s["opto_off"]-s["opto_on"],1)
+    nostim=~s["som"]&~s["vis"]
+    shift=np.where(nostim&(on==0)&(dur==0.8),0.8,0.0)
+    rl=[x-d for x,d in zip(s["rlick"],shift)]; ll=[x-d for x,d in zip(s["llick"],shift)]
+    on=np.round(on-shift,1); o1=~np.isnan(on)&(on<0)
+    m=nostim&o1&((s["block"]=="Whisker") if s["task"]=="cross-modal" else True)
+    c=s["counts"]
+    for tag,L in (("r",[rl]),("rl",[rl,ll])):
+        off=np.any([lick(x,-.2,0)|lick(x,0,.1) for x in L],0); near=np.any([lick(x,-1,-.8)|lick(x,-.8,-.7) for x in L],0)
+        c["split_%s_after"%tag]=lick(rl,0,2)[m&~off]; c["split_%s_before"%tag]=lick(rl,-2.8,-.8)[m&~near]
+    c["pairs"]=np.stack([lick(rl,-2.8,-.8),lick(rl,0,2)],1)[m&~off]
+    first=np.array([min([v.min() if len(v) else np.inf for v in (a,b)]) for a,b in zip(rl,ll)])[m]
+    s["cov"]=first; s["m"]=m
+    s["blk"]=set(s["block"][nostim])
+def run(g,a,b,seed,n=1000):
+    v,p=cm.change_boot(g,[(1,a),(-1,b)],np.random.default_rng(seed),n); return "%.2f [%.3f, %.3f]"%(p,*cm.ci(v))
+for task,cl in (("tactile detection","fig6j-lick-production-simple-task"),("cross-modal","fig6i-lick-production-cross-modal")):
+    for tag in ("split_r","split_rl","T_short"):
+        for st in cm.SEED_STEPS+["10k"]:
+            print(task,tag,st,"; ".join(f"{a} "+run([s for s in inh if s["task"]==task and s["site"]==a],tag+"_after",tag+"_before",cm.seed_of(cl,0 if st=="10k" else st),10000 if st=="10k" else 1000) for a in ("S1/S2","MM","ALM","sham","AMM","PPC")))
+    G=[s for s in inh if s["task"]==task and s["site"] in("S1/S2","MM","ALM")]
+    f=np.concatenate([s["cov"] for s in G]); f=f[np.isfinite(f)]
+    print("earliest lick of a trial rel. laser offset: pct",np.percentile(f,[0,1,5,25,50]).round(2),"share trials w lick before -2.8:",(f<-2.8).mean().round(3),len(f))
+    print("per session earliest", [round(float(s["cov"].min()),2) for s in G])
+    print("blocks",set().union(*[s["blk"] for s in G]))
+    gap=np.concatenate([(s["on"][1:]-s["stop"][:-1])[s["m"][1:]] for s in G]); print("time from prev stop to stim ref pct",np.percentile(gap,[0,1,5,50]).round(2)," stop-on median",np.median(np.concatenate([s["stop"]-s["on"] for s in G])).round(2))
+    allr=np.concatenate([np.concatenate(s["rlick"]) for s in G]); h=np.histogram(allr,np.arange(-6,3.01,.5))
+    print("lick histogram all trials",dict(zip(h[1][:-1].round(1),h[0])))
+print("t",time.time()-t0)
+E
+cat > b.py <<'E'
+import pickle,os,numpy as np, cross_modal as cm, time, re
+src=open("cross_modal.py").read()
+i=src.index("@nb.njit(parallel=True, cache=False)\ndef cd_boot"); j=src.index("# ---------------------------------------------------------------- behaviour in")
+f=src[i:j].replace("def cd_boot(","def cdb(").replace("out = np.zeros((nboot, 2, 3, 2))","out = np.zeros((nboot, S, 2, 3, 2))").replace("        acc = np.zeros((2, 3, 2))\n        for s in draw:\n","        for i_ in range(len(draw)):\n            s = draw[i_]\n            acc = np.zeros((2, 3, 2))\n").replace("        out[b] = acc / len(draw)","            out[b, i_] = acc")
+ns=dict(nb=cm.nb,np=np,_draw_sessions=cm._draw_sessions,_mean2=cm._mean2); exec(f,ns)
+rec=pickle.load(open(os.environ["TMPDIR"]+"/w/rec.pkl","rb")); t0=time.time()
+for cl,d in (("fig4s1e-stimulus-cd-aligned",0),("fig4s1f-choice-cd-not-aligned",1),("fig4s1h-choice-cd-lick-direction",2)):
+    o={}
+    for k,a in enumerate(cm.AREAS):
+        S=[s for s in rec if s["site"]==a and s["n_units"]>10]
+        o[a]=ns["cdb"](*cm.pack_flat(S),1000,cm.seed_of(cl))[:,:,:,d]
+    for c in (1,0):
+        x={a:v[:,:,c] for a,v in o.items()}
+        def sim(last):
+            buf=np.zeros((20,2)); used=0; r={}
+            for a in cm.AREAS:
+                n=x[a].shape[1]; m=max(n,used)
+                r[a]=(x[a].sum(1)+buf[n:m].sum(0))/m
+                buf[:n]=x[a][last]; used=m
+            return r
+        q=sim(999)
+        for a in cm.AREAS: 
+            print(cl,"const",[5,.01][c],a,"clean %.2f [%.3f,%.3f] | carry true %.2f [%.3f,%.3f] shuf %.2f [%.3f,%.3f]"%(x[a].mean(1)[:,0].mean(),*cm.ci(x[a].mean(1)[:,0]),q[a][:,0].mean(),*cm.ci(q[a][:,0]),q[a][:,1].mean(),*cm.ci(q[a][:,1])))
+        alls=[sim(l)["MM"] for l in range(1000)]
+        mm=np.array([(v[:,0].mean(),*cm.ci(v[:,0]),*cm.ci(v[:,1])) for v in alls])
+        print("   MM over 1000 possible last samples: mean",np.percentile(mm[:,0],[2.5,50,97.5]).round(2),"width",np.median(mm[:,2]-mm[:,1]).round(3),"apart in",(mm[:,1]>mm[:,4]).mean())
+    print(time.time()-t0)
+E
+P=executed/chang-2023/.venv/bin/python
+(NUMBA_NUM_THREADS=1 $P a.py > a.out 2>&1 &  $P b.py > b.out 2>&1 & wait); cat a.out b.out
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +100000 $TMPDIR/n2.txt | head -c 5000; python3 - <<'E'
+import json,os
+for n in ("2_populations","3_inhibition","1_behavior_and_single_neurons"):
+    c=json.load(open(f"entries/chang-2023/{n}.ipynb"))["cells"]
+    print("#####",n,len(c))
+    for i,x in enumerate(c):
+        s="".join(x["source"])
+        if n[0]=="2" and i>=55 or n[0]=="3" and i>=51 or (n[0]=="1" and (i>=len(c)-4)): print(f"--- [{i}] {x['cell_type']} {x['metadata']}\n{s}")
+E
+```
+
+```
+41:    isSession = cell2mat(cellfun(@(x) size(x,1)>10, u(:,4), 'UniformOutput',false)); % sessions with more than 10 units are included
+42:    u = u(isSession,:);
+45:        isSession = randi(size(u,1),size(u,1),1);
+46:        resampled_u = u(isSession,:);
+tactile detection split_r 0 S1/S2 0.10 [-0.150, 0.318]; MM 0.21 [-0.071, 0.456]; ALM 0.11 [-0.183, 0.330]; sham 0.05 [-0.079, 0.169]; AMM 0.19 [-0.016, 0.366]; PPC 0.11 [-0.054, 0.278]
+tactile detection split_r 1000 S1/S2 0.10 [-0.125, 0.297]; MM 0.21 [-0.076, 0.454]; ALM 0.11 [-0.179, 0.340]; sham 0.05 [-0.073, 0.169]; AMM 0.19 [-0.006, 0.382]; PPC 0.11 [-0.053, 0.281]
+tactile detection split_r 2000 S1/S2 0.10 [-0.118, 0.311]; MM 0.21 [-0.059, 0.459]; ALM 0.11 [-0.179, 0.326]; sham 0.05 [-0.079, 0.174]; AMM 0.19 [-0.007, 0.384]; PPC 0.11 [-0.051, 0.279]
+tactile detection split_r 3000 S1/S2 0.10 [-0.118, 0.303]; MM 0.21 [-0.050, 0.453]; ALM 0.11 [-0.165, 0.336]; sham 0.05 [-0.081, 0.167]; AMM 0.19 [-0.010, 0.394]; PPC 0.11 [-0.057, 0.273]
+tactile detection split_r 4000 S1/S2 0.10 [-0.129, 0.307]; MM 0.21 [-0.062, 0.447]; ALM 0.11 [-0.174, 0.340]; sham 0.05 [-0.073, 0.171]; AMM 0.19 [-0.014, 0.387]; PPC 0.11 [-0.044, 0.274]
+tactile detection split_r 10k S1/S2 0.10 [-0.132, 0.314]; MM 0.21 [-0.058, 0.453]; ALM 0.11 [-0.178, 0.339]; sham 0.05 [-0.081, 0.173]; AMM 0.19 [-0.007, 0.388]; PPC 0.11 [-0.050, 0.276]
+tactile detection split_rl 0 S1/S2 0.10 [-0.150, 0.318]; MM 0.21 [-0.071, 0.456]; ALM 0.11 [-0.183, 0.330]; sham 0.05 [-0.079, 0.169]; AMM 0.19 [-0.016, 0.366]; PPC 0.11 [-0.054, 0.278]
+tactile detection split_rl 1000 S1/S2 0.10 [-0.125, 0.297]; MM 0.21 [-0.076, 0.454]; ALM 0.11 [-0.179, 0.340]; sham 0.05 [-0.073, 0.169]; AMM 0.19 [-0.006, 0.382]; PPC 0.11 [-0.053, 0.281]
+tactile detection split_rl 2000 S1/S2 0.10 [-0.118, 0.311]; MM 0.21 [-0.059, 0.459]; ALM 0.11 [-0.179, 0.326]; sham 0.05 [-0.079, 0.174]; AMM 0.19 [-0.007, 0.384]; PPC 0.11 [-0.051, 0.279]
+tactile detection split_rl 3000 S1/S2 0.10 [-0.118, 0.3
+[... 71 more lines not kept]
+```
+
+```
+0
+paper: touch to light S1 -0.16 [-0.43, 0.10], S2 -0.15 [-0.54, 0.21]; light to touch S1 0.21 [-0.07, 0.50], S2 0.25 [-0.17, 0.63]
+touch to light
+
+--- out
+mice resampled first: fraction S1 -0.142 [-0.419, 0.111]; S2 -0.127 [-0.502, 0.255]; posterior S1 -0.158 [-0.424, 0.121]; S2 -0.132 [-0.519, 0.286]
+
+--- out
+gamma 1e-3: fraction S1 -0.145 [-0.418, 0.121]; S2 -0.128 [-0.508, 0.235]; posterior S1 -0.156 [-0.400, 0.100]; S2 -0.144 [-0.542, 0.250]
+
+--- out
+gamma 0.1: fraction S1 -0.146 [-0.400, 0.118]; S2 -0.130 [-0.507, 0.234]; posterior S1 -0.156 [-0.400, 0.100]; S2 -0.143 [-0.542, 0.208]
+
+--- out
+diagonal discriminant: fraction S1 -0.133 [-0.392, 0.125]; S2 -0.128 [-0.505, 0.240]; posterior S1 -0.143 [-0.400, 0.133]; S2 -0.137 [-0.500, 0.219]
+light to touch
+
+--- out
+mice resampled first: fraction S1 0.179 [-0.132, 0.476]; S2 0.237 [-0.169, 0.610]; posterior S1 0.216 [-0.111, 0.500]; S2 0.248 [-0.125, 0.600]
+
+[... 315 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import re
+t=open('paper/10.7554-elife.92620.txt').read()
+for k in ['Figure 6h','grace','censor','ast 20 trials','catch rate','aser catch','laser-only','hours of','ISI viol','nter-spike']:
+    for m in list(re.finditer(k,t))[:4]:
+        print('##',k,'|',t[max(0,m.start()-300):m.end()+300].replace('\n',' '))
+E
+curl -sS https://zenodo.org/api/records/11176244 | python3 -c "import json,sys; [print(f['key'],f['size']) for f in json.load(sys.stdin)['files']]"
+grep -n "20\b" $TMPDIR/code/*.m | grep -i trial | head
+cd $TMPDIR/w; cat > c.py <<'E'
+import pickle,os,numpy as np, cross_modal as cm
+inh=pickle.load(open(os.environ["TMPDIR"]+"/w/inh.pkl","rb"))
+d=np.concatenate([np.diff(s["on"]) for s in inh]); g=np.concatenate([s["on"][1:]-s["stop"][:-1] for s in inh])
+print("on diffs pct",np.percentile(d,[0,.1,1,5,50,95]).round(2),"neg",(d<0).sum(),"overlap next on<stop",(g<0).sum(),len(g),"sessions",sum(((s["on"][1:]-s["stop"][:-1])<0).any() for s in inh))
+for tag in ("cross-modal","tactile detection"):
+    miss=tot=0; H=np.zeros(12); n=0; se=[]
+    for s in inh:
+        if s["task"]!=tag: continue
+        m=~s["som"]&~s["vis"]&(np.round(s["opto_on"],1)==-0.8)
+        ab=np.unique(np.round(np.concatenate([x+o for x,o in zip(s["rlick"],s["on"])]),4))
+        n+=m.sum()
+        for k in np.flatnonzero(m):
+            w=ab[(ab>s["on"][k]-2.8)&(ab<s["on"][k]-.8)]-s["on"][k]; own=np.round(s["rlick"][k],4)
+            tot+=len(w); miss+=sum(np.abs(own-x).min(initial=9)>.002 for x in w)
+            H+=np.histogram(s["rlick"][k],np.arange(-6.8,-.79,.5))[0]
+        se.append(min(np.concatenate(s["rlick"]).min(),0))
+    print(tag,"trials",n,"licks in window",tot,"not in own list",miss,"hist -6.8..-0.8",H/n/.5, "session earliest max",max(se))
+E
+executed/chang-2023/.venv/bin/python c.py
+```
+
+Result: the fetched text is not kept.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > z.py <<'E'
+import cross_modal as cm, numpy as np
+z=cm.zenodo_table("cm_ephy_100msBin.mat")
+for k,v in z.items():
+    a=np.asarray(v,dtype=object) if not isinstance(v,np.ndarray) else v
+    print(k,type(v),getattr(v,'shape',None), [getattr(x,'shape',x) for x in np.ravel(v)[:2]], getattr(np.ravel(v)[0],'dtype',None))
+E
+timeout 100 executed/chang-2023/.venv/bin/python z.py; B=https://raw.githubusercontent.com/YitingChang/cross_modal_task/227631ee133709df979b9914c9031cfa992c3736; curl -sS $B/CM_data_array.m | grep -n -i "trial" | head -60; curl -sS $B/photoinhibition_preprocessing.m | grep -n -i "20\|remove\|trialNum" | head -20;curl -sS $B/photoinhibition_processing.m | grep -n -i "20\|remove\|trialNum" | head -20; curl -sS "$B/%2BCM/Preprocess.m" | grep -n -i "end-\|last\|20)" | head
+```
+
+```
+MouseName <class 'numpy.ndarray'> (49,) [(1,), (1,)] <U6
+seshDate <class 'numpy.ndarray'> (49,) [(1,), (1,)] <U6
+recSite <class 'numpy.ndarray'> (49,) [(1,), (1,)] <U3
+firingRate <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 35, 58), (10, 2, 2, 3, 35, 53)] float64
+trialNum <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3), (10, 2, 2, 3)] float64
+earlyTrans <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 58), (10, 2, 2, 3, 53)] float64
+lateTrans <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 58), (10, 2, 2, 3, 53)] float64
+notTrans <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 58), (10, 2, 2, 3, 53)] float64
+beforeCue <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 58), (10, 2, 2, 3, 53)] float64
+afterCue <class 'numpy.ndarray'> (49,) [(12, 2, 2, 3, 58), (10, 2, 2, 3, 53)] float64
+behavPerformance <class 'matio.utils.matclass.MatlabOpaque'> None [MatlabOpaque(classname=table)] None
+firstHit <class 'numpy.ndarray'> (49,) [(), ()] [('trialNum_tHit', 'O'), ('beforeCue_tHit', 'O'), ('trialNum_vHit', 'O'), ('beforeCue_vHit', 'O')]
+1:% pre-stimulus lick and no lick trials
+4:% Construct firing rate and trial number arrays from MSessionExplorer
+8:% 4) Remove pre-stimulus compulsive licking trials (lick within 1 sec before stimulus onsets)
+9:% 5) Remove post-stimulus compulsive licking trials (lick within 0.1 sec after stimulus onsets)
+10:% 6) Remove the sessions if the numbers of some trial types are less than 2
+12:% VVT (respond to light block, visual stimulus, lick right)trials.
+19:% Data array for each session includes mouse id, date, recoding site, firing rate array, and trial number array.
+27:% context, time, trial) with size(N,B,S,D,T,K). Unit: Hz
 [... 81 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR && (test -d cross_modal_task || git clone -q https://github.com/YitingChang/cross_modal_task.git) && cd cross_modal_task && git checkout -q 227631ee133709df979b9914c9031cfa992c3736 && grep -rln "GetBehavInfo\|GetFirstHitInfo" . | head
+cd $TMPDIR/w; P=executed/chang-2023/.venv/bin/python
+cat > d.py <<'E'
+import pickle,os,numpy as np, cross_modal as cm
+inh=pickle.load(open(os.environ["TMPDIR"]+"/w/inh.pkl","rb"))
+a=[];b=[];c=[]
+for s in inh:
+    mx=np.array([max([q.max() if len(q) else -np.inf for q in (x,y)]) for x,y in zip(s["rlick"],s["llick"])])
+    mn=np.array([min([q.min() if len(q) else np.inf for q in (x,y)]) for x,y in zip(s["rlick"],s["llick"])])
+    dur=s["stop"]-s["on"]; k=np.isfinite(mx); a+=list((dur-mx)[k]); gap=np.diff(s["on"]); 
+    b+=list((gap-mx[:-1])[k[:-1]]); c+=list((mx[:-1]-(gap+mn[1:]))[np.isfinite(mx[:-1])&np.isfinite(mn[1:])])
+print("stop - last lick",np.percentile(a,[0,1,5,50]).round(2)); print("next stim - last lick of row",np.percentile(b,[0,1,5,50]).round(2)); print("last lick of row after first lick of next row: share",np.mean(np.array(c)>0), np.percentile(c,[50,99,100]).round(2))
+r=[]
+for s in inh:
+    al=np.concatenate([x+o for x,o in zip(s["rlick"],s["on"])]); r.append(len(al)-len(np.unique(np.round(al,3))))
+print("duplicate licks",sum(r))
+# merge
+for s in inh:
+    on,dur=np.round(s["opto_on"],1),np.round(s["opto_off"]-s["opto_on"],1); nos=~s["som"]&~s["vis"]
+    sh=np.where(nos&(on==0)&(dur==.8),.8,0.); on=np.round(on-sh,1); m=nos&(on<0)&((s["block"]=="Whisker") if s["task"]=="cross-modal" else True)
+    ref=s["on"]+sh; al=np.sort(np.concatenate([x+o for x,o in zip(s["rlick"],s["on"])])); ll=np.sort(np.concatenate([x+o for x,o in zip(s["llick"],s["on"])]))
+    H=lambda q,l,h: np.searchsorted(q,ref+h,"left")>np.searchsorted(q,ref+l,"right")
+    off=H(al,-.2,.1)|H(ll,-.2,.1); near=H(al,-1,-.7)|(H(ll,-1,-.7) if s["task"]=="cross-modal" else False)
+    s["counts"]=dict(sa=H(al,0,2)[m&~off],sb=H(al,-2.8,-.8)[m&~near],oa=H(al,0,2)[m&~off],ob=H(al,-2.8,-.8)[m&~off],na=H(al,0,2)[m],nb=H(al,-2.8,-.8)[m])
+    own=cm.licked([x-d for x,d in zip(s["rlick"],sh)],-2.8,-.8)[m]; s["diff"]=(H(al,-2.8,-.8)[m]&~own).sum(),m.sum(); 
+    s["cover"]=np.r_[99,np.diff(s["on"])][m]
+for task,cl in (("tactile detection","fig6j-lick-production-simple-task"),("cross-modal","fig6i-lick-production-cross-modal")):
+    G={a:[s for s in inh if s["task"]==task and s["site"]==a] for a in ("S1/S2","MM","ALM")}
+    print(task,"trials whose before value changes",{a:tuple(np.sum([s["diff"] for s in g],0)) for a,g in G.items()})
+    for n,x,y in (("split removal","sa","sb"),("offset removal","oa","ob"),("none","na","nb")):
+        out=[]
+        for a,g in G.items():
+            v,p=cm.change_boot(g,[(1,x),(-1,y)],np.random.default_rng(cm.seed_of(cl)),1000); out.append(f"{a} {p:.2f} [%.3f, %.3f]"%cm.ci(v))
+        print("  session-wide licks,",n,"; ".join(out))
+E
+cat > z2.py <<'E'
+import cross_modal as cm, numpy as np, pickle, os
+z=cm.zenodo_table("cm_ephy_100msBin.mat"); rec=pickle.load(open(os.environ["TMPDIR"]+"/w/rec.pkl","rb")); R={s["name"]:s for s in rec}
+fl=lambda k:[str(np.ravel(v)[0]) for v in z[k].ravel()]
+same=un=0
+for m,d,a,t in zip(fl("MouseName"),fl("seshDate"),fl("recSite"),z["trialNum"]):
+    s=R.get(f"{m}_{d}"); mine=np.array([(s["type"]==i).sum() for i in range(12)]) if s else None
+    th=t[0].reshape(-1) if s else None
+    ok=s is not None and (mine==th).all(); same+=ok
+    if not ok: print(m,d,a,mine,th)
+    if s and s["n_units"]!=t.shape[0]: un+=1; print("units",m,d,s["n_units"],t.shape)
+print("sessions with the same 12 counts",same,"of",len(z["trialNum"]),"; units differ in",un)
+E
+cat > z3.py <<'E'
+import cross_modal as cm, requests
+for n in ("cm_inh.mat","td_inh.mat"):
+    r=requests.get(f"{cm.ZENODO}/{n}/content",stream=True,timeout=60); print(n,r.status_code,r.headers.get("content-length")); r.close()
+    z=cm.zenodo_table(n)
+    import numpy as np
+    for k,v in z.items(): print(k,getattr(v,'shape',None),str(np.ravel(v)[0])[:300] if isinstance(v,np.ndarray) else type(v), getattr(np.ravel(v)[0],'shape',None))
+E
+(NUMBA_NUM_THREADS=1 $P d.py >d.out 2>&1 & timeout 200 $P z2.py >z2.out 2>&1 & timeout 200 $P z3.py > z3.out 2>&1 & wait); cat d.out; tail -30 z2.out; head -c 6000 z3.out
 ```
 
 ```
-./CM_data_array.m
-./Figure_6/photoinhibition_analysis_tactileDetection.m
-./Figure_6–figure_supplement_1/photoinhibition_analysis_tactileDetection.m
-./+CM/Process.m
-./+CM/Inhibition.m
-./photoinhibition_processing.m
+stop - last lick [1.   1.21 2.06 6.89]
+next stim - last lick of row [1.   1.3  2.24 7.28]
+last lick of row after first lick of next row: share 0.0 [-5.82 -0.03 -0.  ]
+duplicate licks 0
+tactile detection trials whose before value changes {'S1/S2': (np.int64(5), np.int64(74)), 'MM': (np.int64(4), np.int64(156)), 'ALM': (np.int64(3), np.int64(116))}
+  session-wide licks, split removal S1/S2 0.02 [-0.218, 0.244]; MM 0.17 [-0.091, 0.396]; ALM 0.07 [-0.241, 0.319]
+  session-wide licks, offset removal S1/S2 -0.07 [-0.298, 0.147]; MM 0.14 [-0.115, 0.383]; ALM 0.00 [-0.322, 0.264]
+  session-wide licks, none S1/S2 0.04 [-0.167, 0.244]; MM 0.20 [-0.005, 0.393]; ALM 0.17 [-0.017, 0.343]
+cross-modal trials whose before value changes {'S1/S2': (np.int64(5), np.int64(181)), 'MM': (np.int64(3), np.int64(142)), 'ALM': (np.int64(6), np.int64(160))}
+  session-wide licks, split removal S1/S2 0.01 [-0.103, 0.131]; MM 0.01 [-0.144, 0.181]; ALM 0.06 [-0.118, 0.242]
+  session-wide licks, offset removal S1/S2 -0.02 [-0.158, 0.102]; MM -0.02 [-0.165, 0.135]; ALM 0.06 [-0.114, 0.236]
+  session-wide licks, none S1/S2 -0.03 [-0.162, 0.092]; MM 0.02 [-0.135, 0.169]; ALM 0.09 [-0.094, 0.263]
+sessions with the same 12 counts 49 of 49 ; units differ in 0
+cm_inh.mat 200 None
+MouseName (101,) ['YT053'] (1,)
+seshDate (101,) ['181115'] (1,)
+Genotype (101,) ['PV-Cre-Ai32'] (1,)
+inhSite (101,) ['sham'] (1,)
+lick_table (101,) [[[[array([[ True],
+           [ True],
+[... 94 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; P=executed/chang-2023/.venv/bin/python
+cat > z4.py <<'E'
+import cross_modal as cm, numpy as np, pickle, os
+inh=pickle.load(open(os.environ["TMPDIR"]+"/w/inh.pkl","rb")); R={(s["name"],s["task"]):s for s in inh}
+for s in inh: s["counts"]=cm.inhibition_counts(s)
+fl=lambda z,k:[str(np.ravel(v)[0]) for v in z[k].ravel()]
+for f,task in (("cm_inh.mat","cross-modal"),("td_inh.mat","tactile detection")):
+    z=cm.zenodo_table(f); n=0; bad=[]; miss=[]
+    names=[f"{m}_{d}" for m,d in zip(fl(z,"MouseName"),fl(z,"seshDate"))]
+    for nm,t in zip(names,z["lick_table"]):
+        s=R.get((nm,task))
+        if s is None: miss.append(nm); continue
+        n+=1; c=s["counts"]
+        g=lambda *i: np.ravel(t[i]).astype(bool)
+        if task=="cross-modal":
+            pairs={f"T_hit{o}":g(0,0,0,o) for o in range(3)}|{f"T_fa{o}":g(0,1,0,o) for o in range(3)}|{f"V_hit{o}":g(1,1,1,o) for o in range(3)}|{f"V_fa{o}":g(1,0,1,o) for o in range(3)}
+            pairs|={"T_short_before":g(0,2,0,0),"T_short_after":g(0,2,0,1),"T_long_before":g(0,3,0,0),"T_long_after":g(0,3,0,2)}
+        else:
+            pairs={f"T_hit{o}":g(0,o) for o in range(3)}|{f"T_fa{o}":g(1,o) for o in range(3)}|{"T_short_code_before":g(3,0),"T_short_code_after":g(3,2),"T_long_before":g(4,0),"T_long_after":g(4,2)}
+        for k,v in pairs.items():
+            if len(v)!=len(c[k]) or (v!=c[k]).any(): bad.append((nm,k,len(v),len(c[k]),int(v.sum()),int(c[k].sum())))
+    print(f,"sessions",len(names),"found",n,"missing",miss,"ours not in theirs",[k for k in R if k[1]==task and k[0] not in names])
+    print("  conditions differing",len(bad),"of",n*len(pairs)); print(bad[:60])
+E
+$P z4.py
+```
+
+```
+cm_inh.mat sessions 101 found 101 missing [] ours not in theirs []
+  conditions differing 0 of 1616
+[]
+td_inh.mat sessions 29 found 29 missing [] ours not in theirs []
+  conditions differing 0 of 290
+[]
 Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/cross_modal_task; grep -n "function.*GetBehavInfo" -r . ; grep -n -i "lickoff\|catch\|stimOnset\|-2\.8\|0\.8\|1\.2\|ITI\|responseWin\|respWin" +CM/Inhibition.m | head -80
-```
-
-```
-./+CM/Inhibition.m:3:        function behavSummary = GetBehavInfo(seFilePaths)
-./+CM/Inhibition.m:308:        function behavSummary = GetBehavInfo_tDetection(seFilePaths)
-1:classdef Inhibition
-10:            %         inhSite: inhibition site
-12:            %         data: a 4D logical array (b,s,l,o) for lick info in different conditions 
-16:            %               o: no (1), pre- (2), post- (3) optoinhibition 
-18:            %               optoinhibition is before stimulus onsets. 
-22:            %               s=3 for all catch trials, s=4 for short catch trials (0.8 sec), s=5 for long catch trials (2 sec);
-23:            %               o=1 for ITI, o=3 for laser trials  
-28:            %         transition_array: a 4D logical array (b,s,l,o) for transition info in different conditions 
-34:            O=3; % no, pre-, post- inhibition 
-53:                isOptoCatch = isOpto & ~isStim; 
-54:                isShortOptoCatch = isOptoCatch & isPreInh;
-55:                isLongOptoCatch = isOptoCatch & isPostInh;
-56:                stim_idx = {isTstim isVstim isShortOptoCatch isLongOptoCatch};
-60:                % laser catch trials (laser but no stimulus). Lick detection from intan data was used for laser catch trials. 
-69:                %%% laser catch trials %%%
-78:                isRlick_iti_short = logical(cell2mat(cellfun(@(x) sum(x<-0.8 & x>-2.8)>0, rLickOnsetTimes, 'UniformOutput',false)));
-79:                isLlick_iti_short = logical(cell2mat(cellfun(@(x) sum(x<-0.8 & x>-2.8)>0, lLickOnsetTimes, 'UniformOutput',false)));
-80:                isLick_iti_short = isRlick_iti_short | isLlick_iti_short;
-[... 63 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task; sed -n 40,100p +CM/Inhibition.m; sed -n 178,222p +CM/Inhibition.m; sed -n 308,420p +CM/Inhibition.m
-```
-
-```
-isTblock = ismember(se.GetColumn('behavValue', 'blockType'), 'Whisker');
-                isVblock = ismember(se.GetColumn('behavValue', 'blockType'), 'Visual');
-                block_idx = {isTblock isVblock};
-                isTstim = ~isnan(cell2mat(se.GetColumn('behavTime', 'somOnset')));
-                isVstim = ~isnan(cell2mat(se.GetColumn('behavTime', 'visOnset'))); 
-                isStim = isTstim | isVstim;
-
-                optoOnset = cellfun(@(x) round(x,1), se.GetColumn('behavTime', 'optoOnset'), 'UniformOutput',false); 
-                optoOffset = cellfun(@(x) round(x,1), se.GetColumn('behavTime', 'optoOffset'), 'UniformOutput',false); 
-                isOpto = ~isnan(cell2mat(optoOnset));
-                isPreInh = logical(cell2mat(cellfun(@(x) x<0, optoOnset, 'UniformOutput',false))); 
-                isPostInh = logical(cell2mat(cellfun(@(x) x==0, optoOnset, 'UniformOutput',false)));
-                opto_idx = {~isOpto isPreInh isPostInh};
-                isOptoCatch = isOpto & ~isStim; 
-                isShortOptoCatch = isOptoCatch & isPreInh;
-                isLongOptoCatch = isOptoCatch & isPostInh;
-                stim_idx = {isTstim isVstim isShortOptoCatch isLongOptoCatch};
-                
-                %%%%%%%% index for lick %%%%%%%%
-                % Response from bcontrol data only applied for stimulus trials since different answer windows were used to analyze 
-[... 200 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task; ls Figure_6; grep -n -i "catch\|lick_table\|{3,\|{4,\|{5,\|data{" Figure_6/*.m | head -80
-```
-
-```
-Figure 6.jpg
-README.md
-photoinhibition_analysis_CM.m
-photoinhibition_analysis_tactileDetection.m
-Figure_6/photoinhibition_analysis_CM.m:12:S=4; % tactile, visual, short laser catch, long laser catch
-Figure_6/photoinhibition_analysis_CM.m:19:titles_catch = {'T\_catch' 'V\_catch'};
-Figure_6/photoinhibition_analysis_CM.m:119:            % catch trial
-Figure_6/photoinhibition_analysis_CM.m:147:                title(titles_catch{b})
-Figure_6/photoinhibition_analysis_CM.m:170:S=4; % tactile, visual, short laser catch, long laser catch
-Figure_6/photoinhibition_analysis_CM.m:173:% catch trial: all (s=3), short (s=4), long (s=5)
-Figure_6/photoinhibition_analysis_CM.m:174:% o=1: ITI of catch trials; o=3: laser catch trials
-Figure_6/photoinhibition_analysis_CM.m:266:sgtitles_catch = {'short catch' 'long catch'};
-Figure_6/photoinhibition_analysis_CM.m:277:S=4; % tactile, visual, short laser catch, long laser catch
-Figure_6/photoinhibition_analysis_CM.m:280:% catch trial: all (s=3), short (s=4), long (s=5)
-Figure_6/photoinhibition_analysis_CM.m:281:% o=1: ITI of catch trials; o=3: laser catch trials
-Figure_6/photoinhibition_analysis_CM.m:356:    sgtitle(sgtitles_catch{s-2})
-Figure_6/photoinhibition_analysis_CM.m:359:    inhFigPath = fullfile(save_path,['CM_inhibition_' sgtitles_catch{s-2} '.pdf']);
-Figure_6/photoinhibition_analysis_CM.m:376:S=4; % tactile, visual, short laser catch, long laser catch
-Figure_6/photoinhibition_analysis_CM.m:379:% catch trial: all (s=3), short (s=4), long (s=5)
-Figure_6/photoinhibition_analysis_CM.m:380:% o=1: ITI of catch trials; o=3: laser catch trials
-[... 29 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task; sed -n 180,360p Figure_6/photoinhibition_analysis_tactileDetection.m
-```
-
-```
-end
-        mouseNames = unique(u.MouseName);
-        rng(7);
-%             rng(test(t)); % control random number generation
-        for n = 1:nboot
-            resampled_mice = randsample(mouseNames, length(mouseNames), true); 
-            for mouse = 1:length(resampled_mice)
-                m = u(strcmp(u.MouseName, resampled_mice{mouse}), :);
-                % resample session
-                for session = 1:height(m)
-                    v = m{randi(height(m)),5}{1,1};   
-                    % Tactile and catch trials 
-                    for s=1:2
-                        for o=1:O
-                            % resample trials
-                            lick_tt = v{s,o};
-                            resampled_lick_tt = randsample(lick_tt, length(lick_tt), true); 
-                            lick_prob(s,o) = mean(resampled_lick_tt); % lick probability of each trial type
-                            if o > 1
-                                delta_lick_prob_session(session,s,o-1) = lick_prob(s,o) - lick_prob(s,1);
-[... 161 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task; sed -n 270,300p Figure_6/photoinhibition_analysis_CM.m; sed -n 170,262p Figure_6/photoinhibition_analysis_CM.m | grep -n "s=\|for s\|o=\|lick_prob(" ; cat Figure_6/README.md | head -40
-```
-
-```
-colors_tt = {[0 0 1] [1 0 1]; [0 1 1] [1 0 0]}; 
-% colors_block = {[0.25 0.5 0.05] [1 0.4 0.16]};
-colors_block = {'b' 'b'};
-xtickNames = {'sham' 'S1/S2' 'MM' 'ALM' 'AMM' 'Prt'}; 
-save_path = 'E:\CM_Photoinhibition_Analysis\Cross_modal_task\Performance_control\Figures_delta_lick_prob';
- 
-B=2; % respond-to-touch and respond-to-light blocks
-S=4; % tactile, visual, short laser catch, long laser catch
-L=3; % right, left, no lick
-O=3; % no, pre-, post- inhibition 
-% catch trial: all (s=3), short (s=4), long (s=5)
-% o=1: ITI of catch trials; o=3: laser catch trials
-
-nboot = 10000; % number for bootstrapping
-% for one gynotype 
-
-% Trials with stimuli
-for b=1:B
-    for s=1:2   
-        figure('Position', [0,0, 600, 600]); % set figure size
-[... 39 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; sed -n 1,53p xmodal.py; sed -n 100,175p xmodal.py; sed -n 253,262p xmodal.py; sed -n 334,381p xmodal.py; sed -n 452,500p xmodal.py
-```
-
-```
-"""Loading and measures for dandiset 000232 (Chang, Finkel, Xu & O'Connor, cross-modal selection task).
-
-Chang Y-T, Finkel EA, Xu D, O'Connor DH. Rule-based modulation of a sensorimotor transformation
-across cortical areas. bioRxiv doi:10.1101/2023.08.21.554194 (version 2, March 2024).
-
-The dandiset holds three kinds of NWB file, all streamed here from the archive at the pinned
-version; nothing is written to disk:
-
-- 49 silicon-probe sessions (`*_behavior+ecephys.nwb`) of the cross-modal selection task, one
-  cortical area per session (S1, S2, MM, ALM, AMM; named in `experiment_description` and in the
-  electrode group's `location`). Each holds a trials table and a Units table of spike times.
-- 112 optogenetic sessions of the cross-modal task and 29 of a tactile detection task
-  (`*_behavior.nwb`), with a trials table that includes laser onsets and offsets.
-
-Trial coding (checked against the data in the notebook): `blockType` "Whisker" is the
-respond-to-touch block, "Visual" the respond-to-light block and "Change" the cue trial (water on
-the 9th trial of a block), which the paper's code leaves out of every analysis. `response` is 1
-for a right lick, 2 for a left lick and 0 for no lick (3 appears only on trials without a
-stimulus). A tactile trial has `somOnset_times`, a visual trial `visOnset_times`. In the
-behaviour files `start_time` equals the stimulus onset; lick times are absolute and cover the
-[... 216 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; grep -n -m5 "Trials table columns\|trial_columns\|trialNum" transcripts/000232/author.md | cut -c1-600
-```
-
-```
-1137: "content": "\"\"\"Loading and measures for dandiset 000232 (Chang, Finkel, Xu & O'Connor, cross-modal selection task).\n\nChang Y-T, Finkel EA, Xu D, O'Connor DH. Rule-based modulation of a sensorimotor transformation\nacross cortical areas. bioRxiv doi:10.1101/2023.08.21.554194 (version 2, March 2024).\n\nThe dandiset holds three kinds of NWB file, all streamed here from the archive at the pinned\nversion; nothing is written to disk:\n\n- 49 silicon-probe sessions (`*_behavior+ecephys.nwb`) of the cross-modal selection task, one\n  cortical area per session (S1, S2, MM, ALM, AMM; named 
-2658: "content": "\"\"\"Build the notebook for entries/000232-chang-2023 (cells as text; run with the conclusions file).\"\"\"\nimport json\nimport sys\n\nimport nbformat as nbf\n\nconclusions = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}\ncells = []\n\n\ndef md(text, tags=None):\n    c = nbf.v4.new_markdown_cell(text.strip(\"\\n\"))\n    if tags:\n        c.metadata[\"tags\"] = tags\n    cells.append(c)\n\n\ndef code(text, tags=None):\n    c = nbf.v4.new_code_cell(text.strip(\"\\n\"))\n    if tags:\n        c.metadata[\"tags\"] = tags\n    cells.append(c)\n\n\ndef result(cid):\n
-3021:Trials table columns (ephys): ['start_time', 'stop_time', 'blockType', 'trialType', 'response', 'visStimType', 'somStimType', 'somOnset_times', 'somOffset_times', 'visOnset_times', 'visOffset_times', 'stimOnset_times', 'rLickOnset_times', 'rLickOffset_times', 'lLickOnset_times', 'lLickOffset_times', 'firstLick_times']
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json
-nb=json.load(open('reproduce_chang_2023.ipynb'))
-for i in [6,7,8,9,12,13,22,23,38,46,65]:
-    print(f'=== {i}'); print(''.join(nb['cells'][i]['source']))
-E
-grep -n "gap\|ITI\|interval" ../../transcripts/000232/author.md | grep -i "gap" | head -20 | cut -c1-400
-```
-
-```
-=== 6
-# Trial coding: block, stimulus and response against the lick times.
-rows = []
-for f in ephys:
-    t = xm.code_trials(f["trials"])
-    first_side = []
-    for r, l, s0 in zip(t.r_licks, t.l_licks, t.stim_on):
-        rr, ll = r[(r - s0 > 0.1) & (r - s0 < 2)], l[(l - s0 > 0.1) & (l - s0 < 2)]
-        first_side.append(3 if len(rr) + len(ll) == 0 else 1 if len(ll) == 0 or (len(rr) and rr[0] < ll[0]) else 2)
-    first_side = np.array(first_side)
-    lick_pre = xm.licks_in(t, -1, 0.1)
-    gaps = t.start.to_numpy()[1:] - t.stop.to_numpy()[:-1]
-    rows.append({"session": f["path"].split("/")[1][:31], "trials": len(t), "cue_trials": int((t.b == 0).sum()),
-                 "no_stimulus": int((t.s == 0).sum()), "response_values": ",".join(map(str, sorted(t.response.unique()))),
-                 "response_eq_first_lick_side": round(float(np.mean(first_side[t.d > 0] == t.d[t.d > 0])), 3),
-                 "trials_lick_-1_to_0.1s": int(lick_pre.sum()),
-                 "stim_minus_start_min_s": round(float((t.stim_on - t.start).min()), 3),
-                 "stop_minus_stim_min_s": round(float((t.stop - t.stim_on).min()), 3),
-                 "gaps_over_10ms": int((gaps > 0.01).sum()), "gap_total_s": round(float(gaps[gaps > 0.01].sum()), 0)})
-coding = pd.DataFrame(rows)
-[... 224 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; sed -n 1,60p tools/entry.py
-```
-
-```
-"""Lock, check and run one entry. This is the whole local workflow for a deposit.
-
-    python tools/entry.py lock  entries/<name>   # pin the environment
-    python tools/entry.py check entries/<name>   # validate metadata and conventions
-    python tools/entry.py run   entries/<name>   # execute every notebook from a clean environment
-    python tools/entry.py all   entries/<name>   # check, then run
-    python tools/entry.py handover entries/<name> # the verifier's package, from the executed copies
-
-`lock` compiles the entry's requirements.in (direct dependencies only) into
-requirements.lock.txt with every version pinned.
-
-`check` validates entry.yaml, and the claims and attempt files that mention
-the entry, against the schemas, and applies the conventions that keep a result
-tied to the data:
-
-- every notebook in the directory is listed in entry.yaml, and exists;
-- notebooks are committed without outputs;
-- the lock file is present and newer requirements are not left unlocked;
-- each notebook, or a helper it imports, names the dandiset the entry uses;
-- each notebook has a cell tagged `sanity` that prints what was loaded;
-[... 39 more lines not kept]
-```
-
-**Agent**
-
-Now the helper module edits.
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-p='xmodal.py'
-s=open(p).read()
-old='''            out["unit_columns"] = list(f["units"].attrs["colnames"])'''
-new='''            e = f["general/extracellular_ephys/electrodes"]
-            out["electrode_xyz_all_nan"] = bool(np.isnan(np.r_[e["x"][:], e["y"][:], e["z"][:]]).all())
-            out["unit_ids_head"] = f["units/id"][:5].tolist()
-            out["unit_columns"] = list(f["units"].attrs["colnames"])'''
-assert old in s; s=s.replace(old,new)
-old='''def is_category('''
-new='''def estimated_trial_numbers(trials: pd.DataFrame) -> np.ndarray:
-    """Estimated position of each row in the session's full trial sequence, counting from 0.
-
-    The ephys files lack the trials the paper removed, and have no trial numbers. Kept trials abut
-    (one's stop is the next one's start), so a gap of more than 10 ms between rows marks removed
-    trials; their number is estimated as the gap over the median trial duration, rounded, and at
-    least 1. Trials removed after the last row cannot be seen.
-    """
-    start, stop = trials.start.to_numpy(), trials.stop.to_numpy()
-    gaps = start[1:] - stop[:-1]
-    dur = np.median(stop - start)
-    removed = np.where(gaps > 0.01, np.maximum(1, np.round(gaps / dur)), 0)
-    return np.arange(len(trials)) + np.r_[0, np.cumsum(removed)].astype(int)
-
-
-def is_category('''
-assert old in s; s=s.replace(old,new,1)
-open(p,'w').write(s)
-E
-grep -n "def ephys_session" -A16 xmodal.py
-```
-
-```
-518:def ephys_session(d: dict) -> dict:
-519-    """Coded trials and the rates the analyses use, for one ephys session.
-520-
-521-    `r100`: rates (Hz) in the 100 ms bins before and after the stimulus, (trials, units, 2).
-522-    `r10`: rates in 10 ms bins from -100 to 150 ms, smoothed as the code (Gaussian over the
-523-    -1 to 2.5 s grid; only two bins either side matter), (trials, units, 25); bin k covers
-524-    -0.1 + 0.01 k to -0.09 + 0.01 k s.
-525-    """
-526-    t = code_trials(d["trials"])
-527-    on = t.stim_on.to_numpy()
-528-    r100 = binned_rates(d["spikes"], on, -0.1, 0.1, 0.1)
-529-    r10 = gauss_smooth(binned_rates(d["spikes"], on, -0.2, 0.25, 0.01))[:, :, 10:35]
-530-    return {"path": d["path"], "subject": d["subject"], "area": d["area"], "trials": t,
-531-            "r100": r100, "r10": r10, "n_units": d["n_units"]}
-532-
-533-
-534-def correct_trials(t: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; cat > $TMPDIR/edit1.py <<'E'
-import json
-p='reproduce_chang_2023.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,old,new):
-    s=src(i); assert old in s,(i,old[:60]); setsrc(i,s.replace(old,new))
-def newcode(s,tags):
-    return {"cell_type":"code","execution_count":None,"metadata":{"tags":tags},"outputs":[],"source":s.splitlines(keepends=True)}
-
-# cell 5: electrode coordinates in every file
-rep(5,'''f0 = ephys[0]
-print("\\nTrials table columns (ephys):", f0["trial_columns"])
-import h5py, remfile
-with h5py.File(remfile.File(assets.set_index("path").loc[f0["path"], "url"]), "r") as h:
-    e = h["general/extracellular_ephys/electrodes"]
-    print("Electrode x, y, z all NaN in", f0["path"], ":", bool(np.isnan(np.r_[e["x"][:], e["y"][:], e["z"][:]]).all()),
-          "; unit ids:", h["units/id"][:5].tolist(), "...")''','''f0 = ephys[0]
-print("\\nTrials table columns (ephys):", f0["trial_columns"])
-print("Files whose electrode x, y and z are all NaN:", sum(f["electrode_xyz_all_nan"] for f in ephys), "of", len(ephys))
-print("First unit ids of each file start at 0:", all(f["unit_ids_head"][0] == 0 for f in ephys), "; e.g.", f0["unit_ids_head"], "...")''')
-
-# cell 22: gap pattern near the end of each session (reading b)
-rep(22,'''fig1d = {}''','''gap_rows = []
-for s in main:
-    t = s["trials"]
-    gap = t.start.to_numpy()[1:] - t.stop.to_numpy()[:-1] > 0.01
-    gap_rows.append({"last_20": gap[-19:].mean(), "earlier": gap[:-19].mean(), "last_row_gap_before": bool(gap[-1])})
-gap_rows = pd.DataFrame(gap_rows)
-print("Fraction of consecutive rows separated by removed trials: within the last 20 rows", gap_rows.last_20.mean().round(3),
-      "; earlier rows", gap_rows.earlier.mean().round(3), "(mean over the 40 sessions)\\n")
-
-fig1d = {}''')
-
-# cell 29: include the main seed and the mean over all five seeds
-rep(29,'''reps = pd.DataFrame(reps)
-print("Percent of neurons over four other seeds (min to max):")
-print(reps.groupby("area", sort=False).agg(["min", "max"]).drop(columns="seed").round(1).to_string())''','''main_seed = pd.DataFrame({"seed": 202, "area": units.area, "fig1h": 100 * units.selective,
-                          "fig2c": 100 * units.rule_sig, "fig2d": 100 * units.stim_pre_sig,
-                          "fig2e": 100 * units.stim_post_sig}).groupby("area", sort=False).mean().reset_index()
-reps = pd.concat([main_seed, pd.DataFrame(reps)], ignore_index=True)
-print("Percent of neurons over the main seed and four other seeds:")
-print(reps.pivot(index="seed", columns="area", values=["fig1h", "fig2c"]).round(1).to_string())
-avg = reps.groupby("area", sort=False)[["fig1h", "fig2c", "fig2d", "fig2e"]].agg(["mean", "min", "max"])
-print("\\nMean, min and max over the five seeds:")
-print(avg.round(1).to_string())
-tol1h = {"S1": (28.8, 2.88), "S2": (17.9, 1.79), "MM": (32.9, 3.29), "ALM": (23.4, 2.34)}
-tol2c = {"S1": (4.5, 0.56), "S2": (2.5, 0.62), "MM": (21.4, 2.14), "ALM": (10.2, 1.02)}
-for name, tol in (("fig1h", tol1h), ("fig2c", tol2c)):
-    print(f"{name}, five-seed mean within tolerance:", {a: bool(abs(avg.loc[a, (name, "mean")] - v) <= d) for a, (v, d) in tol.items()},
-          "; seeds within tolerance per area:", {a: int((abs(reps[reps.area == a][name] - v) <= d).sum()) for a, (v, d) in tol.items()})''')
-
-# cell 38: class balance behind the shuffled accuracy
-rep(38,'''print("\\nBy mouse (median rule accuracy):")''','''bal = pd.DataFrame([{"area": s["area"], "larger_class": max(np.mean(xm.correct_trials(s["trials"])[1] == v)
-                                                            for v in np.unique(xm.correct_trials(s["trials"])[1]))} for s in main])
-print("\\nShare of the larger block among correct trials, median (min to max) per area, next to the shuffled median:")
-print(bal.groupby("area", sort=False).larger_class.agg(["median", "min", "max"]).assign(
-    shuffled_median=r.groupby("area", sort=False).shuffled.median()).round(3).to_string())
-print("\\nBy mouse (median rule accuracy):")''')
-
-# cell 62: fig5b
-rep(62,'''print("Blocks with a hit but no cue row in the file:", int(with_hit.cue.isna().sum()))''','''print("Blocks with a hit but no cue row in the file:", int(with_hit.cue.isna().sum()))
-print("\\nBlocks with a hit, first blocks included:", blocks[blocks.first_hit.notna()].groupby("block").size().to_dict(),
-      "; first blocks with a hit:", blocks[blocks.first_block & blocks.first_hit.notna()].groupby("block").size().to_dict())
-est = []
-for s in main:
-    _, b = xm.transition_info(s["trials"])
-    num = xm.estimated_trial_numbers(s["trials"])
-    b = b[~b.first_block & b.first_hit.notna() & b.cue.notna()]
-    est.append(pd.DataFrame({"block": b.block, "rel_rows": b.first_hit.astype(int) - b.cue.astype(int),
-                             "rel_trials": num[b.first_hit.astype(int)] - num[b.cue.astype(int)]}))
-est = pd.concat(est, ignore_index=True)
-print("First hit relative to the cue in estimated trial numbers (removed trials counted from the gaps, xm.estimated_trial_numbers):")
-print(est.groupby("block").agg(blocks=("rel_trials", "size"), fraction_by_cue_plus_1=("rel_trials", lambda x: (x <= 1).mean()),
-                               median=("rel_trials", "median"), min=("rel_trials", "min"), max=("rel_trials", "max"),
-                               differs_from_rows=("rel_rows", lambda x: (x != est.loc[x.index, "rel_trials"]).mean())).round(3).to_string())''')
-
-# cell 83: detection, laser-only trials pooled over durations (the code's s = 3)
-rep(83,'''laser_only = pd.DataFrame(rows)''','''for cond in ("sham", "S1/S2", "MM", "ALM", "AMM", "PPC"):
-    sub = optos[(optos.task == "detection") & (optos.condition == cond)]
-    c = {"iti": tuple(a + b for a, b in zip(counts_for(sub, (4, 1)), counts_for(sub, (5, 1)))),
-         "rw": tuple(a + b for a, b in zip(counts_for(sub, (4, 3)), counts_for(sub, (5, 3))))}
-    f = lambda p: p["rw"] - p["iti"]
-    b = xm.hierarchical_bootstrap(sub.mouse.to_numpy(), c, f, 10000, rng_opto)
-    lo, hi = np.quantile(b, [0.025, 0.975])
-    rows.append({"task": "detection", "laser": "pooled", "condition": cond, "laser_only_trials": int(c["rw"][0].sum()),
-                 "p_iti": c["iti"][1].sum() / max(c["iti"][0].sum(), 1), "p_response": c["rw"][1].sum() / max(c["rw"][0].sum(), 1),
-                 "point": xm.point_estimate(sub.mouse.to_numpy(), c, f), "lo": lo, "hi": hi, "includes_0": bool(lo <= 0 <= hi)})
-laser_only = pd.DataFrame(rows)
-paper_lo = {("cross-modal", "S1/S2"): "[-0.18, 0.24]", ("cross-modal", "MM"): "[-0.31, 0.03]", ("cross-modal", "ALM"): "[-0.24, 0.16]",
-            ("detection", "S1/S2"): "[-0.13, 0.31]", ("detection", "MM"): "[-0.06, 0.45]", ("detection", "ALM"): "[-0.18, 0.34]"}
-laser_only["paper_ci"] = [paper_lo.get((t, c), "") for t, c in zip(laser_only.task, laser_only.condition)]''')
-rep(83,'''key = laser_only[laser_only.condition.isin(["S1/S2", "MM", "ALM"])]''','''key = laser_only[laser_only.condition.isin(["S1/S2", "MM", "ALM"]) & (laser_only.laser != "pooled")]''')
-
-# new cell after 70: Monte Carlo spread of the CI bounds
-mc = '''# Monte Carlo spread of the CI bounds: the same hierarchical bootstraps (10000 resamples) with ten other seeds.
-judged = [("cross-modal", "tactile", "pre", c) for c in ("S1/S2", "MM", "ALM", "sham", "AMM", "PPC")] + \\
-         [("cross-modal", "tactile_hit", "pre", c) for c in ("S1/S2", "MM", "ALM")] + \\
-         [("cross-modal", "tactile", "post", c) for c in ("S1/S2", "MM", "ALM", "PPC")] + \\
-         [("cross-modal", "visual", w, c) for w in ("pre", "post") for c in ("S1/S2", "MM", "ALM", "AMM", "PPC")] + \\
-         [("detection", "sensitivity", w, c) for w in ("pre", "post") for c in ("S1/S2", "MM", "ALM", "AMM", "PPC")]
-main_rng = rng_opto
-mc_rows = []
-for seed in range(21, 31):
-    rng_opto = np.random.default_rng(seed)
-    for task, measure, window, cond in judged:
-        sub = optos[(optos.task == task) & (optos.condition == cond)]
-        r = change(sub, task, measure, 2 if window == "pre" else 3)
-        mc_rows.append({"task": task, "measure": measure, "window": window, "condition": cond, "seed": seed,
-                        "lo": r["lo"], "hi": r["hi"], "code_lo": r["code_lo"], "code_hi": r["code_hi"]})
-rng_opto = main_rng
-mc = pd.DataFrame(mc_rows)
-side = lambda lo, hi: np.where(hi < 0, "below", np.where(lo > 0, "above", "includes 0"))
-mc["call"], mc["code_call"] = side(mc.lo, mc.hi), side(mc.code_lo, mc.code_hi)
-g = mc.groupby(["task", "measure", "window", "condition"], sort=False)
-mc_sum = pd.DataFrame({"lo_mean": g.lo.mean(), "lo_sd": g.lo.std(), "hi_mean": g.hi.mean(), "hi_sd": g.hi.std(),
-                       "hi_min": g.hi.min(), "hi_max": g.hi.max(), "seeds_below_0": g.call.apply(lambda x: int((x == "below").sum())),
-                       "code_hi_mean": g.code_hi.mean(), "code_hi_sd": g.code_hi.std(),
-                       "code_seeds_below_0": g.code_call.apply(lambda x: int((x == "below").sum()))})
-main_call = opto_res.set_index(["task", "measure", "window", "condition"])
-mc_sum["main_seed_call"] = main_call.loc[mc_sum.index, "ci_excludes_0"].to_numpy()
-mc_sum["calls_that_differ_from_main"] = g.call.apply(lambda x: int((x != main_call.loc[x.name, "ci_excludes_0"]).sum())).to_numpy()
-print("CI bounds over ten other seeds (mean and SD of each bound; the SD is the Monte Carlo error of one run):")
-print(mc_sum.round(3).to_string())'''
-C.insert(71, newcode(mc, ['claim:fig6c-pre-inhibition-tactile','claim:figs6b-pre-inhibition-hit-rate','claim:fig6d-post-inhibition-tactile','claim:figs7gh-visual-sensitivity','claim:fig6-ppc-inhibition','claim:fig6fg-detection-task']))
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-python $TMPDIR/edit1.py && git diff --stat
-```
-
-```
-/bin/bash: line 130: cd: entries/000232-chang-2023: No such file or directory
- .../000232-chang-2023/reproduce_chang_2023.ipynb   | 113 +++++++++++++++++++--
- entries/000232-chang-2023/xmodal.py                |  18 ++++
- 2 files changed, 122 insertions(+), 9 deletions(-)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json,ast
-nb=json.load(open('reproduce_chang_2023.ipynb'))
-for i,c in enumerate(nb['cells']):
-    if c['cell_type']=='code': ast.parse(''.join(c['source']))
-print('ok'); import xmodal
-E
-cd ../.. && timeout 7000 python tools/entry.py all entries/000232-chang-2023 2>&1 | tail -15
-```
-
-```
-ok
-Traceback (most recent call last):
-  File "<stdin>", line 5, in <module>
-  File "entries/000232-chang-2023/xmodal.py", line 48, in <module>
-    import h5py
-ModuleNotFoundError: No module named 'h5py'
-/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/site-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.
-  _validate(nbdict, ref, version, version_minor, relax_add_props)
-Installed kernelspec registry-000232-chang-2023 in executed/000232-chang-2023/.venv/share/jupyter/kernels/registry-000232-chang-2023
-0 error(s)
-pass  reproduce_chang_2023.ipynb  (842 s)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/000232-chang-2023/reproduce_chang_2023.ipynb'))
-for i in [5,22,23,28,29,38,62,70,71,72,74,76,84]:
-    c=nb['cells'][i]
-    print(f'=== {i}', ''.join(c['source'])[:60].replace('\n',' '))
-    for o in c.get('outputs',[]):
-        t=o.get('text') or o.get('data',{}).get('text/plain','')
-        print(''.join(t)[:6000])
-E
-```
-
-```
-=== 5 rows = [] for f in ephys:     rows.append({"session": f["pat
-Area in the description equals the electrode group's location in every file: True
-Electrode-level locations: ['unknown']
-Units table columns: ['spike_times,obs_intervals']
-
-Sessions, mice and units per area:
-      sessions  mice  units  units_min  units_max  trials_min  trials_max
-area                                                                     
-ALM         13     8    256          9         35         163         368
-AMM          9     7    110          2         28         160         358
-MM           9     7    140          4         39         185         263
-S1          10     6    177          4         28         210         315
-S2           8     5    162          5         30         212         330
-
-Trials table columns (ephys): ['start_time', 'stop_time', 'blockType', 'trialType', 'response', 'visStimType', 'somStimType', 'somOnset_times', 'somOffset_times', 'visOnset_times', 'visOffset_times', 'stimOnset_times', 'rLickOnset_times', 'rLickOffset_times', 'lLickOnset_times', 'lLickOffset_times', 'firstLick_times']
-Files whose electrode x, y and z are all NaN: 49 of 49
-First unit ids of each file start at 0: True ; e.g. [0, 1, 2, 3, 4] ...
-
-=== 22 def block_outcomes(t):     c = t.category[t.category != ""] 
-Fraction of consecutive rows separated by removed trials: within the last 20 rows 0.045 ; earlier rows 0.127 (mean over the 40 sessions)
-[... 318 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task; grep -rn "function.*GetFirstHitInfo" . ; f=$(grep -rln "function.*GetFirstHitInfo" . | head -1); n=$(grep -n "function.*GetFirstHitInfo" $f | cut -d: -f1); sed -n "${n},$((n+70))p" $f; ls; ls Figure_5
-```
-
-```
-./+CM/Process.m:4:        function summary_firstHit = GetFirstHitInfo(se)
-        function summary_firstHit = GetFirstHitInfo(se)
-            % Input         
-            %           MSessionExplorer
-            % Output
-            %           Get the trial number of first hit trial in each block after block switch 
-            %           Determine if mice sucessfully switch (first hit) before the transition cue 
-
-            isTblock = ismember(se.GetColumn('behavValue', 'blockType'), 'Whisker');
-            isVblock = ismember(se.GetColumn('behavValue', 'blockType'), 'Visual');
-            istHit = se.GetColumn('behavValue', 'TTT'); 
-            isvHit = se.GetColumn('behavValue', 'VVV'); 
-            isChange = ismember(se.GetColumn('behavValue', 'blockType'), 'Change') ;
-            isTblock = double(isTblock);
-            isVblock = double(isVblock);
-
-            % Assign block type to the cahnge trials  
-            for t = 2: length(isTblock)
-                if isChange(t) == 1 && isTblock(t-1) ==1
-                    isTblock(t) = 1;
-[... 79 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/cross_modal_task/Figure_5; cat CM_1stHit_distribution.m | head -80
-```
-
-```
-% load data array
-load('E:\Data_array\AllTrials_100bin_noSmooth\data_array.mat')
-mainDir = 'E:\CM_Behavior_Analysis\firstHit_distribution';
-recSites = {'left S1', 'left S2', 'left wM2','left ALM'};
-B=2; % number of blocks: respond-to-touch and respond-to-light blocks
-S=2; % number of stimuli: tactile and visual stimuli
-D=3; % number of decisions: lick (including right and left lick) and no lick
-
-%% histogram of trial numbers for the first hit trial (all recSites)    
-% tHit vs. vHit
-titles = {'Respond-to-touch' 'Respond-to-light'};
-u = data_all(ismember(data_all.recSite, recSites), :);
-figure('Position',[0 0 750 300])
-for tt = 1:2
-    subplot(1,2,tt)
-    trialNum_firstHit = [];
-    for session=1:size(u,1)
-        v = u{session,12};
-        switch tt
-            case 1 % tHit
-[... 27 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json
-nb=json.load(open('reproduce_chang_2023.ipynb'))
-for i,c in enumerate(nb['cells']):
-    s=''.join(c['source'])
-    if c['cell_type']=='markdown' and (s.startswith('**Result') or i in (0,26,56,61,64,69,86)):
-        print(f'=== {i}\n{s}\n')
-E
-```
-
-```
-=== 0
-# Reproducing Chang et al. (2023) from dandiset 000232
-
-**Paper.** Chang Y-T, Finkel EA, Xu D, O'Connor DH. Rule-based modulation of a sensorimotor
-transformation across cortical areas. bioRxiv, [doi:10.1101/2023.08.21.554194](https://doi.org/10.1101/2023.08.21.554194).
-This attempt used the full text of preprint version 2 (2024-03-09, CC-BY), as served by eLife for
-its reviewed preprint 92620v2, whose source is bioRxiv version 2; bioRxiv refused the download. Table 1
-and the table of coding-dimension trial types are images in that copy and were not read.
-
-**Dandiset.** [DANDI:000232](https://dandiarchive.org/dandiset/000232/0.240510.2038), version
-0.240510.2038. The preprint cites no DANDI version (its data statement says "available upon request");
-the paper's code repository cites this version's DOI, and it is the only published version. The
-draft holds the same 179 files (same assets and blobs) and differs only in contributor metadata.
-
-**What the dandiset holds.** 49 silicon-probe sessions of the cross-modal selection task (S1, S2, MM,
-ALM and AMM, one area per session; trials and spike times of the units kept after the paper's quality
-filter) and 141 optogenetic behaviour sessions (cross-modal task and tactile detection task).
-
-**Code read.** The paper's analysis code, https://github.com/YitingChang/cross_modal_task at commit
-227631ee133709df979b9914c9031cfa992c3736 (MATLAB; preprocessing, data arrays, one folder per figure).
-[... 219 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd ../..; python - <<'E'
-import json
-nb=json.load(open('executed/000232-chang-2023/reproduce_chang_2023.ipynb'))
-for i in [66,67]:
-    for o in nb['cells'][i].get('outputs',[]):
-        print(''.join(o.get('text','')))
-c=nb['cells'][71]
-print(''.join(c['outputs'][0]['text'])[-1500:])
-E
-```
-
-```
-Transition trials per session (median, min):
-      early       late      train     
-     median min median min median  min
-area                                  
-ALM     6.0   2   16.0   5  197.0  146
-S2      5.0   1   11.0   3  222.0  183
-S1      6.5   3   20.5  11  207.0  172
-MM      5.0   2   21.0  10  198.0  161
-
-.003    0.117  0.002   0.114   0.119              0         0.068       0.002                   0     includes 0                            0
-                               AMM         -0.261  0.005    0.197  0.002   0.192   0.199              0         0.158       0.001                   0     includes 0                            0
-                               PPC         -0.179  0.002    0.159  0.002   0.155   0.161              0         0.101       0.001                   0     includes 0                            0
-                        post   S1/S2       -0.650  0.003   -0.250  0.002  -0.254  -0.247             10        -0.306       0.002                  10          below                            0
-                               MM          -0.625  0.003   -0.231  0.003  -0.236  -0.226             10        -0.257       0.003                  10          below                            0
-                               ALM         -0.470  0.003   -0.067  0.002  -0.071  -0.063             10        -0.101       0.001                  10          below                            0
-                               AMM         -0.332  0.002    0.130  0.003   0.123   0.134              0         0.104       0.003                   0     includes 0                            0
-                               PPC         -0.278  0.002    0.106  0.003   0.100   0.110              0         0.060       0.001                   0     includes 0                            0
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/000232-chang-2023/reproduce_chang_2023.ipynb'))
-for o in nb['cells'][65].get('outputs',[]):
-    print(''.join(o.get('text',''))[:1500])
-E
-```
-
-```
-Mean tau over sessions, 10-fold estimate (no resampling):
-      to_light  to_touch  pre_touch  pre_light
-area                                          
-ALM     -0.487     0.436      0.597      0.391
-S2      -0.333     0.583      0.537      0.425
-S1      -0.267     0.333      0.551      0.439
-MM      -0.370     0.519      0.672      0.351
-
-
-Bootstrap (500 resamples of sessions, neurons and trials):
-area transition  sessions   mean     lo     hi  excludes_0                paper
-  S1   to_light        10 -0.163 -0.433  0.117       False   -0.16 [-0.43, 0.1]
-  S1   to_touch        10  0.219 -0.067  0.500       False    0.21 [-0.07, 0.5]
-  S2   to_light         8 -0.140 -0.500  0.250       False  -0.15 [-0.54, 0.21]
-  S2   to_touch         8  0.259 -0.105  0.620       False   0.25 [-0.17, 0.63]
-  MM   to_light         9 -0.401 -0.667 -0.111        True -0.39 [-0.67, -0.11]
-  MM   to_touch         9  0.382  0.074  0.630        True    0.37 [0.07, 0.63]
- ALM   to_light        13 -0.302 -0.538 -0.051        True -0.29 [-0.54, -0.04]
- ALM   to_touch        13  0.268  0.026  0.513        True    0.27 [0.03, 0.49]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; cat > $TMPDIR/edit2.py <<'E'
-import json, uuid
-p='reproduce_chang_2023.ipynb'
-nb=json.load(open(p))
-C=nb['cells']
-def src(i): return ''.join(C[i]['source'])
-def setsrc(i,s): C[i]['source']=s.splitlines(keepends=True)
-def rep(i,old,new):
-    s=src(i); assert old in s,(i,old[:60]); setsrc(i,s.replace(old,new))
-for c in C:
-    if 'id' not in c and any('id' in d for d in C): c['id']=uuid.uuid4().hex[:8]
-rep(9,'Electrode coordinates are NaN and\nelectrode locations "unknown".','Electrode x, y and z are NaN in all 49\nfiles and electrode locations "unknown".')
-rep(24,'its touch value is outside tolerance.','its touch value is outside tolerance. Removed trials (gaps between rows) separate 4.5% of consecutive rows within the last 20 rows of a session against 12.7% earlier, which is consistent with the last rows being the end of the session, not with 20 trials cut after them, but does not show it.')
-setsrc(31,'**Result: partially reproduced.** S1 30.5%, S2 16.7% and ALM 23.0% are within tolerance; MM is 36.4%, above 32.9 ± 3.29 and above the stated range widened by 10% (up to 36.3%). 165 of 191 selective neurons (86.4%) have mean AUC above 0.5. The outcome is judged on the main seed. Over the main seed and four others, MM gives 35.0 to 36.4% and is within tolerance in 3 of 5; the five-seed means (S1 29.7, S2 18.1, MM 35.6, ALM 23.1%) are all within tolerance. With 1000 resamples the Bonferroni interval is the minimum and maximum of the resamples, so the MM excess over the tolerance depends on the draw.')
-setsrc(32,'**Result: partially reproduced.** S2 2.5%, MM 20.0% and ALM 9.8% are within tolerance, S1 is 5.6% (10 neurons) against 4.5 ± 0.56%. MM and ALM each exceed S1 and S2. The outcome is judged on the main seed. Over five seeds S1 gives 3.4 to 5.6% and is within tolerance in none (9 neurons, 5.1%, is just above it), and ALM is within tolerance in 2 of 5; the five-seed means (S1 5.0, S2 2.8, MM 20.7, ALM 9.9%) are all within tolerance.')
-rep(39,'37 of 40 sessions exceed their shuffled value.','37 of 40 sessions exceed their shuffled value. The shuffled medians are above 0.5 by about as much as the larger block\'s share of correct trials (medians 0.529 to 0.556 by area), as expected of a classifier weighted by class priors.')
-setsrc(63,'**Result: not reproduced.** Blocks after the first of a session that contain a hit, as the criterion and the code\'s GetFirstHitInfo define them, number 63 (touch) and 75 (light), outside tolerance of 88 and 91, so two of the three conditions fail. The third holds: more than half of the first hits come before the cue trial or on the trial after it (touch 0.571, light 0.652 in rows of the file; 0.554 and 0.621 in estimated trial numbers, which count the removed trials). The paper\'s numbers equal other counts: all blocks, first blocks included, are 88 and 91, and blocks with a hit, first blocks included, are 87 and 91.')
-rep(68,'S2 -0.140 [-0.500, 0.250] and 0.259 [-0.105, 0.620]).','S2 -0.140 [-0.500, 0.250] and 0.259 [-0.105, 0.620]). The 10-fold estimates without resampling are of the same size in S1 and S2 as in MM and ALM (S2 to touch 0.583, MM 0.519), so the absence rests on the wide CIs from 8 and 10 sessions.')
-setsrc(73,'**Result: partially reproduced.** Pre-stimulus inhibition of MM lowers tactile sensitivity (-0.390, CI -0.658 to -0.123), and S1/S2, sham and AMM CIs include 0; for ALM the change is -0.373 but its CI reaches 0.005 when false alarms are also resampled. The outcome is judged on the main seed. The ALM upper bound is at the edge: over ten other seeds it averages -0.001 (SD 0.003, -0.006 to 0.001) and is below 0 in 7 of 10, so the ALM interval touches 0 under the Methods\' resampling. With the code\'s resampling the ALM CI is -0.682 to -0.018, as in the paper (-0.68 to -0.02), and below 0 in all ten other seeds.')
-setsrc(75,'**Result: reproduced.** The tactile hit rate falls with MM (-0.318, CI -0.492 to -0.152) and ALM (-0.227, -0.463 to -0.007) inhibition, and the S1/S2 CI includes 0 (-0.303 to 0.010). The ALM upper bound is close to 0 but below it in all ten other seeds (mean -0.004, SD 0.002); the "code" column, the same procedure with another draw, gives 0.002 here and is below 0 in 9 of 10 other seeds.')
-rep(81,'and after (-0.555 to -0.070).','and after (-0.555 to -0.070). The closest bound, tactile post-stimulus, is below 0 in all ten other seeds (mean -0.011, SD 0.003).')
-setsrc(85,'**Result: not reproduced.** 11 of the 12 CIs include 0, but on short laser-only trials of the detection task MM inhibition raises the right-lick probability (0.258, CI 0.045 to 0.483). All six cross-modal CIs and all long-laser CIs include 0. The windows are the code\'s (GetBehavInfo and GetBehavInfo_tDetection): in the cross-modal task licks on short laser-only trials are scored 0 to 2 s after the laser offset, in the detection task -0.8 to 1.2 s from it, which covers the laser. The paper\'s cross-modal CIs match the long-laser rows (MM -0.312 to 0.030 against -0.31 to 0.03); its detection CIs match neither the short, the long nor the pooled rows (the code\'s "all laser trials"; pooled MM 0.020 to 0.274 also excludes 0). A rise in licking does not bear on the paper\'s point that inhibition does not prevent licking.')
-s=src(86)
-s=s.replace('| fig5b-first-hit-switches | partially reproduced |','| fig5b-first-hit-switches | not reproduced |')
-s=s.replace('The first-hit trial\nnumbers are counted in rows of the files, which lack the removed trials.','The first-hit trial\nnumbers are counted in rows of the files, which lack the removed trials, and in trial numbers estimated\nfrom the gaps between rows. Outcomes that rest on a bootstrap bound are judged on the main seed; other\nseeds are shown for the single-neuron percentages (five seeds) and the optogenetic CIs (ten seeds), and\nchange the call only for the ALM interval of fig6c (below 0 in 7 of 10 other seeds).')
-setsrc(86,s)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-python $TMPDIR/edit2.py && git diff --stat; python -c "
-import json;nb=json.load(open('reproduce_chang_2023.ipynb'));print(sum('id' in c for c in nb['cells']),len(nb['cells']))"
-```
-
-```
-.../000232-chang-2023/reproduce_chang_2023.ipynb   | 145 +++++++++++++++++----
- entries/000232-chang-2023/xmodal.py                |  18 +++
- 2 files changed, 140 insertions(+), 23 deletions(-)
-88 88
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-p='README.md'; s=open(p).read()
-old='| Block switches and first hits (Figure 5B) | Partially reproduced |'
-assert old in s; s=s.replace(old,'| Block switches and first hits (Figure 5B) | Not reproduced |'); open(p,'w').write(s)
-E
-grep -n "5B" README.md
-```
-
-```
-/bin/bash: line 6: cd: entries/000232-chang-2023: No such file or directory
-21:| Block switches and first hits (Figure 5B) | Not reproduced |
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > $TMPDIR/edit3.py <<'E'
-p='attempts/000232-chang-2023-01.yaml'
-s=open(p).read()
-def rep(old,new):
-    global s
-    assert s.count(old)==1,old[:70]; s=s.replace(old,new)
-rep('''    (b) puts 6 of 8 within.
-''','''    (b) puts 6 of 8 within. Gaps between rows, which mark removed trials, separate 4.5% of consecutive rows
-    within the last 20 rows of a session against 12.7% earlier; this is consistent with the last rows being
-    the end of the session but does not show it.
+grep -n "0.005\|isi" $TMPDIR/n1.txt | cut -c1-250; python3 - <<'E'
+p='entries/chang-2023/cross_modal.py'; t=open(p).read()
+def r(a,b,n=1):
+    global t
+    assert t.count(a)==n,(t.count(a),a); t=t.replace(a,b)
+r('''- Spike times are binned''','''- Laser-only trials of the simple task: the change plotted by the code for Figure 6j is line 219 of
+  Figure_6/photoinhibition_analysis_tactileDetection.m, lick_prob(2,2) - lick_prob(4,1) ("iti vs. window after laser
+  offset"). `inhibition_counts` gives both terms as T_split_after and T_split_before.
+- Spike times are binned''')
+r('''    Returns nboot x 2 (constant 5, 0.01) x 3 (stimulus; choice, lick against none; choice, right against left)
+    x 2 (true, shuffled), averaged over sessions."""
+    T, S = 25, len(N)
+    out = np.zeros((nboot, 2, 3, 2))''','''    Returns nboot x drawn sessions x 2 (constant 5, 0.01) x 3 (stimulus; choice, lick against none; choice, right
+    against left) x 2 (true, shuffled). Average over the second axis (nanmean: with mice drawn first the number of
+    sessions varies, and the rest is missing)."""
+    T, S = 25, len(N)
+    most = S * (mice.max() + 1) if by_mouse else S
+    out = np.full((nboot, most, 2, 3, 2), np.nan)''')
+r('''        acc = np.zeros((2, 3, 2))
+        for s in draw:
+            Kt''','''        for g in range(len(draw)):
+            s = draw[g]
+            acc = np.zeros((2, 3, 2))
+            Kt''')
+r('''        out[b] = acc / len(draw)
+    return out
+''','''            out[b, g] = acc
+    return out
+
+
+def carry_over(samples, last=-1):
+    """What CM_coding_dimension_bootstrapping.m returns if it runs through the areas in one go. Its arrays DP_stim and
+    DP_choice hold one value per drawn session and are not cleared between areas (line 117 clears others), so an area
+    with fewer sessions than an earlier one averages in values left from that area's last bootstrap sample.
+    samples: {area: bootstraps x sessions x (true, shuffled)} in the code's order; last: which sample was the last."""
+    held, used, out = np.zeros((99, 2)), 0, {}
+    for a, x in samples.items():
+        n = x.shape[1]
+        used = max(used, n)
+        out[a] = (x.sum(1) + held[n:used].sum(0)) / used
+        held[:n] = x[last]
+    return out
 ''')
-rep('''30.5, S2 17.9 to 19.1 and ALM 21.9 to 25.0%, so the MM excess is stable. 165 of 191 selective neurons
-    (86.4%) have mean AUC above 0.5, as the claim states.''','''30.5, S2 17.9 to 19.1 and ALM 21.9 to 25.0%. MM is within tolerance in 3 of the 5 seeds, and the
-    five-seed means (S1 29.7, S2 18.1, MM 35.6, ALM 23.1%) are all within tolerance, so the partial outcome
-    depends on the bootstrap draw; it is judged on the main seed. 165 of 191 selective neurons (86.4%) have
-    mean AUC above 0.5, as the claim states.''')
-rep('''neurons). Over four other seeds S1 gives 3.4 to 5.6%, so the S1 value depends on the bootstrap draw.
-    MM and ALM each exceed S1 and S2, as the claim states.''','''neurons). Over the main seed and four others S1 gives 3.4 to 5.6% and is within tolerance in none
-    (9 neurons, 5.1%, is just above it); ALM is within tolerance in 2 of 5. The five-seed means (S1 5.0, S2
-    2.8, MM 20.7, ALM 9.9%) are all within tolerance. The outcome is judged on the main seed. MM and ALM
-    each exceed S1 and S2, as the claim states.''')
-rep('''    value. The S1 sessions differ from shuffled at Wilcoxon p = 0.055, the others at p below 0.01.
-''','''    value. The S1 sessions differ from shuffled at Wilcoxon p = 0.055, the others at p below 0.01. The
-    shuffled medians exceed 0.5 by about as much as the larger block's share of correct trials (medians
-    0.529 to 0.556 by area), as expected of a classifier weighted by class priors.
+r('''    # The simple-task code (GetBehavInfo_tDetection) counts licks of the short trains from the laser onset, and
+    # removes trials with a lick around it.
+''','''    # The simple-task code (GetBehavInfo_tDetection) gives the short trains two versions. Its rows 3 to 5 count licks
+    # from the laser onset and remove trials with a right lick around the onset (`_code`). Figure 6j is made from line
+    # 219 of photoinhibition_analysis_tactileDetection.m, which takes "after" from the laser offset, trials with a lick
+    # around the offset removed, and "before" as in `_code`, trials with a lick around the onset removed (`_split`).
 ''')
-rep('''- claim: fig5b-first-hit-switches
-  outcome: partially_reproduced
-  notebook: reproduce_chang_2023.ipynb
-  output: claim:fig5b-first-hit-switches
-  measured: [63, 75]
-  notes: Non-first blocks with a hit number 63 (touch) and 75 (light). All blocks, including the first of
-    each session, number exactly 88 and 91, so the paper's "switches" appear to count blocks. First hits
-    at or before the trial after the cue are 57.1% (touch) and 65.2% (light) of blocks with a cue row.
-  deviations:
-  - The code numbers trials by the behavioural system, including trials the files lack; first hits are
-    placed relative to the cue row in the files instead.''','''- claim: fig5b-first-hit-switches
-  outcome: not_reproduced
-  notebook: reproduce_chang_2023.ipynb
-  output: claim:fig5b-first-hit-switches
-  measured: [63, 75]
-  notes: Non-first blocks with a hit, as the criterion and the code's GetFirstHitInfo define them, number
-    63 (touch) and 75 (light), against 88 and 91. Both counts fail, so two of the three conditions fail
-    and the outcome is not reproduced (round 1 recorded partially reproduced, which the criterion does not
-    allow). The third condition holds; first hits at or before the trial after the cue are 57.1% (touch) and
-    65.2% (light) of blocks with a cue row, counted in rows of the file, and 55.4% and 62.1% in trial
-    numbers estimated from the gaps between rows. All blocks, including the first of each session, number
-    exactly 88 and 91, and blocks with a hit including first blocks 87 and 91. The code's GetFirstHitInfo
-    returns one entry per block, NaN for first blocks and blocks without a hit, so a count of its entries
-    gives the number of blocks.
-  deviations:
-  - The code numbers trials by the behavioural system, including trials the files lack; first hits are
-    placed relative to the cue row in the files, and as a variant in trial numbers estimated from the
-    gaps between rows (xm.estimated_trial_numbers).''')
-rep('''- claim: figs5-sensory-states-no-tracking
-  outcome: reproduced
-  notebook: reproduce_chang_2023.ipynb
-  output: claim:figs5-sensory-states-no-tracking
-  notes: S1 -0.163 [-0.433, 0.117] and 0.219 [-0.067, 0.500]; S2 -0.140 [-0.500, 0.250] and 0.259 [-0.105,
-    0.620]; all include 0.''','''- claim: figs5-sensory-states-no-tracking
-  outcome: reproduced
-  notebook: reproduce_chang_2023.ipynb
-  output: claim:figs5-sensory-states-no-tracking
-  notes: S1 -0.163 [-0.433, 0.117] and 0.219 [-0.067, 0.500]; S2 -0.140 [-0.500, 0.250] and 0.259 [-0.105,
-    0.620]; all include 0. The 10-fold estimates without resampling are as large in S1 and S2 as in MM and
-    ALM (S2 to touch 0.583, MM 0.519), so the absence rests on wide CIs from 10 and 8 sessions.''')
-rep('''    which would make the claim reproduced.
-''','''    which would make the claim reproduced. The outcome is judged on the main seed; the ALM upper bound is
-    at the edge of 0. Over ten other seeds it averages -0.001 (SD 0.003, range -0.006 to 0.001) and is below
-    0 in 7 of 10; with the code's resampling it is below 0 in all ten (mean -0.018). No other bound of the
-    optogenetic claims changes side over the ten seeds.
+r('''    for w in ("before", "after"):
+        out[f"T_all_code_{w}"]''','''    out["T_split_before"], out["T_split_after"] = licked(rl, -2.8, -0.8)[m & ~near], licked(rl, 0, 2)[m & ok]
+    # The same trials one by one, for the paired bootstrap, and with the licks of the whole session: a row holds the
+    # licks from its own trial's start only, and a trial can start less than 2 s before the laser.
+    at = s["on"] + shift
+    every = np.sort(np.concatenate([x + o for x, o in zip(s["rlick"], s["on"])]))
+    inside = lambda a, z: np.searchsorted(every, at + z, "left") > np.searchsorted(every, at + a, "right")
+    s["laser_only"] = {"before": licked(rl, -2.8, -0.8)[m], "after": licked(rl, 0, 2)[m], "ok_offset": ok[m], "ok_onset": ~near[m],
+                       "before_all_rows": inside(-2.8, -0.8)[m], "after_all_rows": inside(0, 2)[m],
+                       "ok_onset_all_rows": ~inside(-1, -0.7)[m]}
+    q = s["laser_only"]
+    out["T_rows_split_before"], out["T_rows_split_after"] = q["before_all_rows"][q["ok_onset_all_rows"]], q["after_all_rows"][q["ok_offset"]]
+    out["T_rows_short_before"], out["T_rows_short_after"] = q["before_all_rows"][q["ok_offset"]], q["after_all_rows"][q["ok_offset"]]
+    for w in ("before", "after"):
+        out[f"T_all_code_{w}"]''')
+r('''def change_boot(sessions''','''def _draw_mice(sessions, rng, nboot):
+    """Mice, then sessions within a mouse: session indices (nboot x mice x sessions), which are used, and how many."""
+    mice = sorted({s["mouse"] for s in sessions})
+    groups = [[i for i, s in enumerate(sessions) if s["mouse"] == m] for m in mice]
+    size, most = np.array([len(g) for g in groups]), max(map(len, groups))
+    table = np.array([(g * most)[:most] for g in groups])
+    m = rng.integers(0, len(mice), (nboot, len(mice)))
+    k = np.floor(rng.random((nboot, len(mice), most)) * size[m][..., None]).astype(int)
+    return table[m[..., None], k], np.arange(most) < size[m][..., None], size[m], groups
+
+
+def change_boot(sessions''')
+r('''    mice = sorted({s["mouse"] for s in sessions})
+    groups = [[i for i, s in enumerate(sessions) if s["mouse"] == m] for m in mice]
+    p = {c''','''    idx, used, size, groups = _draw_mice(sessions, rng, nboot)
+    p = {c''')
+r('''    size, most = np.array([len(g) for g in groups]), max(map(len, groups))
+    table = np.array([(g * most)[:most] for g in groups])
+    m = rng.integers(0, len(mice), (nboot, len(mice)))
+    k = np.floor(rng.random((nboot, len(mice), most)) * size[m][..., None]).astype(int)
+    idx = table[m[..., None], k]
+    used = np.arange(most) < size[m][..., None]
+    v = 0.0
+''','''    v = 0.0
 ''')
-rep('''  notes: MM -0.318 (-0.492 to -0.152), ALM -0.227 (-0.463 to -0.007), S1/S2 -0.147 (-0.303 to 0.010). The
-    ALM bound is close to 0; with the code's resampling it is 0.002.''','''  notes: MM -0.318 (-0.492 to -0.152), ALM -0.227 (-0.463 to -0.007), S1/S2 -0.147 (-0.303 to 0.010). The
-    ALM upper bound is close to 0. Over ten other seeds it is below 0 in all ten (mean -0.004, SD 0.002).
-    The code's resampling is the same procedure here, as there is no false-alarm group; its draw gives
-    0.002 and is below 0 in 9 of 10 other seeds.''')
-rep('''  notes: Tactile pre -0.408 to -0.052, post -0.466 to -0.009; visual pre -0.333 to -0.031, post -0.555 to
-    -0.070.''','''  notes: Tactile pre -0.408 to -0.052, post -0.466 to -0.009; visual pre -0.333 to -0.031, post -0.555 to
-    -0.070. The tactile post upper bound is below 0 in all ten other seeds (mean -0.011, SD 0.003).''')
-rep('''    laser CIs include 0; the paper gives one CI per area and task (MM detection -0.06 to 0.45), without
-    saying which laser duration. A rise in licking does not bear on the paper's point that inhibition
-    does not prevent licking.''','''    laser CIs include 0; the paper gives one CI per area and task (MM detection -0.06 to 0.45), without
-    saying which laser duration. The windows are the code's (GetBehavInfo, GetBehavInfo_tDetection) - in
-    the cross-modal task, licks on short laser-only trials are scored 0 to 2 s after the laser offset, in
-    the detection task -0.8 to 1.2 s from it, which covers the laser. The paper's cross-modal CIs match the
-    long-laser rows (MM -0.312 to 0.030 against -0.31 to 0.03), so the criterion's twelve CIs test more
-    than the paper reports. Its detection CIs match neither the short, the long nor the pooled rows (the
-    code's "all laser trials"; pooled MM 0.020 to 0.274 also excludes 0). A rise in licking does not bear
-    on the paper's point that inhibition does not prevent licking.''')
-rep('''  statement: Electrode x, y and z are NaN and electrode locations "unknown"; the probe locations of
-    Figure 1E (histology) are not in the dandiset.''','''  statement: Electrode x, y and z are NaN in all 49 ephys files and electrode locations "unknown"; the
-    probe locations of Figure 1E (histology) are not in the dandiset.''')
-rep('''    91 light blocks when the first block of each session is counted, and 63 and 75 non-first blocks with
-    a hit, so the reported numbers appear to count blocks, not switches.''','''    91 light blocks when the first block of each session is counted, and 63 and 75 non-first blocks with
-    a hit, so the reported numbers appear to count blocks, not switches. The code's GetFirstHitInfo
-    returns one entry per block, NaN for first blocks and blocks without a hit, which a count of entries
-    would give.''')
-open(p,'w').write(s)
-E
-python $TMPDIR/edit3.py && grep -n "GetBehavInfo, GetBehavInfo_tDetection) -" attempts/000232-chang-2023-01.yaml
-```
+r('''    return ((v * used).sum(-1) / size[m]).mean(-1), point
+''','''    return ((v * used).sum(-1) / size).mean(-1), point
 
-```
-279:    saying which laser duration. The windows are the code's (GetBehavInfo, GetBehavInfo_tDetection) - in
-```
 
-**Agent calls Bash**
+def paired_boot(sessions, removal, rng, nboot=1000):
+    """As change_boot for the short laser-only trials, but a trial is drawn with both its windows, so that "before" and
+    "after" stay paired. removal: "split" (each window with its own trials removed, as line 219 of the code), "offset"
+    (both without the trials with a lick around the laser offset) or "none". Returns the samples."""
+    idx, used, size, _ = _draw_mice(sessions, rng, nboot)
+    share = []
+    for s in sessions:                                              # joint shares of 0 no lick, 1 lick, 2 removed
+        q = s["laser_only"]
+        keep = {"split": (q["ok_onset"], q["ok_offset"]), "offset": (q["ok_offset"],) * 2, "none": (True, True)}[removal]
+        b, a = np.where(keep[0], q["before"], 2), np.where(keep[1], q["after"], 2)
+        share.append(np.bincount(3 * b + a, minlength=9) / len(b))
+    n = np.array([len(s["laser_only"]["before"]) for s in sessions])
+    c = rng.multinomial(n[idx], np.array(share)[idx]).reshape(*idx.shape, 3, 3)
+    rate = lambda q: q[..., 1] / np.maximum(q[..., 0] + q[..., 1], 1)
+    v = rate(c.sum(-2)) - rate(c.sum(-1))
+    return ((v * used).sum(-1) / size).mean(-1)
+''')
+r('''def zenodo_table(name):''','''def without_units(s, bad):
+    """The recording without the units where `bad` is true."""
+    out = {**s, "n_units": int((~bad).sum())}
+    for k in ("raw", "fr", "pre", "post", "isi_violation"):
+        out[k] = s[k][~bad]
+    return out
 
-```bash
-python - <<'E'
-p='attempts/000232-chang-2023-01.yaml'; s=open(p).read()
-s=s.replace("(GetBehavInfo, GetBehavInfo_tDetection) - in\n    the cross-modal task,","(GetBehavInfo, GetBehavInfo_tDetection). In\n    the cross-modal task,")
-open(p,'w').write(s)
-import yaml; yaml.safe_load(open(p)); print('ok')
-E
-tail -5 attempts/000232-chang-2023-01.yaml
-```
 
-```
-ok
-  statement: The coding-dimension code keeps sessions with more than ten units (S1 8, S2 7, MM 5, ALM 11),
-    while Figure S4 reports 10, 8, 9 and 13 sessions.
-- kind: other
-  statement: The cross-modal sham session set includes one session (of 28) that fails the code's own
-    performance check as ported here; it is kept, as deposited.
-```
-
-**Agent calls Bash**
-
-```bash
-cat >> attempts/000232-chang-2023-01.yaml <<'E'
-verifications:
-- date: 2026-10-17
-  kind: agent
-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
-  reviewed: The executed notebook of the first run with the conclusion cells and the summary removed,
-    the helper module and the claims file. The attempt record was not among its materials. It checked
-    the archive's file list and metadata for the blocked claim.
-  results:
-  - claim: fig1e-recording-counts
-    agrees: true
-    outcome: reproduced
-    reason: Cell 16. Sessions, mice and units match exactly in every area, and AMM has 110 units.
-    response: No change. Electrode x, y and z are now checked in all 49 files (problem 11); all are NaN.
-  - claim: fig6-session-counts
-    agrees: true
-    outcome: reproduced
-    reason: Cell 18. All 24 counts match.
-    response: No change.
-  - claim: fig1d-performance
-    agrees: true
-    outcome: reproduced
-    reason: Cell 20, reading (a), touch 73.6%, light 74.8%, paired t-test p = 0.561 (paper 0.56). Problem
-      9, that reading (b) drops the last 20 rows, which are not the last 20 trials since trials were
-      already removed from the files; reading (a) passes anyway.
-    response: No change of outcome. The notebook now prints the gap pattern near the end of each session
-      (4.5% of consecutive rows separated by removed trials within the last 20 rows, 12.7% earlier),
-      which is consistent with the last rows being the end of the session but does not settle whether
-      the last 20 trials were removed; the notes say so.
-  - claim: fig1d-outcome-fractions
-    agrees: true
-    outcome: reproduced
-    reason: Cell 21, reading (a), all 8 fractions within tolerance.
-    response: No change.
-  - claim: fig1h-thit-tcr-selective
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 24. S1 30.5, S2 16.7 and ALM 23.0 are within tolerance; MM 36.4 is just outside (32.9
-      +- 3.29). 86% of selective neurons have AUC > 0.5. Other seeds give MM 35.0 to 36.4 (cell 25), so the
-      verdict depends on the seed. Problem 3, that with 1000 resamples and a = 0.05/(2N) < 0.0005 the
-      interval is the minimum and maximum of the resamples, so a single extreme resample decides
-      significance.
-    response: Added the percentages for each of the five seeds and their mean. MM is within tolerance in 3
-      of 5 seeds and the five-seed means are within tolerance in all four areas. The outcome is kept, as
-      judged on the main seed, and the notes and conclusion say that it depends on the draw.
-  - claim: fig2c-rule-prestim-units
-    agrees: true
-    outcome: partially_reproduced
-    reason: S1 is 5.6% (10 neurons) against 4.5 +- 0.56; S2, MM and ALM are within tolerance. MM and ALM
-      are both above S1 and S2. Seeds give S1 3.4 to 5.6. Problem 3, as for fig1h.
-    response: Added the five-seed values and means. S1 is within tolerance in none of the five seeds (5.1%
-      is just above it) and ALM in 2 of 5; the five-seed means are within tolerance in all four areas. The
-      outcome is kept, as judged on the main seed, and the dependence on the draw is recorded.
-  - claim: fig2d-stimulus-prestim-units
-    agrees: true
-    outcome: reproduced
-    reason: 0, 0, 0 and 0.8%, all within one neuron.
-    response: No change.
-  - claim: fig2e-stimulus-poststim-units
-    agrees: true
-    outcome: reproduced
-    reason: 36.2, 35.8, 13.6 and 14.5%, all within tolerance.
-    response: No change.
-  - claim: fig2f-prestim-predicts-touch-response
-    agrees: true
-    outcome: reproduced
-    reason: Cell 27. MM r = 0.958 (28 neurons) and ALM r = 0.841 (25 neurons), both p < 1e-4.
-    response: No change.
-  - claim: fig3b-rule-decoding
-    agrees: true
-    outcome: reproduced
-    reason: Cell 29. True medians 0.606, 0.617, 0.708 and 0.682 are all within tolerance and above
-      shuffled. The S1 shuffled median is 0.564 against the paper's 0.50. Problem 7, that the notebook's
-      shuffled medians (0.53 to 0.56) are above the paper's, from a single permutation per session, which
-      on synthetic data is consistent with class imbalance under prior-weighted LDA. Problem 8, that
-      normalization and the feature filter use all trials including the test fold, without labels, so no
-      labels leak.
-    response: Added the larger block's share of correct trials per area (medians 0.529 to 0.556), which
-      matches the shuffled medians; the conclusion and notes say so. No change for problem 8, as no labels
-      are used in those steps and diagonal LDA is unchanged by per-neuron scaling.
-  - claim: fig3c-rule-decoding-motor-stronger
-    agrees: true
-    outcome: reproduced
-    reason: Cell 31. CIs do not overlap in MM and ALM and do overlap in S1 and S2. The shuffled CIs agree
-      with the paper's within about 0.01.
-    response: No change.
-  - claim: fig3de-stimulus-decoding-controls
-    agrees: true
-    outcome: reproduced
-    reason: Cell 31. CIs overlap before the stimulus and do not overlap after it, in all four areas.
-    response: No change.
-  - claim: figs3-svm-rf-decoding
-    agrees: true
-    outcome: reproduced
-    reason: Cell 34. All 8 true medians within 10% of the paper, all above shuffled. Problem 7 on chance
-      level (SVM shuffled medians 0.535 to 0.562).
-    response: No change; the class balance printed for fig3b applies to the same trials.
-  - claim: fig4c-prestim-distance-predicts-divergence
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 36. The top group is larger (1.171 against 0.966) but p = 0.004, not < 0.001. The code
-      variant gives p = 0.001. It could not confirm which units the offset of 5 applies to.
-    response: No change. The code's trajectory distance uses no offset, shown as the variant; the units
-      of the Methods' offset are not stated.
-  - claim: fig4e-subspace-overlap
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 38. The difference is negative with p < 0.05 in all four areas, but only S2 (-0.218) is
-      within tolerance. S1 -0.29, MM -0.47, ALM -0.42; the code variants give the same picture. Problem 6,
-      that the main rule gives 12 ALM sessions against the paper's 11, while the code's rule matches.
-    response: No change; both session rules are shown and recorded as a deviation.
-  - claim: fig4f-prestim-overlap-predicts-poststim
-    agrees: true
-    outcome: reproduced
-    reason: Cell 39. r = 0.688, p = 1.3e-5 (32 sessions); the code rule gives 31 sessions, r = 0.686.
-    response: No change.
-  - claim: figs4ef-coding-dimensions
-    agrees: true
-    outcome: partially_reproduced
-    reason: Cell 42. 7 of 8 judgements match. The MM stimulus CD is not aligned; true [0.218, 0.521]
-      overlaps shuffled [0.150, 0.441].
-    response: No change.
-  - claim: figs4h-choice-right-left
-    agrees: true
-    outcome: partially_reproduced
-    reason: All four true means are below 0.5. S2 is 0.422 against the paper's 0.32 (off by 0.102).
-      Problem 10, that the notebook changed its reading of "needed condition" to the pooled rule after
-      seeing that the first reading left 1 S1 session; S2 fails under either reading. It asked for the S2
-      bootstrap mean over several seeds.
-    response: No change. The change of reading is recorded as a deviation. The S2 mean over several seeds
-      was not added; S2 fails under both readings and the outcome would not change unless the mean moved
-      by more than 0.002 toward the paper, which a bootstrap mean over 1000 resamples does not.
-  - claim: fig5b-first-hit-switches
-    agrees: false
-    outcome: not_reproduced
-    reason: Under the criterion (non-first blocks with a hit) the counts are touch 63 and light 75,
-      against 88 and 91. Both counts fail; the before-or-at-cue+1 condition holds (0.57, 0.65). The
-      all-block counts are exactly 88 and 91, and the paper says "total number of block switches", so the
-      criterion's definition is probably not the paper's. Problem 2, that the count of blocks with a hit
-      including first blocks is never printed, and that `rel` is counted in file rows, so `rel <= 1` can
-      cover trials several positions after the cue, which biases the fraction upward.
-    response: Changed to not reproduced, as the verifier says; the criterion allows a partial outcome only
-      when one condition fails, and two do. Added the count of blocks with a hit including first blocks
-      (87 and 91) and first-hit positions in trial numbers estimated from the gaps between rows (55.4% and
-      62.1% by the trial after the cue, against 57.1% and 65.2% in rows). The finding now notes that the
-      code's GetFirstHitInfo returns one entry per block, NaN for first blocks.
-  - claim: fig5de-motor-states-track-switch
-    agrees: true
-    outcome: reproduced
-    reason: Cell 46. All four MM and ALM CIs exclude 0 with the paper's sign, and the values are close to
-      the paper's.
-    response: No change.
-  - claim: figs5-sensory-states-no-tracking
-    agrees: true
-    outcome: reproduced
-    reason: All four S1 and S2 CIs include 0. Problem 12, that the 10-fold point estimates of tau for S1
-      and S2 (for example S2 to-touch 0.58) are as large as those for MM and ALM, so the absence rests on
-      wide CIs from 8 to 10 sessions.
-    response: No change of outcome; the conclusion and notes now say this.
-  - claim: fig6c-pre-inhibition-tactile
-    agrees: true
-    outcome: partially_reproduced
-    reason: With the Methods resampling, MM is below 0 but ALM is [-0.707, 0.005]. The code variant gives
-      ALM [-0.682, -0.018], which is the paper's interval. S1/S2, sham and AMM include 0. Problem 1, that
-      Monte Carlo error is not reported at the bootstrap boundaries; the fig6c ALM upper bound (0.005) is
-      in that position.
-    response: Added the CI bounds over ten other seeds for every optogenetic condition the claims judge.
-      The ALM upper bound averages -0.001 (SD 0.003) and is below 0 in 7 of 10 seeds. The outcome is kept,
-      as judged on the main seed, since the interval touches 0 under the Methods' resampling; the notes
-      give the spread.
-  - claim: figs6b-pre-inhibition-hit-rate
-    agrees: true
-    outcome: reproduced
-    reason: MM and ALM are below 0 (ALM upper bound -0.007) and S1/S2 includes 0. This is borderline; a
-      second draw of the same procedure gives an ALM upper bound of +0.002 (problem 1).
-    response: Added the bounds over ten other seeds. The ALM upper bound is below 0 in all ten (mean
-      -0.004, SD 0.002), and in 9 of 10 for the second draw. No change of outcome; the notes give the
-      spread.
-  - claim: fig6d-post-inhibition-tactile
-    agrees: true
-    outcome: reproduced
-    reason: All three CIs below 0.
-    response: No change; all three stay below 0 over ten other seeds.
-  - claim: figs7gh-visual-sensitivity
-    agrees: true
-    outcome: reproduced
-    reason: Cell 53. All 8 judgements match.
-    response: No change; no call changes over ten other seeds.
-  - claim: fig6-ppc-inhibition
-    agrees: true
-    outcome: reproduced
-    reason: Cell 54. All four CIs below 0 (tactile post upper bound -0.009). Problem 1 lists PPC with fig6c
-      ALM as near the boundary.
-    response: No change; the tactile post upper bound is below 0 in all ten other seeds (mean -0.011, SD
-      0.003).
-  - claim: fig6fg-detection-task
-    agrees: true
-    outcome: reproduced
-    reason: Cell 55. All 6 judgements match; AMM and PPC include 0 in both windows.
-    response: No change.
-  - claim: fig6ij-laser-only-licks
-    agrees: true
-    outcome: not_reproduced
-    reason: Cell 56. 11 of 12 CIs include 0. Detection task, short laser, MM is [0.045, 0.483]; licking
-      increases, so it does not argue for an inability to lick. The six long-laser cross-modal CIs match
-      the paper's intervals almost exactly. Problem 4, that the windows differ between tasks (cross-modal
-      short trials scored 0 to 2 s after laser offset, detection short trials -0.8 to 1.2 s), which it
-      could not confirm without the code. Problem 5, that the paper's detection intervals match neither the
-      short nor the long rows, so "all twelve" tests more than the paper reports.
-    response: No change of outcome. The windows were checked against the code at the pinned commit
-      (GetBehavInfo and GetBehavInfo_tDetection) and are the code's; the notebook and notes now say so.
-      Added the code's pooled "all laser trials" rows for the detection task; they do not match the
-      paper's detection CIs either (pooled MM 0.020 to 0.274). Problem 5 is recorded in the notes.
-  - claim: fig1e-probe-locations
-    agrees: true
-    outcome: blocked
-    reason: It checked the archive; all 179 assets are NWB and there is no histology or atlas data.
-      Electrode `location` is "unknown" in every file (cell 5). The electrode group location only names the
-      target area, which restates the claim and does not test it.
-    response: No change. Electrode x, y and z are now shown to be NaN in all 49 files.
-E
-python - <<'E'
-import yaml
-d=yaml.safe_load(open('attempts/000232-chang-2023-01.yaml'))
-r=d['verifications'][0]['results']; print(len(r), len(d['outcomes']))
-for x in r:
-    for k in ('reason','response'):
-        assert isinstance(x[k],str) and len(x[k])>8,(x['claim'],k)
-print({o['claim']:o['outcome'] for o in d['outcomes']}['fig5b-first-hit-switches'])
-E
-grep -n ": " attempts/000232-chang-2023-01.yaml | grep -v "^[0-9]*: *-\? *[a-z_]*: " | head
-```
-
-```
-29 29
-not_reproduced
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json
-nb=json.load(open('reproduce_chang_2023.ipynb'))
-for i in [57,58]: print(''.join(nb['cells'][i]['source']))
-E
-sed -n '/def bootstrap_coding_dimensions/,/^def transition_taus/p' xmodal.py | head -70; grep -n "Notebook ran\|minutes" ../../executed/000232-chang-2023/*.ipynb | tail -2
-```
-
-```
-rng_cd = np.random.default_rng(606)
-cd_rows, cd_boot = [], {}
-for area in xm.AREAS:
-    ss = [s for s in main if s["area"] == area]
-    variants = {"main": (ss, "pooled"), "each_category": (ss, "each")}
-    if any(s["n_units"] <= 10 for s in ss):
-        variants["more_than_10_units"] = ([s for s in ss if s["n_units"] > 10], "pooled")
-    for vname, (sub, rule) in variants.items():
-        df = xm.bootstrap_coding_dimensions(sub, 1000 if vname == "main" else 300, rng_cd, rl_rule=rule)
-        cd_boot[(area, vname)] = df
-        for k in ("stim", "choice", "rl"):
-            if vname == "each_category" and k != "rl":
-                continue
-            tq, sq = df[k + "_true"].quantile([0.025, 0.975]), df[k + "_shuffled"].quantile([0.025, 0.975])
-            cd_rows.append({"area": area, "variant": vname, "sessions": len(sub), "cd": k,
-                            "true": df[k + "_true"].mean(), "true_lo": tq.iloc[0], "true_hi": tq.iloc[1],
-                            "shuffled": df[k + "_shuffled"].mean(), "shuffled_lo": sq.iloc[0], "shuffled_hi": sq.iloc[1],
-                            "aligned": bool(tq.iloc[0] > sq.iloc[1] or sq.iloc[0] > tq.iloc[1]),
-                            "resamples_with_value": int(df[k + "_true"].notna().sum())})
-cd = pd.DataFrame(cd_rows)
-[... 83 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/000232-chang-2023; python - <<'E'
-import json, uuid
-p='reproduce_chang_2023.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-s='''# figs4h S2: the bootstrap mean of the right-left dot product with four other seeds (1000 resamples each).
-ss = [s for s in main if s["area"] == "S2"]
-s2 = [cd_boot[("S2", "main")]["rl_true"].mean()]
-for seed in (61, 62, 63, 64):
-    s2.append(xm.bootstrap_coding_dimensions(ss, 1000, np.random.default_rng(seed))["rl_true"].mean())
-print("S2 right-left true mean, main seed then four others:", np.round(s2, 3),
-      "; within 0.1 of 0.32:", [bool(abs(v - 0.32) <= 0.1) for v in s2])'''
-C.insert(59, {"cell_type":"code","execution_count":None,"id":uuid.uuid4().hex[:8],"metadata":{"tags":["claim:figs4h-choice-right-left"]},"outputs":[],"source":s.splitlines(keepends=True)})
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-print(''.join(C[58]['source'])[:40], '|', ''.join(C[60]['source'])[:40])
-E
-cd ../.. && python tools/entry.py all entries/000232-chang-2023 2>&1 | tail -3
-```
-
-```
-/bin/bash: line 16: cd: entries/000232-chang-2023: No such file or directory
-m = cd[cd.variant == "main"].set_index([ | **Result: partially reproduced.** Seven 
-Installed kernelspec registry-000232-chang-2023 in executed/000232-chang-2023/.venv/share/jupyter/kernels/registry-000232-chang-2023
-0 error(s)
-pass  reproduce_chang_2023.ipynb  (930 s)
-```
-
-**Agent**
-
-Second run passed (15.5 min). Now checking that every number I quoted matches the new outputs.
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-nb=json.load(open('executed/000232-chang-2023/reproduce_chang_2023.ipynb'))
-C=nb['cells']
-def out(i): return ''.join(''.join(o.get('text','')) for o in C[i].get('outputs',[]))
-for i,c in enumerate(C):
-    s=''.join(c['source'])
-    if 'figs4h S2' in s or 'Monte Carlo spread' in s: print(i, out(i)[:3000])
-for i in (22,29,38,62,63):
-    pass
-import re
-o=out(29); print(o[o.find('Mean, min'):])
-for i,c in enumerate(C):
-    s=''.join(c['source'])
-    if s.startswith('blocks = []') or s.startswith('gap_rows') or 'def block_outcomes' in s or 'Share of the larger' in s:
-        t=out(i); 
-        for key in ('Fraction of consecutive','Blocks with a hit','estimated trial','light   ','touch   ','Share of','ALM    0','S2     0','S1     0','MM     0'):
-            for line in t.splitlines():
-                if key in line: print(i,line)
-    if s.startswith('rows = []\nfor task in ("cross-modal"'):
-        print(out(i)[-2200:])
-E
-```
-
-```
-59 S2 right-left true mean, main seed then four others: [0.422 0.42  0.424 0.424 0.425] ; within 0.1 of 0.32: [False, True, False, False, False]
-
-72 CI bounds over ten other seeds (mean and SD of each bound; the SD is the Monte Carlo error of one run):
-                                          lo_mean  lo_sd  hi_mean  hi_sd  hi_min  hi_max  seeds_below_0  code_hi_mean  code_hi_sd  code_seeds_below_0 main_seed_call  calls_that_differ_from_main
-task        measure     window condition                                                                                                                                                         
-cross-modal tactile     pre    S1/S2       -0.473  0.005    0.099  0.004   0.094   0.105              0         0.075       0.002                   0     includes 0                            0
-                               MM          -0.661  0.002   -0.121  0.003  -0.128  -0.118             10        -0.133       0.003                  10          below                            0
-                               ALM         -0.710  0.004   -0.001  0.003  -0.006   0.001              7        -0.018       0.004                  10     includes 0                            7
-                               sham        -0.128  0.003    0.145  0.002   0.141   0.147              0         0.134       0.002                   0     includes 0                            0
-                               AMM         -0.212  0.002    0.076  0.001   0.073   0.078              0         0.062       0.001                   0     includes 0                            0
-                               PPC         -0.410  0.003   -0.051  0.002  -0.054  -0.048             10        -0.059       0.003                  10          below                            0
-            tactile_hit pre    S1/S2       -0.304  0.002    0.013  0.002   0.010   0.016              0         0.011       0.002                   0     includes 0                            0
- 
-[... 51 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='entries/000232-chang-2023/reproduce_chang_2023.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-i=[k for k,c in enumerate(C) if ''.join(c['source']).startswith('**Result: partially reproduced.** Right-against-left')][0]
-s=''.join(C[i]['source'])
-old='S2 is 0.10 above it (0.32).'
-assert old in s
-s=s.replace(old,'S2 is 0.10 above it (0.32). Over the main seed and four others the S2 mean is 0.420 to 0.425 and within 0.1 of the paper in 1 of 5 (0.420); the outcome is judged on the main seed.')
-C[i]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-p='attempts/000232-chang-2023-01.yaml'; t=open(p).read()
-old='''  notes: All four below 0.5; S1, MM and ALM within 0.1 of the paper, S2 0.422 against 0.32. All four CIs
-    overlap the shuffled ones.'''
-assert old in t
-t=t.replace(old,'''  notes: All four below 0.5; S1, MM and ALM within 0.1 of the paper, S2 0.422 against 0.32. All four CIs
-    overlap the shuffled ones. Over the main seed and four others the S2 mean is 0.420 to 0.425, within 0.1
-    of the paper in 1 of 5 (0.420); the outcome is judged on the main seed.''')
-old='''    response: No change. The change of reading is recorded as a deviation. The S2 mean over several seeds
-      was not added; S2 fails under both readings and the outcome would not change unless the mean moved
-      by more than 0.002 toward the paper, which a bootstrap mean over 1000 resamples does not.'''
-assert old in t
-t=t.replace(old,'''    response: No change of outcome. The change of reading is recorded as a deviation. Added the S2 mean
-      over the main seed and four others (1000 resamples each), 0.420 to 0.425; it is within 0.1 of the
-      paper in 1 of 5 (0.420, at the edge). The outcome is judged on the main seed, and the notes give the
-      spread.''')
+def zenodo_table(name):''')
 open(p,'w').write(t)
-import yaml; yaml.safe_load(open(p)); print('ok')
 E
-python tools/entry.py check entries/000232-chang-2023 2>&1 | tail -3
+sed -n '/^def change_boot/,/^def paired/p' entries/chang-2023/cross_modal.py
 ```
 
 ```
-ok
-0 error(s)
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'E'
-import json
-p='entries/000232-chang-2023/reproduce_chang_2023.ipynb'
-nb=json.load(open(p)); C=nb['cells']
-i=[k for k,c in enumerate(C) if ''.join(c['source']).startswith('## Summary')][0]
-s=''.join(C[i]['source'])
-old='''Outcomes that rest on a bootstrap bound are judged on the main seed; other
-seeds are shown for the single-neuron percentages (five seeds) and the optogenetic CIs (ten seeds), and
-change the call only for the ALM interval of fig6c (below 0 in 7 of 10 other seeds).'''
-assert old in s
-s=s.replace(old,'''Outcomes that rest on a bootstrap are judged on the main seed. Other seeds
-are shown for the single-neuron percentages and the figs4h S2 mean (five seeds each) and the optogenetic
-CIs (ten seeds). With other seeds fig1h MM is within tolerance in 3 of 5, fig2c ALM in 2 of 5, figs4h S2 in
-1 of 5, and the fig6c ALM interval is below 0 in 7 of 10; no other optogenetic call changes.''')
-C[i]['source']=s.splitlines(keepends=True)
-json.dump(nb,open(p,'w'),indent=1,ensure_ascii=False); open(p,'a').write('\n')
-E
-git diff -U0 | grep "^+" | grep -n "—\|rather" ; echo none-found
-```
-
-```
-none-found
-```
-
-**Agent calls Bash**
-
-```bash
-python tools/entry.py all entries/000232-chang-2023 2>&1 | tail -2; python - <<'E'
-import json
-nb=json.load(open('executed/000232-chang-2023/reproduce_chang_2023.ipynb'))
-C=nb['cells']
-for c in C:
-    s=''.join(c['source'])
-    if 'figs4h S2' in s or 'Notebook ran' in s:
-        print(''.join(''.join(o.get('text','')) for o in c['outputs']))
-E
-```
-
-```
-Exit code 1
-0 error(s)
-pass  reproduce_chang_2023.ipynb  (940 s)
-S2 right-left true mean, main seed then four others: [0.422 0.42  0.424 0.424 0.425] ; within 0.1 of 0.32: [False, True, False, False, False]
-
-Traceback (most recent call last):
-  File "<stdin>", line 7, in <module>
-KeyError: 'outputs'
-```
-
-**Agent calls Bash**
-
-```bash
-sed -i 's/  runtime_minutes: 15/  runtime_minutes: 16/' entries/000232-chang-2023/entry.yaml; python tools/entry.py check entries/000232-chang-2023 2>&1 | tail -1; git status --short
-```
-
-```
-0 error(s)
- M attempts/000232-chang-2023-01.yaml
- M entries/000232-chang-2023/README.md
- M entries/000232-chang-2023/entry.yaml
- M entries/000232-chang-2023/reproduce_chang_2023.ipynb
- M entries/000232-chang-2023/xmodal.py
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? scripts
+131:EF0150_190302   S1      8     0.789       0.005 0.881   0.005
+132: YT080_190828   S1     22     0.681       0.005 0.874   0.005
+133: YT081_190826   S1     28     0.797       0.005 0.831   0.005
+134: YT081_190827   S1     27     0.797       0.005 0.885   0.005
+135: YT084_200129   S1     22     0.899       0.005 0.853   0.005
+136: YT084_200201   S1     27     0.898       0.005 0.867   0.005
+137: YT085_200311   S1     11     0.865       0.005 0.870   0.005
+138: YT085_200312   S1     15     0.785       0.005 0.881   0.005
+139: YT085_200313   S1      4     0.812       0.005 0.899   0.005
+140: YT086_200314   S1     13     0.852       0.005 0.924   0.005
+141:EF0148_190228   S2     21     0.952       0.005 0.804   0.005
+142:EF0148_190301   S2     20     0.922       0.005 0.836   0.005
+143:EF0150_190223   S2     14     0.852       0.005 0.860   0.005
+144:EF0150_190224   S2     20     0.957       0.005 0.872   0.005
+145: YT080_190827   S2      5     0.869       0.005 0.804   0.005
+146: YT084_200210   S2     25     0.891       0.005 0.864   0.005
+147: YT085_200315   S2     27     0.654       0.005 0.897   0.005
+148: YT085_200316   S2     30     0.643       0.005 0.873   0.005
+149: JL005_190723   MM     13     0.847       0.005 0.885   0.005
+150: YT071_190721   MM     20     0.694       0.005 0.845   0.005
+[... 56 more lines not kept]
 ```
 
 **Agent**
 
-I've worked through every point in the round-1 report. The entry re-runs cleanly with `tools/entry.py all` (about 15.7 minutes, `0 error(s)`), and `entry.py check` passes. Nothing is committed.
+Now the notebooks. The summary tables have also collapsed onto wrapped lines in the source, so I'll fix those too.
 
-## Outcome changes
-- **fig5b-first-hit-switches: partially reproduced → not reproduced.** The verifier was right. The criterion allows a partial outcome only when one condition fails. Here two fail: the block counts are 63 and 75, against the paper's 88 and 91.
+**Agent calls Bash**
 
-All other outcomes stay as they were, and the verifier agreed with each of them. The new count is 18 reproduced, 8 partially reproduced, 2 not reproduced and 1 blocked.
+```bash
+sed -n 750,762p $TMPDIR/n1.txt; cat > $TMPDIR/w/edit.py <<'E'
+import nbformat, textwrap
+D="entries/chang-2023/"
+FAIL="A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method."
+def load(n): return nbformat.read(D+n,4)
+def find(nb,start,kind=None,tag=None,nth=0):
+    h=[i for i,c in enumerate(nb.cells) if c.source.startswith(start) and (not kind or c.cell_type==kind) and (not tag or tag in c.metadata.get("tags",[]))]
+    return h[nth]
+def code(src,*tags):
+    c=nbformat.v4.new_code_cell(src.strip("\n")); c.metadata["tags"]=list(tags); return c
+def rep(c,a,b):
+    assert c.source.count(a)==1,(c.source.count(a),a); c.source=c.source.replace(a,b)
+def by_tag(nb,t,nth=0): return [i for i,c in enumerate(nb.cells) if t in c.metadata.get("tags",[])][nth]
+def drop_ids(nb):
+    if nb.nbformat_minor<5:
+        for c in nb.cells: c.pop("id",None)
 
-## What I added or corrected
-- **Run-to-run variation at the bootstrap edges (problems 1 and 3).**
-  - The optogenetic intervals the claims judge are now re-run with ten other seeds, giving the mean and spread of each bound.
-  - Only the fig6c ALM upper bound changes side: it averages -0.001 and is below 0 in 7 of 10 seeds. I kept fig6c as partially reproduced, judged on the main seed, and recorded the spread.
-  - The figs6b ALM bound is below 0 in all ten seeds, so that "reproduced" holds.
-  - fig1h and fig2c now print all five seeds and their mean. The five-seed means fall within tolerance in every area, but MM in fig1h is within tolerance in only 3 of 5 seeds. Both outcomes are kept on the main seed, and the record says they depend on the seed.
-- **fig5b (problem 2).**
-  - Added the count of blocks with a hit including first blocks: 87 and 91.
-  - Added first-hit positions in trial numbers estimated from the gaps between rows (new helper `xm.estimated_trial_numbers`). The share of first hits by the trial after the cue is now 0.554 and 0.621, still above half.
-  - The finding now explains that the paper's code returns one entry per block, so counting its entries gives 88 and 91.
-- **fig6ij lick windows (problems 4 and 5).** I checked them against the paper's code at the pinned commit, and they are the code's. I added the code's "all laser trials" pooled rows for the detection task. These don't match the paper's detection intervals either. The criterion testing more than the paper reports is now in the notes.
-- **figs4h.** The S2 mean over five seeds is 0.420 to 0.425. It is within tolerance in 1 of 5 seeds, at the edge, so the outcome is kept on the main seed.
-- **Smaller points.**
-  - Chance level above 0.5 in decoding (problem 7): this matches the larger block's share of trials (0.529 to 0.556).
-  - Last 20 trials (problem 9): the gap pattern near the end of each session is printed. It is consistent with the files ending at the true end of the session but doesn't prove it.
-  - Electrode coordinates (problem 11): x, y and z are now checked in all 49 files, and all are missing.
-  - figs5 (problem 12): the notes now say the S1 and S2 point estimates are as large as MM's and ALM's, so the "no tracking" result rests on wide intervals.
-- The README, the notebook's conclusions and summary, and the attempt record match the new numbers. The round is recorded under `verifications`, with the verifier's reasons in its own words and my response for each of the 29 claims.
+# ------------------------------------------------ part 1
+nb=load("1_behavior_and_single_neurons.ipynb")
+rep(nb.cells[0],"for method details (cited where used). ","for method details (cited where used), and the authors' processed data at Zenodo,\n[10.5281/zenodo.11176244](https://doi.org/10.5281/zenodo.11176244), to check that the trials are theirs.")
+i=by_tag(nb,"sanity",1)
+nb.cells.insert(i+1,code('''
+# The authors' arrays at Zenodo were made after all of the paper's trial removals: are the trials here the same ones?
+z = cm.zenodo_table("cm_ephy_100msBin.mat")
+word = lambda k: [str(np.ravel(v)[0]) for v in z[k].ravel()]
+theirs = {f"{m}_{d}": t for m, d, t in zip(word("MouseName"), word("seshDate"), z["trialNum"])}   # units x block x stimulus x response
+same = [bool((np.array([(s["type"] == t).sum() for t in range(12)]) == theirs[s["name"]][0].ravel()).all()) for s in allr]
+print(f"recordings in the authors' table: {len(theirs)}; with the same number of trials in each of the 12 types: {sum(same)} of {len(allr)};"
+      f" with the same number of units: {sum(s['n_units'] == theirs[s['name']].shape[0] for s in allr)}")
+''',"sanity"))
+j=next(k for k in range(i+2,len(nb.cells)) if nb.cells[k].cell_type=="markdown")
+rep(nb.cells[j],"the last 20 trials being gone already.","the last 20 trials being gone already. The authors' processed arrays, made after\nall their removals, hold the same number of trials of every type in all 49 recordings, so the files\nhold the trials the paper analysed.")
+k=find(nb,"## fig1d-trial-outcomes")
+s=nb.cells[k].source; a=s.index("Readings (a) and (b)"); 
+nb.cells[k].source=s[:a]+"Reading (a) of the trials removed (licks from -1 to 0.1 s) is tested. Reading (b) (only licks\nfrom -0.2 to 0.1 s) cannot be, as trials with a lick from -1 s on are absent from the files."
+k=find(nb,"## fig1d-performance-equal"); nb.cells[k].source+=" As above, only reading (a) of the\ntrials removed can be tested."
+nb.cells=nb.cells[:find(nb,"## Summary")]
+P1=[("fig1d-trial-outcomes","reproduced"),("fig1d-performance-equal","reproduced"),("fig1-lick-onsets-after-stimulus","reproduced"),("disc-no-lick-mostly-cr","reproduced"),("disc-wrong-port-rare","reproduced"),("fig1g-alm-gating","partially reproduced"),("fig1s1k-amm-visual","reproduced"),("fig1s2b-rates-span-orders","reproduced"),("fig1h-thit-tcr-discriminability","partially reproduced, depends on the seed"),("fig1h-enhanced-when-relevant","reproduced"),("disc-thit-tfa-similar","reproduced, depends on the seed"),("fig2b-both-preferences","reproduced"),("fig2c-rule-discriminability","reproduced, depends on the seed"),("fig2d-no-stimulus-discriminability-before","reproduced, depends on the seed"),("fig2e-stimulus-discriminability-after","partially reproduced, depends on the seed"),("fig2f-prestim-predicts-touch-response","reproduced")]
+def summary(rows,diff,data): return nbformat.v4.new_markdown_cell("## Summary\n\n"+FAIL+"\n\n| Claim | Outcome |\n|---|---|\n"+"\n".join(f"| {a} | {b} |" for a,b in rows)+"\n\n### Differences from the paper's method\n\n"+textwrap.fill(diff,100)+"\n\n### The dataset\n\n"+textwrap.fill(data,100))
+nb.cells.append(summary(P1,"The AUC bounds are the extremes of 1000 bootstrap samples, as in the code, so the counts of significant neurons move by a few neurons with the seed. The trials the paper removes are already missing from the files, so the reading of Figure 1d that keeps some of them cannot be tested. Units above the paper's limit of interval violations are kept, as the paper's counts include them.","The recordings match the paper's counts and the authors' trial counts exactly. The files do not mark which trials were removed, describe few of the trial columns, give the recorded area only in a text field, and carry no unit quality measures."))
+drop_ids(nb); nbformat.write(nb,D+"1_behavior_and_single_neurons.ipynb")
 
-## Not done
-- **Problem 8 (normalization uses all trials, including the test fold):** no change. No labels are used in that step, and this classifier gives the same predictions whatever the scaling.
-- **Problem 6 (session rule for the subspace analysis) and problem 10 (changed reading in figs4h):** no change beyond what is already recorded as deviations.
-- **Last 20 trials:** the data can't settle whether they were removed.
-- **Session YT086 2020-03-20:** a shared clock with the trial table is still not established, and the session stays in. It is named in the notebook.
+# ------------------------------------------------ part 2
+nb=load("2_populations.ipynb")
+c=nb.cells[by_tag(nb,"claim:fig4s1e-stimulus-cd-aligned")]
+rep(c,"return {a: cm.cd_boot(*cm.pack_flat([s for s in rec[a] if s[\"n_units\"] >= least]), 1000, cm.seed_of(claim, step), by_mouse) for a in areas}",
+ "return {a: np.nanmean(cm.cd_boot(*cm.pack_flat([s for s in rec[a] if s[\"n_units\"] >= least]), 1000, cm.seed_of(claim, step), by_mouse), 1) for a in areas}")
+i=by_tag(nb,"claim:fig4s1e-stimulus-cd-aligned",1)
+nb.cells.insert(i+1,code('''
+# Variant: the authors' script run as published, S1 to ALM in one go. It keeps sessions with more than 10 units and does
+# not clear DP_stim and DP_choice between areas, so values of S1 and S2 stay in the average of MM (`cross_modal.carry_over`).
+single = {a: cm.cd_boot(*cm.pack_flat([s for s in rec[a] if s["n_units"] > 10]), 1000, cm.seed_of("fig4s1e-stimulus-cd-aligned")) for a in cm.AREAS}
+print("sessions with more than 10 units:", {a: v.shape[1] for a, v in single.items()})
+printed = {"stimulus": [(0.34, 0.66), (0.43, 0.78), (0.38, 0.59), (0.20, 0.47)], "choice, lick or not": [(0.15, 0.43), (0.11, 0.33), (0.13, 0.33), (0.16, 0.39)],
+           "choice, right or left": [(0.23, 0.55), (0.18, 0.46), (0.21, 0.48), (0.17, 0.39)]}
+sixth = lambda x: (x[:, 0].mean(), *cm.ci(x[:, 0]), *cm.ci(x[:, 1]))
+for c, constant in ((1, "0.01 (code)"), (0, "5 (Methods)")):
+    rows = []
+    for d, (name, p) in enumerate(printed.items()):
+        x = {a: v[:, :, c, d] for a, v in single.items()}
+        kept = cm.carry_over(x)
+        # what is left over is one random sample, so every one of the 1000 is tried as the last
+        tries = {a: [] for a in cm.AREAS}
+        for last in range(1000):
+            for a, v in cm.carry_over(x, last).items():
+                tries[a].append(sixth(v))
+        for a, q in zip(cm.AREAS, p):
+            clean, t, k = sixth(x[a].mean(1)), np.array(tries[a]), sixth(kept[a])
+            rows.append((name, a, f"{clean[0]:.2f} [{clean[1]:.2f}, {clean[2]:.2f}]", f"{k[0]:.2f} [{k[1]:.2f}, {k[2]:.2f}]", f"[{q[0]:.2f}, {q[1]:.2f}]",
+                         round(clean[2] - clean[1], 2), round(np.median(t[:, 2] - t[:, 1]), 2), round(q[1] - q[0], 2),
+                         "{:.2f} to {:.2f}".format(*np.percentile(t[:, 0], [2.5, 97.5])), round((t[:, 1] > t[:, 4]).mean(), 2)))
+    print(f"constant {constant}")
+    print(pd.DataFrame(rows, columns=["dimension", "area", "cleared", "carried over", "paper", "width cleared", "width carried", "width paper", "mean over last samples", "share apart from shuffled"]).to_string(index=False))
+''',"claim:fig4s1e-stimulus-cd-aligned"))
+nb.cells=nb.cells[:find(nb,"## Summary")]
+nb.cells.append(nbformat.v4.new_markdown_cell('''## Without the units above the interval limit
 
-An untracked `scripts/` directory appeared in the repository root. I didn't create it and left it alone.
+The Methods exclude units with more than 0.5% of their inter-spike intervals below 1.5 ms. Some units in the files are above it (part 1),
+and the paper's neuron counts include them. Here the main test of every claim of this part that uses spikes is repeated
+without them, under the claim's seed. L-ratio, drift and presence cannot be checked, as the files do not hold them.'''))
+nb.cells.append(code('''
+kept_all = rec, packed
+rec = {a: [cm.without_units(s, s["isi_violation"] > 0.005) for s in v] for a, v in rec.items()}
+four = [s for a in cm.AREAS for s in rec[a]]
+packed = {a: (*cm.pack(rec[a], "pre", mask="settled")[:3], *cm.pack_transitions(rec[a]), cm.pack(rec[a], "pre")[3]) for a in cm.AREAS}
+print("units left out:", {a: sum(s["n_units"] for s in kept_all[0][a]) - sum(s["n_units"] for s in rec[a]) for a in cm.AREAS})
+judge(session_scores("fig3b-lda-rule-decoding", 0, cm.diagonal_lda), lda_e, lda_t, "fig3b-lda-rule-decoding")
+judge(session_scores("fig3s1a-svm-rule-decoding", 0, cm.linear_svm, "soft"), svm_e, svm_t, "fig3s1a-svm-rule-decoding")
+jobs = []
+for a in cm.AREAS:
+    rng = np.random.default_rng(cm.seed_of("fig3s1b-random-forest-rule-decoding"))
+    for s in rec[a]:
+        X, y = cm.rule_data(s)
+        f, g = rng.integers(2 ** 31, size=2)
+        jobs += [(X, y, int(f), False), (X, rng.permutation(y), int(g), False)]
+judge(dict(zip(cm.AREAS, np.split(cm.forests(jobs).reshape(len(four), 2), split))), rf_e, rf_t, "fig3s1b-random-forest-rule-decoding")
+for claim, areas, key, classes in (("fig3c-motor-rule-decoding-robust", ["MM", "ALM"], "pre", RULE), ("fig3c-sensory-rule-decoding-limited", ["S1", "S2"], "pre", RULE),
+                                   ("fig3e-stimulus-decoding-after", cm.AREAS, "post", STIM), ("fig3d-no-stimulus-decoding-before", cm.AREAS, "pre", STIM)):
+    r = decode(claim, areas, key, classes)
+    print(f"{claim}: {show(r)};", {a: "apart" if apart(v) else "overlap" for a, v in r.items()})
+p, hi, lo, *_ = split_test(distances())
+print(f"fig4c-prestim-distance-predicts-poststim: p = {p:.3f}, top half {hi:.2f}, bottom half {lo:.2f}")
+print("fig4e-subspace-overlap-lower:", line(overlaps("fig4e-subspace-overlap-lower")))
+r, p, n, v = corr(overlaps("fig4f-overlap-pre-post-correlated"))
+print(f"fig4f-overlap-pre-post-correlated: r = {r:.3f}, p = {p:.2g}, n {n}, {v}")
+for claim, areas, d in (("fig4s1e-stimulus-cd-aligned", three, 0), ("fig4s1e-stimulus-cd-alm-not-aligned", ["ALM"], 0), ("fig4s1f-choice-cd-not-aligned", cm.AREAS, 1), ("fig4s1h-choice-cd-lick-direction", cm.AREAS, 2)):
+    print(f"{claim}:", "; ".join(f"{a} {v[0]:.2f} [{v[1]:.3f}, {v[2]:.3f}] shuffled [{v[4]:.3f}, {v[5]:.3f}] {'apart' if two(v) else 'overlap'}" for a, v in ((a, pair(o, d)) for a, o in alignment(claim, areas).items())))
+for claim, areas, ds in (("fig5d-motor-touch-to-light", ["MM", "ALM"], [0]), ("fig5e-motor-light-to-touch", ["MM", "ALM"], [1]), ("fig5s1-sensory-no-trend", ["S1", "S2"], [0, 1])):
+    r = trend(claim, areas)
+    print(f"{claim}: fraction", " | ".join(text(tau(r, d)) for d in ds))
+rec, packed = kept_all
+four = [s for a in cm.AREAS for s in rec[a]]
+''',"variant:interval-violations"))
+nb.cells.append(nbformat.v4.new_markdown_cell("ISITEXT"))
+P2=[("fig3b-lda-rule-decoding","reproduced"),("fig3s1a-svm-rule-decoding","reproduced"),("fig3s1b-random-forest-rule-decoding","partially reproduced, depends on the seed"),("fig3c-motor-rule-decoding-robust","reproduced"),("fig3c-sensory-rule-decoding-limited","reproduced"),("fig3e-stimulus-decoding-after","reproduced"),("fig3d-no-stimulus-decoding-before","reproduced"),("fig4c-prestim-distance-predicts-poststim","partially reproduced"),("fig4e-subspace-overlap-lower","partially reproduced"),("fig4f-overlap-pre-post-correlated","reproduced"),("fig4s1e-stimulus-cd-aligned","partially reproduced"),("fig4s1e-stimulus-cd-alm-not-aligned","reproduced"),("fig4s1f-choice-cd-not-aligned","reproduced"),("fig4s1h-choice-cd-lick-direction","reproduced"),("fig5a-lick-switch","reproduced"),("fig5b-first-hit-near-cue","reproduced"),("fig5d-motor-touch-to-light","reproduced, depends on the seed"),("fig5e-motor-light-to-touch","partially reproduced"),("fig5s1-sensory-no-trend","reproduced")]
+nb.cells.append(summary(P2,"Decoders use scikit-learn or the helper's own code in place of MATLAB's. Figure 4 uses the constant 5 of the Methods, where the code uses other values, and components without centering, as in the code. Block transitions rank the fraction of trials classified, as the text says, where the code ranks the posterior probability. The authors' script for the coding dimensions does not clear its arrays between areas; here each area is averaged over its own sessions.","The original trial numbers are missing, so the trial of a first hit can only be estimated from gaps in time. The authors' processed data at Zenodo hold them."))
+drop_ids(nb); nbformat.write(nb,D+"2_populations.ipynb")
+
+# ------------------------------------------------ part 3
+nb=load("3_inhibition.ipynb")
+rep(nb.cells[0],"for method details (cited where used). ","for method details (cited where used), and the authors' processed data at Zenodo,\n[10.5281/zenodo.11176244](https://doi.org/10.5281/zenodo.11176244), to check that the trials and licks are theirs.")
+i=by_tag(nb,"sanity",1)
+nb.cells.insert(i+1,code('''
+# The authors' lick tables at Zenodo (cm_inh.mat, td_inh.mat) were made after all of the paper's removals. Compare them trial by trial.
+for name, group in (("cm_inh.mat", cross), ("td_inh.mat", simple)):
+    z = cm.zenodo_table(name)
+    word = lambda k: [str(np.ravel(v)[0]) for v in z[k].ravel()]
+    theirs = {f"{m}_{d}": t for m, d, t in zip(word("MouseName"), word("seshDate"), z["lick_table"])}
+    mine = {s["name"]: s["counts"] for v in group.values() for s in v}
+    same, trials = [], 0
+    for k, t in theirs.items():
+        if name == "cm_inh.mat":                                   # block x stimulus x lick x laser
+            cells = {f"{c}{o}": (*at, o) for c, at in (("T_hit", (0, 0, 0)), ("T_fa", (0, 1, 0)), ("V_hit", (1, 1, 1)), ("V_fa", (1, 0, 1))) for o in range(3)}
+            cells |= {"T_short_before": (0, 2, 0, 0), "T_short_after": (0, 2, 0, 1), "T_long_before": (0, 3, 0, 0), "T_long_after": (0, 3, 0, 2)}
+        else:                                                      # stimulus x laser
+            cells = {f"{c}{o}": (r, o) for r, c in enumerate(("T_hit", "T_fa")) for o in range(3)}
+            cells |= {"T_split_after": (1, 1), "T_split_before": (3, 0), "T_short_code_after": (3, 2), "T_long_before": (4, 0), "T_long_after": (4, 2)}
+        for c, at in cells.items():
+            v = np.ravel(t[at]).astype(bool)
+            same.append(np.array_equal(v, mine[k][c]))
+            trials += len(v)
+    print(f"{name}: {len(theirs)} sessions, the same ones as here: {set(theirs) == set(mine)}; lick outcomes identical trial by trial in {sum(same)} of {len(same)} conditions ({trials} outcomes)")
+''',"sanity"))
+j=next(k for k in range(i+2,len(nb.cells)) if nb.cells[k].cell_type=="markdown")
+rep(nb.cells[j],"pass the behavioral filter of the Methods.","pass the behavioral filter of the Methods. The lick outcomes are those of the authors' own tables,\ntrial by trial, in every session and condition, so the files hold the trials the paper analysed (the\nlast 20 of a session removed, by the Methods).")
+c=nb.cells[by_tag(nb,"finding-start-time")]
+c.source+='''
+late = [s["stop"][:-1] > s["on"][1:] for s in inh]
+last = [s["on"][k + 1] - max(q[k].max(initial=-np.inf) for q in (s["rlick"], s["llick"])) for s in inh for k in range(s["n"] - 1)]
+print(f"rows whose stop_time is after the next row's stimulus onset: {sum(v.sum() for v in late)} of {sum(len(v) for v in late)}, in {sum(v.any() for v in late)} of {len(inh)} files; "
+      f"the last lick of a row comes at least {min(last):.2f} s before the next row's stimulus")'''
+k=find(nb,"## fig6i-lick"); rep(nb.cells[k],"keeping them is a variant.","as in the code; other choices are variants.")
+c=nb.cells[by_tag(nb,"claim:fig6i-lick-production-cross-modal")]
+rep(c,'''LICK = [(1, "T_short_after"), (-1, "T_short_before")]
+''','''LICK = [(1, "T_short_after"), (-1, "T_short_before")]
+def paired(group, claim):
+    """Each trial drawn with both its windows, and how the laser-only trials cover the 2 s before the laser."""
+    for removal in ("offset", "split", "none"):
+        r = {s: cm.ci(cm.paired_boot(group[s], removal, np.random.default_rng(cm.seed_of(claim, 0, 1)), 10000)) for s in areas}
+        print(f"windows of a trial kept paired, 10000 samples, removal {removal}: " + "; ".join(f"{s} [{v[0]:.3f}, {v[1]:.3f}]" for s, v in r.items()) + f"; {'all include 0' if all(v[0] <= 0 <= v[1] for v in r.values()) else 'not all include 0'}")
+    for s in areas:
+        q = [x["laser_only"] for x in group[s]]
+        n, short = sum(len(x["before"]) for x in q), sum((x["before_all_rows"] & ~x["before"]).sum() for x in q)
+        print(f"{s}: {n} short laser-only trials; in {short} the only lick 2 to 0 s before the laser is listed in the row of the trial before; earliest lick of any row, from the laser onset, by session: {[round(min(v.min(initial=0) for v in x['rlick']) + 0.8, 1) for x in group[s]]} s")
+''')
+rep(c,'''("short trains, no trial removed", "T_short_all_after", "T_short_all_before"),''','''("short trains, no trial removed", "T_short_all_after", "T_short_all_before"),
+    ("short trains, each window with its own trials removed", "T_split_after", "T_split_before"), ("short trains, licks of all rows of the session", "T_rows_short_after", "T_rows_short_before"),''')
+c.source+='\npaired(cross, "fig6i-lick-production-cross-modal")'
+k=find(nb,"## fig6j-lick")
+rep(nb.cells[k],"The same in the simple task.","""Laser-only trials with short trains: right licks 0 to 2 s after laser offset minus those in the 2 s before laser onset. The trials
+removed are those of the code that makes this figure, line 219 of photoinhibition_analysis_tactileDetection.m, `lick_prob(2,2) - lick_prob(4,1)`, plotted
+under "iti vs. window after laser offset": for "after", trials with a lick from -0.2 to 0.1 s of the laser offset, and for "before", those with
+one from -0.2 to 0.1 s of the laser onset (Inhibition.m, GetBehavInfo_tDetection). The Methods say only that trials with licks in the
+grace and censor periods were omitted. Other choices are variants.""")
+c=nb.cells[by_tag(nb,"claim:fig6j-lick-production-simple-task")]
+rep(c,'''out = table("fig6j-lick-production-simple-task", [(s, simple, s, LICK)''','''SPLIT = [(1, "T_split_after"), (-1, "T_split_before")]
+out = table("fig6j-lick-production-simple-task", [(s, simple, s, SPLIT)''')
+rep(c,'''[("short trains, no trial removed", "T_short_all_after", "T_short_all_before"),''','''[("short trains, trials with a lick around the offset removed from both", "T_short_after", "T_short_before"),
+    ("short trains, no trial removed", "T_short_all_after", "T_short_all_before"), ("short trains, licks of all rows of the session", "T_rows_split_after", "T_rows_split_before"),''')
+rep(c,'"short trains, licks from laser onset (the code)"','"short trains, licks from laser onset (the code\'s fourth row)"')
+c.source=c.source.replace("T_short_before","T_split_before").replace("T_short_after","T_split_after").replace('from both", "T_split_after", "T_split_before")','from both", "T_short_after", "T_short_before")')
+c.source+='\npaired(simple, "fig6j-lick-production-simple-task")'
+nb.cells=nb.cells[:find(nb,"## Summary")]
+P3=[("fig6c-motor-prestim-tactile","reproduced"),("fig6c-sensory-sham-amm-prestim-tactile","reproduced"),("fig6s1b-prestim-hit-rate","not reproduced, depends on the seed (the other four seeds reproduce it)"),("fig6d-poststim-tactile","reproduced"),("fig6s2g-prestim-visual","reproduced"),("fig6s2h-poststim-visual","reproduced"),("fig6s2gh-sensory-visual-unaffected","reproduced"),("fig6-ppc-sensitivity","reproduced, depends on the seed"),("fig6s12-ppc-hit-and-fa","reproduced, depends on the seed"),("fig6f-simple-task-prestim-unaffected","reproduced"),("fig6g-simple-task-poststim","reproduced"),("fig6fg-simple-task-amm-ppc-unaffected","reproduced"),("fig6i-lick-production-cross-modal","reproduced"),("fig6j-lick-production-simple-task","reproduced")]
+nb.cells.append(summary(P3,"The bootstrap has 1000 iterations and resamples all trials, as the Methods say; the code uses 10000 and leaves the false alarm trials as they are, and most of the paper's intervals match that variant to 0.01. The one claim not reproduced rests on this. With 1000 samples its interval for ALM ends at 0.005 under the claim's seed and below 0 under the four others and with 10000 samples, so it is no evidence against the paper.","The counts match, and the lick outcomes are those of the authors' own tables. In one session the short laser-only trials are aligned to the laser's onset, not its offset; the helper realigns them. Trial types are labelled as visual stimuli in the simple task, where no visual stimulus was given. A trial's start time is its stimulus onset, so earlier licks and laser trains fall before it, and many stop times fall after the next trial's stimulus."))
+drop_ids(nb); nbformat.write(nb,D+"3_inhibition.ipynb")
+E
+python3 -c "import json;[print(json.load(open('entries/chang-2023/'+n))['nbformat_minor']) for n in ('1_behavior_and_single_neurons.ipynb','2_populations.ipynb','3_inhibition.ipynb')]"
+mkdir -p $TMPDIR/bak && cp entries/chang-2023/*.ipynb $TMPDIR/bak/ && python3 $TMPDIR/w/edit.py && grep -c "T_short_code" entries/chang-2023/3_inhibition.ipynb; time python tools/entry.py check entries/chang-2023; date -u
+```
+
+```
+r, sig = steps1h[0]
+same = {a: cm.three_in_a_row(q[0] > 0.5) | cm.three_in_a_row(q[1] < 0.5) for a, q in r.items()}
+print("three bins of the same sign:", {a: round(100 * v.mean(), 1) for a, v in same.items()})
+raw = touch_auc("fig1h-thit-tcr-discriminability", key="raw")
+print("rates not smoothed:", {a: round(100 * cm.three_in_a_row((q[0] > 0.5) | (q[1] < 0.5)).mean(), 1) for a, q in raw.items()})
+for k in (1, 2, 5):
+    print(f"at least {k} consecutive bins:", {a: round(100 * np.mean(["x" * k in "".join("x" if v else " " for v in row) for row in (q[0] > 0.5) | (q[1] < 0.5)]), 1) for a, q in r.items()})
+good = {a: np.concatenate([s["isi_violation"] <= 0.005 for s in rec[a]]) for a in cm.AREAS}
+print("without units above 0.5% interval violations:", {a: f"{100 * sig[a][good[a]].mean():.1f} (n {good[a].sum()})" for a in cm.AREAS})
+null = {}
+for a in cm.AREAS:                                                 # labels permuted within each session
+    rng = np.random.default_rng(cm.seed_of("fig1h-thit-tcr-discriminability", 0, 1))
+    fake = []
+5
+5
+5
+2
+0 error(s)
+
+real	0m14.615s
+[... 3 more lines not kept]
+```
+
+**Agent**
+
+Check passes. Before the full run I'll test the new cells on cached data, notebook 3 whole and notebook 2 with one seed, in parallel.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; E=entries/chang-2023; cp $E/cross_modal.py .
+cat > t.py <<'E'
+import sys,os,pickle,json
+if __name__=="__main__":
+    os.environ["MPLBACKEND"]="Agg"; os.environ.setdefault("NUMBA_NUM_THREADS",sys.argv[2])
+    import cross_modal as cm
+    T=os.environ["TMPDIR"]+"/w/"; which=sys.argv[1]
+    cm.load_all=lambda: pickle.load(open(T+("inh.pkl" if which[0]=="3" else "rec.pkl"),"rb"))+([] if which[0]!="3" else [])
+    if which[0]=="2": cm.SEED_STEPS=[0]
+    g={"__name__":"nb"}
+    import time
+    for i,c in enumerate(json.load(open(f"{sys.argv[3]}/{which}.ipynb"))["cells"]):
+        s="".join(c["source"]); tags=" ".join(c["metadata"].get("tags",[]))
+        if c["cell_type"]!="code" or "fig5a" in tags or "fig5b" in tags or "splits = {" in s: continue
+        if "recording\"]}), 1)" in s: pass
+        if which[0]=="3" and "finding-start-time" in tags: s="\n".join(l for l in s.split("\n") if "in the recordings" not in l)
+        if which[0]=="2": s=s.replace("reshape(5,","reshape(1,").replace("range(100)","range(3)")
+        t=time.time(); print("====",i,tags); exec(compile(s,f"cell{i}","exec"),g); print("  sec",round(time.time()-t,1),flush=True)
+E
+P=executed/chang-2023/.venv/bin/python
+(timeout 600 $P t.py 3_inhibition 1 $E > t3.out 2>&1 & timeout 600 $P t.py 2_populations 3 $E > t2.out 2>&1 & wait)
+grep -n "Traceback" -A15 t3.out t2.out; grep "sec" t2.out | sort -k2 -n | tail -5
+awk '/====.*sanity/{p=1} /====.*finding/{p=0} p' t3.out | head -40; awk '/finding-start-time/{p=1} /finding-trial/{p=0} p' t3.out; awk '/==== .*fig6[ij]/{p=1} p' t3.out; awk '/cd-aligned/{p=1} /cd-alm/{p=0} p' t2.out | cut -c1-260; awk '/variant:/{p=1} p' t2.out; date -u
+```
+
+```
+t3.out:39:Traceback (most recent call last):
+t3.out-40-  File "/tmp/claude-1001/w/t.py", line 16, in <module>
+t3.out-41-    t=time.time(); print("====",i,tags); exec(compile(s,f"cell{i}","exec"),g); print("  sec",round(time.time()-t,1),flush=True)
+t3.out-42-                                         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+t3.out-43-  File "cell5", line 3, in <module>
+t3.out-44-  File "/tmp/claude-1001/w/cross_modal.py", line 211, in zenodo_table
+t3.out-45-    obj = load_from_mat(f.name, raw_data=True)
+t3.out-46-  File "executed/chang-2023/.venv/lib/python3.13/site-packages/matio/matio.py", line 27, in load_from_mat
+t3.out-47-    subsystem_offset, ver, byte_order = read_mat_header(file_path)
+t3.out-48-                                        ~~~~~~~~~~~~~~~^^^^^^^^^^^
+t3.out-49-  File "executed/chang-2023/.venv/lib/python3.13/site-packages/matio/utils/matheaders.py", line 104, in read_mat_header
+t3.out-50-    byte_order, v_major = check_mat_version(data[124:])
+t3.out-51-                          ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+t3.out-52-  File "executed/chang-2023/.venv/lib/python3.13/site-packages/matio/utils/matheaders.py", line 70, in check_mat_version
+t3.out-53-    raise MatReadError("Invalid endian indicator in MAT-file header")
+t3.out-54-matio.utils.matclass.MatReadError: Invalid endian indicator in MAT-file header
+  sec 16.6
+  sec 19.9
+  sec 44.3
+  sec 57.8
+[... 146 more lines not kept]
+```
+
+**Agent**
+
+Notebook 2's new cells work. Notebook 3 stopped because Zenodo returned an error page and the loader never checked the response status. I'll make the loader check it and retry.
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p='entries/chang-2023/cross_modal.py'; t=open(p).read()
+a='''    data = _retry(lambda: requests.get(f"{ZENODO}/{name}/content", timeout=300).content)
+'''
+assert a in t
+t=t.replace(a,'''    def get():
+        r = requests.get(f"{ZENODO}/{name}/content", timeout=300)
+        r.raise_for_status()                                       # Zenodo answers 429 when asked too often
+        return r.content
+    data = _retry(get, 8)
+''')
+open(p,'w').write(t)
+E
+cd $TMPDIR/w; E=entries/chang-2023; cp $E/cross_modal.py .
+P=executed/chang-2023/.venv/bin/python
+time timeout 300 $P t.py 3_inhibition 4 $E > t3.out 2>&1
+grep -n "Traceback" -A15 t3.out
+awk '/==== 5 sanity/{p=1} /====.*finding/{p=0} p' t3.out | head -40; awk '/finding-start-time/{p=1} /finding-trial/{p=0} p' t3.out; awk '/==== .*fig6[ij]/{p=1} p' t3.out
+```
+
+```
+real	0m15.374s
+user	0m14.110s
+sys	0m0.425s
+==== 5 sanity
+cm_inh.mat: 101 sessions, the same ones as here: True; lick outcomes identical trial by trial in 1616 of 1616 conditions (30071 outcomes)
+td_inh.mat: 29 sessions, the same ones as here: True; lick outcomes identical trial by trial in 319 of 319 conditions (11318 outcomes)
+  sec 1.6
+==== 10 finding-start-time
+files where start_time is the stimulus onset in every trial: 130 of 130
+licks timed before their own trial's start_time: 57178; laser onsets before it: 7983
+rows whose stop_time is after the next row's stimulus onset: 18410 of 39211, in 130 of 130 files; the last lick of a row comes at least 18.60 s before the next row's stimulus
+  sec 0.4
+==== 50 claim:fig6i-lick-production-cross-modal
+seed +0: S1/S2 0.00 [-0.115, 0.126]; MM 0.00 [-0.140, 0.151]; ALM 0.11 [-0.056, 0.290]; reproduced
+seed +1000: S1/S2 0.00 [-0.112, 0.128]; MM 0.00 [-0.145, 0.157]; ALM 0.11 [-0.059, 0.292]; reproduced
+seed +2000: S1/S2 0.00 [-0.112, 0.131]; MM 0.00 [-0.141, 0.157]; ALM 0.11 [-0.072, 0.279]; reproduced
+seed +3000: S1/S2 0.00 [-0.125, 0.116]; MM 0.00 [-0.141, 0.150]; ALM 0.11 [-0.052, 0.280]; reproduced
+seed +4000: S1/S2 0.00 [-0.122, 0.122]; MM 0.00 [-0.145, 0.149]; ALM 0.11 [-0.052, 0.280]; reproduced
+paper: S1/S2 [-0.18, 0.24]; MM [-0.31, 0.03]; ALM [-0.24, 0.16]
+code's variant (false alarm trials not resampled, 10000 samples): S1/S2 [-0.121, 0.129]; MM [-0.140, 0.152]; ALM [-0.060, 0.287]; reproduced
+[... 46 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/edit2.py <<'E'
+import nbformat, textwrap
+D="entries/chang-2023/"
+W=lambda s: textwrap.fill(" ".join(s.split()),100)
+def result(nb,claim):
+    i=max(k for k,c in enumerate(nb.cells) if "claim:"+claim in c.metadata.get("tags",[]))
+    assert nb.cells[i+1].source.startswith("**Result:"),claim
+    return nb.cells[i+1]
+def add(nb,claim,text): c=result(nb,claim); c.source=W(c.source+" "+text)
+nb=nbformat.read(D+"1_behavior_and_single_neurons.ipynb",4)
+add(nb,"fig1d-trial-outcomes","This is reading (a); the files lack the trials that would tell reading (b) apart.")
+nbformat.write(nb,D+"1_behavior_and_single_neurons.ipynb")
+
+nb=nbformat.read(D+"2_populations.ipynb",4)
+c=result(nb,"fig3s1b-random-forest-rule-decoding"); a="ALM is just below its tolerance (0.70 plus or minus 0.07)."
+s=" ".join(c.source.split()); assert a in s
+c.source=W(s.replace(a,"ALM is 0.004 below its tolerance (0.70 plus or minus 0.07), and at the limit when rounded to two digits like the printed value."))
+add(nb,"fig4c-prestim-distance-predicts-poststim","The direction of the effect holds in every variant. Whether p falls below 0.001 depends on the constant, so the partial outcome may show no more than this difference between the Methods and the code.")
+add(nb,"fig4s1e-stimulus-cd-aligned","""The printed MM values can be explained by the authors' script. It does not clear its arrays between areas, so when it is run through the
+areas in one go with its own filter, the MM average (5 sessions) keeps three values from S1 and S2. Our version of that loop, with the code's constant,
+gives MM 0.46 (0.36 to 0.57) under this seed, against 0.29 (0.14 to 0.48) with the arrays cleared. Its interval is as wide as the printed one, 0.21, where the cleared one is 0.34 wide,
+and the same holds for S2 (0.35 carried over, 0.35 printed, 0.40 cleared). The mean depends on the bootstrap sample that came last (0.29 to 0.49 over 1000 of them), and MM is apart from the shuffled data in 64% of them.
+An average over MM sessions alone, which the claim is about, does not show the alignment, so the outcome stands.""")
+i=next(k for k,c in enumerate(nb.cells) if c.source=="ISITEXT")
+nb.cells[i].source=W("""Leaving out 3 units of S1, 3 of S2, 2 of MM and 2 of ALM changes no outcome. The forest stays 0.004 short in ALM (0.626), the
+trajectory test gives p = 0.010, no difference in subspace overlap comes within tolerance, MM stays unaligned (0.39, 0.234 to 0.550, against shuffled 0.151 to 0.452),
+and the ALM interval for the fraction still includes 0 on entering respond-to-touch blocks (-0.018 to 0.432).""")
+nbformat.write(nb,D+"2_populations.ipynb")
+
+nb=nbformat.read(D+"3_inhibition.ipynb",4)
+c=next(c for c in nb.cells if "finding-start-time" in c.metadata.get("tags",[]))
+a='last = [s["on"][k + 1] - max('; assert a in c.source
+c.source=c.source.replace(a,'last = [s["on"][k + 1] - s["on"][k] - max(')
+add(nb,"fig6s1b-prestim-hit-rate","The outcome follows the rule that the claim's own seed decides. It comes from the noise of 1000 samples and is no evidence against the paper.")
+add(nb,"fig6i-lick-production-cross-modal","""The other choices for the short trains give the same answer. These are no trial removed, each window with its own trials removed, and both
+windows of a trial drawn together. In 14 of 483 trials the only lick in the 2 s before the laser is listed in the row of the trial before; with the licks of all rows the changes are -0.02, -0.02 and 0.06, and all intervals include 0.""")
+result(nb,"fig6j-lick-production-simple-task").source=W("""**Result: reproduced.** S1/S2 change by 0.10 (-0.150 to 0.318), MM by 0.21 (-0.071 to 0.456) and ALM by 0.11 (-0.183 to
+0.330); all include 0 under all five seeds. With 10000 samples, as in the code, the intervals are -0.132 to 0.314, -0.058 to 0.453 and -0.178 to 0.339, the printed ones to two digits.
+Both windows of a trial drawn together, the licks of all rows of the session, and trials with a lick around the laser offset removed from both windows also give intervals that include 0. Two other choices do not.
+With no trial removed MM rises by 0.24 (0.016 to 0.440) and ALM by 0.19 (0.018 to 0.366), and with licks counted from laser onset MM rises by 0.26 (0.044 to 0.490).
+These are rises in licking, so none points to an inability to lick. All three changes are above 0, and with 3 to 5 sessions a rise of 0.3 to 0.4 is not excluded.""")
+nbformat.write(nb,D+"3_inhibition.ipynb")
+E
+python3 $TMPDIR/w/edit2.py && grep -n "—\|rather" entries/chang-2023/*.ipynb entries/chang-2023/*.py | cut -c1-200
+sed -n 1,16p entries/chang-2023/cross_modal.py | head -3
+(time timeout 3000 python tools/entry.py all entries/chang-2023) 2>&1 | tail -20; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+for f in attempts/*.yaml; do grep -q "^verifications" $f && grep -q "protocol: pilot-\(19\|20\)" $f && echo $f; done | tail -3 | tee $TMPDIR/ex; f=$(tail -1 $TMPDIR/ex); grep -n -A40 "^verifications" $f | cut -c1-200; grep -n "^[a-z_]*:" $f
+```
+
+```
+"""Loading and measures for DANDI:000232 (Chang, Finkel, Xu & O'Connor 2024, "chang-2023").
+
+Where each choice comes from. "Criterion" is claims/chang-2023.yaml, which cites the paper's Methods and
+Installed kernelspec registry-chang-2023 in executed/chang-2023/.venv/share/jupyter/kernels/registry-chang-2023
+0 error(s)
+pass  1_behavior_and_single_neurons.ipynb  (197 s)
+pass  2_populations.ipynb  (662 s)
+pass  3_inhibition.ipynb  (64 s)
+
+real	15m43.239s
+user	40m44.003s
+sys	0m19.034s
+Mon Dec 28 21:38:56 UTC 2026
+```
+
+```
+attempts/zhu-2023-02.yaml
+attempts/zhu-2026-01.yaml
+attempts/zynudheen-2026-01.yaml
+375:verifications:
+376-- date: '2026-12-12'
+377-  kind: agent
+378-  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+379-  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+380-    module and the claims file, with the paper's full text. The verifier tested the Friedman, Tukey-Kramer
+381-    on ranks, contrast, categorise and band_counts helpers on synthetic data and the kernel's actual
+382-    standard deviation. It had no attempt record and took the claims from the claims file. Its report is
+383-    transcripts/zynudheen-2026/verifier-1-report.md.
+384-  results:
+385-  - claim: methods-units-bees
+386-    agrees: true
+387-    outcome: reproduced
+388-    reason: Cell 16 gives 140 units flagged included_in_analysis in the 43 Table S2 bees. Over all 45
+389-      bees it is 146 units, also within 140 +- 14 and 43 +- 4.3.
+390-    response: No change.
+391-  - claim: supp-table-s2-depth
+[... 35 more lines not kept]
+```
+
+**Agent**
+
+All three notebooks pass. Now I'll check the new outputs against the conclusions and diff all earlier results against the round-1 numbers.
+
+**Agent calls Bash**
+
+```bash
+for p in "1 1_behavior_and_single_neurons" "2 2_populations" "3 3_inhibition"; do set -- $p; python3 -I $TMPDIR/show.py executed/chang-2023/$2.ipynb > $TMPDIR/m$1.txt; echo "#### $2"; diff <(grep -v "^===\|^$\|^--- out" $TMPDIR/n$1.txt) <(grep -v "^===\|^$\|^--- out" $TMPDIR/m$1.txt) | grep "^[<>]" | cut -c1-330 | grep -v "^> .*(\"\|^[<>] | " | head -150; done
+grep -n "def.*hash" -A30 tools/entry.py | head -60
+```
+
+```
+<persisted-output>
+Output too large (39.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/450d87af-f628-419c-aa1d-e99596ca88e5/tool-results/b5a23ab1p.txt
+
+Preview (first 2KB):
+#### 1_behavior_and_single_neurons
+< 227631e, for method details (cited where used). 
+> 227631e, for method details (cited where used), and the authors' processed data at Zenodo,
+> [10.5281/zenodo.11176244](https://doi.org/10.5281/zenodo.11176244), to check that the trials are theirs.
+< 179 files of dandiset 000232 version 0.240510.2038 in 43 s
+> 179 files of dandiset 000232 version 0.240510.2038 in 24 s
+> # The authors' arrays at Zenodo were made after all of the paper's trial removals: are the trials here the same ones?
+> word = lambda k: [str(np.ravel(v)[0]) for v in z[k].ravel()]
+> same = [bool((np.array([(s["type"] == t).sum() for t in range(12)]) == theirs[s["name"]][0].ravel()).all()) for s in allr]
+> print(f"recordings in the authors' table: {len(theirs)}; with the same number of trials in each of the 12 types: {sum(same)} of {len(allr)};"
+>       f" with the same number of units: {sum(s['n_units'] == theirs[s['name']].shape[0] for s in allr)}")
+> recordings in the authors' table: 49; with the same number of trials in each of the 12 types: 49 of 49; with the same number of units: 49
+< the last 20 trials being gone already. Spikes and trials share a clock in 48 of 49 recordings, where
+> the last 20 trials being gone already. The authors' processed arrays, made after
+> all their removals, hold the same number of trials of every type in all 49 recordings, so the files
+> hold the trials the paper analysed. Spikes and trials share a clock in 48 of 49 recordings, where
+[... 3 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/outs.py <<'E'
+import json,sys
+for i,c in enumerate(json.load(open(sys.argv[1]))['cells']):
+    for o in c.get('outputs',[]):
+        for l in ''.join(o.get('text',[])).split('\n'):
+            if l.strip(): print(l)
+E
+git --version >/dev/null; for n in 1:1_behavior_and_single_neurons 2:2_populations 3:3_inhibition; do k=${n%%:*}; f=${n#*:}; python3 -I $TMPDIR/outs.py executed/chang-2023/$f.ipynb > $TMPDIR/o$k.txt; grep -Fvxf $TMPDIR/o$k.txt <(awk '/^--- out/{p=1;next} /^===/{p=0} p' $TMPDIR/n$k.txt | grep .) > $TMPDIR/gone$k.txt; echo "## $f: old output lines no longer present"; cut -c1-260 $TMPDIR/gone$k.txt; done
+echo; echo "#### nb2 ISI and carry-over"; grep -A60 "sessions with more than 10 units:" $TMPDIR/o2.txt | head -31; grep -A16 "units left out" $TMPDIR/o2.txt | cut -c1-330; grep "rows whose\|only lick" $TMPDIR/o3.txt | cut -c1-260
+grep -n "def " tools/entry.py | grep -i "hash\|stamp"; tail -5 $TMPDIR/m2.txt | head -3; grep -n "Result" -A9 $TMPDIR/m3.txt | tail -34
+```
+
+```
+## 1_behavior_and_single_neurons: old output lines no longer present
+179 files of dandiset 000232 version 0.240510.2038 in 43 s
+where the area is: {'electrophysiological recording of MM during the cross-modal sensory selection task', 'electrophysiological recording of S2 during the cross-modal sensory selection task', 'electrophysiological recording of S1 during the cross-modal sensory
+<Figure size 540x252 with 1 Axes>
+ALM, 256 neurons
+ tHit plotted mean -0.02 to 0.50
+<Figure size 810x270 with 2 Axes>
+<Figure size 720x252 with 2 Axes>
+<Figure size 900x216 with 4 Axes>
+<Figure size 630x252 with 1 Axes>
+<Figure size 900x234 with 4 Axes>
+## 2_populations: old output lines no longer present
+179 files of dandiset 000232 version 0.240510.2038 in 43 s
+<Figure size 900x252 with 3 Axes>
+<Figure size 900x234 with 3 Axes>
+<Figure size 495x252 with 1 Axes>
+<Figure size 720x270 with 2 Axes>
+<Figure size 900x252 with 3 Axes>
+<Figure size 810x252 with 2 Axes>
+<Figure size 585x234 with 1 Axes>
+[... 130 more lines not kept]
+```
+
+**Agent**
+
+Outputs match except for four transition-bootstrap lines in notebook 2 that moved slightly. I'll check those against the conclusions before the final run.
+
+**Agent calls Bash**
+
+```bash
+sed -n 590,650p tools/entry.py; for p in "gamma 0.1: fraction MM" "seed +1000: fraction MM 0" "gamma 1e-3: fraction MM 0" "mice resampled first: fraction S1 0"; do echo OLD; grep -F "$p" $TMPDIR/gone2.txt; echo NEW; grep -F "$p" $TMPDIR/o2.txt; done; grep "^seed.*fraction MM" $TMPDIR/o2.txt; grep -n "linalg.solve\|OPENBLAS\|threads" entries/chang-2023/cross_modal.py
+```
+
+```
+print(f"  {d}", file=sys.stderr)
+        return 1
+    print(f"{entry_dir.name}: every claim prints the same on Python {version}; entry.yaml and the lock now use it")
+    return 0
+
+
+def file_hash(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def entry_hash(entry_dir: Path) -> str:
+    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
+    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
+    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
+    import hashlib
+    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
+    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
+        rel = path.relative_to(entry_dir)
+        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+[... 70 more lines not kept]
+```
+
+**Agent**
+
+Those differences are third-digit floating-point noise in variants, and no quoted number moves. I'll make the last text fixes now and put them all into one final run, writing the record in parallel.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/edit3.py <<'E'
+import nbformat, textwrap
+D="entries/chang-2023/"; W=lambda s: textwrap.fill(" ".join(s.split()),100)
+nb=nbformat.read(D+"3_inhibition.ipynb",4); n=0
+for c in nb.cells:
+    if c.source.startswith("**Result") and "Two other choices do not." in " ".join(c.source.split()):
+        s=" ".join(c.source.split()).replace("Two other choices do not.","Three other choices do not.")
+        a="and with licks counted from laser onset MM rises by 0.26 (0.044 to 0.490)."; assert a in s
+        s=s.replace("and ALM by 0.19 (0.018 to 0.366), and with","and ALM by 0.19 (0.018 to 0.366), with").replace(a.replace("and ","",1),"licks counted from laser onset MM rises by 0.26 (0.044 to 0.490), and with both train lengths together, also from laser onset, by 0.15 (0.016 to 0.281).")
+        c.source=W(s); n+=1; print(c.source)
+    a="removed as elsewhere; as in the code; other"
+    if a in c.source: c.source=c.source.replace(a,"removed, as in the code; other"); n+=1
+assert n==2,n
+nbformat.write(nb,D+"3_inhibition.ipynb")
+p=D+"README.md"; t=open(p).read()
+def r(a,b):
+    global t
+    assert t.count(a)==1,a; t=t.replace(a,b)
+r('''that of the claim's own seed. For `fig6s1b-prestim-hit-rate`, the claim not reproduced, the other
+four seeds do reproduce it. One interval bound sits at 0.
+''','''that of the claim's own seed. For `fig6s1b-prestim-hit-rate`, the claim not reproduced, the other
+four seeds do reproduce it, and so does the same bootstrap with 10000 samples. One interval bound
+sits at 0, so this outcome is sampling noise and no evidence against the paper.
+''')
+r('''Methods, and the laser times. The reasons''','''Methods, and the laser times. The authors' processed data at Zenodo hold the same number of trials of
+every type in all 49 recordings and the same lick outcome for every trial compared in all 130
+inhibition sessions, so the files hold the trials the paper analysed. Leaving out the units above the
+paper's limit of interval violations changes no outcome of part 2. The reasons''')
+r('''block transitions. For the first hit after a switch it also reads the authors' processed data at
+  [Zenodo](https://doi.org/10.5281/zenodo.11176244), which hold trial numbers the dandiset lacks.''','''block transitions. For the first hit after a switch it also reads the authors' processed data at
+  [Zenodo](https://doi.org/10.5281/zenodo.11176244), which hold trial numbers the dandiset lacks. The
+  other two notebooks read them only to check the trials.''')
+open(p,'w').write(t)
+p=D+"entry.yaml"; t=open(p).read(); r("runtime_minutes: 9","runtime_minutes: 11"); open(p,'w').write(t)
+E
+python3 $TMPDIR/w/edit3.py; python tools/entry.py check entries/chang-2023 | tail -3; date -u
+```
+
+```
+**Result: reproduced.** S1/S2 change by 0.10 (-0.150 to 0.318), MM by 0.21 (-0.071 to 0.456) and ALM
+by 0.11 (-0.183 to 0.330); all include 0 under all five seeds. With 10000 samples, as in the code,
+the intervals are -0.132 to 0.314, -0.058 to 0.453 and -0.178 to 0.339, the printed ones to two
+digits. Both windows of a trial drawn together, the licks of all rows of the session, and trials
+with a lick around the laser offset removed from both windows also give intervals that include 0.
+Three other choices do not. With no trial removed MM rises by 0.24 (0.016 to 0.440) and ALM by 0.19
+(0.018 to 0.366), licks counted from laser onset MM rises by 0.26 (0.044 to 0.490), and with both
+train lengths together, also from laser onset, by 0.15 (0.016 to 0.281). These are rises in licking,
+so none points to an inability to lick. All three changes are above 0, and with 3 to 5 sessions a
+rise of 0.3 to 0.4 is not excluded.
+0 error(s)
+Mon Dec 28 21:39:54 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+sed -i 's/(0.018 to 0.366), licks counted from laser onset/(0.018 to 0.366), with licks counted from laser onset/' entries/chang-2023/3_inhibition.ipynb; python3 -c "
+import nbformat;nb=nbformat.read('entries/chang-2023/3_inhibition.ipynb',4)
+print([' '.join(c.source.split())[600:800] for c in nb.cells if 'Three other choices' in ' '.join(c.source.split())])"
+(time timeout 3000 python tools/entry.py all entries/chang-2023) 2>&1 | tail -9; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/rec.py <<'E'
+import yaml,re
+class D(yaml.SafeDumper):
+    def increase_indent(self,flow=False,indentless=False): return super().increase_indent(flow,False)
+P="attempts/chang-2023-02.yaml"; R=yaml.safe_load(open(P)); O={o["claim"]:o for o in R["outcomes"]}
+def rn(c,a,b,k="notes"):
+    assert O[c][k].count(a)==1,(c,a); O[c][k]=O[c][k].replace(a,b)
+def rd(c,start,new):
+    i=[j for j,d in enumerate(O[c]["deviations"]) if d.startswith(start)]; assert len(i)==1,(c,start)
+    if new is None: O[c]["deviations"].pop(i[0])
+    else: O[c]["deviations"][i[0]]=new
+R["inputs"][1]["what"]="The authors' processed data. File cm_ephy_100msBin.mat gives the original trial number of the first hit in each block, which the dandiset lacks, used beside an estimate from the dandiset in fig5b-first-hit-near-cue. The same file and the lick tables cm_inh.mat and td_inh.mat are compared with the dandiset's trials, a check that decides no outcome."
+b="Reading (b) of the trials removed (only licks from -0.2 to 0.1 s) cannot be tested, as the files hold no trial with a lick from -1 to 0.1 s. The result is that of reading (a)."
+rd("fig1d-trial-outcomes","The two readings",b); O["fig1d-performance-equal"]["deviations"].insert(0,b)
+rn("fig3s1b-random-forest-rule-decoding","ALM is just below its tolerance (0.70 plus or minus 0.07).","ALM is 0.004 below its tolerance (0.70 plus or minus 0.07), and at the limit when rounded to two digits like the printed value.")
+O["fig4c-prestim-distance-predicts-poststim"]["notes"]+=" The direction holds in every variant, and whether p falls below 0.001 depends on the constant, so the partial outcome may show no more than this difference between the Methods and the code."
+O["fig4s1e-stimulus-cd-aligned"]["notes"]+=" The authors' script does not clear its arrays between areas, so when it is run through the areas in one go the MM average keeps three values from S1 and S2. Our version of that loop, with the code's filter and constant, gives MM 0.46 (0.36 to 0.57) against 0.29 (0.14 to 0.48) with the arrays cleared, and an interval as wide as the printed one (0.21, against 0.34 cleared). The mean depends on the last bootstrap sample (0.29 to 0.49), and MM is then apart from the shuffled data for 64% of 1000 last samples. An average over MM sessions alone does not show the alignment, so the outcome stands."
+O["fig4s1e-stimulus-cd-aligned"]["deviations"].append("Each area is averaged over its own sessions. The published script averages in values left over from earlier areas, a variant that comes close to the printed MM values.")
+O["fig6s1b-prestim-hit-rate"]["notes"]+=" The outcome follows the rule that the claim's own seed decides. It is the noise of 1000 samples at a bound near 0 and no evidence against the paper."
+O["fig6i-lick-production-cross-modal"]["notes"]+=" For the short trains, no trial removed, each window with its own trials removed, and both windows of a trial drawn together also give intervals that include 0. In 14 of 483 trials the only lick in the 2 s before the laser is listed in the row of the trial before; with the licks of all rows the changes are -0.02, -0.02 and 0.06 and all intervals include 0."
+c="fig6j-lick-production-simple-task"
+O[c]["notes"]="With the short trains S1/S2 change by 0.10 (-0.150 to 0.318), MM by 0.21 (-0.071 to 0.456) and ALM by 0.11 (-0.183 to 0.330); all include 0 under all five seeds. With 10000 bootstraps, as in the code, the intervals are -0.132 to 0.314, -0.058 to 0.453 and -0.178 to 0.339, the printed ones to two digits. Both windows of a trial drawn together, the licks of all rows of the session, and trials with a lick around the laser offset removed from both windows (-0.01, 0.17 and 0.03) give the same outcome. With no trial removed MM rises by 0.24 (0.016 to 0.440) and ALM by 0.19 (0.018 to 0.366), with licks counted from laser onset MM rises by 0.26 (0.044 to 0.490), and with both train lengths together, also from laser onset, by 0.15 (0.016 to 0.281). These are rises in licking, so none points to an inability to lick."
+rd(c,"Licks are counted","Trials removed are those of the code that makes Figure 6j (photoinhibition_analysis_tactileDetection.m, line 219, lick_prob(2,2) - lick_prob(4,1), and Inhibition.m, GetBehavInfo_tDetection). Trials with a lick from -0.2 to 0.1 s of the laser offset are left out of the window after it, and those with one from -0.2 to 0.1 s of the laser onset out of the window before it. The Methods say only that trials with licks in the grace and censor periods were omitted. Before the first verification round the trials around the offset were removed from both windows, now a variant.")
+F=R["findings"]
+def rf(i,a,b):
+    assert F[i]["statement"].count(a)==1,(i,a,F[i]["statement"]); F[i]["statement"]=F[i]["statement"].replace(a,b)
+F[0]["statement"]+=" The trials present are those the paper analysed. The authors' processed arrays at Zenodo hold the same number of trials of every type in all 49 recordings."
+F[4]["statement"]+=" Leaving out the 10 of them in S1, S2, MM and ALM changes no outcome of the population analyses."
+F[6]["statement"]+=" stop_time falls after the next trial's stimulus onset, which is that trial's start_time, in 18410 of 39211 rows, so trials overlap in time, although the last lick of a row always comes at least 1 s before the next row's stimulus."
+rf(10,"","") if False else None
+i=[k for k,f in enumerate(F) if f["statement"].startswith("The stimulus coding dimensions of MM")][0]
+F[i]["statement"]+=" A likely cause is given in the last finding."
+i=[k for k,f in enumerate(F) if f["statement"].startswith("Some printed intervals of Figure 6")][0]
+F[i]["statement"]="Some printed intervals of Figure 6 are not obtained by any variant, while the others agree to about 0.01. These are the upper bound of the ALM change in tactile hit rate before onset (printed -0.07, here -0.004 with 10000 bootstraps), and AMM and PPC after onset in the simple task (printed -0.17 to 0.18 and -0.14 to 0.30, here -0.30 to 0.10 and -0.24 to 0.06). The lick outcomes used here are identical, trial by trial, to those in the authors' tables at Zenodo. Can the authors confirm these intervals?"
+F.append({"kind":"other","about":"paper","statement":"The published script for the coding dimensions (CM_coding_dimension_bootstrapping.m) does not clear DP_stim and DP_choice between areas; line 117 clears other arrays only. Run through the areas in one go with its filter of more than 10 units (8, 7, 5 and 11 sessions), it averages one value left from S1 into S2, and three from S1 and S2 into MM. Our version of that loop gives intervals as wide as the printed ones for S2 and MM in all three dimensions, where the cleared arrays give wider ones (MM stimulus 0.21 carried over, 0.21 printed, 0.34 cleared), and can give the printed mean of 0.48 for MM, which is 0.29 when cleared. The authors' MATLAB code was not run. Were the printed values made this way, and is MM aligned when its own sessions alone are averaged?"})
+# --- verification round 1
+rep=open("transcripts/chang-2023/verifier-1-report.md").read()
+rows=re.findall(r"^\| ([a-z0-9-]+) \| (reproduced|partially_reproduced|not_reproduced|blocked) \| (.*?) \|$",rep,re.M)
+prob={int(n):re.sub(r"\s+"," ",re.sub(r"\n\s*- "," ",t)).strip() for n,t in re.findall(r"^(\d+)\. \*\*\[[^\]]*\]\*\* (.*?)(?=^\d+\. \*\*|\nI found no)",rep,re.M|re.S)}
+assert len(rows)==49 and sorted(prob)==list(range(1,11)),(len(rows),sorted(prob))
+assert [r[0] for r in rows].__len__()==len({r[0] for r in rows}) and {r[0] for r in rows}==set(O)
+use={"fig6s1b-prestim-hit-rate":[1],c:[2,7],"fig1h-thit-tcr-discriminability":[3],"fig2e-stimulus-discriminability-after":[3],"fig3s1b-random-forest-rule-decoding":[3],"fig4c-prestim-distance-predicts-poststim":[4],"fig4s1e-stimulus-cd-aligned":[5],"fig6i-lick-production-cross-modal":[6,7],"fig1d-trial-outcomes":[8],"fig1d-performance-equal":[8],"fig4e-subspace-overlap-lower":[10],"fig4f-overlap-pre-post-correlated":[10],"fig3b-lda-rule-decoding":[9]}
+isi="Run again without the units above the interval limit, in a new section of part 2, with the same outcome."
+pop=[x for x in O if O[x]["notebook"].startswith("2_") and x not in("fig5a-lick-switch","fig5b-first-hit-near-cue")]
+resp={x:isi for x in pop}
+resp["fig3s1b-random-forest-rule-decoding"]="Outcome kept, as the criterion is applied to the claim's own seed and does not round. The notes and the conclusion now say that ALM misses by 0.004 and would be at the limit when rounded. "+isi
+resp["fig4c-prestim-distance-predicts-poststim"]="Outcome kept. The conclusion and notes now say that the partial outcome may show no more than the difference in the constant between the Methods and the code. "+isi
+resp["fig4s1e-stimulus-cd-aligned"]="Outcome kept. The variant asked for was added (cross_modal.carry_over). With the values carried over between areas the MM interval is 0.21 wide, as printed, and its mean is 0.46 under the claim's seed and 0.29 to 0.49 over 1000 possible last samples. It is reported as a finding about the paper's code. "+isi
+resp["fig4e-subspace-overlap-lower"]="No change; the session of exactly 10 units is kept, as the Methods say, and the variant without it stays shown. "+isi
+resp["fig4f-overlap-pre-post-correlated"]=resp["fig4e-subspace-overlap-lower"]
+resp["fig1d-trial-outcomes"]="The text now says that reading (b) cannot be tested, in the notebook and in the deviations. A new check shows that the trial counts of every type equal those of the authors' processed arrays in all 49 recordings, so the last 20 trials are gone as in the paper's own data."
+resp["fig1d-performance-equal"]="The text now says that reading (b) cannot be tested, in the notebook and in the deviations."
+resp["fig1h-thit-tcr-discriminability"]=resp["fig2e-stimulus-discriminability-after"]="No change. The outcome is that of the claim's own seed, as the protocol asks (author, step 3), and the record marks it as depending on the seed."
+resp["fig6s1b-prestim-hit-rate"]="Outcome kept, as the protocol takes the outcome from the claim's own seed. The conclusion, summary, README and notes now say that it is sampling noise at a bound near 0 and no evidence against the paper."
+resp["fig6i-lick-production-cross-modal"]="Outcome unchanged. Added are each window with its own trials removed, a bootstrap that draws both windows of a trial together, and the coverage of the time before the laser. In 14 of 483 trials the only lick in that time is listed in the row of the trial before, and with the licks of all rows all intervals include 0. All lick outcomes compared are identical to the authors' own tables at Zenodo in the 101 sessions."
+resp[c]="Line 219 is now the main reading, with each window's own trials removed, and the earlier one is a variant. All intervals include 0 under all five seeds, and with 10000 samples they equal the printed ones to two digits, so the outcome stays reproduced. The helper's comment was corrected. A bootstrap that draws both windows of a trial together and one with the licks of all rows of the session were added; both give the same outcome."
+for x in ("fig2c-rule-discriminability","fig5d-motor-touch-to-light","fig6-ppc-sensitivity","fig6s12-ppc-hit-and-fa","disc-thit-tfa-similar"):
+    use[x]=[3]; resp[x]=("No change to the outcome; the record already marks it as depending on the seed. "+(isi if x in pop else "")).strip()
+order=[o["claim"] for o in R["outcomes"]]; V={a:(b,t) for a,b,t in rows}; res=[]
+for x in order:
+    v,t=V[x]; why=" ".join([t]+[f"(Problem {n}) {prob[n]}" for n in use.get(x,[])])
+    e={"claim":x,"agrees":v==O[x]["outcome"],"outcome":v,"reason":why.replace("—",","),"response":resp.get(x,"No change.")}
+    res.append(e)
+print("disagree:",[r["claim"] for r in res if not r["agrees"]])
+R["verifications"]=[{"date":"2026-12-28","kind":"agent","by":"Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)",
+ "reviewed":"The first executed notebooks with the conclusion cells and the summaries removed, the helper module and the claims file, with the paper's full text. The verifier read the paper's code and tested smoothing, Kendall's tau, bootstrap AUC, the diagonal discriminant, the transition bootstrap and change_boot on synthetic data. It read the printed outputs, not the figures, and did not have the protocol or the attempt record. Its report is transcripts/chang-2023/verifier-1-report.md.","results":res}]
+R["provenance"]=R["provenance"]
+s=yaml.dump(R,Dumper=D,sort_keys=False,width=100,allow_unicode=True)
+open(P,"w").write(s)
+E
+cp attempts/chang-2023-02.yaml $TMPDIR/bak/ ; python3 $TMPDIR/w/rec.py && diff $TMPDIR/bak/chang-2023-02.yaml attempts/chang-2023-02.yaml | grep -c "^[<>]"; diff $TMPDIR/bak/chang-2023-02.yaml attempts/chang-2023-02.yaml | head -60; grep -n "—\|–\| rather\|Rather" attempts/chang-2023-02.yaml entries/chang-2023/README.md | head
+```
+
+```
+[' 0.366), with licks counted from laser onset MM rises by 0.26 (0.044 to 0.490), and with both train lengths together, also from laser onset, by 0.15 (0.016 to 0.281). These are rises in licking, so no']
+Installed kernelspec registry-chang-2023 in executed/chang-2023/.venv/share/jupyter/kernels/registry-chang-2023
+0 error(s)
+pass  1_behavior_and_single_neurons.ipynb  (184 s)
+pass  2_populations.ipynb  (639 s)
+pass  3_inhibition.ipynb  (43 s)
+
+real	14m44.800s
+user	40m36.845s
+sys	0m17.601s
+Mon Dec 28 21:54:50 UTC 2026
+```
+
+```
+disagree: []
+479
+5c5
+<     id: "000232"
+---
+>     id: '000232'
+27,29c27,30
+<   - what: The authors' processed data, file cm_ephy_100msBin.mat, for the original trial number of the
+<       first hit in each block, which the dandiset lacks. Used beside an estimate from the dandiset in
+<       fig5b-first-hit-near-cue.
+---
+>   - what: The authors' processed data. File cm_ephy_100msBin.mat gives the original trial number of the
+>       first hit in each block, which the dandiset lacks, used beside an estimate from the dandiset in
+>       fig5b-first-hit-near-cue. The same file and the lick tables cm_inh.mat and td_inh.mat are compared
+>       with the dandiset's trials, a check that decides no outcome.
+50,51c51,52
+<       - The two readings of the trials removed (licks from -1 s, or only from -0.2 s) cannot be told apart,
+<         as the files hold no trial with a lick from -1 to 0.1 s.
+---
+>       - Reading (b) of the trials removed (only licks from -0.2 to 0.1 s) cannot be tested, as the files
+[... 42 more lines not kept]
+```
+
+**Agent**
+
+The record validates my outcomes against the verifier's: no disagreement on any of the 49. Last checks: the final executed copies against the quoted numbers, plus the schema and convention checks.
+
+**Agent calls Bash**
+
+```bash
+python tools/entry.py check entries/chang-2023 & (cd $TMPDIR; for n in 1:1_behavior_and_single_neurons 2:2_populations 3:3_inhibition; do k=${n%%:*}; f=${n#*:}; python3 -I outs.py $OLDPWD/executed/chang-2023/$f.ipynb > p$k.txt; echo "## $f lines changed since previous run"; grep -Fvxf p$k.txt o$k.txt | grep -v "Figure\|files of dandiset\|where the area" | cut -c1-300; done) ; wait
+python tools/entry.py run entries/chang-2023 | tail -5
+python3 - <<'E'
+import json,re,yaml
+R=yaml.safe_load(open('attempts/chang-2023-02.yaml')); from collections import Counter
+print(Counter(o["outcome"] for o in R["outcomes"]), len(R["verifications"][0]["results"]), len(R["findings"]))
+# numbers in each Result cell must appear (rounded) in its claim's outputs
+for n in ("1_behavior_and_single_neurons","2_populations","3_inhibition"):
+    cells=json.load(open(f"executed/chang-2023/{n}.ipynb"))["cells"]; 
+    for i,c in enumerate(cells):
+        s="".join(c["source"])
+        if not (s.startswith("**Result") or s.startswith("Leaving out")): continue
+        j=i-1; out=""
+        while cells[j]["cell_type"]=="code": out+="".join("".join(o.get("text",[])) for o in cells[j]["outputs"]); j-=1
+        head="".join(cells[j]["source"]); have=[abs(float(x)) for x in re.findall(r"\d+\.\d+(?:e-\d+)?|\d+",out+head)]
+        miss=[x for x in re.findall(r"\d+\.\d+",s) if not any(abs(round(h,len(x.split('.')[1]))-float(x))<1e-9 or abs(round(100*h,len(x.split('.')[1]))-float(x))<1e-9 for h in have)]
+        if miss: print(n,i,head.split("\n")[0],miss)
+E
+sed -n '/^verifications/,$p' attempts/chang-2023-02.yaml | sed -n 1,30p; tail -32 attempts/chang-2023-02.yaml; ls -d questions/chang* 2>/dev/null; date -u
+```
+
+```
+## 1_behavior_and_single_neurons lines changed since previous run
+## 2_populations lines changed since previous run
+## 3_inhibition lines changed since previous run
+0 error(s)
+pass  1_behavior_and_single_neurons.ipynb  (184 s, reused)
+pass  2_populations.ipynb  (639 s, reused)
+pass  3_inhibition.ipynb  (43 s, reused)
+reused the executed copies of 2026-12-28 21:54 UTC: nothing the run reads has changed since (hash 938a506ee10e). Nothing was executed and no environment was built; --fresh runs it again.
+Counter({'reproduced': 40, 'partially_reproduced': 8, 'not_reproduced': 1}) 49 20
+1_behavior_and_single_neurons 18 ## fig1d-performance-equal ['17.5']
+1_behavior_and_single_neurons 27 ## disc-wrong-port-rare ['0.2']
+1_behavior_and_single_neurons 64 ## fig2f-prestim-predicts-touch-response ['8.7', '8.7', '1.4']
+2_populations 9 ## fig3s1a-svm-rule-decoding ['0.06']
+2_populations 12 ## fig3s1b-random-forest-rule-decoding ['0.004', '0.07']
+2_populations 35 ## fig4f-overlap-pre-post-correlated ['6.5']
+2_populations 67 ## Without the units above the interval limit ['0.004']
+verifications:
+  - date: '2026-12-28'
+    kind: agent
+    by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+[... 59 more lines not kept]
+```
+
+**Agent**
+
+Round 1 of the revision is done: no outcome changed, and the verifier agreed with all 49 (40 reproduced, 8 partially reproduced, 1 not reproduced, none blocked). The entry was re-run from a clean environment, all three notebooks and the entry's checks pass, and the conclusions match the new numbers. The round is recorded under `verifications` in the attempt record.
+
+**Corrected**
+- **`fig6j-lick-production-simple-task`:** the main reading now follows the authors' own computation (line 219 of their script), with the earlier reading kept as a variant. With 10,000 samples the three intervals equal the printed ones to two digits, and all include 0. Three variants still exclude 0, all showing more licking; these are shown.
+- **`fig6s1b-prestim-hit-rate`:** it stays not reproduced, because the protocol takes the outcome from the claim's own seed. The text now says this is sampling noise and no evidence against the paper.
+- **Figure 1d claims:** the text now says that the reading that keeps some early-lick trials cannot be tested, because those trials are absent from the files.
+- **`fig3s1b` and `fig4c`:** the notes now say how close the first is to its limit. They also say that the second may only reflect a different constant in the Methods and the code.
+- **Findings and summaries:** I removed the finding that Figure 6j's printed intervals could not be obtained. I also repaired the broken summary tables in the notebooks.
+
+**Added**
+- **MM coding dimension (`fig4s1e-stimulus-cd-aligned`):** a variant that carries values over between areas, as the authors' script does. It reproduces the printed interval width (0.21) and can reach the printed mean, so it is a new finding about the paper's code. I ran our version of that loop, not the authors' MATLAB.
+- **Trials removed by the paper:** trial counts match the authors' Zenodo arrays in all 49 recordings, and every lick outcome compared matches in all 130 inhibition sessions. The files therefore hold the trials the paper analysed.
+- **Laser-only trials (Figures 6i and 6j):** a bootstrap that keeps each trial's two windows paired, and a check of lick coverage before the laser. In 26 of 829 trials the only lick before the laser is listed in the previous trial's row; counting those licks changes no outcome.
+- **Units above the interval-violation limit:** I repeated the spike-based population tests without them, and no outcome changed.
+- **Trial stop times:** in the inhibition files, `stop_time` falls after the next trial's stimulus in 18,410 of 39,211 rows. I added this to the existing start-time finding.
+
+**Not done**
+- L-ratio, drift and spike presence cannot be checked, because the files do not hold them.
+- I did not add a questions file, because the verifier found no misreading of the paper that changes an outcome.
 
 ## End of run
 
-42 turns, 52 minutes, result: success.
+45 turns, 47 minutes, $4.85 at API prices, result: success.
