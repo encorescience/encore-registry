@@ -57,6 +57,10 @@
 #   rolling mean of 10 samples (10 ms, min_periods 1) before the group mean and the Bayes factors, and that is
 #   followed. For category and object, statistics.R reads the unsmoothed folder while the notebook
 #   says its input is the smoothed one. Bayes factors on unsmoothed accuracies are shown as a variant.
+#   Standard error, in every criterion, is the standard deviation over participants of the smoothed accuracy
+#   divided by the square root of their number (legends of Figures 3 and 4). The notebook's cell for category
+#   and object divides by a count that adds up over its four conditions, so its bands are too narrow, by a
+#   factor of about 1.7 (partial, aligned) and 2 (partial, misaligned). Those bands are a variant.
 #
 # (B) Bayes factors. Methods, Statistical analysis, and statistics.R (BayesFactor, ttestBF, rscale "medium",
 #   r = 0.707). Against chance, one-sample test of accuracy minus chance (0.5 for alignment and category,
@@ -70,7 +74,8 @@
 #   difference. The readings are, against chance, (T1) above 2 and (T2) above 6, and for the difference, (T3) at
 #   least 3, each for at least 9 consecutive samples. Runs are searched from 0 to 800 ms. An onset is the
 #   first sample of the first such run after 50 ms; the introduction puts the first feedforward
-#   response in V1 after 40 ms, so an earlier run is not a response to the stimulus. Earlier runs are reported.
+#   response in V1 after 40 ms, so an earlier run is not a response to the stimulus. The 50 ms limit is this file's assumption, not the
+#   paper's. Earlier runs are reported.
 schema_version: 2
 paper: doi:10.1167/jov.26.8.4
 claims:
@@ -97,7 +102,9 @@ claims:
     within tolerance, and a mismatch in the value alone makes the claim partially reproduced.
     Open for the exclusion. The code applies the limits to each of the four conditions (partial or full by
     alignment) in Experiment 1 and uses a fixed list of six participants in Experiment 2; the
-    other reading is each participant's overall mean. Open for reaction time. Each participant's
+    other reading is each participant's overall mean. In Experiment 1 the notebook's accuracy limit alone
+    removes 26 participants, which gives the paper's 112; its reaction time limit, on condition medians, flags
+    one more (111), so whether that limit was applied is open too, and both sets are run. Open for reaction time. Each participant's
     value is a mean or, as in the notebooks, a median.
 - id: fig2a-exp1-rt
   statement: In Experiment 1, reaction times for partial object images did not differ between aligned and
@@ -111,8 +118,8 @@ claims:
     tolerance: 0.038
   criterion: *behav
 - id: fig2b-exp2-accuracy
-  statement: In Experiment 2 (does the object match the preceding word), accuracy did not differ between
-    aligned and misaligned inducers; the Bayes factor favored the null (BF10 = 0.53).
+  statement: In Experiment 2 (does the object match the preceding word), accuracy for partial object images did
+    not differ between aligned and misaligned inducers; the Bayes factor favored the null (BF10 = 0.53).
   source: Results, Behavioral experiments, paragraph 3; Figure 2B
   quote: a paired t test between aligned and misaligned inducers showed evidence in favor of the null hypothesis for
     accuracy (BF 10 = 0.53
@@ -127,8 +134,8 @@ claims:
     experiments; data_analysis_obj.ipynb). Part of analysis_bf_obj.R instead scores responses by
     biological status, which would give about 0.50; it is a variant.
 - id: fig2b-exp2-rt
-  statement: In Experiment 2, reaction times did not differ between aligned and misaligned inducers; the
-    Bayes factor favored the null (BF10 = 0.52).
+  statement: In Experiment 2, reaction times for partial object images did not differ between aligned and
+    misaligned inducers; the Bayes factor favored the null (BF10 = 0.52).
   source: Results, Behavioral experiments, paragraph 3; Figure 2B
   quote: a paired t test between aligned and misaligned inducers showed evidence in favor of the null hypothesis for
     accuracy ... and reaction times (BF 10 = 0.52
@@ -180,8 +187,9 @@ claims:
     the first of at least 9 consecutive samples after 50 ms at which the group mean minus its
     standard error is above chance. Reproduced when, under one reading, both conditions have an onset
     within tolerance. Partially reproduced when both conditions are above chance under (a) or (b) but
-    the onsets do not match, or when only one condition matches. Not reproduced when neither
-    condition has a run under (a) or (b) and no onset matches under (c). The code's 12 folds
+    the onsets do not match, when only one condition is above chance under (a) or (b), or when only one
+    condition's onset matches under (c). Not reproduced when neither condition has a run under (a) or (b)
+    and no onset matches under (c). The code's 12 folds
     are shown as a variant. Context, the notebook's first runs above 2 start at 149 ms (aligned) and 219
     ms (misaligned) for category, and at 83 and 85 ms for object.
 - id: fig4a-object-above-chance
@@ -225,7 +233,7 @@ claims:
   criterion: >-
     Data as in fig4a-object-above-chance. The paper gives no measure of the drop, so this one is fixed here and is an
     assumption. "Dropping before 400 ms" is read as (a) the last run above chance, by T1 or T2 of (T),
-    ends by 440 ms (400 ms widened by 10%), or (b) the group mean minus standard error is above 1/30 at over
+    ends by 440 ms (400 ms widened by 10%), which a condition with no run after 50 ms does not meet, or (b) the group mean minus standard error is above 1/30 at over
     half the samples from 100 to 400 ms and at under half from 400 to 800 ms. Reproduced when both
     conditions meet one and the same reading; partially reproduced when only one condition does; not
     reproduced otherwise. Context, the notebook's last runs above 2 end at 418 ms (aligned) and
@@ -244,8 +252,9 @@ claims:
     long an effect must last to be "sustained"; the notebook's search for the difference is used (T3 of (T), a Bayes
     factor of at least 3 for at least 9 consecutive samples, 0 to 800 ms). Reproduced when there is no such
     run; not reproduced when there is one. Reported either way are the largest Bayes factor and its
-    time, the size of the difference there, and the shares of samples with a Bayes factor below 1 and
-    below 1/3. The code's 12 folds and unsmoothed accuracies are shown as variants. Context, the notebook
+    time, the size of the difference there, the shares of samples with a Bayes factor below 1 and
+    below 1/3, and the times at which it is above 1, to set beside the times the paper names (category, around
+    200 and 500 to 600 ms; object, around 100 to 110 ms and after 200 ms). The code's 12 folds and unsmoothed accuracies are shown as variants. Context, the notebook
     prints no such run for category or object.
 - id: fig4c-object-no-sustained-effect
   statement: The effect of inducer alignment on object decoding of partial images was not sustained enough to count as
@@ -261,8 +270,9 @@ claims:
     higher decoding accuracy for misaligned than for aligned
   criterion: >-
     The Bayes factors of fig4c-object-no-sustained-effect. The early window is 90 to 121 ms (the reported range widened
-    by 10% of each bound). The end of "after 200 ms" is open, read as (a) 200 to 300 ms or (b) 200 to 800
-    ms. What counts as evidence is open, read as a Bayes factor (c) above 1, the line drawn in
+    by 10% of each bound). The end of "after 200 ms" is open, read as (a) 200 to 300 ms, a bound
+    chosen here as an assumption, or (b) 200 to 800
+    ms, the end of the epoch. What counts as evidence is open, read as a Bayes factor (c) above 1, the line drawn in
     Figure 4C in the notebook, or (d) of at least 3, the notebook's value for the difference. No duration is
     required, as the paper calls the effect not sustained. A window holds when it has a sample with such
     evidence and the misaligned mean is higher at the window's largest Bayes factor. Reproduced
@@ -307,3 +317,39 @@ claims:
     combination of readings; partially reproduced when only one of them does; not reproduced otherwise.
   depends_on:
   - fig3-alignment-decodable
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the authors' repository at the commit cited. Quotes, sources, expected values
+    and tolerances agree with the paper and are unchanged. No statistics field is due, since the paper reports
+    Bayes factors only, with no p-value or interval.
+  - Opening comment (S), the standard error used by several criteria was not defined, and the notebook's cell for
+    category and object divides by a participant count that adds up over four conditions. Defined from the figure
+    legends, with the notebook's narrower bands as a variant.
+  - Opening comment (T), the 50 ms limit before which a run is not an onset is now marked as this file's
+    assumption; the paper gives no such limit.
+  - fig2a-exp1-accuracy and the three claims that use its criterion, added that the notebook's accuracy limit alone
+    gives the paper's 112 participants and that its reaction time limit would leave 111, so the exclusion
+    is open in this respect too.
+  - fig2b-exp2-accuracy and fig2b-exp2-rt, the statements now say partial object images, which is what the Methods
+    (Statistical analysis, paragraph 1) say was tested.
+  - fig4a-category-above-chance and fig4a-object-above-chance, one condition above chance with an onset out of
+    tolerance and the other not above chance had no outcome; now partially reproduced.
+  - fig4a-object-time-course, reading (a) did not say what happens when a condition has no run above chance; it now
+    fails the reading.
+  - fig4c-category-no-alignment-effect and fig4c-object-no-sustained-effect, the times with a Bayes factor above 1
+    are now reported, since the paper names times and the criterion did not look at them.
+  - fig4c-object-brief-misaligned-advantage, the 300 ms bound of reading (a) is now marked as an assumption; it
+    is in neither the paper nor the code.
+  - Checked, not changed. The remark that the printed behavioral Bayes factors are those of an unpaired test for
+    effects inside -0.5 to 0.5 holds. For a zero effect that test gives 0.37 (n = 112) and 0.51 (n = 55), and
+    the test as the Methods state it gives values near 0.
+  - Open. The published figures were not available, only their legends and the notebook's drafts, so whether the
+    published bands and curves match the drafts could not be checked.
+  - Open. The paper gives no Bayes factor threshold, no minimum duration and no measure for the time courses or the
+    peaks; the readings are this file's, and outcomes that turn on them rest on an assumption.
+  - Open. The Methods' overall accuracy of 0.50 for Experiment 2 does not fit the 60% exclusion, and the paper does
+    not explain it.
