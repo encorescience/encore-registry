@@ -282,7 +282,7 @@ def load_all(sums, ids):
 
 
 DUPLICATES = ["0093", "0467"]                 # the shorter record of each pair; the longer one contains it
-IRREGULAR = ["0505", "0686"]                  # kept by the rule, with a sustained irregular rhythm (see the notebook)
+IRREGULAR = ["0505", "0686"]                  # kept by the rule, 0505 irregular, 0686 early beats throughout (see the notebook)
 
 
 def select(info, records, rule="main"):
