@@ -2,8 +2,8 @@
 
 Tests the findings of [Peyrache, Lacroix, Petersen and Buzsaki (2015)](https://doi.org/10.1038/nn.3968) on
 [DANDI:000056](https://dandiarchive.org/dandiset/000056/0.261106.1949) and
-[CRCNS:th-1](https://doi.org/10.6080/K0G15XS1), two copies of the recordings of seven mice. Of 35 claims, 23
-are reproduced, 7 partially reproduced and 5 not reproduced.
+[CRCNS:th-1](https://doi.org/10.6080/K0G15XS1), two copies of the recordings of seven mice. Of 35 claims, 21
+are reproduced, 8 partially reproduced and 6 not reproduced.
 
 | Claim | Outcome | Rests on an assumption |
 |---|---|---|
@@ -11,7 +11,7 @@ are reproduced, 7 partially reproduced and 5 not reproduced.
 | `supptable1-per-animal` | Reproduced | yes |
 | `hd-cell-fraction` | Reproduced | yes |
 | `hd-fraction-hd-shanks` | Reproduced |  |
-| `ensemble-sizes` | Reproduced | yes |
+| `ensemble-sizes` | Not reproduced |  |
 | `sleep-duration` | Reproduced |  |
 | `adn-pos-peak-rate` | Reproduced |  |
 | `adn-pos-hd-information` | Reproduced |  |
@@ -31,17 +31,17 @@ are reproduced, 7 partially reproduced and 5 not reproduced.
 | `fig4e-ole-covariance` | Not reproduced | yes |
 | `decoding-tracks-hd` | Reproduced |  |
 | `fig5b-sleep-tuning-similar` | Reproduced |  |
-| `fig5b-adn-decoded-tuning` | Reproduced | yes |
+| `fig5b-adn-decoded-tuning` | Partially reproduced |  |
 | `fig5d-adn-predicts-pos-reliably` | Reproduced |  |
 | `fig5e-readout-windows` | Partially reproduced |  |
-| `fig5e-adn-predicts-pos` | Partially reproduced | yes |
+| `fig5e-adn-predicts-pos` | Partially reproduced |  |
 | `fig6a-fast-oscillation` | Reproduced |  |
 | `fig6b-adn-synchrony` | Reproduced |  |
 | `fig7-adn-pos-connections` | Not reproduced |  |
 | `fig7c-adn-triggered-pos-lfp` | Reproduced |  |
 | `fig7d-same-preferred-direction` | Reproduced |  |
 | `fig7e-driven-pos-hd-information` | Reproduced | yes |
-| `fig7e-interneurons-no-difference` | Not reproduced |  |
+| `fig7e-interneurons-no-difference` | Not reproduced | yes |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
@@ -49,7 +49,7 @@ differences from the paper's method.
 The attempt record, with the numbers, the assumptions and the differences from the method of the paper, is
 [`attempts/peyrache-2015-03.yaml`](../../attempts/peyrache-2015-03.yaml).
 
-- `reproduce_peyrache_2015.ipynb`: the analysis, about 44 minutes on 4 CPUs. It streams all data.
+- `reproduce_peyrache_2015.ipynb`: the analysis, about 50 minutes on 4 CPUs. It streams all data.
 - `thhd.py`: loading both archives, and the measures (tuning, HD classification, information, speed fit,
   decoders, coherence, spike train prediction, jittered correlograms, connections).
 

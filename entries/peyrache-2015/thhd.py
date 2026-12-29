@@ -30,11 +30,20 @@ Where the parameters come from. "Methods" is the paper's Methods, "criterion" th
   find the same weights faster (a change of optimiser, not of model).
 - Monosynaptic connections: 0.5 ms bins, 10 ms s.d. baseline, 99.9th Poisson percentile, two consecutive
   bins at 1 to 10 ms (Methods, Detection of mono-synaptic connections).
-- Assumptions, each also stated with the claims that rest on it: HD cells are first read from the lab's stored
-  flags (`HD_SETS`), which give the paper's 242 and 111 cells; the rate threshold is first read as 0.5 Hz in each
-  state (`pair_frame`, "rate-a"), which gives the pair counts of Figure 3a; the prediction of spike trains has no
-  constant term (`predict_targets`), as the Methods name none; the optimal linear estimator, which the paper does
-  not describe, is the criterion's (`waking_decoders`).
+- HD sets (`HD_SETS`): the criterion's readings (hd-a) and (hd-b) decide the outcomes. The lab's stored flags
+  (`is_hd_cell`, "lab") are the lab's own result and not a reading of the criterion. They are shown as a variant,
+  and settle only which of (hd-a) and (hd-b) to follow where the two disagree on a claim of absence.
+- Rate rule: "In all cross-correlation analyses, only cells firing at least at 0.5 Hz in any of the three brain
+  states were included" (Methods, Head direction cells). It is applied to pair correlations, noise correlations,
+  the correlograms at 0.5 ms and the connections, as "rate-a" (each state) and "rate-b" (at least one).
+- Waveform classes (`waveform_features`). The Methods give the duration as "the inverse of the maximum power
+  associated frequency in its power spectrum (obtained from a wavelet transform)" and no wavelet. Assumption: a complex
+  Morlet wavelet (w0 = 6) with the usual 1/sqrt(scale) normalisation, which conserves energy across scales. Without that factor
+  most broad spikes fall below 0.9 ms and few cells are pyramidal, which the notebook shows. The search range,
+  400 to 3000 Hz (0.33 to 2.5 ms), and the tapered padding are standard choices; 200 to 5000 Hz is shown too.
+- Assumptions, each also stated with the claims that rest on it: the reading of the rate rule where the outcome
+  depends on it; the prediction of spike trains has no constant term (`predict_targets`), as the Methods name
+  none; the optimal linear estimator, which the paper does not describe, is the criterion's (`waking_decoders`).
 - Standard choices that cannot change a result: spikes take the head direction of the nearest video sample;
   the floor of 1e-3 Hz under tuning curves before a logarithm.
 """
@@ -42,6 +51,7 @@ Where the parameters come from. "Methods" is the paper's Methods, "criterion" th
 from __future__ import annotations
 
 import io
+import time
 import multiprocessing as mp
 import tarfile
 import zipfile
@@ -87,6 +97,24 @@ def pmap(fn, items, workers=4):
         return pool.map(fn, items, chunksize=1)
 
 
+def pmap_remote(fn, items, workers=8, patience=45):
+    """pmap for short functions that mostly wait for the network. Some connections deliver a few kB/s without ever
+    timing out, so an item without a result after `patience` seconds is started again, up to four times, and the
+    first copy to finish is used. `fn` must be deterministic."""
+    items = list(items)
+    with mp.get_context("fork").Pool(workers) as pool:
+        runs, out = [[pool.apply_async(fn, (x,))] for x in items], []
+        for x, r in zip(items, runs):
+            t = time.time()
+            while not any(q.ready() for q in r):
+                time.sleep(.2)
+                if time.time() - t > patience and len(r) < 5:
+                    r.append(pool.apply_async(fn, (x,)))
+                    t = time.time()
+            out.append(next(q for q in r if q.ready()).get())
+    return out
+
+
 # ---------------------------------------------------------------- loading
 
 def _text(x):
@@ -102,7 +130,8 @@ def asset_urls():
 
 
 def open_nwb(url):
-    return h5py.File(remfile.File(url), "r")
+    # a stalled connection is given up after 15 s and tried again (the default waits 60 s each time)
+    return h5py.File(remfile.File(url, timeout=(10, 15)), "r")
 
 
 def crcns_table():
@@ -655,42 +684,49 @@ DECODE_WINDOWS_S = (0.01, 0.03, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.7, 1.0)
 def waking_decoders(s, idx, curves):
     """Median absolute error (deg) in waking of the Bayesian decoder and of the optimal linear estimators, by
     window. OLE (criterion, after Salinas & Abbott 1994): weights Q^-1 L, L the product of smoothed counts and
-    (cos, sin) of the head direction, Q the second-moment matrix of the smoothed counts (`cov`) or of the
-    tuning curves read at the head direction (`signal`). `_c` variants use central moments. `signal_d` is the
-    form of Salinas & Abbott for independent neurons: `signal` off the diagonal, the actual counts on it."""
+    (cos, sin) of the head direction. `cov` and `signal` take Q as the raw second-moment matrix, sum of x x' over
+    time without removing the mean (the correlation matrix of Salinas & Abbott), of the smoothed counts or of the tuning
+    curves read at the head direction. `cov_c` and `signal_c` remove the means first, so that Q and L are covariances. `signal_d`
+    is `signal` with its diagonal replaced by the actual second moment of each cell's smoothed counts, so that it
+    differs from `cov` only off the diagonal, that is by the noise correlations between cells.
+
+    The moments are summed per segment and added up for each training set, the same sums as over the training bins."""
     x, t, edges = binned(s, idx, s["states"]["wake"], BIN_S)
     d = hd_at(s, t)
     ok = np.isfinite(d)
     fc, seg = fold_curves(s, idx)
+    nf = len(seg)
     fold = np.full(len(t), -1)
     for k, iv in enumerate(seg):
         fold[in_intervals(t, iv)] = k
     B = np.c_[np.cos(d), np.sin(d)]
-    db = np.where(ok, deg_bin(np.nan_to_num(d)), 0)
+    bins = [np.flatnonzero(ok & (fold == k)) for k in range(nf)]
+    n = np.array([len(b) for b in bins])
+    sb = np.array([B[b].sum(0) for b in bins])
+    occ = np.array([np.bincount(deg_bin(d[b]), minlength=360) for b in bins]).astype(float)        # segments x degrees
+    signal = []                                      # the tuning curves' moments, which no window changes
+    for k in range(nf):
+        f, o = fc[k] * BIN_S, occ.sum(0) - occ[k]
+        signal.append(((f * o) @ f.T, f @ o))
     out = {}
     for w in DECODE_WINDOWS_S:
         y = gauss_smooth(x, edges, w / BIN_S)
-        full = decode(y, curves[idx])
-        out["bayes_full", w] = np.median(adiff(full[ok], d[ok]))
+        out["bayes_full", w] = np.median(adiff(decode(y, curves[idx])[ok], d[ok]))
+        Y = [y[:, b].astype(float) for b in bins]
+        yy, yb, sy = (np.array(v) for v in ([a @ a.T for a in Y], [a @ B[b] for a, b in zip(Y, bins)], [a.sum(1) for a in Y]))
         err = {k: [] for k in ("bayes", "cov", "signal", "cov_c", "signal_c", "signal_d")}
-        for k in range(len(seg)):
-            te, tr = ok & (fold == k), ok & (fold != k) & (fold >= 0)
-            err["bayes"].append(adiff(decode(y[:, te], fc[k]), d[te]))
-            f = (fc[k] * BIN_S)[:, db[tr]]
-            Y, b = y[:, tr].astype(float), B[tr]
-            for c in ("", "_c"):
-                my = Y.mean(1) * bool(c)
-                mf, mb = f.mean(1) * bool(c), b.mean(0) * bool(c)
-                L = (Y @ b) / len(b) - np.outer(my, mb)
-                for name, Q in (("cov", Y @ Y.T / len(b) - np.outer(my, my)), ("signal", f @ f.T / len(b) - np.outer(mf, mf))):
-                    W = np.linalg.lstsq(Q, L, rcond=None)[0]
-                    e = (y[:, te].T - my) @ W + mb
-                    err[name + c].append(adiff(np.arctan2(e[:, 1], e[:, 0]), d[te]))
-                    if name == "signal" and not c:
-                        Qd = Q.copy()
-                        np.fill_diagonal(Qd, (Y ** 2).mean(1))
-                        e = y[:, te].T @ np.linalg.solve(Qd, L)
-                        err["signal_d"].append(adiff(np.arctan2(e[:, 1], e[:, 0]), d[te]))
+        for k in range(nf):
+            m, te = n.sum() - n[k], d[bins[k]]
+            err["bayes"].append(adiff(decode(y[:, bins[k]], fc[k]), te))
+            Qy, L, my, mb = (yy.sum(0) - yy[k]) / m, (yb.sum(0) - yb[k]) / m, (sy.sum(0) - sy[k]) / m, (sb.sum(0) - sb[k]) / m
+            Qf, mf = signal[k][0] / m, signal[k][1] / m
+            Qd = Qf.copy()
+            np.fill_diagonal(Qd, np.diag(Qy))
+            Lc = L - np.outer(my, mb)
+            for name, Q, l, a, b in (("cov", Qy, L, 0, 0), ("signal", Qf, L, 0, 0), ("signal_d", Qd, L, 0, 0),
+                                     ("cov_c", Qy - np.outer(my, my), Lc, my, mb), ("signal_c", Qf - np.outer(mf, mf), Lc, my, mb)):
+                e = (Y[k].T - a) @ np.linalg.lstsq(Q, l, rcond=None)[0] + b
+                err[name].append(adiff(np.arctan2(e[:, 1], e[:, 0]), te))
         for k, v in err.items():
             out[k, w] = np.median(np.concatenate(v))
     return out
@@ -745,16 +781,17 @@ def cross_tuning(s, source, target, curves):
 COHERENCE_WINDOWS_S = (.05, .1, .3, 1.0)
 
 
-def coherence(s, idx, curves, rng, n_ref=5000, stride=10, windows=COHERENCE_WINDOWS_S):
+def coherence(s, idx, curves, rngs, n_ref=5000, stride=10, windows=COHERENCE_WINDOWS_S):
     """Ensemble coherence (Methods, after ref 34) per state, window, distance and reference distribution: the
     fraction of n_ref waking packets at least as far from the expected packet at the decoded angle as the actual
     packet is. Every `stride`-th 10 ms bin is scored. The reference "null" is the "decoded" one with the expected
     packets taken at the decoded angles of other, randomly chosen, bins of the same state (this attempt's null: the
-    paper gives none). Returns {(state, window, distance, reference): (mean, median)}."""
+    paper gives none). `rngs` is {name: (generator, windows)}: each generator draws its own reference vectors, at its
+    windows. Returns {name: {(state, window, distance, reference): (mean, median)}}."""
     norm = curves[idx] / curves[idx].max(1, keepdims=True)
     x = {k: binned(s, idx, s["states"][k], BIN_S) for k in STATES if len(s["states"][k])}
     d = hd_at(s, x["wake"][1])
-    out = {}
+    out = {key: {} for key in rngs}
     for w in windows:
         y = {k: gauss_smooth(v[0], v[2], w / BIN_S) / BIN_S for k, v in x.items()}
         dec = {k: deg_bin(decode(v * BIN_S, curves[idx])) for k, v in y.items()}
@@ -769,69 +806,73 @@ def coherence(s, idx, curves, rng, n_ref=5000, stride=10, windows=COHERENCE_WIND
             E = feature(curves[idx])                            # expected packet at each degree
             Z = {k: feature(v) for k, v in y.items()}
             pools = {"decoded": dec["wake"], "actual": np.where(np.isfinite(d), deg_bin(np.nan_to_num(d)), -1)}
-            for ref in ("decoded", "actual", "random"):
-                R = np.empty((360, n_ref))
-                order = None if ref == "random" else np.argsort(pools[ref], kind="stable")
-                for q in range(360):
-                    if order is None:
-                        pick = rng.integers(0, Z["wake"].shape[1], n_ref)
-                    else:
-                        a, b = np.searchsorted(pools[ref][order], [q, q + 1])
-                        if a == b:
-                            R[q] = np.nan
-                            continue
-                        pick = order[rng.integers(a, b, n_ref)]
-                    R[q] = np.sort(((Z["wake"][:, pick] - E[:, [q]]) ** 2).sum(0))
-                for k in y:
-                    z, true = Z[k][:, ::stride], dec[k][::stride]
-                    for name, q in ((ref, true), ("null", rng.permutation(true) if ref == "decoded" else None)):
-                        if q is None:
-                            continue
-                        v = ((z - E[:, q]) ** 2).sum(0)
-                        c = np.full(len(q), np.nan)
-                        o = np.argsort(q, kind="stable")
-                        lim = np.searchsorted(q[o], np.arange(361))
-                        for g in range(360):
-                            m = o[lim[g]:lim[g + 1]]
-                            if len(m) and np.isfinite(R[g, 0]):
-                                c[m] = 1 - np.searchsorted(R[g], v[m]) / n_ref
-                        out[k, w, dist, name] = (np.nanmean(c), np.nanmedian(c))
+            for key, (rng, wanted) in rngs.items():
+                if w not in wanted:
+                    continue
+                for ref in ("decoded", "actual", "random"):
+                    R = np.empty((360, n_ref))
+                    order = None if ref == "random" else np.argsort(pools[ref], kind="stable")
+                    for q in range(360):
+                        if order is None:
+                            pick = rng.integers(0, Z["wake"].shape[1], n_ref)
+                        else:
+                            a, b = np.searchsorted(pools[ref][order], [q, q + 1])
+                            if a == b:
+                                R[q] = np.nan
+                                continue
+                            pick = order[rng.integers(a, b, n_ref)]
+                        R[q] = np.sort(((Z["wake"][:, pick] - E[:, [q]]) ** 2).sum(0))
+                    for k in y:
+                        z, true = Z[k][:, ::stride], dec[k][::stride]
+                        for name, q in ((ref, true), ("null", rng.permutation(true) if ref == "decoded" else None)):
+                            if q is None:
+                                continue
+                            v = ((z - E[:, q]) ** 2).sum(0)
+                            c = np.full(len(q), np.nan)
+                            o = np.argsort(q, kind="stable")
+                            lim = np.searchsorted(q[o], np.arange(361))
+                            for g in range(360):
+                                m = o[lim[g]:lim[g + 1]]
+                                if len(m) and np.isfinite(R[g, 0]):
+                                    c[m] = 1 - np.searchsorted(R[g], v[m]) / n_ref
+                            out[key][k, w, dist, name] = (np.nanmean(c), np.nanmedian(c))
     return out
 
 
 # ---------------------------------------------------------------- prediction of spike trains from an assembly
 
 @nb.njit(fastmath=True, cache=False)
-def _glm_pass(X, y, fold, w, dt, nf):
-    """Per fold: negative log-likelihood, gradient and Hessian of the GLM with g(r) = exp(r) below 0, 1 + r above."""
-    T, c = X.shape
-    f = np.zeros(nf)
-    g = np.zeros((nf, c))
-    H = np.zeros((nf, c, c))
-    for t in range(T):
-        k = fold[t]
-        r = 0.0
-        for a in range(c):
-            r += X[t, a] * w[a]
-        if r < 0:
-            e = np.exp(r) * dt
-            f[k] += e - y[t] * r
-            d, h = e - y[t], e
+def _glm_terms(r, y, dt, d, h):
+    """Negative log-likelihood of one block with g(r) = exp(r) below 0 and 1 + r above; fills the first derivative
+    in r (d) and the square root of the second (h)."""
+    f = 0.0
+    for t in range(len(r)):
+        v = r[t]
+        if v < 0:
+            e = np.exp(v) * dt
+            f += e - y[t] * v
+            d[t], h[t] = e - y[t], np.sqrt(e)
         else:
-            q = y[t] / (1 + r)
-            f[k] += (1 + r) * dt - (y[t] * np.log(1 + r) if y[t] else 0.0)
-            d, h = dt - q, q / (1 + r)
-        for a in range(c):
-            xa = X[t, a]
-            g[k, a] += d * xa
-            if h > 0:
-                hx = h * xa
-                for b in range(a + 1):
-                    H[k, a, b] += hx * X[t, b]
+            q = y[t] / (1 + v)
+            f += (1 + v) * dt - (y[t] * np.log(1 + v) if y[t] else 0.0)
+            d[t], h[t] = dt - q, np.sqrt(q / (1 + v))
+    return f
+
+
+def _glm_pass(X, y, fold, w, dt, nf, block=8192):
+    """Per fold (contiguous): negative log-likelihood, gradient and Hessian of the GLM."""
+    c = X.shape[1]
+    f, g, H = np.zeros(nf), np.zeros((nf, c)), np.zeros((nf, c, c))
+    lim, w = np.searchsorted(fold, np.arange(nf + 1)), w.astype(np.float32)
+    d, h = np.empty(block, np.float32), np.empty(block, np.float32)
     for k in range(nf):
-        for a in range(c):
-            for b in range(a):
-                H[k, b, a] = H[k, a, b]
+        for a in range(lim[k], lim[k + 1], block):
+            x = X[a:min(a + block, lim[k + 1])]
+            n = len(x)
+            f[k] += _glm_terms(x @ w, y[a:a + n], dt, d[:n], h[:n])
+            g[k] += d[:n] @ x
+            z = x * h[:n, None]
+            H[k] += z.T @ z
     return f, g, H
 
 
@@ -1007,10 +1048,10 @@ def connections(args):
 
 # ---------------------------------------------------------------- waveforms
 
-def waveform_features(w, fs=20000.0):
+def waveform_features(w, fs=20000.0, normalised=True, band=(400, 3000)):
     """Spike duration (ms), the inverse of the frequency of maximum power of the waveform's wavelet transform,
     and trough-to-peak time (ms), from the mean waveform on the largest channel, upsampled ten times (Methods,
-    Classification of PoS neurons)."""
+    Classification of PoS neurons). `normalised` gives the wavelets equal energy at every scale (see above)."""
     if not np.isfinite(w).all() or np.ptp(w) == 0:
         return np.nan, np.nan
     n, up = len(w), 10
@@ -1020,14 +1061,14 @@ def waveform_features(w, fs=20000.0):
     m = x.argmin()
     t2p = x[m:].argmax() / up / fs * 1e3
     pad = np.r_[np.full(1000, x[0]) * np.linspace(0, 1, 1000), x, np.full(1000, x[-1]) * np.linspace(1, 0, 1000)]
-    f = np.geomspace(400, 3000, 200)
+    f = np.geomspace(*band, 200)
     dt = 1 / fs / up
     P = []
     F = np.fft.fft(pad)
     om = 2 * np.pi * np.fft.fftfreq(len(pad), dt)
     for v in f:
         s = 6 / (2 * np.pi * v)
-        P.append((np.abs(np.fft.ifft(F * np.sqrt(s) * np.exp(-.5 * (s * om - 6) ** 2) * (om > 0))) ** 2).max())
+        P.append((np.abs(np.fft.ifft(F * (np.sqrt(s) if normalised else 1) * np.exp(-.5 * (s * om - 6) ** 2) * (om > 0))) ** 2).max())
     return 1e3 / f[int(np.argmax(P))], t2p
 
 
@@ -1047,12 +1088,13 @@ LFP_HZ = 1250.0
 def triggered_lfp(args):
     """The PoS LFP around the spikes of each ADn HD cell of a session (Figure 7c legend).
 
-    The channel is the PoS channel with the largest 80 to 250 Hz power in the first storage chunk that begins in
-    waking (criterion, l-b). `max_chunks` chunks of 14 min are read, spread evenly over the recording. Per cell,
-    the average LFP in +-20 ms around its spikes, the same around spikes jittered by +-10 ms, and around as many
-    random times drawn from the chunks read within the same brain state."""
+    Three storage chunks of 14 min are read: the first that begins in waking, and those a quarter and three
+    quarters into the recording, before and after it. The channel is the PoS channel with the largest 80 to 250 Hz
+    power at the start of the waking chunk (criterion, l-b). Per cell and brain state, the average LFP in +-20 ms
+    around its spikes, the same around spikes jittered by +-10 ms, and around as many random times drawn from the
+    same chunk and state. `avg` holds {(seed, cell, control, state): (spikes, LFP, band-passed LFP)}."""
     from scipy.signal import butter, sosfiltfilt
-    s, url, cells, sd, max_chunks, seeds = args
+    s, url, cells, sd, seeds = args
     f = open_nwb(url)
     if "LFP" not in f["processing/ecephys"]:
         return None
@@ -1064,53 +1106,48 @@ def triggered_lfp(args):
     uv = float(d.attrs["conversion"]) * 1e6
     sos = butter(4, [80, 250], "bandpass", fs=LFP_HZ, output="sos")
     chans = np.flatnonzero((loc == "Postsubiculum") & ~bad)
-    c0 = int(np.ceil(s["states"]["wake"][0, 0] * LFP_HZ / N))
-    c0 = min(c0, d.shape[0] // N - 1)
-    x = d[c0 * N:c0 * N + 200000, chans.min():chans.max() + 1][:, chans - chans.min()].astype(np.float32)
-    hf = sosfiltfilt(sos, x, axis=0).var(0)
-    ch = int(chans[hf.argmax()])
     nch = d.shape[0] // N
-    use = np.unique(np.linspace(0, nch - 1, min(max_chunks, nch)).astype(int))
+    c0 = min(int(np.ceil(s["states"]["wake"][0, 0] * LFP_HZ / N)), nch - 1)
+    first = d[c0 * N:(c0 + 1) * N, chans.min():chans.max() + 1][:, chans - chans.min()]
+    ch = int(sosfiltfilt(sos, first[:200000].astype(np.float32), axis=0).var(0).argmax())
+    first, ch = first[:, ch].copy(), int(chans[ch])
     H = 25
     win = np.arange(-H, H + 1)
     acc = {}
+    use = sorted({nch // 4, c0, 3 * nch // 4})
     for q in use:
-        x = d[q * N:(q + 1) * N, ch].astype(np.float32) * uv
+        x = (first if q == c0 else d[q * N:(q + 1) * N, ch]).astype(np.float32) * uv
         band = sosfiltfilt(sos, x).astype(np.float32)
         t0 = q * N / LFP_HZ
-        t1 = t0 + len(x) / LFP_HZ
+        ivs = {k: _clip(s["states"][k], [(t0 + .1, t0 + len(x) / LFP_HZ - .1)]) for k in STATES}
         for sdx in seeds:
             rng = np.random.default_rng(sd + sdx + 7 * q)
             for c in cells:
-                t = s["spikes"][c]
-                scored = np.concatenate([_clip(s["states"][k], [(t0 + .1, t1 - .1)]) for k in STATES])
-                t = t[in_intervals(t, scored[np.argsort(scored[:, 0])])] - t0
-                rand = []
                 for k in STATES:
-                    iv = _clip(s["states"][k], [(t0 + .1, t1 - .1)])
-                    n = in_intervals(t + t0, iv).sum()
-                    if n:
-                        L = np.cumsum(iv[:, 1] - iv[:, 0])
-                        r = rng.uniform(0, L[-1], n)
-                        i = np.searchsorted(L, r, side="right").clip(max=len(L) - 1)
-                        rand.append(iv[i, 0] + r - np.r_[0, L][i] - t0)
-                rand = np.concatenate(rand) if rand else np.zeros(0)
-                for key, tt in (("spike", t), ("jitter", t + rng.uniform(-.01, .01, len(t))), ("random", rand)):
-                    i = np.rint(tt * LFP_HZ).astype(int)
-                    i = i[(i > H) & (i < len(x) - H)]
-                    a = acc.setdefault((sdx, c, key), [0, np.zeros(len(win)), np.zeros(len(win))])
-                    a[0] += len(i)
-                    for k in range(0, len(i), 20000):
-                        m = i[k:k + 20000, None] + win
-                        a[1] += x[m].sum(0)
-                        a[2] += band[m].sum(0)
-    return {"session": s["name"], "channel": ch, "chunks": len(use), "of": nch,
+                    t = s["spikes"][c]
+                    t = t[in_intervals(t, ivs[k])] - t0
+                    if not len(t):
+                        continue
+                    L = np.cumsum(ivs[k][:, 1] - ivs[k][:, 0])
+                    r = rng.uniform(0, L[-1], len(t))
+                    i = np.searchsorted(L, r, side="right").clip(max=len(L) - 1)
+                    rand = ivs[k][i, 0] + r - np.r_[0, L][i] - t0
+                    for key, tt in (("spike", t), ("jitter", t + rng.uniform(-.01, .01, len(t))), ("random", rand)):
+                        i = np.rint(tt * LFP_HZ).astype(int)
+                        i = i[(i > H) & (i < len(x) - H)]
+                        a = acc.setdefault((sdx, c, key, k), [0, np.zeros(len(win)), np.zeros(len(win))])
+                        a[0] += len(i)
+                        for p in range(0, len(i), 20000):
+                            m = i[p:p + 20000, None] + win
+                            a[1] += x[m].sum(0)
+                            a[2] += band[m].sum(0)
+    return {"session": s["name"], "channel": ch, "chunks": use, "waking chunk": c0, "of": nch,
             "avg": {k: (n, a / max(n, 1), b / max(n, 1)) for k, (n, a, b) in acc.items()}}
 
 
 # ---------------------------------------------------------------- tables
 
-HD_SETS = {"lab": ("lab_hd", "pd_a", "peak_a"), "hd-a": ("hd_a", "pd_a", "peak_a"), "hd-b": ("hd_b", "pd_b", "peak_b")}
+HD_SETS = {"hd-a": ("hd_a", "pd_a", "peak_a"), "hd-b": ("hd_b", "pd_b", "peak_b"), "lab": ("lab_hd", "pd_a", "peak_a")}
 TYPES = {"ADn-ADn": ("ADn", "ADn"), "PoS-PoS": ("PoS", "PoS"), "ADn-PoS": ("ADn", "PoS")}
 
 
