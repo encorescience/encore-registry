@@ -791,6 +791,48 @@ findings:
   - crcns-ssc-2
   notebook: reproduce_peron_2015.ipynb
   output: finding-imaging-trial-shift
+- kind: metadata_error
+  about: data
+  found: on_prompt
+  statement: Fifteen recordings, one in each of 15 sessions of an194181, an194672, an197522 and an198503, are a
+    single plane imaged at 29.4 Hz, where the data descriptions say that every subvolume is three planes at 7 Hz.
+    One is in ssc-1 (an197522_2013_03_08, fov_04001, 202 ROIs). Of the 601 recordings at 7 Hz, 95 have ROIs on only
+    one or two of their planes. Neither is described, and only the frame times and the ROI ids show it.
+  severity: minor
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-4
+- kind: metadata_error
+  about: data
+  found: on_prompt
+  statement: The event series structure is named eventSeriesArrayHash in all 137 files and eventSeriesHash in both
+    data descriptions. In ssc-1 the file an229717_2013_12_01_sesssion.mat has a misspelt name, and the PDF of the
+    description cites the paper with a placeholder ("Article title. Journal Name xxx"), which its Word file does
+    not.
+  severity: minor
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-5
+- kind: other
+  about: data
+  found: on_prompt
+  statement: The whisker angle holds tracking errors that the data descriptions do not mention. The angle jumps
+    to the +/-90 degree limit or to a distant value for a few samples (87.3, 37.8, -89.2, 41.7 degrees on successive
+    2 ms samples in an229717_2013_12_01), and protractions past 90 degrees wrap to the other sign (84.6, 89.2, -87.5,
+    -88.7, 89.3 in an197522_2013_03_10). Of 41,606 trials with whisker video, 2,277 hold a step over 30 degrees
+    that returns within 50 ms and 2,034 a sample above 85 degrees. In an197522_2013_03_17, an229717_2013_12_01 and
+    an229717_2013_12_02b more than half of the trials hold such a step. The range of the angle in a trial is too
+    large where they occur.
+  severity: major
+  datasets:
+  - crcns-ssc-1
+  - crcns-ssc-2
+  notebook: earlier_findings.ipynb
+  output: finding-earlier-7
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -1429,3 +1471,189 @@ verifications:
       change thus comes more from the lower r between days than from the r within a day. The first 6 s without the
       need for video, the deposited session with all frames, and other fold seeds for the full-day fits were not
       run, as they need a new analysis.
+reconciliation:
+  earlier: peron-2015-01
+  date: 2026-12-29
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 5
+    note: ssc-1 still holds the same five sessions of three mice, and finding 5 reports the L4 axon mice, the anesthetized
+      mice, the L5 soma and dendrite pairs and the high-resolution stacks as missing from both datasets. The other
+      five mice and the sessions during learning, which peron-2015-01 missed, are in ssc-2, the dataset to which
+      the paper's DOI resolves (finding 11).
+  - finding: 2
+    status: still_present
+    now: 3
+    note: Finding 3 reports that the MATLAB files hold dF/F only, without the raw fluorescence and events that the
+      descriptions announce. In earlier_findings.ipynb the 137 files hold only the series dffTSA and whiskerVars,
+      and no file in either dataset has vol_ in its name.
+  - finding: 3
+    status: still_present
+    now: 4
+    note: Finding 4 reports that no ROI has a layer, cell class or barrel column. It adds that the NWB files of
+      ssc-2, which peron-2015-01 did not read, give a depth per plane, on a grid they call a place-holder.
+  - finding: 4
+    status: still_present
+    now: 20
+    note: Not reported as a finding by peron-2015-02, which counts the single-plane recordings in its table-s1-roi-counts
+      notes. In earlier_findings.ipynb (finding-earlier-4) the recording of an197522_2013_03_08 is unchanged at
+      29.4 Hz, ssc-2 has 15 of them in four mice, and 95 of 601 recordings at 7 Hz have ROIs on one or two planes
+      only.
+  - finding: 5
+    status: still_present
+    now: 21
+    note: Not reported by peron-2015-02. In earlier_findings.ipynb (finding-earlier-5) all 137 files use eventSeriesArrayHash,
+      the misspelt file name is there, and the PDF of the ssc-1 description still has the placeholder citation,
+      while its Word file and the description of ssc-2 cite the paper.
+  - finding: 6
+    status: not_checked
+    note: It was checked and is not a problem of the data, so there is nothing to be fixed or still present, and
+      the file is the same by its MD5. In earlier_findings.ipynb (finding-earlier-6) the earlier numbers repeat
+      (3 of 9 subvolumes, 0.0009 against 0.0083), but over the most responsive ROIs the imaging fits the touches
+      of its own trial best, over the session (0.417 against at most 0.387 at another shift) and in 11 of 14 windows
+      of trials, with a best lag of 1 s within the trial.
+  - finding: 7
+    status: still_present
+    now: 22
+    note: peron-2015-02 says in its results-whisking-amplitude notes that tracking errors inflate the range, but
+      recorded no finding. In earlier_findings.ipynb (finding-earlier-7) the earlier counts repeat exactly, and
+      over ssc-2 2,277 of 41,606 trials hold a jump that returns and 2,034 a sample above 85 degrees.
+  - finding: 8
+    status: still_present
+    now: 15
+    note: Finding 15 asks the same question, how the whisking amplitude of 55.5 degrees was measured. The full range
+      per trial is 73.9 degrees there and was 74.7 on the five sessions of ssc-1.
+  - finding: 9
+    status: still_present
+    now: 13
+    note: Finding 13 asks for the Savitzky-Golay window and other settings of the event detector. Its other parts,
+      which recordings of Chen et al. (2013) were used, how they were degraded and the matching window, are not
+      in finding 13, and no file of the two datasets could answer them.
+  outcomes:
+  - claim: table-s1-roi-counts
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, where peron-2015-01 had 26,761 of the 108,374 ROIs of Table
+      S1 in three mice. With all sessions the counts match Table S1 exactly in every mouse.
+    supports: reproduced
+    confidence: high
+  - claim: fig1e-days-to-criterion
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      The mean is 18.25 days, or 17.25 counted from the first full-task session, and 19.5 and 18.5 with trials without
+      a response counted, all above the 15 that the tolerance allows.
+    supports: not_reproduced
+    confidence: high
+  - claim: fig1g-early-stereotypy
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      On the whole trial both of the claims file's measures hold in the mean of three mice and in each mouse. The
+      outcome rests on those measures, as the paper gives none.
+    supports: reproduced
+    confidence: high
+  - claim: fig6b-touch-fraction-stable
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      The fraction is constant (0.0987, 0.1017 and 0.0972). The outcome turns on a first mean 0.0013 below the tolerance,
+      and the criterion is met under the four other seeds on all neurons, so one attempt does not settle it between
+      reproduced and partially reproduced.
+    confidence: high
+  - claim: fig6b-whisking-fraction-early
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      The fractions are 0.141, 0.197 and 0.206 with p = 0.009 for first against final, and the criterion is met
+      under all five seeds.
+    supports: reproduced
+    confidence: high
+  - claim: fig6d-neurometric-flat
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      Performance is flat (72.45, 73.47 and 72.98%), but the final mean is 0.02 below the 73% needed and two of
+      the four other seeds meet the criterion. Permuted labels already give 66.4 to 69.0%, so the outcome is not
+      settled.
+    confidence: high
+  - claim: fig6d-psychometric-improves
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      Over trials with a response performance rises from 51.8% on day 2 to 67.2% on the final two days, both within
+      tolerance.
+    supports: reproduced
+    confidence: high
+  - claim: fig6efg-rfit-vectors-stabilize
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      The mean r with later days rises from 0.168 to 0.236 for touch and from 0.392 to 0.486 for whisking, and is
+      higher late under every reading run.
+    supports: reproduced
+    confidence: high
+  - claim: fig6h-days-different
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      The four values (61, 10, 50 and 20%) are within tolerance with all imaged frames fitted, but touch from day
+      1 is 41% with the frames with whisker video, below the 51% needed, so the outcome rests on a choice the paper
+      leaves open.
+    confidence: high
+  - claim: fig8b-direction-tuned
+    earlier: blocked
+    cause: reading
+    note: Both attempts found no layer or cell class label, and peron-2015-01 applied the claims file's shared method
+      M6 and blocked the claim. peron-2015-02 took the 1,062 touch ROIs with a red nucleus in seven mice as L2/3
+      excitatory neurons, detected events again from dF/F, and met all three conditions in its first reading (64%
+      with |DI| above 0.5, 49% preferring protraction). 86% of the ROIs that are not touch also have |DI| above
+      0.5, so the result does not settle the claim.
+    choice: May neurons with a red nucleus in the reference image stand for L2/3 excitatory neurons when the files
+      label no cell class or layer? peron-2015-01 said no and blocked the claim, and peron-2015-02 said yes, with
+      an index above 3 background SDs.
+    confidence: high
+  - claim: figs7-direction-stable
+    earlier: blocked
+    cause: data_used
+    note: peron-2015-01 read only the five imaging sessions of trained mice in ssc-1. peron-2015-02 also read ssc-2,
+      which holds all 137 sessions of the eight mice, among them 54 sessions of four mice before volume imaging.
+      One neuron passes the claim's cutoff (Rfit above 0.25 on two or more days) against 118 in the paper, and at
+      looser cutoffs 3 to 8% of neurons are below the shuffled 5th percentile against 97.8%. The low Rfit comes
+      in part from an event detector rebuilt without the paper's parameters, so the result may be that of the attempt.
+    confidence: high
+  - claim: figs3d-neuropil-correction
+    earlier: blocked
+    cause: reading
+    note: The session files hold neither raw nor neuropil fluorescence. peron-2015-01 noted that both could be rebuilt
+      from the registered TIFFs but did not try, since the L2/3 labels would still be missing. peron-2015-02 rebuilt
+      them from the raw frames of 14 planes in seven mice and found more touch neurons without the correction, over
+      all ROIs (0.176 against 0.034, and 0.180 against 0.051 with the median as baseline) and over those with a
+      red nucleus, in the same direction under all five seeds.
+    choice: May the claim be tested on all ROIs, or on those with a red nucleus, when the files do not label L2/3
+      excitatory neurons? peron-2015-01 said no and blocked the claim, and peron-2015-02 said yes and extracted
+      the traces from the raw frames.
+    supports: reproduced
+    confidence: high
+  protocol: peron-2015-01 was made under pilot-14 and peron-2015-02 under pilot-20. docs/pilot-notes.md ends at
+    pilot-14, so the changes are read from docs/protocol.md and tools/entry.py. From pilot-15 a finding of kind
+    other or selection_undocumented says whether it is about the data or the paper, and one about the data names
+    its datasets when an attempt uses several. From pilot-17 an attempt names the notes from the paper's authors
+    that it used, and there are none for this paper. From pilot-18 the attempt rates each finding about the data
+    (the earlier findings were rated later, under findings_review), from pilot-19 a critical or major finding names
+    the cell that shows it, and from pilot-20 a check that passed is not a finding. What pilot-16 changed is described
+    in neither file. These changes shape the findings and caused no difference in outcome. The use of every dataset
+    a paper rests on, which gave this attempt ssc-2, was already the rule in pilot-14. The claims file was rewritten
+    on 2026-12-28, which added 8 claims that peron-2015-01 did not test, and the checkout holds no older copy to
+    compare the criteria word for word.

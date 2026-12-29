@@ -38,6 +38,7 @@ differences from the paper's method. The attempt record is
 - `reproduce_peron_2015_seeds.ipynb`: the touch and whisking fractions of Figure 6B under four more seeds, on all neurons.
 - `reproduce_peron_2015_detector.ipynb`: the decoder's chance level, what the rebuilt event detector does to the learning
   claims, the reading of Figure 6H that its outcome rests on, and further readings of Figures 6H and S7.
+- `earlier_findings.ipynb`: findings of the earlier attempt `peron-2015-01` that this one did not report, checked again.
 - `peron.py`: loading the CRCNS files, event detection, the encoding model, and the other measures, with the
   passage of the paper each parameter comes from. Other notebooks on these datasets can import it.
 
