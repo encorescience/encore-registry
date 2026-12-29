@@ -3,12 +3,13 @@
 Tests the findings of [Liu, Nair, Coria, Linderman and Anderson (2024)](https://doi.org/10.1038/s41586-024-07916-w),
 "Encoding of female mating dynamics by a hypothalamic line attractor", on
 [DANDI:001097](https://dandiarchive.org/dandiset/001097/0.260624.0330), version 0.260624.0330, which this attempt
-was asked to read. The paper cites version 0.240814.1849, which holds only the two per-mouse files with the rSLDS
+was asked to read. The paper links to version 0.240814.1849
+(doi:10.48324/dandi.001097/0.240814.1849), which holds only the two per-mouse files with the rSLDS
 weights. The data are streamed from the archive. The rSLDS models are fit with the package the paper names (ssm, at
 commit eb6c8aa), using the settings of the authors' sample code (github.com/neuralcomputation/hypothalamic-dynamics,
 commit 28fee70). One perturbation session that is not in the dandiset is read from that repository.
 
-This is the version after the first verification round; each notebook says what changed.
+This is the version after the second verification round; each notebook says what changed.
 
 | Notebook | Claims |
 |---|---|
@@ -30,7 +31,7 @@ This is the version after the first verification round; each notebook says what 
 | Coupling raises cvR2 to 0.46 (Fig. 2f) | Reproduced (assumed penalty) |
 | 30% of cells with ACHW above 25 s, mean 20 s (Fig. 2i) | Not reproduced |
 | Shorter ACHW with the male under a pencil cup (Extended Data Fig. 3b) | Partially reproduced (assumed period) |
-| rSLDS explains 64% of variance (Fig. 3a) | Partially reproduced (assumed interval) |
+| rSLDS explains 64% of variance (Fig. 3a) | Partially reproduced (assumed interval); not reproduced is proposed, as the rule used could not fail |
 | One dimension with a long time constant (Fig. 3c) | Partially reproduced (assumed state) |
 | Integrator model, cvR2 0.88, time constant above 200 s (Extended Data Fig. 3s) | Not reproduced |
 | 56% of contributing cells ramp (Extended Data Fig. 4b) | Not reproduced (assumed ramp) |
@@ -39,7 +40,7 @@ This is the version after the first verification round; each notebook says what 
 | Elevated during male inhibition (Fig. 4d) | Partially reproduced (assumed sessions) |
 | Peak before ejaculation (Fig. 4h) | Not reproduced |
 | Line attractor on receptive, not unreceptive, days (Fig. 5c) | Not reproduced |
-| Projection low on unreceptive days (Extended Data Fig. 6e) | Partially reproduced |
+| Projection low on unreceptive days (Extended Data Fig. 6e) | Partially reproduced (assumed factor) |
 | Weighted cells' ACHW lower on unreceptive days (Extended Data Fig. 7) | Partially reproduced |
 | Attractor lost after ovariectomy, back after priming (Extended Data Fig. 9j) | Partially reproduced (seed-sensitive) |
 | Integration dimension correlates with receptivity, r2 0.62 (Fig. 5k) | Partially reproduced (projection reading, seed-sensitive) |
@@ -54,11 +55,15 @@ interval order; the clock of the neural and behaviour streams (cell-behaviour co
 recordings deposited twice; the cells of the weight files against the session files, and their rSLDS weights against
 the fitted ones; the duration of the optogenetic intervals and male behaviour during them.
 
-Findings about the data: a natural-cycle session of m764 is its OVX hormone-primed session; the m776 wireless-opto
-and primed sessions hold the same traces; two mice (m541 day 2, m542 day 1) share male annotations; the weight file
-labelled m542 holds the cells of mouse 543; three sessions' traces do not align with their annotations at zero lag;
-raw-fluorescence series are labelled in lumens and one is z-scored; the device is called two-photon and the session
+Findings about the data: m764's natural-cycle day 1 and its OVX hormone-primed session are the same recording, and the
+files do not show which label is wrong; the m776 wireless-opto and primed sessions hold the same traces, which follow the
+wireless-opto annotations; m541 day 2 and m542 day 1 appear to be one recording filed under two mice; the weight file
+labelled m542 holds the cells of mouse 543; in three sessions (one of them the m776 primed file) the traces follow the
+annotations best at a shift outside the 0 to 3 s of the other 102; raw-fluorescence series are labelled in lumens and one is z-scored; the device is called two-photon and the session
 start times are the conversion date; the pencil-cup period is not marked; the `laser_on` intervals are male
 inhibition, which the files do not say; the paper's perturbation of the female's VMHvl is not in the dandiset.
 
-The executed copies in `executed/liu-2024/` were made after the conclusion cells were written.
+In the last revision `liu2024_behaviour_cells.ipynb`, `rslds.ipynb` and `rslds_cv.ipynb` were executed in full; one sentence of
+`rslds_cv.ipynb` (the range over five seeds for m930) was corrected afterwards. The run was stopped at a two-hour limit
+before `rslds_cycle.ipynb` finished and before `rslds_estrogen.ipynb` started. The numbers those two gained in this
+revision come from running their cells with only the fits the numbers use.

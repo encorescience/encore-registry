@@ -524,12 +524,13 @@ HORIZONS = (10, 20, 50, 100)  # frames: 1, 2, 5 and 10 s. The sample code's forw
 
 def horizon_scores(As, bs, x, z):
     """Forward simulation over a fixed interval from every time point (Methods, "Dynamical system modelling"):
-    {seconds: (squared correlation, coefficient of determination)}."""
+    {seconds: (squared correlation, coefficient of determination, squared correlation of a prediction that the
+    latents stay where they are)}. The last is a reference, not in the paper (added after verifier round 2)."""
     out = {}
     for h in HORIZONS:
         n = len(x) - h
         pred = simulate(As, bs, x[:n], [z[s:s + n] for s in range(h)])
-        out[h / RATE] = (corr2(x[h:], pred), det_r2(x[h:], pred))
+        out[h / RATE] = (corr2(x[h:], pred), det_r2(x[h:], pred), corr2(x[h:], x[:n]))
     return out
 
 
@@ -641,7 +642,7 @@ def slow_mode(fit):
         return None
     V = V.real
     U = np.linalg.inv(V)
-    return dict(state=k, x=fit["xhat"] @ U[i], weights=fit["C"] @ V[:, i])
+    return dict(state=k, x=fit["xhat"] @ U[i], u=U[i], weights=fit["C"] @ V[:, i])
 
 
 def signed(x, t, entry):
