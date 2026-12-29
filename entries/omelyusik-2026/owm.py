@@ -316,6 +316,20 @@ def cluster_test(d, s, null="a", q=0.95, n_perm=1000):
     return [c for c in clusters_of(t) if c[1] > crit], t, crit
 
 
+def fine_test(d, s, q=0.95, n_perm=10000):
+    """N-a with a finer null than the criterion's 1000 permutations, to see what random draws leave open: every
+    sign flip where there are at most 2^15 (15 pairs or fewer), else n_perm random ones. Returns the significant
+    clusters, as cluster_test, and [(sign, summed |t|, windows, p)] of all clusters, the number of flips and
+    whether they are all there are."""
+    exact = len(d) <= 15
+    f = flips(len(d), 2 ** 15 if exact else n_perm, np.random.default_rng(s))
+    big = largest_1d(t_flipped(d, f))
+    crit = np.quantile(big, q)
+    cl = clusters_of(t_flipped(d, np.ones((1, len(d))))[0])
+    ps = [(g, v, m, (np.sum(big >= v - 1e-9) + (not exact)) / (len(big) + (not exact))) for g, v, m in cl]
+    return [c for c in cl if c[1] > crit], sorted(ps, key=lambda c: -c[1]), len(f), exact
+
+
 def fix_diff(x, starts, base=(400, 600)):
     return window_means(x, starts) - np.nanmean(x[:, base[0]:base[1]], axis=1)[:, None]
 
@@ -440,16 +454,31 @@ def pbc(a, b, perf="correct", kind="bursts"):
     return pbc_from_counts(cnt), cnt
 
 
-def balanced_pbc(a, b, rng, kind="bursts"):
+def mismatched_pbc(a, b, rng, perf="correct", n=10):
+    """Reference for PBC: the phase of one trial with the bursts of another of the same condition, the mean over
+    n circular shifts of the trial order. It keeps the number of bursts and whatever is locked to the trial."""
+    i, j = common(a, b, perf)
+    return np.mean([pbc_from_counts(phase_counts(a["phase"][i], b["bursts"]["gamma"][np.roll(j, k)]))
+                    for k in rng.choice(np.arange(1, len(j)), min(n, len(j) - 1), replace=False)], 0)
+
+
+def balanced_pbc(a, b, rng, kind="bursts", use=None, mismatch=False):
     """Correct trials shuffled and split into n parts of the size of the incorrect set (supplement, PBC
-    versus WM performance); trials left over after n whole parts are not used. (parts, incorrect, n_inc)."""
+    versus WM performance); trials left over after n whole parts are not used. (parts, incorrect, n_inc).
+    `use` limits the correct trials to some positions among the common ones. `mismatch` pairs the phase of each
+    trial with the bursts of another trial of its part (5 circular shifts, averaged), which keeps every count."""
     i, j = common(a, b, "correct")
+    if use is not None:
+        i, j = i[use], j[use]
     k, l = common(a, b, "incorrect")
     m = len(k)
     order = rng.permutation(len(i))
-    parts = [pbc_from_counts(phase_counts(a["phase"][i[o]], b[kind]["gamma"][j[o]]))
-             for o in (order[r * m:(r + 1) * m] for r in range(len(i) // m))]
-    return np.array(parts), pbc_from_counts(phase_counts(a["phase"][k], b[kind]["gamma"][l])), m
+    shifts = rng.choice(np.arange(1, m), min(5, m - 1), replace=False) if mismatch else [0]
+
+    def one(x, y):
+        return np.mean([pbc_from_counts(phase_counts(a["phase"][x], b[kind]["gamma"][np.roll(y, h)])) for h in shifts], 0)
+    parts = [one(i[o], j[o]) for o in (order[r * m:(r + 1) * m] for r in range(len(i) // m))]
+    return np.array(parts), one(k, l), m
 
 
 def ppl(a, b, perf="correct", win=150):
@@ -520,6 +549,7 @@ VARIANTS = {  # name: (kind of bursts, null, quantile, windows to the end of the
     "toolbox edges, order 6": ("bursts_code", "a", 0.95, False)}
 MAIN = "main (N-a, q 0.95)"
 SEEDS = (0, 1000, 2000, 3000, 4000)
+FINE = "N-a, finer null"
 
 
 def cluster_runs(claim, make, label, step=100, nth=0, base=(400, 600), kinds=True):
@@ -546,7 +576,11 @@ def cluster_runs(claim, make, label, step=100, nth=0, base=(400, 600), kinds=Tru
                   + (", ".join(f"{'+' if c[0] > 0 else '-'}[{st[c[2]][0]}-{st[c[2]][-1] + 200}] {c[1]:.1f}"
                                for c in big) or "none"))
             print(f"   windows with nan {int((~np.isfinite(d)).sum())} of {d.size}")
-    for v in VARIANTS:
+            fine, ps, n_f, exact = fine_test(d, seed(claim, nth + 9000))
+            res[FINE] = spans(fine, st)
+            print(f"   p of the largest clusters from {'all' if exact else 'random'} {n_f} sign flips: " + (", ".join(
+                f"{'+' if c[0] > 0 else '-'}[{st[c[2]][0]}-{st[c[2]][-1] + 200}] {c[3]:.4f}" for c in ps[:3]) or "no cluster"))
+    for v in (*VARIANTS, FINE):
         if v in res:
             print(f"   {v:28s} {show(res[v])}")
     print(f"   {'main, seeds +1000 to +4000':28s} " + " | ".join(show(res[f'seed +{s}']) for s in SEEDS[1:]))
@@ -567,6 +601,7 @@ def judge(res, rule):
     """The outcome under each variant and seed. res is a list of results of cluster_runs."""
     names = [v for v in res[0] if all(v in r for r in res)]
     out = {v: rule(*[r[v] for r in res]) for v in names}
+    names.sort(key=lambda v: v == FINE)
     print("   outcome by variant: " + "; ".join(f"{v}: {o}" for v, o in out.items()))
     seeds = [out[MAIN]] + [out[f"seed +{s}"] for s in SEEDS[1:]]
     print(f"   OUTCOME {out[MAIN]}; the five seeds {'agree' if len(set(seeds)) == 1 else 'DIFFER ' + str(seeds)}")
