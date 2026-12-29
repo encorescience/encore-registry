@@ -7,8 +7,9 @@ Where each parameter comes from:
   every session of a subject pooled. Claims file, opening comment, "Which movement events",
   reading (a), and "Which recording days". The `reaches` table holds the same times within 1 ms
   except in three files, where every one of its times is later by the time from 19:00 of the
-  previous day to the session start (8.1 to 8.5 h) and events fall after the recording's end; the
-  clock check in the main notebook shows that ReachEvents is on the recording's clock there.
+  previous day to the session start (8.1 to 8.5 h) and events fall after the recording's end. The
+  clock check in the main notebook shows that ReachEvents is on the recording's clock in sub-06
+  ses-3; for the other two files this rests on the same offset rule.
 - Preprocessing. The steps and their order are the paper's (Methods II A a): DC removal and linear
   detrending, 0.5 to 150 Hz Butterworth band-pass, 60 Hz notch, 120 Hz low-pass, |z| > 5 replaced
   by the channel median, common average reference, per-channel z-scoring across time. Filter
@@ -432,6 +433,8 @@ def parallel(jobs, workers=3):
     import multiprocessing as mp
     if "p" in _POOL:
         _POOL.pop("p").shutdown()
+    # compile (or load) dcor's row-wise kernel once here, so that forked processes do not race on it
+    _dcor_chunk((np.arange(8.0).reshape(2, 4), np.arange(8.0).reshape(2, 4)))
     gc.collect()
     ctypes.CDLL("libc.so.6").malloc_trim(0)     # return freed memory before forking
     _JOBS["jobs"] = jobs
@@ -589,13 +592,22 @@ def corr_matrix_paired(xs, xd):
 def corr_matrix_concat(xs, xd):
     """The code's variant (similarity.cross_subject_pearson): trial-concatenated series, truncated
     to the common length."""
-    a = xs.transpose(1, 0, 2).reshape(xs.shape[1], -1)
-    c = xd.transpose(1, 0, 2).reshape(xd.shape[1], -1)
-    L = min(a.shape[1], c.shape[1])
-    a, c = a[:, :L].astype(np.float32), c[:, :L].astype(np.float32)
-    a = a - a.mean(1, keepdims=True)
-    c = c - c.mean(1, keepdims=True)
-    return (a @ c.T) / np.outer(np.linalg.norm(a, axis=1), np.linalg.norm(c, axis=1))
+    # Every trial has the same length, so the common length is the first min(R_s, R_s') trials. The
+    # sums are accumulated trial by trial, which needs no copy of the concatenated series.
+    r = min(len(xs), len(xd))
+    L = r * xs.shape[2]
+    sa, sc = np.zeros(xs.shape[1]), np.zeros(xd.shape[1])
+    qa, qc = np.zeros_like(sa), np.zeros_like(sc)
+    acc = np.zeros((len(sa), len(sc)))
+    for t in range(r):
+        a, c = xs[t].astype(np.float64), xd[t].astype(np.float64)
+        sa += a.sum(1)
+        sc += c.sum(1)
+        qa += (a * a).sum(1)
+        qc += (c * c).sum(1)
+        acc += a @ c.T
+    cov = acc - np.outer(sa, sc) / L
+    return cov / np.sqrt(np.outer(qa - sa ** 2 / L, qc - sc ** 2 / L))
 
 
 def transfer(C, M):
@@ -663,6 +675,7 @@ def survey_file(a):
     diff = reaches - rev
     labels = [s.decode() for s in f["intervals/epochs/labels"][:]]
     dur = f["intervals/epochs/stop_time"][:] - f["intervals/epochs/start_time"][:]
+    agree = np.abs(diff)[np.abs(diff) <= 0.01]
     start = f["session_start_time"][()]
     start = start.decode() if isinstance(start, bytes) else str(start)
     return dict(path=a["path"], subject=a["path"].split("/")[0], samples=es["data"].shape[0],
@@ -684,7 +697,9 @@ def survey_file(a):
                 sleep_rest_n=labels.count("Sleep/rest"), inactive_n=labels.count("Inactive"),
                 sleep_rest_h=float(dur[[l == "Sleep/rest" for l in labels]].sum() / 3600),
                 inactive_h=float(dur[[l == "Inactive" for l in labels]].sum() / 3600),
-                label_set=sorted(set(labels)))
+                max_diff_agreeing_s=float(agree.max()) if len(agree) else np.nan,
+                gigabytes=es["data"].shape[0] * es["data"].shape[1] * es["data"].dtype.itemsize / 1e9,
+                label_set=sorted(set(labels)), labels=labels, durations=dur)
 
 
 def survey(workers=16):
