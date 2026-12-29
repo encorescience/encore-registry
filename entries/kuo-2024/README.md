@@ -24,14 +24,17 @@ reasoning and the differences from the paper's method.
 
 The dataset has no Python test scores and no English scores, only the labels Expert and Novice, so the
 paper's findings on expertise cannot be tested as it tested them. The notebook shows what the labels give.
-The assumption is that the paper used the epochs its authors flagged in the files and the mean voltage over
-each window, as their code does. The attempt record, with the reasons and the differences from the paper's
-method, is [`attempts/kuo-2024-01.yaml`](../../attempts/kuo-2024-01.yaml).
+Three outcomes rest on assumptions. All three assume that the paper's amplitudes are the mean voltage over each
+window, as in its authors' plotting code. The N400 interaction also assumes that the paper used the epochs its
+authors flagged in the files; it depends on the reading, and four of nine artifact readings with the mean, and five
+of nine with the peak voltage, would make it not reproduced. The attempt record, with the reasons and the
+differences from the paper's method, is [`attempts/kuo-2024-01.yaml`](../../attempts/kuo-2024-01.yaml).
 
 Checks made on the data: participants, sex and group counts against the paper; trigger codes against the four
 stimulus lists; the baseline, sampling rate and filter; duplicate recordings; the timing of the answers and of
 the brain responses.
 
-- `reproduce_kuo_2024.ipynb`: the analysis. It takes about a minute, most of it streaming the files.
+- `reproduce_kuo_2024.ipynb`: the analysis. It takes about a minute or less, depending on the
+  connection, as most of the time goes to streaming the files.
 - `pyerp.py`: loading the epochs, answers and artifact flags, the artifact readings, and the mixed model for a
   balanced design. Other notebooks on this dataset can import it.

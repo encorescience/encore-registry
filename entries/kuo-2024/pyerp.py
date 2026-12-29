@@ -21,8 +21,11 @@ Where the choices come from
 import io
 import itertools
 import json
+import re
 import time
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -70,6 +73,22 @@ def list_files():
 
 def read(files, name):
     return _open(files[name]["urls"][0])
+
+
+def read_many(files, names, workers=8):
+    """The contents of several small files, in the order of `names`."""
+    with ThreadPoolExecutor(workers) as p:
+        return list(p.map(lambda n: read(files, n), names))
+
+
+def excel_conditions(files, k):
+    """The Condition column (F) of stimulus list k's Excel copy, one per line of code, without the header."""
+    z, q = zipfile.ZipFile(io.BytesIO(read(files, f"stimuli/Stimuli_v4_List{k}.xlsx"))), "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    shared = ["".join(t.text or "" for t in s.iter(q + "t")) for s in ET.fromstring(z.read("xl/sharedStrings.xml"))]
+    cells = [c for c in ET.fromstring(z.read("xl/worksheets/sheet1.xml")).iter(q + "c") if re.fullmatch(r"F\d+", c.get("r"))]
+    out = [shared[int(c.find(q + "v").text)] for c in cells if c.find(q + "v") is not None]
+    assert out[0].strip() == "Condition"
+    return out[1:]
 
 
 def participants(files):
