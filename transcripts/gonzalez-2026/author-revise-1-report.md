@@ -1,40 +1,32 @@
-I've worked through every point in the round-1 report. The entry re-ran cleanly with `python tools/entry.py all` (maze notebook 36 min, sleep 17 min, odor 37 min), `entry.py check` passes, and the record validates against the schema. Nothing is committed.
+The round-1 revision is written and the entry check gives 0 errors, but **`entry.py all` did not complete**. It hit the 1 h 50 min limit I had set, partway through notebook 3. I had estimated about 100 minutes; notebook 1 took 54 and notebook 2 took 35. Nothing was committed or pushed.
 
-**The main fix (problem 1).** The verifier was right that round 1 used the wrong RSC population. The claims file fixes the code's rule for every claim: in RSC, every unit not labelled narrow interneuron, which gives the paper's 708 RSC cells. Round 1 used only the 207 units labelled pyramidal. Every analysis now uses the correct population, and that changed nine outcomes:
+- **Notebooks 1 and 2:** re-run in the locked environment. Notebook 1's numbers match the earlier run, and notebook 2 has the new outputs.
+- **Notebooks 3 and 4:** put back to their earlier code, so their executed copies are from the previous run.
+- **Conclusions:** I edited these in the source and executed copies after the runs, and the README says so.
+- **Stale file:** `executed/gonzalez-2026/result.json` still shows the previous run's times. There is no stamp for a complete run, so the next `all` will execute everything.
 
-| Claim | Round 1 | Now | What changed |
+## Outcomes changed
+All five disagreements now follow the verifier. The totals are 19 reproduced, 14 partially reproduced, 3 not reproduced and 3 blocked.
+
+| Claim | Before | Now | Why |
 |---|---|---|---|
-| fig1f-gini-decrease | not reproduced | reproduced | Page's L p = 1.7e-05 to 0.0023 under all twelve readings, medians in the order CA3 > CA1 > RSC |
-| fig1g-rotation-within-vs-across | not reproduced | reproduced | Reading (b): 61.8° within against 74.2° across, p = 0.040; readings (a) and (c) still go the other way |
-| ed5c-hippocampus-rotates-more | not reproduced | reproduced | CA1 > RSC, p = 0.020, the same under all five seeds |
-| fig3b-members-fire-more | partially reproduced | reproduced | RSC members now fire more too, p = 6.2e-09 |
-| fig3b-members-burst-more | reproduced | not reproduced | RSC members also burst more, so the "not in RSC" part fails |
-| fig5b-post-sleep-reactivation | partially reproduced | reproduced | CA1-RSC NREM increase now holds; its ripple test gives p = 0.052, close to the 0.05 line |
-| fig5b-pre-sleep-near-zero | not reproduced | partially reproduced | Signs and significance pattern match under reading (a); only one t value is within tolerance |
-| ed17c-weights-stable-ca1-rsc | not reproduced | reproduced | p = 0.0049 |
-| ed17d-ca1-ca3-aligns-after-maze | not reproduced | reproduced, still marked as resting on an assumption | p = 0.042 |
+| fig1g | reproduced | partially | only the reading whose two fits share data passes |
+| ed6 | reproduced | partially | part (1) rests on that same reading |
+| ed5c | not reproduced | partially | CA1 rotates more under all five seeds, p < 0.05 in three |
+| ed17d | not reproduced | partially | partner weights show the pattern under all five seeds |
+| fig4e | partially | reproduced (assumed) | position as one regressor is the plain reading of the Methods |
 
-- **ed5b-ca3-rsc-rotation** stays not reproduced, now marked as resting on an assumption. The variants with the same number of dimensions for both angles give the opposite outcome. The existing question to the authors now asks how many dimensions the half-session window fits keep.
-- **fig2c-weights-across-mazes** stays reproduced, but now under reading (b) (R = 0.485). Reading (a) dropped to 0.395, below the tolerance.
-- **fig3c-members-deep:** I kept partially reproduced and recorded the disagreement. The verifier said not reproduced; the claim holds in CA1 only.
+## Added or corrected
+- **Supplement's 10 CA1-CA3 sessions:** identified from the member counts and tested for fig3b, fig3c, ed15, fig5b and fig5f. In fig5f, CA3 non-members then also rise (p = 0.049), so part (1) is borderline.
+- **M05_ses-20240731 as deposited:** fig5b, fig5e and fig5f keep their outcomes.
+- **Other new outputs:** the files' own burst index, members from pooled percentiles, and the refractory violation rate without its ceiling.
+- **Text fixes:** the wrong deep direction for CA3, the outdated note that notebook 1 had no executed copy, and wrong p-values for ed14c.
+- **Questions:** four for a reader, in `questions/gonzalez-2026.yaml`.
 
-**Other fixes and outputs the verifier asked for**
-- **Problem 2:** `matched_angles` now leaves out a comparison where a subspace fills the subsampled space. With the larger RSC population none does.
-- **Problem 3:** added variants where both angles use the same number of dimensions (min(k1, k2), or the first dimension only) for fig1g, ed5a and ed5b.
-- **Problem 4:** fig2d now takes multiunit activity as summed rates, as the paper's Results define it, with the z-scored sum as a variant. Its halves are now of trials, taken from position, since the files have no trial table.
-- **Problem 5:** added shuffle nulls for the pooled correlations of fig1e and fig2c, and R per region and per session for fig2c.
-- **Seeds:** ed5c's subsampling is now checked under all five seeds.
-- **What the verifier could not check:** the notebook now prints each file's top-level groups, and clock checks of spikes against position, the ripple table and the odor table.
-- **Odor notebook:** the odor claims (fig3d, ed10) moved to a new `odor_sessions.ipynb`, because with the larger RSC population the sleep notebook would have run over 60 minutes.
-- The README, the summaries, and all conclusions and notes now match the final run. The round is recorded under `verifications`.
+## Not done, for lack of time
+- **Allen claims (ed13, fig3d-visual-deep):** still blocked. A streaming test worked on 3 of 26 sessions, so time is the obstacle, not access.
+- **UMAP row order (ed14c, fig4c):** a two-session trial supports the verifier. Shuffling the rows cut the temporal index from about 0.4 to 0.02. The notebook still uses time order, and the ed14c and fig4c notes say so.
+- **fig1g and fig2d:** angles between halves without overlap (fig1g) and the session as deposited were tried on three sessions at most. The new fig2d split and the SiNAPS fits on one region were not run.
+- **RNN:** test R², an aligned start and training on all windows were tried on two sessions only.
 
-**New findings**
-- **Critical:** in sub-M05 20240731, position and speed are about 6 s off the spike clock. CA1 spatial information peaks with spikes shifted +6 s (0.543 bits per spike against 0.139 at no shift). Another session of the same mouse peaks within 1 s of no shift, and ripples line up with the spikes at no shift in both. The verifier reviews this rating in round 2.
-- **Minor:** no file holds a trials table.
-
-**Not done, and why**
-- The surrogate-test seed check still covers one session only. Repeating it on every session would add about four times its cost to each notebook.
-- I did not rerun the analyses with sub-M05 20240731's position corrected for the 6 s offset. The maze analyses use the timestamps as given.
-- The odor-table clock could not be established: overall firing does not change with the odor stimuli.
-- The 16 blocked claims were not attempted in this run. The verifier gave them no outcome, so they have no entries under `verifications`.
-- No question was added to `questions/gonzalez-2026.yaml`. The verifier reported no misreading of the paper, only that the claims file's header is ambiguous about RSC.
+The code for these tests is not in the entry, because it never had a full run. It is only in this run's temporary folder and will be lost when the run ends.

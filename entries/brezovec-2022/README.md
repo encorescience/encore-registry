@@ -1,41 +1,17 @@
-# Brezovec, Berger, Druckmann & Clandinin (2022) from dandiset 000727
+# Brezovec et al., whole-brain maps of walking velocity, on DANDI:000727
 
-Tests the findings of [Brezovec et al. (2022)](https://doi.org/10.1101/2022.03.20.485047) that can be
-tested on [DANDI:000727](https://dandiarchive.org/dandiset/000727/0.240106.0043), which holds the
-whole-brain two-photon imaging and ball tracking of the paper's nine walking flies. The analysis uses
-the authors' processed volumes, registered into the Functional Drosophila Atlas, and streams 12 of
-their 91 planes.
+This entry tests 54 claims of [Brezovec et al.](https://doi.org/10.1016/j.cub.2023.12.063) (Current Biology) on version 0.240106.0043 of [DANDI:000727](https://dandiarchive.org/dandiset/000727/0.240106.0043), which holds calcium imaging of the whole brain and ball tracking of nine walking flies.
 
-| Claim | Outcome |
-|---|---|
-| Nine flies, 30,456 volumes at 1.8 Hz, 1.6M voxels, 50 Hz ball tracking | Reproduced |
-| 39% of the brain correlates with velocity | Partially reproduced |
-| 15% forward only, 20% forward and turning, 4% turning only | Partially reproduced |
-| Forward correlations symmetric, turning anti-symmetric | Reproduced |
-| PC1 tracks stop and go, PC2 forward velocity, PC3 turn direction | Reproduced |
-| Velocity predicted from 100 PCs with R2 about 0.3 | Partially reproduced |
-| Flies that move more are better predicted, R2 up to 0.6 | Partially reproduced |
-| PC weights stereotyped across flies | Reproduced |
-| Forward velocity uniquely encoded, walking state not | Partially reproduced |
-| Velocity regions all active at movement onset | Reproduced |
-| Turning raises ipsilateral and lowers contralateral activity | Not reproduced |
-| Peak correlations from 300 ms before to over 1 s after behaviour | Reproduced |
-| Lagging signals have broader kernels | Reproduced |
-| Ipsilateral activity leads contralateral for turning | Reproduced |
-| Region-level maps and sequences (Figures 2E to I, 3, 6E to G, 7) | Blocked: metadata insufficient |
-| tdTomato motion control (Figure S2) | Blocked: data missing |
-| Supervoxel number sweep (Figure S4A) | Blocked: too large |
+- `reproduce_brezovec_2022.ipynb`: the analysis, one section per claim or group of claims.
+- `earlier_findings.ipynb`: checks on this version the findings of the earlier attempt brezovec-2022-01 that this attempt, made blind, did not report.
+- `flywalk.py`: streams the registered movies once (about 80 GB) and keeps voxel sums, supervoxels, filters and projections.
+- `atlas.py`: the neuropil atlas and the hemibrain connectome, brought to the common space.
+- `nblast.py`: NBLAST scores between hemibrain skeletons.
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+Checks made on the data: the counts, rates and ranges of every series used, whether two flies share a recording, whether imaging and behavior share a clock in each half of each recording, the z-scoring of the registered movie, and the imaging plane of each registered voxel, recovered from the activity.
 
-The dandiset has no neuropil labels, supervoxels or per-plane acquisition times, so the analysis
-replaces supervoxels with 6 x 6 voxel blocks and samples behaviour at the middle of each volume. The
-attempt record, with the reasons and the differences from the paper's method, is
-[`attempts/brezovec-2022-01.yaml`](../../attempts/brezovec-2022-01.yaml).
+Problems found: no slice times and no map from the registered movie to the raw one, no voxel size for the registered movie, wrong units on the FicTrac series, no atlas or mean brain in the files, and neither the direction of a turn nor the side of the brain documented (the registered movie is a mirror image of the raw stack). Outcomes that depend on the side of the brain assume that the side with low x is ipsilateral to positive dRotLabZ. The paper points both ways on this, and the notebook also runs the other pairing. One claim (`figs3d-acceleration-same-pattern`) depends only on which sign is a right turn.
 
-- `reproduce_brezovec_2022.ipynb`: the analysis. It took 12.3 minutes in the latest run (7.3 in
-  the run before), most of it streaming 22 GB of compressed processed planes and two raw planes of each channel for a tdTomato check.
-- `brainwide.py`: loading the files (direct reads of the compressed chunks of the processed series),
-  the behaviour variables of the paper's code, and the measures. Other notebooks on this dandiset can
-  import it.
+The notebook needs about 40 minutes, 4 CPUs and 13 GB of memory, and a fast connection.
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
