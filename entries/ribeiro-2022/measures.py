@@ -2,7 +2,8 @@
 
 `within(r, trials)` returns one dictionary per participant: `eeg[(components, rejection)]` and `pupil[rejection]`.
 components: A1 (ocular components removed) or A2 (all nonbrain components removed); rejection: "rej" (epochs with
-artefacts left out by the rules in agingcue.py) or "all" (no epoch left out). Trial sets B1/B2 and alpha settings D1/D2
+artefacts left out by the rules in agingcue.py, 200 uV for the EEG), "strict" (the same with 100 uV; the pupil as in "rej") or "all"
+(no epoch left out). `pupil` also has "step", with the second blink rule in place of stublinks.m. Trial sets B1/B2 and alpha settings D1/D2
 are those of the claims header. Amplitudes are uV (EEG) and % of the mean diameter of the run (pupil), alpha is log10 power.
 """
 import io
@@ -13,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from agingcue import GNG, SRT, TASKS, fetch, list_files, name, parse_trials, process_participant
+from agingcue import GNG, P2P, SRT, TASKS, fetch, list_files, name, parse_trials, process_participant
 from cuestats import ols, polar, skipped_columns, skipped_r
 
 
@@ -50,37 +51,43 @@ def within(r, trials):
     cueonly = col("use_cueonly", GNG)
     run = np.repeat([0.0, 1.0], 60)
     use_s, rt_s = col("use", SRT), col("rt", SRT)
+    onset = col("onset", GNG)
     P = r.get("pupil")
     if P:
-        pa, ps, pk, inside = (pool([p[k] for p in P], GNG) for k in ("amp", "slow", "ok", "inside"))
-        pa = pa * 100
-        ps = ps * 100
-        for rej in ("rej", "all"):
-            good = pk if rej == "rej" else inside
+        for rej, Q in (("step", r["pupil_step"]), ("all", P), ("rej", P)):
+            pa, ps, pk, inside = (pool([p[k] for p in Q], GNG) for k in ("amp", "slow", "ok", "inside"))
+            pa, ps = pa * 100, ps * 100
+            good = inside if rej == "all" else pk
             k = use & good
             a, s = pa[k, 0], ps[k]
-            tr = pool([p["trace"] for p in P], GNG)[k].mean(0) * 100
+            traces = pool([p["trace"] for p in Q], GNG) * 100
+            tr = traces[k].mean(0)
             d = {"n": k.sum(), "mean": a.mean(), "sd": a.std(ddof=1), "trace": tr, "r": skipped_r(a, rt[k])}
+            only, half = cueonly & good & ~use, np.median(onset[k])
+            d["split"] = {"cue only": traces[only].mean(0), "early target": traces[k & (onset <= half)].mean(0), "late target": traces[k & (onset > half)].mean(0),
+                          "onsets": [onset[k & (onset <= half)].mean(), onset[k & (onset > half)].mean()], "n": [only.sum(), (k & (onset <= half)).sum(), (k & (onset > half)).sum()]}
             e = residuals(a, s)
             d["r_adj"], d["sd_adj"] = skipped_r(e, rt[k]), e.std(ddof=1)
             d["pre"] = ols(rt[k], polar(s))[0][:2]
             d["pre_tot"] = ols(rt[k], np.c_[polar(s), trial[k]])[0][:3]
             for B, w in (("B1", k), ("B2", cueonly & good)):
                 d["phase", B] = [pa[w, 0][q].mean() for q in quintiles(np.angle(ps[w]))]
-            q = [pool([p[x] for p in P], SRT) for x in ("amp", "slow", "ok", "inside")]
-            k = use_s & (q[2] if rej == "rej" else q[3])
+            q = [pool([p[x] for p in Q], SRT) for x in ("amp", "slow", "ok", "inside")]
+            k = use_s & (q[3] if rej == "all" else q[2])
             a = q[0][k, 0] * 100
             d["srt"] = [skipped_r(a, rt_s[k]), skipped_r(residuals(a, q[1][k]), rt_s[k]), k.sum()]
             out["pupil"][rej] = d
+        out["pupil"]["strict"] = out["pupil"]["rej"]
     if "A1" not in r:
         return out
     fcz, c5 = r["chans"].index("FCz"), r["chans"].index("C5")
     for v in ("A1", "A2"):
         R = r[v]
-        amp, slow, ok, okp, alpha = (pool(R[k], GNG) for k in ("amp", "slow", "ok_erp", "ok_pre", "alpha"))
-        for rej in ("rej", "all"):
-            if rej == "all":
-                ok, okp = np.ones_like(ok), np.ones_like(okp)
+        amp, slow, p_erp, p_pre, alpha = (pool(R[k], GNG) for k in ("amp", "slow", "p2p_erp", "p2p_pre", "alpha"))
+        out["counts", v] = {(w, uv): int((use & (pool(R[key], GNG) <= uv)).sum()) for w, key in (("-0.2 to 1.5 s", "p2p_short"), ("-0.2 to 6 s", "p2p_erp"))
+                            for uv in (75, 100, 125, 150, 200, np.inf)}
+        for rej, limit in P2P.items():
+            ok, okp = p_erp <= limit, p_pre <= limit
             k = use & ok
             a, s, t = amp[k], slow[k], rt[k]
             d = {"n": k.sum(), "mean": a.mean(0), "sd": a.std(0, ddof=1), "r": skipped_columns(a, t)}
@@ -90,18 +97,18 @@ def within(r, trials):
             d["rt_quintiles"] = [a[q, c5].mean() for q in quintiles(t)]
             d["erp"] = pool(R["fcz"], GNG)[k].mean(0)
             d["erp_c5"] = [pool(R["c5"], GNG)[k][q].mean(0) for q in quintiles(t)]
-            ks = use_s & (pool(R["ok_erp"], SRT) if rej == "rej" else True)
+            ks = use_s & (pool(R["p2p_erp"], SRT) <= limit)
             d["sd_srt"] = pool(R["amp"], SRT)[ks].std(0, ddof=1)
             for B, w in (("B1", k & okp), ("B2", ok & okp)):
                 d["phase", B] = [amp[w, fcz][q].mean() for q in quintiles(np.angle(slow[w, fcz]))]
                 for i, D in enumerate(("D1", "D2")):
                     d["model", B, D] = model(amp[w, fcz], run[w], trial[w], alpha[w, i], slow[w, fcz])
                     if P:
-                        good = pk if rej == "rej" else inside
+                        good = inside if rej == "all" else pk
                         wp = (use if B == "B1" else cueonly) & good & okp
                         d["pmodel", B, D] = model(pa[wp, 0], run[wp], trial[wp], alpha[wp, i], ps[wp])
             if P:
-                k = use & ok & (pk if rej == "rej" else inside)
+                k = use & ok & (inside if rej == "all" else pk)
                 a, s, t = amp[k], slow[k], rt[k]
                 e = residuals(a, s)
                 n = k.sum()
@@ -137,6 +144,7 @@ def analyse(sub, urls):
         for k in ("amp", "slow", "fcz", "c5", "alpha"):
             r.get(v, {}).pop(k, None)
     r.pop("pupil", None)
+    r.pop("pupil_step", None)
     rows = [line.split("\t") for t, k in TASKS for line in text[f"{t}{k}_events.tsv"].strip().split("\n")[1:]]
     return trials, r, w, {"labels": sorted({(x[3], x[6]) for x in rows}), "events": len(rows), "response_times": sum(x[4] != "n/a" for x in rows),
                           "note": note, "bad": bad, "radius": float(np.nanmedian(np.linalg.norm(pos.dropna(), axis=1)))}

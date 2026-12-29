@@ -18,10 +18,17 @@ paper or its Matlab code; "code" is github.com/CIBIT-ICNAS/2021_Ribeiro_BrainVar
   * nonbrain components (reading A2): A1 and every component whose most likely ICLabel class is muscle, eye, heart,
     line noise or channel noise;
   * EEG periods with artefacts: 1 s windows (step 0.5 s) with a peak-to-peak above 200 uV in any of the 59 channels after
-    cleaning (at 100 to 150 uV strong alpha rhythm, which is not an artefact, is flagged in some participants); an epoch that touches one is left out;
-  * pupil blinks: samples under half or over 1.5 times the median, or next to a step above 0.2 mm in 1/240 s, with
-    50 ms on each side, interpolated linearly; an epoch is left out when over half of its baseline or of the
-    1 to 2.5 s after the cue is interpolated, or when one gap longer than 1 s touches -0.2 to 2.5 s.
+    cleaning (at 100 to 150 uV strong alpha rhythm, which is not an artefact, is flagged in some participants); 100 uV is run as a
+    variant. An epoch that touches such a window is left out. The epoch is -0.2 to 6 s around the cue for the evoked responses, as
+    preprocessing_eeg/eeglab_analysis_3.m cuts it after the periods are removed, and -3.5 to 0 s for the spectra (pre_stimulus_power_spectrum.m);
+  * pupil epochs, inspected by eye from -0.2 to 6 s (Methods, Pupil data acquisition): left out when over half of the baseline or of the 1 to
+    2.5 s after the cue is interpolated, or when one interpolated gap longer than 1 s touches -0.2 to 6 s.
+- Pupil blinks: `stublinks` is a port of stublinks.m by G. Siegle, the script the Methods name, from the address they give
+  (http://www.pitt.edu/~gsiegle/stublinks.m, sha256 6afad23b...3667238), called as preprocessing_pupil/pupil_analysis_2_removeblinks.m
+  calls it (lrtask = 0). `step_rule` is a second, simpler rule of our own, run as a variant only: samples under half or over 1.5 times the
+  median, or next to a step above 0.2 mm in 1/240 s, with 50 ms on each side, interpolated linearly.
+- Pupil runs are cut to the first and last event. In the task runs these are the start and end marks of the recording (codes 9 and 10),
+  to which preprocessing_pupil/pupil_analysis_1.m cuts them too, so the mean of the run is taken over the same span as in the code.
 - Standard choices that cannot change a result: ICA by Picard (the extended infomax likelihood) started from the identity,
   fitted on every 20th sample (over 50,000 per participant); ICLabel reads the first 10 minutes.
 """
@@ -42,6 +49,7 @@ VERSION = "1.0.0"     # openneuro:ds003690/1.0.0, doi:10.18112/openneuro.ds00369
 FS, PFS = 500, 240
 TASKS = [("simpleRT", 1), ("simpleRT", 2), ("gonogo", 1), ("gonogo", 2)]
 GNG, SRT = (2, 3), (0, 1)
+P2P = {"rej": 200.0, "strict": 100.0, "all": np.inf}   # limit of the peak-to-peak in uV (assumption); "all" leaves no epoch out
 NONSCALP = {"M1", "M2", "VEO", "HEO", "EKG"}
 F_EEG = np.arange(36) * FS / 512
 F_PUPIL = np.arange(60) * PFS / 2048
@@ -94,7 +102,7 @@ def parse_trials(text):
         rows.append({"trial": i + 1, "cue": s[a], "codes": tuple(k), "target": target,
                      "to_cue": bool(target) and early, "to_blank": not target and early,
                      "no_answer": target == 2 and not answered, "to_nogo": target == 4 and 6 in k,
-                     "rt": (at[j + 1] - at[j]) * 1000 / FS if answered else np.nan,
+                     "rt": (at[j + 1] - at[j]) * 1000 / FS if answered else np.nan, "onset": (at[j] - s[a]) / FS if target else np.nan,
                      "slow": k[:3] == [2, 5, 3], "multiple": k[:3] == [2, 5, 5], "correct": k == [2, 5]})
     t = pd.DataFrame(rows)
     # [EEG trials], [Pupil trials]: correct go trials that do not follow an error (code: misses, multiple, to cue, slow, to no-go)
@@ -236,11 +244,80 @@ def eeg_fooof(psd):
 
 
 # ---------------------------------------------------------------- pupil
-def clean_pupil(raw, start, stop):
-    """Horizontal diameter between two samples, at 240 Hz, blinks interpolated, 3-point average twice.
-    Returns the trace and the mask of interpolated samples."""
-    t = np.arange(0, (stop - start) / FS, 1 / PFS)
-    x = np.interp(t * FS + start, np.arange(len(raw)), raw)
+def _smooth3(x):
+    """3-point average applied twice, as stublinks.m: the first 10 and last 11 samples are the raw ones."""
+    y = np.convolve(np.convolve(x, np.ones(3) / 3, "same"), np.ones(3) / 3, "same")
+    y[:10], y[-11:] = x[:10], x[-11:]
+    return y
+
+
+def _ahead(x, k):
+    """Mean of each sample and the k - 1 after it (the alignment of stublinks.m), zeros after the end."""
+    cs = np.r_[0, np.cumsum(np.r_[x, np.zeros(k)])]
+    return (cs[k:k + len(x)] - cs[:len(x)]) / k
+
+
+def stublinks(x):
+    """Port of stublinks.m (lrtask = 0). Returns the smoothed trace with blinks interpolated and the mask of the replaced samples."""
+    x = np.asarray(x, float)
+    n = len(x)
+    avg = _smooth3(x)
+    blink = np.abs(np.r_[x[1:], x[-1]] - x) > 0.5                                  # over 0.5 mm in one sample
+
+    def far(k, edge, mm):                                                          # far from the smoothed data, where no blink is averaged in
+        d, b = _ahead(x, k), _ahead(blink.astype(float), k)
+        for y, raw in ((d, x), (b, blink)):
+            y[:edge], y[-edge - 1:] = raw[:edge], raw[-edge - 1:]
+        return (np.abs(d - x) > mm) & (b < 1e-9)
+    blink = blink | far(30, 100, 1.0)
+    blink |= x < 0.1
+    if blink.any():
+        blink |= x < x.min() + 0.1
+    blink |= np.abs(x - np.median(x)) > 4
+    q1, q3 = np.percentile(x, [25, 75], method="hazen")                            # Matlab's prctile
+    blink |= (x < q1 - 1.5 * (q3 - q1)) | (x > q3 + 2 * (q3 - q1))
+    k = min(500, n - 1)
+    blink = blink | far(k, k, 1.5)
+    new = blink.copy()
+    for i in np.flatnonzero(~blink[:n - 5] & ~blink[4:n - 1] & (np.abs(x[4:n - 1] - x[:n - 5]) > 0.4)):
+        new[i:i + 5] = True
+    blink = new
+    for i in range(n - 10):                                                        # gaps between close blinks
+        if blink[i]:
+            if blink[i + 10]:
+                blink[i:i + 11] = True
+            if blink[i + 4]:
+                blink[i:i + 5] = True
+    d = np.diff(blink.astype(int))
+    ends, starts = np.flatnonzero(d == -1), np.flatnonzero(d == 1)                 # last sample of a blink, last sample before one
+    if blink[0]:
+        starts = np.r_[0, starts]
+    if len(ends) < len(starts):
+        ends = np.r_[ends, n - 1]
+    for _ in range(3):
+        for i in range(len(starts) - 1):
+            if starts[i + 1] - ends[i] < 30 and x[ends[i]] - x[starts[i]] > 0.4 and x[ends[i + 1]] - x[starts[i + 1]] < 0.2:
+                ends[i] = starts[i]
+                starts[i + 1] = ends[i]
+                blink[starts[i]:ends[i + 1] + 1] = True
+    y, bad = avg.copy(), np.zeros(n, bool)
+    for a, b in zip(starts, ends):
+        a, b = max(0, a - 4), min(n - 1, b + 9)
+        y[a:b + 1] = np.linspace(avg[a], avg[b], b - a + 1)
+        bad[a:b + 1] = True
+    if blink[:10].any() and not blink.all():
+        i = np.flatnonzero(~blink)[0]
+        y[:i] = y[i]
+    if blink[-11:].any():
+        blink[-11:] = True
+        if not blink.all():
+            i = np.flatnonzero(~blink)[-1]
+            y[i + 1:] = y[i]
+    return y, bad | blink
+
+
+def step_rule(x):
+    """The second blink rule (variant)."""
     med = np.median(x[x > 1])
     bad = (x < 0.5 * med) | (x > 1.5 * med)
     step = np.abs(np.diff(x)) > 0.2
@@ -255,8 +332,18 @@ def clean_pupil(raw, start, stop):
     return y, bad
 
 
-def pupil_run(raw, start, stop, cues):
-    y, bad = clean_pupil(raw, start, stop)
+BLINK = {"stublinks": stublinks, "step": step_rule}
+
+
+def clean_pupil(raw, start, stop, rule="stublinks"):
+    """Horizontal diameter between two samples, at 240 Hz, blinks interpolated, 3-point average twice.
+    Returns the trace and the mask of interpolated samples."""
+    t = np.arange(0, (stop - start) / FS, 1 / PFS)
+    return BLINK[rule](np.interp(t * FS + start, np.arange(len(raw)), raw))
+
+
+def pupil_run(raw, start, stop, cues, rule="stublinks"):
+    y, bad = clean_pupil(raw, start, stop, rule)
     y = y / y.mean() - 1
     slow = analytic(fir(y, 7920, 0.05, 0.95, fs=PFS))      # pass band 0.1 to 0.9 Hz, transition 0.1 Hz (pop_eegfiltnew default)
     c = np.round((np.asarray(cues) - start) * PFS / FS).astype(int)
@@ -271,15 +358,15 @@ def pupil_run(raw, start, stop, cues):
     for a, b in zip(edges[::2], edges[1::2]):
         gap[a:b] = b - a
     near = rel <= 2.5 * PFS
-    ok = ~((eb[:, :49].mean(1) > 0.5) | (eb[:, (rel >= PFS) & near].mean(1) > 0.5) | (gap[idx][:, near].max(1) > PFS))
+    ok = ~((eb[:, :49].mean(1) > 0.5) | (eb[:, (rel >= PFS) & near].mean(1) > 0.5) | (gap[idx].max(1) > PFS))
     inside = c + 2.5 * PFS < len(y)
     return {"amp": amp, "slow": slow[c], "ok": ok & inside, "inside": inside, "trace": ep[:, ::4].astype("f4"),
             "interpolated": bad.mean()}
 
 
-def pupil_passive(raw, start, stop):
+def pupil_passive(raw, start, stop, rule="stublinks"):
     """[Pupil spectra]: the passive run from first to last trigger, 20 s epochs."""
-    y, bad = clean_pupil(raw, start, stop)
+    y, bad = clean_pupil(raw, start, stop, rule)
     y = y / y.mean() - 1
     n = 20 * PFS
     k = len(y) // n
@@ -297,7 +384,7 @@ def read_set(url):
     return m["data"], [c.labels for c in m["chanlocs"]], ev, float(m["srate"])
 
 
-def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True, p2p=200.0):
+def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True):
     """Streams the passive run and the four task runs. Per-trial arrays are run by trial (60) by channel (59)."""
     t0 = time.time()
     out = {"sub": sub, "check": []}
@@ -309,13 +396,14 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
         first, last = int(lat[0]), int(lat[-1])
         cue = lat[code == 1].astype(int)
         out["check"].append({"task": task, "run": run, "fs": fs, "samples": x.shape[1], "channels": x.shape[0], "events": len(ev),
-                             "first": first, "last": last, "cues": len(cue), "cue_samples": cue, "nan": int(np.isnan(x).sum())})
+                             "first": first, "last": last, "marks": (int(code[0]), int(code[-1])), "cues": len(cue), "cue_samples": cue, "nan": int(np.isnan(x).sum())})
         if has_pupil:
             raw = x[[i for i, l in enumerate(labels) if l.startswith("R-Dia-X")][0]].astype(float)
             if task == "passive":
-                out["passive"] = pupil_passive(raw, first, last)
+                out["passive"], out["passive_step"] = (pupil_passive(raw, first, last, r) for r in ("stublinks", "step"))
             else:
-                out.setdefault("pupil", []).append(pupil_run(raw, first, last, cue))
+                for k, r in (("pupil", "stublinks"), ("pupil_step", "step")):
+                    out.setdefault(k, []).append(pupil_run(raw, first, last, cue, r))
             q = raw[first:last]
             out["check"][-1].update(pupil_median=np.median(q[q > 1]), pupil_zero=np.mean(q == 0))
         if not has_eeg:
@@ -356,7 +444,7 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
     I = interpolation(pos, good)
     M = {"A1": I @ (np.eye(good.sum()) - A[:, ocular] @ W[ocular]), "A2": I @ (np.eye(good.sum()) - A[:, nonbrain] @ W[nonbrain])}
     fcz, c5, poz = (chans.index(c) for c in ("FCz", "C5", "POz"))
-    res = {v: {k: [] for k in ("amp", "slow", "ok_erp", "ok_pre", "psd", "alpha", "fcz", "c5", "bad_s")} for v in M}
+    res = {v: {k: [] for k in ("amp", "slow", "p2p_erp", "p2p_short", "p2p_pre", "psd", "alpha", "fcz", "c5", "bad_s", "taken")} for v in M}
     for run_i, (y, cue) in enumerate(zip(hp, cues)):
         y = y[good]
         N = y.shape[1]
@@ -367,18 +455,21 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
         pre = y[:, cue[:, None] + np.arange(-1750, 0)] if cue[0] >= 1750 else np.stack(
             [np.pad(y[:, max(c - 1750, 0):c], ((0, 0), (max(1750 - c, 0), 0)), mode="edge") for c in cue], 1)
         tr = np.arange(-100, 1000, 5)
+        total = np.var(y, 1).sum()
         for v, m in M.items():
             R = res[v]
             z = (m @ y).astype("f4")
             half = z[:, :N // 250 * 250].reshape(59, -1, 250)
             hi, lo = half.max(2), half.min(2)
             wide = np.maximum(hi[:, 1:], hi[:, :-1]) - np.minimum(lo[:, 1:], lo[:, :-1])
-            flag = (wide > p2p).any(0)
-            flags = np.r_[flag, False] | np.r_[False, flag]                         # half-second bins inside a bad window
-            hit = lambda a, b: np.array([flags[max((c + a) // 250, 0):(c + b) // 250 + 1].any() or c + a < 0 or c + b > N for c in cue])
-            R["ok_erp"].append(~hit(-100, 750))
-            R["ok_pre"].append(~hit(-1750, -1))
-            R["bad_s"].append(flags.mean())
+            top = wide.max(0)                                                       # largest peak-to-peak over channels, per 1 s window
+            top = np.maximum(np.r_[top, 0], np.r_[0, top])                          # and per half second, of the two windows that hold it
+            hit = lambda a, b: np.array([np.inf if c + a < 0 or c + b > N else top[max((c + a) // 250, 0):(c + b) // 250 + 1].max() for c in cue])
+            R["p2p_erp"].append(hit(-100, 6 * FS))
+            R["p2p_short"].append(hit(-100, 750))
+            R["p2p_pre"].append(hit(-1750, -1))
+            R["bad_s"].append((top > P2P["rej"]).mean())
+            R["taken"].append(np.var(z[good] - y, 1).sum() / total)                 # variance of what the components took out, share of the total
             R["amp"].append((m @ amp).T)
             R["slow"].append((m @ slow).T)
             p = pwelch(np.einsum("ij,jkl->ikl", m.astype("f4"), pre), FS, 512, len(F_EEG)).transpose(1, 0, 2)
@@ -395,8 +486,8 @@ def process_participant(sub, urls, electrodes, bad, has_eeg=True, has_pupil=True
                 R[k].append((e - z[ch][cue[:, None] + np.arange(-100, 1)].mean(1, keepdims=True)).astype("f4"))
     for v, R in res.items():
         R = {k: np.array(a) for k, a in R.items()}
-        for rej in ("rej", "all"):
-            ok = R["ok_pre"] if rej == "rej" else np.ones_like(R["ok_pre"])
+        for rej, limit in P2P.items():
+            ok = R["p2p_pre"] <= limit
             for task, runs in (("gng", GNG), ("srt", SRT)):
                 k = np.concatenate([ok[r] for r in runs])
                 P = np.concatenate([R["psd"][r] for r in runs])

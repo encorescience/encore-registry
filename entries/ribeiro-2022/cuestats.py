@@ -19,13 +19,13 @@ N_PERM = 5000
 # ---------------------------------------------------------------- tests
 def t1(x):
     r = stats.ttest_1samp(x, 0)
-    return float(r.statistic), float(r.pvalue)
+    return float(r.statistic), float(r.pvalue), int(r.df)
 
 
 def t2(a, b):
     """First group minus second, equal variances (Matlab ttest2)."""
     r = stats.ttest_ind(a, b)
-    return float(r.statistic), float(r.pvalue)
+    return float(r.statistic), float(r.pvalue), int(r.df)
 
 
 def _tstat1(s, ss, n):
