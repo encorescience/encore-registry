@@ -1,313 +1,55 @@
-# feyerabend-2026 · recorder · run 48520450339
+# feyerabend-2026 · recorder · run 52480224718
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cd  git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5; ls transcripts/feyerabend-2026/; python tools/readme_row.py feyerabend-2026; ls summaries | head
+for f in $(git log --diff-filter=A --name-only --format= -- docs/pilot-notes | head -n 5) docs/pilot-notes/knierim-2000-02.md; do echo "== $f"; cat $f; done; ls summaries | tail -5; for f in $(ls -t summaries/*.md | head -3); do echo "== $f"; cat $f; done; python tools/readme_row.py feyerabend-2026; ls -la transcripts/feyerabend-2026 attempts/feyerabend* claims/feyerabend* docs/pilot-notes/feyer*; wc attempts/feyerabend-2026-02.yaml claims/feyerabend-2026.yaml transcripts/feyerabend-2026/*report.md; grep -n -B3 -A25 001776 targets/dandisets.json
+```
+
+**Agent calls Bash**
+
+```bash
+cat claims/feyerabend-2026.yaml
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "attempts/feyerabend-2026-02.yaml",
+ "allow_large": true
+}
 ```
 
 ```
-docs/pilot-notes/adams-2017-01.md
-docs/pilot-notes/alasfour-2024-01.md
-docs/pilot-notes/allen-2026-01.md
-docs/pilot-notes/alonso-2020-01.md
-docs/pilot-notes/alvarez-estevez-2022-01.md
-author-report.md
-author-revise-1-report.md
-author-revise-1.md
-author-revise-2-report.md
-author-revise-2.md
-author-revise-3-report.md
-author-revise-3.md
-author.md
-claims-check-report.md
-claims-check.md
-claims-report.md
-claims.md
-verifier-1-report.md
-verifier-1.md
-verifier-2-report.md
+<persisted-output>
+Output too large (44.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f3a62522-0eb5-4ca7-af4f-d306c461ac2d/tool-results/b50dyf82m.txt
+
+Preview (first 2KB):
+== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
+
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
 [... 14 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  for f in adams-2017-01 alasfour-2024-01 allen-2026-01 alonso-2020-01 alvarez-estevez-2022-01; do echo "=== $f"; cat docs/pilot-notes/$f.md; echo "--- summary"; cat summaries/$f.md; done; grep -n "^|" README.md | head -3; cat summaries/README.md
-```
-
-```
-<persisted-output>
-Output too large (38.4KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/622ac6ae-6289-4755-bba0-b5f4c60d061e/tool-results/bkw6bg4n9.txt
-
-Preview (first 2KB):
-=== adams-2017-01
-# adams-2017, Adams et al. 2017
-
-Three claims reproduced on the dataset and seven not reproduced; the four
-claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
-`with_inputs`) are counted apart, with one reproduced and three not
-reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
-is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
-`table3-analysis-subset`, that a PD participant with an empty Impact field
-counts as Mild, and `individual-features-unreliable` and
-`under-400-words-sufficient`, on the readings and cleaning used where the
-criterion fixes only the evaluation scheme. The first verification round
-agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
-the record had not reproduced; the author took it. The second round agreed
-with all 15, and nothing was proposed after it, so there was no third round.
-It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
-[... 15 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/622ac6ae-6289-4755-bba0-b5f4c60d061e/tool-results/bkw6bg4n9.txt"
-}
-```
-
-```
-1	=== adams-2017-01
-2	# adams-2017, Adams et al. 2017
-3	
-4	Three claims reproduced on the dataset and seven not reproduced; the four
-5	claims that also use the neuroQWERTY MIT-CSXPD dataset (PhysioNet nqmitcsxpd,
-6	`with_inputs`) are counted apart, with one reproduced and three not
-7	reproduced, and `group-b-subset`, on that dataset alone (`data: elsewhere`),
-8	is blocked as `metadata_insufficient`. Three outcomes rest on an assumption:
-9	`table3-analysis-subset`, that a PD participant with an empty Impact field
-10	counts as Mild, and `individual-features-unreliable` and
-11	`under-400-words-sufficient`, on the readings and cleaning used where the
-12	criterion fixes only the evaluation scheme. The first verification round
-13	agreed with 14 of the 15 outcomes and gave `group-b-subset` as blocked where
-14	the record had not reproduced; the author took it. The second round agreed
-15	with all 15, and nothing was proposed after it, so there was no third round.
-16	It pins version 1.0.0, the only version. The paper, Adams, "High-accuracy
-17	detection of early Parkinson's Disease using multiple characteristics of
-18	finger movement while typing" (PLoS ONE 12(11):e0188226), computes 27 hold
-19	time and latency features from keystrokes that 217 people with and without
-20	PD logged at home with the Tappy app, passes them through LDA and an
-[... 483 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "Dandiset |" README.md | head; grep -n "(+" README.md | head -3; sed -n 1,80p tools/readme_row.py; cat attempts/feyerabend-2026-01.yaml; python -c "
-import json;d=json.load(open('targets/dandisets.json'));
-items=d if isinstance(d,list) else d.get('dandisets',d)
-for x in (items if isinstance(items,list) else items.values()):
-  if '001776' in json.dumps(x): print(json.dumps(x,indent=1))"
-```
-
-```
-<persisted-output>
-Output too large (394.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/622ac6ae-6289-4755-bba0-b5f4c60d061e/tool-results/bm2uy2vyn.txt
-
-Preview (first 2KB):
-"""The README's table row for a paper, from its latest attempt.
-
-    python tools/readme_row.py PAPER              # print the row (a paper key, or a dataset listed for one)
-
-Counts are of the paper's findings on the dandiset, including those that name its codes from
-elsewhere (`with_labels`); findings that also use outside data (`with_inputs`) are shown in brackets;
-findings on data in other archives (`elsewhere`) and the registry's link checks (`kind: link`) are
-left out, as the README says. A deprecated attempt's row has no counts.
-"""
-
-from __future__ import annotations
-
-import argparse
-import re
-import sys
-from pathlib import Path
-[... 37 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  wc -c attempts/feyerabend-2026-01.yaml claims/feyerabend-2026.yaml transcripts/feyerabend-2026/*-report.md; python -c "
-import json;d=json.load(open('targets/dandisets.json'));
-items=d if isinstance(d,list) else list(d.values())
-print(type(d), len(items))
-for x in items:
-  s=json.dumps(x)
-  if '001776' in s: print(json.dumps(x,indent=1)[:3000])" | head -80
-```
-
-```
-119735 attempts/feyerabend-2026-01.yaml
- 67760 claims/feyerabend-2026.yaml
-  5673 transcripts/feyerabend-2026/author-report.md
-  4763 transcripts/feyerabend-2026/author-revise-1-report.md
-  3592 transcripts/feyerabend-2026/author-revise-2-report.md
-  1799 transcripts/feyerabend-2026/author-revise-3-report.md
-  3680 transcripts/feyerabend-2026/claims-check-report.md
-  3697 transcripts/feyerabend-2026/claims-report.md
- 12505 transcripts/feyerabend-2026/verifier-1-report.md
-  8155 transcripts/feyerabend-2026/verifier-2-report.md
-  3682 transcripts/feyerabend-2026/verifier-3-report.md
-235041 total
-<class 'dict'> 5
-[
- {
-  "dandiset": "000003",
-  "name": "Physiological Properties and Behavioral Correlates of Hippocampal Granule Cells and Mossy Cells",
-  "published_version": "0.261122.2143",
-  "asset_count": 101,
-  "size_gb": 1887.65,
-[... 72 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;d=json.load(open('targets/dandisets.json'));
-print(d.keys())
-for k,v in d.items():
-  if isinstance(v,list):
-    for x in v:
-      if isinstance(x,dict) and x.get('dandiset')=='001776': print(json.dumps(x,indent=1))"
-```
-
-```
-dict_keys(['schema_version', 'generated', 'source', 'counts', 'targets'])
-{
- "dandiset": "001776",
- "name": "Intracellular Recordings for \"Single neuron diversity supports area functional specialization along the visual cortical pathways\"",
- "published_version": "0.261007.1914",
- "asset_count": 483,
- "size_gb": 16.62,
- "data_standards": [
-  "Neurodata Without Borders (NWB)"
- ],
- "species": [
-  "Callithrix jacchus - Common marmoset"
- ],
- "approaches": [
-  "electrophysiological approach"
- ],
- "papers": [
-  {
-   "doi": "10.1038/s41467-026-73734-5",
-   "title": "Intrinsic neuronal diversity as a substrate for cortical area specialization in primate vision",
-[... 8 more lines not kept]
-```
-
-**Agent**
-
-Not converted by CatalystNeuro. Now the reports.
-
-**Agent calls Bash**
-
-```bash
-cd transcripts/feyerabend-2026; for f in author-report.md claims-report.md claims-check-report.md verifier-1-report.md author-revise-1-report.md verifier-2-report.md author-revise-2-report.md verifier-3-report.md author-revise-3-report.md; do echo "=== $f"; cat $f; done
-```
-
-```
-<persisted-output>
-Output too large (46.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/622ac6ae-6289-4755-bba0-b5f4c60d061e/tool-results/bh2y3riyu.txt
-
-Preview (first 2KB):
-=== author-report.md
-I tested 29 of the 39 claims in the claims file on DANDI:001776 and blocked the other 10. The entry is locked, checked with 0 errors, and runs from a clean environment in about 6.5 minutes. The record is in `attempts/feyerabend-2026-01.yaml`, and the verifier's package was built with `tools/entry.py handover`. Nothing is committed.
-
-**1. Outcomes**
-
-| Claim | Outcome |
-|---|---|
-| etype-labels (link) | partially reproduced (assumed) |
-| cohort-qc, cohort-subjects, layer-selection-450 | reproduced |
-| table1-exc-rin-rheobase, table1-nfsi-rin, table1-sag-ratio-v1-higher | reproduced |
-| fig4c-exc-ap-width, fig4f-fsi-ap-width, fig4f-nfsi-ap-width-no-difference | reproduced |
-| fig4b-exc-length-rin, fig4h-fsi-rin-ap-width, fig4g-nfsi-rin-ap-width-no-correlation, fig5f-rheobase-model-fit | reproduced |
-| table1-fsi-rin-rheobase, fig4e-exc-surface-correlations, fig5a-burst-order, fig5f-residual-burst-correlation | partially reproduced |
-| fig6b-exc-dendrite-length, fig6b-exc-dendrite-endings, fig3e-dendritic-type-by-prediction | partially reproduced |
-| table1-feature-counts, table1-other-area-differences, fig4d-ap-width-mixed-model | not reproduced |
-| fig5a-burst-index, fig5b-adaptation, fig5c-lpfc-fsi-rheobase-bursts, fig5d-burst-adaptation-correlation, fsi-burst-latency-ahp | not reproduced |
-[... 11 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/622ac6ae-6289-4755-bba0-b5f4c60d061e/tool-results/bh2y3riyu.txt"
-}
-```
-
-```
-1	=== author-report.md
-2	I tested 29 of the 39 claims in the claims file on DANDI:001776 and blocked the other 10. The entry is locked, checked with 0 errors, and runs from a clean environment in about 6.5 minutes. The record is in `attempts/feyerabend-2026-01.yaml`, and the verifier's package was built with `tools/entry.py handover`. Nothing is committed.
-3	
-4	**1. Outcomes**
-5	
-6	| Claim | Outcome |
-7	|---|---|
-8	| etype-labels (link) | partially reproduced (assumed) |
-9	| cohort-qc, cohort-subjects, layer-selection-450 | reproduced |
-10	| table1-exc-rin-rheobase, table1-nfsi-rin, table1-sag-ratio-v1-higher | reproduced |
-11	| fig4c-exc-ap-width, fig4f-fsi-ap-width, fig4f-nfsi-ap-width-no-difference | reproduced |
-12	| fig4b-exc-length-rin, fig4h-fsi-rin-ap-width, fig4g-nfsi-rin-ap-width-no-correlation, fig5f-rheobase-model-fit | reproduced |
-13	| table1-fsi-rin-rheobase, fig4e-exc-surface-correlations, fig5a-burst-order, fig5f-residual-burst-correlation | partially reproduced |
-14	| fig6b-exc-dendrite-length, fig6b-exc-dendrite-endings, fig3e-dendritic-type-by-prediction | partially reproduced |
-15	| table1-feature-counts, table1-other-area-differences, fig4d-ap-width-mixed-model | not reproduced |
-16	| fig5a-burst-index, fig5b-adaptation, fig5c-lpfc-fsi-rheobase-bursts, fig5d-burst-adaptation-correlation, fsi-burst-latency-ahp | not reproduced |
-17	| fig6b-exc-soma-depth, fig6c-soma-depth-basal-length, fig6f-fsi-axon, fig6e-fsi-dendrite-no-difference | blocked: data_missing |
-18	| sfig2-amplifier-ap-height | blocked: metadata_insufficient |
-19	| fig2b, fig3b (two claims), sfig4c, fig3d (the classifier claims) | blocked: other (not run) |
-20	
-[... 380 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  grep -n "^[a-z_]*:" attempts/feyerabend-2026-01.yaml; grep -n "^  - id:\|^    outcome:\|^    assumed\|^    blocked_by\|^    data:" attempts/feyerabend-2026-01.yaml | head -150
-```
-
-```
-1:schema_version: 3
-2:id: feyerabend-2026-01
-3:datasets:
-9:paper: doi:10.1038/s41467-026-73734-5
-10:date: '2026-12-10'
-11:entry: feyerabend-2026
-12:provenance:
-23:inputs:
-31:outcomes:
-917:findings:
-1034:verifications:
-1045:    outcome: partially_reproduced
-1062:    outcome: reproduced
-1068:    outcome: reproduced
-1073:    outcome: reproduced
-1081:    outcome: not_reproduced
-1100:    outcome: reproduced
-1112:    outcome: not_reproduced
-1124:    outcome: reproduced
-1129:    outcome: reproduced
-[... 71 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "attempts/feyerabend-2026-01.yaml",
- "limit": 330
-}
 ```
 
 ```
 1	schema_version: 3
-2	id: feyerabend-2026-01
+2	id: feyerabend-2026-02
 3	datasets:
 4	- archive: dandi
 5	  id: '001776'
@@ -315,7 +57,7 @@ cd  grep -n "^[a-z_]*:" attempts/feyerabend-2026-01.yaml; grep -n "^  - id:\|^  
 7	  doi: 10.48324/dandi.001776/0.261007.1914
 8	  relation: primary
 9	paper: doi:10.1038/s41467-026-73734-5
-10	date: '2026-12-10'
+10	date: '2026-12-28'
 11	entry: feyerabend-2026
 12	provenance:
 13	  kind: agent
@@ -323,328 +65,561 @@ cd  grep -n "^[a-z_]*:" attempts/feyerabend-2026-01.yaml; grep -n "^  - id:\|^  
 15	    name: CatalystNeuro
 16	  agent:
 17	    harness: Claude Code
-18	    model: claude-opus-5-5
+18	    model: claude-opus-5-6
 19	    protocol: pilot-20
 20	  runner:
-[... 310 more lines not kept]
+[... 1676 more lines not kept]
+```
+
+```
+<persisted-output>
+Output too large (66.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f3a62522-0eb5-4ca7-af4f-d306c461ac2d/tool-results/b98tv8d0v.txt
+
+Preview (first 2KB):
+# Claims for Feyerabend, Pommer et al. (2026), "Intrinsic neuronal diversity as a substrate for
+# cortical area specialization in primate vision", Nature Communications,
+# doi:10.1038/s41467-026-73734-5, tested on DANDI:001776.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md. No data of the dataset were seen;
+# only its title and description on DANDI were read.
+#
+# Text read: the version of record, open access through Europe PMC (PMC13402634, JATS flattened):
+# main text, figure legends, Table 1 and Methods. The Supplementary Information PDF
+# (41467_2026_73734_MOESM1_ESM.pdf, Supplementary Figures 1 to 6 and Supplementary Tables 1 to 5)
+# was read from its extracted text. The Source Data file, the Reporting Summary and the peer
+# review file were not under paper/ and were not read.
+#
+# Code read: MATFX (github.com/mfeyerab/MATFX), branch main, commit b825115519819d559fd941ffe24e8b7a54cff964
+# (branch dev, c7f4f0e, has the same feature formulas used here). It holds the quality control and
+[... 12 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import yaml
-d=yaml.safe_load(open('attempts/feyerabend-2026-01.yaml'))
-for o in d['outcomes'][12:]:
-  print('##',o['claim'],o['outcome'],o.get('blocked_by',''),'assumed' if o.get('assumed') else '')
-  print(o.get('notes'))
-  devs=[x for x in o.get('deviations',[]) if not x.startswith(('The e-type labels come','Labels are those','Cells without a layer','Features are computed'))]
-  for x in devs: print('  DEV:',x)
-"
+head -c 24000 /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f3a62522-0eb5-4ca7-af4f-d306c461ac2d/tool-results/b50dyf82m.txt
 ```
 
 ```
-## table1-fsi-rin-rheobase reproduced  assumed
-Main cell set, RinHD: LPFC FSI Rin 239.5 against 177.0 MOhm (corrected p = 0.047) and rheobase 85 against 160 pA (corrected p = 0.025), all four medians within tolerance, 20 LPFC and 15 V1 FSI. The Rin test is close to the threshold and fails in the variants: corrected p = 0.061 in the paper's 450 cells (22 and 16 FSI), 0.10 with the 'Table 1' labels (18 and 15), and 0.056 with RinSS. The rheobase test holds in every set (corrected p 0.025 to 0.042). The paper's own values give 0.037 and 0.031. The main set and the paper's 450 cells differ in their FSI because the files place 3 of the 38 FSI of the 450 (2 LPFC, 1 V1) in layer 4 or deeper, and the main set drops them; the outcome rests on that layer choice.
-## table1-nfsi-rin reproduced  assumed
-NFSI RinHD 481.8 MOhm in LPFC and 605.15 in V1, corrected p = 0.0015 with V1 higher; 124 and 88 cells. Every cell set gives the same with RinHD (corrected p 0.0004 to 0.0021). RinSS fails in every set, in the main set and the paper's 450 cells on the test (corrected p 0.067 and 0.082) and the medians, with the 'Table 1' labels on the medians only (356.2 and 420.65, corrected p 0.035).
-## fig4c-exc-ap-width reproduced  assumed
-EXC AP half-width 0.92 ms in LPFC and 0.80 ms in V1, corrected p < 1e-4, LPFC wider (r_rb -0.38), 93 and 97 cells; every cell set gives the same. The half-widths equal the Source Data's per-cell values (median difference 0).
-## fig4f-fsi-ap-width reproduced  assumed
-FSI AP half-width 0.34 ms in LPFC and 0.26 ms in V1, corrected p = 0.0004, LPFC broader; 20 and 15 cells. Every cell set gives the same (corrected p <= 0.0006).
-## fig4f-nfsi-ap-width-no-difference reproduced  assumed
-NFSI AP half-width 0.60 ms in LPFC and 0.64 ms in V1, corrected p = 0.17, r_rb 0.11; the paper's test finds no difference. The other cell sets give corrected p = 0.11 and 0.14.
-## fig4b-exc-length-rin not_reproduced  assumed
-Over the 19 reconstructed cells with the EXC label of the 
-[... 48 more lines not kept]
+== docs/pilot-notes/abramson-2023-01.md
+# abramson-2023, Abramson et al. 2023
+
+Ten claims reproduced on the dataset, three partially and three not
+reproduced; none is blocked. Seven outcomes rest on an assumption, the rule for
+keeping cells, which the paper leaves open: all 12 combinations of its readings
+were run, and where they differ the one whose counts are closest to the paper's
+444 and 235 cells (acb) decides, as the claims file directs. Both verification
+rounds agreed with all 16 outcomes and nothing was proposed after the second,
+so there was no third round. It pins version 288013. The paper, Abramson,
+Kraus, White, Hasselmo, Morris and Derdikman, "Flexible coding of time or
+distance in hippocampal cells" (eLife 12:e83930), re-analyses CA1 recordings of
+Kraus et al. (2013) from six rats running on a treadmill for a fixed time or a
+fixed distance, and reports that distance cells are the majority in
+fixed-distance sessions (67%) and time cells in fixed-time sessions (68%). The
+claims were written from the version of record and the authors' code, without
+the figure images, so counts printed only in figures are not held to a value.
+Every claim could be tested, but on 15 of the paper's 18 sessions, and rat
+BK49's own dependence on session type could not. Cell type depends on session
+type in every reading (chi-square 28.2, p = 1.1e-07 in the adopted one, against
+[... 314 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python -c "
-import yaml
-d=yaml.safe_load(open('attempts/feyerabend-2026-01.yaml'))
-for f in d['findings']:
-  print('##', {k:v for k,v in f.items() if k not in ('description',)})
-  print(f.get('description'))
-print(d.keys())
-for v in d['verifications']:
-  print('== VER', {k:v[k] for k in v if k!='claims' and k!='results'})
-"
+tail -c +24001 /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/f3a62522-0eb5-4ca7-af4f-d306c461ac2d/tool-results/b50dyf82m.txt
 ```
 
 ```
-## {'kind': 'metadata_error', 'about': 'data', 'severity': 'minor', 'statement': "Three files of subject M24G (sessions 20240917T134019, 141100 and 145215) give the electrode location as NA. The dataset therefore counts 211 V1 cells against the paper's 214; the paper's Source Data place all three in V1.", 'notebook': 'reproduce_feyerabend_2026.ipynb', 'output': 'finding-area-missing'}
-None
-## {'kind': 'data_missing', 'about': 'data', 'severity': 'major', 'statement': "The histology is missing for most cells: DendriticType is given for 110 of 483 files and SomaLayerLoc for 131, against 212 dendritic types and 179 layers in the paper's Source Data (Figure 1). None of the 278 Göttingen files has a dendritic type or layer, including 11 with a reconstruction. The layer selection of the cross-area analysis, the dendritic-type comparisons and the amplifier comparison in aspiny cells cannot be made from the files.", 'notebook': 'reproduce_feyerabend_2026.ipynb', 'output': 'finding-histology-sparse'}
-None
-## {'kind': 'metadata_error', 'about': 'data', 'severity': 'minor', 'statement': "One file (sub-A29W, session 20230111T154049) gives its SomaLayerLoc as 'S', which names no layer.", 'notebook': 'reproduce_feyerabend_2026.ipynb', 'output': 'finding-layer-code'}
-None
-## {'kind': 'metadata_insufficient', 'about': 'data', 'severity': 'minor', 'statement': "The histology column PyrID carries the description of DendriticType ('Dendritic type of the cell: either aspiny or spiny'); its values (0, 1, NA) are not defined. They mostly follow DendriticType (1 for spiny), with exceptions.", 'notebook': 'reproduce_feyerabend_2026.ipynb', 'output': 'finding-pyrid-description'}
-None
-## {'kind': 'data_missing', 'about': 'data', 'severity': 'major', 'statement': "The files hold 24 reconstructions (17 PFC, 7 V1) against the paper's 45 (31 EXC and 14 FSI); only 3 carry an FSI label (1 PFC, 2 V1), so the FSI morphology comparison cannot be made. No soma depth or pia position is stored, and the 
-[... 21 more lines not kept]
+8 ms; the paper has six pairs,
+over all six coloured pairs the mean is 93.5 ms, outside, and with the labels
+swapped the claw-like component would lead. Photobleaching after 30 s is 14.5%
+for 18 GCaMP6 flies and 11.7% for 5 ArcLight flies under reading (a) with 1 s
+means, both inside, but ArcLight is inside under one reading of four, at about
+half the paper's value. Every claim that needs a brain region (Figure 2, the
+component sorting of Figure 4 and S14 to S17 Figs, the counts of S22 Fig, the
+ArcLight comparisons and Figure 8) is blocked, and the norpA, Cha-Gal4, TH-Gal4
+and TH and DDC claims lack their flies or their behaviour. The author's work
+ran from 02:20 to about 03:28 UTC, and each full run of the first notebook took
+11 to 15 min, mostly streaming 38 GB, with peak memory 3.4 GB; two development
+runs failed on bugs in the notebook, both fixed. In the first revision a run of
+all 26 photobleaching flies (about 230 GB) timed out at 60 minutes, so the claim
+stayed blocked until round 2. The run reviewed in round 3 took 73.4 min, over
+the 60-minute limit, and the run kept with the record 13.2 min, as the read time
+depends on the download speed from the archive; at the end the main notebook ran
+in 625 s and `photobleaching.ipynb` in 794 s.
+
+The TemplateAlignment folders hold the landmark coordinates in each fly's
+background volume and that volume, but not the template's landmarks, the
+[... 280 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/feyerabend-2026/author-report.md; ls transcripts/feyerabend-2026
+```
+
+```
+The attempt on Feyerabend, Pommer et al. (2026) is finished and ready for the verifier. Of 39 claims, 17 are reproduced, 15 partially reproduced, 3 not reproduced and 4 blocked. The registry check gives 0 errors, the final clean run passed, and the handover is built. Nothing was committed or pushed, and I came across no earlier attempt's results.
+
+## 1. Outcomes
+
+(A) marks an outcome that rests on a stated assumption. Pairs are LPFC / V1 unless noted.
+
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| etype-labels | Partial (A) | All 464 paper cells matched by feature values; a new classification misses the FSI counts |
+| cohort-qc | Reproduced | 483 cells; 269 / 211, plus 3 with no area |
+| cohort-subjects | Reproduced | 33 male, 18 female; median age 5.08 years |
+| fig2b-aspiny-two-clusters | Reproduced (A) | 75% of spiny cells near mouse EXC (57.5 to 75% over seeds); aspiny cells split 50/50 |
+| fig3b-marmoset-umap-better | **Not reproduced** (A) | UMAP 84.3%, raw 88.6%: the order is reversed |
+| fig3b-mouse-features-better | Reproduced (A) | UMAP 89.4%, raw 96.0% |
+| sfig4c-human-accuracy | Partial (A) | UMAP 75.0%, raw 80.9%; the difference is significant |
+| fig3d-ppv | Partial (A), seed-sensitive | FSI 99.4%, EXC 93.8%, NFSI 67.4%; EXC share of predicted NFSI 24.5% (limit 24.1%) |
+| fig3e-dendritic-type-by-prediction | Partial | 10 of 22 predicted NFSI are spiny (paper: 15 of 74) |
+| layer-selection-450 | Reproduced | 465, counting the 353 cells with no usable layer |
+| table1-feature-counts | **Not reproduced** | EXC 8, FSI 6, NFSI 5 (paper: 8, 8, 5) |
+| table1-exc-rin-rheobase | Partial | V1 rheobase 30 pA (paper: 25) |
+[... 98 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+head -c 28000 claims/feyerabend-2026.yaml
+```
+
+```
+# Claims for Feyerabend, Pommer et al. (2026), "Intrinsic neuronal diversity as a substrate for
+# cortical area specialization in primate vision", Nature Communications,
+# doi:10.1038/s41467-026-73734-5, tested on DANDI:001776.
+#
+# Provenance: written by an agent (model "claude-opus-5-5", Claude Code, runner "GitHub Actions"),
+# 2026-12-09, protocol pilot-20 as stated in docs/protocol.md. No data of the dataset were seen;
+# only its title and description on DANDI were read.
+#
+# Text read: the version of record, open access through Europe PMC (PMC13402634, JATS flattened):
+# main text, figure legends, Table 1 and Methods. The Supplementary Information PDF
+# (41467_2026_73734_MOESM1_ESM.pdf, Supplementary Figures 1 to 6 and Supplementary Tables 1 to 5)
+# was read from its extracted text. The Source Data file, the Reporting Summary and the peer
+# review file were not under paper/ and were not read.
+#
+# Code read: MATFX (github.com/mfeyerab/MATFX), branch main, commit b825115519819d559fd941ffe24e8b7a54cff964
+# (branch dev, c7f4f0e, has the same feature formulas used here). It holds the quality control and
+# the extraction of the electrophysiological features from NWB files (runPipeline.m; LPsummary.m,
+# getAPTrainParams.m, subThresFeatures.m, getRin.m; parameters in Example_loadParams.m; feature
+# definitions in utilities/FeatureTable.csv). It does not hold the PPCA, UMAP, random forest
+# classification, the statistics, or the morphology analysis; the paper calls these "custom
+[... 571 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+tail -c +28001 claims/feyerabend-2026.yaml | head -c 29000
+```
+
+```
+ida Explorer). Which 23 of the 31 reconstructed EXC cells were used is not said;
+    readings are all reconstructed EXC cells with Rin, and those in layers I to III. Rin
+    readings RinSS and RinHD. The family of the "adj. p" is not said; uncorrected and
+    Benjamini-Hochberg over the Figure 4 correlations are both shown. Reproduced when, under one
+    reading, tau is within tolerance and p < 0.001.
+- id: fig4e-exc-surface-correlations
+  statement: In reconstructed EXC cells, dendritic surface correlated positively with AP
+    half-width (tau 0.519, particularly in LPFC, as the paper says) and with membrane capacitance
+    (tau 0.502).
+  source: Results, Features of e-types, paragraph 3; Figure 4E
+  quote: Dendritic surface positively correlated with AP half-width (particularly in LPFC,
+    Kendall's tau, 0.519, adj. p < 0.001, n = 23, Fig. 4E upper panel). The larger dendritic
+    surface area of EXC cells was also associated with higher membrane capacitance ... (Kendall's
+    tau, 0.502, adj. p < 0.001, n = 23, Fig. 4E lower panel)
+  statistics:
+  - about: dendritic surface against AP half-width
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.519
+    p: 0.001
+    p_relation: "<"
+[... 694 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd transcripts/feyerabend-2026; cat author-answers-report.md answer-report.md author-revise-1-report.md author-revise-2-report.md reconcile-report.md
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/feyerabend-2026/verifier-1-report.md
+```
+
+```
+The one answered question changed a word in the claim but no outcome: `fig5b-adaptation` is still reproduced on an assumption. The final clean run passed in 20 minutes with 0 check errors. The lock is current and the handover is written. Nothing was committed or pushed, and I did not verify my own work.
+
+## The question: `fig5b-adaptation`
+
+**Asked:** should the readings of the adaptation measure include 1 minus the ratio of the last to the first bin? The three listed readings cannot give the paper's values.
+
+**Answer:** the reader changed "adaptation" to "adaptation ratio" in the statement. The expected values, readings and criterion stay as they were. The paper leaves the formula open, so it is for this attempt to settle as an assumption.
+
+| Claim | Earlier outcome | Outcome now |
+|---|---|---|
+| `fig5b-adaptation` | Reproduced, on an assumption | Reproduced, on an assumption |
+
+- **Result:** with 1 minus the ratio, the medians are 0.775 and 0.68 for EXC (LPFC and V1; corrected p = 0.0080). For FSI they are 0.46 and 0.585 (p = 0.011). NFSI do not differ (p = 0.42).
+- **What it rests on:** none of the three listed readings meets the criterion. The plain last-to-first ratio gives the opposite directions.
+- **New check:** I compared each reading with the paper's own value for each cell. 1 minus the ratio agrees in 78.7% of 450 cells, and the listed readings agree in 0.4 to 12.2%.
+- **Corrected wording:** the record had said the paper's measure "equals" 1 minus the ratio, which was too strong. The notes, deviation and finding now give the 78.7% and the passages on both sides. The finding asks the paper's authors to confirm the formula.
+
+`fig5d-burst-adaptation-correlation` uses the same readings; it is still partially reproduced, with the same numbers.
+
+## Two other changes to the entry
+[... 130 more lines not kept]
+```
+
+```
+**Round 1 verification: DANDI:001776, Feyerabend, Pommer et al. (2026)**
+
+The claims file has 39 claims. My outcomes are 18 reproduced, 9 partially reproduced, 8 not reproduced and 4 blocked. Where a criterion does not define "partial", I used it when a separable part of the claim holds, and I say so.
+
+## A. Outcomes
+
+| Claim | Outcome | Reason |
+|---|---|---|
+| etype-labels | reproduced | Matching on feature values links 464 of 464 paper cells (median 17 of 18 features equal, 3 for the next best). Amplifier (464/464), dendritic type (104/104) and age (70/70) agree independently. The group counts equal the paper's, but only because its labels are copied. The criterion's own fallback, reclassification, gives only partial: FSI 18 and 11 against 22 and 16 (cell 32). |
+| cohort-qc | reproduced | 483 cells, 269 LPFC, 211 V1 (214 with three "NA" cells) and 51 animals, all within tolerance. The archive API also gives 483 files and 51 subjects. The 535 recorded neurons cannot be tested. |
+| cohort-subjects | reproduced | 33 male, 18 female; ages 5.08, 1.52 and 18.06 match. I confirmed the sex counts through the API. |
+| fig2b-aspiny-two-clusters | reproduced | At 15 neighbours, 75% of spiny cells lie near mouse EXC (57.5 to 75% over seeds). Aspiny cells split 50/50 between FSI and NFSI. |
+| fig3b-marmoset-umap-better | not_reproduced | Both medians are within tolerance, but the direction is reversed: UMAP 84.3%, raw 88.6%, p = 2.3e-43. This holds for all seeds and forest variants. |
+| fig3b-mouse-features-better | reproduced | UMAP 89.4%, raw 96.0%, p = 2.3e-83. |
+| sfig4c-human-accuracy | not_reproduced | Medians 75.0% and 80.9% are within tolerance and below marmoset, but the required absence of a difference fails (p = 3.7e-81). |
+| fig3d-ppv | partially_reproduced | The three PPVs are within tolerance (99.4, 93.8, 67.4). The EXC share of predicted NFSI is 24.5%, above the limit of 24.09%. "Partial" is my reading. |
+| fig3e-dendritic-type-by-prediction | partially_reprodu
+[... 77 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat transcripts/feyerabend-2026/verifier-2-report.md; tail -c +57001 claims/feyerabend-2026.yaml
+```
+
+```
+Exit code 1
+cat: transcripts/feyerabend-2026/verifier-2-report.md: No such file or directory
+tail: cannot open 'claims/feyerabend-2026.yaml' for reading: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cat docs/pilot-notes/feyerabend-2026-01.md; ls summaries/feyer*; grep -n -m1 '^# ' docs/pilot-notes/*-0[2-9].md | tail -30; for f in $(git log --diff-filter=A --name-only --format= -- 'docs/pilot-notes/*-02.md' | head -n 2); do echo "== $f"; cat $f; done
+```
+
+```
+cat: docs/pilot-notes/feyerabend-2026-01.md: No such file or directory
+ls: cannot access 'summaries/feyer*': No such file or directory
+grep: docs/pilot-notes/*-0[2-9].md: No such file or directory
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat transcripts/feyerabend-2026/verifier-2-report.md
+```
+
+```
+**Round 2 verification: DANDI:001776, Feyerabend, Pommer et al. (2026)**
+
+The claims file has 39 claims. The attempt record has 39 outcomes: 17 reproduced, 10 partially reproduced, 8 not reproduced, 4 blocked. The README and the Summary (cell 147) give the same counts. I worked from the printed outputs, `marmo.py`, the claims file and the paper's text. I did not re-run anything.
+
+## 1. Outcomes and assumptions
+
+**I agree with all 39 outcomes.** Those that need a comment:
+
+| Claim | Recorded outcome | Comment |
+|---|---|---|
+| etype-labels | partially reproduced | I said reproduced in round 1 and now accept partial. No identifier matches, so the criterion requires the new classification. That gives FSI 19 and 11 against 22 and 16 (cell 43). The feature match is still the better evidence for the link. |
+| sfig2-amplifier-ap-height | reproduced | My round-1 table had no row for this claim, so this is my first stated outcome. AP height interval is 0.657 to 0.986 with HEKA higher. The half-width interval is -0.521 to 0.287 and includes zero (cell 130). |
+| sfig4c, fig5c, fsi-burst-latency-ahp, fig6b length, fig6b endings | not reproduced | Changed to my round-1 outcomes. I agree. |
+| table1-fsi-rin-rheobase | partially reproduced | This is a weak partial. Neither half holds in full: Rin fails its test and rheobase fails its V1 median. The partial rests on the direction of rheobase and on the Rin medians. |
+| fig5d | partially reproduced | It holds only with adaptation reading (b). fig5b is reproduced only with (d), which the author takes to be the paper's measure. With (d), V1 EXC rho is 0.503, below the 0.509 limit (cell 107). The criterion allows "one reading", but the record should say the two claims rest on different measures. |
+| fig4d | reproduced | It also needs RinSS, while the Table 1 Rin medians fit only RinHD. With RinHD the interaction just misses. The criterion allows this. |
+| fig3d-ppv | partially reproduced | It depends on the seed, and the record marks i
+[... 103 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  tail -c +57001 claims/feyerabend-2026.yaml; ls summaries/feyer*; for f in docs/pilot-notes/*-0[2-9].md; do echo "$f: $(head -1 $f)"; done | tail -15
+```
+
+```
+cells, normalized soma depth correlated with total basal length (tau 0.385)
+    but not with total apical length or with the number of apical or basal endings.
+  source: Results, Morphological features, paragraph 2; Figure 6C
+  quote: "We found no significant correlation between the number of endings (apical: τ = 0.192,
+    adj. p = 0.2320; basal: τ = 0.143, adj. p = 0.3149) ... In contrast, the total basal length
+    showed a strong correlation (τ = 0.385, adj. p = 0.0179) ... Interestingly, this was not the
+    case for total apical length (τ = 0.254, adj. p = 0.1342)."
+  statistics:
+  - about: total basal length
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.385
+    p: 0.0179
+    corrected: Benjamini-Hochberg
+  - about: total apical length
+    test: two-tailed Kendall's tau
+    statistic: tau = 0.254
+    p: 0.1342
+    corrected: Benjamini-Hochberg
+  - about: apical endings
+    test: two-tailed Kendall's tau
+[... 157 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  for f in $(git log --diff-filter=A --name-only --format= -- 'docs/pilot-notes/*-02.md' | grep -v knierim | head -n 2); do echo "== $f"; cat $f; done; git status --short
+```
+
+```
+== docs/pilot-notes/amjad-2025-02.md
+# amjad-2025, Amjad et al. 2025, second attempt
+
+Seven claims reproduced, one partially, one not reproduced and four blocked,
+three for missing data and one as `metadata_insufficient`, plus one claim
+linking the dandiset to the paper's Zenodo deposit, reproduced (trial lists
+agree for 99.82 to 100% of trials); both verification rounds agreed with
+every outcome, so there was no third round. It pins version 0.261120.1306,
+published after the first attempt with fixes to the problems that attempt
+found. The paper describes microinvasive probes (s-µIPs) for recording
+dopamine by FSCV and electrical activity in monkeys; the recording
+parameters, the beta power and burst claims, the dopamine reward effect and
+the isolation of a sorted unit reproduce, the FSCV waveform partially (its
+lowest potential is -0.347 V against -0.4 V), and the redox peaks of Figure
+3A do not: on the raw current the falling-sweep minimum is at 0.897 V and
+the mean voltammogram is flat within noise. The insertion yields, the
+recording duration after implant, the second dopamine channel of Figure 3A
+and the reward-related spiking of Figure 5A are blocked. The dopamine
+effect is weak (p = 0.0226, with three of four variants not significant and
+a +10 s control also below 0.05), and within a block the reward and side
+[... 168 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > docs/pilot-notes/feyerabend-2026-02.md <<'E'
+# feyerabend-2026, Feyerabend et al. 2026, second attempt
+
+Fifteen claims reproduced on the dataset, eight partially and six not
+reproduced, and four are blocked for missing data; the five claims that also
+use mouse and human cells of the Allen Institute (`with_inputs`) are counted
+apart, with two reproduced, one partially and two not reproduced, and the link
+claim `etype-labels` is left out of these counts and is partially reproduced.
+Ten outcomes rest on an assumption, and `fig3d-ppv` is marked seed sensitive.
+The first verification round disagreed with six of the 39 outcomes: the author
+changed five from partially to not reproduced (`sfig4c-human-accuracy`,
+`fig5c-lpfc-fsi-rheobase-bursts`, `fsi-burst-latency-ahp` and the two dendrite
+claims of Figure 6B) and kept `etype-labels` as partial where the verifier had
+reproduced. The second round agreed with all 39, and nothing was proposed after
+it, so there was no third round. It pins version 0.261007.1914. The paper,
+Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate for
+cortical area specialization in primate vision" (Nature Communications,
+doi:10.1038/s41467-026-73734-5), records neurons by whole-cell patch clamp in
+slices of lateral prefrontal cortex (LPFC) and V1 from 51 marmosets, sorts them
+into excitatory (EXC), fast-spiking (FSI) and non-fast-spiking (NFSI) cells
+with a classifier trained on mouse cells, and reports that their intrinsic
+properties, burst firing and dendrites differ between the two areas. The claims
+were written from the version of record, its supplement and the feature code
+(MATFX), without the Source Data. The claims on soma depth and on FSI axons and
+dendrites could not be tested, nor could the 535 recorded neurons, as the
+dataset holds only the 483 that passed quality control. No identifier links the
+files to the paper's cells, so its labels were matched on 18 feature values,
+which places all 464 labelled cells; `etype-labels` is partial because the
+criterion's fallback, a new classification, gives 19 and 11 FSI against 22 and
+16. EXC cells have lower input resistance in LPFC (209.3 against 471.7 MOhm),
+higher rheobase and wider action potentials (0.92 against 0.80 ms), the claim
+on the first two being partial because the V1 rheobase is 30 pA against 25. FSI
+also have wider action potentials in LPFC, but their input resistance does not
+differ (corrected p = 0.060), which depends on one V1 cell; with the paper's
+value for that cell p is 0.032. The burst index is higher in LPFC for EXC but
+not for FSI (p = 0.17). `fig5b-adaptation` reproduces only with 1 minus the
+ratio of the last to the first bin, a formula the paper does not give and that
+fits 78.7% of its per-cell values, while `fig5d-burst-adaptation-correlation`
+is partial on another measure. Raw features classify marmoset cells better than
+UMAP features (88.6 against 84.3%), the reverse of the paper, under every
+forest setting tried, but the paper's settings and scaling are unknown and the
+record does not call this a clean refutation. The dendrites of EXC cells are
+longer and have more endings in LPFC, as claimed, but the corrected p is 0.052
+with 20 of 31 reconstructions, 5 of 11 in V1, which is weak evidence against
+the paper. On one median per animal 5 of 19 significant area differences are
+lost. Round 1 found that a mean burst index had been found by matching the
+Source Data and must not decide, that the supplement's own definitions of the
+hero sweep, time constant and fast trough had not been shown, and that the port
+kept spikes under 1 ms apart; in reply the index was labelled, the definitions
+were run and put to a reader, and the spike rule was added, with no outcome
+changed. With the supplement's time constant `fig4d-ap-width-mixed-model` would
+not be met. Round 2 found sentences the outputs did not support, among them
+that the seven weakly matched cells change no tested comparison and that the
+failed FSI test depends on two cells, which were corrected; without the seven
+cells `fig5a-burst-order` would be reproduced. A question on the adaptation
+formula was answered before round 1 and changed one word of the claim and no
+outcome; the three on the definitions are open. The attempt was blind, and 15
+of 39 outcomes differ from `feyerabend-2026-01`: six blocked claims were
+tested, five of which the first attempt had no time for, five differ because of
+how an outcome was labelled on much the same evidence, two because of the cells
+used, one because of the reading of the criterion, and `fig4d-ap-width-mixed-model`
+is traced with medium confidence to an error in the earlier time constant. The
+notebook ran in 27 minutes at first and 34 at the end. The publisher's site
+returned 503 errors, so the Source Data came from PubMed Central; one re-run
+took 49 minutes on slow downloads, and the helper now drops and resumes slow
+connections; and the same re-run moved `fig3d-ppv` across its limit on another
+processor, so the entry now fixes the instruction set.
+
+Dendritic type and layer are 'NA' in all 278 files recorded in Goettingen, and
+in the 205 Western files the dendritic type is 'NA' in 95 and the layer in 74,
+so claims on either cannot be tested on the files for these cells (major). Only
+23 of the 45 reconstructions the paper reports are in the dataset, 20 of 31 EXC
+and 3 of 14 FSI, and a 24th file holds a spiny cell that matches none of the
+paper's EXC cells (major). The files give neither the paper's cell type nor an
+identifier found in its Source Data (major), and no soma depth, which the paper
+reports for 27 cells (major). The other findings on the data are minor. Three
+files of subject M24G have the location 'NA' where the Source Data have V1. 12
+of the 24 reconstructions use SWC type codes from 16 to 29 that nothing
+explains. `bridge_balance` is in ohms in the files of one Goettingen laboratory
+and in megaohms in the others, and `bias_current` is in amperes in the files of
+the Institute for Neuroanatomy and in picoamperes in the others. In that
+institute's files the stimulus trace includes the holding current, which they
+do not say. Five sweeps of sub-A24W_ses-20220629T200610 have current steps
+about 1000 times too large. The description of PyrID is a copy of that of
+DendriticType, one file has the layer 'S', and the experimenter is 'Unknown' in
+all Western files. Of the 13 findings of the first attempt 12 are still
+present; the other, on an unnamed amplifier, was a mistake and is recorded as
+fixed though nothing in the dataset changed. In the paper, the Source Data hold
+a mean burst index over sweeps where the Methods define it on the hero sweep,
+and with that mean FSI also differ between areas (p = 0.017). The supplement
+and the code define the hero sweep, the time constant and the fast trough
+differently, the effect size called rank-biserial is the correlation of ranks
+with area, and the published code cannot give the paper's input resistance for
+two FSI and compares `bias_current` with its limit whatever the unit. Ten
+questions are put to the paper's authors: which burst index is shown, whether
+adaptation is 1 minus the ratio, by what rule 16 cell labels were changed,
+whether the classification code and the manual sweep flags can be shared, what
+the 9 amplifier levels of the mixed model are, what counts as a burst at
+rheobase, which definitions of the three features were used, which sweeps and
+code version gave the input resistances of the two FSI, and how cells without a
+layer were treated in choosing the 450.
+
+The author's points on the protocol: the link criterion allows only an
+identifier or a new classification while the protocol also allows matching on
+published values; "partial" is defined more narrowly in some criteria than in
+the protocol, and the criterion was followed where it had a rule; it does not
+rank Source Data that contradict the Methods, and the Methods were followed; it
+does not say what to do when none of a criterion's readings can give the
+expected values, and a fourth was adopted as an assumption and put to a reader;
+it is unclear whether `data_missing` fits data that are public only in the
+supplement, as soma depth is, and those claims were blocked; filling missing
+dendritic types from the paper makes a test circular, so
+`fig3e-dendritic-type-by-prediction` was judged on the dataset's types alone;
+five seeds are costly for a slow analysis, and the four further seeds had 50
+repetitions against 500; and seeds are defined per claim, so one claim's seed
+served all four classifier claims that share a simulation.
+E
+cat > summaries/feyerabend-2026-02.md <<'E'
+Most differences between marmoset prefrontal cortex and V1 hold in this data, but two main findings do not. Prefrontal excitatory cells have lower input resistance, higher rheobase and wider spikes, and fast-spiking cells also have wider spikes; the reversed input resistance difference in fast-spiking cells just misses significance, because of one V1 cell. Higher prefrontal bursting holds for excitatory but not fast-spiking cells, where the paper's values follow a different burst index from its Methods. UMAP features did not classify marmoset cells better than raw features, though the paper omits its classifier settings. Longer excitatory dendrites in prefrontal cortex narrowly failed the corrected test, and larger fast-spiking axons could not be tested, because many reconstructions are missing.
+E
+wc -w summaries/feyerabend-2026-02.md docs/pilot-notes/feyerabend-2026-02.md; grep -nEi 'rather|—|\*\*' summaries/feyerabend-2026-02.md docs/pilot-notes/feyerabend-2026-02.md; awk 'length>80' docs/pilot-notes/feyerabend-2026-02.md; git status --short docs summaries attempts claims entries
+```
+
+```
+117 summaries/feyerabend-2026-02.md
+1441 docs/pilot-notes/feyerabend-2026-02.md
+1558 total
+used, one because of the reading of the criterion, and `fig4d-ap-width-mixed-model`
+?? docs/pilot-notes/feyerabend-2026-02.md
+?? summaries/feyerabend-2026-02.md
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+p='docs/pilot-notes/feyerabend-2026-02.md'
+s=open(p).read()
+s=s.replace("criterion, and `fig4d-ap-width-mixed-model`\nis traced","criterion, and\n`fig4d-ap-width-mixed-model` is traced")
+s=s.replace("in reply the index was labelled, the definitions\nwere run and put to a reader, and the spike rule was added, with no outcome\nchanged.","in reply the index was labelled, the definitions\nwere run and put to a reader, and the spike rule was added, none of which\nchanged an outcome.")
+open(p,'w').write(s)
+E
+awk 'length>80' docs/pilot-notes/feyerabend-2026-02.md; cat docs/pilot-notes/feyerabend-2026-02.md
+```
+
+```
+changed an outcome. With the supplement's time constant `fig4d-ap-width-mixed-model` would
+`fig4d-ap-width-mixed-model` is traced with medium confidence to an error in the earlier time constant. The
+# feyerabend-2026, Feyerabend et al. 2026, second attempt
+
+Fifteen claims reproduced on the dataset, eight partially and six not
+reproduced, and four are blocked for missing data; the five claims that also
+use mouse and human cells of the Allen Institute (`with_inputs`) are counted
+apart, with two reproduced, one partially and two not reproduced, and the link
+claim `etype-labels` is left out of these counts and is partially reproduced.
+Ten outcomes rest on an assumption, and `fig3d-ppv` is marked seed sensitive.
+The first verification round disagreed with six of the 39 outcomes: the author
+changed five from partially to not reproduced (`sfig4c-human-accuracy`,
+`fig5c-lpfc-fsi-rheobase-bursts`, `fsi-burst-latency-ahp` and the two dendrite
+claims of Figure 6B) and kept `etype-labels` as partial where the verifier had
+reproduced. The second round agreed with all 39, and nothing was proposed after
+it, so there was no third round. It pins version 0.261007.1914. The paper,
+Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate for
+cortical area specialization in primate vision" (Nature Communications,
+doi:10.1038/s41467-026-73734-5), records neurons by whole-cell patch clamp in
+slices of lateral prefrontal cortex (LPFC) and V1 from 51 marmosets, sorts them
+[... 97 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+python3 - <<'E'
+import textwrap
+p='docs/pilot-notes/feyerabend-2026-02.md'
+b=open(p).read().strip().split("\n\n")
+open(p,'w').write("\n\n".join([b[0]]+[textwrap.fill(" ".join(x.split()),79,break_on_hyphens=False,break_long_words=False) for x in b[1:]])+"\n")
+E
+awk 'length>79' docs/pilot-notes/feyerabend-2026-02.md; grep -c '' docs/pilot-notes/feyerabend-2026-02.md; cat summaries/feyerabend-2026-02.md; git status --short docs summaries attempts claims entries
+```
+
+```
+116
+Most differences between marmoset prefrontal cortex and V1 hold in this data, but two main findings do not. Prefrontal excitatory cells have lower input resistance, higher rheobase and wider spikes, and fast-spiking cells also have wider spikes; the reversed input resistance difference in fast-spiking cells just misses significance, because of one V1 cell. Higher prefrontal bursting holds for excitatory but not fast-spiking cells, where the paper's values follow a different burst index from its Methods. UMAP features did not classify marmoset cells better than raw features, though the paper omits its classifier settings. Longer excitatory dendrites in prefrontal cortex narrowly failed the corrected test, and larger fast-spiking axons could not be tested, because many reconstructions are missing.
+?? docs/pilot-notes/feyerabend-2026-02.md
+?? summaries/feyerabend-2026-02.md
 ```
 
 **Agent**
 
-Gathered the record; now checking verification agreement counts and the claims file header.
+I wrote the notes to `docs/pilot-notes/feyerabend-2026-02.md` and the summary to `summaries/feyerabend-2026-02.md`. No other file was changed, and nothing was committed.
 
-**Agent calls Bash**
+# feyerabend-2026, Feyerabend et al. 2026, second attempt
 
-```bash
-cd  python -c "
-import yaml
-d=yaml.safe_load(open('attempts/feyerabend-2026-01.yaml'))
-for i,v in enumerate(d['verifications']):
-  rs=v.get('claims') or v.get('results') or []
-  print(i, len(rs), [k for k in v])
-  for r in rs:
-    if not r.get('agrees',True): print('  disagree', r)
-"; sed -n 1,60p claims/feyerabend-2026.yaml; python -c "
-import yaml
-c=yaml.safe_load(open('claims/feyerabend-2026.yaml'))
-print([k for k in c])
-for x in c['claims']: print(x['id'], x.get('data','dataset'), x.get('kind',''), x.get('source',''))
-"
-```
+Fifteen claims reproduced on the dataset, eight partially and six not reproduced, and four are blocked for missing data; the five claims that also use mouse and human cells of the Allen Institute (`with_inputs`) are counted apart, with two reproduced, one partially and two not reproduced, and the link claim `etype-labels` is left out of these counts and is partially reproduced. Ten outcomes rest on an assumption, and `fig3d-ppv` is marked seed sensitive. The first verification round disagreed with six of the 39 outcomes: the author changed five from partially to not reproduced (`sfig4c-human-accuracy`, `fig5c-lpfc-fsi-rheobase-bursts`, `fsi-burst-latency-ahp` and the two dendrite claims of Figure 6B) and kept `etype-labels` as partial where the verifier had reproduced. The second round agreed with all 39, and nothing was proposed after it, so there was no third round. It pins version 0.261007.1914. The paper, Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate for cortical area specialization in primate vision" (Nature Communications, doi:10.1038/s41467-026-73734-5), records neurons by whole-cell patch clamp in slices of lateral prefrontal cortex (LPFC) and V1 from 51 marmosets, sorts them into excitatory (EXC), fast-spiking (FSI) and non-fast-spiking (NFSI) cells with a classifier trained on mouse cells, and reports that their intrinsic properties, burst firing and dendrites differ between the two areas. The claims were written from the version of record, its supplement and the feature code (MATFX), without the Source Data. The claims on soma depth and on FSI axons and dendrites could not be tested, nor could the 535 recorded neurons, as the dataset holds only the 483 that passed quality control. No identifier links the files to the paper's cells, so its labels were matched on 18 feature values, which places all 464 labelled cells; `etype-labels` is partial because the criterion's fallback, a new classification, gives 19 and 11 FSI against 22 and 16. EXC cells have lower input resistance in LPFC (209.3 against 471.7 MOhm), higher rheobase and wider action potentials (0.92 against 0.80 ms), the claim on the first two being partial because the V1 rheobase is 30 pA against 25. FSI also have wider action potentials in LPFC, but their input resistance does not differ (corrected p = 0.060), which depends on one V1 cell; with the paper's value for that cell p is 0.032. The burst index is higher in LPFC for EXC but not for FSI (p = 0.17). `fig5b-adaptation` reproduces only with 1 minus the ratio of the last to the first bin, a formula the paper does not give and that fits 78.7% of its per-cell values, while `fig5d-burst-adaptation-correlation` is partial on another measure. Raw features classify marmoset cells better than UMAP features (88.6 against 84.3%), the reverse of the paper, under every forest setting tried, but the paper's settings and scaling are unknown and the record does not call this a clean refutation. The dendrites of EXC cells are longer and have more endings in LPFC, as claimed, but the corrected p is 0.052 with 20 of 31 reconstructions, 5 of 11 in V1, which is weak evidence against the paper. On one median per animal 5 of 19 significant area differences are lost. Round 1 found that a mean burst index had been found by matching the Source Data and must not decide, that the supplement's own definitions of the hero sweep, time constant and fast trough had not been shown, and that the port kept spikes under 1 ms apart; in reply the index was labelled, the definitions were run and put to a reader, and the spike rule was added, none of which changed an outcome. With the supplement's time constant `fig4d-ap-width-mixed-model` would not be met. Round 2 found sentences the outputs did not support, among them that the seven weakly matched cells change no tested comparison and that the failed FSI test depends on two cells, which were corrected; without the seven cells `fig5a-burst-order` would be reproduced. A question on the adaptation formula was answered before round 1 and changed one word of the claim and no outcome; the three on the definitions are open. The attempt was blind, and 15 of 39 outcomes differ from `feyerabend-2026-01`: six blocked claims were tested, five of which the first attempt had no time for, five differ because of how an outcome was labelled on much the same evidence, two because of the cells used, one because of the reading of the criterion, and `fig4d-ap-width-mixed-model` is traced with medium confidence to an error in the earlier time constant. The notebook ran in 27 minutes at first and 34 at the end. The publisher's site returned 503 errors, so the Source Data came from PubMed Central; one re-run took 49 minutes on slow downloads, and the helper now drops and resumes slow connections; and the same re-run moved `fig3d-ppv` across its limit on another processor, so the entry now fixes the instruction set.
 
-```
-0 39 ['date', 'kind', 'by', 'reviewed', 'results']
-  disagree {'claim': 'table1-fsi-rin-rheobase', 'agrees': False, 'outcome': 'not_reproduced', 'reason': "Cell 33: Rin p_BH is 0.10 (RinHD) and 0.08 (RinSS). LPFC rheobase is 87.5 against 77.5 ± 7.75. Only 18 and 15 cells against the paper's 22 and 16.", 'response': "Changed to reproduced, assumed. The cross-area claims now use the label of the paper's cross-area analysis, Source Data sheet 'Figure 4' (counts equal to Supplementary Table 1), in place of the classifier label of sheet 'Table 1'; the two differ for 16 cells. The 'Table 1' labels and the paper's own 450 cells are shown as variants, and the paper's own per-cell values as a reference. With them (20 and 15 FSI) RinHD gives 239.5 against 177.0 (corrected p = 0.047) and rheobase 85 against 160 (p = 0.025), all medians within tolerance. The notes say that the Rin test is near the threshold and fails in the variants (0.061 in the paper's 450 cells, 0.10 with the 'Table 1' labels)."}
-  disagree {'claim': 'fig4e-exc-surface-correlations', 'agrees': False, 'outcome': 'not_reproduced', 'reason': 'Cell 51: the tau for AP width is 0.548 but p is 0.0023, above 0.001. The tau for capacitance is 0.72–0.77 against 0.502. LPFC alone is not significant for AP width.', 'response': 'Changed to not reproduced, as the verifier gives: the p bound of the criterion is not met. Surface and capacitance are now compared cell by cell with the Source Data Figure 4E values (surface about 3% larger, rank tau 0.987; capacitance within 1% for 11 of 18).'}
-  disagree {'claim': 'fig5f-residual-burst-correlation', 'agrees': False, 'outcome': 'not_reproduced', 'reason': 'Cell 73: in the layer I–III set, FSI p is 0.0083 against the bound of 0.008 and EXC rho is 0.303. In all classified cells, EXC rho is 0.316 against a lower limit of 0.3168. (Not reproduced, narrowly.)', 'response': 'Changed to not reproduced, as the verifier gives: the criterion has no partial rule and the EXC correlation is 
-[... 109 more lines not kept]
-```
+Dendritic type and layer are 'NA' in all 278 files recorded in Goettingen, and in the 205 Western files the dendritic type is 'NA' in 95 and the layer in 74, so claims on either cannot be tested on the files for these cells (major). Only 23 of the 45 reconstructions the paper reports are in the dataset, 20 of 31 EXC and 3 of 14 FSI, and a 24th file holds a spiny cell that matches none of the paper's EXC cells (major). The files give neither the paper's cell type nor an identifier found in its Source Data (major), and no soma depth, which the paper reports for 27 cells (major). The other findings on the data are minor. Three files of subject M24G have the location 'NA' where the Source Data have V1. 12 of the 24 reconstructions use SWC type codes from 16 to 29 that nothing explains. `bridge_balance` is in ohms in the files of one Goettingen laboratory and in megaohms in the others, and `bias_current` is in amperes in the files of the Institute for Neuroanatomy and in picoamperes in the others. In that institute's files the stimulus trace includes the holding current, which they do not say. Five sweeps of sub-A24W_ses-20220629T200610 have current steps about 1000 times too large. The description of PyrID is a copy of that of DendriticType, one file has the layer 'S', and the experimenter is 'Unknown' in all Western files. Of the 13 findings of the first attempt 12 are still present; the other, on an unnamed amplifier, was a mistake and is recorded as fixed though nothing in the dataset changed. In the paper, the Source Data hold a mean burst index over sweeps where the Methods define it on the hero sweep, and with that mean FSI also differ between areas (p = 0.017). The supplement and the code define the hero sweep, the time constant and the fast trough differently, the effect size called rank-biserial is the correlation of ranks with area, and the published code cannot give the paper's input resistance for two FSI and compares `bias_current` with its limit whatever the unit. Ten questions are put to the paper's authors: which burst index is shown, whether adaptation is 1 minus the ratio, by what rule 16 cell labels were changed, whether the classification code and the manual sweep flags can be shared, what the 9 amplifier levels of the mixed model are, what counts as a burst at rheobase, which definitions of the three features were used, which sweeps and code version gave the input resistances of the two FSI, and how cells without a layer were treated in choosing the 450.
 
-**Agent calls Bash**
+The author's points on the protocol: the link criterion allows only an identifier or a new classification while the protocol also allows matching on published values; "partial" is defined more narrowly in some criteria than in the protocol, and the criterion was followed where it had a rule; it does not rank Source Data that contradict the Methods, and the Methods were followed; it does not say what to do when none of a criterion's readings can give the expected values, and a fourth was adopted as an assumption and put to a reader; it is unclear whether `data_missing` fits data that are public only in the supplement, as soma depth is, and those claims were blocked; filling missing dendritic types from the paper makes a test circular, so `fig3e-dendritic-type-by-prediction` was judged on the dataset's types alone; five seeds are costly for a slow analysis, and the four further seeds had 50 repetitions against 500; and seeds are defined per claim, so one claim's seed served all four classifier claims that share a simulation.
 
-```bash
-cd  grep -n -i "abstract" claims/feyerabend-2026.yaml | head; python -c "
-import yaml
-c=yaml.safe_load(open('claims/feyerabend-2026.yaml'))
-for x in c['claims']: print(x['id'],'::',x['statement'][:300])
-"; grep -n "Session\|session took\|hours\|min" transcripts/feyerabend-2026/author-revise-1-report.md | head
-```
+**Summary**
 
-```
-etype-labels :: Every cell of the dataset can be given the e-type (EXC, FSI or NFSI) and area the paper assigned it, and the counts per e-type and area of layer I to III cells match those of Supplementary Table 1.
-cohort-qc :: Of 535 neurons recorded in 51 marmosets, 483 passed quality control, 269 in LPFC and 214 in V1.
-cohort-subjects :: The 51 marmosets were 33 male and 18 female, with a median age of 5.08 years (minimum 1.52, maximum 18.06).
-fig2b-aspiny-two-clusters :: In the UMAP of electrophysiological features shared with AIBS mouse cells, spiny marmoset cells lie with mouse EXC cells, and aspiny marmoset cells split into two clusters, one near mouse FSI and one near mouse NFSI cells.
-fig3b-marmoset-umap-better :: For marmoset test cells, the classifier on UMAP features was more accurate than the classifier on raw e-features (median 88.6% against 84.3% over 500 train and test splits).
-fig3b-mouse-features-better :: For mouse test cells, the classifier on raw e-features was more accurate than the classifier on UMAP features (median 94.0% against 88.7%).
-sfig4c-human-accuracy :: For human test cells the classifier was less accurate than for marmoset cells, with the same median accuracy (76.5%) for UMAP and raw e-features and no significant difference.
-fig3d-ppv :: In marmoset test data the classifier's positive predictive value was high for FSI (98.3%) and EXC (97.2%) and lower for NFSI (72.0%); 21.9% of cells predicted NFSI (2871 of 13113, summed over test sets) were true EXC.
-fig3e-dendritic-type-by-prediction :: Cells predicted FSI were all aspiny and cells predicted EXC were 99.0% spiny; 20.3% (15 of 74) of predicted NFSI cells were sparsely spiny.
-layer-selection-450 :: Removing cells from layers deeper than III left 450 cells for the cross-area analysis.
-table1-feature-counts :: Of 13 e-features, EXC cells differed between LPFC and V1 in 8, FSI in 8 (7 shared with EXC plus latency) and NFSI in 5; summed absolute rank-biserial correlations over the signif
-[... 32 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import yaml
-d=yaml.safe_load(open('attempts/feyerabend-2026-01.yaml'))
-a=[o['claim'] for o in d['outcomes'] if o.get('assumed')]; print(len(a)); print([o['claim'] for o in d['outcomes'] if not o.get('assumed')])
-"; ls questions/ | grep feyer; grep -rn "time\|took\|hours" transcripts/feyerabend-2026/author-revise-2-report.md | head -3
-```
-
-```
-25
-['cohort-qc', 'cohort-subjects', 'fig2b-aspiny-two-clusters', 'fig3b-marmoset-umap-better', 'fig3b-mouse-features-better', 'sfig4c-human-accuracy', 'fig3d-ppv', 'fig6b-exc-dendrite-length', 'fig6b-exc-dendrite-endings', 'fig6b-exc-soma-depth', 'fig6c-soma-depth-basal-length', 'fig6f-fsi-axon', 'fig6e-fsi-dendrite-no-difference', 'sfig2-amplifier-ap-height']
-feyerabend-2026.yaml
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "docs/pilot-notes/feyerabend-2026-01.md",
- "content": "# feyerabend-2026, Feyerabend et al. 2026\n\nTwelve claims reproduced on the dataset, three partially, thirteen not\nreproduced and five blocked, four for missing data and one for insufficient\nmetadata; the five classifier claims, which also need the Allen Institute\n(AIBS) mouse and human cells (`with_inputs`), are counted apart and are all\nblocked as `other`, as they were not attempted though nothing in the data\nblocks them, and the link claim `etype-labels` is reproduced. 25 outcomes rest\non an assumption, the link and every claim that uses the e-type labels, which\nthe files do not hold and which were taken from the paper's Source Data by\nmatching feature values. The first verification round agreed with 31 of the 39\noutcomes. It gave `fig4e-exc-surface-correlations`,\n`fig5f-residual-burst-correlation`, both `fig6b` dendrite claims and\n`fig3e-dendritic-type-by-prediction` as not reproduced where the record had\npartially reproduced, and the author took all five; it gave\n`table1-fsi-rin-rheobase` as not reproduced, which the author, after changing\nthe labels, recorded as reproduced; and it gave the two soma depth claims as\nblocked for insufficient metadata, where the author kept missing data and\nrecorded the disagreement. The second round agreed with 37 of the 39 and held\nthat `table1-exc-rin-rheobase` and `fig4b-exc-length-rin` should be not\nreproduced, as their criteria have no partial rule; the author proposed that\nchange, and a third round reviewed those two claims and agreed. It pins\nversion 0.261007.1914, the only published version; the paper cites none. The\npaper, Feyerabend, Pommer et al., \"Intrinsic neuronal diversity as a substrate\nfor cortical area specialization in primate vision\" (Nature Communications,\ndoi:10.1038/s41467-026-73734-5), records 483 neurons that passed quality\ncontrol in LPFC and V1 of 51 marmosets, labels them EXC, FSI or NFSI with a\nrandom forest trained on AIBS mouse cells in a UMAP space, and reports how\neach type differs between the areas: in LPFC EXC lower input resistance,\nhigher rheobase and wider action potentials, in FSI the reverse input\nresistance and rheobase difference, higher sag in V1, area differences in\nbursting and adaptation, and longer dendrites and deeper somata in LPFC EXC\nwith larger FSI axons. The claims were written from the version of record and\nits Supplementary Information, without the Source Data; the features follow\nthe authors' MATFX code (commit b825115), and the paper links no code for the\nclassifier, the statistics or the morphology. The cohort claims reproduce\nexactly (33 male and 18 female, median age 5.08 years), and the features\ncomputed from the traces equal the Source Data's per-cell values for most\ncells (Rin 81%, rheobase 95%, AP half-width 93%, sag ratio 94%). The wider\naction potentials of LPFC EXC and FSI, the NFSI input resistance, the sag\nratio, the FSI and NFSI correlations of Figure 4 and the rheobase model fit\nreproduce, as does the FSI input resistance and rheobase difference, though\nits Rin test passes at corrected p = 0.047 only because the files place 3 of\nthe paper's FSI in layer 4 or deeper (0.061 in the paper's 450 cells). The\nEXC input resistance and rheobase effects hold in full, but the V1 rheobase\nmedian is 30 against 25 plus or minus 2.5, and the EXC length to Rin tau is\n-0.614 against -0.715 plus or minus 0.0715; with the classifier labels of\nsheet 'Table 1' both would be reproduced. FSI differ in 6 features against 8,\nand the mixed model of AP width gives an adjusted R2 of 0.180 against 0.304.\nThe FSI burst index difference fails (corrected p = 0.18): the Source Data's\nburst indices equal the hero-sweep value for 16% of 382 cells, and a mean over\nthe sweeps up to the hero sweep, in no source, fits 43% and gives the FSI\nresult. No reading of adaptation meets `fig5b-adaptation`, but the Source\nData's Figure 5 measure is 1 minus AdaRatB1BLast, on which the claim holds in\nfull. The rheobase bursts (5 of 20 LPFC FSI against 3), the FSI burst\ncorrelations and the EXC residual correlation fail. With 20 reconstructions\nthat have an apical dendrite (15 LPFC, 5 V1, against 20 and 11) the LPFC\ndendrites are longer with more endings, but at corrected p = 0.051; predicted\nNFSI are 45.5% spiny against 20.3%, on Western cells alone. Soma depth, the\nFSI morphology and the amplifier effect are blocked. Round 1 found that the\nvalue link accepted pairs that agree on 3 of 9 features, that the paper's own\n450 cells went unused, that Vrest, tau and the adaptation measure did not\nfollow the paper's values, and that the classifier claims were recorded as\nblocked when nothing blocks them; in reply the labels of the paper's\ncross-area analysis (sheet 'Figure 4') were adopted, the 'Table 1' labels, the\npaper's 450 cells and the Supplementary Table 2 definitions became variants,\nan identifier check on 7 cells named in their SWC tables was added, and the\nadaptation scale went to a reader in `questions/feyerabend-2026.yaml`. Round 2\nfound sentences the outputs did not support, among them no LPFC FSI\nreconstruction where there is one and a stimulus difference under 1 pA where\nit is 5.15 pA, and a finding worded wrongly, which were corrected; the label\ncheck it recommended showed the 14 cells made EXC are all spiny, and a second\nquestion went to a reader on whether the claims file misses the rule that\nspiny cells are EXC. The author's work took about 1.5 hours, and the notebook\nran in about 6.3 minutes at first, with about 0.5 GB per worker, and 402 s at\nthe end. Nothing failed in the final run; a one-sample offset in AP width and\nlatency was fixed during development.\n\nThe files do not hold the paper's e-type labels, on which all its cross-area\nanalyses rest, and no identifier links them to the Source Data (major): the\nfiles' numeric cell_id values appear nowhere in it, only the SWC tables of the\n24 reconstructions name their source file, and labels could be attached only\nby matching feature values (456 of 464). The histology is missing for most\ncells (major): DendriticType is given for 110 of 483 files and SomaLayerLoc\nfor 131, against 212 dendritic types and 179 layers in the Source Data, and\nnone of the 278 Göttingen files has either, including 11 with a\nreconstruction. The files hold 24 reconstructions (17 PFC, 7 V1) against the\npaper's 45, only 3 with an FSI label, and no soma depth or pia position, as\nthe SWC coordinates are not referenced to the pia (major). In the paper, the\nSource Data give 16 cells two e-types, the classifier's in sheet 'Table 1'\nand another in sheet 'Figure 4', whose counts Supplementary Table 1 follows,\nand the paper does not say it overrode the classifier; its per-cell tau and\nVm follow MATFX, not the definitions of Supplementary Table 2. Three files of\nsubject M24G give the location as NA (211 V1 cells against 214), one file\ngives its layer as 'S', the PyrID column carries the description of\nDendriticType, the 147 Göttingen files name their amplifier only as 'Patch\nclamp amplifier', and in 105 of them the stimulus sits off zero by up to\n433.6 pA, unexplained. The files hold one cell each, with no recording\ndeposited twice, and the pulse timing matches the traces. Three questions are\nput to the paper's authors: how the published burst indices were computed,\nwhich adaptation measure Table 1 reports, and how cells without a layer were\ntreated.\n\nThe author's points on the protocol: the link claim's criterion did not\nforesee Source Data with labels but no identifier, and the summary-value route\nof author step 1.4 was used and recorded as a deviation and an assumption; it\ndoes not say which `blocked_by` to use for a claim left unrun to save time,\nand `other` was used; several criteria define only reproduced, and the\nprotocol's own definition of partial was applied to them; it does not say\nwhether reading each whole file into memory counts as streaming, which was\ndone as opening files remotely took about 28 s each; and it is silent on two\nblocked claims sharing one claim tag.\n"
-}
-```
-
-```
-File created successfully at: docs/pilot-notes/feyerabend-2026-01.md (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > summaries/feyerabend-2026-01.md <<'EOF'
-The paper's main finding, that each marmoset cell type differs in its intrinsic properties between LPFC and V1, held up in part in this data, with cell types taken from the paper's Source Data as the files carry none. Wider action potentials in LPFC excitatory and fast-spiking cells, the opposite input resistance and rheobase differences in fast-spiking cells, and higher sag in V1 reproduced; the excitatory differences held in direction, with one median outside tolerance. The burst and adaptation differences did not, as the published burst values do not follow the stated formula and the adaptation result holds only on a measure the paper does not name. Dendrite differences were not significant with 24 of 45 reconstructions deposited, and soma depth, axons and the cross-species classifier were not tested.
-EOF
-wc -w summaries/feyerabend-2026-01.md; grep -c "—\|rather" summaries/feyerabend-2026-01.md docs/pilot-notes/feyerabend-2026-01.md; git status --short
-```
-
-```
-129 summaries/feyerabend-2026-01.md
-summaries/feyerabend-2026-01.md:0
-docs/pilot-notes/feyerabend-2026-01.md:0
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? docs/pilot-notes/feyerabend-2026-01.md
-?? scripts
-?? summaries/feyerabend-2026-01.md
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > summaries/feyerabend-2026-01.md <<'EOF'
-The paper's main finding, that each marmoset cell type differs in its intrinsic properties between LPFC and V1, held up in part, with cell types taken from the paper's Source Data as the files carry none. Wider action potentials in LPFC excitatory and fast-spiking cells, the fast-spiking input resistance and rheobase differences, and higher sag in V1 reproduced; the excitatory differences held in direction, with one median outside tolerance. The burst and adaptation differences did not, as the published burst values do not follow the stated formula and adaptation holds only on a measure the paper does not name. Dendrite differences were not significant with 24 of 45 reconstructions deposited, and soma depth, axons and the cross-species classifier were not tested.
-EOF
-wc -w summaries/feyerabend-2026-01.md
-```
-
-```
-121 summaries/feyerabend-2026-01.md
-```
-
-**Agent calls Bash**
-
-```bash
-cd  cat > summaries/feyerabend-2026-01.md <<'EOF'
-The paper's main finding, that each marmoset cell type differs in its intrinsic properties between LPFC and V1, held up in part, with cell types taken from the paper's Source Data as the files carry none. Wider action potentials in LPFC excitatory and fast-spiking cells, the fast-spiking input resistance and rheobase differences, and higher sag in V1 reproduced; the excitatory differences held in direction, with one median outside tolerance. The burst and adaptation differences did not: the published burst values do not follow the stated formula, and adaptation holds only on a measure the paper does not name. Dendrite differences were not significant with 24 of 45 reconstructions deposited; soma depth, axons and the classifier were not tested.
-EOF
-wc -w summaries/feyerabend-2026-01.md
-```
-
-```
-118 summaries/feyerabend-2026-01.md
-```
-
-**Agent**
-
-# feyerabend-2026, Feyerabend et al. 2026
-
-Twelve claims reproduced on the dataset, three partially, thirteen not
-reproduced and five blocked, four for missing data and one for insufficient
-metadata; the five classifier claims, which also need the Allen Institute
-(AIBS) mouse and human cells (`with_inputs`), are counted apart and are all
-blocked as `other`, as they were not attempted though nothing in the data
-blocks them, and the link claim `etype-labels` is reproduced. 25 outcomes rest
-on an assumption, the link and every claim that uses the e-type labels, which
-the files do not hold and which were taken from the paper's Source Data by
-matching feature values. The first verification round agreed with 31 of the 39
-outcomes. It gave `fig4e-exc-surface-correlations`,
-`fig5f-residual-burst-correlation`, both `fig6b` dendrite claims and
-`fig3e-dendritic-type-by-prediction` as not reproduced where the record had
-partially reproduced, and the author took all five; it gave
-`table1-fsi-rin-rheobase` as not reproduced, which the author, after changing
-the labels, recorded as reproduced; and it gave the two soma depth claims as
-blocked for insufficient metadata, where the author kept missing data and
-recorded the disagreement. The second round agreed with 37 of the 39 and held
-that `table1-exc-rin-rheobase` and `fig4b-exc-length-rin` should be not
-reproduced, as their criteria have no partial rule; the author proposed that
-change, and a third round reviewed those two claims and agreed. It pins
-version 0.261007.1914, the only published version; the paper cites none. The
-paper, Feyerabend, Pommer et al., "Intrinsic neuronal diversity as a substrate
-for cortical area specialization in primate vision" (Nature Communications,
-doi:10.1038/s41467-026-73734-5), records 483 neurons that passed quality
-control in LPFC and V1 of 51 marmosets, labels them EXC, FSI or NFSI with a
-random forest trained on AIBS mouse cells in a UMAP space, and reports how
-each type differs between the areas: in LPFC EXC lower input resistance,
-higher rheobase and wider action potentials, in FSI the reverse input
-resistance and rheobase difference, higher sag in V1, area differences in
-bursting and adaptation, and longer dendrites and deeper somata in LPFC EXC
-with larger FSI axons. The claims were written from the version of record and
-its Supplementary Information, without the Source Data; the features follow
-the authors' MATFX code (commit b825115), and the paper links no code for the
-classifier, the statistics or the morphology. The cohort claims reproduce
-exactly (33 male and 18 female, median age 5.08 years), and the features
-computed from the traces equal the Source Data's per-cell values for most
-cells (Rin 81%, rheobase 95%, AP half-width 93%, sag ratio 94%). The wider
-action potentials of LPFC EXC and FSI, the NFSI input resistance, the sag
-ratio, the FSI and NFSI correlations of Figure 4 and the rheobase model fit
-reproduce, as does the FSI input resistance and rheobase difference, though
-its Rin test passes at corrected p = 0.047 only because the files place 3 of
-the paper's FSI in layer 4 or deeper (0.061 in the paper's 450 cells). The
-EXC input resistance and rheobase effects hold in full, but the V1 rheobase
-median is 30 against 25 plus or minus 2.5, and the EXC length to Rin tau is
--0.614 against -0.715 plus or minus 0.0715; with the classifier labels of
-sheet 'Table 1' both would be reproduced. FSI differ in 6 features against 8,
-and the mixed model of AP width gives an adjusted R2 of 0.180 against 0.304.
-The FSI burst index difference fails (corrected p = 0.18): the Source Data's
-burst indices equal the hero-sweep value for 16% of 382 cells, and a mean over
-the sweeps up to the hero sweep, in no source, fits 43% and gives the FSI
-result. No reading of adaptation meets `fig5b-adaptation`, but the Source
-Data's Figure 5 measure is 1 minus AdaRatB1BLast, on which the claim holds in
-full. The rheobase bursts (5 of 20 LPFC FSI against 3), the FSI burst
-correlations and the EXC residual correlation fail. With 20 reconstructions
-that have an apical dendrite (15 LPFC, 5 V1, against 20 and 11) the LPFC
-dendrites are longer with more endings, but at corrected p = 0.051; predicted
-NFSI are 45.5% spiny against 20.3%, on Western cells alone. Soma depth, the
-FSI morphology and the amplifier effect are blocked. Round 1 found that the
-value link accepted pairs that agree on 3 of 9 features, that the paper's own
-450 cells went unused, that Vrest, tau and the adaptation measure did not
-follow the paper's values, and that the classifier claims were recorded as
-blocked when nothing blocks them; in reply the labels of the paper's
-cross-area analysis (sheet 'Figure 4') were adopted, the 'Table 1' labels, the
-paper's 450 cells and the Supplementary Table 2 definitions became variants,
-an identifier check on 7 cells named in their SWC tables was added, and the
-adaptation scale went to a reader in `questions/feyerabend-2026.yaml`. Round 2
-found sentences the outputs did not support, among them no LPFC FSI
-reconstruction where there is one and a stimulus difference under 1 pA where
-it is 5.15 pA, and a finding worded wrongly, which were corrected; the label
-check it recommended showed the 14 cells made EXC are all spiny, and a second
-question went to a reader on whether the claims file misses the rule that
-spiny cells are EXC. The author's work took about 1.5 hours, and the notebook
-ran in about 6.3 minutes at first, with about 0.5 GB per worker, and 402 s at
-the end. Nothing failed in the final run; a one-sample offset in AP width and
-latency was fixed during development.
-
-The files do not hold the paper's e-type labels, on which all its cross-area
-analyses rest, and no identifier links them to the Source Data (major): the
-files' numeric cell_id values appear nowhere in it, only the SWC tables of the
-24 reconstructions name their source file, and labels could be attached only
-by matching feature values (456 of 464). The histology is missing for most
-cells (major): DendriticType is given for 110 of 483 files and SomaLayerLoc
-for 131, against 212 dendritic types and 179 layers in the Source Data, and
-none of the 278 Göttingen files has either, including 11 with a
-reconstruction. The files hold 24 reconstructions (17 PFC, 7 V1) against the
-paper's 45, only 3 with an FSI label, and no soma depth or pia position, as
-the SWC coordinates are not referenced to the pia (major). In the paper, the
-Source Data give 16 cells two e-types, the classifier's in sheet 'Table 1'
-and another in sheet 'Figure 4', whose counts Supplementary Table 1 follows,
-and the paper does not say it overrode the classifier; its per-cell tau and
-Vm follow MATFX, not the definitions of Supplementary Table 2. Three files of
-subject M24G give the location as NA (211 V1 cells against 214), one file
-gives its layer as 'S', the PyrID column carries the description of
-DendriticType, the 147 Göttingen files name their amplifier only as 'Patch
-clamp amplifier', and in 105 of them the stimulus sits off zero by up to
-433.6 pA, unexplained. The files hold one cell each, with no recording
-deposited twice, and the pulse timing matches the traces. Three questions are
-put to the paper's authors: how the published burst indices were computed,
-which adaptation measure Table 1 reports, and how cells without a layer were
-treated.
-
-The author's points on the protocol: the link claim's criterion did not
-foresee Source Data with labels but no identifier, and the summary-value route
-of author step 1.4 was used and recorded as a deviation and an assumption; it
-does not say which `blocked_by` to use for a claim left unrun to save time,
-and `other` was used; several criteria define only reproduced, and the
-protocol's own definition of partial was applied to them; it does not say
-whether reading each whole file into memory counts as streaming, which was
-done as opening files remotely took about 28 s each; and it is silent on two
-blocked claims sharing one claim tag.
-
----
-
-The paper's main finding, that each marmoset cell type differs in its intrinsic properties between LPFC and V1, held up in part, with cell types taken from the paper's Source Data as the files carry none. Wider action potentials in LPFC excitatory and fast-spiking cells, the fast-spiking input resistance and rheobase differences, and higher sag in V1 reproduced; the excitatory differences held in direction, with one median outside tolerance. The burst and adaptation differences did not: the published burst values do not follow the stated formula, and adaptation holds only on a measure the paper does not name. Dendrite differences were not significant with 24 of 45 reconstructions deposited; soma depth, axons and the classifier were not tested.
+Most differences between marmoset prefrontal cortex and V1 hold in this data, but two main findings do not. Prefrontal excitatory cells have lower input resistance, higher rheobase and wider spikes, and fast-spiking cells also have wider spikes; the reversed input resistance difference in fast-spiking cells just misses significance, because of one V1 cell. Higher prefrontal bursting holds for excitatory but not fast-spiking cells, where the paper's values follow a different burst index from its Methods. UMAP features did not classify marmoset cells better than raw features, though the paper omits its classifier settings. Longer excitatory dendrites in prefrontal cortex narrowly failed the corrected test, and larger fast-spiking axons could not be tested, because many reconstructions are missing.
 
 ## End of run
 
-20 turns, 2 minutes, $1.34 at API prices, result: success.
+19 turns, 2 minutes, $1.46 at API prices, result: success.
