@@ -139,8 +139,14 @@ claims:
     accuracy, and "intercept-only" can be read as (a) cueing removed and the random intercept for
     participants kept, or (b) no predictor and no random effect. Reading (a) is the main one, as it
     differs from the cueing model by cueing alone. The number of observations in the BIC is taken as
-    the number of trials, as lme4 does. Reproduced when BF10 is within tolerance under one reading;
-    partially reproduced when it is not but lies below 1/3, the usual bound of moderate evidence.
+    the number of trials, as lme4 does. The Results give the BIC of the cueing model as 8,995.41, a check
+    on the model and the trials. The reported numbers do not agree with each other under (a). With
+    about 14,000 trials (25 participants, 560 regular trials each), a chi-square of 2.12 for one added
+    parameter gives a BF10 near exp((2.12 minus ln 14,000) / 2) = 0.024, not 0.28. The notes must say so
+    if the attempt finds the same. Reproduced when BF10 is within tolerance under one reading; partially
+    reproduced when it is not but lies below 1/3 under (a), so that it favours the null model; not
+    reproduced otherwise. The bound of 1/3 is the conventional one for moderate evidence, not given in
+    the paper; a BF10 below 1/10 is conventionally strong evidence, and the notes say so if it is found.
 - id: table1-hddm-model-selection
   statement: Of three drift diffusion models, in which cueing changes drift rate and nondecision time,
     drift rate only, or nondecision time only, the authors select the drift-rate-only model, whose DIC
@@ -164,7 +170,8 @@ claims:
     which is what hddm_model_creation.py picks and the usual meaning of a best fit; on the paper's own
     Table 1 it picks model 3, not model 2. The claim is judged on (a), as the Methods come before
     the code, and (b) is shown beside it. Reproduced when the three DICs are within tolerance and model 2
-    is above both others by more than 5; partially reproduced when only the order holds. The notes must
+    is above both others by more than 5; partially reproduced when only the order holds; not reproduced
+    when model 2 is not above both others by more than 5, whatever the values. The notes must
     say which model (b) selects, as the 10% tolerances are wider than the differences between models.
     The code writes the DIC of the last of four chains; whether Table 1 holds that or a DIC over all
     chains is not stated, and both are shown.
@@ -199,7 +206,9 @@ claims:
     is a variant. HDDMRegressor with v ~ C(cueing), congruent as reference, response coded by accuracy,
     p_outlier 0.05, four chains of 10,000 samples, burn-in 1,000, thinning 2 (Methods and code), R-hat
     below 1.05. The effect is the posterior mean of the cueing coefficient over the pooled chains, with
-    its 95% highest density interval. Reproduced when the interval excludes zero, drift is lower for
+    its 95% highest density interval. The paper gives 0.315 for the coefficient and 0.313 for the average
+    effect without saying how they differ; the same posterior mean, with its sign changed, is compared
+    with both, and the difference is well inside the tolerances. Reproduced when the interval excludes zero, drift is lower for
     incongruent trials and both values are within tolerance; partially reproduced when the interval
     excludes zero in that direction and a value is out. Tolerances are the nearer bound of the reported
     interval and the reported posterior SD.
@@ -230,12 +239,13 @@ claims:
     Preprocessing (Methods, EEG data acquisition and preprocessing, with get_1, get_2 and get_3).
     Epochs of -500 to 1500 ms around the retro-cue, demeaned, 500 to 250 Hz by keeping every second
     sample; noisy channels replaced by the mean of the neighbours that get_1 lists per participant;
-    runica (50 components in the code), eyeblink and horizontal eye movement components removed; trials
+    runica (50 components in the code, fitted after a first rejection of trials by eye in get_2, then
+    applied to all trials), eyeblink and horizontal eye movement components removed; trials
     of excessive variance rejected on unfiltered, 4 to 7 Hz and 8 to 30 Hz data. No re-referencing is
     mentioned in the text or present in the code, so the Cz reference is kept.
     Decoding (Methods, MVPA, with get_6_cr_decoding). Trials with one placeholder cued, congruent and
-    incongruent together. The text does not say whether catch trials are used; the code keeps them, as
-    they differ only from the probe on. Class is the animacy of the item at the cued side. Equal numbers
+    incongruent together. Catch trials are kept, as the code does. The text does not say so, but its mean
+    of 572 trials left is more than the 560 regular ones, so they must be among them. Class is the animacy of the item at the cued side. Equal numbers
     of trials drawn at random from animate left, animate right, inanimate left and inanimate right. Channels
     Pz, P3, P5, P7, P4, P6, P8, Oz, O1, O2, POz, PO3, PO4, PO7, PO8. Leave one trial out; at each time
     the Mahalanobis distance of the test trial to the mean of the other class minus that to the mean of
@@ -338,14 +348,17 @@ claims:
     Laplacian first (ft_scalpcurrentdensity, order 2, before the ICA components are removed) and balances
     animate against inanimate without regard to cue side. The Methods mention no Laplacian and say "the
     same decoding analysis as above", so the main result has no Laplacian and four balanced conditions, and
-    the code's choices are a variant. The map is the mean over participants of the continuous distance,
-    averaged over the cluster window. The Results, the Figure 3A legend and the code give 128 to 520 ms
+    the code's choices are a variant. The map is the mean over participants of the continuous distance
+    (Figure 3B legend), smoothed with the 100 ms moving mean as in GA_6_cr_topography_decoding and averaged
+    over the cluster window. The deposited participant script saves only the proportion of trials
+    classified correctly, though the group script reads the continuous distance; the legend is followed. The Results, the Figure 3A legend and the code give 128 to 520 ms
     (main); the Figure 3B legend gives 128 to 504 ms (the other reading).
     The paper reports no test and no measure of "predominantly posterior", which is a gap to record as a
     deviation. Two readings follow from what it does define. (a) The mean over the 15 posterior channels of
     interest (Methods) exceeds the mean over the other 48 and is above zero. (b) Of the five electrodes the
     group script prints, those with the highest group-average distance at any time from 128 to 520 ms, at
-    least three are among those 15. Reproduced when both hold; partially reproduced when one does; not
+    least three are among those 15. The comparison of means in (a) and the majority of three in (b) are
+    this file's choices, not the paper's, so the outcome rests on an assumption. Reproduced when both hold; partially reproduced when one does; not
     reproduced when neither does. The map is shown either way.
 - id: fig4b-early-congruency-erp
   statement: Posterior event-related potentials to the probe are less positive for congruent than for
@@ -375,9 +388,13 @@ claims:
     get_1_1 and get_3_1). Regular trials only, as the code epochs on the probe trigger that catch trials
     lack, congruent against incongruent, correct and incorrect (neither the text nor the code selects on
     accuracy). Baseline -250 to 0 ms, 30 Hz low-pass (Methods, ERPs), mean over trials, then over the 15
-    posterior channels of the decoding. GA_prs_eeg_ERP also smooths each participant's average with a
-    Gaussian of 10 ms (gsmooth, a function that is not deposited), which the Methods do not mention; it is
-    followed, and no smoothing is a variant.
+    posterior channels of the decoding. The ICA components removed are those found on the cue-locked epochs
+    (get_3_1 and get_prs_eeg_ERP load the same file); no separate ICA is run on the probe epochs.
+    GA_prs_eeg_ERP also smooths each participant's average with gsmooth, a function that is not deposited,
+    called with a width of 3 samples (10 ms divided by 4 ms, rounded), which the Methods do not mention. It
+    is followed as a Gaussian. Whether the width is a standard deviation or a full width at half maximum is
+    not known; the standard deviation is the main reading, the full width the other, and no smoothing is a
+    variant.
     Test (Methods, Cluster-based permutation tests). Participants' congruent minus incongruent waves
     against zero, dependent-sample t, cluster-forming alpha 0.05, sum of t, 10,000 permutations, over 0 to
     1000 ms (the group script's window; the text gives none).
@@ -415,3 +432,39 @@ claims:
   criterion: The waves, test and readings of fig4b-early-congruency-erp. Reproduced when a negative
     cluster with p < 0.05 has both bounds within tolerance; partially reproduced when a negative cluster
     with p < 0.05 overlaps 536 to 756 ms and a bound is out; not reproduced when there is none.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the deposited scripts (the hashes in the opening comment match) and the
+    supplementary figure. No behavioural or EEG data were opened. Statements, quotes, sources, statistics,
+    expected values and tolerances needed no correction.
+  - accuracy-bayes-factor, criterion. Added that the reported BF10 of 0.28 does not follow from the
+    reported chi-square of 2.12 and about 14,000 trials, which give about 0.024 under the main reading.
+    Added the reported BIC as a check, the outcome when BF10 is 1/3 or more, which was missing, and that
+    the bounds of 1/3 and 1/10 are conventions and not the paper's.
+  - table1-hddm-model-selection, criterion. DICs within tolerance with the wrong order had no outcome; now
+    not reproduced.
+  - fig2ef-drift-rate, criterion. Named that the paper gives 0.315 and 0.313 for what reads as one effect
+    without explaining the difference, and what is compared with each.
+  - fig3a-animacy-decoding, criterion. The use of catch trials was given as settled by the code alone; the
+    reported mean of 572 trials left exceeds the 560 regular ones, so the paper's numbers require them.
+    Added the first rejection of trials before the ICA (get_2), which was left out.
+  - fig3b-searchlight-posterior, criterion. Added the 100 ms smoothing of the group script, and that the
+    deposited participant script does not save the continuous distance the group script reads. The
+    comparison of means and the count of three of five electrodes were said to follow from the paper; they
+    are now marked as this file's choices.
+  - fig4b-early-congruency-erp, criterion. Added that the ICA components come from the cue-locked epochs.
+    The smoothing was given as a Gaussian of 10 ms; the code passes 3 samples to a function that is not
+    deposited, so the meaning of the width is now open, with two readings.
+  - Not settled, accuracy-bayes-factor. How the authors obtained 0.28. The code for it is not deposited.
+  - Not settled, table1-hddm-model-selection. The paper calls the model with the highest DIC the best
+    fitting one, while its script picks the lowest, which on Table 1 is model 3.
+  - Not settled, all EEG claims. The components and trials removed were chosen by eye and are not among
+    the scripts, so exact cluster bounds may not be recoverable.
+  - Not settled, fig3b-searchlight-posterior. The paper gives no test or measure of a predominantly
+    posterior contribution, and its two windows for the map (128 to 520 and 128 to 504 ms) disagree.
+  - Not settled, suppl-decoding-by-cue-side. The window of its cluster test is not stated; 0 to 1000 ms is
+    read from the axis of the supplementary figure, where the cluster reaches the edge.
