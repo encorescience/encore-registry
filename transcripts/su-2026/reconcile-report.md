@@ -1,3 +1,5 @@
+> **Names changed after this report was written.** The attempt this report calls `su-2026-02` is now `su-2026-03`, and the one it calls `su-2026-01` (dandiset 001893) is now `su-2026-02`. The name `su-2026-01` belongs to the published attempt on dandiset 001950, which was not compared here.
+
 # Reconciliation of `su-2026-02` with `su-2026-01`
 
 The `reconciliation` block is written in `attempts/su-2026-02.yaml`, along with six findings marked `found: on_prompt`. The entry has a new notebook, `earlier_findings.ipynb`. The entry's checks give 0 errors, and all four notebooks pass in a clean environment. Nothing was committed, and no blind outcome, statement, note or notebook was changed.
