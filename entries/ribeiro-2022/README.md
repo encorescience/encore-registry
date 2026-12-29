@@ -2,9 +2,8 @@
 
 Tests the findings of [Ribeiro and Castelo-Branco (2022)](https://doi.org/10.7554/elife.75722) on
 [ds003690](https://openneuro.org/datasets/ds003690/versions/1.0.0), version 1.0.0, which holds the raw EEG and pupil
-recordings of 36 young and 39 older adults. All 75 claims are tested: 52 are recorded as reproduced, 18 as partially
-reproduced and 5 as not reproduced. For two of the reproduced ones the present run gives partially reproduced. That change is
-proposed and waits for another round of verification; with it the counts are 50, 20 and 5.
+recordings of 36 young and 39 older adults. All 75 claims are tested: 50 are reproduced, 20 are partially
+reproduced and 5 are not reproduced.
 
 | Claim | Outcome |
 |---|---|
@@ -21,7 +20,7 @@ proposed and waits for another round of verification; with it the counts are 50,
 | The CNV was on average stronger (more negative) in the older group, with significant group differences that were largest in left central electrodes. | Partially reproduced, on an assumption |
 | Trial-by-trial variability of the CNV amplitude at FCz was lower in the older group. | Reproduced |
 | The group difference in CNV variability was largest in parieto-occipital electrodes, a different distribution from that of the CNV amplitude. | Reproduced, on an assumption |
-| Single-trial CNV amplitude correlated with reaction time in a left frontocentral cluster of electrodes that includes C5, over all participants. | Reproduced, on an assumption; a change to partially reproduced is proposed |
+| Single-trial CNV amplitude correlated with reaction time in a left frontocentral cluster of electrodes that includes C5, over all participants. | Partially reproduced, on an assumption |
 | The correlation between CNV amplitude and reaction time was on average closer to zero in the young group but did not differ significantly between groups. | Reproduced |
 | At C5, fast responses went with more negative CNV amplitudes in both groups. | Reproduced |
 | The cue elicited a pupil dilation response that peaked around 3 s after cue onset. | Not reproduced |
@@ -65,7 +64,7 @@ proposed and waits for another round of verification; with it the counts are 50,
 | Run, time-on-task and alpha power did not contribute to the pupil dilation amplitude. | Partially reproduced, on an assumption |
 | None of the coefficients of the pupil models differed between groups. | Reproduced, on an assumption |
 | After regressing out the slow fluctuation, CNV amplitude correlated with reaction time in more electrodes than before, including frontal electrodes where no correlation was seen without the adjustment. | Reproduced, on an assumption |
-| The correlation of CNV amplitude with reaction time was slightly more positive with the adjustment than without it, significantly so in three channels (F4, C1 and C4). | Reproduced, on an assumption; a change to partially reproduced is proposed |
+| The correlation of CNV amplitude with reaction time was slightly more positive with the adjustment than without it, significantly so in three channels (F4, C1 and C4). | Partially reproduced, on an assumption |
 | After regressing out the slow pupil fluctuation, larger pupil dilation responses went with faster reaction times. | Reproduced |
 | The correlation of pupil dilation amplitude with reaction time was significantly more negative with the adjustment than without it. | Reproduced |
 | After regressing out the slow fluctuation at cue onset, CNV variability was still lower in the older group. | Reproduced, on an assumption |
