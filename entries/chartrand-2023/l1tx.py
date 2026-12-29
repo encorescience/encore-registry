@@ -105,6 +105,14 @@ def pair_markers(expr, labels, types, n):
     return sorted(out)
 
 
+def saved_output(notebook, cell):
+    """The text output saved in a cell (counted from 0) of a notebook of the paper's repository, at the pinned commit."""
+    url = ("https://raw.githubusercontent.com/AllenInstitute/patchseq_human_L1/"
+           f"7777857c1b89b19735e45fd9c9bd7493cc1d805c/notebooks/{notebook}.ipynb")
+    outputs = json.loads(download(url))["cells"][cell]["outputs"]
+    return "\n".join("".join(o["text"] if "text" in o else o["data"]["text/plain"]) for o in outputs)
+
+
 def published_dprime():
     """The d' matrix of the human reference t-types saved in the authors' notebook l1_dprime.ipynb (the
     output of the cell `facs_dprime`), read from the paper's repository at the pinned commit."""

@@ -54,14 +54,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 and the differences from the paper's method.
 
 Checks made on the data: every file against the paper's per-cell table (session, donor, sex, age,
-cell name), recordings deposited twice, units and ranges, the response against the injected current,
+cell name, recording date), recordings deposited twice, units and ranges, the response against the injected current,
 and every electrophysiology feature against the paper's published value for the same cell. The
 problems found are in the cells tagged `finding-...`. The attempt record, with the reasons and the
 differences from the paper's method, is
 [`attempts/chartrand-2023-02.yaml`](../../attempts/chartrand-2023-02.yaml).
 
-- `reproduce_chartrand_2023.ipynb`: the analysis. It takes about 17 minutes, 5 of them streaming the
-  460 recordings. With a slow connection to the archive the streaming alone has taken 40 minutes.
+- `reproduce_chartrand_2023.ipynb`: the analysis. It takes up to about 30 minutes, 5 of them streaming
+  the 460 recordings. With a slow connection to the archive the streaming alone has taken 40 minutes.
 - `l1ephys.py`: reading the NWB files, sweep QC and all electrophysiology features. Other notebooks
   on either dandiset can import it.
 - `l1stats.py`: the paper's cell tables, and the statistics, discriminants, mixtures and classifier.

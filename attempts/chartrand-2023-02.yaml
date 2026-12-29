@@ -35,8 +35,8 @@ inputs:
   source: https://celltypes.brain-map.org/api/v2/well_known_file_download/694416044
 - what: Mouse VISp scRNA-seq reference (Smart-seq, release 2018-06-14)
   source: https://celltypes.brain-map.org/api/v2/well_known_file_download/694413985
-- what: Metadata of the Allen Institute's mouse patch-seq cells (2020-07-11), for the deeper t-types of
-    Fig. 1E
+- what: Metadata of the Allen Institute's mouse patch-seq cells (2020-07-11), for all 278 mouse cells
+    in the main test of Fig. 1E
   source: https://cdn.prod.website-files.com/689cfbd308fa7373b604d290/68d61b068b5cfcfd77c92050_20200711_patchseq_metadata_mouse.csv
 outcomes:
 - claim: patchseq-counts
@@ -69,16 +69,22 @@ outcomes:
     per type both medians are 2.50, which is that value. Measures without the ceiling do not agree with
     each other. The share of pairs with an AUC of 1 is higher in human under all five seeds. The median
     separation in units of SD is higher in human under one seed of five with all cells and under four
-    of five with 13 per type. The measure is the claims file's, as the paper shows this contrast with
-    UMAPs only.
+    of five with 13 per type. With a mouse list of about the paper's length (4,052 genes) the mouse median
+    is 3.60 to 3.65, above human under all five seeds; the separation in units of SD is then higher in
+    mouse under all five, and the share of pairs with an AUC of 1 still higher in human. Whether human
+    types are better separated therefore stays unsettled. The measure is the claims file's, as the paper
+    shows this contrast with UMAPs only.
   deviations:
-  - Assumption. The paper's gene list (human_MTG_markers.csv, 747 genes in the code's output, and select_markers.csv
+  - 'Assumption. The paper''s gene list (human_MTG_markers.csv, 747 genes in the code''s output, and select_markers.csv
     for mouse) is not public. Markers are derived from the reference as the Methods describe ("up to 50
     markers in each direction per branch point", Patch-seq data curation and mapping), with pairs of t-types
     standing in for branch points, which gives 715 human and 613 mouse genes. The shorter lists in the
     repository (human_markers.csv, mouse_markers.csv) are shown as a variant. They are not the main choice,
-    as the repository's scripts write them for the UMAPs (seurat_umap_human.rmd), from a ROC test between
-    subclasses.
+    as the repository''s scripts write them for the UMAPs (seurat_umap_human.rmd), from a ROC test between
+    subclasses. The mouse list is far shorter than the paper''s: 613 genes against 4,020 in the code''s
+    output (l1_dprime.ipynb, cell 65), where the human list is close (715 against 747). This bears on
+    the comparison between species. A mouse list of 4,052 genes, made by allowing up to 600 markers per
+    pair and direction, is shown as a variant.'
   - The reference matrices are the 2018-06-14 releases on the Allen portal, exon plus intron counts.
   - The markers are chosen from all reference cells, test folds included, as in the paper's code. Choosing
     them inside the training folds is shown as a variant and gives the same medians to within 0.06.
@@ -102,9 +108,13 @@ outcomes:
     are the other two, and they join MC4R, PAX6 and VIP TSPAN12 into one group. Its 45 pairs correlate
     with those computed here at r = 0.38 (derived list) and 0.59 (repository''s list). The PAX6 pair has
     d'' above 2.7 with the derived list. The swap cannot be checked on the public patch-seq table, which
-    has 2 VIP LBH cells, both in L1. The verifier would give not_reproduced. The outcome is kept, as the
-    ten human types follow from the Methods, one subclass always forms and all three do with the repository''s
-    list and the claim''s seed.'
+    has 2 VIP LBH cells, both in L1. No subclass forms under every seed. The full LAMP5 group forms under
+    two of the five seeds with the derived list and under four with the repository''s list or with markers
+    chosen inside the folds; under the other three seeds the derived list joins only DBP and LCP2. The
+    outcome rests on the ten human types, which follow from the Methods, on the paper''s eight mouse types
+    all passing (with a ninth), and on the three subclasses that the repository''s list gives under the
+    claim''s seed. The verifier gave not_reproduced in round 1 and agrees with partially_reproduced in
+    round 2.'
   deviations:
   - Assumption. The paper's gene list (human_MTG_markers.csv, 747 genes in the code's output, and select_markers.csv
     for mouse) is not public. Markers are derived from the reference as the Methods describe ("up to 50
@@ -138,14 +148,19 @@ outcomes:
   notes: 'PAX6 (19% against 2%, FDR p = 6e-10), LAMP5 and the other L1 types pass 0.001, and L1 VIP does
     not differ (p = 1). MC4R (16% against 8%, FDR p = 0.0054) and the deeper types (0.0015) are significant
     at 0.05 but not at 0.001. Using the paper''s own L1 rows with the deeper types of the Allen file gives
-    0.0020 for both. The mouse cells are a substitute and may cause the two misses: the output saved in
-    the authors'' notebook (l1_proportions.ipynb, cell 48) gives 5.2e-4 and 1.5e-5. Of the 278 Allen cells
-    198 are also among the 234 L1 cells of the paper''s table, which has almost none of the deeper types
-    (1 of 52). Two other ways to combine the sources give MC4R 0.0020 and 0.0032 and the deeper types
-    0.0020 and 0.0069, also above 0.001.'
+    0.0020 for both. All 278 mouse cells of the main test are a substitute, which is an assumption, and
+    this may cause the two misses: the output saved in the authors'' notebook (l1_proportions.ipynb, cell
+    48) gives 5.2e-4 and 1.5e-5. Of the 278 Allen cells 198 are also among the 234 L1 cells of the paper''s
+    table, which has almost none of the deeper types (1 of 52). Two other ways to combine the sources
+    give MC4R 0.0020 and 0.0032 and the deeper types 0.0020 and 0.0069, also above 0.001.'
   deviations:
-  - The mouse cells are those of the Allen patch-seq metadata of 2020-07-11 with an L1 structure in visual
-    cortex; the paper's full mouse metadata are not public.
+  - Assumption. The criterion asks for the paper's full mouse metadata, which are not public, and the
+    paper's table has none of the cells of deeper types. All 278 mouse cells of the main test are taken
+    in their place from the Allen patch-seq metadata of 2020-07-11 (an L1 structure in visual cortex).
+    They are assumed to stand for the paper's cells because 198 of them are among the 234 L1 cells of
+    the paper's table. The authors' saved output, on their own cells, passes for the two categories that
+    miss 0.001 here.
+  assumed: true
 - claim: figs2a-patchseq-vs-snrnaseq
   outcome: reproduced
   notebook: reproduce_chartrand_2023.ipynb
@@ -227,8 +242,8 @@ outcomes:
     depend on the answer; that was wrong for the choice between these two outcomes, though R2 rules out
     reproduced either way. The measured value was 0.359, from the code''s ratio, and is now that of the
     ratio the criterion names. The p-values now use the t distribution, as the code does, in place of
-    the normal one. The verifier would give not_reproduced. It says that where a criterion defines only
-    reproduced the split is its judgement; the outcome is kept and the disagreement recorded.'
+    the normal one. The verifier gave not_reproduced in round 1 and agrees with partially_reproduced in
+    round 2.'
   deviations:
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
@@ -510,8 +525,8 @@ outcomes:
   output: claim:fig4c-mc4r-genes
   notes: 'GRM5 and RELN are far lower in ADARB2 MC4R (median log2 0.9 against 9.1, and 1.0 against 10.5;
     p < 1e-16). HTR1F is higher in MC4R than in the rest (AUC 0.74, p = 4e-21) but does not mark it alone:
-    VIP TSPAN12 (8.2) and VIP PCDH20 (9.1) express more than ADARB2 MC4R (5.9). The patch-seq cells show
-    the same.'
+    VIP TSPAN12 (8.2) and VIP PCDH20 (9.1) express more than ADARB2 MC4R (5.9). In the patch-seq cells
+    VIP PCDH20 (6.3) again expresses more HTR1F than ADARB2 MC4R (5.7), but VIP TSPAN12 (5.2) does not.'
   deviations:
   - The claims file gives no criterion; the rule is this attempt's reading of "markers distinguishing
     the entire rosehip subclass from the rest of L1".
@@ -521,13 +536,16 @@ outcomes:
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:fig4d-mouse-no-rosehip-ephys
   notes: 'The sag part holds: mouse MC4R has a median of 0.147 against 0.042 in LAMP5 (Dunn FDR p = 1.4e-9).
-    The rest does not. Reading (a) fails, as 4 of 18 MC4R cells are irregular; (b) holds, as they are
+    The part that sets mouse apart from human does not. Irregular firing is found in 4 of 18 MC4R cells
+    (22%) and 15 of 163 LAMP5 cells (9%), the reverse of the claim, though the shares do not differ significantly
+    (Fisher p = 0.10). Reading (a) fails, as 4 of 18 MC4R cells are irregular; (b) holds, as they are
     a minority. Under both, most irregular cells are not LAMP5 (15 of 32, with 13 in L1 VIP), and the
-    largest LAMP5 group is Plch2 Dock5 (8), not Ntn1 Npy2r (6). The paper''s own values give the same
-    picture. Both readings fail the condition on where the irregular cells are, so they agree that the
-    claim is not fully reproduced. Among LAMP5 t-types Ntn1 Npy2r has the highest share of irregular cells
-    (14%, Plch2 Dock5 10%). The verifier would give not_reproduced. The outcome is kept, as the sag condition
-    holds clearly and most mouse MC4R cells (14 of 18) do not fire irregularly.'
+    largest LAMP5 group is Plch2 Dock5 (8), not Ntn1 Npy2r (6). On the paper''s own values LAMP5 is exactly
+    half of the irregular cells (15 of 30), also not most. Both readings fail the condition on where the
+    irregular cells are, so they agree that the claim is not fully reproduced. Among LAMP5 t-types Ntn1
+    Npy2r has the highest share of irregular cells (14%, Plch2 Dock5 10%). The outcome is partial only
+    because the sag condition holds. The verifier gave not_reproduced in round 1 and agrees with partially_reproduced
+    in round 2, only under the rule that a claim holds in part.'
   deviations:
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
@@ -584,8 +602,10 @@ outcomes:
     51%. A signature found in half of the nuclei is not one of most nuclei, so it holds only in part for
     CDH12. SST BAGE2, which the paper also names as a match, has it in a larger share than CDH12. TNFAIP8L3
     has 13 nuclei. In the patch-seq cells CACNA1G does not set the PAX6 types apart (ADARB2 MC4R, VIP
-    TSPAN12 and SST BAGE2 are as high). The verifier would give reproduced (weak). The outcome is kept,
-    as the joint signature falls on either side of half of the CDH12 nuclei by one nucleus.
+    TSPAN12 and SST BAGE2 are as high). NDNF is above 1 CPM in 70% of the PAX6 CDH12 patch-seq cells,
+    which also counts against a full match. The verifier gave reproduced (weak) in round 1 and agrees
+    with partially_reproduced in round 2. The outcome is partial, as the joint signature falls on either
+    side of half of the CDH12 nuclei by one nucleus.
   deviations:
   - The claims file gives no criterion; the rule is this attempt's. The signature is that of the Results
     (Ndnf-/Vip-/Chrna7+), taken as all three in the same nucleus, in most nuclei of both types.
@@ -618,16 +638,17 @@ outcomes:
   output: claim:fig6b-dprime-correlation
   measured: 0.578
   notes: 'Under the claim''s seed r is 0.578 (CPM, 5 folds), 0.647 (CPM, 4 folds), 0.417 (log, 5 folds)
-    and 0.484 (log, 4 folds), all with p < 0.02. Two of four are within 0.059 of 0.59, and the criterion
+    and 0.504 (log, 4 folds), all with p < 0.02. Two of four are within 0.059 of 0.59, and the criterion
     asks for all. Over the other seeds r is 0.237 to 0.545, with p up to 0.16. The repository''s list
     gives 0.37 to 0.56, always with p < 0.03. The two are positively correlated, more weakly than in the
     paper. The spread between seeds comes mostly from how the cells are split into folds: on CPM with
     5 folds, changing only that moves r between 0.29 and 0.58, the genes drawn for the curves between
     0.58 and 0.62, and the forests between 0.49 and 0.58. Spline and kernel curves give nearly the same
-    r (at most 0.021 apart). The transcriptomic d'' is saturated: 27 to 30 of the 36 pairs have an AUC
-    of 1. With the separation in units of SD, which has no ceiling, r is 0.45 to 0.68. For the first combination
-    (CPM, 5 folds) r under the five seeds is 0.578, 0.237, 0.390, 0.289 and 0.251. The outcome is the
-    same under all five: no seed has every combination within tolerance.'
+    r (at most 0.016 apart, and 0.004 with the derived list). The transcriptomic d'' is saturated: 27
+    to 30 of the 36 pairs have an AUC of 1. With the separation in units of SD, which has no ceiling,
+    r is 0.45 to 0.68. For the first combination (CPM, 5 folds) r under the five seeds is 0.578, 0.237,
+    0.390, 0.289 and 0.251. The outcome is the same under all five: no seed has every combination within
+    tolerance.'
   deviations:
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
@@ -658,17 +679,25 @@ outcomes:
     to 3.89 in mouse, and higher in human under none of the five seeds (one of five with the smaller groups).
     The d'' is saturated here as well, with an AUC of 1 in 5 of 6 human and 2 or 3 of 6 mouse pairs. Without
     the ceiling the human mean is higher under three of five seeds, and under all five with the smaller
-    groups, so the measure does not settle this part. Mouse PAX6 has 4 cells with a transcriptome, 3 with
+    groups, so the measure does not settle this part. It also depends on the mouse gene list. With 4,052
+    mouse genes, about the paper''s number, the mouse mean is 3.40 to 3.77 under the legend''s rule, above
+    human under all five seeds, and 2.81 to 2.94 with the smaller groups, below human under all five;
+    without the ceiling human is higher under all five with either rule. With that list and the smaller
+    groups every part of the claim would hold. The first part is unsettled. The outcome follows the legend''s
+    rule, under which morphology cannot be tested. Mouse PAX6 has 4 cells with a transcriptome, 3 with
     electrophysiology and 1 with a morphology. The outcome is the same under all five seeds and with either
-    rule for the groups.'
+    rule for the groups, on the main gene list.'
   deviations:
-  - Assumption. The paper's gene list (human_MTG_markers.csv, 747 genes in the code's output, and select_markers.csv
+  - 'Assumption. The paper''s gene list (human_MTG_markers.csv, 747 genes in the code''s output, and select_markers.csv
     for mouse) is not public. Markers are derived from the reference as the Methods describe ("up to 50
     markers in each direction per branch point", Patch-seq data curation and mapping), with pairs of t-types
     standing in for branch points, which gives 715 human and 613 mouse genes. The shorter lists in the
     repository (human_markers.csv, mouse_markers.csv) are shown as a variant. They are not the main choice,
-    as the repository's scripts write them for the UMAPs (seurat_umap_human.rmd), from a ROC test between
-    subclasses.
+    as the repository''s scripts write them for the UMAPs (seurat_umap_human.rmd), from a ROC test between
+    subclasses. The mouse list is far shorter than the paper''s: 613 genes against 4,020 in the code''s
+    output (l1_dprime.ipynb, cell 65), where the human list is close (715 against 747). This bears on
+    the comparison between species. A mouse list of 4,052 genes, made by allowing up to 600 markers per
+    pair and direction, is shown as a variant.'
   - The ZINB curves (zinb_human.h5) are not public. They are refitted on the patch-seq cells, on 2,000
     genes drawn under the seed (the default of the code's zinb_fit.py), with phi by a cubic smoothing
     spline and pi by a sigmoid against the NB mean ("phi with a spline fit, pi with a sigmoid", Methods,
@@ -735,11 +764,12 @@ outcomes:
   output: claim:dandiset-cell-link
   notes: All 210 files match one table row each and no row is matched twice. Age agrees in all 208 files
     that can be compared, and sex in 209 of 210; the other file says `unknown`. The cell name agrees for
-    204 of 210. In all 67 long square features more than half of the cells are within 1% of the paper's
-    value (lowest 68%, `input_resistance_ss`; median 96%). The six differing names are date-style names
-    of the same recordings (finding-cell-names). Over all features the median share of cells within 1%
-    is 95% with the sweep QC of the paper's IPFX fork and 91% with that of the Methods' text, so the fork's
-    is used.
+    204 of 210. The recording date agrees for 208 of 210; the other two started after midnight, the day
+    after the table's date. In all 67 long square features more than half of the cells are within 1% of
+    the paper's value (lowest 68%, `input_resistance_ss`; median 96%). The six differing names are date-style
+    names of the same recordings (finding-cell-names). Over all features the median share of cells within
+    1% is 95% with the sweep QC of the paper's IPFX fork and 91% with that of the Methods' text, so the
+    fork's is used.
   deviations:
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
@@ -821,10 +851,10 @@ findings:
     cells of the Allen Institute in the paper's table is in DANDI 000020.
 - kind: methods_unavailable
   statement: The marker gene lists behind the transcriptomic d' and the marker correlation (human_MTG_markers.csv,
-    747 genes in the code's output, and select_markers.csv for mouse) and the ZINB fits (zinb_human.h5)
-    are read from paths on the authors' machine and are not in the repository. The repository's human_markers.csv
-    has 278 usable genes. The number of subclasses from d' < 2.2 changes with the list and with the split
-    of the cross-validation (1 to 3).
+    747 genes in the code's output, and select_markers.csv with 4,020 genes for mouse) and the ZINB fits
+    (zinb_human.h5) are read from paths on the authors' machine and are not in the repository. The repository's
+    human_markers.csv has 278 usable genes. The number of subclasses from d' < 2.2 changes with the list
+    and with the split of the cross-validation (1 to 3).
 - kind: paper_inconsistency
   statement: Fig. S3A's legend gives R2 = 0.74 for the regression of the upstroke adaptation ratio on
     sag. The output saved in the authors' notebook (l1_subclass_distinctness.ipynb) gives 0.359, as this
@@ -895,10 +925,10 @@ verifications:
     reason: Mouse gives 9 types, not 8. Human gives 10, but with VIP LBH in place of PAX6 TNFAIP8L3. The
       main list gives 1 to 2 groups. The repository list gives the paper's three groups in 1 of 5 seeds.
     response: Outcome kept, and the disagreement recorded. The human count holds, and the Methods make
-      the swap of the two types by hand. The eight mouse types all pass, with one more. One of the three
-      subclasses (LAMP5) forms under every seed. That is a claim which holds in part. Added markers chosen
-      inside the folds (same number of groups) and the authors' saved d' matrix, which does not give the
-      three groups by the stated rule either. That is a new finding.
+      the swap of the two types by hand. The eight mouse types all pass, with one more. All three subclasses
+      form with the repository's list and the claim's seed. That is a claim which holds in part. Added
+      markers chosen inside the folds (same number of groups) and the authors' saved d' matrix, which
+      does not give the three groups by the stated rule either. That is a new finding.
   - claim: fig1d-four-homology-subclasses
     agrees: true
     outcome: reproduced
@@ -1139,7 +1169,7 @@ verifications:
       regression in place of a spline for phi and 600 genes where the code's default is 2000, neither
       stated (B4). The d' is saturated here too (B1).
     response: Refitted with a spline and 2,000 genes, with kernel regression as a variant. At the claim's
-      seed r is now 0.578, 0.647, 0.417 and 0.484, still 2 of 4 within tolerance. Added the fitted curves,
+      seed r is now 0.578, 0.647, 0.417 and 0.504, still 2 of 4 within tolerance. Added the fitted curves,
       the number of pairs with an AUC of 1, r without the ceiling, and each source of randomness on its
       own; most of the spread comes from the folds. Outcome kept.
   - claim: fig6c-subclass-distinctness-species
@@ -1193,4 +1223,291 @@ verifications:
     outcome: partially_reproduced
     reason: 250 of 272 strict cells (91.9%) have a file, and those agree. The criterion needs all cells
       for "reproduced".
+    response: No change needed.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook with its conclusions and summary, the helper modules,
+    the claims file, the README and the attempt record. The verifier did not re-run the notebook or download
+    data, and did not have docs/protocol.md or questions/chartrand-2023.yaml. It agrees with all 41 outcomes,
+    among them the four it disputed in round 1, and lists nine sentences that the outputs do not support
+    or that are imprecise. All nine are corrected, among them the running time in the README. No finding
+    is rated critical, and it sees none that should be. Its report is transcripts/chartrand-2023/verifier-2-report.md.
+  results:
+  - claim: patchseq-counts
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig1a-human-types-separated
+    agrees: true
+    outcome: not_reproduced
+    reason: '"I agree with all 41 outcomes." On the assumption: the marker list is "reasonable for human
+      (715 genes against the paper''s 747). For mouse it is 613 genes against the 4,020 that cell 107
+      gives for the paper." "The record''s deviations do not mention this gap, which bears on the species
+      comparisons in fig1a and fig6c." It asks to treat fig1a "as unsettled. The d′ is saturated, and
+      measures without a ceiling do not agree with it." The summary''s "most pairs have an AUC of 1" is
+      imprecise.'
+    response: 'The deviation, the conclusion and the summary now give the gap. Added the test with a mouse
+      list of 4,052 genes: the median is still higher in mouse under all five seeds. The conclusion now
+      calls the question unsettled, and the summary gives the number of pairs for each figure. Outcome
+      kept, as the verifier agrees with it.'
+  - claim: fig1b-three-subclasses
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, but one stated reason is wrong. "The human count of ten holds. The mouse count is 9,
+      not 8, and the main list gives 1–2 groups, not 3." The notes said that one subclass always forms,
+      but "in cell 112 the full LAMP5 group forms in only 2 of 5 seeds with the main list. The other three
+      join only DBP and LCP2. One repository-list seed lacks LCP2." The group count still depends on the
+      derived list (B2).
+    response: Removed the wrong reason from the notes and from the response of round 1, and gave the reasons
+      the outcome rests on. Added a count, for each list, of the seeds under which each subclass forms
+      in full.
+  - claim: fig1d-four-homology-subclasses
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: fig1e-subclass-proportions
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Agrees with the outcome, and says it "should also be `assumed: true`. All its mouse cells
+      are a substitute, and the authors'' saved output passes where this test misses." The summary''s
+      sentence that the deeper mouse types come from the Allen metadata is imprecise, as "in the main
+      test all 278 mouse cells do (cell 118)". The p-values quoted from the authors'' notebook "are not
+      printed here".'
+    response: Marked as resting on an assumption, stated as one in the deviations and before the test.
+      Corrected the summary and the description of the input. The authors' saved p-values are now read
+      from their notebook and printed.
+  - claim: figs2a-patchseq-vs-snrnaseq
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: figs1d-marker-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." On B2, "the reason for the derived list is given, but figs1d
+      and the fig1b group count still depend on it."'
+    response: No change needed. The conclusion says that the outcome rests on the list, and the outcome
+      is marked as resting on an assumption.
+  - claim: fig2c-subclass-ephys-differences
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." On the assumption: the sweep QC is "well supported: the fork''s
+      thresholds match the published values better (95% against 91%, cell 10), and both results are shown
+      (cells 72 and 152)".'
+    response: No change needed.
+  - claim: fig2b-subclass-ephys-profiles
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: figs3a-sag-adaptation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. "The slope is negative (p = 3e-10) but R² is 0.273 against 0.74. This fits 'present
+      but weaker'."
+    response: The notes no longer say that the verifier would give another outcome. The R2 saved in the
+      authors' notebook is now printed.
+  - claim: fig2c-lamp5-gradient
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig2d-subclass-morphology
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: figs6-donor-condition-ephys
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." On B8, "low power is now quantified. Donor condition is still
+      unknown for 108 cells." The 152 against 42 cells quoted from the authors'' notebook "are not printed
+      here".'
+    response: The two numbers are now read from the authors' notebook and printed. The condition of the
+      108 cells is not public and stays unknown.
+  - claim: figs6a-tumor-dendrite-branching
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: figs6c-region-ephys
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig3b-l1-cytoarchitecture
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: fig3d-morphology-species
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: figs3c-size-similar
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." The claims file "omits the legend''s own rule".'
+    response: No change needed. The question is in questions/chartrand-2023.yaml since round 1.
+  - claim: fig3d-ephys-species
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes." The claims file "names two outcomes for the same result",
+      which "needs the reader''s decision" (B6).'
+    response: Outcome kept. The question is in questions/chartrand-2023.yaml since round 1 and is not
+      yet answered.
+  - claim: fig3e-tea-validation
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes." On B9, "both partial tests were run, and both support the
+      paper."'
+    response: No change needed.
+  - claim: figs3g-morphology-input-resistance
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: figs3e-k-channel-genes
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: fig3f-a-type-conductance
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes." On B9, "both partial tests were run, and both support the
+      paper."'
+    response: No change needed.
+  - claim: fig3g-variability-dimensions
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig4b-mc4r-sag-irregularity
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." On the assumption: the sweep QC is "well supported: the fork''s
+      thresholds match the published values better (95% against 91%, cell 10), and both results are shown
+      (cells 72 and 152)".'
+    response: No change needed.
+  - claim: fig4b-adarb2-irregular-firing
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig4b-mc4r-axon
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: fig4c-mc4r-genes
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." The sentence "The patch-seq cells show the same" is "only
+      partly true. In cell 127, VIP PCDH20 (6.34) exceeds ADARB2 MC4R (5.66), but VIP TSPAN12 (5.20) does
+      not. The outcome stands."'
+    response: Corrected the sentence in the conclusion and the notes.
+  - claim: fig4d-mouse-no-rosehip-ephys
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, only under the "holds in part" rule. "Sag holds, but the distinguishing part fails.
+      Cell 56 gives irregular firing in 4 of 18 MC4R cells (22%) against 15 of 163 LAMP5 cells (9%), the
+      reverse of the claim. The conclusion should say so." The sentence that the paper's own values give
+      the same picture is imprecise, as "there LAMP5 is exactly half (15 of 30), not 47%".
+    response: The conclusion and notes now give the two shares and say that they are the reverse of the
+      claim. Added the shares and a Fisher test (p = 0.10) to the output, also on the paper's values,
+      and corrected the sentence on those.
+  - claim: fig5b-tnfaip8l3-ephys
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig5b-tnfaip8l3-dendrites
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." Each assumption or rule of the attempt''s own is stated,
+      "and each is reasonable".'
+    response: No change needed.
+  - claim: fig5d-mouse-pax6-doublets
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: fig5c-cacna1g
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree. "The joint signature is in 42 or 43 of 85 PAX6 CDH12 nuclei (cell 130). In patch-seq,
+      70% of these cells express NDNF, which also counts against a full match. The 'most nuclei' rule
+      is the attempt's own." The claims file omits that the paper also matches SST BAGE2 to the alpha7
+      signature.
+    response: Added the 70% to the conclusion and notes, and a sentence that the rule is this attempt's.
+      The point on the claims file is with a reader in questions/chartrand-2023.yaml since round 1.
+  - claim: fig6a-ephys-dprime-subclass-structure
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." On the assumption: the sweep QC is "well supported: the fork''s
+      thresholds match the published values better (95% against 91%, cell 10), and both results are shown
+      (cells 72 and 152)".'
+    response: No change needed.
+  - claim: fig6b-dprime-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." Two numbers are wrong. "Cell 140 prints 0.504 for both spline
+      and kernel. The outcome does not change, as 0.504 is also outside 0.531–0.649." "The largest difference
+      in cell 140 is 0.016 (0.579 against 0.563), and 0.004 on the main list. Items 1 and 2 may be left
+      over from an earlier run."'
+    response: Corrected both numbers in the conclusion and the notes, and the first in the response of
+      round 1. The largest difference between the two curves is now printed.
+  - claim: fig6c-subclass-distinctness-species
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes." On the assumption: the marker list is "reasonable for human
+      (715 genes against the paper''s 747). For mouse it is 613 genes against the 4,020 that cell 107
+      gives for the paper." The gap "bears on the species comparisons in fig1a and fig6c". It asks to
+      treat "the first part of fig6c as unsettled", as the d′ is saturated, and says that "most pairs
+      have an AUC of 1" is imprecise, as "for mouse in Fig. 6C it is 2–3 of 6 pairs (cell 143)". The claims
+      file omits the N<10 exclusion.'
+    response: Added the gap to the deviation and the test with a mouse list of 4,052 genes. Under the
+      legend's rule the mouse mean stays above human. With the smaller groups it falls below, and the
+      whole claim would then hold, which the conclusion and notes now say. They call the first part unsettled.
+      No change of outcome is proposed, as under the legend's rule morphology cannot be tested with any
+      list. Corrected the summary. The point on the claims file is with a reader since round 1.
+  - claim: fig6d-gmm-subclass-f1
+    agrees: true
+    outcome: reproduced
+    reason: Agrees, and says it is "rightly `seed_sensitive`. It is reproduced at the criterion's seed
+      0. Two of the claim's five seeds, including the first, put 'all others' at 0.588, out of tolerance."
+    response: No change needed.
+  - claim: figs8a-classifier-cv
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: figs8b-classifier-holdout
+    agrees: true
+    outcome: blocked
+    reason: '"I agree with all 41 outcomes."'
+    response: No change needed.
+  - claim: dandiset-cell-link
+    agrees: true
+    outcome: reproduced
+    reason: '"I agree with all 41 outcomes." The notebook said that recording dates are compared one by
+      one, but "cell 10 compares age, sex, donor and cell name, not dates".'
+    response: Added the comparison of dates. 208 of 210 agree, and the other two recordings started after
+      midnight, the day after the table's date.
+  - claim: mouse-cell-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: '"I agree with all 41 outcomes."'
     response: No change needed.
