@@ -10,8 +10,9 @@ the paper's code (github.com/et22/functional_connections_macaque_v1 at commit 39
 - LAYER_EDGES: criterion of fig5s1-classes-differ-across-layers (helpers/split_layers_at_mean.m).
 - MatlabTSNE, embed, kmeans, silhouette_sq: criterion of fig4a-four-clusters-chosen (compute_clusters.m). MATLAB is
   replaced by scikit-learn, with the settings of MATLAB's documentation (mathworks.com/help/stats/tsne.html and t-sne.html).
-- near_coincidences: a bound for the blocked claim double-counted-spikes-rare (Methods, Data acquisition and spike sorting,
-  "within 5 samples (0.167ms) and from pairs of neurons within 50 um"). It decides nothing.
+- affinities, divergence: scikit-learn's own functions for the quantity its t-SNE minimizes, used to compare embeddings.
+- near_coincidences: a rough estimate for the blocked claim double-counted-spikes-rare (Methods, Data acquisition and spike
+  sorting, "within 5 samples (0.167ms) and from pairs of neurons within 50 um"). It decides nothing.
 - name_classes: criterion of fig4-four-classes.
 - peak_width_code, peak_width_interp: criterion of async-ccgs-mostly-narrow (ccg_to_attributes.m).
 - z_prop_test: helpers/z_prop_test.m. mad_linear, fit_exponential: Methods, Statistical analyses, and
@@ -33,7 +34,8 @@ import numpy as np
 import scipy.io
 from scipy import optimize, stats
 from sklearn.cluster import KMeans
-from sklearn.manifold import TSNE
+from sklearn.manifold import TSNE, _t_sne
+from sklearn.neighbors import NearestNeighbors
 
 DATASET_ID = "x3ffbg7p2"
 DATASET_VERSION = "205977"
@@ -151,17 +153,18 @@ def normalised_ccg(x, whole=False):
 def near_coincidences(spikes, depth, reach=50):
     """For pairs of neurons within `reach` um, the spikes that another neuron's spike could overlap.
 
-    A spike whose partner fires in the same or a neighbouring 1 ms bin is counted. Spikes 0.167 ms apart
-    always are, so the counts bound the double-counted spikes from above; they cannot measure them.
+    Every spike whose partner fires in the same or a neighbouring 1 ms bin is counted, as a spike 0.167 ms away always is. Bins
+    that hold several spikes count as several. Only the deposited trial segments are seen, not the recording between
+    them, so the counts bound the overlap within the segments and are no strict bound on the paper's count.
     """
     x = spikes > 0
     wide = x.copy()
     wide[:, 1:] |= x[:, :-1]
     wide[:, :-1] |= x[:, 1:]
-    total, rows = x.sum((1, 2)), []
+    total, rows = spikes.sum((1, 2), dtype=np.int64), []
     for i, k in zip(*np.triu_indices(len(x), 1)):
         if abs(depth[i] - depth[k]) <= reach:
-            rows.append((i, k, total[i], total[k], (x[i] & wide[k]).sum(), (x[k] & wide[i]).sum(), (x[i] & x[k]).sum()))
+            rows.append((i, k, total[i], total[k], spikes[i][wide[k]].sum(dtype=np.int64), spikes[k][wide[i]].sum(dtype=np.int64)))
     return np.array(rows, float)
 
 
@@ -232,9 +235,12 @@ class MatlabTSNE(TSNE):
         return super()._tsne(P, 1, *args, **kwargs)
 
 
-def embed(z, seed, threads=1):
-    """t-SNE to three dimensions with MATLAB's documented defaults (criterion of fig4a-four-clusters-chosen)."""
-    return MatlabTSNE(n_components=3, perplexity=30, early_exaggeration=4, learning_rate=500, init="random", method="barnes_hut",
+def embed(z, seed, threads=1, kind=MatlabTSNE):
+    """t-SNE to three dimensions with MATLAB's documented defaults (criterion of fig4a-four-clusters-chosen).
+
+    kind=TSNE is the first version of this analysis: the same settings with scikit-learn's own kernel and 250 exaggerated steps.
+    """
+    return kind(n_components=3, perplexity=30, early_exaggeration=4, learning_rate=500, init="random", method="barnes_hut",
                       angle=.5, max_iter=1000, min_grad_norm=1e-10, n_iter_without_progress=1000, metric="euclidean",
                       random_state=seed, n_jobs=threads).fit_transform(z)
 
@@ -244,6 +250,19 @@ def embed_all(z, seeds):
     with ProcessPoolExecutor(4) as pool:
         first = list(pool.map(embed, [z] * len(seeds[:4]), seeds[:4]))
     return first + [embed(z, s, threads=4) for s in seeds[4:]]
+
+
+def affinities(z, perplexity=30):
+    """The joint probabilities of the clustered values, as scikit-learn's Barnes-Hut t-SNE computes them."""
+    near = NearestNeighbors(n_neighbors=3 * perplexity + 1).fit(z).kneighbors_graph(mode="distance")
+    near.data **= 2
+    return _t_sne._joint_probabilities_nn(near, perplexity, 0)
+
+
+def divergence(p, y, freedom=1, angle=.5):
+    """The Kullback-Leibler divergence that t-SNE minimizes, of an embedding y under the affinities p."""
+    y = np.ascontiguousarray(y, np.float32)
+    return float(_t_sne._kl_divergence_bh(y.ravel(), p, freedom, *y.shape, angle=angle, num_threads=4)[0])
 
 
 def kmeans(y, k, seed):

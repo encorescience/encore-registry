@@ -38,9 +38,11 @@ recordings in single columns of macaque V1 under drifting gratings.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
 
-The seven outcomes that fall short all come from the clustering. Its t-SNE starts at random, and the classes change with the start.
-Under other seeds each of these claims is reproduced, and with the clusters the authors stored in their repository all of them
-are. The CCGs themselves equal the authors' stored ones for every pair.
+The seven outcomes that fall short rest on two random steps: the t-SNE behind the clusters, here a substitute for MATLAB's, and the
+direction in which each pair is read. Under other seeds each of these claims is reproduced, and with the clusters the authors stored
+in their repository all of them are. They are not evidence against the paper. Three outcomes turn on the direction draw alone. With the same
+clusters, 144 of 200 other draws reproduce the layer effect of Table 1 and 183 reproduce Figure 7b, and 136 make the distance effect of Table 1
+only partly reproduced. The CCGs themselves equal the authors' stored ones for every pair.
 
 The trials have no stimulus labels, so no claim on orientation tuning can be tested. The notebook shows what those claims
 would give with the tuning the authors stored; it decides nothing.
@@ -51,7 +53,7 @@ onset; repeated units or trials; the layer codes against the borders in the pape
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/trepka-2022-01.yaml`](../../attempts/trepka-2022-01.yaml).
 
-- `reproduce_trepka_2022.ipynb`: the analysis. It takes 10 to 15 minutes, most of it five t-SNE runs. It reads the
+- `reproduce_trepka_2022.ipynb`: the analysis. It takes about 20 minutes, most of it six t-SNE runs. It reads the
   dataset's files where the registry places them after downloading them from Dryad, and downloads 432 MB from the paper's repository for
   the comparison at the end.
 - `v1ccg.py`: loading, jitter-corrected CCGs of all pairs, significance, clustering and the measures of the claims.
