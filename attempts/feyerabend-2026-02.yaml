@@ -2,7 +2,7 @@ schema_version: 3
 id: feyerabend-2026-02
 datasets:
 - archive: dandi
-  id: "001776"
+  id: '001776'
   version: 0.261007.1914
   doi: 10.48324/dandi.001776/0.261007.1914
   relation: primary
@@ -39,16 +39,21 @@ outcomes:
     best cell. Area agrees in 461 of 464 (the other 3 are 'NA' in the files), amplifier in 464 of 464,
     dendritic type in 104 of 104 and the age of 70 named cells in 70. The matched labels give exactly
     the paper's counts (EXC 94 and 99, NFSI 128 and 91, FSI 22 and 16; 450 in all). 19 of the 483 files
-    have no label. The criterion's fallback, a new classification, gives EXC 90 and 97, NFSI 135 and 98,
-    FSI 18 and 11, which is partial because FSI is outside 10%. It agrees with the paper's label in 91.1%
+    have no label. The criterion's fallback, a new classification, gives EXC 91 and 99, NFSI 133 and 96,
+    FSI 19 and 11, which is partial because FSI is outside 10%. It agrees with the paper's label in 90.6%
     of cells. The outcome is the fallback's; the area claims use the matched labels and show the new ones
     as a variant. The dataset has no layer for 338 of the 450 cells and puts 4 of them below layer III.
+    The counts of the matched labels say little on their own, as the labels are the paper's. The lead
+    over the next best cell is under 3 features for 7 cells; without them no comparison that a claim tests
+    changes.
   deviations:
   - The labels used for the other claims come from a match on feature values, which the protocol allows
     (Author, step 4) and the criterion does not name.
   - The set of layer I to III cells is the paper's, as the files give a layer for 130 of the 483 cells.
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
     defaults (scikit-learn), since the Methods name only a random forest with uniform priors.
+  - The mouse cells come from the 1342 labelled ones in the Source Data (1341 distinct), not from the
+    paper's pool of 1462, so the training set is every labelled cell outside the test draw.
 - claim: cohort-qc
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -81,11 +86,11 @@ outcomes:
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig2b-aspiny-two-clusters
   assumed: true
-  notes: With the dataset's dendritic types, 75.0% of 80 spiny cells have mouse EXC as the majority of
+  notes: With the dataset's dendritic types, 68.8% of 80 spiny cells have mouse EXC as the majority of
     their 15 nearest labelled mouse cells, and 50.0% of 24 aspiny cells lie near FSI and 50.0% near NFSI.
-    Over the five seeds the spiny share is 57.5 to 75.0% and the aspiny shares do not change. With the
-    paper's dendritic types where the files have none (120 spiny, 83 aspiny), the spiny share is 54.2
-    to 73.3%, with 26.5% of aspiny cells near FSI. The paper's own coordinates give 54.2% and 26.5% by
+    Over the five seeds the spiny share is 66.2 to 75.0% and the aspiny shares do not change. With the
+    paper's dendritic types where the files have none (120 spiny, 83 aspiny), the spiny share is 61.7
+    to 74.2%, with 26.5% of aspiny cells near FSI. The paper's own coordinates give 54.2% and 26.5% by
     the same rule. The spiny result is a majority, not a clean match.
   deviations:
   - The paper gives no measure; the nearest-neighbour rule is the criterion's assumption.
@@ -102,11 +107,16 @@ outcomes:
   - 88.6
   assumed: true
   notes: 'Median accuracy 84.3% on UMAP features and 88.6% on raw features over 500 splits. Both are within
-    tolerance, but the order is the reverse of the paper''s (signed-rank p = 2.3e-43, UMAP higher in 19%
-    of splits). The four further seeds give UMAP 84.3 to 85.7% and raw 87.1 to 88.6%, always with raw
+    tolerance, but the order is the reverse of the paper''s (signed-rank p = 2.2e-41, UMAP higher in 20%
+    of splits). The four further seeds give UMAP 82.9 to 85.7% and raw 87.1 to 88.6%, always with raw
     higher. Raw is also higher with four other forest settings. The paper''s own accuracies in the Source
     Data have the medians it states. Question for the authors: which forest settings and which marmoset
-    test cells were used, and how were missing values handled in the raw features?'
+    test cells were used, and how were missing values handled in the raw features? Raw stays higher with
+    the principal components fitted without the test cells, and on the one split the Source Data name.
+    There, over 50 forests, UMAP gives 80.0% and raw 84.3% with the features computed here, and 80.0%
+    and 82.9% with the paper''s own values. The truth used here agrees with that sheet for 69 of its 70
+    marmoset test cells, and the other has no dendritic type. This is not a clean refutation, given the
+    assumed forest and scaling and the cells the Source Data lack.'
   deviations:
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
     defaults (scikit-learn), since the Methods name only a random forest with uniform priors.
@@ -116,6 +126,12 @@ outcomes:
   - The embedding holds 68 of the 401 human cells, as the Source Data give features for no others.
   - One set of 500 repetitions, seeded from fig3b-marmoset-umap-better, serves all classifier claims.
     The four further seeds have 50 repetitions each, to limit the time.
+  - The mouse cells come from the 1342 labelled ones in the Source Data (1341 distinct), not from the
+    paper's pool of 1462, so the training set is every labelled cell outside the test draw.
+  - The principal components are fitted on all cells, including test cells, as the Methods exclude test
+    cells only from the UMAP. A variant fits them without the test cells.
+  - The marmoset labels of FSI and NFSI used as truth are the paper's, which come from its UMAP classifier,
+    so the truth is partly circular. It should favour the UMAP features.
 - claim: fig3b-mouse-features-better
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -125,7 +141,7 @@ outcomes:
   - 96.0
   assumed: true
   notes: Median accuracy 89.4% on UMAP features and 96.0% on raw features, with raw higher in every split
-    (p = 2.3e-83). The further seeds give 88.7 to 89.4% and 95.4 to 96.0%.
+    (p = 1.1e-83). The further seeds give 89.4 to 89.7% and 95.4 to 96.0%.
   deviations:
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
     defaults (scikit-learn), since the Methods name only a random forest with uniform priors.
@@ -133,16 +149,23 @@ outcomes:
   - One set of 500 repetitions, seeded from fig3b-marmoset-umap-better, serves all classifier claims.
     The four further seeds have 50 repetitions each, to limit the time.
   - Mouse features and labels are the paper's Source Data, not a fresh download from the Allen Institute.
+  - The mouse cells come from the 1342 labelled ones in the Source Data (1341 distinct), not from the
+    paper's pool of 1462, so the training set is every labelled cell outside the test draw.
+  - The principal components are fitted on all cells, including test cells, as the Methods exclude test
+    cells only from the UMAP. A variant fits them without the test cells.
 - claim: sfig4c-human-accuracy
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:sfig4c-human-accuracy
   measured: 75.0
   assumed: true
   notes: Median accuracy 75.0% on UMAP features and 80.9% on raw features. Both are within tolerance of
     76.5% and below the marmoset UMAP median (84.3%). The claimed absence of a difference does not hold,
-    as raw features are better (p = 3.7e-81, UMAP lower in 97% of splits). The further seeds give 75.0
-    to 76.5% and 80.9 to 82.4%.
+    as raw features are better (p = 2.8e-82, UMAP lower in 98% of splits). The further seeds give 75.0%
+    each time and 80.9 to 82.4%. The finding is the absence of a difference, which is judged on its test,
+    so the outcome is not reproduced although human cells are classified less well than marmoset cells,
+    as claimed. The 68 test cells are the same in every repetition, so the p-value reflects repeated fits,
+    not new cells. The paper's own human accuracies are multiples of 1/68 too.
   deviations:
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
     defaults (scikit-learn), since the Methods name only a random forest with uniform priors.
@@ -151,22 +174,26 @@ outcomes:
     The four further seeds have 50 repetitions each, to limit the time.
   - The human test set is the 68 cells of the Source Data in every repetition; how the paper drew its
     sets is not said.
+  - The mouse cells come from the 1342 labelled ones in the Source Data (1341 distinct), not from the
+    paper's pool of 1462, so the training set is every labelled cell outside the test draw.
+  - The principal components are fitted on all cells, including test cells, as the Methods exclude test
+    cells only from the UMAP. A variant fits them without the test cells.
 - claim: fig3d-ppv
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig3d-ppv
   measured:
-  - 99.4
-  - 93.8
+  - 99.5
+  - 93.7
   - 67.4
-  - 24.5
+  - 24.6
   assumed: true
   seed_sensitive: true
-  notes: PPV 99.4% for FSI, 93.8% for EXC and 67.4% for NFSI, all within tolerance. True EXC are 24.5%
-    of predicted NFSI (3228 of 13193), just above the upper limit of 24.1%. The further seeds give 23.4
-    to 26.4%, and one of them (23.4%) is within the limit. The result also depends on the processor, as
-    UMAP with one seed gives another embedding when the numerical libraries use other instructions. An
-    earlier run without a fixed instruction set, not run in the notebook, fell within the limit. The
+  notes: PPV 99.5% for FSI, 93.7% for EXC and 67.4% for NFSI, all within tolerance. True EXC are 24.6%
+    of predicted NFSI (3249 of 13192), just above the upper limit of 24.1%. The further seeds give 23.2
+    to 25.9%, and two of the four (23.2 and 24.0%) are within the limit. The result also depends on the
+    processor, as UMAP with one seed gives another embedding when the numerical libraries use other instructions.
+    An earlier run without a fixed instruction set, not run in the notebook, fell within the limit. The
     entry now fixes the instruction set.
   deviations:
   - The forest's settings are not in the paper. Assumed are 100 trees, equal class priors and the library's
@@ -177,6 +204,12 @@ outcomes:
   - The embedding holds 68 of the 401 human cells, as the Source Data give features for no others.
   - One set of 500 repetitions, seeded from fig3b-marmoset-umap-better, serves all classifier claims.
     The four further seeds have 50 repetitions each, to limit the time.
+  - The mouse cells come from the 1342 labelled ones in the Source Data (1341 distinct), not from the
+    paper's pool of 1462, so the training set is every labelled cell outside the test draw.
+  - The principal components are fitted on all cells, including test cells, as the Methods exclude test
+    cells only from the UMAP. A variant fits them without the test cells.
+  - The marmoset labels of FSI and NFSI used as truth are the paper's, which come from its UMAP classifier,
+    so the truth is partly circular. It should favour the UMAP features.
 - claim: fig3e-dendritic-type-by-prediction
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -191,8 +224,8 @@ outcomes:
     100% spiny (70), but 45.5% of predicted NFSI are spiny (10 of 22), against 15 of 74 in the paper.
     In layers I to III it is 7 of 18. The files lack the type of most aspiny NFSI, those recorded in Goettingen.
     With the paper's types for those cells, layers I to III give 14 of 74 (18.9%), which meets every tolerance,
-    but that table is then mostly the paper's own. The new classification with the same types gives 21.1%
-    of 76.
+    but both the labels and most of the types are then the paper's, so it checks the paper against itself
+    and does not decide. The new classification with the same types gives 20.3% of 74.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
@@ -222,13 +255,18 @@ outcomes:
   notes: With RinHD, the burst index of the Methods and reading (a) of the adaptation, 8 features differ
     in EXC, 6 in FSI and 5 in NFSI, against 8, 8 and 5. The sums of the effect sizes are 3.16, 2.67 and
     1.06. In FSI, Rin (corrected p = 0.060) and the burst index (0.17) miss the threshold. No reading
-    gives more than 6 for FSI. With the averaged burst index of the Source Data FSI has 7, which would
-    be partial.
+    gives more than 6 for FSI. With the hero sweep nearest 65% of the maximal rate EXC falls to 7. FSI
+    reaches 7 only with a mean burst index found by matching the Source Data, or with the paper's Rin
+    for two discrepant FSI. Neither is a reading of the paper, so neither decides.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
   - The effect size is the correlation of ranks with area, which is what Supplementary Table 1 holds;
     the usual rank-biserial correlation is shown beside it.
 - claim: table1-exc-rin-rheobase
@@ -260,7 +298,13 @@ outcomes:
     Rheobase 77.5 and 145 pA differs in the stated direction (corrected p = 0.035); the V1 median is outside
     175 ± 17.5 pA. One LPFC cell has 1117 MOhm here and 448 in the Source Data, and one V1 cell 591 and
     269. With RinSS the corrected p is 0.074. With the labels of the new classification, Rin differs (p
-    = 0.0098).
+    = 0.0087). The failed Rin test depends on these two cells. In both, every passing step is beyond the
+    code's limits on current or deflection, and the code falls back to the smallest step alone. The paper's
+    two values for the first cell (448.4 and 290.6) are exactly those of a line through the origin and
+    the steps of -90 and 10 pA, both of which the published code would leave out. The second was not traced.
+    Without the two cells the corrected p is 0.034, with the paper's Rin for them 0.032, and without only
+    one of them 0.089 or 0.023. On one median per animal neither Rin (p = 0.31) nor rheobase (p = 0.16)
+    differs.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
@@ -334,10 +378,15 @@ outcomes:
   notes: Surface correlates with AP half-width (tau 0.557, p = 0.00064) and with capacitance (tau 0.516,
     p = 0.0011) over 20 cells, with RinHD. Both taus are within tolerance, but the second p is just above
     0.001. With RinSS the second is 0.474 (p = 0.003). In LPFC alone the width correlation is 0.325 (p
-    = 0.092, 15 cells).
+    = 0.092, 15 cells). With the time constant as Supplementary Table 2 words it (the maximum over steps,
+    at 66% of the drop) the second is 0.505 (p = 0.0014) with RinHD and 0.453 (p = 0.0047) with RinSS,
+    so the outcome is the same.
   deviations:
   - 20 cells against 23 in the paper.
   - Surface is the sum of frustum areas from the node radii, the criterion's assumption.
+  - The time constant is the code's, at the smallest step and 63% of the drop. Supplementary Table 2 says
+    the maximum over steps, at 66%. The code's equals the Source Data's in 87.2% of cells and the other
+    in 1.8%. Both are run and give the same outcome.
 - claim: fig4d-ap-width-mixed-model
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -352,8 +401,12 @@ outcomes:
   notes: 'With RinSS, the natural log and 9 random-effect levels, the coefficients are 0.110 for log capacitance
     (p = 0.00015), -0.336 for V1 (p = 0.00067) and -0.105 for the interaction (p = 0.016), with 190 cells
     and adjusted R2 0.327. With RinHD the interaction is -0.096, just outside tolerance. With amplifier
-    model (3 levels) or device text alone (7) the adjusted R2 is 0.166 to 0.172, far from 0.304. Question
-    for the authors: do the 9 levels of AmpIdx combine the amplifier with the experimenter? The Source
+    model (3 levels) or device text alone (7) the adjusted R2 is 0.166 to 0.172, far from 0.304. The outcome
+    also rests on the code''s time constant. With that of Supplementary Table 2 the coefficient of log
+    capacitance is 0.087 (p = 0.0019 to 0.0021), outside tolerance and above the bound of 0.001, so the
+    claim would not be met; all three effects keep their sign and stay below p = 0.05. A reader is asked
+    whether the claims file should name the two definitions. Questions for the authors: which time constant
+    is in Figure 4, and do the 9 levels of AmpIdx combine the amplifier with the experimenter? The Source
     Data list 3.'
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
@@ -362,6 +415,9 @@ outcomes:
     9 levels, and on the paper's own values it gives log likelihood 80.10 against 80.02 in Supplementary
     Table 4. The Methods say that amplifiers differed across experimenters.
   - The natural log is a reading the criterion lists.
+  - Assumed time constant. The time constant is the code's, at the smallest step and 63% of the drop.
+    Supplementary Table 2 says the maximum over steps, at 66%. The code's equals the Source Data's in
+    87.2% of cells and the other in 1.8%. The outcome depends on it.
 - claim: fig4h-fsi-rin-ap-width
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -393,8 +449,8 @@ outcomes:
   - 1.1
   - 1.13
   notes: EXC 1.13 against 1.23 (corrected p = 1.2e-07), NFSI 1.30 against 1.40 (0.0072), FSI 1.10 against
-    1.13 (0.030), V1 higher in each. With the labels of the new classification NFSI and FSI are at p =
-    0.054.
+    1.13 (0.030), V1 higher in each. With the labels of the new classification NFSI is at p = 0.055 and
+    FSI at 0.043.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
@@ -410,15 +466,22 @@ outcomes:
   notes: 'With the Methods'' index on the hero sweep, EXC is higher in LPFC (0.765 against 0.672, corrected
     p = 0.016) and NFSI does not differ (p = 0.33), as claimed. FSI does not differ significantly (0.436
     against 0.384, p = 0.17), and its V1 median is outside tolerance. The criterion needs the FSI test
-    for a partial outcome. The code''s formula gives the same tests. The paper''s Source Data hold a different
-    quantity, the index averaged over sweeps up to the hero sweep; 77.4% of cells match it. With it FSI
-    also differs (0.430 against 0.263, p = 0.017), which would be partial. Question for the authors: which
-    index is in Figure 5A?'
+    for a partial outcome. The code''s formula gives the same tests. With the labels of the new classification
+    EXC is at p = 0.052. With the hero sweep nearest 65% of the maximal rate FSI do not differ either
+    (0.434 against 0.407, p = 0.18), and EXC misses the threshold (0.770 against 0.684, p = 0.056). The
+    paper''s Source Data hold a different quantity. A mean over sweeps up to the hero sweep, found by
+    matching them, equals it in 77.4% of cells, and with it FSI also differs (0.430 against 0.263, p =
+    0.017). It contradicts the Methods and does not decide. Question for the authors: which index is in
+    Figure 5A?'
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
 - claim: fig5a-burst-order
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -428,12 +491,18 @@ outcomes:
   - 0.508
   notes: EXC is above NFSI and NFSI above FSI in both areas under every reading. With the Methods' index
     the NFSI medians are 0.507 in LPFC, within tolerance, and 0.508 in V1, just outside (limit 0.503).
-    With the averaged index of the Source Data they are 0.454 and 0.467, both within.
+    With the hero sweep nearest 65% of the maximal rate they are 0.499 and 0.522, so the outcome is the
+    same. The mean over sweeps that fits the Source Data gives 0.454 and 0.467, both within, but it contradicts
+    the Methods and does not decide.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
 - claim: fig5b-adaptation
   outcome: reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -449,7 +518,7 @@ outcomes:
     0.50, p = 0.42). None of the three readings the criterion lists meets it. (a) is 0.225, 0.32, 0.54
     and 0.415 with the same p-values and the opposite directions, (b) shows no difference, and (c) has
     the opposite direction in EXC and no difference in FSI. With the labels of the new classification
-    the p-values are 0.093 and 0.11. A reader was asked whether 1 minus (a) should be among the readings.
+    the p-values are 0.11 and 0.13. A reader was asked whether 1 minus (a) should be among the readings.
     The answer changed "adaptation" in the statement to "adaptation ratio" and left the expected values,
     the readings and the criterion as they were. It left the formula to this attempt as an assumption,
     because the paper does not settle it. The outcome is the same as before the answer. The comparison
@@ -458,8 +527,8 @@ outcomes:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
   - Assumed measure is 1 minus reading (a), which the criterion does not list. Supplementary Table 2 says
-    only "Ratio is calculated by first bin and last bin with non-zero value", and LPsummary.m divides the
-    last bin by the first. The Source Data's adaptation agrees with 1 minus (a) within 0.006 in 78.7%
+    only "Ratio is calculated by first bin and last bin with non-zero value", and LPsummary.m divides
+    the last bin by the first. The Source Data's adaptation agrees with 1 minus (a) within 0.006 in 78.7%
     of 450 cells, against 4.4% for (a), 0.4% for (b) and 12.2% for (c). "Increases in burst firing correlated
     with increases in adaptation ratio" (Results, Differences in burst firing and adaptation, paragraph
     1) also fits it, as the correlation in V1 EXC is 0.503 with it and -0.503 with (a). "Low adaptation"
@@ -476,43 +545,59 @@ outcomes:
   notes: With the Methods' burst index and reading (b) of the adaptation, V1 EXC have rho 0.612 (p = 1.3e-09,
     n = 81) and LPFC EXC 0.212 (p = 0.078, n = 70), the claimed pattern. In FSI the correlation is larger
     in LPFC (tau 0.524, p = 0.00043, n = 22) than in V1 (0.059, p = 0.75, n = 16), as claimed, but it
-    is significant. With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC
-    EXC -0.105.
+    is significant. With the hero sweep nearest 65% of the maximal rate the EXC pattern fails; with (b)
+    LPFC EXC are significant too (0.345, p = 0.003), and with 1 minus (a) V1 EXC have rho 0.487, below
+    the tolerance. The criterion names the code's hero sweep, so this does not decide; a reader is asked
+    about it. With 1 minus reading (a), V1 EXC have rho 0.503, just under the tolerance, and LPFC EXC
+    -0.105.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
   - The adaptation measure is open; every reading is shown.
 - claim: fig5c-lpfc-fsi-rheobase-bursts
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig5c-lpfc-fsi-rheobase-bursts
   measured: 6
   notes: 'Under reading (a) 6 of 22 LPFC FSI and 0 of 16 V1 FSI burst at rheobase, so the pattern is seen
-    only in LPFC but in twice as many cells. Under (b) it is 13 and 2. Three or more spikes with a first
-    interval under 20 ms gives 3 and 0, but not the paper''s cells. The three cells the Source Data mark
-    have 5, 2 and 2 spikes at rheobase. Question for the authors: what defines a burst at rheobase?'
+    only in LPFC but in twice as many cells. Under (b) it is 13 and 2. Neither gives the 3 the criterion
+    needs. A limit of 20 ms on the first interval gives 3 and 0, but it was tried here to see what would,
+    is in neither paper nor criterion, and picks other cells than the paper. The three cells the Source
+    Data mark have 5, 2 and 2 spikes at rheobase. Question for the authors: what defines a burst at rheobase?'
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
   - The paper gives no rule for a burst at rheobase; the criterion's two readings are used.
 - claim: fsi-burst-latency-ahp
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fsi-burst-latency-ahp
   measured:
   - 0.337
   - 0.314
   notes: Both correlations are positive but weaker than the paper's; burst index and latency have rho
-    0.337 (p = 0.039), and burst index and fast trough 0.314 (p = 0.055), n = 38. With the slow trough
-    rho is 0.231 (p = 0.16), and with the fast trough relative to rest 0.349 (p = 0.032). With the averaged
-    index of the Source Data they are 0.519 (p = 0.00084) and 0.208 (p = 0.21).
+    0.337 (p = 0.039), and burst index and fast trough 0.314 (p = 0.055), n = 38. Corrected over the two,
+    as the paper corrects, both are at 0.055, and no reading brings both within tolerance with p < 0.05.
+    With the slow trough rho is 0.231 (p = 0.16), and with the fast trough relative to rest 0.349 (p =
+    0.032). The fast trough within 1.5 ms of the return to threshold (Supplementary Table 2) gives the
+    same 0.314 as the code's 5 ms. With the hero sweep nearest 65% of the maximal rate the two are 0.289
+    (p = 0.079) and 0.334 (p = 0.040). With the mean index that fits the Source Data they are 0.519 (p
+    = 0.00084) and 0.208 (p = 0.21).
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
   - The trough is not specified in the paper; the fast trough is the first reading of the criterion.
 - claim: fig5f-rheobase-model-fit
   outcome: reproduced
@@ -535,13 +620,20 @@ outcomes:
   - 0.329
   notes: The signs are as claimed. Over all classified cells rho is -0.420 for FSI (p = 0.011, n = 36)
     and 0.329 for EXC (p = 1.9e-05, n = 162), both within tolerance, but the FSI p is above the stated
-    bound of 0.008. In layers I to III they are -0.410 (p = 0.011) and 0.259 (p = 0.00085). With the averaged
-    index they are -0.545 and 0.342.
+    bound of 0.008. In layers I to III they are -0.410 (p = 0.011) and 0.259 (p = 0.00085). With the hero
+    sweep nearest 65% of the maximal rate they are -0.324 (p = 0.054) and 0.256 (p = 0.00084) over all
+    classified cells, both outside tolerance. The criterion names the code's hero sweep, so this does
+    not decide; a reader is asked about it. With the mean index that fits the Source Data they are -0.545
+    and 0.342 in layers I to III.
   deviations:
   - Cell-type labels are the paper's, matched to the dataset's cells by 18 feature values, because no
     identifier links them (see etype-labels).
-  - The Source Data hold a burst index averaged over sweeps, while the Methods define it on the hero sweep.
-    The outcome follows the Methods; the averaged index is shown as a further variant.
+  - The outcome follows the Methods on the hero sweep that the paper's code selects, as the criterion
+    says. A mean of the index over sweeps was found by trying formulas until one gave the Source Data's
+    values. It is in neither the paper nor its code, contradicts the Methods, is shown as a variant and
+    never decides.
+  - Supplementary Table 2 words the hero sweep as the one closest to 65% of the maximal rate, while the
+    code uses 65% or half of the range of rates. The index on the sweep nearest 65% is shown as a variant.
 - claim: table1-other-area-differences
   outcome: partially_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
@@ -568,7 +660,7 @@ outcomes:
     identifier links them (see etype-labels).
   - The fI-slope uses a robust fit with MATLAB's default weights, written anew in Python.
 - claim: fig6b-exc-dendrite-length
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig6b-exc-dendrite-length
   measured:
@@ -580,13 +672,16 @@ outcomes:
     over 15 and 5 cells. One of the four is within tolerance. LPFC is longer in both (uncorrected p =
     0.029 and 0.023), but corrected over the six features available both are at 0.052. Each reconstruction
     has exactly the lengths of a cell in the Source Data, so the difference comes from the 11 cells that
-    are missing.
+    are missing. The family of the paper has a seventh feature, soma depth. With the paper's own p for
+    it (0.013) the corrected values would be 0.049, and with that of the depths of the cells here (0.22)
+    0.061. The medians fail either way. With 5 of the 11 V1 cells this is weak evidence against the paper,
+    and the direction agrees with it.
   deviations:
   - 20 of the paper's 31 EXC reconstructions are in the dataset (15 of 20 LPFC, 5 of 11 V1).
   - The correction covers six of the seven features, as soma depth is not in the files; with soma depth
     at p = 1 the corrected values are 0.061.
 - claim: fig6b-exc-dendrite-endings
-  outcome: partially_reproduced
+  outcome: not_reproduced
   notebook: reproduce_feyerabend_2026.ipynb
   output: claim:fig6b-exc-dendrite-endings
   measured:
@@ -596,7 +691,9 @@ outcomes:
   - 18
   notes: Medians are 27 in LPFC and 17 in V1 for apical, and 26 and 18 for basal endings. The basal pair
     is within tolerance and the apical pair just outside. LPFC has more of both (uncorrected p = 0.014
-    and 0.035), but the corrected p is 0.052 for each.
+    and 0.035), but the corrected p is 0.052 for each. With the paper's own p for the missing soma depth
+    (0.013) it would be 0.049, and with 0.22 0.061. With 5 of the 11 V1 cells this is weak evidence against
+    the paper, and the direction agrees with it.
   deviations:
   - 20 of the paper's 31 EXC reconstructions are in the dataset.
   - The correction covers six of the seven features, as soma depth is not in the files.
@@ -606,13 +703,17 @@ outcomes:
   notes: The files hold no soma depth, neither in the histology table nor with the reconstructions. The
     Source Data give it for 27 cells, but the claim is about the dataset's own data. Joined to the files'
     reconstructions by their lengths, which was not used to judge, the medians are 390 um in LPFC (14
-    cells) and 300 in V1 (4), uncorrected p = 0.22.
+    cells) and 300 in V1 (4), uncorrected p = 0.22. All 483 files have the same three histology columns,
+    dendritic type, pyramidal flag and layer. The y coordinate of the soma does not follow the Source
+    Data's depths (rho 0.228, p = 0.36, 18 cells), and the unexplained point types of the reconstructions
+    give no surface to measure from.
 - claim: fig6c-soma-depth-basal-length
   outcome: blocked
   blocked_by: data_missing
   notes: Needs soma depth and cortical thickness, which the files do not hold. With the normalized depths
     of the Source Data joined to the files' reconstructions, which was not used to judge, depth and basal
-    length have tau 0.020 (p = 0.94, n = 18).
+    length have tau 0.020 (p = 0.94, n = 18). See fig6b-exc-soma-depth for the search of the histology
+    columns and reconstructions.
 - claim: fig6f-fsi-axon
   outcome: blocked
   blocked_by: data_missing
@@ -673,7 +774,9 @@ findings:
   severity: minor
   statement: 12 of the 24 reconstructions use SWC type codes from 16 to 29 that nothing explains, some
     with thousands of points. One of them, sub-A19W_ses-20220324T134829, has no soma and no apical dendrite.
-    The description of the column says only that it is the type of the point.
+    The description of the column says only that it is the type of the point. Codes 23 to 28, where they
+    have more than a few points, start on axon points, so they read as axon branches. In one cell, sub-M13G_ses-20220405T105116,
+    codes 18 to 20 are outlines at 8 levels of z.
   notebook: reproduce_feyerabend_2026.ipynb
   output: finding-swc-types
 - kind: metadata_error
@@ -750,3 +853,300 @@ findings:
   statement: 'The Methods say that sweeps were flagged by manual curation of test pulses, and the flags
     are published nowhere. They may explain why input resistance equals the paper''s value in only 80%
     of cells. Question for the authors: can the flags be shared?'
+- kind: code_mismatch
+  statement: 'Supplementary Table 2 and the published code define three features differently. The hero
+    sweep is the one closest to 65% of the maximal rate in the table, and to 65% or half of the range
+    of rates in the code. The time constant is the maximum over steps, at 66% of the drop, in the table,
+    and that of the smallest step, at 63%, in the code. The fast trough is searched for 1.5 ms after the
+    return to threshold in the table, and for 5 ms after the peak in the code. With the table''s hero
+    sweep the burst index of EXC no longer differs between areas (corrected p = 0.056), and with its time
+    constant the coefficient of log capacitance in the mixed model is 0.087 against the paper''s 0.118.
+    Question for the authors: which definitions were used?'
+- kind: code_mismatch
+  statement: The published code compares bias_current with a limit of 300 whatever its unit. In files
+    that give it in amperes the limit never acts. Converted to pA, 17 sweeps of one file exceed it. No
+    comparison between areas changes.
+- kind: code_mismatch
+  statement: 'The published code cannot give the input resistance the Source Data have for one LPFC FSI
+    (sub-A12W_ses-20210804T134829, 448.4 and 290.6 MOhm). Both values are those of a line through the
+    origin and the steps of -90 and 10 pA, which the code leaves out for their current or deflection.
+    It then uses the 10 pA step alone and gives 1117 MOhm. With this cell and one V1 FSI as computed,
+    the input resistance of FSI does not differ between areas (corrected p = 0.060), and without the two
+    it does (0.034). Question for the authors: which version of the code made the published values?'
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the
+    helper module marmo.py and the claims file, with the paper's full text. The verifier tested helper
+    functions on synthetic data and checked the archive's file list and metadata. Its report is transcripts/feyerabend-2026/verifier-1-report.md,
+    and the cell and problem numbers here are those of the report. "agrees" compares its outcome with
+    the one recorded before this revision. Points answered here and not under one claim. Problem 13, the
+    port now removes events under 1 ms apart, as int4APs.m does; it drops 150 events in 23 sweeps and
+    changes 28 feature values in 11 files. No outcome changes because of it, but the shared UMAP is sensitive
+    to its input, so the classifier numbers and the new labels moved a little. The first version run again
+    on this machine gave its old embedding shares, so the processor is not the cause. Problem 14, the
+    limit on the holding current applied in pA would drop 17 sweeps of one file and changes no comparison.
+    Problem 18, the hero sweep, the time constant and the fast trough are now questions to a reader; the
+    adaptation formula was asked and answered before.
+  results:
+  - claim: etype-labels
+    agrees: false
+    outcome: reproduced
+    reason: 'Matching on feature values links 464 of 464 paper cells (median 17 of 18 features equal,
+      3 for the next best). Amplifier (464/464), dendritic type (104/104) and age (70/70) agree independently.
+      The group counts equal the paper''s, but only because its labels are copied. The criterion''s own
+      fallback, reclassification, gives only partial: FSI 18 and 11 against 22 and 16 (cell 32).'
+    response: Kept as partially reproduced, and the disagreement stands. The criterion asks for labels
+      from a new classification when no identifier matches, and those counts miss the 10% for FSI, as
+      the verifier also finds. The notebook now says that the matched counts equal the paper's only because
+      its labels are copied, lists the 7 weakly matched cells, and repeats the comparisons without them;
+      none that a claim tests changes.
+  - claim: cohort-qc
+    agrees: true
+    outcome: reproduced
+    reason: 483 cells, 269 LPFC, 211 V1 (214 with three "NA" cells) and 51 animals, all within tolerance.
+      The archive API also gives 483 files and 51 subjects. The 535 recorded neurons cannot be tested.
+    response: No change.
+  - claim: cohort-subjects
+    agrees: true
+    outcome: reproduced
+    reason: 33 male, 18 female; ages 5.08, 1.52 and 18.06 match. I confirmed the sex counts through the
+      API.
+    response: No change.
+  - claim: fig2b-aspiny-two-clusters
+    agrees: true
+    outcome: reproduced
+    reason: At 15 neighbours, 75% of spiny cells lie near mouse EXC (57.5 to 75% over seeds). Aspiny cells
+      split 50/50 between FSI and NFSI.
+    response: No change of outcome. In the rerun the spiny share is 68.8% with the claim's seed and 66.2
+      to 75.0% over the seeds, still a majority each time.
+  - claim: fig3b-marmoset-umap-better
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Both medians are within tolerance, but the direction is reversed: UMAP 84.3%, raw 88.6%,
+      p = 2.3e-43. This holds for all seeds and forest variants.'
+    response: No change of outcome. Problems 6 to 8 are answered in the notebook. The partly circular
+      truth, the smaller mouse pool and the principal components fitted on test cells are stated as deviations.
+      Two checks were added, components fitted without the test cells, and the 70 named test cells with
+      the Source Data's own labels, features and split. Raw features stay better in both.
+  - claim: fig3b-mouse-features-better
+    agrees: true
+    outcome: reproduced
+    reason: UMAP 89.4%, raw 96.0%, p = 2.3e-83.
+    response: No change of outcome. The smaller mouse pool is now a stated deviation.
+  - claim: sfig4c-human-accuracy
+    agrees: false
+    outcome: not_reproduced
+    reason: Medians 75.0% and 80.9% are within tolerance and below marmoset, but the required absence
+      of a difference fails (p = 3.7e-81).
+    response: Changed from partially reproduced to not reproduced. The finding is an absence of difference,
+      which the protocol judges on its test. The notebook now says that the p-value reflects repeated
+      fits on the same 68 cells (problem 9).
+  - claim: fig3d-ppv
+    agrees: true
+    outcome: partially_reproduced
+    reason: The three PPVs are within tolerance (99.4, 93.8, 67.4). The EXC share of predicted NFSI is
+      24.5%, above the limit of 24.09%. "Partial" is my reading.
+    response: No change of outcome. In the rerun the share of true EXC among predicted NFSI is 24.6%,
+      still just above the limit, and two of the four further seeds are within it.
+  - claim: fig3e-dendritic-type-by-prediction
+    agrees: true
+    outcome: partially_reproduced
+    reason: With the dataset's dendritic types, as the criterion asks, FSI and EXC hold but NFSI fails
+      (7 of 18 or 10 of 22 spiny). All values fit only when the paper's own types fill the gaps (14 of
+      74, layers I to III).
+    response: No change of outcome. The notebook now says that the fit with the paper's own types checks
+      the paper against itself (problem 5).
+  - claim: layer-selection-450
+    agrees: true
+    outcome: reproduced
+    reason: 465 or 446 cells when cells without a layer are counted in. This is weak evidence, since 353
+      of 483 cells have no usable layer.
+    response: No change. The conclusion already says that the count depends almost wholly on cells without
+      a layer.
+  - claim: table1-feature-counts
+    agrees: true
+    outcome: not_reproduced
+    reason: Under every reading in the claims file, FSI has at most 6 significant features (paper 8),
+      so it is off by more than one. EXC 8 and NFSI 5 match. FSI reaches 7 only with the unlisted `burst_mean`,
+      which would make it partial.
+    response: No change of outcome. The mean burst index is now labelled as found by matching the Source
+      Data and as never deciding (problem 1). The counts with the hero sweep nearest 65% were added (EXC
+      7, FSI 6).
+  - claim: table1-exc-rin-rheobase
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rin medians (209.3, 471.7) and both tests hold. V1 rheobase is 30 pA, outside 25 ± 2.5.
+    response: No change.
+  - claim: table1-fsi-rin-rheobase
+    agrees: true
+    outcome: partially_reproduced
+    reason: Rheobase direction holds (corrected p = 0.035), but the V1 median is 145 against 175 pA. The
+      Rin medians fit, but corrected p = 0.060.
+    response: No change of outcome. The steps of the two discrepant cells and the test without them were
+      added (problem 4). Every passing step of both cells is beyond the code's limits, so the code uses
+      one step alone. The paper's values for the LPFC cell are those of two steps the code would leave
+      out. Without the two cells the corrected p is 0.034. The animal medians are now in the conclusion
+      (problem 17).
+  - claim: table1-nfsi-rin
+    agrees: true
+    outcome: reproduced
+    reason: RinHD 489.8 and 612.3, corrected p = 0.0044.
+    response: No change. The conclusion already gives the result on animal medians.
+  - claim: fig4c-exc-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: 0.92 and 0.80 ms, corrected p = 1.2e-5.
+    response: No change.
+  - claim: fig4f-fsi-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: 0.34 and 0.26 ms, corrected p = 5.5e-4.
+    response: No change.
+  - claim: fig4f-nfsi-ap-width-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Corrected p = 0.095. It is fragile: leaving out one animal gives uncorrected p down to 0.031.'
+    response: No change.
+  - claim: fig4b-exc-length-rin
+    agrees: true
+    outcome: reproduced
+    reason: RinHD tau -0.653, p = 1.7e-5, with n = 20 and not 23.
+    response: No change.
+  - claim: fig4e-exc-surface-correlations
+    agrees: true
+    outcome: partially_reproduced
+    reason: Both taus are within tolerance (0.557, 0.516), but capacitance p = 0.0011 misses p < 0.001.
+      No reading meets everything.
+    response: No change of outcome. The capacitance correlation was added with the time constant of Supplementary
+      Table 2 (problem 12); its p is 0.0014 with RinHD.
+  - claim: fig4d-ap-width-mixed-model
+    agrees: true
+    outcome: reproduced
+    reason: 'One reading meets every condition: RinSS, natural log, 9 levels (0.110, -0.336, -0.105, adjusted
+      R² 0.327).'
+    response: No change of outcome. The grouping by device and experimenter is now stated as an assumption
+      in the notebook (problem 10). The time constant of Supplementary Table 2 was run (problem 12), and
+      with it the claim is not met (log capacitance 0.087, p = 0.0019 to 0.0021). The code's time constant
+      is kept as an assumption, because it equals the Source Data's in 87.2% of cells against 1.8%. A
+      reader is asked about the definition.
+  - claim: fig4h-fsi-rin-ap-width
+    agrees: true
+    outcome: reproduced
+    reason: Tau 0.436 and 0.445, p ≤ 2.1e-4, n = 38.
+    response: No change.
+  - claim: fig4g-nfsi-rin-ap-width-no-correlation
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.58 (RinHD) and 0.24 (RinSS).
+    response: No change.
+  - claim: table1-sag-ratio-v1-higher
+    agrees: true
+    outcome: reproduced
+    reason: Corrected p 1.2e-7, 0.0072 and 0.030, V1 higher in all three.
+    response: No change.
+  - claim: fig5a-burst-index
+    agrees: true
+    outcome: not_reproduced
+    reason: With the Methods index, FSI corrected p = 0.17 and the V1 FSI median is outside tolerance.
+      The criterion's "partial" needs the FSI test to hold. It would be partial only with `burst_mean`.
+    response: No change of outcome. The hero sweep nearest 65% was added (problem 2); FSI stay without
+      a difference and EXC reaches a corrected p of 0.056. The mean index is now described in the text
+      as found by matching the Source Data, and as never deciding (problem 1).
+  - claim: fig5a-burst-order
+    agrees: true
+    outcome: partially_reproduced
+    reason: The order holds in both areas, but V1 NFSI is 0.508, above the limit of 0.503. Only `burst_mean`
+      meets everything.
+    response: No change of outcome. The hero sweep nearest 65% was added and gives the same outcome. The
+      mean index is marked as never deciding.
+  - claim: fig5b-adaptation
+    agrees: true
+    outcome: reproduced
+    reason: 'This holds only under added reading (d), 1 minus (a): medians 0.775, 0.68, 0.46, 0.585; corrected
+      p 0.008 and 0.011; NFSI 0.42. Listed readings (a) to (c) all fail. I accept (d) because it equals
+      the paper''s per-cell value in 79% of cells.'
+    response: No change. The outcome stays marked as resting on an assumption (problem 3).
+  - claim: fig5d-burst-adaptation-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: Methods burst with AdaIdx gives the EXC pattern (V1 rho 0.612, LPFC p = 0.078). LPFC FSI is
+      significant (p = 4.3e-4), where the paper finds no significance.
+    response: No change of outcome. The hero sweep nearest 65% was added (problem 2), and with it the
+      EXC pattern fails. The criterion names the code's hero sweep, so it does not decide; a reader is
+      asked about it.
+  - claim: fig5c-lpfc-fsi-rheobase-bursts
+    agrees: false
+    outcome: not_reproduced
+    reason: Reading (a) gives 6 LPFC and 0 V1 cells; (b) gives 13 and 2. Neither gives 3.
+    response: Changed from partially reproduced to not reproduced, as neither reading gives 3 and the
+      criterion defines no partial outcome. The rule with a 20 ms limit is now labelled as this attempt's
+      own and as never used to judge (problem 16).
+  - claim: fsi-burst-latency-ahp
+    agrees: false
+    outcome: not_reproduced
+    reason: The Methods index gives rho 0.337 for latency and 0.314 for the fast trough, both outside
+      tolerance. No reading fits both.
+    response: Changed from partially reproduced to not reproduced, as both correlations are outside tolerance
+      and both corrected p-values are 0.055. The trough within 1.5 ms was added (problem 11) and gives
+      the same rho.
+  - claim: fig5f-rheobase-model-fit
+    agrees: true
+    outcome: reproduced
+    reason: Adjusted R² 0.729 and 0.739, p < 0.001.
+    response: No change.
+  - claim: fig5f-residual-burst-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: For all classified cells both rhos fit (-0.420, 0.329), but FSI p = 0.011 misses p < 0.008.
+    response: No change of outcome. The hero sweep nearest 65% was added (problem 2) and gives weaker
+      correlations, both outside tolerance. The criterion names the code's hero sweep, so it does not
+      decide; a reader is asked about it.
+  - claim: table1-other-area-differences
+    agrees: true
+    outcome: partially_reproduced
+    reason: 6 of 7 comparisons hold. The LPFC EXC fI-slope is 0.048, outside 0.06 ± 0.006.
+    response: No change.
+  - claim: fig6b-exc-dendrite-length
+    agrees: false
+    outcome: not_reproduced
+    reason: Three of four medians are outside tolerance and corrected p = 0.052. The direction agrees
+      and uncorrected p is 0.029 and 0.023. Only 20 of 31 reconstructions are deposited (5 of 11 in V1),
+      so this is weak evidence against the paper.
+    response: Changed from partially reproduced to not reproduced, as the corrected tests and three of
+      four medians fail. The notes say that this is weak evidence. The corrected p with the paper's own
+      p for soma depth (0.049) was added (problem 15).
+  - claim: fig6b-exc-dendrite-endings
+    agrees: false
+    outcome: not_reproduced
+    reason: Basal medians fit, apical ones (27, 17) do not, and corrected p = 0.052. The same missing
+      files apply.
+    response: Changed from partially reproduced to not reproduced, for the same reasons.
+  - claim: fig6b-exc-soma-depth
+    agrees: true
+    outcome: blocked
+    reason: The histology columns shown are DendriticType, PyrID and SomaLayerLoc, with no depth.
+    response: No change. The histology columns of all 483 files are now listed, and the unexplained point
+      types are described by their parents and coordinates. Neither holds a depth.
+  - claim: fig6c-soma-depth-basal-length
+    agrees: true
+    outcome: blocked
+    reason: Same missing depth.
+    response: No change. See fig6b-exc-soma-depth.
+  - claim: fig6f-fsi-axon
+    agrees: true
+    outcome: blocked
+    reason: One LPFC and two V1 FSI reconstructions; the smallest possible exact p is 0.667.
+    response: No change.
+  - claim: fig6e-fsi-dendrite-no-difference
+    agrees: true
+    outcome: blocked
+    reason: Same three cells. A non-significant test could not support absence.
+    response: No change.
+  - claim: sfig2-amplifier-ap-height
+    agrees: true
+    outcome: reproduced
+    reason: My outcomes are 18 reproduced, 9 partially reproduced, 8 not reproduced and 4 blocked.
+    response: No change. The report's table has no row for this claim. It lists 17 of the other 38 as
+      reproduced, so its total of 18 implies this outcome. The second round is asked to state one.

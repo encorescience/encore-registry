@@ -13,7 +13,7 @@ interneurons and NFSI other interneurons.
 | In the shared UMAP, spiny cells lie with mouse EXC and aspiny cells form two groups | Reproduced (on an assumption) |
 | UMAP features classify marmoset cells better than raw features | Not reproduced (on an assumption) |
 | Raw features classify mouse cells better than UMAP features | Reproduced (on an assumption) |
-| Human cells are classified less well, equally by both feature sets | Partially reproduced (on an assumption) |
+| Human cells are classified less well, equally by both feature sets | Not reproduced (on an assumption) |
 | High predictive value for FSI and EXC, lower for NFSI | Partially reproduced (on an assumption) |
 | Predicted FSI are aspiny, EXC spiny, 20% of NFSI spiny | Partially reproduced |
 | 450 cells in layers I to III | Reproduced |
@@ -34,13 +34,13 @@ interneurons and NFSI other interneurons.
 | Burst index falls from EXC to NFSI to FSI | Partially reproduced |
 | Adaptation ratio is higher in LPFC for EXC and in V1 for FSI | Reproduced (on an assumption) |
 | Burst index and adaptation correlate in V1 EXC, not in LPFC EXC or in FSI | Partially reproduced |
-| 3 of 22 LPFC FSI burst at rheobase, none in V1 | Partially reproduced |
-| FSI burst index rises with latency and with the trough after the spike | Partially reproduced |
+| 3 of 22 LPFC FSI burst at rheobase, none in V1 | Not reproduced |
+| FSI burst index rises with latency and with the trough after the spike | Not reproduced |
 | A passive model explains rheobase | Reproduced |
 | Its residuals fall with burst index in FSI and rise in EXC | Partially reproduced |
 | Seven further area differences of Table 1 | Partially reproduced |
-| LPFC EXC have longer dendrites | Partially reproduced |
-| LPFC EXC have more dendritic endings | Partially reproduced |
+| LPFC EXC have longer dendrites | Not reproduced |
+| LPFC EXC have more dendritic endings | Not reproduced |
 | LPFC EXC somata lie deeper | Blocked: data missing |
 | Soma depth correlates with basal length | Blocked: data missing |
 | LPFC FSI have larger axons | Blocked: data missing |
@@ -56,8 +56,12 @@ with the reasons and the differences from the paper's method, is
 
 Checks of the data made in the notebook: counts, sexes and ages; units, sampling rates and pulse lengths; onset and size of the
 current pulse in the table against the stimulus trace; the direction of the response to each hyperpolarising step; recordings deposited twice; and, for
-each matched cell, area, amplifier, dendritic type and age against the paper's.
+each matched cell, area, amplifier, dendritic type and age against the paper's. Two rules of the paper's code are tested on the values as well,
+the removal of spikes under 1 ms apart and the limit on the holding current.
 
-- `reproduce_feyerabend_2026.ipynb`: the analysis. It takes about 27 minutes, 6 to stream the files and 18 for the classification.
+Where the paper's supplement and its code define a feature differently (the hero sweep, the time constant, the fast trough), both are run. The mixed model of
+AP width is reproduced with the code's time constant and not with the supplement's.
+
+- `reproduce_feyerabend_2026.ipynb`: the analysis. It takes about 30 minutes, most of it for the classification.
 - `marmo.py`: streaming the files, the quality control and features of the paper's code, the match to the Source Data, the
   classification, the statistics and the measures of the reconstructions. Other notebooks on this dandiset can import it.

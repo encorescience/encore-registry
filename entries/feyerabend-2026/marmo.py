@@ -9,7 +9,8 @@ Where the parameters come from
 MATFX = github.com/mfeyerab/MATFX at commit b825115519819d559fd941ffe24e8b7a54cff964, the code the
 paper links. Its functions are ported line by line: SweepwiseQC.m, BetweenSweepQC.m, int4APs.m,
 estimatePeak.m, getSpikeParameter.m, getAPTrainParams.m, subThresFeatures.m, getRin.m, getRect.m and
-LPsummary.m, with the values of Example_loadParams.m. Comments name the function a block ports.
+LPsummary.m, with the values of Example_loadParams.m. Where Supplementary Table 2 words a feature differently
+(hero sweep, time constant, fast trough), its wording is computed beside the code's, as a variant. Comments name the function a block ports.
 The claims file names these files in its opening comment. Two things of the pipeline cannot be
 ported. (1) The manual review of test pulses (Methods, "sweeps were flagged by manual curation"),
 whose tables are not published. (2) MATLAB's own optimiser start points and robustfit; the same
@@ -166,6 +167,8 @@ def _spikes(v, on, off, sr):
     if not runs:
         return None
     a0 = np.array([r[0] for r in runs])
+    close = np.r_[False, np.diff(a0) < 1 / dt]                 # PS.minISI: events under 1 ms after the one before
+    runs, a0 = [r for r, c in zip(runs, close) if not c], a0[~close]
     cut = round(np.mean(np.diff(a0)) * .25) if len(a0) > 1 else None
     pk = []
     for a, b in runs:
@@ -214,27 +217,32 @@ def _spikes(v, on, off, sr):
         ups = D(t, p).max()
         dws = D(p, trt - 1).min() if trt - 1 >= p else np.nan
         end = pk[i + 1] if i < len(pk) - 1 else off + int(5 / dt)
-        out.append((t, p, thr, peak, w.min(), ups, dws, V(p, p + int(5 / dt)).min(), V(p, end).min(), width))
+        # Supplementary Table 2's fast trough: within 1.5 ms after the spike is back at its threshold (a variant)
+        back = np.flatnonzero(V(p, p + int(15 / dt)) <= thr)
+        ftr15 = V(p + back[0], p + back[0] + int(1.5 / dt)).min() if len(back) else np.nan
+        out.append((t, p, thr, peak, w.min(), ups, dws, V(p, p + int(5 / dt)).min(), V(p, end).min(), width, ftr15,
+                    close.sum()))
     if not out:
         return None
-    return dict(zip("ti pki thr peak trgh up down ftr str wid".split(), np.array(out).T))
+    return dict(zip("ti pki thr peak trgh up down ftr str wid ftr15 n_close".split(), np.array(out).T))
 
 
 # ---------------------------------------------------------------- subthreshold sweeps
 
 def _tau(y, sr):
     """The fit of subThresFeatures.m from onset to highest deflection: one exponential, or two
-    (rates not positive) when its R2 is below 0.85; tau is the time to 63% of the fitted drop.
+    (rates not positive) when its R2 is below 0.85; tau is the time to 63% of the fitted drop. Also returns
+    the time to 66%, which is the wording of Supplementary Table 2 (a variant).
     Fitted on every q-th sample, at most 1000, which changes nothing the claims rest on."""
     n = len(y)
     if n < 4:
-        return np.nan, np.nan
+        return np.nan, np.nan, np.nan
     y = _ff(y)
     q = max(1, n // 1000)
     x, z = np.linspace(1, n - 1, n)[::q], y[::q]
     sst = np.sum((z - z.mean()) ** 2)
     if sst == 0:
-        return np.nan, np.nan
+        return np.nan, np.nan, np.nan
     s = n / 5.
     e1 = lambda p, x: p[0] * np.exp(p[1] * x / s)
     e2 = lambda p, x: p[0] * np.exp(p[1] * x / s) + p[2] * np.exp(p[3] * x / s)
@@ -250,9 +258,9 @@ def _tau(y, sr):
         f, p, r2 = e2, best.x, 1 - 2 * best.cost / sst
     xx = np.arange(1., n)
     fx = f(p, xx)
-    lim = fx[0] - .63 * abs(fx[0] - fx[-1])
-    k = np.flatnonzero(fx < lim)
-    return (round((k[0] + 1) * 1000 / sr, 3), r2) if len(k) else (np.nan, r2)
+    k, k66 = (np.flatnonzero(fx < fx[0] - q_ * abs(fx[0] - fx[-1])) for q_ in (.63, .66))
+    at = lambda k: round((k[0] + 1) * 1000 / sr, 3) if len(k) else np.nan
+    return at(k), at(k66), r2
 
 
 def _sub(v, on, off, sr, amp):
@@ -261,7 +269,7 @@ def _sub(v, on, off, sr, amp):
     w = v[on - 1: on + int(.2 * sr)]                           # PS.WinHD
     k = int(np.argmax(w) if amp > 0 else np.argmin(w)) + 1
     hd = w[k - 1]
-    tau, gof = _tau(v[on - 1: k + on], sr) if amp < 0 else (np.nan, np.nan)   # used for amp < 0 only
+    tau, tau66, gof = _tau(v[on - 1: k + on], sr) if amp < 0 else (np.nan,) * 3   # used for amp < 0 only
     m, q = [], []
     for j in range(1, 21):
         x = v[off - round((.075 + .025 * j) * sr) - 1: off - round(.025 * j * sr) - 1]
@@ -269,7 +277,7 @@ def _sub(v, on, off, sr, amp):
     q = np.array(q)
     ss = m[np.flatnonzero(q == q.min())[-1]] if q.min() < .75 * .65 and q.all() else np.nan
     return dict(base=base, defl=hd - base, ss=ss, sag=abs(ss - hd),
-                sagRat=(hd - base) / (ss - base), tau=tau, gof=gof)
+                sagRat=(hd - base) / (ss - base), tau=tau, tau66=tau66, gof=gof)
 
 
 def process_url(url, spike_times=True):
@@ -345,7 +353,7 @@ def process_url(url, spike_times=True):
             row.update(stim_mid=mid, stim_on=(nz[0] - 200 if len(nz) and mid else np.nan))
         sp = _spikes(v, on, off, sr) if amps[r] > 0 else None
         if sp is not None:
-            row["nsp"] = len(sp["ti"])
+            row["nsp"], row["n_close"] = len(sp["ti"]), sp["n_close"][0]
             spikes[r] = sp
         else:
             row["nsp"] = 0
@@ -384,16 +392,23 @@ def robust_line(x, y):
     return b[1]
 
 
-def quality(s):
+def in_pA(x):
+    """Holding current in pA. bias_current is in amperes in one institution's files and in pA in the others'."""
+    return np.where(x.abs() < 1e-6, x * 1e12, x)
+
+
+def quality(s, hold_pA=False):
     """SweepwiseQC.m and BetweenSweepQC.m, with the limits of Example_loadParams.m (which are those of
-    Methods, "Analysis of electrophysiological features", plus the short-term noise limit 0.3 mV)."""
+    Methods, "Analysis of electrophysiological features", plus the short-term noise limit 0.3 mV
+    and the holding current limit 300). The code compares bias_current with 300 whatever its unit, so the limit
+    never acts in the files that give amperes; with hold_pA it acts on pA everywhere (a variant)."""
     ok = s.long_enough & s.vpre.notna() if "vpre" in s else s.long_enough & False
     if not ok.any():
         return ok, pd.DataFrame()
     med = round(np.median(s.vpre[ok & (s.vpre <= -40)]), 2) if (ok & (s.vpre <= -40)).any() else np.nan
     c = pd.DataFrame(dict(short_noise=(s.st_pre < .3) & (s.st_post < .3), long_noise=(s.lt_pre < .65) & (s.lt_post < .65),
                           drift=(s.vpre - s.vpost).abs() < 2.5, too_depolarized=s.vpre < -52.5,
-                          holding=~(s.hold.abs() >= 300), between=(s.vpre - med).abs() <= 6))
+                          holding=~(np.abs(in_pA(s.hold) if hold_pA else s.hold) >= 300), between=(s.vpre - med).abs() <= 6))
     return ok & c.all(axis=1), c[ok]
 
 
@@ -423,15 +438,29 @@ def input_resistance(sub, ok):
     return round(hd[k] / x[k] * 1000, 1), (round(ssv[k] / x[k] * 1000, 1) if not np.isnan(ssv[k]) else np.nan)
 
 
-def cell_features(rec):
-    """All long-pulse features of one cell, named as in the paper's Source Data."""
+def iv_points(rec):
+    """The steps that enter getRin.m for one cell: every subthreshold long pulse below 11 pA, whether it passed the
+    quality control, and whether its step is among the (at most three) that the line is fitted to."""
+    s = rec["sweeps"]
+    ok, c = quality(s)
+    x = s[(s.proto == "LP") & s.long_enough & (s.nsp == 0) & (s.amp < 11) & (s.amp != 0)]
+    x = x.assign(passed=ok[x.index], fails=[", ".join(c.columns[~c.loc[i]]) if i in c.index else "too short" for i in x.index])
+    m = x[x.passed].groupby("amp").defl.mean()
+    m = m[(abs(m.index) >= 9) & (abs(m.index) <= 55) & (m >= -11) & (m <= 5.5)]
+    x["fitted"] = x.passed & x.amp.isin(sorted(m.index, key=abs)[:3])
+    return x[["sweep", "amp", "defl", "sag", "vpre", "hold", "passed", "fails", "fitted"]]
+
+
+def cell_features(rec, hold_pA=False):
+    """All long-pulse features of one cell, named as in the paper's Source Data. A name ending in _65 uses the hero
+    sweep as Supplementary Table 2 words it; tau_s2 and fTrgh15 are that table's time constant and fast trough."""
     s = rec["sweeps"].copy()
     if "nsp" not in s or "vpre" not in s:
         return {}
-    for c in ("base", "defl", "ss", "sag", "sagRat", "tau", "gof"):
+    for c in ("base", "defl", "ss", "sag", "sagRat", "tau", "tau66", "gof"):
         if c not in s:
             s[c] = np.nan
-    ok, _ = quality(s)
+    ok, _ = quality(s, hold_pA)
     o = dict(n_sweeps=len(s), n_lp=int((s.proto == "LP").sum()), n_pass=int(ok.sum()))
     lp = s[(s.proto == "LP") & s.long_enough]
     sub, sup = lp[lp.nsp == 0], lp[lp.nsp > 0]
@@ -443,7 +472,8 @@ def cell_features(rec):
     k = (sub.gof > .85) & (sub.amp < 0) & (sub.defl > -11) & (sub.defl < -2)
     if k.any():
         o["tau"] = round(sub.tau[sub.amp == sub.amp[k].max()].mean(skipna=False), 2)
-        o["tau_max"] = round(sub.tau[k].max(), 2)              # Supplementary Table 2: "Maximum tau"
+        o["tau_max"] = round(sub.tau[k].max(), 2)
+        o["tau_s2"] = round(sub.tau66[k].max(), 2)             # Supplementary Table 2: "Maximum tau", at 66%
     # rectification at the most hyperpolarizing sweep (getRect.m)
     h = sub[ok[sub.index] & (sub.amp != 0)]
     n_all = h.amp.nunique()
@@ -514,7 +544,7 @@ def cell_features(rec):
     dt = 1000 / s.sr[row]
     o.update(Rheo=amps[rates == rates[r]].min(), rheoRt=rates[r], lat=round((q["ti"] - s.on[row]) * dt, 2),
              widTP_LP=round(q["wid"], 2), thresLP=round(q["thr"], 2), peakLP=round(q["peak"], 2),
-             fTrghLP=round(q["ftr"], 2), sTrghLP=round(q["str"], 2), peakUpStrkLP=round(q["up"], 2),
+             fTrghLP=round(q["ftr"], 2), fTrgh15=round(q["ftr15"], 2), sTrghLP=round(q["str"], 2), peakUpStrkLP=round(q["up"], 2),
              peakDwStrkLP=round(q["down"], 2), peakStrkRatLP=round(q["up"] / q["down"], 2),
              htTP_LP=round(q["peak"] - q["thr"], 2))
     t = rec["spikes"][row]["ti"]
@@ -549,9 +579,9 @@ def cell_features(rec):
             if len(i) > 2:
                 o["AdaIdx" + tag] = np.sum((i[2:] - i[1:-1]) / (i[2:] + i[1:-1])) / (len(i) - 2)
         if tag == "":
-            # What the paper's Source Data hold as burst index: the mean of the Methods' index over the
-            # passing sweeps with 4 or more spikes and a current up to the hero sweep's (found by
-            # comparison with the Source Data; the paper does not describe it).
+            # Not a reading of the paper. This mean of the Methods' index, over the passing sweeps with 4 or
+            # more spikes and a current up to the hero sweep's, was found by trying formulas until one gave
+            # the Source Data's values. It contradicts the Methods, so it is shown and never decides.
             b = []
             for rr, a in zip(sup.index[keep], amps):
                 z = np.diff(rec["spikes"][rr]["ti"])
@@ -789,8 +819,9 @@ def scaling(raw, scaled):
     return s, c, scaled[ok].min(), scaled[ok].max(), g.mean()
 
 
-def ppca(X, k=16, iters=200):
-    """Probabilistic PCA scores with missing values, by EM (missing values filled from the model)."""
+def ppca(X, k=16, iters=200, other=None):
+    """Probabilistic PCA scores with missing values, by EM (missing values filled from the model), and the share of
+    the variance kept. With `other`, also the scores of rows that the model is not fitted on."""
     M = np.isnan(X)
     Y = np.where(M, np.nanmean(X, 0), X)
     for _ in range(iters):
@@ -801,7 +832,13 @@ def ppca(X, k=16, iters=200):
         Y = new
         if done:
             break
-    return U[:, :k] * S[:k], (S[:k] ** 2).sum() / (S ** 2).sum()
+    var = (S[:k] ** 2).sum() / (S ** 2).sum()
+    if other is None:
+        return U[:, :k] * S[:k], var
+    N = np.where(np.isnan(other), mu, other)
+    for _ in range(iters):
+        N = np.where(np.isnan(other), mu + (N - mu) @ V[:k].T @ V[:k], other)
+    return U[:, :k] * S[:k], var, (N - mu) @ V[:k].T
 
 
 def embed(Y, fit, new, dims, min_dist, seed, epochs=200):
@@ -830,12 +867,13 @@ def classify_once(seed):
     3-component UMAP without them, trains a random forest with equal class priors on the remaining
     labelled mouse cells, and tests it, on the UMAP features and on the raw features. The forest's
     settings are not in the paper: 100 trees and the library's defaults are an assumption. With
-    `variants` in the data, forests with other settings are tested on the same splits."""
+    `variants` in the data, forests with other settings, and a UMAP on components fitted without the test cells,
+    are tested on the same splits. With `fixed` in the data (mouse and marmoset test cells), no test set is drawn."""
     from sklearn.ensemble import RandomForestClassifier
     c = _C
     rng = np.random.default_rng(seed)
     pick = lambda pools: np.concatenate([rng.choice(p, n, replace=False) for p, n in pools])
-    te_m, te_c = pick(c["mouse_pools"]), pick(c["marmoset_pools"])
+    te_m, te_c = c["fixed"] if "fixed" in c else (pick(c["mouse_pools"]), pick(c["marmoset_pools"]))
     te_h, lab = c["human"], c["truth"]
     tr = np.setdiff1d(c["mouse_labelled"], te_m)
     held = np.concatenate([te_m, te_c, te_h])
@@ -844,6 +882,10 @@ def classify_once(seed):
     out = {}
     runs = [("umap", E, {}), ("raw", c["raw"], {})]
     if c.get("variants"):
+        fit = np.setdiff1d(np.arange(len(c["Y"])), held)
+        Y2 = np.empty_like(c["Y"])
+        Y2[fit], _, Y2[held] = ppca(c["Z"][fit], other=c["Z"][held])
+        runs += [("umap, components fitted without the test cells", embed(Y2, fit, held, 3, .25, s), {})]
         filled = np.where(np.isnan(c["raw"]), np.nanmedian(c["raw"][tr], axis=0), c["raw"])
         runs += [("raw, missing values as the training median", filled, {})]
         for tag, kw in (("5 cells per leaf", dict(min_samples_leaf=5)), ("no class weights", dict(class_weight=None)),
@@ -894,6 +936,41 @@ def morphology(swc):
     return o
 
 
+def named_split(sd, P, data, row, features):
+    """The one split the Source Data name (Figure 3A: 1191 training, 151 mouse test and 70 marmoset test cells) with
+    that sheet's own labels. features "here": the marmoset features computed from the files. "paper": the paper's
+    scaled values for the UMAP and its raw values for the 70 cells (it gives raw values for no other cell)."""
+    m, F = sd["fig3a"], UMAP_FEATURES
+    a = m.index[m.Cell == "Cell"]
+    tm = m.loc[a[0] + 1:a[1] - 1].dropna(how="all")
+    key = lambda t: [tuple(np.round(v, 2)) for v in t[["htTP_LP", "peakUpStrkLP", "peakDwStrkLP"]].apply(_num).to_numpy()]
+    z = sd["sfig3"].dropna(how="all")
+    zm, zc = (z[z.Species.astype(str).str.contains(k)] for k in ("Mus", "jacch"))
+    at = {k: i for i, k in enumerate(key(zm))}
+    te_m = np.array([at[k] for k in key(tm)])
+    code = dict(pEXC=0, NFSpI=1, FSpI=2)
+    named = np.flatnonzero(P.cell_name.notna())
+    nm, o = len(zm), dict(data)
+    if features == "here":
+        te_c = nm + np.searchsorted(data["keep"], np.asarray(row)[named])
+        assert (data["keep"][te_c - nm] == np.asarray(row)[named]).all()
+        o["raw"] = data["raw"].copy()
+    else:
+        te_c, nh = nm + named, len(data["human"])
+        o["Z"] = np.r_[data["Z"][:nm], zc[F].apply(_num).to_numpy(), data["Z"][data["human"]]]
+        o["Y"] = ppca(o["Z"])[0]
+        o["raw"] = np.full((len(o["Z"]), len(F)), np.nan)
+        o["raw"][:nm], o["raw"][-nh:] = data["raw"][:nm], data["raw"][data["human"]]
+        rows = m.loc[a[1] + 1:].dropna(how="all").set_index("Cell").loc[P.cell_name[named]]
+        o["raw"][te_c] = rows[F].apply(_num).replace([np.inf, -np.inf], np.nan).to_numpy()
+        o["marmoset"], o["human"] = np.arange(nm, nm + len(zc)), np.arange(nm + len(zc), len(o["Z"]))
+    t = np.full(len(o["Y"]), -1)
+    t[:nm], t[o["human"]] = data["truth"][:nm], data["truth"][data["human"]]
+    t[te_c] = P.test_label[named].map(code)
+    o.update(truth=t, fixed=(te_m, te_c), variants=False)
+    return o
+
+
 def classifier_data(sd, P, d, row):
     """Arrays for the classification: mouse cells (features and labels from the Source Data), the
     dataset's cells (features computed here) and the 68 human test cells (Source Data). The Source Data give
@@ -941,7 +1018,8 @@ def classifier_data(sd, P, d, row):
     tc[((den == "A") & (lab == "NFSI")).to_numpy()] = 1
     tc[((den == "A") & (lab == "FSI")).to_numpy()] = 2
     truth[nm:nm + nc] = tc[keep]
-    Y, var = ppca(np.r_[Zm, Zc, Zh])
+    Z = np.r_[Zm, Zc, Zh]
+    Y, var = ppca(Z)
     mt = sd["fig3a"]
     a = mt.index[mt.Cell == "Cell"]                            # the sheet's test blocks: mouse, then marmoset
     comp = lambda t: [int((t.labels == k).sum()) for k in code]
@@ -949,6 +1027,6 @@ def classifier_data(sd, P, d, row):
     mix_c = comp(mt.loc[a[1] + 1:].dropna(how="all"))
     ix = np.arange(n)
     pools = lambda lo, hi, mix: [(ix[(ix >= lo) & (ix < hi) & (truth == k)], mix[k]) for k in range(3)]
-    return dict(Y=Y, raw=raw, truth=truth, mouse_labelled=np.sort(im), human=ix[nm + nc:], marmoset=ix[nm:nm + nc],
+    return dict(Y=Y, Z=Z, raw=raw, truth=truth, mouse_labelled=np.sort(im), human=ix[nm + nc:], marmoset=ix[nm:nm + nc],
                 keep=keep, mouse_pools=pools(0, nm, mix_m), marmoset_pools=pools(nm, nm + nc, mix_c)), \
         pd.DataFrame(info, columns=["feature", "slope", "intercept", "share_on_line"]), var
