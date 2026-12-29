@@ -46,7 +46,8 @@ ASSUMPTIONS of the fit. Neither the paper nor, in this form, the code gives thes
   R1 in 0.1 to 1000 per second.
 - PINNED: which local maximum a search ends in can turn on the last bits of the arithmetic, and those depend
   on the processor, through the kernels that numpy, OpenBLAS and numba choose for it. PINNED holds all three to
-  the instructions of 2013 (AVX2), so that any later x86 processor gives the same fits. It must be in the
+  the instructions of the general level x86-64-v3 (AVX2), which Intel processors since 2013 and AMD ones since
+  2015 share, so that any of them gives the same fits. OpenBLAS calls its kernels of that level Haswell. It must be in the
   environment before numpy is imported.
 """
 import csv
@@ -60,7 +61,7 @@ import zipfile
 import zlib
 
 PINNED = {"OPENBLAS_NUM_THREADS": "1", "OPENBLAS_CORETYPE": "Haswell", "NPY_DISABLE_CPU_FEATURES": "X86_V4 AVX512_ICL AVX512_SPR",
-          "NUMBA_CPU_NAME": "haswell", "NUMBA_CPU_FEATURES": "+sse4.2,+popcnt,+avx,+avx2,+fma,+bmi,+bmi2,+lzcnt,+f16c"}
+          "NUMBA_CPU_NAME": "x86-64-v3", "NUMBA_CPU_FEATURES": "+sse4.2,+popcnt,+avx,+avx2,+fma,+bmi,+bmi2,+lzcnt,+f16c"}
 if "numpy" not in sys.modules:
     for _k, _v in PINNED.items():
         os.environ.setdefault(_k, _v)
@@ -921,19 +922,46 @@ def plan(S, table, skip=()):
     return sorted(jobs, key=lambda j: -cost(j[0]))
 
 
+def _watch(folder):
+    """In each worker: a fatal error inside compiled code leaves a traceback in this folder."""
+    import faulthandler
+    faulthandler.enable(open(os.path.join(folder, str(os.getpid())), "w"))
+
+
+def _why(procs, folder):
+    """How the workers of a broken pool ended, with the traceback of the one that crashed, and the processor."""
+    for p in procs:
+        p.join(5)
+    text = [f"worker exit codes {[p.exitcode for p in procs]} (minus the signal; -15 are those the pool stopped)"]
+    for f in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, f)) as h:
+            text += [s[:1500] for s in [h.read().strip()] if s]
+    if os.path.exists("/proc/cpuinfo"):
+        with open("/proc/cpuinfo") as h:
+            text.append(next((ln.strip() for ln in h if ln.startswith("model name")), ""))
+    return "\n".join(text)
+
+
 def run_all(workers=4):
     """Both stages over the 20 recordings: S[k], the signal statistics and fits; D[k, run], the detectors."""
+    import tempfile
     from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
     table = channel_table()
     order = sorted(FILES, key=lambda k: -cost(k))
     other = refit_with("Prescott", (5, 15))
-    with ProcessPoolExecutor(workers) as pool:
-        S = {s["k"]: s for s in pool.map(stage1, [(k, *table[k]) for k in order])}
-        for k, m in other.items():
-            S[k]["fits"]["kernel"] = m
-        base = zlib.crc32(b"nossenson-2016/fig9b-model-better-after-removal")
-        seeds = [(5, *table[5], S[5]["fits"]["clean"], S[5]["thr"]["all"], base + i) for i in (0, 1000, 2000, 3000, 4000)]
-        extra = pool.map(stage2_restart, seeds)
-        D = {(o["k"], o["run"]): o for o in pool.map(stage2, plan(S, table))}
-        D.update({(5, o["run"]): o for pair in extra for o in pair})
+    with tempfile.TemporaryDirectory() as folder, ProcessPoolExecutor(workers, initializer=_watch, initargs=(folder,)) as pool:
+        first = pool.map(stage1, [(k, *table[k]) for k in order])
+        procs = list(pool._processes.values())
+        try:
+            S = {s["k"]: s for s in first}
+            for k, m in other.items():
+                S[k]["fits"]["kernel"] = m
+            base = zlib.crc32(b"nossenson-2016/fig9b-model-better-after-removal")
+            seeds = [(5, *table[5], S[5]["fits"]["clean"], S[5]["thr"]["all"], base + i) for i in (0, 1000, 2000, 3000, 4000)]
+            extra = pool.map(stage2_restart, seeds)
+            D = {(o["k"], o["run"]): o for o in pool.map(stage2, plan(S, table))}
+            D.update({(5, o["run"]): o for pair in extra for o in pair})
+        except BrokenProcessPool:
+            raise RuntimeError("a worker crashed\n" + _why(procs, folder)) from None
     return S, D
