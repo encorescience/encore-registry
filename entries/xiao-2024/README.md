@@ -1,57 +1,64 @@
-# Xiao, Sharma, Kreiman & Livingstone (2024) from dandiset 000628
+# Xiao, Sharma, Kreiman & Livingstone (2024) from DANDI:000628
 
-Tests the findings of [Xiao et al. (2024)](https://doi.org/10.1038/s41593-024-01631-5) that can be
-tested on [DANDI:000628](https://dandiarchive.org/dandiset/000628/0.240501.1912), which holds spike
-rasters, image presentations and ClusterFix fixations of 679 free-viewing sessions in 13 macaques.
-The region of each unit, the eye-tracker lag of each session and each unit's response latency come
-from the tables of the paper's code (https://github.com/willwx/free_viewing at commit 8b0c4af),
-linked to the dandiset by the claim `code-db-link`.
+Tests the claims of [Xiao et al. (2024)](https://doi.org/10.1038/s41593-024-01631-5) on
+[DANDI:000628](https://dandiarchive.org/dandiset/000628/0.240501.1912): 679 sessions in which 13 macaques freely
+viewed natural images while multi-unit activity was recorded along the ventral visual pathway.
 
 | Claim | Outcome |
 |---|---|
-| Sessions and units link to the code's tables | Reproduced |
-| 679 sessions, 883 h, 13 monkeys, 4.6 million fixations | Reproduced |
-| Monkeys per area (CIT 8, AIT 7, V4 3, V1 2, V2 1, PIT 1) | Not reproduced (CIT 9, AIT 8) |
-| Presentations of 1.5 s in 410 sessions, 16 x 16 dva images in 487 | Reproduced |
-| Fixation 276 ms, saccade 50 ms and 5.4 dva | Reproduced |
-| Rates rise after image onset and return after offset, every area | Not reproduced (holds in 2 of 6 areas) |
-| 26,975 of 66,260 neurons visually selective | Reproduced |
-| 95.7% of them more consistent for return fixations, 60.7% significantly | Reproduced |
-| Example neuron, current- and previous-return self-consistency | Reproduced |
-| Gaze-specific self-consistency time courses in every area | Reproduced |
-| The same within and between presentations | Reproduced |
-| Zeroth against nonzeroth fixations (r 0.28 and 0.35) | Partially reproduced |
-| Self-consistency rises for closer returns down to 0.25 dva | Partially reproduced |
-| Return, same-image and distant self-consistency stay apart over 1.5-s presentations | Not reproduced (in 2 of 5 areas; CIs overlap) |
-| Face-neuron analyses (Figs. 2, 5f, Extended Data Fig. 1), Fig. 5a-c, Fig. 5h,i | Blocked: not run within the time limit |
-| Model analyses (Figs. 6 and 7, Extended Data Fig. 9b) | Blocked: not runnable here |
+| Sessions and units match the code's tables (`code-db-link`) | Reproduced |
+| 679 sessions, 883 h, 13 monkeys, 4.6 million fixations (`dataset-scale`) | Reproduced |
+| Monkeys per area (`areas-per-monkey`) | Partially reproduced |
+| 1.5-s presentations and 16 x 16 dva images (`presentation-design`) | Reproduced |
+| Fixation and saccade durations, saccade size (`fig1cde-eye-movements`) | Reproduced |
+| Rates rise with the image and return to baseline (`fig1g-fr-follows-presentation`) | Partially reproduced |
+| 2,683 of 6,312 neurons are face neurons (`fig2b-face-neurons`) | Partially reproduced |
+| FSI correlates between zeroth and nonzeroth fixations (`fig2b-fsi-correlated`) | Reproduced |
+| Few neurons differ in FSI between them (`fig2b-few-fsi-differ`) | Partially reproduced |
+| Face-neuron responses follow fixations, from before onset (`fig2e-face-responses-follow-fixation`) | Reproduced |
+| Lower responses after face-to-face saccades (`fig2e-face-adaptation`) | Reproduced |
+| Prefixation differences persist for large saccades (`ed1-large-saccades`) | Reproduced |
+| 40.7% of neurons are visually selective (`fig3b-visually-selective`) | Reproduced |
+| Return fixations beat same-image pairs in 95.7%, significantly in 60.7% (`fig3c-gaze-specific`) | Reproduced |
+| Example neuron (`fig3e-example-neuron`) | Reproduced |
+| Gaze specificity in every area (`fig3h-gaze-specific-dynamics`) | Reproduced |
+| The same within and between presentations (`ed2a-within-between`) | Reproduced |
+| Zeroth against nonzeroth self-consistency (`ed2bc-zeroth-vs-nonzeroth`) | Partially reproduced |
+| Precision down to 0.25 dva (`fig4a-spatial-precision`) | Partially reproduced |
+| Return, same-image and distant pairs stay different (`fig4c-no-integration`) | Partially reproduced |
+| Latencies and fractions of negative latencies (`fig5ab-latency`) | Partially reproduced |
+| Fixation-onset latencies shorter than image-onset ones (`fig5c-fixation-faster-than-image`) | Partially reproduced |
+| No face neurons predict once saccades are matched (`fig5f-no-individual-face-prediction`) | Reproduced |
+| No neuron predicts features once saccades are matched (`fig5hi-no-individual-feature-prediction`) | Not reproduced |
+| ViT models predict responses (`fig6b-models-predict-free-viewing`) | Blocked: too large |
+| Example RF from the model (`fig6d-example-rf`) | Blocked: too large |
+| RF 1 and RF 2 around the saccade (`fig6f-rf-follows-saccade`) | Blocked: too large |
+| No expansion, limited prediction in V4 (`fig7d-no-expansion-limited-prediction`) | Blocked: too large |
+| The same in well-fit neurons (`ed9b-well-fit-prediction`) | Blocked: too large |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the
-reasoning and the differences from the paper's method.
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The record, with the reasons and the differences from the paper's method, is
-[`attempts/xiao-2024-01.yaml`](../../attempts/xiao-2024-01.yaml).
+Most counts agree closely with the paper. The main differences are these.
 
-Checks made on the data: counts of sessions, subjects, hours and fixations against the paper and the
-dandiset description (the units after the code's and the Methods' unit rules, 66,745 and 63,734, are
-0.7% above and 3.8% below the paper's 66,260); units, ranges and sampling of the variables used (raster
-rows at 1 ms, fixation positions and durations, presentation durations, image sizes); recordings
-deposited twice (none share raster length, presentation and fixation counts); the rasters' starting
-time (0 s in every session) and the presentation positions (-11 to 11 dva, consistent with dva since a
-median 92.8% of fixations measured from them land inside the image); and the shared clock of rasters,
-presentations and fixations, by the rate rise after image onset (412 of 418 sessions with 1.5-s
-presentations) and by current-return self-consistency rising after fixation onset (650 of 679
-sessions). Neither check passed in 11 sessions, where the clock is not established: Bf210826,
-Ot200324, Ot200422, Ot200425, Ot200426, Ot200429, Pa210616_2, Re200908, Sw200320, Ve210413 and
-Ve210414. Six of them have at most 37 return pairs and five have 639 to 20,697 (Re200908, 142 min). A
-scan over offsets of -10 to 10 s between rasters and behaviour shows a response to image onsets in 7
-of the 11, and no clear response at any offset in Bf210826, Re200908, Ve210413 and Ve210414, nor in
-Re200911 and Re200923, which passed one check; the code's list of visually selective units has none in
-the three Re sessions. Without the 11 sessions, fig3b, fig1g, fig3h, fig4a and fig4c give the same
-outcomes.
+- `fig5hi`: a few V2 and V4 neurons (24 of 19,158) are significant 175 to 375 ms before fixation onset under the
+  FDR correction of the paper's code. None is when each time bin is corrected over all neurons. The paper does
+  not say which neurons and bins it corrected together.
+- `fig2b`: 7,584 neurons have a valid face selectivity index, against 6,312. In the sessions the paper's code
+  analysed there are 6,329. The code chose sessions by image folder, and the dandiset puts all images in one.
+- `fig5c`: more than twice as many neurons have both latencies as in the paper.
+- `fig3c`: the fraction of significant neurons depends on how the test divides its pairs (62.7% with the code's
+  rule, 75.5% with equal numbers).
 
-- `reproduce_xiao_2024.ipynb`: the analysis. It takes about 45 minutes, most of it streaming the 679
-  raster and image files with six workers.
-- `xiao2024.py`: loading the files, linking them to the code's tables, the fixation selection, the
-  self-consistency measures and the population statistics of the paper's code. Other notebooks on
-  this dandiset can import it.
+The dandiset does not hold the area of each array, the eye-tracker lag, RF estimates or face outlines. They come
+from the `db` folder of the paper's code ([willwx/free_viewing](https://github.com/willwx/free_viewing) at commit
+8b0c4af). The notebooks also check that all sessions and units match the code's tables, that no session is
+deposited twice, that no trial holds several presentations, and that the permutation tests agree with direct
+permutation. The attempt record, with the reasons and the differences from the paper's method, is
+[`attempts/xiao-2024-02.yaml`](../../attempts/xiao-2024-02.yaml).
+
+- `01_claims.ipynb`: every claim, on all sessions. It takes about 50 minutes on 4 CPUs and streams 6.4 GB.
+- `02_seeds.ipynb`: the same analysis on every fifteenth session under five seeds, and with the code's time step.
+- `freeview.py`: loading a session (presentations, corrected and selected fixations, spike counts), pairs of
+  fixations, self-consistency, latencies, permutation tests and FDR. Other notebooks on this dandiset can import it.
+- `passes.py`: what is computed for each session.
+- `population.py`: summaries over neurons and monkeys.
