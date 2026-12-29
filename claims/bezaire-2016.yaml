@@ -52,7 +52,13 @@
 # Methods fixed by the paper and its code, used by the criteria below:
 #   - Local cells. Cells within 100 um of the reference electrode point (Figure 5 legend, Figure
 #     6 legend, Figure 4 supplement 1 legend). NearElectrode.m measures the distance in the
-#     longitudinal-transverse (XY) plane only, from soma positions, against the electrode point.
+#     longitudinal-transverse (XY) plane only, from soma positions, against the run's
+#     ElectrodePoint parameter. SimTracker calls it without a radius (SimTracker.m, line 1074;
+#     SDFwalkthru.m), and it then keeps the cells closer than the run's MaxEDist parameter
+#     ("maxdist = RunArray(ind).MaxEDist"), the radius within which the model takes full LFP
+#     contributions (mbezaire/ca1 setupfiles/npole_lfp.hoc; SimRun.m default 1000 um). The
+#     Figure 4A legend gives that LFP radius as 100 um. So the code takes the radius and the
+#     electrode point from the run's parameters, not a fixed 100 um (open detail 4).
 #   - Spike density function (SDF). Methods, Spike density function; plot_spectral.m compfft.
 #     Spikes of the local cells of a type with time above the crop of 50 ms and below the end of
 #     the window, counted in 1 ms bins, convolved with a Gaussian of SD 3 ms (normal pdf sampled
@@ -98,8 +104,15 @@
 #   3. The control run of Table 7 and Figure 6. The paper does not name it. (a) the 4 s control
 #      of Figures 3 to 5, analysed per detail 1; (b) one of the 2000 ms control repeats run for
 #      Figure 6H. The Ctrl row is the same in every block of Table 7, so one run is meant.
-#   4. Distance to the electrode. (a) XY plane, as NearElectrode.m; (b) three-dimensional, with
-#      the electrode height of 120 um given in the Methods, LFP analog.
+#   4. Local cells. Distance (a) in the XY plane, as NearElectrode.m; (b) three-dimensional, with
+#      the electrode height of 120 um given in the Methods, LFP analog. Radius and point (i)
+#      100 um around the Methods' electrode point (longitudinal 200 um, transverse 500 um,
+#      height 120 um), as the legends and Methods say, the main reading; (ii) the run's own
+#      MaxEDist and ElectrodePoint parameters, as NearElectrode.m uses them when SimTracker
+#      calls it without a radius, the code's choice named as a variant (reader step 2), and an
+#      outcome under it is marked as resting on the code. Every criterion below that uses local
+#      cells (Figures 4 to 6, Table 5, Table 7) takes these readings, whether or not it cites
+#      this detail.
 #   5. Spectrogram of Figure 4A. A Goutagny et al. (2009) script around Chronux mtspecgramc; its
 #      window, step, time-bandwidth and taper count are not given (claim fig4a-theta-stable).
 #   6. How "theta absent" is judged. The paper's figure supplement 1 of Figure 6 says the
@@ -562,7 +575,7 @@ claims:
     basket cells and the axo-axonic cells, fired least around the theta trough
   depends_on:
   - table5-phases
-  criterion: Phase histograms of the local cells of each type on the 4 s control, 30 bins per
+  criterion: Phase histograms of the local cells (open detail 4) of each type on the 4 s control, 30 bins per
     cycle as in plot_phasemod.m, phases as in table5-phases. "At the trough" is read as the bin
     pair spanning 0/360 degrees (348 to 12 degrees). Reproduced when, for each of the three
     first-group types, the trough bins hold the histogram maximum or lie within 30 degrees of
@@ -701,7 +714,7 @@ claims:
     value: 0
     tolerance: 0
   criterion: Pyramidal SDF spectra of the runs at afferent rates 0.2, 0.4, 0.5, 0.8, 1.0, 1.2 and
-    1.4 Hz, against the control (open detail 3), methods as in the header. The pattern (open
+    1.4 Hz, against the control (open detail 3), local cells per open detail 4, methods as in the header. The pattern (open
     detail 6) is that theta is lost at 0.2, 0.4 and 0.5 Hz (no spikes, or overall peak outside 5
     to 10 Hz), kept at 0.65, 0.8 and 1.0 Hz, and lost again at 1.2 and 1.4 Hz with overall peaks
     above 10 Hz and theta power falling from 0.8 to 1.4 Hz. Reproduced when the pattern holds and
@@ -746,7 +759,7 @@ claims:
   - quantity: theta power, axo-axonic muted
     value: 4.0e+3
     tolerance: 0.40e+3
-  criterion: Pyramidal SDF spectra of the nine muted runs against the control (open detail 3),
+  criterion: Pyramidal SDF spectra of the nine muted runs against the control (open detail 3; local cells per open detail 4),
     methods as in the header. The paper reports no test. Pattern; theta power of the six
     reduced conditions (pyramidal, PV+ basket, axo-axonic, bistratified, CCK+ basket,
     neurogliaform) below 10% of control, and of the three unaffected (Schaffer
@@ -845,7 +858,7 @@ claims:
     tolerance: 7.03
     unit: Hz
   criterion: Pyramidal SDF spectra of the doubled, halved and removed runs against the control
-    (open detail 3). Pattern; theta power of all three below 25% of control (the paper's
+    (open detail 3; local cells per open detail 4). Pattern; theta power of all three below 25% of control (the paper's
     values are 22%, 16% and near 0); the doubled run's theta peak (within 5 to 10 Hz, the
     measure Figure 6 supplement 1C plots) above the control's 7.8 Hz, and its overall peak
     above 10 Hz and below 25 Hz;
@@ -877,7 +890,7 @@ claims:
     tolerance: 0.78
     unit: Hz
   criterion: Pyramidal SDF spectra of the two disinhibition runs against the control (open
-    detail 3). The Methods (Model development) say one Figure 6D simulation ran for 1600 ms,
+    detail 3; local cells per open detail 4). The Methods (Model development) say one Figure 6D simulation ran for 1600 ms,
     without saying which; each run is analysed over 50 ms to its own end or to 2000 ms,
     whichever is earlier, as plot_spectral.m does. Reproduced when the PV+ run's theta power is
     lower than the SOM+ run's and the values are within tolerance; partially reproduced when
@@ -913,7 +926,7 @@ claims:
     value: 39.1
     tolerance: 3.91
     unit: Hz
-  criterion: Pyramidal SDF spectra of the four runs. Pattern (open detail 6); in each run either
+  criterion: Pyramidal SDF spectra of the four runs, local cells per open detail 4. Pattern (open detail 6); in each run either
     no local pyramidal cell spikes or the overall peak lies outside 5 to 10 Hz. Reproduced when
     the pattern holds for all four and the values match; partially reproduced when the pattern
     holds alone; not reproduced when any run keeps its overall peak in 5 to 10 Hz.

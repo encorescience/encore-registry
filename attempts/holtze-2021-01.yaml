@@ -1,0 +1,825 @@
+schema_version: 3
+id: holtze-2021-01
+datasets:
+- archive: openneuro
+  id: ds003516
+  version: 1.1.3
+  doi: 10.18112/openneuro.ds003516.v1.1.3
+  relation: primary
+paper: doi:10.3389/fnins.2021.643705
+date: '2026-12-26'
+entry: holtze-2021
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/51940700449
+inputs:
+- what: Audio of the five blocks (stimuli/Block_1_32k.wav to Block_5_32k.wav), used to check how the deposited
+    envelopes were made and which side each belongs to, to find when the sound starts in each block, and
+    for the variant "15 Hz envelope"; version 1.1.3 no longer holds it.
+  source: OpenNeuro ds003516 version 1.1.0, doi:10.18112/openneuro.ds003516.v1.1.0
+- what: The paper's analysis code, read for the parameters and the meaning of the stimulus files; no code
+    or number is taken from it as data.
+  source: https://github.com/BjoernHoltze/EEGCompetingSpeakerNameDistraction at commit 6f8f897ce1989ac1465deb5d3c63f2d8d5c32447
+outcomes:
+- claim: content-questionnaire
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The answers to the content questionnaire are not in the dataset. No file of version 1.1.3 or
+    1.1.0 holds them, participants.tsv has no such column, and stimuli/name_quest.mat holds only the reported
+    number of names. The paper's Data Availability Statement names no other place, and its code repository
+    holds no data and does not score the questionnaire.
+- claim: name-noticed-by-all-but-one
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:name-noticed-by-all-but-one
+  measured: 20
+  notes: 20 of the 21 included participants have a value above zero in at least one condition. The other
+    is sub-012, with zero in both.
+- claim: fig3a-name-p3
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-name-p3
+  notes: Mean at Pz from 500 to 1,200 ms is 4.92 uV for the name and 0.22 uV for the control words,
+    larger for the name in 18 of 21 (one-sided Z = 3.68, p = 0.0001; paper Z = 3.79). With the code's
+    rejection rule Z = 3.79, the paper's value. Without rejection Z = 3.20; with events moved by 102 ms
+    later or earlier Z = 3.44 and 3.65. Ending the filters at the joins in the recordings, not at the
+    boundary events, changes no outcome here or in the other P3 claims, whose cells print it too.
+  deviations: &id001
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - Bad channels are interpolated with a spherical spline written for this entry in place of EEGLAB's,
+    a standard choice; it touches 18 of 1,680 epochs.
+- claim: fig3a-no-p3-to-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-no-p3-to-control
+  notes: The same test as fig3a-name-p3 decides (Z = 3.68, p = 0.0001), so the two outcomes are not independent.
+    The control words' grand mean is 0.22 uV (SE 0.46), above zero in 11 of 21; the variant testing them
+    against zero, which is not the paper's, finds nothing (Z = 0.45, p = 0.33).
+  deviations: *id001
+- claim: fig3a-p3-latency-topography
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3a-p3-latency-topography
+  measured: 760
+  notes: The grand-average latency is 760 ms; the median individual latency is 778 ms. Both readings of
+    "posterior" hold. (a) The largest value is at E39 (7.00 uV), on the midline behind Cz. (b) The mean
+    over the 24 channels behind Cz is 4.33 uV and over the 24 in front 0.61 uV. The code's rejection
+    rule, and filters ending at the joins in the recordings, give the same latency and channel. With the
+    events moved by 102 ms the latency is 658 or 862 ms, outside the tolerance, but no shift applies.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - Bad channels are interpolated with a spherical spline written for this entry in place of EEGLAB's,
+    a standard choice; it touches 18 of 1,680 epochs.
+  - The paper judges the map by eye; the two measures of "posterior" are the claims file's.
+- claim: fig3b-detected-names-p3-amplitude
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3b-detected-names-p3-amplitude
+  measured: 0.404
+  notes: rho = 0.404 with the Methods' rejection rule, inside the tolerance (0.333 to 0.407) but only
+    just, and 0.361 with the code's. The criterion is decided by rho. The statement's "non-significant"
+    does not hold under the main rule, where the one-sided p is 0.035; with the code's rule it is 0.054,
+    above 0.05 as in the paper (0.0516). With no rejection rho = 0.414, just outside the tolerance. With
+    the events moved 102 ms later rho = 0.299, below the tolerance, and 102 ms earlier 0.339, inside it,
+    but no shift applies. With the higher condition's reports alone, which the code's Figure 3B plots,
+    rho = 0.234.
+  deviations: *id001
+- claim: fig4-attended-above-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-above-control
+  notes: Mean tracking value 0.00781 attended and 0.00289 control, larger in 21 of 21 (one-sided Z = 4.00, p
+    = 0.00003; paper Z = 4). With an envelope low-passed at 15 Hz, as the Methods describe, it is also
+    larger in 21 of 21.
+  deviations: &id002
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+- claim: fig4-ignored-above-control
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-above-control
+  notes: Mean tracking value 0.00613 ignored and 0.00289 control, larger in 20 of 21 (one-sided Z = 3.96, p =
+    0.00004; paper Z = 3.96). With an envelope low-passed at 15 Hz, as the Methods describe, it is
+    larger in 21 of 21.
+  deviations: *id002
+- claim: fig4-attended-above-ignored
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-above-ignored
+  notes: Median difference 0.00119, larger for the attended envelope in 13 of 21 (one-sided Z = 1.91, p =
+    0.028; paper Z = 1.88, p = 0.03). With an envelope low-passed at 15 Hz, as the Methods describe, the
+    difference is clearer (Z = 3.06, p = 0.001). With the filters ending at the joins in the recordings
+    p = 0.033.
+  deviations: *id002
+- claim: fig4-attended-peak
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-attended-peak
+  measured: 158
+  notes: The peak is at 158 ms, one sample from the paper's 156, and is the maximum over all lags. Both
+    readings of the topography hold in both hemispheres, with the largest value at E43 (left) and E35
+    (right), under every split of the channels and with four or five blocks. With an envelope low-passed
+    at 15 Hz, as the Methods describe, the peak is at 144 ms, within the tolerance, and both readings
+    hold at that lag.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - The claims file divides each hemisphere's channels into halves by distance from the midline without
+    saying how to measure it or whether the two EOG electrodes count. The left-right coordinate on the
+    unit sphere is used, and the EOG electrodes are left out, as the Methods list them apart as electrooculogram
+    electrodes (Data Acquisition, Neurophysiological Data). Splits with them are shown.
+- claim: fig4-ignored-peak
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-peak
+  measured: 50
+  notes: The peak from 0 to 100 ms is at 50 ms. It is prominent only within that window, as the function
+    is slightly higher at 400 ms (0.0068 against 0.0063). With the EOG electrodes left out both readings
+    hold, (a) the largest value is at E02, a channel of the fronto-central group, and (b) the group's
+    mean is 0.0049 against -0.0009 elsewhere. The outcome depends on leaving them out, which the
+    criterion does not say to do. E02 is the 10th of 20 right scalp channels from the midline, the last
+    of the inner half. With the EOG electrodes counted it is the middle one of 21; when that one is put
+    in the outer half (a) fails, which would make the outcome partially reproduced, and when it is put in
+    the inner half both hold. (b) holds under every split. E02 lies well to the right, and three of the
+    next four channels lie further to the side. With an envelope low-passed at 15 Hz, as the Methods
+    describe, the peak is at 80 ms, outside the tolerance, and the map there again has E02 as its largest
+    channel. Question for the paper's authors, which channels do they mean by fronto-central, and is E02
+    one of them?
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - 'Assumption: the claims file divides each hemisphere''s channels into halves by distance from the
+    midline without saying how to measure it or whether the two EOG electrodes count. The left-right coordinate
+    on the unit sphere is used, and the EOG electrodes are left out, as the Methods list them apart as
+    electrooculogram electrodes (Data Acquisition, Neurophysiological Data). Splits with them are shown.
+    The choice decides reading (a).'
+- claim: fig4-control-no-profile
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-control-no-profile
+  notes: From -150 to 500 ms the control function's range is 0.00076, against 0.00465 (attended) and
+    0.00255 (ignored), and its maximum of 0.00333 is below the attended (0.0103) and ignored (0.0063)
+    peaks. Both readings hold, also with an envelope low-passed at 15 Hz, as the Methods describe.
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - The paper judges this by eye; the two measures are the claims file's.
+- claim: fig5-ignored-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-ignored-increase
+  notes: Mean tracking value 0.01086 before and 0.01569 after the name, up in 19 of 21 (two-sided Z = 3.67, p
+    = 0.0002; paper Z = 3.67). With an envelope low-passed at 15 Hz, as the Methods describe, it is up
+    in 18 of 21 (p = 0.0003).
+  deviations: &id003
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+- claim: fig5-attended-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-attended-increase
+  notes: Mean tracking value 0.01206 before and 0.01481 after the name, up in 14 of 21 (two-sided Z = 2.73, p
+    = 0.006; paper Z = 2.69, p = 0.007). With an envelope low-passed at 15 Hz, as the Methods describe,
+    it is up in 15 of 21 (Z = 2.07, p = 0.039).
+  deviations: *id003
+- claim: fig5-increase-not-different
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5-increase-not-different
+  notes: Median difference in change, ignored minus attended, 0.00068 (two-sided Z = 1.55, p = 0.122; paper Z
+    = 1.58, p = 0.114). With an envelope low-passed at 15 Hz, as the Methods describe, the two do differ
+    (Z = 2.00, p = 0.046, median difference 0.00092), so the absence rests on the deposited envelopes.
+    With the events moved 102 ms earlier p would be 0.03, but the response to the start of the sound and
+    the joins in the recordings show that no shift applies.
+  deviations: *id003
+- claim: fig5b-most-participants-increase
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig5b-most-participants-increase
+  notes: The change is above zero in 14 of 21 for the attended and 19 of 21 for the ignored envelope,
+    and at or below zero in 7 and 2.
+  deviations: *id003
+- claim: fig6-p3-attended-change
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-p3-attended-change
+  measured: 0.465
+  notes: r = 0.465, two-sided p = 0.034 (paper r = 0.48, p = 0.03); 0.473 with the code's rejection rule.
+    Leaving out one participant r is from 0.41 to 0.56. With an envelope low-passed at 15 Hz, as the
+    Methods describe, r = 0.271 (p = 0.23), outside the tolerance and not significant. With the events
+    moved by 102 ms later or earlier p is 0.16 and 0.053, but no shift applies.
+  deviations: &id004
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The main analysis rejects an epoch with more than two bad channels (Methods, P3 Component), where
+    the paper's code rejects one with two or more; the code's rule is shown as a variant.
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+- claim: fig6-p3-ignored-change
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-p3-ignored-change
+  measured: 0.538
+  notes: r = 0.538, two-sided p = 0.012 (paper r = 0.54, p = 0.01), and the same with the code's rejection
+    rule. Larger than for the attended envelope (0.465). Leaving out one participant r is from 0.41 to
+    0.61. With an envelope low-passed at 15 Hz, as the Methods describe, r = 0.615 (p = 0.003), above
+    the tolerance.
+  deviations: *id004
+- claim: fig6-changes-correlation
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig6-changes-correlation
+  measured: 0.416
+  notes: r = 0.416, two-sided p = 0.061, above 0.05 (paper r = 0.41, p = 0.06). With an envelope
+    low-passed at 15 Hz, as the Methods describe, r = 0.252 (p = 0.27), positive but outside the
+    tolerance. With the events moved 102 ms later r = 0.344, also outside it, and 102 ms earlier 0.401,
+    inside it, but no shift applies.
+  deviations: *id003
+- claim: fig7a-fewer-names-detected
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7a-fewer-names-detected
+  measured:
+  - 40
+  - 30
+  notes: Medians 40% (higher) and 30% (lower). 13 participants reported more names in the higher condition,
+    6 the same and 2 fewer (one-sided Z = 2.58, p = 0.005, as in the paper).
+- claim: fig7b-p3-amplitude-condition
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7b-p3-amplitude-condition
+  notes: Median difference 3.54 uV, larger in the higher condition in 17 of 21 (one-sided Z = 3.34, p
+    = 0.0004; paper Z = 3.27). With the code's rejection rule Z = 3.27, the paper's value.
+  deviations: *id001
+- claim: fig7c-p3-latency-condition
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig7c-p3-latency-condition
+  notes: Median difference -124 ms, earlier in the higher condition in 17 of 21 (one-sided Z = -2.68,
+    p = 0.004; paper Z = -2.62). Two of 42 latencies are at an edge of the window. The code's rejection
+    rule gives the same values.
+  deviations: *id001
+- claim: figs2-attended-change-no-condition-effect
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-attended-change-no-condition-effect
+  notes: Median difference between conditions 0.0016 (two-sided Z = 0.92, p = 0.36, as in the paper). With
+    the events moved 102 ms earlier p would be 0.046, but no shift applies. With an envelope low-passed
+    at 15 Hz, as the Methods describe, p = 0.22.
+  deviations: *id003
+- claim: figs2-ignored-change-no-condition-effect
+  outcome: reproduced
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-ignored-change-no-condition-effect
+  notes: Median difference between conditions -0.0003 (two-sided Z = 0.30, p = 0.77, as in the paper). With
+    an envelope low-passed at 15 Hz, as the Methods describe, p = 0.26.
+  deviations: *id003
+- claim: figs2-increase-in-both-conditions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-increase-in-both-conditions
+  notes: The two readings disagree. Reading (a) holds, the median change is above zero in all four
+    combinations (attended 0.0030 higher and 0.0017 lower, ignored 0.0043 and 0.0019). Reading (b) does
+    not, as the attended envelope in the lower condition does not increase significantly (12 of 21 up, Z
+    = 1.41, p = 0.16); the other three do (p = 0.017, 0.002 and 0.007). (a) also holds with the envelope
+    offset undone, the events moved by 102 ms either way and the filters ending at the joins in the
+    recordings, and (b) fails in each. With an envelope low-passed at 15 Hz, as the Methods describe,
+    (a) fails too, with a median change of -0.0003 for the attended envelope in the lower condition.
+    Question for the paper's authors, what did the separate tests of each condition that the Methods
+    announce (Speech Envelope Tracking, paragraph 3) give, and does the sentence rest on them?
+  deviations:
+  - The deposited ICA weights and rejected components are used and the ICA is not run again, as in the
+    code's "reproduce" mode, because the components were chosen by eye (Methods, Neurophysiological Data,
+    paragraph 1).
+  - The cross-correlation is scaled by the energies of the two segments, which the Methods do not say
+    and the code does (bjh_07_create_struct_xcorr.m, xcorr with "coeff").
+  - The deposited envelopes are used, as the criterion says. They are not the envelopes the Methods describe,
+    which are low-passed at 15 Hz. A variant makes those from the audio of version 1.1.0; the Methods
+    give no filter length, and one length (0.66 s, zero phase) was tried.
+  - The envelope segments start one sample (2 ms) earlier than the EEG segments, as in the code (bjh_06_create_struct_seg_xcorr_name.m);
+    undoing this changes no outcome.
+  - 'Assumption: "an increase" is read as a median change above zero (reading a), not as a significant
+    test in each condition (reading b), because the paper reports no test for the sentence; the claims
+    file names this as the best-supported reading.'
+findings:
+- kind: data_missing
+  severity: major
+  statement: The answers to the content questionnaire (10 questions after each of the five blocks), from
+    which the paper reports 88.66% correct, are not in the dataset. No behavioural file or column holds
+    them.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-content-questionnaire-missing
+  versions: &id005
+  - 1.1.0
+  - 1.1.3
+- kind: metadata_insufficient
+  severity: major
+  statement: The 14 files under stimuli/ have no description. Nothing in the dataset says that sig1 and
+    sig2 are the envelopes of the left and right narrative, that c1 and c2 in name_time and control_time
+    are times in each of them, what the fields of name_quest mean, or that the rows of rand_array are
+    the included participants in order. The meanings come from the paper's code; the audio of version
+    1.1.0 confirms the sides.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-stimuli-undocumented
+- kind: other
+  about: data
+  severity: major
+  statement: The deposited speech envelopes were not low-passed at 15 Hz before the derivative, as the
+    paper says (Methods, Speech Envelope Tracking). In all five blocks they follow the audio of version
+    1.1.0 passed through the filter of order 4 in the paper's extract_envelope.m (r = 0.95 to 0.98),
+    which at 32 kHz passes 200 Hz with a gain of 0.999, and not a 15 Hz low-pass (r = 0.13 to 0.16). They
+    keep 10 to 21% of their power above 50 Hz. It matters to results. With envelopes low-passed at 15 Hz
+    the ignored peak moves from 50 to 80 ms (cell claim:fig4-ignored-peak), the increases of the two
+    envelopes after the name differ (p = 0.046, cell claim:fig5-increase-not-different), and the
+    correlation of the P3 with the attended change falls from 0.465 to 0.271 (cell
+    claim:fig6-p3-attended-change). Version 1.1.3 no longer holds the audio needed to make them again.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-envelope-not-lowpassed
+  versions: *id005
+- kind: metadata_insufficient
+  severity: minor
+  statement: The dataset does not say whether the 102 ms delay between EEG and event markers, which the paper
+    corrects, is already corrected in its events. The data show that it is. The response at the vertex
+    to the start of the sound comes 113 to 124 ms after it in the five blocks, and would come 15 or 219
+    ms after it if the markers were 102 ms off. With no shift the tracking peaks and the P3 also
+    fall where the paper has them (cell check-delay-paper-lags).
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-delay-undocumented
+- kind: metadata_error
+  severity: minor
+  statement: Two descriptions are wrong. The README says the name occurred 10 times in each 10-minute
+    block, but block 1 has none. participants.json describes the level incl of the column incl as "participants
+    were excluded for analysis", while it marks the 21 included ones, and does not list the level excl.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-wrong-descriptions
+- kind: other
+  about: data
+  severity: minor
+  statement: Some words are closer together than the paper states (at least 30 s apart). In name_time.mat
+    2 of 36 gaps between names in story 1 are shorter, the shortest 23.2 s, and in control_time.mat 3
+    of 72 gaps between control words, the shortest 24.4 s.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-gaps-under-30s
+  versions: *id005
+- kind: code_mismatch
+  statement: The Methods reject an epoch when more than two channels exceed 150 uV and interpolate one
+    or two; the code (bjh_05_tbt.m with TBT 2.5.0) rejects it from two channels on. The counts the paper
+    prints (16 epochs rejected, a single channel interpolated in 15) are exactly those of the code's rule
+    here; the Methods' rule gives 13 rejected, 15 with one and 3 with two channels interpolated. The rule
+    moves the one-sided p of Figure 3B across 0.05 (0.035 and 0.054) and changes no outcome.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-rejection-rule
+- kind: code_mismatch
+  statement: The code's Figure 3B plots the names detected in the higher intelligibility condition, where
+    the Methods use the average of the two conditions. The averaged values give a rho close to the
+    paper's (0.361 with the code's rejection rule, paper 0.37); the plotted ones give 0.182.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig3b-detected-names-p3-amplitude
+- kind: methods_unavailable
+  statement: The Methods say that the segments before and after the name were also tested for each intelligibility
+    condition separately, but no result is given, while the Results say that tracking increased in both
+    conditions. Question for the authors, what did these tests give? Here the attended envelope in the
+    lower condition does not increase significantly (p = 0.16). It was assumed that the sentence rests
+    on the medians of Supplementary Figure S2.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:figs2-increase-in-both-conditions
+- kind: methods_unavailable
+  statement: The paper does not say which channels it calls fronto-central, temporal or posterior. Question
+    for the authors, which channels are meant, and is E02, the largest for the ignored envelope at 50
+    ms, a fronto-central one? It was assumed that the EOG electrodes do not count when each hemisphere
+    is divided into halves; counting them can take E02 out of the group.
+  notebook: reproduce_holtze_2021.ipynb
+  output: claim:fig4-ignored-peak
+- kind: metadata_error
+  severity: minor
+  statement: The boundary events do not lie where the recordings were joined. At a block start the EEG
+    jumps 51 samples (102 ms) before the boundary event, in 84 of 105 block starts and at least once in
+    each of the 21 recordings; at the others the largest change nearby lies elsewhere. The boundary
+    events were moved by the 102 ms correction together with the other events. EEGLAB filters each
+    stretch between boundary events on its own, so at those block starts a filter runs over the jump.
+    Ending the filters at the joins changes no outcome here, as the cells of the EEG claims show.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-boundary-events-late
+- kind: code_mismatch
+  statement: The code's extract_envelope.m sets a low-pass of 15 Hz with a filter of order 4 at the rate
+    of the audio, which passes everything up to hundreds of hertz, where the Methods say that the
+    envelope was low-passed at 15 Hz. The deposited envelopes, and so the paper's tracking results,
+    follow the code. With a true 15 Hz low-pass six outcomes would change, those on the lag of the
+    ignored peak, the absence of a difference between the two increases, the correlations of the P3 with
+    the attended and with the ignored change, the correlation of the two changes, and the increase in
+    both conditions.
+  notebook: reproduce_holtze_2021.ipynb
+  output: finding-envelope-not-lowpassed
+verifications:
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper's text. The verifier tested the filters,
+    cross-correlation, moving average, rejection counts, interpolation and signed-rank helpers on
+    synthetic input, recomputed several tests from the printed values, and queried the archive's file
+    lists for the blocked claim. It did not rerun the notebook and had no copy of the paper's code. Cell
+    numbers in its reasons are those of the notebook of that round. Its problems 5 (the deposited
+    envelopes are not low-passed at 15 Hz), 6 (the rejection rule), 8 (a correlation of 0.60 between two
+    recordings), 9 (the inferred continuity correction) and 10 (gaps under 30 s) are not tied to one
+    claim. All were answered in the notebook or the findings. Its report is
+    transcripts/holtze-2021/verifier-1-report.md.
+  results:
+  - claim: content-questionnaire
+    agrees: true
+    outcome: blocked
+    reason: I queried the 1.1.3 and 1.1.0 file lists. Neither has answers or scores, and participants.tsv and
+      name_quest.mat have no such field (cell 10). No part is testable.
+    response: No change.
+  - claim: name-noticed-by-all-but-one
+    agrees: true
+    outcome: reproduced
+    reason: 20 of 21 have a value above zero; the exception is sub-012 (cell 17).
+    response: No change.
+  - claim: fig3a-name-p3
+    agrees: true
+    outcome: reproduced
+    reason: Name 4.92 against control 0.22 uV, Z = 3.68, p = 0.0001. The code's rejection rule gives the
+      paper's Z = 3.79 (cell 23).
+    response: No change of outcome. The code's rejection line is now quoted in the notebook.
+  - claim: fig3a-no-p3-to-control
+    agrees: true
+    outcome: reproduced
+    reason: Decided by the same test, as the criterion says. The control-against-zero variant gives p = 0.33
+      (cell 24), so no P3 is detected; this does not prove absence.
+    response: No change.
+  - claim: fig3a-p3-latency-topography
+    agrees: true
+    outcome: reproduced
+    reason: Latency is 760 ms. The largest channel, E39, is posterior, and the mean is 4.33 uV behind Cz
+      against 0.61 in front (cell 26). Problem 4. "No shift" is supported by agreement with the paper's
+      own peak lags and P3 latency. That is circular for the three latency claims.
+    response: No change of outcome. Added a check of the 102 ms delay that uses none of the paper's values, the
+      response to the start of the sound in each block, and the joins in the recordings, which show the
+      correction directly. Added a scalp map at 760 ms.
+  - claim: fig3b-detected-names-p3-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: (Reproduced, with a caveat) rho = 0.404 is inside 0.333 to 0.407, but only just. One-sided p =
+      0.035 is significant, unlike the paper's 0.0516. The code's rule gives 0.361, p = 0.054 (cell 28).
+      Problem 2. The criterion passes on rho alone, but the claim's statement says "non-significant".
+      Under the main rule p = 0.035, so that part does not hold. The conclusion must say so.
+    response: No change of outcome. The conclusion, the summary and the notes now say that rho decides the
+      criterion and that "non-significant" does not hold under the main rule.
+  - claim: fig4-attended-above-control
+    agrees: true
+    outcome: reproduced
+    reason: Z = 4.00, larger in 21 of 21 (cell 33).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with
+      it.
+  - claim: fig4-ignored-above-control
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.96, larger in 20 of 21 (cell 34).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with
+      it.
+  - claim: fig4-attended-above-ignored
+    agrees: true
+    outcome: reproduced
+    reason: Z = 1.91, p = 0.028, larger in only 13 of 21 (cell 35).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with it
+      (p = 0.001).
+  - claim: fig4-attended-peak
+    agrees: true
+    outcome: reproduced
+    reason: The peak is at 158 ms, and both topography readings hold under every split (cell 37).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The peak is then at 144
+      ms, within tolerance. Added a scalp map at 158 ms.
+  - claim: fig4-ignored-peak
+    agrees: true
+    outcome: reproduced
+    reason: (Reproduced, fragile) The peak is at 50 ms. Both readings hold in the main split, but reading (a)
+      fails under one of the three channel splits (cell 38; B1). Problem 1. The outcome depends on
+      leaving out the two EOG channels, which the criterion does not say to do. Excluding EOG is stated
+      and reasonable, and all splits are shown. The conclusion should state this dependence. Problem 7.
+      The ignored function's maximum is at 400 ms (0.0068), above the 50 ms peak (0.0063). "Prominent"
+      holds only as a local peak in the 0 to 100 ms window.
+    response: No change of outcome, which stays marked as resting on an assumption. The conclusion now states
+      the dependence on the EOG electrodes, the position of E02 and of the next channels, and that the
+      peak is prominent only from 0 to 100 ms. Added a scalp map at 50 ms and the variant with a true 15
+      Hz envelope, with which the peak is at 80 ms, outside the tolerance.
+  - claim: fig4-control-no-profile
+    agrees: true
+    outcome: reproduced
+    reason: Range is 0.00076 against 0.00465 and 0.00255. The maximum, 0.0033, is below both peaks (cell 40).
+    response: No change.
+  - claim: fig5-ignored-increase
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.67, p = 0.0002, up in 19 of 21 (cell 42).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with
+      it.
+  - claim: fig5-attended-increase
+    agrees: true
+    outcome: reproduced
+    reason: Z = 2.73, p = 0.006, up in 14 of 21 (cell 43).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with it
+      (p = 0.039).
+  - claim: fig5-increase-not-different
+    agrees: true
+    outcome: reproduced
+    reason: Z = 1.55, p = 0.122 (cell 44). Problem 4. With events moved by -102 ms,
+      fig5-increase-not-different (p = 0.033) and figs2-attended (p = 0.046) flip.
+    response: No change of outcome. Added two checks that exclude the shift without the paper's values. Added
+      the variant with a true 15 Hz envelope, which the report asked for. With it the increases differ
+      (p = 0.046), and the conclusion says so.
+  - claim: fig5b-most-participants-increase
+    agrees: true
+    outcome: reproduced
+    reason: 14 and 19 of 21 are above zero; 7 and 2 are at or below it (cell 45).
+    response: No change.
+  - claim: fig6-p3-attended-change
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.465, p = 0.034, inside 0.432 to 0.528 (cell 47). Problem 4. With events moved by -102 ms
+      fig6-attended loses significance. With +102 ms, fig6-attended and fig3b leave tolerance.
+    response: No change of outcome. Added two checks that exclude the shift without the paper's values. Added
+      the variant with a true 15 Hz envelope, which the report asked for. With it r is 0.271 and not
+      significant, and the conclusion says so.
+  - claim: fig6-p3-ignored-change
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.538, p = 0.012, and larger than the attended r (cell 48).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. With it r is 0.615,
+      above the tolerance, and the conclusion says so.
+  - claim: fig6-changes-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.416, p = 0.061, inside 0.369 to 0.451 (cell 49).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. With it r is 0.252,
+      outside the tolerance, and the conclusion says so.
+  - claim: fig7a-fewer-names-detected
+    agrees: true
+    outcome: reproduced
+    reason: Medians are 40% and 30%, Z = 2.58, p = 0.005 (cell 19). I recomputed the test from the printed
+      reports.
+    response: No change of outcome. The notebook now says that the form of the continuity correction is inferred
+      from the paper's printed Z values.
+  - claim: fig7b-p3-amplitude-condition
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.34, p = 0.0004. The code's rule gives the paper's 3.27 (cell 30).
+    response: No change.
+  - claim: fig7c-p3-latency-condition
+    agrees: true
+    outcome: reproduced
+    reason: Z = -2.68, p = 0.004, with 2 of 42 latencies at a window edge (cell 31).
+    response: No change.
+  - claim: figs2-attended-change-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: Z = 0.92, p = 0.357 (cell 51). Problem 4. With events moved by -102 ms,
+      fig5-increase-not-different (p = 0.033) and figs2-attended (p = 0.046) flip.
+    response: No change of outcome. The checks that exclude the shift now use none of the paper's values. Added
+      the variant with a true 15 Hz envelope, which the report asked for. The result holds with it.
+  - claim: figs2-ignored-change-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: Z = 0.30, p = 0.768 (cell 52).
+    response: Added the variant with a true 15 Hz envelope, which the report asked for. The result holds with
+      it.
+  - claim: figs2-increase-in-both-conditions
+    agrees: true
+    outcome: reproduced
+    reason: '(Reproduced, on reading (a) only) All four medians are above zero and look like those drawn in
+      Figure S2. Reading (b) fails for attended, lower intelligibility: p = 0.159, up in 12 of 21 (cell
+      53). The criterion prefers (a). Problem 3. The two readings disagree, and this must be reported.
+      This cell also omits the event-shift and envelope-offset variants run for the other name-locked
+      claims.'
+    response: No change of outcome, which stays marked as resting on an assumption. The conclusion and the notes
+      open with the disagreement of the readings. Added the event-shift and envelope-offset variants,
+      under which (a) holds and (b) fails, and the variant with a true 15 Hz envelope, under which (a)
+      fails too.
+- date: '2026-12-26'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the first revision, with its conclusions and
+    summary, the README, the attempt record, the claims file and the paper's text. The verifier did not
+    rerun the notebook and had no copy of the paper's code, so it could not check the quoted lines of
+    code against their source. Cell numbers in its reasons are those of the notebook it reviewed. Its
+    report is transcripts/holtze-2021/verifier-2-report.md. It agreed with all 25 outcomes and found both
+    assumptions stated and reasonable. It counted all ten points of round 1 as resolved, and noted that
+    one filter length was tried for the 15 Hz envelope. No finding is rated critical, and it would rate
+    none so. The points not tied to one claim were corrected. The boundary events are now said to follow
+    the join at 84 of 105 block starts, finding 8 calls 0.361 close to the paper's rho, finding 4 points
+    at the check of the response to the sound, finding 3 names the cells that show its effects on
+    results, and the notebook prints its running time. The verifier noted that the claims file's header
+    describes the deposited envelopes as low-passed at 15 Hz, as the Methods say, which is not true of
+    the files. The header does not misread the paper, so no question was put to a reader, and the
+    notebook now says so beside the check.
+  results:
+  - claim: content-questionnaire
+    agrees: true
+    outcome: blocked
+    reason: No file, field or column holds answers (cell 13). 1.1.0 differs only by the audio and three
+      text files (cell 1).
+    response: No change.
+  - claim: name-noticed-by-all-but-one
+    agrees: true
+    outcome: reproduced
+    reason: 20 of 21 (cell 20).
+    response: No change.
+  - claim: fig3a-name-p3
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.68, p = 0.0001 (cell 28). The notes say that ending the filters at the joins "changes
+      nothing here or in the other P3 claims", but the variant is not printed for the P3 latency and
+      topography (cell 33).
+    response: No change of outcome. The variant is now printed for the latency and topography, where it
+      changes nothing, and the note says that it changes no outcome.
+  - claim: fig3a-no-p3-to-control
+    agrees: true
+    outcome: reproduced
+    reason: Same test decides; control against zero gives p = 0.33 (cell 30).
+    response: No change.
+  - claim: fig3a-p3-latency-topography
+    agrees: true
+    outcome: reproduced
+    reason: 760 ms; E39; 4.33 against 0.61 uV (cell 33). The variant "filter at splices" is not printed
+      for this claim.
+    response: No change of outcome. The cell now prints every rejection rule, the shifted events and the
+      filters ending at the joins. The last give 760 ms and E39 too.
+  - claim: fig3b-detected-names-p3-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: Agrees on rho only. rho = 0.404 is within tolerance; p = 0.035 is significant (cell 36). With
+      events moved by +102 ms, fig3b (rho = 0.299) leaves tolerance, and its notes do not say so. The
+      clock checks exclude this shift, so no outcome is affected.
+    response: No change of outcome. The conclusion and the notes now give rho with the events moved each
+      way.
+  - claim: fig4-attended-above-control
+    agrees: true
+    outcome: reproduced
+    reason: Z = 4.00, 21 of 21 (cell 44).
+    response: No change.
+  - claim: fig4-ignored-above-control
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.96, 20 of 21 (cell 46).
+    response: No change.
+  - claim: fig4-attended-above-ignored
+    agrees: true
+    outcome: reproduced
+    reason: Z = 1.91, p = 0.028 (cell 48).
+    response: No change.
+  - claim: fig4-attended-peak
+    agrees: true
+    outcome: reproduced
+    reason: 158 ms; both readings hold under every split (cell 51). The variant "filter at splices" is
+      printed for the lag only, not the topography.
+    response: No change of outcome. Added the topography with the filters ending at the joins, which is
+      the same, and with the 15 Hz envelope, where both readings hold.
+  - claim: fig4-ignored-peak
+    agrees: true
+    outcome: reproduced
+    reason: Agrees on the assumption. 50 ms; (a) fails under one split (cell 53). Leaving out the EOG
+      electrodes is stated and reasonable. The Methods list these two electrodes separately, below the
+      eyes. The new map (cell 54) shows a maximum over the front and centre, stronger on the right, which
+      supports the outcome. The claim still depends on the EOG choice, and only the authors can say which
+      channels they meant. The variant "filter at splices" is printed for the lag only.
+    response: No change of outcome, which stays marked as resting on an assumption, with the question to
+      the authors in the notes and in finding 10. Added the topography with the filters ending at the
+      joins, which is the same, and with the 15 Hz envelope, where E02 is again the largest channel.
+  - claim: fig4-control-no-profile
+    agrees: true
+    outcome: reproduced
+    reason: Range 0.00076; maximum below both peaks (cell 57). The variant "filter at splices" is not
+      printed for this claim.
+    response: No change of outcome. Added both readings with the filters ending at the joins and with the
+      15 Hz envelope. They hold in each.
+  - claim: fig5-ignored-increase
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.67, 19 of 21 (cell 60).
+    response: No change.
+  - claim: fig5-attended-increase
+    agrees: true
+    outcome: reproduced
+    reason: Z = 2.73, p = 0.006 (cell 62).
+    response: No change.
+  - claim: fig5-increase-not-different
+    agrees: true
+    outcome: reproduced
+    reason: Z = 1.55, p = 0.122 (cell 64).
+    response: No change.
+  - claim: fig5b-most-participants-increase
+    agrees: true
+    outcome: reproduced
+    reason: 14 and 19 of 21 (cell 66).
+    response: No change.
+  - claim: fig6-p3-attended-change
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.465, p = 0.034 (cell 69).
+    response: No change.
+  - claim: fig6-p3-ignored-change
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.538, p = 0.012 (cell 71). By the claims file's criteria, six outcomes would change with
+      the 15 Hz envelope, not five. The sixth is this one, as r = 0.615 is above the 0.594 limit, so it
+      would be partially reproduced.
+    response: No change of outcome. The README, the summary and finding 12 now count six and name this
+      one.
+  - claim: fig6-changes-correlation
+    agrees: true
+    outcome: reproduced
+    reason: r = 0.416, p = 0.061 (cell 73). With events moved by +102 ms, r = 0.344 leaves tolerance, and
+      the notes do not say so. The clock checks exclude this shift, so no outcome is affected.
+    response: No change of outcome. The conclusion and the notes now give r with the events moved each
+      way.
+  - claim: fig7a-fewer-names-detected
+    agrees: true
+    outcome: reproduced
+    reason: 40% and 30%, Z = 2.58 (cell 23).
+    response: No change.
+  - claim: fig7b-p3-amplitude-condition
+    agrees: true
+    outcome: reproduced
+    reason: Z = 3.34 (cell 39).
+    response: No change.
+  - claim: fig7c-p3-latency-condition
+    agrees: true
+    outcome: reproduced
+    reason: Z = -2.68 (cell 41).
+    response: No change.
+  - claim: figs2-attended-change-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.357 (cell 76). The round-1 reason in the record leaves out my shift result (p = 0.046),
+      although the response refers to it.
+    response: No change of outcome. The shift result is added to the round-1 reason.
+  - claim: figs2-ignored-change-no-condition-effect
+    agrees: true
+    outcome: reproduced
+    reason: p = 0.768 (cell 78).
+    response: No change.
+  - claim: figs2-increase-in-both-conditions
+    agrees: true
+    outcome: reproduced
+    reason: Agrees on reading (a). Four medians above zero; (b) fails, p = 0.159 (cell 80). Reading
+      "increase" as a median above zero is stated and reasonable. The paper reports no test for the
+      sentence, and the claims file prefers this reading. The claim still depends on the choice of
+      reading.
+    response: No change. The outcome stays marked as resting on an assumption, with the question to the
+      authors in the notes and in finding 9.

@@ -1,0 +1,45 @@
+# Questions from attempt neto-2016-01 (author revision after verifier round 1, 2026-12-14) about the
+# claims file claims/neto-2016.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: crcns:spe-2
+paper: doi:10.1152/jn.00103.2016
+questions:
+- claim: fig4d-easy-detection
+  asked: 2026-12-14
+  question: The criterion says the SpikeDetekt adjacency graph is given by neither the paper nor the
+    repository, and names two readings, (a) sites within one pitch and (b) the Delaunay triangulation.
+    The repository the claims file read (themeaningofbrain at f138cf5) holds a prb generator for this
+    probe (Layouts/Probes/klustakwik_prb_generator.py, called by neuronexus32chprobe.py with steps_r=3,
+    steps_c=3), which builds a wider graph (135 edges against 69 and 71). Should that graph be a reading
+    of the criterion? The call in neuronexus32chprobe.py passes channel_number=32, which the generator
+    does not accept, so the .prb file the authors ran may not be this one.
+  passage: Results, Detection of the Juxtacellular Spikes on the Extracellular Probe, paragraph 2, and
+    the Fig. 4 legend; the claims file header ("The SpikeDetekt runs themselves (klusta parameter and
+    probe files) are not in it"); Layouts/Probes/neuronexus32chprobe.py at f138cf5.
+  why: Under readings (a) and (b) channel 18 has 387 events in the 0 ms bin and channel 13 has 388, so
+    the claim is not reproduced; under the generator's graph channel 18 has the largest count, 384, and
+    the claim would be reproduced. The ranking also changes with SpikeDetekt's threshold and extraction
+    settings, which the paper does not give.
+- claim: fig5e-localized-signature
+  asked: 2026-12-14
+  question: Reading (b) asks that "among sites adjacent on the probe map (one pitch, 22.5 um), some pair
+    within that group differs in P2P by a factor of 2 or more". If "that group" is the group of reading
+    (a), the channels above half the largest P2P, no pair within it can differ by a factor of 2, so (b)
+    can never hold. Was (b) meant as pairs of neighbouring sites with at least one site in the group (at
+    the group's edge), or as any pair of neighbouring sites on the probe?
+  passage: Results, Spatiotemporal Structure of Extracellular Signatures, paragraph 1 ("the primary
+    signal is localized to a small region of electrodes and varies greatly between neighboring sites").
+  why: With pairs that have at least one site in the group, 5 pairs differ by 2 or more (largest 2.30)
+    and the claim is reproduced; read literally, the 7 pairs inside the group differ by at most 1.65, only
+    reading (a) holds, and the claim would be partially reproduced.
+- claim: sample-counts
+  asked: 2026-12-14
+  question: The paper says "Eleven animals were used to record all the pairs in this study", and the
+    criterion counts animals by recording date, reported both over all dates and over the dates with a
+    pair within 200 um. Table 1's pairs come from 14 dates (12 with a pair within 200 um; 11 in the data
+    set, which lacks 2014_10_10_Pair2.0). Since the paper's eleven animals cover all the pairs, should the
+    count be compared over all dates, or does the mismatch mean that dates do not identify animals, so
+    that the animal count cannot be tested?
+  passage: Results, Paired Juxtacellular-Extracellular Recording, paragraph 1; Supplemental Table 1.
+  why: Over the dates with a pair within 200 um the data set gives 11, within 11 +/- 1.1, and the claim is
+    reproduced; over all dates it gives 14, outside tolerance, and the animal count would fail.

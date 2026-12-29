@@ -1,0 +1,40 @@
+# Questions from attempt garcia-dominguez-2024-01 (author revision after verifier round 1,
+# 2026-12-21) about the claims file claims/garcia-dominguez-2024.yaml. Each is asked under
+# docs/protocol.md, "Hand over for verification", on a point the verifier reported. The attempt
+# applied the criteria as written.
+dataset: physionet:patient-level-data-covid-ms
+paper: doi:10.1097/ms9.0000000000001676
+questions:
+- claim: table1-covid-features
+  asked: 2026-12-21
+  question: The data's counts for fever (135 and 6), loss of smell and taste (88 and 0) and
+    pneumonia (11 and 3) are those Table 1 prints on its "COVID-19 symptoms", "Fever" and "Loss of
+    smell/taste" rows, and Fisher's exact test of the data's rows gives 0.065, 0.163 and 0.0033
+    against the printed 0.057, 0.163 and 0.003; the Pneumonia row is empty. Should the claim read
+    Table 1's symptom rows one row down, so that the significant symptom is pneumonia and the rows
+    found not significant are fever and loss of smell and taste, tested with Fisher's exact test?
+  passage: Table 1, rows "COVID-19 symptoms", "Fever", "Loss of smell/taste" and "Pneumonia";
+    Discussion, paragraph 1, "Within our cohort we did not observe any statistical correlation
+    between specific symptoms related to COVID-19 and worst outcomes".
+  why: Under the criterion as written at most 4 of the 5 parts hold under any reading (loss of
+    smell and taste is never positively associated, since none of the 5 hospitalized with an answer
+    reported it), so the claim is partially reproduced. With the rows read one row down and
+    Fisher's test, all five parts hold (confirmed case p = 3.9e-12, pneumonia 0.0033, ventilation
+    3.0e-09, fever 0.065, loss of smell and taste 0.163), which would make it reproduced.
+- claim: comorbidities-not-associated
+  asked: 2026-12-21
+  question: The header says Table 1's unmarked p-values are not Fisher tests, judged from the
+    neuromuscular and CKD rows only, and the criteria of comorbidities-not-associated,
+    table1-covid-features and the regression claims fix the linear regression t-test for those
+    rows. Fisher's exact test of the data's counts gives the printed p for malignancy (0.21), lung
+    disease (0.476), diabetes (0.281) and hypertension (0.0052 against 0.005), and of the shifted
+    symptom rows. Should the criteria that use unmarked Table 1 p-values name Fisher's exact test as
+    a reading, at least for these rows?
+  passage: Table 1, footnote "a" ("Fisher exact test") and the unmarked p-values of the
+    Comorbidities and COVID-19 rows; Methods, Statistical analysis, paragraph 1, "Categorical
+    variables were compared between category etiology groups using Fisher's exact test".
+  why: For comorbidities-not-associated, Fisher's test gives none of the four below 0.05 (1.0,
+    0.21, 0.476, 0.281), so the claim would be reproduced without the assumption the criterion now
+    needs where the regression readings disagree (0 to 2 of the 4 significant). For
+    reg-hypertension the printed p is Fisher's, while the B and interval are a regression's. For
+    table1-covid-features see the question above.

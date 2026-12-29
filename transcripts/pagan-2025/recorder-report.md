@@ -1,110 +1,13 @@
-I ran `tools/readme_row.py 001550 --write`, which added the 001550 row to README.md: 11 (+2) reproduced, 2 partially, 0 (+1) not reproduced, 0 blocked. I also added the subsection below to the end of `docs/pilot-notes.md`. Nothing is committed, and the attempt, claims and entry are unchanged. Some untracked files in the repository root (`.bashrc`, `.idea`, `scripts` and others) were already there; I did not touch them.
+I wrote the notes in `docs/pilot-notes/pagan-2025-02.md` and the summary in `summaries/pagan-2025-02.md`. No other registry file changed, and nothing was committed.
 
-### 001550, Pagan et al. 2025
+# pagan-2025, Pagan et al. 2025, second attempt
 
-Eleven claims reproduced and two partially on the dandiset, none not
-reproduced or blocked. With outside data, counted apart: two reproduced and
-one not reproduced. Seven claims on the paper's neural data and RNNs in its
-GitHub repositories: two reproduced, one not reproduced and four blocked.
-Round 1 gave its own outcome for each claim from the notebook with its
-conclusions removed and agreed with all 23, giving `other` as the reason for
-the three blocks the author gave as `not_runnable`; the author kept
-`not_runnable` and round 2 accepted it. Round 1 also found that the port of
-`ExtDataFigure5ag.m` took the full-space angle, which the code computes first
-and overwrites, and not the projected, folded angle the code plots; with the
-plotted angle `choice-axes-parallel` went from a mean of 40.34 to 4.73
-degrees, still outside 1.44 to 1.76, and its criterion was corrected after
-round 1 and again after round 2. Round 2 agreed with all 23 and nothing was
-proposed, so there was no third round. The paper studies rats that weigh
-pulses by location or by frequency depending on a context that switches in
-blocks, and reports that rats switch within about four trials, that their
-differential behavioural kernels mostly converge with shapes that vary across
-rats, and that behavioural and neural slope indices from FOF and mPFC are
-anti-correlated across rats, as in RNNs engineered across the solution space.
-The link to the paper's per-session tables, the subjects, trials, blocks and
-durations, the 20 rats of Figure 1c and their context selection, switching
-and learning times, the behavioural kernels and their half-split reliability,
-bilateral FOF silencing, the link of the paper's units to dandiset sessions,
-the unit counts, the neural slope indices, the choice axis angle and the
-correlation of Figure 5d were tested. `fig1e-choice-axis` is blocked as
-`methods_underspecified`, as `Figure1e.m` computes neither 81.3% nor 73.3%,
-and the mTDR claim and the two RNN claims as `not_runnable`, as they need
-MATLAB or 1,000 trained RNNs. `neural-link` is not reproduced: 2,371 of 3,495
-cells (0.678) match one session as a contiguous run, from 110 sessions
-against 199. Some outcomes rest on weak ground: `fig5d-behaviour-neural`
-gives r = -0.697 against a tolerance of -0.803 to -0.657 and depends on P049
-and P059, whose Methods selection keeps 23,014 and 25,847 trials; with those
-two rats from the code's selection r = -0.834, and leaving out one rat at a
-time gives -0.655 to -0.895, inside the tolerance for 4 of 7; in
-`ed1e-switch-four-trials` the switch to location reaches 0.9 of its plateau
-at position 4 in 0.678 of bootstrap resamples, while position 5 is firm; and
-`trials-per-session`, `blocks-per-session` and `ed2g-learning-2-5-months`
-match on two, two and three of four readings. The author used the full text
-in PubMed Central (PMC11903320), took method choices from the paper's code at
-commit 0ea8fdb and used its fitted per-neuron kernels without refitting them
-from spikes.
+Eleven claims reproduced on the dataset, two partially, none not reproduced and none blocked; `fig5d-behaviour-neural`, which also uses the paper's neural data from its GitHub repository (`with_inputs`), is counted apart and reproduced. Of the seven claims on data elsewhere, four are reproduced, one partially, one not and one is blocked, and of the two link claims `session-link` is reproduced and `neural-link` is not. Five outcomes rest on an assumption, and `fig5d-behaviour-neural` is also marked seed sensitive. Both verification rounds agreed with all 23 outcomes and nothing was proposed after the second, so there was no third round. It pins version 0.261214.1353. The paper, Pagan, Tang, Aoi, Pillow, Mante, Sussillo and Brody, "Individual variability of neural computations underlying flexible decisions" (Nature 639, 421-429), trains rats to judge either the location or the frequency of a train of pulses depending on context, records in the frontal orienting fields (FOF) and mPFC, and links differences between rats in how they weigh the pulses to differences in their neural dynamics and to a space of network solutions. The behavioural claims could be tested on the dandiset, the neural and network ones only on what the paper's two repositories hold. All 15,278 published sessions with valid trials are in the dandiset with equal trial counts and fractions correct. Twenty rats have more than 120,000 valid trials and all follow the relevant feature in both contexts, the weight of the relevant feature is at 92.2% and 96.3% of plateau by the fourth trial of a block, and all 36 slope indices of the differential behavioural kernels are negative (median -0.425). `subjects` is partial because 91.3% of the selected sessions fall within 5.4 to 26.4 months, and `ed4-bilateral-fof-impairs` because silencing lowers accuracy in P116 and P131 but not in P124 or P127; the paper does not name its three rats. The behavioural and neural slope indices are anti-correlated at r = -0.741 (p = 0.0024) against the paper's -0.73, but one of five seeds gives -0.567, a partial reproduction, and so does the plain ridge regression the Methods describe under the claim's seed (r = -0.606); the claims file fixes the form of penalty in the paper's code, which at the code's weight gives back its saved kernels. The half-split correlation (r = 0.599 against 0.58) rests on the same assumption. `neural-link` fails at 67.8% of cells because the criterion wants a contiguous run of trials and the cell files leave some out; by centre poke times 97.7% match one session, or all 3,495 with three TaskSwitch4repeat sessions added. A reader asked about the rule kept the criterion, as nothing in the paper contradicts it. `choice-axes-parallel` is not reproduced, with 4.73 degrees against 1.6. `fig1e-choice-axis` (78.3% and 76.9% against 81.3% and 73.3%) assumes that the percentages are shares of the choice kernels' variance, and `fig1f-irrelevant-encoded` uses a held-out test the author chose and leans on rat P100. `fig5c-engineered-rnn` is partial, with r = -0.927 for location and 0.061 for frequency from the code's base network, and depends on the base network and the penalty. `fig3a-trained-rnn-svm` is blocked as `not_runnable`: three of the 1,000 networks are public, and training one takes more than an hour. Against `pagan-2025-01`, three claims blocked there were tested: `fig1e-choice-axis` through a choice of reading, and `fig1f-irrelevant-encoded` and `fig5c-engineered-rnn` because the earlier attempt had wrongly judged that they could not be run. The attempt is recorded as not fully blind: the author opened no file of the earlier one, but the claims file and the dandiset's release notes carry some of its results, which the author disclosed. Round 1 found that the plain ridge was not shown where it changes an outcome, that `neural-link` was a failure of the rule and not of the link, and that the networks' fixed point was not chosen as in the code, all of which the author corrected. Round 2 found that the gap between -0.748, the value at the code's penalty, and the paper's -0.73 comes from one session, P059 170331a, where the record had said it was not in the behaviour; without it all five seeds meet the criterion. No outcome changed in either round. The author's final run took 26 min 46 s and the run after round 2 took 28 minutes; about an hour was lost to a git command that fetched files one by one from a partial clone.
 
-The dandiset was converted by CatalystNeuro
-(catalystneuro/pagan-lab-to-nwb). It holds only the
-behaviour; the electrophysiology behind Figures 1d to 1f, 3h and 5d (3,495
-units from 7 rats) is public only in the paper's GitHub repository, as one
-MATLAB file per unit with binned spike counts, without raw data or spike
-sorting output. Nothing links the units to dandiset sessions: matched by
-trial sequence, 3,269 units fall in exactly one session when gaps are allowed
-(2,371 without), from 112 sessions where the paper reports 199, and 226 match
-none; searching every TaskSwitch protocol gives 3,349 units from 115
-sessions, and 146 unmatched. The behaviour matches the paper's tables
-closely: 15,277 of its 15,278 sessions with valid trials are in the
-dandiset, and in the 14,650 with a per-trial record in the paper's tables
-the 7,447,692 valid trials agree on every per-trial field, with 0.99996 of
-50 ms pulse bins agreeing. The missing session, P189 TaskSwitch6-210516a with
-27 valid trials, is listed in the conversion's notes among aborted sessions
-left out, and six P187 and P189 sessions are in the dandiset but not in the
-paper's tables, five of them passing the selection and adding 1,442 and 609
-trials. Relative weights agree to 1e-6 in 0.898 of sessions, 861 more agree
-once capped at 1, and 60 differ with both values present, not explained.
-Every optogenetic epoch gives a wavelength of 473 nm, where Extended Data
-Figure 4 says 450 nm and the conversion's documentation says the value was
-corrected to 450, and epochs are present for four rats (P116, P124, P127,
-P131) where the paper reports three, with nothing saying which three. The
-dates of birth give ages of 3.0 to 39.1 months at the selected sessions (18
-rats younger than 5.4 months at some), where the Methods state 6 to 24; they
-put 25 rats at 1.6 to 2.7 months at their first session, and P189's
-(2018-02-21) puts it at 14.1 months on the day P187, born 2019-02-21, starts,
-and may be a year early. Other findings: thirteen task sessions (1 to 3
-trials each) lack HistorySection_result_history or a pulse column, and 95 of
-the other 15,400 lack HistorySection_hit_history; HistorySection_gammafreq_history,
-a signed strength, is stored as uint8 or int16 in 570 files, with no values
-lost; the paper's code requires a per-session `good` flag the Methods do not
-describe and the dandiset does not hold, caps relative weights at 1, uses a
-fixed penalty of 200 on neighbouring weight differences where the Methods
-describe ridge regression with a cross-validated regulariser, and uses looser
-selections (0.65 correct and 0.6 index) for Figure 5d and Extended Data
-Figure 1e; the paper's own angle code on its own per-context kernels gives
-1.1 to 8.0 degrees (mean 4.7), not 1.6, and the permutation test the Methods
-describe is not in the code; the Methods put 3,495 units in FOF from 5 rats
-while the FOF counts sum to 3,285; the main text calls a converging kernel a
-slope index above 0, while the Methods and code give it a negative index, as
-the data have; and three neural location slope indices are negative (P049
--0.221, P101 -0.045, P095 -0.007) where the Methods say only positive or zero.
+The dataset was converted by CatalystNeuro (catalystneuro/pagan-lab-to-nwb). The electrophysiology of the paper, 3,495 units of 7 rats, is not in it: none of the 16,116 files holds units, electrodes or an ElectricalSeries, and spike counts per cell are only in the paper's GitHub repository (major). The date of birth of rat P189 (2018-02-21) is probably one year too early, as it puts the first training session at 429 days of age where the other 25 rats start at 48 to 82 (major). The other findings on the data are minor. Leaving out P189, the rats were 3.1 to 29.4 months old at the selected sessions, where the paper says 6 to 24. In 90 pairs of consecutive sessions of one rat the second starts before the last trial of the first ends, and all start times carry the UTC offsets of the United Kingdom though the rats were trained at Princeton. The last trial of sub-P189_ses-TaskSwitch6-210523a.nwb has a stop time of 0. Four rats have optogenetic epochs where the paper reports three, and the files do not say which sessions belong to its experiment. Six TaskSwitch6 sessions of 2021 (P187 and P189) are not in the paper's tables, and nothing in the files marks them; this one was added when the earlier findings were compared. Of the 13 earlier findings four are fixed: the laser wavelength, the missing outcome and pulse columns, the missing session P189 210516a and the evidence strengths stored as integers. In the paper's code, the behavioural kernels are fitted with a fixed penalty of 200 on differences between neighbouring weights, where the Methods describe a cross-validated ridge regression, and the code run on the published kernels gives the 4.73 degrees and three neural slope indices below zero, where the Methods say there are none. The relative weights in the paper's tables appear to have been limited to 0 to 1, which neither the Methods nor the code says. The 80 cells of the TaskSwitch4repeat sessions come from a protocol the paper does not describe as part of its data, and its array file holds 2,355 of the 3,495 units, with none from P055. The Methods put 3,495 units in FOF, but the five counts given sum to 3,285, and the Results and Methods give opposite signs to a converging kernel. The questions put to the paper's authors are what the 81.3% and 73.3% of Figure 1e are shares of, whether and how the separation in Figure 1f was tested, which networks and settings made Figure 5c, from which session each cell comes and which trials were left out, and which penalty gave the published behavioural kernels. A question to a reader, whether `ed2g-learning-2-5-months` should use the smoothed index of the paper's code, is still open; the claim holds either way.
 
-The notebook ran in 642 s in the first clean run, 419 s after round 1 and 856
-s after round 2. While preparing, listing assets with one URL call each took 8
-minutes and was replaced by one paginated listing (4 s), partial remote reads
-took 110 minutes because h5py serialises the reads, so each file was read
-whole into memory, sessions lacking columns were skipped by the loader, and
-the gh CLI had no token, so the repositories were cloned over HTTPS. Round 2
-found statements the outputs did not support, among them a one to one link
-with identical trial fields, relative weights equal to the paper's, P127 "not
-lower" at 0.603 against 0.634, a README run time of about 7 minutes, and that
-the Methods describe no test of the angle against 0, and these were
-corrected. The author's points on the protocol: a paper repository that
-duplicates the dandiset's behaviour, which the data kinds do not foresee;
-fitted per-neuron kernels used in place of refitting the GLM from spikes; a
-dependent claim that needs only the match of neurons to rats when its link
-claim fails on sessions; a link criterion requiring contiguous trials that
-proved too strict; the Methods' "ridge" read as the code's neighbour-difference
-penalty; whether reading whole files into memory counts as streaming;
-criteria written after the data check had shown the answer; whether
-`not_runnable` covers MATLAB code that could in principle be ported; and which
-value to record when several readings in two dimensions match.
+The author's points on the protocol: a claim that depends on a failed link is to be blocked, but `fig5d-behaviour-neural` was tested because it needs only the rats' identity; four claims have no criterion, and the author stated a rule for three of them and marked them as assumed; the claims file is not blind, as a note on `choice-axes-parallel` gives an earlier result; the archive's release notes list earlier corrections to the dataset, and the author read them; questions to a reader are meant for misreadings of the paper, and a matching rule that does not suit the data is not clearly one; it does not cover seeds for claims with one generator per network, and the claim's seed plus the network's index was used; the severity table could support critical for a wrong date of birth, and major was chosen because the data cannot settle it; and the aim is a run under ten minutes, but streaming the 16,116 files takes eight, so the author kept to the 60-minute limit.
+
+---
+
+Most of the paper's main findings held up. Rats followed the relevant feature in each context, switched within a few trials, and differed in how they weighed evidence in a way that tracked their neural dynamics, though that depends on the fitting method. The dandiset has no electrophysiology, so neural claims used the paper's published data: irrelevant evidence still reached frontal cortex, but choice axes were less parallel between contexts than reported (4.73 against 1.6 degrees), using the paper's own code. Networks engineered to test the theory showed the predicted link for location but not frequency, under settings the paper omits. Trained networks' preference for selection vector modulation could not be tested, as most are not public.

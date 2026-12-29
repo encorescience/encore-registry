@@ -1,25 +1,24 @@
-No outcome changed. The verifier agreed with all 18 outcomes and with both `critical` ratings, and the re-run gives the same 18. I proposed no changes, so a round 3 isn't needed. `python tools/entry.py all entries/garud-2026` passes; the last real run took 688 s and the final call reused it because nothing had changed.
+I've worked through the round-2 report. No outcome changed, and I did not propose any outcome change for a third round. The entry was re-run with `python tools/entry.py all entries/garud-2026` and passes (0 errors, 5.6 min, 0.51 GB). The conclusions, summary, README, record notes and findings now match the new numbers.
 
-**Sentences the outputs didn't support, now fixed by printing the number or correcting the text:**
-- **Finding 2 (separate clocks):** cell 7 now prints each photometry series' stated start (0 to 8 µs) and the TTL2 description, "raw photometry channel ttl2", in every file. The finding now says the series "state a start of 0".
-- **Sampling rate:** cell 8 and the summary now say about 120.4 Hz (120.29 to 120.53).
-- **Session blocks:** the summary now gives the block order for each group separately.
-- **fig4b:** the session mean ΔF/F is now printed for both corrections.
-- **fig4d:** the p-value range is corrected to 0.113 to 0.133.
-- **fig2f:** the cell now prints p = 0.0075.
-- **fig3:** the A values are corrected to the printed ones. I added a run with the first round's narrower profile bounds; it gives the same counts and winners, which supports the "widening changes nothing" sentence. The notes now explain why fig3 records the approach rows while fig2gh uses all rows off the ports, and describe the fits that sit at a search bound.
-- **fig5bc:** the change in SSE between the narrow and wide searches is now printed (0.53 to 20.93), and so is the IM-1322 SSE at both σ bounds (0.17 apart). The text now quotes these numbers.
+**Outcomes:** they stay as the verifier agreed: 3 reproduced, 2 partially reproduced (fig4b, fig4d), 12 blocked as not_runnable and 1 blocked as methods_underspecified. Round 2 is recorded under `verifications`, with the verifier's reasons in its words and my reply for each claim. The two critical findings are recorded under the round's `findings`. The verifier agreed with both, so both stay critical.
 
-**Added at the verifier's request:**
-- **Pre-cue baseline for fig4b (outside the criterion):** measured against the level 5 to 0 s before the cue, there is no long-ITI dip (difference 0.0003, p = 0.32). This confirms the verifier's point that the long-ITI result rests on the claims file's zero baseline.
-- **Short-ITI against the long-ITI late level:** the short-ITI last bin is not higher (−0.0067 against −0.0046, p = 0.078), so that part still fails under this comparison too.
-- **New `questions/garud-2026.yaml`:** two questions for a reader on fig4b, one on what "baseline" means and one on the short-ITI comparison. I did not change the claim.
-- **Round-1 record:** the missing could-not-check item about a pre-cue baseline is now in the round-1 reason for fig4b.
+**Outputs added, as the report asked:**
+- **ttl1:** it rises once in every one of the 358 sessions, between −0.015 and 0.294 s on the behaviour clock.
+- **Clock rates:** the photometry clock and the event clock differ by up to 0.159% (median 0.039%). Over a session that adds up to 5.14 s. The record's finding had said "about 4 s", which was wrong, and I corrected it to 5.1 s.
+- **FP time base:** a printed count now shows that 80 FP files store the correct 130 Hz.
+- **Codes 1 and 3:** a per-session count shows 37 code-3 events in dLight-ramp2-F4 Day18 and 1 code-1 event in dLight-ramp2-M2 Day22.
+- **fig4b, a test that is not circular:** I compared the late part of the long ITI with the early part of the same trials (3 s after reward to the midpoint), with no overlapping bins. The late part is lower in 18 of 18 mice under all 8 readings, by 0.0022 to 0.0046 (p from 1.0e-08 to 6.3e-07). The early part is itself below zero in all 18 mice. The new helper function for this is `early_late` in `floeder.py`.
 
-**Problem found during the re-run:** the fig4d mixed model gave different p-values between runs, because the default optimizer sometimes stopped at a worse fit. It is now fitted with three optimizers and the best fit is kept, which gives stable results. One reading moved from p = 0.014 to 0.00064, so 2 readings, not 1, have p below 0.001. Both have r out of tolerance, so it is still 0 of 16 readings meeting the full criterion and 10 of 16 partial. The notebook now takes about 11 minutes, and `runtime_minutes` and the README say so.
+**Text corrected:**
+- **fig4b:** I removed "largely set by the normalisation" from the notebook's conclusion, the summary, the README and the notes. They now say that the session-mean zero sets the level, that the comparison with the rest of the session was partly circular, and that the signal also falls within the ITI. The reader question in `questions/garud-2026.yaml` now includes the early-ITI comparison.
+- **Summary, on the trial-level model:** it now says that model comes closer to the paper on p only. Its r is further from −0.29 than the per-session r.
+- **1000-fold time base:** the summary and README now say it affects 64 of the 144 FP files, not all of them.
+- **README:** the ttl1 wording now matches the printed output.
+- **Round-1 response:** "the other 7" is now "the 7 that peak elsewhere".
+- **Sessions with no bin:** the notes now say 5 sessions have none under readings aaa and baa, not aaa alone.
+- **Finding 2:** it now says "identical 470 nm photometry" and "off by one through Day8".
 
-**Recorded:** the round 2 block in the attempt record, with each claim's result, the verifier's reasons in its own words, my responses, and its review of findings 1 and 2. Both severities are unchanged.
-
-**Not done:** the verifier's remaining points do not change any outcome and are recorded as notes only. These are the zero-baseline dependence and the fits at the edge of the search range. One more point: the IM-1292 fit with a minimum of 5 observations is very unstable, and under all rows off the ports its A was −2.4e12 in the verifier's run and −5.2e10 in this one. The notes say so.
-
-Nothing is committed.
+**Not done:**
+- I did not propose a change for fig4b. The early-ITI comparison supports the long-ITI dip, but the criterion as written compares with zero, so the outcome stands until a reader answers the baseline question.
+- The verifier's open points on fig4d stay as questions for the paper's authors in the existing findings. They are why the trend comes only from the dLight-ramp2 mice, and the confound between session number and condition blocks. Settling them needs the authors' method, not a new analysis.
+- Nothing was committed, as instructed.

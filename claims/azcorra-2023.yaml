@@ -16,10 +16,17 @@
 # - A recording is one fiber at one depth; both fibers of a dual-fiber file count, as the code
 #   duplicates and flips such files. Mice are subject ids with a trailing L removed, as the
 #   code does (a mouse recorded once from the left hemisphere).
-# - Locomotion selection is the code's, with every criterion in the Methods: striatal fiber,
+# - Locomotion selection is the code's (LocomotionAnalysis.m, line 68): striatal fiber,
 #   signal-to-noise ratio above 10 (from the file), peak 405 nm cross-correlation with
 #   acceleration below 0.1 (from the file), more than 100 s of running and at most 5% of
 #   samples marked as 405 nm artifacts (both recomputed with the code's procedure).
+#   The code departs from the Methods in two places. It takes the 99.5th percentile of the
+#   absolute 405 nm noise where the Methods take its maximum, and it judges the second fiber of
+#   a dual-fiber file by the first fiber's artifact flag (flipRG.m does not swap Bad405All; the
+#   flag is NaN, and the second fiber fails, when the first fiber's signal-to-noise ratio is not
+#   above 10), where the Methods judge each recording by its own 405 nm trace. The code's rule
+#   is the one judged, because its selection is what the legends count; the Methods' rule is a
+#   variant. (Comment corrected 2026-12-28 after a question; the rule judged is unchanged.)
 # - Stimulus selection is the code's: striatal fiber, signal-to-noise ratio above 10, a session
 #   with stimuli, and at least 3 events of the stimulus left (the code averages more than 2).
 # - Response windows. The Methods integrate +0.05 to +0.55 s minus -0.5 to 0 s; the code

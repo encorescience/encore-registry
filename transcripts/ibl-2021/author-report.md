@@ -1,74 +1,63 @@
-I finished steps 1 to 5 of the Author section and built the handover (step 6). The entry passes `tools/entry.py all` and runs in 18.3 minutes. Nothing is committed. I did not verify my own work.
+I've finished the attempt; the record is `attempts/ibl-2021-02.yaml` and the entry is `entries/ibl-2021`. The entry passes `check` and a clean run (`all`, 1736 s), and the handover package is built. Of 39 claims, 18 were reproduced, 14 partially reproduced and 6 not reproduced; 1 is blocked as too large. Nothing is committed.
 
-I pinned version 0.211209.1413. The paper cites no version of the dandiset, and the two published versions (.1412 and .1413, made a minute apart) hold the same files.
+I saw no earlier attempt's results. The claims file does mention attempt ibl-2021-01 twice: the lab-link claim says that attempt's author added it, and the file cites "answers of 2026-10-22". That reveals the earlier attempt's existence and some method choices, but no results.
 
-**1. Outcome per claim** (38 findings, plus one link claim I added)
+**1. Outcomes**
 
 | Claim | Outcome |
 |---|---|
-| cohort-counts | not reproduced |
-| fig2g-days-to-proficiency | partially reproduced |
-| fig2g-days-differ-across-labs | not reproduced |
+| cohort-counts | not reproduced (178 / 115 / 79 mice against 206 / 140 / 98) |
+| fig2g-days-to-proficiency | partially reproduced (mean 19.3, s.d. 12.0 and max 57 match; min 4 against 3) |
+| fig2g-days-differ-across-labs | partially reproduced (p = 0.016, not < 0.001) |
 | fig2s1-trials-to-proficiency | partially reproduced |
-| fig2h-proportion-learned-40-days | blocked: methods_underspecified |
-| fig2bc-threshold-bias-iqr | partially reproduced |
+| fig2h-proportion-learned-40-days | reproduced (0.74) |
+| fig2bc-threshold-bias-iqr | partially reproduced (4 of 8 bounds) |
 | fig2-abs-bias-threshold-during-training | reproduced |
-| fig2s2-variability-decreases | partially reproduced |
-| early-sessions-predict-slow-learners | blocked: methods_underspecified |
-| fig3c-easy-errors-basic | reproduced |
-| fig3de-threshold-bias-basic | reproduced |
-| fig3cde-no-lab-difference-medians | blocked: methods_underspecified |
-| fig3cde-no-lab-difference-variances | reproduced |
-| fig3s2a-trial-duration | not reproduced |
-| fig3s2b-trials-per-session | partially reproduced |
-| fig3f-classifier-chance-basic, fig3f-positive-control, fig3s3-other-classifiers, fig4j-classifier-chance-full | blocked: other (fewer than 8 mice in some labs) |
-| lab-link (added) | reproduced |
+| fig2s2-variability-decreases | reproduced |
+| early-sessions-predict-slow-learners | not reproduced |
+| fig3c-easy-errors-basic | partially reproduced |
+| fig3de-threshold-bias-basic | reproduced (rests on an assumption) |
+| fig3cde-no-lab-difference-medians, -variances | reproduced |
+| fig3s2a-trial-duration, fig3s2b-trials-per-session | partially reproduced |
+| fig3f-classifier-chance-basic, fig3f-positive-control, lab-link | reproduced |
+| fig3s3-other-classifiers | blocked, too_large (about 2.4 h for Logistic Regression and 23 h for Random Forest, timed in the notebook) |
 | fig3s1a-choice-consistency-basic | reproduced |
-| fig3s1bc-choice-consistency-full | not reproduced |
-| fig3s4-looser-criterion | not reproduced |
-| fig3s5-first-full-sessions | not reproduced |
+| fig3s1bc-choice-consistency-full | partially reproduced (choice consistency p = 0.024) |
+| fig3s4-looser-criterion | partially reproduced |
+| fig3s5-first-full-sessions | not reproduced (4 of 7 Kruskal-Wallis p < 0.05) |
 | fig3s5a-prior-used-from-first-sessions | reproduced |
-| full-task-training-time | partially reproduced |
-| fig4cd, fig4de, fig4f, fig4fi | reproduced |
-| fig4gh-lapses-change-with-block, fig4i-bias-shifts-with-block | partially reproduced |
-| fig5cf-glm-weights | partially reproduced |
-| fig5dg-history-weights-higher-full, fig5s2-glm-accuracy | reproduced |
-| fig5s2-weights-similar-across-labs | not reproduced |
-| fig5s1b-win-stay-lose-switch, fig5s1c-updating-by-contrast | reproduced |
-| session-end-criteria | not reproduced |
+| full-task-training-time | partially reproduced (means match, spread does not) |
+| fig4cd, fig4de, fig4f, fig4fi, fig4j | reproduced |
+| fig4gh-lapses-change-with-block, fig4i-bias-shifts-with-block | partially reproduced (directions hold, p bounds not reached with 61 mice) |
+| fig5cf, fig5dg, fig5s2-glm-accuracy, fig5s1b, fig5s1c | reproduced |
+| fig5s2-weights-similar-across-labs | not reproduced (6 of 19 tests p < 0.05) |
+| session-end-criteria | not reproduced (6613 sessions against 10,903) |
 
-Totals: 14 reproduced (plus the link claim), 9 partially reproduced, 8 not reproduced, 7 blocked.
+**2. The dataset, assumptions and questions**
 
-**2. What was found about the dataset**
-- **Only part of the paper's data.** It holds 178 mice and 6,615 sessions from 2019-06-11 to 2020-03-23; the paper's mice began training in January 2019. Only 136 project mice have their whole training in the dataset, against 206.
-- **No training status in the files.** The paper's analyses select sessions by this status, so I recomputed proficiency from the trials.
-- **One recording deposited twice**, under two mice (CSHL_013 and CSHL_015).
-- **`probabilityLeft` is not what its description says.** It is described as the block's probability, but in every basic-task session it varies from trial to trial (24% of basic-task trials are not 0.5).
-- **Start times are mislabelled.** `session_start_time` is stated as UTC but holds local clock times.
-- **Wheel data problems.** In 807 files the wheel data and its timestamps differ in length, and 16 files have no wheel series. In one session the wheel sign is reversed.
-- **Missing or impossible trial times.** 257,021 trials (6%) have no stimulus onset time, 185 sessions have none at all, and 1,541 trials have a response before stimulus onset.
-- **Odd contrasts.** One session uses 4% and 8% contrasts.
+- **Same session under two mice (critical).** CSHL_013 and CSHL_015 each hold the session of 2019-07-15 16:59:43, with the same rig timestamp and identical trials. I left out both copies. A verifier still has to confirm the critical rating.
+- **Missing early sessions (major).** There are no sessions before 2019-06-11. 40 of the 178 mice start mid-training, and the dataset holds 6615 sessions where the paper counts 10,903.
+- **No training status (major).** The files don't record which mice and sessions reached proficiency. I recomputed it from the trials using the paper's criteria (Appendix 1).
+- **Minor problems:**
+  - `session_start_time` holds each rig's local time labelled UTC.
+  - `probabilityLeft` in basic-task sessions is not a block probability.
+  - Nine sessions have trial stop times that are not in seconds.
+  - In 16 sessions the rig's session-end trial number falls beyond the last trial.
+- **Assumption.** I used only the 138 mice whose history starts at the first training stage, because only for them is the proficiency session found the real first one. fig3de is marked `assumed: true` because with all mice it would be partially reproduced.
+- **Question for the paper's authors** (a `methods_unavailable` finding): how was the slow-learner Random Forest decoder built? The paper describes it in one sentence and its repository has no code for it.
+- I asked a reader no questions.
 
-**Questions asked** (7, in `questions/000045.yaml`):
-- whether "all contrasts introduced" means each of the three sessions or the three together (this blocks fig2h);
-- from which day in September 2019 the 1b criteria apply;
-- whether "trials completed" means all trials or only those with a response;
-- how to define P1b (first full-task session) without a status;
-- what counts as a 50:50 session, given the `probabilityLeft` behaviour;
-- whether the classifier may draw fewer than 8 mice per lab;
-- how to handle a 50% contrast weight for mice never shown 50%.
+**3. Protocol gaps**
 
-**3. Where the protocol was unclear, wrong or missing something**
-1. **Absence claims under several readings.** The protocol says the "several readings" rule does not apply to claims of absence, but not what to do when the claims file's own readings disagree. I blocked fig3cde-no-lab-difference-medians as methods_underspecified.
-2. **No rule for partial outcomes.** For claims with several expected values where only some match, I used partially reproduced, and said so in the notebook header.
-3. **Too few units under the claim's own rule.** The protocol names `other` for this. I used it for the four classifier claims. For fig3s4 and fig3s5 the lab tests alone already failed the criterion, so I gave not reproduced and left the classifier part unrun.
-4. **Clock check with no streams to check.** The claims use only the trial table. I checked the wheel against it in 16 sessions (agreement 0.999, against 0.48 to 0.50 with times shifted by 30 s).
-5. **A criterion that cannot be met.** fig4i requires p < 1e-16, which a Wilcoxon test cannot reach with 60 mice (smallest possible p is 1.6e-11). I applied the criterion as written (partially reproduced) and recorded why.
-6. **Link claim schema.** The schema forbids `inferred` on a link claim, so the note that I added it went into its criterion. I also added `lab-link` to `depends_on` of fig3f-positive-control in the claims file.
-7. **Runtime.** Streaming 6,615 files with h5py in threads took 108 minutes because h5py holds a global lock. With processes it takes about 5 minutes. The protocol's "aim under ten minutes" was not met; the whole notebook takes 18 minutes.
+1. The claims file of a blind repeat carries the earlier author's link claim and "answers". I did nothing about it beyond reporting it here.
+2. A `too_large` estimate has to come from the notebook, yet the protocol says not to run the computation. I timed a few subsamples in a notebook cell and extrapolated.
+3. Running five seeds multiplies the cost of heavy random analyses, which is what made fig3s3 too large. The protocol doesn't allow checking seed sensitivity on a reduced run. I blocked the claim.
+4. "Count each recording once" doesn't say which copy to keep when the subject is unknown. I left out both.
+5. `measured` is defined only for when several readings match. When none did, I recorded the best-matching reading for fig2g and fig2s1, and the first-listed reading for the slow-learner claim; the notes say which.
+6. `assumed` covers method choices, not a selection forced by missing data. I recorded the complete-history selection as a deviation and marked `assumed` only where it changed an outcome.
+7. Many criteria define only "reproduced". I chose between partially and not reproduced using the protocol's general definitions.
+8. The entry's README is part of the run hash, so editing it after a run forces another 30-minute run. Writing it before the first run would avoid that.
 
 **4. Runtime and failures**
-- The entry run takes 18.3 minutes and passes. No files failed to read.
-- In the data check, 2 of the 16 sampled sessions could not be clock-checked because of the wheel length mismatch.
-- One printed line in the data check is ambiguous: "with none: 185" means sessions with no stimulus onset times at all. I left it rather than spend another 18-minute run.
-- One file read was denied by the permission system: a saved tool-output file in `~/.claude/projects`, which I wanted to page through. I read it with the Read tool instead.
+
+The session ran from 00:43 to 03:56 UTC. The notebook takes about 29 minutes, ten of them streaming the 6615 files. Three full runs passed, the last after cosmetic edits, with identical outputs apart from timing and a hash column. Nothing failed in the final runs. I developed against a cached pickle in `$TMPDIR`; the entry itself only streams.
