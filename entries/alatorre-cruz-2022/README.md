@@ -44,14 +44,15 @@ the EEG by eye; an automatic substitute is used here, so every ERP outcome rests
 
 Checks beside the main analysis add the problems with two operators, leave out four children whose event timing could not be confirmed, account
 for the two versions of the task, and move the windows and time zero. With time zero about 400 ms after the onset of the answer choices, some of the
-paper's results come nearer, but no single offset gives them all. When the averages were locked is a question for the paper's authors.
+paper's results come nearer, but no single offset gives them all, and the two claims of absence (addition, and the P150 in subtraction) then fail,
+as one test of each passes the FDR correction. The addition claim also fails when the four children are left out. When the averages were locked is a question for the paper's authors.
 
 Checks made that passed: group sizes, sexes and BMI against Table 2, the sampling rate, RT against the response events in the
 EEG files, and the alignment of events and EEG across children (four children's averages were too unlike the others to
 confirm it). The problems found are in the attempt record,
 [`attempts/alatorre-cruz-2022-01.yaml`](../../attempts/alatorre-cruz-2022-01.yaml).
 
-- `reproduce_alatorre_cruz_2022.ipynb`: the analysis. It takes about 16 minutes, most of it reading and cleaning 18.5 GB of EEG
+- `reproduce_alatorre_cruz_2022.ipynb`: the analysis. It takes 20 to 30 minutes, most of it reading and cleaning 18.5 GB of EEG
   as a stream.
 - `mathtask.py`: reading the recordings and their embedded events, cleaning, ERP measures, the ANOVA, and sLORETA. Other notebooks
   on this dataset can import it. It documents where every parameter comes from.
