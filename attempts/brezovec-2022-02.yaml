@@ -1393,6 +1393,42 @@ findings:
     statement: The text gives 48 cells for the turning network and Table S1 lists 59. The Introduction
       calls the neurons of the two networks completely distinct, and Table S1 lists LHCENT3_R (487144598)
       in both.
+  - kind: data_missing
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The files hold no supervoxel labels, no map of the imaging depth of each supervoxel, and
+      no motion-corrected tdTomato movie. The paper's correlations, filters and models are computed on
+      supervoxels (2000 per plane), which have to be clustered again from the registered movie. tdTomato
+      is there only as the raw functional and anatomical series.
+    notebook: earlier_findings.ipynb
+    output: finding-derived-data
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    found: on_prompt
+    statement: The FicTrac times are nominal, and the files do not say so. Every FicTrac series and every
+      video starts at 0 s with a rate of exactly 50 Hz in all nine files, as functional imaging starts
+      at 0 s. The conversion code (catalystneuro/clandinin-lab-to-nwb, commit f083b09) made these times
+      as a uniform series, and its notes list the synchronization data as missing. The paper describes
+      time stamps on one clock with a precision below a millisecond. The two streams are consistent with
+      one clock only to within a few hundred milliseconds, and the paper's filters have steps of 20 ms.
+    notebook: earlier_findings.ipynb
+    output: finding-nominal-clock
+  - kind: paper_inconsistency
+    about: paper
+    found: on_prompt
+    statement: The Results describe the Nodulus and cite Figure 2G for it. The legend of Figure 2 calls
+      panel G the Ellipsoid Body.
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    found: on_prompt
+    statement: The metadata of version 0.240106.0043 and the nine files link only the bioRxiv preprint
+      (doi:10.1101/2022.03.20.485047). They name neither the published paper (doi:10.1016/j.cub.2023.12.063)
+      nor its analysis code (github.com/lukebrez/brezovec_topography).
+    notebook: earlier_findings.ipynb
+    output: finding-links
 verifications:
   - date: '2026-12-29'
     kind: agent
@@ -2097,3 +2133,73 @@ verifications:
           run for figs7 (cell 103).
         response: Both were run. The medians are below zero in every variant that leaves a network to
           test.
+reconciliation:
+  earlier: brezovec-2022-01
+  date: 2026-12-29
+  blind: true
+  findings:
+    - finding: 1
+      status: still_present
+      now: 5
+      note: Finding 5 reports the same gap, no atlas image, mean brain, region labels or warp in the files.
+        This attempt tested the region-level claims with an atlas from elsewhere, so the gap no longer
+        blocks them.
+    - finding: 2
+      status: fixed
+      note: The mismatch was with the preprint. The published paper analyses its data in the Functional
+        Drosophila Atlas, and the description of the processed series names the same steps as its Methods
+        (motion correction, high-pass filter, z-scoring, registration). The files themselves are unchanged.
+    - finding: 3
+      status: still_present
+      now: 1
+      note: Finding 1 reports the same missing slice times, with one start time and one rate (1.88 Hz)
+        per movie, and adds that a registered plane mixes 20 to 34 of the 49 imaging planes.
+    - finding: 4
+      status: still_present
+      now: 16
+      note: No file holds supervoxel labels or a depth map, and tdTomato is there only as raw series (earlier_findings.ipynb).
+        Finding 1 covers part of this, the missing map from registered to raw voxels.
+    - finding: 5
+      status: still_present
+      now: 4
+      note: Finding 4 reports the grid spacing of 1 in an unknown unit. The other half, that nothing says
+        which side of the volume is the fly's left, is in finding 2.
+    - finding: 6
+      status: still_present
+      now: 17
+      note: FicTrac and the videos start at 0 s at exactly 50 Hz in all nine files, and none of the 783
+        texts in the files nor the dandiset metadata mentions how the times were made. The conversion
+        notes still list the synchronization data as missing.
+    - finding: 7
+      status: still_present
+      now: 3
+      note: Finding 3 reports the same unit (meters) and conversion (0.0045) on all FicTrac series, and
+        the same out-of-range RotationDeltaError.
+    - finding: 8
+      status: still_present
+      now: 13
+      note: Finding 13 reports the same call of np.sqrt with two arguments. The code the published paper
+        names (lukebrez/brezovec_topography, commit bc5b65c) still has it.
+    - finding: 9
+      status: partly_fixed
+      now: 18
+      note: The published paper has no PCA analysis, so the wrong citations of Figure 3F and 3G are gone.
+        The Nodulus and Ellipsoid Body mismatch remains, now in Figure 2G.
+    - finding: 10
+      status: partly_fixed
+      now: 19
+      note: The published paper gives DANDI as the deposit, and its key resources table links the dandiset
+        and the code, whose README has the paper's title. The dandiset version still links only the preprint
+        and not the analysis code.
+  outcomes: []
+  protocol: No claim id is shared, so no outcome could be compared. The earlier claims were read from
+    the bioRxiv preprint by the author of that attempt, and the present ones by a reader from the published
+    paper (pilot-10 gave the claims to a reader), with other analyses and other criteria. From the notes
+    on versions after pilot-7, pilot-8 added quotes and reported statistics, pilot-9 required the full
+    text and methods taken from the paper, pilot-12 made the attempt blind, pilot-13 raised the limit
+    for a notebook to an hour, which the main notebook needs (40 minutes against the earlier limit of
+    30), and pilot-14 filed records by paper, which changed nothing for a paper with one dataset. The
+    pilot notes have no headings for pilot-11 or for pilot-15 to pilot-20. From docs/protocol.md and tools/entry.py,
+    pilot-15 asks what a finding of kind other is about, pilot-17 which notes from the paper's authors
+    were used, pilot-18 a severity for each finding about the data, pilot-19 the cell that shows it, and
+    pilot-20 no longer records a check that passed. These shaped the record and not how a claim is tested.

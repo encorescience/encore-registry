@@ -3,6 +3,7 @@
 This entry tests 54 claims of [Brezovec et al.](https://doi.org/10.1016/j.cub.2023.12.063) (Current Biology) on version 0.240106.0043 of [DANDI:000727](https://dandiarchive.org/dandiset/000727/0.240106.0043), which holds calcium imaging of the whole brain and ball tracking of nine walking flies.
 
 - `reproduce_brezovec_2022.ipynb`: the analysis, one section per claim or group of claims.
+- `earlier_findings.ipynb`: checks on this version the findings of the earlier attempt brezovec-2022-01 that this attempt, made blind, did not report.
 - `flywalk.py`: streams the registered movies once (about 80 GB) and keeps voxel sums, supervoxels, filters and projections.
 - `atlas.py`: the neuropil atlas and the hemibrain connectome, brought to the common space.
 - `nblast.py`: NBLAST scores between hemibrain skeletons.
