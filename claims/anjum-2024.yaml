@@ -8,8 +8,9 @@
 # text, Methods, legends and tables, in paper/10.1038-s41531-023-00602-0.txt; and the supplement
 # (Supplementary Tables 1 and 2, Supplementary Figures 1 to 3, legend and one frame of Supplementary
 # Video 1) in the PDF beside it. No PDF of the main text was supplied, so the images of Figures 2 and
-# 3 were read from PMC's open access bucket (pmc-oa-opendata, PMC10764756.1). The Reporting Summary
-# and the video itself were not read; no claim rests on them. The reference list is empty in the text.
+# 3 were read from PMC's open access bucket (pmc-oa-opendata, PMC10764756.1). The Reporting Summary was
+# read there by the checker; it repeats the Methods and adds that no data were excluded. The video
+# itself was not read; no claim rests on it. The reference list is empty in the text.
 #
 # Code. The paper's Code availability names https://github.com/MDFahimAnjum and
 # http://narayanan.lab.uiowa.edu. On 2026-12-29 neither gave the code of this paper. None of the
@@ -52,7 +53,8 @@
 #   trapezoidal integration over the band (power_finder.m), and that is used. Open, with two readings.
 #   (S-a) band power of the series normalized as in E, which is what the Methods describe and the
 #   reading best supported; (S-b) the spectrum divided further by its total area before
-#   integration, as psd_signal.m of the 2020 code does. They differ because S-a depends on recording
+#   integration, as the psd_signal.m that display_psdB.m calls does (folder "Fig 1"; three of the five
+#   copies of that file in the 2020 code have this step commented out). They differ because S-a depends on recording
 #   length and S-b does not. The logarithm does not matter to a rank correlation.
 # - R, correlation (Methods, Statistical analysis). Spearman partial correlation controlling for age
 #   (Matlab partialcorr, R pcor), two-sided. No correction over electrodes is mentioned, so p-values are
@@ -89,9 +91,14 @@
 #   back; that is a variant to show, the Methods come first.
 # - V, validation (Methods, Performance evaluation). Leave-one-out (LOOCV), and 5-fold and 10-fold, each
 #   in 100 rounds of shuffling. In each fold the class subspaces are refitted on the training
-#   participants with the parameters of H. The held-out indices are pooled before a statistic is
-#   computed. For the k-fold schemes the F-statistics of Supplementary Table 1 fit regressions over the
-#   14,900 pooled indices (R2 0.37 gives F near 8750, printed 8800.46). Whether folds are stratified is
+#   participants with the parameters of H. The held-out indices of one round are pooled over its folds
+#   before a statistic is computed. How the 100 rounds are summarized is open, with two readings. (V-a)
+#   the indices of all rounds are pooled and each statistic is computed once; the F-statistics of
+#   Supplementary Table 1 fit regressions over the 14,900 pooled indices (R2 0.37 gives F near 8750,
+#   printed 8800.46), and its p < 0.001 for rho = 0.09 in controls cannot come from 46 participants, so
+#   this is the reading best supported; (V-b) each statistic is computed per round and averaged over the
+#   100 rounds, as the legend of Supplementary Table 1 words it ("results were averaged"). Both apply to
+#   every claim that uses a mean of the three schemes. Whether folds are stratified is
 #   not said; the 2020 code stratifies by class (cvpartition on the classes) and that is used. The seed
 #   is a standard choice.
 #   PD-only and controls-only results are the same held-out indices, taken from the run on all 149
@@ -382,7 +389,7 @@ claims:
 - id: fig2e-spectral-differences
   statement: >-
     At a central-parietal electrode (P8), cognitively impaired and normal participants differ in EEG
-    spectral density over a broad range, and the LPC spectra show this as shifted theta-alpha (7 to 13 Hz)
+    spectral density over a broad range, regardless of whether they have PD, and the LPC spectra show this as shifted theta-alpha (7 to 13 Hz)
     and beta (13 to 25 Hz) peaks.
   source: Results, Correlation of EEG spectral features and LEAPD with cognitive measures, paragraph 2; Figure 2e
   quote: >-
@@ -399,7 +406,8 @@ claims:
     group is higher over all of 13 to 29 Hz; partially reproduced when one of the two holds. The figure's
     arrow for beta points to a lower frequency in the normal group; that shift is shown and does not
     decide, as it is barely visible in the mean spectra. The same spectra within PD and within controls
-    are shown.
+    are shown for "regardless of whether they had PD" and do not decide, as Figure 2e does not split the
+    groups by PD and the paper gives no such comparison.
 - id: fig2f-theta-alpha-frequency
   statement: >-
     The frequency of the theta-alpha (7 to 13 Hz) oscillation captured by LPC at P8 rises with MoCA score
@@ -670,7 +678,7 @@ claims:
   depends_on:
   - table2-leapd-moca
   criterion: >-
-    Q on the indices of V (header), pooled over rounds for the k-fold schemes. Reproduced when both R2
+    Q on the indices of V (header), readings V-a and V-b for the k-fold schemes. Reproduced when both R2
     values are within tolerance, both LOOCV models have p < 0.001, and R2 is higher in PD than in
     controls for both models in LOOCV (0.37 against 0.34, and 0.47 against 0.38, in Table 2). Partially
     reproduced when both models have p < 0.001 but another part fails.
@@ -724,6 +732,22 @@ claims:
     for significance. Fitting by maximum likelihood and the chi-squared reference with one degree of
     freedom are standard choices. Reproduced when neither comparison has p < 0.05; not reproduced when
     either has. The estimated group variance is given either way.
+- id: supptable2-shuffled-regression
+  statement: >-
+    With MoCA scores shuffled among participants, neither the linear nor the quadratic regression between
+    LEAPD index and MoCA is significant.
+  source: >-
+    Results, Correlation of EEG spectral features and LEAPD with cognitive measures, paragraph 4 (after
+    Table 2); Supplementary Table 2
+  quote: >-
+    Regression models for MoCA-shuffled data were not statistically significant (Supplementary Table 2 ).
+  depends_on:
+  - table2-leapd-moca
+  criterion: >-
+    A claim of absence. X and Q (header) over all 149 participants, F-test on each regression model (Methods,
+    Performance evaluation), threshold p < 0.05 (Supplementary Table 2 legend). Reproduced when the median p
+    over 100 shuffles is 0.05 or more for both models; not reproduced when it is below for either. The
+    printed F-statistics (1.40 linear, 1.16 quadratic) come from one random shuffle and are not targets.
 - id: results-out-of-sample-regression
   statement: >-
     In the 32 out-of-sample PD participants both regressions are significant (R2 = 0.46 for each), and the
@@ -771,7 +795,7 @@ claims:
     last part holds, but an R2 is outside tolerance.
 - id: suppfig1-nih-spectral-power
   statement: >-
-    Band power correlates with the NIH-Toolbox scores only weakly to moderately, at best 0.24 for PVT (beta,
+    Band power correlates with the NIH-Toolbox scores, with a highest correlation of 0.24 for PVT (beta,
     CP3), -0.29 for PCPST (theta, C6), -0.30 for PSMT (theta, T8), 0.23 for DCCST (beta, PO8) and 0.36 for
     FICAT (beta, P4).
   source: >-
@@ -930,7 +954,8 @@ claims:
   criterion: >-
     The LOOCV indices of table2-nih-leapd split by group (V, header), R within each group. The two missing
     correlations in controls are absences, judged on the same test at p < 0.05; Table 2 prints no p for
-    them. Reproduced when the eight values are within tolerance with p < 0.001 and PCPST and PSMT are not
+    them. They are absences in LOOCV only. Supplementary Table 1 marks the k-fold values in controls as
+    significant (PCPST 0.09 and 0.11, PSMT 0.03), which fits pooling over the 100 rounds (V, header). Reproduced when the eight values are within tolerance with p < 0.001 and PCPST and PSMT are not
     significant in controls; partially reproduced when the pattern of significance (at 0.05) holds but
     values are outside tolerance.
 - id: supptable2-shuffled-nih
@@ -1088,7 +1113,9 @@ claims:
   criterion: >-
     A claim of absence. X and D (header), with the two-sided rank-sum test the Figure 3b legend names for
     these groups. Reproduced when the median p over 100 shuffles is 0.05 or more and the mean accuracy and
-    AUC are within tolerance; not reproduced when the median p is below 0.05.
+    AUC are within tolerance; partially reproduced when the median p is 0.05 or more but a mean is outside
+    tolerance; not reproduced when the median p is below 0.05. The printed values come from one random
+    shuffle.
 - id: suppfig3-balanced-groups
   statement: >-
     With equal numbers of impaired and normal participants, detection is as good as in the full dataset (AUC
@@ -1225,8 +1252,8 @@ claims:
     Partially reproduced when only the rise holds.
 - id: results-truncation-shuffled
   statement: >-
-    With shuffled MoCA scores, LEAPD stays at chance at every truncation (45.57% accuracy, AUC 0.44, rho =
-    -0.07 on average).
+    With shuffled MoCA scores, the performance of LEAPD during data truncation is not statistically
+    significant (45.57% accuracy, AUC 0.44, rho = -0.07).
   source: Results, LEAPD robustness, paragraph 1
   quote: >-
     Performances of LEAPD in MoCA-shuffled data (randomization test) during data truncation were not
@@ -1239,3 +1266,24 @@ claims:
     the test here. Reproduced when, at every fraction, the median p over 100 shuffles is 0.05 or more for
     both; not reproduced when it is below for either at any fraction. The printed means come from one
     random shuffle and are shown beside the result, not used as targets.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Header V. It said only that indices are pooled, while the legend of Supplementary Table 1 says the results of the 100 repeats were averaged. Both readings are now named (V-a pooled, V-b averaged), with pooling best supported by the printed F-statistics and p-values.
+  - Header S. The citation for S-b now names the copy of psd_signal.m that display_psdB.m calls, as three of the five copies in the 2020 code have the normalization commented out. The reading stays.
+  - Header, text read. The Reporting Summary was read for this check and changes no claim; the header now says so.
+  - fig2e-spectral-differences. The statement left out "regardless of whether they had PD", which the quoted sentence says; added. The criterion says why the split by PD is shown and does not decide.
+  - table2-regression-fit. The criterion fixed pooling over rounds; it now refers to V-a and V-b.
+  - supptable2-shuffled-regression. Claim added, as Results paragraph 4 states this finding and no claim covered it.
+  - suppfig1-nih-spectral-power. The statement said "only weakly to moderately", which the paper does not say of these correlations; removed.
+  - table2-nih-pd-and-controls. The criterion now notes that Supplementary Table 1 marks the k-fold correlations with PCPST and PSMT in controls as significant, so the absence holds for LOOCV only.
+  - supptable2-shuffled-detection. The criterion had no outcome for a median p of 0.05 or more with a mean outside tolerance; that is now partially reproduced. It also says the printed values are one shuffle.
+  - results-truncation-shuffled. The statement said "at chance at every truncation"; the paper says "not statistically significant" during truncation, and the statement now does too.
+  - Not settled. The code of this paper is not available, so the filter, the LPC estimator, the spectral estimator, the notch width and the band step rest on the group's 2020 code. The cited settings were checked in its files.
+  - Not settled. The paper does not say where the data of the 32 out-of-sample participants are, and the Reporting Summary names the same two places. Three claims need them.
+  - Not settled. The number of shuffles (100) and the median rule are this file's choice; the paper reports one shuffle.
+  - Not settled. The test behind z = -4.4 is not named, and the residual degrees of freedom of F(1,91) do not follow from the covariates named.
+  - Not settled. Results paragraph 3 says Pearson correlations gave similar results, with no numbers; no claim was written for it.
