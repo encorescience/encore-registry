@@ -1,0 +1,846 @@
+schema_version: 3
+id: gillespie-2024-02
+datasets:
+- archive: dandi
+  id: 000629
+  version: 0.240627.0646
+  doi: 10.48324/dandi.000629/0.240627.0646
+  relation: primary
+- archive: dandi
+  id: '000115'
+  version: 0.210914.1732
+  doi: 10.48324/dandi.000115/0.210914.1732
+  relation: reuses
+paper: doi:10.7554/elife.90944
+date: 2026-12-28
+entry: gillespie-2024
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52376951207
+inputs:
+- what: The paper's analysis code, read for method details (trial selection, SWR assignment, tests, figure
+    measures). No data were taken from it.
+  source: https://github.com/LorenFrankLab/Gillespie_eLife_2024 at commit ad5801a28a0cf2a0ea97a1e25328db1c8376086c
+- what: The code of the control cohort's earlier study, read for the labels of search, repeat and error
+    trials (label_trial_interval.m). No data were taken from it.
+  source: https://github.com/LorenFrankLab/Gillespie_Neuron_2021 at commit 48108d8d76084ac07e93f0280023eec41ebeb316
+outcomes:
+- claim: control-cohort-trial-counts
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:control-cohort-trial-counts
+  measured:
+  - 2557
+  - 2663
+  - 2042
+  - 3081
+  notes: The counts are 2557, 2663, 2042 and 3081 trials for jaq, roquefort, despereaux and montague,
+    0.7 to 2.7% above the paper's and all within 10%. This is reading (a), every run epoch; the files
+    mark no forage assist or no delay epochs, so reading (b) could not be formed.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+- claim: control-decode-counts
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:control-decode-counts
+  measured:
+  - 27
+  - 32
+  - 24
+  - 33
+  - 2344
+  - 2562
+  - 2007
+  - 2883
+  - 1639
+  - 1658
+  - 1556
+  - 2248
+  notes: Both trial-count sets match for three of four rats. Trials with a task phase are 2344, 2562,
+    2007 and 2883 (paper 2058, 2509, 1879 and 2795), and from the second goal block on 1639, 1658, 1556
+    and 2248 (paper 1458, 1636, 1464 and 2181). Jaq is 12 to 14% above in both. It has 27 epochs here
+    against 24, so the paper's exclusion of three jaq epochs for poor decoding, which the files do not
+    mark, would explain it. The epoch counts (27, 32, 24 and 33) are not comparable for that reason.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig2s1c-control-prereward-swr-counts
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1c-control-prereward-swr-counts
+  measured:
+  - 3143
+  - 580
+  - 2009
+  - 5226
+  notes: Three of four counts are within 10%, 580 for roquefort (paper 581), 2009 for despereaux (2192)
+    and 5226 for montague (5429). Jaq has 3143 against 2660, 18% more. The variants keep jaq above its
+    limit of 2926 except the median across tetrodes (2907), which does not decide.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+- claim: fig2s1a-trigger-size-increase
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1a-trigger-size-increase
+  notes: Before the stable period the mean trigger size rises with epoch order in all four rats, r = 0.89,
+    0.59, 0.84 and 0.80 (p at most 3e-8 in three rats and 7e-7 in fievel). The mean of the first five
+    epochs is 3.6 to 8.1 sd and of the last five 10.6 to 13.4 sd. The median (r = 0.59 to 0.87) and all
+    neurofeedback epochs (r = 0.58 to 0.80) agree.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - In the days of rising threshold SWRs are detected on 8 evenly spaced CA1 tetrodes, or all when there
+    are fewer, and only the last 4 s before each NF reward and the background sample are read. The size
+    of the trigger SWR is all this claim uses.
+- claim: fig2s1b-faster-than-predicted
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1b-faster-than-predicted
+  notes: In all four rats the mean actual wait of later NF trials (10.8, 7.5, 9.7 and 7.3 s) is below
+    the predicted one, under reading (a), the rate of the trigger's size bin (135, 104, 142 and 139 s,
+    ratios 0.052 to 0.080), and reading (b), the rate of that size or larger (100, 21, 38 and 51 s, ratios
+    0.108 to 0.360). The smoothed actual wait is below the prediction on every trial. The code's variants
+    agree (largest ratio 0.434). Many triggers are larger than any baseline bin with 10 events and are
+    dropped, 1924 of 2771 in remy and 68 to 474 in the others.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - Early training is reading (i), the first 5 days with neurofeedback; the files do not mark cond_phase,
+    so reading (ii) could not be run. Only bernard and fievel have pretraining trials at the center ports
+    (108 and 348).
+  - Baseline days have few tetrodes in CA1 in some rats, so the baseline and later sizes rest on different
+    numbers of tetrodes. In the days of rising threshold SWRs are detected on 8 tetrodes.
+- claim: fig2s1c-swr-size-not-increased
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1c-swr-size-not-increased
+  notes: Two of four rats have slightly larger SWRs on NF trials, the same two as in the paper, remy (median
+    3.06 against 2.91 sd, corrected p = 2.0e-18) and gus (3.06 against 2.94, p = 4.6e-4). Bernard and
+    fievel do not (p = 0.75 in both). Neither trial type differs from the control cohort (p = 0.41 and
+    0.36). No variant shown gives more than two significant increases or a cohort effect.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken
+    off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+- claim: fig2s1d-twice-events-all-sizes
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1d-twice-events-all-sizes
+  notes: NF trials have more SWRs per unit time in every size bin of every rat, but the fold change is
+    not between 1.5 and 2.5 in all of them. It ranges from 1.42 to 2.95 in remy, 1.45 to 3.88 in gus,
+    2.01 to 4.03 in bernard and 1.64 to 2.44 in fievel, the only rat with every bin in the range. The
+    means over the bins are 2.24, 2.47, 3.03 and 1.92.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken
+    off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+- claim: fig2c-prereward-rate
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2c-prereward-rate
+  measured: 2.13
+  notes: The pre-reward rate is higher on NF than on delay trials in all four rats (medians 0.72 against
+    0.38, 0.56 against 0.27, 0.44 against 0.10 and 0.60 against 0.34 Hz; corrected p at most 1.1e-71).
+    Both trial types are above the control cohort (p = 3.3e-15 and 0.0059). The NF over delay ratio is
+    2.13 under reading (a) and 2.03 under (b), within 2 +- 0.3, and 2.52 under (c), where bernard's 4.35
+    weighs most.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+- claim: fig2s1e-prereward-rate-excluding-suprathreshold
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1e-prereward-rate-excluding-suprathreshold
+  notes: Without suprathreshold SWRs all six tests keep their direction and p < 0.05. NF is above delay
+    in all four rats (corrected p at most 1.3e-34), NF is above control (p = 1.6e-7) and delay is above
+    control (p = 0.022; paper 0.040). The delay against control test is the weak one. It is lost with
+    the median across tetrodes (p = 0.10) and with the last 10 training days (p = 0.14).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken
+    off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+- claim: fig2c-postreward-rate
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2c-postreward-rate
+  notes: The rate after reward is higher on delay than on NF trials in three of four rats (corrected p
+    = 1.2e-120, 6.8e-9 and 7.4e-25). Gus goes the same way without significance (medians 0.618 and 0.641
+    Hz, p = 0.36; paper p = 0.038). Neither trial type differs from the control cohort (p = 0.33 and 0.42),
+    as in the paper. With the median across tetrodes gus is significant too (p = 1.5e-4). With the first
+    beam release as exit gus reverses.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2s1f-rate-change-post-minus-pre
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1f-rate-change-post-minus-pre
+  assumed: true
+  notes: The change from before to after reward is lower on NF than on delay trials in all four rats (corrected
+    p at most 9.6e-32) and lower on NF than on control trials (p = 1.4e-6). Its median is positive on
+    delay trials (0.22, 0.33, 0.49 and 0.27 Hz) and in every control rat (0.26 to 0.60 Hz). On NF trials
+    the medians are -0.36, 0.06, 0.06 and -0.14 Hz. With the first beam release as exit the tests hold,
+    but jaq and roquefort have a median change of 0, so the outcome rests on the definition of leaving
+    the port.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2s1f-control-rate-increase
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1f-control-rate-increase
+  assumed: true
+  notes: The rate rises after reward in all four control rats, by a median of 0.50, 0.46, 0.60 and 0.26
+    Hz and a mean of 0.50, 0.47, 0.60 and 0.26 Hz, and on 81 to 97% of trials. With the first beam release
+    as exit the means stay positive (0.04 to 0.50 Hz) but the medians of jaq and roquefort are 0, so the
+    outcome rests on the definition of leaving the port.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2b-control-timecourse
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2b-control-timecourse
+  notes: In all four control rats the mean rate over the valid bins before reward (0.167, 0.020, 0.125
+    and 0.198 Hz) is below that after it (0.666, 0.488, 0.658 and 0.433 Hz). The ratios are 0.25, 0.04,
+    0.19 and 0.46.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2b-manipulation-timecourse
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2b-manipulation-timecourse
+  notes: Part 1 holds. Before reward every neurofeedback rat has a higher mean rate on NF (0.632, 0.492,
+    0.370 and 0.536 Hz) than on delay trials (0.406, 0.311, 0.186 and 0.378 Hz), and both are above the
+    control mean (0.128 Hz). Part 2 fails under every reading. After reward the control mean (0.561 Hz
+    over every valid bin, 0.572 over common bins) is above NF (0.485 and 0.499) but below delay trials
+    (0.602 and 0.646). When the online-detected SWRs of delay trials are left out too, the control mean
+    is above both, but not every control rat is above every neurofeedback rat. The valid bins before reward
+    range from 0.25 to 1.05 Hz on NF and 0.11 to 0.56 Hz on delay trials.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken
+    off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2c-combined-rate
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2c-combined-rate
+  notes: Over both periods NF trials have higher rates than delay trials in all four rats (corrected p
+    at most 5.9e-47), and delay trials do not differ from the control cohort (p = 0.79). NF trials do,
+    with a rate 0.16 Hz higher (p = 0.0015), where the paper finds no difference (p = 0.237). The cohort
+    effect of NF trials has p < 0.05 in every variant shown (largest 0.04, with the median across tetrodes).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2d-swr-counts
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2d-swr-counts
+  notes: Every part holds except one. Before reward NF counts are higher than delay counts in all rats
+    (corrected p at most 1.4e-32) and both exceed control counts (p = 2.7e-7 and 9.0e-4). After reward
+    NF counts are lower than delay counts in all rats (p at most 2.3e-7) and both are below control counts
+    (p = 4.5e-12 and 2.6e-9). Over the whole port time delay trials do not differ from control trials
+    (p = 0.93), but NF trials have more SWRs (p = 0.039; paper 0.366). That test is near its limit, with
+    p = 0.15 for the median across tetrodes, 0.11 for the mean and sd over immobile times and 0.23 for
+    the last 10 training days. The whole-time rank-sum tests are significant in three of four rats, as
+    in the paper (fievel p = 0.12).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+  - The Poisson mixed models are fitted by maximum pseudo likelihood, the default of MATLAB's fitglme,
+    in code written for this entry.
+- claim: fig2e-postreward-dwell
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2e-postreward-dwell
+  measured:
+  - 0.41
+  - 0.5
+  assumed: true
+  notes: NF trials are followed by shorter stays than delay trials in all four rats (medians 5.28 against
+    5.69, 3.88 against 4.63, 4.61 against 4.80 and 2.76 against 4.87 s; corrected p at most 5.4e-4). Both
+    are shorter than control trials (p = 3.1e-17 and 3.7e-17). The ratios to the control cohort are 0.41
+    for NF and 0.50 for delay trials, within 0.5 +- 0.1. With the first beam release as exit the cohorts
+    do not differ (ratios 0.98 and 1.12), so the outcome rests on the definition of leaving the port.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2s1h-control-dwell-increases
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1h-control-dwell-increases
+  assumed: true
+  notes: The mean stay after reward rises with epoch order in all four control rats, r = 0.50, 0.32, 0.65
+    and 0.52 (p = 0.0085, 0.075, 6.1e-4 and 0.0021). With the first beam release as exit three of the
+    four correlations are negative, so the outcome rests on the definition of leaving the port.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig2s1g-no-refractory
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig2s1g-no-refractory
+  assumed: true
+  notes: Under reading (a), the rat's mean pre-reward rate on delay trials, the rate between 0.5 and 2
+    s after the event reaches the reference in all four rats (highest rate plus S.E.M. 0.47, 0.48, 0.39
+    and 0.49 Hz against 0.39, 0.30, 0.14 and 0.33 Hz). Under reading (b), the curve's own mean after 2
+    s, it does so in three, and remy does not (0.47 against 0.51 Hz). The outcome under (b) would be partial,
+    so it rests on reading (a).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Online triggers are matched to SWRs after the rat's trigger delay (75, 100, 50 and 50 ms) is taken
+    off (Methods; ratoffset in dfa_ripquantpertrial_allphase_NF.m). The logged times are a variant.
+  - Assumed that the reference is reading (a). Extended suppression is a rate below the rat's usual one
+    at that port, which (a) measures over all delay trials. Reading (b) is taken from late bins that only
+    long trials reach. The one-bin rule is the criterion's reading, not the paper's.
+- claim: fig3a-speed-below-immobility
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig3a-speed-below-immobility
+  assumed: true
+  notes: With 0.1 s smoothing every rat and trial type is below 4 cm/s (NF 0.66 to 1.67, delay 0.90 to
+    2.18, control 2.34 to 3.10 cm/s, medians). NF trials are slower than delay trials in all four rats
+    (corrected p at most 3.2e-73) and than control trials (p = 7.2e-10), and delay trials are slower than
+    control trials (p = 4.4e-5). The tests hold with every smoothing. The speeds below 4 cm/s do not,
+    as unsmoothed medians reach 5.19 cm/s on delay trials and 5.88 in controls.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - Assumed that 'smoothed' (Figure 3A legend) means a gaussian of 0.1 s sd on the position of the mean
+    of the two LEDs, at 0.2 cm per pixel, the conversion of the control files. The files give no speed,
+    and the neurofeedback files give a conversion of 0. Unsmoothed speed and 0.25 s are shown.
+- claim: fig3a-control-speed
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig3a-control-speed
+  assumed: true
+  notes: With the position smoothed by a 0.1 s gaussian the median speeds are 2.74, 3.10, 2.44 and 2.34
+    cm/s and the means 2.82, 3.08, 2.48 and 2.39 cm/s, all below 4. With 0.25 s they are 1.26 to 1.82
+    cm/s. Unsmoothed they are 4.70 to 5.88 cm/s, above the cutoff in all four rats, so the outcome rests
+    on the smoothing.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - Assumed that 'smoothed' (Figure 3A legend) means a gaussian of 0.1 s sd on the position of the mean
+    of the two LEDs, at 0.2 cm per pixel, the conversion of the control files. The files give no speed,
+    and the neurofeedback files give a conversion of 0. Unsmoothed speed and 0.25 s are shown.
+- claim: fig3bc-speed-matched-rates
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig3bc-speed-matched-rates
+  notes: The fastest quarter of NF trials has a higher rate than the slowest quarter of delay trials in
+    all four rats (corrected p = 7.4e-11, 2.3e-8, 2.6e-15 and 0.046) and than the slow control trials
+    (p = 1.4e-5). The selected NF trials are faster than the delay trials (p at most 5.0e-56) and do not
+    differ in speed from the control trials (p = 0.40), as in the paper. The rates hold with all three
+    smoothings and with the variant control subset. Fievel is the weak rat. It is not significant with
+    the last 10 or 7 training days (p = 0.60 and 0.22) or without its one epoch with artefacts (p = 0.053).
+    The subsets have 474, 172, 290 and 402 NF, 506, 161, 301 and 388 delay and 605, 751, 452 and 969 control
+    trials.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Taken, with the result the same under every smoothing tried, that 'smoothed' (Figure 3A legend) means
+    a gaussian of 0.1 s sd on the position of the mean of the two LEDs, at 0.2 cm per pixel, the conversion
+    of the control files. The files give no speed, and the neurofeedback files give a conversion of 0.
+    Unsmoothed speed and 0.25 s are shown.
+- claim: trialwise-pre-post-correlation
+  outcome: not_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:trialwise-pre-post-correlation
+  measured:
+  - -0.106
+  - 0.196
+  - 0.132
+  - -0.051
+  notes: The correlations are r = -0.106, 0.196, 0.132 and -0.051 (paper -0.084, 0.130, 0.118 and -0.061).
+    The signs are the paper's, but none is within the tolerance and gus exceeds the paper's largest plus
+    10% (0.143). The correlations stay weak, at most 4% of the variance. Part of gus's comes from differences
+    between epochs (0.155 with the epoch means taken off, 0.168 without its two epochs with artefacts).
+    The paper's epochs for gus may differ from the 20 used here.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: trialwise-rate-dwell-correlation
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:trialwise-rate-dwell-correlation
+  notes: Neither measure is correlated with the same sign in all four rats. For rates r = -0.147, 0.183,
+    0.070 and -0.070 (all p < 0.001), and for dwell times r = -0.057, 0.060, 0.070 and 0.034 (p = 4.1e-4,
+    0.033, 6.3e-4 and 0.054). The code's own line, dwell before reward against rate after it, gives r
+    = 0.021, 0.194, 0.111 and 0.038 (p = 0.19, 3e-12, 5.4e-8 and 0.035).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - SWRs are detected on one channel of every CA1 tetrode, referenced to the corpus callosum tetrode of
+    the same cannula. The epoch mean and sd come from all port time plus 2 s of every 30 s of the rest,
+    weighted by the time each stands for, and not from every sample.
+  - Assumed, as neither the paper nor its public code defines leaving the port (leaveRW comes from a trial
+    parser that is not public), that the rat leaves at its last beam release before it pokes elsewhere.
+    The Methods say 'exit from the center port' (Timewise SWR rate quantification), and the first release
+    after reward is often a brief break of the beam, 0.5 to 0.8 s after reward in jaq. The first release
+    is shown as the other reading.
+- claim: fig4d-fraction-replay-preserved
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig4e-remote-replay-prereward
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig4f-remote-replay-combined
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig4g-control-replay-glm
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig4g-manipulation-replay-glm
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig4s1-replay-glm-pre-post
+  outcome: blocked
+  blocked_by: too_large
+  notes: Blocked, too large. The claim needs the state space decoder run on spike marks from all four
+    channels of every CA1 tetrode over whole run epochs, to build the encoding model. That is 6.0 TB of
+    raw voltage for these 220 epochs, about 5 to 8 hours of reading at the speed this notebook reached,
+    before spike detection and decoding. The files hold no spikes, marks or decoded positions. No part
+    of it was run.
+- claim: fig5a-search-efficiency
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig5a-search-efficiency
+  notes: NF and delay trials do not differ in any rat (corrected p = 0.30 to 0.96). Delay trials are above
+    the control cohort by 0.076 (p = 0.023; paper 0.0069) and NF trials are not (0.052, p = 0.30).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig5s1-control-search-efficiency-increases
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig5s1-control-search-efficiency-increases
+  notes: The fraction rises with epoch order in all four control rats, r = 0.11, 0.31, 0.17 and 0.40.
+    It is a weak trend, significant in montague alone (p = 0.60, 0.086, 0.43 and 0.020).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig5b-redundant-search-balanced
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig5b-redundant-search-balanced
+  notes: Three rats show no bias (median fraction NF 0.455, 0.500 and 0.561; p = 0.23, 1 and 0.31). Gus
+    has more redundant search trials on NF trials (median 0.624, above one half in 13 epochs and below
+    in 2, p = 0.0074; paper p = 0.27). Gus is also the rat whose epochs differ most from the paper's,
+    20 against 14. With the last 10 training days gus shows no bias (0.537, p = 0.22).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig5c-repeat-accuracy-unchanged
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig5c-repeat-accuracy-unchanged
+  notes: No test gives p < 0.05. NF against delay has corrected p = 0.69, 0.54, 0.80 and 0.54, NF against
+    control p = 0.74 and delay against control p = 0.30.
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig5d-repeat-errors-balanced
+  outcome: reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig5d-repeat-errors-balanced
+  notes: The pattern is the paper's. Three rats show no bias (median fraction NF 0.450, 0.500 and 0.481;
+    p = 0.49, 1 and 0.81), and fievel has more repeat errors on NF trials (0.600, p = 0.011; paper 0.0227).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+  - The files do not mark the epochs with good decoding (gooddecode) that Figures 4 and 5 use, so every
+    epoch of the stable period and every control epoch is used (38, 20, 20 and 26 against 37, 14, 18 and
+    26; 27, 32, 24 and 33 against 24, 32, 23 and 33).
+- claim: fig1s1c-prereward-dwell-matched
+  outcome: partially_reproduced
+  notebook: reproduce_gillespie_2024.ipynb
+  output: claim:fig1s1c-prereward-dwell-matched
+  measured: 1.1005
+  notes: The ratio of median NF to median delay duration is 0.963, 0.989, 1.1005 and 1.079 for remy, gus,
+    bernard and fievel. Three are within 10% and bernard is 0.0005 outside it. The rank-sum tests differ
+    in the same two rats as in the paper (corrected p = 0.25, 0.93, 0.0046 and 0.0017), and both trial
+    types last longer than control trials (p = 1.6e-9 and 2.4e-5). The mean over rats of the medians gives
+    1.02. With the last 7 training days all four ratios are within 10% (0.946 to 1.084).
+  deviations:
+  - Trials are parsed from the behaviour programme's logs in the files and put on the NWB clock with the
+    port beam events, as the files hold no trial table.
+  - The files do not mark the stable period. As the claims header prescribes, it is the run of last sessions
+    whose trial counts come closest to the paper's (from session 19, 26, 19 and 18 for remy, gus, bernard
+    and fievel), which is 16, 5, 10 and 12 session days where the Methods say 7 to 10 days. The last 10
+    and the last 7 training days are shown as variants.
+findings:
+- kind: format_error
+  about: data
+  severity: major
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-voltage-timestamp-rate
+  statement: In two run epochs the sample timestamps advance too slowly. In gus session 18, epoch 04_r2,
+    60 s of samples at 30 kHz span 59.72 s of timestamps, and in bernard session 26, epoch 02_r1, 59.92
+    s, where other epochs give 60.00 s. The behaviour log drifts against the file's clock at the same
+    time, by about 3 s over the bernard epoch and more in the gus one, so times and durations in these
+    epochs are off by 0.46% and 0.13%.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-task-descriptions
+  statement: The task description of the run epochs is pretraining in the neurofeedback cohort's files
+    checked, those of days with neurofeedback included (gus session 28, bernard session 26, fievel session
+    26 and remy session 34, where the logs show 110, 110, 141 and 162 trials started by an online trigger).
+    Nothing in the files marks the days with neurofeedback, the online threshold, the stable period that
+    every main analysis of the paper uses, or the epochs with good decoding. The stable period had to
+    be inferred from the paper's trial counts.
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  datasets:
+  - 000629
+  - '000115'
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-no-trial-table
+  statement: The files hold no trial table. Trial type, goal, reward and lockout can only be recovered
+    by parsing the text of the behaviour programme's logs, whose format is not described. The event series
+    are described by hardware channel alone (Din1, Dout30), and nothing says which center port is the
+    neurofeedback port of a rat or that the series t22 is the online trigger.
+- kind: format_error
+  about: data
+  severity: major
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-remy-spurious-pulses
+  statement: The port event series of remy are swamped by spurious pulses in later sessions. In sessions
+    20 and 34, 19 of 21 series have over half their intervals below 1 ms, and homebeam has 17748 and 78330
+    events. Session 12 and other rats have none. Counting events, or taking an edge as a poke, gives wrong
+    results; the logs in the same files hold the true pokes.
+- kind: data_missing
+  about: data
+  severity: major
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-remy-missing-arm-beams
+  statement: The files of remy hold no beam series for arms 5 to 8 (arm1beam to arm4beam only), while
+    the pump series of all eight arms are there. The other seven rats have eight arm beams. Visits to
+    these arms can be recovered only from the logs.
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-remy-start-time
+  statement: session_start_time is 1970-01-01 in all 29 files of remy. The epoch times are absolute and
+    give the true dates, from 2017-08-09.
+- kind: metadata_error
+  about: data
+  severity: minor
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-position-conversion
+  statement: The position series of the neurofeedback cohort have a conversion of 0 to meters, so positions
+    read in their stated unit are all 0. The control cohort has 0.002 in its run epochs, and the tracked
+    range in pixels is similar (about 500 by 420 to 590 against 490 by 490 to 560), which suggests the
+    same scale.
+- kind: data_missing
+  about: data
+  severity: minor
+  datasets:
+  - 000629
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-missing-epochs
+  statement: The epoch tables of remy sessions 16 and 28 start at 02_r1; the first sleep epoch (01_s1)
+    that other files have is not there. The logs and tasks refer to epochs by the number in the tag, so
+    code that counts rows picks the wrong epoch.
+- kind: format_error
+  about: data
+  severity: minor
+  datasets:
+  - '000115'
+  notebook: reproduce_gillespie_2024.ipynb
+  output: finding-position-nan
+  statement: The timestamps of the position series hold up to 3 NaN values per series in the four control
+    files checked, one for each rat, which breaks code that expects sorted times.
+- kind: paper_inconsistency
+  about: paper
+  statement: The Methods say the stable period lasted 7 to 10 days. The paper's trial counts are matched,
+    within 1%, by the last 16, 5, 10 and 12 session days of remy, gus, bernard and fievel. A question
+    for the paper's authors. Which sessions and epochs of each rat make up the stable period (cond_phase
+    plateau), and which have good decoding (gooddecode)?
+- kind: methods_unavailable
+  about: paper
+  statement: Leaving the center port (leaveRW) is not defined in the paper, and the trial parser that
+    sets it is in a code repository that is not public (trodes2ff_shared). It was assumed to be the last
+    beam release before the rat pokes elsewhere. With the first release after reward, the claims on dwell
+    time, its increase over epochs and the rise in SWR rate after reward no longer hold. A question for
+    the paper's authors. Which is it?
+- kind: methods_unavailable
+  about: paper
+  statement: The smoothing of head speed is not given (Figure 3A legend, smoothed), nor the scale of the
+    neurofeedback cohort's position. A 0.1 s gaussian on position at 0.2 cm per pixel was assumed. Unsmoothed,
+    the control rats' median speeds are 4.7 to 5.9 cm/s, above the 4 cm/s cutoff. A question for the paper's
+    authors. How was the speed in column 9 of the position structure computed?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say what the SWR rate after suprathreshold events is compared with to
+    find no extended suppression (Figure 2-figure supplement 1G). The rat's mean pre-reward rate on delay
+    trials was assumed, and all four rats reach it. Against the curve's own mean after 2 s, remy does
+    not. A question for the paper's authors. Which reference was meant?
+- kind: methods_unavailable
+  about: paper
+  statement: The predicted wait of Figure 2-figure supplement 1B is described as based on the occurrence
+    rate for that size of event, while the code (dfs_RWsimulation.m) takes the rate of that size or larger,
+    uses pre-reward time only and a 100-trial window. The claim holds either way, but the predictions
+    differ by up to five times. A question for the paper's authors. Which version is in the figure?
+- kind: paper_inconsistency
+  about: paper
+  statement: The trigger delays are 75, 100, 50 and 50 ms for rats 1 to 4 in the Methods and the code,
+    and 100, 50, 75 and 75 ms in the legend of Figure 1-figure supplement 1B. In the data, taking off
+    the Methods' values puts 85 to 99.7% of the triggers inside an SWR.
+- kind: code_mismatch
+  about: paper
+  statement: The text reports no consistent correlation between pre- and post-reward dwell time. The line
+    of the public code that prints this over both trial types (durs_both, last part of dfs_rips_vsctrlrats.m)
+    correlates pre-reward duration with post-reward SWR rate. Both were run here and neither has one sign
+    in all rats at p < 0.05.
