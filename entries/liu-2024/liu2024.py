@@ -115,6 +115,30 @@ def load_session(asset_id: str) -> dict:
     return r
 
 
+CODE_REPO = "neuralcomputation/hypothalamic-dynamics"
+CODE_COMMIT = "28fee70fce99949ff34f6ae43937d5e99606dd81"
+
+
+def load_perturbation_example():
+    """The female VMHvl perturbation session of the authors' sample code (example_data/sub-M1188.nwb at the pinned
+    commit). The code's README gives DANDI:001097 as its source, but the dandiset does not hold it."""
+    import io
+    r = requests.get(f"https://raw.githubusercontent.com/{CODE_REPO}/{CODE_COMMIT}/example_data/sub-M1188.nwb", timeout=120)
+    r.raise_for_status()
+    with h5py.File(io.BytesIO(r.content), "r") as h:
+        g = h["processing/ophys/NeuralTrace"]
+        X = g["data"][:]
+        out = dict(X=X, rate=float(g["starting_time"].attrs["rate"]), subject_id=_s(h["general/subject/subject_id"]),
+                   session_description=_s(h["session_description"]))
+        rows = []
+        for k, e in h["processing/behavior/BehavioralEpochs"].items():
+            d, ts = e["data"][:], e["timestamps"][:]
+            rows += [(k, float(a), float(b)) for a, b in zip(ts[d > 0], ts[d < 0])]
+    out["beh"] = pd.DataFrame(rows, columns=["label", "start", "stop"])
+    out["t"] = np.arange(len(X)) / out["rate"]
+    return out
+
+
 def load_weights_file(asset_id: str) -> dict:
     """A per-mouse file with the authors' rSLDS weights (analysis/rSLDS), a trace and behaviour."""
     with h5py.File(remfile.File(url(asset_id)), "r") as h:
@@ -328,7 +352,7 @@ def lagged_basis(r, seconds=10, rate=RATE):
     return np.column_stack(cols)
 
 
-ALPHAS = np.logspace(-1, 4, 6)   # ridge penalties tried; the paper gives none (assumption, see the notebook)
+ALPHAS = np.logspace(-1, 6, 8)   # ridge penalties tried; the paper gives none (assumption, see the notebook)
 
 
 def block_grams(Z, n_folds=10):
@@ -441,51 +465,193 @@ def ensure_ssm():
     return SSM_COMMIT
 
 
-def fit_rslds(args):
-    """Fit one rSLDS as the sample code does: ssm.SLDS with K states and D latent factors,
-    recurrent_only transitions (l2_penalty 130), gaussian dynamics (l2_penalty_A 300), gaussian
-    emissions on a single subspace, initialize(), then Laplace-EM with the structured mean-field
-    posterior, 150 iterations, alpha 0.9; seeded with autograd's numpy.random.seed, as the code.
-    Returns the parameters needed downstream and the code's forward-simulation R2."""
-    import os
-    os.environ.setdefault("OMP_NUM_THREADS", "1")
+def to_annotation_end(d, extra=0.0):
+    """The session cut at the end of its annotation (plus `extra` seconds). The authors' deposited model traces stop there (m541 6451
+    frames for an annotation that ends at 640.6 s, 543 10527 frames for 1052.3 s; round 1 of the verification),
+    while seven receptive sessions run on for 270 to 430 s, taken as the pencil-cup period."""
+    n = int(np.searchsorted(d["t"], annotation_end(d["beh"]) + extra, side="right"))
+    return {**d, "X": d["X"][:n], "t": d["t"][:n]}
+
+
+L2_A, L2_TRANS = 300, 130     # l2_penalty_A and l2_penalty of the sample code's mating notebook
+
+
+def _model(N, K, D, l2_A, l2_trans):
+    import ssm
+    m = ssm.SLDS(N, K, D, transitions="recurrent_only" if K > 1 else "standard", dynamics="gaussian",
+                 emissions="gaussian", single_subspace=True, dynamics_kwargs=dict(l2_penalty_A=l2_A),
+                 transitions_kwargs=dict(l2_penalty=l2_trans) if K > 1 else {})
+    # The ELBO only monitors the fit. It is evaluated on every 50th iteration, not on each, to save time.
+    full, n = m._laplace_em_elbo, [0]
+    def elbo(*a, **k):
+        n[0] += 1
+        return full(*a, **k) if n[0] % 50 == 1 else np.nan
+    m._laplace_em_elbo = elbo
+    return m
+
+
+def simulate(As, bs, x0, z):
+    """x[0] = x0 and x[t+1] = A x[t] + b under the discrete states z, as calculate_model_prediction in the
+    sample code. x0 may hold many starting points (n x D) with z (steps x n); the last step is returned."""
+    if np.ndim(x0) == 1:
+        out = [np.asarray(x0)]
+        for t in range(len(z) - 1):
+            out.append(As[z[t]] @ out[-1] + bs[z[t]])
+        return np.array(out)
+    X = np.array(x0)
+    for zt in z:
+        X = np.einsum("tij,tj->ti", As[zt], X) + bs[zt]
+    return X
+
+
+def corr2(a, b):
+    """Squared Pearson correlation per latent dimension, averaged over dimensions (Methods: "the Pearson's
+    correlation coefficient (R2) between the predicted and observed data for each dimension"; corr2_by_dim in the
+    sample code's cross-validation notebook)."""
+    if not (np.isfinite(a).all() and np.isfinite(b).all()):
+        return np.nan
+    return float(np.mean([np.corrcoef(a[:, d], b[:, d])[0, 1] ** 2 for d in range(a.shape[1])]))
+
+
+def det_r2(a, b):
+    """Coefficient of determination per latent dimension, averaged (r2_score in the sample code's mating notebook)."""
+    return float(np.mean(1 - ((a - b) ** 2).sum(0) / ((a - a.mean(0)) ** 2).sum(0)))
+
+
+HORIZONS = (10, 20, 50, 100)  # frames: 1, 2, 5 and 10 s. The sample code's forward-simulation error uses
+                              # 100 frames (plotting/rslds_plots_redux.py, plot_fse, tpost=100), 10 s here.
+
+
+def horizon_scores(As, bs, x, z):
+    """Forward simulation over a fixed interval from every time point (Methods, "Dynamical system modelling"):
+    {seconds: (squared correlation, coefficient of determination)}."""
+    out = {}
+    for h in HORIZONS:
+        n = len(x) - h
+        pred = simulate(As, bs, x[:n], [z[s:s + n] for s in range(h)])
+        out[h / RATE] = (corr2(x[h:], pred), det_r2(x[h:], pred))
+    return out
+
+
+def fit_rslds(Y, K=3, D=2, iters=150, seed=0, l2_A=L2_A, l2_trans=L2_TRANS):
+    """Fit one rSLDS as the sample code does: ssm.SLDS with K states and D latent factors, recurrent_only
+    transitions, gaussian dynamics, gaussian emissions on a single subspace, initialize(), then Laplace-EM with the
+    structured mean-field posterior, alpha 0.9; seeded with autograd's numpy.random.seed, as the code. Y is one
+    array (frames x cells) or a list of separate segments. Returns the parameters and in-sample scores."""
     import warnings
     warnings.filterwarnings("ignore")
     import autograd.numpy.random as npr
-    import ssm
-    Y, K, D, iters, sd = args
-    npr.seed(sd % (2 ** 32))
-    m = ssm.SLDS(Y.shape[1], K, D, transitions="recurrent_only", dynamics="gaussian", emissions="gaussian",
-                 single_subspace=True, dynamics_kwargs=dict(l2_penalty_A=300),
-                 transitions_kwargs=dict(l2_penalty=130))
-    m.initialize(Y)
-    elbos, post = m.fit(Y, method="laplace_em", variational_posterior="structured_meanfield",
+    segs = Y if isinstance(Y, list) else [Y]
+    npr.seed(seed % (2 ** 32))
+    m = _model(segs[0].shape[1], K, D, l2_A, l2_trans)
+    m.initialize(segs)
+    elbos, post = m.fit(segs, method="laplace_em", variational_posterior="structured_meanfield",
                         initialize=False, num_iters=iters, alpha=0.9, verbose=0)
-    xhat = post.mean_continuous_states[0]
-    zhat = m.most_likely_states(xhat, Y)
+    xs = post.mean_continuous_states
+    zs = [m.most_likely_states(x, y) for x, y in zip(xs, segs)]
     As, bs = m.dynamics.As.copy(), m.dynamics.bs.copy()
-    # forward simulation from the first point, as calculate_model_prediction in the sample code
-    pred = [xhat[0]]
-    for t in range(len(xhat) - 1):
-        k = zhat[t]
-        pred.append(pred[-1] @ As[k].T + bs[k])
-    pred = np.array(pred)
-    from sklearn.metrics import r2_score
-    r2 = float(np.mean([r2_score(xhat[:, d], pred[:, d]) for d in range(D)]))
-    # forward simulation over a short interval from every time point (Methods: "given observed neural
-    # activity ... at time t, we predicted the trajectory ... over an ensuing small time interval"), for
-    # intervals of 1, 2, 5 and 10 s; R2 of the simulated against the inferred latents, mean over dimensions
-    r2_dt = {}
-    for steps in (10, 20, 50, 100):
-        n = len(xhat) - steps
-        X = xhat[:n].copy()
-        for s_ in range(steps):
-            z = zhat[s_:s_ + n]
-            X = np.einsum("tij,tj->ti", As[z], X) + bs[z]
-        r2_dt[steps / 10] = float(np.mean([r2_score(xhat[steps:, d], X[:, d]) for d in range(D)]))
-    C = m.emissions.Cs[0].copy()
-    return dict(As=As, bs=bs, C=C, d=m.emissions.ds[0].copy(), xhat=xhat, zhat=zhat,
-                elbos=np.asarray(elbos), r2_forward=r2, r2_dt=r2_dt)
+    out = dict(As=As, bs=bs, C=m.emissions.Cs[0].copy(), d=m.emissions.ds[0].copy(), elbos=np.asarray(elbos))
+    if K > 1:
+        out.update(Rs=m.transitions.Rs.copy(), r=m.transitions.r.copy())
+    if isinstance(Y, list):
+        r2 = float(np.average([det_r2(x, simulate(As, bs, x[0], z)) for x, z in zip(xs, zs)], weights=[len(x) for x in xs]))
+        return {**out, "xhat": xs, "zhat": zs, "r2_forward": r2}
+    x, z = xs[0], zs[0]
+    pred = simulate(As, bs, x[0], z)
+    return {**out, "xhat": x, "zhat": z, "r2_forward": det_r2(x, pred), "corr2_forward": corr2(x, pred),
+            "horizons": horizon_scores(As, bs, x, z)}
+
+
+def gate(Rs, r, x):
+    """The most likely next state given the latent position (transition_logits_manual in the sample code)."""
+    return np.argmax(x @ Rs.T + r, axis=-1)
+
+
+def project(C, d, Y):
+    """Neural activity in the model's latent space, by least squares on the emission matrix
+    (project_neural_to_latent_via_emissions in the sample code, PROJECTION_METHOD "least_squares")."""
+    return np.linalg.lstsq(C, (Y - d).T, rcond=None)[0].T
+
+
+def cv_rslds(Y, fold, K=3, D=2, iters=100, seed=0, n_folds=5):
+    """One fold of fivefold contiguous cross-validation (Methods: "across cross-validation folds", "fivefold
+    cross-validation"), as the sample code's cross-validation notebook: fit on the training frames as separate
+    segments (100 iterations), infer the held-out latents with the parameters fixed, and score predictions of them.
+    fixed interval: from the held-out latent at every t, simulated over 1 to 10 s with the inferred states;
+    posterior and rollout: the notebook's two scores, against the least-squares projection of the held-out activity
+    (rollout: one simulation of the whole held-out fold under the model's own state gating)."""
+    import warnings
+    warnings.filterwarnings("ignore")
+    import autograd.numpy.random as npr
+    edges = np.linspace(0, len(Y), n_folds + 1).astype(int)
+    lo, hi = edges[fold], edges[fold + 1]
+    train = [s for s in (Y[:lo], Y[hi:]) if len(s) > 1]
+    npr.seed(seed % (2 ** 32))
+    m = _model(Y.shape[1], K, D, L2_A, L2_TRANS)
+    m.initialize(train)
+    m.fit(train, method="laplace_em", variational_posterior="structured_meanfield", initialize=False,
+          num_iters=iters, alpha=0.9, verbose=0)
+    test = Y[lo:hi]
+    _, post = m.approximate_posterior(test, method="laplace_em", variational_posterior="structured_meanfield",
+                                      num_iters=20, verbose=0)
+    x = post.mean_continuous_states[0]
+    z = m.most_likely_states(x, test)
+    As, bs, C, d = m.dynamics.As, m.dynamics.bs, m.emissions.Cs[0], m.emissions.ds[0]
+    target = project(C, d, test)
+    roll = [target[0]]
+    for _ in range(len(test) - 1):
+        k = 0 if K == 1 else int(gate(m.transitions.Rs, m.transitions.r, roll[-1]))
+        roll.append(As[k] @ roll[-1] + bs[k])
+    return dict(fold=fold, horizons=horizon_scores(As, bs, x, z), posterior=corr2(target[1:], x[1:]),
+                rollout=corr2(target[1:], np.array(roll)[1:]))
+
+
+def _call(job):
+    fn, kwargs = job
+    return globals()[fn](**kwargs)
+
+
+def fit_many(jobs, procs=4):
+    """Run (function name, keyword arguments) jobs in their own processes, four at a time, longest first."""
+    import multiprocessing as mp
+    def size(j):
+        Y = j[1]["Y"]
+        return sum(map(len, Y)) if isinstance(Y, list) else len(Y)
+    order = sorted(range(len(jobs)), key=lambda i: -size(jobs[i]) * jobs[i][1].get("iters", 150))
+    with mp.get_context("fork").Pool(procs, maxtasksperchild=1) as pool:
+        res = pool.map(_call, [jobs[i] for i in order], chunksize=1)
+    return [r for _, r in sorted(zip(order, res), key=lambda x: x[0])]
+
+
+def best_fit(fits):
+    """Of the fits of one session under several seeds, the one with the highest forward-simulation R2 over the
+    recording: the sample code's mating notebook says to "select a seed with good model diagnostics (i.e high model
+    performance)" and measures that performance with this R2."""
+    return max(range(len(fits)), key=lambda i: fits[i]["r2_forward"])
+
+
+def slow_mode(fit):
+    """The coordinate of the slowest mode: for the state whose dynamics matrix has the longest time constant, the
+    projection of the latents on the left eigenvector of that eigenvalue, and each cell's weight on the mode. It does
+    not change when the latent space is rotated, unlike a raw latent axis. None if that eigenvalue is complex."""
+    k = int(np.argmax([time_constants(A)[0] for A in fit["As"]]))
+    w, V = np.linalg.eig(fit["As"][k])
+    i = int(np.argmax(np.abs(w)))
+    if abs(w[i].imag) > 1e-12:
+        return None
+    V = V.real
+    U = np.linalg.inv(V)
+    return dict(state=k, x=fit["xhat"] @ U[i], weights=fit["C"] @ V[:, i])
+
+
+def signed(x, t, entry):
+    """x with its sign set so that it is higher after male entry than before (claims file, ed6e)."""
+    return x if x[t >= entry].mean() > x[t < entry].mean() else -x
+
+
+def minmax(x, lo=None, hi=None):
+    lo, hi = (x.min() if lo is None else lo), (x.max() if hi is None else hi)
+    return (x - lo) / (hi - lo)
 
 
 def time_constants(A, rate=RATE):
