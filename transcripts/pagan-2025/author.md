@@ -1,52 +1,144 @@
-# 001550 · author · run 39175622648
+# pagan-2025 · author · run 52291150622
 
-Model `claude-opus-5-5`, Claude Code 2.1.284, permission mode `default`. Tools: `Task`, `Bash`, `DesignSync`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
-
-**Agent calls Bash**
-
-```bash
-cat docs/protocol.md; ls; ls entries claims attempts | head -50
-```
-
-```
-# Protocol for an attempt
-
-Version: `pilot-7`. Record this version in the attempt's provenance.
-
-This is what an agent, or a person, does to attempt a target and deposit the
-result. It is written from the eight pilot attempts
-([pilot notes](pilot-notes.md)); the reasons for the rules are there.
-
-There are two roles. The **author** makes the attempt. The **verifier** checks
-it and must not be the author: for agents, a separate run with a separate
-context that has not seen the author's reasoning.
-
-Agent runs are made with the [Agent run](../.github/workflows/attempt.yml)
-workflow, one role at a time: `author`, `verifier-1`, `author-revise-1`,
-`verifier-2`, `author-revise-2`, and, when the last of these proposes changes
-of outcome, `verifier-3` and `author-revise-3`. Each run's transcript and final report are
-kept in [`transcripts/<dandiset>/`](../transcripts).
-
-## Author
-
-[... 408 more lines not kept]
-```
+Model `claude-opus-5-6`, Claude Code 2.1.354, permission mode `default`. Tools: `Task`, `Bash`, `Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`, `NotebookEdit`, `Read`, `ReportFindings`, `SendMessage`, `Skill`, `TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`, `WebFetch`, `WebSearch`, `Write`.
 
 **Agent calls Bash**
 
 ```bash
-cat README.md docs/design.md; ls entries/001453-fouke-2025 claims/001453; cat attempts/001453-fouke-2025-01.yaml; ls tools; ls targets | head
+date -u; ls -la; cat docs/protocol.md; ls -R paper claims attempts entries docs tools | head -100
 ```
 
 ```
 <persisted-output>
-Output too large (61KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/b2s5ufs12.txt
+Output too large (54.3KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6083ceac-185f-44c8-824e-f78afa22ba8f/tool-results/b6ix7lz15.txt
 
 Preview (first 2KB):
-# Reproduction registry (working name)
+Mon Dec 28 12:23:38 UTC 2026
+total 608
+drwxr-xr-x  20 runner runner    4096 Dec 28 12:23 .
+drwxr-xr-x   4 runner runner    4096 Dec 28 12:23 ..
+crw-rw-rw-   1 nobody nogroup   1, 3 Dec 28 12:04 .bash_profile
+crw-rw-rw-   1 nobody nogroup   1, 3 Dec 28 12:04 .bashrc
+drwxr-xr-x   5 runner runner    4096 Dec 28 12:23 .claude
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.development
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.development.local
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.local
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.production
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.production.local
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.test
+-rw-r--r--   1 runner runner       0 Dec 28 12:23 .env.test.local
+drwx------   2 runner runner    4096 Dec 28 12:23 .git
+[... 20 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat claims/pagan-2025.yaml; cat docs/archives/dandi.md
+```
+
+```
+# Claims for Pagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025), Nature 639, 421-429, on
+# dandiset 001550. Source: the open access full text in PubMed Central (PMC11903320, CC BY), read
+# from its main text, Methods and figure legends, including the Extended Data legends.
+#
+# The dandiset holds the behaviour only: 16,115 sessions of 26 rats in 11 protocols, with per-trial
+# context, outcome, evidence strengths and pulse times, and optogenetic epochs in some TaskSwitch6
+# sessions. The electrophysiology is not in it. The paper's data statement points to
+# https://github.com/Brody-Lab/flexible_decision_making_rats, read at commit
+# 0ea8fdb7c56d755d99155171cc314dbbc24393ac, which holds the paper's per-session behavioural
+# tables, its per-neuron spike counts and fitted pulse kernels, and its analysis code (MATLAB).
+# The RNN claims rest on https://github.com/Brody-Lab/flexible_decision_making_rnn at commit
+# 13cd24544258da2e3d846115afb075443db8a8a1.
+#
+# When these criteria were written the author had seen: the file list and metadata; the trials
+# table columns; for every session of TaskSwitch4, TaskSwitch4new and TaskSwitch6, the number of
+# valid trials, fraction correct and the two relative weights, and their exact agreement with
+# the paper's per-session tables (so the outcome of session-link was largely known); the
+# per-rat counts of trials that pass the session selection, which equal the paper's (20 rats
+# above 120,000; so fig1c-20-rats was known); fits by the code's method for two rats (P055,
+# P101), whose weights match the paper's saved weights, and their slope indices under the code's
+[... 418 more lines not kept]
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "docs/protocol.md",
+ "allow_large": true
+}
+```
+
+```
+1	# Protocol for an attempt
+2	
+3	Version: `pilot-20`. Record this version in the attempt's provenance.
+4	
+5	This is what agents, or people, do to attempt a target and deposit the
+6	result. A target is a dataset in a public archive and a paper it names. How
+7	each archive's datasets are named, versioned and read is in
+8	[archives.md](archives.md); the examples here are from DANDI, the first. It is written from the pilot attempts
+9	([pilot notes](https://github.com/encorescience/encore-registry/blob/main/docs/pilot-notes.md)); the reasons for the rules are there.
+10	
+11	An attempt has three roles, each a separate run with a separate context:
+12	
+13	- The **reader** reads the paper and writes the claims file: every finding,
+14	  and how each is to be tested, taken from the paper. A second reader checks
+15	  it against the paper. Readers never see the dataset's data.
+16	- The **author** tests the claims on the dataset. It reads the paper to
+17	  understand the claims, but the claims file binds it: it cannot change a
+18	  claim's statement, expected values or criterion. A method detail the file
+19	  lacks it takes from the paper, citing the passage, and it asks a reader
+20	  only when it believes the file misreads the paper.
+[... 800 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+find paper claims attempts entries docs tools evidence* verif* -type f 2>/dev/null | head -150; nproc; free -g; df -h . $TMPDIR; echo $TMPDIR
+```
+
+```
+paper/10.1038-s41586-024-08433-6.supp1.pdf
+paper/10.1038-s41586-024-08433-6.supp2.pdf
+paper/10.1038-s41586-024-08433-6.txt
+claims/johnson-2018.yaml
+claims/mu-2019.yaml
+claims/didion-gency-2024.yaml
+claims/chen-2013.yaml
+claims/okubo-2015.yaml
+claims/calvigioni-2023.yaml
+claims/schwab-2020.yaml
+claims/moaddab-2021-ventral.yaml
+claims/dehaqani-2024.yaml
+claims/seyedolmohadesin-2026.yaml
+claims/neupane-2024.yaml
+claims/pasquereau-2013.yaml
+claims/kepecs-2008.yaml
+claims/jercog-2019.yaml
+claims/tarduno-2024.yaml
+claims/dunn-2025.yaml
+claims/maffei-2020.yaml
+[... 138 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat README.md | head -120; echo ======; cat docs/design.md; ls papers/author-notes questions 2>/dev/null | grep -i -E "pagan|:" ; cat papers/datasets/pagan-2025.yaml; ls entries/fouke-2025 entries/pagan-2025 tools docs
+```
+
+```
+Exit code 2
+# Encore Science: the registry
+
+Encore Science checks datasets against the papers they came from. This repository holds its public record, the Encore registry, served at <https://encorescience.org>. The protocol the checks follow, and the `encore` command that runs the same check on your own data, are in [encore-protocol](https://github.com/encorescience/encore-protocol). It is developed by [CatalystNeuro](https://www.catalystneuro.com).
 
 Agents, and people, try to reproduce the key findings of papers from the open
-data on the [DANDI Archive](https://dandiarchive.org), and register the result
+data in public archives, starting with the [DANDI Archive](https://dandiarchive.org), and register the result
 here: the notebooks when it works, and the reason when it does not.
 
 - **For the archive:** evidence of whether each dandiset is complete and
@@ -56,53 +148,22 @@ here: the notebooks when it works, and the reason when it does not.
 Status: pilot. All eight pilot targets have been attempted and checked by an
 independent agent.
 
-**Dashboard:** <https://catalystneuro.github.io/reproduction-registry/>
+**Site:** <https://encorescience.org/>, with the registry's dashboard at <https://encorescience.org/registry/> and what Encore offers a journal at <https://encorescience.org/journals/>.
 
 ## Reading the outcomes
-[... 24 more lines not kept]
-```
 
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/b2s5ufs12.txt"
-}
-```
-
-```
-1	# Reproduction registry (working name)
-2	
-3	Agents, and people, try to reproduce the key findings of papers from the open
-4	data on the [DANDI Archive](https://dandiarchive.org), and register the result
-5	here: the notebooks when it works, and the reason when it does not.
-6	
-7	- **For the archive:** evidence of whether each dandiset is complete and
-8	  accurate enough to support the findings of its paper.
-9	- **For analysts:** working notebooks to build new analyses on.
-10	
-11	Status: pilot. All eight pilot targets have been attempted and checked by an
-12	independent agent.
-13	
-14	**Dashboard:** <https://catalystneuro.github.io/reproduction-registry/>
-15	
-16	## Reading the outcomes
-17	
-18	An outcome says what one attempt could recover from the data in a dandiset,
-19	with the methods available to it. **A "not reproduced" or "partially
-20	reproduced" outcome is not a finding that the paper is wrong.** It can come
-[... 859 more lines not kept]
+[... 209 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001453-fouke-2025; cat entry.yaml requirements.in README.md; head -c 6000 omr.py; echo; head -80 ../../claims/001453/*.yaml; ls ../../schemas; python ../../tools/entry.py --help
+cat entries/fouke-2025/entry.yaml entries/fouke-2025/requirements.in entries/fouke-2025/README.md; cat attempts/fouke-2025-01.yaml | head -330
 ```
 
 ```
 schema_version: 1
-name: 001453-fouke-2025
+name: fouke-2025
 type: reproduction
 title: Optomotor swimming of zebrafish and Danionella cerebrum (Fouke et al. 2025)
 description: Tests the freely swimming findings of Fouke, He, Loring and Naumann (2025) on dandiset
@@ -121,477 +182,212 @@ related:
 - id: dandi:001453/0.250518.1950
   relation: uses_data
 - id: doi:10.1016/j.cub.2025.04.027
-[... 291 more lines not kept]
+[... 373 more lines not kept]
 ```
+
+**Agent calls Bash**
+
+```bash
+cat entries/fouke-2025/*.py | head -150; python3 - <<'E'
+import json,glob
+for f in glob.glob('entries/fouke-2025/*.ipynb'):
+    nb=json.load(open(f)); print(f, nb['metadata'])
+    for c in nb['cells'][:14]+nb['cells'][-3:]:
+        print('---',c['cell_type'],c['metadata']); print(''.join(c['source'])[:2500])
+E
+wc -c paper/*.txt
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+sed -n '/^usage\|argparse/,$p' tools/entry.py | head -80; which uv; uv python list 2>/dev/null | head; mkdir -p $TMPDIR/w && cd $TMPDIR/w && curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/" ; echo; curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/0.261214.1353/" | python3 -m json.tool | head -200; curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/0.261214.1353/assets/?page_size=5"
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n -i -E "^(Methods|Behaviour|Subjects|Behavioural logistic|Optogenetic|Data avail|Code avail|Analysis of neural|Extended Data Fig)" paper/*.txt | head -80
+```
+
+Result: the fetched text is not kept.
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd  wc -l paper/*.txt; grep -n -i -E "logistic regression|slope index|optogen|FOF |cross-valid|ridge|sessions|per session|github|13 bins|second half|psychometric" paper/*.txt | cut -c1-220 | head -120
+```
+
+Result: not kept, because it reads the paper's text.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w && git clone -q --filter=blob:none --no-checkout https://github.com/Brody-Lab/flexible_decision_making_rats code 2>&1 | tail -3; cd code && git ls-tree -r -l 0ea8fdb7c56d755d99155171cc314dbbc24393ac | awk '{print $4,$5}' | grep -v -E "neural_data/|\.git" | head -150; git ls-tree -r -l 0ea8fdb7c56d755d99155171cc314dbbc24393ac | awk '{split($5,a,"/"); k=a[1]"/"a[2]; s[k]+=$4; n[k]++} END{for(k in s) print k,n[k],s[k]/1e6" MB"}' | sort | head -60
+```
+
+```
+Exit code 143
+Command timed out after 1h 0m 0s
+6148 .DS_Store
+2109 ExtDataFigure1e.m
+466 ExtDataFigure2g.m
+6830 ExtDataFigure3abcdef.m
+758 ExtDataFigure3g.m
+3912 ExtDataFigure3h.m
+4621 ExtDataFigure5ag.m
+486 ExtDataFigure7b.m
+2531 ExtDataFigure7h_example1.m
+2538 ExtDataFigure7h_example2.m
+4547 Figure1c.m
+2798 Figure1e.m
+7144 Figure1f.m
+7296 Figure1g.m
+503 Figure3h.m
+1622 Figure4.m
+4197 Figure5d.m
+11357 LICENSE
+[... 132 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/w; pkill -f "git ls-tree" ; du -sh code; cd code; mkdir -p ../src; C=0ea8fdb7c56d755d99155171cc314dbbc24393ac
+B=https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rats/$C
+GIT_NO_LAZY_FETCH=1 timeout 60 git ls-tree -r --name-only $C > ../files.txt; wc -l ../files.txt; grep -v -E "neural_kernels|data/neural_data/" ../files.txt | tail -n +60 | head -80; grep neural_data ../files.txt | head -4; 
+grep -E "^[A-Za-z0-9_]+\.(m|md)$" ../files.txt | timeout 100 xargs -P 8 -I{} curl -s -m 30 -o ../src/{} $B/{}; ls ../src | wc -l
+```
+
+```
+Exit code 143
+Mon Dec 28 13:24:00 UTC 2026
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n '8,62p;82,100p;205,300p' paper/*.txt | cut -c1-9000
+```
+
+Result: not kept, because it reads the paper's text.
 
 **Agent**
 
-Now the dandiset and paper.
+My `pkill` pattern matched its own shell and killed the command. I'll rerun it without that and start the dataset listing in parallel.
 
 **Agent calls Bash**
 
 ```bash
-cd  curl -s https://api.dandiarchive.org/api/dandisets/001550/ | python -m json.tool | head -40; curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/" | python -m json.tool | grep -E '"version"|"created"|"status"|"asset_count"|"size"'
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/0.260916.0811/" | python -m json.tool > $TMPDIR/meta.json; python - <<'EOF'
-import json,os
-m=json.load(open(os.environ['TMPDIR']+'/meta.json'))
-for k in ['description','relatedResource','assetsSummary','contributor','keywords','license','citation','wasGeneratedBy','ethicsApproval','protocol']:
-    print(k, json.dumps(m.get(k),indent=1)[:3000])
-EOF
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; python - <<'EOF'
-import requests, json, collections
-url="https://api.dandiarchive.org/api/dandisets/001550/versions/0.260916.0811/assets/?page_size=1000"
-assets=[]
-while url:
-    r=requests.get(url).json(); assets+=r['results']; url=r['next']
-json.dump(assets,open('assets.json','w'))
-print(len(assets))
-subs=collections.Counter(a['path'].split('/')[0] for a in assets)
-print(subs)
-sz=collections.defaultdict(int)
-for a in assets: sz[a['path'].split('/')[0]]+=a['size']
-print({k:round(v/1e9,2) for k,v in sz.items()})
-for a in assets[:10]: print(a['path'],a['size'])
-suff=collections.Counter(a['path'].split('_')[-1] for a in assets); print(suff.most_common(20))
-EOF
+cd $TMPDIR/w; du -sh code; mkdir -p src; C=0ea8fdb7c56d755d99155171cc314dbbc24393ac
+B=https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rats/$C
+(cd code; GIT_NO_LAZY_FETCH=1 timeout 60 git ls-tree -r --name-only $C > ../files.txt); wc -l files.txt; awk -F/ '{k=$1"/"$2; if(NF<2)k="root"; n[k]++} END{for(k in n)print k,n[k]}' files.txt; grep neural_data files.txt | head -4;
+grep -E "^[A-Za-z0-9_]+\.(m|md)$" files.txt | timeout 60 xargs -P 8 -I{} curl -s -m 30 -o src/{} $B/{}; ls src | tr '\n' ' '
 ```
 
 ```
-Exit code 1
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-ModuleNotFoundError: No module named 'requests'
+1.4G	code
+10708 files.txt
+data/numsessions_all_rats.mat 1
+data/kernel_bootstrap_P100.mat 1
+data/kernel_bootstrap_P055.mat 1
+data/combined_kernels.mat 1
+mbtdr/redblue.m 1
+mbtdr/minFunc 47
+mbtdr/TrajPlotPars.m 1
+mbtdr/.DS_Store 1
+data/.DS_Store 1
+mbtdr/ConditionIndexes.m 1
+data/logistic_regression_results_ephys_rats.mat 1
+data/kernel_bootstrap_P059.mat 1
+data/kernel_bootstrap_P102.mat 1
+data/Arrays_Mante 5
+data/kernel_bootstrap_P049.mat 1
+mbtdr/ManteData_AllData.m 1
+mbtdr/GetTDRcmap.m 1
+data/neural_kernels_per_context 3495
+[... 23 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; uv venv -q work && . work/bin/activate && uv pip install -q dandi h5py remfile pynwb numpy pandas scipy statsmodels matplotlib requests pyyaml jsonschema nbformat 2>&1 | tail -2; python -c "import dandi, pynwb; print(dandi.__version__, pynwb.__version__)"
-```
-
-```
-0.81.0 4.2.0
-Shell cwd was reset to
+cd $TMPDIR/w; [ -d env ] || uv venv -q -p 3.13 env; time uv pip install -q -p env/bin/python dandi h5py matplotlib numpy pandas remfile scipy pynwb pyyaml scikit-learn aiohttp statsmodels 2>&1 | tail -3
+cat > list.py <<'E'
+import requests,json,time
+from concurrent.futures import ThreadPoolExecutor
+t=time.time()
+b="https://api.dandiarchive.org/api/dandisets/001550/versions/0.261214.1353/assets/?page_size=1000&metadata=true&page=%d"
+r=[]
+with ThreadPoolExecutor(4) as p:
+    for x in p.map(lambda i: requests.get(b%i,timeout=120).json(), range(1,18)): r+=x['results']
+json.dump(r,open('assets.json','w')); print(len(r),time.time()-t); print(json.dumps(r[3])[:6000])
+E
+timeout 200 env/bin/python list.py
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import requests, json, collections
-url="https://api.dandiarchive.org/api/dandisets/001550/versions/0.260916.0811/assets/?page_size=1000"
-assets=[]
-while url:
-    r=requests.get(url).json(); assets+=r['results']; url=r['next']
-json.dump(assets,open('assets.json','w'))
-print(len(assets))
-subs=collections.Counter(a['path'].split('/')[0] for a in assets)
-print(subs)
-sz=collections.defaultdict(int)
-for a in assets: sz[a['path'].split('/')[0]]+=a['size']
-print({k:round(v/1e9,2) for k,v in sz.items()})
-for a in assets[:10]: print(a['path'],a['size'])
-suff=collections.Counter(a['path'].split('_')[-1] for a in assets); print(suff.most_common(20))
-EOF
+cd  python3 - <<'E'
+import re,glob
+t=open(glob.glob('paper/*.txt')[0]).read()
+t=re.sub(r'\\documentclass.*?\\end\{document\}','',t,flags=re.S)
+t=re.sub(r'\\usepackage.*','',t)
+open('/tmp/claude-1001/w/paper.txt','w').write(t)
+for k in ['All subjects were male','Behavioural logistic','Behaviour ','opto','slope index','Extended Data Fig. 1 ','Extended Data Fig. 2 ','Extended Data Fig. 3 ','Extended Data Fig. 4 ']:
+    print(k,[m.start() for m in re.finditer(k,t)][:30])
+print(len(t))
+E
 ```
 
 ```
-16115
-Counter({'sub-P055': 827, 'sub-P049': 753, 'sub-P100': 740, 'sub-P124': 704, 'sub-P116': 688, 'sub-P131': 688, 'sub-P074': 673, 'sub-P059': 646, 'sub-P013': 644, 'sub-P102': 633, 'sub-H113': 630, 'sub-P130': 628, 'sub-P150': 623, 'sub-P095': 618, 'sub-P127': 614, 'sub-P135': 602, 'sub-P007': 600, 'sub-P123': 595, 'sub-P101': 587, 'sub-P072': 586, 'sub-P189': 555, 'sub-P120': 554, 'sub-P078': 506, 'sub-P187': 495, 'sub-P167': 493, 'sub-P159': 433})
-{'sub-P007': 0.66, 'sub-H113': 0.79, 'sub-P013': 1.17, 'sub-P049': 0.8, 'sub-P055': 1.01, 'sub-P059': 0.96, 'sub-P072': 0.97, 'sub-P074': 0.82, 'sub-P078': 0.61, 'sub-P095': 0.86, 'sub-P100': 1.09, 'sub-P101': 0.66, 'sub-P102': 1.01, 'sub-P116': 0.91, 'sub-P120': 0.73, 'sub-P123': 0.73, 'sub-P124': 0.86, 'sub-P127': 0.69, 'sub-P130': 0.77, 'sub-P131': 0.86, 'sub-P135': 0.84, 'sub-P150': 0.94, 'sub-P159': 0.5, 'sub-P167': 0.58, 'sub-P187': 0.53, 'sub-P189': 0.6}
-sub-P007/sub-P007_ses-PBups-150413a.nwb 728565
-sub-H113/sub-H113_ses-ProAnti3Marino-170515a.nwb 1383731
-sub-H113/sub-H113_ses-ProAnti3Marino-170516a.nwb 1459868
-sub-H113/sub-H113_ses-ProAnti3Marino-170514a.nwb 1086584
-sub-H113/sub-H113_ses-ProAnti3Marino-170517a.nwb 1784230
-sub-P007/sub-P007_ses-PBups-150415a.nwb 679876
-sub-P007/sub-P007_ses-PBups-150418a.nwb 850918
-sub-P007/sub-P007_ses-PBups-150414a.nwb 866040
-sub-P007/sub-P007_ses-PBups-150416a.nwb 790639
-sub-P007/sub-P007_ses-PBups-150417a.nwb 832300
-[('ses-TaskSwitch4-180312a.nwb', 20), ('ses-TaskSwitch4-180313a.nwb', 20), ('ses-TaskSwitch4-180315a.nwb', 20), ('ses-TaskSwitch4-180316a.nwb', 20), ('ses-TaskSwitch4-180317a.nwb', 20), ('ses-TaskSwitch4-180314a.nwb', 20), ('ses-TaskSwitch4-180319a.nwb', 20), ('ses-TaskSwitch4-170904a.nwb', 19), ('ses-TaskSwitch4-170902a.nwb', 19), ('ses-TaskSwitch4-170903a.nwb', 19), ('ses-TaskSwitch4-170906a.nwb', 19), ('ses-TaskSwitch4-170907a.nwb', 19), ('ses-TaskSwitch4-170909a.nwb', 19), ('ses-TaskSwitch4-170910a.nwb', 19), ('ses-TaskSwitch4-170911a.nwb', 19), ('ses-Task
+real	0m6.762s
+user	0m1.913s
+sys	0m2.565s
+16116 6.891781568527222
+{"asset_id": "ea30002f-35d4-49fa-b084-446eec9f3a33", "blob": "5f0183de-0f7f-40be-9ce2-066fc864344c", "zarr": null, "path": "sub-H113/sub-H113_ses-TaskSwitch4-170518a.nwb", "size": 1964515, "created": "2026-10-27T10:01:49.828563Z", "modified": "2026-12-14T13:53:36.401567Z", "metadata": {"id": "dandiasset:ea30002f-35d4-49fa-b084-446eec9f3a33", "path": "sub-H113/sub-H113_ses-TaskSwitch4-170518a.nwb", "access": [{"schemaKey": "AccessRequirements", "status": "dandi:OpenAccess"}], "digest": {"dandi:dandi-etag": "6f15ad9163bc965873f2e7cdbe99526e-1", "dandi:sha2-256": "c704a4755ee801e46dd8e943c5437dd87e1b56d72519251483875557a9a3a99c"}, "@context": "https://raw.githubusercontent.com/dandi/schema/master/releases/0.7.0/context.json", "approach": [], "keywords": ["decision making", "context-dependent behavior"], "schemaKey": "Asset", "contentUrl": ["https://api.dandiarchive.org/api/assets/ea30002f-35d4-49fa-b084-446eec9f3a33/download/", "https://dandiarchive.s3.amazonaws.com/blobs/5f0/183/5f0183de-0f7f-40be-9ce2-066fc864344c"], "identifier": "ea30002f-35d4-49fa-b084-446eec9f3a33", "contentSize": 1964515, "publishedBy": {"id": "urn:uuid:1b2f0a0d-6df8-4cd9-9ce4-f36b2c39874f", "name": "DANDI publish", "endDate": "2026-12-14T13:53:36.399793+00:00", "schemaKey": "PublishActivity", "startDate": "2026-12-14T13:53:36.399793+00:00", "wasAssociatedWith": [{"id": "urn:uuid:33ef8bc3-8d3a-41e2-a615-90a1453ad734", "name": "DANDI API", "version": "0.1.0", "schemaKey": "Software", "identifier": "RRID:SCR_017571"}]}, "dateModified": "2026-10-27T11:01:47.325177+01:00", "datePublished": "2026-12-14T13:53:36.399793+00:00", "schemaVersion": "0.7.0", "encodingFormat": "application/x-nwb", "wasGeneratedBy": [{"name": "TaskSwitch4-170518a", "endDate": "2017-05-18T08:32:05.670500+01:00", "schemaKey": "Session", "startDate": "2017-05-18T04:13:00+01:00", "identifier": "TaskSwitch4-170518a", "description": "This session contains behavioral d
 [... 1 more lines not kept]
 ```
 
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import json, collections, re
-assets=json.load(open('assets.json'))
-c=collections.Counter(); per=collections.defaultdict(collections.Counter)
-bad=[]
-for a in assets:
-    m=re.match(r'sub-([^/]+)/sub-[^_]+_ses-(.+)-(\d{6})([a-z])\.nwb',a['path'])
-    if not m: bad.append(a['path']); continue
-    c[m.group(2)]+=1; per[m.group(1)][m.group(2)]+=1
-print(c); print(bad[:10], len(bad))
-for s,v in sorted(per.items()): print(s, dict(v))
-# letters other than a
-print(collections.Counter(re.search(r'(\d{6})([a-z])\.nwb',a['path']).group(2) for a in assets if re.search(r'(\d{6})([a-z])\.nwb',a['path'])))
-EOF
-```
-
-```
-Counter({'TaskSwitch4': 13777, 'TaskSwitch6': 1550, 'TaskSwitch2': 201, 'ProAnti3Marino': 173, 'TaskSwitch3': 111, 'TaskSwitch4double': 96, 'TaskSwitch4new': 86, 'PBups': 73, 'TaskSwitch': 19, 'ProAnti3': 16, 'TaskSwitch4repeat': 13})
-[] 0
-H113 {'ProAnti3Marino': 4, 'TaskSwitch4': 626}
-P007 {'PBups': 49, 'ProAnti3': 16, 'TaskSwitch': 7, 'TaskSwitch2': 107, 'TaskSwitch3': 58, 'TaskSwitch4': 363}
-P013 {'PBups': 24, 'TaskSwitch': 12, 'TaskSwitch2': 94, 'TaskSwitch3': 53, 'TaskSwitch4new': 86, 'TaskSwitch4': 375}
-P049 {'ProAnti3Marino': 5, 'TaskSwitch4': 748}
-P055 {'ProAnti3Marino': 8, 'TaskSwitch4': 819}
-P059 {'ProAnti3Marino': 6, 'TaskSwitch4': 640}
-P072 {'ProAnti3Marino': 5, 'TaskSwitch4': 581}
-P074 {'ProAnti3Marino': 5, 'TaskSwitch4': 668}
-P078 {'ProAnti3Marino': 6, 'TaskSwitch4': 500}
-P095 {'ProAnti3Marino': 10, 'TaskSwitch4': 608}
-P100 {'ProAnti3Marino': 8, 'TaskSwitch4repeat': 13, 'TaskSwitch6': 69, 'TaskSwitch4': 650}
-P101 {'ProAnti3Marino': 8, 'TaskSwitch4': 579}
-P102 {'ProAnti3Marino': 4, 'TaskSwitch4': 629}
-P116 {'ProAnti3Marino': 9, 'TaskSwitch4double': 58, 'TaskSwitch6': 100, 'TaskSwitch4': 521}
-P120 {'ProAnti3Marino': 7, 'TaskSwitch4': 547}
-P123 {'ProAnti3Marino': 7, 'TaskSwitch4': 588}
-P124 {'ProAnti3Marino': 8, 'TaskSwitch4double': 38, 'TaskSwitch6': 159, 'TaskSwitch4': 499}
-P127 {'ProAnti3Marino': 9, 'TaskSwitch6': 20, 'TaskSwitch4': 585}
-[... 10 more lines not kept]
-```
-
-**Agent**
-
-The dandiset is behaviour-only: 16,115 session files from 26 rats across 11 training protocols. Next I'll fetch the paper.
-
-**Agent calls Bash**
-
-```bash
-mkdir -p paper; curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41586-024-08433-6&format=json&resultType=core" | python -c "import json,sys; r=json.load(sys.stdin)['resultList']['result'][0]; print(r.get('pmcid'), r.get('isOpenAccess'), r.get('license'), r['title'], r.get('journalInfo',{}).get('printPublicationDate'))"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd paper; curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11903320/fullTextXML" -o pagan2025.xml; ls -la; python - <<'EOF'
-import re,html
-x=open('pagan2025.xml').read()
-x=re.sub(r'<xref[^>]*>(.*?)</xref>',r'\1',x)
-t=re.sub(r'<title>(.*?)</title>',r'\n\n## \1\n',x)
-t=re.sub(r'</p>','\n\n',t)
-t=re.sub(r'<[^>]+>','',t); t=html.unescape(t)
-open('pagan2025.txt','w').write(t); print(len(t))
-EOF
-wc -w pagan2025.txt
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/pagan2025.txt"
-}
-```
-
 Result: not kept, because it reads the paper's text.
 
 **Agent calls Bash**
 
 ```bash
-cd paper; grep -n "^## " pagan2025.txt | head -120
+cd $TMPDIR/w; python3 - <<'E'
+import re
+t=open('paper.txt').read()
+t=re.sub(r'\s+',' ',t)
+def s(k,a,b,n=0):
+    i=[m.start() for m in re.finditer(k,t)][n]; print('##',k); print(t[max(0,i-a):i+b]); print()
+s('All subjects were male',100,18000)
+s('Extended Data Fig. 1 ',0,6500,1)
+E
 ```
 
 ```
-/bin/bash: line 1: cd: paper: No such file or directory
-9:## Subject terms
-12:## Main
-19:## Flexible evidence accumulation in rats
-22:## Rats can perform context-dependent evidence accumulation.
-33:## Three components underlie task solutions
-67:## Context-dependent evidence selection can be dissected into three components.
-124:## Pulse analyses distinguish solutions
-127:## Backpropagation-trained RNNs explore a subset of possible solutions, whereas engineered RNNs span the full solution space, matching heterogeneity in experimental data.
-136:## Linking neural and behaviour variability
-139:## Differential behavioural kernels show substantial heterogeneity across and within subjects, even when all subjects perform the task well.
-144:## Theory predicts and experimental data confirm that variability in the neural slope index should explain variability in the behavioural slope index.
-151:## Discussion
-192:## Methods
-195:## Subjects
-200:## Behaviour
-205:## Electrophysiology
-210:## Optogenetics
-215:## Analysis of behaviour
-354:## Behavioural logistic regression
-[... 32 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "paper/pagan2025.txt",
- "offset": 186,
- "limit": 230
-}
-```
-
-Result: not kept, because it reads the paper's text.
-
-**Agent calls Bash**
-
-```bash
-cd paper; sed -n '956,960p;983,1060p;1078,1115p' pagan2025.txt | grep -v -E 'usepackage|documentclass|setlength|begin\{document\}' | cut -c1-4000
-```
-
-```
-## Statistical methods
-Comparison of the strength of the encoding of relevant versus irrelevant information (Fig. 1f,g) was performed by quantifying the variability across responses to different stimulus strengths, normalized by trial-by-trial variability, limiting the analysis to the subspace orthogonal to choice encoding. Error bars for neural and behavioural kernels were computed using bootstrapping. On each iteration of the bootstrap procedure, we randomly resampled trials, with replacement, and we computed the standard error as the standard deviation of the bootstrapped values over 100 iterations.
-
-
-
-## Extended data figures and tables
-
-Extended Data Fig. 1
-
-## Comparison of rat task and monkey task.
-a) In the rat task, the subject is cued using an audiovisual stimulus, and is presented with a train of randomly-timed auditory pulses varying in location and frequency. In different contexts, the subject determines the prevalent location or the prevalent frequency of the pulses. b) Stimulus set for the rat task: strength of location and prevalent frequency are varied independently on each trial. c) Psychometric curves for the rat task (n = 20 rats). d) In the monkey task, the subject is cued using the shape and color of a fixation dot, and is presented with a field of randomly-moving red and green dots. In different contexts, the subject determines the prevalent color or the prevalent motion of the dots. e) Stimulus set for the monkey task: strength of motion and prevalent color are varied independently on each trial. f) Psychometric curves for the monkey task (n = 2 macaque monkeys). g) Rats rapidly switch between contexts. Performances saturate within the first 4-5 trials in the block. The weight of location and frequency evidence is computed using a logistic regression (see methods). Thin lines indicate individual rats, thick lines indicate the average across rats. h) Full matrix of behavioral performances for one example rat across the two contexts.
-
-
-
-
-
-Exten
-[... 101 more lines not kept]
+## All subjects were male
+tional Animal Care and Use Committee (IACUC) and were carried out in accordance with NIH standards. All subjects were male Long-Evans rats between the ages of 6 and 24 months, that were kept on a reversed light–dark cycle. All training and testing procedures were performed during the dark cycle. Rats were placed on a restricted water schedule to motivate them to work for a water reward. A total of 26 rats were used for the experiments presented in this study. Of these, 7 rats were used for electrophysiology recordings, and 3 rats were implanted with optical fibres for optogenetic inactivation. Behaviour All rats included in this study were trained to perform a task requiring context-dependent selection and accumulation of sensory evidence (Fig. 1a ). The task was performed in a behavioural box consisting of three straight walls and one curved wall with three nose ports. Each nose port was equipped with an LED to deliver visual stimuli, and with an infrared beam to detect the rat’s nose when entering the port. In addition, above the two side ports there were speakers to deliver sound stimuli, and water cannulas to deliver a water reward. At the beginning of each trial, rats were presented with an audiovisual cue indicating the context of the current trial, either LOC context or FRQ context. The context cues consisted of 1-s-long, clearly distinguishable frequency modulated sounds, and in addition the LOC context was signalled by turning on the LEDs of all three ports, whereas in the FRQ context only the centre LED was turned on. After the end of the context cue, the rats were required to place their nose into the centre port. While maintaining fixation in the centre port, rats were presented with a 1.3-s-long train of randomly timed auditory pulses. Each pulse was played either from the speaker to the rat’s left or from the speaker to their right, and each pulse a 5-ms pure tone with either low frequency (6.5 kHz) or high frequency (14 kHz).
+[... 4 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import json
-from dandi.dandiapi import DandiAPIClient
-import h5py, remfile, pynwb
-assets=json.load(open('assets.json'))
-p=[a for a in assets if a['path']=='sub-P055/sub-P055_ses-TaskSwitch4-170905a.nwb' or 'P055_ses-TaskSwitch4' in a['path']][0]
-print(p['path'],p['size'],p['asset_id'])
-url=f"https://api.dandiarchive.org/api/assets/{p['asset_id']}/download/"
-f=remfile.File(url)
-with pynwb.NWBHDF5IO(file=h5py.File(f,'r'),load_namespaces=True) as io:
-    nwb=io.read()
-    print(nwb)
-    print(nwb.subject)
-    print(nwb.session_description, nwb.experiment_description, nwb.protocol, nwb.keywords[:] if nwb.keywords is not None else None)
-    for k,v in nwb.acquisition.items(): print('ACQ',k,v)
-    for k,v in nwb.processing.items(): print('PROC',k,v, list(v.data_interfaces))
-    for k,v in nwb.stimulus.items(): print('STIM',k,v)
-    if nwb.trials is not None:
-        df=nwb.trials.to_dataframe()
-        print(df.shape); print(df.dtypes.to_string()); print(df.head(3).T.to_string())
-        for c in nwb.trials.colnames: print(c, '|', nwb.trials[c].description)
-    print(nwb.intervals, nwb.lab_meta_data, nwb.devices, nwb.units, nwb.electrodes)
-EOF
+cd $TMPDIR/w/src; for f in compute_logistic_regression compute_logreg_rat compute_slope logregression costFunction get_weights compute_taskswitch save_taskswitch_all ExtDataFigure1e compute_training save_training_all ExtDataFigure2g ExtDataFigure3g Figure4 Figure5d Figure3h get_neural_slope combine_neural_kernels; do echo "=== $f"; cat $f.m; done
 ```
 
 ```
 <persisted-output>
-Output too large (118.8KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/byotdr39k.txt
+Output too large (33.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6083ceac-185f-44c8-824e-f78afa22ba8f/tool-results/btt0gr4ip.txt
 
 Preview (first 2KB):
-/tmp/claude-1001/work/lib/python3.13/site-packages/hdmf/spec/catalog.py:101: UserWarning: ndx-structured-behavior.extensions defines a different specification for EventsTable than the existing definition from nwb.event.yaml. Defaulting to the existing specification from nwb.event.yaml, but compatibility issues may be present. Please update the extension version if possible.
-  self.register_spec(spec, source_file)
-sub-P055/sub-P055_ses-TaskSwitch4-160420a.nwb 1025735 73776499-ff8c-43dd-9ab7-c3effd299d0b
-root pynwb.file.NWBFile at 0x140055680561712
-Fields:
-  acquisition: {
-    task_recording <class 'abc.TaskRecording'>
-  }
-  experiment_description: In this study rats were trained to perform a task requiring context-dependent selection
-and accumulation of sensory evidence. The task was performed in a behavioural box consisting of three
-straight walls and one curved wall with three nose ports. Each nose port was equipped with an LED to
-deliver visual stimuli, and with an infrared beam to detect the rat's nose when entering the port.
-In addition, above the two side ports there were speakers to deliver sound stimuli, and water cannulas
-to deliver a water reward. At the beginning of each trial, rats were presented with an audiovisual cue
-indicating the context of the current trial, either prevalent location (LOC) context or prevalent frequency (FRQ) context. The context cues consisted
-of 1-s-long, clearly distinguishable frequency modulated sounds, and in addition the LOC context was
-[... 7 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-f=/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/byotdr39k.txt; grep -v "^ *[A-Za-z].*the centre port\|^$" $f | sed -n '20,400p' | cut -c1-250
-```
-
-```
-or from the speaker to their right, and each pulse a 5-ms pure tone with either low frequency (6.5 kHz)
-or high frequency (14 kHz). The pulse trains were generated by Poisson processes with different underlying
-rates. The strength of the location evidence was manipulated by varying the relative rate of right versus
-left pulses, and the strength of the frequency evidence was manipulated by varying the relative rate of
-high versus low pulses. The overall pulse rate was kept constant at 40 Hz. In the LOC context, rats were
-rewarded if they turned, at the end of the stimulus, towards the side that had played the greater total
-number of pulses, ignoring the frequency of the pulses. In blocks of frequency trials, rats were rewarded
-for orienting left if the total number of low-frequency pulses was higher than the total number of
-high-frequency pulses, and orienting right otherwise, ignoring the location of the pulses. The context
-was kept constant in blocks of trials, and block switches occurred after a minimum of 30 trials per block,
-and when a local estimate of performance reached a threshold of 80% correct.
-  experimenter: ['Pagan, Marino' 'Tang, Vincent D.']
-  file_create_date: [datetime.datetime(2026, 4, 9, 10, 44, 12, 920724, tzinfo=tzoffset(None, 7200))]
-  identifier: 8ec1c3a5-64f2-43b0-ab99-9184a357dd94
-  institution: University of Edinburgh
-  intervals: {
-    trials <class 'abc.TrialsTable'>
-  }
-  keywords: <StrDataset for HDF5 dataset "keywords": shape (2,), type "|O">
-  lab: Pagan
-[... 361 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-for r in Brody-Lab/flexible_decision_making_rats Brody-Lab/flexible_decision_making_training Brody-Lab/flexible_decision_making_rnn catalystneuro/pagan-lab-to-nwb; do echo "== $r"; gh api repos/$r --jq '.default_branch, .size, .pushed_at' 2>&1; gh api repos/$r/commits --jq '.[0].sha' 2>&1 | head -1; gh api "repos/$r/git/trees/HEAD?recursive=1" --jq '.tree[] | "\(.path) \(.size)"' 2>&1 | head -60; done
-```
-
-```
-== Brody-Lab/flexible_decision_making_rats
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-  env:
-    GH_TOKEN: ${{ github.token }}
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-  env:
-    GH_TOKEN: ${{ github.token }}
-== Brody-Lab/flexible_decision_making_training
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-  env:
-    GH_TOKEN: ${{ github.token }}
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-  env:
-    GH_TOKEN: ${{ github.token }}
-== Brody-Lab/flexible_decision_making_rnn
-gh: To use GitHub CLI in a GitHub Actions workflow, set the GH_TOKEN environment variable. Example:
-  env:
-    GH_TOKEN: ${{ github.token }}
-[... 12 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-mkdir -p $TMPDIR/repos; cd $TMPDIR/repos; for r in Brody-Lab/flexible_decision_making_rats Brody-Lab/flexible_decision_making_training Brody-Lab/flexible_decision_making_rnn catalystneuro/pagan-lab-to-nwb; do GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/$r.git 2>&1 | tail -2; done; for d in */; do echo "== $d $(git -C $d rev-parse HEAD) $(git -C $d log -1 --format=%ci)"; (cd $d; find . -path ./.git -prune -o -type f -print | head -60; du -sh .); done
-```
-
-```
-== flexible_decision_making_rats/ 0ea8fdb7c56d755d99155171cc314dbbc24393ac 2025-05-05 04:14:14 -0400
-./Figure1e.m
-./weights_to_kernels.m
-./.DS_Store
-./save_psychometrics.m
-./rat_for_each_neuron.mat
-./ExtDataFigure7h_example1.m
-./run_glm_neuron.m
-./ExtDataFigure3h.m
-./combine_neural_kernels_per_context.m
-./number_sessions_per_rat.m
-./compute_taskswitch.m
-./get_weights.m
-./compute_logistic_regression_all_ephys_rats.m
-./ExtDataFigure3abcdef.m
-./ExtDataFigure7h_example2.m
-./Figure3h.m
-./compute_training.m
-./LICENSE
-./get_psth_curves.m
-[... 171 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; ls; ls data | head; ls data/neural_data | wc -l; find data -type f -not -path "data/neural_data/*" | head -50; du -sh data/* ; cat .gitattributes 2>/dev/null; head -c 300 data/neural_data/cell_228.mat | xxd | head -3
-```
-
-```
-ExtDataFigure1e.m
-ExtDataFigure2g.m
-ExtDataFigure3abcdef.m
-ExtDataFigure3g.m
-ExtDataFigure3h.m
-ExtDataFigure5ag.m
-ExtDataFigure7b.m
-ExtDataFigure7h_example1.m
-ExtDataFigure7h_example2.m
-Figure1c.m
-Figure1e.m
-Figure1f.m
-Figure1g.m
-Figure3h.m
-Figure4.m
-Figure5d.m
-LICENSE
-README.md
-build_matrix_regressors.m
-combine_neural_kernels.m
-[... 119 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; cat README.md; for f in compute_logistic_regression_all_rats.m compute_logreg_rat.m get_trials_stim.m build_matrix_regressors.m logregression.m compute_slope.m Figure4.m; do echo "=================== $f"; cat $f; done
-```
-
-```
-# flexible_decision_making_rats
-
-%%% DONE
-
-Figure1c
-
-=================== compute_logistic_regression_all_rats.m
-clear
-clc
-
-
-
-%%% find rats with at least 100000 trials
-%%% (generated by number_sessions_per_rat.m)
-load('data/numsessions_all_rats.mat');
-rat_list=rats(find(numhits>=100000));
-
-
-for qqq=1:length(rat_list)
-    
-[... 794 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; for f in compute_logistic_regression.m plot_logistic_regression.m costFunction.m number_sessions_per_rat.m compute_taskswitch.m save_taskswitch_all.m Figure1c.m save_psychometrics.m ExtDataFigure3g.m ExtDataFigure1e.m ExtDataFigure2g.m compute_training.m Figure5d.m Figure3h.m get_neural_slope.m; do echo "=================== $f"; cat $f; done 2>&1 | head -1500
-```
-
-```
-<persisted-output>
-Output too large (31.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/bgmhu9j93.txt
-
-Preview (first 2KB):
-=================== compute_logistic_regression.m
+=== compute_logistic_regression
 function [] = compute_logistic_regression(ratto)
 
 
@@ -607,1633 +403,21 @@ mintri=100;
 
 ind=find([sessions.hit]>=minperf & (([sessions.bdir]+[sessions.bfreq])/2)>=minbeta & ...
     [sessions.valid]>=mintri & [sessions.good]==1);
-[... 103 more lines not kept]
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/bgmhu9j93.txt",
- "offset": 100
-}
-```
-
-```
-100	Xd = [ones(m, 1) Xd];
-101	
-102	thetad = logregression(Xd,yd,lambda);
-103	
-104	
-105	%%% bootstrap to compute error bars 
-106	clear thetads
-107	for i=1:nreps    
-108	    ind=randsample(1:size(Xd,1),size(Xd,1),true);    
-109	    thetads(:,i) = logregression(Xd(ind,:),yd(ind),lambda);    
-110	end
-111	thetad_se=std(thetads,[],2);
-112	
-113	
-114	%%% compute half splits
-115	ra=1:size(Xd,1);
-116	num=round(size(Xd,1)/2);
-117	ind1=ra(1:num);
-118	ind2=ra(num+1:size(Xd,1));
-119	thetad_half(:,1) = logregression(Xd(ind1,:),yd(ind1),lambda);
-[... 1382 more lines not kept]
-```
-
-**Agent**
-
-The paper's code adds an undocumented per-session `good` flag on top of the Methods' selection. Next I'll load its per-rat summary files and time the streaming.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats/data; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np
-m=sio.loadmat('numsessions_all_rats.mat',squeeze_me=True)
-for r,n,g,h,e in zip(m['rats'],m['num'],m['numgood'],m['numhits'],m['early_rat']): print(r,n,g,h,e)
-print((m['numhits']>=120000).sum(), ((m['numhits']>=120000)&(m['early_rat']==0)).sum(), (m['numhits']>=100000).sum())
-EOF
-file Sessions_trials/P055_sessions.mat; ls -la Sessions_trials | head -30
-```
-
-```
-H113 629 581 203339 0
-P007 363 359 148259 1
-P013 462 456 233734 1
-P049 750 690 23014 0
-P055 824 774 480165 0
-P059 643 619 25634 0
-P072 584 550 177844 0
-P074 671 640 149761 0
-P078 502 479 147043 0
-P095 609 594 197061 0
-P100 724 684 283348 0
-P101 581 550 100290 0
-P102 632 603 290572 0
-P116 624 580 107940 0
-P120 548 533 319079 0
-P123 591 569 202690 0
-P124 659 615 115123 0
-P127 607 579 195545 0
-P130 619 590 287944 0
-P131 681 643 104187 0
-[... 39 more lines not kept]
+[... 104 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/repos/flexible_decision_making_rats/data; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np
-m=sio.loadmat('Sessions_trials/P124_sessions.mat',squeeze_me=True,struct_as_record=False)
-print(m.keys())
-s=m['sessions']; t=m['trials']
-print(len(s),len(t))
-s0=s[300]; print(s0._fieldnames)
-for k in s0._fieldnames:
-    v=getattr(s0,k); print(k, type(v).__name__, np.shape(v), v if np.size(v)<12 else '')
-t0=t[300]; print(t0._fieldnames)
-for k in t0._fieldnames:
-    v=getattr(t0,k); print(k, np.shape(v), v[:5] if np.ndim(v)==1 else (np.asarray(v)[:2,:20] if np.ndim(v)==2 else v))
-EOF
-```
-
-```
-dict_keys(['__header__', '__version__', '__globals__', 'sessions', 'trials'])
-659 659
-['file', 'datestr', 'datenum', 'sta', 'valid', 'dur', 'hit', 'hitl', 'hitr', 'good', 'sta2', 'hitd', 'hitf', 'dir_congr', 'dir_incongr', 'freq_congr', 'freq_incongr', 'bdir', 'bfreq', 'betadir', 'betafreq', 'perf_back', 'perf_back1', 'perf_back2', 'perfdir', 'perffreq', 'choicedir', 'choicedir_num', 'choicefreq', 'choicefreq_num']
-file str () data_@TaskSwitch4_Marino_P124_180709a.mat
-datestr str () 18-07-09
-datenum int () 6765
-sta str () Stage 10
-valid int () 323
-dur float () nan
-hit float () 0.7647058823529411
-hitl float () 0.6797752808988764
-hitr float () 0.8689655172413793
-good int () 1
-sta2 int () 10
-hitd float () 0.7333333333333333
-hitf float () 0.7974683544303798
-dir_congr float () 0.847457627118644
-dir_incongr float () 0.6698113207547169
-freq_congr float () 0.9285714285714286
-freq_incongr float () 0.7254901960784313
-[... 30 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import json,time,h5py,remfile,numpy as np
-assets=json.load(open('assets.json'))
-a=[a for a in assets if a['path']=='sub-P124/sub-P124_ses-TaskSwitch4-180709a.nwb'][0]
-print(a['size'])
-url=f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/"
-t=time.time()
-import requests
-u=requests.head(url,allow_redirects=True).url; print(u[:120]); print('resolve',time.time()-t)
-t=time.time()
-f=h5py.File(remfile.File(u),'r')
-tr=f['intervals/trials']
-print(list(tr.keys()))
-d={}
-for k in tr.keys():
-    d[k]=tr[k][:]
-print('read all trials cols',time.time()-t)
-for k,v in d.items(): print(k, v.dtype, v.shape, v[:6])
-print(dict(tr.attrs))
-print(list(f['general'].keys())); 
-def walk(g,p=''):
-    for k,v in g.items():
-        if isinstance(v,h5py.Group): walk(v,p+'/'+k)
-        else: print(p+'/'+k, v.shape, v.dtype)
-walk(f['general']); walk(f['acquisition'])
-print(f['general/notes'][()][:3000] if 'notes' in f['general'] else None)
-EOF
-```
-
-```
-1333457
-https://dandiarchive.s3.amazonaws.com/blobs/51f/441/51f441a2-6421-473b-8b83-1523cd71fa2e?response-content-disposition=at
-resolve 0.14360737800598145
-['HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history', 'actions', 'actions_index', 'bup_ramp', 'bup_width', 'cpoke_start_time', 'crosstalk_dir', 'crosstalk_freq', 'duration', 'events', 'events_index', 'freq_hi', 'freq_lo', 'gamma_dir', 'gamma_freq', 'id', 'left_hi', 'left_hi_index', 'left_lo', 'left_lo_index', 'right_hi', 'right_hi_index', 'right_lo', 'right_lo_index', 'start_time', 'states', 'states_index', 'stop_time', 'vol', 'vol_hi', 'vol_low']
-read all trials cols 0.5919532775878906
-HistorySection_gammadir_history float64 (752,) [ 1.   2.5  4.   2.5  1.  -4. ]
-HistorySection_gammafreq_history float64 (752,) [ 4.  -1.  -2.5  2.5 -2.5 -4. ]
-HistorySection_hit_history float64 (752,) [ 1.  1. nan  1. nan  1.]
-HistorySection_incoh_history uint8 (752,) [0 1 1 0 1 0]
-HistorySection_quadrant_history uint8 (752,) [4 1 1 4 1 2]
-HistorySection_result_history uint8 (752,) [1 1 3 1 3 1]
-HistorySection_side_history object (752,) [b'r' b'r' b'r' b'r' b'r' b'l']
-HistorySection_task_history object (752,) [b'd' b'd' b'd' b'd' b'd' b'd']
-actions int64 (989,) [0 1 2 3 4 5]
-actions_index uint16 (752,) [ 2  4  5  7  8 10]
-bup_ramp int64 (752,) [2 2 2 2 2 2]
-bup_width int64 (752,) [5 5 5 5 5 5]
-cpoke_start_time float64 (752,) [941.658785 946.710787 951.221771 955.416771 960.496276 964.439271]
-crosstalk_dir int64 (752,) [0 0 0 0 0 0]
-crosstalk_freq int64 (752,) [0 0 0 0 0 0]
-[... 77 more lines not kept]
-```
-
-**Agent**
-
-Streaming takes about 0.6 s per file, so reading the trial columns of all ~14,000 task sessions in parallel should fit the time limit. Now the neural side of the code.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; cat get_neural_slope.m Figure3h.m combine_neural_kernels_per_context.m | head -400; ls mbtdr | head; ls data/neural_kernels | head -3; ls data/neural_kernels | wc -l; ls data/neural_kernels_per_context | head; ls data/logistic_regression_results | head -40; grep -l "compute_glm_variables" *.m
-```
-
-```
-function [d_shap,f_shap,d_shap_se,f_shap_se] = get_neural_slope(rat_name)
-
-rat=rat_name(2:end);
-rat=str2double(rat);
-
-
-
-res=2;
-dur=66;
-
-
-load data/combined_kernels.mat
-%%% (generated by combine_neural_kernels.m)
-
-
-
-data=data_all_trials;
-
-data.centers=-1:res/100:2;
-
-[... 301 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; cat compute_logistic_regression_all_ephys_rats.m; cat ExtDataFigure3abcdef.m | head -80; cat get_weights.m | head -60
-```
-
-```
-clear
-clc
-close all
-
-
-rat_names={'P049','P055','P059','P095','P100','P101','P102'};
-
-
-
-logreg_parameters.lambda=200;
-
-logreg_parameters.min_perf=0.65;
-logreg_parameters.min_beta=0.6;
-logreg_parameters.min_trials=100;
-
-logreg_parameters.compute_bootstrap=1;
-logreg_parameters.bootstrap_reps=20;
-
-logreg_parameters.compute_halfsplit=1;
-
-[... 154 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np, json, glob, re, collections, pandas as pd
-assets=json.load(open('assets.json'))
-dset=collections.defaultdict(set)
-for a in assets:
-    m=re.match(r'sub-([^/]+)/sub-[^_]+_ses-(.+)\.nwb',a['path']); dset[m.group(1)].add(m.group(2))
-rows=[]
-for fn in sorted(glob.glob('repos/flexible_decision_making_rats/data/Sessions_trials/*_sessions.mat')):
-    rat=fn.split('/')[-1][:4]
-    m=sio.loadmat(fn,squeeze_me=True,struct_as_record=False,variable_names=['sessions'])
-    for s in np.atleast_1d(m['sessions']):
-        f=s.file
-        mm=re.match(r'data_@(.+?)_Marino_(\w+?)_(\d{6}[a-z])\.mat',f)
-        if not mm: print('nomatch',f); continue
-        sid=f"{mm.group(1)}-{mm.group(3)}"
-        rows.append(dict(rat=rat,file=f,sid=sid,in_dandi=sid in dset[rat],valid=s.valid,hit=s.hit,good=s.good,bdir=s.bdir,bfreq=s.bfreq,sta=s.sta))
-df=pd.DataFrame(rows); df.to_pickle('paper_sessions.pkl')
-print(df.groupby('rat').agg(n=('sid','size'),indandi=('in_dandi','sum')).T.to_string())
-print('total',len(df),df.in_dandi.sum())
-print(df[~df.in_dandi].head(20).to_string())
-extra={r: dset[r]-set(df[df.rat==r].sid) for r in dset}
-print({r:len(v) for r,v in extra.items()})
-print({r:sorted(v)[:5] for r,v in extra.items() if v})
-print(df.sid.str.split('-').str[0].value_counts())
-sel=df[(df.hit>=0.7)&((df.bdir+df.bfreq)/2>=0.7)&(df.valid>=100)&(df.good==1)]
-print(sel.groupby('rat').valid.sum().to_string())
-print(sel.sid.str.split('-').str[0].value_counts())
-print(df.sta.value_counts().head(30))
-EOF
+cd $TMPDIR/w/src; for f in ExtDataFigure5ag Figure1c save_psychometrics Figure1e number_sessions_per_rat get_trials_stim combine_neural_kernels_per_context plot_logreg ExtDataFigure3abcdef sigmoid build_matrix_regressors; do echo "=== $f"; cat $f.m; done
 ```
 
 ```
 <persisted-output>
-Output too large (38.1KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/bmv0yw0um.txt
+Output too large (37.7KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6083ceac-185f-44c8-824e-f78afa22ba8f/tool-results/b2pe7lpbk.txt
 
 Preview (first 2KB):
-nomatch data_@TaskSwitch4_Ahmed_H113_170518a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170519a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170520a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170521a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170522a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170523a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170525a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170526a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170527a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170528a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170529a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170530a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170531a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170601a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170606a.mat
-nomatch data_@TaskSwitch4_Ahmed_H113_170607a.mat
-[... 27 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np, json, glob, re, collections, pandas as pd
-assets=json.load(open('assets.json'))
-dset=collections.defaultdict(set)
-for a in assets:
-    m=re.match(r'sub-([^/]+)/sub-[^_]+_ses-(.+)\.nwb',a['path']); dset[m.group(1)].add(m.group(2))
-rows=[]
-for fn in sorted(glob.glob('repos/flexible_decision_making_rats/data/Sessions_trials/*_sessions.mat')):
-    rat=fn.split('/')[-1][:4]
-    m=sio.loadmat(fn,squeeze_me=True,struct_as_record=False,variable_names=['sessions'])
-    for s in np.atleast_1d(m['sessions']):
-        f=s.file
-        mm=re.match(r'data_@(.+?)_([A-Za-z]+)_(\w+?)_(\d{6}[a-z])\.mat',f)
-        if not mm: print('nomatch',f); continue
-        sid=f"{mm.group(1)}-{mm.group(4)}"
-        rows.append(dict(rat=rat,file=f,exp=mm.group(2),fileRat=mm.group(3),sid=sid,in_dandi=sid in dset[rat],valid=s.valid,hit=s.hit,good=s.good,bdir=s.bdir,bfreq=s.bfreq,sta=s.sta))
-df=pd.DataFrame(rows); df.to_pickle('paper_sessions.pkl')
-print(df.exp.value_counts(), (df.rat!=df.fileRat).sum())
-print(df.groupby('rat').agg(n=('sid','size'),indandi=('in_dandi','sum')).T.to_string())
-print('total',len(df),df.in_dandi.sum())
-print(df[~df.in_dandi].head(20).to_string())
-extra={r: dset[r]-set(df[df.rat==r].sid) for r in dset}
-print({r:len(v) for r,v in extra.items()})
-print({r:sorted(v)[:8] for r,v in extra.items() if v})
-print(df.sid.str.split('-').str[0].value_counts())
-sel=df[(df.hit>=0.7)&((df.bdir+df.bfreq)/2>=0.7)&(df.valid>=100)&(df.good==1)]
-print(sel.groupby('rat').valid.sum().to_string())
-print(sel.sid.str.split('-').str[0].value_counts())
-print(df.sta.value_counts().head(30))
-EOF
-```
-
-```
-exp
-Marino    14858
-Ahmed       629
-Name: count, dtype: int64 0
-rat      H113  P007  P013  P049  P055  P059  P072  P074  P078  P095  P100  P101  P102  P116  P120  P123  P124  P127  P130  P131  P135  P150  P159  P167  P187  P189
-n         629   363   462   750   824   643   584   671   502   609   724   581   632   624   548   591   659   607   619   681   592   618   431   504   487   552
-indandi   626   363   461   748   819   640   581   668   500   608   719   579   629   621   547   588   658   605   618   677   592   616   427   488   484   545
-total 15487 15407
-       rat                                          file     exp fileRat                     sid  in_dandi  valid  hit  good  bdir  bfreq sta
-169   H113      data_@TaskSwitch4_Ahmed_H113_171113a.mat   Ahmed    H113     TaskSwitch4-171113a     False    NaN  NaN     0   NaN    NaN  []
-536   H113      data_@TaskSwitch4_Ahmed_H113_190111a.mat   Ahmed    H113     TaskSwitch4-190111a     False    NaN  NaN     0   NaN    NaN  []
-583   H113      data_@TaskSwitch4_Ahmed_H113_190226a.mat   Ahmed    H113     TaskSwitch4-190226a     False    NaN  NaN     0   NaN    NaN  []
-1370  P013  data_@TaskSwitch4new_Marino_P013_170428a.mat  Marino    P013  TaskSwitch4new-170428a     False    NaN  NaN     0   NaN    NaN  []
-2027  P049     data_@TaskSwitch4_Marino_P049_171107a.mat  Marino    P049     TaskSwitch4-171107a     False    NaN  NaN     0   NaN    NaN  []
-2179  P049     data_@TaskSwitch4_Marino_P049_180412a.mat  Marino    P049     TaskSwitch4-180412a     False    NaN  NaN     0   NaN    NaN  []
-2410  P055     data_@TaskSwitch4_Marino_P055_161112a.mat  Marino    P055     TaskSwitch4-161112a     False    NaN  NaN     0   NaN    NaN  []
-2505  P055     data_@TaskSwitch4_Marino_P055_170226a.mat  Marino    P055     TaskSwitch4-170226a     False    NaN  NaN     0   NaN    NaN  []
-2679  P055     data_@TaskSwitch4_Marino_P055_170905a.mat  Marino    P055     TaskSwitch4-170905a     False    NaN  NaN     0   NaN    NaN  []
-2726  
-[... 82 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/pagan-lab-to-nwb/src/pagan_lab_to_nwb/arc_behavior/documentation; cat README.md | head -80; cat conversion_issues.md | head -150; grep -il opto *.md; grep -n -i "opto\|laser" ../*.py ../*.yaml | head -20
-```
-
-```
-# arc_behavior — Conversion Documentation
-
-This folder contains reference documents produced during the BControl → NWB conversion
-for [DANDI:001550](https://dandiarchive.org/dandiset/001550).
-
-## Files
-
-### `data_manifest.md`
-Field-by-field map from BControl `.mat` source to NWB destination. Describes which
-`ndx-structured-behavior` types are used (states, events, actions, trials) and how to
-read each field back from the converted files. Start here if you need to understand the
-NWB file structure.
-
-### `conversion_issues.md`
-Log of every bug, data quirk, and edge case encountered during conversion, with root
-cause, fix applied, and current status. Organized as numbered issues. Useful for
-understanding why certain files were excluded and what workarounds are in the code.
-
-### `conversion_progress.md`
-Running tally of converted and uploaded files by protocol, including the DANDI upload
-[... 175 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/pagan-lab-to-nwb/src/pagan_lab_to_nwb/arc_behavior/documentation; sed -n '150,400p' conversion_issues.md; grep -n -i -B2 -A10 "opto" data_manifest.md | head -80; cat conversion_progress.md | head -80
-```
-
-````
-**Symptom:**
-```
-ValueError: CustomClassGenerator.set_init.<locals>.__init__: incorrect shape for
-wavelength_range_in_nm: got (1,), and expected [2]
-```
-**Root cause:** `_bcontrol_metadata.yaml` correctly specifies
-`wavelength_range_in_nm: [450.0, 450.0]`, but
-`dict_deep_update(metadata, editable_metadata)` (used in
-`bcontroldatainterface.get_metadata()`) deduplicates identical list elements
-when merging into an empty dict, collapsing `[450.0, 450.0]` to `[450.0]`.
-`ndx-optogenetics==0.3.0`'s `ExcitationSourceModel` requires shape `(2,)`.
-**Fix:** In `interfaces/_optogenetics.py`, before constructing
-`ExcitationSourceModel`, the `wavelength_range_in_nm` list is duplicated back
-to length 2 if `dict_deep_update` collapsed it to length 1.
-**Status:** Fixed.
-
-**Wavelength value correction (2026-06-11):** The placeholder value of 473.0 nm
-(a generic "blue DPSS laser" assumption) was replaced with 450.0 nm across
-`_bcontrol_metadata.yaml` (`excitation_source_model.wavelength_range_in_nm`,
-`laser_device.description`, `stimulation.wavelength_in_nm`,
-[... 238 more lines not kept]
-````
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import json,h5py,remfile,numpy as np
-assets=json.load(open('assets.json'))
-a=[a for a in assets if 'sub-P131/sub-P131_ses-TaskSwitch6-190815a' in a['path']][0]
-url=f"https://api.dandiarchive.org/api/assets/{a['asset_id']}/download/"
-f=h5py.File(remfile.File(url),'r')
-tr=f['intervals/trials']; print([k for k in tr.keys() if not k.startswith('HistorySection')])
-print(list(f['intervals'].keys()))
-oe=f['intervals/opto_epochs']; print(list(oe.keys()))
-for k in oe.keys(): print(k, oe[k].shape, oe[k][:8])
-for k in tr.keys():
-    if 'Opto' in k: print(k, tr[k].dtype, tr[k][:10], np.unique(tr[k][:]) if tr[k].dtype.kind in 'iuf' else '', tr[k].attrs.get('description'))
-print(tr['cpoke_start_time'][:5], tr['start_time'][:5])
-lt=f['general/task/task_arguments']; names=[x.decode() for x in lt['argument_name'][:]]; print([n for n in names if 'pto' in n.lower()])
-EOF
-```
-
-```
-['OptoSection_opto_connected', 'OptoSection_opto_type', 'actions', 'actions_index', 'bup_ramp', 'bup_width', 'cpoke_start_time', 'crosstalk_dir', 'crosstalk_freq', 'duration', 'events', 'events_index', 'freq_hi', 'freq_lo', 'gamma_dir', 'gamma_freq', 'id', 'left_hi', 'left_hi_index', 'left_lo', 'left_lo_index', 'right_hi', 'right_hi_index', 'right_lo', 'right_lo_index', 'start_time', 'states', 'states_index', 'stop_time', 'vol', 'vol_hi', 'vol_low']
-['opto_epochs', 'trials']
-['id', 'intertrain_interval_in_ms', 'number_pulses_per_pulse_train', 'number_trains', 'optogenetic_sites', 'optogenetic_sites_index', 'period_in_ms', 'power_in_mW', 'pulse_length_in_ms', 'start_time', 'stimulation_on', 'stop_time', 'wavelength_in_nm']
-id (205,) [0 1 2 3 4 5 6 7]
-intertrain_interval_in_ms (205,) [nan nan nan nan nan nan nan nan]
-number_pulses_per_pulse_train (205,) [1 1 1 1 1 1 1 1]
-number_trains (205,) [1 1 1 1 1 1 1 1]
-optogenetic_sites (265,) [0 1 1 0 0 1 0 1]
-optogenetic_sites_index (205,) [ 2  3  4  6  8 10 12 13]
-period_in_ms (205,) [ 650.  650. 1300.  650.  650.  650.  650.  650.]
-power_in_mW (205,) [25. 25. 25. 25. 25. 25. 25. 25.]
-pulse_length_in_ms (205,) [ 650.  650. 1300.  650.  650.  650.  650.  650.]
-start_time (205,) [1457.688753 1488.349256 1516.250754 1541.370253 1580.621753 1606.274253
- 1632.856753 1657.821255]
-stimulation_on (205,) [ True  True  True  True  True  True  True  True]
-stop_time (205,) [1458.338753 1488.999256 1517.550754 1542.020253 1581.271753 1606.924253
- 1633.506753 1658.471255]
-wavelength_in_nm (205,) [473. 473. 473. 473. 473. 473. 473. 473.]
-OptoSection_opto_connected int64 [0 1 1 1 1 1 1 1 1 1] [0 1] Whether the wireless optogenetics system (Cerebro) was connected for this trial (1 = connected, 0 = not connected).
-OptoSection_opto_type object [b'Full Trial' b'Full Trial' b'First Half' b'First Half' b'First Half'
-[... 4 more lines not kept]
-```
-
-**Agent**
-
-Before writing the module, one more finding: the opto sessions store a wavelength of 473 nm, while the conversion notes say it was corrected to 450 nm. Writing the helper module now.
-
-**Agent calls Bash**
-
-```bash
-mkdir -p entries/001550-pagan-2025; cat entries/001453-fouke-2025/requirements.lock.txt | head -20; ls executed 2>/dev/null | head; nproc; free -g
-```
-
-```
-# This file was autogenerated by uv via the following command:
-#    uv pip compile --python-version 3.13 requirements.in -o requirements.lock.txt
-acres==0.5.0
-    # via bidsschematools
-aiohappyeyeballs==2.7.1
-    # via aiohttp
-aiohttp==3.14.5
-    # via nwbinspector
-aiosignal==1.4.0
-    # via aiohttp
-annotated-types==0.8.0
-    # via pydantic
-arrow==1.4.0
-    # via isoduration
-attrs==26.1.0
-    # via
-    #   aiohttp
-    #   jsonschema
-    #   referencing
-bids-validator-deno==3.0.2
-[... 4 more lines not kept]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "entries/001550-pagan-2025/taskswitch.py",
- "content": "\"\"\"Loading and measures for the rat context-dependent evidence accumulation task of dandiset 001550.\n\nPagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025), Nature 639, 421-429,\ndoi:10.1038/s41586-024-08433-6.\n\nEach NWB file holds one behavioural session of one rat. The trials table holds, per trial, the\ncontext (`HistorySection_task_history`, 'd' for location and 'f' for frequency), the correct side\n(`HistorySection_side_history`), the outcome (`HistorySection_hit_history`: 1 correct, 0 error,\nNaN violation), the generative evidence strengths (`gamma_dir`, `gamma_freq`) and the times of\nevery pulse, split by side and frequency (`left_hi`, `right_hi`, `left_lo`, `right_lo`, seconds\nfrom the start of the pulse train). Files are streamed from the archive at the pinned version;\nnothing is written to disk.\n\nWhere the parameters come from:\n\n- Session selection (the paper's Methods): sessions with at least 100 valid trials, a fraction\n  correct of at least 0.7 and a feature selection index of at least 0.7. The paper's code\n  (https://github.com/Brody-Lab/flexible_decision_making_rats at commit\n  0ea8fdb7c56d755d99155171cc314dbbc24393ac) applies the same thresholds through\n  compute_logistic_regression.m, adds a per-session `good` flag that the dandiset does not hold,\n  and uses 0.65 and 0.6 for the seven recorded rats (compute_logistic_regression_all_ephys_rats.m).\n- Feature selection index (Methods, equations 4 to 8): one logistic regression per context of\n  choice on the location and frequency strengths, the relative weight of the relevant feature,\n  averaged over the two contexts. The Methods use rate differences; the dandiset stores the\n  generative log rate ratios (`gamma_dir`, `gamma_freq`), which are used here.\n- Behavioural kernels (Methods, equation 9, and compute_logistic_regression.m): pulses counted in\n  26 bins of 50 ms over the 1.3 s train; per bin the natural log of the ratio of right to left\n  (high to low) counts, each count plus machine epsilon as in the code (`EPS`); one logistic\n  regression per context with an intercept and 26 location and 26 frequency weights. The\n  Methods give a ridge penalty chosen by cross-validation (`fit_ridge_cv`, a grid and fold count\n  chosen here); the code uses a penalty of 200 on squared differences of neighbouring weights\n  added to the mean log loss (`fit_logistic(..., penalty=\"smooth\", lam=200)`).\n- Slope index (Methods, and compute_slope.m / plot_logistic_regression.m): the differential\n  kernel (relevant minus irrelevant context weights) divided by its largest absolute value, as\n  the code does, and the slope of a least-squares line against the bin centres in seconds.\n- Trial position in a block (`nta`, used by compute_taskswitch.m) counts all trials since the\n  last change of context, violations included, as in the paper's data.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport re\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport h5py\nimport numpy as np\nimport pandas as pd\nimport remfile\nfrom dandi.dandiapi import DandiAPIClient\nfrom scipy.optimize import minimize\n\nDANDISET_ID = \"001550\"\nDANDISET_VERSION = \"0.260916.0811\"\nTASK_PROTOCOLS = (\"TaskSwitch4\", \"TaskSwitch4new\", \"TaskSwitch6\")  # those in the paper's data\n\nSTIM_DURATION = 1.3            # s, Methods\nBIN_S = 0.05                   # s, Methods and code\nN_BINS = 26\nBIN_CENTRES = (np.arange(N_BINS) + 0.5) * BIN_S\nEPS = np.finfo(float).eps      # compute_logistic_regression.m adds eps to every count\nMIN_VALID, MIN_HIT, MIN_FSI = 100, 0.7, 0.7          # Methods\nLOOSE_HIT, LOOSE_FSI = 0.6, 0.6  # bins are kept for sessions passing these, below every variant\nPULSE_KEYS = (\"right_hi\", \"left_hi\", \"right_lo\", \"left_lo\")\n\n\ndef asset_table() -> pd.DataFrame:\n    \"\"\"Every NWB file at the pinned version: path, subject, protocol, session id and URL.\"\"\"\n    rows = []\n    with DandiAPIClient() as client:\n        dandiset = client.get_dandiset(DANDISET_ID, DANDISET_VERSION)\n        for a in dandiset.get_assets():\n            m = re.match(r\"sub-([^/]+)/sub-[^_]+_ses-(.+)-(\\d{6}[a-z])\\.nwb$\", a.path)\n            rows.append(dict(path=a.path, subject=m.group(1), protocol=m.group(2),\n                             session=f\"{m.group(2)}-{m.group(3)}\", date=m.group(3)[:6],\n                             size=a.size, url=a.get_content_url(follow_redirects=1, strip_query=True)))\n    return pd.DataFrame(rows).sort_values([\"subject\", \"session\"]).reset_index(drop=True)\n\n\ndef _ragged(group, key):\n    data = group[key][:]\n    index = group[f\"{key}_index\"][:].astype(np.int64)\n    return np.split(data, index[:-1])\n\n\ndef _text(arr):\n    return np.array([x.decode() if isinstance(x, bytes) else str(x) for x in arr])\n\n\ndef bin_pulses(times_per_trial, edges) -> np.ndarray:\n    \"\"\"Counts of pulse times per trial in the bins given by `edges` (trials x bins).\"\"\"\n    out = np.zeros((len(times_per_trial), len(edges) - 1), dtype=np.uint8)\n    for i, t in enumerate(times_per_trial):\n        if len(t):\n            out[i] = np.histogram(t, edges)[0]\n    return out\n\n\ndef relative_weights(choice, task, gdir, gfreq):\n    \"\"\"Methods equations 4 to 8: relative weight of location in the location context, of\n    frequency in the frequency context, and their mean (the feature selection index).\"\"\"\n    out = {}\n    for ctx in (\"d\", \"f\"):\n        m = task == ctx\n        if m.sum() < 10 or np.std(gdir[m]) == 0 or np.std(gfreq[m]) == 0:\n            out[ctx] = (np.nan, np.nan)\n            continue\n        X = np.column_stack([np.ones(m.sum()), gdir[m], gfreq[m]])\n        w = _irls(X, choice[m].astype(float))\n        out[ctx] = (w[1], w[2])\n    wdd, wfd = out[\"d\"]\n    wdf, wff = out[\"f\"]\n    rel_loc = wdd / (wdd + wfd)\n    rel_frq = wff / (wdf + wff)\n    return rel_loc, rel_frq, (rel_loc + rel_frq) / 2\n\n\ndef _irls(X, y, n_iter=25):\n    w = np.zeros(X.shape[1])\n    for _ in range(n_iter):\n        p = 1 / (1 + np.exp(-np.clip(X @ w, -30, 30)))\n        g = X.T @ (y - p)\n        H = (X * (p * (1 - p))[:, None]).T @ X + 1e-9 * np.eye(X.shape[1])\n        step = np.linalg.solve(H, g)\n        w += step\n        if np.max(np.abs(step)) < 1e-8:\n            break\n    return w\n\n\ndef load_session(url: str, keep_bins: bool = True) -> dict:\n    \"\"\"One session: per-trial outcome, context, evidence and position in block; session\n    summaries; and, for valid trials of sessions that pass the loose criteria, the pulse counts\n    in 50 ms bins (valid trials x 4 x 26, in the order of `PULSE_KEYS`).\"\"\"\n    with h5py.File(remfile.File(url), \"r\") as f:\n        tr = f[\"intervals/trials\"]\n        cols = set(tr.keys())\n        hit = tr[\"HistorySection_hit_history\"][:].astype(float)\n        n = len(hit)\n        task = _text(tr[\"HistorySection_task_history\"][:])\n        side = _text(tr[\"HistorySection_side_history\"][:])\n        result = tr[\"HistorySection_result_history\"][:].astype(int)\n        gdir = tr[\"gamma_dir\"][:].astype(float)\n        gfreq = tr[\"gamma_freq\"][:].astype(float)\n        hist_gfreq_dtype = str(tr[\"HistorySection_gammafreq_history\"].dtype)\n        hist_gfreq = tr[\"HistorySection_gammafreq_history\"][:].astype(float)\n        start = tr[\"start_time\"][:]\n        stop = tr[\"stop_time\"][:]\n        cpoke = tr[\"cpoke_start_time\"][:]\n        duration = tr[\"duration\"][:]\n        sess = dict(\n            session_start=f[\"session_start_time\"][()].decode(),\n            date_of_birth=f[\"general/subject/date_of_birth\"][()].decode(),\n            sex=f[\"general/subject/sex\"][()].decode(),\n            strain=f[\"general/subject/strain\"][()].decode(),\n            n_trials=n, hist_gfreq_dtype=hist_gfreq_dtype,\n            hist_gfreq_mismatch=int(np.sum(np.abs(hist_gfreq - gfreq) > 1e-9)),\n        )\n        opto_type = _text(tr[\"OptoSection_opto_type\"][:]) if \"OptoSection_opto_type\" in cols else None\n        opto = None\n        if \"opto_epochs\" in f[\"intervals\"]:\n            oe = f[\"intervals/opto_epochs\"]\n            sites = _ragged(oe, \"optogenetic_sites\")\n            opto = dict(start=oe[\"start_time\"][:], stop=oe[\"stop_time\"][:],\n                        sites=[tuple(sorted(s.tolist())) for s in sites],\n                        wavelength=oe[\"wavelength_in_nm\"][:], power=oe[\"power_in_mW\"][:])\n        valid = ~np.isnan(hit)\n        choice = np.where(valid, ((side == \"r\") == (hit == 1)).astype(float), np.nan)\n        rel_loc, rel_frq, fsi = relative_weights(choice[valid].astype(int), task[valid],\n                                                 gdir[valid], gfreq[valid])\n        sess.update(valid=int(valid.sum()), hit=float(np.nanmean(hit)) if valid.any() else np.nan,\n                    rel_loc=rel_loc, rel_frq=rel_frq, fsi=fsi)\n        loose = (sess[\"valid\"] >= MIN_VALID and sess[\"hit\"] >= LOOSE_HIT\n                 and np.nan_to_num(fsi) >= LOOSE_FSI)\n        pulses = None\n        pulse_range = (np.nan, np.nan)\n        if keep_bins and loose:\n            edges = np.arange(N_BINS + 1) * BIN_S\n            edges[-1] += 1e-9\n            vidx = np.flatnonzero(valid)\n            raw = {k: _ragged(tr, k) for k in PULSE_KEYS}\n            allt = np.concatenate([np.concatenate([raw[k][i] for i in vidx]) for k in PULSE_KEYS])\n            if allt.size:\n                pulse_range = (float(allt.min()), float(allt.max()))\n            pulses = np.stack([bin_pulses([raw[k][i] for i in vidx], edges) for k in PULSE_KEYS], 1)\n    # trial position in block: all trials since the last change of context\n    nta = np.ones(n, dtype=int)\n    for i in range(1, n):\n        nta[i] = nta[i - 1] + 1 if task[i] == task[i - 1] else 1\n    trials = pd.DataFrame(dict(hit=hit, task=task, side=side, result=result, gdir=gdir,\n                               gfreq=gfreq, choice=choice, nta=nta, start=start, stop=stop,\n                               cpoke=cpoke, duration=duration))\n    if opto_type is not None:\n        trials[\"opto_type\"] = opto_type\n        trials[\"opto_connected\"] = tr_connected if False else None\n    sess[\"pulse_range\"] = pulse_range\n    sess[\"loose\"] = loose\n    return dict(session=sess, trials=trials, pulses=pulses, opto=opto)\n\n\ndef load_many(urls, workers: int = 48, keep_bins: bool = True):\n    \"\"\"load_session over many URLs in threads; returns results in order, None on failure is\n    not allowed (a failed read raises).\"\"\"\n    with ThreadPoolExecutor(workers) as ex:\n        return list(ex.map(lambda u: load_session(u, keep_bins), urls))\n\n\ndef evidence_features(pulses: np.ndarray) -> np.ndarray:\n    \"\"\"Per bin log((right + eps) / (left + eps)) and log((high + eps) / (low + eps)), as in\n    compute_logistic_regression.m; pulses are trials x 4 x 26 in the order of PULSE_KEYS.\"\"\"\n    p = pulses.astype(float)\n    right = p[:, 0] + p[:, 2]\n    left = p[:, 1] + p[:, 3]\n    high = p[:, 0] + p[:, 1]\n    low = p[:, 2] + p[:, 3]\n    return np.hstack([np.log((right + EPS) / (left + EPS)), np.log((high + EPS) / (low + EPS))])\n\n\ndef fit_logistic(X, y, penalty: str = \"ridge\", lam: float = 0.0, w0=None) -> np.ndarray:\n    \"\"\"Logistic regression with an intercept (column 0 of X is added here): mean log loss plus\n    `lam` times the sum of squared weights (\"ridge\") or of squared differences of neighbouring\n    weights within each of the two 26-weight kernels (\"smooth\", costFunction.m). The intercept\n    is not penalised.\"\"\"\n    Xa = np.column_stack([np.ones(len(X)), X])\n    y = y.astype(float)\n    m, k = Xa.shape\n    nk = (k - 1) // 2\n\n    def f(w):\n        z = Xa @ w\n        loss = np.mean(np.logaddexp(0, z) - y * z)\n        p = 1 / (1 + np.exp(-z))\n        grad = Xa.T @ (p - y) / m\n        if penalty == \"ridge\":\n            loss += lam * np.sum(w[1:] ** 2)\n            grad[1:] += 2 * lam * w[1:]\n        else:\n            for a in (1, 1 + nk):\n                d = np.diff(w[a:a + nk])\n                loss += lam * np.sum(d ** 2)\n                g = np.zeros(nk)\n                g[:-1] -= 2 * lam * d\n                g[1:] += 2 * lam * d\n                grad[a:a + nk] += g\n        return loss, grad\n\n    res = minimize(f, np.zeros(k) if w0 is None else w0, jac=True, method=\"L-BFGS-B\",\n                   options=dict(maxiter=2000, gtol=1e-10, ftol=1e-14))\n    if not res.success and \"ABNORMAL\" not in str(res.message):\n        raise RuntimeError(f\"fit did not converge: {res.message}\")\n    return res.x\n\n\ndef fit_ridge_cv(X, y, lams=(0.0, 1e-5, 1e-4, 1e-3, 1e-2), n_folds: int = 5, seed: int = 0):\n    \"\"\"Ridge logistic regression with the penalty chosen by `n_folds`-fold cross-validated mean\n    log likelihood over `lams` (grid and folds chosen here; the Methods give neither). Returns\n    the weights refitted on all trials, the chosen penalty and the CV log loss per penalty.\"\"\"\n    rng = np.random.default_rng(seed)\n    folds = rng.permutation(len(y)) % n_folds\n    cv = []\n    for lam in lams:\n        losses = []\n        for k in range(n_folds):\n            tr, te = folds != k, folds == k\n            w = fit_logistic(X[tr], y[tr], \"ridge\", lam)\n            z = w[0] + X[te] @ w[1:]\n            losses.append(np.mean(np.logaddexp(0, z) - y[te] * z))\n        cv.append(np.mean(losses))\n    best = lams[int(np.argmin(cv))]\n    return fit_logistic(X, y, \"ridge\", best), best, np.array(cv)\n\n\ndef kernels(X, y, task, method: str = \"ridge_cv\", seed: int = 0, **kw) -> dict:\n    \"\"\"Behavioural kernels per context. Returns dd (location weights in the location context),\n    fd (frequency weights, location context), df and ff (same in the frequency context).\"\"\"\n    out = {}\n    for ctx in (\"d\", \"f\"):\n        m = task == ctx\n        if method == \"ridge_cv\":\n            w, lam, cv = fit_ridge_cv(X[m], y[m], seed=seed, **kw)\n            out[f\"lam_{ctx}\"] = lam\n        else:\n            w = fit_logistic(X[m], y[m], \"smooth\", kw.get(\"lam\", 200.0))\n        out[f\"w_{ctx}\"] = w\n    out[\"dd\"], out[\"fd\"] = out[\"w_d\"][1:27], out[\"w_d\"][27:]\n    out[\"df\"], out[\"ff\"] = out[\"w_f\"][1:27], out[\"w_f\"][27:]\n    return out\n\n\ndef slope_index(diff, x=BIN_CENTRES, normalise: bool = True) -> float:\n    \"\"\"Slope of the least-squares line through the differential kernel against time (s); the\n    kernel is divided by its largest absolute value first, as the paper's code does.\"\"\"\n    y = np.asarray(diff, float)\n    if normalise:\n        y = y / np.max(np.abs(y))\n    return float(np.polyfit(x, y, 1)[0])\n\n\ndef slopes(k: dict, bins=slice(None), normalise: bool = True) -> tuple[float, float]:\n    \"\"\"(location, frequency) slope indices of a kernel dict, over the bins `bins`.\"\"\"\n    loc = k[\"dd\"][bins] - k[\"df\"][bins]\n    frq = k[\"ff\"][bins] - k[\"fd\"][bins]\n    x = BIN_CENTRES[bins]\n    return slope_index(loc, x, normalise), slope_index(frq, x, normalise)\n"
-}
-```
-
-```
-File created successfully at: entries/001550-pagan-2025/taskswitch.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/001550-pagan-2025/taskswitch.py",
- "old_string": "        opto_type = _text(tr[\"OptoSection_opto_type\"][:]) if \"OptoSection_opto_type\" in cols else None\n        opto = None",
- "new_string": "        opto_type = _text(tr[\"OptoSection_opto_type\"][:]) if \"OptoSection_opto_type\" in cols else None\n        opto_conn = (tr[\"OptoSection_opto_connected\"][:].astype(int)\n                     if \"OptoSection_opto_connected\" in cols else None)\n        opto = None"
-}
-```
-
-```
-The file entries/001550-pagan-2025/taskswitch.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/001550-pagan-2025/taskswitch.py",
- "old_string": "        trials[\"opto_type\"] = opto_type\n        trials[\"opto_connected\"] = tr_connected if False else None",
- "new_string": "        trials[\"opto_type\"] = opto_type\n    if opto_conn is not None:\n        trials[\"opto_connected\"] = opto_conn"
-}
-```
-
-```
-The file entries/001550-pagan-2025/taskswitch.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Now a timing test on 200 sessions.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, taskswitch as ts, pickle, os
-t=time.time(); at=ts.asset_table(); print('assets',time.time()-t, len(at))
-at.to_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)].sample(200,random_state=0)
-t=time.time(); res=ts.load_many(sub.url.tolist(),workers=48); dt=time.time()-t
-print('200 sessions',dt, 'per-session', dt/200)
-import pandas as pd
-s=pd.DataFrame([r['session'] for r in res]); print(s.describe().T.to_string()); print(s.hist_gfreq_dtype.value_counts()); print(s.hist_gfreq_mismatch.sum())
-print(sum(r['pulses'].nbytes for r in res if r['pulses'] is not None)/1e6,'MB')
-EOF
-```
-
-```
-Exit code 1
-assets 478.8868978023529 16115
-Traceback (most recent call last):
-  File "<stdin>", line 5, in <module>
-  File "entries/001550-pagan-2025/taskswitch.py", line 207, in load_many
-    return list(ex.map(lambda u: load_session(u, keep_bins), urls))
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
-    return fut.result(timeout)
-           ~~~~~~~~~~^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 453, in result
-    return self.__get_result()
-           ~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-  File "entries/001550-pagan-2025/taskswitch.py", line 207, in <lambda>
-[... 16 more lines not kept]
-```
-
-**Agent**
-
-Listing assets through `get_content_url` took 8 minutes (one API call per asset). I'll look for a listing that includes the S3 URLs, and check why some sessions have no `hit_history`.
-
-**Agent calls Bash**
-
-```bash
-curl -s "https://api.dandiarchive.org/api/dandisets/001550/versions/0.260916.0811/assets/?page_size=2&metadata=true" | python -c "import json,sys; r=json.load(sys.stdin); a=r['results'][0]; print(a.keys()); print(a.get('metadata',{}).get('contentUrl'))"
-```
-
-Result: the fetched text is not kept.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, pandas as pd, h5py, remfile, collections
-from dandi.dandiapi import DandiAPIClient
-t=time.time()
-with DandiAPIClient() as c:
-    rows=list(c.paginate("/dandisets/001550/versions/0.260916.0811/assets/", params={"metadata":"true","page_size":1000}))
-print(len(rows), time.time()-t)
-print([u for u in rows[0]['metadata']['contentUrl']])
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(("TaskSwitch4", "TaskSwitch4new", "TaskSwitch6"))].sample(200,random_state=0)
-from concurrent.futures import ThreadPoolExecutor
-def cols(u):
-    with h5py.File(remfile.File(u),'r') as f: return tuple(sorted(k for k in f['intervals/trials'].keys() if k.startswith('History')))
-with ThreadPoolExecutor(48) as ex: cs=list(ex.map(cols, sub.url))
-sub=sub.assign(cols=cs)
-for c,g in sub.groupby('cols'): print(len(g), g.protocol.value_counts().to_dict(), c)
-EOF
-```
-
-```
-16115 3.6232259273529053
-['https://api.dandiarchive.org/api/assets/7d2ec8c4-2571-4e5a-b813-d449659aab11/download/', 'https://dandiarchive.s3.amazonaws.com/blobs/5d4/219/5d421957-ee41-40f9-bc68-3de17e479fde']
-1 {'TaskSwitch6': 1} ('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_hit_history_task', 'HistorySection_incoh_history', 'HistorySection_incoh_history_task', 'HistorySection_opto_left_history', 'HistorySection_opto_right_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history')
-1 {'TaskSwitch4': 1} ('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_hit_history_task', 'HistorySection_incoh_history', 'HistorySection_incoh_history_task', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history')
-6 {'TaskSwitch4': 5, 'TaskSwitch6': 1} ('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_hit_history_task', 'HistorySection_incoh_history', 'HistorySection_incoh_history_task', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history')
-6 {'TaskSwitch6': 6} ('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_opto_left_history', 'HistorySection_opto_right_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history')
-180 {'TaskSwitch4': 162, 'TaskSwitch6': 16, 'TaskSwitch4new': 2} ('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistoryS
-[... 2 more lines not kept]
-```
-
-**Agent**
-
-Two of 200 sessions have no `hit_history`, so I'll derive the outcome from `result_history` (as its column description defines it) and check the two against each other where both exist.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; python - <<'EOF'
-p='taskswitch.py'; s=open(p).read()
-old_at=s[s.index('def asset_table()'):s.index('def _ragged')]
-new_at='''def asset_table() -> pd.DataFrame:
-    """Every NWB file at the pinned version: path, subject, protocol, session id and S3 URL,
-    from one paginated listing with metadata (one request per 1000 assets)."""
-    rows = []
-    with DandiAPIClient() as client:
-        listing = client.paginate(
-            f"/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/",
-            params={"metadata": "true", "page_size": 1000})
-        for a in listing:
-            m = re.match(r"sub-([^/]+)/sub-[^_]+_ses-(.+)-(\\d{6}[a-z])\\.nwb$", a["path"])
-            url = [u for u in a["metadata"]["contentUrl"] if "s3.amazonaws.com" in u][0]
-            rows.append(dict(path=a["path"], subject=m.group(1), protocol=m.group(2),
-                             session=f"{m.group(2)}-{m.group(3)}", date=m.group(3)[:6],
-                             size=a["size"], url=url))
-    return pd.DataFrame(rows).sort_values(["subject", "session"]).reset_index(drop=True)
-
-
-'''
-s=s.replace(old_at,new_at)
-s=s.replace('''        hit = tr["HistorySection_hit_history"][:].astype(float)
-        n = len(hit)
-        task = _text(tr["HistorySection_task_history"][:])
-        side = _text(tr["HistorySection_side_history"][:])
-        result = tr["HistorySection_result_history"][:].astype(int)
-''','''        result = tr["HistorySection_result_history"][:].astype(int)
-        n = len(result)
-        # outcome from the result codes, as the hit_history description defines it
-        hit = np.select([result == 1, np.isin(result, (2, 5, 6))], [1.0, 0.0], np.nan)
-        has_hit_history = "HistorySection_hit_history" in cols
-        hit_history_mismatch = (int(np.sum(~np.isclose(tr["HistorySection_hit_history"][:], hit,
-                                                        equal_nan=True)))
-                                if has_hit_history else -1)
-        task = _text(tr["HistorySection_task_history"][:])
-        side = _text(tr["HistorySection_side_history"][:])
-''')
-s=s.replace('''            n_trials=n, hist_gfreq_dtype=hist_gfreq_dtype,''','''            n_trials=n, hist_gfreq_dtype=hist_gfreq_dtype, has_hit_history=has_hit_history,
-            hit_history_mismatch=hit_history_mismatch,''')
-s=s.replace('''        opto = None
-        if "opto_epochs"''','''        opto_lr = ({k: tr[f"HistorySection_opto_{k}_history"][:].astype(float) for k in ("left", "right")}
-                   if "HistorySection_opto_left_history" in cols else None)
-        opto = None
-        if "opto_epochs"''')
-s=s.replace('''    if opto_conn is not None:
-        trials["opto_connected"] = opto_conn''','''    if opto_conn is not None:
-        trials["opto_connected"] = opto_conn
-    if opto_lr is not None:
-        trials["opto_left"], trials["opto_right"] = opto_lr["left"], opto_lr["right"]''')
-open(p,'w').write(s)
-EOF
-grep -n "cols = set" taskswitch.py
-```
-
-```
-140:        cols = set(tr.keys())
-```
-
-**Agent**
-
-Now loading all 15,413 task sessions once (cached under `$TMPDIR` for exploration only) to measure the real streaming time.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, pickle, taskswitch as ts
-t=time.time(); at=ts.asset_table(); print('listing',time.time()-t)
-at.to_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)]
-print(len(sub))
-t=time.time(); res=ts.load_many(sub.url.tolist(),workers=64); dt=time.time()-t
-print('all sessions',dt)
-pickle.dump((sub,res),open(os.environ['TMPDIR']+'/all.pkl','wb'),protocol=5)
-print(sum(r['pulses'].nbytes for r in res if r['pulses'] is not None)/1e6,'MB')
-EOF
-```
-
-```
-Exit code 1
-listing 3.6802899837493896
-15413
-Traceback (most recent call last):
-  File "<stdin>", line 6, in <module>
-  File "entries/001550-pagan-2025/taskswitch.py", line 221, in load_many
-    return list(ex.map(lambda u: load_session(u, keep_bins), urls))
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
-    yield _result_or_cancel(fs.pop())
-          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
-    return fut.result(timeout)
-           ~~~~~~~~~~^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 453, in result
-    return self.__get_result()
-           ~~~~~~~~~~~~~~~~~^^
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
-    raise self._exception
-  File "/opt/hostedtoolcache/Python/3.13.16/x64/lib/python3.13/concurrent/futures/thread.py", line 59, in run
-    result = self.fn(*self.args, **self.kwargs)
-[... 17 more lines not kept]
-```
-
-**Agent**
-
-Some sessions lack `result_history` too. I'll make the loader record which required columns are missing, so those sessions can be counted, and skip them.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; python - <<'EOF'
-p='taskswitch.py'; s=open(p).read()
-s=s.replace('''        cols = set(tr.keys())
-''','''        cols = set(tr.keys())
-        missing = [c for c in REQUIRED if c not in cols]
-        if missing:
-            return dict(session=dict(missing=",".join(missing), n_trials=len(tr["id"])),
-                        trials=None, pulses=None, opto=None)
-''')
-s=s.replace('''PULSE_KEYS = ("right_hi", "left_hi", "right_lo", "left_lo")''','''PULSE_KEYS = ("right_hi", "left_hi", "right_lo", "left_lo")
-REQUIRED = ("HistorySection_result_history", "HistorySection_task_history",
-            "HistorySection_side_history", "gamma_dir", "gamma_freq") + PULSE_KEYS''')
-s=s.replace('''        sess = dict(
-            session_start''','''        sess = dict(
-            missing="",
-            session_start''')
-open(p,'w').write(s)
-EOF
-. $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, pickle, taskswitch as ts, pandas as pd
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)]
-t=time.time(); res=ts.load_many(sub.url.tolist(),workers=64); dt=time.time()-t
-print('all sessions',dt)
-pickle.dump((sub,res),open(os.environ['TMPDIR']+'/all.pkl','wb'),protocol=5)
-print(sum(r['pulses'].nbytes for r in res if r['pulses'] is not None)/1e6,'MB')
-print(pd.Series([r['session']['missing'] for r in res]).value_counts())
-EOF
-```
-
-```
-all sessions 6638.289751052856
-679.541824 MB
-                                                          15400
-HistorySection_result_history,right_hi                        2
-HistorySection_result_history,left_hi                         2
-right_lo                                                      1
-HistorySection_result_history,left_lo                         1
-right_hi,left_hi                                              1
-HistorySection_result_history                                 1
-HistorySection_result_history,right_hi,right_lo               1
-HistorySection_result_history,right_lo,left_lo                1
-left_lo                                                       1
-right_hi                                                      1
-HistorySection_result_history,left_hi,right_lo,left_lo        1
-Name: count, dtype: int64
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, io, requests, pandas as pd, h5py, numpy as np
-from concurrent.futures import ThreadPoolExecutor
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(("TaskSwitch4","TaskSwitch6"))].sample(300,random_state=1)
-sess=requests.Session()
-ad=requests.adapters.HTTPAdapter(pool_maxsize=64); sess.mount('https://',ad)
-def fetch(u): 
-    r=sess.get(u); r.raise_for_status(); return r.content
-t=time.time()
-with ThreadPoolExecutor(32) as ex: blobs=list(ex.map(fetch, sub.url))
-dt=time.time()-t; tot=sum(map(len,blobs))
-print('fetch',dt, tot/1e6,'MB', tot/1e6/dt,'MB/s')
-t=time.time()
-for b in blobs:
-    with h5py.File(io.BytesIO(b),'r') as f:
-        tr=f['intervals/trials']; x=[tr[k][:] for k in tr.keys() if not k in ('states','events','actions')]
-print('parse',time.time()-t)
-print(at[at.protocol.isin(("TaskSwitch4","TaskSwitch4new","TaskSwitch6"))]['size'].sum()/1e9,'GB')
-EOF
-```
-
-```
-fetch 3.341386079788208 398.530339 MB 119.27096405012277 MB/s
-parse 3.2972657680511475
-20.144045571 GB
-```
-
-**Agent calls Read**
-
-```json
-{
- "file_path": "entries/001550-pagan-2025/taskswitch.py",
- "offset": 95,
- "limit": 140
-}
-```
-
-```
-95	def bin_pulses(times_per_trial, edges) -> np.ndarray:
-96	    """Counts of pulse times per trial in the bins given by `edges` (trials x bins)."""
-97	    out = np.zeros((len(times_per_trial), len(edges) - 1), dtype=np.uint8)
-98	    for i, t in enumerate(times_per_trial):
-99	        if len(t):
-100	            out[i] = np.histogram(t, edges)[0]
-101	    return out
-102	
-103	
-104	def relative_weights(choice, task, gdir, gfreq):
-105	    """Methods equations 4 to 8: relative weight of location in the location context, of
-106	    frequency in the frequency context, and their mean (the feature selection index)."""
-107	    out = {}
-108	    for ctx in ("d", "f"):
-109	        m = task == ctx
-110	        if m.sum() < 10 or np.std(gdir[m]) == 0 or np.std(gfreq[m]) == 0:
-111	            out[ctx] = (np.nan, np.nan)
-112	            continue
-113	        X = np.column_stack([np.ones(m.sum()), gdir[m], gfreq[m]])
-114	        w = _irls(X, choice[m].astype(float))
-[... 120 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; python - <<'EOF'
-p='taskswitch.py'; s=open(p).read()
-a=s.index('def bin_pulses'); b=s.index('def relative_weights')
-s=s[:a]+'''def bin_pulses(group, key, trial_idx, bin_s=BIN_S, n_bins=N_BINS):
-    """Counts of the pulse times of ragged column `key` for the trials `trial_idx`, in bins of
-    `bin_s` seconds from 0 (trials x bins), with the number of pulses outside the bins. A pulse
-    at exactly n_bins * bin_s goes in the last bin, as the code's eps on the last edge does."""
-    data = group[key][:]
-    index = group[f"{key}_index"][:].astype(np.int64)
-    counts = np.diff(np.concatenate([[0], index]))
-    owner = np.repeat(np.arange(len(index)), counts)
-    pos = np.full(len(index), -1)
-    pos[trial_idx] = np.arange(len(trial_idx))
-    keep = pos[owner] >= 0
-    t, row = data[keep], pos[owner[keep]]
-    b = np.floor(np.round(t / bin_s, 9)).astype(np.int64)
-    b[np.isclose(t, n_bins * bin_s)] = n_bins - 1
-    inside = (b >= 0) & (b < n_bins)
-    out = np.bincount(row[inside] * n_bins + b[inside], minlength=len(trial_idx) * n_bins)
-    return out.reshape(len(trial_idx), n_bins).astype(np.uint8), int((~inside).sum()), t
-
-
-'''+s[b:]
-a=s.index('def load_session'); b=s.index('def evidence_features')
-s=s[:a]+'''_http = None
-
-
-def fetch(url: str) -> bytes:
-    """The whole file, read into memory (nothing is written to disk)."""
-    global _http
-    if _http is None:
-        _http = requests.Session()
-        _http.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=16, max_retries=5))
-    r = _http.get(url, timeout=120)
-    r.raise_for_status()
-    return r.content
-
-
-def load_session(url: str, keep_bins: bool = True, bin_s: float = BIN_S, n_bins: int = N_BINS,
-                 all_bins: bool = False) -> dict:
-    """One session: per-trial outcome, context, evidence and position in block; session
-    summaries; and the pulse counts of valid trials in bins of `bin_s` (valid trials x 4 x
-    n_bins, in the order of `PULSE_KEYS`), kept only for sessions that pass the loose criteria
-    unless `all_bins`."""
-    with h5py.File(io.BytesIO(fetch(url)), "r") as f:
-        tr = f["intervals/trials"]
-        cols = set(tr.keys())
-        missing = [c for c in REQUIRED if c not in cols]
-        if missing:
-            return dict(session=dict(missing=",".join(missing), n_trials=len(tr["id"])),
-                        trials=None, pulses=None, opto=None)
-        result = tr["HistorySection_result_history"][:].astype(int)
-        n = len(result)
-        # outcome from the result codes, as the hit_history description defines it
-        hit = np.select([result == 1, np.isin(result, (2, 5, 6))], [1.0, 0.0], np.nan)
-        has_hit_history = "HistorySection_hit_history" in cols
-        hit_history_mismatch = (int(np.sum(~np.isclose(tr["HistorySection_hit_history"][:], hit,
-                                                        equal_nan=True)))
-                                if has_hit_history else -1)
-        task = _text(tr["HistorySection_task_history"][:])
-        side = _text(tr["HistorySection_side_history"][:])
-        gdir = tr["gamma_dir"][:].astype(float)
-        gfreq = tr["gamma_freq"][:].astype(float)
-        hist_gfreq_dtype = str(tr["HistorySection_gammafreq_history"].dtype)
-        hist_gfreq = tr["HistorySection_gammafreq_history"][:].astype(float)
-        start = tr["start_time"][:]
-        stop = tr["stop_time"][:]
-        cpoke = tr["cpoke_start_time"][:]
-        duration = tr["duration"][:]
-        sess = dict(
-            missing="",
-            session_start=f["session_start_time"][()].decode(),
-            date_of_birth=f["general/subject/date_of_birth"][()].decode(),
-            sex=f["general/subject/sex"][()].decode(),
-            strain=f["general/subject/strain"][()].decode(),
-            n_trials=n, hist_gfreq_dtype=hist_gfreq_dtype, has_hit_history=has_hit_history,
-            hit_history_mismatch=hit_history_mismatch,
-            hist_gfreq_mismatch=int(np.sum(np.abs(hist_gfreq - gfreq) > 1e-9)),
-        )
-        opto_type = _text(tr["OptoSection_opto_type"][:]) if "OptoSection_opto_type" in cols else None
-        opto_conn = (tr["OptoSection_opto_connected"][:].astype(int)
-                     if "OptoSection_opto_connected" in cols else None)
-        opto_lr = ({k: tr[f"HistorySection_opto_{k}_history"][:].astype(float) for k in ("left", "right")}
-                   if "HistorySection_opto_left_history" in cols else None)
-        opto = None
-        if "opto_epochs" in f["intervals"]:
-            oe = f["intervals/opto_epochs"]
-            sites = _ragged(oe, "optogenetic_sites")
-            opto = dict(start=oe["start_time"][:], stop=oe["stop_time"][:],
-                        sites=[tuple(sorted(s.tolist())) for s in sites],
-                        wavelength=oe["wavelength_in_nm"][:], power=oe["power_in_mW"][:])
-        valid = ~np.isnan(hit)
-        choice = np.where(valid, ((side == "r") == (hit == 1)).astype(float), np.nan)
-        rel_loc, rel_frq, fsi = relative_weights(choice[valid].astype(int), task[valid],
-                                                 gdir[valid], gfreq[valid])
-        sess.update(valid=int(valid.sum()), hit=float(np.nanmean(hit)) if valid.any() else np.nan,
-                    rel_loc=rel_loc, rel_frq=rel_frq, fsi=fsi)
-        loose = bool(sess["valid"] >= MIN_VALID and sess["hit"] >= LOOSE_HIT
-                     and np.nan_to_num(fsi) >= LOOSE_FSI)
-        pulses = None
-        sess.update(pulse_min=np.nan, pulse_max=np.nan, pulses_outside=0, pulses_per_trial=np.nan)
-        if keep_bins and (loose or all_bins):
-            vidx = np.flatnonzero(valid)
-            parts = [bin_pulses(tr, k, vidx, bin_s, n_bins) for k in PULSE_KEYS]
-            pulses = np.stack([p[0] for p in parts], 1)
-            allt = np.concatenate([p[2] for p in parts])
-            if allt.size:
-                sess.update(pulse_min=float(allt.min()), pulse_max=float(allt.max()),
-                            pulses_outside=sum(p[1] for p in parts),
-                            pulses_per_trial=allt.size / max(len(vidx), 1))
-    # trial position in block: all trials since the last change of context
-    block = np.concatenate([[0], np.cumsum(task[1:] != task[:-1])])
-    first = np.concatenate([[0], np.flatnonzero(task[1:] != task[:-1]) + 1])
-    nta = np.arange(n) - first[block] + 1
-    trials = pd.DataFrame(dict(hit=hit, task=task, side=side, result=result, gdir=gdir,
-                               gfreq=gfreq, choice=choice, nta=nta, block=block, start=start,
-                               stop=stop, cpoke=cpoke, duration=duration))
-    if opto_type is not None:
-        trials["opto_type"] = opto_type
-    if opto_conn is not None:
-        trials["opto_connected"] = opto_conn
-    if opto_lr is not None:
-        trials["opto_left"], trials["opto_right"] = opto_lr["left"], opto_lr["right"]
-    sess["loose"] = loose
-    return dict(session=sess, trials=trials, pulses=pulses, opto=opto)
-
-
-def _load_chunk(args):
-    urls, kw = args
-    with ThreadPoolExecutor(8) as ex:
-        return list(ex.map(lambda u: load_session(u, **kw), urls))
-
-
-def load_many(urls, processes: int = 8, chunk: int = 40, **kw):
-    """load_session over many URLs: `processes` worker processes, each fetching with 8 threads.
-    Results come back in the order of `urls`; a failed read raises."""
-    urls = list(urls)
-    chunks = [(urls[i:i + chunk], kw) for i in range(0, len(urls), chunk)]
-    with ProcessPoolExecutor(processes, mp_context=mp.get_context("fork")) as ex:
-        return [r for part in ex.map(_load_chunk, chunks) for r in part]
-
-
-'''+s[b:]
-s=s.replace('''from concurrent.futures import ThreadPoolExecutor
-
-import h5py
-import numpy as np
-import pandas as pd
-import remfile
-''','''import io
-import multiprocessing as mp
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
-
-import h5py
-import numpy as np
-import pandas as pd
-import requests
-''')
-s=s.replace('''generative evidence strengths (`gamma_dir`, `gamma_freq`) and the times of
-every pulse, split by side and frequency (`left_hi`, `right_hi`, `left_lo`, `right_lo`, seconds
-from the start of the pulse train). Files are streamed from the archive at the pinned version;
-nothing is written to disk.''','''generative evidence strengths (`gamma_dir`, `gamma_freq`) and the times of
-every pulse, split by side and frequency (`left_hi`, `right_hi`, `left_lo`, `right_lo`, seconds
-from the start of the pulse train). Files are streamed from the archive at the pinned version:
-each file (0.5 to 2 MB) is read whole into memory and opened there; nothing is written to disk.''')
-open(p,'w').write(s)
-EOF
-grep -n "remfile" taskswitch.py
-```
-
-```
-(Bash completed with no output)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, pickle, taskswitch as ts, pandas as pd, numpy as np
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)]
-# check against old results on 50 sessions
-old_sub,old=pickle.load(open(os.environ['TMPDIR']+'/all.pkl','rb'))
-idx=np.random.default_rng(0).choice(len(sub),300,replace=False)
-t=time.time(); new=ts.load_many(sub.url.iloc[idx]); print('300 in',time.time()-t)
-bad=0
-for i,r in zip(idx,new):
-    o=old[i]
-    if o['pulses'] is not None or r['pulses'] is not None:
-        if not np.array_equal(o['pulses'],r['pulses']): bad+=1
-    if o['trials'] is not None and not o['trials'].drop(columns=[]).equals(r['trials'].drop(columns=['block'])): bad+=100
-print('mismatch',bad)
-EOF
-```
-
-```
-300 in 3.5299479961395264
-mismatch 142
-```
-
-**Agent**
-
-Fast now: 300 sessions in 3.5 s. Some results differ from the first loader, so I'll find out why.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, taskswitch as ts, pandas as pd, numpy as np
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)]
-old_sub,old=pickle.load(open(os.environ['TMPDIR']+'/all.pkl','rb'))
-idx=np.random.default_rng(0).choice(len(sub),60,replace=False)
-new=ts.load_many(sub.url.iloc[idx])
-for i,r in zip(idx,new):
-    o=old[i]
-    if o['trials'] is None: continue
-    a=o['trials']; b=r['trials'].drop(columns=['block'])
-    for c in a.columns:
-        if not a[c].equals(b[c]): print('col',c,a[c].dtype,b[c].dtype, (a[c].astype(str)!=b[c].astype(str)).sum()); 
-    if o['pulses'] is not None and not np.array_equal(o['pulses'],r['pulses']):
-        d=(o['pulses'].astype(int)-r['pulses'].astype(int)); print('pulses diff', np.abs(d).sum(), np.argwhere(d)[:5])
-    break_=False
-EOF
-```
-
-```
-pulses diff 4 [[  46    1    5]
- [  46    1    6]
- [1394    3    6]
- [1394    3    7]]
-pulses diff 2 [[129   0  16]
- [129   0  17]]
-pulses diff 2 [[101   1   2]
- [101   1   3]]
-pulses diff 4 [[226   2  23]
- [226   2  24]
- [259   0  18]
- [259   0  19]]
-pulses diff 2 [[56  2  5]
- [56  2  6]]
-pulses diff 2 [[362   3   5]
- [362   3   6]]
-pulses diff 2 [[417   2  13]
- [417   2  14]]
-pulses diff 2 [[145   1  22]
- [145   1  23]]
-[... 49 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import time, os, pickle, taskswitch as ts, pandas as pd, numpy as np
-at=pd.read_pickle(os.environ['TMPDIR']+'/at.pkl')
-sub=at[at.protocol.isin(ts.TASK_PROTOCOLS)]
-t=time.time(); res=ts.load_many(sub.url); print('all in',time.time()-t)
-pickle.dump((sub,res),open(os.environ['TMPDIR']+'/all.pkl','wb'),protocol=5)
-EOF
-```
-
-```
-all in 120.18088293075562
-```
-
-**Agent**
-
-Full load now takes 2 minutes. Next I'll compare the per-session summaries with the paper's.
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, taskswitch as ts, pandas as pd, numpy as np
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb'))
-S=pd.DataFrame([r['session'] for r in res]); S.index=sub.index
-S=pd.concat([sub[['subject','protocol','session']],S],axis=1)
-S.to_pickle(T+'/S.pkl')
-print(S.missing.ne('').sum())
-ok=S[S.missing=='']
-print(ok.hist_gfreq_dtype.value_counts()); print('gfreq mismatch sessions',(ok.hist_gfreq_mismatch>0).sum(), ok.groupby('hist_gfreq_dtype').hist_gfreq_mismatch.sum())
-print('hit mismatch', (ok.hit_history_mismatch>0).sum(), (ok.hit_history_mismatch<0).sum())
-print(ok.sex.value_counts(), ok.strain.value_counts())
-print(ok[['pulse_min','pulse_max','pulses_outside','pulses_per_trial']].describe().to_string())
-P=pd.read_pickle(T+'/paper_sessions.pkl')
-m=P.merge(ok,left_on=['rat','sid'],right_on=['subject','session'],how='left',suffixes=('_p','_d'))
-print('paper sessions',len(P),'matched',m.subject.notna().sum())
-mm=m[m.subject.notna()&m.valid_p.notna()]
-print('valid equal',(mm.valid_p==mm.valid_d).mean(), (mm.valid_p-mm.valid_d).describe())
-print('hit diff',(mm.hit_p-mm.hit_d).abs().describe())
-print('bdir diff',(mm.bdir-mm.rel_loc).abs().describe(), 'bfreq diff',(mm.bfreq-mm.rel_frq).abs().describe())
-print(mm[(mm.valid_p!=mm.valid_d)][['rat','sid','valid_p','valid_d','n_trials']].head(20))
-EOF
-```
-
-```
-13
-hist_gfreq_dtype
-float64    14830
-int16        351
-uint8        219
-Name: count, dtype: int64
-gfreq mismatch sessions 0 hist_gfreq_dtype
-float64    0.0
-int16      0.0
-uint8      0.0
-Name: hist_gfreq_mismatch, dtype: float64
-hit mismatch 0 95
-sex
-M    15400
-Name: count, dtype: int64 strain
-Long Evans    15400
-Name: count, dtype: int64
-          pulse_min     pulse_max  pulses_outside  pulses_per_trial
-count  12530.000000  12530.000000         15400.0      12530.000000
-mean       0.000063      1.299942             0.0         52.193031
-[... 45 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pandas as pd, numpy as np
-T=os.environ['TMPDIR']
-S=pd.read_pickle(T+'/S.pkl'); P=pd.read_pickle(T+'/paper_sessions.pkl')
-ok=S[S.missing==''].copy()
-ok['sel']=(ok.valid>=100)&(ok.hit>=0.7)&(ok.fsi>=0.7)
-P['sel']=(P.hit>=0.7)&((P.bdir+P.bfreq)/2>=0.7)&(P.valid>=100)&(P.good==1)
-P['sel_nogood']=(P.hit>=0.7)&((P.bdir+P.bfreq)/2>=0.7)&(P.valid>=100)
-m=ok.merge(P[['rat','sid','sel','sel_nogood','good']],left_on=['subject','session'],right_on=['rat','sid'],how='outer',suffixes=('','_p'),indicator=True)
-print(m._merge.value_counts())
-print(pd.crosstab(m.sel.fillna(False),m.sel_p.fillna(False)))
-print(pd.crosstab(m.sel.fillna(False),m.sel_nogood.fillna(False)))
-print(m[m.sel.fillna(False)&~m.sel_p.fillna(False)].good.value_counts(dropna=False))
-a=ok[ok.sel].groupby('subject').valid.sum(); b=P[P.sel].groupby('rat').valid.sum()
-print(pd.DataFrame(dict(dandi=a,paper=b,ratio=a/b)).to_string())
-print('rats>=120k dandi',(a>=120000).sum(),'paper',(b>=120000).sum(), '>=100k', (a>=100000).sum(),(b>=100000).sum())
-print('good==0 among sessions that pass the rest', P[P.sel_nogood].good.value_counts())
-EOF
-```
-
-```
-_merge
-both          15394
-right_only       93
-left_only         6
-Name: count, dtype: int64
-sel_p  False  True 
-sel                
-False   6644      0
-True       6   8843
-sel_nogood  False  True 
-sel                     
-False        6644      0
-True            6   8843
-good
-NaN    5
-1.0    1
-Name: count, dtype: int64
-         dandi     paper     ratio
-H113  203339.0  203339.0  1.000000
-P007  148259.0  148259.0  1.000000
-[... 28 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; OMP_NUM_THREADS=4 python - <<'EOF'
-import os, pickle, time, taskswitch as ts, pandas as pd, numpy as np, scipy.io as sio
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb'))
-S=pd.read_pickle(T+'/S.pkl')
-def rat_data(rat, hit=0.7, fsi=0.7):
-    Xs=[];ys=[];ts_=[]
-    for (i,row),r in zip(S.iterrows(),res):
-        if row.subject!=rat or r['trials'] is None: continue
-        s=r['session']
-        if not (s['valid']>=100 and s['hit']>=hit and s['fsi']>=fsi): continue
-        tr=r['trials'][r['trials'].hit.notna()]
-        Xs.append(ts.evidence_features(r['pulses'])); ys.append(tr.choice.values); ts_.append(tr.task.values)
-    return np.vstack(Xs), np.concatenate(ys), np.concatenate(ts_)
-for rat in ['P101','P055']:
-    t=time.time(); X,y,task=rat_data(rat); print(rat,X.shape,'assemble',time.time()-t)
-    t=time.time(); k=ts.kernels(X,y,task,method='smooth',lam=200); print('smooth fit',time.time()-t)
-    p=sio.loadmat(f'{T}/repos/flexible_decision_making_rats/data/logistic_regression_results/logreg_best_{rat}_5.mat',squeeze_me=True)
-    print('paper thetad[:5]',p['thetad'][:5]); print('mine', k['w_d'][:5])
-    print('corr d',np.corrcoef(p['thetad'],k['w_d'])[0,1],'corr f',np.corrcoef(p['thetaf'],k['w_f'])[0,1], 'max rel diff', np.max(np.abs(p['thetad']-k['w_d']))/np.max(np.abs(p['thetad'])))
-    print('slopes paper', ts.slopes(dict(dd=p['thetad'][1:27],fd=p['thetad'][27:],df=p['thetaf'][1:27],ff=p['thetaf'][27:])), 'mine', ts.slopes(k))
-    t=time.time(); k2=ts.kernels(X,y,task,method='ridge_cv'); print('ridge cv fit',time.time()-t, k2['lam_d'],k2['lam_f'], 'slopes',ts.slopes(k2))
-EOF
-```
-
-```
-P101 (100290, 52) assemble 0.885117769241333
-smooth fit 2.2197234630584717
-paper thetad[:5] [-0.09266054  0.00201845  0.00185711  0.00177301  0.0017889 ]
-mine [-0.09266269  0.00201873  0.00185766  0.00177377  0.00178904]
-corr d 0.9999999973462746 corr f 0.9999999123315158 max rel diff 2.6117720114230647e-05
-slopes paper (-0.32161038290149085, -0.5344905401574267) mine (-0.3215763441822434, -0.5354143779916978)
-ridge cv fit 36.969483613967896 0.01 0.01 slopes (-0.18916047738128658, -0.4171232548093491)
-P055 (480165, 52) assemble 1.4462392330169678
-smooth fit 7.585559844970703
-paper thetad[:5] [0.10448233 0.00540595 0.00525679 0.00505824 0.00489046]
-mine [0.10448275 0.0054077  0.00525808 0.00505886 0.00489048]
-corr d 0.9999999968482868 corr f 0.9999999978528329 max rel diff 2.889117873419778e-05
-slopes paper (-0.625820767761676, -0.522109504709476) mine (-0.6255319086531311, -0.5225556708241427)
-ridge cv fit 84.41348052024841 0.01 0.01 slopes (-0.53686463299753, -0.4828850417424706)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; OMP_NUM_THREADS=4 python - <<'EOF'
-import os, pickle, time, taskswitch as ts, pandas as pd, numpy as np, scipy.io as sio
-from scipy.optimize import minimize
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb'))
-S=pd.read_pickle(T+'/S.pkl')
-rat='P101'
-Xs=[];ys=[];tk=[]
-for (i,row),r in zip(S.iterrows(),res):
-    if row.subject!=rat or r['trials'] is None: continue
-    s=r['session']
-    if not (s['valid']>=100 and s['hit']>=0.7 and s['fsi']>=0.7): continue
-    tr=r['trials'][r['trials'].hit.notna()]
-    Xs.append(ts.evidence_features(r['pulses'])); ys.append(tr.choice.values); tk.append(tr.task.values)
-X=np.vstack(Xs);y=np.concatenate(ys);task=np.concatenate(tk)
-m=task=='d'; Xd=X[m]; yd=y[m]
-# scale: features ~36; try standardising? Use float32?
-for opts in [dict(maxiter=2000,gtol=1e-10,ftol=1e-14),dict(maxiter=2000,gtol=1e-8,ftol=1e-12),dict(maxiter=2000,gtol=1e-6,ftol=1e-10)]:
-    import taskswitch
-    t=time.time()
-    Xa=np.column_stack([np.ones(len(Xd)),Xd]); yy=yd.astype(float); nk=26; lam=200
-    def f(w):
-        z=Xa@w; loss=np.mean(np.logaddexp(0,z)-yy*z); p=1/(1+np.exp(-z)); g=Xa.T@(p-yy)/len(yy)
-        for a in (1,27):
-            d=np.diff(w[a:a+nk]); loss+=lam*np.sum(d**2); gg=np.zeros(nk); gg[:-1]-=2*lam*d; gg[1:]+=2*lam*d; g[a:a+nk]+=gg
-        return loss,g
-    r=minimize(f,np.zeros(53),jac=True,method='L-BFGS-B',options=opts)
-    print(opts, time.time()-t, r.nit, r.message)
-    if 'w0' not in dir(): w0=r.x
-    print(' max rel diff', np.max(np.abs(r.x-w0))/np.max(np.abs(w0[1:])))
-EOF
-```
-
-```
-{'maxiter': 2000, 'gtol': 1e-10, 'ftol': 1e-14} 0.9160027503967285 60 CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
- max rel diff 0.0
-{'maxiter': 2000, 'gtol': 1e-08, 'ftol': 1e-12} 0.9612960815429688 54 CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
- max rel diff 0.00018799508036385697
-{'maxiter': 2000, 'gtol': 1e-06, 'ftol': 1e-10} 0.8152039051055908 46 CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
- max rel diff 0.00028889864803447195
-```
-
-**Agent**
-
-Fits are fast enough (about 1 s per context for 50k trials). Next I'll read the rest of `Figure5d.m` and recompute the neural slope indices from the paper's per-neuron kernels.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; sed -n '120,400p' Figure5d.m; cat combine_neural_kernels.m | head -80; ls -la data/combined_kernels.mat data/rat_for_each_neuron.mat
-```
-
-```
-subplot(4,7,21+ind_freq(iii))
-    plot_neur_new(rat,'frequency');
-
-end
-
-
-
-%%% scatterplot comparing neural data and behavioral logistic regression
-
-%%% define marker type for each rat
-shapes='.s^pvdh';
-sizes=[50 20 15 20 15 15 20]*1.3;
-
-
-figure;
-hold on
-for i=1:7
-    
-    sha=shapes(i);
-    plot(location(i),loc_neur(i),[sha 'k'],'MarkerSize',sizes(i),'MarkerFaceColor','k')
-[... 127 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np
-m=sio.loadmat('data/combined_kernels.mat',squeeze_me=True,struct_as_record=False)
-print(m.keys())
-d=m['data_all_trials']; print(d._fieldnames)
-for k in d._fieldnames: v=getattr(d,k); print(k, np.shape(v), np.isnan(v).sum() if np.ndim(v) else v)
-r=sio.loadmat('data/rat_for_each_neuron.mat',squeeze_me=True); print(r.keys()); rn=r['rat_numbers']; print(np.unique(rn,return_counts=True))
-e=sio.loadmat('data/logistic_regression_results_ephys_rats.mat',squeeze_me=True,struct_as_record=False); print(e.keys()); print('beh loc',e['location'],'\nbeh frq',e['frequency'])
-def neural_slope(rat):
-    ind=np.flatnonzero(rn==rat)
-    dd=d.glm_dd[:,ind]; fd=d.glm_fd[:,ind]; df=d.glm_df[:,ind]; ff=d.glm_ff[:,ind]; ch=d.glm_choice[:,ind]
-    centers=np.arange(-1,2+1e-9,0.02); i1=np.argmin(abs(centers)); i2=np.argmin(abs(centers-1.3))
-    ch=ch[i1:i2+1]
-    X=ch-ch.mean(0); u,s,vt=np.linalg.svd(X,full_matrices=False); c=vt[0]
-    if np.sign(ch[-1]@c)<0: c=-c
-    vecx=np.arange(0.01,0.66+1e-9,0.02)
-    d1=(c@dd.T)[::-1]; d2=(c@df.T)[::-1]; f1=(c@ff.T)[::-1]; f2=(c@fd.T)[::-1]
-    y=d1-d2; y=y/np.max(abs(y)); ds=np.polyfit(vecx,y,1)[0]
-    y=f1-f2; y=y/np.max(abs(y)); fs=np.polyfit(vecx,y,1)[0]
-    return ds,fs,len(ind)
-res=[neural_slope(r) for r in [49,55,59,95,100,101,102]]
-print(res)
-ln=np.array([x[0] for x in res]); fn=np.array([x[1] for x in res])
-a=np.r_[e['location'],e['frequency']]; b=np.r_[ln,fn]
-from scipy import stats
-print(stats.pearsonr(a,b), stats.pearsonr(e['location'],ln), stats.pearsonr(e['frequency'],fn))
-print(stats.pearsonr(ln,fn))
-EOF
-```
-
-```
-dict_keys(['__header__', '__version__', '__globals__', 'data_all_trials', 'vecx'])
-['glm_dd', 'glm_fd', 'glm_df', 'glm_ff', 'glm_time', 'glm_context', 'glm_choice']
-glm_dd (33, 3495) 0
-glm_fd (33, 3495) 0
-glm_df (33, 3495) 0
-glm_ff (33, 3495) 0
-glm_time (151, 3495) 0
-glm_context (151, 3495) 0
-glm_choice (151, 3495) 0
-dict_keys(['__header__', '__version__', '__globals__', 'rat_numbers'])
-(array([ 49,  55,  59,  95, 100, 101, 102], dtype=uint8), array([  54,  258,  832,   94, 2047,  112,   98]))
-dict_keys(['__header__', '__version__', '__globals__', 'frequency', 'location', 'logreg_results', 'slope_results'])
-beh loc [-0.4152815  -0.83319476 -0.60825443  0.53479851 -1.41769502 -0.12783205
- -0.98947614] 
-beh frq [-0.13829801 -0.72738804 -1.01651125 -0.64101889 -0.96128579 -1.04528801
- -0.66532718]
-[(np.float64(-0.2213106435959041), np.float64(0.6098054610300172), 54), (np.float64(0.6494307324220223), np.float64(0.5964983555635386), 258), (np.float64(0.37296823350931063), np.float64(1.5000830468663384), 832), (np.float64(-0.00660131186053293), np.float64(0.46495083017721744), 94), (np.float64(1.3115956222157856), np.float64(1.0298687360565093), 2047), (np.float64(-0.04512705492890578), np.float64(1.4819309568054801), 112), (np.float64(1.727620673215896), np.float64(0.5313854177152607), 98)]
-PearsonRResult(statistic=np.float64(-0.7684114414254613), pvalue=np.float64(0.001324130266540191)) PearsonRResult(statistic=np.float64(-0.7693092777143615), pvalue=np.float64(0.04316512625266961)) PearsonRResult(statistic=np.float64(-0.72997225347893), pvalue=np.float64(0.06252816418462476))
-PearsonRResult(statistic=np.float64(-0.17696175577975817), pvalue=np.float64(0.7042621035873076))
-Shell cwd was reset to
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, pandas as pd, numpy as np, collections
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb'))
-S=pd.read_pickle(T+'/S.pkl')
-c=collections.Counter(); sites=collections.Counter(); wl=collections.Counter(); types=collections.Counter(); lr=collections.Counter()
-for (i,row),r in zip(S.iterrows(),res):
-    if r['opto'] is not None:
-        c[row.subject]+=1; sites.update(r['opto']['sites']); wl.update(np.round(r['opto']['wavelength']).tolist())
-    if r['trials'] is not None and 'opto_type' in r['trials']:
-        tr=r['trials']
-        if 'opto_left' in tr: lr.update(zip(tr.opto_left.fillna(-1).astype(int),tr.opto_right.fillna(-1).astype(int)))
-        if r['opto'] is not None: types.update(tr.opto_type)
-print(c); print(sites); print(wl); print(types); print(lr)
-EOF
-```
-
-```
-Counter({'P131': 91, 'P124': 82, 'P116': 56, 'P127': 8})
-Counter({(0, 1): 14298, (0,): 14229, (1,): 14069})
-Counter({473.0: 42596})
-Counter({'Full Trial': 64548, 'Second Half': 34747, 'First Half': 34694})
-Counter({(0, 0): 89437, (1020, 0): 9640, (0, 1020): 7463, (1020, 1020): 7462, (1030, 0): 4491, (1030, 1030): 4450, (0, 1030): 4283, (0, 1000): 2086, (1020, 1000): 1972, (0, 1023): 288, (850, 1023): 283, (850, 0): 267, (0, 880): 212, (1000, 0): 206, (1020, 880): 193, (800, 0): 184, (0, 800): 170, (800, 800): 160, (1000, 1000): 127, (1010, 0): 96, (1010, 930): 91, (1000, 960): 90, (1030, 1000): 87, (0, 930): 81, (1020, 900): 77, (0, 900): 75, (0, 960): 72})
-```
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import scipy.io as sio, numpy as np, glob
-m=sio.loadmat('data/neural_data/cell_228.mat',squeeze_me=True,struct_as_record=False)
-print(m.keys())
-for k,v in m.items():
-    if k.startswith('__'): continue
-    print(k, type(v), getattr(v,'_fieldnames',None) or np.shape(v))
-    if hasattr(v,'_fieldnames'):
-        for f in v._fieldnames:
-            x=getattr(v,f); print('  ',f, np.shape(x), x if np.size(x)<6 else (x[:5] if np.ndim(x)==1 else ''))
-EOF
-```
-
-```
-dict_keys(['__header__', '__version__', '__globals__', 'behav', 'brain_region', 'ephys', 'rat_name'])
-behav <class 'scipy.io.matlab._mio5_params.mat_struct'> ['nTrials', 'ntime', 'hits', 'stim', 'side', 'task', 'gdir', 'gfreq', 'tim', 'choice']
-   nTrials () 371
-   ntime () 151
-   hits (371,) [1 1 0 0 0]
-   stim (371, 151, 2) 
-   side () lrlrrrlrrlllrlrllrrlllrrlllrrrrrlrlrrrrlrrrllrlrlllllrrlrrllrrlrlrlrrrlllrrrlllrrlllrlrlrrllllllllrlrllrrrrrlrrrrrlllrlllrlrlrrrlrlrrrlrrllllrrlrllrrrrllllrrlllrlllrrlrlrlllrrllrlrlllrllllrrlllrrrrrlrlrlrllllrllrllrrlrllrrlrrlllllllrlrlllrrrrllllrlllrrrllrrrlrllllllrrrrlrllllrllrlrlrrrrlllrlrllrllrrrlrlllrrrrlrlrlrrlllrllrlllllrlrrlrlrlllrllrllllrrlrrrrllllllrllrrrrrrl
-   task () dddddddddddddddddddddddddddddfffffffffffffffffffffffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddfffffffffffffffffffffffffffffddddddddddddddddddddddddddddddffffffffffffffffffffffffffffffdddddddddddddddddddddddddddddddddddddddddddfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffddddddddddddddddddddddddddddddfffffffffffffffffff
-   gdir (371,) [-4.  4. -4.  1.  4.]
-   gfreq (371,) [-1.  4.  1.  1. -4.]
-   tim (7, 371) 
-   choice (371,) [0 1 1 0 0]
-brain_region <class 'str'> ()
-ephys <class 'scipy.io.matlab._mio5_params.mat_struct'> ['neural_data', 'neural_data_convolved', 'neural_data_convolved10', 'neural_data_convolved20', 'neural_data_convolved30', 'timepoints']
-   neural_data (151, 371) 
-   neural_data_convolved (151, 371) 
-   neural_data_convolved10 (151, 371) 
-   neural_data_convolved20 (151, 371) 
-   neural_data_convolved30 (151, 371) 
-   timepoints (151,) [-1.   -0.98 -0.96 -0.94 -0.92]
-[... 2 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, io, time, requests, pandas as pd, numpy as np, scipy.io as sio
-from concurrent.futures import ThreadPoolExecutor
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb'))
-S=pd.read_pickle(T+'/S.pkl')
-keys={}
-for (i,row),r in zip(S.iterrows(),res):
-    if r['trials'] is None: continue
-    tr=r['trials']; v=tr[tr.hit.notna()]
-    keys.setdefault(row.subject,[]).append((row.session, ''.join(v.task), ''.join(v.side), v.gdir.values, v.gfreq.values, v.choice.values))
-C='0ea8fdb7c56d755d99155171cc314dbbc24393ac'
-base=f'https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rats/{C}/data/'
-def get(n):
-    r=requests.get(base+f'neural_data/cell_{n}.mat',timeout=60); r.raise_for_status(); return r.content
-t=time.time()
-with ThreadPoolExecutor(16) as ex: blobs=list(ex.map(get, range(1,41)))
-print('40 cells', time.time()-t, sum(map(len,blobs))/1e6,'MB')
-for n,b in zip(range(1,41),blobs):
-    m=sio.loadmat(io.BytesIO(b),squeeze_me=True,struct_as_record=False,variable_names=['behav','rat_name','brain_region'])
-    be=m['behav']; rat=m['rat_name']
-    task=str(be.task); gd=np.atleast_1d(be.gdir).astype(float)
-    hits=[]
-    for sid,tk,sd,g,gf,ch in keys.get(rat,[]):
-        # cell trials may be a contiguous subset of the valid trials
-        L=len(task)
-        pos=tk.find(task)
-        if pos>=0 and np.array_equal(g[pos:pos+L],gd) and np.array_equal(ch[pos:pos+L],np.atleast_1d(be.choice)): hits.append((sid,pos,len(tk)))
-    print(n, rat, m['brain_region'], be.nTrials, hits[:3])
-EOF
-```
-
-```
-40 cells 0.7657899856567383 4.20796 MB
-1 P049 FOF 293 [('TaskSwitch4-180402a', 58, 351)]
-2 P049 FOF 351 [('TaskSwitch4-180402a', 0, 351)]
-3 P049 FOF 351 [('TaskSwitch4-180402a', 0, 351)]
-4 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-5 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-6 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-7 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-8 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-9 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-10 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-11 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-12 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-13 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-14 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-15 P049 FOF 42 [('TaskSwitch4-180410c', 0, 232)]
-16 P049 FOF 241 [('TaskSwitch4-180419a', 0, 241)]
-17 P049 FOF 241 [('TaskSwitch4-180419a', 0, 241)]
-18 P049 FOF 241 [('TaskSwitch4-180419a', 0, 241)]
-19 P049 FOF 241 [('TaskSwitch4-180419a', 0, 241)]
-[... 21 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json;
-for f in ['claims','attempt','entry']:
-    s=json.load(open(f'schemas/{f}.schema.json')); print(f, json.dumps(s,indent=0)[:3500]); print()
-"
-```
-
-```
-claims {
-"$schema": "https://json-schema.org/draft/2020-12/schema",
-"title": "Claims proposed for one target (a dandiset and one of its papers)",
-"description": "Draft. To be revised after the pilot.",
-"type": "object",
-"additionalProperties": false,
-"required": [
-"schema_version",
-"dandiset",
-"paper",
-"claims"
-],
-"properties": {
-"schema_version": {
-"const": 1
-},
-"dandiset": {
-"type": "string",
-"pattern": "^[0-9]{6}$"
-},
-[... 414 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd  python -c "
-import json; s=json.load(open('schemas/attempt.schema.json')); p=s['properties']
-for k in ['inputs','findings','verifications']: print(k, json.dumps(p.get(k),indent=0)[:1500])
-"; sed -n 880,1053p /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/b2s5ufs12.txt | head -5
-```
-
-```
-inputs {
-"description": "Everything the attempt used that is not in the dandiset.",
-"type": "array",
-"items": {
-"type": "object",
-"additionalProperties": false,
-"required": [
-"what",
-"source"
-],
-"properties": {
-"what": {
-"type": "string",
-"minLength": 1
-},
-"source": {
-"description": "A DOI, or a repository URL with the commit read.",
-"type": "string",
-"minLength": 1
-}
-[... 109 more lines not kept]
-```
-
-**Agent**
-
-The data are in very good shape, and I have enough to fix the criteria. Writing the claims file now, with its opening comment listing everything I had already seen.
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "claims/001550/10.1038-s41586-024-08433-6.yaml",
- "content": "# Claims for Pagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025), Nature 639, 421-429, on\n# dandiset 001550. Source: the open access full text in PubMed Central (PMC11903320, CC BY), read\n# from its main text, Methods and figure legends, including the Extended Data legends.\n#\n# The dandiset holds the behaviour only: 16,115 sessions of 26 rats in 11 protocols, with per-trial\n# context, outcome, evidence strengths and pulse times, and optogenetic epochs in some TaskSwitch6\n# sessions. The electrophysiology is not in it. The paper's data statement points to\n# https://github.com/Brody-Lab/flexible_decision_making_rats, read at commit\n# 0ea8fdb7c56d755d99155171cc314dbbc24393ac, which holds the paper's per-session behavioural\n# tables, its per-neuron spike counts and fitted pulse kernels, and its analysis code (MATLAB).\n# The RNN claims rest on https://github.com/Brody-Lab/flexible_decision_making_rnn at commit\n# 13cd24544258da2e3d846115afb075443db8a8a1.\n#\n# When these criteria were written the author had seen: the file list and metadata; the trials\n# table columns; for every session of TaskSwitch4, TaskSwitch4new and TaskSwitch6, the number of\n# valid trials, fraction correct and the two relative weights, and their exact agreement with\n# the paper's per-session tables (so the outcome of session-link was largely known); the\n# per-rat counts of trials that pass the session selection, which equal the paper's (20 rats\n# above 120,000; so fig1c-20-rats was known); fits by the code's method for two rats (P055,\n# P101), whose weights match the paper's saved weights, and their slope indices under the code's\n# and a plain ridge penalty; the correlation of the paper's own saved behavioural slope indices\n# with neural slope indices ported from its code (r = -0.77, not the dandiset's behaviour); the\n# number of units per rat in the paper's neural files; which rats have optogenetic epochs; and\n# the match of the first 40 neural cell files to dandiset sessions. No other claim's analysis\n# had been run.\n#\n# Method choices fixed here, for every claim unless it says otherwise:\n# - Valid trial: outcome code 1 (correct) or 2, 5, 6 (error), as the `hit_history` description\n#   gives; choice is right when the correct side is right and the trial correct, or the correct\n#   side is left and the trial an error. Sessions are those of TaskSwitch4, TaskSwitch4new and\n#   TaskSwitch6, the protocols in the paper's tables.\n# - Session selection (Methods): at least 100 valid trials, fraction correct at least 0.7, and a\n#   feature selection index (Methods equations 4 to 8, on the stored generative strengths\n#   gamma_dir and gamma_freq) at least 0.7. The code's extra `good` flag is not in the dandiset.\n# - Behavioural kernels: 26 bins of 50 ms; per bin the log ratio of counts each plus machine\n#   epsilon (the code's choice, where the Methods leave zero counts open); one logistic\n#   regression per context. The Methods call the fit ridge regression with the regulariser\n#   chosen by cross-validation; the code penalises squared differences of neighbouring weights\n#   with a fixed weight of 200. The main fit here uses the code's penalty form (a generalised\n#   ridge) with its weight chosen per rat and context by 3-fold cross-validated log loss over\n#   20, 200 and 2000 (folds random over trials, seeded); the code's fixed 200 is a variant.\n# - Slope index: the differential kernel divided by its largest absolute value (the code's\n#   choice; the Methods do not say), and the slope of its least-squares line against bin\n#   centres in seconds. Negative values mean the difference between contexts shrinks towards\n#   the end of the stimulus, as in the Methods' definition and the code.\nschema_version: 1\ndandiset: \"001550\"\npaper: doi:10.1038/s41586-024-08433-6\nclaims:\n- id: session-link\n  statement: The dandiset's sessions can be linked to the paper's published per-session\n    behavioural tables, and the linked records agree on trial counts, outcomes, evidence and\n    pulse timing.\n  source: Data availability; the paper's data/Sessions_trials at GitHub commit 0ea8fdb\n  data: with_inputs\n  criterion: Records are matched by rat and session name (protocol, date and letter, taken from\n    the source file names in the paper's tables). The link holds (reproduced) when at least 95%\n    of the paper's sessions that have valid trials are found in the dandiset; in at least 95%\n    of matched sessions the number of valid trials and the fraction correct are equal; and in a\n    seeded sample of 20 sessions that pass the selection, the per-trial context, correct side,\n    evidence strengths, choice and position in block agree on at least 99% of valid trials and\n    the pulse counts in the code's 10 ms bins agree on at least 99% of trial bins. It is\n    partially reproduced when the lowest of these fractions is between 80% and the threshold,\n    and not reproduced below 80%. The per-rat numbers of trials passing the selection are\n    compared with the paper's table numsessions_all_rats.mat, and the sessions in one source\n    only are listed.\n- id: subjects\n  statement: The study used 26 male Long-Evans rats, aged between 6 and 24 months.\n  source: Methods, Subjects\n  expected:\n  - quantity: number of rats\n    value: 26\n    tolerance: 0\n  criterion: The tolerance on the count is 0 as it is a count of named animals. Reproduced when\n    the dandiset holds 26 subjects, all male and Long Evans, and the age at every session that\n    passes the selection lies within 5.4 to 26.4 months (the range widened by 10% of each\n    bound). Partially reproduced when the count, sex and strain hold and at least 90% of those\n    sessions are within the widened range.\n- id: trials-per-session\n  statement: Rats performed on average 542 trials per session.\n  source: Methods, Behaviour\n  expected:\n    quantity: mean trials per session\n    value: 542\n    tolerance: 54.2\n  criterion: The paper does not say which sessions or trials are counted. Readings, before the\n    analysis are (a) all trials in sessions that pass the selection; (b) valid trials in those\n    sessions; (c) all trials in every session of the three task protocols; (d) valid trials in\n    those. Reproduced when the mean is within tolerance under any reading.\n- id: blocks-per-session\n  statement: On average, rats switched across 14.6 context blocks per session.\n  source: Methods, Behaviour\n  expected:\n    quantity: mean context blocks per session\n    value: 14.6\n    tolerance: 1.46\n  criterion: A block is a run of trials with the same context, over all trials. Readings are\n    the number of blocks or the number of switches (blocks minus one), each over (a) sessions\n    that pass the selection or (b) every session of the three task protocols. Reproduced when\n    the mean is within tolerance under any reading.\n- id: session-duration\n  statement: Behavioural sessions lasted 2 to 4 hours.\n  source: Methods, Behaviour\n  criterion: Duration is the stop time of the last trial minus the start time of the first.\n    Reproduced when the median duration lies within 1.8 to 4.4 hours (the range widened by 10%\n    of each bound) over (a) sessions that pass the selection or (b) every session of the three\n    task protocols, under either reading. The fraction of sessions inside the range is\n    reported.\n- id: block-min-30\n  statement: Block switches occurred after a minimum of 30 trials per block, and when a local\n    estimate of performance reached 80% correct.\n  source: Methods, Behaviour\n  criterion: Over the blocks of sessions that pass the selection, leaving out the last block of\n    each session (which the session end cuts short), the length of a block is counted (a) over\n    all trials or (b) over valid trials. Reproduced when at least 95% of blocks have at least\n    30 trials under either reading; partially reproduced when at least 80% do. The local\n    performance estimate is not defined in the paper, so the 80% part is described (fraction\n    correct over the last 30 valid trials before each switch) and does not decide the outcome.\n- id: fig1c-20-rats\n  statement: Twenty rats each contributed more than 120,000 trials after training.\n  source: Figure 1c legend; Extended Data Figure 1c\n  expected:\n    quantity: rats with more than 120,000 valid trials in sessions that pass the selection\n    value: 20\n    tolerance: 0\n  criterion: Tolerance 0, as the count follows from a fixed rule on the trial counts. Valid\n    trials are counted over sessions that pass the selection, as Figure1c.m does.\n- id: fig1c-context-selection\n  statement: After training, choices are mostly driven by location in the location context and\n    by frequency in the frequency context.\n  source: Figure 1c; Extended Data Figure 3a,d\n  depends_on:\n  - fig1c-20-rats\n  criterion: For each of the 20 rats, over its trials in sessions that pass the selection, one\n    logistic regression per context of choice on the two generative strengths. Reproduced when\n    the relative weight of location in the location context and of frequency in the frequency\n    context both exceed 0.5 in all 20 rats; partially reproduced when they do in at least 15.\n- id: ed1e-switch-four-trials\n  statement: Rats switch the feature they attend to within about four trials of a new context\n    block.\n  source: Results, first section; Extended Data Figure 1e (legend panel g)\n  criterion: As in compute_taskswitch.m, per rat, a logistic regression of choice on the two\n    generative strengths for the valid trials at each position k (counting all trials since the\n    switch) of the new block, k from 1 to 30, pooled over sessions that pass the selection\n    (main) or the code's looser selection (fraction correct and index at least 0.65; variant);\n    relative weights are averaged over rats with a fit. The plateau is the mean relative weight\n    of the new block's relevant feature over positions 10 to 30. Readings are \"within four\n    trials\" (position 4) and \"within 4 to 5 trials\" (position 5). Reproduced when, under either\n    reading, the across-rat mean relative weight of the relevant feature at that position is at\n    least 90% of its plateau for both switch directions; partially reproduced when for one.\n    The weight at position 1 is reported.\n- id: ed2g-learning-2-5-months\n  statement: Most rats learned the task in two to five months.\n  source: Results, first section; Extended Data Figure 2g\n  criterion: Training starts at (i) the rat's first session in the dandiset or (ii) its first\n    session of any TaskSwitch protocol. The rat has learned the task at (a) its first session\n    with at least 100 valid trials and a feature selection index of at least 0.7 (the red line\n    of Extended Data Figure 2g; the index is undefined until both features vary in both\n    contexts), or (b) its first session that passes the full selection. Months are 30.44 days.\n    Reproduced when, under any pairing of readings, more than half of the rats with a defined\n    value took 1.8 to 5.5 months (two to five widened by 10% of each bound).\n- id: fig4-converging\n  statement: Differential behavioural kernels predominantly converge towards the end of the\n    pulse train, that is the difference between contexts in the weight of a feature shrinks for\n    later pulses.\n  source: Methods, Behavioural logistic regression; Figure 4; Extended Data Figure 3c,f\n  criterion: For the 18 rats of Figure 4 (more than 120,000 valid trials and not rats numbered\n    below 15, as Figure4.m selects), slope indices over all 26 bins for location and frequency,\n    36 values. Reproduced when more than half are negative and their median is negative. The\n    count of negative values and their range are reported; Figure4.m sets its axes to -0.8 to\n    -0.15, which suggests all 36 lie in that range.\n- id: fig4-loc-frq-uncorrelated\n  statement: Across rats, the shape of the differential behavioural kernel for one feature does\n    not predict the shape for the other feature.\n  source: Results, Linking neural and behaviour variability; Figure 4 top right\n  depends_on:\n  - fig4-converging\n  criterion: The paper gives no test; Pearson correlation across the 18 rats between the\n    location and frequency slope indices, two-sided, is chosen here as the paper uses it for\n    Figure 5d and Extended Data Figure 3g. Reproduced when p is 0.05 or more; not reproduced\n    when below. The correlation and its 95% interval are reported.\n- id: ed3g-halfsplit\n  statement: The behavioural slope index computed from the first half of a rat's trials is\n    correlated with the index from the second half (r = 0.58, p = 0.000013).\n  source: Extended Data Figure 3g legend\n  expected:\n    quantity: Pearson r between half-split slope indices\n    value: 0.58\n    tolerance: 0.058\n  criterion: As ExtDataFigure3g.m, rats with at least 100,000 valid trials in sessions that\n    pass the selection; trials of each context split in their order into a first and second\n    half; kernels fitted on each half with the penalty weight chosen for that rat and context on\n    all its trials; slope indices over all 26 bins; one correlation over location and frequency\n    values together. Reproduced when r is within tolerance and p < 0.05; partially reproduced\n    when r is positive with p < 0.05 but outside tolerance; not reproduced otherwise.\n- id: ed4-bilateral-fof-impairs\n  statement: Bilateral optogenetic silencing of the frontal orienting fields during the\n    stimulus impairs performance of the task (three rats).\n  source: Results, first section; Extended Data Figure 4g\n  criterion: Opto sessions are those with an opto_epochs table and at least 100 valid trials.\n    An epoch belongs to the trial whose start and stop contain its start. Per rat, the fraction\n    correct on valid trials with a bilateral full-trial epoch is compared with valid trials with\n    no epoch in the same sessions, two-sided Fisher exact test. Readings of which rats are\n    meant, as the paper does not name them, are (a) the three with the most opto sessions and\n    (b) all rats with opto sessions; the epoch type reading is (i) full trial, as the legend\n    says, or (ii) any bilateral epoch. Reproduced when, under a reading, accuracy is lower with\n    p < 0.05 in every rat of that reading; partially reproduced when it is in at least one.\n- id: neural-link\n  statement: The neurons in the paper's published neural data can be linked to the dandiset's\n    rats and sessions; they come from 199 sessions of 7 rats.\n  source: Results, first section (n = 199 sessions, n = 7 rats); the paper's data/neural_data\n    and data/rat_for_each_neuron.mat at GitHub commit 0ea8fdb\n  data: with_inputs\n  expected:\n    quantity: recording sessions\n    value: 199\n    tolerance: 19.9\n  criterion: The neural files name the rat but not the session. A cell is matched to a session\n    of the same rat when its trials (context, location strength and choice) equal a contiguous\n    run of that session's valid trials. The link holds (reproduced) when the 7 rats are in the\n    dandiset, at least 95% of cells match exactly one session, and the number of distinct\n    matched sessions is within tolerance; partially reproduced when 80% to 95% of cells match.\n- id: units-per-rat\n  statement: The recordings yielded 3,495 putative single units, 2,047, 832, 258, 94 and 54 from\n    five rats in FOF and 112 and 98 from two rats in mPFC.\n  source: Results, first section; Methods, Analysis of neural data\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/neural_data, data/rat_for_each_neuron.mat)\n  expected:\n  - quantity: units in total\n    value: 3495\n    tolerance: 0\n  - quantity: FOF units in total\n    value: 3285\n    tolerance: 0\n  - quantity: mPFC units in total\n    value: 210\n    tolerance: 0\n  criterion: Tolerance 0, as these are counts of files. The Methods state both that 3,495 units\n    were recorded in FOF and per-rat FOF counts that sum to 3,285; the per-rat counts are taken\n    as the claim. Reproduced when the per-rat counts and the region named in each cell file\n    match the seven stated counts.\n- id: fig3h-neural-uncorrelated\n  statement: Neural slope indices vary across rats and features, with no apparent correlation\n    between the location and frequency indices across the seven recorded rats.\n  source: Results, Pulse analyses distinguish solutions; Figure 3h\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/combined_kernels.mat)\n  depends_on:\n  - units-per-rat\n  criterion: Neural slope indices per rat and feature from the paper's fitted per-neuron pulse\n    kernels, by the procedure of get_neural_slope.m (choice axis from the first principal\n    component of the choice kernels from 0 to 1.3 s; the projected differential pulse response,\n    time-reversed, divided by its largest absolute value, slope against time). The paper gives\n    no test; Pearson correlation across the 7 rats, two-sided, p of 0.05 or more reproduces the\n    absence. The range across rats is reported.\n- id: fig5d-behaviour-neural\n  statement: The behavioural slope index and the neural slope index are anti-correlated across\n    rats and features (r = -0.73, P < 0.01), and for location (r = -0.71) and frequency\n    (r = -0.71) alone (P < 0.1).\n  source: Results, Linking neural and behaviour variability; Figure 5d\n  data: with_inputs\n  depends_on:\n  - neural-link\n  - fig3h-neural-uncorrelated\n  expected:\n  - quantity: Pearson r, both features (14 points)\n    value: -0.73\n    tolerance: 0.073\n  - quantity: Pearson r, location (7 points)\n    value: -0.71\n    tolerance: 0.071\n  - quantity: Pearson r, frequency (7 points)\n    value: -0.71\n    tolerance: 0.071\n  criterion: Behavioural slope indices of the seven recorded rats from the dandiset, sessions\n    passing the Methods selection (the code's 0.65 and 0.6 thresholds are a variant), over the\n    second half of the stimulus (bins 14 to 26, as the Methods and compute_slope.m say);\n    neural slope indices as in fig3h-neural-uncorrelated, matched by rat. Reproduced when the\n    14-point r is within tolerance with p < 0.01; partially reproduced when it is negative with\n    p < 0.05 but outside tolerance; not reproduced otherwise. The two single-feature values are\n    reported and do not decide the outcome.\n- id: fig1e-choice-axis\n  statement: Choice-related population activity in FOF evolves along an essentially\n    one-dimensional line during the stimulus (73.3% of variance; 81.3% for the two-dimensional\n    choice subspace).\n  source: Results, first section; Figure 1e\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/Arrays_Pagan, mbtdr)\n  expected:\n  - quantity: variance explained by the two-dimensional choice subspace\n    value: 81.3\n    tolerance: 8.13\n    unit: '%'\n  - quantity: variance explained by the line during the stimulus\n    value: 73.3\n    tolerance: 7.33\n    unit: '%'\n- id: choice-axes-parallel\n  statement: Choice axes estimated separately in the two contexts are essentially parallel\n    (average angle 1.6 degrees, not different from 0 in 6 of 7 rats).\n  source: Results, first section; Extended Data Figure 5\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/combined_kernels_per_context.mat)\n  expected:\n    quantity: average angle between context choice axes\n    value: 1.6\n    tolerance: 0.16\n    unit: degrees\n- id: fig1f-irrelevant-encoded\n  statement: In FOF, trajectories for different evidence strengths separate along each sensory\n    axis whether the feature is relevant or irrelevant, so irrelevant information is not gated\n    out before frontal cortex.\n  source: Results, first section; Figure 1f\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/Arrays_Pagan)\n- id: fig3a-trained-rnn-svm\n  statement: RNNs trained by backpropagation through time favour selection vector modulation.\n  source: Figure 3a\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rnn at commit\n    13cd24544258da2e3d846115afb075443db8a8a1\n- id: fig5c-engineered-rnn\n  statement: In RNNs engineered across the solution space, neural and behavioural slope indices\n    are tightly anti-correlated.\n  source: Figure 5c\n  data: elsewhere\n  where: GitHub Brody-Lab/flexible_decision_making_rnn at commit\n    13cd24544258da2e3d846115afb075443db8a8a1\n"
-}
-```
-
-```
-File created successfully at: claims/001550/10.1038-s41586-024-08433-6.yaml (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Claims file written. Before settling which neural claims are blocked, I'll check whether the paper's code for the choice-axis angle (Extended Data Fig. 5) can run on its per-context kernels.
-
-**Agent calls Bash**
-
-```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; cat ExtDataFigure5ag.m | head -150; ls mbtdr/functionFiles | head; cat Figure1e.m | head -40
-```
-
-```
+=== ExtDataFigure5ag
 clear
 clc
 close all
@@ -2249,844 +433,3593 @@ load('data/combined_kernels_per_context.mat')
 
 
 
-data1=data_all_trials_loc;
-data2=data_all_trials_freq;
-
-
-resolution=glm.res*100;
-[... 181 more lines not kept]
+[... 93 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR/repos/flexible_decision_making_rats; sed -n 40,200p Figure1e.m; head -60 Figure1f.m
+cd $TMPDIR/w; cat > peek.py <<'E'
+import json,h5py,remfile,time,numpy as np
+A=json.load(open('assets.json'))
+import collections,re
+c=collections.Counter(); sz=collections.Counter()
+for a in A:
+    p=re.search(r'ses-(.*)-(\d{6}[a-z]*)\.nwb',a['path']); k=p.group(1) if p else a['path']; c[k]+=1; sz[k]+=a['size']
+for k in c: print(k,c[k],sz[k]/1e9)
+a=[x for x in A if 'P101_ses-TaskSwitch6' in x['path']][100]
+print(a['path'],a['size'])
+t=time.time(); f=h5py.File(remfile.File(a['metadata']['contentUrl'][1]),'r')
+def v(n,o):
+    if isinstance(o,h5py.Dataset):
+        x=o[()] if o.size<4 else o[:3] if o.ndim else ''
+        print(n,o.shape,o.dtype,str(x)[:90].replace('\n',' '),'|',str(o.attrs.get('description',''))[:230].replace('\n',' '))
+    else: print(n+'/',{k:str(z)[:150] for k,z in o.attrs.items() if k in('description','comments')})
+f.visititems(v); print(time.time()-t)
+E
+timeout 200 env/bin/python peek.py
 ```
 
 ```
-good=find(~isnan(a1) & ~isnan(a2));
+Exit code 1
+ProAnti3Marino 173 0.180031077
+TaskSwitch4 13777 18.199821512
+PBups 73 0.056082208
+ProAnti3 16 0.014437356
+TaskSwitch 19 0.015194421
+TaskSwitch2 201 0.279566765
+TaskSwitch3 112 0.136171975
+TaskSwitch4new 86 0.188225024
+TaskSwitch4repeat 12 0.019270032
+TaskSwitch6 1551 1.80440408
+TaskSwitch4double 96 0.102029739
+Traceback (most recent call last):
+  File "/tmp/claude-1001/w/peek.py", line 8, in <module>
+    a=[x for x in A if 'P101_ses-TaskSwitch6' in x['path']][100]
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+IndexError: list index out of range
+```
 
-wchall_all1=wchall_all1(:,good);
-wchall_all2=wchall_all2(:,good);
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w/src; cat compute_logistic_regression.m | sed -n '90,250p'; for f in compute_logreg_rat compute_slope logregression costFunction; do echo "=== $f"; cat $f.m; done
+```
+
+```
+choice1=choice(task=='d');
+gammadir1=gammadir(task=='d',:);
+gammafreq1=gammafreq(task=='d',:);
+yd=choice1;
+Xd=[gammadir1 gammafreq1];
+
+%  Setup the data matrix appropriately
+[m, n] = size(Xd);
+% Add intercept term
+Xd = [ones(m, 1) Xd];
+
+thetad = logregression(Xd,yd,lambda);
 
 
+%%% bootstrap to compute error bars 
+clear thetads
+for i=1:nreps    
+    ind=randsample(1:size(Xd,1),size(Xd,1),true);    
+    thetads(:,i) = logregression(Xd(ind,:),yd(ind),lambda);    
+end
+[... 418 more lines not kept]
+```
 
-cc_all1=pca(wchall_all1(1:66,:));
-cc_all1=cc_all1(:,1);
-cc_all2=pca(wchall_all2(1:66,:));
-cc_all2=cc_all2(:,1);
+**Agent calls Bash**
 
+```bash
+cd $TMPDIR/w/src; for f in get_weights compute_taskswitch save_taskswitch_all ExtDataFigure1e compute_training save_training_all ExtDataFigure2g ExtDataFigure3g Figure4 Figure3h get_neural_slope get_trials_stim number_sessions_per_rat; do echo "=== $f"; cat $f.m |grep -v '^\s*$'; done
+```
 
+```
+=== get_weights
+function w = get_weights(x,y)
+% [const,w,allw,Imat] = get_weights(x,y)
+%
+% This function performs a regularized linear regression to retrieve the 
+% kernels describing the selectivity of a single neuron
+% GLOBAL VARIABLES: this function assumes the definition of global
+% variable "glm" that defines a series of hyperparameters, computed
+% by compute_glm_variables
+%
+% PARAMETERS: regressor matrix "x". Rows indicate time points across
+% trials, columns indicate regressors; binned neural activity "y" across
+% time and across trials
+% 
+% RETURNS: regressor matrix "x". Rows indicate time points across
+% trials, columns indicate regressors
+global glm
+% Precompute some quantities (X'X and X'*y)
+xx = x'*x;
+xx=double(xx);
+[... 632 more lines not kept]
+```
 
+**Agent calls Bash**
 
+```bash
+cd $TMPDIR/w/src; for f in Figure5d combine_neural_kernels Figure1c ; do echo "=== $f"; cat $f.m|grep -v '^\s*$'; done; tail -n +85 ExtDataFigure5ag.m |grep -v '^\s*$'; cat Figure1e.m | grep -v '^\s*$'
+```
 
+```
+=== Figure5d
+clear
+clc
+% close all
+%%% This script reproduces panel d of Figure 5.
+%%% It is also used to reproduce panels c and d of Ext. Data Fig. 8.
+rat_names={'P049','P055','P059','P095','P100','P101','P102'};
+%%% load results of logistic regression
+load data/logistic_regression_results_ephys_rats
+%%% (generated by compute_logistic_regression_all_ephys_rats.m)
+for iii=1:length(rat_names)
+    rat=rat_names{iii};
+    %%% compute slope of logistic regression
+    slope_results2{iii}=compute_slope(logreg_results{iii});
+    location(iii)=slope_results2{iii}.d_shap;
+    frequency(iii)=slope_results2{iii}.f_shap;
+    %%% bootstrap to compute error bars for slope logistic regression
+    clear locations frequencies
+    for jjj=1:20
+        %%% load results of iteration jjj of bootstrap
+[... 457 more lines not kept]
+```
 
-timepoints=data1.centers;
+**Agent calls Bash**
 
-ind=find(timepoints>0 & timepoints<1.3);
+```bash
+cd $TMPDIR/w; sed -i "s/'P101_ses-TaskSwitch6'/'P100_ses-TaskSwitch4-'/" peek.py; env/bin/python - <<'E'
+import json,re,collections
+A=json.load(open('assets.json')); c=collections.defaultdict(collections.Counter)
+for a in A:
+    p=re.search(r'sub-(\w+)_ses-(.*)-(\d{6}[a-z]*)\.nwb',a['path']); c[p[1]][p[2]]+=1
+for k in c: print(k,dict(c[k]))
+print(collections.Counter(re.search(r'-\d{6}([a-z]*)\.nwb',a['path'])[1] for a in A))
+E
+timeout 100 env/bin/python peek.py | tail -n +13
+```
+
+```
+H113 {'ProAnti3Marino': 4, 'TaskSwitch4': 626}
+P007 {'PBups': 49, 'ProAnti3': 16, 'TaskSwitch': 7, 'TaskSwitch2': 107, 'TaskSwitch3': 58, 'TaskSwitch4': 363}
+P013 {'PBups': 24, 'TaskSwitch': 12, 'TaskSwitch2': 94, 'TaskSwitch3': 54, 'TaskSwitch4': 375, 'TaskSwitch4new': 86}
+P049 {'ProAnti3Marino': 5, 'TaskSwitch4': 748}
+P055 {'ProAnti3Marino': 8, 'TaskSwitch4': 819}
+P059 {'ProAnti3Marino': 6, 'TaskSwitch4': 640}
+P072 {'ProAnti3Marino': 5, 'TaskSwitch4': 581}
+P074 {'ProAnti3Marino': 5, 'TaskSwitch4': 668}
+P078 {'ProAnti3Marino': 6, 'TaskSwitch4': 500}
+P095 {'ProAnti3Marino': 10, 'TaskSwitch4': 608}
+P100 {'ProAnti3Marino': 8, 'TaskSwitch4': 650, 'TaskSwitch4repeat': 12, 'TaskSwitch6': 69}
+P101 {'ProAnti3Marino': 8, 'TaskSwitch4': 579}
+P102 {'ProAnti3Marino': 4, 'TaskSwitch4': 629}
+P116 {'ProAnti3Marino': 9, 'TaskSwitch4': 521, 'TaskSwitch4double': 58, 'TaskSwitch6': 100}
+P120 {'ProAnti3Marino': 7, 'TaskSwitch4': 547}
+P123 {'ProAnti3Marino': 7, 'TaskSwitch4': 588}
+P124 {'ProAnti3Marino': 8, 'TaskSwitch4': 499, 'TaskSwitch4double': 38, 'TaskSwitch6': 159}
+P127 {'ProAnti3Marino': 9, 'TaskSwitch4': 585, 'TaskSwitch6': 20}
+P130 {'ProAnti3Marino': 10, 'TaskSwitch4': 618}
+P131 {'ProAnti3Marino': 11, 'TaskSwitch4': 510, 'TaskSwitch6': 167}
 [... 155 more lines not kept]
 ```
 
-**Agent calls Edit**
+**Agent**
 
-```json
-{
- "replace_all": false,
- "file_path": "claims/001550/10.1038-s41586-024-08433-6.yaml",
- "old_string": "  expected:\n    quantity: average angle between context choice axes\n    value: 1.6\n    tolerance: 0.16\n    unit: degrees",
- "new_string": "  depends_on:\n  - units-per-rat\n  expected:\n    quantity: average angle between context choice axes\n    value: 1.6\n    tolerance: 0.16\n    unit: degrees\n  criterion: As ExtDataFigure5ag.m, per rat the first principal component of the choice kernels\n    (from 0 s, 66 time points) of the paper's per-neuron fits in each context, and the angle\n    between the two; principal component signs follow MATLAB's convention (largest absolute\n    coefficient positive), as the code takes the angle without folding. The average over the\n    7 rats decides the outcome. The paper's test of each angle against 0 is not in its code or\n    Methods, so it is not run; the angles folded to at most 90 degrees are shown as a variant."
-}
+The files are small enough to stream whole into memory. Next I'll look at the paper's tables, a cell file and an opto session.
+
+**Agent calls Bash**
+
+```bash
+date -u; cd $TMPDIR/w; C=0ea8fdb7c56d755d99155171cc314dbbc24393ac; mkdir -p mat; cd code; export GIT_NO_LAZY_FETCH=1; for f in data/Sessions_trials/P189_sessions.mat data/Sessions_trials/P101_sessions.mat data/neural_data/cell_1.mat data/neural_data/cell_3000.mat data/numsessions_all_rats.mat data/rat_for_each_neuron.mat data/combined_kernels.mat data/combined_kernels_per_context.mat data/taskswitch_all_rats.mat data/logistic_regression_results_ephys_rats.mat; do timeout 20 git show $C:$f > ../mat/$(basename $f) || echo fail $f; done; ls -la ../mat
+cat > ../pm.py <<'E'
+import scipy.io as sio,glob,numpy as np
+for f in sorted(glob.glob('mat/*.mat')):
+    try: m=sio.loadmat(f,squeeze_me=True)
+    except Exception as e: print(f,'ERR',e); continue
+    print('##',f)
+    for k,v in m.items():
+        if k[0]=='_': continue
+        print(' ',k,getattr(v,'shape',None),v.dtype if hasattr(v,'dtype') else type(v), str(v)[:150].replace('\n',' ') if getattr(v,'size',9)<60 else '')
+        if hasattr(v,'dtype') and v.dtype.names and v.size:
+            e=v.ravel()[0]
+            for n in v.dtype.names:
+                x=e[n]; print('     ',n,getattr(x,'shape',''),str(x)[:110].replace('\n',' '))
+E
+cd ..; timeout 100 env/bin/python pm.py
 ```
 
 ```
-The file claims/001550/10.1038-s41586-024-08433-6.yaml has been updated successfully. (file state is current in your context — no need to Read it back)
+Mon Dec 28 13:25:04 UTC 2026
+fatal: bad object 0ea8fdb7c56d755d99155171cc314dbbc24393ac:data/numsessions_all_rats.mat
+fail data/numsessions_all_rats.mat
+fatal: bad object 0ea8fdb7c56d755d99155171cc314dbbc24393ac:data/rat_for_each_neuron.mat
+fail data/rat_for_each_neuron.mat
+fatal: bad object 0ea8fdb7c56d755d99155171cc314dbbc24393ac:data/taskswitch_all_rats.mat
+fail data/taskswitch_all_rats.mat
+total 77272
+drwxr-xr-x 2 runner runner     4096 Dec 28 13:25 .
+drwxr-xr-x 6 runner runner     4096 Dec 28 13:25 ..
+-rw-r--r-- 1 runner runner 17715497 Dec 28 13:25 P101_sessions.mat
+-rw-r--r-- 1 runner runner 17491981 Dec 28 13:25 P189_sessions.mat
+-rw-r--r-- 1 runner runner   129099 Dec 28 13:25 cell_1.mat
+-rw-r--r-- 1 runner runner   118995 Dec 28 13:25 cell_3000.mat
+-rw-r--r-- 1 runner runner 15707249 Dec 28 13:25 combined_kernels.mat
+-rw-r--r-- 1 runner runner 27802278 Dec 28 13:25 combined_kernels_per_context.mat
+-rw-r--r-- 1 runner runner   135972 Dec 28 13:25 logistic_regression_results_ephys_rats.mat
+-rw-r--r-- 1 runner runner        0 Dec 28 13:25 numsessions_all_rats.mat
+-rw-r--r-- 1 runner runner        0 Dec 28 13:25 rat_for_each_neuron.mat
+-rw-r--r-- 1 runner runner        0 Dec 28 13:25 taskswitch_all_rats.mat
+[... 195 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  . $TMPDIR/work/bin/activate; python -c "
-import yaml,jsonschema,json
-c=yaml.safe_load(open('claims/001550/10.1038-s41586-024-08433-6.yaml'))
-jsonschema.validate(c,json.load(open('schemas/claims.schema.json'))); print(len(c['claims']),'claims ok')"
+cd $TMPDIR/w; cat > opto.py <<'E'
+import json,h5py,requests,io,time,numpy as np
+from concurrent.futures import ThreadPoolExecutor
+A=[a for a in json.load(open('assets.json')) if 'TaskSwitch6' in a['path']]
+def g(a):
+    b=requests.get(a['metadata']['contentUrl'][1],timeout=60).content
+    f=h5py.File(io.BytesIO(b),'r'); return a['path'],[k for k in f['intervals']],[k for k in f['intervals/trials']],b
+t=time.time()
+with ThreadPoolExecutor(16) as p: R=list(p.map(g,A[::12]))
+print(len(R),time.time()-t, sum(len(r[3]) for r in R)/1e6)
+import collections
+print(collections.Counter(tuple(r[1]) for r in R)); print(collections.Counter(tuple(sorted(set(r[2]))) for r in R).most_common(3))
+o=[r for r in R if len(r[1])>1]
+print([r[0] for r in o])
+f=h5py.File(io.BytesIO(o[0][3]),'r')
+for n in list(f['intervals']):
+    if n!='trials':
+        for k,v in f['intervals'][n].items(): print(n,k,v.shape,v[:12] if v.ndim else '',str(v.attrs.get('description'))[:250])
+for k,v in f['intervals/trials'].items():
+    if 'aser' in k or 'opto' in k: print(k,v.shape,v[:15],str(v.attrs.get('description'))[:300])
+print(f['general/notes'][()].decode()[:600])
+print([k for k in f['general']], list(f['general'].get('devices',[])))
+E
+timeout 100 env/bin/python opto.py
 ```
 
 ```
-23 claims ok
+130 5.827852249145508 150.831633
+Counter({('trials',): 111, ('opto_epochs', 'trials'): 19})
+[(('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history', 'actions', 'actions_index', 'bup_ramp', 'bup_width', 'cpoke_start_time', 'crosstalk_dir', 'crosstalk_freq', 'duration', 'events', 'events_index', 'freq_hi', 'freq_lo', 'gamma_dir', 'gamma_freq', 'id', 'left_hi', 'left_hi_index', 'left_lo', 'left_lo_index', 'right_hi', 'right_hi_index', 'right_lo', 'right_lo_index', 'start_time', 'states', 'states_index', 'stop_time', 'vol', 'vol_hi', 'vol_low'), 90), (('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_opto_left_history', 'HistorySection_opto_right_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history', 'OptoSection_opto_connected', 'OptoSection_opto_type', 'actions', 'actions_index', 'bup_ramp', 'bup_width', 'cpoke_start_time', 'crosstalk_dir', 'crosstalk_freq', 'duration', 'events', 'events_index', 'freq_hi', 'freq_lo', 'gamma_dir', 'gamma_freq', 'id', 'left_hi', 'left_hi_index', 'left_lo', 'left_lo_index', 'right_hi', 'right_hi_index', 'right_lo', 'right_lo_index', 'start_time', 'states', 'states_index', 'stop_time', 'vol', 'vol_hi', 'vol_low'), 18), (('HistorySection_gammadir_history', 'HistorySection_gammafreq_history', 'HistorySection_hit_history', 'HistorySection_incoh_history', 'HistorySection_opto_left_history', 'HistorySection_opto_right_history', 'HistorySection_quadrant_history', 'HistorySection_result_history', 'HistorySection_side_history', 'HistorySection_task_history', 'actions', 'actions_index', 'bup_ramp', 'bup_width', 'cpoke_start_time', 'crosstalk_dir', 'crosstalk_fr
+[... 79 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; date -u; cat > tar.py <<'E'
+import requests,tarfile,time,collections
+C='0ea8fdb7c56d755d99155171cc314dbbc24393ac'
+t=time.time()
+r=requests.get(f'https://codeload.github.com/Brody-Lab/flexible_decision_making_rats/tar.gz/{C}',stream=True,timeout=60); r.raise_for_status()
+n=collections.Counter(); s=collections.Counter()
+with tarfile.open(fileobj=r.raw,mode='r|gz') as tf:
+    for m in tf:
+        if m.isfile():
+            b=tf.extractfile(m).read(); k='/'.join(m.name.split('/')[1:3]); 
+            if '.' in k.split('/')[-1]: k='files'
+            n[k]+=1; s[k]+=len(b)
+            if n[k]==1: print(m.name,round(time.time()-t,1),flush=True)
+        if time.time()-t>240: print('STOP',m.name); break
+print(time.time()-t,n,{k:v/1e6 for k,v in s.items()})
+E
+timeout 280 env/bin/python tar.py; cat > sm.py <<'E'
+import scipy.io as sio,time,resource
+t=time.time(); m=sio.loadmat('mat/P101_sessions.mat',variable_names=['trials'],squeeze_me=True); print(time.time()-t,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+for e in m['trials'][300:303]:
+    for n in e.dtype.names: print(n,getattr(e[n],'dtype',type(e[n])),getattr(e[n],'shape',''),str(e[n])[:60].replace('\n',' '))
+E
+timeout 100 env/bin/python sm.py; cat src/compute_logistic_regression_all_ephys_rats.m; cat src/number_sessions_per_rat.m | grep -n good
+```
+
+```
+Mon Dec 28 13:25:35 UTC 2026
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/.DS_Store 0.2
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/LICENSE 0.2
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/Arrays_Mante/PSTHs0.mat 0.4
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/Arrays_Pagan/.DS_Store 1.1
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/Sessions_trials/.DS_Store 2.7
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/logistic_regression_results/.DS_Store 29.4
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/neural_data/cell_1.mat 29.4
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/neural_kernels/filter_1.mat 45.3
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/data/neural_kernels_per_context/filter_1.mat 50.1
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/mbtdr/functionFiles/.DS_Store 51.1
+flexible_decision_making_rats-0ea8fdb7c56d755d99155171cc314dbbc24393ac/mbtdr/minFunc/ArmijoBacktrack.m 51.1
+51.13832068443298 Counter({'data/neural_data': 3495, 'data/neural_kernels': 3495, 'data/neural_kernels_per_context': 3495, 'files': 76, 'mbtdr/minFunc': 47, 'mbtdr/functionFiles': 36, 'data/Sessions_trials': 27, 'data/logistic_regression_results': 25, 'data/Arrays_Pagan': 6, 'data/Arrays_Mante': 5, 'LICENSE': 1}) {'files': 112.535208, 'LICENSE': 0.011357, 'data/Arrays_Mante': 22.856202, 'data/Arrays_Pagan': 39.449373, 'data/Sessions_trials': 622.371442, 'data/logistic_regression_results': 0.104973, 'data/neural_data': 465.182492, 'data/neural_kernels': 154.344791, 'data/neural_kernels_per_context': 35.143641, 'mbtdr/functionFiles': 0.089427, 'mbtdr/minFunc': 0.2355}
+0.30222415924072266 0.167276
+task_all <class 'str'>  ddddddddddddddddddddddddddddddddddddddddddddddddffffffffffff
+choice_all uint8 (132,) [0 1 0 0 1
+[... 76 more lines not kept]
 ```
 
 **Agent**
 
-Claims file validates (23 claims). Next I'll look at the example notebook's cell structure so mine follows the same conventions.
+The paper's whole repository streams in 51 s, so the notebook can read it in memory. Now the helper module.
 
 **Agent calls Bash**
 
 ```bash
-cd  . $TMPDIR/work/bin/activate; python - <<'EOF'
-import nbformat
-nb=nbformat.read('entries/001453-fouke-2025/reproduce_fouke_2025.ipynb',4)
-for i,c in enumerate(nb.cells[:8]+nb.cells[-3:]):
-    print('---',i,c.cell_type,c.metadata.get('tags'))
-    print(c.source[:1500])
-EOF
-sed -n 1,80p tools/entry.py | head -100; grep -n "def check\|sanity\|claim:\|install" tools/entry.py | head -40
-```
+mkdir -p entries/pagan-2025; cat > entries/pagan-2025/flexrats.py <<'E'
+"""Loading and measures for the rat behaviour of dandiset 001550, with the paper's published tables.
 
-```
---- 0 markdown None
-# Reproducing Fouke et al. (2025) from dandiset 001453
+Pagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025), Nature 639, 421-429,
+doi:10.1038/s41586-024-08433-6.
 
-**Paper.** Fouke KE, He Z, Loring MD, Naumann EA (2025). Neural circuits underlying divergent
-visuomotor strategies of zebrafish and *Danionella cerebrum*. *Current Biology*.
-[doi:10.1016/j.cub.2025.04.027](https://doi.org/10.1016/j.cub.2025.04.027). This attempt used the
-full text of the accepted author manuscript in PubMed Central (PMC12218792); the version of record
-is not open access.
+Each NWB file holds one behavioural session: a trials table (context, evidence strengths, outcome,
+pulse times relative to the centre poke) and, in some TaskSwitch6 sessions, `opto_epochs`. The files
+are 1.3 MB on average and nearly every trial column is used, so each is streamed whole into memory;
+nothing is written to disk.
 
-**Dandiset.** [DANDI:001453](https://dandiarchive.org/dandiset/001453/0.250518.1950), version
-0.250518.1950. The paper cites no DANDI version (its data statement points to a GitLab repository
-that holds code only). This is the only published version. The draft holds the same 37 files
-(same blobs and sizes); it differs only in metadata added later (authors, keywords, and a
-`relatedResource` link to the paper), none of which the analysis uses.
+Where the parameters come from (the claims file is claims/pagan-2025.yaml; "code" is
+https://github.com/Brody-Lab/flexible_decision_making_rats at the commit in `CODE_COMMIT`):
 
-**What the dandiset holds.** Freely swimming tracking of 25 zebrafish (ZF) and 12 *D. cerebrum*
-(DC) larvae during the optomotor protocol of Figure 1 and Figure S1. The two-photon imaging and the
-head-fixed tail tracking of Figures 2 to 4 are not in it.
+- Valid trials (outcome codes 1, 2, 5, 6), choice, the session selection (100 valid trials, fraction
+  correct 0.7, feature selection index 0.7), the 26 bins of 50 ms, the log ratio of counts plus
+  machine epsilon, the penalty on squared differences of neighbouring weights, its candidate weights
+  and the slope index: the claims file, which cites the Methods and the code.
+- `CODE_LAMBDA = 200` and the scaling of the penalty against the mean log loss: costFunction.m and
+  compute_logistic_regression.m.
+- The looser selection `EPHYS_*` (0.65, 0.6): compute_logistic_regression_all_ephys_rats.m.
+- `neural_slopes`: get_neural_slope.m. `context_axis_angles`: ExtDataFigure5ag.m.
+- Numerical details that cannot change a result (standard choices): logistic regressions are solved
+  by Newton's method on the same objective the code gives to fminunc; the session index is fitted on
+  the counts of right choices per combination of evidence strengths, which has the same likelihood
+  as fitting single trials.
+"""
 
-**Outside inputs.** The stimulus codes in the files have no names. The names come from the paper's
-[... 253 more lines not kept]
-```
+from __future__ import annotations
 
-**Agent calls Bash**
+import datetime as dt
+import io
+import re
+import tarfile
+import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
-```bash
-cd  grep -n "timeout\|max.minutes\|max_minutes" tools/entry.py | head; sed -n 116,240p tools/entry.py
-```
+import h5py
+import numpy as np
+import pandas as pd
+import requests
+import scipy.io as sio
 
-```
-28:that takes longer than --max-minutes fails, even if it ran without error.
-282:def run(entry_dir: Path, output_dir: Path, timeout: int, max_minutes: float) -> int:
-304:             f"--ExecutePreprocessor.timeout={timeout}", f"--ExecutePreprocessor.kernel_name={kernel}",
-311:        if ok and seconds > max_minutes * 60:
-313:            error = f"took {seconds / 60:.0f} minutes; the limit is {max_minutes:.0f}"
-371:    parser.add_argument("--timeout", type=int, default=3600, help="seconds allowed per cell")
-372:    parser.add_argument("--max-minutes", type=float, default=30,
-392:    return run(entry_dir, output_dir, args.timeout, args.max_minutes)
-def check(entry_dir: Path) -> Report:
-    report = Report()
-    rel = entry_dir.relative_to(ROOT)
-    entry = validate(report, entry_dir / "entry.yaml", "entry")
-    if entry is None:
-        return report
-    if entry.get("name") != entry_dir.name:
-        report.error(rel / "entry.yaml", f"name {entry.get('name')!r} must match the directory name")
+DANDISET_ID = "001550"
+DANDISET_VERSION = "0.261214.1353"
+API = "https://api.dandiarchive.org/api"
+CODE_REPO = "Brody-Lab/flexible_decision_making_rats"
+CODE_COMMIT = "0ea8fdb7c56d755d99155171cc314dbbc24393ac"
 
-    listed = [n["path"] for n in entry.get("notebooks", [])]
-    present = sorted(p.name for p in entry_dir.glob("*.ipynb"))
-    for name in sorted(set(present) - set(listed)):
-[... 113 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; python - <<'EOF'
-p='taskswitch.py'; s=open(p).read()
-a=s.index('def fit_ridge_cv'); b=s.index('def slope_index')
-s=s[:a]+'''def fit_cv(X, y, lams=CV_LAMS, n_folds: int = 3, seed: int = 0, penalty: str = "smooth"):
-    """Penalty weight chosen by `n_folds`-fold cross-validated mean log loss over `lams` (folds
-    random over trials from `seed`; grid and folds chosen here, as the Methods give neither).
-    Returns the weights refitted on all trials, the chosen weight, and the CV loss per weight."""
-    rng = np.random.default_rng(seed)
-    folds = rng.permutation(len(y)) % n_folds
-    cv = []
-    for lam in lams:
-        losses = []
-        for k in range(n_folds):
-            tr, te = folds != k, folds == k
-            w = fit_logistic(X[tr], y[tr], penalty, lam)
-            z = w[0] + X[te] @ w[1:]
-            losses.append(np.mean(np.logaddexp(0, z) - y[te] * z))
-        cv.append(np.mean(losses))
-    best = lams[int(np.argmin(cv))]
-    return fit_logistic(X, y, penalty, best), best, np.array(cv)
+TASK_PROTOCOLS = ("TaskSwitch4", "TaskSwitch4new", "TaskSwitch6")   # claims file
+MIN_VALID, MIN_HIT, MIN_INDEX = 100, 0.7, 0.7                       # Methods, Analysis of behaviour
+EPHYS_HIT, EPHYS_INDEX = 0.65, 0.6                                  # code, variant for Figure 5d
+N_BINS, BIN_S, STIM_S = 26, 0.05, 1.3                               # Methods
+CODE_LAMBDA = 200.0                                                 # code
+LAMBDAS = (20.0, 200.0, 2000.0)                                     # claims file
+EPHYS_RATS = ("P049", "P055", "P059", "P095", "P100", "P101", "P102")   # Figure5d.m
+EPS = np.finfo(float).eps
 
 
-def kernels(X, y, task, lam=None, seed: int = 0) -> dict:
-    """Behavioural kernels per context with the code's smoothness penalty: its weight chosen by
-    `fit_cv` when `lam` is None, else fixed (a number, or a dict by context). Returns dd
-    (location weights in the location context), fd (frequency weights, location context), df and
-    ff (the same in the frequency context), and the weights used."""
-    out = {}
-    for ctx in ("d", "f"):
-        m = task == ctx
-        if lam is None:
-            w, chosen, cv = fit_cv(X[m], y[m], seed=seed)
-            out[f"cv_{ctx}"] = cv
-        else:
-            chosen = lam[ctx] if isinstance(lam, dict) else lam
-            w = fit_logistic(X[m], y[m], "smooth", chosen)
-        out[f"lam_{ctx}"] = chosen
-        out[f"w_{ctx}"] = w
-    out["dd"], out["fd"] = out["w_d"][1:27], out["w_d"][27:]
-    out["df"], out["ff"] = out["w_f"][1:27], out["w_f"][27:]
+# ---------------------------------------------------------------- fetching
+
+def fetch(url: str, tries: int = 6) -> bytes:
+    """The bytes at a URL, tried again on a network error; raises when every try fails."""
+    for k in range(tries):
+        try:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            return r.content
+        except requests.RequestException:
+            if k == tries - 1:
+                raise
+            time.sleep(2 ** k)
+
+
+def list_assets() -> pd.DataFrame:
+    """Every NWB file of the pinned version, with its metadata as the archive holds it."""
+    base = f"{API}/dandisets/{DANDISET_ID}/versions/{DANDISET_VERSION}/assets/?page_size=1000&metadata=true&page="
+    first = requests.get(base + "1", timeout=120)
+    first.raise_for_status()
+    first = first.json()
+    pages = [first]
+    with ThreadPoolExecutor(4) as pool:
+        def get(i):
+            r = requests.get(base + str(i), timeout=120)
+            r.raise_for_status()
+            return r.json()
+        pages += pool.map(get, range(2, first["count"] // 1000 + 2))
+    rows = []
+    for a in (x for p in pages for x in p["results"]):
+        m = re.fullmatch(r"sub-(\w+)/sub-\w+_ses-(\w+)-(\d{6})([a-z]*)\.nwb", a["path"])
+        md = a["metadata"]
+        who = md["wasAttributedTo"][0]
+        rows.append({"path": a["path"], "rat": m[1], "protocol": m[2], "date": m[3], "letter": m[4],
+                     "session": f"{m[2]}-{m[3]}{m[4]}", "size": a["size"],
+                     "url": next(u for u in md["contentUrl"] if "s3.amazonaws" in u),
+                     "sha256": md["digest"].get("dandi:sha2-256"),
+                     "sex": who.get("sex", {}).get("name"), "strain": who.get("strain", {}).get("name")})
+    return pd.DataFrame(rows).sort_values(["rat", "date", "protocol", "letter"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- logistic regressions
+
+def logit_newton(X, y, n=None, P=None, start=None, max_iter=100, tol=1e-10):
+    """Weights that minimise the mean log loss of y successes out of n, plus theta' P theta.
+
+    X has its intercept column. Returns the weights and whether the steps converged.
+    """
+    n = np.ones(len(y)) if n is None else n
+    m = n.sum()
+    th = np.zeros(X.shape[1]) if start is None else start.copy()
+    P2 = np.zeros((X.shape[1],) * 2) if P is None else 2 * P
+
+    def loss(t):
+        z = X @ t
+        return (n * np.logaddexp(0, z) - y * z).sum() / m + 0.5 * t @ P2 @ t
+    cur = loss(th)
+    for _ in range(max_iter):
+        h = 1 / (1 + np.exp(-(X @ th)))
+        g = X.T @ (n * h - y) / m + P2 @ th
+        H = (X * (n * h * (1 - h))[:, None]).T @ X / m + P2
+        try:
+            step = np.linalg.solve(H, g)
+        except np.linalg.LinAlgError:
+            return th, False
+        s = 1.0
+        while True:
+            new = th - s * step
+            val = loss(new)
+            if val <= cur + 1e-15 or s < 1e-6:
+                break
+            s /= 2
+        th, cur = new, val
+        if np.abs(s * step).max() < tol * max(1.0, np.abs(th).max()):
+            return th, True
+    return th, False
+
+
+def strength_weights(gdir, gfreq, right):
+    """(w_loc, w_frq, converged): choice on the two generative strengths (Methods, equations 4 and 6).
+
+    NaN where the fit is undefined: a strength that does not vary, or collinear strengths.
+    """
+    ok = np.isfinite(gdir) & np.isfinite(gfreq)
+    gdir, gfreq, right = gdir[ok], gfreq[ok], right[ok]
+    if len(right) < 3 or np.ptp(gdir) == 0 or np.ptp(gfreq) == 0 or right.min() == right.max():
+        return np.nan, np.nan, False
+    cells, inv = np.unique(np.c_[gdir, gfreq], axis=0, return_inverse=True)
+    inv = inv.ravel()
+    X = np.c_[np.ones(len(cells)), cells]
+    if np.linalg.matrix_rank(X) < 3:
+        return np.nan, np.nan, False
+    th, ok = logit_newton(X, np.bincount(inv, right.astype(float)), np.bincount(inv).astype(float))
+    return th[1], th[2], ok
+
+
+def relative_weights(gdir, gfreq, right, loc_context):
+    """Relative weight of location in the LOC context and of frequency in the FRQ context (eqs 5, 7)."""
+    a = strength_weights(gdir[loc_context], gfreq[loc_context], right[loc_context])
+    b = strength_weights(gdir[~loc_context], gfreq[~loc_context], right[~loc_context])
+    with np.errstate(all="ignore"):
+        return a[0] / (a[0] + a[1]), b[1] / (b[0] + b[1])
+
+
+# ---------------------------------------------------------------- one session
+
+def _text(x):
+    return x.decode() if isinstance(x, bytes) else str(x)
+
+
+def pulse_counts(trials, width: float, n_bins: int) -> np.ndarray:
+    """Counts per trial of right, left, high and low pulses in bins from the centre poke, (4, trials, bins)."""
+    n = len(trials["id"])
+    out = np.zeros((4, n, n_bins), np.uint8)
+    for name, kinds in (("right_hi", (0, 2)), ("right_lo", (0, 3)), ("left_hi", (1, 2)), ("left_lo", (1, 3))):
+        if name not in trials:
+            continue
+        t = trials[name][:]
+        owner = np.repeat(np.arange(n), np.diff(np.r_[0, trials[name + "_index"][:].astype(np.int64)]))
+        b = np.floor(t / width + 1e-9)
+        ok = (b >= 0) & (b < n_bins)
+        c = np.bincount(owner[ok] * n_bins + b[ok].astype(int), minlength=n * n_bins).reshape(n, n_bins)
+        for k in kinds:
+            out[k] += c.astype(np.uint8)
     return out
 
 
-'''+s[b:]
-s=s.replace('''LOOSE_HIT, LOOSE_FSI = 0.6, 0.6''','''CV_LAMS = (20.0, 200.0, 2000.0)  # chosen here around the code's 200
-LOOSE_HIT, LOOSE_FSI = 0.6, 0.6''')
-s+='''
+def read_session(row: dict, fine: bool = False) -> dict:
+    """One session, reduced to what the analyses use.
 
-# ---- the paper's published data and code outputs (GitHub, pinned commit) ----
+    `counts` (right, left, high, low per 50 ms bin, valid trials only) is kept for task sessions that
+    pass the looser selection of the Figure 5d code, which contains the Methods' selection. With
+    `fine`, the counts are per 10 ms, for every trial.
+    """
+    f = h5py.File(io.BytesIO(fetch(row["url"])), "r")
+    tr = f["intervals/trials"]
+    sub = f["general/subject"]
+    col = lambda k: tr[k][:] if k in tr else None
+    start = dt.datetime.fromisoformat(_text(f["session_start_time"][()]))
+    born = dt.datetime.fromisoformat(_text(sub["date_of_birth"][()])) if "date_of_birth" in sub else None
+    res = tr["HistorySection_result_history"][:].astype(np.uint8)
+    task = np.array([_text(x) for x in tr["HistorySection_task_history"][:]])
+    side = np.array([_text(x) for x in tr["HistorySection_side_history"][:]])
+    s = {"path": row["path"], "rat": row["rat"], "protocol": row["protocol"], "session": row["session"],
+         "date": row["date"], "subject_id": _text(sub["subject_id"][()]), "session_id": _text(f["general/session_id"][()]),
+         "sex": _text(sub["sex"][()]), "strain": _text(sub["strain"][()]), "start": start,
+         "age_days": (start.replace(tzinfo=None) - born.replace(tzinfo=None)).total_seconds() / 86400 if born else np.nan,
+         "born": born.date() if born else None,
+         "t0": tr["start_time"][:], "t1": tr["stop_time"][:], "cpoke": col("cpoke_start_time"), "res": res,
+         "loc": task == "d", "task_codes": sorted(set(task)), "side_codes": sorted(set(side)), "side_r": side == "r",
+         "gdir": tr["HistorySection_gammadir_history"][:].astype(np.float32),
+         "gfreq": tr["HistorySection_gammafreq_history"][:].astype(np.float32),
+         "gen_dir": col("gamma_dir"), "gen_freq": col("gamma_freq"), "stim_s": col("duration"),
+         "hit_col": col("HistorySection_hit_history"), "columns": sorted(tr), "counts": None, "opto": None}
+    valid = np.isin(res, (1, 2, 5, 6))
+    s["valid"], s["right"] = valid, s["side_r"] == (res == 1)
+    s["n"], s["n_valid"] = len(res), int(valid.sum())
+    s["hit"] = float((res[valid] == 1).mean()) if valid.any() else np.nan
+    with np.errstate(all="ignore"):
+        s["w_loc"], s["w_frq"] = relative_weights(s["gdir"][valid].astype(float), s["gfreq"][valid].astype(float),
+                                                  s["right"][valid], s["loc"][valid])
+    s["index"] = (s["w_loc"] + s["w_frq"]) / 2
+    if row["protocol"] in TASK_PROTOCOLS:
+        if fine:
+            s["fine"] = pulse_counts(tr, 0.01, 130)
+        elif s["n_valid"] >= MIN_VALID and s["hit"] >= EPHYS_HIT and s["index"] >= EPHYS_INDEX:
+            s["counts"] = pulse_counts(tr, BIN_S, N_BINS)[:, valid]
+    if "opto_epochs" in f["intervals"]:
+        o = f["intervals/opto_epochs"]
+        sites = np.split(o["optogenetic_sites"][:], o["optogenetic_sites_index"][:-1].astype(int))
+        s["opto"] = {"start": o["start_time"][:], "stop": o["stop_time"][:], "on": o["stimulation_on"][:],
+                     "n_sites": np.array([len(set(x)) for x in sites]), "wavelength": o["wavelength_in_nm"][:],
+                     "power": o["power_in_mW"][:]}
+    for k in ("opto_left", "opto_right"):
+        s[k] = col(f"HistorySection_{k}_history")
+    f.close()
+    return s
 
-PAPER_REPO = "Brody-Lab/flexible_decision_making_rats"
-PAPER_COMMIT = "0ea8fdb7c56d755d99155171cc314dbbc24393ac"
-PAPER_EPHYS_RATS = ("P049", "P055", "P059", "P095", "P100", "P101", "P102")  # Figure5d.m
+
+def _read_many(rows):
+    with ThreadPoolExecutor(6) as pool:
+        return list(pool.map(read_session, rows))
 
 
-def paper_file(path: str) -> bytes:
-    """A file of the paper's data repository at the pinned commit, read into memory."""
-    return fetch(f"https://raw.githubusercontent.com/{PAPER_REPO}/{PAPER_COMMIT}/{path}")
+def load_sessions(assets: pd.DataFrame, workers: int = 4) -> list[dict]:
+    """Every session, in the order of `assets`."""
+    rows = assets.to_dict("records")
+    parts = [rows[i:i + 60] for i in range(0, len(rows), 60)]
+    with ProcessPoolExecutor(workers) as pool:
+        return [s for part in pool.map(_read_many, parts) for s in part]
 
 
-def paper_mat(path: str, **kw) -> dict:
-    from scipy.io import loadmat
-    return loadmat(io.BytesIO(paper_file(path)), squeeze_me=True, struct_as_record=False, **kw)
+# ---------------------------------------------------------------- the paper's repository
+
+def read_paper_repository(sample: dict[str, set]) -> dict:
+    """The paper's tables, read from one stream of its repository at the pinned commit.
+
+    `sample` gives, per rat, the sessions whose per-trial tables are kept in full; of the others only
+    the per-session table is kept. Each cell file is reduced to its rat, region and trial variables.
+    """
+    url = f"https://codeload.github.com/{CODE_REPO}/tar.gz/{CODE_COMMIT}"
+    out = {"sessions": {}, "trials": {}, "cells": {}}
+    with requests.get(url, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        with tarfile.open(fileobj=r.raw, mode="r|gz") as tar:
+            for member in tar:
+                name = member.name.split("/", 1)[-1]
+                m = re.fullmatch(r"data/(?:Sessions_trials/(\w+)_sessions|neural_data/cell_(\d+)|"
+                                 r"(combined_kernels|combined_kernels_per_context|rat_for_each_neuron|numsessions_all_rats|"
+                                 r"logistic_regression_results_ephys_rats|taskswitch_all_rats)|"
+                                 r"logistic_regression_results/logreg_best_(\w+)_5)\.mat", name)
+                if not m:
+                    continue
+                blob = io.BytesIO(tar.extractfile(member).read())
+                if m[1]:
+                    _paper_sessions(m[1], blob, sample.get(m[1], set()), out)
+                elif m[2]:
+                    out["cells"][int(m[2])] = _paper_cell(blob)
+                elif m[3]:
+                    out[m[3]] = sio.loadmat(blob, squeeze_me=True)
+                else:
+                    out.setdefault("logreg", {})[m[4]] = sio.loadmat(blob, squeeze_me=True)
+    return out
 
 
-def paper_session_name(source_file: str) -> str:
-    """'data_@TaskSwitch4_Marino_P124_180709a.mat' -> 'TaskSwitch4-180709a'."""
-    m = re.match(r"data_@(.+?)_[A-Za-z]+_\\w+?_(\\d{6}[a-z])\\.mat$", source_file)
-    return f"{m.group(1)}-{m.group(2)}"
+def _paper_sessions(rat, blob, wanted, out):
+    table = sio.loadmat(blob, variable_names=["sessions"], squeeze_me=True)["sessions"]
+    rows = []
+    for e in table:
+        m = re.search(r"@(\w+?)_[A-Za-z]+_(\w+)_(\d{6})([a-z]*)\.mat", str(e["file"]))
+        rows.append({"rat": rat, "file": str(e["file"]), "file_rat": m[2], "session": f"{m[1]}-{m[3]}{m[4]}",
+                     **{k: float(e[k]) if np.size(e[k]) else np.nan for k in ("valid", "hit", "bdir", "bfreq", "good")}})
+    out["sessions"][rat] = rows
+    if wanted:
+        blob.seek(0)
+        trials = sio.loadmat(blob, variable_names=["trials"], squeeze_me=True)["trials"]
+        for row, e in zip(rows, trials):
+            if row["session"] in wanted:
+                out["trials"][rat, row["session"]] = {
+                    "loc": np.array(list(e["task_all"])) == "d", "side_r": np.array(list(e["side_all"])) == "r",
+                    **{k: np.asarray(e[k]) for k in ("choice_all", "gfreq_all", "gdir_all", "hits_all", "nta_all")},
+                    "fine": np.stack([e[k] for k in ("vecr_all", "vecl_all", "vechi_all", "veclo_all")])}
 
 
-def matlab_pc1(X: np.ndarray) -> np.ndarray:
-    """First principal component coefficients of X (observations x variables) as MATLAB's pca
-    gives them: columns centred, sign such that the largest absolute coefficient is positive."""
-    Xc = X - X.mean(0)
-    v = np.linalg.svd(Xc, full_matrices=False)[2][0]
-    return v * np.sign(v[np.argmax(np.abs(v))])
+def _paper_cell(blob):
+    d = sio.loadmat(blob, variable_names=["behav", "brain_region", "rat_name"], squeeze_me=True)
+    b = d["behav"][()]
+    return {"rat": str(d["rat_name"]), "region": str(d["brain_region"]),
+            "loc": np.array(list(b["task"])) == "d", "gdir": np.atleast_1d(b["gdir"]).astype(np.float32),
+            "gfreq": np.atleast_1d(b["gfreq"]).astype(np.float32), "right": np.atleast_1d(b["choice"]).astype(bool),
+            "tim": np.asarray(b["tim"], float)}
 
 
-KERNEL_T = np.arange(0.01, 0.66 + 1e-9, 0.02)      # get_neural_slope.m, 33 lags of 20 ms
-CHOICE_T = np.arange(-1, 2 + 1e-9, 0.02)           # time of the choice kernels
+# ---------------------------------------------------------------- behavioural kernels
+
+def smoothness_penalty(n_bins: int = N_BINS) -> np.ndarray:
+    """P with theta' P theta the squared differences of neighbouring weights, per feature (costFunction.m)."""
+    D = np.diff(np.eye(n_bins), axis=0)
+    P = np.zeros((2 * n_bins + 1,) * 2)
+    P[1:n_bins + 1, 1:n_bins + 1] = P[n_bins + 1:, n_bins + 1:] = D.T @ D
+    return P
 
 
-def neural_slopes(k, rat_numbers, rat: int) -> tuple[float, float]:
-    """get_neural_slope.m: choice axis as the first PC of the rat's neurons' choice kernels from
-    0 to 1.3 s (sign so the projection at 1.3 s is positive); location and frequency
-    differential pulse responses projected on it, time-reversed, divided by their largest
-    absolute value; slope of a least-squares line against KERNEL_T."""
-    ind = np.flatnonzero(rat_numbers == rat)
-    i1, i2 = np.argmin(np.abs(CHOICE_T)), np.argmin(np.abs(CHOICE_T - 1.3))
-    ch = k.glm_choice[i1:i2 + 1, ind]
-    c = matlab_pc1(ch)
-    if np.sign(ch[-1] @ c) < 0:
-        c = -c
+def ridge_penalty(n_bins: int = N_BINS) -> np.ndarray:
+    """A plain ridge: squared weights, without the intercept."""
+    return np.diag(np.r_[0.0, np.ones(2 * n_bins)])
+
+
+def design(counts: np.ndarray) -> np.ndarray:
+    """Intercept, 26 location and 26 frequency regressors: log ratios of counts, each plus epsilon."""
+    c = counts.astype(np.float64) + EPS
+    return np.concatenate([np.ones((c.shape[1], 1)), np.log(c[0] / c[1]), np.log(c[2] / c[3])], axis=1)
+
+
+def fit_kernel(X, right, lam, P, start=None):
+    th, ok = logit_newton(X, right.astype(float), P=lam * P, start=start, tol=1e-7)
+    if not ok:
+        raise RuntimeError("logistic regression did not converge")
+    return th
+
+
+def choose_lambda(X, right, P, rng, lambdas=LAMBDAS, folds=3):
+    """The penalty weight with the lowest cross-validated log loss, and the loss of each."""
+    fold = rng.permutation(len(right)) % folds
+    loss = np.zeros(len(lambdas))
+    for k in range(folds):
+        tr, te = fold != k, fold == k
+        th = None
+        for i, lam in enumerate(lambdas):
+            th = fit_kernel(X[tr], right[tr], lam, P, start=th)
+            z = X[te] @ th
+            loss[i] += (np.logaddexp(0, z) - right[te] * z).sum()
+    return lambdas[int(np.argmin(loss))], loss / len(right)
+
+
+def slope_index(diff: np.ndarray, first: int = 0) -> float:
+    """Slope (per s) of the line through a differential kernel divided by its largest absolute value."""
+    t = (np.arange(N_BINS) + 0.5)[first:] * BIN_S
+    y = diff[first:]
+    return float(np.polyfit(t, y / np.abs(y).max(), 1)[0])
+
+
+def differential(th_loc, th_frq):
+    """Differential kernels: location (LOC minus FRQ context) and frequency (FRQ minus LOC context)."""
+    a, b = th_loc[1:], th_frq[1:]
+    return a[:N_BINS] - b[:N_BINS], b[N_BINS:] - a[N_BINS:]
+
+
+# ---------------------------------------------------------------- the paper's neural kernels
+
+def first_pc(M: np.ndarray) -> np.ndarray:
+    """First principal component over columns, as MATLAB's pca(M) (columns centred)."""
+    return np.linalg.svd(M - M.mean(0), full_matrices=False)[2][0]
+
+
+def neural_slopes(paper: dict, rat: str) -> tuple[float, float]:
+    """Neural slope indices (location, frequency) of one rat, as get_neural_slope.m."""
+    k = paper["combined_kernels"]["data_all_trials"][()]
+    ind = paper["rat_for_each_neuron"]["rat_numbers"] == int(rat[1:])
+    centers = -1 + 0.02 * np.arange(151)
+    choice = k["glm_choice"][:, ind].astype(float)
+    choice = choice[np.abs(centers).argmin():np.abs(centers - 1.3).argmin() + 1]
+    axis = first_pc(choice)
+    if choice[-1] @ axis < 0:
+        axis = -axis
+    t = 0.01 + 0.02 * np.arange(33)
     out = []
-    for rel, irr in ((k.glm_dd, k.glm_df), (k.glm_ff, k.glm_fd)):
-        y = (c @ rel[:, ind].T - c @ irr[:, ind].T)[::-1]
-        out.append(slope_index(y, KERNEL_T))
-    return out[0], out[1]
+    for rel, irr in (("glm_dd", "glm_df"), ("glm_ff", "glm_fd")):
+        y = ((k[rel][:, ind].astype(float) - k[irr][:, ind].astype(float)) @ axis)[::-1]
+        out.append(float(np.polyfit(t, y / np.abs(y).max(), 1)[0]))
+    return tuple(out)
 
 
-def choice_axis_angle(k_loc, k_frq, rat_numbers, rat: int) -> float:
-    """ExtDataFigure5ag.m: angle (degrees) between the first PCs of the choice kernels from 0 s
-    (66 time points) fitted in the location and in the frequency context."""
-    good = ~np.isnan(k_loc.glm_choice.mean(0)) & ~np.isnan(k_frq.glm_choice.mean(0))
-    ind = np.flatnonzero(good & (rat_numbers == rat))
-    a = matlab_pc1(k_loc.glm_choice[50:, ind][:66])
-    b = matlab_pc1(k_frq.glm_choice[50:, ind][:66])
-    return float(np.degrees(np.arccos(np.clip(a @ b / np.linalg.norm(a) / np.linalg.norm(b), -1, 1))))
+def context_axis_angles(paper: dict, rat: str) -> dict:
+    """Angle (degrees) between the choice axes of the two contexts, as ExtDataFigure5ag.m."""
+    d = paper["combined_kernels_per_context"]
+    a = d["data_all_trials_loc"][()]["glm_choice"][50:].astype(float)
+    b = d["data_all_trials_freq"][()]["glm_choice"][50:].astype(float)
+    good = ~np.isnan(a.mean(0)) & ~np.isnan(b.mean(0))
+    keep = good & (paper["rat_for_each_neuron"]["rat_numbers"] == int(rat[1:]))
+    a, b = a[:, keep], b[:, keep]
+    u, v = first_pc(a[:66]), first_pc(b[:66])
+    full = np.degrees(np.arccos(np.clip(u @ v, -1, 1)))
+    M = np.r_[a / np.linalg.norm(a, 2), b / np.linalg.norm(b, 2)]
+    pcs = np.linalg.svd(M - M.mean(0), full_matrices=False)[2][:3]
+    pu, pv = pcs @ u, pcs @ v
+    red = np.degrees(np.arccos(np.clip(pu @ pv / np.linalg.norm(pu) / np.linalg.norm(pv), -1, 1)))
+    return {"units": int(keep.sum()), "angle_3pc": min(red, 180 - red), "angle_full": min(full, 180 - full),
+            "angle_full_unfolded": full}
+E
+cat > $TMPDIR/w/dev.py <<'E'
+import sys,time,pickle,resource,os
+os.environ['OPENBLAS_NUM_THREADS']='1'
+sys.path.insert(0,'entries/pagan-2025')
+import flexrats as fr
+t=time.time(); A=fr.list_assets(); print(len(A),time.time()-t)
+if sys.argv[1]=='sub': A=A.sample(900,random_state=0)
+S=fr.load_sessions(A); print('load',time.time()-t, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+pickle.dump((A,S),open(f'/tmp/claude-1001/w/S_{sys.argv[1]}.pkl','wb')); print(time.time()-t)
+E
+cd $TMPDIR/w; timeout 280 env/bin/python dev.py sub; ls -la *.pkl; date -u
+```
 
+**Agent calls Bash**
 
-def trial_symbols(task, gdir, gfreq, choice) -> str:
-    """One character per trial coding context, both strengths and choice, to match runs."""
-    levels = {-4.0: 0, -2.5: 1, -1.0: 2, 1.0: 3, 2.5: 4, 4.0: 5}
-    gd = np.array([levels.get(float(g), 6) for g in gdir])
-    gf = np.array([levels.get(float(g), 6) for g in gfreq])
-    code = ((np.asarray(task) == "f") * 98 + gd * 14 + gf * 2 + np.asarray(choice).astype(int))
-    return "".join(chr(0x100 + int(c)) for c in code)
+```bash
+cd $TMPDIR/w; cat src/Figure1f.m | grep -v '^\s*$' | head -150; grep -n -i "73.3\|81.3" -r src | head; python3 - <<'E'
+import re
+t=re.sub(r'\s+',' ',open('paper.txt').read())
+for k in ['73.3','81.3','1.6 ','permut','1,000 RNN','slope indices','130,000|backpropagation through time']:
+    for m in list(re.finditer(k,t))[:6]: print('##',k,m.start(),t[max(0,m.start()-500):m.start()+500],'\n')
+E
+```
 
+```
+16116 6.2807440757751465
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/process.py", line 255, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/process.py", line 204, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "entries/pagan-2025/flexrats.py", line 240, in _read_many
+    return list(pool.map(read_session, rows))
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+[... 46 more lines not kept]
+```
 
-def opto_trials(trials: pd.DataFrame, opto: dict) -> pd.DataFrame:
-    """Each optogenetic epoch with the trial whose start and stop contain its start, its sites
-    ('bilateral', 'left', 'right'), window ('full', 'first', 'second' half, from its length and
-    its start relative to cpoke_start_time) and the offset from cpoke_start_time."""
-    start = trials.start.values
-    idx = np.searchsorted(start, opto["start"], side="right") - 1
-    ok = (idx >= 0) & (opto["start"] <= trials.stop.values[np.clip(idx, 0, None)])
-    names = {(0, 1): "bilateral", (0,): "left", (1,): "right"}
-    dur = np.round(opto["stop"] - opto["start"], 3)
-    offset = opto["start"] - trials.cpoke.values[np.clip(idx, 0, None)]
-    window = np.where(dur > 1.0, "full", np.where(offset < 0.3, "first", "second"))
-    return pd.DataFrame(dict(trial=idx, in_trial=ok, sites=[names.get(s, str(s)) for s in opto["sites"]],
-                             duration=dur, offset=offset, window=window,
-                             wavelength=opto["wavelength"], power=opto["power"]))
+```
+clear
+clc
+close all
+%%% Compute mTDR using rat FOF data from Pagan et al., 2025
+addpath('mbtdr/functionFiles')
+addpath('mbtdr/functionFiles/tools_kron')
+addpath('mbtdr/minFunc')
+addpath('mbtdr')
+%% plotMarinoResults
+%%% load rat dataset
+fileDir = 'Arrays_Pagan/';
+load(['data/' fileDir 'dataT_Pagan'])
+paramFile = 'Pars_mTDR_rank3_AllData';
+load(['data/' fileDir paramFile]) %'pars','r0','n','T'
+Fd = 20; % Hz %original sampling frequency=1kHz
+TrainTrials = [];% use all data
+%% make sufficient stats with training data
+fprintf('Building Sufficient statistics...\n')
+variable_name = { 'stim_dir','targ_dir','stim_col2dir','context'};
+varnames = {'motion','choice','color','context','\beta_0'};
+[... 174 more lines not kept]
+```
+
+**Agent**
+
+The early protocols lack the context column. I'll read those sessions lightly, for dates and trial counts, and keep the task protocols strict.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/ed.py <<'E'
+p='entries/pagan-2025/flexrats.py'
+s=open(p).read()
+a=s.index('    res = tr["HistorySection_result_history"]'); b=s.index('    if "opto_epochs" in f["intervals"]')
+new='''    s = {"path": row["path"], "rat": row["rat"], "protocol": row["protocol"], "session": row["session"],
+         "date": row["date"], "subject_id": _text(sub["subject_id"][()]), "session_id": _text(f["general/session_id"][()]),
+         "sex": _text(sub["sex"][()]), "strain": _text(sub["strain"][()]), "start": start,
+         "age_days": (start.replace(tzinfo=None) - born.replace(tzinfo=None)).total_seconds() / 86400 if born else np.nan,
+         "born": born.date() if born else None, "t0": tr["start_time"][:], "t1": tr["stop_time"][:],
+         "n": len(tr["id"]), "columns": sorted(tr), "counts": None, "opto": None}
+    if row["protocol"] not in TASK_PROTOCOLS:     # only dates, trial times and columns are used
+        f.close()
+        return s
+    res = tr["HistorySection_result_history"][:].astype(np.uint8)
+    task = np.array([_text(x) for x in tr["HistorySection_task_history"][:]])
+    side = np.array([_text(x) for x in tr["HistorySection_side_history"][:]])
+    s |= {"cpoke": col("cpoke_start_time"), "res": res,
+          "loc": task == "d", "task_codes": sorted(set(task)), "side_codes": sorted(set(side)), "side_r": side == "r",
+          "gdir": tr["HistorySection_gammadir_history"][:].astype(np.float32),
+          "gfreq": tr["HistorySection_gammafreq_history"][:].astype(np.float32),
+          "gen_dir": col("gamma_dir"), "gen_freq": col("gamma_freq"), "stim_s": col("duration"),
+          "hit_col": col("HistorySection_hit_history")}
+    valid = np.isin(res, (1, 2, 5, 6))
+    s["valid"], s["right"] = valid, s["side_r"] == (res == 1)
+    s["n_valid"] = int(valid.sum())
+    s["hit"] = float((res[valid] == 1).mean()) if valid.any() else np.nan
+    s["w_loc"], s["w_frq"] = relative_weights(s["gdir"][valid].astype(float), s["gfreq"][valid].astype(float),
+                                              s["right"][valid], s["loc"][valid])
+    s["index"] = (s["w_loc"] + s["w_frq"]) / 2
+    if fine:
+        s["fine"] = pulse_counts(tr, 0.01, 130)
+    elif s["n_valid"] >= MIN_VALID and s["hit"] >= EPHYS_HIT and s["index"] >= EPHYS_INDEX:
+        s["counts"] = pulse_counts(tr, BIN_S, N_BINS)[:, valid]
 '''
-open(p,'w').write(s)
-EOF
-grep -n "fit_ridge_cv\|method=" taskswitch.py
+open(p,'w').write(s[:a]+new+s[b:])
+E
+python3 $TMPDIR/w/ed.py; cd $TMPDIR/w; timeout 280 env/bin/python dev.py sub 2>&1 | tail -5; ls -la *.pkl; date -u
 ```
 
 ```
-30:  Methods give a ridge penalty chosen by cross-validation (`fit_ridge_cv`, a grid and fold count
-306:    res = minimize(f, np.zeros(k) if w0 is None else w0, jac=True, method="L-BFGS-B",
-```
-
-**Agent**
-
-Now updating the module docstring to match.
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "entries/001550-pagan-2025/taskswitch.py",
- "old_string": "  regression per context with an intercept and 26 location and 26 frequency weights. The\n  Methods give a ridge penalty chosen by cross-validation (`fit_ridge_cv`, a grid and fold count\n  chosen here); the code uses a penalty of 200 on squared differences of neighbouring weights\n  added to the mean log loss (`fit_logistic(..., penalty=\"smooth\", lam=200)`).",
- "new_string": "  regression per context with an intercept and 26 location and 26 frequency weights. The\n  Methods call it ridge regression with the regulariser chosen by cross-validation; the code\n  (costFunction.m) adds 200 times the squared differences of neighbouring weights to the mean\n  log loss. `kernels` uses the code's penalty form with its weight chosen by 3-fold\n  cross-validation over `CV_LAMS` (grid and folds chosen here), or a fixed weight such as 200.\n- Neural slope indices and choice-axis angles (`neural_slopes`, `choice_axis_angle`) port\n  get_neural_slope.m and ExtDataFigure5ag.m, applied to the paper's fitted per-neuron kernels\n  (data/combined_kernels*.mat in the repository above, read with `paper_mat`)."
-}
-```
-
-```
-The file entries/001550-pagan-2025/taskswitch.py has been updated successfully. (note: the file had been modified on disk since you last read it — the edit applied cleanly, but the file contains other changes not in your context. Read it before edits that depend on surrounding content.)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import taskswitch as ts, numpy as np
-# synthetic checks of slope_index, bin_pulses edge, trial_symbols
-x=ts.BIN_CENTRES; print(ts.slope_index(1-x), ts.slope_index(2*(1-x)))
-print(ts.paper_session_name('data_@TaskSwitch4_Ahmed_H113_170518a.mat'), ts.paper_session_name('data_@TaskSwitch4new_Marino_P013_170428a.mat'))
-k=ts.paper_mat('data/combined_kernels.mat')['data_all_trials']; rn=ts.paper_mat('data/rat_for_each_neuron.mat')['rat_numbers']
-print([np.round(ts.neural_slopes(k,rn,r),3) for r in (49,55,59,95,100,101,102)])
-kc=ts.paper_mat('data/combined_kernels_per_context.mat')
-print([round(ts.choice_axis_angle(kc['data_all_trials_loc'],kc['data_all_trials_freq'],rn,r),2) for r in (49,55,59,95,100,101,102)])
-EOF
-```
-
-```
--1.0256410256410264 -1.0256410256410264
-TaskSwitch4-170518a TaskSwitch4new-170428a
-[array([-0.221,  0.61 ]), array([0.649, 0.596]), array([0.373, 1.5  ]), array([-0.007,  0.465]), array([1.312, 1.03 ]), array([-0.045,  1.482]), array([1.728, 0.531])]
-[24.75, 36.25, 27.08, 13.39, 19.81, 32.89, 128.19]
-```
-
-**Agent calls Write**
-
-```json
-{
- "file_path": "/tmp/claude-1001/make_nb.py",
- "content": "import nbformat as nbf\nimport sys\n\ncells = []\n\n\ndef md(s):\n    cells.append(nbf.v4.new_markdown_cell(s.strip(\"\\n\")))\n\n\ndef code(s, tag=None):\n    c = nbf.v4.new_code_cell(s.strip(\"\\n\"))\n    if tag:\n        c.metadata[\"tags\"] = [tag] if isinstance(tag, str) else tag\n    cells.append(c)\n\n\nmd(r\"\"\"\n# Reproducing Pagan et al. (2025) from dandiset 001550\n\n**Paper.** Pagan M, Tang VD, Aoi MC, Pillow JW, Mante V, Sussillo D, Brody CD (2025). Individual\nvariability of neural computations underlying flexible decisions. *Nature* 639, 421-429.\n[doi:10.1038/s41586-024-08433-6](https://doi.org/10.1038/s41586-024-08433-6). This attempt used\nthe open access full text (PubMed Central PMC11903320, CC BY), with the Methods and the Extended\nData legends.\n\n**Dandiset.** [DANDI:001550](https://dandiarchive.org/dandiset/001550/0.260916.0811), version\n0.260916.0811. The paper cites no DANDI version: its data statement points to a GitHub repository,\nand the dandiset was made later from the same behavioural files. This is the only published\nversion, so it is pinned; the draft has the same 16,115 assets and size.\n\n**What the dandiset holds.** The behaviour of 26 rats: 16,115 sessions in 11 protocols, each with a\ntrials table (context, outcome, generative evidence strengths, and the time of every pulse) and,\nin some TaskSwitch6 sessions, optogenetic epochs. The electrophysiology (3,495 units) is not in it.\nFiles are streamed from the archive: each file is read whole into memory and opened there.\n\n**Outside inputs.** The paper's data repository\n[Brody-Lab/flexible_decision_making_rats](https://github.com/Brody-Lab/flexible_decision_making_rats)\nat commit `0ea8fdb7c56d755d99155171cc314dbbc24393ac`: its per-session behavioural tables (to test\nthe link to the dandiset), its trial counts and saved regression weights (as reference values),\nand its neural data and fitted per-neuron pulse kernels (for the neural claims, which the dandiset\ncannot test). Everything is fetched from GitHub at that commit, into memory.\n\n| Claim | Data | Tested |\n|---|---|---|\n| session-link | with inputs | yes |\n| subjects | dandiset | yes |\n| trials-per-session | dandiset | yes |\n| blocks-per-session | dandiset | yes |\n| session-duration | dandiset | yes |\n| block-min-30 | dandiset | yes |\n| fig1c-20-rats | dandiset | yes |\n| fig1c-context-selection | dandiset | yes |\n| ed1e-switch-four-trials | dandiset | yes |\n| ed2g-learning-2-5-months | dandiset | yes |\n| fig4-converging | dandiset | yes |\n| fig4-loc-frq-uncorrelated | dandiset | yes |\n| ed3g-halfsplit | dandiset | yes |\n| ed4-bilateral-fof-impairs | dandiset | yes |\n| neural-link | with inputs | yes |\n| units-per-rat | elsewhere (GitHub) | yes |\n| fig3h-neural-uncorrelated | elsewhere (GitHub) | yes |\n| choice-axes-parallel | elsewhere (GitHub) | yes |\n| fig5d-behaviour-neural | with inputs | yes |\n| fig1e-choice-axis | elsewhere (GitHub) | blocked: methods underspecified |\n| fig1f-irrelevant-encoded | elsewhere (GitHub) | blocked: not runnable |\n| fig3a-trained-rnn-svm | elsewhere (GitHub) | blocked: not runnable |\n| fig5c-engineered-rnn | elsewhere (GitHub) | blocked: not runnable |\n\nThe claims and their criteria are in `claims/001550/10.1038-s41586-024-08433-6.yaml`; the method\nchoices common to all claims are in its opening comment and in the docstring of `taskswitch.py`.\n\"\"\")\n\ncode(r\"\"\"\nimport os\nos.environ.setdefault(\"OMP_NUM_THREADS\", \"1\")\nos.environ.setdefault(\"OPENBLAS_NUM_THREADS\", \"1\")\n\nimport time\nimport warnings\nfrom concurrent.futures import ThreadPoolExecutor\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pandas as pd\nfrom scipy import stats\n\nimport taskswitch as ts\n\npd.set_option(\"display.width\", 220)\npd.set_option(\"display.max_columns\", 40)\npd.set_option(\"display.max_rows\", 300)\nwarnings.filterwarnings(\"ignore\", category=RuntimeWarning)\n\nstarted = time.time()\nassets = ts.asset_table()\ntask_assets = assets[assets.protocol.isin(ts.TASK_PROTOCOLS)].reset_index(drop=True)\nresults = ts.load_many(task_assets.url)\nother_assets = assets[assets.protocol.str.startswith(\"TaskSwitch\") & ~assets.protocol.isin(ts.TASK_PROTOCOLS)].reset_index(drop=True)\nother_results = ts.load_many(other_assets.url, keep_bins=False)\nprint(f\"dandiset {ts.DANDISET_ID} version {ts.DANDISET_VERSION}: {len(assets)} files; \"\n      f\"read {len(results)} task sessions and {len(other_results)} other TaskSwitch sessions \"\n      f\"in {time.time() - started:.0f} s\")\n\n\ndef session_table(table, res):\n    s = pd.DataFrame([r[\"session\"] for r in res])\n    return pd.concat([table[[\"subject\", \"protocol\", \"session\", \"date\", \"size\"]].reset_index(drop=True), s], axis=1)\n\n\nS = session_table(task_assets, results)\nS_other = session_table(other_assets, other_results)\nS[\"readable\"] = S.missing.fillna(\"\") == \"\"\nS[\"selected\"] = S.readable & (S.valid >= ts.MIN_VALID) & (S.hit >= ts.MIN_HIT) & (S.fsi >= ts.MIN_FSI)\n\"\"\")\n\nmd(r\"\"\"\n## Data check\n\nEach check of the metadata against the values is stated under its output.\n\"\"\")\n\ncode(r\"\"\"\nprint(\"Files per protocol:\")\nprint(assets.protocol.value_counts().to_string())\nprint(\"\\nSubjects:\", assets.subject.nunique(), \"| files per subject, min to max:\",\n      assets.subject.value_counts().min(), \"to\", assets.subject.value_counts().max())\nprint(\"Total size of the task-protocol files:\", round(task_assets[\"size\"].sum() / 1e9, 1), \"GB\")\nprint(\"\\nTask sessions without one of the required trial columns:\", int((~S.readable).sum()))\nprint(S.loc[~S.readable, [\"subject\", \"session\", \"missing\", \"n_trials\"]].to_string(index=False))\nok = S[S.readable]\nprint(\"\\nSessions with a hit_history column:\", int(ok.has_hit_history.sum()), \"of\", len(ok),\n      \"| sessions where it disagrees with the outcome derived from result_history:\",\n      int((ok.hit_history_mismatch > 0).sum()))\nprint(\"dtype of HistorySection_gammafreq_history:\", ok.hist_gfreq_dtype.value_counts().to_dict(),\n      \"| sessions where it differs from gamma_freq:\", int((ok.hist_gfreq_mismatch > 0).sum()))\nprint(\"Sex:\", ok.sex.value_counts().to_dict(), \"| strain:\", ok.strain.value_counts().to_dict())\n\"\"\", \"sanity\")\n\nmd(r\"\"\"\nThirteen task sessions lack the result codes or a pulse column, and are left out of every count\nbelow. Where both exist, `hit_history` agrees with the outcome derived from `result_history` on\nevery trial, so the outcome is taken from `result_history`, which every other session has. Some\nfiles store `HistorySection_gammafreq_history`, a signed strength, as an unsigned or 16-bit\ninteger; in every one of them its values equal the float `gamma_freq`, so no sign was lost.\n\"\"\")\n\ncode(r\"\"\"\ntrials_all = pd.concat([r[\"trials\"].assign(sid=i) for i, r in enumerate(results) if r[\"trials\"] is not None],\n                       ignore_index=True)\nvalid_all = trials_all[trials_all.hit.notna()]\nprint(\"Trials:\", len(trials_all), \"| valid:\", len(valid_all),\n      \"| result codes:\", trials_all.result.value_counts().sort_index().to_dict())\nprint(\"Context labels:\", trials_all.task.value_counts().to_dict(), \"| side labels:\", trials_all.side.value_counts().to_dict())\nprint(\"gamma_dir values (valid trials):\", sorted(valid_all.gdir.unique().round(3).tolist()))\nprint(\"gamma_freq values (valid trials):\", sorted(valid_all.gfreq.unique().round(3).tolist()))\nprint(\"duration (s) of the pulse train, valid trials:\", valid_all.duration.value_counts().head(5).to_dict())\nloose = S[S.readable & S.loose]\nprint(\"\\nSessions whose pulse times were binned:\", len(loose))\nprint(\"Pulse times over valid trials (s): min\", round(loose.pulse_min.min(), 5), \"max\", round(loose.pulse_max.max(), 5),\n      \"| pulses outside 0 to 1.3 s:\", int(loose.pulses_outside.sum()))\nprint(\"Pulses per valid trial: median\", round(loose.pulses_per_trial.median(), 2),\n      \"range\", round(loose.pulses_per_trial.min(), 2), \"to\", round(loose.pulses_per_trial.max(), 2),\n      f\"(the Methods' 40 Hz over 1.3 s gives {40 * 1.3:.0f})\")\n\"\"\", \"sanity\")\n\nmd(r\"\"\"\nPulse times lie within 0 to 1.3 s of the start of the pulse train, and there are about 52 per\nvalid trial, the 40 Hz over 1.3 s of the Methods. The generative strengths take six values,\nplus 0 for the training stages that lack one feature. The pulse columns' description says\nseconds from the centre poke; the optogenetic epochs below start at `cpoke_start_time` or 0.65 s\nafter it, which is consistent with the pulse train starting at the centre poke.\n\"\"\")\n\ncode(r\"\"\"\n# Do the pulse columns, the correct side and the choice describe the same trials? Contrast the\n# true pairing with each trial's pulses paired with the previous trial's side and choice.\nrng = np.random.default_rng(1)\nrows = []\nfor i in rng.choice(np.flatnonzero(S.selected), 200, replace=False):\n    r = results[i]\n    tr = r[\"trials\"][r[\"trials\"].hit.notna()].reset_index(drop=True)\n    p = r[\"pulses\"].sum(2).astype(int)                 # right_hi, left_hi, right_lo, left_lo\n    loc = (p[:, 0] + p[:, 2]) - (p[:, 1] + p[:, 3])\n    frq = (p[:, 0] + p[:, 1]) - (p[:, 2] + p[:, 3])\n    rel = np.where(tr.task == \"d\", loc, frq)\n    right = (tr.side == \"r\").values\n    keep = rel != 0\n    rows.append(dict(side_true=np.mean((rel[keep] > 0) == right[keep]),\n                     side_shift=np.mean((rel[1:][keep[1:]] > 0) == right[:-1][keep[1:]]),\n                     choice_true=np.mean((rel[keep] > 0) == (tr.choice.values[keep] == 1)),\n                     choice_shift=np.mean((rel[1:][keep[1:]] > 0) == (tr.choice.values[:-1][keep[1:]] == 1)),\n                     gdir_sign=np.mean(np.sign(loc[tr.gdir != 0]) == np.sign(tr.gdir[tr.gdir != 0]))))\nchk = pd.DataFrame(rows)\nprint(\"200 selected sessions; fraction of valid trials (relevant pulse difference not 0) where:\")\nprint(chk.describe().loc[[\"mean\", \"min\", \"max\"]].round(3).to_string())\n\n# Optogenetic epochs against the trial clock.\neps = []\nfor i, r in enumerate(results):\n    if r[\"opto\"] is not None and r[\"trials\"] is not None:\n        eps.append(ts.opto_trials(r[\"trials\"], r[\"opto\"]).assign(subject=S.subject[i], sid=i))\neps = pd.concat(eps, ignore_index=True)\nprint(\"\\nOptogenetic epochs:\", len(eps), \"in\", eps.sid.nunique(), \"sessions of\", sorted(eps.subject.unique()))\nprint(\"Epochs whose start falls inside a trial:\", int(eps.in_trial.sum()))\nprint(\"Start minus cpoke_start_time (s), rounded:\", eps.offset.round(3).value_counts().head(6).to_dict())\nprint(\"Epoch length (s):\", eps.duration.value_counts().to_dict())\nprint(\"Sites:\", eps.sites.value_counts().to_dict(), \"| power (mW):\", eps.power.value_counts().to_dict(),\n      \"| wavelength (nm):\", eps.wavelength.value_counts().to_dict())\n\"\"\", \"sanity\")\n\nmd(r\"\"\"\nIn selected sessions, the side with more relevant pulses is the stored correct side on every\ntrial where the counts differ, and the choice follows the relevant pulses on most trials; paired\nwith the previous trial instead, both fall to about one half. So the pulse columns, the correct\nside and the derived choice refer to the same trials, and the sign of the location pulse\ndifference agrees with `gamma_dir`. Every optogenetic epoch starts inside a trial, at the centre\npoke or 0.65 s after it, and lasts 1.3 or 0.65 s, as the column description of `opto_type` says\n(full trial, first or second half). The files give the wavelength as 473 nm; Extended Data Figure\n4 says 450 nm. Epochs are in four rats, where the paper reports three.\n\"\"\")\n\ncode(r\"\"\"\nsel = S[S.selected]\nprint(\"Sessions that pass the Methods selection (>= 100 valid trials, >= 0.7 correct, feature selection index >= 0.7):\",\n      len(sel), \"of\", int(S.readable.sum()))\nprint(sel.protocol.value_counts().to_dict())\nper_rat = S[S.readable].groupby(\"subject\").agg(sessions=(\"session\", \"size\"), selected=(\"selected\", \"sum\"),\n                                              valid=(\"valid\", \"sum\"))\nper_rat[\"valid_selected\"] = sel.groupby(\"subject\").valid.sum()\nprint(per_rat.astype(int).to_string())\n\"\"\", \"sanity\")\n\nmd(r\"\"\"\n## session-link\n\n> The dandiset's sessions can be linked to the paper's published per-session behavioural tables,\n> and the linked records agree on trial counts, outcomes, evidence and pulse timing.\n\"\"\")\n\ncode(r\"\"\"\nrng = np.random.default_rng(101)\nrats = sorted(assets.subject.unique())\nblobs = {}\nwith ThreadPoolExecutor(8) as ex:\n    for rat, b in zip(rats, ex.map(lambda r: ts.paper_file(f\"data/Sessions_trials/{r}_sessions.mat\"), rats)):\n        blobs[rat] = b\nfrom scipy.io import loadmat\nimport io as _io\npaper_rows = []\nfor rat in rats:\n    m = loadmat(_io.BytesIO(blobs[rat]), squeeze_me=True, struct_as_record=False, variable_names=[\"sessions\"])\n    for k, s in enumerate(np.atleast_1d(m[\"sessions\"])):\n        paper_rows.append(dict(subject=rat, k=k, file=s.file, session=ts.paper_session_name(s.file),\n                               valid_p=s.valid, hit_p=s.hit, good=s.good, bdir=s.bdir, bfreq=s.bfreq))\nPp = pd.DataFrame(paper_rows)\nPp[\"has_valid\"] = Pp.valid_p.notna() & (Pp.valid_p > 0)\nPp[\"selected_p\"] = (Pp.hit_p >= 0.7) & ((Pp.bdir + Pp.bfreq) / 2 >= 0.7) & (Pp.valid_p >= 100) & (Pp.good == 1)\nM = Pp.merge(S[S.readable], on=[\"subject\", \"session\"], how=\"outer\", indicator=True)\nprint(\"Paper sessions:\", len(Pp), \"| with valid trials:\", int(Pp.has_valid.sum()),\n      \"| found in the dandiset (readable):\", int((M._merge == \"both\").sum()))\nfound = M[(M._merge != \"right_only\") & M.has_valid.fillna(False)]\nfrac_found = (found._merge == \"both\").mean()\nprint(f\"Paper sessions with valid trials found in the dandiset: {frac_found:.4f}\")\nprint(\"Paper sessions not found:\", found.loc[found._merge == \"left_only\", [\"subject\", \"session\", \"valid_p\"]].to_string(index=False))\nboth = M[(M._merge == \"both\") & M.has_valid.fillna(False)]\neq_valid = (both.valid_p == both.valid).mean()\neq_hit = np.isclose(both.hit_p, both.hit).mean()\nrel_ok = np.isclose(both.bdir, both.rel_loc, atol=1e-6) & np.isclose(both.bfreq, both.rel_frq, atol=1e-6)\nprint(f\"Matched sessions: {len(both)}; valid trials equal in {eq_valid:.4f}, fraction correct equal in {eq_hit:.4f}, \"\n      f\"both relative weights within 1e-6 in {rel_ok.mean():.4f}\")\nonly_d = M[M._merge == \"right_only\"]\nprint(\"\\nTask sessions in the dandiset and not in the paper's tables:\", len(only_d), \"| of them pass the selection:\",\n      int(only_d.selected.sum()))\nprint(only_d[[\"subject\", \"session\", \"valid\", \"hit\", \"fsi\", \"selected\"]].round(3).to_string(index=False))\nxs = pd.crosstab(M.selected.fillna(False).rename(\"dandiset selection\"), M.selected_p.fillna(False).rename(\"paper selection with good flag\"))\nprint(\"\\n\", xs.to_string())\n\"\"\", \"claim:session-link\")\n\ncode(r\"\"\"\n# Per-trial comparison on a seeded sample of 20 selected sessions found in both.\ncand = M[(M._merge == \"both\") & M.selected & M.selected_p.fillna(False)]\nsample = cand.iloc[rng.choice(len(cand), 20, replace=False)]\nurl_of = dict(zip(task_assets.subject + \"/\" + task_assets.session, task_assets.url))\nrows = []\nfor _, row in sample.iterrows():\n    tr_p = loadmat(_io.BytesIO(blobs[row.subject]), squeeze_me=True, struct_as_record=False,\n                   variable_names=[\"trials\"])[\"trials\"][int(row.k)]\n    d = ts.load_session(url_of[f\"{row.subject}/{row.session}\"], bin_s=0.01, n_bins=130, all_bins=True)\n    tr = d[\"trials\"][d[\"trials\"].hit.notna()].reset_index(drop=True)\n    p = d[\"pulses\"].astype(int)\n    mine = dict(vecr=p[:, 0] + p[:, 2], vecl=p[:, 1] + p[:, 3], vechi=p[:, 0] + p[:, 1], veclo=p[:, 2] + p[:, 3])\n    n = len(tr)\n    same_n = n == len(np.atleast_1d(tr_p.choice_all))\n    agree = (same_n\n             and np.array_equal(list(str(tr_p.task_all)), tr.task.tolist())\n             and np.array_equal(list(str(tr_p.side_all)), tr.side.tolist()))\n    per_trial = np.ones(n, bool) if same_n else np.zeros(n, bool)\n    if same_n:\n        per_trial &= np.array(list(str(tr_p.task_all))) == tr.task.values\n        per_trial &= np.array(list(str(tr_p.side_all))) == tr.side.values\n        per_trial &= np.isclose(tr_p.gdir_all, tr.gdir) & np.isclose(tr_p.gfreq_all, tr.gfreq)\n        per_trial &= np.atleast_1d(tr_p.choice_all) == tr.choice.values\n        per_trial &= np.atleast_1d(tr_p.hits_all) == tr.hit.values\n        nta_eq = np.mean(np.atleast_1d(tr_p.nta_all) == tr.nta.values)\n        bins_eq = np.mean([np.mean(getattr(tr_p, f\"{k}_all\") == mine[k]) for k in mine])\n    else:\n        nta_eq = bins_eq = np.nan\n    rows.append(dict(subject=row.subject, session=row.session, trials=n, same_count=same_n,\n                     trials_agree=per_trial.mean(), nta_agree=nta_eq, bins_10ms_agree=bins_eq))\nsample_cmp = pd.DataFrame(rows)\nprint(sample_cmp.round(5).to_string(index=False))\nprint(\"\\nOver the sample: trials agreeing on context, side, strengths, choice and outcome:\",\n      round(np.average(sample_cmp.trials_agree, weights=sample_cmp.trials), 5),\n      \"| position in block:\", round(np.average(sample_cmp.nta_agree, weights=sample_cmp.trials), 5),\n      \"| 10 ms pulse bins:\", round(np.average(sample_cmp.bins_10ms_agree, weights=sample_cmp.trials), 5))\n\nnum = ts.paper_mat(\"data/numsessions_all_rats.mat\")\nnumhits = pd.Series(num[\"numhits\"], index=num[\"rats\"])\ncmp_hits = pd.DataFrame(dict(paper_numhits=numhits, dandiset=per_rat.valid_selected)).fillna(0).astype(int)\ncmp_hits[\"difference\"] = cmp_hits.dandiset - cmp_hits.paper_numhits\nprint(\"\\nValid trials in selected sessions, per rat, against the paper's numsessions_all_rats.mat:\")\nprint(cmp_hits.to_string())\nprint(\"Rats with equal counts:\", int((cmp_hits.difference == 0).sum()), \"of\", len(cmp_hits))\ndel blobs\n\"\"\", \"claim:session-link\")\n\nmd(r\"\"\"\n**Result: reproduced.** Every paper session with valid trials is found in the dandiset (fraction\nprinted above), and in every matched session the number of valid trials and the fraction correct\nare equal; the relative weights agree to 1e-6 in nearly all. In the 20 sampled sessions every\nvalid trial agrees on context, correct side, strengths, choice and outcome, and the position in\nblock and the 10 ms pulse counts agree as printed. The Methods selection made from the dandiset\nalone keeps every session the paper's code keeps, with its `good` flag, plus the few printed\nabove; the per-rat trial counts equal the paper's for 23 of 26 rats and differ by under 1% for\nthe others, which are the rats with dandiset sessions absent from the paper's tables.\n\"\"\")\n\nmd(r\"\"\"\n## subjects\n\n> The study used 26 male Long-Evans rats, aged between 6 and 24 months.\n\"\"\")\n\ncode(r\"\"\"\ndob = S[S.readable].groupby(\"subject\").date_of_birth.agg(lambda x: sorted(set(x)))\nprint(\"Subjects:\", assets.subject.nunique(), \"| subjects with more than one date of birth:\", int((dob.str.len() > 1).sum()))\nage = (pd.to_datetime(sel.session_start.str[:10]) - pd.to_datetime(sel.date_of_birth.str[:10])).dt.days / 30.44\nprint(f\"Age at the {len(sel)} selected sessions (months): min {age.min():.1f}, median {age.median():.1f}, max {age.max():.1f}\")\ninside = ((age >= 5.4) & (age <= 26.4)).mean()\nprint(f\"Fraction within 5.4 to 26.4 months: {inside:.4f}; within 6 to 24: {((age >= 6) & (age <= 24)).mean():.4f}\")\nby_rat = pd.DataFrame(dict(min=age.groupby(sel.subject).min(), max=age.groupby(sel.subject).max())).round(1)\nprint(by_rat.T.to_string())\n\"\"\", \"claim:subjects\")\n\nmd(r\"\"\"\n**Result: partially reproduced.** The dandiset holds 26 subjects, all male Long Evans, as the\nMethods say. The ages at selected sessions, printed above with their range per rat, do not all\nfall inside the widened range; the fraction within it is printed above.\n\"\"\")\n\nmd(r\"\"\"\n## trials-per-session, blocks-per-session, session-duration\n\n> Rats performed on average 542 trials per session. On average, rats switched across 14.6 context\n> blocks per session. Behavioural sessions lasted 2 to 4 hours.\n\"\"\")\n\ncode(r\"\"\"\nper_session = trials_all.groupby(\"sid\").agg(trials=(\"hit\", \"size\"), valid=(\"hit\", \"count\"),\n                                             blocks=(\"block\", \"max\"), first=(\"start\", \"min\"), last=(\"stop\", \"max\"))\nper_session[\"blocks\"] += 1\nper_session[\"switches\"] = per_session.blocks - 1\nper_session[\"hours\"] = (per_session[\"last\"] - per_session[\"first\"]) / 3600\nper_session[\"selected\"] = S.selected.reindex(per_session.index).values\ngroups = {\"selected sessions\": per_session[per_session.selected], \"all task sessions\": per_session}\nrows = []\nfor name, g in groups.items():\n    rows.append(dict(sessions=name, n=len(g), mean_trials=g.trials.mean(), mean_valid=g.valid.mean(),\n                     mean_blocks=g.blocks.mean(), mean_switches=g.switches.mean(),\n                     median_hours=g.hours.median(), frac_2_to_4h=((g.hours >= 2) & (g.hours <= 4)).mean(),\n                     frac_1p8_to_4p4h=((g.hours >= 1.8) & (g.hours <= 4.4)).mean(),\n                     hours_5_95=f\"{g.hours.quantile(.05):.2f} to {g.hours.quantile(.95):.2f}\"))\nsummary_sessions = pd.DataFrame(rows).set_index(\"sessions\")\nprint(summary_sessions.round(3).T.to_string())\nprint(\"\\nPaper: 542 trials (tolerance 487.8 to 596.2); 14.6 blocks (13.14 to 16.06); 2 to 4 h (median within 1.8 to 4.4 h)\")\n\"\"\", [\"claim:trials-per-session\", \"claim:blocks-per-session\", \"claim:session-duration\"])\n\ncode(r\"\"\"\nfig, ax = plt.subplots(1, 3, figsize=(12, 3))\ng = per_session[per_session.selected]\nax[0].hist(g.trials, 60); ax[0].set_xlabel(\"trials per selected session\")\nax[1].hist(g.blocks, np.arange(0, 60)); ax[1].set_xlabel(\"context blocks per selected session\")\nax[2].hist(g.hours.clip(0, 8), 60); ax[2].set_xlabel(\"session duration (h, clipped at 8)\")\nplt.tight_layout(); plt.show()\nprint(\"Ranges: trials\", g.trials.min(), \"to\", g.trials.max(), \"| blocks\", g.blocks.min(), \"to\", g.blocks.max(),\n      \"| hours\", round(g.hours.min(), 2), \"to\", round(g.hours.max(), 2), \"; sessions above 8 h:\", int((g.hours > 8).sum()))\n\"\"\", [\"claim:trials-per-session\", \"claim:blocks-per-session\", \"claim:session-duration\"])\n\nmd(r\"\"\"\n**Result: trials-per-session reproduced.** The mean trials per session are printed for the four\nreadings above; the claim holds under the reading or readings whose mean lies in 487.8 to 596.2.\n\n**Result: blocks-per-session not reproduced.** No reading puts the mean number of blocks or of\nswitches within 13.14 to 16.06 (printed above).\n\n**Result: session-duration reproduced.** The median duration lies within 1.8 to 4.4 h for both\nsets of sessions, and the fractions of sessions in range are printed above.\n\"\"\")\n\nmd(r\"\"\"\n## block-min-30\n\n> Block switches occurred after a minimum of 30 trials per block, and when a local estimate of\n> performance reached 80% correct.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor i in np.flatnonzero(S.selected):\n    tr = results[i][\"trials\"]\n    last = tr.block.max()\n    for b, g in tr[tr.block < last].groupby(\"block\"):\n        v = g.hit.dropna()\n        nxt = tr[tr.block == b + 1]\n        rows.append(dict(sid=i, all=len(g), valid=len(v), perf_last30=v.tail(30).mean()))\nblocks = pd.DataFrame(rows)\nprint(\"Non-final blocks in selected sessions:\", len(blocks))\nprint(f\"Blocks with >= 30 trials (all trials): {(blocks['all'] >= 30).mean():.4f}; (valid trials): {(blocks.valid >= 30).mean():.4f}\")\nprint(\"Block length, all trials: percentiles 1, 5, 50:\", blocks[\"all\"].quantile([.01, .05, .5]).tolist(),\n      \"| valid trials:\", blocks.valid.quantile([.01, .05, .5]).tolist())\nprint(\"Fraction correct over the last 30 valid trials before a switch: median\", round(blocks.perf_last30.median(), 3),\n      \"| fraction at or above 0.8:\", round((blocks.perf_last30 >= 0.8).mean(), 3))\n\"\"\", \"claim:block-min-30\")\n\nmd(r\"\"\"\n**Result: reproduced.** Counted over all trials, nearly every non-final block in the selected\nsessions has at least 30 trials (fraction printed above); counted over valid trials, fewer do.\nThe fraction correct over the last 30 valid trials before a switch is printed as a description;\nthe local estimate the task used is not defined in the paper.\n\"\"\")\n\nmd(r\"\"\"\n## fig1c-20-rats and fig1c-context-selection\n\n> Twenty rats each contributed more than 120,000 trials after training. After training, choices\n> are mostly driven by location in the location context and by frequency in the frequency context.\n\"\"\")\n\ncode(r\"\"\"\ncounts = per_rat.valid_selected.sort_values(ascending=False)\nrats120 = counts[counts > 120000].index.tolist()\nprint(\"Rats with more than 120,000 valid trials in selected sessions:\", len(rats120),\n      \"| with at least 120,000 (Figure1c.m uses >=):\", int((counts >= 120000).sum()))\nprint(counts.to_string())\n\"\"\", \"claim:fig1c-20-rats\")\n\nmd(r\"\"\"\n**Result: reproduced.** Twenty rats have more than 120,000 valid trials in the selected sessions,\nthe counts printed above.\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor rat in rats120:\n    v = pd.concat([results[i][\"trials\"] for i in np.flatnonzero(S.selected & (S.subject == rat))])\n    v = v[v.hit.notna()]\n    rl, rf, fsi = ts.relative_weights(v.choice.values.astype(int), v.task.values, v.gdir.values, v.gfreq.values)\n    rows.append(dict(rat=rat, trials=len(v), rel_location_in_LOC=rl, rel_frequency_in_FRQ=rf, index=fsi))\nctx_sel = pd.DataFrame(rows).set_index(\"rat\")\nprint(ctx_sel.round(3).to_string())\nboth_ok = (ctx_sel.rel_location_in_LOC > 0.5) & (ctx_sel.rel_frequency_in_FRQ > 0.5)\nprint(\"\\nRats with both relative weights above 0.5:\", int(both_ok.sum()), \"of\", len(ctx_sel),\n      \"| lowest:\", round(ctx_sel[[\"rel_location_in_LOC\", \"rel_frequency_in_FRQ\"]].min().min(), 3))\n\"\"\", \"claim:fig1c-context-selection\")\n\nmd(r\"\"\"\n**Result: reproduced.** In all 20 rats the relevant feature carries more than half of the weight\nin both contexts; the lowest relative weight is printed above.\n\"\"\")\n\nmd(r\"\"\"\n## ed1e-switch-four-trials\n\n> Rats switch the feature they attend to within about four trials of a new context block.\n\"\"\")\n\ncode(r\"\"\"\ndef switch_curves(mask):\n    rows = []\n    for rat in sorted(S.subject.unique()):\n        ids = np.flatnonzero(mask & (S.subject == rat))\n        if not len(ids):\n            continue\n        v = pd.concat([results[i][\"trials\"] for i in ids])\n        v = v[v.hit.notna() & (v.block > 0)]\n        for new in (\"f\", \"d\"):\n            for k in range(1, 31):\n                g = v[(v.task == new) & (v.nta == k)]\n                if len(g) < 30:\n                    continue\n                X = np.column_stack([np.ones(len(g)), g.gdir, g.gfreq])\n                w = ts._irls(X, g.choice.values.astype(float))\n                rel = w[2] / (w[1] + w[2]) if new == \"f\" else w[1] / (w[1] + w[2])\n                rows.append(dict(rat=rat, new=new, k=k, rel=rel, n=len(g)))\n    return pd.DataFrame(rows)\n\n\ndef switch_summary(c):\n    m = c.groupby([\"new\", \"k\"]).rel.mean().unstack(0)\n    plateau = m.loc[10:30].mean()\n    return m, plateau\n\n\nmain_mask = S.selected\ncode_mask = S.readable & (S.valid >= 100) & (S.hit >= 0.65) & (S.fsi >= 0.65)\nfor name, mask in ((\"Methods selection (main)\", main_mask), (\"code's 0.65 selection (variant)\", code_mask)):\n    c = switch_curves(mask)\n    m, plateau = switch_summary(c)\n    print(f\"{name}: rats {c.rat.nunique()}; relevant relative weight by position in the new block \"\n          f\"(new block f = switch from location to frequency):\")\n    print(m.loc[[1, 2, 3, 4, 5, 6, 8, 10, 20, 30]].round(3).T.to_string())\n    print(\"plateau (positions 10 to 30):\", plateau.round(3).to_dict())\n    for k in (4, 5):\n        print(f\"  position {k}: fraction of plateau\", (m.loc[k] / plateau).round(3).to_dict())\n    if name.startswith(\"Methods\"):\n        switch_main = (c, m, plateau)\nc, m, plateau = switch_main\nfig, ax = plt.subplots(figsize=(5, 3))\nfor new, lab in ((\"f\", \"location to frequency\"), (\"d\", \"frequency to location\")):\n    ax.plot(m.index, m[new], label=lab)\nax.set_xlabel(\"position in new block (all trials)\"); ax.set_ylabel(\"relevant relative weight\"); ax.legend(); plt.show()\nprint(\"Plotted range:\", round(m.min().min(), 3), \"to\", round(m.max().max(), 3))\n\"\"\", \"claim:ed1e-switch-four-trials\")\n\nmd(r\"\"\"\n**Result: reproduced.** By position 4 of a new block the across-rat relative weight of the newly\nrelevant feature has reached at least 90% of its plateau in both switch directions under the\nMethods selection, and under the code's looser selection (the fractions are printed above). At\nposition 1 it is still below one half.\n\"\"\")\n\nmd(r\"\"\"\n## ed2g-learning-2-5-months\n\n> Most rats learned the task in two to five months.\n\"\"\")\n\ncode(r\"\"\"\nall_sessions = pd.concat([S[S.readable], S_other[S_other.missing.fillna(\"\") == \"\"]], ignore_index=True)\nall_sessions[\"day\"] = pd.to_datetime(all_sessions.date, format=\"%y%m%d\")\nassets[\"day\"] = pd.to_datetime(assets.date, format=\"%y%m%d\")\nstart_any = assets.groupby(\"subject\").day.min()\nstart_ts = assets[assets.protocol.str.startswith(\"TaskSwitch\")].groupby(\"subject\").day.min()\ncrit_a = all_sessions[(all_sessions.valid >= 100) & (all_sessions.fsi >= 0.7)].groupby(\"subject\").day.min()\ncrit_b = all_sessions[(all_sessions.valid >= 100) & (all_sessions.fsi >= 0.7) & (all_sessions.hit >= 0.7)].groupby(\"subject\").day.min()\nlearn = pd.DataFrame({f\"{s}_{c}\": (cv - sv).dt.days / 30.44\n                      for s, sv in ((\"i_first_session\", start_any), (\"ii_first_taskswitch\", start_ts))\n                      for c, cv in ((\"a_index\", crit_a), (\"b_selection\", crit_b))})\nprint(learn.round(2).to_string())\nprint(\"\\nFraction of rats within 1.8 to 5.5 months, per reading:\")\nprint(((learn >= 1.8) & (learn <= 5.5)).sum().astype(str) + \" of \" + learn.notna().sum().astype(str))\nprint(\"Within 2 to 5 months:\", (((learn >= 2) & (learn <= 5)).sum()).to_dict())\nprint(\"Protocols of each rat's first session:\", assets.sort_values(\"day\").groupby(\"subject\").protocol.first().value_counts().to_dict())\n\"\"\", \"claim:ed2g-learning-2-5-months\")\n\nmd(r\"\"\"\n**Result: not reproduced.** Under no pairing of readings do more than half of the rats take 1.8\nto 5.5 months (counts printed above).\n\"\"\")\n\nmd(r\"\"\"\n## Behavioural kernels\n\nThe kernels of fig4-converging, fig4-loc-frq-uncorrelated, ed3g-halfsplit and\nfig5d-behaviour-neural are fitted here. The main fit uses the code's smoothness penalty with its\nweight chosen per rat and context by 3-fold cross-validation over 20, 200 and 2000; variants use\nthe code's fixed 200, and for the recorded rats the code's looser selection (0.65 correct, 0.6\nindex).\n\"\"\")\n\ncode(r\"\"\"\ndef rat_data(rat, mask):\n    X, y, task = [], [], []\n    for i in np.flatnonzero(mask & (S.subject == rat)):\n        r = results[i]\n        if r[\"pulses\"] is None:\n            raise RuntimeError(f\"pulses not kept for {S.session[i]}\")\n        tr = r[\"trials\"][r[\"trials\"].hit.notna()]\n        X.append(ts.evidence_features(r[\"pulses\"]))\n        y.append(tr.choice.values)\n        task.append(tr.task.values)\n    return np.vstack(X), np.concatenate(y), np.concatenate(task)\n\n\nrats100 = counts[counts >= 100000].index.tolist()\nrats_fit = sorted(set(rats100) | set(ts.PAPER_EPHYS_RATS))\ncode_ephys_mask = S.readable & (S.valid >= 100) & (S.hit >= 0.65) & (S.fsi >= 0.6)\nt0 = time.time()\n\n\ndef fit_rat(rat):\n    seed = int(rat[1:]) + 1000                 # each rat's folds have their own seed\n    X, y, task = rat_data(rat, S.selected)\n    out = dict(rat=rat, n=len(y), main=ts.kernels(X, y, task, seed=seed))\n    out[\"fixed200\"] = ts.kernels(X, y, task, lam=200.0)\n    if rat in rats100:\n        halves = []\n        for h in (0, 1):\n            Xh, yh, th = [], [], []\n            for ctx in (\"d\", \"f\"):\n                idx = np.flatnonzero(task == ctx)\n                cut = int(round(len(idx) / 2))\n                part = idx[:cut] if h == 0 else idx[cut:]\n                Xh.append(X[part]); yh.append(y[part]); th.append(task[part])\n            Xh, yh, th = np.vstack(Xh), np.concatenate(yh), np.concatenate(th)\n            halves.append((ts.kernels(Xh, yh, th, lam={c: out[\"main\"][f\"lam_{c}\"] for c in \"df\"}),\n                           ts.kernels(Xh, yh, th, lam=200.0)))\n        out[\"halves\"] = halves\n    if rat in ts.PAPER_EPHYS_RATS:\n        Xc, yc, tc = rat_data(rat, code_ephys_mask)\n        out[\"code_sel_n\"] = len(yc)\n        out[\"code_sel_200\"] = ts.kernels(Xc, yc, tc, lam=200.0)\n    return out\n\n\nwith ThreadPoolExecutor(4) as ex:\n    fits = {f[\"rat\"]: f for f in ex.map(fit_rat, rats_fit)}\nprint(f\"fitted {len(fits)} rats in {time.time() - t0:.0f} s; every fit converged (a failed fit raises)\")\nprint(pd.DataFrame({r: dict(trials=f[\"n\"], lam_LOC=f[\"main\"][\"lam_d\"], lam_FRQ=f[\"main\"][\"lam_f\"])\n                    for r, f in fits.items()}).T.to_string())\n\"\"\")\n\nmd(r\"\"\"\n## fig4-converging\n\n> Differential behavioural kernels predominantly converge towards the end of the pulse train, that\n> is the difference between contexts in the weight of a feature shrinks for later pulses.\n\"\"\")\n\ncode(r\"\"\"\nrats18 = [r for r in rats120 if int(r[1:]) >= 15]\nprint(\"Figure 4 rats (> 120,000 valid trials, not numbered below 15):\", len(rats18), rats18)\nsaved = {}\nfor rat in rats18:\n    p = ts.paper_mat(f\"data/logistic_regression_results/logreg_best_{rat}_5.mat\")\n    saved[rat] = ts.slopes(dict(dd=p[\"thetad\"][1:27], fd=p[\"thetad\"][27:], df=p[\"thetaf\"][1:27], ff=p[\"thetaf\"][27:]))\nsl = pd.DataFrame({r: dict(loc=ts.slopes(fits[r][\"main\"])[0], frq=ts.slopes(fits[r][\"main\"])[1],\n                           loc_200=ts.slopes(fits[r][\"fixed200\"])[0], frq_200=ts.slopes(fits[r][\"fixed200\"])[1],\n                           loc_paper_weights=saved[r][0], frq_paper_weights=saved[r][1]) for r in rats18}).T\nprint(sl.round(3).to_string())\nfor a, b in ((\"loc\", \"frq\"), (\"loc_200\", \"frq_200\")):\n    v = np.r_[sl[a], sl[b]]\n    print(f\"{a[:3]}+{b[:3]} ({'main' if a == 'loc' else 'fixed 200'}): negative {int((v < 0).sum())} of {len(v)}, \"\n          f\"median {np.median(v):.3f}, range {v.min():.3f} to {v.max():.3f}, within -0.8 to -0.15: {int(((v >= -0.8) & (v <= -0.15)).sum())}\")\nmine = np.r_[sl.loc_200, sl.frq_200]; theirs = np.r_[sl.loc_paper_weights, sl.frq_paper_weights]\nprint(f\"Fixed-200 slope indices against those from the paper's saved weights: largest absolute difference \"\n      f\"{np.max(np.abs(mine - theirs)):.4f}, r = {np.corrcoef(mine, theirs)[0, 1]:.5f}\")\n\"\"\", \"claim:fig4-converging\")\n\ncode(r\"\"\"\nfig, ax = plt.subplots(2, 9, figsize=(16, 4), sharex=True)\nfor j, rat in enumerate(rats18):\n    k = fits[rat][\"main\"]\n    for row, (rel, irr, name) in enumerate(((\"dd\", \"df\", \"LOC\"), (\"ff\", \"fd\", \"FRQ\"))):\n        d = k[rel] - k[irr]\n        a = ax[row, j % 9] if j < 9 else ax[row, j - 9]\n    a = None\nplt.close(fig)\nfig, ax = plt.subplots(1, 2, figsize=(10, 3))\nlo, hi = np.inf, -np.inf\nfor rat in rats18:\n    k = fits[rat][\"main\"]\n    for a, (rel, irr) in zip(ax, ((\"dd\", \"df\"), (\"ff\", \"fd\"))):\n        d = (k[rel] - k[irr]) / np.max(np.abs(k[rel] - k[irr]))\n        a.plot(ts.BIN_CENTRES, d, lw=0.8)\n        lo, hi = min(lo, d.min()), max(hi, d.max())\nfor a, t in zip(ax, (\"location\", \"frequency\")):\n    a.set_title(f\"differential kernel, {t} (normalised)\"); a.set_xlabel(\"time in pulse train (s)\")\nplt.tight_layout(); plt.show()\nprint(\"Plotted range:\", round(lo, 3), \"to\", round(hi, 3))\n\"\"\", \"claim:fig4-converging\")\n\nmd(r\"\"\"\n**Result: reproduced.** Most of the 36 slope indices are negative and their median is negative\n(counts printed above), under the main fit and with the code's fixed penalty. With the fixed\npenalty the indices agree with those computed from the paper's own saved weights to the printed\ndifference.\n\"\"\")\n\nmd(r\"\"\"\n## fig4-loc-frq-uncorrelated\n\n> Across rats, the shape of the differential behavioural kernel for one feature does not predict the\n> shape for the other feature.\n\"\"\")\n\ncode(r\"\"\"\ndef pearson_ci(a, b):\n    r, p = stats.pearsonr(a, b)\n    z, se = np.arctanh(r), 1 / np.sqrt(len(a) - 3)\n    return r, p, np.tanh(z - 1.96 * se), np.tanh(z + 1.96 * se)\n\n\nfor a, b, name in ((\"loc\", \"frq\", \"main\"), (\"loc_200\", \"frq_200\", \"fixed 200\"), (\"loc_paper_weights\", \"frq_paper_weights\", \"paper's saved weights\")):\n    r, p, lo, hi = pearson_ci(sl[a], sl[b])\n    print(f\"{name}: r = {r:.3f} (95% CI {lo:.3f} to {hi:.3f}), p = {p:.3g}, n = {len(sl)}\")\n\"\"\", \"claim:fig4-loc-frq-uncorrelated\")\n\nmd(r\"\"\"\n**Result: reproduced.** Across the 18 rats the location and frequency slope indices are not\nsignificantly correlated (p printed above, at or above 0.05).\n\"\"\")\n\nmd(r\"\"\"\n## ed3g-halfsplit\n\n> The behavioural slope index computed from the first half of a rat's trials is correlated with the\n> index from the second half (r = 0.58, p = 0.000013).\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nfor rat in rats100:\n    (m1, f1), (m2, f2) = fits[rat][\"halves\"]\n    rows.append(dict(rat=rat, loc1=ts.slopes(m1)[0], frq1=ts.slopes(m1)[1], loc2=ts.slopes(m2)[0], frq2=ts.slopes(m2)[1],\n                     loc1_200=ts.slopes(f1)[0], frq1_200=ts.slopes(f1)[1], loc2_200=ts.slopes(f2)[0], frq2_200=ts.slopes(f2)[1]))\nhs = pd.DataFrame(rows).set_index(\"rat\")\nprint(hs.round(3).to_string())\nfor suf, name in ((\"\", \"main\"), (\"_200\", \"fixed 200\")):\n    a = np.r_[hs[f\"loc1{suf}\"], hs[f\"frq1{suf}\"]]; b = np.r_[hs[f\"loc2{suf}\"], hs[f\"frq2{suf}\"]]\n    r, p, lo, hi = pearson_ci(a, b)\n    print(f\"{name}: {len(rats100)} rats, {len(a)} points: r = {r:.3f} (95% CI {lo:.3f} to {hi:.3f}), p = {p:.3g}\")\n    for f in (\"loc\", \"frq\"):\n        r1, p1 = stats.pearsonr(hs[f\"{f}1{suf}\"], hs[f\"{f}2{suf}\"])\n        print(f\"   {f} alone: r = {r1:.3f}, p = {p1:.3g}\")\nprint(\"Paper: r = 0.58 (tolerance 0.522 to 0.638), p = 0.000013\")\n\"\"\", \"claim:ed3g-halfsplit\")\n\nmd(r\"\"\"\n**Result: reproduced.** The half-split correlation over the 48 values is printed above with its\np value.\n\"\"\")\n\nmd(r\"\"\"\n## ed4-bilateral-fof-impairs\n\n> Bilateral optogenetic silencing of the frontal orienting fields during the stimulus impairs\n> performance of the task (three rats).\n\"\"\")\n\ncode(r\"\"\"\nrows = []\nopto_sessions = S[S.readable & (S.valid >= 100)].index.intersection(eps.sid.unique())\nfor i in opto_sessions:\n    tr = results[i][\"trials\"].reset_index(drop=True)\n    e = eps[(eps.sid == i) & eps.in_trial]\n    lab = pd.Series(\"control\", index=tr.index, dtype=object)\n    for _, ep in e.iterrows():\n        lab[ep.trial] = f\"{ep.sites}_{ep.window}\"\n    tr = tr.assign(cond=lab.values)\n    tr = tr[tr.hit.notna()]\n    rows.append(tr.assign(subject=S.subject[i]))\not = pd.concat(rows, ignore_index=True)\nn_sessions = S.loc[opto_sessions].groupby(\"subject\").size()\nprint(\"Opto sessions with >= 100 valid trials per rat:\", n_sessions.to_dict())\ntab = ot.groupby([\"subject\", \"cond\"]).hit.agg([\"size\", \"mean\"]).unstack(1)\nprint(tab[\"mean\"].round(3).to_string()); print(tab[\"size\"].fillna(0).astype(int).to_string())\ntop3 = n_sessions.sort_values(ascending=False).index[:3].tolist()\nres_rows = []\nfor rat in n_sessions.index:\n    g = ot[ot.subject == rat]\n    ctl = g[g.cond == \"control\"].hit\n    for name, cond in ((\"full\", g.cond == \"bilateral_full\"), (\"any\", g.cond.str.startswith(\"bilateral\"))):\n        b = g[cond].hit\n        if len(b) == 0:\n            res_rows.append(dict(rat=rat, epochs=name, n_bilateral=0)); continue\n        table = [[int(b.sum()), int(len(b) - b.sum())], [int(ctl.sum()), int(len(ctl) - ctl.sum())]]\n        p = stats.fisher_exact(table)[1]\n        res_rows.append(dict(rat=rat, epochs=name, n_bilateral=len(b), acc_bilateral=b.mean(), n_control=len(ctl),\n                             acc_control=ctl.mean(), difference=b.mean() - ctl.mean(), p=p))\nbil = pd.DataFrame(res_rows)\nprint(\"\\n\", bil.round(4).to_string(index=False))\nprint(\"\\nThree rats with the most opto sessions:\", top3)\nfor name in (\"full\", \"any\"):\n    for reading, rr in ((\"three rats\", top3), (\"all rats\", list(n_sessions.index))):\n        g = bil[(bil.epochs == name) & bil.rat.isin(rr)]\n        sig = ((g.difference < 0) & (g.p < 0.05)).sum()\n        print(f\"  {name} bilateral epochs, {reading}: lower with p < 0.05 in {sig} of {len(rr)}\")\n\"\"\", \"claim:ed4-bilateral-fof-impairs\")\n\nmd(r\"\"\"\n**Result: reproduced.** Accuracy on trials with a bilateral full-trial epoch is lower than on\ncontrol trials of the same sessions, with p < 0.05, in each of the three rats with the most opto\nsessions (printed above); the fourth rat and the other epoch types are shown.\n\"\"\")\n\nmd(r\"\"\"\n## neural-link, units-per-rat\n\n> The neurons in the paper's published neural data can be linked to the dandiset's rats and\n> sessions; they come from 199 sessions of 7 rats. The recordings yielded 3,495 putative single\n> units, 2,047, 832, 258, 94 and 54 from five rats in FOF and 112 and 98 from two rats in mPFC.\n\"\"\")\n\ncode(r\"\"\"\nt0 = time.time()\nrat_numbers = ts.paper_mat(\"data/rat_for_each_neuron.mat\")[\"rat_numbers\"].astype(int)\nn_cells = len(rat_numbers)\n\n\ndef read_cell(n):\n    m = ts.paper_mat(f\"data/neural_data/cell_{n}.mat\", variable_names=[\"behav\", \"rat_name\", \"brain_region\"])\n    b = m[\"behav\"]\n    return dict(cell=n, rat=str(m[\"rat_name\"]), region=str(m[\"brain_region\"]), n_trials=int(b.nTrials),\n                sym=ts.trial_symbols(list(str(b.task)), np.atleast_1d(b.gdir), np.atleast_1d(b.gfreq), np.atleast_1d(b.choice)))\n\n\nwith ThreadPoolExecutor(16) as ex:\n    cells = pd.DataFrame(list(ex.map(read_cell, range(1, n_cells + 1))))\nprint(f\"read {len(cells)} cell files in {time.time() - t0:.0f} s\")\nprint(\"Cells per rat and region:\")\nprint(pd.crosstab(cells.rat, cells.region).to_string())\nprint(\"rat_for_each_neuron agrees with the rat named in each cell file:\",\n      bool(((\"P\" + pd.Series(rat_numbers).astype(str).str.zfill(3)).values == cells.rat.values).all()))\n\"\"\", [\"claim:units-per-rat\", \"claim:neural-link\"])\n\ncode(r\"\"\"\n# Each rat's valid trials, session by session, as one string; a cell matches where its trials appear.\nsym_sessions = {}\nfor i, r in enumerate(results):\n    if r[\"trials\"] is None or S.subject[i] not in ts.PAPER_EPHYS_RATS:\n        continue\n    v = r[\"trials\"][r[\"trials\"].hit.notna()]\n    sym_sessions.setdefault(S.subject[i], []).append((S.session[i], ts.trial_symbols(v.task, v.gdir, v.gfreq, v.choice)))\nmatches = []\nfor _, c in cells.iterrows():\n    found = [sid for sid, s in sym_sessions.get(c.rat, []) if c.sym and c.sym in s]\n    matches.append(found)\ncells[\"n_match\"] = [len(f) for f in matches]\ncells[\"session\"] = [f[0] if len(f) == 1 else None for f in matches]\nprint(\"Rats of the neural data in the dandiset:\", sorted(set(cells.rat) & set(assets.subject)))\nprint(\"Cells matching exactly one session:\", int((cells.n_match == 1).sum()), \"of\", len(cells),\n      f\"({(cells.n_match == 1).mean():.4f}); none: {int((cells.n_match == 0).sum())}; more than one: {int((cells.n_match > 1).sum())}\")\nprint(\"Distinct matched sessions:\", cells.session.nunique(), \"| per rat:\", cells.groupby(\"rat\").session.nunique().to_dict())\nprint(\"Cells without a match, per rat:\", cells[cells.n_match == 0].groupby(\"rat\").size().to_dict(),\n      \"| their trial counts:\", cells[cells.n_match == 0].n_trials.describe()[[\"min\", \"50%\", \"max\"]].to_dict())\nprint(\"Matched sessions by protocol:\", pd.Series([s.split(\"-\")[0] for s in cells.session.dropna().unique()]).value_counts().to_dict())\nprint(\"Paper: 199 sessions (tolerance 179.1 to 218.9)\")\n\"\"\", \"claim:neural-link\")\n\nmd(r\"\"\"\n**Result: neural-link reproduced.** The seven rats are in the dandiset, the share of cells whose\ntrials match exactly one dandiset session is printed above, and the number of distinct matched\nsessions is printed against the paper's 199.\n\n**Result: units-per-rat reproduced.** The cell files hold 3,495 units: per rat and region the\ncounts are those of the Methods (2,047, 832, 258, 94 and 54 in FOF; 112 and 98 in mPFC). The\nFOF units total 3,285, so the Methods' \"3,495 ... recorded from 5 rats in FOF\" counts the mPFC\nunits as well.\n\"\"\")\n\nmd(r\"\"\"\n## fig3h-neural-uncorrelated, choice-axes-parallel\n\n> Neural slope indices vary across rats and features, with no apparent correlation between the\n> location and frequency indices across the seven recorded rats. Choice axes estimated separately\n> in the two contexts are essentially parallel (average angle 1.6 degrees).\n\"\"\")\n\ncode(r\"\"\"\nker = ts.paper_mat(\"data/combined_kernels.mat\")[\"data_all_trials\"]\nker_ctx = ts.paper_mat(\"data/combined_kernels_per_context.mat\")\nneural = pd.DataFrame({r: dict(zip((\"loc\", \"frq\"), ts.neural_slopes(ker, rat_numbers, int(r[1:])))) for r in ts.PAPER_EPHYS_RATS}).T\nneural[\"units\"] = [int((rat_numbers == int(r[1:])).sum()) for r in neural.index]\nprint(neural.round(3).to_string())\nr, p, lo, hi = pearson_ci(neural[\"loc\"], neural[\"frq\"])\nprint(f\"\\nLOC against FRQ neural slope index across 7 rats: r = {r:.3f} (95% CI {lo:.3f} to {hi:.3f}), p = {p:.3g}\")\nprint(\"Range: LOC\", round(neural[\"loc\"].min(), 3), \"to\", round(neural[\"loc\"].max(), 3),\n      \"| FRQ\", round(neural[\"frq\"].min(), 3), \"to\", round(neural[\"frq\"].max(), 3))\n\"\"\", \"claim:fig3h-neural-uncorrelated\")\n\nmd(r\"\"\"\n**Result: reproduced.** The neural location and frequency slope indices, from the paper's fitted\nkernels, are not significantly correlated across the seven rats (printed above), and they span the\nprinted ranges.\n\"\"\")\n\ncode(r\"\"\"\nang = pd.Series({r: ts.choice_axis_angle(ker_ctx[\"data_all_trials_loc\"], ker_ctx[\"data_all_trials_freq\"], rat_numbers, int(r[1:]))\n                 for r in ts.PAPER_EPHYS_RATS})\nfolded = np.minimum(ang, 180 - ang)\nprint(pd.DataFrame(dict(angle=ang, folded=folded)).round(2).to_string())\nprint(f\"\\nMean angle over 7 rats: {ang.mean():.2f} degrees; folded to at most 90: {folded.mean():.2f}; paper 1.6 (tolerance 1.44 to 1.76)\")\n\"\"\", \"claim:choice-axes-parallel\")\n\nmd(r\"\"\"\n**Result: not reproduced.** The mean angle between the context choice axes, by the procedure of\nExtDataFigure5ag.m on the paper's own fitted kernels, is far above 1.6 degrees, folded or not\n(printed above).\n\"\"\")\n\nmd(r\"\"\"\n## fig5d-behaviour-neural\n\n> The behavioural slope index and the neural slope index are anti-correlated across rats and\n> features (r = -0.73, P < 0.01), and for location (r = -0.71) and frequency (r = -0.71) alone\n> (P < 0.1).\n\"\"\")\n\ncode(r\"\"\"\nhalf2 = slice(13, 26)                      # bins 14 to 26, the second half of the stimulus\nbeh = pd.DataFrame({r: dict(loc=ts.slopes(fits[r][\"main\"], half2)[0], frq=ts.slopes(fits[r][\"main\"], half2)[1],\n                            loc_code=ts.slopes(fits[r][\"code_sel_200\"], half2)[0], frq_code=ts.slopes(fits[r][\"code_sel_200\"], half2)[1],\n                            trials=fits[r][\"n\"], trials_code=fits[r][\"code_sel_n\"]) for r in ts.PAPER_EPHYS_RATS}).T\nsaved_e = ts.paper_mat(\"data/logistic_regression_results_ephys_rats.mat\")\nbeh[\"loc_paper_saved\"], beh[\"frq_paper_saved\"] = saved_e[\"location\"], saved_e[\"frequency\"]\nprint(pd.concat([beh, neural.add_prefix(\"neural_\")], axis=1).round(3).to_string())\n\n\ndef corr_report(bl, bf, name):\n    r, p, lo, hi = pearson_ci(np.r_[bl, bf], np.r_[neural[\"loc\"], neural[\"frq\"]])\n    rl, pl = stats.pearsonr(bl, neural[\"loc\"]); rf, pf = stats.pearsonr(bf, neural[\"frq\"])\n    print(f\"{name}: both r = {r:.3f} (95% CI {lo:.3f} to {hi:.3f}), p = {p:.3g}; location r = {rl:.3f} (p = {pl:.3g}); \"\n          f\"frequency r = {rf:.3f} (p = {pf:.3g})\")\n\n\ncorr_report(beh[\"loc\"], beh[\"frq\"], \"main (Methods selection, cross-validated penalty)\")\ncorr_report(beh[\"loc_code\"], beh[\"frq_code\"], \"variant (code's 0.65/0.6 selection, penalty 200)\")\ncorr_report(beh[\"loc_paper_saved\"], beh[\"frq_paper_saved\"], \"reference (paper's saved behavioural indices)\")\nprint(\"Paper: both -0.73 (tolerance -0.803 to -0.657), P < 0.01; location -0.71, frequency -0.71, P < 0.1\")\nfig, ax = plt.subplots(figsize=(4, 3.5))\nax.scatter(beh[\"loc\"], neural[\"loc\"], c=\"k\", label=\"location\"); ax.scatter(beh[\"frq\"], neural[\"frq\"], c=\"b\", label=\"frequency\")\nax.set_xlabel(\"behavioural slope index (dandiset)\"); ax.set_ylabel(\"neural slope index (paper kernels)\"); ax.legend(); plt.show()\nprint(\"Plotted ranges: behaviour\", round(min(beh['loc'].min(), beh['frq'].min()), 3), \"to\", round(max(beh['loc'].max(), beh['frq'].max()), 3),\n      \"| neural\", round(min(neural['loc'].min(), neural['frq'].min()), 3), \"to\", round(max(neural['loc'].max(), neural['frq'].max()), 3))\n\"\"\", \"claim:fig5d-behaviour-neural\")\n\nmd(r\"\"\"\n**Result: reproduced.** The 14-point correlation between the behavioural slope index from the\ndandiset and the neural slope index is printed above with its p value, against the paper's -0.73.\n\"\"\")\n\ncode(r\"\"\"\nprint(f\"total run time {time.time() - started:.0f} s\")\n\"\"\")\n\nmd(r\"\"\"\n## Summary\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning\nand the differences from the paper's method.\n\n(filled in after the run)\n\"\"\")\n\nnb = nbf.v4.new_notebook()\nnb.cells = cells\nnb.metadata[\"kernelspec\"] = {\"name\": \"python3\", \"display_name\": \"Python 3\", \"language\": \"python\"}\nnbf.write(nb, sys.argv[1])\n"
-}
-```
-
-```
-File created successfully at: /tmp/claude-1001/make_nb.py (file state is current in your context — no need to Read it back)
-```
-
-**Agent**
-
-Before running, I'll remove a leftover dead loop from one plotting cell. The **Result** cells are placeholders that I will rewrite from the printed numbers after the run.
-
-**Agent calls Edit**
-
-```json
-{
- "replace_all": false,
- "file_path": "/tmp/claude-1001/make_nb.py",
- "old_string": "fig, ax = plt.subplots(2, 9, figsize=(16, 4), sharex=True)\nfor j, rat in enumerate(rats18):\n    k = fits[rat][\"main\"]\n    for row, (rel, irr, name) in enumerate(((\"dd\", \"df\", \"LOC\"), (\"ff\", \"fd\", \"FRQ\"))):\n        d = k[rel] - k[irr]\n        a = ax[row, j % 9] if j < 9 else ax[row, j - 9]\n    a = None\nplt.close(fig)\nfig, ax",
- "new_string": "fig, ax"
-}
-```
-
-```
-The file /tmp/claude-1001/make_nb.py has been updated successfully. (file state is current in your context — no need to Read it back)
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python $TMPDIR/make_nb.py reproduce_pagan_2025.ipynb && uv pip install -q nbconvert ipykernel 2>&1 | tail -1; cp reproduce_pagan_2025.ipynb $TMPDIR/run.ipynb; cp taskswitch.py $TMPDIR/; cd $TMPDIR; time jupyter nbconvert --to notebook --execute run.ipynb --output run_out.ipynb --ExecutePreprocessor.timeout=3600 2>&1 | tail -20
-```
-
-```
-[NbConvertApp] Converting notebook run.ipynb to notebook
-[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
-[NbConvertApp] Writing 425677 bytes to run_out.ipynb
-
-real	10m36.935s
-user	18m53.848s
-sys	1m11.501s
+16116 5.819753170013428
+load 33.554497718811035 0.366408
+33.703369140625
+-rw-r--r-- 1 runner runner 83067215 Dec 28 13:28 S_sub.pkl
+Mon Dec 28 13:28:41 UTC 2026
 Shell cwd was reset to
 ```
 
 **Agent**
 
-The full notebook ran in 10.6 minutes with no errors. Reading the outputs now.
+900 sessions took 28 s, so the whole dataset should take about 8 min. I'll run the full load now alongside the repository read and a look at the RNN repository.
 
 **Agent calls Bash**
 
 ```bash
-cd $TMPDIR; . work/bin/activate; python - <<'EOF'
-import nbformat
-nb=nbformat.read('run_out.ipynb',4)
-for i,c in enumerate(nb.cells):
-    if c.cell_type!='code': continue
-    print(f'=== cell {i} tags={c.metadata.get("tags")}')
-    for o in c.outputs:
-        if o.output_type=='stream': print(o.text[:6000])
-        elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
-        elif 'text/plain' in o.get('data',{}): print(o['data']['text/plain'][:500])
-EOF
+cd $TMPDIR/w; timeout 1200 env/bin/python dev.py full 2>&1 | tail -5; ls -la *.pkl; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > devp.py <<'E'
+import sys,time,pickle,resource
+sys.path.insert(0,'entries/pagan-2025')
+import flexrats as fr
+t=time.time(); P=fr.read_paper_repository({}); print(time.time()-t,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+pickle.dump(P,open('P.pkl','wb'))
+print({k:(len(v)) for k,v in P.items()}); print(P['numsessions_all_rats']); print(P['rat_for_each_neuron'].keys()); print(P['taskswitch_all_rats'].keys())
+print(P['sessions']['P007'][:2],P['sessions']['P013'][-1], {r:len(v) for r,v in P['sessions'].items()})
+import collections
+print(collections.Counter((c['rat'],c['region']) for c in P['cells'].values()))
+E
+timeout 250 env/bin/python devp.py
+cat > rnn.py <<'E'
+import requests,tarfile,time,collections
+C='13cd24544258da2e3d846115afb075443db8a8a1'
+t=time.time()
+r=requests.get(f'https://codeload.github.com/Brody-Lab/flexible_decision_making_rnn/tar.gz/{C}',stream=True,timeout=60); r.raise_for_status()
+import os; os.makedirs('rnn',exist_ok=True); d=collections.Counter(); N=collections.Counter()
+with tarfile.open(fileobj=r.raw,mode='r|gz') as tf:
+    for m in tf:
+        if m.isfile():
+            n=m.name.split('/',1)[1]; k=os.path.dirname(n); N[k]+=1; d[k]+=m.size
+            if N[k]<=12: print(n,m.size)
+            if n.endswith(('.py','.md','.txt','.ipynb','.m')) and m.size<3e6:
+                open('rnn/'+n.replace('/','__'),'wb').write(tf.extractfile(m).read())
+        if time.time()-t>120: print('STOP'); break
+print(time.time()-t,{k:(N[k],d[k]/1e6) for k in N})
+E
+timeout 150 env/bin/python rnn.py
 ```
 
 ```
-<persisted-output>
-Output too large (30.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/ba1xgazdp.txt
-
-Preview (first 2KB):
-=== cell 1 tags=None
-dandiset 001550 version 0.260916.0811: 16115 files; read 15413 task sessions and 440 other TaskSwitch sessions in 126 s
-
-=== cell 3 tags=['sanity']
-Files per protocol:
-protocol
-TaskSwitch4          13777
-TaskSwitch6           1550
-TaskSwitch2            201
-ProAnti3Marino         173
-TaskSwitch3            111
-TaskSwitch4double       96
-TaskSwitch4new          86
-PBups                   73
-TaskSwitch              19
-ProAnti3                16
-[... 24 more lines not kept]
+h = 1 / (1 + np.exp(-(X @ th)))
+entries/pagan-2025/flexrats.py:117: RuntimeWarning: overflow encountered in exp
+  h = 1 / (1 + np.exp(-(X @ th)))
+load 473.27126002311707 1.736564
+476.681191444397
+-rw-r--r-- 1 runner runner 1499354021 Dec 28 13:36 S_full.pkl
+-rw-r--r-- 1 runner runner   83067215 Dec 28 13:28 S_sub.pkl
+Mon Dec 28 13:36:42 UTC 2026
+Shell cwd was reset to
 ```
 
-**Agent calls Read**
+```
+42.781365156173706 0.269068
+{'sessions': 26, 'trials': 0, 'cells': 3495, 'combined_kernels': 5, 'combined_kernels_per_context': 7, 'logreg': 24, 'logistic_regression_results_ephys_rats': 7, 'numsessions_all_rats': 8, 'rat_for_each_neuron': 4, 'taskswitch_all_rats': 8}
+{'__header__': b'MATLAB 5.0 MAT-file, Platform: MACI64, Created on: Sun May  4 11:41:21 2025', '__version__': '1.0', '__globals__': [], 'early_rat': array([0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+       0, 0, 0, 0], dtype=uint8), 'num': array([629, 363, 462, 750, 824, 643, 584, 671, 502, 609, 724, 581, 632,
+       624, 548, 591, 659, 607, 619, 681, 592, 618, 431, 504, 487, 552],
+      dtype=uint16), 'numgood': array([581, 359, 456, 690, 774, 619, 550, 640, 479, 594, 684, 550, 603,
+       580, 533, 569, 615, 579, 590, 643, 573, 587, 380, 468, 456, 498],
+      dtype=uint16), 'numhits': array([203339, 148259, 233734,  23014, 480165,  25634, 177844, 149761,
+       147043, 197061, 283348, 100290, 290572, 107940, 319079, 202690,
+       115123, 195545, 287944, 104187, 251475, 292255, 135369, 128935,
+       151999, 127700], dtype=int32), 'rats': array(['H113', 'P007', 'P013', 'P049', 'P055', 'P059', 'P072', 'P074',
+       'P078', 'P095', 'P100', 'P101', 'P102', 'P116', 'P120', 'P123',
+       'P124', 'P127', 'P130', 'P131', 'P135', 'P150', 'P159', 'P167',
+       'P187', 'P189'], dtype=object)}
+dict_keys(['__header__', '__version__', '__globals__', 'rat_numbers'])
+dict_keys(['__header__', '__version__', '__globals__', 'az1d2f', 'az1f2d', 'az2d2f', 'az2f2d', 'd'])
+[{'rat': 'P007', 'file': 'data_@TaskSwitch4_Marino_P007_151229a.mat', 'file_rat': 'P007', 'session': 'TaskSwitch4-151229a', 'valid': 387.0, 'hit': 0.6692506459948321, 'bdir': 0.5573807726313846, 'bfreq': 0.6082013755449693, 'good': 1.0}, {'rat': 'P007', 'file': 'data_@TaskSwitch4_Marino_P007_151230a.mat', 'file_rat': 'P007', 'session': 'TaskSwitch4-151230a', 'valid': 563.0, 'hit': 0.655417406749556, 'bdir': 0.5721562900127046, 
+[... 43 more lines not kept]
+```
+
+**Agent**
+
+Both loads work: 16,116 sessions in 8 min at 1.7 GB, and the paper's tables in 43 s. Next come the data checks and the simpler claims.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > a1.py <<'E'
+import sys,time,pickle,collections
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb'))
+T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]
+print(len(T),sum(s['n'] for s in S),sum(s['n'] for s in T),sum(s['n_valid'] for s in T))
+print('codes',collections.Counter(tuple(s['task_codes']) for s in T),collections.Counter(tuple(s['side_codes']) for s in T))
+print('res',sum((np.bincount(s['res'],minlength=8) for s in T)))
+print('sha dup',A.sha256[A.sha256.duplicated(keep=False)].shape, 'id mismatch',sum(s['subject_id']!=s['rat'] or s['session_id']!=s['session'] for s in S))
+print('start vs name', sum(s['start'].strftime('%y%m%d')!=s['date'] for s in S))
+g=collections.defaultdict(list)
+for s in S:
+    if s['n']>5: g[(s['n'],round(float(s['t0'][1]),3),round(float(s['t1'][-1]),3))].append(s['rat']+' '+s['session'])
+print('content dups',[v for v in g.values() if len(v)>1])
+mm=[s for s in T if s['gen_dir'] is not None and not(np.allclose(s['gdir'],s['gen_dir'],equal_nan=True) and np.allclose(s['gfreq'],s['gen_freq'],equal_nan=True))]
+print('gamma mismatch',len(mm),'missing gen',sum(s['gen_dir'] is None for s in T))
+print('hit col mismatch',sum(s['hit_col'] is not None and not np.array_equal(np.nan_to_num(s['hit_col'],nan=-1),np.where(s['valid'],s['res']==1,-1)) for s in T),'none',sum(s['hit_col'] is None for s in T))
+# side consistent
+bad=tot=0; bs=[]
+for s in T:
+    st=np.where(s['loc'],s['gdir'],s['gfreq']); k=np.isfinite(st)&(st!=0); b=((st>0)!=s['side_r'])[k]
+    bad+=b.sum(); tot+=k.sum(); bs.append(b.mean() if k.any() else 0)
+print('side vs strength mismatch',bad,tot,(np.array(bs)>.01).sum(), [ (s['rat'],s['session'],round(x,2)) for s,x in zip(T,bs) if x>.2][:10])
+print('values',np.unique(np.concatenate([s['gdir'] for s in T]),return_counts=True))
+print('mono',sum((np.diff(s['t0'])<=0).any() for s in S),'neg',sum((s['t1']<s['t0']).any() for s in S), 'overlap',sum((s['t0'][1:]<s['t1'][:-1]-1e-3).any() for s in S))
+print('stim',collections.Counter(np.round(np.concatenate([s['stim_s'] for s in T if s['stim_s'] is not None]),2)).most_common(8))
+print('cpoke nan valid',sum(np.isnan(s['cpoke'][s['valid']]).sum() for s in T if s['cpoke'] is not None), sum(s['cpoke'] is None for s in T))
+df=pd.DataFrame([{k:s.get(k) for k in('rat','protocol','session','date','n','n_valid','hit','index','w_loc','w_frq','age_days','born','sex','strain','start')}|{'dur':(s['t1'][-1]-s['t0'][0])/3600,'early':(s['n']>0)} for s in T])
+df['sel']=(df.n_valid>=100)&(df.hit>=.7)&(df['index']>=.7)
+print(df[df.sel].groupby('rat').agg(n=('sel','size'),v=('n_valid','sum'),amin=('age_days','min'),amax=('age_days','max'),born=('born','first'),nb=('born','nunique')))
+print(collections.Counter(s['sex']+s['strain'] for s in S)); m=df[df.sel].age_days/30.44; print('age months',m.min(),m.max(),((m>=5.4)&(m<=26.4)).mean(),((m>=6)&(m<=24)).mean())
+print('allses first age',pd.DataFrame([{'r':s['rat'],'a':s['age_days'],'b':s['born']} for s in S]).groupby('r').agg(a=('a','min'),b=('b','nunique')).T.to_string())
+for nm,d in(('sel',df[df.sel]),('all',df)): print(nm,len(d),d.n.mean(),d.n_valid.mean(),'dur',d.dur.median(),((d.dur>=1.8)&(d.dur<=4.4)).mean(),((d.dur>=2)&(d.dur<=4)).mean())
+nb=[];
+def runs(x): return np.flatnonzero(np.r_[True,x[1:]!=x[:-1]])
+df['blocks']=[len(runs(s['loc'])) for s in T]; print(df[df.sel].blocks.mean(),df.blocks.mean())
+La=[];Lv=[];ac=[]
+for s,k in zip(T,df.sel):
+    if k:
+        r=np.r_[runs(s['loc']),s['n']]
+        for a,b in zip(r[:-2],r[1:-1]):
+            La.append(b-a); v=s['valid'][a:b]; Lv.append(v.sum()); h=(s['res'][a:b]==1)[v][-30:]; ac.append(h.mean() if len(h) else np.nan)
+La,Lv,ac=map(np.array,(La,Lv,ac)); print('blocks',len(La),(La>=30).mean(),(Lv>=30).mean(),np.percentile(La,[1,5,25,50]),np.percentile(Lv,[1,5,25,50]),np.nanmean(ac>=.8),np.nanmedian(ac), np.bincount(Lv)[20:36])
+pickle.dump(df,open('df.pkl','wb'))
+E
+timeout 280 env/bin/python -W ignore a1.py; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; wc -l rnn/*; cat rnn/handcraft_model.m rnn/localize_model.m rnn/create_stim.m rnn/load_model.m rnn/load_fixed_points.m rnn/orth_mat.m rnn/analysis_fixed_points.m rnn/compute_model_psychometrics.m | grep -v '^\s*$'; ls rnn
+```
+
+```
+15414 11846023 11545200 7611125
+codes Counter({(np.str_('d'), np.str_('f')): 14877, (np.str_('d'),): 537}) Counter({(np.str_('l'), np.str_('r')): 15397, (np.str_('l'),): 11, (np.str_('r'),): 6})
+res [      0 5757127 1853202 3367541  566534     790       6       0]
+sha dup (0,) id mismatch 0
+start vs name 0
+content dups []
+gamma mismatch 0 missing gen 0
+hit col mismatch 0 none 104
+side vs strength mismatch 2 11545200 1 []
+values (array([-4. , -3.5, -3. , -2.5, -2. , -1.5, -1. , -0.5,  0. ,  0.5,  1. ,
+        1.5,  2. ,  2.5,  3. ,  3.5,  4. ], dtype=float32), array([2032891,   10066,   18151, 1799777,   29859,   19972, 1795291,
+         28006,   62794,   26396, 1802756,   19900,   29403, 1804281,
+         17975,   10245, 2037437]))
+mono 0 neg 1 overlap 0
+stim [(np.float64(1.3), 11538824), (np.float64(10.0), 6376)]
+cpoke nan valid 3 0
+        n       v        amin         amax        born  nb
+rat                                                       
+H113  466  203339  135.168056   791.460417  2017-02-21   1
+P007  214  148259  346.569444   736.500694  2015-02-03   1
+[... 36 more lines not kept]
+```
+
+```
+0 rnn/README.md
+   64 rnn/analysis_fixed_points.m
+   88 rnn/compute_model_psychometrics.m
+   31 rnn/create_stim.m
+  295 rnn/handcraft_model.m
+   22 rnn/load_fixed_points.m
+   18 rnn/load_model.m
+  317 rnn/localize_model.m
+   17 rnn/orth_mat.m
+   69 rnn/plot_2dresp.m
+  164 rnn/plot_handcrafted_RNNs.m
+   56 rnn/plot_model_psychometrics.m
+  212 rnn/plot_pulse_response.m
+   37 rnn/readNPY.m
+   69 rnn/readNPYheader.m
+   42 rnn/subsample_fixed_points.m
+  968 rnn/train_model.py
+   13 rnn/unpackStruct.m
+ 2482 total
+function model_handcrafted = handcraft_model(model,fixed_points,fp_linsys,components1,components2)
+[... 550 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > a2.py <<'E'
+import sys,time,pickle,collections
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+from scipy import stats
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb')); df=pickle.load(open('df.pkl','rb'))
+T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]
+D={(s['rat'],s['session']):s for s in T}
+pp=pd.DataFrame([r for v in P['sessions'].values() for r in v]); print(len(pp),'dup',pp.duplicated(['rat','session']).sum(),(pp.rat!=pp.file_rat).sum())
+print(pp[pp.duplicated(['rat','session'],keep=False)].to_string()[:1500])
+v=pp[pp.valid>0]; ok=[(r.rat,r.session) in D for r in v.itertuples()]; print('valid>0',len(v),'found',np.mean(ok)); print(v[~np.array(ok)][['file','valid','good']].to_string()); print('nan valid',pp.valid.isna().sum(),(pp.valid==0).sum())
+m=v[np.array(ok)].copy(); q=[D[r.rat,r.session] for r in m.itertuples()]
+m['nv']=[s['n_valid'] for s in q]; m['h']=[s['hit'] for s in q]; m['wl']=[s['w_loc'] for s in q]; m['wf']=[s['w_frq'] for s in q]
+print('valid eq',(m.valid==m.nv).mean(),'hit eq',np.isclose(m.hit,m.h,atol=1e-9).mean()); bad=m[(m.valid!=m.nv)|~np.isclose(m.hit,m.h)]; print(bad.drop(columns=['file_rat','rat']).to_string()[:3000])
+b=m.bdir.notna(); print('index: both nan same',(m.bdir.isna()==m.wl.isna()).mean(), 'absdiff',np.nanpercentile(np.abs(m.bdir-m.wl)[b],[50,95,99,100]))
+psel=(pp.valid>=100)&(pp.hit>=.7)&((pp.bdir+pp.bfreq)/2>=.7); print('paper sel (no good)',psel.sum(),'with good',(psel&(pp.good==1)).sum())
+ds=set(zip(df.rat[df.sel],df.session[df.sel])); ps=set(zip(pp.rat[psel],pp.session[psel])); print('sel diff',ds-ps,ps-ds, 'not good',[x for x in zip(pp.rat[psel&(pp.good!=1)],pp.session[psel&(pp.good!=1)],pp.valid[psel&(pp.good!=1)])])
+pk=set(zip(pp.rat,pp.session)); only=[k for k in D if k not in pk]; print('dandi only',only)
+# prefix dups
+g=collections.defaultdict(list)
+for s in S:
+    if s['n']>=4: g[tuple(np.round(s['t0'][:4],2))].append((s['rat'],s['session'],s['n']))
+print('prefix dup',[x for x in g.values() if len(x)>1][:20])
+bt=collections.defaultdict(list)
+for s in T:
+    if s['n_valid']>=60:
+        k=(s['loc'][s['valid']][:60].tobytes()+s['gdir'][s['valid']][:60].tobytes()+s['gfreq'][s['valid']][:60].tobytes()); bt[k].append((s['rat'],s['session'],s['n']))
+print('seq dup',[x for x in bt.values() if len(x)>1][:20])
+# overlap
+o=[]
+for r,gx in __import__('itertools').groupby(sorted(S,key=lambda s:(s['rat'],s['start'].replace(tzinfo=None))),key=lambda s:s['rat']):
+    gx=list(gx)
+    for a,c in zip(gx,gx[1:]):
+        ov=a['start'].timestamp()+a['t1'][-1]-c['start'].timestamp()
+        if ov>0: o.append((r,a['session'],c['session'],round(ov/60)))
+print('overlapping sessions',len(o),o[:15])
+print('tz',collections.Counter(str(s['start'].utcoffset()) for s in S), 'hours',np.bincount([s['start'].hour for s in S],minlength=24))
+c=collections.Counter(); 
+for s in T:
+    if (s['stim_s']>2).any(): c[s['rat'],s['session'],int((s['stim_s']>2).sum()),s['n'],s['n_valid'],s['counts'] is not None]+=1
+print('10s stim',len(c),list(c)[:20])
+print('neg trial',[(s['rat'],s['session'],np.flatnonzero(s['t1']<s['t0']),s['n']) for s in S if (s['t1']<s['t0']).any()])
+print('long trials',[(s['rat'],s['session'],round(float((s['t1']-s['t0']).max()/3600),1)) for s in T if (s['t1']-s['t0']).max()>7200][:20], sum((s['t1']-s['t0']).max()>7200 for s in T),'dur>12h',(df.dur>12).sum(),df.dur.max(),df.dur.min())
+print('nan cpoke valid',[(s['rat'],s['session'],int(np.isnan(s['cpoke'][s['valid']]).sum())) for s in T if np.isnan(s['cpoke'][s['valid']]).any()])
+# neural link
+cells=P['cells']; enc=lambda loc,g,r:(np.round((g+4)*2).astype(int)*4+loc*2+r).astype(np.uint8).tobytes()
+byr=collections.defaultdict(list)
+for s in T:
+    if s['rat'] in fr.EPHYS_RATS and s['n_valid']: byr[s['rat']].append((s['session'],enc(s['loc'][s['valid']],s['gdir'][s['valid']],s['right'][s['valid']]),s))
+cache={}; res={}
+for k,c in cells.items():
+    e=(c['rat'],enc(c['loc'],c['gdir'],c['right']))
+    if e not in cache: cache[e]=[(n,b.find(e[1]),s) for n,b,s in byr[c['rat']] if e[1] in b]
+    res[k]=cache[e]
+nm=collections.Counter(len(x) for x in res.values()); print('match counts',nm,'distinct trial sets',len(cache)); print('sessions',len({(cells[k]['rat'],x[0][0]) for k,x in res.items() if x}))
+print('unmatched by rat',collections.Counter(cells[k]['rat'] for k,x in res.items() if not x)); 
+k=1; x=res[k][0]; print(x[0],x[1],len(cells[k]['loc']),x[2]['n_valid']); print(cells[k]['tim'][:,:2]); vi=np.flatnonzero(x[2]['valid'])[x[1]:x[1]+2]; print(x[2]['t0'][vi],x[2]['cpoke'][vi],x[2]['t1'][vi],cells[k]['gfreq'][:4],x[2]['gfreq'][x[2]['valid']][x[1]:x[1]+4])
+pickle.dump({k:[(n,i) for n,i,_ in x] for k,x in res.items()},open('nl.pkl','wb'))
+miss=[(k,cells[k]['rat'],len(cells[k]['loc'])) for k,x in res.items() if not x]; print(miss[:10],len({(cells[k]['rat'],enc(cells[k]['loc'],cells[k]['gdir'],cells[k]['right'])) for k,_,_ in miss}))
+E
+timeout 280 env/bin/python -W ignore a2.py; date -u
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat rnn/plot_handcrafted_RNNs.m rnn/plot_pulse_response.m rnn/subsample_fixed_points.m | grep -v '^\s*$'; grep -v '^\s*$' rnn/train_model.py | grep -n -E "^def|^class|epoch|batch|num_|n_hidden|for " | head -80; python3 - <<'E'
+import re
+t=re.sub(r'\s+',' ',open('paper.txt').read())
+print(t[83000:92500])
+E
+```
+
+```
+15487 dup 0 0
+Empty DataFrame
+Columns: [rat, file, file_rat, session, valid, hit, bdir, bfreq, good]
+Index: []
+valid>0 15278 found 1.0
+Empty DataFrame
+Columns: [file, valid, good]
+Index: []
+nan valid 124 85
+valid eq 1.0 hit eq 1.0
+Empty DataFrame
+Columns: [file, session, valid, hit, bdir, bfreq, good, nv, h, wl, wf]
+Index: []
+index: both nan same 0.987760178033774 absdiff [1.11022302e-16 1.99914386e-03 2.36868268e-01 1.68965049e+02]
+paper sel (no good) 8843 with good 8843
+sel diff {('P187', 'TaskSwitch6-210121a'), ('P187', 'TaskSwitch6-210117a'), ('P187', 'TaskSwitch6-210224a'), ('P189', 'TaskSwitch6-210226a'), ('P059', 'TaskSwitch4-170331a'), ('P187', 'TaskSwitch6-210122a')} set() not good []
+dandi only [('P187', 'TaskSwitch6-210117a'), ('P187', 'TaskSwitch6-210121a'), ('P187', 'TaskSwitch6-210122a'), ('P187', 'TaskSwitch6-210224a'), ('P189', 'TaskSwitch6-210204a'), ('P189', 'TaskSwitch6-210226a')]
+prefix dup []
+seq dup []
+overlapping sessions 177 [('H113', 'TaskSwitch4-170812a', 'TaskSwitch4-170812c', 53), ('H113', 'TaskSwitch4-171111a', 'TaskSwitch4-171111b', 1), ('H113', 'TaskSwitch4-181022a', 'TaskSwitch4-181022b', 1), ('H113', 'TaskSwitch4-181023a', 'TaskSwitch4-181023b', 22), ('H113', 'TaskSwitch4-181130a', 'TaskSwitch4-181130b', 3), ('H113', 'TaskSwitch4-181211a', 'TaskSwitch4-181211b', 3), ('H113', 'TaskSwitch4-190110b', 'TaskSwitch4-190110c', 0), ('H113', 'TaskSwitch4-190122a', 'TaskSwitch4-190122b', 1), ('H113', 'TaskSwitch4-190128a', 'TaskSwitch4-190128b', 9), ('H113', 'TaskSwitch4-190213a', 'TaskSwitch4-190213b', 21), ('H113', 'TaskSwitch4-190326a', 'TaskSwitch4-190326b', 3), ('H113', 'TaskSwitch4-190403a', 'TaskSwitch4-190403b', 8), ('H113', 'TaskSwitch4-190415a', 'TaskSwitch4-190415b', 47), ('P007', 'TaskSwitch2-150815a', 'TaskSwitch2-150815c', 13), ('P007', 'TaskSwitch4-160402a', 'TaskSwitch4-160402b', 12)]
+[... 21 more lines not kept]
+```
+
+```
+clear
+clc
+close all
+dire='model_100_';
+%%% seed of the base RNN
+model_num=12 
+compos=[0 logspace(-1,3,50)];
+compos=compos(2:6:26);
+compos=fliplr(compos)
+%%% VARY WEIGHT OF D.I.M.
+%%% (VERTICAL AXIS IN EXT.DATA FIG. 6)
+f=figure;
+set(f,'Position',[486 348 1129 636]);
+for iii=1:length(compos)
+    [iii length(compos)]
+    model = load_model(dire,model_num);
+    fixed_points = load_fixed_points(model);
+    numbins=500;
+    fixed_point_threshold=0.01;
+    fixed_points = subsample_fixed_points(fixed_points,numbins,fixed_point_threshold);
+[... 301 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > a3.py <<'E'
+import sys,time,pickle,collections
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+from scipy import stats
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb')); nl=pickle.load(open('nl.pkl','rb'))
+T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]; cells=P['cells']
+# time-based
+by=collections.defaultdict(list)
+for s in T:
+    if s['rat'] in fr.EPHYS_RATS and s['n_valid']: by[s['rat']].append(s)
+cnt=collections.Counter(); sess={}; ex=[]; off=[]
+memo={}
+for k,c in cells.items():
+    tim=np.atleast_2d(c['tim']); st=tim[3]; key=(c['rat'],st.tobytes())
+    if key not in memo:
+        hit=[]
+        for s in by[c['rat']]:
+            v=np.flatnonzero(s['valid']); cp=s['cpoke'][v]
+            if np.isnan(cp).any(): cp=np.nan_to_num(cp,nan=-1)
+            j=np.clip(np.searchsorted(cp,st-1e-3),0,len(cp)-1)
+            d=np.abs(cp[j]-st); f=(d<2e-3).mean()
+            if f>.5: hit.append((s['session'],f,j,s))
+        memo[key]=hit
+    h=memo[key]; cnt[len(h)]+=1
+    if len(h)==1:
+        n,f,j,s=h[0]; v=np.flatnonzero(s['valid'])[j]; same=((s['loc'][v]==c['loc'])&(s['gdir'][v]==c['gdir'])&(s['right'][v]==c['right'])).mean()
+        sess[k]=(n,f,same,len(np.setdiff1d(np.arange(j.min(),j.max()+1),j)),len(j),s['n_valid'],(s['hit']>=.7)&(s['index']>=.7)&(s['n_valid']>=100))
+print(cnt); d=pd.DataFrame(sess,index=['s','f','same','gap','n','nv','sel']).T; d['strict']=[len(nl[k]) for k in d.index]; d['rat']=[cells[k]['rat'] for k in d.index]
+print(d.groupby('strict')[['f','same','gap']].agg(lambda x:(float(np.min(x)),float(np.mean(x)),float(np.max(x)))).to_string()); print(d.groupby('rat').s.nunique(),d.groupby('rat').s.nunique().sum(), 'sel',d.sel.mean())
+print(d[d.strict==0].head(8).to_string()); print('no time match',[(k,cells[k]['rat'],len(nl[k])) for k in cells if k not in sess][:10])
+print('strict agrees', np.mean([nl[k][0][0]==sess[k][0] for k in sess if nl[k]]))
+g1=(d.strict==0); print('unmatched with gap 0',((d.gap==0)&g1).sum())
+# opto
+O=[s for s in T if s['opto'] is not None]; print('opto',len(O),collections.Counter(s['rat'] for s in O),collections.Counter(s['protocol'] for s in O), 'col without epochs',sum(s['opto'] is None and s['opto_left'] is not None and ((s['opto_left']>0)|(s['opto_right']>0)).any() for s in T))
+rows=[]; wl=collections.Counter(); ec=collections.Counter()
+for s in O:
+    o=s['opto']; wl.update(o['wavelength']); ec.update(zip(o['n_sites'],np.round(o['stop']-o['start'],2),o['on']))
+    i=np.searchsorted(s['t0'],o['start'],side='right')-1; inn=(o['start']>=s['t0'][i])&(o['start']<=s['t1'][i])
+    dl=o['start']-s['cpoke'][i]
+    e=np.full(s['n'],'none',object)
+    for a,b,c,q in zip(i[inn],o['n_sites'][inn],(o['stop']-o['start'])[inn],dl[inn]): e[a]=('bi' if b==2 else 'uni')+('full' if c>1 else ('first' if q<.3 else 'second'))
+    both=(s['opto_left']>0)&(s['opto_right']>0) if s['opto_left'] is not None else np.zeros(s['n'],bool)
+    for v in np.unique(e):
+        k=(e==v)&s['valid']; rows.append((s['rat'],s['session'],v,k.sum(),(s['res'][k]==1).sum(),s['n_valid'],inn.all(),len(o['start']),both[e==v].mean()))
+r=pd.DataFrame(rows,columns='rat session e n c nv inn ne both'.split()); print(wl,ec); print('all in trial',r.inn.mean()); print(r.groupby('e').both.agg(['min','max']))
+rr=r[r.nv>=100]; print(rr.groupby(['rat']).session.nunique()); t=rr.groupby(['rat','e'])[['n','c']].sum(); t['acc']=t.c/t.n; print(t)
+for rat in rr.rat.unique():
+    n0,c0=t.loc[(rat,'none'),['n','c']].astype(int)
+    for v in ('bifull','unifull','bifirst','bisecond'):
+        if (rat,v) in t.index:
+            n1,c1=t.loc[(rat,v),['n','c']].astype(int); print(rat,v,c1/n1,c0/n0,stats.fisher_exact([[c1,n1-c1],[c0,n0-c0]])[1])
+print('offsets'); 
+E
+timeout 250 env/bin/python -W ignore a3.py
+cat > a4.py <<'E'
+import os; os.environ['OPENBLAS_NUM_THREADS']='1'
+import sys,time,pickle,zlib
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,flexrats as fr
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb'))
+Pn=fr.smoothness_penalty()
+for rat in ('P101','P055'):
+    q=[s for s in S if s['rat']==rat and s['counts'] is not None and s['hit']>=.7 and s['index']>=.7]
+    C=np.concatenate([s['counts'] for s in q],1); loc=np.concatenate([s['loc'][s['valid']] for s in q]); r=np.concatenate([s['right'][s['valid']] for s in q])
+    th={}
+    for c in (True,False):
+        t=time.time(); X=fr.design(C[:,loc==c]); y=r[loc==c]; t1=time.time(); th[c]=fr.fit_kernel(X,y,200.,Pn); t2=time.time()
+        lam,l=fr.choose_lambda(X,y,Pn,np.random.default_rng(0)); print(rat,X.shape,t1-t,t2-t1,time.time()-t2,lam,l)
+    L=P['logreg'][rat]; print(np.abs(L['thetad']-th[True]).max(),np.abs(L['thetaf']-th[False]).max(),np.abs(th[True]).max())
+    print([fr.slope_index(x) for x in fr.differential(th[True],th[False])],[fr.slope_index(x) for x in fr.differential(L['thetad'],L['thetaf'])])
+E
+timeout 200 env/bin/python a4.py; date -u
+```
+
+```
+Counter({1: 3415, 0: 80})
+                      f             same                      gap
+strict                                                           
+0       (1.0, 1.0, 1.0)  (1.0, 1.0, 1.0)  (1.0, 27.068768, 371.0)
+1       (1.0, 1.0, 1.0)  (1.0, 1.0, 1.0)    (0.0, 0.054476, 25.0)
+rat
+P049     6
+P055    10
+P059    10
+P095    41
+P100    72
+P101    28
+P102    27
+Name: s, dtype: int64 194 sel 0.7411420204978038
+                        s    f same  gap    n   nv   sel  strict   rat
+1001  TaskSwitch4-180814a  1.0  1.0    1  475  476  True       0  P100
+1004  TaskSwitch4-180814a  1.0  1.0    1  475  476  True       0  P100
+1007  TaskSwitch4-180814a  1.0  1.0  186  290  476  True       0  P100
+1015  TaskSwitch4-180814a  1.0  1.0   42  434  476  True       0  P100
+1017  TaskSwitch4-180814a  1.0  1.0   75  388  476  True       0  P100
+[... 81 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > a5.py <<'E'
+import sys,pickle,collections
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,flexrats as fr
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb')); cells=P['cells']
+T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]; Tt={}
+g=collections.defaultdict(list)
+for k,c in cells.items(): g[(c['rat'],round(float(np.atleast_2d(c['tim'])[3][0])))].append(k)
+R=[s for s in S if s['rat'] in fr.EPHYS_RATS]
+un=[]
+for k,c in cells.items():
+    st=np.atleast_2d(c['tim'])
+    if not any(np.isin(np.round(st[3][:20],2),np.round(s['cpoke'],2)).mean()>.8 for s in R if s['protocol'] in fr.TASK_PROTOCOLS and s['rat']==c['rat']): un.append(k)
+print(len(un),collections.Counter(cells[k]['rat'] for k in un),un[0],un[-1])
+print(collections.Counter((len(cells[k]['loc']),round(float(cells[k]['tim'][3][0]),2)) for k in un))
+for k in un[::20]:
+    c=cells[k]; t=c['tim'][0]; print(k,c['tim'][:,0],np.unique(c['gdir']),np.unique(c['gfreq']))
+    for s in S:
+        best=0
+        d=np.abs(s['t0'][np.clip(np.searchsorted(s['t0'],t[:30]),0,s['n']-1)]-t[:30]); f=(d<.05).mean()
+        if f>.2: print('  start match',s['rat'],s['session'],f)
+        if 'valid' in s and s['rat']==c['rat']:
+            b=(s['side_r'][s['valid']].astype(np.uint8)*2+s['loc'][s['valid']]).tobytes(); q=c['right'][:25]
+# trial content match, any session: longest prefix of 12 
+for k in un[::40]:
+    c=cells[k]; enc=lambda l,g,f,r:(np.round((g+4)*2).astype(int)*4+l*2+r).astype(np.uint8).tobytes()
+    e=enc(c['loc'],c['gdir'],0,c['right']); hits=[(s['rat'],s['session'],i) for s in T if s['n_valid']>0 for i in range(0,len(e)-10,40) if e[i:i+10] in enc(s['loc'][s['valid']],s['gdir'][s['valid']],0,s['right'][s['valid']])]; print(k,hits[:6])
+srt=[s['session'] for s in S if s['rat']=='P100' and s['protocol']=='TaskSwitch4repeat']; print(srt)
+x=[s for s in T if s['opto'] is None and s['opto_left'] is not None and ((s['opto_left']>0)|(s['opto_right']>0)).any()]
+for s in x: print(s['rat'],s['session'],s['n'],s['n_valid'],np.unique(s['opto_left'],return_counts=True),np.unique(s['opto_right'],return_counts=True),[c for c in s['columns'] if 'pto' in c])
+z=0;zz=0
+for s in T:
+    if s['opto'] is None: continue
+    i=np.searchsorted(s['t0'],s['opto']['start'],side='right')-1; e=np.zeros(s['n'],bool); e[i]=True; on=(s['opto_left']>0)|(s['opto_right']>0); z+=(on&~e&s['valid']).sum(); zz+=(~on&e).sum()
+    
+print('valid trials laser on w/o epoch',z,'epoch w/o laser',zz)
+d=[]
+for s in T:
+    if s['opto'] is None: continue
+    i=np.searchsorted(s['t0'],s['opto']['start'],side='right')-1; d.append(s['opto']['start']-s['cpoke'][i])
+d=np.concatenate(d); print('epoch start - cpoke',np.unique(np.round(d,2),return_counts=True))
+# nta check
+print(cells[1]['tim'].shape)
+E
+timeout 250 env/bin/python -W ignore a5.py
+cat > arr.py <<'E'
+import scipy.io as sio,subprocess,io,h5py
+C='0ea8fdb7c56d755d99155171cc314dbbc24393ac'
+import requests
+for f in ['Pars_mTDR_rank3_AllData','PSTHs0','PSTHs_std0','TrlCtlg','dataT_Pagan']:
+    b=requests.get(f'https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rats/{C}/data/Arrays_Pagan/{f}.mat',timeout=60).content
+    open(f'mat/{f}.mat','wb').write(b); m=sio.loadmat(io.BytesIO(b),squeeze_me=True); print('##',f)
+    for k,v in m.items():
+        if k[0]!='_': print(' ',k,getattr(v,'shape',''),getattr(v,'dtype',type(v)) if not(getattr(v,'dtype',None) is not None and v.dtype.names) else v.dtype.names, str(v)[:120].replace('\n',' ') if getattr(v,'size',99)<12 else '')
+E
+timeout 100 env/bin/python arr.py; grep mbtdr files.txt | grep -v minFunc; B=https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rats/0ea8fdb7c56d755d99155171cc314dbbc24393ac; mkdir -p mb; for f in $(grep mbtdr files.txt | grep '\.m$' | grep -v minFunc); do curl -s -m 20 -o mb/$(basename $f) $B/$f; done; grep -v '^\s*$' mb/MakeBhat_data.m; sed -n 150,230p src/Figure1f.m
+```
+
+```
+80 Counter({'P100': 80}) 2709 2788
+Counter({(514, 450.11): 13, (653, 3598.25): 10, (473, 389.54): 5, (543, 4886.95): 4, (285, 2278.87): 2, (405, 2278.87): 2, (287, 2263.14): 2, (648, 3598.25): 2, (471, 389.54): 1, (470, 389.54): 1, (468, 389.54): 1, (300, 2214.81): 1, (380, 848.83): 1, (163, 2204.83): 1, (253, 2790.23): 1, (166, 2153.35): 1, (331, 389.54): 1, (337, 1624.56): 1, (499, 450.11): 1, (395, 450.11): 1, (512, 450.11): 1, (507, 450.11): 1, (490, 450.11): 1, (383, 1910.15): 1, (283, 2293.18): 1, (132, 4349.69): 1, (263, 2456.09): 1, (131, 4363.11): 1, (277, 2431.49): 1, (259, 2524.99): 1, (284, 2278.87): 1, (283, 2285.9): 1, (286, 2263.14): 1, (281, 2309.85): 1, (407, 2257.81): 1, (282, 2299.44): 1, (288, 2278.87): 1, (488, 450.11): 1, (290, 2263.14): 1, (288, 2246.59): 1, (542, 4860.29): 1, (652, 3598.25): 1, (603, 3598.25): 1, (122, 5940.15): 1, (127, 6026.2): 1, (185, 4860.29): 1, (185, 4463.83): 1, (531, 5448.28): 1})
+2709 [388.780115 388.800115 388.801125 389.544115 390.992615 391.30513
+ 395.305615] [-4.  -2.5 -1.   1.   2.5  4. ] [-4.  -2.5 -1.   1.   2.5  4. ]
+  start match P100 TaskSwitch4repeat-190411a 0.5
+2729 [449.464234 449.484234 449.485237 450.106733 451.507242 451.926234
+ 452.374249] [-4.  -2.5 -1.   1.   2.5  4. ] [-4.  -2.5 -1.   1.   2.5  4. ]
+  start match P100 TaskSwitch4repeat-190415a 0.7333333333333333
+2749 [2427.365733 2427.426239 2427.427255 2431.492734 2432.89324  2433.051734
+ 2433.519238] [-4.  -2.5 -1.   1.   2.5  4. ] [-4.  -2.5 -1.   1.   2.5  4. ]
+  start match P100 TaskSwitch4repeat-190415a 0.6666666666666666
+2769 [3597.724222 3597.744225 3597.745218 3598.251218 3599.681218 3600.432718
+ 3600.880718] [-4.  -2.5 -1.   1.   2.5  4. ] [-4.  -2.5 -1.   1.   2.5  4. ]
+  start match P100 TaskSwitch4repeat-190416a 0.6
+2709 []
+2749 []
+['TaskSwitch4repeat-190410a', 'TaskSwitch4repeat-190411a', 'TaskSwitch4repeat-190412a', 'TaskSwitch4repeat-190413b', 'TaskSwitch4repeat-190414a', 'TaskSwitch4repeat-190415a', 'TaskSwitch4repeat-190416a', '
+[... 185 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; sed -i 's/    if row\["protocol"\] not in TASK_PROTOCOLS:     # only dates, trial times and columns are used/    if row["protocol"] not in TASK_PROTOCOLS + ("TaskSwitch4repeat",):   # only dates, trial times and columns are used/' entries/pagan-2025/flexrats.py; cat > a6.py <<'E'
+import sys,pickle,collections
+sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,flexrats as fr
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb')); cells=P['cells']
+rep=fr._read_many(A[A.protocol=='TaskSwitch4repeat'].to_dict('records')); 
+c=collections.Counter()
+for k in range(2709,2789):
+    x=cells[k]; st=x['tim'][3]
+    for s in rep:
+        v=np.flatnonzero(s['valid']); cp=s['cpoke'][v]
+        if not len(v): continue
+        i=np.abs(cp[:,None]-st[None]).argmin(0); 
+        if (np.abs(cp[i]-st)<2e-3).all(): c[s['session'],bool((s['gdir'][v[i]]==x['gdir']).all()&(s['right'][v[i]]==x['right']).all()&(s['loc'][v[i]]==x['loc']).all())]+=1
+print(c, [(s['session'],s['n'],s['n_valid'],s['hit'],s['index']) for s in rep])
+# replace in cache
+D={s['path']:s for s in rep}; S=[D.get(s['path'],s) for s in S]; pickle.dump((A,S),open('S_full.pkl','wb'))
+E
+timeout 100 env/bin/python -W ignore a6.py; cd mb; wc -l ManteData_AllData.m ECMEsuffstat.m EBpost_W_uneqvar.m TrajPlotPars.m PlotPSTHsettings.m ConditionIndexes.m; for f in ManteData_AllData ECMEsuffstat EBpost_W_uneqvar TrajPlotPars PlotPSTHsettings ConditionIndexes MkSuffStatsBTDR_IncompObs_uneqvar_S_fast; do echo "== $f"; grep -v '^\s*$' $f.m; done
+```
+
+**Agent calls Bash**
+
+```bash
+cat papers/author-notes/* 2>/dev/null | grep -i -l pagan; ls questions | head -5; f=$(ls questions/*.yaml | head -1); cat $f | head -40; python3 - <<'E'
+import json,glob
+for n in ('questions','attempt'):
+    for f in glob.glob(f'schemas/{n}*.json'): print(f); print(open(f).read()[:9000])
+E
+sed -n '230,330p' /tmp/claude-1001/w/src/Figure1f.m | grep -v '^\s*$'; cat /tmp/claude-1001/w/src/Figure1g.m | grep -n -i "var\|std" | head
+```
+
+```
+Counter({('TaskSwitch4repeat-190415a', True): 41, ('TaskSwitch4repeat-190416a', True): 24, ('TaskSwitch4repeat-190411a', True): 15}) [('TaskSwitch4repeat-190410a', 1039, 656, 0.8582317073170732, np.float64(0.7139609591884613)), ('TaskSwitch4repeat-190411a', 958, 567, 0.7530864197530864, np.float64(0.7883559153356394)), ('TaskSwitch4repeat-190412a', 988, 583, 0.8044596912521441, np.float64(0.763237783891315)), ('TaskSwitch4repeat-190413b', 996, 650, 0.8476923076923077, np.float64(0.7564511478432175)), ('TaskSwitch4repeat-190414a', 1110, 749, 0.8251001335113485, np.float64(0.8975253670329362)), ('TaskSwitch4repeat-190415a', 1022, 612, 0.619281045751634, np.float64(0.9164474512505916)), ('TaskSwitch4repeat-190416a', 1177, 742, 0.7533692722371967, np.float64(0.7713594745633605)), ('TaskSwitch4repeat-190417a', 932, 622, 0.7556270096463023, np.float64(0.7885848282927796)), ('TaskSwitch4repeat-190418a', 790, 631, 0.5927099841521395, np.float64(0.630571076510442)), ('TaskSwitch4repeat-190419a', 976, 601, 0.7504159733777038, np.float64(0.7990453223448613)), ('TaskSwitch4repeat-190420a', 1113, 724, 0.7651933701657458, np.float64(0.8195564623410179)), ('TaskSwitch4repeat-190421a', 1022, 646, 0.6687306501547987, np.float64(0.7224434033378879))]
+  147 ManteData_AllData.m
+   19 ECMEsuffstat.m
+   14 EBpost_W_uneqvar.m
+   74 TrajPlotPars.m
+  123 PlotPSTHsettings.m
+   47 ConditionIndexes.m
+  424 total
+== ManteData_AllData
+function [Xzetai,Xi,Ai,Ri,ni,zzi,SXnorm,xbar,Ybar,Yi] = ManteData_AllData(Data,cntxt,includeTerms,variable_name,ssm,TrainTrials)
+% function [Xzetai,Xi,Ai,Ri,ni,zzi,SXnorm] = ManteData_AllData(Data,cntxt,includeTerms,variable_name,ssm,TrainTrials)
+% Make sufficient statistics for Mante data using all units
+% Motion context- cntxt = 1
+% Color context-  cntxt = -1
+% ssm - smoothing parameter
+% INPUT:
+% --------
+%     Data - structured array containing data
+%     cntxt - {-1,0,1} indicating which context to use. -1 = color, 1 =
+%              motion, 0 = both contexts
+[... 432 more lines not kept]
+```
+
+```
+README.md
+adams-2017.yaml
+aimon-2019.yaml
+allen-2026.yaml
+alvarez-estevez-2022.yaml
+# Questions from attempt adams-2017-01 (author revision after verifier round 1, 2026-12-03) about
+# the claims file claims/adams-2017.yaml. Each is asked under docs/protocol.md, "Hand over for
+# verification", on a point the verifier reported. The attempt applied the criteria as written.
+dataset: physionet:tappy
+paper: doi:10.1371/journal.pone.0188226
+questions:
+- claim: fig9-group-b-probabilities
+  asked: 2026-12-03
+  question: The criterion lets the Welch ANOVA group the Group B subjects by (a) true status or (b)
+    predicted class, and counts a match under either. The Results sentence speaks of "the
+    classification probabilities" and the Fig 9 legend labels the groups PD and non-PD, which reads
+    as true status; Group A's text groups by predicted class, but there every participant was
+    classified correctly, so the two coincide. Should reading (b) be dropped for Group B, where
+    predicted and true classes differ?
+  passage: Results and discussion, Group B Participants, paragraph 2, "A one-way ANOVA showed a
+[... 385 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > mtdr.py <<'E'
+import scipy.io as sio,numpy as np,time
+t0=time.time()
+P=sio.loadmat('mat/Pars_mTDR_rank3_AllData.mat',squeeze_me=True); n,T,r0,ph=int(P['n']),int(P['T']),P['r0'].astype(int),P['parhist']
+D=sio.loadmat('mat/dataT_Pagan.mat',squeeze_me=True)['dataT'][()]; U=D['unit']; print(U.dtype.names,U[0]['response'].shape,U[0]['task_variable'].dtype.names,D['time'])
+tv=['stim_dir','targ_dir','stim_col2dir','context']
+print({k:np.unique(U[0]['task_variable'][()][k])[:9] for k in U[0]['task_variable'].dtype.names})
+X=[np.column_stack([u['task_variable'][()][k] for k in tv]).astype(float) for u in U]; Y=[u['response'].astype(float) for u in U]
+nm=1/np.sqrt(np.mean(np.concatenate(X)**2,0)); X=[x*nm for x in X]
+lam=ph[:n]; rt=r0.sum(); S=ph[n:n+rt*T].reshape(rt,T); b=ph[n+rt*T:].reshape(n,T)   # column-major T x n
+W=np.zeros((n,rt)); own=np.repeat(np.arange(4),r0)
+for i in range(n):
+    A=X[i].T@X[i]; Z=(Y[i]-b[i]).T@X[i]          # T x P
+    G=(S@S.T)*A[np.ix_(own,own)]; rhs=np.array([S[k]@Z[:,own[k]] for k in range(rt)])
+    W[i]=np.linalg.solve(lam[i]*G+np.eye(rt),rhs)*lam[i]
+B=[W[:,own==p]@S[own==p] for p in range(4)]
+sv=[np.linalg.svd(b_,compute_uv=False)[:3] for b_ in B]
+for p in range(4): print(tv[p],(np.cumsum(sv[p]**2)/np.sum(sv[p]**2)).round(4))
+c=B[1]; tm=D['time']; st=tm<=1.3
+for nm_,m in (('raw',c),('centred over time',c-c.mean(1,keepdims=True)),('stim raw',c[:,st]),('stim centred',c[:,st]-c[:,st].mean(1,keepdims=True))):
+    s=np.linalg.svd(m,compute_uv=False); print(nm_,(np.cumsum(s**2)/np.sum(s**2))[:3].round(4))
+# with lambda scaling
+c2=c*np.sqrt(lam)[:,None]; s=np.linalg.svd(c2,compute_uv=False); print('lam-weighted',(np.cumsum(s**2)/np.sum(s**2))[:3])
+K=sio.loadmat('mat/combined_kernels.mat',squeeze_me=True)['data_all_trials'][()]['glm_choice']; Kc=sio.loadmat('mat/combined_kernels_per_context.mat',squeeze_me=True); kl=Kc['data_all_trials_loc'][()]['glm_choice']; kf=Kc['data_all_trials_freq'][()]['glm_choice']
+rat=np.arange(3495); 
+import pickle; PP=pickle.load(open('P.pkl','rb')); mp=np.array([PP['cells'][i+1]['region']=='mPFC' for i in range(3495)])
+def ev(m,cen): 
+    m=m-m.mean(0) if cen else m; s=np.linalg.svd(m,compute_uv=False)**2; return (np.cumsum(s)/s.sum())[:3].round(3)
+for nm_,q in (('all',np.ones(3495,bool)),('FOF',~mp)):
+    for w,a,z in (('-1..2',0,151),('0..2',50,151),('0..1.3',50,116)):
+        for cen in (0,1):
+            M=np.nan_to_num(K[a:z][:,q].astype(float)); L=np.nan_to_num(kl[a:z][:,q].astype(float)); F=np.nan_to_num(kf[a:z][:,q].astype(float))
+            print(nm_,w,'centred' if cen else 'raw','both',ev(M,cen),'loc',ev(L,cen),'frq',ev(F,cen),'stack',ev(np.r_[L/np.linalg.norm(L,2),F/np.linalg.norm(F,2)],cen))
+print(time.time()-t0)
+np.savez('mtdr.npz',W=W,S=S,b=b,lam=lam)
+E
+timeout 200 env/bin/python mtdr.py; sed -n 1,60p rnn/train_model.py; python3 - <<'E'
+import re
+t=re.sub(r'\s+',' ',open('/tmp/claude-1001/w/paper.txt').read())
+for a in ('Overall, the marked','We found that trajectories','spanning the vertical','we could engineer','pulse response in the RNN','engineered RNN','first half of the stim','Extended Data Fig. 5 Choice'):
+    for m in list(re.finditer(a,t))[:3]: print('##',a,t[max(0,m.start()-900):m.start()+900],'\n')
+E
+```
+
+```
+('response', 'dimension', 'task_variable', 'filename', 'filenum', 'gdir') (351, 28) ('stim_dir', 'stim_col2dir', 'targ_dir', 'context', 'correct') [0.   0.05 0.1  0.15 0.2  0.25 0.3  0.35 0.4  0.45 0.5  0.55 0.6  0.65
+ 0.7  0.75 0.8  0.85 0.9  0.95 1.   1.05 1.1  1.15 1.2  1.25 1.3  1.35]
+{'stim_dir': array([-0.5 , -0.17, -0.06,  0.06,  0.17,  0.5 ]), 'stim_col2dir': array([-0.5 , -0.17, -0.06,  0.06,  0.17,  0.5 ]), 'targ_dir': array([-1,  1], dtype=int16), 'context': array([-1,  1], dtype=int16), 'correct': array([0, 1], dtype=uint8)}
+stim_dir [0.9835 0.9972 1.    ]
+targ_dir [0.8901 0.9884 1.    ]
+stim_col2dir [0.9653 0.9981 1.    ]
+context [0.8624 0.9908 1.    ]
+raw [0.8901 0.9884 1.    ]
+centred over time [0.8835 0.9809 1.    ]
+stim raw [0.8964 0.9911 1.    ]
+stim centred [0.8833 0.9847 1.    ]
+lam-weighted [0.88934947 0.98039093 1.        ]
+all -1..2 raw both [0.653 0.837 0.908] loc [0.652 0.822 0.887] frq [0.643 0.827 0.896] stack [0.633 0.804 0.867]
+all -1..2 centred both [0.536 0.801 0.89 ] loc [0.541 0.795 0.876] frq [0.537 0.795 0.883] stack [0.51  0.752 0.829]
+all 0..2 raw both [0.673 0.862 0.934] loc [0.688 0.869 0.935] frq [0.669 0.86  0.932] stack [0.663 0.843 0.909]
+all 0..2 centred both [0.52  0.826 0.92 ] loc [0.534 0.833 0.919] frq [0.525 0.829 0.921] stack [0.499 0.783 0.865]
+all 0..1.3 raw both [0.848 0.951 0.975] loc [0.835 0.942 0.97 ] frq [0.825 0.933 0.965] stack [0.8   0.894 0.926]
+all 0..1.3 centred both [0.783 0.911 0.949] loc [0.768 0.893 0.941] frq [0.77  0.894 0.935] stack [0.667 0.765 0.852]
+FOF -1..2 raw both [0.654 0.837 0.908] loc [0.653 0.822 0.888] frq [0.644 0.827 0.898] stack [0.634 0.805 0.869]
+FOF -1..2 centred both [0.536 0.8   0.891] loc [0.54  0.795 0.877] frq [0.537 0.795 0.884] stack [0.51  0.752 0.83 ]
+[... 81 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; cat > rnn5c.py <<'E'
+import os
+import io,requests,tarfile,numpy as np,time,sys,zlib
+sys.path.insert(0,'entries/pagan-2025')
+import flexrats as fr
+from scipy import stats
+C='13cd24544258da2e3d846115afb075443db8a8a1'; N={}
+r=requests.get(f'https://codeload.github.com/Brody-Lab/flexible_decision_making_rnn/tar.gz/{C}',timeout=60)
+with tarfile.open(fileobj=io.BytesIO(r.content)) as tf:
+    for m in tf:
+        if m.name.endswith('.npy'):
+            _,_,d,f=m.name.split('/'); N.setdefault(d,{})[f[:-4]]=np.load(io.BytesIO(tf.extractfile(m).read())).astype(float)
+for k,v in N.items(): print(k,{a:b.shape for a,b in v.items()})
+def fps(m,c):
+    f=m['f1' if c==0 else 'f2']; wO=m['wO'].ravel(); o=f@wO+m['bO'].item(); ctx=m['wI'][:,2+c]
+    new=np.tanh(f@m['wR'].T+m['bR'].ravel()+ctx); loss=np.sqrt(((new-f)**2).mean(1))
+    e=np.linspace(o.min(),o.max()+1e-15,501); keep=[]
+    for i in range(500):
+        j=np.flatnonzero((o>=e[i])&(o<e[i+1]))
+        if len(j) and loss[j].min()<.01: keep.append(j[loss[j].argmin()])
+    return f[keep],o[keep]
+def lin(m,c):
+    f,o=fps(m,c); fp=f[np.abs(o).argmin()]; g=1-np.tanh(m['wR']@fp+m['bR'].ravel()+m['wI'][:,2+c])**2
+    J=g[:,None]*m['wR']; w,V=np.linalg.eig(J); k=np.argmax(w.real); L=np.linalg.inv(V)
+    r=V[:,k].real; l=L[k].real; l=l/np.linalg.norm(l); 
+    if np.corrcoef(r,m['wO'].ravel())[0,1]<0: r,l=-r,-l
+    return dict(fp=fp,g=g,r=r,l=l,ev=w[k],abs1=np.abs(w).max(),nf=len(o),rl=np.degrees(np.arccos(r@l)))
+def comps(a,b,u,sgn):
+    i1,i2=a['g']*u,b['g']*u; ab=(i1+i2)/2; di=sgn*(i1-i2); r=(a['r']+b['r'])/2; s=((a['l']-r)+(b['l']-r))/2; dl=sgn*(a['l']-b['l'])
+    c=np.array([ab@dl,r@di,s@di]); return c,np.abs(c)/np.abs(c).sum()
+for k,m in N.items():
+    a,b=lin(m,0),lin(m,1); print(k,'ev',a['ev'],b['ev'],'angles',a['rl'],b['rl'],'nfp',a['nf'],b['nf'],'loc comps SVM,DIM,IIM',comps(a,b,m['wI'][:,0],1)[1].round(3),'frq',comps(a,b,m['wI'][:,1],-1)[1].round(3), 'signed',comps(a,b,m['wI'][:,0],1)[0].round(3))
+def gs(vs):
+    u=[]
+    for v in vs:
+        w=v-sum((v@x)*x for x in u) if u else v.copy(); u.append(w/np.linalg.norm(w))
+    return u[-1]
+def craft(m,a,b,w1,w2):
+    r=(a['r']+b['r'])/2; s=((a['l']-r)+(b['l']-r))/2; dl=b['l']-a['l']; dg=a['g']-b['g']; ag=(a['g']+b['g'])/2
+    if np.corrcoef(r,m['wO'].ravel())[0,1]<0: r=-r
+    v=dict(svm=ag*dl,dim=dg*r,iim=dg*s); wI=m['wI'].copy(); nrm=np.linalg.norm(m['wI'][:,0])
+    for col,w,oth,me in ((0,w1,b,a),(1,w2,a,b)):
+        tot=0
+        for x,q in zip(('svm','dim','iim'),w):
+            vec=gs([oth['g']*oth['l']]+[v[y] for y in ('svm','dim','iim') if y!=x]+[v[x]])
+            if (me['g']*vec)@me['l']-(oth['g']*vec)@oth['l']<0: vec=-vec
+            tot=tot+q*vec
+        wI[:,col]=tot/np.linalg.norm(tot)*nrm
+    return {**m,'wI':wI,'wO':r[None],'h0':(a['fp']+b['fp'])/2}
+def pulse(m,a,b,col=0,maxt=50):
+    out=[]
+    for c,q in ((0,a),(1,b)):
+        x=np.arctanh(q['fp']); x0=np.tanh(x); tr=[np.zeros(100)]
+        for i in range(1,maxt):
+            u=m['bR'].ravel()+m['wI'][:,2+c]+(m['wI'][:,col] if i==1 else 0); x=.9*x+.1*(m['wR']@np.tanh(x)+u); tr.append(np.tanh(x)-x0)
+        out.append(np.array(tr)@m['wO'].ravel())
+    d=(out[0]-out[1])*(1 if col==0 else -1); return d
+def trials(rng,n):
+    g=np.linspace(-4,4,6); gd,gf=rng.choice(g,n),rng.choice(g,n); R=40/(1+np.exp(-gd)); H=1/(1+np.exp(-gf)); 
+    return [rng.poisson((x*y*.01)[:,None],(n,130)).astype(np.int16) for x,y in ((R,H),(R,1-H),(40-R,H),(40-R,1-H))]
+def run(m,p,c):
+    rh,rl,lh,ll=p; er=(rh+rl-lh-ll).astype(np.float32); eh=(rh+lh-rl-ll).astype(np.float32); n=len(er)
+    wR,wI=m['wR'].astype(np.float32),m['wI'].astype(np.float32); base=(m['bR'].ravel()+m['wI'][:,2+c]).astype(np.float32); x=np.repeat(m['h0'].astype(np.float32)[None],n,0)
+    for a in range(1,130): x=.9*x+.1*(np.tanh(x)@wR.T+np.outer(er[:,a],wI[:,0])+np.outer(eh[:,a],wI[:,1])+base)
+    return np.tanh(x)@m['wO'].ravel()+m['bO'].item()>0
+def kern(p):
+    b=[x.reshape(len(x),26,5).sum(2) for x in p]; return fr.design(np.stack([b[0]+b[1],b[2]+b[3],b[0]+b[2],b[1]+b[3]]))
+Pn=fr.smoothness_penalty(); t=time.time(); rng=np.random.default_rng(0); nT=8000
+for name in ['model_100_12','model_100_70','model_100_249']:
+    m=N[name]; a,b=lin(m,0),lin(m,1); pts=[]
+    for d in np.linspace(0,1,8):
+        w=np.array([(1-d)/2,d,(1-d)/2]); h=craft(m,a,b,w,w); c1=comps(a,b,h['wI'][:,0],1)[1]
+        p=trials(rng,nT); X=kern(p); rt=np.array(p[0]+p[1]-p[2]-p[3]).sum(1); ft=(p[0]+p[2]-p[1]-p[3]).sum(1)
+        y1,y2=run(h,p,0),run(h,p,1); acc=(y1==(rt>0))[rt!=0].mean(),(y2==(ft>0))[ft!=0].mean()
+        try: k1,k2=fr.fit_kernel(X,y1,.2,Pn),fr.fit_kernel(X,y2,.2,Pn)
+        except Exception as e: print(name,d,'fail',e,y1.mean(),y2.mean()); continue
+        dl,df=fr.differential(k1,k2); ns=[]
+        for col in (0,1):
+            z=pulse(h,a,b,col)[1:]; tt=np.linspace(0,.65,50)[1:]; ns.append(np.polyfit(tt,z/np.abs(z).max(),1)[0])
+        pts.append((d,c1[1],*ns,fr.slope_index(dl),fr.slope_index(df),fr.slope_index(dl,13),fr.slope_index(df,13),*acc)); 
+    pts=np.array(pts); print(name); print(pts.round(3)); print('r loc,frq all bins',[stats.pearsonr(pts[:,2+i],pts[:,4+i]) for i in (0,1)],'2nd half',[stats.pearsonr(pts[:,2+i],pts[:,6+i])[0] for i in (0,1)],time.time()-t)
+E
+timeout 250 env/bin/python -W ignore rnn5c.py; date -u
+```
+
+```
+model_100_12 {'bO': (1,), 'bR': (100,), 'f1': (2118, 100), 'f2': (2481, 100), 'h0': (100,), 'wI': (100, 4), 'wO': (1, 100), 'wR': (100, 100)}
+model_100_249 {'bO': (1,), 'bR': (100,), 'f1': (3786, 100), 'f2': (1997, 100), 'h0': (100,), 'wI': (100, 4), 'wO': (1, 100), 'wR': (100, 100)}
+model_100_70 {'bO': (1,), 'bR': (100,), 'f1': (3858, 100), 'f2': (3011, 100), 'h0': (100,), 'wI': (100, 4), 'wO': (1, 100), 'wR': (100, 100)}
+model_100_12 ev (0.9940504325457857+0j) (0.9606321940541775+0j) angles 40.54205393927747 49.186250863189585 nfp 445 477 loc comps SVM,DIM,IIM [0.422 0.446 0.132] frq [0.379 0.38  0.241] signed [0.275 0.29  0.086]
+model_100_249 ev (0.9577884524967544+0j) (0.9791549152802743+0j) angles 43.77095783483945 42.32826473429153 nfp 404 422 loc comps SVM,DIM,IIM [0.442 0.209 0.349] frq [0.567 0.17  0.263] signed [0.24  0.113 0.19 ]
+model_100_70 ev (0.9738573482294797+0j) (0.9842230861098891+0j) angles 39.697977751085254 39.13495429394417 nfp 473 493 loc comps SVM,DIM,IIM [0.616 0.383 0.001] frq [0.075 0.718 0.207] signed [0.49  0.304 0.001]
+model_100_12
+[[ 0.     0.     1.48   1.139 -0.596  0.079 -1.649  0.174  0.978  0.939]
+ [ 0.143  0.183  1.284  0.752 -0.555 -0.043 -0.189 -0.514  0.972  0.949]
+ [ 0.286  0.35   1.1    0.434 -0.47   0.364  0.391  0.589  0.965  0.967]
+ [ 0.429  0.503  0.943  0.122 -0.285  0.102  0.22  -0.     0.971  0.981]
+ [ 0.571  0.642  0.821 -0.195  0.102  0.138  0.149  0.28   0.973  0.988]
+ [ 0.714  0.771  0.729 -0.494  0.014 -0.063 -0.394  0.014  0.974  0.984]
+ [ 0.857  0.89   0.659 -0.742 -0.131  0.128 -0.146 -0.569  0.973  0.985]
+ [ 1.     1.     0.604 -0.92   0.176 -0.256  0.535 -0.603  0.973  0.984]]
+r loc,frq all bins [PearsonRResult(statistic=np.float64(-0.910603702541355), pvalue=np.float64(0.0016684605200963168)), PearsonRResult(statistic=np.float64(0.39581071010050645), pvalue=np.float64(0.3317244957056016))] 2nd half [np.float64(-0.6330775491717054), np.float64(0.4393560663947546)] 6.604909420013428
+model_100_70
+[[ 0.     0.
+[... 20 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd entries/pagan-2025; cat > neural_models.py <<'E'
+"""The paper's population analysis (Figure 1e, f) and recurrent networks (Figures 3a, 5c).
+
+Nothing here comes from dandiset 001550, which holds behaviour only. Two pinned repositories are read
+in memory: the paper's rat repository (`flexrats.CODE_REPO`, data/Arrays_Pagan) and its network
+repository (`RNN_REPO`), which holds three trained networks and the code that engineers others.
+
+Where the methods come from:
+
+- `load_mtdr`: Figure1f.m with ManteData_AllData.m, ECMEsuffstat.m, EBpost_W_uneqvar.m and
+  MakeBhat_data.m. The fitted temporal factors, baselines and noise precisions are the paper's; the
+  neuron weights are their posterior means, computed here from the paper's trial responses.
+- `figure_projections`: Figure1f.m, TrajPlotPars.m and PlotPSTHsettings.m (correct trials, axes
+  orthogonalised in the order choice, location, frequency, context).
+- `heldout_separation`: a test added here, as the paper gives none for the claim. Like the Methods'
+  comparison ("Statistical methods") it works in the subspace orthogonal to the choice encoding.
+- Networks: `linearise` ports subsample_fixed_points.m, analysis_fixed_points.m; `components`
+  localize_model.m; `engineer` handcraft_model.m; `pulse_response` plot_pulse_response.m; `simulate`
+  create_stim.m and compute_model_psychometrics.m.
+"""
+
+from __future__ import annotations
+
+import io
+import tarfile
+
+import numpy as np
+import scipy.io as sio
+
+import flexrats as fr
+
+RNN_REPO = "Brody-Lab/flexible_decision_making_rnn"
+RNN_COMMIT = "13cd24544258da2e3d846115afb075443db8a8a1"
+VARIABLES = ("stim_dir", "targ_dir", "stim_col2dir", "context")     # location, choice, frequency, context
+
+
+# ---------------------------------------------------------------- mTDR
+
+def load_mtdr() -> dict:
+    base = f"https://raw.githubusercontent.com/{fr.CODE_REPO}/{fr.CODE_COMMIT}/data/Arrays_Pagan/"
+    par, data, psth, cat = (sio.loadmat(io.BytesIO(fr.fetch(base + f + ".mat")), squeeze_me=True)
+                            for f in ("Pars_mTDR_rank3_AllData", "dataT_Pagan", "PSTHs0", "TrlCtlg"))
+    n, T, r = int(par["n"]), int(par["T"]), par["r0"].astype(int)
+    h, R = par["parhist"], int(r.sum())
+    lam, S, b = h[:n], h[n:n + R * T].reshape(R, T), h[n + R * T:].reshape(n, T)
+    owner = np.repeat(np.arange(4), r)
+    units = data["dataT"][()]["unit"]
+    X = [np.column_stack([u["task_variable"][()][k] for k in VARIABLES]).astype(float) for u in units]
+    Y = [u["response"].astype(float) for u in units]
+    norm = 1 / np.sqrt(np.mean(np.concatenate(X) ** 2, axis=0))
+    W = np.zeros((n, R))
+    for i in range(n):
+        x = X[i] * norm
+        Z = (Y[i] - b[i]).T @ x
+        G = (S @ S.T) * (x.T @ x)[np.ix_(owner, owner)]
+        W[i] = np.linalg.solve(lam[i] * G + np.eye(R), lam[i] * np.array([S[k] @ Z[:, owner[k]] for k in range(R)]))
+    return {"B": [W[:, owner == p] @ S[owner == p] for p in range(4)], "lam": lam, "b": b, "X": X, "Y": Y,
+            "correct": [np.asarray(u["task_variable"][()]["correct"]) == 1 for u in units],
+            "time": data["dataT"][()]["time"], "psth": psth["AllPSTHs"], "cond": cat["unique_cond"]}
+
+
+def explained(M: np.ndarray, centre: bool) -> np.ndarray:
+    """Cumulative fraction of variance of the first dimensions of M (time by units)."""
+    s = np.linalg.svd(M - M.mean(0) if centre else M, compute_uv=False) ** 2
+    return np.cumsum(s) / s.sum()
+
+
+def figure_projections(m: dict) -> dict:
+    """Mean projection of correct-trial responses on the location or frequency axis, (6 strengths, 2 choices, time)."""
+    U = np.column_stack([np.linalg.svd(m["B"][p], full_matrices=False)[0][:, 0] for p in (1, 0, 2, 3)])
+    Q, up = np.linalg.qr(U)
+    Q = Q * np.sign(np.diag(up))
+    strengths = np.unique(m["cond"][:, 0])
+    out = {}
+    for feature, axis, col in (("location", 1, 0), ("frequency", 2, 4)):
+        for context, code in (("LOC", 1), ("FRQ", -1)):
+            a = np.full((6, 2, len(m["time"])), np.nan)
+            for i, g in enumerate(strengths):
+                for j, c in enumerate((-1, 1)):
+                    k = (m["cond"][:, col] == g) & (m["cond"][:, 1] == c) & (m["cond"][:, 2] == code) & (m["cond"][:, 3] == 1)
+                    if k.any():
+                        p = np.nan_to_num(np.nanmean(m["psth"][:, :, k], axis=2)) - m["b"]
+                        a[i, j] = (Q[:, axis] * m["lam"]) @ p
+            out[feature, context] = a
+    return out
+
+
+def heldout_separation(m: dict, rng: np.random.Generator, n_perm: int = 200) -> dict:
+    """Slope of the held-out projection on signed evidence strength, within choice, against permuted strengths.
+
+    Each unit's trials are split in half. On one half, the response averaged over the stimulus is
+    regressed on the four task variables; the location and frequency weights, scaled by the unit's noise,
+    are made orthogonal to the choice weights and give the axes. On the correct trials of the other
+    half, per context, the unit's slope against signed strength is taken with the choice regressed out.
+    The null permutes strengths within unit, context and choice.
+    """
+    stim = m["time"] <= fr.STIM_S
+    n = len(m["Y"])
+    weights, slopes = np.zeros((n, 5)), {}
+    keys = [(f, c) for f in (0, 2) for c in (1, -1)]
+    for k in keys:
+        slopes[k] = np.zeros((n, n_perm + 1))
+    noise = np.ones(n)
+    for i in range(n):
+        x, y = m["X"][i], m["Y"][i][:, stim].mean(1)
+        half = rng.permutation(len(y)) < len(y) // 2
+        A = np.c_[np.ones(half.sum()), x[half]]
+        w, *_ = np.linalg.lstsq(A, y[half], rcond=None)
+        noise[i] = max(np.std(y[half] - A @ w), 1e-3)
+        weights[i] = w / noise[i]
+        for f, c in keys:
+            k = ~half & m["correct"][i] & (x[:, 3] == c)
+            g, ch, r = x[k, f], x[k, 1], y[k] / noise[i]
+            den, num = 0.0, np.zeros(n_perm + 1)
+            for q in (-1, 1):
+                j = ch == q
+                if j.sum() < 3:
+                    continue
+                gg, rr = g[j] - g[j].mean(), r[j] - r[j].mean()
+                den += gg @ gg
+                num[0] += gg @ rr
+                num[1:] += rng.permuted(np.tile(gg, (n_perm, 1)), axis=1) @ rr
+            slopes[f, c][i] = num / den if den > 0 else 0
+    choice = weights[:, 2] / np.linalg.norm(weights[:, 2])
+    out = {}
+    for f, c in keys:
+        a = weights[:, 1 + f] - (weights[:, 1 + f] @ choice) * choice
+        s = a / np.linalg.norm(a) @ slopes[f, c]
+        name = {0: "location", 2: "frequency"}[f], {1: "LOC", -1: "FRQ"}[c]
+        out[name] = {"slope": s[0], "null_mean": s[1:].mean(), "null_sd": s[1:].std(),
+                     "z": (s[0] - s[1:].mean()) / s[1:].std(), "p": (1 + (s[1:] >= s[0]).sum()) / (n_perm + 1)}
+    return out
+
+
+# ---------------------------------------------------------------- recurrent networks
+
+def load_networks() -> dict:
+    blob = fr.fetch(f"https://codeload.github.com/{RNN_REPO}/tar.gz/{RNN_COMMIT}")
+    nets = {}
+    with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
+        for member in tar:
+            if member.name.endswith(".npy"):
+                *_, net, name = member.name.split("/")
+                nets.setdefault(net, {})[name[:-4]] = np.load(io.BytesIO(tar.extractfile(member).read())).astype(float)
+    for net in nets.values():
+        net["wO"], net["bO"], net["bR"] = net["wO"].ravel(), net["bO"].item(), net["bR"].ravel()
+    return nets
+
+
+def linearise(net: dict, context: int) -> dict:
+    """Linearised dynamics at the fixed point with the smallest output, in one context (0 LOC, 1 FRQ)."""
+    f, ctx = net["f1" if context == 0 else "f2"], net["wI"][:, 2 + context]
+    o = f @ net["wO"] + net["bO"]
+    loss = np.sqrt(((np.tanh(f @ net["wR"].T + net["bR"] + ctx) - f) ** 2).mean(1))
+    edges = np.linspace(o.min(), o.max() + 1e-12, 501)
+    keep = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        j = np.flatnonzero((o >= lo) & (o < hi))
+        if len(j) and loss[j].min() < 0.01:
+            keep.append(j[loss[j].argmin()])
+    fp = f[keep][np.abs(o[keep]).argmin()]
+    gain = 1 - np.tanh(net["wR"] @ fp + net["bR"] + ctx) ** 2
+    ev, V = np.linalg.eig(gain[:, None] * net["wR"])
+    k = np.argmax(ev.real)
+    right, left = V[:, k].real, np.linalg.inv(V)[k].real
+    left = left / np.linalg.norm(left)
+    if np.corrcoef(right, net["wO"])[0, 1] < 0:
+        right, left = -right, -left
+    return {"fp": fp, "gain": gain, "right": right, "left": left, "eigenvalue": float(ev[k].real)}
+
+
+def components(net: dict, loc: dict, frq: dict, feature: int) -> np.ndarray:
+    """Shares of selection vector, direct input and indirect input modulation for one feature."""
+    u = net["wI"][:, feature]
+    i1, i2 = loc["gain"] * u, frq["gain"] * u
+    r = (loc["right"] + frq["right"]) / 2
+    s = (loc["left"] + frq["left"]) / 2 - r
+    c = np.abs([(i1 + i2) / 2 @ (loc["left"] - frq["left"]), r @ (i1 - i2), s @ (i1 - i2)])
+    return c / c.sum()
+
+
+def _last_orthogonal(vectors):
+    u = []
+    for v in vectors:
+        w = v - sum(((v @ x) * x for x in u), np.zeros(len(v)))
+        u.append(w / np.linalg.norm(w))
+    return u[-1]
+
+
+def engineer(net: dict, loc: dict, frq: dict, weights) -> dict:
+    """The network with input weights that mix the three mechanisms in the given proportions."""
+    r = (loc["right"] + frq["right"]) / 2
+    s = (loc["left"] + frq["left"]) / 2 - r
+    dgain = loc["gain"] - frq["gain"]
+    target = [(loc["gain"] + frq["gain"]) / 2 * (frq["left"] - loc["left"]), dgain * r, dgain * s]
+    wI = net["wI"].copy()
+    for col, here, other in ((0, loc, frq), (1, frq, loc)):
+        total = 0
+        for k, w in enumerate(weights):
+            v = _last_orthogonal([other["gain"] * other["left"]] + [t for j, t in enumerate(target) if j != k] + [target[k]])
+            if (here["gain"] * v) @ here["left"] < (other["gain"] * v) @ other["left"]:
+                v = -v
+            total = total + w * v
+        wI[:, col] = total / np.linalg.norm(total) * np.linalg.norm(net["wI"][:, 0])
+    return {**net, "wI": wI, "wO": r, "h0": (loc["fp"] + frq["fp"]) / 2}
+
+
+def pulse_response(net: dict, loc: dict, frq: dict, feature: int, steps: int = 50) -> np.ndarray:
+    """Differential response (relevant minus irrelevant context) to one pulse, on the choice axis, 10 ms steps."""
+    out = []
+    for c, lin in enumerate((loc, frq)):
+        x = np.arctanh(lin["fp"])
+        track = []
+        for i in range(1, steps):
+            u = net["bR"] + net["wI"][:, 2 + c] + (net["wI"][:, feature] if i == 1 else 0)
+            x = 0.9 * x + 0.1 * (net["wR"] @ np.tanh(x) + u)
+            track.append((np.tanh(x) - lin["fp"]) @ net["wO"])
+        out.append(np.array(track))
+    return out[0] - out[1] if feature == 0 else out[1] - out[0]
+
+
+def make_trials(rng: np.random.Generator, n: int) -> list:
+    """Pulse counts per 10 ms (right high, right low, left high, left low), at strengths from -4 to 4."""
+    levels = np.linspace(-4, 4, 6)
+    right = 40 / (1 + np.exp(-rng.choice(levels, n)))
+    high = 1 / (1 + np.exp(-rng.choice(levels, n)))
+    return [rng.poisson((a * b * 0.01)[:, None], (n, 130)).astype(np.int8)
+            for a, b in ((right, high), (right, 1 - high), (40 - right, high), (40 - right, 1 - high))]
+
+
+def simulate(net: dict, pulses: list, context: int) -> np.ndarray:
+    """Choice (right) of the network on each trial."""
+    rh, rl, lh, ll = (p.astype(np.float32) for p in pulses)
+    loc, frq = rh + rl - lh - ll, rh + lh - rl - ll
+    wR, wI = net["wR"].astype(np.float32), net["wI"].astype(np.float32)
+    base = net["bR"].astype(np.float32) + wI[:, 2 + context]
+    x = np.repeat(net["h0"].astype(np.float32)[None], len(loc), axis=0)
+    for t in range(1, 130):
+        x = 0.9 * x + 0.1 * (np.tanh(x) @ wR.T + np.outer(loc[:, t], wI[:, 0]) + np.outer(frq[:, t], wI[:, 1]) + base)
+    return np.tanh(x) @ net["wO"] + net["bO"] > 0
+
+
+def network_indices(args) -> dict:
+    """Neural and behavioural slope indices of one engineered network, per feature."""
+    net, loc, frq, dim, n_trials, seed = args
+    rng = np.random.default_rng(seed)
+    e = engineer(net, loc, frq, ((1 - dim) / 2, dim, (1 - dim) / 2))
+    pulses = make_trials(rng, n_trials)
+    b = [p.reshape(n_trials, fr.N_BINS, 5).sum(2) for p in pulses]
+    X = fr.design(np.stack([b[0] + b[1], b[2] + b[3], b[0] + b[2], b[1] + b[3]]))
+    P = fr.smoothness_penalty()
+    theta, acc, lams = [], [], []
+    for c in (0, 1):
+        y = simulate(e, pulses, c)
+        ev = sum(s * p.astype(int).sum(1) for s, p in zip((1, 1, -1, -1) if c == 0 else (1, -1, 1, -1), pulses))
+        acc.append(((y == (ev > 0))[ev != 0]).mean())
+        lam, _ = fr.choose_lambda(X, y, P, rng, lambdas=(0.02, 0.2, 2.0, 20.0, 200.0))
+        theta.append(fr.fit_kernel(X, y, lam, P))
+        lams.append(lam)
+    out = {"DIM": dim, "acc_LOC": acc[0], "acc_FRQ": acc[1], "lam_LOC": lams[0], "lam_FRQ": lams[1]}
+    t = 0.65 * np.arange(1, 50) / 49
+    for k, name in enumerate(("location", "frequency")):
+        z = pulse_response(e, loc, frq, k)
+        d = fr.differential(*theta)[k]
+        out[f"share_{name}"] = components(e, loc, frq, k)[1]
+        out[f"neural_{name}"] = float(np.polyfit(t, z / np.abs(z).max(), 1)[0])
+        out[f"behaviour_{name}"] = fr.slope_index(d)
+        out[f"behaviour2_{name}"] = fr.slope_index(d, 13)
+    return out
+E
+cat > $TMPDIR/w/d1.py <<'E'
+import os; os.environ['OPENBLAS_NUM_THREADS']='1'
+import sys,time,resource; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,neural_models as nm,flexrats as fr
+from scipy import stats
+from concurrent.futures import ProcessPoolExecutor
+if __name__=='__main__':
+    t=time.time(); N=nm.load_networks(); J=[]
+    for k,m in N.items():
+        a,b=nm.linearise(m,0),nm.linearise(m,1); print(k,nm.components(m,a,b,0).round(3),nm.components(m,a,b,1).round(3))
+        J+=[(m,a,b,d,20000,i) for i,d in enumerate(np.linspace(0,1,30))]
+    with ProcessPoolExecutor(4) as p: R=pd.DataFrame(p.map(nm.network_indices,J)); 
+    R['net']=np.repeat(list(N),30); print(time.time()-t); R.to_pickle('/tmp/claude-1001/w/R.pkl')
+    for k,g in R.groupby('net'):
+        print(k,g.iloc[::6].drop(columns='net').round(2).to_string())
+        for q in('behaviour','behaviour2'):
+            for f in ('location','frequency'): print(k,q,f,stats.pearsonr(g['neural_'+f],g[f'{q}_{f}']))
+            print(k,q,'both',stats.pearsonr(np.r_[g.neural_location,g.neural_frequency],np.r_[g[q+'_location'],g[q+'_frequency']]))
+E
+cat > $TMPDIR/w/d2.py <<'E'
+import os; os.environ['OPENBLAS_NUM_THREADS']='1'
+import sys,time,pickle; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,neural_models as nm,flexrats as fr
+t=time.time(); m=nm.load_mtdr(); print(time.time()-t)
+F=nm.figure_projections(m); st=(m['time']<=1.3)
+for k,a in F.items(): print(k,'mean over stim by strength (rows choice -1,+1)\n',a[:,:,st].mean(2).T.round(3))
+t=time.time(); H=nm.heldout_separation(m,np.random.default_rng(0)); print(time.time()-t); [print(k,v) for k,v in H.items()]
+c=m['cond']; k=lambda ch:(c[:,1]==ch)&(c[:,3]==1); d=np.nanmean(m['psth'][:,:,k(1)],2)-np.nanmean(m['psth'][:,:,k(-1)],2); d=np.nan_to_num(d)
+U=np.linalg.svd(m['B'][1],full_matrices=False)[0][:,:2]; print('raw choice diff captured by mTDR 2D',((U.T@d)**2).sum()/(d**2).sum()); s=np.sqrt(m['lam'])[:,None]; U2=np.linalg.svd(m['B'][1]*s,full_matrices=False)[0][:,:2]; print('scaled',((U2.T@(d*s))**2).sum()/((d*s)**2).sum())
+P=pickle.load(open('/tmp/claude-1001/w/P.pkl','rb'))
+from scipy import stats
+A=[fr.context_axis_angles(P,r) for r in fr.EPHYS_RATS]; print(A); print({k:np.mean([a[k] for a in A]) for k in A[0]})
+NS=np.array([fr.neural_slopes(P,r) for r in fr.EPHYS_RATS]); print(NS,stats.pearsonr(*NS.T))
+L=P['logistic_regression_results_ephys_rats']; B=np.c_[L['location'],L['frequency']]; print('paper own',stats.pearsonr(B.T.ravel(),NS.T.ravel()),stats.pearsonr(B[:,0],NS[:,0]),stats.pearsonr(B[:,1],NS[:,1]))
+E
+cd $TMPDIR/w; timeout 200 env/bin/python -W ignore d2.py; timeout 280 env/bin/python -W ignore d1.py; date -u
+```
+
+```
+1.8908543586730957
+('location', 'LOC') mean over stim by strength (rows choice -1,+1)
+ [[ 0.131  0.061  0.021 -0.188 -0.188 -0.188]
+ [-0.188 -0.188 -0.188 -0.053 -0.097 -0.141]]
+('location', 'FRQ') mean over stim by strength (rows choice -1,+1)
+ [[ 0.168  0.067  0.048  0.007  0.012 -0.068]
+ [ 0.103  0.045 -0.007 -0.079 -0.118 -0.174]]
+('frequency', 'LOC') mean over stim by strength (rows choice -1,+1)
+ [[-0.21  -0.121 -0.066 -0.006  0.02   0.081]
+ [-0.168 -0.097 -0.094 -0.022  0.029  0.102]]
+('frequency', 'FRQ') mean over stim by strength (rows choice -1,+1)
+ [[-0.248 -0.178 -0.188 -0.005 -0.005 -0.005]
+ [-0.005 -0.005 -0.005 -0.058 -0.028  0.028]]
+2.314974784851074
+('location', 'LOC') {'slope': np.float64(1.2861938315609651), 'null_mean': np.float64(0.0714830626635588), 'null_sd': np.float64(0.6928110747970703), 'z': np.float64(1.7533073778492998), 'p': np.float64(0.04477611940298507)}
+('location', 'FRQ') {'slope': np.float64(3.1646700134322945), 'null_mean': np.float64(0.008074641879936971), 'null_sd': np.float64(0.4061254273522523), 'z': np.float64(7.772464265859643), 'p': np.float64(0.004975124378109453)}
+('frequency', 'LOC') {'slope': np.float64(4.2893351225466585), 'null_mean': np.float64(0.034538667580087196), 'null_sd': np.float64(0.388492378093624), 'z': np.float64(10.952071893521664), 'p': np.float64(0.004975124378109453)}
+('frequency', 'FRQ') {'slope': np.float64(3.423323471600414), 'null_mean': np.float64(-0.010379914698505428), 'null_sd': np.float64(0.6158052174812573), 'z': np.float64(5.575956956557335), 'p': np.float64(0.004975124378109453)}
+raw choice diff captured by mTDR 2D 0.7410425087411489
+scaled 0.34353500194504355
+[... 52 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/ed2.py <<'E'
+d='entries/pagan-2025/'
+p=d+'neural_models.py'; s=open(p).read()
+a=s.index('def heldout_separation'); b=s.index('# ---------------------------------------------------------------- recurrent networks')
+s=s[:a]+'''def heldout_separation(m: dict, rng: np.random.Generator) -> pd.DataFrame:
+    """Per recording session, how far held-out responses move along each sensory axis per unit of evidence.
+
+    Each unit's trials are split into random halves, and each half is used once to find the axes and once
+    held out. On the first, the response averaged over the stimulus is regressed on the four task
+    variables; the location and frequency weights, scaled by the unit's noise, are made orthogonal to the
+    choice weights. On the correct trials of the other half, per context, each unit's slope against signed
+    strength is taken within choice. A unit adds its axis weight times its slope; the units of a session
+    are summed, as they share trials, so that sessions are the independent samples. Zero means that the
+    strengths do not separate along the axis.
+    """
+    stim = m["time"] <= fr.STIM_S
+    n = len(m["Y"])
+    keys = [(f, c) for f in (0, 2) for c in (1, -1)]
+    total = np.zeros((n, 4))
+    halves = [rng.permutation(len(y)) < len(y) // 2 for y in m["Y"]]
+    for fold in (False, True):
+        weights, slopes = np.zeros((n, 5)), np.zeros((n, 4))
+        for i in range(n):
+            x, y = m["X"][i], m["Y"][i][:, stim].mean(1)
+            train = halves[i] ^ fold
+            A = np.c_[np.ones(train.sum()), x[train]]
+            w, *_ = np.linalg.lstsq(A, y[train], rcond=None)
+            noise = max(np.std(y[train] - A @ w), 1e-3)
+            weights[i] = w / noise
+            for q, (f, c) in enumerate(keys):
+                k = ~train & m["correct"][i] & (x[:, 3] == c)
+                num = den = 0.0
+                for ch in (-1, 1):
+                    j = k & (x[:, 1] == ch)
+                    if j.sum() > 2:
+                        g = x[j, f] - x[j, f].mean()
+                        num, den = num + g @ y[j], den + g @ g
+                slopes[i, q] = num / den / noise if den > 0 else 0
+        choice = weights[:, 2] / np.linalg.norm(weights[:, 2])
+        for q, (f, c) in enumerate(keys):
+            a = weights[:, 1 + f] - (weights[:, 1 + f] @ choice) * choice
+            total[:, q] += a / np.linalg.norm(a) * slopes[:, q] / 2
+    names = [f"{'location' if f == 0 else 'frequency'} in {'LOC' if c == 1 else 'FRQ'}" for f, c in keys]
+    return pd.DataFrame(total, columns=names).groupby(m["session"]).sum()
+
+
+'''+s[b:]
+s=s.replace('import numpy as np\nimport scipy.io','import numpy as np\nimport pandas as pd\nimport scipy.io')
+s=s.replace('''                    if k.any():
+                        p =''','''                    if k.any() and np.isfinite(m["psth"][:, :, k]).any():
+                        p =''')
+s=s.replace('''    return {"B": [W''','''    session = [str(u["filename"]) for u in units]
+    return {"session": session, "B": [W''')
+s=s.replace('''        out[f"behaviour2_{name}"] = fr.slope_index(d, 13)''','''        out[f"behaviour2_{name}"] = fr.slope_index(d, 13)
+        out[f"behaviour200_{name}"] = fr.slope_index(fr.differential(*fixed)[k])''')
+s=s.replace('''    theta, acc, lams = [], [], []''','''    theta, fixed, acc, lams = [], [], [], []''').replace('''        theta.append(fr.fit_kernel(X, y, lam, P))''','''        theta.append(fr.fit_kernel(X, y, lam, P))
+        fixed.append(fr.fit_kernel(X, y, fr.CODE_LAMBDA, P))''')
+open(p,'w').write(s)
+p=d+'flexrats.py'; s=open(p).read()
+s=s.replace('''# ---------------------------------------------------------------- the paper's neural kernels
+''','''def rat_trials(sessions: list[dict], min_hit: float = MIN_HIT, min_index: float = MIN_INDEX) -> dict:
+    """Counts, context and choice of a rat's valid trials, over the sessions that pass a selection, in time order."""
+    q = [s for s in sessions if s["counts"] is not None and s["hit"] >= min_hit and s["index"] >= min_index]
+    return {"counts": np.concatenate([s["counts"] for s in q], axis=1),
+            "loc": np.concatenate([s["loc"][s["valid"]] for s in q]),
+            "right": np.concatenate([s["right"][s["valid"]] for s in q])}
+
+
+RIDGE_LAMBDAS = (1e-5, 1e-4, 1e-3, 1e-2)     # variant only: a plain ridge, its weights spanning under- to over-smoothing
+
+
+def rat_kernels(args) -> dict:
+    """Every kernel fit of one rat. `args`: its trials, whether to fit halves and variants, and {name: fold seeds}.
+
+    Returns the weights for each penalty weight on all trials ("all"), and on the first and second half
+    of each context's trials ("half0", "half1"), and per fold seed the penalty weight with the lowest
+    cross-validated log loss, per context.
+    """
+    data, full, seeds = args
+    P, R = smoothness_penalty(), ridge_penalty()
+    out = {"theta": {}, "chosen": {}, "ridge": {}, "n": len(data["right"])}
+    for c in (True, False):
+        k = data["loc"] == c
+        X, y = design(data["counts"][:, k]), data["right"][k]
+        half = np.arange(len(y)) < round(len(y) / 2)
+        parts = {"all": slice(None), "half0": half, "half1": ~half} if full else {"all": slice(None)}
+        for part, sel in parts.items():
+            for lam in LAMBDAS:
+                out["theta"][part, c, lam] = fit_kernel(X[sel], y[sel], lam, P)
+        for s in seeds:
+            out["chosen"][s, c] = choose_lambda(X, y, P, np.random.default_rng(s + (0 if c else 1)))[0]
+        if full:
+            lam, _ = choose_lambda(X, y, R, np.random.default_rng(seeds[0] + (0 if c else 1)), RIDGE_LAMBDAS)
+            out["ridge"][c] = (lam, fit_kernel(X, y, lam, R))
+    return out
+
+
+# ---------------------------------------------------------------- the paper's neural kernels
+''')
+open(p,'w').write(s)
+E
+python3 $TMPDIR/w/ed2.py; cat > $TMPDIR/w/k1.py <<'E'
+import os
+for v in ('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS'): os.environ[v]='1'
+import sys,time,pickle,zlib,resource; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+from scipy import stats
+from concurrent.futures import ProcessPoolExecutor
+seed=lambda c:zlib.crc32(f'pagan-2025/{c}'.encode())
+if __name__=='__main__':
+    A,S=pickle.load(open('S_full.pkl','rb')); by={}
+    for s in S:
+        if s['protocol'] in fr.TASK_PROTOCOLS: by.setdefault(s['rat'],[]).append(s)
+    del S; t=time.time(); rats=sorted(by)
+    claims=('fig4-converging','fig4-loc-frq-uncorrelated','ed3g-halfsplit','fig5d-behaviour-neural')
+    seeds=[seed(c)+1000*i for c in claims for i in range(5)]
+    def jobs():
+        for r in rats: yield (fr.rat_trials(by[r]),True,seeds)
+    D=list(jobs()); order=np.argsort([-len(d[0]['right']) for d in D])
+    with ProcessPoolExecutor(3) as p: res=list(p.map(fr.rat_kernels,[D[i] for i in order]))
+    K={rats[i]:r for i,r in zip(order,res)}; print('fits',time.time()-t,resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss/1e6,resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1e6)
+    E={}
+    for r in fr.EPHYS_RATS: E[r]=fr.rat_kernels((fr.rat_trials(by[r],.65,.6),False,seeds[15:]))
+    print(time.time()-t); pickle.dump((K,E,seeds),open('K.pkl','wb'))
+E
+cat > $TMPDIR/w/d3.py <<'E'
+import sys,time,zlib; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,neural_models as nm,re,collections
+from scipy import stats
+m=nm.load_mtdr(); print(m['session'][:3],len(set(m['session'])),collections.Counter(re.search(r'[PH]\d{3}',x)[0] if re.search(r'[PH]\d{3}',x) else x[:20] for x in m['session']))
+s0=zlib.crc32(b'pagan-2025/fig1f-irrelevant-encoded')
+for i in range(5):
+    t=time.time(); H=nm.heldout_separation(m,np.random.default_rng(s0+1000*i)); print({c:(round(H[c].sum(),2),round(stats.ttest_1samp(H[c],0).statistic,2),float(stats.ttest_1samp(H[c],0).pvalue)) for c in H},round(time.time()-t,1))
+for k,a in nm.figure_projections(m).items(): print(k,a[:,:,m['time']<=1.3].mean(2).T.round(3).tolist())
+E
+cd $TMPDIR/w; (timeout 1500 env/bin/python -W ignore k1.py > k1.log 2>&1 & P1=$!; timeout 200 env/bin/python -W ignore d3.py; wait $P1); cat k1.log; date -u
+```
+
+```
+['curated_TaskSwitch4_Marino_P049_180402a.mat', 'curated_TaskSwitch4_Marino_P049_180402a.mat', 'curated_TaskSwitch4_Marino_P049_180507a.mat'] 163 Counter({'P100': 1565, 'P059': 511, 'P102': 91, 'P095': 90, 'P101': 72, 'P049': 26})
+{'location in LOC': (np.float64(2.02), np.float64(3.41), 0.0008171412336736284), 'location in FRQ': (np.float64(2.89), np.float64(5.25), 4.7530507587319146e-07), 'frequency in LOC': (np.float64(4.37), np.float64(5.05), 1.179589714759432e-06), 'frequency in FRQ': (np.float64(3.66), np.float64(4.89), 2.4363765506836055e-06)} 1.7
+{'location in LOC': (np.float64(1.69), np.float64(2.94), 0.003813231786974617), 'location in FRQ': (np.float64(2.83), np.float64(5.46), 1.7235510110401515e-07), 'frequency in LOC': (np.float64(4.53), np.float64(5.02), 1.3415846820107877e-06), 'frequency in FRQ': (np.float64(3.77), np.float64(5.27), 4.3638746370418864e-07)} 1.8
+{'location in LOC': (np.float64(1.27), np.float64(2.21), 0.02868966983949297), 'location in FRQ': (np.float64(3.02), np.float64(5.27), 4.34175944162589e-07), 'frequency in LOC': (np.float64(4.02), np.float64(4.51), 1.2302963338473848e-05), 'frequency in FRQ': (np.float64(3.48), np.float64(4.67), 6.321040095393947e-06)} 1.7
+{'location in LOC': (np.float64(1.57), np.float64(2.62), 0.009663876845617512), 'location in FRQ': (np.float64(2.92), np.float64(5.24), 4.954181213082247e-07), 'frequency in LOC': (np.float64(4.31), np.float64(4.67), 6.382241247202918e-06), 'frequency in FRQ': (np.float64(3.04), np.float64(4.3), 2.9578956418827552e-05)} 1.8
+{'location in LOC': (np.float64(1.69), np.float64(2.67), 0.008397577375292939), 'location in FRQ': (np.float64(2.66), np.float64(4.99), 1.5421035010432026e-06), 'frequency in LOC': (np.float64(4.18), np.float64(4.92), 2.128501560468987e-06), 'frequency in FRQ': (np.float64(2.99), np.float64(4.31), 2.8318783158739376e-05)} 1.8
+('location', 'LOC') [[0.131, 0.061, 0.021, nan, nan, nan], [nan, nan, nan, -0.053, -0.097, -0.141]]
+('location', 'FRQ') [[0.168, 0.0
+[... 6 more lines not kept]
+```
+
+**Agent**
+
+The notebook should run in about 23 minutes in total. The paper's arrays also carry session names, which gives an independent check on the neural link. Now the kernel claims, switching and learning.
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/c1.py <<'E'
+import sys,time,pickle,collections; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+from scipy import stats
+K,E,seeds=pickle.load(open('K.pkl','rb')); P=pickle.load(open('P.pkl','rb'))
+def idx(k,part,lams,first=0): return [fr.slope_index(d,first) for d in fr.differential(k['theta'][part,True,lams[0]],k['theta'][part,False,lams[1]])]
+ch=lambda k,s:(k['chosen'][s,True],k['chosen'][s,False])
+N={r:k['n'] for r,k in K.items()}
+r18=[r for r in K if N[r]>120000 and int(r[1:])>=15 ]; print(len(r18),[r for r in K if N[r]>120000 and r not in r18])
+print({r:ch(K[r],seeds[0]) for r in K}); print('chosen varies',[r for r in K if len({ch(K[r],s) for s in seeds})>1])
+for nm,g in (('cv',lambda r,s:ch(K[r],s)),('200',lambda r,s:(200.,200.))):
+    for i in range(5):
+        v=np.array([idx(K[r],'all',g(r,seeds[i])) for r in r18]); print(nm,i,'neg',(v<0).sum(),v.shape,'median',np.median(v).round(3),v.min().round(3),v.max().round(3),(v<0).sum(0)); w=np.array([idx(K[r],'all',g(r,seeds[5+i])) for r in r18]); print('  uncorr',stats.pearsonr(*w.T))
+v=np.array([[fr.slope_index(d) for d in fr.differential(K[r]['ridge'][True][1],K[r]['ridge'][False][1])] for r in r18]); print('ridge',{r:(K[r]['ridge'][True][0],K[r]['ridge'][False][0]) for r in r18}); print((v<0).sum(),np.median(v),v.min(),v.max(),stats.pearsonr(*v.T))
+r24=[r for r in K if N[r]>=100000]; print('halfsplit rats',len(r24))
+for nm in ('cv','200'):
+    for i in range(5):
+        a=[idx(K[r],h,ch(K[r],seeds[10+i]) if nm=='cv' else (200.,200.)) for h in ('half0','half1') for r in r24]; a=np.array(a).reshape(2,-1,2); print(nm,i,stats.pearsonr(a[0].ravel(),a[1].ravel()),stats.pearsonr(a[0,:,0],a[1,:,0])[0],stats.pearsonr(a[0,:,1],a[1,:,1])[0])
+NS=np.array([fr.neural_slopes(P,r) for r in fr.EPHYS_RATS])
+def rep(B,t): print(t,[tuple(np.round(stats.pearsonr(x,y),4)) for x,y in ((B.T.ravel(),NS.T.ravel()),(B[:,0],NS[:,0]),(B[:,1],NS[:,1]))])
+for i in range(5): rep(np.array([idx(K[r],'all',ch(K[r],seeds[15+i]),13) for r in fr.EPHYS_RATS]),f'main {i}')
+rep(np.array([idx(K[r],'all',(200.,200.),13) for r in fr.EPHYS_RATS]),'200'); rep(np.array([idx(E[r],'all',(200.,200.),13) for r in fr.EPHYS_RATS]),'code thr 200'); rep(np.array([idx(E[r],'all',ch(E[r],seeds[15]),13) for r in fr.EPHYS_RATS]),'code thr cv'); rep(np.array([idx(K[r],'all',ch(K[r],seeds[15])) for r in fr.EPHYS_RATS]),'all bins')
+L=P['logistic_regression_results_ephys_rats']; B=np.array([idx(E[r],'all',(200.,200.),13) for r in fr.EPHYS_RATS]); print(np.c_[B,L['location'],L['frequency']].round(3))
+print(np.array([idx(K[r],'all',ch(K[r],seeds[15]),13) for r in fr.EPHYS_RATS]).round(3))
+A,S=pickle.load(open('S_full.pkl','rb')); T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]
+# switch
+def switch(minv,skip):
+    out={}
+    for r in K:
+        G=[]
+        for s in T:
+            if s['rat']!=r or s['n_valid']<100 or not(s['hit']>=minv) or not(s['index']>=minv): continue
+            st=np.r_[True,s['loc'][1:]!=s['loc'][:-1]]; b=np.cumsum(st)-1; pos=np.arange(s['n'])-np.flatnonzero(st)[b]+1; k=s['valid']&(pos<=30)&((b>0)|(not skip)); G.append(np.c_[pos,s['loc'],s['gdir'],s['gfreq'],s['right']][k])
+        G=np.concatenate(G); 
+        for c in (1,0):
+            for k in range(1,31):
+                g=G[(G[:,0]==k)&(G[:,1]==c)]; w1,w2,ok=fr.strength_weights(g[:,2],g[:,3],g[:,4]>0); out[r,c,k]=((w1 if c else w2)/(w1+w2),len(g),ok)
+    return out
+tw=P['taskswitch_all_rats']
+for mv,skip in ((.7,False),(.7,True),(.65,False),(.65,True)):
+    o=switch(mv,skip); M=np.array([[[o[r,c,k][0] for r in K] for k in range(1,31)] for c in (1,0)]); m=np.nanmean(M,2); pl=m[:,9:].mean(1); print(mv,skip,'LOC,FRQ plateau',pl.round(3),'ratio pos1-6',(m[:,:6]/pl[:,None]).round(3).tolist(),'nan',np.isnan(M).sum(),'notconv',sum(not v[2] for v in o.values()),'min n',min(v[1] for v in o.values()))
+print('paper table ratio',[ (np.nanmean(tw[k][26:],1)[:6]/np.nanmean(tw[k][26:],1)[9:].mean()).round(3).tolist() for k in ('az1f2d','az2d2f')])
+# learning
+first=collections.defaultdict(list)
+for s in S: first[s['rat']].append((s['start'].replace(tzinfo=None),s['protocol'],s))
+rows=[]
+for r,l in first.items():
+    l.sort(key=lambda x:x[0]); s1=l[0][0]; s2=next(x[0] for x in l if x[1].startswith('TaskSwitch')); q=[x[2] for x in l if 'valid' in x[2] and x[1] in fr.TASK_PROTOCOLS]
+    d=lambda s:s['start'].replace(tzinfo=None); a=next((d(s) for s in q if s['n_valid']>=100 and s['index']>=.7),None); b=next((d(s) for s in q if s['n_valid']>=100 and s['index']>=.7 and s['hit']>=.7),None)
+    rows.append([r]+[(y-x).total_seconds()/86400/30.44 for x in (s1,s2) for y in (a,b)])
+q=pd.DataFrame(rows,columns=['rat','ia','ib','iia','iib']).set_index('rat'); print(q.round(1).T.to_string()); print(q.median(),((q>=1.8)&(q<=5.5)).mean(),((q>=2)&(q<=5)).mean())
+E
+cd $TMPDIR/w; timeout 250 env/bin/python -W ignore c1.py; date -u
+```
+
+```
+18 ['P013', 'P007']
+{'P055': (20.0, 200.0), 'P120': (200.0, 20.0), 'P150': (20.0, 20.0), 'P102': (200.0, 200.0), 'P130': (20.0, 20.0), 'P100': (20.0, 20.0), 'P135': (200.0, 200.0), 'P013': (200.0, 200.0), 'H113': (20.0, 200.0), 'P123': (200.0, 200.0), 'P095': (20.0, 200.0), 'P127': (200.0, 200.0), 'P072': (20.0, 200.0), 'P187': (200.0, 200.0), 'P074': (200.0, 200.0), 'P007': (200.0, 200.0), 'P078': (200.0, 200.0), 'P159': (20.0, 200.0), 'P167': (20.0, 200.0), 'P189': (200.0, 200.0), 'P124': (200.0, 2000.0), 'P116': (200.0, 200.0), 'P131': (200.0, 200.0), 'P101': (200.0, 200.0), 'P059': (200.0, 2000.0), 'P049': (2000.0, 2000.0)}
+chosen varies ['P055', 'P120', 'P150', 'P102', 'P130', 'P135', 'P013', 'H113', 'P123', 'P095', 'P127', 'P072', 'P187', 'P074', 'P007', 'P078', 'P159', 'P189', 'P124', 'P116', 'P101', 'P059']
+cv 0 neg 36 (18, 2) median -0.425 -0.774 -0.122 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.08526043993708511), pvalue=np.float64(0.7365890894542579))
+cv 1 neg 36 (18, 2) median -0.431 -0.774 -0.113 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.18182669639817242), pvalue=np.float64(0.4702346187399727))
+cv 2 neg 36 (18, 2) median -0.425 -0.774 -0.13 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.09906305254551523), pvalue=np.float64(0.6957379378567056))
+cv 3 neg 36 (18, 2) median -0.425 -0.774 -0.113 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.1533895077456171), pvalue=np.float64(0.5434061602845058))
+cv 4 neg 36 (18, 2) median -0.431 -0.774 -0.113 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(-0.04715290940064937), pvalue=np.float64(0.8526068904860253))
+200 0 neg 36 (18, 2) median -0.491 -0.774 -0.225 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.09134301481447028), pvalue=np.float64(0.7184965028479782))
+200 1 neg 36 (18, 2) median -0.491 -0.774 -0.225 [18 18]
+  uncorr PearsonRResult(statistic=np.float64(0.09134301481447028), pvalue=np.float64(0.7184965028479782))
+200 2 neg 36 (18, 2) median -0.491 -0.
+[... 66 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cat > $TMPDIR/w/e1.py <<'E'
+import sys,time,pickle,collections,io,h5py,itertools; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr
+A,S=pickle.load(open('S_full.pkl','rb')); P=pickle.load(open('P.pkl','rb')); T=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS]; df=pickle.load(open('df.pkl','rb'))
+t00=np.array([s['t0'][0] for s in S]); print('first trial start s',np.percentile(t00,[0,1,5,50,95,99,100]))
+o=[];gap=[]
+for r,g in itertools.groupby(sorted(S,key=lambda s:(s['rat'],s['start'].replace(tzinfo=None))),key=lambda s:s['rat']):
+    g=list(g)
+    for a,c in zip(g,g[1:]):
+        dt=(c['start']-a['start']).total_seconds(); gap.append(dt)
+        if dt<a['t1'][-1]: o.append((r,a['session'],c['session'],round(dt/60,1),round((a['t1'][-1]-a['t0'][0])/60,1),round(a['t0'][0]/60,1),round(c['t0'][0]/60,1),a['n'],c['n']))
+d=pd.DataFrame(o,columns='rat a c dt_start dur_a t0a t0c na nc'.split()); print(len(d),(d.dt_start<d.dur_a).sum()); d['ex']=d.dur_a-d.dt_start; print(d.ex.describe(),d[d.na>50].sort_values('ex').tail(12).to_string(), (d.dt_start==0).sum()); print('same start',d[d.dt_start==0].shape,'letters',collections.Counter(x[-1]+y[-1] for x,y in zip(d.a,d.c)))
+n=[s for s in S if (s['t1']<s['t0']).any()][0]; print(n['t0'][-3:],n['t1'][-3:],n['res'][-3:],n['session'])
+r=[x for x in P['sessions']['P059'] if x['session']=='TaskSwitch4-170331a']; print(r); q=[s for s in T if s['rat']=='P059' and s['session']=='TaskSwitch4-170331a'][0]; print(q['n_valid'],q['hit'],q['index'])
+pp=pd.DataFrame([r for v in P['sessions'].values() for r in v]); D={(s['rat'],s['session']) for s in T}; np_=[x for x in zip(pp.rat,pp.session,pp.valid) if x[:2] not in D]; print('paper not dandi',len(np_),collections.Counter(str(x[2]) for x in np_),np_[:5])
+# loc/index NaN diffs
+m=pp.set_index(['rat','session']); c=0
+for s in T:
+    if (s['rat'],s['session']) in m.index and s['n_valid']>=100:
+        b=m.loc[(s['rat'],s['session'])]; 
+        if np.isnan(b.bdir)!=np.isnan(s['w_loc']): c+=1
+print('nan mismatch >=100 valid',c)
+# 10 s
+a=A[(A.rat=='P100')&(A.session=='TaskSwitch4-170505a')].iloc[0]; f=h5py.File(io.BytesIO(fr.fetch(a.url)),'r'); tr=f['intervals/trials']
+ow=np.repeat(np.arange(len(tr['id'])),np.diff(np.r_[0,tr['right_hi_index'][:]])); st=tr['duration'][:]; print('10s trials pulse max', tr['right_hi'][:][st[ow]>2].max(), tr['right_hi'][:][st[ow]<2].max(), tr['duration'].attrs['description'])
+# negative pulse times / >1.3 in selected
+# pokes
+rows=[]
+def pokes(row):
+    f=h5py.File(io.BytesIO(fr.fetch(row['url'])),'r'); e=f['acquisition/task_recording/events']; nm=[x.decode() for x in f['general/task/event_types/event_name'][:]]; return e['timestamp'][:],np.array(nm)[e['event_type'][:]]
+sel=df[df.sel]; pick=sel.groupby('rat').sample(1,random_state=1)
+SD={(s['rat'],s['session']):s for s in T}
+for x in pick.itertuples():
+    s=SD[x.rat,x.session]; row=A[(A.rat==x.rat)&(A.session==x.session)].iloc[0]; t,k=pokes(row); side=np.isin(k,('L','R')); ts,ks=t[side],k[side]
+    v=np.flatnonzero(s['valid']); i=np.searchsorted(ts,s['cpoke'][v]+1.3); i=np.minimum(i,len(ts)-1); inn=ts[i]<s['t1'][v]; agree=((ks[i]=='R')==s['right'][v])[inn].mean(); C=t[k=='C']; j=np.abs(C[np.clip(np.searchsorted(C,s['cpoke'][v]-.01),0,len(C)-1)]-s['cpoke'][v]); rows.append((x.rat,x.session,len(v),inn.mean(),agree,(j<.01).mean(),np.median(j)))
+z=pd.DataFrame(rows,columns='rat ses n haspoke agree cmatch medj'.split()); print(z.to_string())
+# lag check
+R=[]
+for s in T:
+    if s['counts'] is None or not(s['hit']>=.7 and s['index']>=.7): continue
+    c=s['counts'].sum(2).astype(int); l=s['loc'][s['valid']]; e=np.where(l,c[0]-c[1],c[2]-c[3]); y=s['right'][s['valid']]; R.append((np.corrcoef(e,y)[0,1],np.corrcoef(e[1:],y[:-1])[0,1],np.corrcoef(e[:-1],y[1:])[0,1],c[0].sum()+c[1].sum(),len(y)))
+R=np.array(R); print('corr lag0',np.percentile(R[:,0],[0,1,50,99]),'lag+-1',np.percentile(R[:,1],[1,50,99]),np.percentile(R[:,2],[1,50,99]),'frac lag0 larger',(R[:,0]>np.maximum(R[:,1],R[:,2])).mean(),'rate Hz',(R[:,3]/R[:,4]/1.3).min(),np.median(R[:,3]/R[:,4]/1.3))
+print('age sel <5.4mo, >26.4',(sel.age_days/30.44<5.4).sum(),(sel.age_days/30.44>26.4).sum(),sel[sel.age_days/30.44>26.4].groupby('rat').size().to_dict(),len(sel)); a2=sel.age_days/30.44-np.where(sel.rat=='P189',365/30.44,0); print('P189 corrected in range',((a2>=5.4)&(a2<=26.4)).mean(),a2.min(),a2.max())
+E
+cd $TMPDIR/w; timeout 250 env/bin/python -W ignore e1.py; grep -o -i "princeton university institutional[^.]*\." paper.txt | head -2; date -u
+```
+
+```
+first trial start s [1.22912680e+01 1.78160020e+01 3.07929322e+01 6.54918146e+02
+ 4.00017118e+03 7.04011950e+03 3.28355817e+04]
+177 90
+count    177.000000
+mean      69.538983
+std       83.020798
+min      -21.800000
+25%       -3.200000
+50%        0.300000
+75%      135.100000
+max      272.700000
+Name: ex, dtype: float64       rat                    a                    c  dt_start  dur_a    t0a    t0c    na    nc     ex
+99   P135  TaskSwitch4-181130a  TaskSwitch4-181130b      32.0  246.6    0.5    0.7  1164  1057  214.6
+161  P189  TaskSwitch6-190825a  TaskSwitch6-190825b       0.0  220.2   11.7   15.2   943   541  220.2
+130  P187  TaskSwitch6-190825a  TaskSwitch6-190825b       0.0  220.9   12.1   16.5   808   522  220.9
+71   P116  TaskSwitch4-181130a  TaskSwitch4-181130b      30.0  253.5    1.1    2.6   759   713  223.5
+78   P120  TaskSwitch4-190124a  TaskSwitch4-190124b      24.0  259.2    9.2    0.3  1131   513  235.2
+111  P150  TaskSwitch4-190124a  TaskSwitch4-190124b      23.0  259.6   20.7   12.2  1061   118  236.6
+122  P187  TaskSwitch6-190627a  TaskSwitch6-190627c      31.0  268.7   13.6    1.4  1242   482  237.7
+101  P135  TaskSwitch4-190124a  TaskSwitch4-190124b      23.0  261.4   13.1   12.8  1364   471  238.4
+[... 44 more lines not kept]
+```
+
+**Agent calls Skill**
 
 ```json
 {
- "file_path": "/home/runner/.claude/projects/-home-runner-work-reproduction-registry-reproduction-registry/7f1a7ef2-7539-4295-a4d1-70320aa725f5/tool-results/ba1xgazdp.txt",
- "offset": 40
+ "skill": "dataviz"
 }
 ```
 
 ```
-40	Sex: {'M': 15400} | strain: {'Long Evans': 15400}
-41	
-42	=== cell 5 tags=['sanity']
-43	Trials: 11545151 | valid: 7611092 | result codes: {1: 5757103, 2: 1853193, 3: 3367532, 4: 566527, 5: 790, 6: 6}
-44	
-45	Context labels: {'d': 6195573, 'f': 5349578} | side labels: {'r': 5819368, 'l': 5725783}
-46	gamma_dir values (valid trials): [-4.0, -3.5, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
-47	gamma_freq values (valid trials): [-4.0, -3.5, -3.0, -2.5, -2.0, -1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0]
-48	duration (s) of the pulse train, valid trials: {1.3: 7609091, 10.0: 2001}
-49	
-50	Sessions whose pulse times were binned: 12530
-51	Pulse times over valid trials (s): min 0.0 max 1.3 | pulses outside 0 to 1.3 s: 0
-52	Pulses per valid trial: median 52.19 range 48.9 to 55.15 (the Methods' 40 Hz over 1.3 s gives 52)
-53	
-54	=== cell 7 tags=['sanity']
-55	200 selected sessions; fraction of valid trials (relevant pulse difference not 0) where:
-56	      side_true  side_shift  choice_true  choice_shift  gdir_sign
-57	mean      1.000       0.504        0.786         0.493      1.000
-58	min       0.961       0.441        0.701         0.427      0.977
-59	max       1.000       0.570        0.905         0.549      1.000
-[... 464 more lines not kept]
+Launching skill: dataviz
 ```
+
+## Prompt
+
+Base directory for this skill: /tmp/claude-1001/bundled-skills/2.1.354/2fd2d7585a968132e45b3b41fbbd875c/dataviz
+
+# Data Visualization
+
+A chart is **read by people and executed by you**. This skill turns "make it look
+good" into a procedure with checks, so the result is right by construction rather
+than by taste.
+
+**The method here is design-system-agnostic.** Nothing in the procedure, the form
+heuristic, the six checks, or the mark specs is specific to one product. A design
+system supplies a small set of *parameters* (its ramps, a categorical order, a
+diverging pair, a status palette, a texture, its surfaces, its filter components);
+the method consumes them unchanged. A **validated default palette** is the
+reference instance, fully specified in `references/palette.md`. To target your
+brand, read that file's structure and substitute its values - touch nothing else.
+
+> The single most important habit: **the color part is computable, so compute it.**
+> Never eyeball whether a palette is colorblind-safe - run `scripts/validate_palette.js`.
+
+## The procedure - do these in order
+
+Color comes LAST. Most bad charts pick colors first. In a `show_widget` widget, the chart
+module of its `read_me` wins: no validator or table view there.
+
+1. **Pick the form.** What is the data's job - magnitude, identity, polarity, a
+   single headline, change-over-time? The job picks the chart type, and sometimes
+   the answer is *not a chart* (a stat tile or hero number). -> `references/choosing-a-form.md`
+2. **Assign color by the job it does.** Categorical (identity), sequential
+   (magnitude), diverging (polarity), or status (state) - each has one rule.
+   Assign categorical hues in fixed order, never cycled. -> `references/color-formula.md`
+3. **VALIDATE the palette - run the script, don't reason about Delta E.**
+   `node scripts/validate_palette.js "<hex,hex,...>" --mode light` (relative to
+   this skill's base directory - or load it as `<script type="module">` in the
+   chart's own page, where it reads
+   `data-palette` off `<body>` and logs a `console.table` report). It returns
+   pass/fail on the lightness band, chroma floor, adjacent-pair CVD separation,
+   the normal-vision floor, and contrast. Fix anything that FAILs before continuing. Re-run for
+   `--mode dark --surface <its surface>`; a static image needs only the run for its own
+   background. The
+   default slots, in order from the first, are already validated on the default surfaces (at
+   most three for scatter, bubble, map or small multiples): `references/palette.md` has the
+   results and the relief rule.
+4. **Apply mark specs & spacers.** Thin marks, 4px rounded data-ends anchored to
+   the baseline, 2px lines, >=8px markers, a 2px surface gap between fills (stacked
+   segments and adjacent bars alike) and a 2px surface ring on overlapping marks,
+   selective direct labels. -> `references/marks-and-anatomy.md`
+5. **Add the hover layer - by default.** An HTML/SVG chart *is* interactive; ship
+   a crosshair+tooltip on line/area and a per-mark hover tooltip on bar/dot/cell.
+   Only a bare stat tile with no plot, or a static image (PNG, PDF, print), skips it.
+   Hit targets bigger than the mark; filters in one row above the charts. -> `references/interaction.md`
+6. **Final accessibility pass.** For >= 2 series a legend is present and <= 4
+   are also direct-labeled (no legend for one series, or for lines or areas all named
+   at ends that sit well apart), so identity is never color-alone; a table view exists; dark mode is **selected** - its own
+   steps from the same ramps, validated against the dark surface, not an automatic
+   flip; texture is available for the CVD/print/forced-colors case. In a static image,
+   the axis and direct labels stand in for the table view, and one mode is enough.
+   One exception to direct name labels: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
+7. **Render it and look at it.** The validator checks color, not layout - open or
+   screenshot the output and eyeball it for label collisions, geometry, and overflow
+   before calling it done.
+
+Then check the result against **`references/anti-patterns.md`** - it is the catalog
+of what goes wrong. If your chart matches an entry, it's wrong.
+
+## Non-negotiables (true in every design system)
+
+- **Assign categorical hues in fixed order, never cycled.** A 9th series is never a
+  generated hue - it folds into "Other," small multiples, or composite encoding.
+- **One axis.** Never a dual-axis chart (two y-scales). Two measures of different
+  scale -> two charts, small multiples, or indexed to a common base. *(This is the
+  #1 chart mistake - see anti-patterns.)*
+- **Color follows the entity, never its rank.** A filter that changes the series
+  count must not repaint the survivors.
+- **Sequential = one hue, light->dark. Diverging = two hues + a neutral gray
+  midpoint.** Never a rainbow; never a hue at the diverging midpoint.
+- **Run the validator before shipping any categorical palette** that step 3 doesn't call
+  validated. CVD Delta E >= 8 is the
+  target (OKLab ×100); 6-8 is a floor that is legal ONLY with secondary encoding. A
+  normal-vision floor below 15 is a hard FAIL - full-color readers can't tell the
+  pair apart; re-step it on the adjacent pairlist (secondary encoding does not excuse
+  this one); under `--pairs all` cut series or facet instead - see check 4. A contrast WARN
+  obligates visible labels or a table view - it is not dismissable.
+- **Thin marks; a legend for >= 2 series (none for one, or for lines or areas all named
+  at well-apart ends), with selective direct labels (never a number on every point);
+  recessive grid/axes.**
+  One exception, legend kept: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
+- **Text wears text tokens, never the series color** - values, labels, and legends
+  stay in the system's text inks; a colored mark beside them carries identity.
+- **Status colors are reserved** (good/warning/serious/critical) and never reused
+  for "series 4"; they ship with an icon + label, never color alone.
+- **Plot the data you have.** Summary numbers (mean, SD, n, r, a few known points)
+  support a summary form; if you simulate points, bins or gaps to fit them, the
+  figure itself says "simulated" - a note in chat or a comment does not travel with it.
+
+## Plugging in a design system
+
+The method is invariant; only these parameters change per system. The reference
+instance - every value filled in - is `references/palette.md`.
+
+| Parameter | What the system provides |
+|---|---|
+| **Ramps** | the hue scales (named steps) the palette draws from |
+| **Categorical theme** | the fixed hue order (a named theme); default + alternates |
+| **Sequential hue** | the default single hue for magnitude |
+| **Diverging pair** | two warm/cool poles + a neutral midpoint |
+| **Status palette** | good / warning / serious / critical - steps distinct from categorical, except that dark-mode good is the series green |
+| **Texture fill** | one directional hand-drawn fill, used at 45° / 135° |
+| **Surfaces** | light & dark chart-surface colors (the validator needs these) |
+| **Filter controls** | date-range & dimension controls (behavioral spec in `interaction.md`) |
+
+To onboard a new system: fill those rows, feed its ramps to the validator, and let
+it snap each slot to the nearest passing step. Structure and rules stay as written.
+
+## Reference files
+
+| File | What it answers |
+|------|-----------------|
+| `references/choosing-a-form.md` | Which chart type / is it even a chart? |
+| `references/color-formula.md` | The four jobs, the six checks, snap-to-passing |
+| `references/marks-and-anatomy.md` | Mark specs, spacers, labels, figures, hero number |
+| `references/interaction.md` | Tooltips & hover, filters & time ranges |
+| `references/components.md` | The pieces a chart is made of - build each in plain HTML |
+| `references/anti-patterns.md` | **What goes wrong - check every chart against this** |
+| `references/palette.md` | **The reference palette instance** - every parameter, filled in; swap for your brand's |
+| `scripts/validate_palette.js` | Runnable six-checks validator (run it; don't eyeball) |
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, pandas as pd, numpy as np, taskswitch as ts
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb')); S=pd.read_pickle(T+'/S.pkl')
-cells=[100+i*37 for i in range(40)]
-# find unmatched P100 cells: cell ids for P100
-rn=ts.paper_mat('data/rat_for_each_neuron.mat')['rat_numbers'].astype(int)
-ids=np.flatnonzero(rn==100)[::60]+1
-sess={}
-for (i,row),r in zip(S.iterrows(),res):
-    if row.subject!='P100' or r['trials'] is None: continue
-    v=r['trials'][r['trials'].hit.notna()]
-    sess[row.session]=v
-for n in ids[:20]:
-    m=ts.paper_mat(f'data/neural_data/cell_{n}.mat',variable_names=['behav'])['behav']
-    task=str(m.task); gd=np.atleast_1d(m.gdir); ch=np.atleast_1d(m.choice); gf=np.atleast_1d(m.gfreq); hits=np.atleast_1d(m.hits)
-    best=None
-    for sid,v in sess.items():
-        tk=''.join(v.task)
-        pos=tk.find(task[:40])
-        if pos>=0:
-            L=len(task); seg=v.iloc[pos:pos+L]
-            best=(sid,pos,len(v),L, ''.join(seg.task)==task, np.mean(seg.gdir.values[:L]==gd[:len(seg)]) if len(seg)==L else 'len', np.mean(seg.choice.values==ch) if len(seg)==L else '', np.mean(seg.gfreq.values==gf) if len(seg)==L else '')
-            break
-    print(n, m.nTrials, best, np.unique(gf)[:10])
-EOF
+cat > $TMPDIR/w/f1.py <<'E'
+import sys,pickle,zlib; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,flexrats as fr,itertools
+A,S=pickle.load(open('S_full.pkl','rb')); 
+rng=np.random.default_rng(zlib.crc32(b'pagan-2025/session-link')); q=[s for s in S if s['protocol'] in fr.TASK_PROTOCOLS and s['n_valid']>=100 and s['hit']>=.7 and s['index']>=.7]
+pk=[q[i] for i in sorted(rng.choice(len(q),20,replace=False))]; smp={}
+for s in pk: smp.setdefault(s['rat'],set()).add(s['session'])
+P=fr.read_paper_repository(smp); pickle.dump(P['trials'],open('PT.pkl','wb')); um=A.set_index(['rat','session'])
+for s in pk:
+    p=P['trials'].get((s['rat'],s['session'])); f=fr.read_session(um.loc[(s['rat'],s['session'])].to_dict()|{'rat':s['rat'],'session':s['session']},fine=True); v=f['valid']; st=np.r_[True,f['loc'][1:]!=f['loc'][:-1]]; pos=np.arange(f['n'])-np.flatnonzero(st)[np.cumsum(st)-1]+1
+    fx=f['fine'][:,v]
+    print(s['rat'],s['session'],len(p['loc']),v.sum(),(p['loc']==f['loc'][v]).mean(),(p['side_r']==f['side_r'][v]).mean(),(p['gdir_all']==f['gdir'][v]).mean(),(p['gfreq_all']==f['gfreq'][v]).mean(),(p['choice_all']==f['right'][v]).mean(),(p['nta_all']==pos[v]).mean(),(p['fine']==fx).mean().round(5),(p['fine']==fx).all(0).mean().round(5),(p['fine']>0).any(0).mean().round(3))
+rows=[]
+for r,g in itertools.groupby(sorted(S,key=lambda s:(s['rat'],s['start'].replace(tzinfo=None))),key=lambda s:s['rat']):
+    g=list(g)
+    for a,c in zip(g,g[1:]):
+        dt=(c['start']-a['start']).total_seconds(); rows.append((dt,a['t1'][-1]-a['t0'][0],c['t1'][-1]-c['t0'][0]))
+R=np.array(rows); print('as start: overlap',(R[:,0]<R[:,1]).sum(),'as end',(R[:,0]<R[:,2]).sum(),len(R)); k=R[:,0]<86400/2; print(k.sum(),(R[k,0]<R[k,1]).sum(),(R[k,0]<R[k,2]).sum())
+E
+cd $TMPDIR/w; timeout 250 env/bin/python -W ignore f1.py; date -u
 ```
 
 ```
-887 299 ('TaskSwitch4-170504a', 0, 85, 299, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-947 327 ('TaskSwitch4-170504a', 37, 85, 327, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1007 290 None [-4.  -2.5 -1.   1.   2.5  4. ]
-1067 349 ('TaskSwitch4-170418a', 0, 507, 349, False, np.float64(0.14613180515759314), np.float64(0.5300859598853869), np.float64(0.0)) [-4.  -2.5 -1.   1.   2.5  4. ]
-1127 382 ('TaskSwitch4-170510a', 602, 718, 382, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1187 370 ('TaskSwitch4-170504a', 0, 85, 370, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1247 387 ('TaskSwitch4-170508a', 61, 170, 387, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1307 616 ('TaskSwitch4-170504a', 2, 85, 616, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1367 466 ('TaskSwitch4-170504a', 2, 85, 466, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1427 652 ('TaskSwitch4-170508a', 67, 170, 652, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1487 333 None [-4.  -2.5 -1.   1.   2.5  4. ]
-1547 346 ('TaskSwitch4-170504a', 3, 85, 346, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1607 114 ('TaskSwitch4-170504a', 8, 85, 114, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1667 104 ('TaskSwitch4-170504a', 14, 85, 104, False, 'len', '', '') [-4.  -2.5 -1.   1.   2.5  4. ]
-1727 516 ('TaskSwitch4-170505a', 0, 77, 516, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-1787 660 ('TaskSwitch4-170418a', 0, 507, 660, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-1847 451 ('TaskSwitch4-170506a', 51, 93, 451, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-1907 165 ('TaskSwitch4-170504a', 10, 85, 165, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-1967 343 ('TaskSwitch4-170508a', 63, 170, 343, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-2027 526 ('TaskSwitch4-170418a', 0, 507, 526, False, 'len', '', '') [-4.  -2.  -0.5  0.5  2.   4. ]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, pandas as pd, numpy as np, taskswitch as ts
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb')); S=pd.read_pickle(T+'/S.pkl')
-sym={}
-for (i,row),r in zip(S.iterrows(),res):
-    if row.subject not in ('P100','P059') or r['trials'] is None: continue
-    v=r['trials'][r['trials'].hit.notna()]
-    sym.setdefault(row.subject,[]).append((row.session, ts.trial_symbols(v.task,v.gdir,v.gfreq,v.choice)))
-rn=ts.paper_mat('data/rat_for_each_neuron.mat')['rat_numbers'].astype(int)
-def longest_prefix(s, rat):
-    lo,hi=0,len(s)
-    best=None
-    while lo<hi:
-        mid=(lo+hi+1)//2
-        hit=[sid for sid,x in sym[rat] if s[:mid] in x]
-        if hit: lo=mid; best=hit
-        else: hi=mid-1
-    return lo,best
-out=[]
-for ratn,rat in ((100,'P100'),(59,'P059')):
-    for n in np.flatnonzero(rn==ratn)[::25]+1:
-        m=ts.paper_mat(f'data/neural_data/cell_{n}.mat',variable_names=['behav'])['behav']
-        s=ts.trial_symbols(list(str(m.task)),np.atleast_1d(m.gdir),np.atleast_1d(m.gfreq),np.atleast_1d(m.choice))
-        if any(s in x for _,x in sym[rat]): continue
-        L,b=longest_prefix(s,rat)
-        rest=s[L:]
-        L2,b2=longest_prefix(rest,rat) if rest else (0,None)
-        out.append((rat,n,len(s),L,(b or [None])[:2],L2,(b2 or [None])[:2]))
-for o in out[:30]: print(o)
-EOF
-```
-
-```
-('P100', np.int64(887), 299, 295, ['TaskSwitch4-180713b'], 4, ['TaskSwitch4-180713b'])
-('P100', np.int64(937), 289, 120, ['TaskSwitch4-180717b'], 21, ['TaskSwitch4-180717b'])
-('P100', np.int64(1062), 372, 2, ['TaskSwitch4-170721a', 'TaskSwitch4-170902a'], 2, ['TaskSwitch4-170513a', 'TaskSwitch4-170515a'])
-('P100', np.int64(1137), 302, 3, ['TaskSwitch4-170716a', 'TaskSwitch4-180524a'], 299, ['TaskSwitch4-180827a'])
-('P100', np.int64(1212), 212, 2, ['TaskSwitch4-170829a', 'TaskSwitch4-170910a'], 210, ['TaskSwitch4-180911a'])
-('P100', np.int64(1237), 379, 45, ['TaskSwitch4-180913b'], 3, ['TaskSwitch4-180913b'])
-('P100', np.int64(1362), 571, 130, ['TaskSwitch4-180921a'], 63, ['TaskSwitch4-180921a'])
-('P100', np.int64(1412), 624, 5, ['TaskSwitch4-180924a'], 37, ['TaskSwitch4-180924a'])
-('P100', np.int64(1437), 506, 4, ['TaskSwitch4-170826a'], 502, ['TaskSwitch4-180925a'])
-('P100', np.int64(1487), 333, 2, ['TaskSwitch4-170728a', 'TaskSwitch4-170803a'], 2, ['TaskSwitch4-170614a', 'TaskSwitch4-170717a'])
-('P100', np.int64(1537), 338, 8, ['TaskSwitch4-181017a'], 5, ['TaskSwitch4-181017a'])
-('P100', np.int64(1562), 379, 325, ['TaskSwitch4-181017a'], 3, ['TaskSwitch4-180227a', 'TaskSwitch4-180228a'])
-('P100', np.int64(1662), 475, 21, ['TaskSwitch4-181024a'], 12, ['TaskSwitch4-181024a'])
-('P100', np.int64(1737), 518, 191, ['TaskSwitch4-181101a'], 327, ['TaskSwitch4-181101a'])
-('P100', np.int64(1787), 660, 116, ['TaskSwitch4-181108a'], 23, ['TaskSwitch4-181108a'])
-('P100', np.int64(1887), 407, 5, ['TaskSwitch4-181114a'], 103, ['TaskSwitch4-181114a'])
-('P100', np.int64(1912), 461, 257, ['TaskSwitch4-181116a'], 204, ['TaskSwitch4-181116a'])
-('P100', np.int64(1987), 433, 5, ['TaskSwitch4-181128a', 'TaskSwitch4-190325a'], 5, ['TaskSwitch4-181220a'])
-('P100', np.int64(2012), 341, 211, ['TaskSwitch4-181129a'], 31, ['TaskSwitch4-181129a'])
-('P100', np.int64(2037), 348, 32, ['TaskSwitch4-181130a'], 13, ['TaskSwitch4-181130a'])
-[... 10 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; cat >> taskswitch.py <<'EOF'
-
-
-def is_subsequence(short: str, long: str) -> bool:
-    """Whether `short` occurs in `long` in order, allowing gaps."""
-    it = iter(long)
-    return all(ch in it for ch in short)
-
-
-def gap_match(cell_sym: str, sessions, window: int = 30) -> list:
-    """Sessions (name, symbols) of which the cell's trials are an ordered subsequence. Candidates
-    are the sessions that contain one of four windows of `window` trials taken from the cell."""
-    n = len(cell_sym)
-    starts = sorted({0, n // 4, n // 2, max(n - window, 0)})
-    probes = [cell_sym[s:s + window] for s in starts if len(cell_sym[s:s + window]) == min(window, n)]
-    cand = [(sid, s) for sid, s in sessions if any(p in s for p in probes)]
-    return [sid for sid, s in cand if is_subsequence(cell_sym, s)]
-EOF
-python - <<'EOF'
-p='/tmp/claude-1001/make_nb.py'; s=open(p).read()
-s=s.replace('''print("Paper: 199 sessions (tolerance 179.1 to 218.9)")
-""", "claim:neural-link")''','''print("Paper: 199 sessions (tolerance 179.1 to 218.9)")
-
-# Variant: the cell's trials as an ordered subsequence of one session's valid trials (gaps allowed).
-gap = [m if m else ts.gap_match(c.sym, sym_sessions.get(c.rat, [])) for m, (_, c) in zip(matches, cells.iterrows())]
-cells["n_gap"] = [len(g) for g in gap]
-cells["session_gap"] = [g[0] if len(g) == 1 else None for g in gap]
-print("\\nVariant, gaps allowed: cells matching exactly one session", int((cells.n_gap == 1).sum()), "of", len(cells),
-      f"({(cells.n_gap == 1).mean():.4f}); none: {int((cells.n_gap == 0).sum())}; more than one: {int((cells.n_gap > 1).sum())}")
-print("Distinct sessions:", cells.session_gap.nunique(), "| per rat:", cells.groupby("rat").session_gap.nunique().to_dict())
-unm = cells[cells.n_gap == 0]
-print("Cells still unmatched, per rat:", unm.groupby("rat").size().to_dict())
-""", "claim:neural-link")''')
-s=s.replace('''print("rat_for_each_neuron agrees with the rat named in each cell file:",''','''print("Units in total:", len(cells), "| FOF:", int((cells.region == "FOF").sum()), "| mPFC:", int((cells.region == "mPFC").sum()))
-print("rat_for_each_neuron agrees with the rat named in each cell file:",''')
-s=s.replace('''folded = np.minimum(ang, 180 - ang)
-print(pd.DataFrame(dict(angle=ang, folded=folded)).round(2).to_string())''','''folded = np.minimum(ang, 180 - ang)
-good = ~np.isnan(ker_ctx["data_all_trials_loc"].glm_choice.mean(0)) & ~np.isnan(ker_ctx["data_all_trials_freq"].glm_choice.mean(0))
-n_used = pd.Series({r: int((good & (rat_numbers == int(r[1:]))).sum()) for r in ts.PAPER_EPHYS_RATS})
-print(pd.DataFrame(dict(angle=ang, folded=folded, units_with_both_fits=n_used)).round(2).to_string())''')
-open(p,'w').write(s)
-EOF
-echo ok
-```
-
-```
-ok
+H113 TaskSwitch4-171207a 331 331 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99995 0.331
+H113 TaskSwitch4-180926a 359 359 1.0 1.0 1.0 1.0 1.0 1.0 0.99991 0.99983 0.334
+P007 TaskSwitch4-161016a 728 728 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.329
+P013 TaskSwitch4-160801a 987 987 1.0 1.0 1.0 1.0 1.0 1.0 0.99999 0.99998 0.331
+P055 TaskSwitch4-160823a 519 519 1.0 1.0 1.0 1.0 1.0 1.0 0.99997 0.99994 0.33
+P072 TaskSwitch4-170910a 576 576 1.0 1.0 1.0 1.0 1.0 1.0 0.99997 0.99995 0.33
+P072 TaskSwitch4-180207a 1175 1175 1.0 1.0 1.0 1.0 1.0 1.0 0.99997 0.99995 0.332
+P074 TaskSwitch4-170826a 620 620 1.0 1.0 1.0 1.0 1.0 1.0 0.99996 0.99993 0.331
+P095 TaskSwitch4-180325a 382 382 1.0 1.0 1.0 1.0 1.0 1.0 0.99996 0.99992 0.333
+P102 TaskSwitch4-171010a 773 773 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.33
+P116 TaskSwitch4-190109a 273 273 1.0 1.0 1.0 1.0 1.0 1.0 0.99992 0.99983 0.337
+P120 TaskSwitch4-171029a 724 724 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.33
+P120 TaskSwitch4-181004a 567 567 1.0 1.0 1.0 1.0 1.0 1.0 0.99999 0.99997 0.332
+P130 TaskSwitch4-180227a 613 613 1.0 1.0 1.0 1.0 1.0 1.0 0.99996 0.99992 0.331
+P130 TaskSwitch4-190118a 751 751 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.329
+P131 TaskSwitch4-190204a 433 433 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.331
+P131 TaskSwitch6-190915a 416 416 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99996 0.328
+P135 TaskSwitch4-181216a 964 964 1.0 1.0 1.0 1.0 1.0 1.0 0.99998 0.99995 0.33
+P150 TaskSwitch4-180810a 719 719 1.0 1.0 1.0 1.0 1.0 1.0 0.99999 0.99998 0.328
+P159 TaskSwitch4-190813a 885 885 1.0 1.0 1.0 1.0 1.0 1.0 0.99997 0.99995 0.334
+[... 4 more lines not kept]
 ```
 
 **Agent**
 
-Quick test of the gap-tolerant matcher's speed and outcome on a sample of cells, using the cached data.
+The session link passes on all 20 sampled sessions. While reading the palette, I'll run the Figure 5c networks under the claim's own seeds.
 
 **Agent calls Bash**
 
 ```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pickle, time, pandas as pd, numpy as np, taskswitch as ts
-T=os.environ['TMPDIR']
-sub,res=pickle.load(open(T+'/all.pkl','rb')); S=pd.read_pickle(T+'/S.pkl')
-sym={}
-for (i,row),r in zip(S.iterrows(),res):
-    if row.subject not in ts.PAPER_EPHYS_RATS or r['trials'] is None: continue
-    v=r['trials'][r['trials'].hit.notna()]
-    sym.setdefault(row.subject,[]).append((row.session, ts.trial_symbols(v.task,v.gdir,v.gfreq,v.choice)))
-rn=ts.paper_mat('data/rat_for_each_neuron.mat')['rat_numbers'].astype(int)
-t=time.time(); c=[0,0,0]
-for n in range(1,3496,17):
-    m=ts.paper_mat(f'data/neural_data/cell_{n}.mat',variable_names=['behav','rat_name'])
-    b=m['behav']; rat=str(m['rat_name'])
-    s=ts.trial_symbols(list(str(b.task)),np.atleast_1d(b.gdir),np.atleast_1d(b.gfreq),np.atleast_1d(b.choice))
-    g=ts.gap_match(s,sym[rat]); c[min(len(g),2)]+=1
-print(c, time.time()-t)
-EOF
+cat > $TMPDIR/w/d4.py <<'E'
+import os; os.environ['OPENBLAS_NUM_THREADS']='1'
+import sys,time,zlib; sys.path.insert(0,'entries/pagan-2025')
+import numpy as np,pandas as pd,neural_models as nm
+from scipy import stats
+from concurrent.futures import ProcessPoolExecutor
+if __name__=='__main__':
+    t=time.time(); N=nm.load_networks(); J=[]; tag=[]; s0=zlib.crc32(b'pagan-2025/fig5c-engineered-rnn')
+    for k,m in N.items():
+        a,b=nm.linearise(m,0),nm.linearise(m,1)
+        for off in (range(0,5000,1000) if k=='model_100_12' else (0,)):
+            for i,d in enumerate(np.linspace(0,1,30)): J.append((m,a,b,d,20000,s0+off+i)); tag.append((k,off))
+    with ProcessPoolExecutor(4) as p: R=pd.DataFrame(p.map(nm.network_indices,J))
+    R[['net','seed']]=tag; R.to_pickle('R2.pkl'); print(time.time()-t)
+    for k,g in R.groupby(['net','seed']):
+        print(k,{(q,f):tuple(np.round(stats.pearsonr(g['neural_'+f],g[f'{q}_{f}']),4)) for q in('behaviour','behaviour200','behaviour2') for f in ('location','frequency')},'min acc',g[['acc_LOC','acc_FRQ']].min().min().round(3))
+E
+cd $TMPDIR/w; timeout 900 env/bin/python -W ignore d4.py; date -u; grep -n -i -A14 "categorical" /tmp/claude-1001/bundled-skills/2.1.354/2fd2d7585a968132e45b3b41fbbd875c/dataviz/references/palette.md | head -40
 ```
 
 ```
-[11, 195, 0] 2.3180084228515625
+367.5480420589447
+('model_100_12', 0) {('behaviour', 'location'): (np.float64(-0.9162), np.float64(0.0)), ('behaviour', 'frequency'): (np.float64(0.1123), np.float64(0.5548)), ('behaviour200', 'location'): (np.float64(-0.9453), np.float64(0.0)), ('behaviour200', 'frequency'): (np.float64(-0.2186), np.float64(0.2459)), ('behaviour2', 'location'): (np.float64(-0.8795), np.float64(0.0)), ('behaviour2', 'frequency'): (np.float64(-0.0819), np.float64(0.6669))} min acc 0.934
+('model_100_12', 1000) {('behaviour', 'location'): (np.float64(-0.9242), np.float64(0.0)), ('behaviour', 'frequency'): (np.float64(0.4697), np.float64(0.0088)), ('behaviour200', 'location'): (np.float64(-0.9326), np.float64(0.0)), ('behaviour200', 'frequency'): (np.float64(0.0974), np.float64(0.6086)), ('behaviour2', 'location'): (np.float64(-0.8466), np.float64(0.0)), ('behaviour2', 'frequency'): (np.float64(-0.3244), np.float64(0.0803))} min acc 0.935
+('model_100_12', 2000) {('behaviour', 'location'): (np.float64(-0.9067), np.float64(0.0)), ('behaviour', 'frequency'): (np.float64(0.2943), np.float64(0.1144)), ('behaviour200', 'location'): (np.float64(-0.9535), np.float64(0.0)), ('behaviour200', 'frequency'): (np.float64(-0.0122), np.float64(0.9489)), ('behaviour2', 'location'): (np.float64(-0.8721), np.float64(0.0)), ('behaviour2', 'frequency'): (np.float64(-0.0258), np.float64(0.8922))} min acc 0.933
+('model_100_12', 3000) {('behaviour', 'location'): (np.float64(-0.9479), np.float64(0.0)), ('behaviour', 'frequency'): (np.float64(0.3391), np.float64(0.0667)), ('behaviour200', 'location'): (np.float64(-0.9649), np.float64(0.0)), ('behaviour200', 'frequency'): (np.float64(0.0562), np.float64(0.7681)), ('behaviour2', 'location'): (np.float64(-0.905), np.float64(0.0)), ('behaviour2', 'frequency'): (np.float64(-0.1545), np.float64(0.4149))} min acc 0.932
+('model_100_12', 4000) {('behaviour', 'location'): (np.float64(-0.941), np.float64(0.0)), ('behaviour', 'frequency'): (np.float64(0.2759), np.float64(0.
+[... 44 more lines not kept]
 ```
-
-**Agent**
-
-The gap-tolerant variant matches 95% of the sampled cells to exactly one session, and it is fast. Now rewriting the **Result** cells from the printed numbers.
 
 **Agent calls Bash**
 
 ```bash
-python - <<'EOF'
-p='/tmp/claude-1001/make_nb.py'; s=open(p).read()
-import re
-def rep(start, new):
-    global s
-    i=s.index(start); j=s.index('""")', i)
-    s=s[:i]+new.strip('\n')+'\n'+s[j:]
-rep('**Result: reproduced.** Every paper session with valid trials', r'''**Result: reproduced.** Of the 15,278 paper sessions with valid trials, 15,277 (0.9999) are in
-the dandiset; the one missing (P189 TaskSwitch6-210516a) has 27 valid trials. In all 15,277
-matched sessions the number of valid trials and the fraction correct are equal. In the 20 sampled
-sessions every valid trial agrees on context, correct side, strengths, choice and outcome, the
-position in block agrees on every trial, and 0.99996 of the 10 ms pulse bins agree. The Methods
-selection made from the dandiset alone keeps all 8,843 sessions the paper's code keeps, with its
-`good` flag, plus 6 more, 5 of which are P187 and P189 sessions absent from the paper's tables
-(the sixth has no paper selection because its relative weights differ); the per-rat trial counts
-equal the paper's for 23 of 26 rats and exceed them by 213, 1,442 and 609 trials for P059, P187
-and P189.
-''')
-rep('**Result: partially reproduced.** The dandiset holds 26 subjects', r'''**Result: partially reproduced.** The dandiset holds 26 subjects, all male Long Evans. Ages at
-the 8,849 selected sessions run from 3.0 to 39.1 months (median 15.4); 0.913 of sessions lie
-within the widened 5.4 to 26.4 months and 0.844 within 6 to 24. Fifteen rats have selected
-sessions before 5.4 months, and P189 has sessions up to 39.1 months.
-''')
-rep('**Result: trials-per-session reproduced.**', r'''**Result: trials-per-session reproduced.** Valid trials per session average 551.8 over the
-selected sessions (reading b) and 494.2 over all task sessions (reading d), both within 487.8 to
-596.2; all trials average 817.9 and 749.7 (readings a and c), outside.
+cat > $TMPDIR/w/ed3.py <<'E'
+p='entries/pagan-2025/flexrats.py'; s=open(p).read()
+s=s.replace('''"counts": None, "opto": None}
+    if row''','''"counts": None, "opto": None,
+         "ephys": "units" in f or "extracellular_ephys" in f["general"] or any(
+             "ElectricalSeries" in k for g in ("acquisition", "processing") for k in f[g])}
+    if row''')
+s=s.replace('''# ---------------------------------------------------------------- the paper's repository
+''','''def passes(s: dict, min_hit: float = MIN_HIT, min_index: float = MIN_INDEX) -> bool:
+    """The session selection (Methods, Analysis of behaviour)."""
+    return s["n_valid"] >= MIN_VALID and s["hit"] >= min_hit and s["index"] >= min_index
 
-**Result: blocks-per-session reproduced.** The number of switches averages 15.98 over the
-selected sessions and the number of blocks 13.90 over all task sessions, both within 13.14 to
-16.06; blocks over selected sessions (16.98) and switches over all sessions (12.90) are outside.
 
-**Result: session-duration reproduced.** The median duration is 2.50 h over the selected sessions
-and 2.57 h over all task sessions, within 1.8 to 4.4 h. Only 0.559 and 0.556 of sessions last 2 to
-4 h, and 5% to 95% of selected sessions span 1.26 to 4.41 h.
-''')
-rep('**Result: reproduced.** Counted over all trials, nearly every', r'''**Result: reproduced.** Counted over all trials, every one of the 141,359 non-final blocks in the
-selected sessions has at least 30 trials (fraction 1.0000; 1st percentile 30, median 44);
-counted over valid trials, 0.817 do. Over the last 30 valid trials before a switch the median
-fraction correct is 0.828, and 0.601 of blocks are at or above 0.8, so the 80% rule is not
-reached on that window in 40% of blocks; the task's own estimate is not described.
-''')
-rep('**Result: reproduced.** Twenty rats have more than 120,000', r'''**Result: reproduced.** Twenty rats have more than 120,000 valid trials in the selected sessions
-(P189 is the twentieth, with 128,309; P124 is next, with 115,123).
-''')
-rep('**Result: reproduced.** In all 20 rats the relevant feature', r'''**Result: reproduced.** In all 20 rats the relevant feature carries more than half of the weight
-in both contexts: the relative weight of location in the location context is 0.770 to 0.860 and
-of frequency in the frequency context 0.724 to 0.870.
-''')
-rep('**Result: reproduced.** By position 4 of a new block', r'''**Result: reproduced.** At position 4 of a new block the across-rat relative weight of the newly
-relevant feature is 0.91 (frequency to location) and 0.963 (location to frequency) of its plateau
-under the Methods selection, and 0.914 and 0.961 under the code's looser selection. At position 1
-it is 0.502 and 0.560, against plateaus of 0.854 and 0.789.
-''')
-rep('**Result: not reproduced.** Under no pairing', r'''**Result: reproduced.** Counting from each rat's first session and taking the first session with
-an index of at least 0.7 (readings i and a), 17 of 26 rats took 1.8 to 5.5 months; with the full
-selection (i, b) 19 of 26, and from the first TaskSwitch session 13 (ii, a, exactly half) and 17
-(ii, b). Within the unwidened 2 to 5 months the counts are 12, 16, 10 and 13. Times under reading
-(i, a) run from 0.85 to 8.18 months.
-''')
-rep('**Result: reproduced.** Most of the 36 slope indices are negative', r'''**Result: reproduced.** All 36 slope indices of the 18 rats are negative (median -0.432, range
--0.774 to -0.097; 35 within the code's axis range of -0.8 to -0.15). With the code's fixed penalty
-all 36 are negative as well (median -0.491), and these agree with the indices from the paper's
-saved weights to at most 0.0177 (r = 0.99973).
-''')
-rep('**Result: reproduced.** Across the 18 rats the location', r'''**Result: reproduced.** Across the 18 rats the location and frequency slope indices are not
-significantly correlated: r = 0.180 (95% CI -0.313 to 0.597), p = 0.475; with the fixed penalty
-r = 0.092, p = 0.717.
-''')
-rep('**Result: reproduced.** The half-split correlation', r'''**Result: reproduced.** Over 24 rats and 48 values the first-half and second-half slope indices
-correlate with r = 0.552 (95% CI 0.318 to 0.723), p = 4.7e-05, within 0.522 to 0.638; with the
-code's fixed penalty r = 0.577, p = 1.8e-05.
-''')
-rep('**Result: reproduced.** Accuracy on trials with a bilateral', r'''**Result: partially reproduced.** Four rats have optogenetic sessions, where the paper reports
-three. With bilateral full-trial epochs, accuracy is lower than on control trials of the same
-sessions with p < 0.05 in 2 of the 3 rats with the most opto sessions: P116 (0.639 against 0.733,
-p below 1e-4) and P131 (0.686 against 0.727, p = 0.0001). P124 is not lower (0.712 against 0.687,
-p = 0.17), nor is P127 (4 sessions, 0.603 against 0.634, p = 0.55). Any bilateral epoch gives the
-same counts.
-''')
-rep('**Result: neural-link reproduced.**', r'''**Result: neural-link not reproduced.** The seven rats are in the dandiset and every cell names
-one of them, but only 2,371 of 3,495 cells (0.678) have trials equal to a contiguous run of one
-session's valid trials, from 110 distinct sessions against the paper's 199. With gaps allowed
-(the variant), most of the others match one session, as printed above: the neural files leave out
-some of a session's valid trials, so the rule chosen here is stricter than the data need.
+def block_starts(s: dict) -> np.ndarray:
+    """Index of the first trial of every run of trials with one context, over all trials."""
+    return np.flatnonzero(np.r_[True, s["loc"][1:] != s["loc"][:-1]])
 
-**Result: units-per-rat reproduced.** The cell files hold 3,495 units, 3,285 in FOF (2,047, 832,
-258, 94 and 54 in P100, P059, P055, P095 and P049) and 210 in mPFC (112 in P101 and 98 in P102),
-as the Methods' per-rat counts say. The Methods' "3,495 ... recorded from 5 rats in FOF" counts
-the mPFC units as well.
-''')
-rep('**Result: reproduced.** The neural location and frequency slope', r'''**Result: reproduced.** The neural location and frequency slope indices from the paper's fitted
-kernels are not significantly correlated across the seven rats (r = -0.177, 95% CI -0.821 to
-0.665, p = 0.704), and they vary: location -0.221 to 1.728, frequency 0.465 to 1.500.
-''')
-rep('**Result: not reproduced.** The mean angle between', r'''**Result: not reproduced.** By the procedure of ExtDataFigure5ag.m on the paper's own fitted
-per-context kernels, the angles between the context choice axes are 13.4 to 36.3 degrees in six
-rats and 128.2 in P102; the mean is 40.3 degrees (29.4 folded), against the paper's 1.6.
-''')
-rep('**Result: reproduced.** The 14-point correlation', r'''**Result: reproduced.** Between the behavioural slope index from the dandiset (Methods selection,
-second half of the stimulus) and the neural slope index from the paper's kernels, r = -0.697 over
-14 values (95% CI -0.896 to -0.264), p = 0.0056, within -0.803 to -0.657. For location alone
-r = -0.675 (p = 0.096) and for frequency alone r = -0.772 (p = 0.042). With the code's selection
-and penalty r = -0.765 (p = 0.0014), and the paper's own saved behavioural indices give -0.768.
-P049 and P059 have 23,014 and 25,847 trials under the Methods selection against 135,001 and
-162,317 under the code's, and their location indices change sign between the two (0.131 against
--0.432; 1.292 against -0.613).
+
+def position_in_block(s: dict) -> tuple[np.ndarray, np.ndarray]:
+    """Per trial, its position in its block (from 1, counting all trials) and its block number (from 0)."""
+    b = block_starts(s)
+    number = np.searchsorted(b, np.arange(s["n"]), side="right") - 1
+    return np.arange(s["n"]) - b[number] + 1, number
+
+
+def epoch_types(s: dict) -> np.ndarray:
+    """Per trial, 'none' or the kind of optogenetic epoch that starts within it: 'bilateral full', 'left or right half'..."""
+    o = s["opto"]
+    i = np.searchsorted(s["t0"], o["start"], side="right") - 1
+    if not ((o["start"] >= s["t0"][i]) & (o["start"] <= s["t1"][i])).all():
+        raise ValueError(f"{s['path']}: an epoch lies in no trial")
+    kind = np.full(s["n"], "none", object)
+    kind[i] = [("bilateral " if n == 2 else "unilateral ") + ("full" if d > 1 else "half")
+               for n, d in zip(o["n_sites"], o["stop"] - o["start"])]
+    return kind
+
+
+def read_pokes(row: dict) -> dict:
+    """Port, poke-in and poke-out time of every stay in a port, from the events table."""
+    with h5py.File(io.BytesIO(fetch(row["url"])), "r") as f:
+        e = f["acquisition/task_recording/events"]
+        names = np.array([_text(x) for x in f["general/task/event_types/event_name"][:]])
+        return {"port": names[e["event_type"][:]], "in": e["timestamp"][:], "out": e["timestamp"][:] + e["duration"][:]}
+
+
+# ---------------------------------------------------------------- cells and sessions
+
+def _codes(loc, gdir, right) -> bytes:
+    return (np.round((gdir + 4) * 2).astype(int) * 4 + loc * 2 + right).astype(np.uint8).tobytes()
+
+
+def match_cells(cells: dict, sessions: list[dict]) -> pd.DataFrame:
+    """Which sessions of its rat each published cell matches, by two rules.
+
+    `run`: the cell's trials (context, location strength, choice) equal a contiguous run of the session's
+    valid trials, the claim's rule. `time`: every centre poke time in the cell file (row 4 of `tim`) is
+    within 2 ms of the centre poke of a valid trial of the session; `agree` is then the fraction of the
+    cell's trials with the same context, both strengths and choice, and `skipped` the number of the
+    session's valid trials between the cell's first and last that the cell leaves out.
+    """
+    by = {}
+    for s in sessions:
+        if s["n_valid"]:
+            v = np.flatnonzero(s["valid"])
+            by.setdefault(s["rat"], []).append((s, v, np.nan_to_num(s["cpoke"][v], nan=-1.0),
+                                                _codes(s["loc"][v], s["gdir"][v], s["right"][v])))
+    memo, rows = {}, []
+    for number, c in sorted(cells.items()):
+        code, t = _codes(c["loc"], c["gdir"], c["right"]), c["tim"][3]
+        key = (c["rat"], code, t.tobytes())
+        if key not in memo:
+            run = [s["session"] for s, _, _, k in by[c["rat"]] if code in k]
+            time_ = []
+            for s, v, poke, _ in by[c["rat"]]:
+                j = np.minimum(np.searchsorted(poke, t - 0.002), len(poke) - 1)
+                if (np.abs(poke[j] - t) < 0.002).all():
+                    i = v[j]
+                    same = ((s["loc"][i] == c["loc"]) & (s["gdir"][i] == c["gdir"]) & (s["gfreq"][i] == c["gfreq"])
+                            & (s["right"][i] == c["right"])).mean()
+                    time_.append((s["session"], same, int(j[-1] - j[0] + 1 - len(j))))
+            memo[key] = run, time_
+        run, time_ = memo[key]
+        first = time_[0] if time_ else (None, np.nan, np.nan)
+        rows.append({"cell": number, "rat": c["rat"], "trials": len(c["loc"]), "n_run": len(run),
+                     "run": run[0] if run else None, "n_time": len(time_), "time": first[0], "agree": first[1],
+                     "skipped": first[2]})
+    return pd.DataFrame(rows).set_index("cell")
+
+
+# ---------------------------------------------------------------- the paper's repository
 ''')
 open(p,'w').write(s)
-EOF
-grep -c "Result:" /tmp/claude-1001/make_nb.py
-```
+E
+python3 $TMPDIR/w/ed3.py
+cat > $TMPDIR/w/build.py <<'E'
+import nbformat as nbf, re
+D='entries/pagan-2025/'
+C=[]
+def md(s): C.append(nbf.v4.new_markdown_cell(s.strip()))
+def code(s,*tags):
+    c=nbf.v4.new_code_cell(s.strip()); 
+    if tags: c.metadata['tags']=list(tags)
+    C.append(c)
+exec(open('/tmp/claude-1001/w/cells.py').read())
+nb=nbf.v4.new_notebook(cells=C,metadata={'kernelspec':{'display_name':'Python 3','language':'python','name':'python3'}})
+for i,c in enumerate(nb.cells): c['id']=f'cell-{i:02d}'
+nbf.write(nb,D+'reproduce_pagan_2025.ipynb')
+E
+cat > $TMPDIR/w/cells.py <<'E'
+md('''
+# Reproducing Pagan et al. (2025) from dandiset 001550
 
-```
-19
-```
+**Paper.** Pagan M, Tang VD, Aoi MC, Pillow JW, Mante V, Sussillo D, Brody CD (2025). Individual
+variability of neural computations underlying flexible decisions. *Nature* 639, 421-429.
+[doi:10.1038/s41586-024-08433-6](https://doi.org/10.1038/s41586-024-08433-6). The claims file was written
+from the open access full text (PMC11903320), with its Methods and Extended Data legends.
 
-**Agent calls Bash**
+**Dandiset.** [DANDI:001550](https://dandiarchive.org/dandiset/001550/0.261214.1353), version
+0.261214.1353. This version was asked for. The paper cites no DANDI version. It is the newest published
+version; the archive also holds 0.260916.0811.
 
-```bash
-python - <<'EOF'
-p='/tmp/claude-1001/make_nb.py'; s=open(p).read()
-s=s.replace('''xs = pd.crosstab(M.selected.fillna(False)''','''extra = M[(M._merge == "both") & M.selected & ~M.selected_p.fillna(False)]
-print("\\nSelected here, in the paper's tables, not selected there:")
-print(extra[["subject", "session", "valid", "hit", "fsi", "valid_p", "hit_p", "good", "bdir", "bfreq", "rel_loc", "rel_frq"]].round(4).to_string(index=False))
-xs = pd.crosstab(M.selected.fillna(False)''')
-s=s.replace('''print(by_rat.T.to_string())
-""", "claim:subjects")''','''print(by_rat.T.to_string())
-print("Rats with a selected session below 5.4 months:", int((by_rat["min"] < 5.4).sum()), "| above 26.4 months:", int((by_rat["max"] > 26.4).sum()))
-""", "claim:subjects")''')
-open(p,'w').write(s)
-EOF
-cd entries/001550-pagan-2025
-cat > requirements.in <<'EOF'
-dandi
-h5py
-matplotlib
-numpy
-pandas
-requests
-scipy
-EOF
-cat > entry.yaml <<'EOF'
-schema_version: 1
-name: 001550-pagan-2025
-type: reproduction
-title: Context-dependent evidence accumulation in rats (Pagan et al. 2025)
-description: Tests the findings of Pagan, Tang, Aoi, Pillow, Mante, Sussillo and Brody (2025) on
-  dandiset 001550, which holds the behaviour of 26 rats trained on a task that switches between
-  accumulating location and frequency evidence. It links the dandiset to the paper's published
-  behavioural tables, checks the session statistics and selection, fits the behavioural pulse
-  kernels and their slope indices, tests the optogenetic inactivation, and, with the paper's
-  neural data from GitHub, the link between behavioural and neural slope indices.
-license: Apache-2.0
-notebooks:
-- path: reproduce_pagan_2025.ipynb
-  title: Reproducing Pagan et al. (2025) from dandiset 001550
-  runtime_minutes: 12
-helpers:
-- taskswitch.py
-related:
-- id: dandi:001550/0.260916.0811
-  relation: uses_data
-- id: doi:10.1038/s41586-024-08433-6
-  relation: reproduces
-EOF
-. $TMPDIR/work/bin/activate; python $TMPDIR/make_nb.py reproduce_pagan_2025.ipynb; cd ../..; python tools/entry.py lock entries/001550-pagan-2025 2>&1 | tail -3
-```
+**What the dandiset holds.** The behaviour of 26 rats in 16,116 sessions of 11 protocols: per trial the
+context, evidence strengths, pulse times and outcome, and optogenetic epochs in some TaskSwitch6 sessions.
+The electrophysiology is not in it.
 
-```
-wrote entries/001550-pagan-2025/requirements.lock.txt
-```
+**Outside inputs.** The paper's repository `Brody-Lab/flexible_decision_making_rats` (commit 0ea8fdb), with
+its per-session behavioural tables, spike counts, fitted neural kernels and analysis code, and
+`Brody-Lab/flexible_decision_making_rnn` (commit 13cd245), with three trained networks. Both are read in
+memory.
 
-**Agent**
+Every random generator takes its seed from its claim, `crc32("pagan-2025/<claim id>")`, and results that
+depend on draws are repeated with that seed plus 1000, 2000, 3000 and 4000.
 
-Writing the notebook's Summary section before the official run.
+| Claim | Data | Status |
+|---|---|---|
+| session-link | with inputs | tested |
+| subjects | dandiset | tested |
+| trials-per-session | dandiset | tested |
+| blocks-per-session | dandiset | tested |
+| session-duration | dandiset | tested |
+| block-min-30 | dandiset | tested |
+| fig1c-20-rats | dandiset | tested |
+| fig1c-context-selection | dandiset | tested |
+| ed1e-switch-four-trials | dandiset | tested |
+| ed2g-learning-2-5-months | dandiset | tested |
+| fig4-converging | dandiset | tested |
+| fig4-loc-frq-uncorrelated | dandiset | tested |
+| ed3g-halfsplit | dandiset | tested |
+| ed4-bilateral-fof-impairs | dandiset | tested |
+| neural-link | with inputs | tested |
+| units-per-rat | elsewhere | tested |
+| fig3h-neural-uncorrelated | elsewhere | tested |
+| fig5d-behaviour-neural | with inputs | tested |
+| fig1e-choice-axis | elsewhere | tested |
+| choice-axes-parallel | elsewhere | tested |
+| fig1f-irrelevant-encoded | elsewhere | tested |
+| fig5c-engineered-rnn | elsewhere | tested |
+| fig3a-trained-rnn-svm | elsewhere | blocked: not runnable |
+''')
+code('''
+import os
+for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[name] = "1"        # many small fits run in parallel processes
 
-**Agent calls Bash**
+import itertools
+import time
+import warnings
+import zlib
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
-```bash
-python - <<'EOF'
-p='/tmp/claude-1001/make_nb.py'; s=open(p).read()
-s=s.replace('''(filled in after the run)''',r'''| Claim | Data | Outcome |
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy import stats
+
+import flexrats as fr
+import neural_models as nm
+
+warnings.filterwarnings("ignore", category=RuntimeWarning)
+pd.set_option("display.width", 220, "display.max_columns", 40, "display.max_rows", 200)
+plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "0.6",
+                     "font.size": 9, "legend.frameon": False})
+BLUE, ORANGE = "#257de0", "#f47230"
+
+
+def seed(claim, k=0):
+    """The claim's seed; k = 1 to 4 gives the four repeats."""
+    return zlib.crc32(f"pagan-2025/{claim}".encode()) + 1000 * k
+
+
+def corr(x, y):
+    """Pearson r, p and 95% interval, as text and as numbers."""
+    r = stats.pearsonr(x, y)
+    lo, hi = r.confidence_interval()
+    return r.statistic, r.pvalue, f"r = {r.statistic:.3f}, p = {r.pvalue:.3g}, 95% CI {lo:.2f} to {hi:.2f}, n = {len(x)}"
+
+
+started = time.time()
+assets = fr.list_assets()
+sessions = fr.load_sessions(assets)
+print(f"loaded {len(sessions)} sessions of dandiset {fr.DANDISET_ID} version {fr.DANDISET_VERSION} in {time.time() - started:.0f} s")
+''')
+md('''
+## Data check
+
+Sessions of the paper's three task protocols (TaskSwitch4, TaskSwitch4new, TaskSwitch6) are "task
+sessions" below, and "selected" are those that pass the Methods' selection (at least 100 valid trials,
+fraction correct and feature selection index of at least 0.7).
+''')
+code('''
+task = [s for s in sessions if s["protocol"] in fr.TASK_PROTOCOLS]
+by_key = {(s["rat"], s["session"]): s for s in sessions}
+table = pd.DataFrame([{k: s[k] for k in ("rat", "protocol", "session", "date", "n", "n_valid", "hit", "index", "w_loc",
+                                          "w_frq", "age_days", "born", "sex", "strain")}
+                      | {"hours": (s["t1"][-1] - s["t0"][0]) / 3600, "blocks": len(fr.block_starts(s)),
+                         "selected": fr.passes(s)} for s in task])
+selected = table[table.selected]
+print("Sessions by protocol:", dict(Counter(s["protocol"] for s in sessions)))
+print(f"Rats: {len(set(s['rat'] for s in sessions))}; task sessions: {len(task)}; selected: {len(selected)}")
+print(f"Trials, all protocols: {sum(s['n'] for s in sessions):,}; task sessions: {table.n.sum():,}; valid: {table.n_valid.sum():,}; valid in selected: {selected.n_valid.sum():,}")
+print("Task sessions dropped by the selection: fewer than 100 valid trials", int((table.n_valid < 100).sum()),
+      "; else fraction correct below 0.7", int(((table.n_valid >= 100) & (table.hit < .7)).sum()),
+      "; else index undefined", int(((table.n_valid >= 100) & (table.hit >= .7) & table["index"].isna()).sum()),
+      "; else index below 0.7", int(((table.n_valid >= 100) & (table.hit >= .7) & (table["index"] < .7)).sum()))
+print("\\nPer rat (selected sessions; age in months of 30.44 days):")
+print(selected.groupby("rat").agg(sessions=("n", "size"), valid=("n_valid", "sum"), hit=("hit", "mean"), index=("index", "mean"),
+      age_min=("age_days", lambda x: x.min() / 30.44), age_max=("age_days", lambda x: x.max() / 30.44)).round(2).to_string())
+''', 'sanity')
+code('''
+cat = lambda k: np.concatenate([s[k] for s in task])
+print("Trials by outcome code (1 correct; 2, 5, 6 error; 3, 4 violation):", dict(enumerate(np.bincount(cat("res")))))
+print("Context codes:", sorted({c for s in task for c in s["task_codes"]}), "; side codes:", sorted({c for s in task for c in s["side_codes"]}))
+print("Location strength:", np.nanmin(cat("gdir")), "to", np.nanmax(cat("gdir")), "; frequency strength:", np.nanmin(cat("gfreq")), "to", np.nanmax(cat("gfreq")), "(log ratio of rates)")
+print("Stimulus duration (s), trials:", {float(k): int(v) for k, v in zip(*np.unique(cat("stim_s"), return_counts=True))},
+      "; selected sessions:", sorted({float(x) for s in task if fr.passes(s) for x in np.unique(s["stim_s"])}))
+print("\\nChecks of the files against each other:")
+print("  subject or session id differs from the path:", sum(s["subject_id"] != s["rat"] or s["session_id"] != s["session"] for s in sessions))
+print("  start date differs from the date in the name:", sum(s["start"].strftime("%y%m%d") != s["date"] for s in sessions))
+print("  sessions where gamma_dir or gamma_freq differs from its history column:",
+      sum(not (np.allclose(s["gen_dir"], s["gdir"], equal_nan=True) and np.allclose(s["gen_freq"], s["gfreq"], equal_nan=True)) for s in task))
+print("  sessions where hit_history differs from the outcome code:", sum(s["hit_col"] is not None and not np.array_equal(
+      np.nan_to_num(s["hit_col"], nan=-1), np.where(s["valid"], s["res"] == 1, -1)) for s in task), "; without the column:", sum(s["hit_col"] is None for s in task))
+relevant = np.where(cat("loc"), cat("gdir"), cat("gfreq"))
+known = np.isfinite(relevant) & (relevant != 0)
+print("  trials whose correct side disagrees with the sign of the relevant strength:", int(((relevant > 0) != cat("side_r"))[known].sum()), "of", int(known.sum()))
+print("  valid trials without a centre poke time:", int(np.isnan(cat("cpoke"))[cat("valid")].sum()))
+rates = np.array([s["counts"][:2].sum() / s["counts"].shape[1] / fr.STIM_S for s in task if fr.passes(s)])
+print(f"  pulse rate per selected session (paper: 40 Hz): median {np.median(rates):.1f}, range {rates.min():.1f} to {rates.max():.1f}")
+print("\\nRecordings deposited twice:")
+print("  files with the same SHA-256:", int(assets.sha256.duplicated().sum()))
+first = Counter(tuple(np.round(s["t0"][:4], 2)) for s in sessions if s["n"] >= 4)
+print("  sessions sharing their first four trial start times:", sum(v for v in first.values() if v > 1))
+content = Counter(np.c_[s["loc"], s["gdir"], s["gfreq"]][s["valid"]][:60].tobytes() for s in task if s["n_valid"] >= 60)
+print("  task sessions sharing the contexts and strengths of their first 60 valid trials:", sum(v for v in content.values() if v > 1))
+''', 'sanity')
+code('''
+# One clock. Pulses and choices: net pulse evidence in the relevant feature against the choice on the
+# same trial, and on the trial before and after. Pokes: the side port entered after the stimulus against
+# the choice, and whether the rat is in the centre port at the centre poke time.
+rows = []
+for s in task:
+    if fr.passes(s):
+        c, loc, y = s["counts"].sum(2).astype(int), s["loc"][s["valid"]], s["right"][s["valid"]]
+        e = np.where(loc, c[0] - c[1], c[2] - c[3])
+        rows.append((np.corrcoef(e, y)[0, 1], np.corrcoef(e[1:], y[:-1])[0, 1], np.corrcoef(e[:-1], y[1:])[0, 1]))
+lag = np.array(rows)
+print("Correlation of net relevant pulse evidence with choice, median over selected sessions (1st to 99th percentile):")
+for k, name in enumerate(("same trial", "choice of the trial before", "choice of the trial after")):
+    print(f"  {name}: {np.median(lag[:, k]):.3f} ({np.percentile(lag[:, k], 1):.3f} to {np.percentile(lag[:, k], 99):.3f})")
+print("  sessions where the same trial is not the highest:", int((lag[:, 0] <= lag[:, 1:].max(1)).sum()), "of", len(lag))
+pick = selected.groupby("rat").nth(100).combine_first(selected.groupby("rat").nth(0)) if False else selected.groupby("rat").nth(20)
+where = assets.set_index(["rat", "session"])
+rows = []
+for r in pick.itertuples():
+    s, p = by_key[r.rat, r.session], fr.read_pokes(where.loc[(r.rat, r.session)].to_dict())
+    v = s["valid"] & np.isfinite(s["cpoke"])
+    side = p["port"] != "C"
+    j = np.searchsorted(p["in"][side], s["cpoke"][v] + fr.STIM_S)
+    ok = j < side.sum()
+    port = p["port"][side][np.minimum(j, side.sum() - 1)]
+    ci, co = p["in"][~side], np.nan_to_num(p["out"][~side], nan=np.inf)
+    k = np.searchsorted(ci, s["cpoke"][v] + 0.01) - 1
+    rows.append({"rat": r.rat, "session": r.session, "valid": int(v.sum()), "next side port = choice": ((port == "R") == s["right"][v])[ok].mean(),
+                 "in centre port at cpoke": (co[np.maximum(k, 0)] >= s["cpoke"][v] - 0.01).mean()})
+pokes = pd.DataFrame(rows)
+print("\\nPokes against the trials table, the 21st selected session of each rat:")
+print(pokes.round(3).to_string(index=False))
+''', 'sanity')
+md('''
+**What the checks show.** The identifiers, dates, strengths and outcome columns agree with each other. No
+recording is deposited twice, by file, by trial times or by trial content. The 10 s stimuli occur only
+outside the selected sessions. In every selected session the pulses of a trial go with the choice of
+that trial and not with those of its neighbours, and in one session of each rat the side port entered
+after the stimulus is the recorded choice, so pulses, pokes and outcomes share the trial clock.
+Optogenetic epochs are checked under their claim. The problems found are shown next, one cell each.
+''')
+code('''
+# The files hold no electrophysiology.
+print("Files with units, electrodes or an ElectricalSeries:", sum(s["ephys"] for s in sessions), "of", len(sessions))
+print("Paper: 3,495 single units in 199 sessions of 7 rats.")
+''', 'finding-no-ephys')
+code('''
+# Age at each rat's first session, from the date of birth in the files.
+age = pd.DataFrame([{"rat": s["rat"], "born": s["born"], "first": s["start"].date(), "protocol": s["protocol"], "age_days": s["age_days"]}
+                    for s in sessions]).sort_values("age_days").groupby("rat").first().sort_values("age_days")
+print(age.round(1).to_string())
+others = age.drop("P189").age_days
+p189 = by_key["P189", age.loc["P189"].protocol + "-" + age.loc["P189", "first"].strftime("%y%m%d") + "a"]
+print(f"\\nP189: {age.age_days['P189']:.0f} days; the other 25 rats: {others.min():.0f} to {others.max():.0f} days.")
+print(f"With a birth date one year later, P189 would be {age.age_days['P189'] - 365:.0f} days old; P187, trained at the same time, was {age.age_days['P187']:.0f}.")
+''', 'finding-p189-birth-date')
+code('''
+# Ages in the files against the paper's 6 to 24 months.
+months = selected.age_days / 30.44
+print(f"Selected sessions: {len(months)}; age {months.min():.1f} to {months.max():.1f} months")
+print(f"  under 6 months: {(months < 6).sum()} sessions of {selected.rat[months < 6].nunique()} rats; over 24: {(months > 24).sum()} of {selected.rat[months > 24].nunique()} rats")
+print(f"  over 24 months without P189: {((months > 24) & (selected.rat != 'P189')).sum()} sessions, up to {months[selected.rat != 'P189'].max():.1f} months")
+''', 'finding-ages')
+code('''
+# Sessions of one rat that overlap in time: the next session starts before the last trial's end, counted
+# from the first trial of the session before.
+rows = []
+for rat, group in itertools.groupby(sorted(sessions, key=lambda s: (s["rat"], s["start"].replace(tzinfo=None))), key=lambda s: s["rat"]):
+    group = list(group)
+    for a, b in zip(group, group[1:]):
+        rows.append({"rat": rat, "first": a["session"], "second": b["session"], "minutes between starts": (b["start"] - a["start"]).total_seconds() / 60,
+                     "minutes of trials in first": (a["t1"][-1] - a["t0"][0]) / 60, "trials": (a["n"], b["n"])})
+pairs = pd.DataFrame(rows)
+overlap = pairs[pairs["minutes between starts"] < pairs["minutes of trials in first"]]
+excess = overlap["minutes of trials in first"] - overlap["minutes between starts"]
+print(f"{len(overlap)} pairs of consecutive sessions of one rat overlap; by more than 30 minutes: {(excess > 30).sum()}")
+print(overlap.loc[excess.sort_values(ascending=False).index[:8]].round(0).to_string(index=False))
+print("\\nUTC offsets of session_start_time (hours):", dict(Counter(s["start"].utcoffset().total_seconds() / 3600 for s in sessions)))
+summer = [s["start"].utcoffset().total_seconds() / 3600 for s in sessions if s["start"].month in (6, 7, 8)]
+winter = [s["start"].utcoffset().total_seconds() / 3600 for s in sessions if s["start"].month in (12, 1, 2)]
+print("  June to August:", set(summer), "; December to February:", set(winter), "(Princeton, New Jersey: -4 and -5)")
+''', 'finding-session-start-times')
+code('''
+# Trials whose stop time is before their start.
+for s in sessions:
+    for i in np.flatnonzero(s["t1"] < s["t0"]):
+        print(s["path"], "trial", i, "of", s["n"], ": start", round(float(s["t0"][i]), 1), "stop", round(float(s["t1"][i]), 1))
+''', 'finding-trial-stop')
+md('''
+**Stop times and starts.** Overlapping sessions cannot both have the start time given. Nothing below uses
+the time of day; dates and trial times are used, and same-day sessions are ordered by their letter.
+
+## The paper's published tables
+
+One stream of the paper's repository gives the per-session tables, the per-trial tables of the 20 sessions
+sampled for `session-link`, the trial variables of the 3,495 cell files, and the fitted kernels.
+''')
+code('''
+rng = np.random.default_rng(seed("session-link"))
+passing = [s for s in task if fr.passes(s)]
+sampled = [passing[i] for i in sorted(rng.choice(len(passing), 20, replace=False))]
+wanted = {}
+for s in sampled:
+    wanted.setdefault(s["rat"], set()).add(s["session"])
+t = time.time()
+paper = fr.read_paper_repository(wanted)
+published = pd.DataFrame([r for rows in paper["sessions"].values() for r in rows])
+print(f"read {len(published)} published sessions, {len(paper['trials'])} per-trial tables and {len(paper['cells'])} cells in {time.time() - t:.0f} s")
+''')
+md('''
+## session-link
+
+> The dandiset's sessions can be linked to the paper's published per-session behavioural tables, and the
+> linked records agree on trial counts, outcomes, evidence and pulse timing.
+''')
+code('''
+print("Published session names repeated within a rat:", int(published.duplicated(["rat", "session"]).sum()),
+      "; rat in the file name differs from the table's:", int((published.rat != published.file_rat).sum()))
+with_trials = published[published.valid > 0]
+task_key = {(s["rat"], s["session"]): s for s in task}
+found = np.array([(r.rat, r.session) in task_key for r in with_trials.itertuples()])
+matched = with_trials[found]
+q = [task_key[r.rat, r.session] for r in matched.itertuples()]
+same_n = np.array([s["n_valid"] for s in q]) == matched.valid.to_numpy()
+same_hit = np.isclose([s["hit"] for s in q], matched.hit, atol=1e-9)
+print(f"Published sessions: {len(published)}; with valid trials: {len(with_trials)}; found in the dandiset: {found.mean():.4f}")
+print(f"Matched sessions with equal valid trials: {same_n.mean():.4f}; equal fraction correct: {same_hit.mean():.4f}; both: {(same_n & same_hit).mean():.4f}")
+rows = []
+for s in sampled:
+    f = fr.read_session(where.loc[(s["rat"], s["session"])].to_dict() | {"rat": s["rat"], "session": s["session"]}, fine=True)
+    p, v = paper["trials"][s["rat"], s["session"]], f["valid"]
+    rows.append({"rat": s["rat"], "session": s["session"], "trials": int(v.sum()), "context": (p["loc"] == f["loc"][v]).mean(),
+                 "side": (p["side_r"] == f["side_r"][v]).mean(), "strength": ((p["gdir_all"] == f["gdir"][v]) & (p["gfreq_all"] == f["gfreq"][v])).mean(),
+                 "choice": (p["choice_all"] == f["right"][v]).mean(), "position": (p["nta_all"] == fr.position_in_block(f)[0][v]).mean(),
+                 "pulse bins": (p["fine"] == f["fine"][:, v]).all(0).mean()})
+detail = pd.DataFrame(rows)
+print("\\nTwenty sampled sessions, fraction of valid trials (or of 10 ms trial bins) that agree:")
+print(detail.round(5).to_string(index=False))
+print("Lowest over the sample:", detail.iloc[:, 3:].min().round(5).to_dict())
+''', 'claim:session-link')
+code('''
+sizes = pd.DataFrame({"published": pd.Series(paper["numsessions_all_rats"]["numhits"].astype(int), paper["numsessions_all_rats"]["rats"]),
+                      "dandiset": selected.groupby("rat").n_valid.sum()})
+print("Trials passing the selection, rats where the two differ:")
+print(sizes[sizes.published != sizes.dandiset].assign(difference=lambda d: d.dandiset - d.published).to_string())
+names = set(zip(published.rat, published.session))
+print("\\nTask sessions only in the dandiset:", sorted(set(task_key) - names))
+missing = [r for r in published.itertuples() if (r.rat, r.session) not in task_key]
+print("Published sessions not in the dandiset:", len(missing), "; valid trials given for them:", {str(r.valid) for r in missing})
+print("  ", ", ".join(f"{r.rat} {r.session}" for r in missing))
+index = (published.bdir + published.bfreq) / 2
+ok = (published.valid >= 100) & (published.hit >= .7) & (index >= .7)
+ours = set(zip(selected.rat, selected.session))
+theirs = set(zip(published.rat[ok], published.session[ok]))
+print("\\nSelected here and not by the published values:", sorted(ours - theirs), "; the reverse:", sorted(theirs - ours))
+r = published[(published.rat == "P059") & (published.session == "TaskSwitch4-170331a")].iloc[0]
+s = task_key["P059", "TaskSwitch4-170331a"]
+print(f"  P059 170331a: relative weights {r.bdir:.3f}, {r.bfreq:.3f} published, {s['w_loc']:.3f}, {s['w_frq']:.3f} here, {s['n_valid']} valid trials")
+print("Published `good` flag among sessions that pass the published selection:", published.good[ok].value_counts().to_dict())
+''', 'claim:session-link')
+md('''
+**Result: reproduced.** Every published session with valid trials is in the dandiset, with equal numbers of
+valid trials and equal fractions correct. In the 20 sampled sessions context, side, strengths, choice and
+position in block agree on every valid trial, and pulse counts on more than 99.9% of 10 ms trial bins. The
+79 published sessions that are not in the dandiset have no valid trial count in the paper's table. Six
+sessions of 2021 (P187 and P189) are only in the dandiset, and account for the difference in trials for
+those two rats; for P059 one session of 213 trials passes here and not with the published weights. The
+code's `good` flag drops no session that passes the selection.
+
+## subjects
+
+> The study used 26 male Long-Evans rats, aged between 6 and 24 months.
+''')
+code('''
+print("Subjects:", len({s["rat"] for s in sessions}), "; sex:", dict(Counter(s["sex"] for s in sessions)), "; strain:", dict(Counter(s["strain"] for s in sessions)))
+months = selected.age_days / 30.44
+inside = (months >= 5.4) & (months <= 26.4)
+print(f"Age at the {len(months)} selected sessions: {months.min():.1f} to {months.max():.1f} months; within 5.4 to 26.4: {inside.mean():.3f}; within 6 to 24: {((months >= 6) & (months <= 24)).mean():.3f}")
+print(f"  below 5.4: {(months < 5.4).sum()}; above 26.4: {(months > 26.4).sum()}")
+fixed = months - np.where(selected.rat == "P189", 365 / 30.44, 0)
+print(f"With P189 born one year later (see the data check): {((fixed >= 5.4) & (fixed <= 26.4)).mean():.3f}, {fixed.min():.1f} to {fixed.max():.1f} months")
+print("\\nFraction inside by rat, where below 1:")
+print(inside.groupby(selected.rat).mean()[lambda x: x < 1].round(3).to_string())
+''', 'claim:subjects')
+md('''
+**Result: partially reproduced.** The dandiset holds 26 male Long Evans rats. By the dates of birth in the
+files, 91.3% of the selected sessions fall within 5.4 to 26.4 months, and the ages run from 3.1 to 39.1
+months. With the likely correction of P189's birth date it is 93.1%, up to 29.4 months, so that outcome
+does not hang on it.
+
+## trials-per-session
+
+> Rats performed on average 542 trials per session.
+''')
+code('''
+readings = {"(a) all trials, selected sessions": selected.n, "(b) valid trials, selected sessions": selected.n_valid,
+            "(c) all trials, every task session": table.n, "(d) valid trials, every task session": table.n_valid}
+for name, x in readings.items():
+    print(f"{name}: mean {x.mean():.1f}, median {x.median():.0f}, sessions {len(x)}; within 542 +/- 54.2: {abs(x.mean() - 542) <= 54.2}")
+print("\\nReading (b), mean by rat:", selected.groupby("rat").n_valid.mean().round(0).astype(int).to_dict())
+''', 'claim:trials-per-session')
+md('''
+**Result: reproduced.** The mean number of valid trials is 551.8 in the selected sessions (b) and 493.8 in
+every task session (d), both within 542 plus or minus 54.2. Counting all trials, violations included, gives
+817.9 (a) and 749.0 (c), which are not.
+
+## blocks-per-session
+
+> On average, rats switched across 14.6 context blocks per session.
+''')
+code('''
+for name, x in {"blocks, (a) selected sessions": selected.blocks, "blocks, (b) every task session": table.blocks,
+                "switches, (a) selected sessions": selected.blocks - 1, "switches, (b) every task session": table.blocks - 1}.items():
+    print(f"{name}: mean {x.mean():.2f}, median {x.median():.0f}; within 14.6 +/- 1.46: {abs(x.mean() - 14.6) <= 1.46}")
+print("\\nBlocks per selected session, mean by rat:", selected.groupby("rat").blocks.mean().round(1).to_dict())
+''', 'claim:blocks-per-session')
+md('''
+**Result: reproduced.** The mean is 13.89 blocks over every task session and 15.97 switches over the selected
+sessions, both within 14.6 plus or minus 1.46. The other two readings, 16.97 blocks and 12.89 switches, are
+outside.
+
+## session-duration
+
+> Behavioural sessions lasted 2 to 4 hours.
+''')
+code('''
+for name, x in {"(a) selected sessions": selected.hours, "(b) every task session": table.hours}.items():
+    print(f"{name}: median {x.median():.2f} h, 5th to 95th percentile {x.quantile(.05):.2f} to {x.quantile(.95):.2f}; within 1.8 to 4.4 h: {x.between(1.8, 4.4).mean():.3f}; within 2 to 4 h: {x.between(2, 4).mean():.3f}")
+print("Median by rat (selected):", selected.groupby("rat").hours.median().round(2).to_dict())
+''', 'claim:session-duration')
+md('''
+**Result: reproduced.** The median session lasts 2.50 h over the selected sessions and 2.57 h over all task
+sessions. About 65% of sessions are within 1.8 to 4.4 h.
+
+## block-min-30
+
+> Block switches occurred after a minimum of 30 trials per block, and when a local estimate of performance
+> reached 80% correct.
+''')
+code('''
+rows = []
+for s in passing:
+    b = np.r_[fr.block_starts(s), s["n"]]
+    for lo, hi in zip(b[:-2], b[1:-1]):                     # the last block is left out
+        v = s["valid"][lo:hi]
+        last = (s["res"][lo:hi] == 1)[v][-30:]
+        rows.append((s["rat"], hi - lo, v.sum(), last.mean() if len(last) else np.nan))
+blocks = pd.DataFrame(rows, columns=["rat", "all", "valid", "last30"])
+print(f"{len(blocks)} blocks of {len(passing)} sessions")
+for k, name in (("all", "(a) all trials"), ("valid", "(b) valid trials")):
+    print(f"{name}: at least 30 trials in {(blocks[k] >= 30).mean():.4f}; percentiles 1, 5, 50: {np.percentile(blocks[k], [1, 5, 50]).tolist()}; minimum {blocks[k].min()}")
+print("Valid trials per block, 26 to 33:", blocks.valid.value_counts().reindex(range(26, 34), fill_value=0).to_dict())
+print(f"Fraction correct over the last 30 valid trials before a switch: median {blocks.last30.median():.3f}; at least 0.8 in {(blocks.last30 >= .8).mean():.3f} of blocks")
+print("Lowest fraction of blocks with 30 trials in any rat, (a):", round((blocks["all"] >= 30).groupby(blocks.rat).mean().min(), 4))
+''', 'claim:block-min-30')
+md('''
+**Result: reproduced.** Counting all trials, 99.998% of blocks have at least 30 trials. Counting valid trials
+81.7% do, and nearly all the rest have 29. The fraction correct over the last 30 valid trials is at least 0.8
+before 60% of switches (median 0.83). The paper does not define its local estimate, so this part is described
+and not judged.
+
+## fig1c-20-rats
+
+> Twenty rats each contributed more than 120,000 trials after training.
+''')
+code('''
+totals = selected.groupby("rat").n_valid.sum().sort_values(ascending=False)
+print(totals.to_string())
+rats20 = sorted(totals.index[totals > 120000])
+print("\\nRats with more than 120,000 valid trials in selected sessions:", len(rats20))
+''', 'claim:fig1c-20-rats')
+md('''
+**Result: reproduced.** Twenty rats have more than 120,000 valid trials in the selected sessions.
+
+## fig1c-context-selection
+
+> After training, choices are mostly driven by location in the location context and by frequency in the
+> frequency context.
+''')
+code('''
+rows = []
+for rat in totals.index:
+    q = [s for s in passing if s["rat"] == rat]
+    g = {k: np.concatenate([s[k][s["valid"]] for s in q]) for k in ("gdir", "gfreq", "right", "loc")}
+    a, b = fr.relative_weights(g["gdir"].astype(float), g["gfreq"].astype(float), g["right"], g["loc"])
+    rows.append({"rat": rat, "location in LOC": a, "frequency in FRQ": b, "one of the 20": rat in rats20})
+weights = pd.DataFrame(rows).set_index("rat")
+print("Relative weight of the relevant feature:")
+print(weights.round(3).to_string())
+w20 = weights[weights["one of the 20"]]
+print("\\nRats of the 20 with both above 0.5:", int(((w20.iloc[:, 0] > .5) & (w20.iloc[:, 1] > .5)).sum()),
+      "; ranges:", w20.iloc[:, 0].min().round(3), "to", w20.iloc[:, 0].max().round(3), "and", w20.iloc[:, 1].min().round(3), "to", w20.iloc[:, 1].max().round(3))
+''', 'claim:fig1c-context-selection')
+md('''
+**Result: reproduced.** In all 20 rats the relative weight of the relevant feature is above 0.5 in both
+contexts.
+
+## ed1e-switch-four-trials
+
+> Rats switch the feature they attend to within about four trials of a new context block.
+''')
+code('''
+def switching(min_value, skip_first):
+    """Relative weight of the new block's relevant feature, (2 contexts, 30 positions, rats), and the trials used."""
+    out, counts = np.full((2, 30, len(totals)), np.nan), []
+    for r, rat in enumerate(totals.index):
+        parts = []
+        for s in task:
+            if s["rat"] == rat and fr.passes(s, min_value, min_value):
+                pos, number = fr.position_in_block(s)
+                k = s["valid"] & (pos <= 30) & ((number > 0) | (not skip_first))
+                parts.append(np.c_[pos, s["loc"], s["gdir"], s["gfreq"], s["right"]][k])
+        g = np.concatenate(parts)
+        for c in (0, 1):
+            for p in range(1, 31):
+                x = g[(g[:, 1] == 1 - c) & (g[:, 0] == p)]
+                wl, wf, converged = fr.strength_weights(x[:, 2], x[:, 3], x[:, 4] > 0)
+                out[c, p - 1, r] = (wl if c == 0 else wf) / (wl + wf) if converged else np.nan
+                counts.append(len(x))
+    return out, counts
+
+
+for name, value, skip in (("main (selection 0.7)", .7, False), ("main, first block of each session left out", .7, True), ("code's selection (0.65)", .65, False)):
+    x, counts = switching(value, skip)
+    if name.startswith("main (") :
+        curves = x
+    mean = np.nanmean(x, axis=2)
+    plateau = mean[:, 9:].mean(1)
+    print(f"{name}: undefined fits {np.isnan(x).sum()} of {x.size}, fewest trials in a fit {min(counts)}")
+    for c, direction in enumerate(("to LOC", "to FRQ")):
+        print(f"  {direction}: plateau {plateau[c]:.3f}; weight at position 1: {mean[c, 0]:.3f}; share of plateau at positions 1 to 6:", (mean[c, :6] / plateau[c]).round(3).tolist())
+published_switch = paper["taskswitch_all_rats"]
+for k, d in (("az1f2d", "to LOC"), ("az2d2f", "to FRQ")):
+    y = np.nanmean(published_switch[k][26:], axis=1)
+    print(f"Published table, {d}: share of plateau at positions 1 to 6:", (y[:6] / y[9:].mean()).round(3).tolist())
+each = curves[:, 3] / np.nanmean(curves[:, 9:], axis=1)
+print("Rats at 90% of their own plateau at position 4: to LOC", int((each[0] >= .9).sum()), "; to FRQ", int((each[1] >= .9).sum()), "of", len(totals))
+
+fig, axes = plt.subplots(1, 2, figsize=(8, 3), sharey=True, layout="constrained")
+for c, ax in enumerate(axes):
+    ax.plot(range(1, 31), curves[c], color="0.8", lw=.7)
+    ax.plot(range(1, 31), np.nanmean(curves[c], axis=1), color=BLUE, lw=2)
+    ax.axvline(4, color="0.5", ls=":", lw=1)
+    ax.set(title=("Switch to the location context", "Switch to the frequency context")[c], xlabel="trial in the new block")
+axes[0].set_ylabel("relative weight of relevant feature")
+plt.show()
+print("Grey, single rats; blue, mean; dotted, position 4. Plotted range:", np.nanmin(curves).round(2), "to", np.nanmax(curves).round(2))
+''', 'claim:ed1e-switch-four-trials')
+md('''
+**Result: reproduced.** At the fourth trial of a new block the mean relative weight of the relevant feature is
+92.2% of its plateau for switches to the location context and 96.3% for switches to the frequency context. At
+the first trial it is 59.2% and 71.0%. With the code's looser selection the shares equal those of the
+published table.
+
+## ed2g-learning-2-5-months
+
+> Most rats learned the task in two to five months.
+''')
+code('''
+rows = []
+for rat, group in itertools.groupby(sorted(sessions, key=lambda s: (s["rat"], s["start"].replace(tzinfo=None))), key=lambda s: s["rat"]):
+    group = list(group)
+    when = lambda s: s["start"].replace(tzinfo=None)
+    starts = {"i": when(group[0]), "ii": when(next(s for s in group if s["protocol"].startswith("TaskSwitch")))}
+    q = [s for s in group if s["protocol"] in fr.TASK_PROTOCOLS]
+    ends = {"a": next((when(s) for s in q if s["n_valid"] >= 100 and s["index"] >= .7), None), "b": next((when(s) for s in q if fr.passes(s)), None)}
+    rows.append({"rat": rat} | {f"({i})({a})": (ends[a] - starts[i]).total_seconds() / 86400 / 30.44 if ends[a] else np.nan for i in starts for a in ends})
+learning = pd.DataFrame(rows).set_index("rat")
+print("Months to learn, start (i) first session or (ii) first TaskSwitch session, end (a) index 0.7 or (b) full selection:")
+print(learning.round(2).to_string())
+print("\\n", pd.DataFrame({"rats": learning.notna().sum(), "median": learning.median().round(2), "fraction 1.8 to 5.5": learning.apply(lambda x: x.between(1.8, 5.5).mean()).round(3),
+      "fraction 2 to 5": learning.apply(lambda x: x.between(2, 5).mean()).round(3)}).to_string())
+''', 'claim:ed2g-learning-2-5-months')
+md('''
+**Result: reproduced.** Under three of the four pairings more than half of the 26 rats took 1.8 to 5.5 months
+(61.5%, 69.2% and 61.5%); under (ii)(a) 42.3% did, as many rats were quicker. Within the paper's 2 to 5
+months, not widened, only (i)(b) gives more than half (57.7%).
+
+## Behavioural kernels
+
+The kernels of the next three claims and of Figure 5d are fitted here once: per rat and context for each
+candidate penalty weight, on all trials and on halves, with the penalty weight chosen by 3-fold
+cross-validation under each claim's seeds.
+''')
+code('''
+t = time.time()
+kernel_claims = ("fig4-converging", "fig4-loc-frq-uncorrelated", "ed3g-halfsplit", "fig5d-behaviour-neural")
+seeds = [seed(c, k) for c in kernel_claims for k in range(5)]
+by_rat = {rat: [s for s in task if s["rat"] == rat] for rat in totals.index}
+jobs = [(fr.rat_trials(by_rat[rat]), True, seeds) for rat in totals.index]
+jobs += [(fr.rat_trials(by_rat[rat], fr.EPHYS_HIT, fr.EPHYS_INDEX), False, seeds[15:]) for rat in fr.EPHYS_RATS]
+with ProcessPoolExecutor(3) as pool:
+    fits = list(pool.map(fr.rat_kernels, jobs))
+kernels = dict(zip(totals.index, fits))
+loose = dict(zip(fr.EPHYS_RATS, fits[len(totals):]))
+del jobs
+print(f"fitted {len(kernels)} rats in {time.time() - t:.0f} s; every fit converged (a fit that does not raises an error)")
+
+published_diff = {rat: max(np.abs(kernels[rat]["theta"]["all", True, 200.0] - f["thetad"]).max(), np.abs(kernels[rat]["theta"]["all", False, 200.0] - f["thetaf"]).max())
+                  for rat, f in paper["logreg"].items()}
+print("Largest difference from the published weights at the code's penalty (200), by rat:")
+print({k: float(f"{v:.1g}") for k, v in published_diff.items()})
+print("Largest weight:", round(max(np.abs(kernels[r]["theta"]["all", c, 200.0][1:]).max() for r in kernels for c in (True, False)), 3))
+chosen = pd.DataFrame({rat: {("LOC" if c else "FRQ"): kernels[rat]["chosen"][seed("fig4-converging"), c] for c in (True, False)} for rat in kernels}).T
+print("\\nPenalty weight chosen under the seed of fig4-converging:")
+print(chosen.T.to_string())
+print("Rats whose choice differs between the 20 seeds:", sum(len({(kernels[r]["chosen"][s, True], kernels[r]["chosen"][s, False]) for s in seeds}) > 1 for r in kernels), "of", len(kernels))
+
+
+def slopes(fit, s=None, part="all", first=0):
+    """Slope indices (location, frequency) with the penalty chosen under seed s, or the code's 200."""
+    lam = {c: fit["chosen"][s, c] if s is not None else fr.CODE_LAMBDA for c in (True, False)}
+    return [fr.slope_index(d, first) for d in fr.differential(fit["theta"][part, True, lam[True]], fit["theta"][part, False, lam[False]])]
+''')
+md('''
+## fig4-converging
+
+> Differential behavioural kernels predominantly converge towards the end of the pulse train.
+''')
+code('''
+rats18 = [r for r in rats20 if int(r[1:]) >= 15]
+print("Rats of Figure 4:", len(rats18), "; left out as early rats:", sorted(set(rats20) - set(rats18)))
+main4 = pd.DataFrame([slopes(kernels[r], seed("fig4-converging")) for r in rats18], index=rats18, columns=["location", "frequency"])
+print(main4.round(3).T.to_string())
+def describe(name, x):
+    x = np.asarray(x)
+    print(f"{name}: negative {int((x < 0).sum())} of {x.size}, median {np.median(x):.3f}, range {x.min():.3f} to {x.max():.3f}; inside -0.8 to -0.15: {int(((x >= -.8) & (x <= -.15)).sum())}")
+describe("main", main4)
+for k in range(1, 5):
+    describe(f"  seed + {1000 * k}", [slopes(kernels[r], seed("fig4-converging", k)) for r in rats18])
+describe("variant, the code's fixed penalty of 200", [slopes(kernels[r]) for r in rats18])
+ridge = [[fr.slope_index(d) for d in fr.differential(kernels[r]["ridge"][True][1], kernels[r]["ridge"][False][1])] for r in rats18]
+describe("variant, plain ridge on the weights", ridge)
+print("  its chosen weights:", dict(Counter(kernels[r]["ridge"][c][0] for r in rats18 for c in (True, False))), "from", fr.RIDGE_LAMBDAS)
+
+centres = (np.arange(26) + .5) * .05
+fig, axes = plt.subplots(1, 3, figsize=(10, 3), layout="constrained")
+for k, name in enumerate(("location", "frequency")):
+    for r in rats18:
+        lam = [kernels[r]["chosen"][seed("fig4-converging"), c] for c in (True, False)]
+        d = fr.differential(kernels[r]["theta"]["all", True, lam[0]], kernels[r]["theta"]["all", False, lam[1]])[k]
+        axes[k].plot(centres, d / np.abs(d).max(), color=(BLUE, ORANGE)[k], lw=1, alpha=.6)
+    axes[k].set(title=f"Differential kernel, {name}", xlabel="time in stimulus (s)", ylim=(0, 1.05))
+axes[0].set_ylabel("normalised weight difference")
+axes[2].scatter(main4.frequency, main4.location, color=BLUE, s=30)
+axes[2].set(title="Slope indices of 18 rats", xlabel="frequency", ylabel="location")
+plt.show()
+''', 'claim:fig4-converging')
+md('''
+**Result: reproduced.** All 36 slope indices are negative, with a median of -0.425 and a range of -0.774 to
+-0.122. The same holds under the four other seeds, the code's fixed penalty and a plain ridge penalty. With the
+code's penalty all 36 lie inside the axes of Figure4.m.
+
+## fig4-loc-frq-uncorrelated
+
+> Across rats, the shape of the differential behavioural kernel for one feature does not predict the shape for
+> the other feature.
+''')
+code('''
+for k in range(5):
+    x = np.array([slopes(kernels[r], seed("fig4-loc-frq-uncorrelated", k)) for r in rats18])
+    print("main:" if k == 0 else f"  seed + {1000 * k}:", corr(*x.T)[2])
+print("variant, penalty 200:", corr(*np.array([slopes(kernels[r]) for r in rats18]).T)[2])
+print("variant, plain ridge:", corr(*np.array(ridge).T)[2])
+''', 'claim:fig4-loc-frq-uncorrelated')
+md('''
+**Result: reproduced.** The location and frequency slope indices are not correlated across the 18 rats
+(r = 0.085, p = 0.74), under any seed or penalty. With 18 rats the 95% interval still allows a moderate
+correlation.
+
+## ed3g-halfsplit
+
+> The behavioural slope index computed from the first half of a rat's trials is correlated with the index from
+> the second half (r = 0.58, p = 0.000013).
+''')
+code('''
+rats24 = [r for r in totals.index if totals[r] >= 100000]
+print("Rats with at least 100,000 trials:", len(rats24))
+for k in range(-1, 5):
+    s = None if k < 0 else seed("ed3g-halfsplit", k)
+    h1, h2 = (np.array([slopes(kernels[r], s, part) for r in rats24]) for part in ("half0", "half1"))
+    if k == 0:
+        halves = h1, h2
+    print("variant, penalty 200:" if k < 0 else "main:" if k == 0 else f"  seed + {1000 * k}:", corr(h1.ravel(), h2.ravel())[2],
+          f"; location {corr(h1[:, 0], h2[:, 0])[0]:.3f}, frequency {corr(h1[:, 1], h2[:, 1])[0]:.3f}")
+fig, ax = plt.subplots(figsize=(3.4, 3.2), layout="constrained")
+for k, (name, colour) in enumerate((("location", BLUE), ("frequency", ORANGE))):
+    ax.scatter(halves[0][:, k], halves[1][:, k], color=colour, s=28, label=name, edgecolor="white")
+ax.set(xlabel="slope index, first half", ylabel="slope index, second half")
+ax.legend()
+plt.show()
+print("Plotted range:", np.min(halves).round(2), "to", np.max(halves).round(2))
+''', 'claim:ed3g-halfsplit')
+md('''
+**Result: reproduced.** Over the 48 values of 24 rats the two halves correlate with r = 0.599 (p = 6.8e-06),
+within 0.58 plus or minus 0.058, and with r = 0.599 to 0.611 over the five seeds. With the code's fixed penalty
+r is 0.578 and p = 1.7e-05, close to the paper's 0.58 and 1.3e-05.
+
+## ed4-bilateral-fof-impairs
+
+> Bilateral optogenetic silencing of the frontal orienting fields during the stimulus impairs performance of
+> the task (three rats).
+''')
+code('''
+opto = [s for s in task if s["opto"] is not None]
+onset = np.concatenate([s["opto"]["start"] - s["cpoke"][np.searchsorted(s["t0"], s["opto"]["start"], side="right") - 1] for s in opto])
+print("Sessions with epochs:", dict(Counter(s["rat"] for s in opto)), "; wavelength (nm):", {float(x) for s in opto for x in np.unique(s["opto"]["wavelength"])})
+print("Epoch start after the centre poke (s):", {float(k): int(v) for k, v in zip(*np.unique(onset.round(2), return_counts=True))})
+rows, unmatched = [], 0
+for s in opto:
+    kind = fr.epoch_types(s)
+    lasers = (s["opto_left"] > 0).astype(int) + (s["opto_right"] > 0)
+    sites = np.array([0 if k == "none" else 2 if k.startswith("bi") else 1 for k in kind])
+    unmatched += int((lasers != sites)[s["valid"]].sum())
+    if s["n_valid"] >= 100:
+        for k in set(kind[s["valid"]]):
+            j = s["valid"] & (kind == k)
+            rows.append({"rat": s["rat"], "session": s["session"], "kind": k, "trials": j.sum(), "correct": (s["res"][j] == 1).sum()})
+trials = pd.DataFrame(rows)
+print("Valid trials whose laser settings and epochs disagree on the number of sides:", unmatched, "of", sum(s["n_valid"] for s in opto))
+n_sessions = trials.groupby("rat").session.nunique().sort_values(ascending=False)
+print("Opto sessions with at least 100 valid trials:", n_sessions.to_dict())
+counts = trials.groupby(["rat", "kind"])[["trials", "correct"]].sum()
+print("\\nFraction correct:")
+print((counts.correct / counts.trials).unstack().round(3).join(counts.trials.unstack().astype("Int64"), rsuffix=" (n)").to_string())
+def compare(rat, kinds):
+    a = counts.loc[rat].reindex(kinds).sum()
+    b = counts.loc[(rat, "none")]
+    p = stats.fisher_exact([[a.correct, a.trials - a.correct], [b.correct, b.trials - b.correct]])[1]
+    return a.correct / a.trials - b.correct / b.trials, p
+print()
+for name, kinds in (("(i) bilateral, full trial", ["bilateral full"]), ("(ii) any bilateral", ["bilateral full", "bilateral half"]),
+                    ("shown only: unilateral, full trial", ["unilateral full"])):
+    result = {rat: compare(rat, kinds) for rat in n_sessions.index}
+    print(name, {r: f"{d:+.3f} (p = {p:.2g})" for r, (d, p) in result.items()})
+    for reading, group in (("(a) three rats with most sessions", n_sessions.index[:3]), ("(b) all rats", n_sessions.index)):
+        print(f"   {reading}: lower with p < 0.05 in", sum(result[r][0] < 0 and result[r][1] < .05 for r in group), "of", len(group))
+''', 'claim:ed4-bilateral-fof-impairs')
+md('''
+**Result: partially reproduced.** Bilateral silencing over the full stimulus lowers the fraction correct in P116
+(by 0.094, p = 9.1e-09) and P131 (by 0.041, p = 0.00011). It does not in P124 (higher by 0.025, p = 0.17), the
+third of the rats with most opto sessions, nor in P127 (lower by 0.031, p = 0.55, 126 trials). Counting any
+bilateral epoch gives the same two rats. The dandiset holds opto epochs for four rats, where the paper has three.
+
+## neural-link
+
+> The neurons in the paper's published neural data can be linked to the dandiset's rats and sessions; they come
+> from 199 sessions of 7 rats.
+''')
+code('''
+link = fr.match_cells(paper["cells"], task)
+print("Rats of the cells:", sorted(set(link.rat)), "; in the dandiset:", set(link.rat) <= {s["rat"] for s in sessions})
+print(f"\\nThe claim's rule, a contiguous run of a session's valid trials: exactly one session for {(link.n_run == 1).sum()} of {len(link)} cells ({(link.n_run == 1).mean():.3f}), "
+      f"more than one for {(link.n_run > 1).sum()}; distinct sessions {link[link.n_run == 1].groupby('rat').run.nunique().sum()}")
+print("  by rat:", (link.n_run == 1).groupby(link.rat).mean().round(3).to_dict())
+wide = fr.match_cells(paper["cells"], task + [s for s in sessions if s["protocol"] == "TaskSwitch4repeat"])
+print(f"  with the TaskSwitch4repeat sessions of P100 added: {(wide.n_run == 1).mean():.3f}")
+for name, m in (("task sessions", link), ("with TaskSwitch4repeat", wide)):
+    one = m[m.n_time == 1]
+    print(f"\\nVariant, by centre poke times, {name}: exactly one session for {len(one)} of {len(m)} ({len(one) / len(m):.3f}); distinct sessions {one.groupby('rat').time.nunique().sum()}")
+    print("  trials with the same context, strengths and choice, lowest over cells:", one.agree.min(), "; sessions by rat:", one.groupby("rat").time.nunique().to_dict())
+one = wide[wide.n_time == 1]
+print("\\nCells the claim's rule leaves unmatched, matched by time:", int((one.n_run == 0).sum()), "; of these, cells that skip valid trials within their session:",
+      int(((one.n_run == 0) & (one.skipped > 0)).sum()), "; median trials skipped:", one.skipped[one.n_run == 0].median())
+both = one[one.n_run == 1]
+print("Cells matched by both rules to the same session:", int((both.run == both.time).sum()), "of", len(both))
+''', 'claim:neural-link')
+code('''
+# Cells recorded in sessions that the paper's behavioural tables leave out.
+repeat = one[one.time.str.startswith("TaskSwitch4repeat")]
+print("Cells matched to TaskSwitch4repeat sessions:", repeat.groupby(["rat", "time"]).size().to_dict())
+print("TaskSwitch4repeat sessions in the paper's per-session tables:", int(published.session.str.startswith("TaskSwitch4repeat").sum()))
+''', 'finding-repeat-sessions')
+md('''
+**Result: not reproduced.** By the claim's rule 67.8% of the cells match exactly one session, below 80%. This is a
+failure of the rule. The cell files leave out some of a session's valid trials, so their trials are often not a
+contiguous run. By the centre poke times, which the cell files also hold, every one of the 3,495 cells matches
+exactly one session once the TaskSwitch4repeat sessions of P100 are included, with all trial variables equal, and
+the cells come from 197 distinct sessions of the 7 rats. The published neural data can therefore be linked to the
+dandiset. Whether the claim should be judged by the times is asked of a reader (`questions/pagan-2025.yaml`).
+
+## units-per-rat
+
+> The recordings yielded 3,495 putative single units, 2,047, 832, 258, 94 and 54 from five rats in FOF and 112 and
+> 98 from two rats in mPFC.
+''')
+code('''
+units = pd.Series([(c["region"], c["rat"]) for c in paper["cells"].values()]).value_counts()
+stated = {"FOF": [2047, 832, 258, 94, 54], "mPFC": [112, 98]}
+for region, want in stated.items():
+    got = {k[1]: int(v) for k, v in units.items() if k[0] == region}
+    print(region, got, "; total", sum(got.values()), "; equal to the paper's counts:", sorted(got.values()) == sorted(want))
+print("Total:", int(units.sum()), "; the paper's per-rat counts sum to", sum(map(sum, stated.values())))
+print("rat_for_each_neuron agrees with the cell files:", all(int(c["rat"][1:]) == paper["rat_for_each_neuron"]["rat_numbers"][n - 1] for n, c in paper["cells"].items()))
+''', 'claim:units-per-rat')
+md('''
+**Result: reproduced.** The 3,495 cell files give the seven stated counts, 3,285 in FOF and 210 in mPFC. The
+Methods' sentence that 3,495 units were recorded in FOF counts all seven rats.
+
+## fig3h-neural-uncorrelated
+
+> Neural slope indices vary across rats and features, with no apparent correlation between the location and
+> frequency indices across the seven recorded rats.
+''')
+code('''
+neural = pd.DataFrame([fr.neural_slopes(paper, r) for r in fr.EPHYS_RATS], index=fr.EPHYS_RATS, columns=["location", "frequency"])
+print(neural.round(3).to_string())
+print("Range:", neural.min().round(3).to_dict(), "to", neural.max().round(3).to_dict())
+print(corr(neural.location, neural.frequency)[2])
+''', 'claim:fig3h-neural-uncorrelated')
+md('''
+**Result: reproduced.** The neural slope indices run from -0.22 to 1.73 for location and 0.46 to 1.50 for
+frequency, and do not correlate across the seven rats (r = -0.18, p = 0.70). With seven rats only a very strong
+correlation could be detected.
+
+## fig5d-behaviour-neural
+
+> The behavioural slope index and the neural slope index are anti-correlated across rats and features (r = -0.73,
+> P < 0.01), and for location (r = -0.71) and frequency (r = -0.71) alone (P < 0.1).
+
+The test needs only that the seven rats are the dandiset's, which the cells' trial times show (neural-link). It
+is therefore run although that claim fails by its own rule.
+''')
+code('''
+def against_neural(name, x):
+    x = np.asarray(x)
+    r, p, text = corr(x.T.ravel(), neural.to_numpy().T.ravel())
+    l, f = corr(x[:, 0], neural.location), corr(x[:, 1], neural.frequency)
+    print(f"{name}: both {text}; location r = {l[0]:.3f} (p = {l[1]:.3g}); frequency r = {f[0]:.3f} (p = {f[1]:.3g})")
+    return r, p
+main5 = pd.DataFrame([slopes(kernels[r], seed("fig5d-behaviour-neural"), first=13) for r in fr.EPHYS_RATS], index=fr.EPHYS_RATS, columns=["location", "frequency"])
+print("Behavioural slope indices, second half of the stimulus:")
+print(main5.round(3).T.to_string(), "\\n")
+against_neural("main", main5)
+for k in range(1, 5):
+    against_neural(f"  seed + {1000 * k}", [slopes(kernels[r], seed("fig5d-behaviour-neural", k), first=13) for r in fr.EPHYS_RATS])
+against_neural("variant, penalty 200", [slopes(kernels[r], first=13) for r in fr.EPHYS_RATS])
+against_neural("variant, the code's thresholds, penalty chosen", [slopes(loose[r], seed("fig5d-behaviour-neural"), first=13) for r in fr.EPHYS_RATS])
+as_code = np.array([slopes(loose[r], first=13) for r in fr.EPHYS_RATS])
+against_neural("variant, the code's thresholds and penalty 200", as_code)
+saved = paper["logistic_regression_results_ephys_rats"]
+saved = np.c_[saved["location"], saved["frequency"]].astype(float)
+against_neural("the paper's own saved behavioural indices", saved)
+print("Largest difference between the dandiset's indices, as in the code, and the paper's saved ones:", np.abs(as_code - saved).max().round(4))
+against_neural("shown only: all 26 bins", [slopes(kernels[r], seed("fig5d-behaviour-neural")) for r in fr.EPHYS_RATS])
+
+fig, ax = plt.subplots(figsize=(3.8, 3.4), layout="constrained")
+for k, (name, colour) in enumerate((("location", BLUE), ("frequency", ORANGE))):
+    ax.scatter(main5[name], neural[name], color=colour, s=34, label=name, edgecolor="white")
+ax.set(xlabel="behavioural slope index", ylabel="neural slope index")
+ax.legend()
+plt.show()
+''', 'claim:fig5d-behaviour-neural')
+md('''
+**Result: reproduced.** Over the 14 points r = -0.741 (p = 0.0024), within -0.73 plus or minus 0.073. Location
+alone gives r = -0.757 (p = 0.049) and frequency alone r = -0.656 (p = 0.11), which misses the paper's P < 0.1. The
+result depends on the folds that choose the penalty: under the five seeds r is -0.567 to -0.741, and under one of
+them (r = -0.567, p = 0.034) the claim would be partially reproduced. With the code's fixed penalty there are no
+draws, and r is -0.748 (p = 0.0021). The dandiset gives the paper's saved behavioural indices to within 0.01.
+
+## fig1e-choice-axis
+
+> Choice-related population activity in FOF evolves along an essentially one-dimensional line during the stimulus
+> (73.3% of variance; 81.3% for the two-dimensional choice subspace).
+
+The claims file gives no criterion beyond the two values. The paper does not say what the percentages are of, and
+its code does not print them. Figure1e.m projects the per-context choice kernels from 0 to 2 s on the principal
+components of both contexts' kernels, each divided by its norm and stacked, and takes as the choice axis of a
+context the first principal component from 0 to 1.3 s. The main reading takes both percentages from those two
+decompositions: two components of the first, and one of the second averaged over the contexts. The other readings
+are the fitted TDR choice weights, the choice kernels of both contexts together, and other windows.
+''')
+code('''
+per_context = [paper["combined_kernels_per_context"][k][()]["glm_choice"].astype(float) for k in ("data_all_trials_loc", "data_all_trials_freq")]
+pooled = paper["combined_kernels"]["data_all_trials"][()]["glm_choice"].astype(float)
+region = np.array([paper["cells"][n]["region"] for n in range(1, len(paper["cells"]) + 1)])
+within = lambda x, want: "yes" if abs(x - want) <= .1 * want else "no"
+for units_name, u in (("all units, as Figure1e.m", np.ones(len(region), bool)), ("FOF units", region == "FOF")):
+    good = u & np.isfinite(pooled).all(0) & np.isfinite(per_context[0]).all(0) & np.isfinite(per_context[1]).all(0)
+    a, b, c = (x[:, good] for x in (*per_context, pooled))
+    print(f"{units_name} ({good.sum()} units, {int((u & ~good).sum())} dropped for missing kernels)")
+    stack = lambda lo: np.r_[a[lo:] / np.linalg.norm(a[lo:], 2), b[lo:] / np.linalg.norm(b[lo:], 2)]
+    two = 100 * nm.explained(stack(50), True)[1]
+    line = 100 * np.mean([nm.explained(x[50:116], True)[0] for x in (a, b)])
+    print(f"  main: two dimensions {two:.1f}% (81.3 +/- 8.13: {within(two, 81.3)}); line {line:.1f}% (73.3 +/- 7.33: {within(line, 73.3)})")
+    for name, x2, x1 in (("contexts together, 0 to 2 s", c[50:], c[50:116]), ("contexts together, -1 to 2 s", c, c[50:116])):
+        two, line = 100 * nm.explained(x2, True)[1], 100 * nm.explained(x1, True)[0]
+        print(f"  {name}: two dimensions {two:.1f}% ({within(two, 81.3)}); line {line:.1f}% ({within(line, 73.3)})")
+    s = np.r_[a[50:116] / np.linalg.norm(a[50:116], 2), b[50:116] / np.linalg.norm(b[50:116], 2)]
+    print(f"  line over both contexts stacked: {100 * nm.explained(s, True)[0]:.1f}% ({within(100 * nm.explained(s, True)[0], 73.3)})")
+mtdr = nm.load_mtdr()
+B, stim = mtdr["B"][1].T, mtdr["time"] <= fr.STIM_S
+two, line = 100 * nm.explained(B, False)[1], 100 * nm.explained(B[stim], True)[0]
+print(f"TDR choice weights (rank 3, {B.shape[1]} units): two dimensions {two:.1f}% ({within(two, 81.3)}); line {line:.1f}% ({within(line, 73.3)})")
+''', 'claim:fig1e-choice-axis')
+md('''
+**Result: reproduced.** In the decompositions of the paper's Figure1e.m, two dimensions hold 78.3% of the variance
+of the choice kernels and the line during the stimulus 76.9%, both within 10% of 81.3% and 73.3%. This rests on an
+assumption about what the percentages are of. The choice kernels of both contexts together give values within
+tolerance too. The fitted TDR choice weights do not (98.8% and 88.3%), but they are constrained to three
+dimensions, so their variance is not that of the neural activity.
+
+## choice-axes-parallel
+
+> Choice axes estimated separately in the two contexts are essentially parallel (average angle 1.6 degrees, not
+> different from 0 in 6 of 7 rats).
+''')
+code('''
+angles = pd.DataFrame([fr.context_axis_angles(paper, r) for r in fr.EPHYS_RATS], index=fr.EPHYS_RATS)
+print(angles.round(2).to_string())
+print(f"\\nAverage angle in the first three components: {angles.angle_3pc.mean():.2f} degrees (paper 1.6 +/- 0.16); median {angles.angle_3pc.median():.2f}")
+print(f"Variant, in the full space: {angles.angle_full.mean():.1f} degrees")
+''', 'claim:choice-axes-parallel')
+md('''
+**Result: not reproduced.** The average angle is 4.73 degrees (1.12 to 8.00 across rats), outside 1.6 plus or minus
+0.16. The axes are still close to parallel in the space the code uses. In the full space the angles average 29.4
+degrees. The paper's permutation test against 0 was not run, as the criterion says.
+
+## fig1f-irrelevant-encoded
+
+> In FOF, trajectories for different evidence strengths separate along each sensory axis whether the feature is
+> relevant or irrelevant, so irrelevant information is not gated out before frontal cortex.
+
+The claims file gives no criterion, and the paper shows the separation in Figure 1f without a test. The projections
+of that figure are computed as Figure1f.m does. As they use the same trials to find the axes and to show the
+separation, a held-out test is added: half of each unit's trials give the axes, orthogonal to the choice axis as in
+the Methods' "Statistical methods", and the slope of the other half's correct trials against signed strength,
+within choice, is tested across recording sessions (two-sided t test). The claim is taken as reproduced when the
+slope is positive with p < 0.05 for both features in both contexts.
+''')
+code('''
+projections = nm.figure_projections(mtdr)
+strengths = np.unique(mtdr["cond"][:, 0])
+print("Projection on each sensory axis, mean over the stimulus, by strength (columns) and choice (rows; blank where no correct trials):")
+for (feature, context), x in projections.items():
+    status = "relevant" if (feature == "location") == (context == "LOC") else "irrelevant"
+    d = pd.DataFrame(np.nanmean(x[:, :, stim], axis=2).T, index=["left", "right"], columns=strengths).round(3)
+    print(f"\\n{feature} in {context} ({status})\\n" + d.to_string(na_rep=""))
+print("\\nHeld-out slope along each axis (arbitrary units), t test across sessions:")
+for k in range(5):
+    h = nm.heldout_separation(mtdr, np.random.default_rng(seed("fig1f-irrelevant-encoded", k)))
+    tests = {c: stats.ttest_1samp(h[c], 0) for c in h}
+    print("main:" if k == 0 else f"  seed + {1000 * k}:", {c: f"{h[c].sum():.2f}, t = {v.statistic:.2f}, p = {v.pvalue:.2g}" for c, v in tests.items()})
+    if k == 0:
+        by_animal = h.groupby(h.index.str.extract(r"([PH]\\d{3})", expand=False)).agg(["sum", "size"])
+print("Sessions:", len(h), "; units:", len(mtdr["Y"]))
+print("\\nMain, summed over the sessions of each rat (P101 and P102 are the mPFC rats):")
+print(h.assign(rat=h.index.str.extract(r"([PH]\\d{3})", expand=False)).groupby("rat").sum().round(3).to_string())
+''', 'claim:fig1f-irrelevant-encoded')
+md('''
+**Result: reproduced.** In the projections of Figure 1f the strengths are ordered along the axis of their feature in
+both contexts, with few exceptions, as the table shows. Held out, the slope is positive and significant for location when it is irrelevant
+(p = 4.8e-07) and for frequency when it is irrelevant (p = 1.2e-06), as it is for both when relevant (p = 0.00082
+and 2.4e-06). All four stay below 0.05 under the five seeds. The test is this attempt's, so the outcome rests on an
+assumption. The arrays pool units of FOF and mPFC rats.
+
+## fig5c-engineered-rnn
+
+> In RNNs engineered across the solution space, neural and behavioural slope indices are tightly anti-correlated.
+
+The claims file gives no criterion. Thirty networks are engineered with handcraft_model.m's procedure from a trained
+network, with the share of direct input modulation (DIM) running from 0 to 1 (Figure 5c legend: "n = 30 engineered
+RNNs spanning the vertical axis"). The neural index is the slope of the differential pulse response over 0.65 s
+(plot_pulse_response.m), the behavioural one that of the differential kernel of Figure 4, from 20,000 simulated
+trials per network. The base network is the code's (model 12), and the two other public networks are readings, as is
+each feature. The claim is taken as reproduced when the correlation is negative with p < 0.05 for both features in
+the code's base network, and partially reproduced when it is for one.
+''')
+code('''
+t = time.time()
+networks = nm.load_networks()
+base = "model_100_12"
+jobs, tags = [], []
+for name, net in networks.items():
+    loc, frq = nm.linearise(net, 0), nm.linearise(net, 1)
+    for k in range(5) if name == base else (0,):
+        for i, dim in enumerate(np.linspace(0, 1, 30)):
+            jobs.append((net, loc, frq, dim, 20000, seed("fig5c-engineered-rnn", k) + i))
+            tags.append((name, k))
+with ProcessPoolExecutor(4) as pool:
+    rnn = pd.DataFrame(pool.map(nm.network_indices, jobs))
+rnn[["net", "k"]] = tags
+print(f"{len(rnn)} network runs in {time.time() - t:.0f} s; fraction correct {rnn[['acc_LOC', 'acc_FRQ']].min().min():.3f} to {rnn[['acc_LOC', 'acc_FRQ']].max().max():.3f}")
+main = rnn[(rnn.net == base) & (rnn.k == 0)]
+print("\\nEvery sixth network of the main set:")
+print(main.iloc[::6][["DIM", "share_location", "neural_location", "behaviour_location", "share_frequency", "neural_frequency", "behaviour_frequency"]].round(3).to_string(index=False))
+print("\\nPearson r (p) between neural and behavioural slope indices, 30 networks each:")
+rows = []
+for (name, k), g in rnn.groupby(["net", "k"]):
+    for f in ("location", "frequency"):
+        cell = lambda col: "{:.3f} ({:.2g})".format(*corr(g[f"neural_{f}"], g[f"{col}_{f}"])[:2])
+        rows.append({"base": name, "seed +": 1000 * k, "feature": f, "main": cell("behaviour"), "penalty 200": cell("behaviour200"), "second half of stimulus": cell("behaviour2")})
+print(pd.DataFrame(rows).to_string(index=False))
+fig, axes = plt.subplots(1, 3, figsize=(9.5, 3), layout="constrained")
+for ax, name in zip(axes, networks):
+    g = rnn[(rnn.net == name) & (rnn.k == 0)]
+    for f, colour in (("location", BLUE), ("frequency", ORANGE)):
+        ax.scatter(g[f"neural_{f}"], g[f"behaviour_{f}"], color=colour, s=22, label=f, edgecolor="white")
+    ax.set(title=name, xlabel="neural slope index")
+axes[0].set_ylabel("behavioural slope index")
+axes[0].legend()
+plt.show()
+''', 'claim:fig5c-engineered-rnn')
+md('''
+**Result: partially reproduced.** In networks engineered from the code's base network the two indices are tightly
+anti-correlated for location (r = -0.92; -0.91 to -0.95 over five seeds) but not for frequency (r = 0.11, p = 0.55;
+0.11 to 0.47). From the two other public networks both features are anti-correlated, more loosely (r = -0.43 to
+-0.85). The paper does not say which base networks, evidence strengths, number of trials or penalty it used, so the
+outcome rests on assumptions.
+
+## fig3a-trained-rnn-svm
+
+> RNNs trained by backpropagation through time favour selection vector modulation.
+
+This claim is blocked. It is about the distribution over 1,000 trained networks, of which the repository holds three.
+Training them again is shown not to fit, and the three public networks are placed for information.
+''')
+code('''
+for name, net in networks.items():
+    loc, frq = nm.linearise(net, 0), nm.linearise(net, 1)
+    for k, f in enumerate(("location", "frequency")):
+        print(name, f, dict(zip(("SVM", "DIM", "IIM"), nm.components(net, loc, frq, k).round(3).tolist())))
+rng = np.random.default_rng(seed("fig3a-trained-rnn-svm"))
+pulses = nm.make_trials(rng, 256)
+t = time.time()
+for _ in range(5):
+    nm.simulate(networks[base], pulses, 0)
+forward = (time.time() - t) / 5
+print(f"\\nOne forward pass of 256 trials: {forward * 1000:.0f} ms. train_model.py runs 120,000 batches per network; 1,000 networks, "
+      f"forward passes of this size alone: {forward * 120000 * 1000 / 86400 / 4:.0f} days on 4 cores")
+''', 'claim:fig3a-trained-rnn-svm')
+md('''
+**Result: blocked (not runnable).** The 1,000 networks of Figure 3a are not public, and training them again would take
+days, not the hour a notebook may take. Three networks cannot show a distribution.
+''')
+code('''
+import resource
+print(f"Notebook time: {(time.time() - started) / 60:.1f} min; peak memory of this process {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.1f} GB")
+''')
+md('''
+## Summary
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
+differences from the paper's method.
+
+| Claim | Data | Outcome |
 |---|---|---|
 | session-link | with inputs | reproduced |
 | subjects | dandiset | partially reproduced |
@@ -3102,430 +4035,1289 @@ s=s.replace('''(filled in after the run)''',r'''| Claim | Data | Outcome |
 | fig4-loc-frq-uncorrelated | dandiset | reproduced |
 | ed3g-halfsplit | dandiset | reproduced |
 | ed4-bilateral-fof-impairs | dandiset | partially reproduced |
-| neural-link | with inputs | not reproduced |
+| neural-link | with inputs | not reproduced by the claim's matching rule; every cell matches by its trial times |
 | units-per-rat | elsewhere | reproduced |
 | fig3h-neural-uncorrelated | elsewhere | reproduced |
+| fig5d-behaviour-neural | with inputs | reproduced (depends on the seed) |
+| fig1e-choice-axis | elsewhere | reproduced, resting on an assumption |
 | choice-axes-parallel | elsewhere | not reproduced |
-| fig5d-behaviour-neural | with inputs | reproduced |
-| fig1e-choice-axis | elsewhere | blocked: methods underspecified |
-| fig1f-irrelevant-encoded | elsewhere | blocked: not runnable |
+| fig1f-irrelevant-encoded | elsewhere | reproduced, resting on an assumption |
+| fig5c-engineered-rnn | elsewhere | partially reproduced, resting on an assumption |
 | fig3a-trained-rnn-svm | elsewhere | blocked: not runnable |
-| fig5c-engineered-rnn | elsewhere | blocked: not runnable |
 
-**How the analysis differs from the paper's.** The session selection is the Methods' (the code's
-extra `good` flag is not in the dandiset, and never removes a session that passes the other
-criteria). The feature selection index uses the stored generative log rate ratios, which give the
-paper's own per-session values. The behavioural kernels use the code's smoothness penalty, read
-as the Methods' "ridge regression", with its weight chosen by 3-fold cross-validation over 20,
-200 and 2000 (grid and folds chosen here); the code's fixed 200 is shown as a variant and gives
-slope indices within 0.018 of those from the paper's saved weights. For the recorded rats the
-Methods selection keeps far fewer trials of P049 and P059 than the code's looser one, which is
-shown as a variant. Several numbers in the Methods (trials and blocks per session, session
-length) do not say which sessions or trials they count; the readings are listed in the claims
-file. The neural claims use the paper's fitted per-neuron kernels from its GitHub repository, not
-a refit from spikes. The mTDR and RNN analyses were not run.
+**How the analysis differs from the paper's.** The behavioural kernels use the code's smoothness penalty with its
+weight chosen by cross-validation, where the code fixes it at 200. The paper's `good` flag is not in the dandiset, and
+drops no session here. The TDR neuron weights are computed from the paper's saved factors. The held-out test of
+Figure 1f, and the settings of the simulated networks of Figure 5c, are this attempt's.
 
-**What was found about the dandiset.** It holds the behaviour of all 26 rats and links one to one
-to the paper's published per-session tables: 15,277 of 15,278 paper sessions with valid trials
-are in it, with identical trial counts, outcomes, strengths and pulse timing, and the paper's
-trial selection can be rebuilt from it alone. It does not hold the electrophysiology, which is
-only in the paper's GitHub repository, as MATLAB files per cell with no session identifier; most
-cells can be placed in a dandiset session only by matching their trial sequences. The optogenetic
-epochs state 473 nm where the paper says 450 nm, and are present in four rats where the paper
-reports three, without saying which three were analysed. Dates of birth give ages of 3 to 39
-months at the analysed sessions, where the Methods say 6 to 24. Thirteen task sessions lack the
-result codes or a pulse column, and one paper session with 27 valid trials is not in the
-dandiset. The choice-axis angles computed from the paper's own kernels by its own code are far
-from the 1.6 degrees it reports.
+**What was found about the dandiset.**
+
+- It holds the behaviour only. The electrophysiology of the paper is not in it; spike counts are in the paper's GitHub
+  repository, and every published cell can be matched to a session through its trial times.
+- The birth date of P189 is probably a year too early: it would have started training at 429 days, the others at 48 to
+  82 days.
+- By the birth dates in the files, trained rats were 3 to 29 months old (P189 aside), where the paper says 6 to 24.
+- 90 pairs of consecutive sessions of one rat overlap in time by their start times, and the start times carry the
+  clock offset of the United Kingdom, though the rats were trained at Princeton.
+- One trial has a stop time of 0.
+- Three TaskSwitch4repeat sessions of P100 hold 80 of the published cells, but are not in the paper's behavioural tables.
 ''')
+E
+sed -i 's/^pick = selected.groupby("rat").nth(100).*$/pick = selected.groupby("rat").nth(20)/; s/^if k == 0:\n        by_animal.*//' $TMPDIR/w/cells.py
+python3 - <<'E'
+p='/tmp/claude-1001/w/cells.py'; s=open(p).read()
+a=s.index('    if k == 0:\n        by_animal'); b=s.index('print("Sessions:", len(h)')
+s=s[:a]+'    if k == 0:\n        main_h = h\n'+s[b:]
+s=s.replace('print(h.assign(rat=h.index','print(main_h.assign(rat=h.index')
 open(p,'w').write(s)
-EOF
-cd  . $TMPDIR/work/bin/activate; python $TMPDIR/make_nb.py entries/001550-pagan-2025/reproduce_pagan_2025.ipynb; time python tools/entry.py all entries/001550-pagan-2025 2>&1 | tail -20
+E
+cat > entries/pagan-2025/requirements.in <<'E'
+h5py
+matplotlib
+numpy
+pandas
+requests
+scipy
+E
+cat > entries/pagan-2025/entry.yaml <<'E'
+schema_version: 1
+name: pagan-2025
+type: reproduction
+title: Context-dependent decisions of 26 rats (Pagan et al. 2025)
+description: Tests the findings of Pagan, Tang, Aoi, Pillow, Mante, Sussillo and Brody (2025) on dandiset
+  001550, which holds the behaviour of 26 rats that switch between judging the location and the frequency
+  of sound pulses. It links the sessions to the paper's published tables, refits the behavioural kernels,
+  tests the optogenetic sessions, and relates behaviour to the neural kernels, spike counts and networks
+  the paper published on GitHub.
+license: Apache-2.0
+notebooks:
+- path: reproduce_pagan_2025.ipynb
+  title: Reproducing Pagan et al. (2025) from dandiset 001550
+  runtime_minutes: 28
+helpers:
+- flexrats.py
+- neural_models.py
+related:
+- id: dandi:001550/0.261214.1353
+  relation: uses_data
+- id: doi:10.1038/s41586-024-08433-6
+  relation: reproduces
+E
+cd $TMPDIR/w && uv pip install -q -p env/bin/python nbformat && env/bin/python build.py && cd - >/dev/null; date -u
+(time timeout 300 python tools/entry.py lock entries/pagan-2025) 2>&1 | tail -8; timeout 100 python tools/entry.py check entries/pagan-2025 2>&1 | tail; date -u
 ```
 
 ```
-Installed kernelspec registry-001550-pagan-2025 in executed/001550-pagan-2025/.venv/share/jupyter/kernels/registry-001550-pagan-2025
+Mon Dec 28 14:13:40 UTC 2026
+wrote pagan-2025/requirements.lock.txt (Python 3.13, with hashes)
+
+real	0m0.229s
+user	0m0.177s
+sys	0m0.038s
 0 error(s)
-pass  reproduce_pagan_2025.ipynb  (647 s)
-
-real	10m59.187s
-user	19m20.149s
-sys	1m14.457s
+Mon Dec 28 14:13:50 UTC 2026
 ```
-
-**Agent**
-
-The official run passed: no check errors, 647 s. Reading the cells that changed since my scratch run.
 
 **Agent calls Bash**
 
 ```bash
-cd  ls executed/001550-pagan-2025/; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import nbformat
-nb=nbformat.read('executed/001550-pagan-2025/reproduce_pagan_2025.ipynb',4)
+cat > $TMPDIR/w/smoke.py <<'E'
+import sys,os,pickle,re,time,traceback; sys.path.insert(0,'entries/pagan-2025')
+os.environ['MPLBACKEND']='agg'
+import nbformat,flexrats as fr,pandas as pd
+import matplotlib; matplotlib.use('agg'); import matplotlib.pyplot as plt
+A,S=pickle.load(open('S_full.pkl','rb'))
+for s in S: s['ephys']=False
+key={s['path']:s for s in S}; fr.load_sessions=lambda a,workers=4:[key[p] for p in a.path]
+K,E,_=pickle.load(open('K.pkl','rb')); R2=pd.read_pickle('R2.pkl')
+import concurrent.futures as cf
+class Pool:
+    def __init__(s,n): pass
+    def __enter__(s): return s
+    def __exit__(s,*a): pass
+    def map(s,f,jobs):
+        if f.__name__=='rat_kernels': return [K[r] for r in G['totals'].index]+[E[r] for r in fr.EPHYS_RATS]
+        return R2.drop(columns=['net','seed']).to_dict('records')
+G={'__name__':'__main__'}; cf.ProcessPoolExecutor=Pool
+nb=nbformat.read('entries/pagan-2025/reproduce_pagan_2025.ipynb',4); n=0
 for i,c in enumerate(nb.cells):
     if c.cell_type!='code': continue
-    tags=c.metadata.get("tags") or []
-    if any(t in ('claim:session-link','claim:subjects','claim:neural-link','claim:choice-axes-parallel','claim:units-per-rat') for t in tags) or i in (1,):
-        print(f'=== cell {i} {tags}')
-        for o in c.outputs:
-            if o.output_type=='stream': print(o.text[-3500:])
-            elif o.output_type=='error': print('ERROR',o.ename,o.evalue)
-EOF
+    t=time.time(); print(f'\n######## {i} {c.metadata.get("tags")}',flush=True)
+    try: exec(c.source,G)
+    except Exception: traceback.print_exc(file=sys.stdout)
+    for f in plt.get_fignums(): plt.figure(f).savefig(f'fig_{i}_{f}.png',dpi=70)
+    plt.close('all'); print(f'[{time.time()-t:.0f}s]',flush=True)
+E
+cd $TMPDIR/w; timeout 900 env/bin/python -W ignore smoke.py > smoke.log 2>&1; grep -n -A12 Traceback smoke.log | head -60; grep -E "^\[[0-9]{2,}s" smoke.log; wc smoke.log; date -u
 ```
 
 ```
-reproduce_pagan_2025.ipynb
-result.json
-=== cell 1 []
-dandiset 001550 version 0.260916.0811: 16115 files; read 15413 task sessions and 440 other TaskSwitch sessions in 125 s
-
-=== cell 11 ['claim:session-link']
-Paper sessions: 15487 | with valid trials: 15278 | found in the dandiset (readable): 15394
-Paper sessions with valid trials found in the dandiset: 0.9999
-Paper sessions not found: subject             session  valid_p
-   P189 TaskSwitch6-210516a     27.0
-Matched sessions: 15277; valid trials equal in 1.0000, fraction correct equal in 1.0000, both relative weights within 1e-6 in 0.8983
-
-Task sessions in the dandiset and not in the paper's tables: 6 | of them pass the selection: 5
-subject             session  valid   hit   fsi selected
-   P187 TaskSwitch6-210117a  247.0 0.826 0.828     True
-   P187 TaskSwitch6-210121a  333.0 0.829 0.830     True
-   P187 TaskSwitch6-210122a  404.0 0.809 0.755     True
-   P187 TaskSwitch6-210224a  458.0 0.707 0.767     True
-   P189 TaskSwitch6-210204a   25.0 0.800   NaN    False
-   P189 TaskSwitch6-210226a  609.0 0.818 0.771     True
-[... 144 more lines not kept]
-```
-
-**Agent calls Bash**
-
-```bash
-cd entries/001550-pagan-2025; . $TMPDIR/work/bin/activate; python - <<'EOF'
-import os, pandas as pd, numpy as np
-T=os.environ['TMPDIR']
-S=pd.read_pickle(T+'/S.pkl'); P=pd.read_pickle(T+'/paper_sessions.pkl')
-ok=S[S.missing==''].copy(); ok['sel']=(ok.valid>=100)&(ok.hit>=0.7)&(ok.fsi>=0.7)
-P['sel_p']=(P.hit>=0.7)&((P.bdir+P.bfreq)/2>=0.7)&(P.valid>=100)&(P.good==1)
-m=ok.merge(P,left_on=['subject','session'],right_on=['rat','sid'],how='inner')
-x=m[m.sel & ~m.sel_p.astype(bool)]
-print(x[['subject','session','valid_x','hit_x','fsi','rel_loc','rel_frq','valid_y','hit_y','good','bdir','bfreq']].to_string())
-EOF
-```
-
-```
-subject              session  valid_x    hit_x       fsi   rel_loc   rel_frq  valid_y    hit_y  good  bdir     bfreq
-3284    P059  TaskSwitch4-170331a    213.0  0.70892  0.752688  1.111853  0.393522    213.0  0.70892     1   1.0  0.393522
-```
-
-**Agent calls Bash**
-
-```bash
-python - <<'EOF'
-p='/tmp/claude-1001/make_nb.py'; s=open(p).read()
-s=s.replace('extra = M[(M._merge == "both") & M.selected & ~M.selected_p.fillna(False)]','extra = M[(M._merge == "both") & M.selected.astype(bool) & ~M.selected_p.fillna(False).astype(bool)]')
-s=s.replace('''`good` flag, plus 6 more, 5 of which are P187 and P189 sessions absent from the paper's tables
-(the sixth has no paper selection because its relative weights differ); the per-rat trial counts
-equal the paper's for 23 of 26 rats and exceed them by 213, 1,442 and 609 trials for P059, P187
-and P189.''','''`good` flag, plus 6 more: 5 P187 and P189 sessions absent from the paper's tables, and P059
-TaskSwitch4-170331a, where the location weight in the location context is 1.112 here and 1.0 in
-the paper's table, which caps it, so its index falls to 0.697 there. The per-rat trial counts
-equal the paper's for 23 of 26 rats and exceed them by 213, 1,442 and 609 trials for P059, P187
-and P189.''')
-s=s.replace('''within the widened 5.4 to 26.4 months and 0.844 within 6 to 24. Fifteen rats have selected
-sessions before 5.4 months, and P189 has sessions up to 39.1 months.''','''within the widened 5.4 to 26.4 months and 0.844 within 6 to 24. Eighteen rats have selected
-sessions before 5.4 months (the youngest at 3.0) and eight after 26.4 (P189 up to 39.1).''')
-s=s.replace('''session's valid trials, from 110 distinct sessions against the paper's 199. With gaps allowed
-(the variant), most of the others match one session, as printed above: the neural files leave out
-some of a session's valid trials, so the rule chosen here is stricter than the data need.''','''session's valid trials, from 110 distinct sessions against the paper's 199 (tolerance 179 to
-219). With gaps allowed (the variant), 3,269 cells (0.935) match exactly one session and none
-matches more than one, so the neural files leave out some of a session's valid trials and the
-rule chosen here is stricter than the data need; but these cells still come from only 112
-dandiset sessions, and 226 cells, 189 of them P100's, match none.''')
-s=s.replace('''dandiset. The choice-axis angles''','''dandiset. The cells of the paper's neural files match 112 dandiset sessions, not the 199 the
-paper reports, and 226 match none. The choice-axis angles''')
-open(p,'w').write(s)
-EOF
-cd  . $TMPDIR/work/bin/activate; python $TMPDIR/make_nb.py entries/001550-pagan-2025/reproduce_pagan_2025.ipynb; time python tools/entry.py all entries/001550-pagan-2025 2>&1 | tail -4
-```
-
-```
-Installed kernelspec registry-001550-pagan-2025 in executed/001550-pagan-2025/.venv/share/jupyter/kernels/registry-001550-pagan-2025
-0 error(s)
-pass  reproduce_pagan_2025.ipynb  (642 s)
-
-real	10m54.898s
-user	19m17.228s
-sys	1m14.424s
+[19s]
+[41s]
+[14s]
+[10s]
+[43s]
+  649  5396 41342 smoke.log
+Mon Dec 28 14:16:39 UTC 2026
+Shell cwd was reset to
 ```
 
 **Agent**
 
-Passed again (642 s). Checking that the extra-sessions table now shows the six rows, and that every other output matches the previous run.
+No errors. I'll start the real clean-environment run now and check my written conclusions against the smoke log while it goes.
 
 **Agent calls Bash**
 
 ```bash
-cd  . $TMPDIR/work/bin/activate; python - <<'EOF'
-import nbformat
-def outs(p):
-    nb=nbformat.read(p,4); r={}
-    for i,c in enumerate(nb.cells):
-        if c.cell_type=='code':
-            r[i]=''.join(o.get('text','') for o in c.outputs if o.output_type=='stream')
-    return r
-a=outs('executed/001550-pagan-2025/reproduce_pagan_2025.ipynb'); b=outs('/tmp/claude-1001/run_out.ipynb')
-for i in a:
-    if a[i]!=b.get(i):
-        import difflib
-        d=[l for l in difflib.unified_diff(b.get(i,'').splitlines(),a[i].splitlines(),lineterm='',n=0) if not l.startswith(('---','+++','@@'))]
-        print('cell',i,'\n'.join(d[:30]))
-EOF
+cd  (time timeout 3300 python tools/entry.py all entries/pagan-2025) > $TMPDIR/w/run1.log 2>&1; tail -15 $TMPDIR/w/run1.log; ls -la executed/pagan-2025; date -u
 ```
 
-```
-cell 1 -dandiset 001550 version 0.260916.0811: 16115 files; read 15413 task sessions and 440 other TaskSwitch sessions in 126 s
-+dandiset 001550 version 0.260916.0811: 16115 files; read 15413 task sessions and 440 other TaskSwitch sessions in 124 s
-cell 11 +Selected here, in the paper's tables, not selected there:
-+subject             session  valid    hit    fsi  valid_p  hit_p  good  bdir  bfreq  rel_loc  rel_frq
-+   P059 TaskSwitch4-170331a  213.0 0.7089 0.7527    213.0 0.7089   1.0   1.0 0.3935   1.1119   0.3935
-+
-cell 15 +Rats with a selected session below 5.4 months: 18 | above 26.4 months: 8
-cell 36 -fitted 26 rats in 202 s; every fit converged (a failed fit raises)
-+fitted 26 rats in 203 s; every fit converged (a failed fit raises)
-cell 51 +Units in total: 3495 | FOF: 3285 | mPFC: 210
-cell 52 +
-+Variant, gaps allowed: cells matching exactly one session 3269 of 3495 (0.9353); none: 226; more than one: 0
-+Distinct sessions: 112 | per rat: {'P049': 6, 'P055': 10, 'P059': 10, 'P095': 39, 'P100': 72, 'P101': 28, 'P102': 26}
-+Cells still unmatched, per rat: {'P059': 11, 'P095': 8, 'P100': 189, 'P101': 2, 'P102': 16}
-cell 57 -       angle  folded
--P049   24.75   24.75
--P055   36.25   36.25
--P059   27.08   27.08
--P095   13.39   13.39
--P100   19.81   19.81
-[... 12 more lines not kept]
-```
-
-**Agent**
-
-All outputs match the scratch run apart from the additions. Writing the entry README and the attempt record.
-
-**Agent calls Write**
+**Agent calls Read**
 
 ```json
 {
- "file_path": "entries/001550-pagan-2025/README.md",
- "content": "# Pagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025) from dandiset 001550\n\nTests the findings of [Pagan et al. (2025)](https://doi.org/10.1038/s41586-024-08433-6) on\n[DANDI:001550](https://dandiarchive.org/dandiset/001550/0.260916.0811), which holds the\nbehaviour of 26 rats in a task that switches between accumulating location and frequency\nevidence. The electrophysiology is not in the dandiset; the neural claims use the paper's own\ndata repository on GitHub, at a pinned commit.\n\n| Claim | Outcome |\n|---|---|\n| The dandiset links to the paper's per-session behavioural tables | Reproduced |\n| 26 male Long-Evans rats aged 6 to 24 months | Partially reproduced |\n| 542 trials per session on average | Reproduced |\n| 14.6 context blocks per session on average | Reproduced |\n| Sessions lasted 2 to 4 hours | Reproduced |\n| Blocks of at least 30 trials | Reproduced |\n| 20 rats with more than 120,000 trials | Reproduced |\n| Choices follow the relevant feature in each context | Reproduced |\n| Rats switch within about four trials of a new block | Reproduced |\n| Most rats learned the task in 2 to 5 months | Reproduced |\n| Differential behavioural kernels converge (Figure 4) | Reproduced |\n| Location and frequency slope indices uncorrelated across rats | Reproduced |\n| Half-split slope indices correlate (r = 0.58) | Reproduced |\n| Bilateral FOF silencing impairs performance | Partially reproduced |\n| Neural cells link to 199 dandiset sessions | Not reproduced |\n| 3,495 units, per-rat counts (paper's GitHub data) | Reproduced |\n| Neural location and frequency slope indices uncorrelated (paper's GitHub data) | Reproduced |\n| Choice axes parallel across contexts, 1.6 degrees (paper's GitHub data) | Not reproduced |\n| Behavioural and neural slope indices anti-correlated (r = -0.73) | Reproduced |\n| Variance of the choice axis (Figure 1e) | Blocked: methods underspecified |\n| mTDR trajectories (Figure 1f) and the RNN results (Figures 3a, 5c) | Blocked: not runnable |\n\nA failure to reproduce here may be a failure of this attempt, not of the paper: see the\nreasoning and the differences from the paper's method.\n\nThe attempt record, with the reasons and the differences from the paper's method, is\n[`attempts/001550-pagan-2025-01.yaml`](../../attempts/001550-pagan-2025-01.yaml).\n\n- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 11 minutes: 2 to read the 15,853\n  TaskSwitch sessions, 2 to read the paper's neural files from GitHub, and 3 to fit the kernels.\n- `taskswitch.py`: loading the sessions (each file is read whole into memory), the session\n  selection, the behavioural kernels and slope indices, and ports of the paper's neural slope and\n  choice-axis code. Other notebooks on this dandiset can import it.\n"
+ "file_path": "/tmp/claude-1001/w/smoke.log"
 }
 ```
 
 ```
-File created successfully at: entries/001550-pagan-2025/README.md (file state is current in your context — no need to Read it back)
+Installed kernelspec registry-pagan-2025 in executed/pagan-2025/.venv/share/jupyter/kernels/registry-pagan-2025
+0 error(s)
+pass  reproduce_pagan_2025.ipynb  (1605 s)
+
+real	27m0.316s
+user	59m12.469s
+sys	2m2.735s
+total 572
+drwxr-xr-x 3 runner runner   4096 Dec 28 14:43 .
+drwxr-xr-x 3 runner runner   4096 Dec 28 14:16 ..
+-rw-r--r-- 1 runner runner    315 Dec 28 14:43 .clean-run.json
+drwxr-xr-x 5 runner runner   4096 Dec 28 14:16 .venv
+-rw-r--r-- 1 runner runner 562707 Dec 28 14:43 reproduce_pagan_2025.ipynb
+-rw-r--r-- 1 runner runner    169 Dec 28 14:43 result.json
+Mon Dec 28 14:43:42 UTC 2026
 ```
 
-**Agent calls Write**
+```
+1	
+2	######## 1 None
+3	loaded 16116 sessions of dandiset 001550 version 0.261214.1353 in 7 s
+4	[8s]
+5	
+6	######## 3 ['sanity']
+7	Sessions by protocol: {'ProAnti3Marino': 173, 'TaskSwitch4': 13777, 'ProAnti3': 16, 'PBups': 73, 'TaskSwitch': 19, 'TaskSwitch2': 201, 'TaskSwitch3': 112, 'TaskSwitch4new': 86, 'TaskSwitch4repeat': 12, 'TaskSwitch6': 1551, 'TaskSwitch4double': 96}
+8	Rats: 26; task sessions: 15414; selected: 8849
+9	Trials, all protocols: 11,846,023; task sessions: 11,545,200; valid: 7,611,125; valid in selected: 4,882,569
+10	Task sessions dropped by the selection: fewer than 100 valid trials 535 ; else fraction correct below 0.7 3948 ; else index undefined 215 ; else index below 0.7 1867
+11	
+12	Per rat (selected sessions; age in months of 30.44 days):
+13	      sessions   valid   hit  index  age_min  age_max
+14	rat                                                  
+15	H113       466  203339  0.80   0.81     4.44    26.00
+16	P007       214  148259  0.75   0.77    11.39    24.20
+17	P013       242  233734  0.76   0.77     8.75    27.51
+18	P049        62   23014  0.72   0.75     7.55    28.73
+19	P055       706  480165  0.85   0.82     3.59    29.29
+20	P059        69   25847  0.74   0.75     4.58    25.24
+[... 630 more lines not kept]
+```
 
-```json
+**Message**
+
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+
+Summary:
+## 1. Primary Request and Intent
+The user (a workflow prompt, run in GitHub Actions) asked me to be the **author of a blind repeat reproduction attempt** in the reproduction registry, checked out at ` (cwd). Follow `docs/protocol.md` exactly (version `pilot-20`; I read it in full). Paper `pagan-2025` (doi:10.1038/s41586-024-08433-6, "Individual variability of neural computations underlying flexible decisions"), data DANDI:001550 **version 0.261214.1353** (say in the notebook header that this version was asked for). Do steps 1 to 5 of the Author section, then `python tools/entry.py handover entries/pagan-2025` (step 6). Write the entry new at `entries/pagan-2025`, the record as `attempts/pagan-2025-02.yaml`. Lock, check and run with `python tools/entry.py lock|all entries/pagan-2025`. Do NOT verify own work. Do NOT commit or push. Do not change a claim's statement, expected values or criterion.
+
+**Blindness constraints (verbatim):** "The earlier attempts have been taken out of this checkout, and the repository's history with them. Do not look for them anywhere else either: not on the registry's website (encorescience.org), not in its GitHub repository, and not in the archive's or the conversion's issues and pull requests. Work from the paper, the claims file and the data alone, as a first attempt does... If you come across an earlier attempt's results by accident, say so in your report."
+
+**Provenance:** kind agent; accountable name "CatalystNeuro"; harness "Claude Code"; model "claude-opus-5-6"; protocol `pilot-20`; runner platform "GitHub Actions", url "https://github.com/encorescience/encore-registry/actions/runs/52291150622". Date 2026-12-28.
+
+**Prose rules:** plain; no em dashes; never the word "rather"; no bold except the "**Result: ...**" openers (the protocol template also has bold lead-ins like the fouke example; I used a few such as **Paper.**, **Dandiset.** in the header as in that example). YAML plain scalars must not contain ": " (colon space). Ambiguities in protocol: make a reasonable choice and record it. Never choose a claim's method silently.
+
+**Final message = concise report with:** (1) outcome per claim in a table; (2) what was found about the dataset; assumptions and questions for the paper's authors; questions asked a reader; (3) every point where the protocol was unclear, wrong or missing something, numbered, each with what I did; (4) runtime and anything that failed.
+
+**Time:** run started 12:05 UTC, stopped at 17:05 UTC; at **16:20 UTC stop analysing and finish**. Check `date -u`. Run every command in the FOREGROUND (nothing left running). Time long commands on a subset first. A system reminder also asks to make slow commands finish sooner/parallelise independent ones, without reducing checks, and to keep the user updated with brief notes.
+
+Org/system rules also apply (no private details to outside services; don't use `dangerouslyDisableSandbox` without cause; temp files in `$TMPDIR`; use they/them for people of unknown pronouns; report faithfully).
+
+## 2. Key Technical Concepts
+- NWB sessions streamed whole into memory (avg 1.3 MB; 16,116 files, 21 GB) from S3 with requests + h5py BytesIO, 4 processes × 6 threads: 473 s, about 1.7 GB peak.
+- Paper repos pinned: `Brody-Lab/flexible_decision_making_rats` @ `0ea8fdb7c56d755d99155171cc314dbbc24393ac` (streamed once as codeload tar.gz, ~45 s), `Brody-Lab/flexible_decision_making_rnn` @ `13cd24544258da2e3d846115afb075443db8a8a1` (three trained networks).
+- Logistic regression by Newton; smoothness penalty; CV of penalty over 20/200/2000; slope index; mTDR posterior weights; engineered RNNs; seeds `zlib.crc32("pagan-2025/<claim id>")` + 1000..4000.
+
+## 3. Files and Code Sections
+**Created by me (all in `entries/pagan-2025/`):**
+- `flexrats.py`: loading (`list_assets`, `read_session`, `load_sessions`), selection (`passes`), `block_starts`, `position_in_block`, `epoch_types`, `read_pokes`, `match_cells` (rules `run` and `time`), `read_paper_repository`, `rat_trials`, `rat_kernels`, `design`, `choose_lambda`, `slope_index`, `differential`, `neural_slopes`, `context_axis_angles`. TaskSwitch4repeat is read in full too; other protocols lightly.
+- `neural_models.py`: `load_mtdr`, `explained`, `figure_projections`, `heldout_separation` (t test across sessions), `load_networks`, `linearise`, `components`, `engineer`, `pulse_response`, `make_trials`, `simulate`, `network_indices`.
+- `reproduce_pagan_2025.ipynb`: generated by `$TMPDIR/w/build.py` from `$TMPDIR/w/cells.py` (`$TMPDIR`=/tmp/claude-1001). **Edit cells.py then rerun** `cd $TMPDIR/w && env/bin/python build.py`. Finding cell tags: `finding-no-ephys`, `finding-p189-birth-date`, `finding-ages`, `finding-session-start-times`, `finding-trial-stop`, `finding-repeat-sessions`. Claim cells tagged `claim:<id>` for all 23 claims (including the blocked fig3a).
+- `requirements.in` (h5py, matplotlib, numpy, pandas, requests, scipy), `requirements.lock.txt` (written by lock), `entry.yaml` (runtime_minutes 28; lock adds `python`).
+
+**Not yet written:** `entries/pagan-2025/README.md`, `attempts/pagan-2025-02.yaml`, `questions/pagan-2025.yaml` (none exists).
+
+**Formats:** attempt example `attempts/fouke-2025-01.yaml` (schema_version 3; id; datasets [archive, id, version, doi, relation]; paper; date; entry; provenance; inputs [what, source]; outcomes [claim, outcome, blocked_by, notebook, output, measured, notes, deviations, assumed, seed_sensitive]; findings [kind, about, statement, severity, notebook, output, versions/fixed_in]); schema in `schemas/attempt.schema.json`. DANDI doi `10.48324/dandi.001550/0.261214.1353`, relation primary. Questions format (see `questions/adams-2017.yaml` and `questions/README.md`): top comment, `dataset:` (e.g. `dandi:001550`; check the README/schema), `paper: doi:...`, `questions:` list with `claim`, `asked`, `question`, `passage`, `why`. README example: `entries/fouke-2025/README.md` (title, outcome table, failure sentence, what the checks were, files).
+The README and summary must carry: "A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method."
+
+**Dev scratch in `$TMPDIR/w`** (outside the repo): clone, pickles (S_full.pkl, P.pkl, K.pkl, R2.pkl), scripts, `smoke.py`, `smoke.log`, `fig_*.png`, `paper.txt` (cleaned paper text). Nothing in the repo that I did not create was changed.
+
+## 4. Errors and fixes
+- `git ls-tree -l` on a blobless clone fetched blobs lazily and cost one hour (12:24 to 13:24): fixed with GIT_NO_LAZY_FETCH, raw URLs/codeload and timeouts.
+- `pkill -f "git ls-tree"` killed its own shell; rerun without it.
+- Early protocols lack `HistorySection_task_history` (KeyError): those sessions are read lightly.
+- The initial permutation test for fig1f treated units as independent; replaced by a cross-fitted t test across sessions.
+- Figure projections showed a constant for nonexistent correct conditions; now NaN.
+- No user feedback on errors; system reminders only (faster commands, task tools optional).
+
+## 5. Problem Solving: results (development runs; confirm against the executed notebook)
+| Claim | Planned outcome | Numbers |
+|---|---|---|
+| session-link | reproduced | 100% of 15,278 published sessions with valid trials found; valid trials and fraction correct equal in 100%; 20 sampled sessions agree 1.0 on all trial variables, pulse bins ≥0.9998; 79 published sessions absent all have NaN valid; 6 sessions only in dandiset (P187 210117a, 210121a, 210122a, 210224a; P189 210204a, 210226a); numhits differ for P059 (25847 vs 25634), P187 (153441 vs 151999), P189 (128309 vs 127700) |
+| subjects | partially_reproduced | 26 male Long Evans; 91.3% of 8,849 selected sessions in 5.4 to 26.4 mo (3.05 to 39.09); 93.1% with P189 corrected; measured 26 |
+| trials-per-session | reproduced | (a) 817.9 (b) 551.8 (c) 749.0 (d) 493.8; measured 551.8 (first matching reading) |
+| blocks-per-session | reproduced | blocks 16.97 / 13.89; switches 15.97 / 12.89; first matching reading listed: blocks (b) 13.89 |
+| session-duration | reproduced | medians 2.50 h, 2.57 h; ~65% within range |
+| block-min-30 | reproduced | all trials 99.998%, valid 81.7%; last-30 ≥0.8 in 60%, median 0.83; 141,359 blocks |
+| fig1c-20-rats | reproduced | 20 |
+| fig1c-context-selection | reproduced (confirm) | all 20 rats >0.5 in both contexts: written in the notebook, must be checked in the output |
+| ed1e-switch-four-trials | reproduced | pos 4: LOC 92.2%, FRQ 96.3% of plateau; pos 1 59.2%/71.0%; looser selection equals published table |
+| ed2g-learning | reproduced | fraction 1.8 to 5.5 mo: (i)(a) .615, (i)(b) .692, (ii)(a) .423, (ii)(b) .615 |
+| fig4-converging | reproduced | 36/36 negative, median -0.425, range -0.774 to -0.122; all seeds and variants |
+| fig4-loc-frq-uncorrelated | reproduced | r=0.085, p=0.74; seeds -0.05 to 0.18 |
+| ed3g-halfsplit | reproduced | r=0.599, p=6.8e-06; seeds .599 to .611; penalty 200: 0.578, p=1.7e-05; 24 rats |
+| ed4-bilateral | partially_reproduced | bilateral full: P116 -0.094 p=9.1e-09; P131 -0.041 p=1.1e-04; P124 +0.025 p=.17; P127 -0.031 p=.55; four rats have epochs (P131 91, P124 82, P116 56, P127 8 sessions) |
+| neural-link | not_reproduced (by the criterion's contiguous-run rule) | 67.8% (2,368/3,495) exact, 177 sessions; by poke times 3,415 (97.7%, 194 sessions), with TaskSwitch4repeat all 3,495, about 197 sessions, trial variables all equal. Ask a reader (question file): cell files leave out trials within a session, so contiguous rule fails |
+| units-per-rat | reproduced | all seven counts; measured [3495, 3285, 210] |
+| fig3h | reproduced | r=-0.18, p=.70; ranges -0.22 to 1.73, 0.46 to 1.50 |
+| fig5d | reproduced, seed_sensitive: true | r=-0.741 p=.0024; loc -0.757 (.049), frq -0.656 (.11); seeds -0.713, -0.567 (p=.034), -0.685, -0.696; penalty 200 -0.748; paper's saved indices -0.768. Tested though neural-link failed by its rule, since it needs only the rats |
+| fig1e | reproduced, assumed: true | main (Figure1e.m decompositions, all units): 78.3% and 76.9%; TDR weights 98.8%/88.3% outside |
+| choice-axes-parallel | not_reproduced | 4.73° (1.12 to 8.00); full space 29.4° |
+| fig1f | reproduced, assumed: true | p: loc LOC 8.2e-04, loc FRQ 4.8e-07, frq LOC 1.2e-06, frq FRQ 2.4e-06; five seeds all <.05 |
+| fig5c | partially_reproduced, assumed: true | base net 12 location r=-0.92 (-0.91 to -0.95 over seeds), frequency 0.11 (p=.55; 0.11 to 0.47); other nets -0.43 to -0.85 |
+| fig3a | blocked, not_runnable | only 3 of 1,000 networks public; retraining estimate shown |
+
+**Assumption/questions for the paper's authors (add `methods_unavailable` findings, about paper):** what fig1e's percentages are of; test for fig1f separation; fig5c base networks, strengths, trial numbers, penalty. Also penalty choice (CV vs fixed 200).
+
+**Planned findings.** Data: no electrophysiology in files (data_missing, major, `finding-no-ephys`); P189 birth date likely one year early, 429 d at first session vs 48 to 82 for others, ~64 d if corrected (metadata_error, major, `finding-p189-birth-date`); ages 3 to 29 months vs paper's 6 to 24 (other/about data, minor, `finding-ages`); overlapping session start times, 90 pairs, and UK UTC offsets though trained at Princeton (metadata_error, minor, `finding-session-start-times`); trial 550 of P189 TaskSwitch6-210523a has stop time 0 (format_error, minor, `finding-trial-stop`); opto epochs in four rats where paper has three (selection_undocumented/other, minor); possibly 3 valid trials without centre poke time and 5 valid trials with lasers set but no epoch (minor). Paper: 80 cells from TaskSwitch4repeat sessions not in the behavioural tables (`finding-repeat-sessions`, selection_undocumented, about paper); 3,495 units "in FOF" vs per-rat 3,285+210 (paper_inconsistency); code fixes a smoothness penalty of 200 where Methods say CV ridge (code_mismatch); choice-axis code gives 4.7° not 1.6° (code_mismatch); Results say converging behavioural kernel has slope index >0 while Methods define it as <0 (paper_inconsistency). Pinned version is the newest published, so no later version to check; the older is 0.260916.0811. The archive's release notes list earlier corrections and I read them (disclose in the report; no attempt's results were seen, and the conversion PR they link was not opened).
+
+**Protocol points for the report:** dependent claim of a failed link whose failure is the rule; claims without criteria (fig1e, fig1f, fig5c, fig3a); hour lost to git; "seed per claim" when one generator per rat/context (used seed + 0/1, and seed + i per network); `seed_sensitive`; remfile advice vs reading small files whole; the README of the registry describes protocol elsewhere, etc.
+
+## 6. All user messages
+- One initial message with the full task described in section 1 (with constraints above).
+- Skill-loaded dataviz text arrived in a user-role turn (not a request; I use its blue `#257de0`/orange `#f47230`).
+- This request for a text-only summary.
+
+## 7. Pending Tasks
+1. Read `$TMPDIR/w/smoke.log` and check numbers against the conclusions written in cells.py; look at a few `fig_*.png`.
+2. Fix cells.py, rebuild, then real run `python tools/entry.py all entries/pagan-2025` (~28 min; allow a timeout ≥ 3,600,000 ms, foreground).
+3. Read executed copy in `executed/pagan-2025/`, confirm conclusions.
+4. Write README.md, `attempts/pagan-2025-02.yaml`, `questions/pagan-2025.yaml`; run `python tools/entry.py check entries/pagan-2025` (and any claims/question checks), set runtime_minutes.
+5. `python tools/entry.py handover entries/pagan-2025`.
+6. Final report. No commit or push.
+
+## 8. Current Work
+Checks run so far:
+- `tools/entry.py lock entries/pagan-2025`: wrote the lock file, pass.
+- `tools/entry.py check entries/pagan-2025`: "0 error(s)" (before the attempt record and README existed).
+- Smoke test of every notebook cell with cached sessions, kernels and network results (`smoke.py`): completed in under 3 min; grep found no Traceback; output is in `smoke.log` (649 lines), **not yet read**. In it the `ephys` flag was faked as False, and kernels and RNN values came from cache, so it does not validate those parts.
+- The real clean run (`all`) has NOT been done; nothing is in `executed/pagan-2025/` yet.
+Clock was 14:16:39 UTC.
+
+## 9. Optional Next Step
+Read `$TMPDIR/w/smoke.log` to compare each printed number with the "**Result**" text, fix wording, then launch the full run. From my last message: "Before the real run of about 28 minutes, I'll exercise every cell in a couple of minutes with cached intermediates. This is only a development check: the entry itself computes everything."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6083ceac-185f-44c8-824e-f78afa22ba8f.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+**Agent**
+
+The clean run passed in 26:45. Next I'll compare its outputs with the smoke log and with the conclusions I wrote.
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; cat > $TMPDIR/w/dump.py <<'E'
+import json,sys
+nb=json.load(open('executed/pagan-2025/reproduce_pagan_2025.ipynb'))
+o=[];m=[]
+for i,c in enumerate(nb['cells']):
+    s=''.join(c['source'])
+    if c['cell_type']=='markdown': m.append(f'#### {i}\n{s}\n')
+    else:
+        o.append(f"######## {i} {c['metadata'].get('tags')}")
+        for x in c['outputs']:
+            if 'text' in x:o.append(''.join(x['text']).rstrip())
+            elif 'text/plain' in x.get('data',{}) and 'image/png' not in x['data']:o.append(''.join(x['data']['text/plain']))
+            elif x['output_type']=='error':o.append('ERROR '+x['ename'])
+open(sys.argv[1]+'/exec.log','w').write('\n'.join(o)); open(sys.argv[1]+'/md.txt','w').write('\n'.join(m))
+E
+python3 $TMPDIR/w/dump.py $TMPDIR/w; cat executed/pagan-2025/result.json executed/pagan-2025/.clean-run.json
+diff <(grep -vE '^\[[0-9]+s\]$|^$' $TMPDIR/w/smoke.log) <(grep -v '^$' $TMPDIR/w/exec.log)
+```
+
+```
+Mon Dec 28 14:44:37 UTC 2026
 {
- "file_path": "attempts/001550-pagan-2025-01.yaml",
- "content": "schema_version: 1\nid: 001550-pagan-2025-01\ndandiset: \"001550\"\ndandiset_version: 0.260916.0811\npaper: doi:10.1038/s41586-024-08433-6\ndate: 2026-10-18\nentry: 001550-pagan-2025\nprovenance:\n  kind: agent\n  accountable:\n    name: CatalystNeuro\n  agent:\n    harness: Claude Code (GitHub Actions)\n    model: claude-opus-5-5\n    protocol: pilot-7\ninputs:\n- what: The paper's per-session behavioural tables (data/Sessions_trials, for the link to the\n    dandiset), its per-rat trial counts (data/numsessions_all_rats.mat) and saved behavioural\n    regression weights and slope indices (data/logistic_regression_results,\n    data/logistic_regression_results_ephys_rats.mat), used as reference values.\n  source: https://github.com/Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac\n- what: The paper's neural data, one MATLAB file per unit with its rat, region and trials\n    (data/neural_data), the rat of each unit (data/rat_for_each_neuron.mat), and its fitted\n    per-neuron pulse and choice kernels (data/combined_kernels.mat,\n    data/combined_kernels_per_context.mat), for the neural claims.\n  source: https://github.com/Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac\n- what: The paper's analysis code, read for the method choices (compute_logistic_regression.m,\n    costFunction.m, compute_slope.m, plot_logistic_regression.m, Figure4.m, Figure5d.m,\n    get_neural_slope.m, ExtDataFigure3g.m, ExtDataFigure5ag.m, compute_taskswitch.m and others).\n  source: https://github.com/Brody-Lab/flexible_decision_making_rats at commit\n    0ea8fdb7c56d755d99155171cc314dbbc24393ac\noutcomes:\n- claim: session-link\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:session-link\n  notes: Sessions are matched by rat and session name taken from the source file names in the\n    paper's tables. Of 15,278 paper sessions with valid trials, 15,277 (0.9999) are in the\n    dandiset; the missing one, P189 TaskSwitch6-210516a, has 27 valid trials. In all 15,277 the\n    number of valid trials and the fraction correct are equal, and both relative weights agree to\n    1e-6 in 0.898. In 20 seeded sessions every valid trial agrees on context, correct side,\n    strengths, choice, outcome and position in block, and 0.99996 of 10 ms pulse bins agree.\n    The dandiset's Methods selection keeps all 8,843 sessions of the paper's selection plus 6\n    (5 P187 and P189 sessions not in the paper's tables, and P059 TaskSwitch4-170331a, whose\n    relative weight of 1.112 the paper's table caps at 1.0). Per-rat selected trial counts\n    equal the paper's numhits for 23 of 26 rats and exceed them by 213 (P059), 1,442 (P187) and\n    609 (P189).\n  deviations:\n  - The paper's `good` flag is not in the dandiset and is not applied; it removes no session\n    that passes the other criteria.\n- claim: subjects\n  outcome: partially_reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:subjects\n  measured:\n  - 26\n  notes: 26 subjects, all male Long Evans, one date of birth each. Ages at the 8,849 selected\n    sessions are 3.0 to 39.1 months (median 15.4); 0.913 lie within 5.4 to 26.4 months and 0.844\n    within 6 to 24. Eighteen rats have selected sessions before 5.4 months and eight after 26.4.\n- claim: trials-per-session\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:trials-per-session\n  measured: 551.8\n  notes: Mean valid trials per session 551.8 over the 8,849 selected sessions (reading b) and\n    494.2 over all 15,400 task sessions (reading d), both within 487.8 to 596.2. All trials\n    average 817.9 and 749.7 (readings a and c), outside.\n  deviations:\n  - The Methods do not say which sessions or trials are counted; four readings are shown and two\n    match.\n- claim: blocks-per-session\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:blocks-per-session\n  measured: 13.9\n  notes: Blocks per session average 16.98 over selected sessions and 13.90 over all task\n    sessions; switches average 15.98 and 12.90. Blocks over all sessions (13.90) and switches over\n    selected sessions (15.98) are within 13.14 to 16.06; the first is recorded as measured.\n  deviations:\n  - Whether blocks or switches are counted, and over which sessions, is not stated; two of four\n    readings match.\n- claim: session-duration\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:session-duration\n  notes: Median duration 2.50 h over selected sessions and 2.57 h over all task sessions. Only\n    0.559 and 0.556 of sessions last 2 to 4 h (0.65 within 1.8 to 4.4); 5% to 95% of selected\n    sessions span 1.26 to 4.41 h, and the range is 0.26 to 7.74 h.\n  deviations:\n  - Duration is taken from the first trial start to the last trial stop; the files hold no\n    session end time.\n- claim: block-min-30\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:block-min-30\n  notes: All 141,359 non-final blocks of selected sessions have at least 30 trials counted over\n    all trials (1st percentile 30, median 44); counted over valid trials 0.817 do. Over the last\n    30 valid trials before a switch the median fraction correct is 0.828 and 0.601 of blocks\n    reach 0.8, so the 80% part is not shown on that window; the task's local estimate is not\n    described.\n- claim: fig1c-20-rats\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig1c-20-rats\n  measured: 20\n  notes: Twenty rats have more than 120,000 valid trials in selected sessions (the twentieth,\n    P189, has 128,309; the next, P124, 115,123). The same 20 pass at 120,000 or more.\n- claim: fig1c-context-selection\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig1c-context-selection\n  notes: In all 20 rats both relative weights exceed 0.5; location in the location context 0.770\n    to 0.860, frequency in the frequency context 0.724 to 0.870.\n  deviations:\n  - Tested by the Methods' logistic regression on generative strengths, not by the four-parameter\n    psychometric fits that the figure shows.\n- claim: ed1e-switch-four-trials\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:ed1e-switch-four-trials\n  notes: Across 26 rats, at position 4 of a new block the relevant relative weight is 0.91 of its\n    plateau when switching to location and 0.963 when switching to frequency (Methods selection),\n    and 0.914 and 0.961 with the code's 0.65 selection. At position 1 it is 0.502 and 0.560,\n    against plateaus of 0.854 and 0.789.\n  deviations:\n  - The paper's code uses a 0.65 selection for this analysis; the Methods selection is the main\n    result and the code's is a variant.\n- claim: ed2g-learning-2-5-months\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:ed2g-learning-2-5-months\n  measured: 17\n  notes: From each rat's first session to its first session with an index of at least 0.7, 17 of\n    26 rats took 1.8 to 5.5 months (times 0.85 to 8.18 months). With the full selection 19 of 26;\n    counted from the first TaskSwitch session 13 (exactly half) and 17. Within the unwidened 2 to\n    5 months the counts are 12, 16, 10 and 13. 24 rats start with ProAnti3Marino sessions.\n  deviations:\n  - The paper does not define the start of training or when a rat counts as trained; four\n    pairings of readings are shown, three match.\n- claim: fig4-converging\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig4-converging\n  notes: All 36 slope indices of the 18 Figure 4 rats are negative (median -0.432, range -0.774 to\n    -0.097). With the code's fixed penalty of 200 all 36 are negative (median -0.491), and they\n    agree with the indices from the paper's saved weights to at most 0.0177 (r = 0.99973).\n  deviations:\n  - The Methods' ridge penalty is read as the code's penalty on neighbouring weight differences,\n    with its weight chosen by 3-fold cross-validation over 20, 200 and 2000 (chosen weights 20 to\n    2000); the code fixes it at 200.\n  - The differential kernel is divided by its largest absolute value before the line fit, as the\n    code does; the Methods do not say.\n- claim: fig4-loc-frq-uncorrelated\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig4-loc-frq-uncorrelated\n  notes: Across 18 rats r = 0.180 (95% CI -0.313 to 0.597), p = 0.475; with the fixed penalty\n    r = 0.092, p = 0.717; from the paper's saved weights r = 0.094, p = 0.71.\n  deviations:\n  - The paper gives no test; a two-sided Pearson correlation was chosen before the analysis.\n- claim: ed3g-halfsplit\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:ed3g-halfsplit\n  measured: 0.552\n  notes: Over 24 rats and 48 values r = 0.552 (95% CI 0.318 to 0.723), p = 4.7e-05, within 0.522\n    to 0.638. With the fixed penalty r = 0.577, p = 1.8e-05. Location alone r = 0.470, frequency\n    alone r = 0.736.\n  deviations:\n  - The halves use the penalty weight chosen on all of that rat's trials in that context.\n- claim: ed4-bilateral-fof-impairs\n  outcome: partially_reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:ed4-bilateral-fof-impairs\n  notes: Four rats have opto sessions (P116 47, P124 74, P127 4 and P131 88 with at least 100\n    valid trials). With bilateral full-trial epochs accuracy is lower than on control trials in\n    the same sessions with p < 0.05 in 2 of the 3 rats with most sessions, P116 (0.639 against\n    0.733, 873 trials, p below 1e-4) and P131 (0.686 against 0.727, 1,988 trials, p = 0.0001).\n    P124 is higher (0.712 against 0.687, p = 0.17) and P127 not lower (0.603 against 0.634,\n    p = 0.55). Any bilateral epoch gives 2 of 3 and 2 of 4 as well.\n  deviations:\n  - The paper does not say which three rats were analysed, which sessions, or its test; the\n    readings and the Fisher test were chosen before the analysis.\n- claim: neural-link\n  outcome: not_reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:neural-link\n  measured: 110\n  notes: All 7 rats are in the dandiset and every cell file names one of them. Under the\n    criterion's rule (the cell's trials equal a contiguous run of one session's valid trials)\n    2,371 of 3,495 cells (0.678) match one session and none matches more than one; they come from\n    110 sessions against 199. With gaps allowed (a variant) 3,269 cells (0.935) match exactly one\n    session, from 112 sessions; 226 cells match none, 189 of them P100's. The neural files leave\n    out some trials of a session, so the contiguous rule is stricter than needed, but neither rule\n    finds 199 sessions.\n  deviations:\n  - The neural files carry no session identifier; cells are matched by their trial sequence.\n- claim: units-per-rat\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:units-per-rat\n  measured:\n  - 3495\n  - 3285\n  - 210\n  notes: The cell files hold 3,495 units, FOF 2,047 (P100), 832 (P059), 258 (P055), 94 (P095) and\n    54 (P049), mPFC 112 (P101) and 98 (P102), and rat_for_each_neuron.mat agrees with every file.\n    The Methods sentence that puts all 3,495 in FOF counts the 210 mPFC units as well.\n- claim: fig3h-neural-uncorrelated\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig3h-neural-uncorrelated\n  notes: Neural slope indices range from -0.221 to 1.728 (location) and 0.465 to 1.500\n    (frequency); across the 7 rats r = -0.177 (95% CI -0.821 to 0.665), p = 0.704.\n  deviations:\n  - The per-neuron kernels are the paper's fitted ones from its repository; the GLM was not\n    refitted from spikes.\n  - The paper gives no test; a two-sided Pearson correlation was chosen before the analysis.\n- claim: choice-axes-parallel\n  outcome: not_reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:choice-axes-parallel\n  measured: 40.34\n  notes: By ExtDataFigure5ag.m on the paper's per-context kernels, the angles are 24.75, 36.25,\n    27.08, 13.39, 19.81, 32.89 and 128.19 degrees (P049, P055, P059, P095, P100, P101, P102), mean\n    40.34; folded to at most 90 the mean is 29.43, against the reported 1.6. All units of each rat\n    have fits in both contexts. The reported test against 0 is in neither the Methods nor the\n    code and was not run.\n  deviations:\n  - Principal components follow MATLAB's sign convention, as ported; the folded angles are a\n    variant.\n- claim: fig5d-behaviour-neural\n  outcome: reproduced\n  notebook: reproduce_pagan_2025.ipynb\n  output: claim:fig5d-behaviour-neural\n  measured:\n  - -0.697\n  - -0.675\n  - -0.772\n  notes: Behavioural slope indices from the dandiset (Methods selection, bins 14 to 26) against\n    neural indices from the paper's kernels give r = -0.697 over 14 values (95% CI -0.896 to\n    -0.264), p = 0.0056, within -0.803 to -0.657. Location alone r = -0.675 (p = 0.096), frequency\n    alone r = -0.772 (p = 0.042); the paper reports -0.71 for each with P < 0.1, and both hold at\n    that level. With the code's 0.65 and 0.6 selection and penalty 200, r = -0.765 (p = 0.0014),\n    and the paper's saved behavioural indices give -0.768. The match of neurons to rats, which\n    this claim needs, holds for every cell; the session-level link that fails in neural-link is\n    not used here.\n  deviations:\n  - The Methods selection keeps 23,014 and 25,847 trials of P049 and P059 against 135,001 and\n    162,317 under the code's selection, and their location indices change sign (0.131 against\n    -0.432, 1.292 against -0.613).\n  - Neural kernels are the paper's fitted ones, not refitted from spikes.\n- claim: fig1e-choice-axis\n  outcome: blocked\n  blocked_by: methods_underspecified\n  notes: Figure1e.m projects the per-context choice kernels on principal components but computes\n    neither 81.3% nor 73.3%, and the text does not say which kernels, time window or\n    normalisation the percentages refer to. The data (combined_kernels_per_context.mat, and the\n    mTDR fits in data/Arrays_Pagan) are public in the paper's repository.\n- claim: fig1f-irrelevant-encoded\n  outcome: blocked\n  blocked_by: not_runnable\n  notes: Needs the mTDR fits of the MATLAB toolbox in the repository's mbtdr folder (with minFunc)\n    on data/Arrays_Pagan. MATLAB cannot be installed in the entry's locked Python environment and\n    the toolbox was not ported.\n- claim: fig3a-trained-rnn-svm\n  outcome: blocked\n  blocked_by: not_runnable\n  notes: Needs 1,000 RNNs trained by backpropagation through time (train_model.py in\n    flexible_decision_making_rnn at commit 13cd245) and their linearisation; the repository holds\n    three trained models. Training them is far beyond the 30-minute limit.\n- claim: fig5c-engineered-rnn\n  outcome: blocked\n  blocked_by: not_runnable\n  notes: The engineered RNNs and their pulse and behavioural kernels are built by MATLAB scripts\n    (handcraft_model.m and others in flexible_decision_making_rnn at commit 13cd245), which cannot\n    run in the entry's environment and were not ported.\nfindings:\n- kind: data_missing\n  statement: The dandiset holds only the behaviour. The electrophysiology behind Figures 1d to 1f,\n    3h and 5d (3,495 units from 7 rats) is not in it; it is public only in the paper's GitHub\n    repository, as one MATLAB file per unit with binned spike counts, without raw data or spike\n    sorting output.\n- kind: identifier_missing\n  statement: Nothing links the paper's units to dandiset sessions. Matched by trial sequence, 3,269\n    of 3,495 units fall in exactly one dandiset session when gaps are allowed (2,371 without\n    gaps), from 112 sessions, where the paper reports 199; 226 units match no session.\n- kind: metadata_error\n  statement: Every optogenetic epoch gives a wavelength of 473 nm; Extended Data Figure 4 says\n    450 nm, and the conversion's documentation says the value was corrected to 450.\n- kind: metadata_insufficient\n  statement: Optogenetic epochs are present for four rats (P116, P124, P127, P131), where the paper\n    reports three; nothing in the dandiset or the paper says which three were analysed.\n- kind: metadata_error\n  statement: The dates of birth give ages of 3.0 to 39.1 months at the sessions the paper's\n    selection keeps (18 rats younger than 5.4 months at some), where the Methods state 6 to 24\n    months. Either the dates of birth or the stated ages are wrong.\n- kind: format_error\n  statement: Thirteen task sessions (1 to 3 trials each) lack HistorySection_result_history or a\n    pulse column, and two of 200 sampled sessions lack HistorySection_hit_history. Where both\n    outcome columns exist they agree.\n- kind: data_missing\n  statement: One session of the paper's tables with 27 valid trials, P189 TaskSwitch6-210516a, is\n    not in the dandiset; the conversion's notes list it among aborted sessions left out.\n- kind: other\n  statement: Six task sessions of P187 and P189 (TaskSwitch6, 2021) are in the dandiset but not in\n    the paper's tables; five of them pass the Methods selection, adding 1,442 and 609 trials to\n    those rats.\n- kind: other\n  statement: HistorySection_gammafreq_history, a signed strength, is stored as uint8 or int16 in\n    570 files; in all of them its values equal the float gamma_freq, so nothing was lost.\n- kind: selection_undocumented\n  statement: The paper's code also requires a per-session `good` flag that the Methods do not\n    describe and the dandiset does not hold, and caps relative weights at 1; neither changes the\n    selection except for one P059 session.\n- kind: code_mismatch\n  statement: The Methods describe ridge regression with the regulariser chosen by cross-validation;\n    the code adds a fixed penalty of 200 on squared differences of neighbouring weights. The code\n    also uses looser selections (0.65 correct and 0.6 index) for the recorded rats in Figure 5d\n    and for Extended Data Figure 1e than the Methods' 0.7.\n- kind: code_mismatch\n  statement: The paper's own code (ExtDataFigure5ag.m), applied to its own fitted per-context\n    kernels, gives angles of 13 to 128 degrees between the context choice axes (mean 40), not the\n    reported average of 1.6 degrees.\n- kind: paper_inconsistency\n  statement: The Methods say 3,495 units were recorded from 5 rats in FOF and list FOF counts that\n    sum to 3,285; the 3,495 include the 210 mPFC units. The main text calls a converging\n    differential behavioural kernel a slope index above 0, while the Methods and the code give\n    converging kernels negative indices, as the data have.\n"
+ "entry": "pagan-2025",
+ "python": "3.13",
+ "results": [
+  {
+   "notebook": "reproduce_pagan_2025.ipynb",
+   "ok": true,
+   "seconds": 1605,
+   "error": null
+  }
+ ]
 }
-```
-
-```
-File created successfully at: attempts/001550-pagan-2025-01.yaml (file state is current in your context — no need to Read it back)
+{
+ "entry": "pagan-2025",
+ "hash": "bab77f0621be55341d9599d6d8664c2b957362faacc265f95ce1c5a1049e9770",
+ "finished": 1798469022,
+ "results": [
+  {
+   "notebook": "reproduce_pagan_2025.ipynb",
+[... 29 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  . $TMPDIR/work/bin/activate; python tools/entry.py check entries/001550-pagan-2025 2>&1 | tail -5; python - <<'EOF'
-import yaml,re
-for f in ['attempts/001550-pagan-2025-01.yaml','claims/001550/10.1038-s41586-024-08433-6.yaml','entries/001550-pagan-2025/entry.yaml']:
-    txt=open(f).read(); yaml.safe_load(txt)
-    # crude: find ': ' inside continuation/plain values (not keys)
-    for i,l in enumerate(txt.splitlines()):
-        s=l.strip().lstrip('- ')
-        m=re.match(r'^[A-Za-z_]+: ',s)
-        rest=s[m.end():] if m else s
-        if ': ' in rest and not s.startswith('#'): print(f,i+1,l)
-    if '—' in txt or 'rather' in txt: print('style issue',f)
-EOF
+cat $TMPDIR/w/md.txt 2>/dev/null || (sleep 3; cat $TMPDIR/w/md.txt)
 ```
 
 ```
-0 error(s)
+#### 0
+# Reproducing Pagan et al. (2025) from dandiset 001550
+
+**Paper.** Pagan M, Tang VD, Aoi MC, Pillow JW, Mante V, Sussillo D, Brody CD (2025). Individual
+variability of neural computations underlying flexible decisions. *Nature* 639, 421-429.
+[doi:10.1038/s41586-024-08433-6](https://doi.org/10.1038/s41586-024-08433-6). The claims file was written
+from the open access full text (PMC11903320), with its Methods and Extended Data legends.
+
+**Dandiset.** [DANDI:001550](https://dandiarchive.org/dandiset/001550/0.261214.1353), version
+0.261214.1353. This version was asked for. The paper cites no DANDI version. It is the newest published
+version; the archive also holds 0.260916.0811.
+
+**What the dandiset holds.** The behaviour of 26 rats in 16,116 sessions of 11 protocols: per trial the
+context, evidence strengths, pulse times and outcome, and optogenetic epochs in some TaskSwitch6 sessions.
+The electrophysiology is not in it.
+
+**Outside inputs.** The paper's repository `Brody-Lab/flexible_decision_making_rats` (commit 0ea8fdb), with
+its per-session behavioural tables, spike counts, fitted neural kernels and analysis code, and
+`Brody-Lab/flexible_decision_making_rnn` (commit 13cd245), with three trained networks. Both are read in
+memory.
+[... 371 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat attempts/fouke-2025-01.yaml | head -150; echo =======; cat entries/fouke-2025/README.md; echo ======; cat questions/README.md; echo =====; cat questions/adams-2017.yaml
+```
+
+```
+schema_version: 3
+id: fouke-2025-01
+datasets:
+- archive: dandi
+  id: "001453"
+  version: 0.250518.1950
+  doi: 10.48324/dandi.001453/0.250518.1950
+  relation: primary
+paper: doi:10.1016/j.cub.2025.04.027
+date: 2026-10-14
+entry: fouke-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code (GitHub Actions)
+    model: claude-opus-5-5
+    protocol: pilot-5
+  runner:
+[... 214 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat schemas/attempt.schema.json; ls schemas questions tools; cat claims/pagan-2025.yaml
+```
+
+```
+<persisted-output>
+Output too large (59.9KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-encore-registry-encore-registry/6083ceac-185f-44c8-824e-f78afa22ba8f/tool-results/bk6qmz3tr.txt
+
+Preview (first 2KB):
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One attempt at reproducing the claims of a target",
+  "description": "Draft. To be revised after the pilot. An attempt is recorded whether or not it produced a working notebook.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "datasets",
+    "paper",
+    "date",
+    "provenance",
+    "outcomes"
+  ],
+  "properties": {
+[... 42 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 - <<'E'
+import json
+s=json.load(open('schemas/attempt.schema.json'))
+p=s['properties']
+def show(n,d,ind=0):
+    print(' '*ind+n,'|',d.get('type',''),d.get('enum',''),d.get('description','')[:420])
+    for k,v in d.get('properties',{}).items(): show(k,v,ind+2)
+    if 'items' in d: 
+        print(' '*ind+'  req',d['items'].get('required'))
+        show('items',d['items'],ind+2)
+for k in ('provenance','inputs','outcomes','findings'): show(k,p[k])
+print([k for k in p]); print(json.dumps(s.get('allOf',''))[:1500]); print(json.dumps(s.get('$defs',''))[:1500])
+E
+ls schemas questions tools
+```
+
+```
+provenance | object  
+  kind |  ['agent', 'person'] 
+  accountable | object  The person or organisation responsible for this attempt.
+    name | string  
+    orcid | string  
+    ror | string  
+  agent | object  Required when kind is agent.
+    harness | string  
+    model | string  
+    protocol | string  Version of the reproduction protocol the agent followed.
+  runner | object  Where the attempt was run: the platform, and the run that wrote this record. Its other runs (verification rounds, revisions) are linked from their transcripts.
+    platform | string  The platform that ran it, e.g. GitHub Actions, or local for a person's machine.
+    url | string  The run that wrote the record, e.g. https://github.com/<owner>/<repo>/actions/runs/<id>.
+  author_notes | array  The notes from the paper's authors that this attempt used (papers/author-notes/<paper>.yaml), each by its issue's address (docs/protocol.md, Author, step 1.6).
+    req None
+    items | string  
+inputs | array  Everything the attempt used that is not in the dataset.
+  req ['what', 'source']
+  items | object  
+    what | string  
+[... 462 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "
+t=open('claims/pagan-2025.yaml').read();print(len(t));print(t[:24000])"
+```
+
+```
+26237
+# Claims for Pagan, Tang, Aoi, Pillow, Mante, Sussillo & Brody (2025), Nature 639, 421-429, on
+# dandiset 001550. Source: the open access full text in PubMed Central (PMC11903320, CC BY), read
+# from its main text, Methods and figure legends, including the Extended Data legends.
+#
+# The dandiset holds the behaviour only: 16,115 sessions of 26 rats in 11 protocols, with per-trial
+# context, outcome, evidence strengths and pulse times, and optogenetic epochs in some TaskSwitch6
+# sessions. The electrophysiology is not in it. The paper's data statement points to
+# https://github.com/Brody-Lab/flexible_decision_making_rats, read at commit
+# 0ea8fdb7c56d755d99155171cc314dbbc24393ac, which holds the paper's per-session behavioural
+# tables, its per-neuron spike counts and fitted pulse kernels, and its analysis code (MATLAB).
+# The RNN claims rest on https://github.com/Brody-Lab/flexible_decision_making_rnn at commit
+# 13cd24544258da2e3d846115afb075443db8a8a1.
+#
+# When these criteria were written the author had seen: the file list and metadata; the trials
+# table columns; for every session of TaskSwitch4, TaskSwitch4new and TaskSwitch6, the number of
+# valid trials, fraction correct and the two relative weights, and their exact agreement with
+# the paper's per-session tables (so the outcome of session-link was largely known); the
+# per-rat counts of trials that pass the session selection, which equal the paper's (20 rats
+# above 120,000; so fig1c-20-rats was known); fits by the code's method for two rats (P055,
+[... 368 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  python3 -c "
+t=open('claims/pagan-2025.yaml').read();print(t[24000:50000])"
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n '^#' docs/protocol.md; wc docs/protocol.md
+```
+
+```
+ts. The average over the 7 rats decides the
+    outcome. The paper's test of each angle against 0, a permutation test over shuffled context
+    labels described in the Methods, is not in its code and needs the per-neuron kernels
+    refitted for every shuffle, so it is not run; the angle in the full space, which the code
+    computes first and overwrites, is shown as a variant. (Corrected after the first
+    verification round. The criterion first described only that first angle, unfolded, as the
+    code's; both readings are outside the tolerance. After the second round the sentence on the
+    test against 0 was corrected; it first said the Methods do not describe the test.)
+- id: fig1f-irrelevant-encoded
+  statement: In FOF, trajectories for different evidence strengths separate along each sensory
+    axis whether the feature is relevant or irrelevant, so irrelevant information is not gated
+    out before frontal cortex.
+  source: Results, Flexible evidence accumulation in rats, paragraph 2; Figure 1f
+  quote: We found that trajectories for different evidence strengths were clearly separated along
+    the axis of each sensory feature ... This was true regardless of whether the feature was
+    relevant or irrelevant
+  data: elsewhere
+  where: GitHub Brody-Lab/flexible_decision_making_rats at commit
+    0ea8fdb7c56d755d99155171cc314dbbc24393ac (data/Arrays_Pagan)
+- id: fig3a-trained-rnn-svm
+[... 16 more lines not kept]
+```
+
+```
+1:# Protocol for an attempt
+43:## Reader
+45:### 1. Get the paper
+59:### 2. Read the paper's code
+69:### 3. Write the claims file
+165:### 4. Data from outside the paper's own recordings
+173:### 5. Check
+186:### 6. Answer questions
+199:## Author
+215:### 1. Establish what can be tested
+374:### 2. Check the data against its description
+398:### 3. Write the entry
+483:### 4. Lock, check and run
+503:### 5. Record the attempt
+639:### 6. Hand over for verification
+677:## Repeat attempts
+743:## Local and remote datasets
+766:## Verifier
+770:### Round 1: without the author's conclusions
+795:### Round 2: with the author's conclusions
+[... 2 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  date -u; sed -n 215,372p docs/protocol.md
+```
+
+```
+Mon Dec 28 14:44:52 UTC 2026
+### 1. Establish what can be tested
+
+Do this before any analysis.
+
+1. List the dataset's files and read its metadata from the archive. Open a
+   file and list everything it holds, including every column of every table.
+2. Work out which of the subjects, sessions, conditions and measured
+   variables that the claims file describes are in the dataset. A dataset
+   that names a paper may hold only part of its data. Check for recordings
+   deposited more than once (identical traces, frame counts or annotations),
+   report each pair, and count each recording once. Where the analysis treats
+   a unit as the same across sessions, show that it is, or state it as an
+   assumption and also give results per session.
+3. Choose the version to pin. Pin the version the paper cites, as the claims
+   file gives it. If it cites none, pin the most recent published version,
+   unless an earlier one matches the claims file's description better. Say
+   why in the notebook's header. If versions differ in content the analysis
+   uses, show the difference. When the version you pin is not the newest
+   published one, look for each problem you find in the data in the newest
+[... 139 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 398,742p docs/protocol.md
+```
+
+```
+### 3. Write the entry
+
+An entry is a directory `entries/<paper>/` holding
+`entry.yaml`, `requirements.in`, one or more notebooks, and usually a helper
+module.
+
+- **Stream the data** from the archive, at a pinned version of the dataset
+  ([archives.md](archives.md)). Do not download files to disk or read local
+  paths.
+- **Compute every result from the data.** No embedded numbers, arrays or
+  images, and no figures read from files.
+- **Take every random seed from the claim.** Do not choose one. The seed of a
+  claim's generator is `zlib.crc32(b"<paper key>/<claim id>")`, for example
+  `np.random.default_rng(zlib.crc32(b"sohn-2019/initial-speed-biased"))`. A
+  second generator for the same claim adds 1 to the seed, a third adds 2. Two
+  attempts on a claim then start from the same seed, and each claim's section
+  has its own generator, so that adding a cell earlier does not change its
+  numbers. Never make a generator without a seed.
+- **Say how much the seed matters.** A result that depends on random draws (a
+  shuffle or permutation test, a bootstrap, a random split, a random start)
+[... 324 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  cat entries/pagan-2025/entry.yaml; python3 - <<'E'
+import json
+nb=json.load(open('executed/pagan-2025/reproduce_pagan_2025.ipynb'))
+import base64,os
+n=0
+for i,c in enumerate(nb['cells']):
+    for x in c.get('outputs',[]):
+        if 'image/png' in x.get('data',{}):
+            open(f"{os.environ['TMPDIR']}/w/ex_{i}.png",'wb').write(base64.b64decode(x['data']['image/png']));print(i,c['metadata'].get('tags'))
+E
+```
+
+```
+schema_version: 1
+name: pagan-2025
+type: reproduction
+title: Context-dependent decisions of 26 rats (Pagan et al. 2025)
+description: Tests the findings of Pagan, Tang, Aoi, Pillow, Mante, Sussillo and Brody (2025) on dandiset
+  001550, which holds the behaviour of 26 rats that switch between judging the location and the frequency
+  of sound pulses. It links the sessions to the paper's published tables, refits the behavioural kernels,
+  tests the optogenetic sessions, and relates behaviour to the neural kernels, spike counts and networks
+  the paper published on GitHub.
+license: Apache-2.0
+python: "3.13"
+notebooks:
+- path: reproduce_pagan_2025.ipynb
+  title: Reproducing Pagan et al. (2025) from dandiset 001550
+  runtime_minutes: 28
+helpers:
+- flexrats.py
+- neural_models.py
+related:
+- id: dandi:001550/0.261214.1353
+[... 8 more lines not kept]
 ```
 
 **Agent**
 
-Check passes with no errors. One statement in the findings ("two of 200 sampled sessions") came from early exploration, not from the notebook, so I'll replace it with the notebook's printed count.
+All the criteria match how I applied them. I'll look at the executed figures before I settle on the notebook as final.
 
 **Agent calls Bash**
 
 ```bash
-cd  . $TMPDIR/work/bin/activate; python -c "
-import nbformat; nb=nbformat.read('executed/001550-pagan-2025/reproduce_pagan_2025.ipynb',4)
-print(''.join(o.get('text','') for o in nb.cells[3].outputs)[-700:])"
+cd $TMPDIR/w; env/bin/python - <<'E'
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt, matplotlib.image as mi
+f,a=plt.subplots(5,1,figsize=(13,24))
+for x,i in zip(a,(32,38,42,53,61)): x.imshow(mi.imread(f'ex_{i}.png'));x.set_title(i);x.axis('off')
+f.tight_layout();f.savefig('contact.png',dpi=75)
+E
+ls -la contact.png; grep -n 'rsuffix' cells.py
 ```
 
 ```
-1
-   P072 TaskSwitch4-180227c                  HistorySection_result_history,left_hi         1
-   P095 TaskSwitch4-171130a                                                left_lo         2
-   P124 TaskSwitch6-190726a                                               right_hi         3
-   P135 TaskSwitch4-190514a HistorySection_result_history,left_hi,right_lo,left_lo         1
-
-Sessions with a hit_history column: 15305 of 15400 | sessions where it disagrees with the outcome derived from result_history: 0
-dtype of HistorySection_gammafreq_history: {'float64': 14830, 'int16': 351, 'uint8': 219} | sessions where it differs from gamma_freq: 0
-Sex: {'M': 15400} | strain: {'Long Evans': 15400}
+-rw-r--r-- 1 runner runner 412890 Dec 28 14:45 contact.png
+672:print((counts.correct / counts.trials).unstack().round(3).join(counts.trials.unstack().astype("Int64"), rsuffix=" (n)").to_string())
+Shell cwd was reset to
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  python - <<'EOF'
-p='attempts/001550-pagan-2025-01.yaml'; s=open(p).read()
-s=s.replace('''pulse column, and two of 200 sampled sessions lack HistorySection_hit_history. Where both
-    outcome columns exist they agree.''','''pulse column, and 95 of the other 15,400 lack HistorySection_hit_history. Where both outcome
-    columns exist they agree on every trial.''')
-open(p,'w').write(s)
-EOF
-. $TMPDIR/work/bin/activate; python tools/entry.py check entries/001550-pagan-2025 2>&1 | tail -2; python tools/entry.py handover entries/001550-pagan-2025 2>&1 | tail -5; ls -R executed/001550-pagan-2025/handover | head; git status --short
+cd  grep -nE "questions|README|seed_sensitive|depends_on|runtime" tools/entry.py | head -50; grep -rlE "neither|link claim fails" docs/*.md | head; cat questions/pagan-2025.yaml 2>&1 | head -3; ls attempts | grep pagan; grep -n "pagan" README.md | head
 ```
 
 ```
+267:            for other in c.get("depends_on", []):
+375:                                    f"to the notebook and the README, and remove it from `findings`")
+docs/design.md
+docs/outside-runs.md
+docs/protocol.md
+cat: questions/pagan-2025.yaml: No such file or directory
+```
+
+**Agent calls Read**
+
+```json
+{
+ "file_path": "/tmp/claude-1001/w/contact.png"
+}
+```
+
+Result: no output.
+
+**Agent calls Bash**
+
+```bash
+cd  sed -n 225,420p tools/entry.py; cat papers/datasets/pagan-2025.yaml
+```
+
+```
+versions = {d: v for d, _, v in used}
+    if entry.get("type") in ("orientation", "reproduction"):
+        if not dandisets:
+            report.error(rel / "entry.yaml", "an orientation or reproduction entry must relate to a dataset")
+        for d, v in versions.items():
+            if not v:
+                report.error(rel / "entry.yaml", f"pin the version of dataset {d}, as {archives[d]}:{d}/<version>")
+    helper_code = "\n".join((entry_dir / h).read_text() for h in helpers if (entry_dir / h).is_file())
+
+    for name in [n for n in listed if n in present]:
+        path = entry_dir / name
+        nb = nbformat.read(path, as_version=4)
+        if any(c.cell_type == "code" and (c.get("outputs") or c.get("execution_count")) for c in nb.cells):
+            report.error(rel / name, "commit notebooks without outputs (clear them before committing)")
+        if not any("sanity" in c.metadata.get("tags", []) for c in nb.cells if c.cell_type == "code"):
+            report.error(rel / name, "no code cell tagged `sanity` (the data check; see docs/protocol.md)")
+        code = code_of(path)
+        for dandiset in dandisets:
+            if dandiset not in code and dandiset not in helper_code:
+                report.error(rel / name, f"neither the notebook nor a helper names dataset {dandiset}")
+[... 183 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  grep -n "choice axis\|smoothness\|fixed\|assum\|Methods\|standard choice" entries/pagan-2025/*.py | cut -c1-230; grep -n -i "slope index\|greater than 0\|> 0\|cross-valid" $TMPDIR/w/paper.txt | cut -c1-900 | head -30
+```
+
+```
+entries/pagan-2025/flexrats.py:17:  and the slope index: the claims file, which cites the Methods and the code.
+entries/pagan-2025/flexrats.py:22:- Numerical details that cannot change a result (standard choices): logistic regressions are solved
+entries/pagan-2025/flexrats.py:50:MIN_VALID, MIN_HIT, MIN_INDEX = 100, 0.7, 0.7                       # Methods, Analysis of behaviour
+entries/pagan-2025/flexrats.py:52:N_BINS, BIN_S, STIM_S = 26, 0.05, 1.3                               # Methods
+entries/pagan-2025/flexrats.py:138:    """(w_loc, w_frq, converged): choice on the two generative strengths (Methods, equations 4 and 6).
+entries/pagan-2025/flexrats.py:190:    pass the looser selection of the Figure 5d code, which contains the Methods' selection. With
+entries/pagan-2025/flexrats.py:256:    """The session selection (Methods, Analysis of behaviour)."""
+entries/pagan-2025/flexrats.py:399:def smoothness_penalty(n_bins: int = N_BINS) -> np.ndarray:
+entries/pagan-2025/flexrats.py:471:    P, R = smoothness_penalty(), ridge_penalty()
+entries/pagan-2025/neural_models.py:14:- `heldout_separation`: a test added here, as the paper gives none for the claim. Like the Methods'
+entries/pagan-2025/neural_models.py:16:- Networks: `linearise` ports subsample_fixed_points.m, analysis_fixed_points.m; `components`
+entries/pagan-2025/neural_models.py:147:    """Linearised dynamics at the fixed point with the smallest output, in one context (0 LOC, 1 FRQ)."""
+entries/pagan-2025/neural_models.py:205:    """Differential response (relevant minus irrelevant context) to one pulse, on the choice axis, 10 ms steps."""
+entries/pagan-2025/neural_models.py:247:    P = fr.smoothness_penalty()
+entries/pagan-2025/neural_models.py:248:    theta, fixed, acc, lams = [], [], [], []
+entries/pagan-2025/neural_models.py:255:        fixed.append(fr.fit_kernel(X, y, fr.CODE_LAMBDA, P))
+entries/pagan-2025/neural_models.py:266:        out[f"behaviour200_{name}"] = fr.slope_index(fr.differential(*fixed)[k])
+7:pmc
+[... 3 more lines not kept]
+```
+
+**Agent**
+
+The figures hold up, but three cells break the protocol's rule to print the range of every plotted quantity. The kernel panels in cell 38 also look cut off at 0. I'll check the plotting code.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; grep -n 'set_ylim\|ylim\|Plotted range' cells.py; grep -n 'Differential kernel' cells.py; python3 - <<'E'
+import json
+nb=json.load(open('entries/pagan-2025/reproduce_pagan_2025.ipynb'))
+for i in (38,53,61): print(i,'\n',''.join(nb['cells'][i]['source']),'\n------')
+E
+grep -n -i "slope index" paper.txt | cut -c1-100 | head; grep -o -i ".\{200\}slope index.\{0,20\}[<>&].\{100\}" paper.txt | head; grep -o -i ".\{250\}three-fold.\{150\}\|.\{250\}cross-validat.\{150\}" paper.txt | head -8
+```
+
+```
+494:print("Grey, single rats; blue, mean; dotted, position 4. Plotted range:", np.nanmin(curves).round(2), "to", np.nanmax(curves).round(2))
+590:    axes[k].set(title=f"Differential kernel, {name}", xlabel="time in stimulus (s)", ylim=(0, 1.05))
+639:print("Plotted range:", np.min(halves).round(2), "to", np.max(halves).round(2))
+590:    axes[k].set(title=f"Differential kernel, {name}", xlabel="time in stimulus (s)", ylim=(0, 1.05))
+38 
+ rats18 = [r for r in rats20 if int(r[1:]) >= 15]
+print("Rats of Figure 4:", len(rats18), "; left out as early rats:", sorted(set(rats20) - set(rats18)))
+main4 = pd.DataFrame([slopes(kernels[r], seed("fig4-converging")) for r in rats18], index=rats18, columns=["location", "frequency"])
+print(main4.round(3).T.to_string())
+def describe(name, x):
+    x = np.asarray(x)
+    print(f"{name}: negative {int((x < 0).sum())} of {x.size}, median {np.median(x):.3f}, range {x.min():.3f} to {x.max():.3f}; inside -0.8 to -0.15: {int(((x >= -.8) & (x <= -.15)).sum())}")
+describe("main", main4)
+for k in range(1, 5):
+    describe(f"  seed + {1000 * k}", [slopes(kernels[r], seed("fig4-converging", k)) for r in rats18])
+describe("variant, the code's fixed penalty of 200", [slopes(kernels[r]) for r in rats18])
+ridge = [[fr.slope_index(d) for d in fr.differential(kernels[r]["ridge"][True][1], kernels[r]["ridge"][False][1])] for r in rats18]
+describe("variant, plain ridge on the weights", ridge)
+print("  its chosen weights:", dict(Counter(kernels[r]["ridge"][c][0] for r in rats18 for c in (True, False))), "from", fr.RIDGE_LAMBDAS)
+
+[... 87 more lines not kept]
+```
+
+**Agent**
+
+I'll fix these together: free the clipped axis, print the plotted ranges, remove the deprecation warning and complete the summary. A 3-minute smoke run comes first, then the full clean run.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; python3 - <<'E'
+s=open('cells.py').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a); s=s.replace(a,b)
+r('.join(counts.trials.unstack().astype("Int64"), rsuffix=" (n)")','.join(counts.trials.unstack().astype("Int64").add_suffix(" (n)"))')
+r('''        axes[k].plot(centres, d / np.abs(d).max(), color=(BLUE, ORANGE)[k], lw=1, alpha=.6)
+    axes[k].set(title=f"Differential kernel, {name}", xlabel="time in stimulus (s)", ylim=(0, 1.05))
+''','''        d = d / np.abs(d).max()
+        lowest, highest = min(lowest, d.min()), max(highest, d.max())
+        axes[k].plot(centres, d, color=(BLUE, ORANGE)[k], lw=1, alpha=.6)
+    axes[k].set(title=f"Differential kernel, {name}", xlabel="time in stimulus (s)")
+    print(f"Plotted range of the normalised {name} kernels: {lowest:.2f} to {highest:.2f}")
+''')
+r('''for k, name in enumerate(("location", "frequency")):
+    for r in rats18:
+        lam''','''for k, name in enumerate(("location", "frequency")):
+    lowest, highest = np.inf, -np.inf
+    for r in rats18:
+        lam''')
+r('''        ax.scatter(g[f"neural_{f}"], g[f"behaviour_{f}"], color=colour, s=22, label=f, edgecolor="white")
+''','''        x, y = g[f"neural_{f}"], g[f"behaviour_{f}"]
+        ax.scatter(x, y, color=colour, s=22, label=f, edgecolor="white")
+        print(f"Plotted range, {name}, {f}: neural {x.min():.2f} to {x.max():.2f}, behavioural {y.min():.2f} to {y.max():.2f}")
+''')
+r('''both contexts, with few exceptions, as the table shows. Held out, the slope is positive and significant for location when it is irrelevant
+(p = 4.8e-07)''','''both contexts, with few exceptions, as the table shows. Held out, the slope is positive and significant for
+location when it is irrelevant (p = 4.8e-07)''')
+r('''- One trial has a stop time of 0.
+''','''- One trial has a stop time of 0.
+- Four rats have optogenetic epochs, where the paper reports three.
+''')
+open('cells.py','w').write(s)
+E
+env/bin/python build.py; grep -n "entries\|sys.path\|flexrats" smoke.py | head; date -u; time (env/bin/python smoke.py > smoke2.log 2>&1); grep -n Traceback smoke2.log; diff <(grep -v '^\[' smoke.log) <(grep -v '^\[' smoke2.log); date -u
+```
+
+```
+1:import sys,os,pickle,re,time,traceback; sys.path.insert(0,'entries/pagan-2025')
+3:import nbformat,flexrats as fr,pandas as pd
+18:nb=nbformat.read('entries/pagan-2025/reproduce_pagan_2025.ipynb',4); n=0
+Mon Dec 28 14:45:32 UTC 2026
+
+real	2m44.346s
+user	1m43.447s
+sys	0m3.886s
+3c3
+< loaded 16116 sessions of dandiset 001550 version 0.261214.1353 in 7 s
+---
+> loaded 16116 sessions of dandiset 001550 version 0.261214.1353 in 9 s
+158c158
+< read 15487 published sessions, 20 per-trial tables and 3495 cells in 41 s
+---
+> read 15487 published sessions, 20 per-trial tables and 3495 cells in 49 s
+405a406,407
+> Plotted range of the normalised location kernels: -0.03 to 1.00
+> Plotted range of the normalised frequency kernels: 0.14 to 1.00
+574c576
+[... 16 more lines not kept]
+```
+
+**Agent**
+
+The results are unchanged. I'll write the record, question file and README before the final run so that nothing in the entry changes while it runs.
+
+**Agent calls Bash**
+
+```bash
+mkdir -p $TMPDIR/w; cat > $TMPDIR/w/record.py <<'E'
+import yaml, datetime
+NB="reproduce_pagan_2025.ipynb"
+RATS="https://github.com/Brody-Lab/flexible_decision_making_rats at commit 0ea8fdb7c56d755d99155171cc314dbbc24393ac"
+RNN="https://github.com/Brody-Lab/flexible_decision_making_rnn at commit 13cd24544258da2e3d846115afb075443db8a8a1"
+def o(claim,outcome,notes,deviations=None,measured=None,**k):
+    d={"claim":claim,"outcome":outcome}
+    if "blocked_by" in k: d["blocked_by"]=k.pop("blocked_by")
+    d.update(notebook=NB,output=f"claim:{claim}")
+    if measured is not None: d["measured"]=measured
+    d["notes"]=notes
+    if deviations: d["deviations"]=deviations
+    d.update(k); return d
+PEN="The penalty is the code's (squared differences of neighbouring weights) with its weight chosen by 3-fold cross-validation over 20, 200 and 2000, as the claims file fixes it. The Methods say ridge regression with a cross-validated regulariser, and the code fixes the weight at 200. Both are shown as variants."
+outcomes=[
+o("session-link","reproduced","All 15,278 published sessions that have valid trials are in the dandiset, and all of them have equal numbers of valid trials and equal fractions correct. In the 20 sampled sessions context, side, strengths, choice and position in block agree on every valid trial, and the pulse counts agree in at least 99.98% of 10 ms trial bins. The 79 published sessions that are not in the dandiset have no valid trial count (NaN) in the paper's tables. Six sessions are only in the dandiset (P187 210117a, 210121a, 210122a, 210224a; P189 210204a, 210226a). The trials passing the selection equal the paper's table for 23 of 26 rats and differ for P187 (153,441 against 151,999), P189 (128,309 against 127,700) and P059 (25,847 against 25,634). The P059 difference is one session, 170331a, whose location weight is 1.112 here and 1.000 in the paper's table."),
+o("subjects","partially_reproduced","The dandiset holds 26 rats, all male and Long Evans. By the dates of birth in the files, 91.3% of the 8,849 selected sessions lie within 5.4 to 26.4 months, which is above the 90% for a partial reproduction and below all of them. Ages run from 3.1 to 39.1 months, with 370 sessions below 5.4 months and 396 above 26.4. The birth date of P189 is probably one year too early (see the findings). With it corrected the fraction is 93.1% and the range 3.1 to 29.4 months, and the outcome is the same.",measured=26),
+o("trials-per-session","reproduced","Mean trials per session are (a) 817.9 for all trials in selected sessions, (b) 551.8 for valid trials in selected sessions, (c) 749.0 for all trials in every task session and (d) 493.8 for valid trials in every task session. Readings (b) and (d) are within tolerance. Reading (b), the first of them, is given as measured.",["The paper does not say which sessions or trials are counted. The four readings of the criterion are shown, and two match."],551.8),
+o("blocks-per-session","reproduced","The mean number of blocks is 16.97 over (a) selected sessions and 13.89 over (b) every task session. The mean number of switches is 15.97 and 12.89. Blocks over (b) and switches over (a) are within tolerance. The first of them in the criterion's order is given as measured.",["The paper does not say whether blocks or switches are counted, or over which sessions. The four readings of the criterion are shown, and two match."],13.89),
+o("session-duration","reproduced","The median duration is 2.50 h over selected sessions and 2.57 h over every task session. The fraction of sessions within 1.8 to 4.4 h is 65.0% under both readings, and within 2 to 4 h it is 55.9% and 55.5%. The 5th to 95th percentiles over selected sessions are 1.26 to 4.41 h."),
+o("block-min-30","reproduced","Over 141,359 blocks of 8,849 selected sessions, (a) 99.998% have at least 30 trials counting all trials, and (b) 81.7% counting valid trials, where 25,863 blocks have 29. The lowest fraction in any rat under (a) is 99.98%. The fraction correct over the last 30 valid trials before a switch has a median of 0.83 and is at least 0.8 in 60.1% of blocks. The paper does not define its local estimate of performance, so the 80% part of the statement is described and not judged, as the criterion says."),
+o("fig1c-20-rats","reproduced","Twenty rats have more than 120,000 valid trials in selected sessions, from 128,309 (P189) to 480,165 (P055). The next rat, P124, has 115,123.",measured=20),
+o("fig1c-context-selection","reproduced","In all 20 rats the relative weight of the relevant feature exceeds 0.5 in both contexts. It ranges from 0.770 to 0.860 for location in the location context and from 0.724 to 0.870 for frequency in the frequency context. The six other rats are above 0.5 too."),
+o("ed1e-switch-four-trials","reproduced","At position 4 of a new block the mean relative weight of the relevant feature over 26 rats is 92.2% of its plateau for switches to the location context and 96.3% for switches to the frequency context. At position 1 it is 59.2% and 71.0% of plateau (0.508 and 0.560). With the code's looser selection the shares at position 4 are 92.3% and 96.1%, equal to those of the paper's saved table. With the first block of each session left out they are 91.0% and 96.3%. Taken one by one, 14 of 26 rats reach 90% of their own plateau at position 4 for switches to location, and 26 of 26 for switches to frequency."),
+o("ed2g-learning-2-5-months","reproduced","The fraction of the 26 rats that took 1.8 to 5.5 months is 61.5% under (i)(a), 69.2% under (i)(b), 42.3% under (ii)(a) and 61.5% under (ii)(b). Medians are 2.02, 2.69, 1.77 and 2.52 months. Within 2 to 5 months, not widened, only (i)(b) gives more than half (57.7%).",["The paper does not define when training starts or when a rat has learned the task. The four pairings of the criterion are shown, and three match."]),
+o("fig4-converging","reproduced","All 36 slope indices of the 18 rats are negative, with a median of -0.425 and a range of -0.774 to -0.122; 35 lie within the axes of Figure4.m, -0.8 to -0.15. Over the five seeds all 36 are negative and the median is -0.425 to -0.431. With the code's fixed penalty of 200 the median is -0.491 and the range -0.774 to -0.225, and all 36 lie within the axes. With a plain ridge penalty the median is -0.373 and all 36 are negative; its chosen weight was the largest offered in every fit. At penalty 200 the fits on the dandiset give the paper's saved weights to within 0.006 or better for the 24 rats compared.",[PEN]),
+o("fig4-loc-frq-uncorrelated","reproduced","Pearson r = 0.085, p = 0.74, 95% interval -0.40 to 0.53, over 18 rats. Over the five seeds r is -0.047 to 0.182 and p at least 0.47. With penalty 200 r = 0.091 (p = 0.72). The interval still allows a moderate correlation.",[PEN,"The paper gives no test; the criterion's Pearson correlation is used."]),
+o("ed3g-halfsplit","reproduced","r = 0.599, p = 6.8e-06, over 48 values of 24 rats, within 0.58 plus or minus 0.058. Over the five seeds r is 0.599 to 0.611. With the code's fixed penalty of 200 r = 0.578 and p = 1.7e-05, against 0.58 and 1.3e-05 in the paper. For location alone r = 0.516, for frequency alone 0.770.",[PEN],0.599),
+o("ed4-bilateral-fof-impairs","partially_reproduced","Accuracy on trials with a bilateral full-trial epoch is lower than on trials without an epoch in P116 (by 0.094, p = 9.1e-09) and P131 (by 0.041, p = 0.00011). It is not in P124 (higher by 0.025, p = 0.17) or P127 (lower by 0.031, p = 0.55, 126 trials with an epoch). Counting any bilateral epoch gives the same two rats (P116 by 0.075, P131 by 0.032). So accuracy is lower in 2 of 3 rats under reading (a) and in 2 of 4 under (b), for both epoch types. Four rats have epochs in the dandiset (P131 91 sessions, P124 82, P116 56, P127 8), where the paper has three, and it does not name them.",["The three rats are not named in the paper. The criterion's two readings of the rats and two of the epoch type are shown, and all give the same outcome.","The test is a Fisher exact test per rat, as the criterion says."]),
+o("neural-link","not_reproduced","By the criterion's rule 2,368 of 3,495 cells (67.8%) match exactly one session and none matches more than one, in 177 distinct sessions, which is within tolerance of 199. The seven rats are in the dandiset. The fraction is below 80%, so the outcome is not reproduced. The failure is of the rule. The cells it leaves unmatched and that can be matched by time (1,073) all skip valid trials within their session (median 9), so their trials are not a contiguous run. By the centre poke times, which the cell files also hold, 3,415 cells (97.7%) match exactly one task session. With the TaskSwitch4repeat sessions of P100 added, all 3,495 do, in 197 distinct sessions, with context, strengths and choice equal on every trial. Judged that way the link would hold. Whether the criterion should use the times is asked in questions/pagan-2025.yaml.",["Matching by centre poke times is a variant that does not decide the outcome."],177),
+o("units-per-rat","reproduced","The cell files give all seven stated counts, FOF 2,047 (P100), 832 (P059), 258 (P055), 94 (P095) and 54 (P049), and mPFC 112 (P101) and 98 (P102). FOF sums to 3,285 and mPFC to 210, 3,495 in total.",measured=[3495,3285,210]),
+o("fig3h-neural-uncorrelated","reproduced","Pearson r = -0.18, p = 0.70, 95% interval -0.82 to 0.66, over 7 rats. The indices range from -0.22 to 1.73 for location and from 0.46 to 1.50 for frequency. With seven rats only a very strong correlation could be detected.",["The paper gives no test; the criterion's Pearson correlation is used."]),
+o("fig5d-behaviour-neural","reproduced","Over the 14 points r = -0.741, p = 0.0024, within -0.73 plus or minus 0.073. Location alone gives r = -0.757 (p = 0.049) and frequency alone r = -0.656 (p = 0.11), which misses the paper's P < 0.1. Under the claim's seed and the four others r is -0.741, -0.713, -0.567, -0.685 and -0.696, with p of 0.0024, 0.0042, 0.034, 0.0069 and 0.0057, so the third seed would give a partial reproduction. With the code's fixed penalty of 200 nothing is drawn, and r = -0.748 (p = 0.0021). With the code's selection thresholds and penalty r = -0.767, and with the paper's own saved behavioural indices r = -0.768. The dandiset's indices, computed as in the code, equal the saved ones to within 0.0101, so the difference from the paper's -0.73 is not in the behaviour. The claim depends on neural-link, which fails by its rule. It was tested all the same, since it needs only that the seven rats are the dandiset's, and the cells' trial times show that they are.",[PEN,"Tested although the link claim it depends on is not reproduced by its criterion, for the reason in the notes. A strict reading of docs/protocol.md, Author, step 1.4 would block it."],[-0.741,-0.757,-0.656],seed_sensitive=True),
+o("fig1e-choice-axis","reproduced","In the decompositions of Figure1e.m two components of both contexts' choice kernels hold 78.3% of their variance (81.3 plus or minus 8.13), and the first component during the stimulus, averaged over contexts, 76.9% (73.3 plus or minus 7.33). With FOF units alone the values are 78.3% and 77.2%. Taking the contexts together, from 0 or from -1 s, gives 80.1% to 82.6% and 78.3%, within tolerance too, and one line for both contexts stacked holds 66.7%. The choice weights of the fitted targeted dimensionality reduction (TDR) give 98.8% and 88.3%, outside tolerance. Question for the paper's authors. Of what are the 81.3% and 73.3% a share (the per-neuron choice kernels, the TDR choice weights or trial-averaged activity), over which units and which time window?",["Assumed that the percentages are shares of the variance of the per-neuron choice kernels, in the two decompositions Figure1e.m computes (both contexts' kernels from 0 to 2 s, each divided by its norm and stacked, and each context's kernels from 0 to 1.3 s). The Results (Flexible evidence accumulation in rats, paragraph 3) do not say what the variance is of, and the code does not print it. This is the only decomposition in the figure's own code.","The claims file gives no criterion. Reproduced is taken as both values within the stated tolerances.","The kernels are of all 3,495 units, as in the code. The seven rats include the two recorded in mPFC, where the claim says FOF."],[78.3,76.9],assumed=True),
+o("choice-axes-parallel","not_reproduced","The average angle over 7 rats is 4.73 degrees, outside 1.6 plus or minus 0.16. By rat it is 5.53 (P049), 7.91 (P055), 4.49 (P059), 1.82 (P095), 1.12 (P100), 4.24 (P101) and 8.00 (P102). The axes are still within 8 degrees of each other in the space of the first three components that the code uses. In the full space the angles average 29.4 degrees. The other part of the statement, that 6 of 7 rats do not differ from 0, was not tested, as the criterion says. The claims file's note on its correction says that both readings are outside the tolerance, so this outcome was not fully blind.",["The permutation test against 0 is not run, as the criterion says."],4.73),
+o("fig1f-irrelevant-encoded","reproduced","In the projections of Figure1f.m the strengths are ordered along the axis of their feature in both contexts, with few exceptions. In a held-out test across 163 sessions (2,355 units) the slope of activity against signed strength is positive for location when irrelevant (t = 5.25, p = 4.8e-07) and when relevant (p = 0.00082), and for frequency when irrelevant (t = 5.05, p = 1.2e-06) and when relevant (p = 2.4e-06). Over the five seeds the largest p is 0.029, for location when relevant. Summed over each rat's sessions the irrelevant slopes are positive in all six rats that the arrays hold. Question for the paper's authors. Was the separation along the irrelevant axes tested, and how?",["Assumed that the claim holds when the slope against signed strength, within choice, is positive with p < 0.05 for both features in both contexts, on trials not used to find the axes. The paper shows the separation in Figure 1f without a test, and the claims file gives no criterion. A held-out test avoids finding the axes and the separation on the same trials.","The axes are made orthogonal to the choice axis, as in the Methods, Statistical methods.","The arrays pool FOF and mPFC rats. The two mPFC rats (P101, P102) are shown apart."],assumed=True),
+o("fig3a-trained-rnn-svm","blocked","The claim is about the distribution of 1,000 trained networks. The repository holds three of them, and no other public copy was found through the paper or its repositories. Training them again does not fit. One forward pass of 256 trials takes 15 ms here, and train_model.py runs 120,000 batches per network, so 1,000 networks need about 5 days on 4 cores for forward passes alone. The three public networks are placed for information (SVM share 0.42, 0.44 and 0.62 for location, 0.38, 0.57 and 0.08 for frequency) and do not show a distribution.",blocked_by="not_runnable"),
+o("fig5c-engineered-rnn","partially_reproduced","Thirty networks engineered from the code's base network (model 12) give r = -0.916 (p = 1.2e-12) between neural and behavioural slope indices for location and r = 0.112 (p = 0.55) for frequency. Over the five seeds r is -0.907 to -0.948 for location and 0.112 to 0.470 for frequency. With penalty 200 the values under the claim's seed are -0.945 and -0.219, and over the second half of the stimulus -0.879 and -0.082. From model 249 r is -0.427 (p = 0.019) and -0.846, and from model 70 -0.663 and -0.659. So the anti-correlation holds for both features from two of three base networks, loosely, and for location alone, tightly, from the code's own. Question for the paper's authors. Which base networks, feature, evidence strengths, number of trials and penalty were used for Figure 5c?",["Assumed that the base network is the one handcraft_model.m loads (model 12), that the 30 networks run evenly over the share of direct input modulation (Figure 5c legend, engineered RNNs spanning the vertical axis), and that each is simulated for 20,000 trials. The paper and its code do not state these settings for the figure.","The claims file gives no criterion. Reproduced is taken as r < 0 with p < 0.05 for both features in the code's base network, and partially reproduced for one.","The networks were ported from TensorFlow and MATLAB to NumPy."],assumed=True),
+]
+def f(kind,statement,about=None,severity=None,output=None):
+    d={"kind":kind}
+    if about: d["about"]=about
+    d["statement"]=statement
+    if severity: d["severity"]=severity
+    if output: d.update(notebook=NB,output=output)
+    return d
+findings=[
+f("data_missing","The electrophysiology of the paper (3,495 units of 7 rats) is not in the dandiset. None of the 16,116 files holds units, electrodes or an ElectricalSeries. Spike counts per cell are in the paper's GitHub repository.","data","major","finding-no-ephys"),
+f("metadata_error","The date of birth of rat P189 (2018-02-21) is probably one year too early. It puts the rat's first training session at 429 days of age, where the other 25 rats start at 48 to 82 days. P187, whose first session is on the same day, was born 2019-02-21, and with that year P189 starts at 64 days like P187. With the date as given its selected sessions run up to 39.1 months.","data","major","finding-p189-birth-date"),
+f("other","By the dates of birth in the files the rats were 3.1 to 29.4 months old at the sessions that pass the paper's selection, leaving out P189, where the paper says 6 to 24 months. With P189 as given, 537 of 8,849 sessions are below 6 months (19 rats) and 840 above 24 (17 rats).","data","minor","finding-ages"),
+f("metadata_error","Session start times are not reliable. In 90 pairs of consecutive sessions of one rat the second starts before the last trial of the first ends, in 88 of them by more than 30 minutes. All start times carry UTC offsets of 0 or +1 hours, those of the United Kingdom, though the rats were trained at Princeton (-5 or -4). Dates and the trial times within a session are not affected.","data","minor","finding-session-start-times"),
+f("format_error","The last but one trial (550 of 551) of sub-P189_ses-TaskSwitch6-210523a.nwb has a stop time of 0, before its start at 3477.7 s.","data","minor","finding-trial-stop"),
+f("other","Four rats have optogenetic epochs (P131, P124, P116, and P127 with 8 sessions), where the paper reports three. The files do not say which sessions belong to the paper's experiment.","data","minor","claim:ed4-bilateral-fof-impairs"),
+f("selection_undocumented","The 80 published cells recorded in three TaskSwitch4repeat sessions of P100 (190411a, 190415a, 190416a) come from a protocol the paper does not describe as part of its data, and the sessions are not in its per-session behavioural tables.","paper",None,"finding-repeat-sessions"),
+f("paper_inconsistency","The Methods say 3,495 single units were recorded from 5 rats in FOF, but the five counts given sum to 3,285, and 3,495 is reached only with the 210 units of the two mPFC rats.",None,None,"claim:units-per-rat"),
+f("paper_inconsistency","The Results (text for Fig. 5b) give a converging differential behavioural kernel a slope index above 0, while the Methods define a slope index below 0 as a decreasing difference. The code and the values of Figure 4 follow the Methods."),
+f("code_mismatch","The Methods say the behavioural kernels are fitted by ridge regression with a regulariser chosen by cross-validation. The published code penalises squared differences of neighbouring weights with a fixed weight of 200, and at that weight it gives the paper's saved kernels.",None,None,"claim:fig4-converging"),
+f("code_mismatch","The computation of ExtDataFigure5ag.m on the paper's published kernels gives an average angle between the choice axes of the two contexts of 4.73 degrees, where the paper states 1.6.",None,None,"claim:choice-axes-parallel"),
+f("methods_unavailable","Question on Figure 1e. The paper does not say of what the 81.3% (two-dimensional choice subspace) and 73.3% (line during the stimulus) are a share, nor over which units and window, and the code does not print them. This attempt took them as shares of the variance of the per-neuron choice kernels in the decompositions of Figure1e.m, which gives 78.3% and 76.9%. The fitted TDR choice weights would give 98.8% and 88.3%. Which was meant?",None,None,"claim:fig1e-choice-axis"),
+f("methods_unavailable","Question on Figure 1f. The paper states that evidence strengths separate along the axis of an irrelevant feature and gives no test. This attempt tested the slope against signed strength on held-out trials, across sessions. Was the separation tested, and how?",None,None,"claim:fig1f-irrelevant-encoded"),
+f("methods_unavailable","Question on Figure 5c. The paper and its code do not say from which trained networks the 30 engineered RNNs were made, which feature is shown, or the evidence strengths, number of trials and regression penalty of the simulated behaviour. This attempt used the code's base network and 20,000 trials, and found the anti-correlation for location and not for frequency. What were the settings?",None,None,"claim:fig5c-engineered-rnn"),
+]
+rec={"schema_version":3,"id":"pagan-2025-02",
+"datasets":[{"archive":"dandi","id":"001550","version":"0.261214.1353","doi":"10.48324/dandi.001550/0.261214.1353","relation":"primary"}],
+"paper":"doi:10.1038/s41586-024-08433-6","date":datetime.date(2026,12,28),"entry":"pagan-2025",
+"provenance":{"kind":"agent","accountable":{"name":"CatalystNeuro"},"agent":{"harness":"Claude Code","model":"claude-opus-5-6","protocol":"pilot-20"},"runner":{"platform":"GitHub Actions","url":"https://github.com/encorescience/encore-registry/actions/runs/52291150622"}},
+"inputs":[
+{"what":"The paper's per-session behavioural tables and per-trial tables (data/Sessions_trials, numsessions_all_rats.mat), its saved behavioural kernels and slope indices, its table of relative weights after a switch, the trial variables and spike counts of 3,495 cells (data/neural_data, rat_for_each_neuron.mat), the fitted per-neuron pulse and choice kernels (combined_kernels.mat, combined_kernels_per_context.mat), the arrays and fitted TDR model of Figure 1 (Arrays_Pagan, mbtdr), and the analysis code that was ported.","source":RATS},
+{"what":"Three trained recurrent networks (models 12, 70 and 249) and the code that trains, analyses, engineers and simulates networks.","source":RNN}],
+"outcomes":outcomes,"findings":findings}
+class D(yaml.SafeDumper): pass
+import sys
+R=sys.argv[1]
+open(R+"/attempts/pagan-2025-02.yaml","w").write(yaml.dump(rec,Dumper=D,sort_keys=False,width=98,allow_unicode=True))
+q={"dataset":"dandi:001550","paper":"doi:10.1038/s41586-024-08433-6","questions":[
+{"claim":"neural-link","asked":datetime.date(2026,12,28),
+"question":"The criterion matches a cell to a session when the cell's trials equal a contiguous run of the session's valid trials, and says that the neural files name the rat but not the session. The cell files also hold the centre poke time of every trial. Should a cell be matched by those times, with context, strengths and choice required to agree on the matched trials, and should the TaskSwitch4repeat sessions of P100 count among the dandiset's sessions?",
+"passage":"Results, Flexible evidence accumulation in rats, paragraph 2, \"we recorded from n = 3,495 putative single neurons during n = 199 sessions from n = 7 rats\". Neither the paper nor its code says that a cell's trials are a contiguous run.",
+"why":"The cell files leave out some valid trials within a session, so 67.8% of cells match by the contiguous run and the claim is not reproduced. By the times 97.7% match exactly one task session (194 sessions), and with the TaskSwitch4repeat sessions all 3,495 do (197 sessions), with all compared trial variables equal, which would make it reproduced. The claim fig5d-behaviour-neural depends on this one."}]}
+open(R+"/questions/pagan-2025.yaml","w").write("# Questions from attempt pagan-2025-02 (author run, 2026-12-28) about the claims file\n# claims/pagan-2025.yaml. The attempt applied the criterion as written.\n"+yaml.dump(q,Dumper=D,sort_keys=False,width=98,allow_unicode=True))
+E
+cd 
+cat > entries/pagan-2025/README.md <<'E'
+# Pagan et al. (2025) from dandiset 001550
+
+Tests the findings of [Pagan et al. (2025)](https://doi.org/10.1038/s41586-024-08433-6) on
+[DANDI:001550](https://dandiarchive.org/dandiset/001550/0.261214.1353), which holds the behaviour of 26
+rats that switch between judging the location and the frequency of sound pulses. The electrophysiology
+is not in it. The neural claims are tested on the spike counts and kernels in the paper's GitHub
+repository, and the network claims on the three trained networks in its second repository.
+
+| Claim | Outcome |
+|---|---|
+| The sessions can be linked to the paper's behavioural tables | Reproduced |
+| 26 male Long Evans rats, 6 to 24 months old | Partially reproduced |
+| 542 trials per session on average | Reproduced |
+| 14.6 context blocks per session on average | Reproduced |
+| Sessions last 2 to 4 hours | Reproduced |
+| Blocks have at least 30 trials | Reproduced |
+| 20 rats have more than 120,000 trials after training | Reproduced |
+| Choices follow location in one context and frequency in the other | Reproduced |
+| Rats switch within about four trials of a new block | Reproduced |
+| Most rats learned the task in two to five months | Reproduced |
+| Differential behavioural kernels converge | Reproduced |
+| Location and frequency slope indices are not correlated across rats | Reproduced |
+| Slope indices of the two halves of the trials correlate (r = 0.58) | Reproduced |
+| Bilateral silencing of FOF impairs performance | Partially reproduced |
+| The published cells can be linked to the sessions | Not reproduced by the claim's matching rule |
+| 3,495 units, by rat and region | Reproduced |
+| Neural slope indices of the two features are not correlated | Reproduced |
+| Behavioural and neural slope indices are anti-correlated (r = -0.73) | Reproduced, depends on the seed |
+| Choice activity evolves along a line (81.3% and 73.3% of variance) | Reproduced, on an assumption |
+| Choice axes of the two contexts are parallel (1.6 degrees) | Not reproduced |
+| Irrelevant evidence is encoded in FOF | Reproduced, on an assumption |
+| Slope indices are anti-correlated in engineered networks | Partially reproduced, on an assumption |
+| Trained networks favour selection vector modulation | Blocked: not runnable |
+
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
+the differences from the paper's method.
+
+The published cells do belong to the dandiset's sessions: matched by the times of their trials, all
+3,495 find exactly one session. The claim's rule asks for a contiguous run of trials, and the cell files
+leave some trials out. The attempt record, with the reasons and the differences from the paper's method,
+is [`attempts/pagan-2025-02.yaml`](../../attempts/pagan-2025-02.yaml).
+
+- `reproduce_pagan_2025.ipynb`: the analysis. It takes about 27 minutes on 4 cores: 8 to stream the
+  files, 10 to fit the behavioural kernels and 6 to simulate the networks.
+- `flexrats.py`: loading the sessions, the session selection, the behavioural kernels and slope indices,
+  the paper's published tables and the matching of cells to sessions. Other notebooks on this dandiset
+  can import it.
+- `neural_models.py`: the population analyses of Figure 1 and the engineered networks of Figure 5c.
+E
+python3 $TMPDIR/w/record.py $PWD || entries/../$TMPDIR/w/env/bin/python $TMPDIR/w/record.py $PWD
+ls -la attempts/pagan* questions/pagan*; python tools/entry.py check entries/pagan-2025 | tail; grep -nE "—|\brather\b" attempts/pagan-2025-02.yaml questions/pagan-2025.yaml entries/pagan-2025/README.md
+grep -n "def.*stamp\|def.*hash" -A14 tools/entry.py | head -50; date -u
+```
+
+```
+-rw-r--r-- 1 runner runner 26612 Dec 28 14:49 attempts/pagan-2025-02.yaml
+-rw-r--r-- 1 runner runner  1423 Dec 28 14:49 questions/pagan-2025.yaml
 0 error(s)
-wrote executed/001550-pagan-2025/handover
-executed/001550-pagan-2025/handover:
-10.1038-s41586-024-08433-6.yaml
-reproduce_pagan_2025.ipynb
-taskswitch.py
-?? .bash_profile
-?? .bashrc
-?? .gitconfig
-?? .idea
-?? .mcp.json
-?? .profile
-?? .ripgreprc
-?? .vscode
-?? .zprofile
-?? .zshrc
-?? attempts/001550-pagan-2025-01.yaml
-?? claims/001550/
-?? entries/001550-pagan-2025/
-?? scripts
+596:def file_hash(path: Path) -> str:
+597-    import hashlib
+598-    return hashlib.sha256(path.read_bytes()).hexdigest()
+599-
+600-
+601:def entry_hash(entry_dir: Path) -> str:
+602-    """A hash of everything a run of the entry's notebooks reads from the repository: every file of the entry (its
+603-    notebooks, helpers, lock and entry.yaml, which names the Python and the dataset versions), the packages `run`
+604-    adds, and RUN_VERSION. Two runs from the same hash execute the same code on the same data versions."""
+605-    import hashlib
+606-    h = hashlib.sha256(f"run {RUN_VERSION}; harness {' '.join(HARNESS)}; python {python_of(entry_dir)}\n".encode())
+607-    for path in sorted(p for p in entry_dir.rglob("*") if p.is_file()):
+608-        rel = path.relative_to(entry_dir)
+609-        if any(part in ("__pycache__", ".ipynb_checkpoints", ".venv") or part.endswith(".pyc") for part in rel.parts):
+610-            continue
+611-        h.update(f"{rel.as_posix()}\0{file_hash(path)}\n".encode())
+612-    return h.hexdigest()
+[... 4 more lines not kept]
 ```
 
 **Agent calls Bash**
 
 ```bash
-cd  ls -la .bashrc .gitconfig .mcp.json .profile scripts .idea .vscode 2>&1 | head -20; git check-ignore -v executed paper 2>&1 | head; ls entries/001550-pagan-2025
+cd $TMPDIR/w; grep -o -i ".\{120\}taskswitch.\{120\}" paper.txt | head -4; echo "-- repeat"; grep -o -i ".\{100\}frozen.\{100\}\|.\{100\}repeated stim.\{100\}\|.\{120\}identical stim.\{100\}" paper.txt | head; echo "-- code"; grep -o -i ".\{10\}Code availability.\{500\}" paper.txt | head -2; echo '--1000'; grep -o -i ".\{200\}1,000 \(RNN\|networks\|distinct\).\{150\}" paper.txt | head -4; echo '-- fw'; grep -o -i ".\{100\}tensorflow.\{60\}\|.\{100\}\bjax\b.\{60\}" paper.txt | head; find . -maxdepth 3 -name 'train_model*' -o -maxdepth 3 -name 'handcraft*' | head
+grep -n "trial-stop" -A14 cells.py | head -30; grep -o "converging differential behavioural kernel.\{60\}" paper.txt; ls | head -60
 ```
 
 ```
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .bashrc
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .gitconfig
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .idea
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .mcp.json
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .profile
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 .vscode
-crw-rw-rw- 1 nobody nogroup 1, 3 Oct 18 23:12 scripts
-.gitignore:6:executed/	executed
-.gitignore:8:paper/	paper
+-- repeat
+as a higher number of high-frequency pulses (Hi) and left if there was a higher number of low-frequency pulses (Lo). An identical stimulus can be associated with opposite responses in the two contexts. L, left; R, right. b , The stimu
+-- code
+ data and code availability are available at 10.1038/s41586-024-08433-6. Supplementary information Supplementary Information This file contains an extended discussion, including supplementary figures and additional references. Reporting Summary Extended data figures and tables Extended Data Fig. 1 Comparison of rat task and monkey task. a) In the rat task, the subject is cued using an audiovisual stimulus, and is presented with a train of randomly-timed auditory pulses varying in location and frequency. In different conte
+ing_rnn . Code availability The code to train rats is available at https://github.com/Brody-Lab/flexible_decision_making_training . All the code for training, analysis and engineering of RNNs is available at https://github.com/Brody-Lab/flexible_decision_making_rnn . Competing interests The authors declare no competing interests. References 1. Okazawa, G. & Kiani, R. Neural mechanisms that make perceptual decisions flexible. Annu. Rev. Physiol . 10.1146/annurev-physiol-031722-024731 (2022). 10.1146/annurev-physiol-031722-
+--1000
+xts. Fig. 3 Backpropagation-trained RNNs explore a subset of possible solutions, whereas engineered RNNs span the full solution space, matching heterogeneity in experimental data. a , Distribution of 1,000 RNNs trained using backpropagation through time: networks favoured SVM, as found in Mante et al. 4 . b , RNNs can be engineered to lie anywhere in the sp
+rate followed an exponential decay with initial step size = 0.002, and decay factor = 0.99998. Training occurred over 120,000 batches with a batch size of 256 trials. Using this procedure, we trained 1,000 distinct RNNs to solve the task using different random initializations on each run (Fig. 3a ). All networks learned to
+[... 83 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  for f in train_model.py handcraft_model.m; do for d in "" code/ ; do timeout 20 curl -sfL "https://raw.githubusercontent.com/Brody-Lab/flexible_decision_making_rnn/13cd24544258da2e3d846115afb075443db8a8a1/$d$f" | head -30 | cut -c1-140; done; done; sed -n 1,40p entries/pagan-2025/neural_models.py
+```
+
+Result: the fetched text is not kept.
+
+**Agent**
+
+That check caught a mistake: the networks are in JAX, not TensorFlow. I'll fix it, check the trial index, and start the final run.
+
+**Agent calls Bash**
+
+```bash
+cd $TMPDIR/w; sed -n 222,235p cells.py; sed -i 's/ported from TensorFlow and MATLAB to NumPy/ported from the published JAX and MATLAB code to NumPy/' record.py; env/bin/python - <<'E'
+import sys,pickle
+sys.path.insert(0,'entries/pagan-2025')
+import json,requests,io,h5py
+a=json.load(open('assets.json'))
+s=json.dumps(a)[:300]; print(type(a),s)
+E
+```
+
+**Agent calls Bash**
+
+```bash
+cd  (time timeout 3300 python tools/entry.py all entries/pagan-2025) > $TMPDIR/w/run2.log 2>&1; tail -8 $TMPDIR/w/run2.log; date -u
+```
+
+```
+excess = overlap["minutes of trials in first"] - overlap["minutes between starts"]
+print(f"{len(overlap)} pairs of consecutive sessions of one rat overlap; by more than 30 minutes: {(excess > 30).sum()}")
+print(overlap.loc[excess.sort_values(ascending=False).index[:8]].round(0).to_string(index=False))
+print("\\nUTC offsets of session_start_time (hours):", dict(Counter(s["start"].utcoffset().total_seconds() / 3600 for s in sessions)))
+summer = [s["start"].utcoffset().total_seconds() / 3600 for s in sessions if s["start"].month in (6, 7, 8)]
+winter = [s["start"].utcoffset().total_seconds() / 3600 for s in sessions if s["start"].month in (12, 1, 2)]
+print("  June to August:", set(summer), "; December to February:", set(winter), "(Princeton, New Jersey: -4 and -5)")
+''', 'finding-session-start-times')
+code('''
+# Trials whose stop time is before their start.
+for s in sessions:
+    for i in np.flatnonzero(s["t1"] < s["t0"]):
+        print(s["path"], "trial", i, "of", s["n"], ": start", round(float(s["t0"][i]), 1), "stop", round(float(s["t1"][i]), 1))
+''', 'finding-trial-stop')
+<class 'list'> [{"asset_id": "a8b4c356-ed86-4e21-a482-4dc5b0d8b479", "blob": "26e9db8a-2000-4619-a180-876b7e6c14bb", "zarr": null, "path": "sub-H113/sub-H113_ses-ProAnti3Marino-170515a.nwb", "size": 1398004, "created": "2026-10-27T10:01:49.641643Z", "modified": "2026-12-14T13:53:36.372584Z", "metadata": {"id": "da
+Shell cwd was reset to
+```
+
+```
+Installed kernelspec registry-pagan-2025 in executed/pagan-2025/.venv/share/jupyter/kernels/registry-pagan-2025
+0 error(s)
+pass  reproduce_pagan_2025.ipynb  (1606 s)
+
+real	27m3.074s
+user	58m59.669s
+sys	2m10.617s
+Mon Dec 28 15:17:19 UTC 2026
+```
+
+**Agent**
+
+Passed again. The index counts from zero, so the bad stop time is on the last trial, not the last but one. I'll correct the record, compare the final outputs, check and hand over.
+
+**Agent calls Bash**
+
+```bash
+cd  W=$TMPDIR/w
+sed -i 's/The last but one trial (550 of 551) of/The last of the 551 trials of/' $W/record.py; python3 $W/record.py $PWD
+cp $W/exec.log $W/exec1.log; python3 $W/dump.py $W; diff $W/exec1.log $W/exec.log
+grep -c "ERROR" $W/exec.log
+python tools/entry.py check entries/pagan-2025 | tail -5
+python tools/entry.py handover entries/pagan-2025; ls -la executed/pagan-2025/handover
+grep -nE "—|\brather\b" attempts/pagan-2025-02.yaml questions/pagan-2025.yaml entries/pagan-2025/*.{md,py,yaml,ipynb}
+python3 - <<'E'
+import json,glob
+for f in glob.glob('executed/pagan-2025/handover/*.ipynb'):
+    s=open(f).read(); print(f, 'Result:' in s, '## Summary' in s, len(json.loads(s)['cells']))
+nb=json.load(open('entries/pagan-2025/reproduce_pagan_2025.ipynb')); print('outputs in source nb:',any(c.get('outputs') for c in nb['cells']))
+E
+find . -newer tools/entry.py -type f -not -path './executed/*' -mmin -200 | head -20; ps aux | grep -E "python|jupyter" | grep -v grep | wc -l; date -u
+```
+
+```
+2c2
+< loaded 16116 sessions of dandiset 001550 version 0.261214.1353 in 483 s
+---
+> loaded 16116 sessions of dandiset 001550 version 0.261214.1353 in 482 s
+360c360
+< fitted 26 rats in 579 s; every fit converged (a fit that does not raises an error)
+---
+> fitted 26 rats in 582 s; every fit converged (a fit that does not raises an error)
+382a383,384
+> Plotted range of the normalised location kernels: -0.03 to 1.00
+> Plotted range of the normalised frequency kernels: 0.14 to 1.00
+423,424d424
+< /tmp/claude-1001/ipykernel_54/3847698530.py:21: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+<   print((counts.correct / counts.trials).unstack().round(3).join(counts.trials.unstack().astype("Int64"), rsuffix=" (n)").to_string())
+478a479
+> 
+541c542
+< 210 network runs in 381 s; fraction correct 0.930 to 0.996
+---
+> 210 network runs in 378 s; fraction correct 0.930 to 0.996
+[... 51 more lines not kept]
+```
+
+**Agent calls Bash**
+
+```bash
+cd  sed -i 's/takes 15 ms here/takes about 16 ms here/' $TMPDIR/w/record.py; python3 $TMPDIR/w/record.py $PWD; grep -n "16 ms" attempts/pagan-2025-02.yaml; python tools/entry.py check entries/pagan-2025 | tail -3; python3 - <<'E'
+import yaml,collections
+d=yaml.safe_load(open('attempts/pagan-2025-02.yaml'));print(len(d['outcomes']),collections.Counter(o['outcome'] for o in d['outcomes']),len(d['findings']))
+E
+rm -rf entries/pagan-2025/__pycache__; ls -A entries/pagan-2025; python tools/entry.py run entries/pagan-2025 2>&1 | tail -3; date -u
+```
+
+```
+317:    does not fit. One forward pass of 256 trials takes about 16 ms here, and train_model.py runs 120,000
+0 error(s)
+23 Counter({'reproduced': 17, 'partially_reproduced': 3, 'not_reproduced': 2, 'blocked': 1}) 14
 README.md
-__pycache__
 entry.yaml
+flexrats.py
+neural_models.py
 reproduce_pagan_2025.ipynb
 requirements.in
 requirements.lock.txt
-taskswitch.py
+pass  reproduce_pagan_2025.ipynb  (1606 s, reused)
+reused the executed copies of 2026-12-28 15:17 UTC: nothing the run reads has changed since (hash 9f40d5f879ec). Nothing was executed and no environment was built; --fresh runs it again.
+Mon Dec 28 15:18:24 UTC 2026
 ```
 
 **Agent**
 
-Those are `/dev/null` device nodes mounted by the sandbox, not real files, so I'm leaving them alone. Removing the `__pycache__` my runs created in the entry.
+# Blind repeat attempt `pagan-2025-02`: author report
 
-**Agent calls Bash**
+Steps 1 to 6 of the Author section are done. The final clean run passed in 26 min 46 s, `check` gives 0 errors, and the handover is built. Of 23 claims, 17 are reproduced, 3 partially reproduced, 2 not reproduced and 1 blocked. I did not verify my own work, and nothing was committed or pushed.
 
-```bash
-cd  rm -rf entries/001550-pagan-2025/__pycache__; . $TMPDIR/work/bin/activate; python tools/entry.py check entries/001550-pagan-2025 2>&1 | tail -1; git status --short entries claims attempts
-```
+A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-```
-0 error(s)
-?? attempts/001550-pagan-2025-01.yaml
-?? claims/001550/
-?? entries/001550-pagan-2025/
-```
+## 1. Outcomes
 
-**Agent**
-
-I did steps 1 to 6 for dandiset 001550 against Pagan et al. 2025 (doi:10.1038/s41586-024-08433-6). I used the open-access full text (PMC11903320, CC BY), saved under `paper/`. I pinned version 0.260916.0811 because the paper cites no DANDI version and this is the only published one. The entry passes `check` with 0 errors and runs in 642 s; the handover is in `executed/001550-pagan-2025/handover/`. Nothing is committed.
-
-**1. Outcomes**
-
-| Claim | Data | Outcome |
+| Claim | Outcome | Main numbers |
 |---|---|---|
-| session-link | with inputs | reproduced |
-| subjects (26 male Long-Evans, 6–24 months) | dandiset | partially reproduced |
-| trials-per-session (542) | dandiset | reproduced (2 of 4 readings) |
-| blocks-per-session (14.6) | dandiset | reproduced (2 of 4 readings) |
-| session-duration (2–4 h) | dandiset | reproduced |
-| block-min-30 | dandiset | reproduced |
-| fig1c-20-rats | dandiset | reproduced |
-| fig1c-context-selection | dandiset | reproduced |
-| ed1e-switch-four-trials | dandiset | reproduced |
-| ed2g-learning-2-5-months | dandiset | reproduced (3 of 4 readings) |
-| fig4-converging | dandiset | reproduced (36 of 36 slope indices negative) |
-| fig4-loc-frq-uncorrelated | dandiset | reproduced |
-| ed3g-halfsplit (r = 0.58) | dandiset | reproduced (0.552) |
-| ed4-bilateral-fof-impairs | dandiset | partially reproduced (2 of 3 rats) |
-| neural-link (199 sessions) | with inputs | not reproduced (68% of cells match; 110 sessions) |
-| units-per-rat | elsewhere | reproduced |
-| fig3h-neural-uncorrelated | elsewhere | reproduced |
-| choice-axes-parallel (1.6°) | elsewhere | not reproduced (mean 40°) |
-| fig5d-behaviour-neural (r = −0.73) | with inputs | reproduced (−0.697, p = 0.0056) |
-| fig1e-choice-axis | elsewhere | blocked: methods_underspecified |
-| fig1f, fig3a, fig5c (mTDR and RNNs) | elsewhere | blocked: not_runnable |
+| session-link | reproduced | all 15,278 published sessions with valid trials found, with equal trial counts and fractions correct |
+| subjects | partially reproduced | 26 male Long Evans; 91.3% of selected sessions at 5.4 to 26.4 months |
+| trials-per-session | reproduced | 551.8 valid trials (paper 542) |
+| blocks-per-session | reproduced | 13.89 blocks over all task sessions, 15.97 switches over selected ones (paper 14.6) |
+| session-duration | reproduced | median 2.50 h |
+| block-min-30 | reproduced | 99.998% of blocks counting all trials, 81.7% counting valid trials |
+| fig1c-20-rats | reproduced | 20 |
+| fig1c-context-selection | reproduced | 20 of 20 rats, both contexts |
+| ed1e-switch-four-trials | reproduced | 92.2% and 96.3% of plateau at trial 4 |
+| ed2g-learning-2-5-months | reproduced | 42% to 69% of rats, above half in 3 of 4 readings |
+| fig4-converging | reproduced | 36 of 36 indices negative, median -0.425 |
+| fig4-loc-frq-uncorrelated | reproduced | r = 0.085, p = 0.74 |
+| ed3g-halfsplit | reproduced | r = 0.599 (paper 0.58) |
+| ed4-bilateral-fof-impairs | partially reproduced | impaired in P116 and P131, not in P124 or P127 |
+| neural-link | not reproduced | 67.8% of cells match by the claim's rule; all 3,495 match by trial times |
+| units-per-rat | reproduced | all seven counts |
+| fig3h-neural-uncorrelated | reproduced | r = -0.18, p = 0.70, 7 rats |
+| fig5d-behaviour-neural | reproduced, seed sensitive | r = -0.741, p = 0.0024 (paper -0.73); one of five seeds gives -0.567, which would be partial |
+| fig1e-choice-axis | reproduced, assumed | 78.3% and 76.9% (paper 81.3% and 73.3%) |
+| choice-axes-parallel | not reproduced | 4.73 degrees (paper 1.6) |
+| fig1f-irrelevant-encoded | reproduced, assumed | held-out test, p = 4.8e-07 and 1.2e-06 for irrelevant features |
+| fig5c-engineered-rnn | partially reproduced, assumed | code's base network: location r = -0.92, frequency r = 0.11 |
+| fig3a-trained-rnn-svm | blocked, `not_runnable` | 3 of 1,000 networks are public |
 
-**2. The dandiset**
-- **Contents:** it holds behaviour only: 16,115 sessions of 26 rats in 11 protocols. It matches the paper's own per-session tables on GitHub (commit 0ea8fdb) almost exactly:
-  - 15,277 of 15,278 paper sessions with valid trials are present, with identical trial counts and outcomes.
-  - Every sampled trial agrees, and 99.996% of 10 ms pulse bins agree.
-  - The paper's session selection can be rebuilt from the dandiset alone.
-- **Electrophysiology is missing:** it is only on GitHub, as per-cell MATLAB files with no session identifier. Matched by trial sequence, the cells fall in 112 dandiset sessions, not the paper's 199.
-- **Metadata errors:**
-  - Optogenetic epochs say 473 nm where the paper says 450 nm.
-  - They appear in 4 rats where the paper reports 3, and nothing says which 3.
-  - Dates of birth give ages of 3 to 39 months at analysed sessions, against the Methods' 6 to 24.
-- **Missing pieces:** 13 sessions lack the outcome codes or a pulse column, and one paper session (27 valid trials) is absent.
-- **Paper-side problems:**
-  - The paper's own angle code on its own kernels gives 13° to 128°, not 1.6°.
-  - The Methods put all 3,495 units in FOF, but the FOF counts sum to 3,285.
-  - The main text and the Methods give opposite signs for a converging kernel's slope index.
-  - Code and Methods differ on the regression penalty and on the selection thresholds.
-- **Conflict of interest:** CatalystNeuro made this NWB conversion (`pagan-lab-to-nwb`), so the organisation is grading its own conversion.
+## 2. Findings and questions
 
-**3. Where the protocol was unclear or did not fit**
-1. **Paper's data repository holds behaviour too.** The step-6 data kinds assume the outside data are other measurements; here the paper's GitHub repository duplicates the dandiset's behaviour. I treated it as a with_inputs link claim and as reference values.
-2. **Derived neural data.** For the neural claims, the public data include the paper's fitted per-neuron kernels as well as binned spikes. I used the fitted kernels and recorded that as a deviation, without refitting the GLM.
-3. **Dependencies on a failed link.** Fig 5d needs only neuron-to-rat matching, which holds for every cell, while my neural-link criterion tested session matching and failed. The protocol says dependents are blocked when a link fails; I tested fig5d and said why in its notes.
-4. **A criterion that proved too strict.** The neural-link rule required contiguous runs of trials, but the paper's cell files drop some trials. I kept the outcome as written and showed a gap-tolerant variant (93.5% of cells match).
-5. **"Ridge" in the Methods versus the code.** The Methods' "ridge" could be the code's neighbour-difference penalty, read as a generalised ridge. I read it that way and chose the weight by cross-validation, since full L2 ridge plus cross-validation would have strained the time limit. The code's fixed weight is a variant.
-6. **Streaming.** Partial remote reads took 110 minutes because h5py serialises the reads. I read each 0.5 to 2 MB file whole into memory instead (nothing on disk) and took that to count as streaming.
-7. **Results already seen.** Several criteria were written after the data check had shown the answer (session-link, fig1c-20-rats). I listed everything I had seen in the claims file's opening comment.
-8. **Blocking for MATLAB.** The protocol does not say whether "not_runnable" covers MATLAB-only code that could in principle be ported. I used it for the mTDR and RNN claims.
-9. **Recording several readings.** With several matching readings, "record the first listed" was unclear for blocks-per-session, where I listed readings in two dimensions. I recorded 13.90 (blocks over all sessions) and noted the other match.
+**About the dataset**
+- **Electrophysiology missing (major):** none of the 16,116 files holds units or recordings.
+- **P189's birth date (major):** it is probably one year too early. The rat would have started training at 429 days, the others at 48 to 82.
+- **Ages (minor):** they run from 3.1 to 29.4 months without P189, where the paper says 6 to 24.
+- **Session start times (minor):** 90 pairs of sessions of one rat overlap, and the clock offsets are those of the United Kingdom, not Princeton.
+- **Stop time (minor):** the last trial of P189's session `TaskSwitch6-210523a` has a stop time of 0.
+- **Optogenetics (minor):** four rats have epochs, where the paper has three.
 
-**4. Runtime and failures**
-The notebook takes about 11 minutes: 2 to read sessions, 2 to fetch the neural files, about 3.5 to fit kernels. Two problems came up while preparing, both fixed:
-- listing assets with per-asset URL calls took 8 minutes, so I switched to one paginated listing with metadata (4 s);
-- some sessions lack columns, so the loader now records which columns are missing and skips those sessions.
+**About the paper or its code**
+- 80 published cells come from three `TaskSwitch4repeat` sessions that are not in the paper's behavioural tables.
+- The Methods put 3,495 units in FOF, but the per-rat counts sum to 3,285.
+- The Results and Methods give opposite signs for a converging slope index.
+- The code fixes the smoothing penalty at 200, where the Methods describe cross-validated ridge.
+- The published code and kernels give 4.73 degrees between the choice axes, not 1.6.
 
-The gh CLI had no token, so I cloned the repositories over HTTPS instead.
+**Assumptions, each recorded as a question for the paper's authors**
+- **Fig. 1e:** what are the percentages a share of? I assumed the variance of the per-neuron choice kernels, as decomposed in `Figure1e.m`.
+- **Fig. 1f:** was the separation tested, and how? I used a held-out slope test across sessions.
+- **Fig. 5c:** which base networks, feature, evidence strengths, trial numbers and penalty? I used the code's base network and 20,000 trials per network.
+
+**Asked of a reader** (`questions/pagan-2025.yaml`): should `neural-link` match cells by trial times? The cell files leave out some trials, so the contiguous-run rule fails. Matching by times would make the claim reproduced.
+
+## 3. Protocol points
+
+1. **A failed link whose rule is at fault.** Step 1.4 blocks claims that depend on a failed link. I tested `fig5d-behaviour-neural` anyway, because it needs only the rats' identity, which the trial times confirm. A strict reading would block it, and the record says so.
+2. **Claims without criteria.** `fig1e-choice-axis`, `fig1f-irrelevant-encoded`, `fig5c-engineered-rnn` and `fig3a-trained-rnn-svm` have none. I stated a rule for the first three in the notebook and marked them `assumed`; the fourth is blocked.
+3. **The claims file is not blind.** A note on `choice-axes-parallel` says both readings were outside the tolerance after an earlier verification round. The file's header also gives known results for several claims. I used it as instructed and noted the first in that claim's record.
+4. **Release notes.** The archive's release notes list earlier corrections to the dataset, and I read them. They link the conversion's pull request, which I did not open. I saw no outcomes of an earlier attempt there.
+5. **Questions to a reader.** They are for misreadings of the paper. A matching rule that does not suit the data is not clearly one; I asked anyway.
+6. **Seeds for many generators.** The protocol does not cover claims with one generator per network. I used the claim's seed plus the network's index.
+7. **Birth date severity.** The table could support `critical` for a wrong date. I chose `major`, because the data cannot settle it.
+8. **Runtime.** The aim is under ten minutes. Streaming 16,116 files takes eight, so I kept to the 60-minute limit.
+
+## 4. Runtime and failures
+
+- **Final run:** about 8 min streaming, 10 min fitting kernels and 6 min simulating networks. The notebook process peaked at 3.0 GB.
+- **Two full runs:** both passed with the same results. The second added printed plot ranges, uncropped one figure and removed a deprecation warning.
+- **Lost time:** about one hour, to a git command that fetched files one by one from a partial clone.
+- **Not run:** the permutation test of each choice axis angle against 0 (the criterion excludes it), and retraining the 1,000 networks (about 5 days on 4 cores for forward passes alone).
+- **Clock:** finished at 15:18 UTC, before the 16:20 stop.
 
 ## End of run
 
-95 turns, 191 minutes, result: success.
+81 turns, 175 minutes, $8.11 at API prices, result: success.

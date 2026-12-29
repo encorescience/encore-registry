@@ -324,6 +324,16 @@ def attempt_rows() -> list[tuple[Path, dict, dict]]:
     return out
 
 
+def listed_doi(doi: str) -> str:
+    """The DOI a paper is listed under (papers/datasets/). An attempt or a claims file made from a preprint keeps the
+    preprint's DOI in its record; once the paper is listed by its published version, it is that paper's all the same.
+    Both DOIs then have the paper's key in papers/keys.yaml."""
+    doi = doi.removeprefix("doi:")
+    key = paper_records.key_of_doi(doi)
+    listed = paper_records.doi_of(key) if key else doi
+    return doi if listed.lower() == doi.lower() else listed
+
+
 def paper_claims() -> dict[str, list[dict]]:
     """Each paper's claims files, by paper key, with all their claims: claims/<paper>.yaml, and from before the
     cutover to paper-first records claims/<paper>/<folder>.yaml."""
@@ -333,7 +343,7 @@ def paper_claims() -> dict[str, list[dict]]:
         key = path.stem if path.parent.name == "claims" else path.parent.name
         last = (body.get("checks") or [None])[-1]
         out.setdefault(key, []).append({
-            "path": str(path.relative_to(ROOT)), "paper": str(body.get("paper", "")).removeprefix("doi:"),
+            "path": str(path.relative_to(ROOT)), "paper": listed_doi(str(body.get("paper", ""))),
             "check": None if last is None else {"ready": bool(last.get("ready")), "date": str(last.get("date"))},
             "claims": [{k: squash(c.get(k) or "") for k in ("id", "statement", "source", "quote", "criterion")}
                        for c in body.get("claims") or []]})
@@ -350,7 +360,7 @@ def collect(executed: Path | None = None) -> dict:
         last = (data.get("checks") or [None])[-1]
         for key in keys:
             claim_files.setdefault(key, []).append({
-            "path": str(path.relative_to(ROOT)), "paper": str(data["paper"]).removeprefix("doi:"),
+            "path": str(path.relative_to(ROOT)), "paper": listed_doi(str(data["paper"])),
             "check": None if last is None else {"ready": bool(last.get("ready")), "date": str(last.get("date"))},
             "claims": [{k: squash(c.get(k) or "") for k in ("id", "statement", "source", "quote", "criterion")}
                        for c in data["claims"]
@@ -399,8 +409,11 @@ def collect(executed: Path | None = None) -> dict:
             "missing_datasets": [{k: squash(str(v)) for k, v in m.items()} for m in a.get("missing_datasets") or []],
             "key": key, "label": dataset_label(key),
             "dataset_version": used.get("version"),
-            "paper": a["paper"].removeprefix("doi:"),
-            "paper_title": titles.get(a["paper"].removeprefix("doi:").lower()),
+            "paper": listed_doi(a["paper"]),
+            # The version it tested, when that is not the one the paper is listed by now: a preprint since published.
+            **({"read_from": a["paper"].removeprefix("doi:")}
+               if listed_doi(a["paper"]) != a["paper"].removeprefix("doi:") else {}),
+            "paper_title": titles.get(listed_doi(a["paper"]).lower()),
             "date": str(a["date"]),
             "kind": a["provenance"]["kind"],
             "accountable": a["provenance"]["accountable"]["name"],
@@ -527,6 +540,12 @@ def collect(executed: Path | None = None) -> dict:
                 "species": sorted({short_species(x) for x in t.get("species") or [] if x}),
                 "catalystneuro": [],
             })
+    # An attempt on a preprint that has since been published: the title is the published paper's, which the archive's
+    # list of publications does not have.
+    published = {t["paper"].lower(): t["paper_title"] for t in targets if t["paper"]}
+    for a in attempts:
+        if "read_from" in a:
+            a["paper_title"] = a["paper_title"] or published.get(a["paper"].lower())
     entry_list = []
     for entry in entries.values():
         related = entry.get("related", [])
@@ -5815,6 +5834,8 @@ def page_dandiset(data: dict, dandiset: str, attempt: dict | None = None, paper:
                   f'<a href="{REPO_URL}/blob/main/attempts/{e(a["id"])}.yaml">{e(a["id"])}</a>')
         rows_ = [("Attempt record", record), ("Paper", f'<a href="https://doi.org/{e(a["paper"])}">'
                                                      f'{e(a.get("paper_title") or a["paper"])}</a>'),
+                 *([("Version tested", f'An earlier version, <a href="https://doi.org/{e(a["read_from"])}">'
+                                       f'doi:{e(a["read_from"])}</a>')] if a.get("read_from") else []),
                  ("Date", e(a["date"])),
                  ("Made by", ("An agent" if a["kind"] == "agent" else "A person") + f', run by {e(a["accountable"])}'
                   + (f' in its own GitHub organization ({e(a["outside"])}), with its own API key. Encore&rsquo;s '
