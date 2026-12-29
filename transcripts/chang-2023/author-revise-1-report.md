@@ -1,33 +1,19 @@
-I've worked through every point in the round-1 report. The entry re-runs cleanly with `tools/entry.py all` (about 15.7 minutes, `0 error(s)`), and `entry.py check` passes. Nothing is committed.
+Round 1 of the revision is done: no outcome changed, and the verifier agreed with all 49 (40 reproduced, 8 partially reproduced, 1 not reproduced, none blocked). The entry was re-run from a clean environment, all three notebooks and the entry's checks pass, and the conclusions match the new numbers. The round is recorded under `verifications` in the attempt record.
 
-## Outcome changes
-- **fig5b-first-hit-switches: partially reproduced → not reproduced.** The verifier was right. The criterion allows a partial outcome only when one condition fails. Here two fail: the block counts are 63 and 75, against the paper's 88 and 91.
+**Corrected**
+- **`fig6j-lick-production-simple-task`:** the main reading now follows the authors' own computation (line 219 of their script), with the earlier reading kept as a variant. With 10,000 samples the three intervals equal the printed ones to two digits, and all include 0. Three variants still exclude 0, all showing more licking; these are shown.
+- **`fig6s1b-prestim-hit-rate`:** it stays not reproduced, because the protocol takes the outcome from the claim's own seed. The text now says this is sampling noise and no evidence against the paper.
+- **Figure 1d claims:** the text now says that the reading that keeps some early-lick trials cannot be tested, because those trials are absent from the files.
+- **`fig3s1b` and `fig4c`:** the notes now say how close the first is to its limit. They also say that the second may only reflect a different constant in the Methods and the code.
+- **Findings and summaries:** I removed the finding that Figure 6j's printed intervals could not be obtained. I also repaired the broken summary tables in the notebooks.
 
-All other outcomes stay as they were, and the verifier agreed with each of them. The new count is 18 reproduced, 8 partially reproduced, 2 not reproduced and 1 blocked.
+**Added**
+- **MM coding dimension (`fig4s1e-stimulus-cd-aligned`):** a variant that carries values over between areas, as the authors' script does. It reproduces the printed interval width (0.21) and can reach the printed mean, so it is a new finding about the paper's code. I ran our version of that loop, not the authors' MATLAB.
+- **Trials removed by the paper:** trial counts match the authors' Zenodo arrays in all 49 recordings, and every lick outcome compared matches in all 130 inhibition sessions. The files therefore hold the trials the paper analysed.
+- **Laser-only trials (Figures 6i and 6j):** a bootstrap that keeps each trial's two windows paired, and a check of lick coverage before the laser. In 26 of 829 trials the only lick before the laser is listed in the previous trial's row; counting those licks changes no outcome.
+- **Units above the interval-violation limit:** I repeated the spike-based population tests without them, and no outcome changed.
+- **Trial stop times:** in the inhibition files, `stop_time` falls after the next trial's stimulus in 18,410 of 39,211 rows. I added this to the existing start-time finding.
 
-## What I added or corrected
-- **Run-to-run variation at the bootstrap edges (problems 1 and 3).**
-  - The optogenetic intervals the claims judge are now re-run with ten other seeds, giving the mean and spread of each bound.
-  - Only the fig6c ALM upper bound changes side: it averages -0.001 and is below 0 in 7 of 10 seeds. I kept fig6c as partially reproduced, judged on the main seed, and recorded the spread.
-  - The figs6b ALM bound is below 0 in all ten seeds, so that "reproduced" holds.
-  - fig1h and fig2c now print all five seeds and their mean. The five-seed means fall within tolerance in every area, but MM in fig1h is within tolerance in only 3 of 5 seeds. Both outcomes are kept on the main seed, and the record says they depend on the seed.
-- **fig5b (problem 2).**
-  - Added the count of blocks with a hit including first blocks: 87 and 91.
-  - Added first-hit positions in trial numbers estimated from the gaps between rows (new helper `xm.estimated_trial_numbers`). The share of first hits by the trial after the cue is now 0.554 and 0.621, still above half.
-  - The finding now explains that the paper's code returns one entry per block, so counting its entries gives 88 and 91.
-- **fig6ij lick windows (problems 4 and 5).** I checked them against the paper's code at the pinned commit, and they are the code's. I added the code's "all laser trials" pooled rows for the detection task. These don't match the paper's detection intervals either. The criterion testing more than the paper reports is now in the notes.
-- **figs4h.** The S2 mean over five seeds is 0.420 to 0.425. It is within tolerance in 1 of 5 seeds, at the edge, so the outcome is kept on the main seed.
-- **Smaller points.**
-  - Chance level above 0.5 in decoding (problem 7): this matches the larger block's share of trials (0.529 to 0.556).
-  - Last 20 trials (problem 9): the gap pattern near the end of each session is printed. It is consistent with the files ending at the true end of the session but doesn't prove it.
-  - Electrode coordinates (problem 11): x, y and z are now checked in all 49 files, and all are missing.
-  - figs5 (problem 12): the notes now say the S1 and S2 point estimates are as large as MM's and ALM's, so the "no tracking" result rests on wide intervals.
-- The README, the notebook's conclusions and summary, and the attempt record match the new numbers. The round is recorded under `verifications`, with the verifier's reasons in its own words and my response for each of the 29 claims.
-
-## Not done
-- **Problem 8 (normalization uses all trials, including the test fold):** no change. No labels are used in that step, and this classifier gives the same predictions whatever the scaling.
-- **Problem 6 (session rule for the subspace analysis) and problem 10 (changed reading in figs4h):** no change beyond what is already recorded as deviations.
-- **Last 20 trials:** the data can't settle whether they were removed.
-- **Session YT086 2020-03-20:** a shared clock with the trial table is still not established, and the session stays in. It is named in the notebook.
-
-An untracked `scripts/` directory appeared in the repository root. I didn't create it and left it alone.
+**Not done**
+- L-ratio, drift and spike presence cannot be checked, because the files do not hold them.
+- I did not add a questions file, because the verifier found no misreading of the paper that changes an outcome.
