@@ -9,7 +9,7 @@ passive listening.
 |---|---|
 | `fig1b-psychometric-dependence` | Reproduced |
 | `fig2bc-a1-discriminable-neurons` | Not reproduced |
-| `fig2s2-dpeg-discriminable-neurons` | Partially reproduced (seed) |
+| `fig2s2-dpeg-discriminable-neurons` | Not reproduced |
 | `fig2d-a1-dprime-change` | Not reproduced |
 | `fig2e-dpeg-dprime-change` | Not reproduced |
 | `fig2de-bidirectional` | Reproduced |
@@ -33,7 +33,7 @@ passive listening.
 | `fig5b-a1-alignment-increases` | Not reproduced |
 | `fig5b-dpeg-alignment-unchanged` | Reproduced |
 | `fig5cd-dpeg-gain-sufficient` | Not reproduced (assumption) (seed) |
-| `fig5d-only-null-model-worse` | Not reproduced |
+| `fig5d-only-null-model-worse` | Not reproduced (seed) |
 | `fig5s2-a1-covariability-improves-prediction` | Reproduced |
 | `fig5s2-dpeg-covariability-no-improvement` | Not reproduced |
 | `fig5s2a-a1-mean-gain-without-covariability` | Reproduced |
@@ -50,12 +50,13 @@ attempt follows the Methods and shows the code's choice beside it.
 
 Checks made on the data: counts of sites, animals and units against the paper; a shared clock of spikes
 and epochs at every site; equal spike counts in the 10 and 50 Hz files; no site deposited twice; units
-that share their spikes; the pupil trace's length and shift; the recomputed d-prime against the
+that share their spikes; the first distractor at the start of every trial that has one; no trial with both
+a target and a catch; the pupil trace's length and shift; the recomputed d-prime against the
 authors' cached values.
 
 The attempt record, with the reasons, the questions for the paper's authors and the problems found, is
 [`attempts/heller-2024-01.yaml`](../../attempts/heller-2024-01.yaml).
 
-- `reproduce_heller_2024.ipynb`: the analysis. It takes about seven minutes on four cores.
+- `reproduce_heller_2024.ipynb`: the analysis. It takes about five minutes on four cores.
 - `tin.py`: loading the recordings, and the measures (d-prime, dDR plane, pupil correction, factor
   analysis, simulations, choice decoding). Other notebooks on this dataset can import it.

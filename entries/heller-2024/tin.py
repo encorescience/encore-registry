@@ -17,10 +17,17 @@ which cites the Methods and the authors' code (https://github.com/crheller/eLife
 - dDR plane, d-prime, pairs, change, pupil correction: D4 to D8.
 - Factor analysis: header F. scikit-learn's FactorAnalysis as in cache_FA.py, with the exact
   ("lapack") decomposition in place of the default randomized one, so that no seed enters (a standard
-  choice; the two agree with the authors' cached fits where these are stable).
+  choice; the two agree with the authors' cached fits where these are stable). The number of factors stays below the
+  number of neurons and below the number of even trials (n centered trials span n - 1 dimensions). Beyond that the fit
+  rests on rounding error, and the number chosen at a few small sites differed between processors (a standard choice;
+  the code goes up to the number of neurons).
+- Simulated responses come from the symmetric square root of the shared covariance, one normal value per neuron, so
+  that a draw depends on the covariance alone and not on the number or the signs of the factors (a standard choice).
 - Simulations: header S.
 - Pairs of a target with a catch: all of them within a site, as cache_popDecoding.py forms them, also
   where a site has two target frequencies.
+- Reminders. "Trials containing a catch stimulus were always concluded by a pure tone reminder target" (Methods).
+  The files name these epochs REM_..., apart from TAR_..., so a trial holds one target or one catch and never both.
 """
 from __future__ import annotations
 
@@ -320,20 +327,27 @@ def _shuffled(x, y, rng, n, draw):
 def neuron_tests(at, ac, pt, pc, rng, n=100, draw=False):
     """Observed d-primes with the percentile bounds of their nulls (Methods, Statistical tests)."""
     da, dp = dp1(at, ac), dp1(pt, pc)
-    na, np_ = dp1(*_shuffled(at, ac, rng, n, draw), 1), dp1(*_shuffled(pt, pc, rng, n, draw), 1)
+    sa, sp = _shuffled(at, ac, rng, n, draw), _shuffled(pt, pc, rng, n, draw)
+    na, np_ = dp1(*sa, 1), dp1(*sp, 1)
     (ta, tp), (ca, cp) = _shuffled(at, pt, rng, n, draw), _shuffled(ac, pc, rng, n, draw)
+    # The text's d-prime, |Z[target] - Z[catch]| (Figure 2D legend), on the same shuffles. The z-score divides every
+    # response of a neuron by one SD, which cancels in each comparison, so the difference of means is tested.
+    dm = lambda x, y, ax=0: np.abs(x.mean(ax) - y.mean(ax))
+    za, zp, zn = dm(at, ac), dm(pt, pc), dm(ta, ca, 1) - dm(tp, cp, 1)
+    z = dict(zsig_active=za > _q(dm(*sa, 1), .95), zsig_passive=zp > _q(dm(*sp, 1), .95),
+             zup=za - zp > _q(zn, .975), zdown=za - zp < _q(zn, .025))
     x, y = dp1(ta, ca, 1), dp1(tp, cp, 1)
     with np.errstate(invalid="ignore"):
         nd, d = x - y, da - dp
     return pd.DataFrame(dict(active=da, passive=dp, sig_active=da > _q(na, .95), sig_passive=dp > _q(np_, .95),
-                             change=d, up=d > _q(nd, .975), down=d < _q(nd, .025)))
+                             change=d, up=d > _q(nd, .975), down=d < _q(nd, .025), **z))
 
 
 # ---------------------------------------------------------------- factor analysis
 def fit_fa(X, nmax=50):
     """Header F: factors chosen on the odd trials' likelihood after fitting the even ones, refit on all."""
     X = X - X.mean(0)
-    fits = [FactorAnalysis(k, svd_method="lapack").fit(X[::2]) for k in range(1, min(nmax, X.shape[1]) + 1)]
+    fits = [FactorAnalysis(k, svd_method="lapack").fit(X[::2]) for k in range(1, max(1, min(nmax, X.shape[1] - 1, len(X[::2]) - 1)) + 1)]
     LL = [m.score(X[1::2]) for m in fits]
     m = FactorAnalysis(int(np.argmax(LL)) + 1, svd_method="lapack").fit(X)
     C, psi = m.components_, m.noise_variance_
@@ -342,7 +356,7 @@ def fit_fa(X, nmax=50):
     share = (C ** 2).sum(0)
     unit = C.copy()
     unit[0] /= max(np.linalg.norm(unit[0]), 1e-300)     # what cache_FA.py stored (S1)
-    return dict(C=C, psi=psi, C_code=unit, first=C[i] / np.linalg.norm(C[i]), first_index=i, dim=len(C),
+    return dict(C=C, psi=psi, C_code=unit, first=C[i] / np.linalg.norm(C[i]), first_index=i, listed=unit[0], dim=len(C),
                 n_fits=len(fits), stopped=sum(q.n_iter_ >= q.max_iter for q in fits), final_stopped=bool(m.n_iter_ >= m.max_iter),
                 dim95=int(np.argmax(np.cumsum(ev) / ev.sum() >= .95)) + 1,
                 sv=float(np.mean(share / (share + psi))))
@@ -354,7 +368,9 @@ def loading_similarity(w):
 
 def draw(mu, C, psi, rng, n=2000):
     """n responses from N(mu, C'C + diag(psi))."""
-    return mu + rng.standard_normal((n, len(C))) @ C + rng.standard_normal((n, len(mu))) * np.sqrt(psi)
+    val, vec = np.linalg.eigh(C.T @ C)
+    root = (vec * np.sqrt(np.clip(val, 0, None))) @ vec.T
+    return mu + rng.standard_normal((n, len(mu))) @ root + rng.standard_normal((n, len(mu))) * np.sqrt(psi)
 
 
 def dp_axis(x, y, W, w):
@@ -444,6 +460,21 @@ def choice_plane(h, m, rng):
     return plane(a.mean(0) - b.mean(0), first_pc(np.concatenate([a - a.mean(0), b - b.mean(0)])))
 
 
+def held_out_choice(h, m, rng):
+    """As loo_choice, with the dDR plane found again without the left-out trial."""
+    X, hit = (h, m), 0
+    for c in (0, 1):
+        for i in range(len(X[c])):
+            own, other = np.delete(X[c], i, 0), X[1 - c]
+            W = choice_plane(own, other, rng) if c == 0 else choice_plane(other, own, rng)
+            a, b = own @ W.T, other @ W.T
+            w = np.linalg.pinv((np.cov(a.T) + np.cov(b.T)) / 2) @ (a.mean(0) - b.mean(0))
+            x = X[c][i] @ W.T
+            u, v = abs((x - a.mean(0)) @ w), abs((x - b.mean(0)) @ w)
+            hit += (u < v) + .5 * (u == v)
+    return hit / (len(h) + len(m))
+
+
 def choice_data(S, min_trials=5):
     """{(target, "early"/"late", bin): (hit trials, miss trials)}, spike counts per 0.1 s bin."""
     out = {}
@@ -460,7 +491,8 @@ def choice_probability(data: dict, seed: int, how="raw", shuffle=None, n_shuffle
     """Choice probability per site, target and window. data: {site: (area, choice_data)}.
 
     shuffle="all" shuffles the hit and miss labels before the plane is found; "script" after it, as the
-    option of cache_popChoiceDecoding.py does.
+    option of cache_popChoiceDecoding.py does. "held_out" finds the plane without the left-out trial and shuffles
+    nothing; "held_out_all" does so on shuffled labels. Where the plane is undefined the value is missing.
     """
     rng, rows = np.random.default_rng(seed), []
     for s, (area, D) in data.items():
@@ -475,6 +507,11 @@ def choice_probability(data: dict, seed: int, how="raw", shuffle=None, n_shuffle
                 continue
             if shuffle is None:
                 cp = loo_choice(h, m, W)
+            elif shuffle == "held_out":
+                cp = held_out_choice(h, m, rng)
+            elif shuffle == "held_out_all":
+                z = np.concatenate([h, m])
+                cp = np.mean([held_out_choice(q[:len(h)], q[len(h):], rng) for q in (rng.permutation(z) for _ in range(n_shuffle))])
             else:
                 z, v = np.concatenate([h, m]), []
                 for _ in range(n_shuffle):
@@ -508,22 +545,24 @@ def simulate_choice(data, fa, seed, bins=(0, 1)) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- behavior
 def behavior_from_trials(S) -> pd.DataFrame:
-    """d-prime per target from trial outcomes (hit, miss; catch: incorrect hit, correct reject).
+    """d-prime per target from trial outcomes (hit, miss; catch: incorrect hit against correct reject and miss).
 
+    "We measured the false alarm rate from response to the catch stimulus" (Methods). A catch trial is labeled a miss
+    when the animal withheld its response to the catch and then missed the reminder target, so it counts as withheld.
     Rates of 0 or 1 are moved by half a trial (a standard choice, reading b of the criterion).
     """
     from scipy.stats import norm
     st, tg = S["trial_state"], S["trial_target"]
 
-    def rate(t, yes, no):
-        y, n = ((tg == t) & (st == yes)).sum(), ((tg == t) & (st == no)).sum()
+    def rate(t, yes, *no):
+        y, n = ((tg == t) & (st == yes)).sum(), ((tg == t) & np.isin(st, no)).sum()
         N = y + n
         return (min(max(y / N, .5 / N), 1 - .5 / N) if N else np.nan), N
 
     rows = []
     for t in [t for t in S["tars"] if t.startswith("TAR")]:
         c = f"CAT_{freq(t)}+-InfdB+Noise"
-        (h, nh), (f, nf) = rate(t, "hit", "miss"), rate(c, "incorrect_hit", "cr")
+        (h, nh), (f, nf) = rate(t, "hit", "miss"), rate(c, "incorrect_hit", "cr", "miss")
         rows.append((S["site"], t, norm.ppf(h) - norm.ppf(f), nh, nf))
     return pd.DataFrame(rows, columns=["site", "target", "dprime", "n_target", "n_catch"])
 
@@ -578,7 +617,8 @@ def alignment(resp, fa, seed, how="raw") -> pd.DataFrame:
     """|cosine| of the catch's first factor with the T vs. C axis, per pair, in both states.
 
     mean: difference of mean responses (reading a); optimal: optimal linear axis (reading b); plane: (a)
-    projected on the dDR plane; active_axis: (a) with the active axis in both states.
+    projected on the dDR plane; active_axis: (a) with the active axis in both states; script: what fig5b.py
+    computes, the active axis in the plane for both states and the first factor as listed.
     """
     rng, rows = np.random.default_rng(seed), []
 
@@ -597,7 +637,20 @@ def alignment(resp, fa, seed, how="raw") -> pd.DataFrame:
             for k, (u, v) in dict(mean=(a, p), optimal=(d["wa"] @ W, d["wp"] @ W), plane=(W @ a @ W, W @ p @ W),
                                   active_axis=(a, a)).items():
                 row[k + "_active"], row[k + "_passive"] = cs(f, u), cs(g, v)
+            row["script_active"], row["script_passive"] = [cs(x["listed"] / sd, W @ a @ W) for x in fa[s][c]]
             rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def cached_alignment(sites: dict) -> pd.DataFrame:
+    """fig5b.py on the deposited factor models and decoding results, one row per target and catch."""
+    rows = []
+    for s, area in sites.items():
+        fa, d = read_pickle(f"{s}/FA_perstim_PR.pickle"), read_pickle(f"{s}/{MODEL_A}_PR/output.pickle")
+        for c in [k for k in fa["active"] if k.startswith("CAT")]:
+            for _, r in d[(d.e1 == c) & d.e2.str.startswith("TAR")].iterrows():
+                u = np.ravel(r["dU"] / np.linalg.norm(r["dU"]) @ r["dr_loadings"])
+                rows.append(dict(area=area, site=s, **{k: abs(fa[k][c]["components_"][0] @ u) for k in ("active", "passive")}))
     return pd.DataFrame(rows)
 
 
