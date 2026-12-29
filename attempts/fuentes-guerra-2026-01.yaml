@@ -1,0 +1,268 @@
+schema_version: 3
+id: fuentes-guerra-2026-01
+datasets:
+- archive: openneuro
+  id: ds007180
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds007180.v1.0.0
+  relation: primary
+paper: doi:10.1523/eneuro.0076-26.2026
+date: 2026-12-29
+entry: fuentes-guerra-2026
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52579832939
+inputs:
+- what: Trial tables of the task (image numbers, side of the cue, cueing, catch trials, responses, response times,
+    age and sex), from behavioral_data.zip, version 1 of 2025-12-11, SHA-256
+    b6384a153453edc835a0ab6cb46427ad44246e1bad8f543c7dfb75adf783aa6b. The behavioural claims are tested on them, and
+    the decoding claims take the animacy of the cued item from them.
+  source: https://osf.io/e3gxj (the paper's OSF project, view-only link in the paper)
+- what: Meaning of the trigger codes, noisy channels to replace, list of neighbouring electrodes, trial selection,
+    image number ranges for animacy, model formulas and analysis parameters, from the paper's MATLAB, R and Python
+    scripts, named with the start of their SHA-256 in the opening comment of claims/fuentes-guerra-2026.yaml.
+  source: https://osf.io/e3gxj (the paper's OSF project, scripts dated 2025-12-11 to 2026-03-04)
+- what: Definition of the drift diffusion model (likelihood, priors, starting values, slice sampler, DIC), written
+    out in exo_behav.py from the source of HDDM 1.0.1 and kabuki 0.6.5, which cannot be installed here.
+  source: https://github.com/hddm-devs/hddm, release 1.0.1 as published on PyPI
+- what: Template positions of the electrodes (easycap-M1, distributed with MNE-Python), used for the Laplacian variant
+    and for drawing the map.
+  source: https://github.com/mne-tools/mne-python, the version pinned in requirements.lock.txt
+outcomes:
+- claim: behaviour-eeg-link
+  outcome: reproduced
+  notebook: eeg.ipynb
+  output: claim:behaviour-eeg-link
+  notes: All 25 participants have 804 trials in both. Cueing, side of the cue, colour and catch agree in every trial
+    of 24 participants and in 99.0% of the trials of sub-05, where the table codes six catch trials as 2 and two of
+    these stand six trials away from their trigger, all in the neutral run. Agreement with any other participant's table
+    is at most 0.356.
+  deviations:
+  - The claim was added by the author of this attempt, as the decoding and potentials claims depend on it. It is not
+    a claim of the paper.
+- claim: fig2ab-rt-cueing-effect
+  outcome: reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig2ab-rt-cueing-effect
+  measured: [676.8, 714.9, -38.1]
+  notes: Congruent 676.8 ms, incongruent 714.9 ms, effect -38.10 ms (SE 4.35), negative in 25 of 25 participants.
+    Mixed model chi-square 23.18, p = 1.5e-06 (paper 31.21). With the usual Laplace likelihood in place of lme4's objective
+    71.94, and with RTs of 200 to 1200 ms only 23.05 and an effect of -37.84 ms. The paper's BIC minus AIC implies about
+    12,722 trials, where the tables hold 12,596 correct ones.
+  deviations:
+  - The mixed model is this entry's own code for the objective of lme4's glmer, as R cannot be installed in the
+    locked environment.
+- claim: fig2cd-accuracy-no-cueing-effect
+  outcome: reproduced
+  assumed: true
+  notebook: behaviour.ipynb
+  output: claim:fig2cd-accuracy-no-cueing-effect
+  measured: [0.904, 0.895, 0.0094]
+  notes: Accuracy 0.9044 and 0.8950, effect 0.0094 (SE 0.0032), chi-square 3.63, p = 0.0569 (paper 2.12, 0.145), BIC
+    8580 (paper 8995). The absence of a significant effect is fragile. Leaving out one participant gives p below 0.05 in 5 of
+    25 cases, rescoring participants 5, 12 and 27 by their keys gives 0.047, and leaving out trials at the
+    deadline gives 0.160. A paired t test over participants, not the paper's test, gives p = 0.007. Open for the paper's
+    authors is what the value 11 of responseAcc means (participant 27, run 1, trial 95). Read as 1 it gives p = 0.057, as 0 0.061, and
+    as the number 11 0.028.
+  deviations:
+  - One trial has the value 11 in responseAcc. It is assumed to be a mistyped 1, because its response (dk) is scored 1 in
+    this participant's other trials with that stored key.
+  - The mixed model is this entry's own code (Laplace approximation), as R cannot be installed in the locked
+    environment.
+- claim: accuracy-bayes-factor
+  outcome: partially_reproduced
+  notebook: behaviour.ipynb
+  output: claim:accuracy-bayes-factor
+  measured: 0.0519
+  notes: With the random intercept kept in the null model (reading a) BF10 is 0.052, which favours the null model but is
+    strong evidence by convention (below 1/10), not moderate. With no random effect in the null model (reading b) it is
+    1.9e119. The paper's own chi-square of 2.12 with 14,000 trials gives about 0.024, and 0.28 would need about 106
+    observations. For the paper's authors, which models, BICs and number of observations gave 0.28?
+  deviations:
+  - The mixed models are this entry's own code, as for the accuracy claim, with the value 11 read as 1.
+- claim: fig2ef-drift-rate
+  outcome: partially_reproduced
+  notebook: behaviour.ipynb
+  output: claim:fig2ef-drift-rate
+  measured: [-0.344, 0.344]
+  notes: Drift rate is lower on incongruent trials by 0.344 (95% HDI of the coefficient -0.401 to -0.291, posterior SD 0.028). The coefficient
+    is within tolerance of -0.315 and the average effect is just outside 0.313 plus or minus 0.028. Under the five
+    seeds it is 0.344, 0.345, 0.345, 0.345 and 0.345, the same outcome. Keeping trials at the 1.2 s deadline gives
+    0.330, inside both. R-hat is 1.00 for the coefficient and up to 1.27 for other parameters. In 12 or 13 of 25
+    participants the posterior sits at very high thresholds, with the errors left to the 5% outlier term.
+  deviations:
+  - HDDM cannot be installed here, so its model and sampler are written out in Python (exo_behav.py) from the source of
+    version 1.0.1.
+  - The four more seeds use chains of 1,500 samples, 500 of them burn-in, in place of 10,000 and 1,000.
+- claim: table1-hddm-model-selection
+  outcome: partially_reproduced
+  notebook: behaviour.ipynb
+  output: claim:table1-hddm-model-selection
+  measured: [-5050.6, -4771.1, -5025.6]
+  notes: DIC of the last chain for models 1, 2 and 3, as the script writes it (paper -4078.3, -3806.8, -4079.8); over all
+    chains -5013.3, -4785.7 and -5048.6. Model 2 is closest to zero, above the others by 279.5 and 254.5 (paper 271.5 and
+    272.9), and by 218 to 292 under the four more seeds, but every value is outside the tolerance. By the usual rule and the
+    authors' script (lowest DIC) model 1 is selected with the claim's seed's last chain, model 3 over all its chains and
+    under the other seeds, and never model 2. In model 1 the effect on drift is -0.023 (HDI -0.093 to 0.046) and that on
+    nondecision time 37 ms (HDI 33 to 42), so the conclusion that cueing acts on drift rests on choosing the model with
+    the highest DIC.
+  deviations:
+  - HDDM's model, sampler and DIC are written out in Python, as for fig2ef-drift-rate.
+  - The four more seeds use chains of 1,500 samples, 500 of them burn-in.
+- claim: fig3a-animacy-decoding
+  outcome: partially_reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:fig3a-animacy-decoding
+  measured: [168, 520]
+  notes: Cluster from 168 to 520 ms, p = 0.0009. The end matches and the start is 40 ms late. Under the four more seeds the
+    cluster is 232 to 492, 180 to 504, 164 to 508 and 168 to 488 ms, partial each time. Open for the paper's authors is which components and trials were
+    removed (Methods, "removed based on visual inspection" and "ft_rejectvisual function with the summary method"). The readings differ. Without trial
+    rejection the cluster is 136 to 520 ms and with a stricter threshold (robust z 6.5) 128 to 496 ms, both reproduced; with
+    thresholds of 10 and 15 it is 208 to 512 and 168 to 524 ms, at 128 Hz with rejection 174 to 518 ms, and with regular trials only 236 to 504
+    ms, all partial. The mean over 128 to 520 ms is above zero in 17 of 25 participants (t = 3.57) and above all 20 draws with
+    shuffled labels.
+  deviations: &eegdev
+  - Eye components are assumed to be those whose time course (1 to 10 Hz) correlates at 0.5 or more with a blink or a
+    horizontal eye movement proxy from the frontal channels. The authors chose them by eye and give no list; 0.3 and 0.7 are shown as variants.
+  - Rejected trials are assumed to be those whose variance, unfiltered or at 4 to 7 or 8 to 30 Hz, is most extreme for the
+    participant, with one threshold set to leave the paper's mean numbers of trials (770 for the cue, 727 for the
+    probe). The authors chose them by eye and give no list.
+  - Independent components are computed with Picard, which maximises the likelihood of infomax, in place of runica.
+- claim: fig3a-preprobe-decoding
+  outcome: not_reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:fig3a-preprobe-decoding
+  notes: Mean from 0 to 250 ms above zero without significance, t(24) = 1.896, p = 0.0701 smoothed and 1.754, p = 0.0922
+    unsmoothed (paper 2.174, 0.0398). Smoothed p under the five seeds is 0.070, 0.124, 0.088, 0.100 and 0.082. No trial rejection gives
+    0.051 and thresholds of 6.5, 10 and 15 give 0.053, 0.101 and 0.054. Every reading gives p above 0.05. The direction is
+    the paper's and the result is borderline, so it is not evidence that there is no effect. The question for the
+    authors is that of fig3a-animacy-decoding.
+  deviations: *eegdev
+- claim: suppl-decoding-by-cue-side
+  outcome: partially_reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:suppl-decoding-by-cue-side
+  measured: [88, 504]
+  notes: Three significant clusters in place of one, 88 to 504 ms (p = 0.0004), 636 to 836 ms (0.0076) and 912 to 1,000 ms (0.0275);
+    the first is given as measured. The strongest cluster under the four more seeds is 644 to 808, 80 to 524, 616 to 800 and 68
+    to 512 ms, partial each time, as under every other reading and with a test up to 1,500 ms. Decoding within each side holds,
+    so the side of the cue does not explain it. Open for the authors, besides the components and trials removed, is the window of the
+    cluster test, which the paper does not state.
+  deviations: *eegdev
+- claim: suppl-preprobe-decoding-by-cue-side
+  outcome: reproduced
+  assumed: true
+  seed_sensitive: true
+  notebook: eeg.ipynb
+  output: claim:suppl-preprobe-decoding-by-cue-side
+  notes: t(24) = 2.260, p = 0.0331 smoothed and 2.170, p = 0.0402 unsmoothed (paper 2.464, 0.0211). The outcome depends on which
+    trials are drawn for balancing. Smoothed p under the five seeds is 0.033, 0.085, 0.018, 0.068 and 0.008 (mean x 100 of 0.299,
+    0.265, 0.391, 0.279 and 0.392), significant under three. No trial rejection gives 0.013 and 128 Hz 0.033. The question for
+    the authors is that of fig3a-animacy-decoding.
+  deviations: *eegdev
+- claim: fig3b-searchlight-posterior
+  outcome: reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:fig3b-searchlight-posterior
+  notes: Mean over 128 to 520 ms (x 1000) of 1.595 at the 15 posterior channels and 0.486 at the other 48 (paired t(24) = 2.24,
+    p = 0.034), and the five highest electrodes (P8, O1, PO3, PO8, P6) are posterior. Both parts hold under the five
+    seeds (posterior 1.468 to 1.745, other 0.486 to 0.580), to 504 ms, without trial rejection and with the code's choices
+    (Laplacian, no balance over side), where the difference is not significant (p = 0.235). Open for the
+    authors is what "predominantly" was judged on, as the paper gives no measure or test.
+  deviations: *eegdev
+- claim: fig4b-early-congruency-erp
+  outcome: reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:fig4b-early-congruency-erp
+  measured: [136, 276]
+  notes: Negative cluster from 136 to 276 ms, p = 0.0165 (p 0.0131 to 0.0165 over the five seeds). Mean difference over 136 to 284 ms
+    -0.60 uV, below zero in 20 of 25 participants. The start is 144 ms with less or no smoothing. It holds at rejection
+    thresholds from 5 to 15 (robust z). With thresholds of 30 and more or no rejection there is no negative cluster, as single
+    participants (sub-14 above all) then have differences of 10 uV and more. Open for the authors are the
+    trials removed and the meaning of the width of 3 samples passed to their smoothing function.
+  deviations: &erpdev
+  - Eye components are assumed to be those that correlate with a blink or eye movement proxy, and rejected trials those of the
+    most extreme variance, with a threshold that leaves the paper's mean of 727 trials. The authors chose both by eye and give no list.
+  - The smoothing function of the script is not deposited. Its width of 3 samples is taken as the SD of a Gaussian, and as
+    its full width at half maximum in a second reading, with the same outcome.
+  - Independent components are computed with Picard in place of runica.
+- claim: fig4b-late-congruency-erp
+  outcome: reproduced
+  assumed: true
+  notebook: eeg.ipynb
+  output: claim:fig4b-late-congruency-erp
+  measured: [544, 768]
+  notes: Negative cluster from 544 to 768 ms, p = 0.0069 (p 0.0069 to 0.0092 over the five seeds). Mean difference over 536 to 756
+    ms -0.74 uV, below zero in 19 of 25 participants. The readings and the dependence on trial rejection are those of the early
+    cluster, and the questions for the authors are the same.
+  deviations: *erpdev
+findings:
+- kind: metadata_insufficient
+  severity: major
+  notebook: eeg.ipynb
+  output: finding-trigger-codes
+  statement: The trigger codes 11 to 126 in the events files have no key. The README and the sidecars do not say which are
+    encoding, cue, probe or catch trials, congruent, incongruent or neutral, or left or right. The key is only in the scripts of
+    the paper's OSF project (e3gxj). Code 255, three times per recording, is explained nowhere.
+- kind: data_missing
+  severity: major
+  notebook: eeg.ipynb
+  output: finding-no-behaviour
+  statement: The dataset holds no responses, response times or accuracy, and does not say which image was shown on which side, so
+    neither the behaviour nor the decoding of animacy can be analysed from it alone. The tables are in the paper's OSF project
+    (e3gxj, behavioral_data.zip), and match the triggers trial by trial.
+- kind: metadata_error
+  severity: minor
+  notebook: eeg.ipynb
+  output: finding-sidecar
+  statement: The EEG sidecars of all participants name the amplifier BrainAmp and the stimulus software Presentation. The Methods name an
+    actiCHamp and PsychoPy v2021.2.3.
+- kind: other
+  about: data
+  severity: minor
+  notebook: eeg.ipynb
+  output: sanity
+  statement: By the triggers the cue to probe interval is 264 to 426 ms, over 350 ms in 20.5% of regular trials, and the encoding to cue
+    interval is about 1,532 ms. The Methods give 250 to 350 ms and 1,500 ms.
+- kind: methods_unavailable
+  statement: Which independent components and which trials were removed is not deposited, and both were chosen by eye. Could the
+    authors share the lists? The start of the decoding cluster (128 to 236 ms) depends on the rule used in their place, and
+    the preprobe test comes close to 0.05 under some rules.
+- kind: methods_unavailable
+  statement: Three details of the EEG analysis are not given. What measure is behind "predominantly" posterior in the searchlight, over which window
+    was the cluster test of the supplementary figure run, and what does the width of 3 passed to the smoothing function of
+    the potentials script mean, as that function is not deposited?
+- kind: paper_inconsistency
+  statement: The BF10 of 0.28 for accuracy does not follow from the reported chi-square of 2.12 and 14,000 trials, which give about
+    0.024 by the BIC approximation. How was it computed?
+- kind: paper_inconsistency
+  statement: The paper selects the drift-rate-only model because its DIC is closest to zero, but the DICs are negative, so it is the
+    highest and the worst of the three. The authors' script picks the lowest, which in Table 1 is the model with cueing on
+    nondecision time only. In this attempt the model with both effects gives no effect on drift (-0.023, HDI -0.093 to 0.046) and
+    one of 37 ms on nondecision time.
+- kind: paper_inconsistency
+  statement: The AIC and BIC reported for the response time model imply about 12,722 correct trials, where the deposited tables hold 12,596
+    for the 25 participants, and the BIC reported for accuracy (8995) is higher than the 8580 found here. Were the
+    reported models fitted on another version of the tables?
+- kind: other
+  about: paper
+  statement: The trial tables on OSF have irregular values. responseAcc is 11 in one trial of participant 27, catch is 2 in six
+    trials of participant 5, the files of participant 16 have the number 2 in the subject column, and in participants 5, 12 and
+    27 the stored correct key is the opposite of the responses scored correct, with 7 trials scored the other way. Are these three participants' reversed keys intended?
+- kind: code_mismatch
+  statement: The deposited R script runs its last Wald test on a response time model (M2) where the text reports accuracy, and the
+    participant script of the searchlight does not save the distance that the group script reads. The list of neighbouring
+    electrodes gives P6 itself as a neighbour and labels channels 24 (C4) and 51 (P2) as F4 and Pz.
