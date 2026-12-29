@@ -16,7 +16,12 @@ Where the parameters come from. P0 to P7 are the shared points at the top of cla
   (`noisy_windows`); components by the ICLabel classifier that EEGLAB 2021 carries
   (`ICLABEL_THRESHOLD`). Interpolation of bad electrodes is by spherical splines (EEGLAB's default).
 - ICA: extended infomax solved by Picard from an identity start, so no random numbers are drawn. The
-  paper does not name an algorithm; extended infomax is EEGLAB's default (standard choice).
+  paper does not name an algorithm; extended infomax is EEGLAB's default, and the one recording the
+  dataset holds with an author's ICA in its history (sub-06, session 1) used it.
+- The clustering of a recording has several local optima, and the group maps built from it can turn on
+  the last digits of a number. BLAS and numpy choose their code by the processor, so two machines gave
+  different group maps from the same code and seed. The lines below the imports make every machine use
+  the same code (AVX2), with one thread. Import this module before numpy.
 - Clustering, combination of maps, backfitting and parameters follow MICROSTATELAB
   (github.com/ThomasKoenigBern/microstates at commit af25c6e), as P4 to P6 say: eeg_kMeans.m,
   PermutedMeanMaps.m, AssignMStates.m, QuantifyMSDynamics.m.
@@ -29,12 +34,18 @@ Where the parameters come from. P0 to P7 are the shared points at the top of cla
 from __future__ import annotations
 
 import io
+import itertools
 import json
+import os
 import time
 import urllib.request
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
+
+os.environ.setdefault("OPENBLAS_CORETYPE", "Haswell")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("NPY_DISABLE_CPU_FEATURES", "X86_V4 AVX512_ICL AVX512_SPR")
 
 import numpy as np
 import pandas as pd
@@ -50,6 +61,8 @@ CLASSES = "ABCD"
 CONDITIONS = ("SC", "SD")                   # ses-1, ses-2
 ICLABEL_THRESHOLD = 0.9                     # EEGLAB's default for flagging (pop_icflag), muscle and eye
 WINDOW = FS                                 # 1 s windows for noisy data
+NOISY = {"strict": 1.1}                     # robust z above which a window is noisy after the ICA; 3 for the
+                                            # other readings. ASSUMPTIONS; 1.1 is tuned to the paper's kept length
 NFFT = 8192
 
 
@@ -191,29 +204,56 @@ def bad_channels(band: np.ndarray, wide: np.ndarray, wide_fs: int) -> np.ndarray
             | (low / n > 0.25))
 
 
-def noisy_windows(x: np.ndarray, limit: float) -> np.ndarray:
-    """1 s windows whose largest absolute value over electrodes, or whose median amplitude over
-    electrodes, has a robust z (of the log) above `limit`."""
+def window_z(x: np.ndarray) -> np.ndarray:
+    """Per 1 s window, the larger of two robust z (of the log), that of the largest absolute value over
+    electrodes and that of the median amplitude over electrodes. A window above a limit is noisy."""
     n = x.shape[1] // WINDOW
     w = x[:, :n * WINDOW].reshape(len(x), n, WINDOW)
     peak = np.log(np.abs(w).max(2).max(0) + 1e-9)
     level = np.log(np.median(w.std(2), 0) + 1e-9)
-    return (robust_z(peak) > limit) | (robust_z(level) > limit)
+    return np.maximum(robust_z(peak), robust_z(level))
+
+
+class _Tanh:
+    """Picard's tanh density with the functions of each value in single precision (twice as fast; the
+    sums over samples stay in double precision)."""
+
+    def log_lik(self, y):
+        a = np.abs(y.astype(np.float32))
+        return (a + np.log(1 + np.exp(-2 * a))).astype(float)
+
+    def score_and_der(self, y):
+        s = np.tanh(y.astype(np.float32)).astype(float)
+        return s, 1 - s * s
 
 
 def unmix(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, bool]:
     """Extended infomax (Picard, identity start). Returns unmixing, mixing, converged."""
-    from picard import picard
+    from picard._core_picard import core_picard
     x = x - x.mean(1, keepdims=True)
     u, s, _ = np.linalg.svd(x @ x.T / x.shape[1])
     keep = s > s[0] * 1e-9
     white = (u[:, keep] / np.sqrt(s[keep])).T
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        _, w, _ = picard(white @ x, ortho=False, extended=True, whiten=False, centering=False,
-                         w_init=np.eye(int(keep.sum())), max_iter=300, tol=1e-4)
+    _, w, done = core_picard(white @ x, density=_Tanh(), extended=True, max_iter=300, tol=1e-4)
     weights = w @ white
-    return weights, np.linalg.pinv(weights), not any("converge" in str(c.message) for c in caught)
+    return weights, np.linalg.pinv(weights), bool(done["converged"])
+
+
+def component_images(raw, maps: np.ndarray, names: list[str]) -> np.ndarray:
+    """ICLabel's 32 x 32 image of each component map: mne_icalabel's _eeg_topoplot (biharmonic spline,
+    as EEGLAB's topoplotFast), solved for all components at once."""
+    from mne_icalabel.iclabel import features as f
+    rd, th = f._mne_to_eeglab_locs(raw, names)
+    x, y = f.pol2cart(np.pi / 180 * th, rd)
+    squeeze = 0.5 / max(min(1, np.max(rd) * 1.02), 0.5)
+    at = np.ravel(x * squeeze).astype(float) + 1j * np.ravel(y * squeeze).astype(float)
+    green = lambda d: np.where(np.isclose(d, 0), 0, d ** 2 * (np.log(np.maximum(d, 1e-300)) - 1))
+    weights = np.linalg.lstsq(green(np.abs(at[:, None] - at)), maps, rcond=None)[0]
+    gx, gy = (np.linspace(min(-0.5, v.min()), max(0.5, v.max()), 32) for v in (at.real, at.imag))
+    grid = gx[None, :] + 1j * gy[:, None]
+    z = (green(np.abs(grid.reshape(-1, 1) - at)) @ weights).reshape(32, 32, -1).transpose(1, 0, 2)
+    z[~(np.abs(grid) <= 0.5)] = 0
+    return (z / np.abs(z).max((0, 1)))[:, :, None].astype(np.float32)
 
 
 def iclabel(wide: np.ndarray, fs: float, weights: np.ndarray, mixing: np.ndarray, names: list[str],
@@ -230,13 +270,16 @@ def iclabel(wide: np.ndarray, fs: float, weights: np.ndarray, mixing: np.ndarray
     activations = weights @ wide
     raw = mne.io.RawArray(np.zeros_like(wide), info).set_montage(montage)
     stub = type("ICA", (), {"n_components_": len(weights)})()
-    topo = f._eeg_topoplot(raw, mixing - mixing.mean(0), names)
+    topo = component_images(raw, mixing - mixing.mean(0), names)
     psd = f._eeg_rpsd(raw, stub, activations)
     auto = f._eeg_autocorr_welch(raw, stub, activations)
     return run_iclabel(topo * 0.99, psd * 0.99, auto * 0.99, backend="onnx")
 
 
 # ---------------------------------------------------------------- one recording
+
+READINGS = ("filter_first", "ica_first", "likely", "strict")
+
 
 def gfp_peaks(gfp: np.ndarray) -> np.ndarray:
     return np.flatnonzero((gfp[:-2] < gfp[1:-1]) & (gfp[1:-1] > gfp[2:])) + 1
@@ -267,14 +310,15 @@ def segments(good: np.ndarray, length: int) -> list[tuple[int, int]]:
 
 
 def process(files: dict, subject: str, condition: str, positions: pd.DataFrame, order: str = "resolved",
-            readings=("filter_first", "ica_first", "likely"), spectra: bool = True) -> dict:
+            readings=READINGS, spectra: bool = True) -> dict:
     """Clean one recording and keep what the claims need: the maps at the GFP peaks and the spectra.
 
     order: "resolved" names the rows by the best fitting of `orders`, and keeps the .set file's names
     unless they fit below 0.2 and another order fits above 0.5; "stored" always keeps the .set names.
     readings (P3): "filter_first" fits the ICA to the 2 to 20 Hz data, "ica_first" to 1 to 100 Hz data
     before the band-pass, "likely" is filter_first with every component removed whose most probable
-    ICLabel class is eye or muscle, whatever its probability. Each gives results without FCz (61 electrodes) and with FCz put back (62).
+    ICLabel class is eye or muscle, whatever its probability, and "strict" is filter_first with a lower
+    limit for noisy windows, to keep about as much data as the paper. Each gives results without FCz (61 electrodes) and with FCz put back (62).
     """
     raw = load_raw(files, subject, condition)
     table = list(positions.index)
@@ -301,7 +345,7 @@ def process(files: dict, subject: str, condition: str, positions: pd.DataFrame, 
     good = ~bad
     kept = [c for c, g in zip(table, good) if g]
     n = band.shape[1] // WINDOW
-    gross = noisy_windows(band[good] - np.median(band[good], 0), 6)
+    gross = window_z(band[good] - np.median(band[good], 0)) > 6
     p = unit(positions.to_numpy())
     fill = np.eye(len(table))
     out = dict(subject=subject, condition=condition, info=raw, bad=[c for c, b in zip(table, bad) if b],
@@ -329,12 +373,15 @@ def process(files: dict, subject: str, condition: str, positions: pd.DataFrame, 
         if bad.any():
             full[bad] = spline_matrix(p[good], p[bad]) @ clean
         y = (full @ band[good]).astype(np.float32)
-        res = dict(components=len(weights), converged=converged, removed=int(drop.sum()), eye=int((prob[:, 2] >= ICLABEL_THRESHOLD).sum()),
+        res = dict(components=len(weights), converged=converged, removed=int(drop.sum()),
+                   removed_list=[f"{i}{'me'[int(prob[i, 2] > prob[i, 1])]}" for i in np.flatnonzero(drop)], eye=int((prob[:, 2] >= ICLABEL_THRESHOLD).sum()),
                    muscle=int((prob[:, 1] >= ICLABEL_THRESHOLD).sum()),
                    eye_or_muscle_likely=int(np.isin(prob.argmax(1), (1, 2)).sum()))
         for label, z in (("61", y), ("62", np.vstack([y, np.zeros((1, y.shape[1]), np.float32)]))):
+            if reading == "strict" and label == "62":
+                continue
             z = z - z.mean(0)
-            noisy = gross | noisy_windows(z, 3)
+            noisy = gross | (window_z(z) > NOISY.get(reading, 3))
             maps, at, seg, gfps = [], [], [], []
             spans = segments(~noisy, z.shape[1])
             for s, (a, b) in enumerate(spans):
@@ -344,7 +391,7 @@ def process(files: dict, subject: str, condition: str, positions: pd.DataFrame, 
             res[label] = dict(maps=np.concatenate(maps).astype(np.float32), at=np.concatenate(at),
                               seg=np.concatenate(seg), lengths=[b - a for a, b in spans],
                               retained=float((~noisy).sum()), peak_uv=float(np.median(np.concatenate(gfps))))
-            if spectra and label == "61":
+            if spectra and label == "61" and reading != "strict":
                 q = (full @ psd_band[good]).astype(np.float32)
                 q -= q.mean(0)
                 win = signal.get_window("hamming", 4 * FS)
@@ -388,7 +435,7 @@ def first_axes(cov: np.ndarray, start: np.ndarray) -> np.ndarray:
 def kmeans(maps: np.ndarray, k: int, rng: np.random.Generator, restarts: int = 20):
     """eeg_kMeans.m with the toolbox's defaults: normalized maps, polarity ignored, random starting
     maps, each class the first principal axis of its members, best of `restarts` by the summed fit.
-    Returns the maps and the explained variance of each class."""
+    Returns the maps, the explained variance of each class and the mean fit (the score) per peak."""
     maps = maps - maps.mean(1, keepdims=True)
     x = normed(maps).astype(np.float32)
     best = (-1, None)
@@ -410,20 +457,24 @@ def kmeans(maps: np.ndarray, k: int, rng: np.random.Generator, restarts: int = 2
         score = fit.max(1).sum()
         if score > best[0]:
             best = (score, model, fit)
-    _, model, fit = best
+    score, model, fit = best
     label = fit.argmax(1)
     explained = np.array([(fit[label == i, i] ** 2).sum() for i in range(k)]) / (maps ** 2).sum()
-    return model.astype(float), explained
+    return model.astype(float), explained, float(score / len(maps))
 
 
-def mean_maps(sets: np.ndarray, rng: np.random.Generator, restarts: int = 200) -> np.ndarray:
+def mean_maps(sets: np.ndarray, rng: np.random.Generator, restarts: int = 200) -> dict:
     """PermutedMeanMaps.m: mean maps over sets (sets x classes x electrodes), permuting each set's
     classes for the best mean absolute correlation with the mean, from random starts. The toolbox
     updates the mean after each set and stops 20 starts after the last improvement; here all sets are
-    assigned, then the mean is updated, and 200 starts are made."""
+    assigned, then the mean is updated, and 200 starts are made.
+
+    Returns the maps with the best score (that mean correlation), the score, the numbers of starts
+    that reached it and that ended within 0.001 of it, and "rival", the best score of an end that is another solution: one with a map that
+    correlates below 0.9 with its counterpart, in the best pairing with the best solution."""
     sets = normed(sets - sets.mean(2, keepdims=True))
     n, k, _ = sets.shape
-    best = (-1, None)
+    ends = []
     for _ in range(restarts):
         mean = np.array([sets[rng.integers(n), rng.integers(k)] for _ in range(k)])
         previous = None
@@ -436,9 +487,16 @@ def mean_maps(sets: np.ndarray, rng: np.random.Generator, restarts: int = 200) -
             chosen = np.take_along_axis(sets, order[:, :, None], 1)
             mean = normed(np.array([first_axis(chosen[:, i].T @ chosen[:, i]) for i in range(k)]))
         score = np.take_along_axis(fit, order[:, :, None], 2).mean()
-        if score > best[0]:
-            best = (score, mean)
-    return best[1]
+        ends.append((float(score), mean))
+    ends.sort(key=lambda e: -e[0])
+    score, maps = ends[0]
+
+    def other(m):
+        c = np.abs(maps @ m.T)
+        return c[linear_sum_assignment(-c)].min() < 0.9
+    rival = next((e for e in ends if other(e[1])), (np.nan, None))
+    return dict(maps=maps, score=score, reached=sum(score - e[0] < 1e-6 for e in ends),
+                near=sum(score - e[0] < 1e-3 for e in ends), rival=rival[0], rival_maps=rival[1])
 
 
 def match(maps: np.ndarray, template: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -510,11 +568,11 @@ def _process(job, files, positions):
 def clean_all(files, positions, subjects) -> tuple[list[dict], list[dict]]:
     """Every eyes-open recording cleaned (subject by subject, SC then SD), and the recordings whose
     electrode order was corrected cleaned once more with the names stored in the files."""
-    jobs = [(a, c, "resolved", ("filter_first", "ica_first", "likely"), True) for a in subjects for c in CONDITIONS]
+    jobs = [(a, c, "resolved", READINGS, True) for a in subjects for c in CONDITIONS]
     with ProcessPoolExecutor(WORKERS, initializer=_limit) as pool:
         work = partial(_process, files=files, positions=positions)
         resolved = list(pool.map(work, jobs))
-        again = [(o["subject"], o["condition"], "stored", ("filter_first",), False) for o in resolved
+        again = [(o["subject"], o["condition"], "stored", READINGS, False) for o in resolved
                  if o["info"]["used_order"] != o["info"]["stored_order"]]
         redone = {(o["subject"], o["condition"]): o for o in pool.map(work, again)}
     stored = [redone.get((o["subject"], o["condition"]), o) for o in resolved]
@@ -526,27 +584,33 @@ def _cluster(job):
     return kmeans(maps, k, np.random.default_rng(seed))
 
 
-def cluster_all(records, reading, montage, seed, ks=(4,)) -> dict[int, list]:
-    """Clustering of each recording by itself; its generator is seeded by (seed, recording, classes)."""
-    jobs = ((o["readings"][reading][montage]["maps"], k, [seed, i, k]) for k in ks for i, o in enumerate(records))
+def cluster_all(records, reading, montage, seed, ks=(4,), known=None) -> dict[int, list]:
+    """Clustering of each recording by itself; its generator is seeded by (seed, recording, classes).
+    `known` is (records, result) of an earlier call with the same settings: a recording that is the same
+    object in both would give the same result, which is taken from there."""
+    same = [known is not None and o is q for o, q in zip(records, known[0] if known else records)]
+    todo = [(k, i) for k in ks for i in range(len(records)) if not same[i]]
+    jobs = ((records[i]["readings"][reading][montage]["maps"], k, [seed, i, k]) for k, i in todo)
     with ProcessPoolExecutor(WORKERS, initializer=_limit) as pool:
-        done = list(pool.map(_cluster, jobs, chunksize=4))
-    return {k: done[j * len(records):(j + 1) * len(records)] for j, k in enumerate(ks)}
+        done = dict(zip(todo, pool.map(_cluster, jobs, chunksize=4)))
+    return {k: [known[1][k][i] if same[i] else done[k, i] for i in range(len(records))] for k in ks}
 
 
 def group_maps(clusters: list, seed: int, template: np.ndarray | None = None) -> dict:
     """Mean maps of SC and SD and the grand mean of the two (pop_CombMSMaps). With a template (four
-    classes) all are put in its order, A to D; otherwise the condition means follow the grand mean."""
+    classes) all are put in its order, A to D; otherwise the condition means follow the grand mean.
+    "fits" holds what `mean_maps` says of each solution."""
     each = np.array([c[0] for c in clusters])
     rng = np.random.default_rng([seed, 10_000])
-    means = [mean_maps(each[c::2], rng) for c in (0, 1)]
-    grand = mean_maps(np.array(means), rng)
+    fits = {c: mean_maps(each[j::2], rng) for j, c in enumerate(CONDITIONS)}
+    fits["grand"] = mean_maps(np.array([fits[c]["maps"] for c in CONDITIONS]), rng)
+    grand, *means = (fits[c]["maps"] for c in ("grand", *CONDITIONS))
     if template is not None:
         grand = grand[match(grand, template)[0]]
         means = [m[match(m, template)[0]] for m in means]
     else:
         means = [m[match(m, grand)[0]] for m in means]
-    return dict(each=each, SC=means[0], SD=means[1], grand=grand)
+    return dict(each=each, SC=means[0], SD=means[1], grand=grand, fits=fits)
 
 
 def parameters(records, reading, montage, group: dict, maps: str, template=None) -> dict[str, np.ndarray]:

@@ -15,38 +15,39 @@ scores of sleepiness, vigilance and mood.
 | `fig1c-positive-affect-decrease` | Reproduced | 27.96 to 23.19, p = 0.018, on the 37 rows that hold PANAS scores |
 | `fig1c-negative-affect-unchanged` | Not reproduced | 17.05 to 19.59, p = 0.005, on the same 37 rows |
 | `methods-data-quality-equal` | Blocked, data missing | the cleaned data and the record of the manual cleaning are not in the dataset |
-| `methods-explained-variance` | Not reproduced | 61.4 and 61.2% with four classes, rise to seven 5.3 and 4.9 points |
-| `fig2a-canonical-topographies` | Not reproduced | two maps share a best template class in each condition |
-| `fig2b-duration-b-decrease` | Not reproduced | t = 0.30, p = 0.77 |
-| `fig2b-duration-c-increase` | Reproduced | t = -2.42, p = 0.018; depends on the seed |
-| `fig2c-occurrence-c-increase` | Not reproduced | t = 1.06, p = 0.29 |
-| `fig2c-occurrence-a-decrease` | Not reproduced | t = 1.93, p = 0.059; depends on the seed |
-| `fig2c-occurrence-b-decrease` | Reproduced | t = 4.40, p < 0.001; depends on the seed |
-| `occurrence-d-no-increase` | Reproduced | t = 0.85, p = 0.40 |
-| `results-coverage-a-decrease` | Not reproduced | t = 1.25, p = 0.22; depends on the seed |
-| `results-coverage-b-decrease` | Reproduced | t = 4.07, p < 0.001; depends on the seed |
-| `results-coverage-c-increase` | Not reproduced | t = -1.86, p = 0.068 |
-| `fig3a-kss-occurrence-b` | Not reproduced | r = -0.07, p = 0.70 |
-| `fig3b-kss-occurrence-c-none` | Reproduced | r = 0.27, p = 0.15 |
-| `fig3c-rt-duration-b` | Not reproduced | r = -0.05, p = 0.78 |
-| `fig3d-rt-duration-c-none` | Reproduced | r = -0.26, p = 0.17; depends on the seed |
-| `kss-only-occurrence-b` | Reproduced | smallest p of classes A, C and D 0.15 |
-| `mood-change-no-correlation` | Reproduced | smallest p of 24 tests 0.079; depends on the seed |
-| `fig4a-pa-duration-b-sd` | Not reproduced | r = 0.09, p = 0.61 |
-| `fig4b-pa-duration-b-sc-none` | Reproduced | r = -0.07, p = 0.57 |
-| `results-pa-coverage-b-sd` | Not reproduced | r = 0.18, p = 0.29 |
-| `figs1-theta-cz-increase` | Reproduced | SD above SC by 1.23 to 1.68 dB from 4 to 8 Hz |
-| `figs2-theta-increase` | Reproduced | t = -6.86 over participants, -33.34 over electrodes |
+| `methods-explained-variance` | Not reproduced | 61.1 and 61.4% with four classes, rise to seven 5.5 and 5.1 points |
+| `fig2a-canonical-topographies` | Partially reproduced | each map fits its own class in SD; two maps share class C in SC |
+| `fig2b-duration-b-decrease` | Not reproduced | t = -0.35, p = 0.73 |
+| `fig2b-duration-c-increase` | Reproduced | t = -2.57, p = 0.012 |
+| `fig2c-occurrence-c-increase` | Not reproduced | t = 1.26, p = 0.21 |
+| `fig2c-occurrence-a-decrease` | Reproduced | t = 2.09, p = 0.040; depends on the seed |
+| `fig2c-occurrence-b-decrease` | Reproduced | t = 4.60, p < 0.001 |
+| `occurrence-d-no-increase` | Reproduced | t = 1.37, p = 0.18 |
+| `results-coverage-a-decrease` | Not reproduced | t = 1.18, p = 0.24 |
+| `results-coverage-b-decrease` | Reproduced | t = 3.98, p < 0.001 |
+| `results-coverage-c-increase` | Not reproduced | t = -1.88, p = 0.065 |
+| `fig3a-kss-occurrence-b` | Not reproduced | r = -0.02, p = 0.92 |
+| `fig3b-kss-occurrence-c-none` | Reproduced | r = 0.33, p = 0.079 |
+| `fig3c-rt-duration-b` | Not reproduced | r = -0.06, p = 0.755 |
+| `fig3d-rt-duration-c-none` | Reproduced | r = -0.25, p = 0.20 |
+| `kss-only-occurrence-b` | Reproduced | smallest p of classes A, C and D 0.079 |
+| `mood-change-no-correlation` | Reproduced | smallest p of 24 tests 0.052; depends on the seed |
+| `fig4a-pa-duration-b-sd` | Not reproduced | r = 0.13, p = 0.44 |
+| `fig4b-pa-duration-b-sc-none` | Reproduced | r = -0.07, p = 0.58 |
+| `results-pa-coverage-b-sd` | Not reproduced | r = 0.15, p = 0.37 |
+| `figs1-theta-cz-increase` | Reproduced | SD above SC by 1.22 to 1.63 dB from 4 to 8 Hz |
+| `figs2-theta-increase` | Reproduced | t = -7.23 over participants, -33.49 over electrodes |
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
 The microstate outcomes rest on assumptions, as the paper's cleaning was done by hand and its
-clustering settings are not stated. Several change with the random seed.
+clustering settings are not stated. Several solutions for the group maps fit almost equally well.
+Two outcomes, marked in the table, change with the random seed.
 
 The electrode names stored with 15 of the 142 recordings do not belong to their signals. The main
-reading corrects them. With the names as stored, most of the microstate changes the paper reports
-appear; with the names corrected, about a third do. The mood scores after deprivation of 31
-participants are overwritten by anxiety scores and are left out.
+reading corrects them, and the outcomes are about the corrected data. With the names as stored, 7 or 8
+of the eight microstate changes the paper reports appear; with the names corrected, 3 or 4 do. The mood
+scores after deprivation of 31 participants are overwritten by anxiety scores and are left out.
 
 Checks made: counts of participants and scores, score ranges, sampling rates, recording lengths,
 amplitudes, repeated recordings, electrode names against signals, vigilance scores against the
@@ -55,7 +56,7 @@ trial files, recording times against the paper, and convergence of every ICA.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/bai-2025-01.yaml`](../../attempts/bai-2025-01.yaml).
 
-- `reproduce_bai_2025.ipynb`: the analysis. It takes about 42 minutes, about 20 of them streaming
+- `reproduce_bai_2025.ipynb`: the analysis. It takes about 50 minutes, about 25 of them streaming
   and cleaning the recordings with four processes.
 - `sleepms.py`: loading, the electrode orders, cleaning, microstate clustering and backfitting as
   in MICROSTATELAB, and the tests. Other notebooks on this dataset can import it.
