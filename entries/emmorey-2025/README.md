@@ -61,8 +61,9 @@ is marked as resting on an assumption.
 
 Nine ERP outcomes change when artifacts are sought on the eye channels alone, which comes nearer to
 the paper's rejection rates than the adopted eye and scalp channels. Five change when F7 and F8 are
-taken as the outer frontal sites in place of F3 and F4. The notebook's summary lists them. Nothing
-dated shows that the adopted readings were chosen before the results were seen.
+taken as the outer frontal sites in place of F3 and F4. Requiring 15 or 20 trials per condition
+changes nine outcomes at the critical word and none at the final word. The notebook's summary lists
+them. Nothing dated shows that the adopted readings were chosen before the results were seen.
 
 Checks made on the data: group sizes, ages, sex and handedness against the paper; no recording
 deposited twice; the order of the event codes against the stimulus lists; the condition codes against
