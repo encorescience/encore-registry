@@ -1,15 +1,130 @@
-I wrote `docs/pilot-notes/000630-chartrand-2023-01.md` and changed no other file. Nothing is committed. The other untracked dotfiles and `scripts` in the repository root were already there; the author's reports describe them as sandbox mounts.
+I wrote the notes in `docs/pilot-notes/chartrand-2023-02.md` and the summary in `summaries/chartrand-2023-02.md`. The attempt, its claims and its entry are unchanged, and nothing is committed. The `catalystneuro` field is empty, so the notes leave out the conversion sentence.
 
-The notes record one problem with the run: in the last round, `entry.py all` failed twice on the 30-minute limit. The notebook `reproduce_chartrand_2023.ipynb` took 2144 s and 2134 s, against 1185 s in round 2, with no change of code. CI may fail that notebook on time.
+The record lists `fig3d-ephys-species` as blocked, but its reconciliation traces that to an error in this attempt: it used mouse cells from every visual area, not VISp alone. The notes explain this. The summary only says the claim is undecided.
 
-The `catalystneuro` field for 000630 is empty, so the second paragraph does not open with the conversion sentence. In the first paragraph, "with one more reproduced, one partially..." describes the bracketed counts in the row `readme_row.py` prints. These are the claims that also use outside data.
+---
 
-The subsection:
+# chartrand-2023, Chartrand et al. 2023, second attempt
 
-# 000630, Chartrand et al. 2023
+Nine claims reproduced on the dataset, four partially, none not reproduced and
+one blocked; of the seven that also use mouse recordings or other outside data
+(`with_inputs`), one reproduced, three partially and three are blocked. The 18
+claims on data elsewhere (transcriptomes, reference data, morphology,
+cytoarchitecture) are counted apart, with six reproduced, nine partially, one
+not reproduced and two blocked, and so are the link claims
+`dandiset-cell-link`, reproduced, and `mouse-cell-link`, partially reproduced.
+Twenty outcomes rest on an assumption, and
+`fig6a-ephys-dprime-subclass-structure` and `fig6d-gmm-subclass-f1` are seed
+sensitive. The first verification round agreed with 37 of the 41 outcomes; it
+gave `fig1b-three-subclasses`, `figs3a-sag-adaptation` and
+`fig4d-mouse-no-rosehip-ephys` as not reproduced and `fig5c-cacna1g` as
+reproduced (weak), where the record had partially reproduced, which the author
+kept. The second round agreed with all 41 and nothing was proposed after it, so
+there was no third round. It pins version 0.230915.2257, the version the paper
+cites. The paper, Chartrand et al. (Science 382, eadf0805), compares layer 1
+(L1) interneurons of human and mouse neocortex by patch-seq, groups them into
+four homology subclasses (LAMP5, MC4R, PAX6 and L1 VIP) and describes their
+electrophysiology, morphology and gene expression. The claims were written from
+the author manuscript and its supplement, without the Data S1 to S4 tables or
+the figures, and from the paper's code at commit 7777857, whose tables give the
+cell labels. The human electrophysiology could be tested on features recomputed
+from the files, and the mouse claims on the 250 of 272 strict mouse L1 cells
+with a file in DANDI 000020; the held-out classifier test, the mouse TEa
+comparison and the A-type conductance densities lack their data
+(`data_missing`), the tumor claim lacks donor labels (`metadata_insufficient`),
+and the passive models could not be built, as the Brain Image Library's
+download host did not answer (`not_runnable`). The counts are exact (194 cells;
+96, 35, 33, 15 and 15 by subclass), subclasses differ in sag (FDR p = 7.9e-20)
+and initial firing rate (3.0e-9), MC4R cells stand out by sag and irregular
+firing, and the classifier reaches 84.6% against 82%. With the noise limits of
+the Methods' text in place of those of the authors' IPFX fork, the initial rate
+(2.3e-6) and the MC4R irregularity (1.5e-4) would miss their thresholds and
+fig6a would be reproduced. Among the partial ones, sag misses 0.001 in
+`fig2c-lamp5-gradient` (FDR p = 0.0020), `figs3a-sag-adaptation` has the right
+direction but R2 = 0.273 against 0.74, `fig4b-adarb2-irregular-firing` fails on
+the difference between the two rosehip types (FDR p = 0.11), and in
+`fig6b-dprime-correlation` two of four readings are within tolerance of r =
+0.59. In mouse, 4 of 18 MC4R cells fire irregularly against 15 of 163 LAMP5
+cells, the reverse of fig4d. `fig1a-human-types-separated` is not reproduced
+(median d' 3.45 in human, 3.60 in mouse), but the measure is the claims file's,
+it is saturated, with an AUC of 1 in 36 of 45 human and 19 of 28 mouse pairs,
+and the record calls the question unsettled. `fig3d-ephys-species` is blocked as
+`methods_underspecified`: all three differences hold in direction, but spike
+height has FDR p = 1.5e-37 under one ANOVA reading, just above the paper's
+1e-38. The attempt was blind, and a reconciliation with `chartrand-2023-01`
+found ten outcomes that differ. Five come from calling a claim that fails in one
+part partially reproduced where its criterion names no partial level, as does
+`dandiset-cell-link` from how one file of unknown sex is counted;
+`fig1e-subclass-proportions` was blocked before and is now tested on 278 Allen
+Institute mouse cells as a substitute; and figs3a changed because a reader,
+asked by the author, reversed the direction its criterion asks for, which moved
+it from not reproduced. The other two are errors: fig3d was run on mouse cells
+of every visual area (185) where the criterion asks for VISp (148), and with
+VISp alone both readings miss 1e-38, which supports partially reproduced; and
+`fig3b-l1-cytoarchitecture` used the deposited values without the authors'
+rescaling, with which the claim still holds but the recorded mouse values and
+higher human density do not. Round 1 found that the notebook hid the saturation
+of d', that the marker list decides some outcomes, that the ZINB fit departed
+from the criterion, that fig6c missed the legend's rule on groups below 10 cells
+and that no test had been repeated with the Methods' noise limits; all were
+addressed with no change of outcome, and four questions went to a reader in
+`questions/chartrand-2023.yaml`, still unanswered after round 2. Round 2 found
+sentences the outputs did not support, among them that one subclass always forms
+and two wrong numbers in fig6b, which were corrected, and that the derived mouse
+marker list has 613 genes against the paper's 4,020; a list of 4,052 was added
+and changed no outcome. The entry ran in 22 minutes at first and 28 minutes
+after round 2. Two full runs failed before the first complete one, on a GitHub
+503 error and on a bug in an added check, and the re-run after the reader's
+answer showed that the ANOVA on ranks gave rounding noise where a group has one
+cell; those tests are now reported as undefined, with no change of outcome.
 
-Nine claims reproduced, none partially, four not reproduced and one blocked on the dataset, with one more reproduced, one partially, two not reproduced and three blocked that also need outside data. The first verification round agreed with 36 of the 41 outcomes and the second with 39, and a third round, held on the three changes of outcome proposed after the second, agreed with all three. It pins version 0.230915.2257, the version the paper cites and the only published one. The paper, Chartrand et al. in Science, compares layer 1 (L1) interneurons of human and mouse neocortex by patch-seq: it groups ten human L1 t-types into four homology subclasses (LAMP5, MC4R, PAX6 and L1 VIP), compares their electrophysiology, morphology and transcriptomes, and sets them against mouse L1 cells, whose electrophysiology is in DANDI 000020. The claims were written from the author manuscript in PubMed Central (PMC11864503) and its supplement, without the Data S1 to S4 tables, and from the paper's code at commit 7777857, whose per-cell tables give the t-type, subclass, layer, region and donor of each cell. The human electrophysiology claims were tested on features recomputed with IPFX 2.1.2 where they agree with the paper's values within 1% for at least half the cells (39 features), an assumption, and on the paper's values for the others; the mouse claims on the 250 of the paper's 272 strict mouse L1 cells that have a file in DANDI 000020; and the three morphology claims, all partially reproduced, on the paper's deposited morphology features. `figs8b-classifier-holdout`, `fig3e-tea-validation` and `fig3f-a-type-conductance` are blocked as `data_missing`, three claims as `metadata_insufficient`, and 14 claims that need transcriptomes, reference data or morphology were not attempted, as the run gave its time to the claims on the dandiset. `fig2c-subclass-ephys-differences` reproduces on an assumption: with the Methods' 500 ms rms noise criterion as IPFX measures it, the initial firing rate has FDR p 4.7e-7, above the claim's 1e-7, and without it 3.9e-9. `figs3a-sag-adaptation` is not reproduced (R2 = 0.334 against 0.74 +/- 0.074), and `fig2c-lamp5-gradient`, `fig4b-adarb2-irregular-firing`, `fig6a-ephys-dprime-subclass-structure`, `fig4d-mouse-no-rosehip-ephys` and `fig5d-mouse-pax6-doublets` are not reproduced because one part of their criteria fails and the criteria name no partial level. The author's first run gave 10 reproduced, 9 partially, 2 not reproduced and 20 blocked. The author asked a reader whether part (iii) of `fig2b-subclass-ephys-profiles`, PAX6 having the highest median initial firing rate of the four subclasses, read too much into the paper; the answer amended it to PAX6 above LAMP5 and MC4R, and the following author run moved the claim from not reproduced to reproduced. Round 1 disagreed with five outcomes, and in reply `dandiset-cell-link` became partial, as not every record agrees, fig4b-adarb2, fig4d and fig5d became not reproduced, and fig6a moved from reproduced on an assumption to partial; fig3d moved from blocked as `methods_underspecified` to partial when run on mouse VISp, as the claims file says, and both layer rules of the code, all 272 mouse cells and the counts of nucleated-patch sweeps were added. Round 2 gave fig2c-lamp5-gradient and fig6a as not reproduced on the rule applied to the other three, asked for the sweep at rheobase + 40 pA to be checked and found figures the outputs did not support (the 39 features agree for 53 to 98% of cells, not 71 to 98%, and 50 Amsterdam and Szeged cells are missing, not 62), which were corrected. The six cells it flagged are IPFX's fallback to a lower sweep, and in 7 of the 9 fallback cells that disagree with the paper the paper's value comes from a sweep that fails here only the 500 ms noise criterion, which led to the variant without it and the proposal for fig2c. Round 3 agreed with fig2c on the condition that the assumption be recorded as a field, which was done. Questions on figs3a, fig5d, figs8b and the two points round 3 raised were added for a reader. The author's run took about 2 h 25 min (01:28 to 03:54 UTC), and the notebooks ran in 14.8 min, 7.6 min and 6 s at first. In the last run `entry.py all` failed twice on the 30-minute limit, as `reproduce_chartrand_2023.ipynb` took 2144 s and 2134 s against 1185 s in round 2 with no change of code, the Gaussian mixture cell alone taking 21 minutes.
+In 145 of 210 files, 2587 long square sweeps stop before the end of the current
+step and the samples not acquired are stored as zeros with no note, so the
+potential jumps to 0 mV, by 82 mV in the median sweep, and in 2568 of them spike
+detection finds more spikes than in the recorded part (major). The dataset holds
+the Seattle recordings only: the 50 cells of the paper's strict L1 set recorded
+in Amsterdam (22) and Szeged (28), used for the LAMP5 gradient and the held-out
+test, have no file (major). 38 files hold nucleated-patch sweeps, but no field
+gives the patch's diameter or surface area, which the conductance densities of
+Fig. 3F need (major). The files do not state the donor's medical condition, and
+the paper's public table gives it for 86 of the 194 cells analysed and 20 of the
+71 reconstructed ones (major). The other findings on the data are minor. The
+files carry no transcriptomic type, subclass, layer or brain region, which can
+be joined from the code repository's table through the session id; no field says
+which sweeps passed quality control; `bias_current` is stored in pA in all 210
+files, where the NWB schema fixes amperes; six files have a date and time in
+place of the cell name; one file has units written as b'volts' or b'amperes';
+sex is `unknown` in one file where the table gives M; two files give an age of
+P0.0D and the species is spelled in two ways; and the description does not say
+how the 210 cells were selected. The zeros, the pA unit, the age and species
+entries and the selection were not reported by the blind attempt and were added
+in the reconciliation, which found 15 of the 16 earlier findings still present;
+the other, that the feature code was not released, had been missed in the IPFX
+fork. On the paper's side, 22 of the 272 strict mouse cells have no file in
+DANDI 000020, the deposit of the mouse TEa recordings is not named, and the
+marker gene lists and ZINB fits are not public. The legend of Fig. S3A gives R2
+= 0.74 where the authors' saved notebook gives 0.359, and their saved d' matrix
+has six pairs of human types below 2.2, not four. The code departs from the
+paper in the adaptation ratios, the noise limits (0.3 and 2 mV against 0.2 and
+0.5 mV), the ANOVA of Fig. 3D, the mouse areas it compares, the normalization in
+the negative binomial d' and the groups below 10 cells in Fig. 6C. Six questions
+are put to the paper's authors: which ANOVA gave p < 1e-38 in Fig. 3D, where the
+mouse TEa recordings are deposited, whether the patch diameters can be added and
+the mouse recordings of Fig. 3F are those in DANDI 000020, whether the medical
+condition can be given for every donor, whether the Amsterdam and Szeged
+recordings will be deposited, and which d' was taken as high in Fig. 6A.
 
-The files carry no t-type, subclass, cortical layer, brain region or donor medical condition, and no specimen id of the paper's cell table; they can be linked to the table only through the LIMS number in session_id, which equals the Ephys_Roi_Result number inside the table's internal nwb_path column, and the dandiset's description does not say how to link. In 145 of 210 files, 2586 long square sweeps that stopped early hold zeros for the samples that were not acquired, where readers such as IPFX expect missing values; IPFX's integrity check passes them and reads the step to 0 mV as a spike, which changes rheobase and spike features unless the sweeps are left out. The dandiset holds exactly the paper's primary set, the 210 Seattle cells of the strict L1 set whose long square features were extracted, and its description does not say how the cells were selected. The 50 Amsterdam (22) and Szeged (28) cells the paper uses as held-out validation and in its LAMP5 t-type analysis are not in it, and the paper names no other deposit; DANDI 000228 holds 91 Szeged files from 32 donors, including the donors of 15 of the 17 held-out Szeged cells, but its paths carry no session id, and no file of DANDI 000337 has the LIMS id of a held-out Amsterdam cell, 8 of its 21 paths carrying the session id PLACEHOLDER. bias_current is stored in pA, where the NWB schema fixes amperes. Six files carry a time stamp in place of the cell name, the two files of donor 922967568 state an age of P0.0D where the table gives none, one file states sex unknown where the table gives M, ages are stated as whole years times 365 days, and the species is written as Homo Sapiens in 192 files and Homo sapiens in 18. The public cell table gives a medical condition for only 86 of the 194 cells of the primary set in L1 t-types and 20 of the 71 reconstructed strict-set cells with an L1 t-type, so the claims on medical condition cannot be repeated on the paper's cells. Several features the claims rest on (irregularity ratio, depolarizing sag, ADP slope and voltage, sag time to peak and time constant, the ramp, short square and chirp features) come from code the Methods say will be released in a future IPFX version, and the adaptation ratios computed from the Methods' definition agree with the paper's values within 1% for only 4 to 53% of cells. The Fig. S3A legend gives R2 = 0.74, while the code's regression on the paper's own per-cell values gives 0.36 (192 cells), and the code's cross-species notebook takes mouse cells from every visual area (185 cells against 150 in VISp) where the paper compares with VISp. Nucleated-patch voltage clamp sweeps are in 38 human files and 25 strict mouse L1 files of DANDI 000020, but the patch surface areas the conductance densities of Fig. 3F need are not deposited. In DANDI 000020, 22 of the paper's 272 strict mouse L1 cells, 20 of them in VISp layer 1, have no file, and none of the paper's 15 mouse TEa cells does. Questions are put to the paper's authors: whether the feature code can be released, how the 500 ms rms noise criterion was measured, what d' counts as high in Fig. 6A, and which ANOVA Fig. 3D used, as the AP height species effect with every visual area is FDR p 2.6e-38 under one reading and 1.4e-43 under the other, on either side of the legend's 1e-38.
+The author's points on the protocol: the `fig3d-ephys-species` criterion orders
+a block when readings disagree while step 1.6 allows a stated assumption, and
+the criterion was followed; `fig6d-gmm-subclass-f1` fixes seed 0 while the
+protocol takes seeds from the claim name, and both were run; many `elsewhere`
+claims have no criterion, so their outcomes rest on the author's rules; the
+measure of `fig1a-human-types-separated` saturates with cell number, and it was
+applied as written and said to weigh little against the paper; several criteria
+define no partial outcome, and the protocol's general definition was used; and
+`not_runnable` has to be shown in the notebook, so that section makes a request
+to the host that does not answer.
 
-The author's points on the protocol: the protocol says outside data supply only labels while the claims file allows judging on the paper's per-cell features, and both were run with the difference recorded as a deviation; nothing says when recomputed features count as agreeing, and a feature was used if within 1% for at least half the cells; the fig3d criterion forces `methods_underspecified` when its readings disagree while step 1.6 allows adopting the best-supported reading, and the criterion was followed; there is no `blocked_by` reason for claims not attempted because time went to the dataset claims, and `other` was used; the protocol says only reader runs write the claims file, yet authors add link claims there, and they were added; some `elsewhere` claims have no criterion, and thresholds were taken from the figure legends; there is no place for findings about an outside input, such as the 22 mouse cells missing from DANDI 000020, and `other` was used; and the clock check is written for trial tables, and a stimulus-onset contrast was used instead (-24 mV at the true onset, about 0 with the onset shifted).
+---
+
+The main finding on human layer 1 held up in this data: its interneuron subclasses differ in electrophysiology, notably sag and initial firing rate, and rosehip cells show strong sag and irregular firing. As reported, mouse cells had less sag, smaller spikes and higher rheobase, but this is left undecided because the paper's extreme significance threshold is met or missed depending on the test. Electrical and transcriptomic distinctness of cell types were correlated, but less strongly than reported, with a rebuilt gene list. Whether human types are more distinct in gene expression than mouse types stays unsettled, as the measure saturates. The species difference in A-type potassium conductance could not be tested as patch sizes are missing.

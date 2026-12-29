@@ -1,7 +1,12 @@
-The questions file had one question, and I amended the claims file in response.
+There was one question. I changed the claim, and `claims_check.py` passes with 0 problems.
 
-**fig2b-subclass-ephys-profiles: claims file changed.** The paper says PAX6 cells have "minimal sag and high initial firing rate at the onset of response to depolarizing current injection (Fig. 2A–B)" right after it describes LAMP5 cells. It never ranks PAX6 above L1 VIP on initial firing rate, so requiring "highest of the four" read more into the text than it says. Part (iii) of the criterion now requires the PAX6 median `first_isi_inv_hero` to be higher than both the LAMP5 and the MC4R medians. Parts (i) and (ii) are unchanged.
+**`figs3a-sag-adaptation`: claims file changed.**
+- **Answer:** The "strong inverse relationship with sag" means the adaptation ratio falls as sag rises. Cells with more sag therefore change more from the first to the third spike, so the criterion had the direction backwards.
+- **Basis:** The Fig. S3A legend doesn't give a direction. The paper's notebook (`l1_subclass_distinctness.ipynb`, cell 16) plots a falling trendline with ratios below 1.
+- **Changes:** The criterion now asks for a negative slope, with the ratio taken as third spike over first. The statement and note O1 in the file's header say the same. The third-over-first order is my inference from the notebook's plots (upstroke ratios below 1, width ratios above 1), as the Methods don't state it.
+- **Unchanged:** The quote, source and expected values stay as they were, because the legend prints "R2=0.74, p<10-13".
 
-The paper doesn't compare PAX6 with MC4R on this feature either, so including MC4R in (iii) is a reading choice. I followed the asker's proposal so that "high" means above most of the other subclasses. A narrower test against LAMP5 alone would be the strictest reading of the sentence.
-
-The question now has its `answer` and `answered: 2026-10-31`. `python tools/claims_check.py` on the claims file against the paper text reports 0 problems, and both YAML files parse. Nothing is committed or pushed.
+**For the attempt's author:**
+- **R2 mismatch:** The notebook's saved output (cell 17) gives R2 = 0.359 and p = 3.3e-14 for 192 cells. That fits the legend's p-value but not its R2. The mismatch is between the paper and its own code, so it is a question for the paper's authors. The claim still fails on R2 if the attempt gets 0.36.
+- **Figure not viewed:** I couldn't render the PDF page with Fig. S3 because no PDF tool is installed here. The direction rests on the notebook's plot.
+- **Results seen:** Those saved notebook outputs show the paper's own results. I did not open the dataset or the attempt's notebooks.

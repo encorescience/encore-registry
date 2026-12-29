@@ -1,60 +1,101 @@
-I tested 29 of the 39 claims in the claims file on DANDI:001776 and blocked the other 10. The entry is locked, checked with 0 errors, and runs from a clean environment in about 6.5 minutes. The record is in `attempts/feyerabend-2026-01.yaml`, and the verifier's package was built with `tools/entry.py handover`. Nothing is committed.
+The attempt on Feyerabend, Pommer et al. (2026) is finished and ready for the verifier. Of 39 claims, 17 are reproduced, 15 partially reproduced, 3 not reproduced and 4 blocked. The registry check gives 0 errors, the final clean run passed, and the handover is built. Nothing was committed or pushed, and I came across no earlier attempt's results.
 
-**1. Outcomes**
+## 1. Outcomes
 
-| Claim | Outcome |
-|---|---|
-| etype-labels (link) | partially reproduced (assumed) |
-| cohort-qc, cohort-subjects, layer-selection-450 | reproduced |
-| table1-exc-rin-rheobase, table1-nfsi-rin, table1-sag-ratio-v1-higher | reproduced |
-| fig4c-exc-ap-width, fig4f-fsi-ap-width, fig4f-nfsi-ap-width-no-difference | reproduced |
-| fig4b-exc-length-rin, fig4h-fsi-rin-ap-width, fig4g-nfsi-rin-ap-width-no-correlation, fig5f-rheobase-model-fit | reproduced |
-| table1-fsi-rin-rheobase, fig4e-exc-surface-correlations, fig5a-burst-order, fig5f-residual-burst-correlation | partially reproduced |
-| fig6b-exc-dendrite-length, fig6b-exc-dendrite-endings, fig3e-dendritic-type-by-prediction | partially reproduced |
-| table1-feature-counts, table1-other-area-differences, fig4d-ap-width-mixed-model | not reproduced |
-| fig5a-burst-index, fig5b-adaptation, fig5c-lpfc-fsi-rheobase-bursts, fig5d-burst-adaptation-correlation, fsi-burst-latency-ahp | not reproduced |
-| fig6b-exc-soma-depth, fig6c-soma-depth-basal-length, fig6f-fsi-axon, fig6e-fsi-dendrite-no-difference | blocked: data_missing |
-| sfig2-amplifier-ap-height | blocked: metadata_insufficient |
-| fig2b, fig3b (two claims), sfig4c, fig3d (the classifier claims) | blocked: other (not run) |
+(A) marks an outcome that rests on a stated assumption. Pairs are LPFC / V1 unless noted.
 
-Totals: 14 reproduced, 8 partially reproduced, 7 not reproduced, 10 blocked.
+| Claim | Outcome | Main numbers |
+|---|---|---|
+| etype-labels | Partial (A) | All 464 paper cells matched by feature values; a new classification misses the FSI counts |
+| cohort-qc | Reproduced | 483 cells; 269 / 211, plus 3 with no area |
+| cohort-subjects | Reproduced | 33 male, 18 female; median age 5.08 years |
+| fig2b-aspiny-two-clusters | Reproduced (A) | 75% of spiny cells near mouse EXC (57.5 to 75% over seeds); aspiny cells split 50/50 |
+| fig3b-marmoset-umap-better | **Not reproduced** (A) | UMAP 84.3%, raw 88.6%: the order is reversed |
+| fig3b-mouse-features-better | Reproduced (A) | UMAP 89.4%, raw 96.0% |
+| sfig4c-human-accuracy | Partial (A) | UMAP 75.0%, raw 80.9%; the difference is significant |
+| fig3d-ppv | Partial (A), seed-sensitive | FSI 99.4%, EXC 93.8%, NFSI 67.4%; EXC share of predicted NFSI 24.5% (limit 24.1%) |
+| fig3e-dendritic-type-by-prediction | Partial | 10 of 22 predicted NFSI are spiny (paper: 15 of 74) |
+| layer-selection-450 | Reproduced | 465, counting the 353 cells with no usable layer |
+| table1-feature-counts | **Not reproduced** | EXC 8, FSI 6, NFSI 5 (paper: 8, 8, 5) |
+| table1-exc-rin-rheobase | Partial | V1 rheobase 30 pA (paper: 25) |
+| table1-fsi-rin-rheobase | Partial | Rin corrected p = 0.060; rheobase difference holds |
+| table1-nfsi-rin | Reproduced | 490 / 612 MOhm |
+| fig4c-exc-ap-width | Reproduced | 0.92 / 0.80 ms |
+| fig4f-fsi-ap-width | Reproduced | 0.34 / 0.26 ms |
+| fig4f-nfsi-ap-width-no-difference | Reproduced | p = 0.095 |
+| fig4b-exc-length-rin | Reproduced | tau -0.653, n = 20 |
+| fig4e-exc-surface-correlations | Partial | Both taus fit; one p is 0.0011 (needs < 0.001) |
+| fig4d-ap-width-mixed-model | Reproduced (A) | All coefficients and R2 within tolerance |
+| fig4h-fsi-rin-ap-width | Reproduced | tau 0.436 |
+| fig4g-nfsi-rin-ap-width-no-correlation | Reproduced | p = 0.58 |
+| table1-sag-ratio-v1-higher | Reproduced | All three types |
+| fig5a-burst-index | **Not reproduced** | EXC holds; FSI p = 0.17 |
+| fig5a-burst-order | Partial | Order holds; V1 NFSI median just outside tolerance |
+| fig5b-adaptation | Reproduced (A) | EXC 0.775 / 0.68; FSI 0.46 / 0.585 |
+| fig5d-burst-adaptation-correlation | Partial | EXC pattern holds; LPFC FSI is significant |
+| fig5c-lpfc-fsi-rheobase-bursts | Partial | 6 of 22 / 0 of 16 (paper: 3 LPFC cells, none in V1) |
+| fsi-burst-latency-ahp | Partial | rho 0.337 and 0.314, weaker than the paper |
+| fig5f-rheobase-model-fit | Reproduced | R2 0.729 (EXC), 0.739 (FSI) |
+| fig5f-residual-burst-correlation | Partial | FSI p = 0.011 (needs < 0.008) |
+| table1-other-area-differences | Partial | 6 of 7 comparisons hold |
+| fig6b-exc-dendrite-length | Partial | Right direction; corrected p = 0.052 |
+| fig6b-exc-dendrite-endings | Partial | Right direction; corrected p = 0.052 |
+| fig6b-exc-soma-depth | Blocked | `data_missing` |
+| fig6c-soma-depth-basal-length | Blocked | `data_missing` |
+| fig6f-fsi-axon | Blocked | `data_missing` |
+| fig6e-fsi-dendrite-no-difference | Blocked | `data_missing` |
+| sfig2-amplifier-ap-height | Reproduced (A) | HEKA 74.7 mV, npi 59.5 mV |
 
-**2. The dataset, assumptions and questions**
+## 2. Dataset, assumptions and questions
 
-- **Version:** 0.261007.1914. It is the only published version, and the paper cites none.
-- **What checks out:** one cell per file; 483 cells and 51 subjects, with sex and age exactly as the paper gives them. No recording is deposited twice, and the pulse timing in the recordings table matches the voltage traces.
-- **Matches the paper:** the features computed from the traces equal the paper's per-cell values within rounding for most cells (Rin 81%, rheobase 95%, AP width 93%, sag ratio 94%).
-- **Findings about the data:**
-  - **Major:** the e-type labels are not in the files, and no identifier links the files to the paper's per-cell Source Data.
-  - **Major:** histology is missing for most cells: dendritic type in 110 of 483 files and layer in 131. None of the 278 Göttingen files has either, including 11 that are reconstructed.
-  - **Major:** only 24 of the paper's 45 reconstructions are present, with no LPFC FSI and no soma depth.
-  - **Minor:**
-    - 3 files have area "NA".
-    - One file gives its layer as "S".
-    - The PyrID column carries the description of DendriticType.
-    - One amplifier is described only as "Patch clamp amplifier".
-    - Göttingen stimulus series include a holding-current offset of up to 434 pA, although they are described as generated.
-- **Outside input:** the paper's Source Data workbook from the Nature Communications article page, pinned by its SHA-256 checksum. I linked its labels to 456 of 464 cells by matching feature values. This is an assumption, marked `assumed: true`; the criterion's fallback, re-running the classifier, was not run.
-- **Other assumptions:**
-  - Cells without a layer stay in the cross-area set; only that reading gives about 450 cells.
-  - Sweep QC follows the Methods' criteria 1 to 4; the manual test-pulse curation cannot be repeated.
-  - The tau fit is a single exponential with an offset.
-- **Questions for the paper's authors:**
-  - **Burst index:** the per-cell values in the Source Data match the hero-sweep definition in only 16% of cells. A mean over sweeps up to the hero sweep fits 43%, and with it the FSI result in Figure 5A appears.
-  - **Adaptation ratio:** the measure behind Figure 5B matches none of MATFX's measures.
-  - **Layer selection:** how cells without a layer were treated is not stated.
-- **Questions to a reader:** none.
+**Dataset problems** (none critical)
+- **Major:**
+  - All 278 Göttingen files lack dendritic type and layer.
+  - 21 of the paper's 45 reconstructions are missing.
+  - The files have no cell type and no identifier that links to the paper.
+  - Soma depth is missing.
+- **Minor:**
+  - Three files have no area.
+  - Some reconstruction type codes are unexplained.
+  - Bridge balance and holding current use different units between institutions.
+  - Stimulus traces from one institute include the holding current.
+  - Five sweeps in one file have current values about 1000 times too large.
+  - There are small errors in the metadata.
 
-**3. Where the protocol was unclear or missing something**
+**Assumptions**
+- The random forest uses library defaults with 100 trees.
+- Marmoset test cells are defined by dendritic type and the paper's label.
+- Adaptation is 1 minus the last-to-first-bin ratio.
+- The mixed model's 9 amplifier levels are device crossed with experimenter.
+- The nearest-neighbour rule (fig2b) and the effect size (sfig2) are the criteria's own assumptions.
 
-1. The link claim's criterion did not foresee Source Data that have labels but no identifier. I used the summary-value route from author step 1.4 and recorded it as a deviation and an assumption.
-2. It doesn't say which `blocked_by` to use for a claim left unrun to save time when the computation itself was feasible. I used `other` and explained it in the notes.
-3. Several criteria (fig4e, fig5f-residual, table1-fsi) define only "reproduced". Where a criterion gave no partial rule, I applied the protocol's own definition of partial ("present but weaker, or holds only in part") and said so in the notes. Where the criterion has its own partial rule (fig5a-burst-index), I applied it strictly, which gave not reproduced.
-4. It doesn't say whether downloading each whole file into memory, but not to disk, counts as streaming. Opening files remotely took about 28 s per file, so I read each one into memory and noted this in the helper.
-5. A claim tag may be shared by two blocked claims (fig6f and fig6e both point to `claim:fig6f-fsi-axon`); the protocol is silent on this.
+**Questions for the paper's authors**
+1. Which burst index do Figure 5 and Table 1 show? The Source Data hold an average over sweeps, not the index the Methods define. With the average, the FSI difference is significant and that claim would be partial.
+2. Is adaptation 1 minus the ratio?
+3. By what rule were 16 classifier labels changed for Figures 4 and 5?
+4. Can the classification code and settings be shared?
+5. What are the 9 amplifier levels?
+6. What counts as a burst at rheobase?
+7. Can the manual test-pulse flags be shared?
 
-**4. Runtime and failures**
+**Question for a reader:** one, on `fig5b-adaptation`. None of the three listed readings can give the paper's values.
 
-- The work took about 1.5 hours of the 5. The notebook runs in about 6.3 minutes and uses about 0.5 GB of memory per worker.
-- Nothing failed in the final run. During development I fixed a one-sample offset in AP width and latency, a statistics function that went missing from the helper, and a mistaken stimulus-offset comparison.
-- I chose not to attempt the five classifier claims after an estimate of about 2 hours with many assumptions.
+## 3. Where the protocol was unclear
+
+1. **Linking cells.** The link criterion allows only an identifier or a new classification, while the protocol also allows matching on published values. I judged the claim by the criterion, used the matched labels for the other claims, and showed the new labels as a variant.
+2. **"Partial" is defined twice.** Some criteria define it more narrowly than the protocol. I followed the criterion where it had a rule (this makes `fig5a-burst-index` not reproduced) and the protocol elsewhere.
+3. **Source Data that contradict the Methods.** The protocol doesn't rank the paper's Source Data. I followed the Methods and showed the other version.
+4. **No fitting reading.** The protocol doesn't say what to do when none of a criterion's readings can give the expected values. I adopted a fourth as an assumption and asked a reader.
+5. **`data_missing` for supplement-only data.** Soma depth is public in the supplement but not in the dataset. I blocked those claims and showed the supplement's values without judging on them.
+6. **Labels that make a test circular.** For `fig3e-dendritic-type-by-prediction`, filling the missing types from the paper mostly rebuilds the paper's own table. I judged on the dataset's types alone.
+7. **Five seeds for a slow analysis.** I ran 500 repetitions for the main seed and 50 for each of the other four.
+8. **One simulation behind several claims.** Seeds are defined per claim, so I used one claim's seed for all four classifier claims.
+
+## 4. Runtime and failures
+
+- The notebook takes 27 minutes: about 6 to stream the files and 18 for the classification. Two clean runs gave the same numbers.
+- The publisher's site returned 503 errors, so the Source Data come from PubMed Central's copy.
+- An early sampling-rate mistake of mine was found and fixed before any result was recorded.
+- No claim was blocked for time.
+
+The record is `attempts/feyerabend-2026-02.yaml`, the entry is `entries/feyerabend-2026`, and the reader question is in `questions/feyerabend-2026.yaml`.
