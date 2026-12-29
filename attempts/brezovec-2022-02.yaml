@@ -1,0 +1,1163 @@
+schema_version: 3
+id: brezovec-2022-02
+datasets:
+  - archive: dandi
+    id: '000727'
+    version: 0.240106.0043
+    doi: 10.48324/dandi.000727/0.240106.0043
+    relation: primary
+paper: doi:10.1016/j.cub.2023.12.063
+date: 2026-12-29
+entry: brezovec-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52414596936
+inputs:
+  - what: Neuropil labels of Ito et al. for the whole brain in JRC2018U (JRC2018U.mask130819_Compressed.nrrd)
+      and their names
+    source: https://github.com/VirtualFlyBrain/DrosAdultBRAINdomains at commit e3c6a3c1ec505b0b33a4cc14052ba0108bb6d486
+  - what: JRC2018U to JRC2018F bridging field (Bogovic et al. 2020)
+    source: figshare file 14371574, https://ndownloader.figshare.com/files/14371574?private_link=b7120207f38b35f1e372
+  - what: JRC2018F to hemibrain bridging field
+    source: doi:10.6084/m9.figshare.11871699.v1, file 21762114
+  - what: Affine part of the registration of the Functional Drosophila Atlas to JRC2018F (BIFROST)
+    source: doi:10.5061/dryad.8pk0p2nx1, read from Zenodo record 11235052
+  - what: Hemibrain v1.2 synapse points, connections and skeletons
+    source: gs://hemibrain/v1.2 (Janelia FlyEM), object generations 1695349336013692, 1698291414127264
+      and 1639589182002999
+  - what: FCWB scoring matrix for NBLAST
+    source: https://github.com/navis-org/navis at commit ddefee8cd13eaffbe8166e829dd76b91d76013e1
+  - what: Parameters and conventions of the paper's analysis code
+    source: https://github.com/lukebrez/brezovec_topography at commit bc5b65c32721993e8133c6e28a05386052a37f3b
+  - what: Table S1 of the paper (hemibrain IDs of the two networks), used where the claims file names
+      it as a reading
+    source: doi:10.1016/j.cub.2023.12.063, supplement
+outcomes:
+  - claim: figs1e-walking-bouts
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs1e-walking-bouts
+    notes: Under both readings all nine flies have moving periods and at least two still periods of 10
+      s or longer. The longest still period of a fly is between 15 and 79 s. Flies move for 13 to 57%
+      of the recording.
+  - claim: fig3-movement-threshold-sd
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3-movement-threshold-sd
+    measured:
+      - 1.88
+      - 60.1
+    notes: With all flies pooled and signed velocities, 0.75 s.d. is 1.88 mm/s and 60.1 degrees/s, both
+      within tolerance. The mean of the flies' own values gives 1.66 mm/s and 56.4 degrees/s, also within
+      tolerance. With clipped velocities the rotational value is 32 to 44 degrees/s, outside it.
+    deviations:
+      - The paper does not say over what the standard deviation is taken; the readings of the criterion
+        are run.
+  - claim: fig1c-39-percent-correlated
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig1c-39-percent-correlated
+    measured: 37.3
+    notes: The voxel map at p = 1e-4 gives 37.3% of the atlas volume with signed and 41.1% with clipped
+      forward velocity, both within 39 +/- 3.9. The supervoxel map at the Bonferroni threshold, which
+      the sentence describes, gives 53 to 62% and does not match. In single flies 4 to 27% of the atlas
+      is correlated with at least one component. The match rests on the voxel map; the supervoxel map,
+      the reading the text best supports, is above the range.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig1d-tuning-category-volumes
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig1d-tuning-category-volumes
+    measured:
+      - 13.3
+      - 21.7
+      - 3.3
+    notes: No combination matches all three values. On the voxel map with clipped forward velocity, 13.3%
+      of the mean brain is correlated with forward velocity only, 21.7% with forward velocity and turning,
+      and 3.3% with turning only; the paper has 15, 20 and 4. The order holds in every reading of the
+      voxel map, and 77 to 87% of the voxels correlated with turning are also correlated with forward
+      velocity.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig1d-tuning-preference
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig1d-tuning-preference
+    measured:
+      - 17.2
+      - 82.8
+    notes: On the voxel map 17 to 18% of the correlated voxels respond to all three components, and on
+      the supervoxel map 35 to 41%. The paper has 10%. Most correlated voxels still have a preference
+      (82 to 83% on the voxel map).
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig1-forward-mirror-symmetric
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig1-forward-mirror-symmetric
+    notes: The forward map correlates with its reflection at r = 0.75 (signed) and 0.78 (clipped), above
+      0.5 and above both turning maps (0.52 and 0.35).
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The measure of symmetry is the criterion's assumption.
+    assumed: true
+  - claim: fig1-turning-ipsilateral
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig1-turning-ipsilateral
+    notes: With the paper's convention for the sign, right turns are correlated with 64,281 voxels of
+      the right hemisphere and 37,415 of the left, and left turns with 52,128 of the left and 19,265 of
+      the right. The ipsilateral side is higher in 7 of 9 flies for each direction (Wilcoxon p = 0.098
+      and 0.027). With the opposite sign of the turn the same maps are contralateral, and the files do
+      not settle which sign holds. Question for the paper's authors. Is positive dRotLabZ a right turn
+      in these recordings, and is the registered brain's low-x side the fly's right? Per fly the difference
+      reaches p < 0.05 for left turns only.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs2-almost-all-neuropils
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs2-almost-all-neuropils
+    notes: All regions of the atlas hold correlated voxels, and all have at least 1% of their volume correlated;
+      93 to 95% of the regions have 5%. The forward-only share of the correlated voxels ranges from 6
+      to 90% between regions.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs2b-turning-only-regions
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs2b-turning-only-regions
+    notes: IPS, AOTU and VES have more turning-only volume than the whole brain, and rank among the five
+      highest regions with either form of the forward velocity.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs2c-mb-lal-forward-and-turning
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs2c-mb-lal-forward-and-turning
+    notes: In the mushroom body and in the LAL, forward velocity with one turn direction is the largest
+      category, and it is larger still with the voxels tuned to all three added.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs2a-smp-sip-forward-only
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs2a-smp-sip-forward-only
+    notes: In the SMP the forward-only type is the largest category and more than half of the correlated
+      voxels. In the SIP forward velocity with one turn direction is larger than forward velocity only.
+      The claim holds for one of the two regions.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig2-contralateral-subregions
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2-contralateral-subregions
+    notes: With the paper's convention, clusters of voxels correlated with the contralateral turn and
+      not the ipsilateral one exist in the IPS (1226 and 995 voxels for the largest on the right and the
+      left) and in the LAL (125 and 157). The threshold is 10 voxels. A cluster in both regions and hemispheres
+      is also found with the opposite sign.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig2a-plp-column
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2a-plp-column
+    measured: 16.1
+    notes: With signed forward velocity, the largest PLP cluster significant for forward velocity and
+      ipsilateral turning is longest along the dorsal-ventral axis on both sides. Its mean medial-lateral
+      width is 17.3 um on the right and 14.8 um on the left, within 15 +/- 2.6. The circle with its mean
+      cross-section is wider (27.3 and 21.6 um). With clipped forward velocity the right side is 18.4
+      um, just outside. The measured value is the mean of the two sides.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The way of measuring the diameter is open; the width matches, the circle does not.
+    assumed: true
+  - claim: fig2b-ips-compartments
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2b-ips-compartments
+    notes: Each hemisphere's IPS holds clusters of well over 10 voxels that prefer left turns and clusters
+      that prefer right turns, and the difference map correlates with its reflection at r = -0.63. Neither
+      part depends on the sign of the turn.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The measure is the criterion's assumption.
+    assumed: true
+  - claim: fig2c-lobula-bands
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2c-lobula-bands
+    notes: The forward profile across the lobula has two bands on both sides, with troughs at 0.40 and
+      0.38 of the lower peak. The ipsilateral turning profile has two peaks too, but its troughs are at
+      0.56 and 0.86, above the criterion's 0.5. Voxels significant for both are present in the peaks (2
+      to 19%). The bands are clear for forward velocity only. The criterion defines no partial outcome;
+      it is given because the forward half of the claim holds on both sides.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The profile across the layers is the criterion's assumption.
+    assumed: true
+  - claim: fig2d-lateral-horn-split
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2d-lateral-horn-split
+    notes: In both halves of both lateral horns most correlated voxels are significant for forward velocity
+      (64 to 96%). Ipsilateral turning covers more of the ventral than of the dorsal half (90 against
+      65% on the right, 78 against 32% on the left). With the opposite sign of the turn the ventral share
+      is larger too.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig2e-fsb-layers
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2e-fsb-layers
+    notes: The correlation with forward velocity and with ipsilateral turning rises from the dorsal to
+      the ventral edge of the fan-shaped body. The local peaks on this rise are separated by troughs of
+      90 to 99% of the lower peak, which are not layers. Two distinct layers are not seen in this profile.
+      Read literally, small local peaks do sit at matching depths in both profiles, but there are three
+      or more of them and their troughs are 1 to 10% deep.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The profile over dorsal-ventral depth is the criterion's assumption. The layers are curved, and
+        a straight axis can blur them.
+    assumed: true
+  - claim: fig2f-protocerebral-bridge
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2f-protocerebral-bridge
+    notes: The difference between left and right turning changes sign three times along the protocerebral
+      bridge, as the criterion asks. The forward velocity is significant in 74.9% (signed) or 83.5% (clipped)
+      of its voxels, below the 90% asked for the whole bridge.
+    deviations:
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig2g-nodulus
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2g-nodulus
+    notes: Clusters for the contralateral turn alone exist on both sides (5 voxels at most on the right,
+      39 on the left, where 3 are asked). Forward velocity is significant in 76.0% (signed) or 86.7% (clipped)
+      of the voxels, below 90%.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig2h-lal-compartments
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig2h-lal-compartments
+    notes: The preference for ipsilateral turns falls from the medial to the lateral part of the LAL on
+      both sides, and the forward correlation is positive in both parts. Only the lateral third of the
+      left LAL changes sign; the other lateral parts stay weakly ipsilateral.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - Every second plane of the deposited registered movie is read (43 planes of 91, 4 um apart; the
+        paper's planes are 5 um apart), on its 2 um grid, where the paper has 256 x 128 x 49 voxels.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig3-peak-time-range
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3-peak-time-range
+    measured: -340
+    notes: The earliest regions peak 320 ms (median, SIP, notch factor 2) to 420 ms (mode, LH) before
+      the change in forward velocity, and the first of these is within 40 ms of the paper's 300 ms. The
+      latest regions peak at most 740 ms after it, and the 95th percentile over supervoxels is at most
+      880 ms with deconvolution. No reading reaches 1 s together with a lead of 100 ms. Question for the
+      paper's authors. What notch filter was used, and over which filters was the latest peak taken? The
+      measured value is the 5th percentile for forward velocity with notch factor 2.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs3c-width-grows-with-lag
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs3c-width-grows-with-lag
+    measured: 0.525
+    notes: Peak time and width are correlated at R = 0.525 for forward velocity before deconvolution with
+      notch factor 30, within 0.49 +/- 0.049. The correlation is positive in every reading, but its size
+      depends on the filter. It runs from 0.12 to 0.60 for forward velocity and from 0.06 to 0.40 for
+      the three variables pooled. Question for the paper's authors. Which notch filter was used, and does
+      the panel show deconvolved filters?
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig3b-forward-early-regions
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3b-forward-early-regions
+    notes: With notch factor 2 and the filters of highest peak, and with factor 30 and the filters of
+      strongest correlation, the modes of LH, SIP, MB and AL all lie before 0 ms and in the earliest third
+      of the regions. In the other settings three of the four pass, most often all but the AL or the LH.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig3b-forward-sequence
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3b-forward-sequence
+    notes: Read by the mode, GNG and SAD have supervoxels that lead and a time later than the mean of
+      the earliest regions, and the central complex has peaks on both sides of 0 ms. In the medulla, lobula
+      and lobula plate at least 97% of the supervoxels peak after 0 ms. All three parts hold for the mode
+      in every setting with a notch and deconvolution.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig3cd-angular-motor-regions-lead
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3cd-angular-motor-regions-lead
+    notes: Read by the 10th percentile, IPS, GOR, VES, AL, LH and MB all lead the ipsilateral turn in
+      both hemispheres when the strongest filters are chosen by correlation, with every notch factor.
+      With the filters of highest peak the GOR does not lead on one side. By mode or median the GOR follows
+      the turn, and three to five of the six lead in the settings with deconvolution.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig3cd-navigation-and-optic-lag
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3cd-navigation-and-optic-lag
+    notes: PB, FB, EB, NO, medulla, lobula and lobula plate all peak after the change in turning, by mode
+      and by median. The optic regions are later on average (mode 280 against 110 ms, median 430 against
+      120 ms, notch factor 2). This does not depend on the sign of the turn.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig3cd-ipsilateral-first
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3cd-ipsilateral-first
+    notes: The ipsilateral side peaks first in 89% (mode) and 96% (median) of 28 paired regions with notch
+      factor 2, and by about 180 ms at the median. Over all settings the share is between 68 and 96%.
+      With the opposite sign of the turn the order is reversed.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: figs3d-acceleration-same-pattern
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs3d-acceleration-same-pattern
+    notes: For the right turn, the panel's variable, the map of peak values correlates with those of acceleration
+      and deceleration at 0.85 and 0.79 (notch factor 2), 0.81 and 0.78 (10) and 0.80 and 0.77 (30). Both
+      are above 0.5, and one is below 0.8. For forward velocity both are 0.95 or higher. Maps of peak
+      time agree less (0.36 to 0.48 for turns, 0.73 to 0.78 for forward velocity).
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: figs3b-velocity-above-acceleration
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs3b-velocity-above-acceleration
+    measured:
+      - 0.0373
+      - 0.0196
+    notes: The mean absolute correlation with clipped forward velocity is 0.037, within tolerance of 0.038.
+      No reading for the acceleration gives 0.028; the highest is 0.024. The correlation with velocity
+      is higher than that with acceleration in every reading.
+    deviations:
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig3-threshold-little-effect
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3-threshold-little-effect
+    notes: With samples below the threshold set to zero, the filters correlate with the originals at a
+      median of 0.988 or higher and their peaks move by a median of at most 20 ms, for all three variables
+      and every notch factor. With those samples left out the median correlation falls to 0.34 to 0.49,
+      so the claim holds under the first reading only.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The paper does not say how the threshold was applied; zeroing is adopted.
+    assumed: true
+  - claim: fig4a-lh-dorsal-before-ventral
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig4a-lh-dorsal-before-ventral
+    notes: The dorsal half of the lateral horn peaks 380 to 420 ms before the change in forward velocity
+      and the ventral half 80 to 140 ms after it, in both hemispheres and every setting with deconvolution.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig4a-lh-angular-gradient
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig4a-lh-angular-gradient
+    notes: More than half of the ipsilateral lateral horn peaks before the median of the contralateral
+      one for both turn directions, in every setting. With filters chosen by their peak, the contralateral
+      peak time grows with distance from the midline for both directions (rho = 0.23 to 0.43, p of 0.002
+      or lower). With filters chosen by correlation it does so for one direction.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig4-temporal-gradients-widespread
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig4-temporal-gradients-widespread
+    notes: IPS, SMP, SIP and FB each have a gradient of peak time for forward velocity in both hemispheres
+      (p of 0.03 or lower against 1000 shuffles). It explains 13 to 44% of the variance in IPS, SMP and
+      SIP, and only 3 to 5% in the FB. The regions pass under all five seeds.
+    deviations:
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The linear fit and the shuffle are the criterion's assumption, and neighbouring supervoxels are
+        not independent.
+    assumed: true
+  - claim: fig4-uniform-forward-ipsi-first-turning
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig4-uniform-forward-ipsi-first-turning
+    notes: Ipsilateral signals precede contralateral ones in LAL, MB-ML and PLP for both turn directions
+      with notch factor 2, but in the PLP by one 20 ms step only, and with factors 10 and 30 the PLP order
+      is reversed by one step. The forward peak times are not uniform. A linear gradient explains 6 to
+      35% of their variance, more than the smallest value in IPS, SMP, SIP and FB (3 to 5%).
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig4ij-optic-lobe-order
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig4ij-optic-lobe-order
+    notes: In the medulla and the lobula the ipsilateral side peaks earlier than the contralateral one
+      for both turn directions, in every setting. With notch factor 2 the medians are 220 to 320 ms against
+      400 to 580 ms. Peak time varies with depth, without a common order over the four structures.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+    assumed: true
+  - claim: fig5a-unique-maps-sparser
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig5a-unique-maps-sparser
+    notes: For every variable, accuracy and definition of walking, fewer supervoxels reach 0.01 for the
+      unique contribution (0.4 to 18%) than for the variable alone (55 to 89%).
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - Held-out accuracy is computed by generalised cross-validation over time points and by leaving
+        out one fly.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+  - claim: fig5a-state-not-unique
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig5a-state-not-unique
+    notes: With the code's walking variable, 4.5% of the supervoxels reach a unique contribution of 0.01
+      for walking (highest 0.026), about as many as for forward velocity (5.5%). The result depends on
+      the definition. When walking means a velocity above the movement threshold, 0.4 to 0.8% reach it,
+      below the 1% of the criterion, and forward velocity has 4%. Question for the paper's authors. How
+      was the walking variable defined for Figure 5A? The code's call np.sqrt with two arguments ignores
+      rotation. With the threshold of Figure 5B the claim would be reproduced.
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig5a-forward-state-similar
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig5a-forward-state-similar
+    notes: The single-variable maps of forward velocity and walking correlate at r = 0.95 to 0.97, above
+      0.8 and above the correlation of the forward map with either turning map (0.78 to 0.88).
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+  - claim: fig5c-correlated-when-stopped
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig5c-correlated-when-stopped
+    notes: Below the thresholds, all nine correlations between the three regions and the three components
+      are positive and significant (r = 0.14 to 0.24 pooled over flies). Their mean per region (0.20)
+      is above that of the two other components above the threshold (0.07 to 0.15).
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The threshold for the regions (0.01) is taken from the behavior mask of the connectome section.
+    assumed: true
+  - claim: fig5c-one-component-when-moving
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig5c-one-component-when-moving
+    notes: Above the thresholds each region's largest correlation is with its own component. It is at
+      least twice the next largest for the forward region and one turning region (2.9 and 2.3 times, pooled),
+      and 1.2 times for the other turning region.
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The threshold for the regions (0.01) is taken from the behavior mask of the connectome section.
+    assumed: true
+  - claim: figs6a-turning-voxels-connected
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs6a-turning-voxels-connected
+    measured:
+      - 587
+      - 6.9
+      - 1766
+      - 143.8
+    notes: At most one cluster of a fly's 5000 exceeds r = 0.2 with the right turn, so the paper's main
+      threshold leaves no pair to test. Above r = 0.1 there are 183 to 219 clusters, and their connectivity
+      exceeds the null at 5 and 100 um in every fly. Above r = 0.15 only 13 to 23 clusters are left and
+      they exceed the null in 1 to 10 of the 15 distance bins, depending on the fly, so the result does
+      not hold in every fly there. For fly 087, above r = 0.1, it is 1766 against 587 for all clusters
+      at 5 um. The absolute values are hundreds of times the paper's, although the ratio between the two
+      distances for all clusters is similar (85 against 71). The outcome is the same under all five seeds,
+      shown for fly 087. The values with r above 0.2 do not exist; those given are for r above 0.1, fly
+      087. Question for the paper's authors. What are the units of the normalized connectivity, and from
+      which fly were the clusters made?
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - r above 0.1 is used where the paper has 0.2.
+      - Cluster averages come from voxel sums, and their variance from random projections of the activity.
+      - The unit of the paper's connectivity could not be matched.
+    assumed: true
+  - claim: figs6b-forward-voxels-connected
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs6b-forward-voxels-connected
+    notes: Forward clusters above r = 0.1, 0.15 and 0.2 are more strongly connected than the null in 15,
+      15 and 10 to 15 of the 15 distance bins, for the clusters of each of the nine flies. At least eight
+      bins pass under all five seeds, shown for fly 087.
+    deviations:
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - Cluster averages come from voxel sums, and their variance from random projections of the activity.
+    assumed: true
+  - claim: fig6ab-dna02-overlap
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6ab-dna02-overlap
+    measured:
+      - 0.0735
+      - 0.0036
+      - 18
+    notes: DNa02 has a Dice score of 0.0735 with the right-turn mask and ranks 18th of 25,144 neurons,
+      in the top 0.1%; the mean over neurons is 0.0036. With the walking variable that combines both speeds,
+      and the mask cut at the midline, its score is 0.0947 and its rank 11, against 0.0931 and 6 in the
+      paper. No reading matches all three values.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - Synapses are brought to the FDA with JRC2018 fields and the affine part of BIFROST.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig6b-other-dns-high-rank
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6b-other-dns-high-rank
+    measured:
+      - 141
+      - 33
+      - 105
+    notes: DNa03, DNa04 and the higher DNb01 rank 33rd, 141st and 105th of 25,144, all in the top 1%.
+      The paper has 24, 21 and 31.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: figs6c-dns-enriched
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs6c-dns-enriched
+    notes: The 102 descending neurons have a mean Dice score of 0.0087, against 0.0036 for random sets.
+      None of 10,000 sets reaches it. No set reaches it under any of the five seeds (highest 0.0066 to
+      0.0074).
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig6d-network-sizes
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6d-network-sizes
+    measured:
+      - 64
+      - 45
+    notes: With contours read from Figure S7 the search gives 64 turning and 45 forward cells. The first
+      is within 10% of the 59 of Table S1 and the second is below 54 +/- 5.4. With the code's two numbers
+      for all searches it gives 45 and 74, where the first is within 10% of the 48 of the text and the
+      second is too large. No combination matches both. The search with the contours of Figure S7 recovers
+      74% of the forward cells of Table S1 and half of the turning cells (0.50 of those found), and the
+      criterion asks for more than half of each. With connectivity divided by each cell's total, as in
+      the code, the thresholds leave no cells. Question for the paper's authors. Which contours were used
+      for each of the four searches? One cell of Table S1 (1848282011) has no instance name in hemibrain
+      v1.2 and is left out. The turning network is fragile. In preparation (not run in the notebook),
+      rounding the atlas transform to four decimals gave 78 turning cells and 55% of those of Table S1,
+      which would be a partial reproduction.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - Contours read by eye from the right panels of Figure S7, namely 50 cells and Dice 0.25 (A), 100
+        and 0.25 (B), 50 and 0.43 (C), 50 and 0.44 (D).
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+    assumed: true
+  - claim: fig6d-two-turning-subnetworks
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6d-two-turning-subnetworks
+    notes: With the cells of Table S1, 88 to 89% of the turning cells fall into two communities. One holds
+      all five descending neurons. The other is 83 to 85% Lateral Horn cells and holds none. The two share
+      no synapses, and have 999 and at least 2018 with the forward network. In the recovered network the
+      division is similar, with two descending neurons in one community and 46 to 47% Lateral Horn cells
+      in the other. The outcome is the same under all five seeds.
+    deviations:
+      - The Louvain method is the criterion's assumption.
+      - The outcome uses the cells of Table S1, the criterion's first reading. In the network recovered
+        from the data the second community is less than half Lateral Horn cells.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+    assumed: true
+  - claim: fig6d-networks-interconnected
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6d-networks-interconnected
+    notes: The networks recovered with the contours of Figure S7 share 9,453 synapses, and those of Table
+      S1 5,197. Both are above the 97.5th percentile of random sets of the same sizes (324 to 408) and
+      below that of sets matched for total synapses per cell. Only the first comparison holds. The outcome
+      is the same under all five seeds.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - Matched sets take, for each cell, a neuron within 50 ranks of its total synapse count.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+    assumed: true
+  - claim: fig6d-networks-distinct
+    outcome: not_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6d-networks-distinct
+    notes: Three cells are in both recovered networks (APL_R, LHCENT3_R and DPM_R). With the code's contours
+      there are five. Table S1 itself lists LHCENT3_R in both.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+    assumed: true
+  - claim: fig6e-forward-network-composition
+    outcome: partially_reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6e-forward-network-composition
+    measured:
+      - 10
+      - 4
+      - 5
+      - 3
+      - 4
+    notes: The recovered forward network holds 10 types of MBON, 4 of dopaminergic neuron, 5 CRE, 3 SMP
+      and 4 Lateral Horn types, and OA-VPM3. The paper has 13, 4, 5, 5 and 3. MBONs are the largest of
+      these groups and four PPL1 types are present. With the code's contours there are 13 MBON types.
+    deviations:
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+    assumed: true
+  - claim: fig6e-forward-network-no-dns
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6e-forward-network-no-dns
+    notes: The recovered forward network has no descending neuron, and the turning network has two (DNa02
+      and DNa03). The same holds with the code's contours.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+    assumed: true
+  - claim: fig6f-three-dns-receive-network-input
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig6f-three-dns-receive-network-input
+    notes: From the cells of Table S1, DNa02, DNa03 and DNa04 receive 2036, 1294 and 1437 synapses from
+      22 to 25 cells each, and 68 to 80% of the input cells of the smaller set are shared by each pair.
+      In the recovered network they receive 711 to 1504 synapses from 11 to 14 cells.
+    deviations:
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+    assumed: true
+  - claim: fig3cd-turning-input-regions-lead
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:fig3cd-turning-input-regions-lead
+    notes: LAL, IPS, WED and AOTU all lead the ipsilateral turn in both hemispheres by mode, median and
+      10th percentile with notch factors 2 and 10. With notch factor 30 the medians of the LAL and the
+      AOTU on one side follow the turn.
+    deviations:
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The notch filter's quality factor is given nowhere; 2, 10 and 30 are run, with both readings of
+        the strongest 40%.
+      - The files give no slice times. The imaging plane of each registered voxel is recovered by matching
+        its activity to the raw movie, and a plane's time follows from the frame rates of the two scans.
+      - Supervoxels are clustered on a random projection of the time series (128 numbers per pixel), inside
+        the brain, at 2000 per plane as a density. The projection was drawn under the claim's seed only,
+        since the pass over the movies takes over ten minutes.
+      - The neuropil atlas is the whole-brain version of the Ito labels (VirtualFlyBrain DrosAdultBRAINdomains,
+        JRC2018U), not the half-brain repository the paper cites, brought to the FDA with the affine part
+        of BIFROST only.
+      - The atlas calls the Wedge IVLP.
+    assumed: true
+  - claim: figs7-candidates-not-replaceable
+    outcome: reproduced
+    notebook: reproduce_brezovec_2022.ipynb
+    output: claim:figs7-candidates-not-replaceable
+    notes: Replacing each turning cell of Table S1 by its most similar neuron lowers the Dice score in
+      76% (one-way NBLAST) or 91% (mean of both ways) of cells and the synapses with the network in 67
+      or 76%. The medians are below zero in both, and in the network recovered from the data as well.
+    deviations:
+      - NBLAST scores are computed here from the hemibrain skeletons with the standard FCWB scoring matrix,
+        as the paper's matrix is not public. One-way and mean scores are both run.
+      - Assumed that positive dRotLabZ is a right turn, as Figure 1B (positive is clockwise) and the connectome
+        code (mask index 1, Z_pos, for the right side) have it. The camera videos and the FicTrac description
+        suggest the opposite. Under the opposite sign ipsilateral and contralateral change places.
+      - The walking variable is the code's as it runs (absolute forward velocity above 0.2 s.d.); two
+        other readings are shown.
+      - 25,144 hemibrain neurons with an instance name are used, where the paper has 24,691.
+    assumed: true
+findings:
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: The files hold no slice times and no map from the registered GCaMP movie to the raw one.
+      Each movie has one start time and one rate (1.88 Hz), while the paper used a time stamp per slice.
+      A plane of the registered movie mixes 20 to 34 of the 49 imaging planes, which were recorded 172
+      to 292 ms apart. Timing by brain region needs the imaging plane of each voxel, which this attempt
+      had to recover from the activity.
+    notebook: reproduce_brezovec_2022.ipynb
+    output: finding-slice-times
+  - kind: metadata_insufficient
+    about: data
+    severity: major
+    statement: The files do not say which sign of dRotLabZ is a right turn, and the available evidence
+      disagrees. The paper's Figure 1B calls positive velocities clockwise. In the camera videos a positive
+      value goes with a leftward shift of the ball's near surface (r = -0.55 to -0.98 in nine flies),
+      which is a left turn if the image is not mirrored. The activity map for positive values is stronger
+      on the side the atlas calls right (64,281 against 37,415 voxels). Either the videos or the brains
+      are mirrored, or turning is contralateral. Neither the orientation of the video nor that of the
+      brain is stated.
+    notebook: reproduce_brezovec_2022.ipynb
+    output: finding-turn-sign
+  - kind: metadata_error
+    about: data
+    severity: minor
+    statement: All FicTrac series have the unit meters and the conversion 0.0045. They hold radians, radians
+      per frame, or an error score. Applying the conversion as given turns headings and angles into meters.
+      RotationDeltaError is described as radians but holds values between 1048 and 11130 (fly 087).
+    notebook: reproduce_brezovec_2022.ipynb
+    output: finding-fictrac-units
+  - kind: metadata_insufficient
+    about: data
+    severity: minor
+    statement: The imaging plane of the registered movie has a grid spacing of 1 in an unknown unit and
+      an origin of 0. The grid of 314 x 146 x 91 voxels fits the common atlas at 2 um per voxel, which
+      is stated nowhere. The paper describes 256 x 128 x 49 voxels of 2.6 x 2.6 x 5 um, which is the raw
+      movie's grid.
+    notebook: reproduce_brezovec_2022.ipynb
+    output: finding-voxel-size
+  - kind: data_missing
+    about: data
+    severity: minor
+    statement: The registered movie is in the Functional Drosophila Atlas, but the files hold no atlas
+      image, mean brain, region labels or warp, and name no source for them. Region analyses need the
+      atlas and its bridge to JRC2018 from elsewhere.
+    notebook: reproduce_brezovec_2022.ipynb
+    output: finding-no-common-space
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. What was the width (quality factor) of the 1.8 Hz notch filter,
+      and does Figure S3C show filters before or after deconvolution? With factors of 2, 10 and 30 the
+      correlation of peak time and width for forward velocity runs from 0.12 to 0.60 (the paper has 0.49).
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. How was the latest peak correlation (more than 1 s after the
+      change in behavior) measured? Here no region's mode or median is later than 740 ms after deconvolution.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Is a positive dRotLabZ a right turn in these recordings, and
+      is the low-x side of the registered brain the fly's right side? The laterality of every turning
+      result rests on it.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. How was the walking variable of Figure 5A defined? With the code's
+      definition walking has a unique contribution of at least 0.01 in 4.5% of the supervoxels, and with
+      the movement threshold of Figure 5B in 0.4%.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. Which contours of cell number and Dice score were used in each
+      of the four network searches? The code has them for one. The sizes of the networks change from 45
+      to 64 (turning) and from 45 to 74 (forward) between two readings.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. From which fly were the 5000 clusters made, and what are the
+      units of the normalized connectivity? The values here are hundreds of times those of the paper,
+      while their ratio between 5 and 100 um is similar.
+  - kind: methods_unavailable
+    about: paper
+    statement: Question for the authors. How was the movement threshold applied for the temporal filters?
+      With samples below it set to zero the filters hardly change, and with those samples left out they
+      do (median correlation 0.34 to 0.49).
+  - kind: code_mismatch
+    about: paper
+    statement: The code defines walking with np.sqrt called on two arguments (instantaneous_glm_unique.py),
+      which ignores the rotational velocity.
+  - kind: code_mismatch
+    about: paper
+    statement: The Methods prune networks by the average number of synapses with the pool. The code divides
+      by each cell's total synapses, and with its own grid of thresholds that leaves no cells.
+  - kind: paper_inconsistency
+    about: paper
+    statement: The text gives 48 cells for the turning network and Table S1 lists 59. The Introduction
+      calls the neurons of the two networks completely distinct, and Table S1 lists LHCENT3_R (487144598)
+      in both.
