@@ -1,21 +1,33 @@
-One question was answered, and after the change one claim moves from not reproduced to reproduced.
+The one answered question moves `figs3a-sag-adaptation` from not reproduced to **partially reproduced**. The entry is locked, checked and run in full (28 minutes, no errors), and the handover package is built. I did not verify, commit or push anything.
 
-**Question (fig2b-subclass-ephys-profiles).** I had asked whether part (iii) of the criterion, "PAX6 has the highest median initial firing rate of the four subclasses", read too much into the paper. The paper only says PAX6 cells have a "high initial firing rate" and never compares them with L1 VIP cells on this feature. The reader agreed and amended part (iii) to: the PAX6 median `first_isi_inv_hero` exceeds that of LAMP5 and of MC4R.
+## The question
+**Question:** does "strong inverse relationship with sag" mean less adaptation in cells with more sag, or an adaptation ratio that falls as sag rises?
 
-| Claim | Earlier outcome | Outcome now |
+**Answer:** the ratio falls, so the claims file had the direction backwards. The reader amended the criterion to require a negative slope, with the ratio taken as third spike over first. The expected R2 of 0.74 and p < 1e-13 are unchanged.
+
+| `figs3a-sag-adaptation` | Before | Now |
 |---|---|---|
-| fig2b-subclass-ephys-profiles | not_reproduced | reproduced |
+| Outcome | Not reproduced | **Partially reproduced** |
+| Direction | Failed | Holds |
+| Measured R2 | 0.359 (code's ratio, 4th spike over 1st) | 0.273 (the ratio the criterion now names) |
+| p for that ratio | 8e-17 | 3e-10, short of 1e-13 |
 
-With the amended criterion, all three parts hold under both feature readings, (a) the features computed here and (b) the paper's values:
-- **(i)** Median sag of MC4R (0.336) and L1 VIP (0.277) is above LAMP5 (0.116) and PAX6 (0.051).
-- **(ii)** PAX6 has the lowest median sag.
-- **(iii)** PAX6's median initial firing rate is 49.3 Hz. That is above LAMP5 (31.8 to 32.1 Hz) and MC4R (28.8 to 30.5 Hz), with Dunn FDR p of 3.4e-5 or less.
+- **Code's ratio:** it now passes on p (2e-14) and direction, but still fails on R2.
+- **Judgement for the verifier:** the criterion does not define a partial outcome. I used the protocol's meaning, an effect that is present but weaker.
+- **My question was wrong on one point:** it said the outcome would not depend on the answer. It does decide between not reproduced and partially reproduced, and the claim's notes now say so.
+- **p-values:** they now use the t distribution, as the paper's code does. On the paper's own values this gives 3e-14, matching the authors' saved output.
 
-The notebook still prints the old part (iii), which fails: L1 VIP is higher than PAX6 at 54.6 Hz (Dunn FDR p 0.39 to 1 between them). No other claim was affected.
+## An error I found on the re-run
+The human against mouse ANOVA on ranks gave p-values that were rounding noise wherever a group had only one cell. For example, the p for human axon width changed from 8e-5 to 0.17 between two runs.
 
-What I changed:
-- **`reproduce_chartrand_2023.ipynb`:** the claim cell now tests the amended part (iii) and also prints the old one. I also rewrote the "**Result: reproduced.**" conclusion and updated the summary table.
-- **`README.md`:** updated the outcome table.
-- **`attempts/000630-chartrand-2023-01.yaml`:** changed the outcome to `reproduced`, and the notes now say what the answer changed.
+`l1stats.py` now reports those tests as undefined, and the two morphology claims are tested on ranks without PAX6. The conclusions and notes are corrected, and no outcome changed:
 
-The lock and `entry.py all` both finished with 0 errors, and all three notebooks ran in a clean environment: `reproduce_chartrand_2023` in 784 s, `mouse_comparison` in 500 s and `morphology_tables` in 6 s. The printed medians and p-values in the executed copy match the conclusion text. The handover is built in `executed/000630-chartrand-2023/handover/`. I did not verify the work myself, and nothing is committed or pushed.
+| Claim | Outcome, before and now | What changed |
+|---|---|---|
+| `figs3c-size-similar` | Partially reproduced | The wider human axon now rests on raw values (p = 0.0022) and does not hold without PAX6. |
+| `fig3d-morphology-species` | Reproduced | It now rests on raw values and on ranks without PAX6. |
+| `fig3d-ephys-species` | Blocked, methods underspecified | The largest p on ranks moves from 1.8e-37 to 1.5e-37. |
+
+I also rounded a few figures in `fig6b-dprime-correlation` and `figs8a-classifier-cv` that differ in the last digit between runs, and updated the stated runtime to 28 minutes.
+
+Across all 41 claims, 17 are reproduced, 17 partially reproduced, 1 not reproduced and 6 blocked.

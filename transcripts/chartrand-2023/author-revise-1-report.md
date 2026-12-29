@@ -1,32 +1,35 @@
-I've worked through every point in the round-1 report and re-run the entry. `entry.py all` passes all three notebooks and `check` reports 0 errors. Nothing is committed.
+Round 1 is recorded for `chartrand-2023-02`, and no outcome changed. The entry re-ran with `python tools/entry.py all` in 17.5 minutes, `check` gives 0 errors, and the handover files are written. Nothing was committed or pushed.
 
-**Outcome changes**
+## Outcomes
+The attempt still has 17 reproduced, 17 partially reproduced, 1 not reproduced and 6 blocked. The verifier gave 18, 13, 4 and 6. I kept my outcome on the four claims where we differ and recorded each disagreement:
 
-| Claim | Before | Now | Why |
+| Claim | Mine | Verifier | Why I kept it |
 |---|---|---|---|
-| dandiset-cell-link | reproduced | partially reproduced | Not every record agrees: one file says sex "unknown" where the table says M, and two files give an age of 0 days where the table has none. The one age mismatch the verifier found came from my rounding; the files store whole years × 365 days, and on that basis all 208 known ages agree. |
-| fig4b-adarb2-irregular-firing | partially reproduced | not reproduced | The criterion has no partial level, and the two parts that fail (i, ii) are the claim's point that only ADARB2 MC4R fires irregularly. |
-| fig6a-ephys-dprime-subclass-structure | reproduced (assumption) | partially reproduced | The criterion needs both readings of "high", and the second one fails. I removed the assumption. |
-| fig4d-mouse-no-rosehip-ephys | partially reproduced | not reproduced | Both failing parts fail under both readings, and the criterion has no partial level. Using all 272 mouse cells doesn't change this. |
-| fig5d-mouse-pax6-doublets | partially reproduced | not reproduced | The criterion has no partial level. |
-| fig3d-ephys-species | blocked (methods underspecified) | partially reproduced | It now runs on mouse VISp, as the claims file says. AP height is FDR p 3.4e-33 and 3.3e-34, above 1e-38 under both ANOVA readings, so the readings agree. Using every visual area, as the code does, is shown as a variant; there the readings still disagree. |
-| fig1e-subclass-proportions | blocked (other) | blocked (metadata insufficient) | The public mouse table holds only cells of mouse L1 t-types. The test also needs the deeper t-types, so it can't be built from public data. |
+| `figs3a-sag-adaptation` | partially reproduced | not reproduced | the effect is present but weaker |
+| `fig1b-three-subclasses` | partially reproduced | not reproduced | the ten human types hold, and one subclass forms under every seed |
+| `fig4d-mouse-no-rosehip-ephys` | partially reproduced | not reproduced | the sag part holds clearly |
+| `fig5c-cacna1g` | partially reproduced | reproduced (weak) | the full signature is in 42 or 43 of 85 PAX6 CDH12 nuclei, which is half, not most |
 
-**Outputs added for the verifier's questions**
-- **Initial firing rate at rheobase + 40 pA:** the notebook lists the 31 cells where my value and the paper's differ, with sweep amplitudes from both sides. In 10 the sweep I used is another repeat of the paper's amplitude, 6 use another amplitude, 13 have no sweep here that gives the paper's value, and 2 have a value on one side only. This is the gap behind the fig2c partial result. The "agrees for at least half the cells" rule for using a computed feature is now stated as my own assumption.
-- **Layer rule:** both rules match the paper's code. The classifier code uses the depth-table layer only (164 core cells, 177 for the mixture search); the cross-species code fills gaps from the LIMS layer (176). Each notebook says which rule it follows and shows the other. The mixture-model and classifier results now run on both feature readings and the filled layer, and all stay within tolerance.
-- **fig3g** now runs on VISp (205 mouse cells), and still reproduces.
-- **All 272 mouse cells** (using the paper's values) are a variant for fig3d, fig4d and fig5d. The 22 cells without a file are listed by specimen id. The missing fourth Lamp5 Krt73 cell is 710346584; it has no file and no values in the paper's table.
-- **figs3a:** the slope sign and its meaning are printed. More sag means more change in upstroke, the opposite of the criterion's wording.
-- **fig2c-lamp5-gradient:** the paper's code passes `filter_dropouts=False`, as I did; the default setting is shown as a variant.
-- **figs6:** the low-power limits are now stated, with an age test without the dropout filter. No feature reaches significance either way.
-- **Data availability for blocked claims:** nucleated-patch sweeps are in 38 human files and 25 mouse files. None of the 15 mouse TEa cells has a file in 000020. For figs8b, DANDI 000228 holds files from donors of 15 of the 17 held-out Szeged cells but has no cell identifier; no 000337 file matches a held-out Amsterdam cell.
+Four outcomes now carry a new caution flag:
+- **Sweep quality control:** `fig2c-subclass-ephys-differences`, `fig4b-mc4r-sag-irregularity` and `fig6a-ephys-dprime-subclass-structure` are marked as resting on an assumption. With the thresholds in the Methods text, the first two would drop to partially reproduced and the third would rise to reproduced.
+- **Seed:** `fig6d-gmm-subclass-f1` is marked seed sensitive. A full search under all five seeds puts one group above tolerance in two of them.
 
-**Questions added for a reader** (`questions/000630.yaml`): whether the figs3a direction misreads the paper's "inverse relationship", and whether the claims file should name DANDI 000228 as an input for figs8b.
+## Corrected
+- **Saturated d′ (Fig. 1A):** the notebook had understated this. 36 of 45 human and 19 of 28 mouse pairs are at the ceiling, so the result is now described as weak evidence against the paper.
+- **ZINB fit:** it now uses a spline and 2,000 genes, as the criterion and the code's default say.
+- **Fig. 6C:** it now follows the legend's rule of leaving out groups below 10 cells.
+- **Marker list:** the notebook now says why the list is derived.
 
-**Record** (`attempts/000630-chartrand-2023-01.yaml`): updated notes and deviations, two new findings (the code uses all visual areas where the paper says VISp; the patch areas the conductance densities need are not deposited), and the round recorded under `verifications` (5 outcome disagreements). The README, `entry.yaml` runtimes and the helper docstring are updated to match.
+## Added
+- **Outputs the verifier asked for:**
+  - per-cell values against the published ones, and the tests under both quality control settings
+  - markers chosen inside the training folds, and chance levels for the F1 search
+  - power of the donor condition test, and the overlap of the mouse tables
+- **Variants for blocked claims:** the ones for Fig. 3E and Fig. 3F both support the paper but decide no outcome.
+- **Findings:** two new ones, at the end of the list. The authors' saved d′ matrix has six pairs below 2.2, not four, and the Fig. 6C code does not follow its legend.
+- **Questions for a reader:** four, on `fig3d-ephys-species`, `figs3c-size-similar`, `fig6c-subclass-distinctness-species` and `fig5c-cacna1g`.
 
-**Not done**
-- fig3f conductances are not computed. The densities need patch surface areas that aren't public.
-- Linking the 000228 files to the held-out cells is not done. It would mean matching features within each donor, so figs8b stays blocked as the criterion requires.
-- The `elsewhere` claims that were never attempted stay blocked as "not attempted". Their notes now say their inputs are public.
+## Not done
+- **Fig. S3G:** still blocked. The Brain Image Library download host did not answer within 60 seconds. I kept `not_runnable` as the reason, where the verifier used `other`.
+- **Donor condition:** still unknown for 108 of the 194 cells, because Data S1 was not available.
+- **Figs. 3E and 3F:** still blocked, because the mouse TEa recordings and the patch sizes are not public.
