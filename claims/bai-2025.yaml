@@ -11,6 +11,8 @@
 # were not seen; the bar heights of Fig. 2 (means of the microstate parameters) are not in the text and
 # are not recorded here. The reference list is missing from the extracted text. The paper says a SET
 # file with the grand mean maps is also supplementary material; it was not supplied and not seen.
+# Methods 2.2 sends the reader to "the original study" (reference 33) for details of the procedure; it
+# was not supplied and not read.
 # The two quotes from the supplement are not in the main text file. They were checked with
 # tools/claims_check.py against the reader's own copy of those two sentences from the PDF, so a second
 # reader should compare them with the PDF.
@@ -36,14 +38,17 @@
 # Points shared by several criteria.
 # P0. Judging. The t statistics are recorded under statistics and are shown beside the attempt's own;
 #   they are not targets. Means and correlation coefficients are under expected, with 10% of the
-#   reported value as tolerance, as the paper gives no interval. A claim of change is reproduced when
+#   reported value as tolerance. Table 1 and Methods 2.4 print standard deviations, but these are the
+#   spread between participants, not the uncertainty of a mean, and no interval is given. A claim of change is reproduced when
 #   the paper's test is significant at 0.05 in the stated direction and any expected values hold, and
 #   partially reproduced when the test holds and an expected value does not. A claim of absence is
 #   judged on the paper's test alone and is reproduced when p is 0.05 or more. The split into full and
 #   partial is the registry's.
 # P1. Tests (Methods 2.6). Paired-sample t-test, SPSS 25, taken as two-sided. Printed signs are SC minus
 #   SD (KSS rises and its t is negative). The legends of Figs. 1 and 2 say "** p < 0.05, FDR-corrected";
-#   the Methods do not mention the correction, and the method and the family of tests are open. Readings
+#   the Methods do not mention the correction, and the method and the family of tests are open. The
+#   p-values printed beside each t look uncorrected: t = 2.82 with 64 degrees of freedom gives p = 0.0064,
+#   which (b) and (c) below would both raise to 0.013, yet "p < 0.01" is printed. Readings
 #   for the microstate parameters: (a) no correction; (b) Benjamini-Hochberg over the four classes within
 #   a parameter; (c) Benjamini-Hochberg over all 12 tests (four classes by duration, occurrence and
 #   coverage). For Fig. 1: (a) no correction; (b) over the four tests of Fig. 1 (KSS, RT, PA, NA);
@@ -56,7 +61,8 @@
 #   electrodes interpolated from their neighbours, band-pass 2 to 20 Hz, independent component analysis
 #   to remove muscle and ocular components, then average reference. Open: the segments and electrodes
 #   rejected, how they were chosen, the filter design, the ICA algorithm, the rule for removing
-#   components, and whether the filter came before the ICA. The manual steps cannot be repeated from the
+#   components, whether the filter came before the ICA, and whether the online reference FCz was put
+#   back as a channel before the average reference (both allowed). The manual steps cannot be repeated from the
 #   text. Readings: (a) cleaned data from the authors, if the dataset holds them; (b) the steps rerun
 #   from the raw recordings with a stated automatic rule in place of each manual step. An outcome under
 #   (b) rests on an assumption. For the order, both filter before ICA and ICA before filter are allowed.
@@ -125,7 +131,7 @@ claims:
     statistic: t = -5.72
     p: 0.001
     p_relation: "<"
-    corrected: FDR (legend of Figure 1)
+    corrected: FDR, stated for the asterisks (legend of Figure 1; P1 above)
     n: 33 participants
   expected:
   - quantity: mean KSS, SC
@@ -147,7 +153,7 @@ claims:
     statistic: t = -7.42
     p: 0.001
     p_relation: "<"
-    corrected: FDR (legend of Figure 1)
+    corrected: FDR, stated for the asterisks (legend of Figure 1; P1 above)
     n: 38 participants
   expected:
   - quantity: mean over participants of median RT, SC
@@ -218,7 +224,7 @@ claims:
     statistic: t = 5.22
     p: 0.001
     p_relation: "<"
-    corrected: FDR (legend of Figure 1)
+    corrected: FDR, stated for the asterisks (legend of Figure 1; P1 above)
     n: 71 participants with SC values and 68 with SD values
   expected:
   - quantity: mean PANAS-PA, SC
@@ -287,8 +293,9 @@ claims:
     own rule (P3 above). With those records, reproduced when both paired t-tests have p of 0.05 or
     more, and not reproduced when either is below; the means are shown beside the expected values.
 - id: methods-explained-variance
-  statement: Using five to seven template maps in place of four adds little global explained variance
-    (from 54.6% with four to 58.9% with seven in SC, and from 60.4% to 64.6% in SD).
+  statement: Using five to seven template maps in place of four does not significantly increase the
+    global explained variance (54.6% with four against 56.6, 57.6 and 58.9% with five, six and seven in
+    SC; 60.4% against 62.3, 63.1 and 64.6% in SD) or the explained variance of any single class.
   source: Methods 2.5, paragraph 2
   quote: "when applying 5–7 templates, no significant increase was observed in the global explained
     variance of all microstate classes or explained variance (EV) of any individual microstate class (EV
@@ -327,7 +334,8 @@ claims:
     value: 64.6
     tolerance: 6.46
     unit: percent
-  criterion: Maps for 4 to 7 classes as in P3 and P4 above. The paper does not say how the explained
+  criterion: Maps for 4 to 7 classes as in P3 and P4 above. The three pairs of values printed for "5–7" are
+    taken in order as five, six and seven classes. The paper does not say how the explained
     variance was computed. Readings, all given by the toolbox and averaged over the recordings of a
     condition, are (a) the variance explained by the maps in the individual clustering (ExpVar of
     pop_FindMSMaps, summed over classes) and (b) the total explained variance when maps are backfitted
@@ -359,7 +367,7 @@ claims:
     statistic: t = 2.82
     p: 0.01
     p_relation: "<"
-    corrected: FDR (legend of Figure 2)
+    corrected: FDR, stated for the asterisks (legend of Figure 2; P1 above)
     n: 65 participants
   depends_on:
   - fig2a-canonical-topographies
@@ -374,7 +382,7 @@ claims:
     statistic: t = -3.32
     p: 0.01
     p_relation: "<"
-    corrected: FDR (legend of Figure 2)
+    corrected: FDR, stated for the asterisks (legend of Figure 2; P1 above)
     n: 65 participants
   depends_on:
   - fig2a-canonical-topographies
@@ -389,7 +397,7 @@ claims:
     statistic: t = -3.12
     p: 0.01
     p_relation: "<"
-    corrected: FDR (legend of Figure 2)
+    corrected: FDR, stated for the asterisks (legend of Figure 2; P1 above)
     n: 65 participants
   depends_on:
   - fig2a-canonical-topographies
@@ -405,7 +413,7 @@ claims:
     statistic: t = 2.77
     p: 0.01
     p_relation: "<"
-    corrected: FDR (legend of Figure 2)
+    corrected: FDR, stated for the asterisks (legend of Figure 2; P1 above)
     n: 65 participants
   depends_on:
   - fig2a-canonical-topographies
@@ -421,7 +429,7 @@ claims:
     statistic: t = 3.42
     p: 0.01
     p_relation: "<"
-    corrected: FDR (legend of Figure 2)
+    corrected: FDR, stated for the asterisks (legend of Figure 2; P1 above)
     n: 65 participants
   depends_on:
   - fig2a-canonical-topographies
@@ -439,8 +447,8 @@ claims:
     against SD by the paired-sample t-test of Methods 2.6 at p < 0.05. The paper prints no t or p for
     it. Not reproduced when SD is significantly higher, reproduced otherwise. It is judged without
     correction, the reading of P1 most likely to find an increase; the corrected results are shown. The
-    other parameters for which the paper reports no change (duration of A and D, coverage of D) are
-    shown beside it.
+    other parameters that the Results and the legend of Figure 2 leave out of the significant changes
+    (duration of A and D, coverage of D) are shown beside it.
 - id: results-coverage-a-decrease
   statement: The time coverage of microstate A is lower after sleep deprivation than after normal sleep.
   source: Results 3.2, paragraph 1
@@ -538,7 +546,8 @@ claims:
   criterion: Pearson correlation of the SD minus SC change in median RT with the SD minus SC change in
     mean duration of class B (P2 to P7 above). Objective sleepiness is RT here, as the abstract
     ("increased response time") and the Discussion, paragraph 1 ("microstate B duration and RT") say.
-    Median RT is the RT measure of Methods 2.3. Reproduced when r is negative with p < 0.05 and within
+    Median RT is the RT measure of Methods 2.3. Methods 2.6 also lists the number of lapses among the
+    correlated scores, but no result is printed for it; it is shown as a variant. Reproduced when r is negative with p < 0.05 and within
     tolerance; partially reproduced when r is negative with p < 0.05 and outside it.
 - id: fig3d-rt-duration-c-none
   statement: The change in PVT reaction time after sleep deprivation is not correlated with the change in
@@ -668,3 +677,39 @@ claims:
     (b) the 61 electrodes, each with theta power averaged over participants, as Figure S2 shows a map
     of electrodes per condition. Reproduced when SD is higher with p < 0.05. The t under each reading is
     shown beside the printed one, to tell which was used.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the supplement (PDF, both pages). The toolbox settings in P4 and P6 were
+    compared with MICROSTATELAB at commits af25c6e and 3e142e3 and hold.
+  - Quotes of figs1-theta-cz-increase and figs2-theta-increase, compared by eye with the supplement PDF and
+    word for word the same. The checker does not find them because they are not in the main text file.
+  - methods-explained-variance, the statement said "adds little", which the paper does not say; it now says
+    no significant increase, gives all printed values and includes the single classes. The criterion now
+    says that the order of the values for five, six and seven classes is a reading.
+  - P0, the reason for the 10% tolerance did not mention the standard deviations the paper prints; now it
+    says why they are not used. No tolerance changed.
+  - P1 and the field "corrected" of eight claims (Figures 1 and 2), the legends state FDR for the asterisks
+    only, and the p printed for t = 2.82 does not fit a Benjamini-Hochberg correction; reworded.
+  - P3, whether FCz was put back before the average reference is open in Methods 2.4 and was not named;
+    added, with both allowed.
+  - occurrence-d-no-increase, the criterion said the paper reports no change for duration of A and D and
+    coverage of D; the paper only leaves them out of the significant changes. Reworded.
+  - fig3c-rt-duration-b, Methods 2.6 also lists the number of lapses among the correlated scores; added as
+    a variant.
+  - Opening comment, the paper refers to an original study (reference 33) for details of the procedure;
+    noted as not read.
+  - Not settled, methods-explained-variance, the paper names no test behind "no significant increase"; the
+    bound on the increase stays the registry's rule.
+  - Not settled, fig2a-canonical-topographies, the paper gives no measure or template for "highly similar";
+    the rule stays the registry's.
+  - Not settled, P2 to P5, the six excluded participants, the manual cleaning, the clustering settings and
+    the maps used for backfitting are not in the paper; the readings stand, and outcomes for the
+    microstate claims rest on assumptions.
+  - Not settled, figs2-theta-increase, the unit of the pairs behind t = -26.23 is not stated; both readings
+    stand.
+  - Not settled, the images of Figures 1 to 4 were not supplied, so what they show beyond the text and
+    legends was not checked.
