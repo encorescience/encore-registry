@@ -14,9 +14,13 @@
 # scripts for preprocessing, supervoxels, correlation, linear models, cross-correlation filters,
 # deconvolution, and the connectome analyses. It holds no script for the peak time or width of a
 # filter, the category map of Figure 1D, the functional regions of Figure 5B to 5E, or the NBLAST
-# comparison of Figure S7E to S7H. It holds no data.
+# comparison of Figure S7E to S7H. find_temporal_break_point.py ("associated with figure 3") finds the
+# onset of the difference between the hemispheres' turning filters, a measure the paper never
+# reports. It holds no data.
 #
 # Seen of the dataset: its title and description on the archive only. No data and no file list.
+# Version cited: the key resources table links the draft (dandiarchive.org/dandiset/000727/draft), so
+# the paper names no published version.
 #
 # The data the paper used, as it reports them:
 #   Subjects: nine mated female Drosophila, 3 to 4 days post-eclosion, genotype
@@ -47,7 +51,11 @@
 # Inconsistencies inside the paper:
 #   - The text describes the Nodulus with Figure 2G; the legend of 2G names the Ellipsoid Body.
 #   - The text counts 48 cells in the turning network; Table S1 lists 59 (and 54 forward cells, as
-#     in the text).
+#     in the text). The bars of Figure S7E and of S7G each add up to about 59 cells.
+#   - The Introduction calls the neurons of the two networks "completely distinct"; Table S1 lists
+#     LHCENT3_R (487144598) in both.
+#   - The Methods print the GCaMP6f impulse response with a minus sign, (1-e-t/4)*(-e-t/8); the code
+#     flips its sign, so that it is positive.
 # The stars in Figure 5C mark p-values whose test is named nowhere and which could not be read, so
 # they are not recorded.
 schema_version: 2
@@ -116,7 +124,9 @@ claims:
     z-scoring per voxel, in the common space, nine flies concatenated in time; 2000 supervoxels per
     slice by Ward clustering with a spatial connectivity constraint; Pearson correlation with the
     instantaneous velocity, smoothed (Savitzky-Golay, 500 ms, order 3) and interpolated to each
-    slice's time stamps (code, correlation_analysis.py). The velocities are not scaled per fly (the
+    slice's time stamps (code, correlation_analysis.py). Left and right rotational velocity are the
+    two signs of the rotational velocity, each clipped at zero and taken as positive (Figure 1B
+    legend; 'Z_pos' and 'Z_neg' in the code). The velocities are not scaled per fly (the
     scaling is commented out in that script). Significant at p = 0.001 with Bonferroni correction
     over 2000 x 49 comparisons. Three details are open. Map, (a) the supervoxel map at the corrected
     threshold, which the sentence describes; (b) the voxel map at p = 1e-4, which Figure 1C and 1D
@@ -147,11 +157,12 @@ claims:
     unit: "%"
   - quantity: brain volume correlated with turning only
     value: 4
-    tolerance: 0.4
+    tolerance: 0.5
     unit: "%"
   criterion: >-
     Each voxel is assigned to the set of velocity components with which it is significantly
-    correlated (Figure 1D legend), on the maps and with the open readings of
+    correlated (Figure 1D legend). The tolerance on the 4% is 0.5, the rounding of the printed number,
+    which is wider than 10%. The sets are taken on the maps and with the open readings of
     fig1c-39-percent-correlated. The voxel map at p = 1e-4 is the one Figure 1C and 1D show.
     Reproduced when, under one combination, all three values are within tolerance. Partially
     reproduced when no combination matches all three but, on the voxel map, the order holds
@@ -473,8 +484,8 @@ claims:
     taken at the slice's own time stamps, is weighted by the z-scored activity and summed over the
     dataset; forward velocity and each turn direction are clipped at zero (code,
     cross_correlation_analysis.py). The 1.8 Hz peak is removed with a notch filter, and the filter is
-    deconvolved by least squares with the impulse response (1-exp(-t/4))*exp(-t/8). The Methods give
-    no unit for t; the code counts it in 20 ms steps, over 50 steps, and then smooths the result with
+    deconvolved by least squares with the impulse response (1-exp(-t/4))*exp(-t/8), positive as in the code (the Methods print a minus sign before the second
+    factor). The Methods give no unit for t; the code counts it in 20 ms steps, over 50 steps, and then smooths the result with
     a Gaussian of 3 steps. The time stamps are those of the slice the voxels came from before
     warping, as in the code. Only the strongest 40% of filters are used. Negative times mean that
     activity comes first. Open details follow. The notch filter's width is given nowhere; quality
@@ -558,7 +569,8 @@ claims:
     movement.
   source: Results, The temporal relationship between neural activity and behavior varies across brain regions, paragraph 3; Figure 3C and 3D
   quote: >-
-    including the Inferior Posterior Slope (IPS) the Gorget (GOR), and the Vest (VES), were also
+    neural activity in olfactory regions as well as the mushroom body continued to correlate with
+    future changes in angular velocity ... including the Inferior Posterior Slope (IPS) the Gorget (GOR), and the Vest (VES), were also
     correlated with future movements
   data: with_inputs
   criterion: >-
@@ -785,7 +797,9 @@ claims:
     slice and clipped at zero, taken at the time stamps of the voxels' original slice, and the penalty
     is chosen among 0.1, 1 and 10. Accuracy is (a) on held-out data, as the Methods say
     (leave-one-out; over single time points, or over flies, as the Methods do not say what is left
-    out); (b) on the fitted data, as the code does. The walking variable has no definition in the
+    out); (b) on the fitted data, as the code does. A negative coefficient of determination, possible
+    on held-out data, has no square root and the paper does not say how it was handled; it is set to
+    zero, as an assumption, and the number of such supervoxels is reported. The walking variable has no definition in the
     Methods. The readings are (a) the code as it runs, absolute forward velocity above 0.2 standard
     deviations (its call to np.sqrt with two arguments ignores rotation); (b) the combined speed above
     0.2, which the code seems to intend; (c) either velocity above the movement threshold of Figure
@@ -830,7 +844,7 @@ claims:
     Below the movement threshold, the activity of all three functional regions (forward, left turn,
     right turn) is highly correlated with velocity, which suggests a brain-wide rise in activity at
     the start of movement.
-  source: Results, Demixing the unique contribution of each velocity component to neural activity, paragraph 3; Figure 5B and 5C
+  source: Results, Demixing the unique contribution of each velocity component to neural activity, paragraph 3; Figure 5B and 5C; Figure S5B (by anatomical region)
   quote: >-
     we found that all three regions were highly correlated when the fly was stopped (below the
     threshold), strongly arguing for a wide-spread increase in neural activity associated with the
@@ -844,7 +858,7 @@ claims:
     time points pooled over flies, or (b) a correlation per fly, averaged. "Highly" has no number.
     Reproduced when, under one reading, all nine correlations (three regions, three components) are
     positive with p < 0.05 and, for each region, their mean is above that of the correlations with the
-    two components that are not its own above the threshold. Partially reproduced when all nine are
+    two components that are not its own above the threshold (this comparison is this reader's). Partially reproduced when all nine are
     positive and significant only. The test in Figure 5C is not named.
   depends_on:
   - fig5a-unique-maps-sparser
@@ -852,7 +866,7 @@ claims:
   statement: >-
     Above the movement threshold, each functional region is strongly correlated with one velocity
     component only.
-  source: Results, Demixing the unique contribution of each velocity component to neural activity, paragraph 3; Figure 5C
+  source: Results, Demixing the unique contribution of each velocity component to neural activity, paragraph 3; Figure 5C (the text cites 5D and 5E)
   quote: >-
     when moving (above the threshold), each brain region had a different response to each of the three
     velocity variables, and as expected, each region had strong correlations with only one behavioral
@@ -882,7 +896,7 @@ claims:
     tolerance: 0.071
   - quantity: normalized connectivity at 100 um, all clusters
     value: 0.01
-    tolerance: 0.001
+    tolerance: 0.005
   - quantity: normalized connectivity at 5 um, angular velocity r above 0.2
     value: 6.33
     tolerance: 0.633
@@ -895,13 +909,15 @@ claims:
     with hemibrain synapses; cluster-averaged activity over nine flies correlated with ipsilateral
     turning; clusters above r = 0.2 kept (0.1 and 0.15 also shown). Connectivity of a pair is the
     product of pre-synapses in one and post-synapses in the other, summed over neurons, divided by
-    the sum of the two volumes. Pairs are binned by centroid distance, in 10 um bins from 0 to 150
+    the sum of the two volumes. The product has a direction; the code averages the two directions of
+    each pair, which the Methods do not say, and the code is followed. Pairs are binned by centroid distance, in 10 um bins from 0 to 150
     (code, connectome_connectivity_across_distance_bins.py), and the null is 1000 bootstrap samples of
     as many pairs from all clusters. Open details follow. The one fly is not named; each of the nine is
     tried, or as many as can be run. The unit of volume is (a) voxels, as in the code, or (b) um3.
     "5 um" is the 0 to 10 bin; "100 um" is (a) the 90 to 100 bin or (b) the 100 to 110 bin. The code
     scales all three axes of a centroid by 2.6 um, where z is 5 um; true distances are used and the
-    code's are a variant. Reproduced when, under one reading, connectivity exceeds the 97.5th
+    code's are a variant. The tolerance on 0.01 is 0.005, the rounding of the printed number, which is
+    wider than 10%. Reproduced when, under one reading, connectivity exceeds the 97.5th
     percentile of the null at both distances and the four values are within tolerance. Partially
     reproduced when it exceeds the null at both without the values. The percentile is a standard
     choice, as the paper gives none.
@@ -1022,12 +1038,16 @@ claims:
     threshold on (1) the fraction of their synapses in the behavior mask and (2) their Dice score, each
     pool is pruned by connectivity, the networks inside the chosen contours of cell number and Dice
     score are merged, and the results of (1) and (2) are intersected. The threshold grids are in the
-    code (connectome_identify_neural_network.py). The contours are chosen "at the inflection point",
+    code (connectome_identify_neural_network.py); Figure S7A also shows synapse fractions of 0.05 and
+    0.15, which the code's grid lacks, so the grid with them added is a variant. The Dice score of a
+    network is that of its cells' summed synapses against the mask, both cut at the midline, taken at
+    whichever of 17 synapse thresholds from 1 to 500 gives the highest score (code; the Methods do not
+    say so). The contours are chosen "at the inflection point",
     with no rule. The code has fewer than 50 cells and Dice above 0.25, for one of the four searches
     (mask index 1, synapse fraction); the others are given nowhere. The readings are (a) the code's two
     numbers for all four searches; (b) contours read from Figure S7A to S7D, right panels.
     Connectivity is (i) the average number of synapses with the pool (Methods), or (ii) that divided by
-    each cell's total synapses (code). The turning count is 48 in the text and 59 in Table S1; a match
+    each cell's total synapses (code). The turning count is 48 in the text and 59 in Table S1 (and about 59 in the histograms of Figure S7E and S7G); a match
     to 59 within 10% counts as a second reading of the number. Reproduced when both networks match
     under one combination. In any case, the share of the Table S1 cells recovered is reported;
     partially reproduced when it is above half for both networks.
@@ -1047,7 +1067,8 @@ claims:
   data: with_inputs
   criterion: >-
     The paper shows this in a force-directed layout and gives no rule for the division. Cells are those
-    of Table S1, or the networks of fig6d-network-sizes; both are readings. Edges are hemibrain synapse
+    of Table S1, or the networks of fig6d-network-sizes; both are readings. LHCENT3_R is in both lists
+    of Table S1 and is taken as a forward cell, the color it has in Figure S6E. Edges are hemibrain synapse
     counts. A division is found with Louvain communities at resolution 1 (a standard choice and an
     assumption, as the paper names no method). Reproduced when the turning cells fall mainly (at least
     80%) into two communities, one with all five descending neurons (DNa02, DNa03, DNa04 and two
@@ -1071,6 +1092,21 @@ claims:
     (b) more than between random sets matched for total synapses per cell. Each uses 1000 samples and
     the 97.5th percentile, as an assumption. Reproduced when both hold; partially reproduced when only
     (a) does.
+  depends_on:
+  - fig6d-network-sizes
+- id: fig6d-networks-distinct
+  statement: The neurons of the angular velocity network and those of the forward velocity network are completely distinct.
+  source: Introduction, last paragraph; Table S1
+  quote: >-
+    even though the neurons associated with angular and forward velocities are completely distinct,
+    they are nonetheless tightly interconnected
+  data: with_inputs
+  criterion: >-
+    The number of hemibrain cells found in both networks of fig6d-network-sizes. A claim of absence
+    settled by a count. Reproduced when no cell is in both, under the reading adopted there; not
+    reproduced otherwise. The count under each reading is shown, beside that of Table S1, which lists
+    one cell, LHCENT3_R (487144598), in both networks. The table alone tests the paper's bookkeeping
+    and does not decide the outcome.
   depends_on:
   - fig6d-network-sizes
 - id: fig6e-forward-network-composition
@@ -1104,7 +1140,7 @@ claims:
     sides together, which is what the forward list of Table S1 gives (13, 4, 5, 5 and 3); or (b)
     cells, for which that list gives 15, 7, 7, 7 and 4. Reproduced when all five numbers match under
     (a), computed from the data; a count in Table S1 alone tests the paper's bookkeeping and does not
-    reproduce the claim. Partially reproduced when MBONs are the largest group of the recovered
+    reproduce the claim. OA-VPM3 must be in the recovered network too. Partially reproduced when MBONs are the largest group of the recovered
     network and dopaminergic PPL1 neurons are present.
   depends_on:
   - fig6d-network-sizes
@@ -1140,6 +1176,26 @@ claims:
     three parts hold under one reading; partially reproduced when the first does.
   depends_on:
   - fig6d-network-sizes
+- id: fig3cd-turning-input-regions-lead
+  statement: >-
+    Activity in the neuropils that hold the inputs to the descending neurons of the turning network,
+    the Lateral Accessory Lobe (LAL), the Inferior Posterior Slope (IPS), the Wedge (WED) and the
+    Anterior Optic Tubercle (AOTU), precedes changes in turning.
+  source: Discussion, Bridging brain-wide activity to networks and neurons, paragraph 2; Figure 3C and 3D
+  quote: >-
+    including the Lateral Accessory Lobe (LAL), the Inferior Posterior Slope (IPS), the Wedge (WED),
+    and the Anterior Optic Tubercle (AOTU). Consistent with a role for these input neurons in
+    controlling rotational velocity, functional signals in these neuropiles preceded changes in
+    turning behavior
+  data: with_inputs
+  criterion: >-
+    Peak times of the turning filters, for the ipsilateral turn, with the three readings of
+    fig3cd-angular-motor-regions-lead for when a region leads. Reproduced when, under one reading, all
+    four regions lead in both hemispheres; partially reproduced when at least two do. The Wedge is not
+    among the regions of Figure S2 or S5; if the atlas used does not hold it, the other three decide
+    and its absence is a deviation.
+  depends_on:
+  - fig3-peak-time-range
 - id: figs7-candidates-not-replaceable
   statement: >-
     Replacing a neuron of the turning network by the neuron most similar in shape lowers the overlap
@@ -1161,3 +1217,30 @@ claims:
   depends_on:
   - fig6d-network-sizes
   - fig6ab-dna02-overlap
+checks:
+- date: 2026-12-28
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the dataset version the paper cites (the draft, key resources table), which the author needs to choose a version. Added find_temporal_break_point.py to the account of the code, which had left out a script labelled for Figure 3.
+  - Header. Added three inconsistencies in the paper. LHCENT3_R is in both lists of Table S1 although the Introduction calls the networks completely distinct, the bars of Figure S7E and S7G add up to about 59 turning cells and not 48, and the Methods and code differ in the sign of the impulse response.
+  - fig1c-39-percent-correlated. The criterion did not say how left and right rotational velocity are formed. Added that each is one sign of the rotational velocity, clipped at zero (Figure 1B legend; code).
+  - fig1d-tuning-category-volumes. The tolerance on 4% was 0.4, narrower than the rounding of the printed number; now 0.5, with the reason.
+  - fig3-peak-time-range. Added that the Methods print the impulse response with a minus sign and that the code makes it positive.
+  - fig3cd-angular-motor-regions-lead. The quote covered only the motor areas; extended to the olfactory regions and the mushroom body, which the statement also names.
+  - fig5a-unique-maps-sparser. Accuracy is a square root, undefined when held-out variance explained is negative. The paper does not treat this case; the criterion now names it as open and sets it to zero as an assumption.
+  - fig5c-correlated-when-stopped. Source now includes Figure S5B, since the text cites Figure S5 for this finding. The comparison with correlations above the threshold is now marked as the reader's.
+  - fig5c-one-component-when-moving. Source now says that the text cites Figure 5D and 5E, though by its legend 5C holds the correlations.
+  - figs6a-turning-voxels-connected. The tolerance on 0.01 was 0.001, narrower than the rounding of the printed number; now 0.005, with the reason. Added that the code averages the two directions of each pair, which the Methods leave out.
+  - fig6d-network-sizes. Added how the code scores a network (cut at the midline, best of 17 synapse thresholds), which the Methods do not give and which sets where the Dice contour falls. Added the synapse fractions of Figure S7A that the code's grid lacks, as a variant.
+  - fig6d-two-turning-subnetworks. Added how the cell listed in both networks is treated (forward, as colored in Figure S6E).
+  - fig6e-forward-network-composition. The statement names OA-VPM3 but the criterion did not test it; it does now.
+  - fig6d-networks-distinct. New claim. The Introduction states this as a main result and no claim covered it.
+  - fig3cd-turning-input-regions-lead. New claim. The Discussion states this result, and no claim covered the timing of LAL, WED or AOTU.
+  - Checked without change. The values printed in Figure S3B and S3C, the counts of Table S1 (59 and 54 cells; 13, 4, 5, 5 and 3 types; 15, 7, 7, 7 and 4 cells) and the code's settings at commit bc5b65c agree with the file.
+  - Open. The images of the main figures were not available, so the Venn numbers of Figure 1D, the panels of Figures 2 to 4 and the stars of Figure 5C could not be checked.
+  - Open. The text's 48 turning cells and the 59 of Table S1 cannot be reconciled from the paper; both stay as readings.
+  - Open. The notch filter's width, the contours chosen for three of the four network searches, the fly used for the 5000 clusters and the test of Figure 5C are given nowhere; the criteria name readings or assumptions.
+  - Open. Many findings on maps and gradients are shown only as images, with no measure in the paper; their measures and cutoffs are the reader's, and are marked so, and outcomes that rest on them rest on an assumption.
+  - Open. The remark that the inputs of the three descending neurons are highly interconnected (Results, last section) has no number or panel of its own and was not given a claim.
