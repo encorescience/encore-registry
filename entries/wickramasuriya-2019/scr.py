@@ -16,15 +16,18 @@ Where each parameter comes from:
   Greco et al. (2016)'s published Python function (the QP form).
 - x1(0) = 0 and an estimated initial phasic level y0: Methods 1.2.1. y0 is profiled out by
   least squares at every step (an implementation choice that gives the least-squares y0).
-- The lp penalty and the use of FOCUSS+. The paper gives no value of p ("We consider lp-norm
-  penalization in this particular formulation", Methods 1.2.2) and does not say whether FOCUSS+
-  initialises u once or in every round of the coordinate descent ("We initialize GCV-FOCUSS+
-  with the result from FOCUSS+ and then run the IRLS until convergence"). Assumed: p = 0.5 and
-  FOCUSS+ in every round (restart=True). Basis: the paper's own validation (Table 3, simulated
-  data at 25 dB). On impulse trains made from Table 2's tau and counts, this combination
-  recovers tau within 10% and the counts within 3 in every case, and p = 1 in at most 1 of 12
-  (calibration section of the notebook; no real recording is used there). p = 1, p = 0.2 and a
-  single initialisation (restart=False) are run as variants.
+- The lp penalty. The paper gives no value of p ("We consider lp-norm penalization in this
+  particular formulation", Methods 1.2.2). Assumed: p = 0.5. Basis: the paper's own validation
+  (Table 3, simulated data at 25 dB), repeated in the calibration section of the main notebook on
+  impulse trains made from Table 2's tau and counts; no real recording is used there. p = 1, the
+  claims header's standard choice, and p = 0.2 are run as variants.
+- The use of FOCUSS+. The paper uses it once per start: "randomly initializing tau and performing
+  the initialization step for u using FOCUSS+. Thereafter, we proceed with coordinate descent using
+  GCV-FOCUSS+ and the interior point method" (Methods 1.2.2, last paragraph). That is
+  restart=False, run in paper_order.ipynb. The default here, restart=True, uses FOCUSS+ in every
+  round and DEPARTS from the paper. With it and p = 0.5 the calibration recovers tau within 10% and
+  the counts within 3 in all 12 cases; in the paper's order at most 4 of 12 pass at any setting
+  tried. The main notebook uses restart=True.
 - FOCUSS+ lambda_max = KAPPA * rms(y)^(2 - p) with KAPPA = 0.03: the paper gives no value. The
   dependence on the signal's size follows from the scaling of the squared error and the lp
   penalty; KAPPA is the value with the most passes in the same calibration. A fixed 1e-3 (this
@@ -425,8 +428,9 @@ def deconvolve(y, rng, p=0.5, n_init=None, max_rounds=30, tol=1e-4, restart=True
                kappa=None):
     """Coordinate descent from n_init random tau (uniform in the box); keeps the run with the
     smallest squared error (Discussion 3.1). restart=True: u is initialised by FOCUSS+ in every
-    round before GCV-FOCUSS+ (adopted); False: by FOCUSS+ once, then GCV-FOCUSS+ starts from the
-    previous u, in which impulses once removed cannot return (see the module docstring).
+    round before GCV-FOCUSS+ (main notebook, a departure); False, the paper's order: by FOCUSS+
+    once, then GCV-FOCUSS+ starts from the previous u, in which impulses once removed cannot return
+    (see the module docstring).
     Returns dict with tau, u, y0, fit, lam, sse, R2 (both readings) and the results of every
     initialisation."""
     n_init = n_init or N_INIT
