@@ -1,82 +1,84 @@
-**Verifier report, round 2: Chartrand et al. 2023 (doi:10.1126/science.adf0805) on DANDI:000630 0.230915.2257**
+# Verification report, round 2: chartrand-2023 on DANDI:000630
 
-Counts come from the files. The claims file has 41 claims, and the attempt record has 41 outcomes, one per claim. Notebooks: R = `reproduce_chartrand_2023.ipynb`, M = `mouse_comparison.ipynb`, Mo = `morphology_tables.ipynb`. `docs/protocol.md` is not among my materials, so I worked from the task statement.
+I worked from the files in the directory and did not re-run the notebook or download data. `docs/protocol.md` and `questions/chartrand-2023.yaml` are not among my files. Where I accept an outcome because of a protocol definition, I rely on the attempt record's wording of it.
 
-### 1. Outcomes and assumptions
+The claims file has 41 claims and the attempt record has 41 outcomes: 17 reproduced, 17 partially reproduced, 1 not reproduced and 6 blocked. The notebook Summary and the README give the same outcome for every claim.
 
-No outcome carries `assumed: true`. Several outcomes still rest on choices the attempt made itself. Each is stated in prose but none is flagged:
-- **The 50% rule.** This affects every human and mouse electrophysiology claim. It is stated and reasonable for choosing between features. But it goes beyond O1 in one respect: O1 says to fall back to the paper's values (reading b) only where a feature "cannot be computed". The adaptation ratios can be computed, yet reading (a) uses the paper's ratios.
-- **Random-forest and cross-validation seeds** (fig6a, figs8a). Reasonable.
-- **The attempt's own thresholds** for fig2d, fig4b-mc4r-axon and fig5b-tnfaip8l3-dendrites, where the claims file gives no criterion. Reasonable, taken from the legends.
+## 1. Outcomes and assumptions
 
-I agree with these outcomes as recorded:
-- dandiset-cell-link, mouse-cell-link
-- patchseq-counts, fig2b (amended criterion), figs3a, figs6, figs6c
-- fig4b-mc4r-sag-irregularity, fig4b-adarb2, fig5b-tnfaip8l3-ephys
-- fig6d, figs8a, figs8b
-- fig3d (VISp, both O2 readings partial), fig3e, fig3f, fig3g, fig4d, fig5d
-- the three morphology partials, figs6a, fig3b, and the 13 not-attempted blocks.
+**I agree with all 41 outcomes.** That includes the four I disputed in round 1:
 
-I agree with these, with caveats:
-- **fig2c-subclass-ephys-differences (partial).** Reading (a) is what decides partial over reproduced, and its hero sweep looks wrong in some cells (point 3 below). Leaving out one donor also raises first_isi_inv_hero's uncorrected p to 3.5e-5 (R c26), which the record does not mention.
-- **fig1e (blocked, metadata_insufficient).** The reason fits R/M output (M c21: the public mouse table has no deeper t-types). I did not check whether any other public mouse patch-seq metadata gives t-types for the deeper cells.
+| Claim | Attempt | My view now |
+|---|---|---|
+| figs3a-sag-adaptation | partially | **Agree.** The slope is negative (p = 3e-10) but R² is 0.273 against 0.74. This fits "present but weaker". |
+| fig1b-three-subclasses | partially | **Agree, but one stated reason is wrong (section 2).** The human count of ten holds. The mouse count is 9, not 8, and the main list gives 1–2 groups, not 3. |
+| fig4d-mouse-no-rosehip-ephys | partially | **Agree, only under the "holds in part" rule.** Sag holds, but the distinguishing part fails. Cell 56 gives irregular firing in 4 of 18 MC4R cells (22%) against 15 of 163 LAMP5 cells (9%), the reverse of the claim. The conclusion should say so. |
+| fig5c-cacna1g | partially | **Agree.** The joint signature is in 42 or 43 of 85 PAX6 CDH12 nuclei (cell 130). In patch-seq, 70% of these cells express NDNF, which also counts against a full match. The "most nuclei" rule is the attempt's own. |
 
-I disagree with two:
-- **fig2c-lamp5-gradient: partially_reproduced → not_reproduced.**
-- **fig6a-ephys-dprime-subclass-structure: partially_reproduced → not_reproduced.**
+**Assumptions.** Nineteen outcomes have `assumed: true`. Each states its assumption or its own rule, and each is reasonable. Four points:
+- **Sweep QC (fig2c-subclass, fig4b-mc4r-sag, fig6a).** Well supported: the fork's thresholds match the published values better (95% against 91%, cell 10), and both results are shown (cells 72 and 152).
+- **Marker list (fig1a, fig1b, figs1d, fig6b, fig6c).** Reasonable for human (715 genes against the paper's 747). For mouse it is 613 genes against the 4,020 that cell 107 gives for the paper. The record's deviations do not mention this gap, which bears on the species comparisons in fig1a and fig6c.
+- **fig1e-subclass-proportions should also be `assumed: true`.** All its mouse cells are a substitute, and the authors' saved output passes where this test misses.
+- **fig6d-gmm-subclass-f1 is rightly `seed_sensitive`.** It is reproduced at the criterion's seed 0. Two of the claim's five seeds, including the first, put "all others" at 0.588, out of tolerance.
 
-Neither criterion names a partial level. The record changed fig4b-adarb2, fig4d and fig5d to not_reproduced on exactly that ground ("the criterion names no partial level"), so these two should follow the same rule. I gave both as partial in round 1, so this is my inconsistency as well. In fig2c-lamp5, sag misses 0.001 under every reading. In fig6a, the second reading of "high" fails.
+**Claims file, points to report:**
+- fig3d-ephys-species names two outcomes for the same result.
+- figs3c omits the legend's own rule.
+- fig6c omits the N<10 exclusion.
+- fig5c omits that the paper also matches SST BAGE2 to the α7 signature.
 
-Possible claims-file misreadings, reported and not corrected:
-- **fig5d.** The criterion requires Lamp5 Krt73's initial firing rate to exceed every other mouse subclass, L1 VIP included. The paper says only that these cells "tended to fire in doublets at stimulus onset". This is the same comparison that a reader removed from fig2b part (iii). The outcome fails only on that comparison: 97.7 Hz against L1 VIP's 171 Hz (M c18).
-- **figs3a direction.** Still open; it is with a reader and cannot change the outcome.
+## 2. Sentences the outputs do not support
 
-### 2. Sentences the printed outputs do not support
+**Wrong numbers or facts**
+1. **Cell 141, and the fig6b notes and response:** "0.484 (log, 4 folds)". Cell 140 prints **0.504** for both spline and kernel. The outcome does not change, as 0.504 is also outside 0.531–0.649.
+2. **Cell 141, and the fig6b notes:** "Spline and kernel curves give nearly the same r (at most 0.021 apart)". The largest difference in cell 140 is 0.016 (0.579 against 0.563), and 0.004 on the main list. Items 1 and 2 may be left over from an earlier run.
+3. **fig1b notes:** "one subclass always forms", and the response "One of the three subclasses (LAMP5) forms under every seed". In cell 112 the full LAMP5 group forms in only 2 of 5 seeds with the main list. The other three join only DBP and LCP2. One repository-list seed lacks LCP2.
+4. **Cell 128, and the fig4c notes:** "The patch-seq cells show the same." This is only partly true. In cell 127, VIP PCDH20 (6.34) exceeds ADARB2 MC4R (5.66), but VIP TSPAN12 (5.20) does not. The outcome stands.
+5. **README:** "It takes about 17 minutes". Cell 158 prints 27.1 minutes.
 
-- **"62 Amsterdam and Szeged cells"** (R c20, R c65, dandiset-cell-link notes, data_missing finding). R c19 prints a strict set of `{'AIBS': 222, 'Gabor': 28, 'Huib': 22}`. That is 50 Amsterdam and Szeged cells. The other 12 of the 62 are Seattle cells that failed feature extraction. The "136 in the paper's table" in the finding is not printed anywhere.
-- **"agree … within 1% for 71 to 98% of cells in 39 of the 44 features computed; the five adaptation ratios agree less (4 to 53%)"** (R c18; also R c65, the record notes, and every deviation block's "4 to 53%").
-  - peak_v_adapt_ratio (0.534) is one of the 39 features used in reading (a) (R c15, R c16).
-  - So the 39 range from 53% to 98%, and the five excluded ratios agree for 4% to 37%.
-- **"(Spearman 0.92 to 1.00)"** (dandiset-cell-link notes). R c15 gives 0.886 to 0.997 for the 39 features, for example median_isi_hero 0.886.
-- **"so the difference between the readings comes from sweep choice"** (R c27, fig2c notes, verification response). In R c17, only 16 of 31 cells are explained by sweep choice (10 another repeat, 6 another amplitude). 13 have "no sweep here gives the paper's value". The fig2c breakdown of the 28 cells is not printed, so "mostly" is unsupported there.
-- **figs3a: "R2 = 0.334 … on the features computed here" and "With the order first over third R2 is 0.149"** (R c33, R c34, record).
-  - In reading (a) the ratio is the paper's value. upstroke_adapt_ratio is not in COMPUTED (R c16), and the (a) and (b) ratio ranges are identical in R c33.
-  - So 0.334 is computed sag against the paper's ratio. The 0.149 row uses the computed ratio, so it compares data sources as well as order.
-  - The deviation "the adaptation ratio is computed here … so the outcome is also shown on the paper's values" has it backwards. Regression on the computed third-over-first ratio is never shown. The outcome is unaffected.
-- **fig6d: "On the paper's values the four combinations give LAMP5 0.785 to 0.806 … all others 0.490 to 0.526"** (record). Those ranges cover both feature readings. On the paper's values alone (R c57) the figures are LAMP5 0.802–0.806, MC4R 0.693–0.712, PAX6 0.892–0.896, all others 0.495–0.506. R c58 states this correctly.
-- **figs6a: "20 of the 78 reconstructed cells"** (Mo c14, record, finding). Mo c13 counts 51 missing plus 20 known, which is 71 cells.
-- **Mo c2: "Of the 71 cells with morphology in the strict L1 set".** Mo c1 prints 78.
-- **R c0: "The files hold the current clamp recordings only".** R c5 and M c21 show nucleated-patch voltage-clamp sweeps in 38 files.
-- **README run times.** The README says "about 11 minutes, of which about 2 are streaming the files and 6 the Gaussian mixture search", and "about 4 minutes" for the mouse notebook. Printed: 21.2 min total (R c66), 240 s streaming (R c1), 772 s for the GMM (R c57), and 7.3 min for the mouse notebook (M c24).
-- **README table.** It has no row for fig3e, fig3f or fig6b. "Transcriptomic, cytoarchitecture and other morphology claims" does not describe them.
-- **Deviation blocks of fig3d, fig3g, fig4d and fig5d say "(39 features)".** M c6 uses 38 for both species.
-- **figs8b: "session_id PLACEHOLDER".** This value is not printed. R c63 shows only "0 files with a numeric session id".
+**Imprecise wording**
 
-Everything else in the Result cells, the Summary sections and the record notes matches the printed numbers.
+6. **Cell 157, Summary:** "most pairs have an AUC of 1", said of Figs. 1A, 6B and 6C. For mouse in Fig. 6C it is 2–3 of 6 pairs (cell 143).
+7. **Cell 157, Summary:** "the deeper mouse types of Fig. 1E come from the Allen Institute's metadata". In the main test all 278 mouse cells do (cell 118).
+8. **Cell 57, and the fig4d notes:** "The paper's own values give the same picture." Nearly: there LAMP5 is exactly half (15 of 30), not 47%.
+9. **Cell 5:** recording dates are said to be "compared one by one in the next section". Cell 10 compares age, sex, donor and cell name, not dates.
 
-Do the round-1 reasons appear in my own words? Mostly, as faithful abridgements. Two exceptions:
-- The 12 not-attempted `elsewhere` claims carry "their inputs are public (B10)". I said that only for fig6b and fig3d-morphology. For the 13 not-attempted claims, my reason was that they were not data_missing (and that fig1e was testable).
-- fig2b's entry reads `agrees: true` / "No change needed", while its outcome notes say the first run recorded not_reproduced. One of the two is inaccurate about the round-1 state.
+I found no other unsupported sentence. Values quoted from the authors' notebooks, such as the fig1e p-values and the 152 against 42 cells, are not printed here, so the outputs cannot confirm them.
 
-### 3. Round-1 points
+**My round-1 reasons** are stated faithfully, with the correct outcomes and the correct four disagreements. Some entries merge my table reason with a point from section B, and those are attributed. The four "The verifier would give…" sentences (figs3a, fig1b, fig4d, fig5c) now need updating.
 
-Resolved:
-- B1: the direction is stated and put to a reader.
-- B3: both layer rules are run, and each is traced to a code cell.
-- B4: VISp is used, and the fig3d outcome is corrected.
-- B5: all 272 mouse cells are run, and the fourth Krt73 cell is identified.
-- B6, B7, B8, B11.
-- B10: fig3f's mouse sweeps are counted, the fig1e reason is changed, and the inputs are noted as public.
-- From section C: the age donor, the 22 missing mouse ids, the figs8b cross-check against 000228 and 000337, and the TEa files.
+## 3. Round-1 points
 
-B2 is partly resolved. The rule is stated and the cells are listed, but the listing raises a new problem (point 3 below).
+**Resolved**
+- **B1:** saturation is now counted and a measure without a ceiling is shown.
+- **B3:** markers chosen within folds give the same result.
+- **B4:** the curves are refitted with a spline and 2,000 genes, with kernel regression as a variant.
+- **B5:** the N<10 rule is now the main reading.
+- **B9:** both partial tests were run, and both support the paper.
+- **B10, B11, B13, B14:** stated or tested.
+- **B12:** all electrophysiology claims were rerun with the Methods' thresholds.
+- **Section C:** the per-cell table, saturation counts and fitted curves were added.
 
-What remains that bears on a conclusion:
-1. **fig2c-lamp5-gradient and fig6a should be not_reproduced** under the rule the record applies to fig4b-adarb2, fig4d and fig5d.
-2. **fig5d** rests on a criterion that may misread the paper (the L1 VIP comparison). It should go to a reader, as fig2b did.
-3. **Hero-sweep selection, affecting fig2c.**
-   - In R c17, the computed "rheobase + 40 pA" sweep is at the rheobase itself or only 10 pA above it in 6 of the 31 listed cells: 653864596, 653907140, 672646211, 712885453, 811804107 and 868243321.
-   - The helper's own docstring describes the hero sweep as 39 to 61 pA above rheobase.
-   - Either `stim_amp_hero` is mis-indexed (`amps[row.name]` in `l1ephys.py:421`) or the wrong sweep is used.
-   - Reading (a) of first_isi_inv_hero decides fig2c between partial (4.7e-7) and reproduced (1.7e-8 on the paper's values). This should be checked before the partial outcome stands.
-4. **Adaptation ratios in reading (a).** Reading (a) never uses the computed ratios, although O1 treats them as computable. That is a deviation from the claims file, and the effect is unshown for fig3g and fig6d, where upstroke_adapt_ratio is among the best features. With Spearman 0.92 against the paper's values, an outcome change is unlikely.
+**Disclosed, but still open**
+- **B2:** the reason for the derived list is given, but figs1d and the fig1b group count still depend on it.
+- **B6:** the conflict in the criterion is stated and needs the reader's decision.
+- **B7:** the substitute mouse cells are described but not marked as an assumption.
+- **B8:** low power is now quantified. Donor condition is still unknown for 108 cells.
+- **B15:** the record says a reader was asked about figs3c, fig6c and fig5c. I cannot see those questions.
+
+**What remains that bears on a conclusion**
+1. Correct 0.484 and 0.021 in fig6b.
+2. Correct the "always forms" reason in fig1b.
+3. Mark fig1e as `assumed: true`.
+4. State the 613 against 4,020 mouse gene gap for fig1a and fig6c.
+5. Add the 22% against 9% comparison to fig4d.
+6. Get the reader's decision on fig3d-ephys-species.
+7. Treat fig1a and the first part of fig6c as unsettled. The d′ is saturated, and measures without a ceiling do not agree with it.
+
+None of these changes an outcome now.
+
+## 4. Critical findings
+
+**No finding is rated `critical`.** Of the 18 findings, 3 are `major` (numbers 1–3), 5 are `minor` (4–8) and 10 have no severity (9–18). None gives `versions` or `fixed_in`.
+
+I see none that should be `critical`. The outputs show no duplicated recording (cell 4), no file matched to the wrong table row (cell 10) and no stimulus and response on different clocks (cell 4). The three `major` ratings fit: missing sites (cell 25), missing patch size (cell 27) and missing donor condition (cell 26) each block or limit an analysis in a way a user would notice.

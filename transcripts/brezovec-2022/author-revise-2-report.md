@@ -1,19 +1,23 @@
-No outcome changed. All 20 stay as the round-2 verifier agreed: 8 reproduced, 5 partially reproduced, 1 not reproduced and 6 blocked. Nothing went under `proposed`, because none of the new checks pointed to a different outcome. I re-ran with `python tools/entry.py all entries/000727-brezovec-2022`: the check passed with 0 errors and the notebook ran without error. All the other numbers I spot-checked came out the same as in round 2.
+I've answered every point in the round-2 report, and all 54 outcomes stay as verified: 33 reproduced, 15 partially reproduced and 6 not reproduced. No change is proposed. The full run passed in 39 minutes with a peak of 11.4 GB of memory, and `entry.py check` gives 0 errors. The notebook, notes and README match the new numbers, and nothing is committed or pushed.
 
-**Corrected or added**
-- **fig2-symmetry, flip check:** I removed the brain-mask-against-its-mirror overlap. As the verifier said, a left-right flip doesn't change that overlap, so it can't detect one. Each fly is now compared with the pooled maps of the other eight flies, both as is and mirrored.
-  - No fly matches the mirrored maps better for both left and right turns; 7 of 9 match better unmirrored for both.
-  - fly_099's left-turn map matches the mirrored map slightly better (0.158 against 0.190), but its right-turn map clearly does not (0.439 against 0.199).
-  - For fly_105 the check doesn't decide (left turns 0.274 against 0.234, right turns 0.212 against 0.214). The notebook and record now say a flip of that fly can't be ruled out. The outcome is based on the pooled maps and is unchanged.
-- **fig6-peak-time-range:** I corrected my round-1 response. It said the lag of more than 1 s holds in every plane from 38 on, but it holds only in planes 59 to 73; from plane 38 on the lag is at least 0.84 s. The notes now say that only the lag of more than 1 s holds up under the alternative timings, and that the earliest-lead part can't be tested with the timing the dandiset gives.
-- **fig6fg, cell 61:** the plane ranges now match the output: 0.26 to 0.33 s in planes 17 to 38 for left turns, and 0.19 to 0.29 s in planes 17 to 59 for right turns.
-- **Run times, which vary between runs:** the README now says 12.3 minutes in the latest run and 7.3 in the run before. The figs4a notes now say 306 s and 214 s to stream the 12 planes, each including about 40 s of metadata.
-- **Round-1 record:** I added the verifier's point B7 (the clock-check null wasn't comparable) under dataset-structure, with the fix, and its fly_105 remarks from B6 under fig2-symmetry.
-- **Round 2 is recorded under `verifications`** for all 20 claims, with the verifier's reasons in its own words and my responses.
+## Outcomes
+- **Letter against judgement:** `fig2e-fsb-layers` stays not reproduced. The result now says this goes against the letter of the criterion. Over the nine flies, the first peak can't be told apart from the trough behind it (p = 1.000 and 0.301).
+- **Sign of the turn:** `figs3d-acceleration-same-pattern` stays partially reproduced. The text now says it would be reproduced if positive dRotLabZ is a left turn.
 
-**Not done**
-- **figs4a partial sweep on the 12 planes:** still not attempted. It would need every voxel's time series held in memory, about 3 GB per plane, and the streaming keeps only block means and per-voxel sums. The claim stays blocked.
-- **Alpha selected on the test folds (B8):** left as it is, because the verifier says it doesn't bear on a conclusion.
-- **Notebook outputs:** I edited the conclusion text of cells 26 and 61 after the run, so the executed copy has the old wording in those two cells. Only text changed, so the outputs are the same.
+## Added
+- **Other pairing of turn and side:** now also run for the lobula, the fan-shaped body, the filters chosen by correlation, the network searches and the NBLAST replacement.
+    - The lobula claim would meet its criterion.
+    - The turning network would have at most 12 cells, so the network-size and descending-neuron claims would not be reproduced.
+- **Other walking variables:** now run for figs6c and figs7, and both claims hold.
+- **figs6a:** five seeds in all nine flies, both bins for 100 um, and a comparison with the paper's values in both units.
 
-Nothing is committed. Some untracked files in the working tree (`.bashrc`, `.idea`, `scripts` and others) aren't from this run, and I left them alone.
+## Corrected
+- **figs6a:** our values are 229 to 882 times the paper's per voxel, and 7 to 26 times per um3. With the other pairing, three to five flies pass depending on the seed. The `measured` values now match the output.
+- **Pairing:** it is no longer called the paper's own. The text now cites the script comment that labels positive dRotLabZ as left.
+- **Smaller fixes:** wording for fig3cd and fig6b, findings 2, 7 and 12, two missing `assumed` flags, and the round-1 entries, including the dropped "†" and "(weak)" marks.
+- **Code:** movie chunks are now added in a fixed order, so repeated runs agree. Expired download links for the atlas files are renewed.
+
+## Not done
+- **Findings 10 and 11 are not merged**, because findings must keep their order and numbers.
+- **Mirroring is unresolved:** the files can't show whether exactly one of the two images is mirrored. It remains a stated assumption and a question for the authors.
+- **Nothing to record in two places:** no finding is rated `critical`, and the verifier found no misreading in the claims file, so there is no questions file.
