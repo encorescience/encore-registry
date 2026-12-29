@@ -13,13 +13,19 @@ code, 10.17605/OSF.IO/5B8K6, folder code/):
   the interval, so an epoch holds 225 samples from -100 to 796 ms. The notebook checks this against the authors' epochs.
 - Classifier: cosmo_classify_lda with its default regularisation of 0.01 (claims header), one sequence left out.
 - Bayes factors: ttestBF of the R package BayesFactor with the priors of step4_stats.m (claims header).
+
+The authors' decoding outputs (OSF, folder results/) are read by `authors_accuracy` to check the decoder. No outcome uses
+them.
 """
+import hashlib
 import io
 import json
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 
+import fsspec
+import h5py
 import numpy as np
 import pandas as pd
 from scipy import integrate, optimize, signal, stats
@@ -29,6 +35,16 @@ SUBJECTS = range(1, 21)
 FS_RAW, FS = 1000, 250
 PRE, POST = 25, 200                       # samples at 250 Hz before and from the stimulus onset
 TIMES = np.arange(-PRE, POST) * 1000 // FS  # -100 to 796 ms
+
+# Files of the paper's OSF project, 10.17605/OSF.IO/5B8K6: (identifier, start of the SHA-256). OSF has no commits, so the
+# checksum pins the content.
+OSF_CODE = {"step1_preprocessing.m": ("gxmca", "8c8cfbdfdc"), "step2_run_decoding.m": ("mdhf9", "8a02849ca7"),
+            "step4_stats.m": ("v9ekr", "a470152f24")}
+OSF_RESULTS = {1: ("ec7xa", "a5b9aae9fd"), 2: ("jyaqn", "a2df428884"), 3: ("zyxep", "12b9f0a055"), 4: ("hw7xd", "1adc2ecadc"),
+               5: ("3cwb8", "26072c28a8"), 6: ("m94nj", "5ce12a9117"), 7: ("svbk8", "9faf6e00cb"), 8: ("2fzas", "3e92c49271"),
+               9: ("2f4ng", "2486a1040c"), 10: ("9bgmz", "8c1b3bb18f"), 11: ("t57kr", "a6cc76be8b"), 12: ("esa3m", "98c2053ea1"),
+               13: ("rnd2v", "0c5aeac22d"), 14: ("37scv", "63d739db81"), 15: ("wuaxr", "ab86da4739"), 16: ("8xy6e", "bfc9f595c0"),
+               17: ("7xb4m", "c53dfffe59"), 18: ("p24jm", "9f04307216"), 19: ("mkuys", "51546897c2"), 20: ("jb9xf", "62a6bacdf1")}
 
 
 # ---------------------------------------------------------------- reading the pinned snapshot
@@ -85,6 +101,43 @@ def load_events():
         return pd.read_csv(io.BytesIO(read(eeg_path(sub, "events.tsv"))), sep="\t").assign(sub=sub)
     with ThreadPoolExecutor(8) as pool:
         return pd.concat(list(pool.map(one, SUBJECTS)), ignore_index=True)
+
+
+def load_sourcedata():
+    """The sourcedata CSV tables of all participants, the stimulus program's own log, in one table."""
+    def one(sub):
+        return pd.read_csv(io.BytesIO(read(f"sourcedata/sub-{sub:02}_task-tempex_events.csv"))).assign(sub=sub)
+    with ThreadPoolExecutor(8) as pool:
+        return pd.concat(list(pool.map(one, SUBJECTS)), ignore_index=True)
+
+
+def read_osf(name, sha256):
+    """A file of the paper's OSF project, checked against the start of its SHA-256."""
+    got = _open(f"https://osf.io/download/{name}/")
+    assert hashlib.sha256(got).hexdigest().startswith(sha256), f"OSF file {name} has changed"
+    return got
+
+
+def authors_accuracy(sub):
+    """The authors' stored decoding accuracy of one participant (6 x 225, order of CONDITIONS)."""
+    out = {}
+    with h5py.File(io.BytesIO(read_osf(*OSF_RESULTS[sub]))) as f:
+        for name in ("dec_att", "dec_att_pred"):
+            for ref in f[name][()].ravel():
+                r = f[ref]
+                assert r["sa/subjectnr"][0, 0] == sub
+                key = ({1: "cued", 2: "uncued"}[int(r["sa/att_cond"][0, 0])],
+                       {1: "constant", 2: "varied", 3: "all"}[int(r["sa/pred_cond"][0, 0])])
+                out[key] = r["samples"][()].ravel()
+    return np.array([out[c] for c in CONDITIONS])
+
+
+def stored_epochs(sub, n_times=3):
+    """The first time points of the authors' stored epochs: events x 64 channels x n_times."""
+    url = files()[f"derivatives/cosmomvpa/sub-{sub:02}_task-tempex_cosmomvpa.mat"]["url"]
+    with fsspec.open(url, block_size=2 ** 20) as f, h5py.File(f) as mat:
+        x = mat["ds/samples"][:64 * n_times]           # channels vary fastest, then time; events in columns
+    return x.reshape(n_times, 64, -1).transpose(2, 1, 0)
 
 
 def header(sub):
@@ -278,7 +331,14 @@ def participant(sub, ev):
                clock_ms=_clock_residual(at, ev.time_stimon.values),
                clock_ms_off_by_one=_clock_residual(at[1:], ev.time_stimon.values[:-1]), acc=decode(x, use))
     theirs = load_derivative(sub)
-    out["min_r"] = min(np.corrcoef(a, b)[0, 1] for a, b in zip(cont, theirs))
+    fit = np.array([(np.corrcoef(a, b)[0, 1], np.polyfit(b, a, 1)[0], np.std(a - b) / np.std(b), np.abs(a - b).max())
+                    for a, b in zip(cont, theirs)])     # per channel: ours against theirs
+    out["min_r"] = fit[:, 0].min()
+    out["slope_min"], out["slope_max"] = fit[:, 1].min(), fit[:, 1].max()
+    out["max_sd_ratio"], out["max_diff_uv"] = fit[:, 2].max(), fit[:, 3].max()
+    task = slice(int(ev.onset.min()) - PRE, int(ev.onset.max()) + POST)
+    out["max_diff_task_uv"] = np.abs(cont[:, task] - theirs[:, task]).max()
+    out["stored_epoch_diff_uv"] = np.abs(epochs(theirs, ev.onset.values)[:, :, :3] - stored_epochs(sub)).max()
     ptp = np.ptp(x, axis=2)
     del cont, x
     out["acc_theirs"] = decode(epochs(theirs, use.onset.values), use)
