@@ -178,23 +178,34 @@ outcomes:
   - The features are recomputed from the NWB files with the feature definitions of the IPFX fork that
     the paper's environment.yml installs (tmchartrand/ipfx at 6f2c160).
 - claim: figs3a-sag-adaptation
-  outcome: not_reproduced
+  outcome: partially_reproduced
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:figs3a-sag-adaptation
-  measured: 0.359
-  notes: 'R2 is 0.359 (n = 192, slope -0.64, p = 8e-17), half the 0.74 of the legend. The paper''s own
-    values give 0.356, and the Methods'' definition 0.273. No adaptation ratio reaches 0.4. The relation
-    is significant, but its direction is not the one the criterion asks for: in the quarter of cells
-    with the most sag the upstroke changes most (median change 0.31 against 0.12 in the quarter with
-    the least). The output saved in the authors'' own notebook (l1_subclass_distinctness.ipynb) also
-    gives R2 = 0.359, so the difference is with the legend, not between the data and the code.'
+  measured: 0.273
+  notes: 'The upstroke adaptation ratio falls as sag rises, as the claim says, but more weakly than the
+    legend gives. With the ratio as third spike over first, R2 is 0.273 (n = 193, slope -0.50, p = 3e-10),
+    against 0.74 and p < 1e-13. With the code''s ratio (4th spike over 1st) R2 is 0.359 (n = 192, slope
+    -0.64, p = 2e-14), which passes on p and direction and fails on R2. The paper''s own values give 0.356.
+    No adaptation ratio reaches 0.4 across cells. The output saved in the authors'' notebook (l1_subclass_distinctness.ipynb)
+    also gives R2 = 0.359, so the difference is with the legend, not between the data and the code. The
+    criterion defines no partial outcome; this one follows the protocol''s meaning, an effect that is
+    present but weaker. What the reader''s answer changed (questions/chartrand-2023.yaml): the claim was
+    amended to ask for a ratio, third spike over first, that falls with sag, where it had asked for less
+    change of the upstroke with more sag. The direction, which failed before, now holds, and the outcome
+    moved from not_reproduced to partially_reproduced. The question had said that the outcome would not
+    depend on the answer; that was wrong for the choice between these two outcomes, though R2 rules
+    out reproduced either way. The measured value was 0.359, from the code''s ratio, and is now that of
+    the ratio the criterion names. The p-values now use the t distribution, as the code does, in place
+    of the normal one.'
   deviations:
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
-  - The features are recomputed from the NWB files with the feature definitions of the IPFX fork that
-    the paper's environment.yml installs (tmchartrand/ipfx at 6f2c160).
-  - The adaptation ratio is the code's (4th over 1st spike, lowest step with at least 5 spikes); the
-    Methods' version is a variant.
+  - The features are recomputed from the NWB files. The spike features follow the IPFX fork that the
+    paper's environment.yml installs (tmchartrand/ipfx at 6f2c160).
+  - The adaptation ratio is that of the Methods, "between the first and third spike (on the lowest amplitude
+    stimulus to elicit at least 4 spikes)" (Electrophysiology feature analysis), third over first as the
+    criterion says. The code's version (4th over 1st spike, lowest step with at least 5 spikes) is a
+    variant.
 - claim: fig2c-lamp5-gradient
   outcome: partially_reproduced
   notebook: reproduce_chartrand_2023.ipynb
@@ -285,13 +296,18 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:fig3d-morphology-species
-  notes: Under the ranks and Type II reading, axon contraction is smaller in human (0.75 against 0.83,
-    FDR p = 2e-23), mouse dendrites have more branches (50 against 32.5, 5e-9), and 14% of the human
-    axon lies above the dendrites against 0.01% in mouse (3e-22). The raw reading gives 1.5e-8 or less
-    for all three. Dendrite contraction goes the same way at 3e-6, not below 1e-7. Without PAX6, which
-    has one mouse cell, the ranks reading holds and the raw one gives 1.3e-7 and 2.1e-7 for two of the
-    three.
+  notes: 'On raw values, over the four subclasses, axon contraction is smaller in human (0.75 against
+    0.83, FDR p = 4e-16), mouse dendrites have more branches (50 against 32.5, 1e-9), and 14% of the
+    human axon lies above the dendrites against 0.01% in mouse (1.5e-8). On ranks the test needs PAX6
+    left out, as it has one mouse cell and HC3 errors are undefined for it. It then gives 7e-21, 7e-9
+    and 2e-26. Dendrite contraction goes the same way at 3e-6 on raw values and 8e-6 on ranks, not
+    below 1e-7. Raw values without PAX6 give 1.3e-7 and 2.1e-7 for two of the three. Corrected on the
+    re-run of 2026-12-29, with no change of outcome: the ranks test over all four subclasses, reported
+    before (2e-23, 5e-9 and 3e-22), was undefined, and its values changed between runs.'
   deviations:
+  - A species by subclass group of one cell has leverage 1, which leaves HC3 errors undefined, so the
+    Type II test is not given for a feature with such a group. The ranks reading is therefore tested
+    without PAX6.
   - The morphology features are the per-cell values the paper's repository publishes; they are not recomputed
     from the reconstructions.
   - The claims file gives no criterion; the rule (the three features at FDR p < 1e-7, Fig. 3D legend's
@@ -301,11 +317,17 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:figs3c-size-similar
-  notes: The human axon is wider (580 against 413 um, FDR p = 8e-5 on ranks), but not when PAX6, which
-    has one mouse cell, is left out (0.18). Human dendrites are narrower, not wider (134 against 184
-    um, 3e-8). Vertical dendrite extent and dendrite diameter do not differ under any reading, and vertical
-    axon extent differs only on ranks with PAX6 included.
+  notes: 'The human axon is wider over the four subclasses (580 against 413 um, FDR p = 0.0022 on raw
+    values), but not when PAX6, which has one mouse cell, is left out (0.13 on raw values, 0.18 on
+    ranks). Human dendrites are narrower, not wider (134 against 184 um; without PAX6 129 against 182
+    um, 5e-8 on ranks). Vertical extents and dendrite diameter do not differ under any reading
+    (smallest FDR p 0.053). Corrected on the re-run of 2026-12-29, with no change of outcome: the
+    ranks test over all four subclasses, reported before (8e-5 for the axon''s width), was undefined,
+    and gave 0.17 on a second run. The difference it gave in vertical axon extent went with it.'
   deviations:
+  - A species by subclass group of one cell has leverage 1, which leaves HC3 errors undefined, so the
+    Type II test is not given for a feature with such a group. The ranks reading is therefore tested
+    without PAX6.
   - The morphology features are the per-cell values the paper's repository publishes; they are not recomputed
     from the reconstructions.
   - The claims file gives no criterion; the rule is this attempt's reading of the statement.
@@ -316,15 +338,20 @@ outcomes:
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:fig3d-ephys-species
   notes: 'The analysis ran, and all three directions hold under both readings. Under (b) every species
-    effect has FDR p < 1e-38 (largest 2e-43), which is reproduced. Under (a) sag has 5e-39 and rheobase
-    4e-78, but spike height 1.8e-37, just above the threshold, which is partially reproduced. The sag,
-    rheobase and spike height differences hold within 3, 4 and 3 of the 4 subclasses. The readings disagree,
-    so the claim is blocked, methods_underspecified, as its criterion says. The disagreement is only
-    about a threshold of 1e-38; the effect itself is clear under every variant (FDR p at most 2e-37
-    for ranks and 1e-32 for raw values) and on donor medians (p below 1e-14). Question for the paper''s
-    authors: which ANOVA gave the p < 1e-38 of Fig. 3D, on ranks or raw values, and of which type of
-    sums of squares?'
+    effect has FDR p < 1e-38 (largest 2e-43), which is reproduced. Under (a) sag has 4e-39 and
+    rheobase 3e-78, but spike height 1.5e-37, just above the threshold, which is partially reproduced.
+    The sag, rheobase and spike height differences hold within 3, 4 and 3 of the 4 subclasses. The
+    readings disagree, so the claim is blocked, methods_underspecified, as its criterion says. The
+    disagreement is only about a threshold of 1e-38; the effect itself is clear under every variant
+    (FDR p at most 2e-37 for ranks and 1e-32 for raw values) and on donor medians (p below 1e-14).
+    Corrected on the re-run of 2026-12-29, with no change of outcome: 13 of 77 features have one mouse
+    PAX6 cell with a value, and their Type II p-values were rounding noise. They are now left out of
+    the FDR correction, which moves the largest p on ranks from 1.8e-37 to 1.5e-37. Question for the
+    paper''s authors: which ANOVA gave the p < 1e-38 of Fig. 3D, on ranks or raw values, and of which
+    type of sums of squares?'
   deviations:
+  - A species by subclass group of one cell has leverage 1, which leaves HC3 errors undefined, so the
+    Type II test is not given for a feature with such a group (13 of 77).
   - Sweep QC uses the thresholds of the paper's IPFX fork (rms noise 0.3 and 2 mV) in place of the Methods'
     text (0.2 and 0.5 mV); they agree better with the paper's per-cell values.
   - The features are recomputed from the NWB files with the feature definitions of the IPFX fork that
@@ -524,8 +551,8 @@ outcomes:
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:fig6b-dprime-correlation
   measured: 0.572
-  notes: 'Under the claim''s seed r is 0.572 (CPM, 5 folds), 0.642 (CPM, 4 folds), 0.413 (log, 5 folds)
-    and 0.528 (log, 4 folds), all with p < 0.02. Two of four are within 0.059 of 0.59, and the criterion
+  notes: 'Under the claim''s seed r is 0.572 (CPM, 5 folds), 0.642 (CPM, 4 folds), 0.41 (log, 5 folds)
+    and 0.53 (log, 4 folds), all with p < 0.02. Two of four are within 0.059 of 0.59, and the criterion
     asks for all. Over the other seeds r is 0.22 to 0.56. The repository''s list gives 0.37 to 0.57,
     always with p < 0.03. The two are positively correlated, more weakly than in the paper. For the
     first combination (CPM, 5 folds) r under the five seeds is 0.572, 0.221, 0.397, 0.288 and 0.257.
@@ -592,8 +619,8 @@ outcomes:
   notebook: reproduce_chartrand_2023.ipynb
   output: claim:figs8a-classifier-cv
   measured: 84.6
-  notes: Accuracy is 84.6% on the features common to all sites (84.0 to 85.0 over five seeds) and 82.9%
-    on the site-aligned ones; balanced accuracy is 78.5% and 79.0%. With the Methods' outlier step they
+  notes: Accuracy is 84.6% on the features common to all sites (84 to 85 over five seeds) and 82.9%
+    on the site-aligned ones; balanced accuracy is about 78% and 79%. With the Methods' outlier step they
     are 81.7% and 82.4%, and 75.8% and 77.5%. All are within 8.2 of 82. Shuffled labels give 23 to 34%,
     and keeping donors apart 83.5%.
   deviations:
@@ -723,7 +750,7 @@ findings:
     says it is on ranks and the description of Data S4 says Type II. The code fits raw values and calls
     a Type I ANOVA, for which statsmodels does not use the HC3 covariance set in the fit, so its p-values
     carry no such correction. With ranks and Type II the largest FDR p for the three features of Fig.
-    3D is 1.8e-37, above the legend's 1e-38; with the code's version it is 2e-43.
+    3D is 1.5e-37, above the legend's 1e-38; with the code's version it is 2e-43.
 - kind: code_mismatch
   statement: In the code's negative binomial discriminant (_regularized_nb_prob in dprime.py) the summed
     expression of a type is divided by the number of genes (train_data.shape[1]) and not of cells. This

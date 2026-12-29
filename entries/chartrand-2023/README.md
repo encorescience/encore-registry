@@ -13,7 +13,7 @@ and transcriptomes come from the paper's code repository and the Allen Institute
 | 194 human cells with electrophysiology, by subclass | Reproduced |
 | Subclasses differ in sag and initial firing rate | Reproduced |
 | Sag and initial rate profiles of the subclasses | Reproduced |
-| Spike adaptation is inversely related to sag, R2 = 0.74 | Not reproduced |
+| Spike adaptation is inversely related to sag, R2 = 0.74 | Partially reproduced |
 | Sag and initial rate fall from NMBR to DBP to LCP2 | Partially reproduced |
 | No electrophysiological feature differs with donor condition, sex or age | Reproduced |
 | Input resistance varies with brain region | Reproduced |
@@ -60,7 +60,7 @@ problems found are in the cells tagged `finding-...`. The attempt record, with t
 differences from the paper's method, is
 [`attempts/chartrand-2023-02.yaml`](../../attempts/chartrand-2023-02.yaml).
 
-- `reproduce_chartrand_2023.ipynb`: the analysis. It takes about 22 minutes, a third of it streaming the
+- `reproduce_chartrand_2023.ipynb`: the analysis. It takes 22 to 28 minutes, a third of it streaming the
   460 recordings.
 - `l1ephys.py`: reading the NWB files, sweep QC and all electrophysiology features. Other notebooks
   on either dandiset can import it.

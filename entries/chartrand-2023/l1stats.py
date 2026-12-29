@@ -120,14 +120,20 @@ def species_anova(data, features, ranks, typ):
 
     statsmodels uses the fit's HC3 covariance for Type II tests and ignores it for Type I, whose F
     is computed from the sums of squares. Features missing from a species by subclass cell are
-    left out: their interaction is not estimable.
+    left out: their interaction is not estimable. A species by subclass group of one cell has
+    leverage 1, so its HC3 variance is 0/0 and a Type II p-value would be rounding noise. The Type II
+    p-values of such a feature are given as missing and left out of the FDR correction.
     """
     rows = []
     for f in features:
         d = data[[f, "species", "sub"]].dropna().rename(columns={f: "y"})
         if ranks:
             d["y"] = d.y.rank()
-        if d.groupby(["species", "sub"]).size().shape[0] < 2 * d["sub"].nunique():
+        sizes = d.groupby(["species", "sub"]).size()
+        if len(sizes) < 2 * d["sub"].nunique():
+            continue
+        if typ == 2 and sizes.min() < 2:
+            rows.append(dict(feature=f, n=len(d), p_species=np.nan, p_inter=np.nan, eta=np.nan))
             continue
         fit = smf.ols("y ~ C(species) * C(sub)", d).fit(cov_type="HC3")
         with warnings.catch_warnings():
@@ -138,7 +144,11 @@ def species_anova(data, features, ranks, typ):
                          p_inter=a["PR(>F)"]["C(species):C(sub)"],
                          eta=ss["C(species)"] / (ss["C(species)"] + ss["Residual"])))
     out = pd.DataFrame(rows).set_index("feature")
-    out["p_species_fdr"], out["p_inter_fdr"] = fdr(out.p_species), fdr(out.p_inter)
+    for col in ("p_species", "p_inter"):
+        ok = out[col].notna()
+        out[col + "_fdr"] = np.nan
+        if ok.any():
+            out.loc[ok, col + "_fdr"] = fdr(out.loc[ok, col])
     return out
 
 
