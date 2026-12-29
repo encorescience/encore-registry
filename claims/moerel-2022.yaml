@@ -13,8 +13,8 @@
 # no code for the behaviour, for the onset times or for the figures. The project's folder results/
 # (per-participant decoding outputs) was listed and not opened. Two functions the code calls were read for
 # their defaults: cosmo_classify_lda.m (github.com/CoSMoMVPA/CoSMoMVPA, master, last changed in 8c328fba,
-# 2025) and bayesfactor_R_wrapper.m (github.com/LinaTeichmann1/BFF_repo at 863eb8d7; the paper does not say
-# which copy it used). The dataset's data and files were not looked at.
+# 2025) and codes/local_functions/bayesfactor_R_wrapper.m (github.com/LinaTeichmann1/BFF_repo at 863eb8d7; the
+# paper does not say which copy it used). The dataset's data and files were not looked at.
 #
 # Data the paper used: EEG of 20 healthy adults (12 female, 8 male; 19 right-handed; mean age 23.80 years,
 # range 18 to 59), 64 electrodes, BrainVision ActiChamp, 1000 Hz, online reference Cz. Stimuli
@@ -95,8 +95,10 @@ claims:
     unit: "%"
   criterion: Per participant and ISI condition, the percentage of target events with a button press within
     2000 ms after target onset (Results, paragraph 1), then the mean over the 20 participants. The paper's
-    code does not cover behaviour. Reproduced when both means are within tolerance, partially reproduced
-    when one is. The SD and range over participants are reported beside the paper's.
+    code does not cover behaviour. The paper does not say what happens to a press that falls within 2000 ms
+    of both a target and a foil, so readings (a) and (b) of behaviour-foil-false-alarms apply here too.
+    Reproduced when, under one reading, both means are within tolerance; partially reproduced when no
+    reading puts both within tolerance and at least one reading puts one; not reproduced otherwise. The SD and range over participants are reported beside the paper's.
 - id: behaviour-foil-false-alarms
   statement: Participants responded to foils, which show the target orientation in the uncued colour, at a
     mean rate of 11.12% in the constant and 9.89% in the varied interval condition.
@@ -115,7 +117,9 @@ claims:
   criterion: Per participant and ISI condition, the percentage of foil events with a button press within
     2000 ms after foil onset (Results, paragraph 1), then the mean over the 20 participants. The paper does
     not say what happens to a press that falls within 2000 ms of both a target and a foil. The readings are
-    (a) it counts for both events; (b) it counts only for the event that came last before it. Reproduced
+    (a) it counts for both events; (b) it counts only for the event that came last before it. The choice
+    can matter only at varied ISI. Each event has its own 3 padding stimuli before and 4 after (Methods,
+    Stimuli and design), so two events are at least 8 stimuli apart, 2400 ms at constant ISI. Reproduced
     when, under one reading, both means are within tolerance; partially reproduced when no reading puts
     both within tolerance and at least one reading puts one; not reproduced otherwise.
 - id: behaviour-nontarget-false-alarms
@@ -134,12 +138,13 @@ claims:
     tolerance: 0.034
     unit: "%"
   criterion: Per participant and ISI condition, the button presses that are not within 2000 ms after a target
-    or foil (the window of Results, paragraph 1), as a percentage of non-target trials, then the mean over
-    the 20 participants. The paper does not say which trials form the denominator. The readings are (a) the
+    or foil, as a percentage of non-target trials, then the mean over the 20 participants. The paper gives
+    the 2000 ms window for targets and foils only (Results, paragraph 1) and does not define a false alarm
+    on a non-target trial; counting each remaining press once is this file's reading of it. The paper does not say which trials form the denominator. The readings are (a) the
     104 analysed non-target stimuli per sequence, 3328 per condition, which fits the printed range, as one
     press in 3328 is 0.03%, 56 are 1.68% and 65 are 1.95%; (b) all non-target stimuli, padding included.
-    Reproduced when both means are within tolerance under one reading, partially reproduced when only one
-    mean is under any reading.
+    Reproduced when both means are within tolerance under one reading; partially reproduced when no reading
+    puts both within tolerance and at least one reading puts one; not reproduced otherwise.
 - id: behaviour-discriminate-colours
   statement: Participants were engaged in the task and told apart the orientations of the cued and the uncued
     colour, responding more often to targets than to foils in both interval conditions.
@@ -207,11 +212,13 @@ claims:
   - fig2b-attention-onset
   criterion: A claim of absence, judged on the paper's test, the directional Bayes factor of cued minus uncued
     accuracy with the rule of two consecutive points with BF > 10 (Methods, Statistical inference), over
-    all ISI conditions. The period runs from 80 ms, the earlier decoding onset the paper reports, to 228 ms,
-    the last sample before its attention onset. Reproduced when both orientations have a decoding onset
-    before 228 ms and no two consecutive points of the period have BF > 10 for the difference; not
+    all ISI conditions. The period runs from 80 ms, the earlier decoding onset the paper reports, to 208 ms,
+    the last sample before the range that fig2b-attention-onset accepts for the attention onset (232 ms less
+    10%), so that an onset accepted there does not count against this claim. Reproduced when both
+    orientations have a decoding onset before 208 ms and no two consecutive points of the period have BF > 10 for the difference; not
     reproduced otherwise. The test is one-sided, so the mean difference over the period and the numbers of
-    points with BF < 1/10 and with inconclusive evidence are reported either way.
+    points with BF < 1/10 and with inconclusive evidence are reported either way, as is the result
+    for the period up to 228 ms, the last sample before the paper's attention onset.
 - id: fig2a-cued-maintained-uncued-decreases
   statement: Coding of the attended orientation is maintained after 200 ms, while coding of the unattended
     orientation decreases after 200 ms.
@@ -219,7 +226,8 @@ claims:
   quote: Our results show that the coding of the attended information is maintained after 200 ms, whereas the
     stimulus coding of the unattended information decreases after 200 ms.
   criterion: The shared method in the header, cued and uncued orientation over all ISI conditions. The paper
-    gives no measure of "maintained" or "decreases". The readings are (a) evidence, the number of time points
+    gives no measure of "maintained" or "decreases", and no test of either. The readings, both this file's
+    operational choices, are (a) evidence, the number of time points
     after 200 ms to the end of the epoch with BF > 10 for above-chance decoding is larger for the cued than for
     the uncued orientation; (b) level, the group mean accuracy averaged over the time points after 200 ms,
     minus that at 200 ms, is negative for the uncued orientation and lower than the same change for the
@@ -242,8 +250,8 @@ claims:
     unit: ms
   criterion: The shared method in the header, decoding within each ISI condition, then the mean of cued and
     uncued accuracy, with the directional Bayes factor against 50%. Reproduced when both onsets are within
-    tolerance under reading S1 or S2; partially reproduced when one is, or when both conditions have an onset
-    after 0 ms outside tolerance; not reproduced when either condition has no onset.
+    tolerance under reading S1 or S2; partially reproduced when one is, whatever the other
+    gives, or when both conditions have an onset after 0 ms outside tolerance; not reproduced otherwise.
 - id: fig3b-no-expectation-effect
   statement: Temporal expectation has no reliable effect on the coding of orientation; most time points after
     300 ms give inconclusive evidence or strong evidence for no difference between constant and varied ISI.
@@ -312,7 +320,7 @@ claims:
     -100 ms count; the result from 0 ms on is shown as a variant. The size of the difference is reported
     either way.
 - id: fig4c-few-points-varied-larger
-  statement: At a few isolated time points, the effect of attention is larger with a varied than with a
+  statement: At a few time points, the effect of attention is larger with a varied than with a
     constant ISI.
   source: Results, paragraph 4; Figure 4C
   quote: Although a few time-points showed evidence for a larger effect of attention in the varied ISI condition,
@@ -324,3 +332,22 @@ claims:
     half of all time points, a bound of the registry's. Reproduced when the count is in that range under one
     reading; partially reproduced when the highest count under any reading is one; not reproduced
     otherwise. The times are reported.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header. Added the path of bayesfactor_R_wrapper.m inside its repository; the file is not at the repository's root.
+  - behaviour-hit-rate, criterion. A press within 2000 ms of both a target and a foil is as open for hits as for foils, but only the foil claim named the readings. Both claims now use the same two, and the outcome rule covers them.
+  - behaviour-foil-false-alarms, criterion. Added, from the padding given in Methods, Stimuli and design, that the two readings can differ only at varied ISI.
+  - behaviour-nontarget-false-alarms, criterion. It cited Results paragraph 1 for the rule that picks the presses, but that passage gives the window for targets and foils only. The rule is now marked as this file's reading. The outcome rule now says when the claim is not reproduced.
+  - fig2-initially-equal, criterion. The period ran to 228 ms, so an attention onset of 212 to 228 ms would have been accepted by fig2b-attention-onset and counted against this claim. It now ends at 208 ms, the last sample before that accepted range; the result up to 228 ms is reported beside it.
+  - fig2a-cued-maintained-uncued-decreases, criterion. The two readings are now marked as this file's operational choices, as the paper gives no measure or test.
+  - fig3a-constant-varied-onsets, criterion. One onset within tolerance and no onset in the other condition was both partially reproduced and not reproduced. It is now partially reproduced, as in the behavioural claims.
+  - fig4c-few-points-varied-larger, statement. Removed "isolated". The paper says only that no two consecutive points had BF > 10, and the claim also allows a weaker threshold.
+  - Not settled, fig2a-cued-maintained-uncued-decreases. The sentence in the Discussion cites no figure and no measure; that it describes Figure 2A is inferred. An outcome where the two readings disagree rests on an assumption.
+  - Not settled, fig3b-few-points-constant-stronger and fig4c-few-points-varied-larger. The paper gives no count for "a few" and, for the second, no threshold for "evidence". The bounds are the registry's.
+  - Not settled, onset claims. The paper does not say where the search for the onset starts; readings S1 and S2 stay.
+  - Not settled, behaviour-nontarget-false-alarms. The paper does not give the denominator. The printed ranges fit 3328 trials per condition but do not prove it.
+  - Not settled, figures. No PDF or figure image was available, so nothing was checked against the plotted curves.
