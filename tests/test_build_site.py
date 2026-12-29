@@ -37,6 +37,26 @@ def test_the_latest_verification_decides_the_tier():
     assert site.tier_of(attempt) == "human_verified"
 
 
+def test_a_later_round_that_reviews_only_some_claims_keeps_the_earlier_verdicts():
+    # A third round reviews only the claims whose outcome changed. The verdict on each claim is the one of the last
+    # round that reviewed it.
+    third = {"date": "2026-10-14", "kind": "agent", "results": [{"claim": "b", "agrees": True}]}
+    attempt = {"outcomes": OUTCOMES, "verifications": [verification("agent", {"a"}), third]}
+    assert site.tier_of(attempt) == "agent_verified"
+    attempt["verifications"][1]["results"][0]["agrees"] = False
+    assert site.tier_of(attempt) == "runs"
+    # A claim no round agreed on stays unverified, whatever a later round says of the others.
+    attempt = {"outcomes": OUTCOMES, "verifications": [verification("agent", {"a"}),
+               {"date": "2026-10-14", "kind": "agent", "results": [{"claim": "a", "agrees": True}]}]}
+    assert site.tier_of(attempt) == "runs"
+
+
+def test_the_tier_is_the_weakest_kind_among_the_rounds_that_decide():
+    person = {"date": "2026-10-14", "kind": "person", "results": [{"claim": "b", "agrees": True}]}
+    attempt = {"outcomes": OUTCOMES, "verifications": [verification("agent", {"a", "b"}), person]}
+    assert site.tier_of(attempt) == "agent_verified"
+
+
 def test_a_verification_that_disagrees_on_any_claim_does_not_count():
     attempt = {"outcomes": OUTCOMES,
                "verifications": [verification("agent", {"a", "b"}), verification("person", {"a"})]}
