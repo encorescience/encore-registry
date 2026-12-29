@@ -1,51 +1,95 @@
-I've finished steps 1 to 5 and ran the handover (step 6). The entry is `entries/000727-brezovec-2022/`. It passes `check`, and `all` ran clean twice in a fresh environment with identical numbers. Nothing is committed.
+The attempt on `brezovec-2022` is complete: of 54 claims, 33 are reproduced, 15 partially reproduced, 6 not reproduced and none blocked. The final clean run passed in 35 minutes, `check` gives 0 errors and the handover is written. I did not verify my own work, and nothing was committed or pushed. I saw no earlier attempt.
 
-I used the full text of bioRxiv v1 (21 March 2022, CC BY-NC-ND), the only preprint version, saved under `paper/`. The later Current Biology version is paywalled and was not used. I pinned 0.240106.0043, the only published version. The paper cites no DANDI version, and the draft has the same 18 assets with metadata-only changes.
+- **Entry:** `entries/brezovec-2022/`
+- **Record:** `attempts/brezovec-2022-02.yaml`
+- **Handover:** `executed/brezovec-2022/handover/`
 
-## 1. Outcomes (8 reproduced, 5 partial, 1 not reproduced, 6 blocked)
+## 1. Outcomes
 
-| Claim | Outcome |
+**Not reproduced (6)**
+
+| claim | found |
 |---|---|
-| dataset-structure (9 flies, 30,456 volumes, 1.88 Hz, 1.6M voxels, 50 Hz tracking) | reproduced |
-| fig2c-fraction-correlated (39%) | partially: 31.1% at voxel level. Sampling behaviour at volume start instead of the midpoint gives 39.2% (variant only) |
-| fig2c-venn-categories (15 / 20 / 4 / 10%) | partially: 11.9 / 15.9 / 3.2 / 11.5%, ranking holds |
-| fig2-symmetry | reproduced (forward map vs its mirror r = 0.82; left and right turning on opposite halves) |
-| fig4bcd-pc-structure | reproduced |
-| fig4fg-ridge-r2 (R² ≈ 0.3) | partially: medians 0.155, 0.196, 0.212. Interleaved folds give 0.318, 0.252, 0.271 (variant only) |
-| fig4h-r2-vs-movement | partially (pooled p = 0.064; largest R² 0.534) |
-| fig4i-weights-stereotyped | reproduced |
-| fig5a-unique-variance | partially (walking state unique in 0.09% of blocks, forward 0.75%, below my 5% threshold) |
-| fig5c-global-below-threshold | reproduced (under one of two threshold readings) |
-| fig5f-ipsi-contra | not reproduced: activity rises on the ipsilateral side, but the mirror blocks also rise instead of falling |
-| fig6-peak-time-range | reproduced (99th percentile lead 0.32 s; lags beyond 1.2 s) |
-| fig6h-peak-vs-width | reproduced (r = 0.672) |
-| fig6fg-ipsi-leads-contra | reproduced (ipsilateral leads by 0.14 to 0.16 s) |
-| fig2e, fig3, fig6eg, fig7 (region-level) | blocked: metadata_insufficient |
-| figs2-tdtomato-control | blocked: data_missing |
-| figs4a-supervoxel-number | blocked: too_large |
+| `fig1d-tuning-preference` | 17 to 18%, paper 10% |
+| `fig2e-fsb-layers` | layer pattern not found |
+| `fig3-peak-time-range` | earliest peaks fit (-320 to -420 ms); latest is at most 880 ms, not over 1 s |
+| `fig5a-state-not-unique` | 4.5% with the code's walking definition, 0.4% with the Figure 5B threshold |
+| `fig6d-network-sizes` | 64 and 45 cells; exactly half of Table S1's turning cells recovered, where more than half is needed |
+| `fig6d-networks-distinct` | the two networks share 3 cells |
 
-## 2. What was found about the dandiset
-- **Contents:** all nine flies of the paper, no recording deposited twice. The processed volumes are in the Functional Drosophila Atlas (FDA), a space from a later paper of the lab that the preprint does not use. Their voxel size is given as 1, 1, 1 with unit "unknown".
-- **Missing:** neuropil labels for any space, the paper's mean brain, the supervoxels, the z-depth maps, per-plane acquisition times, the motion-corrected tdTomato channel, and which half of the volume is the fly's left. The missing plane times move results: the correlated share goes from 31% to 39%, and the forward-velocity lead from 0.32 to 0.58 s.
-- **Clock:** imaging and FicTrac both start at 0 by construction; the conversion code notes that sync data were missing. The data are consistent with a shared clock: brain-wide activity follows walking by 0.4 to 0.8 s in every fly.
-- **FicTrac metadata:** every series is labelled "meters" with conversion 0.0045, though most hold angles in radians. `RotationDeltaError` has medians of 6,000 to 10,000, which cannot be radians.
-- **Code bug:** the walking state uses `np.sqrt(a, b)`, so it reduces to forward velocity alone.
-- **Paper errors:** the Methods cite Figure 3F/G for panels that are in Figure 4, and Figure 3G is called the Nodulus in the text and the Ellipsoid Body in the legend.
-- **Data statement:** the preprint says the data are on Dryad; there is no Dryad record for this paper.
+**Partially reproduced (15)**
 
-## 3. Where the protocol was unclear or missing something
-1. **Which code to read.** The preprint names no code repository, and the published dandiset links none. I found `ClandininLab/brezovec_volition_2023` (commit 8e2b275) by search; its README gives a different title, but its scripts match the Methods. I recorded it as an input and a finding.
-2. **Outside resources the dandiset itself depends on.** The processed data need the FDA atlas, whose labels are public (BIFROST, Dryad), but the paper does not use it. Under step 6 I blocked the four region-level claims. The protocol does not consider this case.
-3. **Datasets too large to stream (610 GB).** Nothing covers testing on a sample. I streamed 12 of 91 planes (22 GB) and used 6×6 voxel blocks in place of supervoxels, recorded as deviations.
-4. **Where the data check ends.** To find the left-right axis I ran correlation prototypes (one fly's plane, then the Figure 2 correlations) before writing criteria. I listed what I had seen in the claims file's opening comment.
-5. **Clock check below the sampling resolution.** At 0.53 s per volume, the check cannot establish the sub-volume alignment that the Figure 6 claims need. I stated the limit and recorded it as a finding.
-6. **Partial outcomes for single numbers.** The protocol does not define "partially reproduced" for one expected value outside tolerance. I defined the bands in each criterion.
-7. **`measured` when no reading matches.** Unspecified; I recorded the first listed reading, or the one reading that matched.
-8. **Following code that tunes on test data.** The code picks the ridge alpha on the held-out folds. I followed it, as the protocol says, and showed a nested-alpha variant.
-9. **The 10% default tolerance.** For counts and stated device rates I used 0, with the reason given. For "approximately 0.3" I kept 10%, which is strict.
+| claim | found |
+|---|---|
+| `fig1d-tuning-category-volumes` | 13.3 / 21.7 / 3.3%, paper 15 / 20 / 4% |
+| `figs2a-smp-sip-forward-only` | in part |
+| `fig2c-lobula-bands` | in part |
+| `fig2f-protocerebral-bridge` | in part |
+| `fig2g-nodulus` | in part |
+| `fig2h-lal-compartments` | in part |
+| `figs3d-acceleration-same-pattern` | in part |
+| `figs3b-velocity-above-acceleration` | 0.0373 and 0.0196 |
+| `fig4-uniform-forward-ipsi-first-turning` | in part |
+| `fig5c-one-component-when-moving` | in part |
+| `figs6a-turning-voxels-connected` | at most one cluster per fly exceeds r = 0.2; the effect is present in every fly at r > 0.1, but not in every fly at r > 0.15 |
+| `fig6ab-dna02-overlap` | Dice 0.0735 against a mean of 0.0036; rank 18 of 25,144 |
+| `fig6b-other-dns-high-rank` | ranks 141, 33 and 105 |
+| `fig6d-networks-interconnected` | in part |
+| `fig6e-forward-network-composition` | 10, 4, 5, 3, 4 |
+
+**Reproduced (33)**
+
+| group | claims |
+|---|---|
+| Behaviour and Figure 1 | `figs1e-walking-bouts`, `fig3-movement-threshold-sd`, `fig1c-39-percent-correlated` (37.3% by voxel; 53 to 62% by supervoxel), `fig1-forward-mirror-symmetric`, `fig1-turning-ipsilateral` |
+| Figure 2 | `figs2-almost-all-neuropils`, `figs2b-turning-only-regions`, `figs2c-mb-lal-forward-and-turning`, `fig2-contralateral-subregions`, `fig2a-plp-column`, `fig2b-ips-compartments`, `fig2d-lateral-horn-split` |
+| Figure 3 | `figs3c-width-grows-with-lag`, `fig3b-forward-early-regions`, `fig3b-forward-sequence`, `fig3cd-angular-motor-regions-lead`, `fig3cd-navigation-and-optic-lag`, `fig3cd-ipsilateral-first`, `fig3cd-turning-input-regions-lead`, `fig3-threshold-little-effect` |
+| Figure 4 | `fig4a-lh-dorsal-before-ventral`, `fig4a-lh-angular-gradient`, `fig4-temporal-gradients-widespread`, `fig4ij-optic-lobe-order` |
+| Figure 5 | `fig5a-unique-maps-sparser`, `fig5a-forward-state-similar`, `fig5c-correlated-when-stopped` |
+| Figures 6 and S7 | `figs6b-forward-voxels-connected`, `figs6c-dns-enriched`, `fig6d-two-turning-subnetworks` (on Table S1's cells), `fig6e-forward-network-no-dns`, `fig6f-three-dns-receive-network-input`, `figs7-candidates-not-replaceable` |
+
+## 2. Dataset, assumptions and questions
+
+**Dataset problems**
+- **Slice times (major):** there are none, and no map from the registered movie to the raw one. I recovered each voxel's imaging plane by matching activity.
+- **Turn sign (major):** it is undocumented and contradictory. The camera videos of all nine flies disagree with the paper's convention.
+- **FicTrac (minor):** units and conversion are wrong.
+- **Voxel size (minor):** it is not given for the registered movie.
+- **Atlas (minor):** no atlas, mean brain or warp is deposited.
+
+**Main assumptions and limits**
+- **Turn direction:** positive `dRotLabZ` is a right turn, as in the paper's Figure 1B and code. Under the opposite sign, ipsilateral and contralateral results swap. The notebook shows both.
+- **Substitutes:** I used a whole-brain version of the atlas labels, affine-only alignment and 25,144 hemibrain neurons (paper: 24,691).
+- **Sampling:** I read every second plane of the registered movie.
+- **Fragile result:** `fig6d-network-sizes` changed from 78 to 64 turning cells when the atlas alignment changed only by rounding.
+
+**Questions for the paper's authors**
+1. What notch filter width was used, and which filters were used for Figure S3C?
+2. How was the latest peak time measured?
+3. Which turn sign corresponds to which side of the brain?
+4. Which variable defines walking?
+5. Which contours were used in the four connectome searches?
+6. Which fly gave the 5000 clusters, and what are the connectivity units?
+7. How was the movement threshold applied?
+
+The record also lists two mismatches between code and paper (a square root and the connectivity normalisation). It lists one inconsistency within the paper: 48 against 59 cells, with LHCENT3_R in both lists.
+
+**Questions asked of a reader:** none.
+
+## 3. Protocol points
+
+1. **Seeds inside a long pass:** five seeds are impractical for the supervoxel projection. I used the claim's seed only and disclosed it.
+2. **Outside data matched by space:** it is unclear whether an atlas or connectome needs a link claim. I added none and showed a check of the label fit.
+3. **Empty selection at the main threshold (`figs6a`):** no rule covers this. I judged it at the lower thresholds the criterion names and gave partially reproduced.
+4. **Open method details beyond the criterion's readings:** no rule covers differing results. I counted a match under any of them and marked it assumed.
+5. **Criteria with no partial outcome (`fig2c-lobula-bands`):** I used the protocol's general definition.
+6. **Fragility to tiny numerical changes:** `seed_sensitive` does not cover it. I described it in the notes.
+7. **Table S1 cell IDs against "no embedded numbers":** I kept them under the 200-number limit and cited the source.
+8. **Design document:** the README places `docs/design.md` in another repository, so I did not read it.
 
 ## 4. Runtime and failures
-- **Runtime:** the notebook runs in 483 s: 319 s streaming the planes, about 2.5 min of analysis.
-- **Fast reads:** h5py over the network was too slow (2.6 MB/s), so the helper reads the gzip chunks directly by HTTP range requests (about 98 MB/s). These reads match h5py values in all nine files.
-- **Transient failures:** bioRxiv rate-limited me (HTTP 429, then succeeded on retry) and the GitHub API hit its limit (I cloned the repositories with git instead). Neither affects the entry.
-- **Repo root:** `git status` shows `.bashrc`, `.gitconfig`, `scripts` and other entries as untracked. These are `/dev/null` devices mounted by the sandbox, not files I created, so I left them alone.
+
+- **Final run:** 2122 s, peak memory 10.4 GB. The previous complete run took 1941 s; the depth-matching step was slower this time, probably because of the network.
+- **First full run:** it failed after 194 s because the code read the wrong connectome table. That is fixed.
+- **Repeatability:** the two complete runs differ slightly in the 5000-cluster analysis (one fly has 668 clusters, not 669). No outcome changes.
+- **Edit after the final run:** I added the r > 0.15 result for `figs6a` to the record. The notebook prints those values, but its result sentence does not mention them.
