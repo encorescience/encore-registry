@@ -1,0 +1,529 @@
+schema_version: 3
+id: alatorre-cruz-2022-01
+datasets:
+- archive: openneuro
+  id: ds004019
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds004019.v1.0.0
+  relation: primary
+paper: doi:10.3389/fnhum.2022.760234
+date: '2026-12-29'
+entry: alatorre-cruz-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52562685693
+inputs:
+- what: The fsaverage template head, its boundary element model, 5 mm volume grid and the Desikan-Killiany and PALS-B12
+    atlases, fetched by MNE, for the source claims.
+  source: https://osf.io/3bxqt (version 2) and https://osf.io/7ve8g (version 4), the files that the locked mne package
+    pins
+outcomes:
+- claim: clustering-four-groups
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:clustering-four-groups
+  measured:
+  - 14
+  - 15
+  - 18
+  - 15
+  notes: Raw values, reading (a), give 14, 15, 18 and 15, with accuracy as a percentage or arcsine transformed and
+    under all five seeds. 61 of 62 children get the label of participants.tsv; sub-39 differs. With z-scores of
+    the four variables the counts are 13, 16, 15, 18 (percentage) and 17, 12, 15, 18 (arcsine), and 43 and 45 labels
+    agree. The labels supplied with the dataset count 14, 15, 17 and 16.
+  deviations:
+  - The CAS score is not in the dataset, so four of the five variables are used. With raw values it cannot matter;
+    the smallest margin between the two clusters is 3227 in squared distance, and a score from 0 to 30 can add at
+    most 900.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - RT over correct trials and accuracy over all trials enter the clustering; the paper does not say which.
+  - 100 random starts, a standard choice.
+- claim: fig3a-cas-weight
+  outcome: blocked
+  blocked_by: data_missing
+  notes: CAS scores are not in the dataset, whose only per-subject variables are age, sex, BMI, weight group and
+    skill group. The paper names no other deposit.
+- claim: fig3a-cas-skill
+  outcome: blocked
+  blocked_by: data_missing
+  notes: CAS scores are not in the dataset, whose only per-subject variables are age, sex, BMI, weight group and
+    skill group. The paper names no other deposit.
+- claim: table2-age-ses-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Socioeconomic status is not in the dataset, and the criterion needs both measures. Age, given in whole
+    years, shows no effect of weight (F(1,58) = 1.14, p = 0.29), skill (0.27, p = 0.60) or their interaction (0.04,
+    p = 0.85), which agrees with the claim.
+- claim: table2-bmi
+  outcome: blocked
+  blocked_by: data_missing
+  notes: BMI percentile is not in the dataset, and the criterion needs both measures. The BMI half matches the paper,
+    with F(1,58) = 144.93 against 144.88, p = 2e-17, interaction p = 0.60, and group means 26.37, 26.87, 17.44 and
+    17.13 against 26.40, 26.90, 17.45 and 17.13. The percentile was not derived, as the paper names no growth reference
+    and ages are in whole years.
+- claim: table2-sex-no-difference
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:table2-sex-no-difference
+  notes: Weight group chi2(1) = 0.014, p = 0.91; skill level chi2(1) = 1.088, p = 0.30, without continuity correction.
+    With it, p = 1.00 and 0.43. The counts are those of Table 2.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+- claim: accuracy-no-differences
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:accuracy-no-differences
+  notes: Over all trials, addition weight p = 0.94, skill p = 0.053, interaction p = 0.66; subtraction 0.34, 0.056
+    and 0.77. Over answered trials every p is 0.18 or more. Answered trials give Table 3 more closely (addition
+    1.06, 1.08, 1.14, 1.15; subtraction 1.04, 1.09, 1.11, 1.16), so the paper probably scored those.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+- claim: rt-no-weight-difference
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:rt-no-weight-difference
+  notes: Correct trials, addition weight F(1,58) = 1.53, p = 0.22, interaction p = 0.97; subtraction 2.27, p = 0.14,
+    interaction p = 0.87. Obese children are 18.5 and 22.7 ms slower. Answered trials give the same (weight p =
+    0.29 and 0.13).
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+- claim: rt-skill-addition
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:rt-skill-addition
+  measured:
+  - 850.58
+  - 826.4
+  - 651.82
+  - 626.11
+  notes: Correct trials, reading (a), F(1,58) = 98.05 (paper 98.02), p = 4e-14. Reading (b) also matches (F = 105.17).
+    RT is a clustering variable, so the effect is partly built into the groups.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+- claim: rt-skill-subtraction
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:rt-skill-subtraction
+  measured:
+  - 845.85
+  - 819.9
+  - 648.18
+  - 615.75
+  notes: Correct trials, reading (a), F(1,58) = 107.71 (paper 108.24), p = 8e-15. The obese low-skill mean is 18
+    ms below the paper's, and the other three are within 0.1 ms. Reading (b) also matches (F = 90.90). RT is a clustering
+    variable, so the effect is partly built into the groups.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+- claim: table4-tm-weight
+  outcome: blocked
+  blocked_by: data_missing
+  notes: D-KEFS trail making scores are not in the dataset. The paper names no other deposit.
+- claim: table4-wrat-weight
+  outcome: blocked
+  blocked_by: data_missing
+  notes: WRAT-4 scores are not in the dataset. The paper names no other deposit.
+- claim: table4-wrat-skill
+  outcome: blocked
+  blocked_by: data_missing
+  notes: WRAT-4 scores are not in the dataset. The paper names no other deposit.
+- claim: table4-other-tests-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notes: BRIEF, CMS, WASI-II, WCST and D-KEFS scores are not in the dataset. The paper names no other deposit.
+- claim: accepted-segments
+  outcome: partially_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:accepted-segments
+  measured:
+  - 59.2
+  - 57.8
+  assumed: true
+  notes: The percentage accepted does not differ between obese and non-obese (addition t(60) = -0.18, p = 0.85;
+    subtraction t(60) = 0.58, p = 0.56). Before keeping correct trials the means are 59.2 (within tolerance) and
+    57.8 (outside); after, 42.7 and 40.2 (both outside). The printed rule, any channel above 100 microvolts, keeps
+    22.0 and 20.2 correct segments.
+  deviations:
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - All 62 children, as the paper's t(60) has.
+- claim: erp-components-present
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:erp-components-present
+  assumed: true
+  notes: None of the six averages has the expected sign. P150 is -1.39 and -1.39 microvolts, P300 -0.83 and -0.54,
+    N400 1.25 and 1.01 (addition, subtraction). The frontal positivity peaks at 222 ms between a trough at 138 ms
+    and a negativity after 300 ms. The parietal regions are positive over 300 to 500 ms (2.34 to 3.79) and the central
+    ones slightly negative (-0.32 to -0.99). An occipital positivity at 100 to 150 ms supports the polarity and
+    timing. In every variant P150 is negative and N400 positive; P300 is 0.02 and 0.03 with all 62 and no rejection.
+    Question for the authors, in the findings.
+  deviations:
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+- claim: erp-addition-no-differences
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:erp-addition-no-differences
+  assumed: true
+  notes: 0 of 72 tests have an FDR-corrected p below 0.05 over the regions (smallest 0.12) or over the condition;
+    1 of 72 has an uncorrected p below 0.05 (weight on central N400 amplitude, p = 0.020). All 62 give 0 as well.
+    Of 22 combinations of sample, cleaning and window, 7 have one or two tests below 0.05 after FDR over regions,
+    and none over the condition.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+  - FDR over the regions of one component, measure and effect, the claims file's assumption.
+- claim: p150-subtraction-no-differences
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:p150-subtraction-no-differences
+  assumed: true
+  notes: 0 of 12 main effects have p below 0.05 (smallest uncorrected 0.16, corrected 0.26). Two weight by skill
+    interactions in latency, left frontal and fronto-central, have corrected p = 0.049; the claim does not cover
+    them. Without rejection of segments one main effect has a corrected p of 0.048 (58 children) or 0.033 (62).
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig4a-p300-latency
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig4a-p300-latency
+  measured:
+  - 225.4
+  - 225.3
+  assumed: true
+  notes: W1 and L1 give 225.4 and 225.3 ms, F = 0.004, p = 0.95 (FDR 1.00). The other readings give p = 0.25 (W1,
+    L2), 0.74 (W2, L1) and 0.54 (W2, L2). No cleaning variant has p below 0.18. The latencies are those of the frontal
+    peak at 222 ms. Question for the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig4b-n400-latency-right-central
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig4b-n400-latency-right-central
+  measured:
+  - 383.0
+  - 379.7
+  assumed: true
+  notes: W1 and L1 give 383.0 and 379.7 ms, F = 0.10, p = 0.76 (FDR 0.76). The other readings give p = 0.54 (W1,
+    L2), 0.73 (W2, L1) and 0.35 (W2, L2). Among the variants the nearest is 369.7 against 394.1 ms, p = 0.056 (no
+    ICA, 62 children). Question for the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig4b-n400-latency-central
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig4b-n400-latency-central
+  assumed: true
+  notes: Obese are shorter, without significance. W1 and L1 give 360.0 against 369.0 ms, F = 0.72, p = 0.40 (FDR
+    0.48); the other readings p = 0.24, 0.20 and 0.44. With no rejection of segments and W2, p = 0.027 (58 children,
+    L2), 0.047 and 0.031 (62, L1 and L2) in the paper's direction, with FDR p of 0.17 or more. The opposite effect,
+    which would match the printed means, is not found. Question for the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig5a-n400-amplitude-left-parietal
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig5a-n400-amplitude-left-parietal
+  measured:
+  - 2.86
+  - 2.38
+  assumed: true
+  notes: Interaction p = 0.60 (W1) and 0.69 (W2). Low skill, obese minus non-obese 0.49 microvolts, p = 0.61; high
+    skill -0.17, p = 0.84; with Tukey over four groups 0.95 and 1.00. The amplitudes are positive, opposite in sign
+    to the paper's. No variant has an interaction p below 0.27. Question for the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig5b-n400-amplitude-centroparietal
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig5b-n400-amplitude-centroparietal
+  measured:
+  - 4.03
+  - 2.05
+  assumed: true
+  notes: The direction is the paper's, but the interaction has p = 0.065 (W1) and 0.069 (W2), FDR 0.39 and 0.42.
+    Low skill, obese minus non-obese 1.98 microvolts (paper 2.53), p = 0.12; high skill -1.62, p = 0.27; with Tukey
+    over four groups 0.50 and 0.60. No variant has an interaction p below 0.058. The amplitudes are positive, opposite
+    in sign to the paper's. Question for the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: source-low-skill-no-differences
+  outcome: reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:source-low-skill-no-differences
+  assumed: true
+  notes: Untransformed, window means, corrected p = 0.11, 0.91 and 0.18 in addition and 0.60, 0.56 and 0.54 in subtraction
+    (P150, P300, N400). Over the five seeds the smallest is 0.105 to 0.113. With log-transformed values P150 in
+    addition has one voxel beyond the threshold (p = 0.024, left postcentral).
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - sLORETA computed here on the fsaverage template with 2648 cortical voxels of 5 mm, not in LORETA-KEY with 6239.
+  - Assumed, as the settings are not given. The mean over the printed window, untransformed values (the claims file's
+    primary reading), and regularization for a signal-to-noise ratio of 3, MNE's default for averages.
+- claim: source-p300-left-spl
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:source-p300-left-spl
+  measured: -2.93
+  assumed: true
+  notes: Window means, untransformed, extreme t = -2.93, p = 0.55; log -3.08, p = 0.49; every frame -4.05, p = 0.58,
+    and log -4.40, p = 0.43. Over five seeds the p ranges are 0.530 to 0.545, 0.479 to 0.490, 0.572 to 0.592 and
+    0.423 to 0.439. The extreme lies in the left lateral orbitofrontal cortex under all four; the lowest t in the
+    left superior parietal lobule or BA 5 is -1.22 to -2.30. Without ICA the extreme is -4.36, p = 0.028, in the
+    left lateral occipital cortex.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - All 31 high-skill children (15 obese, 16 non-obese), as in the paper.
+  - sLORETA computed here on the fsaverage template with 2648 cortical voxels of 5 mm, not in LORETA-KEY with 6239.
+  - Assumed, regularization for a signal-to-noise ratio of 3, as the paper gives none; ratios of 1 and 10 are shown.
+- claim: fig7a-bmi-tm-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Trail making scores are not in the dataset. The paper names no other deposit.
+- claim: fig7b-bmi-n400-correlation
+  outcome: not_reproduced
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: claim:fig7b-bmi-n400-correlation
+  measured: 0.29
+  assumed: true
+  notes: 27 low-skill children, W1, R = 0.29 (95% interval -0.10 to 0.61), p = 0.14; W2 R = 0.25, p = 0.21. All
+    31 give 0.22, p = 0.23. The sign is the paper's, and the interval includes 0.38. Of 22 combinations of sample,
+    cleaning and window, one has p below 0.05 (no rejection, 58 children, W1, R = 0.40, p = 0.036). Question for
+    the authors, in the findings.
+  deviations:
+  - The groups are the labels in participants.tsv, the paper's own assignment, as the claims file directs.
+  - Addition and subtraction are the one-operator cells Op+ and Op- of the events inside the EEG files. The paper
+    describes problems of "two operands" (Methods, Experimental Design), and the RTs of these cells give Table 3.
+    For 40 children this is 60 trials per condition, where the paper says 120.
+  - Assumed, as the paper removed components and segments by eye (Data Acquisition/Pre-processing; Event-Related
+    Potential Data). Components that ICLabel calls artifact are removed; channels above 100 microvolts are interpolated
+    within a segment while fewer than ten are bad, the paper's limit per recording, and other segments are dropped.
+    The rule was set on the number of segments kept in four subjects, before any group comparison. Five other cleaning
+    variants are shown.
+  - The 58 children with at least forty percent of artifact-free segments in both conditions, by the paper's rule
+    (Event-Related Potential Data); the paper's F(1,58) means it kept all 62. All 62 are shown as a variant.
+  - The rule that sets the measurement windows is not given. W1 is the printed range; W2 is a window half as wide
+    centred on the peak of the collapsed average, a width assumed here.
+- claim: fig7c-tm-n400-correlation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Trail making scores are not in the dataset. The paper names no other deposit.
+findings:
+- kind: metadata_error
+  about: data
+  severity: critical
+  statement: sub-01_events.tsv holds the responses of sub-02. ACC and RT are the same in all 240 rows of the two
+    files, and differ from the events inside sub-01's own EEG file (RT agrees in 1 row, ACC in 118). In the other
+    recordings the events.tsv agrees with the EEG file.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-sub01-events
+- kind: metadata_error
+  about: data
+  severity: major
+  statement: The onsets in all 62 events.tsv files do not match the time of the EEG files. They run through the
+    breaks that the EEG files leave out, so the last onset lies after the end of every recording, and the difference
+    changes by 39 to 1616 s within a recording. In sub-11 they go backwards. They are also in milliseconds, where
+    BIDS asks for seconds.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-onset-clock
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: The events.tsv files do not say which trials are additions and which subtractions, the paper's two
+    conditions. The cell codes can be recovered from the events inside the EEG files.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-task-versions
+- kind: metadata_insufficient
+  about: data
+  severity: major
+  statement: Two versions of the task are mixed without a label. 40 children had 60 additions and 60 subtractions
+    beside 120 problems with two operators; 21 had 120 and 120, and one 90 and 90. The paper says all had 120 and
+    120 with two operands. The versions are spread unevenly over the groups (9 of 14 obese low-skill children had
+    the one-operator version, 3 of 16 non-obese high-skill ones), and accuracy on the same cells differs between
+    them (0.57 and 0.52 against 0.84 and 0.85).
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-task-versions
+- kind: data_missing
+  about: data
+  severity: major
+  statement: The CAS score, socioeconomic status, BMI percentile and all psychometric scores (BRIEF, D-KEFS, CMS,
+    WASI-II, WCST, WRAT-4) of the paper are not in the dataset. Ten claims are blocked for want of them.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-missing-scores
+- kind: data_missing
+  about: data
+  severity: minor
+  statement: sub-06_events.tsv lacks the last trial (239 rows, 240 trials in the EEG file), and sub-46 has 180 trials,
+    not 240, with a shorter recording.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-small-problems
+- kind: metadata_error
+  about: data
+  severity: minor
+  statement: The electrodes.tsv positions are in centimetres (a median of 10.1 from the origin), and coordsystem.json
+    says mm.
+  notebook: reproduce_alatorre_cruz_2022.ipynb
+  output: finding-small-problems
+- kind: methods_unavailable
+  about: paper
+  statement: The paper has a frontal positivity at 100 to 200 and 200 to 400 ms and a negative centro-parietal N400
+    of -1.7 to -4.2 microvolts at 300 to 500 ms. In the raw data, time-locked to the answer choices, average-referenced
+    and baselined as the Methods say, the frontal regions are negative at 100 to 200 ms and the parietal ones positive
+    at 300 to 500 ms under every cleaning variant. Question for the authors. Which event, reference and baseline
+    were used for the averages, and were the onsets taken from the events.tsv files?
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors on the ERP measures. Which components and segments were removed for each
+    child, how were all 62 children kept under the forty percent rule, how did the collapsed localizer set the measurement
+    windows, was peak latency taken per sensor, and which p-values were corrected together by FDR?
+- kind: methods_unavailable
+  about: paper
+  statement: Questions for the authors on the sources. Which sLORETA regularization, normalization and transform
+    were used, and did the P300 enter as a window mean or frame by frame?
+- kind: paper_inconsistency
+  about: paper
+  statement: Table 3 gives a subtraction accuracy of 1.86 for non-obese low-skill children, above the maximum of
+    the arcsine transform. The data give 1.09 over answered trials, so it is probably a misprint. For obese low-skill
+    children in subtraction the data give 1.04 and 845.85 ms, where the table has 0.97 and 864.00 ms; the other
+    response times match within 0.1 ms.
+- kind: paper_inconsistency
+  about: paper
+  statement: The printed chi-squared statistics for sex, 0.91 and 0.29, are the p-values of the tests on these data
+    (0.906 and 0.297), not the statistics (0.014 and 1.088).
