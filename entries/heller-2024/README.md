@@ -15,7 +15,7 @@ passive listening.
 | `fig2de-bidirectional` | Reproduced |
 | `fig3bc-a1-general-enhancement` | Reproduced (assumption) |
 | `fig3c-a1-not-selective` | Reproduced |
-| `fig3c-a1-distractor-smaller-than-target` | Partially reproduced (assumption) (seed) |
+| `fig3c-a1-distractor-smaller-than-target` | Partially reproduced (assumption) (seed), change to not reproduced proposed |
 | `fig3e-dpeg-target-catch-enhanced` | Reproduced |
 | `fig3f-dpeg-selective-enhancement` | Partially reproduced (assumption) (seed) |
 | `fig3s2-dpeg-selective-without-pupil-correction` | Not reproduced (assumption) (seed) |
@@ -40,23 +40,26 @@ passive listening.
 | `choice-gain-sufficient` | Blocked (methods underspecified) |
 
 "(assumption)" marks an outcome that rests on a choice the paper leaves open, "(seed)" one that is not
-the same under all five seeds.
+the same under all five seeds. A proposed change waits for a third verification round.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
 Most of the differences come from places where the published code departs from the Methods. This
-attempt follows the Methods and shows the code's choice beside it.
+attempt follows the Methods and shows the code's choice beside it. The code's choices do not account for
+all of them: two of the simulation claims match the paper under every seed only when the code's choices are
+combined with z-scoring, which the code does not do.
 
 Checks made on the data: counts of sites, animals and units against the paper; a shared clock of spikes
 and epochs at every site; equal spike counts in the 10 and 50 Hz files; no site deposited twice; units
 that share their spikes; the first distractor at the start of every trial that has one; no trial with both
-a target and a catch; the pupil trace's length and shift; the recomputed d-prime against the
+a target and a catch; the pupil trace's length, and its shift, by comparing the
+pupil results with and without a further shift; the recomputed d-prime against the
 authors' cached values.
 
 The attempt record, with the reasons, the questions for the paper's authors and the problems found, is
 [`attempts/heller-2024-01.yaml`](../../attempts/heller-2024-01.yaml).
 
-- `reproduce_heller_2024.ipynb`: the analysis. It takes about five minutes on four cores.
+- `reproduce_heller_2024.ipynb`: the analysis. It takes about seven to nine minutes on four cores.
 - `tin.py`: loading the recordings, and the measures (d-prime, dDR plane, pupil correction, factor
   analysis, simulations, choice decoding). Other notebooks on this dataset can import it.

@@ -180,6 +180,17 @@ def load_site(site: str, db: pd.DataFrame) -> dict:
     return S
 
 
+def shift_pupil(S, bins) -> dict:
+    """The site with its pupil read `bins` later, as if the deposited trace had not been shifted (a check, not used
+    for any outcome). "Pupil size was shifted 750ms relative to spike times" (Methods, Pupil recording); the files give
+    pupil_offset 0.75, and the authors' code (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them
+    and applies no shift, so the analysis takes it as shifted already."""
+    p = S["raw"]["pupil"]
+    p = np.concatenate([p[bins:], np.full(bins, np.nan)])[None]
+    return dict(S, pupil={st: extract(p, S["idx"][st], 5)[:, 0] for st in S["pupil"]},
+                trial_pupil=extract(p, S["idx"]["TRIAL"], 40)[:, 0] / np.nanmax(p))
+
+
 # ---------------------------------------------------------------- responses
 def pupil_correct(S, stims=("STIM", "TAR", "CAT")) -> dict:
     """D8: per sound, bin and neuron, the part linear in pupil removed, the mean kept.
@@ -544,7 +555,7 @@ def simulate_choice(data, fa, seed, bins=(0, 1)) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- behavior
-def behavior_from_trials(S) -> pd.DataFrame:
+def behavior_from_trials(S, withheld=("cr", "miss")) -> pd.DataFrame:
     """d-prime per target from trial outcomes (hit, miss; catch: incorrect hit against correct reject and miss).
 
     "We measured the false alarm rate from response to the catch stimulus" (Methods). A catch trial is labeled a miss
@@ -562,7 +573,7 @@ def behavior_from_trials(S) -> pd.DataFrame:
     rows = []
     for t in [t for t in S["tars"] if t.startswith("TAR")]:
         c = f"CAT_{freq(t)}+-InfdB+Noise"
-        (h, nh), (f, nf) = rate(t, "hit", "miss"), rate(c, "incorrect_hit", "cr", "miss")
+        (h, nh), (f, nf) = rate(t, "hit", "miss"), rate(c, "incorrect_hit", *withheld)
         rows.append((S["site"], t, norm.ppf(h) - norm.ppf(f), nh, nf))
     return pd.DataFrame(rows, columns=["site", "target", "dprime", "n_target", "n_catch"])
 
@@ -633,7 +644,7 @@ def alignment(resp, fa, seed, how="raw") -> pd.DataFrame:
             c, t = sorted((d["e1"], d["e2"]))
             f, g = [x["first"] / sd for x in fa[s][c]]
             a, p = [(X[t].mean(0) - X[c].mean(0)) / sd for X in (A, P)]
-            W, row = d["W"], dict(area=area, site=s)
+            W, row = d["W"], dict(area=area, site=s, catch_first=d["e1"] == c)
             for k, (u, v) in dict(mean=(a, p), optimal=(d["wa"] @ W, d["wp"] @ W), plane=(W @ a @ W, W @ p @ W),
                                   active_axis=(a, a)).items():
                 row[k + "_active"], row[k + "_passive"] = cs(f, u), cs(g, v)
@@ -642,13 +653,19 @@ def alignment(resp, fa, seed, how="raw") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def cached_alignment(sites: dict) -> pd.DataFrame:
-    """fig5b.py on the deposited factor models and decoding results, one row per target and catch."""
+def cached_alignment(sites: dict, both_orders=False) -> pd.DataFrame:
+    """fig5b.py on the deposited factor models and decoding results, one row per target and catch.
+
+    The script takes the pairs that list the catch first; both_orders adds those that list the target first.
+    """
     rows = []
     for s, area in sites.items():
         fa, d = read_pickle(f"{s}/FA_perstim_PR.pickle"), read_pickle(f"{s}/{MODEL_A}_PR/output.pickle")
         for c in [k for k in fa["active"] if k.startswith("CAT")]:
-            for _, r in d[(d.e1 == c) & d.e2.str.startswith("TAR")].iterrows():
+            take = (d.e1 == c) & d.e2.str.startswith("TAR")
+            if both_orders:
+                take |= (d.e2 == c) & d.e1.str.startswith("TAR")
+            for _, r in d[take].iterrows():
                 u = np.ravel(r["dU"] / np.linalg.norm(r["dU"]) @ r["dr_loadings"])
                 rows.append(dict(area=area, site=s, **{k: abs(fa[k][c]["components_"][0] @ u) for k in ("active", "passive")}))
     return pd.DataFrame(rows)

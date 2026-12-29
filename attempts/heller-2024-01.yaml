@@ -110,8 +110,9 @@ outcomes:
     so the decreases are near the chance count, while the increases are 3.5 to 6 times it. The paper gives
     no count per direction and no test.
   deviations:
-  - The counts come from this claim's own seed and differ by a few neurons from those of the two claims
-    it depends on.
+  - The counts come from this claim's own seed and differ from those of the two claims it depends on,
+    by 2 neurons for the changes in A1 (56 against 54) and by 8 in dPEG (65 against 57; increases 52 against
+    41).
 - claim: fig3bc-a1-general-enhancement
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -124,12 +125,17 @@ outcomes:
     counts. All five seeds agree. Question for the paper's authors. The Methods (Neural population d-prime)
     decode "z-scored population activity" and do not say over which trials each neuron was z-scored; the
     code that made the figures decodes spike counts that are not z-scored. Was the activity z-scored,
-    and over which trials?
+    and over which trials? Without the duplicate units, and with the catch uncorrected for pupil, the
+    same categories hold under every seed.
   deviations:
   - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
     neuron is z-scored over all its single-trial responses in the session, active and passive together
     (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
     The code's spike counts (reading (b)) give a different outcome, which is shown.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, leaves the outcome as it is.
 - claim: fig3c-a1-not-selective
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -141,6 +147,10 @@ outcomes:
   deviations:
   - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
     responses and no z-scoring, as in the code, are both shown and agree.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, leaves the outcome as it is.
 - claim: fig3c-a1-distractor-smaller-than-target
   outcome: partially_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -150,20 +160,33 @@ outcomes:
   notes: 18 sites. D vs. D minus T vs. T -0.066 with p = 0.0539 when z-scored (five seeds 0.0539, 0.0599,
     0.0987, 0.0066, 0.0737; median 0.0599), and -0.079 with p = 0.0342 for spike counts (0.0342, 0.0432,
     0.0814, 0.0304, 0.0737; median 0.0432); the paper has p = 0.048. The authors' cached results give
-    p = 0.0665. The criterion defines no partial outcome. The direction holds and one of the two readings
-    passes, so the effect is recorded as present in part. Question for the paper's authors. The Methods
-    (Neural population d-prime) decode "z-scored population activity" and do not say over which trials
-    each neuron was z-scored; the code that made the figures decodes spike counts that are not z-scored.
-    Was the activity z-scored, and over which trials?
+    p = 0.0665. The criterion defines no partial outcome. The outcome recorded and reviewed in round 2
+    combined the two readings; a change to not reproduced is proposed. With the catch left uncorrected
+    for pupil, as in the code, the z-scored p is 0.0483 (five seeds 0.0483, 0.0898, 0.1084, 0.0066, 0.0814).
+    Question for the paper's authors. The Methods (Neural population d-prime) decode "z-scored population
+    activity" and do not say over which trials each neuron was z-scored; the code that made the figures
+    decodes spike counts that are not z-scored. Was the activity z-scored, and over which trials?
   deviations:
   - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
     neuron is z-scored over all its single-trial responses in the session, active and passive together
     (reading (a) of D3), as the Methods come before the code and this keeps the two states comparable.
     The code's spike counts (reading (b)) give a different outcome, which is shown.
-  - The criterion gives no rule for a partial outcome. It is used here because the direction holds and
-    the test passes under one of the two readings of D3.
+  - The criterion gives no rule for a partial outcome. It was used because the direction holds and the
+    test passes under one of the two readings of D3. The change under `proposed` drops it.
   - The claims file asks for the median over seeds, the protocol for the result under the claim's own
     seed. The protocol is followed.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, gives p = 0.0814 z-scored and 0.0599 with counts.
+  proposed:
+    outcome: not_reproduced
+    reason: The criterion asks for a smaller gain with p < 0.05 and gives no partial outcome. The two
+      readings of D3 differ, so the outcome is the one under the adopted assumption, z-scoring, where
+      p = 0.0539 under the claim's seed and four of the five seeds fail. The partial outcome came from
+      combining the readings, which that rule does not allow. fig3s2-dpeg-selective-without-pupil-correction
+      has the same pattern and is not reproduced. The round-2 verifier gives the same outcome. The claim's
+      cell prints the criterion under every seed and reading.
 - claim: fig3e-dpeg-target-catch-enhanced
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -171,10 +194,15 @@ outcomes:
   notes: 12 sites. T vs. C change 0.120 (sem 0.043) z-scored and 0.134 (0.034) with counts; active against
     passive p = 0.0093 (five seeds 0.0068 to 0.0425) and 0.0015. D vs. D 0.012 and T vs. T 0.034 (z-scored).
     By animal the T vs. C change is 0.252, 0.024, 0.211 and 0.114 for ARM, CLT, CRD and JLY; in CLT it
-    is no larger than the other categories.
+    is no larger than the other categories. Without the duplicate units, and with the catch uncorrected
+    for pupil, the claim holds under every seed.
   deviations:
   - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
     responses and no z-scoring, as in the code, are both shown and agree.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, leaves the outcome as it is.
 - claim: fig3f-dpeg-selective-enhancement
   outcome: partially_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -196,6 +224,11 @@ outcomes:
     The code's spike counts (reading (b)) give a different outcome, which is shown.
   - The claims file asks for the median over seeds, the protocol for the result under the claim's own
     seed. The protocol is followed.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, would make both z-scored tests pass under the claim's seed
+    (p = 0.0425 and 0.0342).
 - claim: fig3s2-dpeg-selective-without-pupil-correction
   outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -233,10 +266,15 @@ outcomes:
   notes: Without minus with correction, z-scored, A1 +0.065, +0.033 and +0.034 and dPEG +0.070, +0.053
     and +0.037 for D vs. D, T vs. T and T vs. C; the mean over categories +0.044 and +0.054. Spike counts,
     +0.047 and +0.056. The gain is largest for distractor pairs. For T vs. C in dPEG the difference across
-    sites is not significant (p = 0.339).
+    sites is not significant (p = 0.339). Without the duplicate units every category is still larger without
+    correction under every seed.
   deviations:
   - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
     responses and no z-scoring, as in the code, are both shown and agree.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig3s1a-pupil-larger-active
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -246,6 +284,10 @@ outcomes:
     paper has p = 1.48e-6 over 39 sessions.
   deviations:
   - 36 sites, where the paper has 39 sessions; the dataset holds 36.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, leaves the outcome as it is (p = 1.3e-09).
 - claim: fig3s1b-baseline-pupil-outcome
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -254,6 +296,11 @@ outcomes:
     reject p = 0.39, miss p = 2.8e-05, false alarm p = 2.1e-06; the paper has 0.36, 8.81e-05 and 2.83e-05.
   deviations:
   - 36 sites, where the paper has 39 sessions; the dataset holds 36.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, makes hit differ from correct reject (p = 0.0017), unlike
+    the paper.
 - claim: fig3s1c-evoked-pupil-outcome
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -265,6 +312,11 @@ outcomes:
   - 36 sites, where the paper has 39 sessions; the dataset holds 36.
   - 61 of 4649 active trials are shorter than 4 s; the mean trace uses the trials that reach each bin,
     and dropping such bins changes nothing.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift of 0.8 s, run as a check, removes the difference between hit and miss (p = 0.88), unlike
+    the paper.
 - claim: fig4-dpeg-behavior-correlation
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -293,8 +345,9 @@ outcomes:
   deviations:
   - The Methods do not say over which trials the activity was z-scored. Z-scoring over all the session's
     responses and no z-scoring, as in the code, are both shown and agree.
-  - The three A1 sites with two catch stimuli have two deposited d-prime values per target; they are averaged,
-    as fig4a-b.py does.
+  - Three A1 sites (CRD017c, CRD018d, CRD019b) have two deposited d-prime values per target, one against
+    each of two catches; they are averaged, as fig4a-b.py does. A fourth (CRD016c) has a second catch
+    without active trials and one value per target.
 - claim: fig4s1-choice-above-chance
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -310,7 +363,8 @@ outcomes:
     labels 0.513 and 0.525) choice probability is 0.564 in A1 (p = 0.0076; five seeds 0.563 to 0.569)
     and 0.577 in dPEG (p = 0.00098; 0.570 to 0.578). Choice information is present in both areas but small,
     so "well above chance" is not supported, and in A1 the windows of the first distractor give 0.497
-    to 0.538.
+    to 0.538. Without the duplicate units the main estimator still exceeds 0.5 in every window under every
+    seed.
   deviations:
   - Spike counts without z-scoring or pupil correction, as in cache_popChoiceDecoding.py; z-scored responses
     are a variant and agree.
@@ -343,6 +397,10 @@ outcomes:
   - The number of factors is kept below the number of neurons and of even trials. Beyond that the choice
     rested on rounding error and differed between processors; a standard choice, where the code goes up
     to the number of neurons.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5s1bc-dimensionality-shared-variance-unchanged
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -357,6 +415,10 @@ outcomes:
   - The number of factors is kept below the number of neurons and of even trials. Beyond that the choice
     rested on rounding error and differed between processors; a standard choice, where the code goes up
     to the number of neurons.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5b-a1-alignment-increases
   outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -366,14 +428,19 @@ outcomes:
     By animal the difference is 0.439 against 0.429 (CLT), 0.431 against 0.196 (CRD) and 0.260 against
     0.299 (JLY), so it comes from one animal. With the active axis for both states, 0.397 against 0.297,
     p = 0.0159. The full combination of fig5b.py gives 0.431 against 0.335, p = 0.0041 over 69 pairs (0.0342
-    over sites), and on the authors' deposited files p = 0.00063 over 64 pairs, which is the paper's p
-    < 0.001.
+    over sites). The script takes only the 64 pairs that list the catch first, which gives p = 0.0019
+    here, and on the authors' deposited files p = 0.00063 over these 64 pairs (0.002 over all 69), which
+    is the paper's p < 0.001.
   deviations:
   - All target and catch pairs of a site are averaged, also where a site has two target frequencies, as
     the code forms the pairs.
   - The number of factors is kept below the number of neurons and of even trials. Beyond that the choice
     rested on rounding error and differed between processors; a standard choice, where the code goes up
     to the number of neurons.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5b-dpeg-alignment-unchanged
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -382,13 +449,17 @@ outcomes:
     state in all four animals. Reading (b) 0.169 against 0.211, p = 0.1294. Over 40 pairs p = 0.0022 and
     0.0641. With the active axis for both states p = 0.1763. Without the duplicate units p = 0.0522, unchanged.
     The combination of fig5b.py gives p = 0.2535 over pairs here and 0.039, a fall, on the authors' deposited
-    files. The passive value is not below that of A1 (0.335). The absence holds by the paper's test alone;
-    the data lean towards a fall in alignment with engagement.
+    files (0.11 over the 12 sites). The passive value is not below that of A1 (0.335). The absence holds
+    by the paper's test alone; the data lean towards a fall in alignment with engagement.
   deviations:
   - All target and catch pairs of a site are averaged, as the code forms them.
   - The number of factors is kept below the number of neurons and of even trials. Beyond that the choice
     rested on rounding error and differed between processors; a standard choice, where the code goes up
     to the number of neurons.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5cd-dpeg-gain-sufficient
   outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -399,15 +470,18 @@ outcomes:
     0.114; r = 0.51 (97.5th percentile 0.86) against 0.94. The five seeds give not reproduced, partial,
     not, partial, not. The null model gives -0.032 (0.014), and -0.005 to -0.044 over the five seeds,
     although its two states are drawn from one distribution; the responses of each state are read out
-    on that state's own axis in the recorded data, which differs between states. Against that baseline
-    gain adds about 0.07, so the failure of the first condition is weak evidence against the claim. Spike
-    counts, 0.088 (0.045), r = 0.75 (percentile 0.93) against 0.94, partial under every seed. Without
-    the duplicate units, z-scored, the claim's seed gives reproduced and the four others not reproduced.
-    With the code's departures the claim holds under every seed in both readings. There the shared variance
-    model predicts less well (r = 0.72 and 0.75), which makes the comparison easier to pass. Question
-    for the paper's authors. The Methods (Neural population d-prime) decode "z-scored population activity"
-    and do not say over which trials each neuron was z-scored; the code that made the figures decodes
-    spike counts that are not z-scored. Was the activity z-scored, and over which trials?
+    on that state's own axis in the recorded data, which differs between states. Gain only exceeds the
+    null model by 0.071 (p = 0.077), so the failure of the first condition is weak evidence against the
+    claim. Spike counts, 0.088 (0.045), r = 0.75 (percentile 0.93) against 0.94, partial under every seed.
+    There the null model is above 0 by more than its sem under every seed (0.036, sem 0.025, under the
+    claim's), so it meets the first condition itself, and gain only exceeds it by 0.052 (p = 0.339); the
+    pass is weak evidence for the claim. Without the duplicate units, z-scored, the claim's seed gives
+    reproduced and the four others not reproduced. With the code's departures the claim holds under every
+    seed in both readings. There the shared variance model predicts less well (r = 0.72 and 0.75), which
+    makes the comparison easier to pass. Question for the paper's authors. The Methods (Neural population
+    d-prime) decode "z-scored population activity" and do not say over which trials each neuron was z-scored;
+    the code that made the figures decodes spike counts that are not z-scored. Was the activity z-scored,
+    and over which trials?
   deviations:
   - Assumption. The Methods say "z-scored population activity" without saying over which trials. Each
     neuron is z-scored over all its single-trial responses in the session, active and passive together
@@ -422,6 +496,10 @@ outcomes:
     to the number of neurons.
   - Simulated responses are drawn through the symmetric square root of the shared covariance, so that
     a draw does not depend on the number or signs of the factors; a standard choice.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5d-only-null-model-worse
   outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -433,6 +511,8 @@ outcomes:
     dPEG under four of five; the fifth has the pattern in dPEG alone, which is partial. Without the duplicate
     units, z-scored, dPEG has it under the claim's seed alone. With the code's departures the shared variance
     model's r falls to 0.83 and 0.64 (z-scored) and the pattern holds in both areas under every seed.
+    With the code's departures and spike counts, which the code uses, it holds in A1 under four of five
+    seeds and in dPEG under three, not the claim's.
   deviations:
   - The simulations follow the Methods' definitions of the models. The three departures of the code (header
     S1) are made together in a variant.
@@ -443,6 +523,10 @@ outcomes:
     to the number of neurons.
   - Simulated responses are drawn through the symmetric square root of the shared covariance, so that
     a draw does not depend on the number or signs of the factors; a standard choice.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5s2-a1-covariability-improves-prediction
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -462,6 +546,10 @@ outcomes:
     to the number of neurons.
   - Simulated responses are drawn through the symmetric square root of the shared covariance, so that
     a draw does not depend on the number or signs of the factors; a standard choice.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5s2-dpeg-covariability-no-improvement
   outcome: not_reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -470,7 +558,9 @@ outcomes:
     and 0.74). Spike counts r = 0.19, 0.48, 0.57 and 0.87 (percentiles 0.63, 0.78 and 0.82). All five
     seeds agree, with and without the duplicate units. With the code's departures r = 0.13, 0.22, 0.58
     and 0.79 z-scored, which reproduces the claim under every seed, and 0.09, 0.48, 0.70 and 0.79 with
-    counts, which is partial.
+    counts, which is partial under the claim's seed and two others and reproduced under two. The shared
+    variance model is simulated from the estimates of the data it predicts, so a high r is expected of
+    it.
   deviations:
   - The simulations follow the Methods' definitions of the models. The three departures of the code (header
     S1) are made together in a variant.
@@ -481,6 +571,10 @@ outcomes:
     to the number of neurons.
   - Simulated responses are drawn through the symmetric square root of the shared covariance, so that
     a draw does not depend on the number or signs of the factors; a standard choice.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: fig5s2a-a1-mean-gain-without-covariability
   outcome: reproduced
   notebook: reproduce_heller_2024.ipynb
@@ -498,6 +592,10 @@ outcomes:
     to the number of neurons.
   - Simulated responses are drawn through the symmetric square root of the shared covariance, so that
     a draw does not depend on the number or signs of the factors; a standard choice.
+  - The deposited pupil trace is taken as shifted by 0.75 s already ("Pupil size was shifted 750ms relative
+    to spike times", Methods, Pupil recording). The files give pupil_offset 0.75, and the authors' code
+    (helpers/loaders.py, figure_scripts/fig3/S1.py) reads the trace from them and applies no shift. A
+    further shift was not run for this claim.
 - claim: choice-gain-sufficient
   outcome: blocked
   blocked_by: methods_underspecified
@@ -513,7 +611,8 @@ outcomes:
     against 0.79 and 0.76 (0.91) against 0.85. All five seeds agree within each reading. All 1976 factor
     fits used to choose the number of factors and all 416 final ones converged. Questions for the paper's
     authors. Which outcome's covariance was fixed in the gain only choice simulation, over which windows,
-    and by what comparison was it found sufficient? Can load_choice_FA_model be shared?
+    and by what comparison was it found sufficient? Can load_choice_FA_model be shared? Without the duplicate
+    units reading (a) fails and reading (b) holds in both areas under every seed, as with them.
   deviations:
   - The construction of the simulation is the one the criterion names; four of its parts are not in the
     paper.
@@ -526,11 +625,15 @@ findings:
 - kind: other
   about: data
   severity: critical
-  statement: Nine pairs of units, one pair at each of nine sites (CLT008a, CRD017c, JLY023d, JLY024c and
-    JLY025c in A1; CLT019a, CRD010b, JLY012d and JLY031c in dPEG), are the same neuron deposited as two.
-    Between 0.846 and 0.985 of the smaller unit's spikes fall within 0.1 ms of a spike of the other, against
-    at most 0.016 when one train is shifted by 0.5 s and at most 0.069 for any other pair with correlated
-    counts. Nothing in the files marks them. The paper's counts of 481 and 377 neurons include them.
+  statement: In nine pairs of units, one pair at each of nine sites (CLT008a, CRD017c, JLY023d, JLY024c
+    and JLY025c in A1; CLT019a, CRD010b, JLY012d and JLY031c in dPEG), one unit's spikes are contained
+    in another's. Between 0.846 and 0.985 of the smaller unit's spikes fall within 0.1 ms of a spike of
+    the other, against at most 0.016 when one train is shifted by 0.5 s and at most 0.069 for any other
+    pair with correlated counts. In seven pairs the reverse share is 0.807 to 0.982, as for one neuron
+    deposited as two. In JLY023d and CRD010b it is 0.407 and 0.585, so the larger unit also has many spikes
+    the smaller lacks. Neither the README nor the metadata or attributes of the files mark the pairs.
+    The paper's counts of 481 and 377 neurons include eight of them, four each; CRD017c has no pure tone
+    target and is not in the 481.
   notebook: reproduce_heller_2024.ipynb
   output: finding-duplicate-units
 - kind: other
@@ -559,8 +662,10 @@ findings:
   output: finding-readme
 - kind: metadata_error
   severity: minor
-  statement: The README names a file tarvscat.csv that does not exist; the file is tar_vs_cat.csv, and
-    its columns are not those the README shows for it.
+  statement: The README names a file tarvscat.csv that does not exist; the file is tar_vs_cat.csv. Under
+    that name the README loads and shows singleNeuronDprime.csv, with columns such as e1, e2, category
+    and null_delta_low_ci, where tar_vs_cat.csv has active, passive, pval, epoch, site, area, snr and
+    cellid.
   notebook: reproduce_heller_2024.ipynb
   output: finding-readme
 - kind: data_missing
@@ -604,17 +709,22 @@ findings:
     to unit length before the shared covariance is stored. With the Methods' definitions the shared variance
     model predicts the overall change in dPEG better than every simpler model, and three claims are not
     reproduced (fig5cd-dpeg-gain-sufficient, fig5d-only-null-model-worse, fig5s2-dpeg-covariability-no-improvement).
-    With the code's departures all three hold under every seed when responses are z-scored.
+    With the code's departures all three hold under every seed when responses are z-scored, which the
+    code does not do. With spike counts, which it uses, the first holds under every seed, the second fails
+    in dPEG under two of five seeds and in A1 under one, and the third is partial under three of five.
 - kind: code_mismatch
   statement: fig5b.py compares the passive covariability axis with the active state's discrimination axis,
     where the Methods describe an axis for each state. The increase in alignment in A1 is significant
     here only with the code's choice (p = 0.0159 against 0.1964 over sites). It also takes single pairs
-    as samples, leaves the catch responses uncorrected for pupil and takes the first factor as listed.
-    All of it together gives p = 0.0041 here and 0.00063 on the deposited files, the paper's p < 0.001.
+    as samples, leaves the catch responses uncorrected for pupil, takes the first factor as listed, and
+    leaves out the pairs that list the target before the catch (5 of 69 in A1). All of it together gives
+    p = 0.0041 here and 0.00063 on the deposited files, the paper's p < 0.001.
 - kind: code_mismatch
   statement: The pupil correction in the published code (helpers/preprocessing.py) selects sounds named
     STIM or TAR_ only, so catch responses stay uncorrected, where the Methods say each stimulus was corrected.
-    The outcomes of the Figure 3 claims do not depend on it.
+    It moves one Figure 3 test across p = 0.05. For fig3c-a1-distractor-smaller-than-target the z-scored
+    p is 0.0483 with the code's choice and 0.0539 with the catch corrected. No other outcome of the Figure
+    3 claims depends on it.
 - kind: paper_inconsistency
   statement: The Methods and legends say values were averaged within a session before the tests of Figure
     5B and Figure 5, figure supplement 1. The p-value given for dPEG (6.9e-5) cannot come from a two-sided
@@ -647,8 +757,9 @@ findings:
   about: paper
   statement: The authors' own computation for Figure 5B (fig5b.py), run on their deposited factor models
     and decoding results, gives a significant fall in alignment in dPEG with engagement (0.354 to 0.276,
-    p = 0.039 over 40 pairs). The paper says that alignment in dPEG was low in both states and gives no
-    test. Question for the paper's authors. Was this test seen, and is the fall in dPEG part of the finding?
+    p = 0.039 over 40 pairs, and 0.11 over the 12 sites, the unit the Methods name). The paper says that
+    alignment in dPEG was low in both states and gives no test. Question for the paper's authors. Was
+    this test seen, and is the fall in dPEG part of the finding?
 verifications:
 - date: '2026-12-29'
   kind: agent
@@ -888,3 +999,213 @@ verifications:
       the recorded value by 0.08 to 0.10.
     response: No change of outcome. The header and conclusion now say that both readings were run, why
       the claim is still blocked, and why reading (a) says little.
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The full executed notebook of the first revision with its conclusions and Summary, the entry's
+    README, the helper module, the claims file and this record (transcripts/heller-2024/verifier-2-report.md).
+    The verifier found no misreading in the claims file that changes an outcome, so no question to a reader
+    was added. It also asked that the assumption on the shift of the pupil trace be recorded. It now is,
+    as a deviation on each claim that uses the trace, with the authors' code that supports it and a check
+    in the notebook of what a further shift would do.
+  results:
+  - claim: fig1b-psychometric-dependence
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig2bc-a1-discriminable-neurons
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig2s2-dpeg-discriminable-neurons
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree; this was changed after round 1.
+    response: No change.
+  - claim: fig2d-a1-dprime-change
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig2e-dpeg-dprime-change
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig2de-bidirectional
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The counts are said to differ by a few neurons from those of the two claims it depends
+      on. dPEG increases are 52 against 41, and total changes 65 against 57.
+    response: No change of outcome. The deviation now gives these differences.
+  - claim: fig3bc-a1-general-enhancement
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The z-scoring assumption matters only for the distractor-pair test (p = 0.0040 z-scored,
+      0.0539 with counts). No run without duplicates is printed for the active-against-passive tests.
+    response: No change of outcome. Those tests were added without the duplicate units and with the code's
+      pupil correction; the same categories hold.
+  - claim: fig3c-a1-not-selective
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig3c-a1-distractor-smaller-than-target
+    agrees: false
+    outcome: not_reproduced
+    reason: Not reproduced under the record's own rule. The adopted z-scored reading gives p = 0.0539
+      (median 0.0599), so p < 0.05 fails. The criterion defines no partial outcome. The record builds
+      one by combining the two readings, which its rule excludes. fig3s2-dpeg-selective-without-pupil-correction
+      has the same pattern (right direction, spike counts pass, z-scored fails) and is called not reproduced.
+      The response to the round-1 disagreement cites the rule, but the rule does not give partial.
+    response: Accepted. No outcome may change in this round, so the outcome is kept and the change to
+      not reproduced is recorded under `proposed` for a third round. The claim's cell now prints the criterion
+      under every seed and reading, also with the code's pupil correction, and the conclusion states the
+      proposal.
+  - claim: fig3e-dpeg-target-catch-enhanced
+    agrees: true
+    outcome: reproduced
+    reason: Agree. No run without duplicates is printed for the active-against-passive test.
+    response: No change of outcome. That test was added; it holds under every seed.
+  - claim: fig3f-dpeg-selective-enhancement
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree under that rule, 0.0425 and 0.0771.
+    response: No change of outcome.
+  - claim: fig3s2-dpeg-selective-without-pupil-correction
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree under that rule, 0.0522 and 0.2334.
+    response: No change of outcome. The Summary now gives the p of 0.2334, where it called dPEG selectivity
+      with z-scored responses at the edge of significance in general.
+  - claim: fig3s2-a1-not-selective-without-pupil-correction
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig3s2-larger-gain-without-pupil-correction
+    agrees: true
+    outcome: reproduced
+    reason: Agree. No run without duplicates is printed.
+    response: No change of outcome. That run was added; every category is still larger without the correction.
+  - claim: fig3s1a-pupil-larger-active
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig3s1b-baseline-pupil-outcome
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig3s1c-evoked-pupil-outcome
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig4-dpeg-behavior-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig4-a1-no-behavior-correlation
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The record says three A1 sites have two catch stimuli, where the data check lists four
+      (CRD016c, CRD017c, CRD018d, CRD019b). Three may be the number with usable catches, but this is not
+      said.
+    response: No change of outcome. Three sites have deposited values against two catches; CRD016c has
+      no active trials with its second catch. This is now printed and said. The match of 0.80 with the
+      deposited d-prime before the correction made in round 1, which the verifier could not check, is
+      printed too.
+  - claim: fig4s1-choice-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: Agree by the criterion only. The caveat is now prominent. No run of the main estimator without
+      duplicates is printed.
+    response: No change of outcome. The main estimator without the duplicate units was added; every window
+      exceeds 0.5 under every seed.
+  - claim: fig4s1-choice-early-late-same
+    agrees: true
+    outcome: reproduced
+    reason: Agree. The conclusion does not say that z-scored A1 gives p = 0.049 under the claim's seed.
+      The record does.
+    response: No change of outcome. The conclusion now says it.
+  - claim: fig5s1a-loading-similarity
+    agrees: true
+    outcome: partially_reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig5s1bc-dimensionality-shared-variance-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig5b-a1-alignment-increases
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. Why there are 69 pairs here and 64 on the deposited files is not explained.
+    response: No change of outcome. fig5b.py takes only the pairs that list the catch first and so leaves
+      out five, at three sites. Both counts are now run on both sides.
+  - claim: fig5b-dpeg-alignment-unchanged
+    agrees: true
+    outcome: reproduced
+    reason: Agree, very marginal (p = 0.0522). The p = 0.039 over 40 pairs on the deposited files omits
+      p = 0.11 over 12 sites, the Methods' unit.
+    response: No change of outcome. The p over sites is now given wherever the one over pairs is, in the
+      notebook, the notes and the finding.
+  - claim: fig5cd-dpeg-gain-sufficient
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree under that rule, 0.039 with sem 0.043, and r differs. The caveat on the null model is
+      true of the z-scored runs only. With spike counts the null model is above 0 by more than its sem
+      (0.036, sem 0.025), so it passes condition 1 itself. The spike-count pass (0.088) needs the same
+      caution, in the other direction.
+    response: No change of outcome. The null model and the difference between gain only and null are now
+      printed for both readings under five seeds, and the conclusion applies the caution to both.
+  - claim: fig5d-only-null-model-worse
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. With the code's departures and spike counts, dPEG fails the pattern under the claim's
+      seed and one other. The agreement under every seed holds only when z-scoring, which the code does
+      not do, is combined with the code's departures.
+    response: No change of outcome. The conclusion, the Summary, the notes and the finding now say so.
+  - claim: fig5s2-a1-covariability-improves-prediction
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: fig5s2-dpeg-covariability-no-improvement
+    agrees: true
+    outcome: not_reproduced
+    reason: Agree. With the code's departures and spike counts the claim is partial under three of five
+      seeds. The conclusion does not repeat the caveat that the shared variance model is simulated from
+      the data it predicts, which matters more here, where the result goes against the paper.
+    response: No change of outcome. Both are now in the conclusion and the notes.
+  - claim: fig5s2a-a1-mean-gain-without-covariability
+    agrees: true
+    outcome: reproduced
+    reason: Agree, as stated.
+    response: No change.
+  - claim: choice-gain-sufficient
+    agrees: true
+    outcome: blocked
+    reason: Agree. No run without duplicates is printed.
+    response: No change of outcome. The run without the duplicate units was added; the two readings still
+      disagree in both areas.
+  findings:
+  - finding: 1
+    agrees: true
+    reason: Critical is right. It matches one unit deposited as two or a train holding another unit's
+      spikes, and a user would not notice it. It also affects results. The cell shows nine pairs at the
+      nine named sites, five in A1 and four in dPEG, with the shared fractions stated. Not shown by the
+      cell is that nothing in the files marks them, and the sentence about 481 neurons is slightly wrong,
+      as the 481 include only four of the five A1 pairs. The wording that it is the same neuron deposited
+      as two fits most pairs; in JLY023d and CRD010b the larger unit has many spikes the smaller lacks,
+      and one unit's spikes being contained in another's is safer there.
+    response: Rating kept. The statement now says that one unit's spikes are contained in another's, gives
+      the reverse share for the two groups of pairs, and counts four A1 pairs in the 481. The cell now
+      prints that share, the pairs in the paper's counts, and the search of the README, metadata and file
+      attributes for a mark.
