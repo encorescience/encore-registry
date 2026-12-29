@@ -27,7 +27,9 @@
 # average reference; band-pass 0.1 to 57 Hz; ICA with removal of eye movement, blink and heart
 # components; bad channels interpolated by spherical splines (fewer than ten); segments from -200
 # to 1000 ms around the onset of the answer choices; segments with a zero-variance channel or a
-# channel amplitude above 100 microvolts dropped, then visual inspection; baseline -200 to 0 ms;
+# channel amplitude above 100 microvolts dropped, then visual inspection; those with less than 40%
+# artifact-free segments in a condition rejected (the text does not say how many; the 62
+# participants and F(1,58) mean that none of the 62 is missing); baseline -200 to 0 ms;
 # averages per participant and condition of correctly answered trials only. Mean amplitude, and
 # latency as time to peak amplitude, per component. Windows given with the components: P150
 # positive, 100 to 200 ms; P300 positive, 200 to 400 ms; arithmetic N400 negative, 300 to 500 ms.
@@ -58,8 +60,9 @@
 # 3. FDR. The set of comparisons corrected together is not stated, and the text says only
 #    p-values significant after FDR are reported. The printed ERP p-values are the uncorrected
 #    ones of the printed F (5.32 gives 0.025, 5.42 gives 0.023, 4.10 gives 0.048, 4.65 gives
-#    0.035, 4.71 gives 0.034). The positive ERP claims are therefore judged on the uncorrected p,
-#    and FDR (Benjamini-Hochberg) over the ROIs of a component and measure is shown beside it.
+#    0.035, 4.71 gives 0.034), some cut to two decimals and not rounded. The positive ERP claims are
+#    therefore judged on the uncorrected p, and FDR (Benjamini-Hochberg) over the ROIs of a
+#    component and measure is shown beside it.
 # 4. Clustering inputs. See clustering-four-groups.
 # 5. RT and accuracy scoring. See rt-skill-addition and accuracy-no-differences.
 # 6. ICA components and segments were judged by eye. No reading replaces that; if the dataset
@@ -74,15 +77,16 @@
 # INCONSISTENCIES IN THE TEXT, noted for the author.
 # - N400 latency in the central ROI: the sentence, Figure 4's legend and the sign of Cohen's d say
 #   shorter in obese; the printed means say longer (431.0 against 404.81 ms). The Discussion
-#   (paragraph 5) says shorter, then speaks of a longer latency in obese over right regions.
+#   (paragraph 6) says shorter, then speaks of a longer latency in obese over right regions.
 # - Table 3 gives subtraction accuracy of non-obese low-skill preteens as 1.86; the arcsine
 #   transform cannot exceed 1.571. The value is probably a misprint.
 # - The chi-squared statistics for sex, printed as 0.91 and 0.29, do not give the printed p-values
 #   0.56 and 0.21. Uncorrected tests on Table 2's counts give 0.014 (p = 0.91) and 1.09
 #   (p = 0.30), so the printed statistics look like p-values.
 # - Accepted segments, subtraction: t(60) = -0.90 would give p = 0.37, not the printed 0.93.
-# - WRAT-4 weight effect: p = 0.003 in the text, 0.002 in Table 4. TM effect size 0.69 in the
-#   text, 0.68 in Table 4.
+# - WRAT-4 weight effect: p = 0.003 in the text, 0.002 in Table 4. WRAT-4 skill effect: F(1,56) =
+#   11.03 gives p = 0.002, not the printed 0.003. The two p-values may be exchanged in the table. TM
+#   effect size 0.69 in the text, 0.68 in Table 4.
 # - The source analysis threshold is p < 0.05 and the reported result has p = 0.05.
 # - The TM and N400 amplitude correlation is said to hold "in both regions"; only the left
 #   parietal ROI is reported.
@@ -183,13 +187,16 @@ claims:
   depends_on:
   - clustering-four-groups
 - id: table2-age-ses-no-difference
-  statement: Age and socioeconomic status do not differ between weight groups or math skill levels.
+  statement: Age and socioeconomic status do not differ between weight groups or math skill levels, and
+    the two factors do not interact.
   source: Results, Demographic Results, paragraph 1; Table 2
   quote: No differences between weight groups or math skill level in age or SES score were found
+    ... No weight group by math skill level interaction was statistically significant in any
+    comparison
   criterion: A claim of absence, on the paper's test, the shared ANOVA on age and on SES score
     (Methods, Demographic Data) at p < 0.05, the level marked in the paper's legends. Reproduced
-    when neither main effect is significant for either measure; not reproduced when any is. The
-    four group means are reported beside Table 2.
+    when neither main effect nor the interaction is significant for either measure; not reproduced
+    when any is. The four group means are reported beside Table 2.
   depends_on:
   - clustering-four-groups
 - id: table2-bmi
@@ -276,14 +283,16 @@ claims:
   - clustering-four-groups
 - id: accuracy-no-differences
   statement: Response accuracy in the arithmetic task does not differ between weight groups or math
-    skill levels, for addition or for subtraction.
+    skill levels, for addition or for subtraction, and the two factors do not interact.
   source: Results, Behavioral Results of Math Task, Addition, paragraph 1 and Subtraction, paragraph 1;
     Figure 3B and 3C; Table 3
   quote: no differences in response accuracy between weight groups or math skill level were observed
-    ... There were no differences between weight groups or math skill levels in response accuracy
+    ... No significant weight group by math skill level interaction was found ... There were no
+    differences between weight groups or math skill levels in response accuracy ... In these
+    comparisons, no significant weight group by math skill level interaction was found
   criterion: A claim of absence, on the paper's test, the shared ANOVA per condition on accuracy
     transformed as arcsine(square root(percentage/100)) (Methods, Behavioral Data in Math Task), at
-    p < 0.05. Reproduced when neither main effect is significant in either condition; not
+    p < 0.05. Reproduced when no main effect or interaction is significant in either condition; not
     reproduced when any is. The paper records "no response" but does not say how it is scored.
     Accuracy over all 120 trials of a condition, with a missing response counted as not correct, is
     the primary scoring; accuracy over answered trials is shown as a variant. Group means are
@@ -398,9 +407,10 @@ claims:
     1 (visual scanning, number sequencing, letter sequencing, number letter switching) within
     subjects (Methods, Psychometric Tests; Table 1, note 1). The printed means equal the averages of
     the four subscale means of Table 4, so a participant's TM score is the mean of the four.
-    Reproduced when the weight effect has p < 0.05 with obese lower and both means are within
-    tolerance. Partially reproduced when the effect holds but a mean does not. The degrees of
-    freedom imply one participant without the test; who is not said.
+    Reproduced when the weight effect has p < 0.05 with obese lower, its interaction with skill level
+    has p >= 0.05 (Results, "No weight group by math skill level interaction") and both means are
+    within tolerance. Partially reproduced when the effect holds but another part does not. The
+    degrees of freedom imply one participant without the test; who is not said.
   depends_on:
   - clustering-four-groups
 - id: table4-wrat-weight
@@ -425,9 +435,10 @@ claims:
   criterion: ANOVA with weight group and skill level between subjects and the reading, spelling and
     math computation scores within subjects (Methods, Psychometric Tests; Table 1). The printed
     means equal the averages of the three subtest means of Table 4. Reproduced when the weight
-    effect has p < 0.05 with obese lower and both means are within tolerance. Partially reproduced
-    when the effect holds but a mean does not. The degrees of freedom imply two participants
-    without the test; who is not said.
+    effect has p < 0.05 with obese lower, its interaction with skill level has p >= 0.05 (Results,
+    "No weight group by math skill level interaction") and both means are within tolerance.
+    Partially reproduced when the effect holds but another part does not. The degrees of freedom
+    imply two participants without the test; who is not said.
   depends_on:
   - clustering-four-groups
 - id: table4-wrat-skill
@@ -457,10 +468,12 @@ claims:
   - clustering-four-groups
 - id: table4-other-tests-no-difference
   statement: The other psychometric tests (BRIEF, CMS, WASI-II, WCST, and the verbal fluency and color
-    word subtests of the D-KEFS) show no main effect of weight group or math skill level.
-  source: Table 4
-  inferred: Read from the p-value columns of Table 4. The Results name only the TM and WRAT-4 effects
-    and no sentence states that the others were not significant.
+    word subtests of the D-KEFS) show no main effect of weight group or math skill level, and no
+    interaction of the two.
+  source: Table 4; Results, Psychometric Tests, paragraph 1
+  inferred: The main effects are read from the p-value columns of Table 4. The Results name only the TM
+    and WRAT-4 effects and no sentence states that the others were not significant. The absence of
+    interactions is stated in the last sentence of the paragraph, without statistics.
   statistics:
   - about: BRIEF, weight group
     test: three-way ANOVA
@@ -500,8 +513,9 @@ claims:
     p: 0.79
   criterion: A claim of absence, on the paper's test, one ANOVA per test (per subtest for the D-KEFS)
     with weight group and skill level between subjects and the indices or subscales of Table 1
-    within subjects, at p < 0.05. Reproduced when none of the twelve main effects is significant;
-    not reproduced when any is. A test the dataset lacks is reported as untested.
+    within subjects, at p < 0.05. Reproduced when none of the twelve main effects and six
+    interactions is significant; not reproduced when any is. A test the dataset lacks is reported as
+    untested.
   depends_on:
   - clustering-four-groups
 - id: accepted-segments
@@ -547,10 +561,11 @@ claims:
     negative wave between 300 and 500 ms on central parietal regions (arithmetic N400)
   criterion: Grand average over all participants of the shared ERP method's averages, per condition,
     in the ROIs listed for each component. The paper describes polarity, window and region and
-    gives no test. Reproduced when, in both conditions, the mean amplitude relative to baseline is
-    positive over 100 to 200 ms and over 200 to 400 ms in the average of the three frontal ROIs,
-    and negative over 300 to 500 ms in the average of the six central and parietal ROIs. Partially
-    reproduced when some but not all of the six hold. Each ROI is also shown on its own.
+    gives no test, so the rule that follows is an assumption, not the paper's. Reproduced when, in
+    both conditions, the mean amplitude relative to baseline is positive over 100 to 200 ms and over
+    200 to 400 ms in the average of the three frontal ROIs, and negative over 300 to 500 ms in the
+    average of the six central and parietal ROIs. Partially reproduced when some but not all of the
+    six hold. Each ROI is also shown on its own.
 - id: erp-addition-no-differences
   statement: In addition, no ERP component differs in amplitude or latency between weight groups or
     math skill levels, and the two factors do not interact.
@@ -605,10 +620,11 @@ claims:
   criterion: The shared ERP method and the shared ANOVA on the latency of the positive peak in the left
     frontal ROI, under the window readings W1 and W2 and the latency readings L1 and L2 of the
     opening comment. Reproduced when, under one reading, the weight effect has uncorrected p < 0.05
-    with obese longer and both means are within tolerance. Partially reproduced when the effect
-    holds but a mean does not. A mean within tolerance does not count alone, as the tolerances of
-    the two groups overlap. The FDR-corrected p over the three ROIs, and the other two ROIs, are
-    shown.
+    with obese longer, its interaction with skill level has uncorrected p >= 0.05 ("regardless of
+    math skill level"; the paper prints no interaction test) and both means are within tolerance.
+    Partially reproduced when the effect holds but another part does not. A mean within tolerance
+    does not count alone, as the tolerances of the two groups overlap. The FDR-corrected p over the
+    three ROIs, and the other two ROIs, are shown.
   depends_on:
   - clustering-four-groups
 - id: fig4b-n400-latency-right-central
@@ -635,8 +651,9 @@ claims:
     unit: ms
   criterion: As fig4a-p300-latency, on the latency of the negative peak in the right central ROI, with
     the same window and latency readings. Reproduced when, under one reading, the weight effect has
-    uncorrected p < 0.05 with obese shorter and both means are within tolerance. Partially
-    reproduced when the effect holds but a mean does not. The FDR-corrected p over the six ROIs is
+    uncorrected p < 0.05 with obese shorter, its interaction with skill level has uncorrected
+    p >= 0.05 and both means are within tolerance. Partially reproduced when the effect holds but
+    another part does not. The FDR-corrected p over the six ROIs is
     shown.
   depends_on:
   - clustering-four-groups
@@ -658,7 +675,9 @@ claims:
     431.0 ms and non-obese 404.81 ms, the reverse of the sentence, of Figure 4's legend and of the
     negative Cohen's d. The direction is taken from those three, and the printed means are most
     simply read as swapped, so they are not given as expected values. Reproduced when, under one
-    reading of window and latency, the weight effect has uncorrected p < 0.05 with obese shorter.
+    reading of window and latency, the weight effect has uncorrected p < 0.05 with obese shorter and
+    its interaction with skill level has uncorrected p >= 0.05. Partially reproduced when the effect
+    holds in that direction but the interaction is significant.
     Not reproduced when the effect is absent or has the opposite direction; an opposite and
     significant effect would match the printed means and is reported as such. The group means are
     shown beside both assignments of the printed ones.
@@ -863,3 +882,35 @@ claims:
   depends_on:
   - clustering-four-groups
   - fig5a-n400-amplitude-left-parietal
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text only. No PDF was supplied, so the figures were not seen.
+  - Opening comment, shared ERP method, the rejection of those with less than forty percent artifact-free
+    segments per condition (Methods, Event-Related Potential Data) was missing; added.
+  - Opening comment, the Discussion passage on N400 latency is in paragraph 6, not 5; corrected.
+  - Opening comment, the WRAT-4 skill effect prints p = 0.003 but its F gives 0.002; added to the
+    inconsistencies. The note on uncorrected p-values now says that some are cut to two decimals
+    and not rounded (F = 4.65 gives 0.035, printed 0.03).
+  - table2-age-ses-no-difference and accuracy-no-differences, the Results also state that weight group and
+    skill level do not interact, which no claim covered for these measures; added to the
+    statements, quotes and criteria.
+  - table4-other-tests-no-difference, the Results state that no interaction was significant in the
+    psychometric tests; added to the statement, source, note and criterion.
+  - table4-tm-weight and table4-wrat-weight, the statements say "regardless of math skill level" but the
+    criteria did not test it; the interaction the Results report as absent is now part of them.
+  - fig4a-p300-latency, fig4b-n400-latency-right-central and fig4b-n400-latency-central, the same gap; the
+    interaction is now part of the criteria. The paper prints no interaction test for latency.
+  - erp-components-present, the paper gives no test, and the rule on the sign of the mean amplitude was not
+    marked as the file's own; now named as an assumption.
+  - Not settled, fig4b-n400-latency-central, the printed means contradict the sentence, the Figure 4 legend
+    and the sign of Cohen's d. The direction follows those three, and no means are expected.
+  - Not settled, FDR, the set of p-values corrected together is not given and the printed p-values are
+    uncorrected. Positive ERP claims are judged on uncorrected p-values and claims of absence on
+    corrected ones, with both shown.
+  - Not settled, the rule that turns the collapsed localizer into measurement windows, the trials used for
+    RT, the scoring of missing responses, the scaling of the clustering variables and the sLORETA
+    settings are not in the paper. They are named as open in the file, with readings.
