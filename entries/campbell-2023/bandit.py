@@ -243,13 +243,19 @@ def model_subject(vf, g):
     if drop[-1] == len(cho) - 1:  # the code keeps counting on the last trial
         since[-1] = since[-2] + 1
 
-    def curves(p):
+    def curves(p, matlab=False):
+        """Mean curves of the three options. matlab: where a lag has one trial, nanmean of its one
+        row averages over the options, so that all three get one value (noveltyMDPfloats_aud.m)."""
         A, C = [], []
         for k in range(21):
             s = (since == k) & (order[:, 0] >= 0)
             if s.any():
-                A.append(np.take_along_axis(p[s], order[s], 1).mean(0))
-                C.append((cho[s][:, None] == order[s]).mean(0))
+                a = np.take_along_axis(p[s], order[s], 1)
+                c = (cho[s][:, None] == order[s]).astype(float)
+                if matlab and (since == k).sum() == 1:
+                    a, c = np.full((1, 3), a.mean()), np.full((1, 3), c.mean())
+                A.append(a.mean(0))
+                C.append(c.mean(0))
         return np.array(A).ravel(), np.array(C).ravel()
     P = _softmax(F @ b)
     Pcode = _softmax(np.stack([E, B], -1) @ b[:2])  # evalfit() uses the non-alcohol weights for all
@@ -261,6 +267,7 @@ def model_subject(vf, g):
         fitc[f"a_spearman_{nm}"] = stats.spearmanr(A, C)[0]
         fitc[f"b_pearson_{nm}"] = np.corrcoef(p.ravel(), onehot.ravel())[0, 1]
         fitc[f"b_spearman_{nm}"] = stats.spearmanr(p.ravel(), onehot.ravel())[0]
+    fitc["deposited"] = np.corrcoef(*curves(Pcode, matlab=True))[0, 1]
     return dict(joint=b, sep=np.array(sep), nll=nll, ok=ok, ok_sep=ok2, fit=fitc, n=len(cho), iev=iev, fev=fev,
                 trials=g.Trial.to_numpy(), order=order, cho=cho)
 
@@ -295,6 +302,11 @@ RENAME = {"FT9": "Below Eye", "FT10": "Above Eye", "TP9": "Left Mastoid", "TP10"
           "EOG": "Empty", "SCR": "EKG"}
 
 
+# rules for the blink components, and the one adopted (process_eeg)
+RULES = ("veog", "template", "both", "list")
+RULE = "both"
+
+
 def _spline(pos_from, pos_to, m=4, terms=50, reg=1e-5):
     """Spherical spline interpolation matrix (Perrin et al. 1989). The small ridge is MNE's default;
     without one the weights of neighbouring channels grow large and add noise."""
@@ -324,7 +336,7 @@ def _z(x):
     return (x - x.mean()) / x.std(ddof=1)
 
 
-def process_eeg(sub, pid, onsets):
+def process_eeg(sub, pid, onsets, listed=()):
     """P3 amplitudes of the 350 trials of a subject, with the rejected channels and epochs.
 
     Methods, EEG Data Preprocessing and Analysis: band-pass 0.1 to 20 Hz, ICA to remove blinks,
@@ -333,8 +345,13 @@ def process_eeg(sub, pid, onsets):
     rules modelled on the authors' APPLE script stand in for that: channels with a z above 3 of
     the distance-corrected variance or above 5 of the kurtosis, with the channels the script adds
     by name, are interpolated; epochs with a z above 3 of deviation, variance or range are dropped
-    (FASTER); components whose correlation with the vertical eye channel has a z above 3 are
-    removed, or the most correlated one when none has. ICA (Picard, extended, orthogonal) starts
+    (FASTER). Components are removed by the two rules of the same script, both together (`both`):
+    those whose correlation with the vertical eye channel, and those whose map's correlation with a
+    frontopolar template, has a z above 3, or the most correlated one when none has. The eye
+    channel alone (`veog`), used in the first version of this entry, left the blinks in two
+    recordings; `both` was chosen on what is left of the blinks, before any claim was run with it.
+    `list` removes the component numbers of the authors' code/BANDIT_ICAs.xlsx, which count the
+    components of their own decompositions. Every rule's amplitudes are returned. ICA (Picard, extended, orthogonal) starts
     from the identity, as EEGLAB's runica does, so nothing is random.
     """
     from picard import picard
@@ -371,6 +388,14 @@ def process_eeg(sub, pid, onsets):
     lv = np.log(y[other].var(1))
     zv = _z(lv - np.polyval(np.polyfit(dist, lv, 2), dist))
     zk = _z(stats.kurtosis(y[other], axis=1))
+    # FCz is the reference of this step, as in the authors' script (ref_chan = 36), so the rule cannot
+    # flag it. The same rule with POz as the reference says whether it would.
+    q = names.index("POz")
+    oth = [i for i in range(len(names)) if i != q]
+    yq, dq = d[oth] - d[q], np.arccos(np.clip(u[oth] @ u[q], -1, 1))
+    lq = np.log(yq.var(1))
+    z_fcz = (_z(lq - np.polyval(np.polyfit(dq, lq, 2), dq))[oth.index(ref)],
+             _z(stats.kurtosis(yq, axis=1))[oth.index(ref)])
     bad = sorted({names[other[i]] for i in np.where((np.abs(zv) > 3) | (zk > 5))[0]}
                  | set(BY_EYE.get(pid, [])))
     T = np.eye(len(names))
@@ -399,28 +424,55 @@ def process_eeg(sub, pid, onsets):
     K = (V / np.sqrt(w)).T
     _, W, S = picard(K @ z, ortho=True, extended=True, whiten=False, centering=False,
                      w_init=np.eye(rank), max_iter=300, tol=1e-4)
-    r = np.array([abs(np.corrcoef(s, veog[seg])[0, 1]) for s in S])
-    out = np.where(np.abs(_z(r)) > 3)[0]
-    if len(out) == 0:
-        out = np.array([r.argmax()])
     U = W @ K
     A = np.linalg.pinv(U)
-    C = (np.eye(len(names)) - A[:, out] @ U[out]) @ T @ R
+    power = (A ** 2).sum(0) * S.var(1)
+    order = np.argsort(-power)  # EEGLAB numbers components by the variance they project
+    r = np.array([abs(np.corrcoef(s, veog[seg])[0, 1]) for s in S])
+    # the frontopolar template of the authors' script: a Gaussian of 30 mm around the most anterior sites
+    front = np.where(pos[:, 0] > pos[:, 0].max() - 1e-6)[0]
+    near = np.mean([np.exp(-((pos - pos[i]) ** 2).sum(1) / (2 * 30 ** 2)) for i in front], 0)
+    q = np.array([np.corrcoef(A[:, k], near)[0, 1] for k in range(A.shape[1])])
+
+    def pick(v):
+        far = np.where(np.abs(_z(v)) > 3)[0]
+        return far if len(far) else np.array([np.abs(v).argmax()])
+    removed = {"veog": pick(r), "template": pick(q)}
+    removed["both"] = np.union1d(removed["veog"], removed["template"])
+    removed["list"] = order[[k - 1 for k in listed]] if listed else np.array([], int)
+    # the mean response at the blinks, before and after: the peaks of Fp1 above six robust SDs, less
+    # the level 500 to 300 ms before them
+    fp = d[names.index("Fp1")]
+    mad = 1.4826 * np.median(np.abs(fp - np.median(fp)))
+    pk = signal.find_peaks(fp - np.median(fp), height=6 * mad, distance=50)[0]
+    pk = pk[(pk > 60) & (pk < len(fp) - 60)]
+
+    def at_blinks(y):
+        w = y[pk[:, None] + np.arange(-50, 51)].mean(0) if len(pk) else np.full(101, np.nan)
+        return float(w[50] - w[:21].mean())
+    rows, C = [], {}
+    for rule, out in removed.items():
+        clean = np.eye(len(names)) - A[:, out] @ U[out]
+        C[rule] = clean @ T @ R
+        rows.append(dict(PID=pid, rule=rule, n_ic=len(out), rank=[int(np.where(order == k)[0][0]) + 1 for k in out],
+                         **{f"{c} {w}": at_blinks(m[names.index(c)] if w == "before" else m[names.index(c)] @ d)
+                            for c in ("Fp1", "FCz", "POz") for w, m in (("before", d), ("after", clean))}))
     # amplitudes at 500 Hz
     res = pd.DataFrame(dict(PID=pid, trial=np.arange(len(s0)), good=good))
     tm = np.arange(-250, 501) * 2
     sos = signal.butter(2, [0.1, 20], "bandpass", fs=FS, output="sos")
     erp = {}
     for comp, (site, t1, t2) in WINDOWS.items():
-        s = signal.sosfiltfilt(sos, C[names.index(site)].astype("f4") @ x)
-        e = s[s0[:, None] + np.arange(-250, 501)]
-        for bn, b0 in BASELINES.items():
-            base = e[:, (tm >= b0) & (tm <= 0)].mean(1, keepdims=True)
-            res[f"{comp}_{bn}"] = (e - base)[:, (tm >= t1) & (tm <= t2)].mean(1)
-            if bn == "200":
-                erp[comp] = (e - base).astype("f4")
-    info = dict(PID=pid, bad=bad, n_bad_epochs=int((~good).sum()), n_ic=len(out), r_ic=float(r.max()),
-                r_eye=float(r_eye))
+        for rule in RULES:
+            s = signal.sosfiltfilt(sos, C[rule][names.index(site)].astype("f4") @ x)
+            e = s[s0[:, None] + np.arange(-250, 501)]
+            for bn, b0 in BASELINES.items():
+                base = e[:, (tm >= b0) & (tm <= 0)].mean(1, keepdims=True)
+                res[f"{comp}_{bn}" + ("" if rule == RULE else "_" + rule)] = (e - base)[:, (tm >= t1) & (tm <= t2)].mean(1)
+                if bn == "200" and rule == RULE:
+                    erp[comp] = (e - base).astype("f4")
+    info = dict(PID=pid, bad=bad, n_bad_epochs=int((~good).sum()), r_ic=float(r.max()), r_eye=float(r_eye),
+                z_fcz=z_fcz, n_blinks=len(pk), blinks=rows)
     return res, info, erp
 
 

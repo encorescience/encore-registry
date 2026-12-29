@@ -5,6 +5,8 @@ Main readings, and where each comes from:
   type"; code/GC_Bandit_Step2_ERP_TF_Analyses.m averages by the type of the insertion);
 - pre-insertion trial: the trial before the insertion (Figure 1B legend; the same code);
 - baseline: -200 to 0 ms (the same code, B1 and B2; the paper gives no window);
+  The authors' code settles these three: it is the code that made the ERPs (Step 2) and plots them
+  (Step 3), and the notebook prints its lines;
 - outliers: trials whose P3a and P3b (two predictors) lie at a squared Mahalanobis distance above
   13.82 within a participant (Methods, Modeling Approach and Outlier Removal: "ERP trial outliers");
 - best alternative: with tied reward probabilities a choice of either counts. ASSUMPTION: the paper
@@ -137,8 +139,25 @@ def grid():
     return G
 
 
-def run_grid(amp, ins, coef, hd, processes=4):
+def crossed():
+    """The rest of the cross that grid() leaves out: every reading of ties and of the denominator, the
+    probability of the novel image alone, and the weights fitted separately per cue type, each under
+    every combination of baseline, pre-insertion trial, cue type and outlier rule. Reading d of ties
+    differs from c only for the worst alternative, so it is not repeated."""
+    G = []
+    for base, pre, cue, comp in itertools.product(("200", "500"), ("before", "insertion"),
+                                                  ("inserted", "chosen"), ("P3a", "P3b")):
+        for out in ("trial", "none", "row", "row_dv", "trial_dv"):
+            for dv, tie, den in [("nb", t, d) for t in "abce" for d in ("responded", "all")
+                                 if (t, d) != ("c", "responded")] + [("nov", "c", "responded"), ("nov", "c", "all")]:
+                G.append((base, pre, cue, out, dv, comp, tie, den, 1, 1.345))
+            if out != "trial_dv":
+                G += [(base, pre, cue, out, dv, comp, "c", "responded", 1, 1.345) for dv in ("BONUS_sep", "IEV_sep")]
+    return G
+
+
+def run_grid(amp, ins, coef, hd, settings=None, processes=4):
     """Fit the grid in parallel (forked, so that the workers share the trials)."""
     _shared.update(amp=amp, ins=ins, coef=coef, hd=hd)
     with mp.get_context("fork").Pool(processes) as pool:
-        return pd.DataFrame(pool.map(_job, grid(), chunksize=2))
+        return pd.DataFrame(pool.map(_job, settings or grid(), chunksize=2))

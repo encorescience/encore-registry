@@ -9,9 +9,10 @@ estimator is written here from that article:
   (the package's default, a standard choice, as the paper and its code name none);
 - scales: Design Adaptive Scale estimates with the squared weights of Huber's Proposal 2, the tau
   of each residual and random effect found by quadrature (the package's method "DAStau"). The
-  tuning constant of the scale weights is k_sigma. robustlmm 3.x uses 2.28 by default and earlier
-  versions 1.345; both are run in the notebook. ASSUMPTION: 1.345 is the main setting, because on
-  the table the authors deposited it gives the standard errors the paper prints and 2.28 does not;
+  tuning constant of the scale weights is k_sigma. The authors' R code calls rlmer with no setting,
+  and the package's default is then that of psi, 1.345 (`rho.sigma.e <- psi2propII(rho.e)`, setting
+  "RSEn"); the notebook prints these lines from releases before and after the code's date. 2.28 is the
+  package's optional setting "RSEa", run as a variant;
 - standard errors: from the linear approximation of the estimates.
 
 p-values follow the authors' deposited code (code/Analysis scripts in R/bandit_functions.R,
@@ -35,9 +36,11 @@ class SmoothHuber:
         self.d = self.c - a
 
     def psi(self, x):
-        ax = np.abs(x)
-        tail = self.k - 1 / np.maximum(ax - self.d, 1e-9) ** self.s
-        return np.where(ax <= self.c, x, np.sign(x) * tail)
+        out = np.array(x, float)
+        far = np.abs(out) > self.c  # only these leave the straight part
+        t = out[far]
+        out[far] = np.sign(t) * (self.k - 1 / (np.abs(t) - self.d) ** self.s)
+        return out
 
     def dpsi(self, x):
         ax = np.abs(x)
@@ -45,12 +48,17 @@ class SmoothHuber:
 
     def w(self, x):
         x = np.asarray(x, float)
-        small = np.abs(x) <= self.c
-        return np.where(small, 1.0, self.psi(x) / np.where(small, 1.0, x))
+        out = np.ones(x.shape)
+        far = np.abs(x) > self.c
+        t = np.abs(x[far])
+        out[far] = (self.k - 1 / (t - self.d) ** self.s) / t
+        return out
 
 
 _U, _V = (g.ravel() for g in np.meshgrid(_gh_x, _gh_x, indexing="ij"))
 _WW = np.outer(_gh_w, _gh_w).ravel()
+_half = (_U > 0) | ((_U == 0) & (_V > 0))  # r changes only its sign with (u, v), so half the nodes do
+_U, _V, _WW = _U[_half], _V[_half], 2 * _WW[_half]
 
 
 def _tau(a, s, wsig, kappa, psi_scaled, start=None):

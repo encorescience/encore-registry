@@ -20,7 +20,7 @@ and non-alcohol images appear.
 | Controls explore novel non-alcohol images more | Reproduced |
 | The POMDP fits the choices equally well in both groups | Reproduced |
 | BONUS and IEV weights correlate negatively for non-alcohol cues only | Reproduced |
-| BONUS depends on group and cue type | Reproduced (rests on an assumption) |
+| BONUS depends on group and cue type | Reproduced |
 | Hazardous drinkers have a higher BONUS for alcohol | Reproduced (rests on an assumption) |
 | IEV does not differ by group or cue type | Reproduced |
 | Choice depends on group, cue type and P3a together | Not reproduced (rests on an assumption) |
@@ -37,17 +37,21 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The P3 results depend on which electrodes, epochs and components are removed. The authors did this
 by eye and did not deposit the choices, so automatic rules stand in for them. With the authors' own
-P3a amplitudes the Figure 3 interaction appears; with those rebuilt here it does not. The attempt
-record, with the assumptions and the problems found in the dataset, is
+P3a amplitudes the Figure 3 interaction appears; with those rebuilt here it does not, which is not
+strong evidence against it. The P3 results also depend on the trial taken as pre-insertion and on
+the cue type, both of which follow the authors' code. The higher BONUS for alcohol in hazardous
+drinkers is significant only without the correction the Methods state. The attempt record, with the assumptions and the problems found in the dataset, is
 [`attempts/campbell-2023-01.yaml`](../../attempts/campbell-2023-01.yaml).
 
 Checks made: the events of all 53 recordings against the trial table (response, image and outcome of
 every trial), the participant data against the authors' table, the timing of the brain response
-between participants (established in 40 of 53), the ported POMDP against the authors' fitted weights,
-and the robust mixed model against the paper's printed numbers on the authors' own table.
+between participants (established in 40 of 53), what is left of the blinks after they are
+removed (under a quarter in 52 of 53, most of it in one), the ported POMDP against the authors' fitted
+weights, and the robust mixed model against ordinary REML and against the paper's printed numbers on
+the authors' own table.
 
-- `reproduce_campbell_2023.ipynb`: the analysis. It takes about five minutes, most of it streaming
-  the EEG.
+- `reproduce_campbell_2023.ipynb`: the analysis. It takes about ten minutes, most of it streaming
+  the EEG and fitting the P3 models under every reading.
 - `bandit.py`: loading the snapshot, the trials after each novel image, the POMDP and the P3.
 - `rlmm.py`: the robust linear mixed model of Koller (2016), as in the R package robustlmm.
 - `readings.py`: the P3 models under every reading the claims leave open.

@@ -20,6 +20,10 @@ provenance:
   runner:
     platform: GitHub Actions
     url: https://github.com/encorescience/encore-registry/actions/runs/52542501882
+inputs:
+- what: Source of the R package robustlmm, releases 2.5-1 and 3.0-1, read for the default of its tuning
+    constants. No code of it is run.
+  source: https://cran.r-project.org/src/contrib/Archive/robustlmm/
 outcomes:
 - claim: demographics-groups-matched
   outcome: reproduced
@@ -122,8 +126,10 @@ outcomes:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - Both defaults that robustlmm has had for the scales (tuning constant 1.345 and 2.28) are run, as
-    the paper names no setting. The outcome is the same.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - Cue type is that of the inserted image. The Results say "in response to the presentation of each
     novel cue type", the deposited GC_Bandit_Step2_ERP_TF_Analyses.m sorts trials by the inserted type,
     and p(novel) in the authors' table correlates at 0.993 with it and at 0.684 with the chosen type.
@@ -144,8 +150,10 @@ outcomes:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - Both defaults that robustlmm has had for the scales (tuning constant 1.345 and 2.28) are run, as
-    the paper names no setting. The outcome is the same.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - Cue type is that of the inserted image. The Results say "in response to the presentation of each
     novel cue type", the deposited GC_Bandit_Step2_ERP_TF_Analyses.m sorts trials by the inserted type,
     and p(novel) in the authors' table correlates at 0.993 with it and at 0.684 with the chosen type.
@@ -166,8 +174,10 @@ outcomes:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - Both defaults that robustlmm has had for the scales (tuning constant 1.345 and 2.28) are run, as
-    the paper names no setting. The outcome is the same.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - Cue type is that of the inserted image. The Results say "in response to the presentation of each
     novel cue type", the deposited GC_Bandit_Step2_ERP_TF_Analyses.m sorts trials by the inserted type,
     and p(novel) in the authors' table correlates at 0.993 with it and at 0.684 with the chosen type.
@@ -183,8 +193,10 @@ outcomes:
   notes: Reading (a), curves of best, worst and novel over trials since insertion, Pearson, M 0.760,
     SD 0.185, controls against hazardous drinkers t -0.29, p .773. Spearman 0.741. With the weights
     the deposited evalfit function applies (the non-alcohol ones for all images) M 0.724 and SD 0.267,
-    the printed SD, and 47 of 53 values equal the deposited ones. Reading (b), single choices, gives
-    0.44 to 0.48, outside tolerance. The groups differ under no reading (p at least .61).
+    the printed SD. With that function's average over the options where a lag has one trial as well,
+    all 53 values equal the deposited output of the model and 52 equal the authors' table, whose value
+    for 10615 is that of another participant. Reading (b), single choices, gives 0.44 to 0.48, outside
+    tolerance. The groups differ under no reading (p at least .61).
   deviations:
   - What is correlated is taken from the deposited noveltyMDPfloats_aud.m, the model's and the observed
     choice curves of the best, worst and novel option over trials since insertion, the criterion's reading
@@ -198,7 +210,8 @@ outcomes:
   - -0.1925
   - -0.2982
   notes: Alcohol rho -0.1925, p .167; non-alcohol rho -0.298, p .030. With separate fits per cue type,
-    -0.218 (p .117) and -0.210 (p .131).
+    -0.218 (p .117) and -0.210 (p .131). The trial table is the authors' own and the weights equal their
+    deposited ones to 4e-05, so this is a recomputation from the same input.
   deviations:
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
@@ -209,21 +222,21 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig2c-bonus-group-cue-interaction
   measured: -0.126
-  assumed: true
-  notes: -0.126 (SE 0.060), p .041. The outcome depends on the setting of the robust model. With the
-    tuning constant 2.28 the estimate is the same (SE 0.064) and p is .055 by the t distribution and
-    .0495 by the normal. Leaving out one participant puts p above .05 in 18 of 53 cases. The main effects
-    are not significant (group p .168, cue p .213). Separate fits per cue type, which the authors' code
-    does not use, give an interaction of the opposite sign (0.248, p .002). Question for the authors.
-    Which version and settings of robustlmm were used?
+  notes: -0.126 (SE 0.060), p .041. The result is fragile. Leaving out one participant puts p above
+    .05 in 18 of 53 cases, and with the optional tuning constant 2.28, which the authors' code does
+    not use, the estimate is the same (SE 0.064) and p is .055 by the t distribution and .0495 by the
+    normal. The main effects are not significant (group p .168, cue p .213). Separate fits per cue type
+    reverse the interaction (0.248, p .002). The authors' code fits the weights together, which settles
+    the reading, but the finding depends on it. The trial table is the authors' own and the weights
+    equal their deposited ones to 4e-05, so this is a recomputation from the same input.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it, and with it the interaction has p .055.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -235,17 +248,19 @@ outcomes:
   measured: -0.15
   assumed: true
   notes: Control minus hazardous drinker -0.150 (SE 0.070), p .032 uncorrected and .064 with the false
-    discovery rate correction over two tests that the Methods state. The effect is significant only
-    without that correction. With separate fits per cue type the contrast is 0.082 (p .233). Question
-    for the authors. Are the printed p-values of the paired comparisons corrected?
+    discovery rate correction over two tests that the Methods state. The finding holds only without
+    that correction. With separate fits per cue type the contrast is 0.082 (p .233). The trial table
+    is the authors' own and the weights equal their deposited ones to 4e-05, so this is a recomputation
+    from the same input. Question for the authors. Are the printed p-values of the paired comparisons
+    corrected?
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -260,13 +275,17 @@ outcomes:
   output: claim:fig2d-iev-no-difference
   notes: Cue 0.013 (SE 0.075, p .861), group 0.038 (SE 0.106, p .724), interaction -0.076 (SE 0.106,
     p .475). Averaged over the other factor, group p .997 and cue p .639. With separate fits per cue
-    type, which the authors' code does not use, IEV is higher for alcohol (0.141, p .004).
+    type, which the authors' code does not use, IEV is higher for alcohol (0.141, p .004). The trial
+    table is the authors' own and the weights equal their deposited ones to 4e-05, so this is a recomputation
+    from the same input.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - Both defaults that robustlmm has had for the scales (tuning constant 1.345 and 2.28) are run, as
-    the paper names no setting. The outcome is the same.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -275,34 +294,45 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig3-p3a-three-way-choice
-  measured: 0.099
+  measured: 0.112
   assumed: true
-  notes: 0.099 (SE 0.083), p .236. The direction and size fit the claim, and it is significant in none
-    of 47 readings (smallest p .102). With controls and alcohol as reference levels the coefficient
-    is -0.099. Per SD of the amplitude it is 0.128. The difference comes from the EEG. The choices rebuilt
-    here with the authors' deposited P3a give 0.156 (p .041), and the authors' choices with the P3a
-    rebuilt here 0.108 (p .177). The rebuilt P3a correlates at 0.66 with the deposited one. Question
-    for the authors. Which electrodes, epochs and components were removed, by what rule, and was the
-    Mahalanobis rule applied to the final amplitudes? The Methods name visual inspection and a distance
-    of 13.82 without the two variables.
+  notes: 0.112 (SE 0.083), p .179. The direction and size fit the claim, and it is significant in none
+    of 47 readings (smallest p .070) and none of 360 further ones that cross ties, denominators and
+    the novel image alone with the EEG readings (smallest p .061). With controls and alcohol as reference
+    levels the coefficient is -0.112. Per SD of the amplitude it is 0.148. The difference comes from
+    the EEG. The choices rebuilt here with the authors' deposited P3a give 0.156 (p .041), and the authors'
+    choices with the P3a rebuilt here 0.125 (p .119). The rebuilt P3a correlates at 0.66 with the deposited
+    one. This outcome is therefore not strong evidence against the finding. Question for the authors.
+    Which electrodes, epochs and components were removed, by what rule, and was the Mahalanobis rule
+    applied to the final amplitudes? The Methods name visual inspection and a distance of 13.82 without
+    the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - Insertions whose two familiar images share a reward probability (31.8%) count a choice of either
     as the best alternative, and trials without a response are left out. The paper settles neither.
     The outcome is the same under every reading of both.
@@ -310,32 +340,46 @@ outcomes:
   outcome: not_reproduced
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig3-hd-p3a-alcohol-exploration
-  measured: 0.071
+  measured: 0.078
   assumed: true
-  notes: Alcohol minus non-alcohol within hazardous drinkers 0.071 (SE 0.059, p .231), hazardous drinkers
-    minus controls for alcohol -0.035 (p .558). No reading gives a positive contrast with p below .05.
-    On the authors' table the first is 0.133 (SE 0.050, p .008) and the second 0.054 (p .211), so the
-    printed contrast is the first. Question for the authors. Which electrodes, epochs and components
-    were removed, by what rule, and was the Mahalanobis rule applied to the final amplitudes? The Methods
-    name visual inspection and a distance of 13.82 without the two variables.
+  notes: Alcohol minus non-alcohol within hazardous drinkers 0.078 (SE 0.060, p .193, FDR p .385), hazardous
+    drinkers minus controls for alcohol -0.023 (p .690). None of 47 readings gives a positive contrast
+    with p below .05. Of 360 further ones two do, between groups (0.127, p .032), with ties left out,
+    and with the insertion trial as pre-insertion, the chosen cue type and the baseline of -500 to 0
+    ms, three choices the authors' ERP code does not make. On the authors' table the first contrast
+    is 0.133 (SE 0.050, p .008) and the second 0.054 (p .211), so the printed contrast is the first.
+    The authors' P3a with the choices rebuilt here gives 0.125 (p .023), so the difference comes from
+    the EEG, and this outcome is not strong evidence against the finding. Question for the authors.
+    Which electrodes, epochs and components were removed, by what rule, and was the Mahalanobis rule
+    applied to the final amplitudes? The Methods name visual inspection and a distance of 13.82 without
+    the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - Insertions whose two familiar images share a reward probability (31.8%) count a choice of either
     as the best alternative, and trials without a response are left out. The paper settles neither.
     The outcome is the same under every reading of both.
@@ -344,30 +388,39 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:p3b-not-related-to-choice
   assumed: true
-  notes: Three-way term -0.082 (SE 0.091), p .367, beside the paper's -0.045 (SE 0.08). No other P3b
-    term is significant (p at least .241). Five of 47 readings give p below .05 (smallest .012), all
-    with the baseline of -500 to 0 ms and the insertion trial as the pre-insertion trial. Question for
-    the authors. Which electrodes, epochs and components were removed, by what rule, and was the Mahalanobis
-    rule applied to the final amplitudes? The Methods name visual inspection and a distance of 13.82
-    without the two variables.
+  notes: Three-way term -0.080 (SE 0.091), p .386, beside the paper's -0.045 (SE 0.08). No other P3b
+    term is significant (p at least .26). Five of 47 readings (smallest p .013) and 31 of 360 further
+    ones give p below .05, all with the baseline of -500 to 0 ms and the insertion trial as the pre-insertion
+    trial, neither of which the authors' code uses. Question for the authors. Which electrodes, epochs
+    and components were removed, by what rule, and was the Mahalanobis rule applied to the final amplitudes?
+    The Methods name visual inspection and a distance of 13.82 without the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - Insertions whose two familiar images share a reward probability (31.8%) count a choice of either
     as the best alternative, and trials without a response are left out. The paper settles neither.
     The outcome is the same under every reading of both.
@@ -376,34 +429,46 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig4-bonus-p3a-stronger-alcohol
   measured:
-  - 0.078
-  - 0.118
+  - 0.08
+  - 0.125
   assumed: true
-  notes: Averaged over groups the slope is 0.078 greater for alcohol (SE 0.033, p .017). The cue by
-    P3a coefficient has the size 0.118 (SE 0.047, p .013) with hazardous drinkers as reference and 0.038
+  notes: Averaged over groups the slope is 0.080 greater for alcohol (SE 0.032, p .013). The cue by
+    P3a coefficient has the size 0.125 (SE 0.046, p .009) with hazardous drinkers as reference and 0.034
     with controls. With the trial before the insertion, 8 of 17 readings give a significant averaged
-    difference; the others use the chosen cue type or the baseline of -500 to 0 ms. With the insertion
-    trial as the pre-insertion trial none of 16 does. Question for the authors. Which electrodes, epochs
-    and components were removed, by what rule, and was the Mahalanobis rule applied to the final amplitudes?
-    The Methods name visual inspection and a distance of 13.82 without the two variables.
+    difference; the others use the chosen cue type or the baseline of -500 to 0 ms. With the chosen
+    cue type and the baseline of -200 to 0 ms none does (p .094 to .254), so the finding is conditional
+    on the inserted type. With the insertion trial as the pre-insertion trial none of 16 does. With
+    weights fitted separately per cue type the averaged difference is 0.083 (p .016). Question for the
+    authors. Which electrodes, epochs and components were removed, by what rule, and was the Mahalanobis
+    rule applied to the final amplitudes? The Methods name visual inspection and a distance of 13.82
+    without the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -413,10 +478,10 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig4-bonus-p3a-hd-only
   assumed: true
-  notes: Hazardous drinkers 0.118 (SE 0.047, p .011, FDR p .022), controls 0.038 (SE 0.046, p .407).
+  notes: Hazardous drinkers 0.125 (SE 0.046, p .007, FDR p .014), controls 0.034 (SE 0.044, p .437).
     Beside the paper's numbers, 0.116 belongs to hazardous drinkers and the printed 0.04 (SE 0.037)
     to controls, as the authors' table confirms for hazardous drinkers (0.117, SE 0.040, p .003). Hazardous
-    drinkers show the difference at p below .05 in 10 of 17 readings with the trial before the insertion
+    drinkers show the difference at p below .05 in 11 of 17 readings with the trial before the insertion
     and in none of 16 with the insertion trial; controls in none. Question for the authors. Which electrodes,
     epochs and components were removed, by what rule, and was the Mahalanobis rule applied to the final
     amplitudes? The Methods name visual inspection and a distance of 13.82 without the two variables.
@@ -424,20 +489,29 @@ outcomes:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -447,37 +521,47 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig4-iev-p3a-three-way
   measured:
-  - -0.318
-  - -0.19
+  - -0.322
+  - -0.192
   assumed: true
-  notes: The interaction is negative, -0.318 (SE 0.093, p .001), and larger than the tolerance allows
-    (-0.309 to -0.145). The contrast is within tolerance, -0.190 (SE 0.067, FDR p .009) against non-alcohol
-    within hazardous drinkers and -0.231 (FDR p .001) against controls for alcohol. The P3a slope for
-    alcohol in hazardous drinkers is -0.171. With controls as the reference group the coefficient is
-    0.318. Six readings meet the criterion in full (the trial before the insertion and the inserted
-    cue type, with another outlier rule or the baseline of -500 to 0 ms). No reading with the insertion
-    trial as the pre-insertion trial gives a significant interaction. Question for the authors. Which
-    electrodes, epochs and components were removed, by what rule, and was the Mahalanobis rule applied
-    to the final amplitudes? The Methods name visual inspection and a distance of 13.82 without the
-    two variables.
+  notes: The interaction is negative, -0.322 (SE 0.092, p .0008), and larger than the tolerance allows
+    (-0.309 to -0.145). The contrast is within tolerance, -0.192 (SE 0.067, FDR p .008) against non-alcohol
+    within hazardous drinkers and -0.235 (FDR p .0006) against controls for alcohol. The P3a slope for
+    alcohol in hazardous drinkers is -0.172. With controls as the reference group the coefficient is
+    0.322. The outlier rule decides between partial and full. Without any removal, which is what the
+    authors' code ends up with, the interaction is -0.279 and the criterion is met in full. Seven of
+    34 readings meet it, all with the trial before the insertion and the inserted cue type. No reading
+    with the insertion trial as the pre-insertion trial gives a significant interaction, and with weights
+    fitted separately per cue type it is -0.169 (p .073). Question for the authors. Which electrodes,
+    epochs and components were removed, by what rule, and was the Mahalanobis rule applied to the final
+    amplitudes? The Methods name visual inspection and a distance of 13.82 without the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -487,34 +571,46 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig5-iev-p3b-three-way
   measured:
-  - 0.239
-  - 0.189
+  - 0.24
+  - 0.187
   assumed: true
-  notes: Interaction 0.239 (SE 0.101, p .020), hazardous drinkers minus controls for alcohol 0.189 (SE
-    0.058, p .001, FDR p .002). With controls as the reference group the coefficient is -0.239. Within
-    hazardous drinkers, alcohol minus non-alcohol is 0.160 (p .024), and on the authors' table this
-    is the contrast that gives the printed 0.171. Fifteen of 34 readings meet the criterion in full;
-    none with the insertion trial as the pre-insertion trial does. Question for the authors. Which electrodes,
-    epochs and components were removed, by what rule, and was the Mahalanobis rule applied to the final
-    amplitudes? The Methods name visual inspection and a distance of 13.82 without the two variables.
+  notes: Interaction 0.240 (SE 0.102, p .021), hazardous drinkers minus controls for alcohol 0.187 (SE
+    0.057, p .001, FDR p .002). With controls as the reference group the coefficient is -0.240. Within
+    hazardous drinkers, alcohol minus non-alcohol is 0.156 (p .029), and on the authors' table this
+    is the contrast that gives the printed 0.171. Fourteen of 34 readings meet the criterion in full,
+    with either cue type; none with the insertion trial as the pre-insertion trial does. With weights
+    fitted separately per cue type the interaction is 0.106 (p .292). With the component numbers of
+    the authors' list, which leave the blinks in 14 participants, it is 0.155 (p .117). Question for
+    the authors. Which electrodes, epochs and components were removed, by what rule, and was the Mahalanobis
+    rule applied to the final amplitudes? The Methods name visual inspection and a distance of 13.82
+    without the two variables.
   deviations:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -524,8 +620,8 @@ outcomes:
   notebook: reproduce_campbell_2023.ipynb
   output: claim:fig5-bonus-p3b-no-relation
   assumed: true
-  notes: P3b p .574, cue by P3b .170, group by P3b .417, three-way .063. In four readings with the baseline
-    of -500 to 0 ms the three-way term has p at most .025, and there neither slope within hazardous
+  notes: P3b p .553, cue by P3b .164, group by P3b .451, three-way .076. In four readings with the baseline
+    of -500 to 0 ms the three-way term has p at most .017, and there neither slope within hazardous
     drinkers is significant (FDR p at least .52), so the criterion gives the same outcome. Question
     for the authors. Which electrodes, epochs and components were removed, by what rule, and was the
     Mahalanobis rule applied to the final amplitudes? The Methods name visual inspection and a distance
@@ -534,20 +630,29 @@ outcomes:
   - The robust mixed model is a Python implementation of the estimator of the R package robustlmm (Koller
     2016), as R cannot be installed in the locked environment. On the authors' deposited table it returns
     the paper's printed estimates to 0.002.
-  - ASSUMPTION. The robust model uses the tuning constant 1.345 for the scales, the default of older
-    versions of robustlmm. The paper cites Koller 2016 and names no version or setting. On the authors'
-    deposited table this setting returns the printed standard errors and the current default (2.28)
-    does not.
+  - The robust model uses the tuning constant 1.345 for the scales. The deposited aud_bandit.Rmd (June
+    2022) calls rlmer without settings, and 1.345 is the default of robustlmm in the releases before
+    and after that date (2.5-1 and 3.0-1), read from their source. The optional setting 2.28 is run
+    beside it and gives the same outcome.
   - ASSUMPTION. The paper removed electrodes, epochs and ICA components after visual inspection (Methods,
-    EEG Data Preprocessing and Analysis) and lists none of them. Automatic rules modelled on the authors'
-    deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected variance or z above
-    5 of the kurtosis for electrodes, z above 3 of deviation, variance or range for epochs, and the
-    correlation with the vertical eye channel for components.
-  - ASSUMPTION. The criterion's open readings of the P3 do not all agree. Adopted are the trial before
-    the insertion (Figure 1B legend and the deposited GC_Bandit_Step2_ERP_TF_Analyses.m), the type of
-    the inserted image (same code), the baseline of -200 to 0 ms (same code; the text gives none) and
-    removal of single trials on P3a and P3b (Methods, Modeling Approach and Outlier Removal, "ERP trial
-    outliers", "for 2 predictors"). Every combination is shown.
+    EEG Data Preprocessing and Analysis) and does not list the electrodes and epochs. Automatic rules
+    modelled on the authors' deposited APPLE_GC_Bandit.m stand in, namely z above 3 of the distance-corrected
+    variance or z above 5 of the kurtosis for electrodes, z above 3 of deviation, variance or range
+    for epochs, and for blink components z above 3 of the correlation with the vertical eye channel
+    or of the map's correlation with a frontopolar template. The component rule was chosen on what is
+    left of the blinks, before any claim was run with it. The main outcomes are the same under each
+    of the two component rules alone. The component numbers in code/BANDIT_ICAs.xlsx belong to decompositions
+    that are not deposited.
+  - The trial before the insertion, the type of the inserted image and the baseline of -200 to 0 ms
+    follow the authors' deposited GC_Bandit_Step2_ERP_TF_Analyses.m, which made the ERPs. The paper
+    gives no baseline, its Figure 1B legend has the trial before the insertion, and its P3 results say
+    "chosen cue type", where the code sorts trials by the inserted type. The trial before the insertion
+    and the inserted type also give the amplitudes that correlate best with the authors' own; the baselines
+    cannot be told apart that way. Every combination is shown.
+  - ASSUMPTION. Single trials are removed at a squared Mahalanobis distance above 13.82 on P3a and P3b
+    (Methods, Modeling Approach and Outlier Removal, "ERP trial outliers", "for 2 predictors"). The
+    two variables are not named. The authors' code overwrites the result of its rule, so no removal
+    is run beside it.
   - IEV and BONUS weights for the two cue types are fitted together in one model of all choices, as
     the deposited hogeveen_fitmdp_aud_v2.m and noveltyMDPfloats_aud.m do. Discount 0.9, novelty rate
     0.05 and the softmax with unit inverse temperature come from the same code. The likelihood is convex,
@@ -595,8 +700,9 @@ findings:
 - kind: metadata_insufficient
   statement: The columns of the authors' analysis table, code/Analysis scripts in R/megadf_long.csv,
     have no description, and 37 of its 50 columns are named in no README, JSON file or script. pexploit_postins,
-    half of the paper's main behavioural measure, cannot be derived from the trial table (best correlation
-    0.87, equal in at most 13 of 106 rows), and no deposited script computes it.
+    half of the paper's main behavioural measure, is not obtained from the trial table by any of five
+    readings of tied alternatives, over responded or all trials (best correlation 0.89, equal in at
+    most 21 of 106 rows), and no deposited script computes it.
   severity: major
   notebook: reproduce_campbell_2023.ipynb
   output: finding-derived-table
@@ -681,13 +787,232 @@ findings:
   statement: Question for the authors. Which electrodes, epochs and ICA components were removed, by
     what rule, and which trials did the Mahalanobis rule remove from the final amplitudes, on which
     two variables? The Methods say only that data were inspected visually and give the threshold. The
-    baseline window is not given either.
+    baseline window is given only in the deposited code (-200 to 0 ms).
 - kind: methods_unavailable
-  statement: Question for the authors. Which version and settings of robustlmm were used? The tuning
-    constant of the scales decides whether the BONUS interaction is significant (p .041 with 1.345,
-    .055 with 2.28).
+  statement: The paper names no version or settings of robustlmm. The deposited script calls it without
+    settings, and the default tuning constant of the scales is 1.345 in the releases before and after
+    the script's date (2.5-1 and 3.0-1), which returns the printed standard errors. The point matters
+    because the BONUS interaction has p .041 with it and .055 with the package's optional 2.28.
 - kind: methods_unavailable
   statement: Question for the authors. How was the best alternative chosen when the two familiar images
     had the same reward probability (31.8% of insertions), were trials without a response counted, and
     which values went into the t-tests of Figure 2A? No reading gives the printed t of 2.73 for the
     post-insertion trial.
+- kind: metadata_error
+  statement: In code/Analysis scripts in R/megadf_long.csv the modelfit of participant 10615 (0.6905)
+    is the value of participant 10617, who is not among the 53. The model's own output, allsubsparams_aud.mat,
+    has 0.8048 for 10615. The other 52 values agree.
+  severity: minor
+  notebook: reproduce_campbell_2023.ipynb
+  output: finding-modelfit-row
+- kind: code_mismatch
+  statement: The Results on the P3 say "chosen cue type". The deposited GC_Bandit_Step2_ERP_TF_Analyses.m
+    averages the ERPs of the choice display by the type of the inserted image, and uses the type of
+    the chosen image only for the responses to feedback. The two readings differ. With the inserted
+    type the relation of BONUS to P3a is stronger for alcohol (p .013 here), and with the chosen type
+    it is not significant (p .094).
+  notebook: reproduce_campbell_2023.ipynb
+  output: finding-code-and-paper
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
+    modules and the claims file, with the paper. The verifier tested the bookkeeping of insertions,
+    lags and ties, the contrast signs, the false discovery rate correction and the outlier cutoff on
+    synthetic data, fitted the robust model to 334 synthetic data sets, and listed the snapshot through
+    the OpenNeuro API. It did not have docs/protocol.md, could not open the supplement, and saw only
+    the lines of the authors' code that the notebook printed. Its report is transcripts/campbell-2023/verifier-1-report.md.
+  results:
+  - claim: demographics-groups-matched
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 23: no variable differs under any test (smallest p 0.152, education). Means and sex
+      counts match Table S1. The p-values for tobacco (0.413, paper 0.638), race (0.344, paper 0.231)
+      and age (0.655, paper 0.741) differ.'
+    response: No change.
+  - claim: audit-bdi-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 25: means 1.308, 10.593, 4.615 and 11.444 are all within tolerance. Both differences
+      have p < 0.05 under all three tests.'
+    response: No change.
+  - claim: bdi-audit-correlation
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 27: rho 0.388, p 0.0455. It is positive and significant, but below the tolerance floor
+      of 0.4005.'
+    response: No change.
+  - claim: alcohol-image-ratings
+    agrees: true
+    outcome: blocked
+    reason: I checked the archive listing myself; no ratings file exists. The API shows one snapshot
+      (1.0.0) with 652 files, and no file name suggests ratings.
+    response: No change.
+  - claim: alcohol-ratings-audit-correlation
+    agrees: true
+    outcome: blocked
+    reason: Same reason as alcohol-image-ratings. No ratings file exists in the archive listing.
+    response: No change.
+  - claim: fig2a-exploration-peaks-post-insertion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 29: 0.264 to 0.403 in controls and 0.282 to 0.420 in hazardous drinkers. Both denominators
+      agree.'
+    response: No change.
+  - claim: fig2a-exploit-more-than-explore
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 31: positive under all 10 readings but never significant (smallest p 0.110). Tie readings
+      c and d give 0.061, close to 0.063, but the SE is 0.038 against about 0.023 implied by the paper.'
+    response: No change of outcome. The comparison with the authors' exploit column now covers all five
+      readings of ties over both denominators, and its text says so (problem 11).
+  - claim: fig2a-explore-more-than-worst
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Cell 31: positive with p < 0.001 in every reading. The closest values, 0.119 and 0.116,
+      are outside 0.064 ± 0.017.'
+    response: No change.
+  - claim: fig2b-group-cue-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: -0.424 (0.092), p < 0.001. Every inserted-cue reading is within tolerance and
+      significant; every chosen-cue reading is null.'
+    response: No change of outcome. The tuning constant now rests on the authors' script and not on
+      the printed standard errors. The script calls rlmer without settings, and the notebook now reads
+      the default, 1.345, from the package's source before and after the script's date. The first version
+      of the entry said that 2.28 is the current default, which was wrong and is corrected. The notebook
+      also shows that without its robust weights the model equals ordinary REML (problem 13).
+  - claim: fig2b-hd-explore-alcohol
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: -0.237 (0.087), p 0.006, FDR p 0.012. It holds in all inserted-cue readings.'
+    response: No change of outcome. The deviation on the tuning constant is corrected, as under fig2b-group-cue-interaction.
+  - claim: fig2b-controls-explore-nonalcohol
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 33: 0.186 (0.087), p and FDR p 0.032. This is fragile: leaving one participant out
+      gives p up to 0.055.'
+    response: No change of outcome; the conclusion already gives the fragility. The deviation on the
+      tuning constant is corrected, as under fig2b-group-cue-interaction.
+  - claim: pomdp-fit-choice-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 37, reading (a): mean 0.760 (Pearson) and 0.741 (Spearman), group p 0.77 and 0.84.
+      Reading (b), about 0.46 to 0.48, is outside tolerance, but one reading suffices.'
+    response: Outcome unchanged. The six participants that did not match are explained (problem 12).
+      Five have a lag with a single trial, where the authors' MATLAB averages over the three options,
+      and with that all 53 equal the deposited model output. The sixth, 10615, has the value of participant
+      10617 in the authors' table, added as a finding. The lines that give the discount, novelty rate
+      and joint fit are now printed.
+  - claim: bonus-iev-coefficient-correlation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 39, joint fit: -0.1925 (p 0.167) and -0.2982 (p 0.030). Separate fits do not show
+      the pattern.'
+    response: Outcome unchanged. The notes now say that the claim is a recomputation from the authors'
+      own trial table (problem 8). The lines of the code that settle the joint fit are now printed.
+  - claim: fig2c-bonus-group-cue-interaction
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 41: -0.126 (0.060), p 0.041. This depends on k_sigma 1.345; at 2.28, p is 0.055 (problem
+      1).'
+    response: Outcome unchanged, and no longer marked as assumed (problem 1). The tuning constant now
+      rests on the authors' script and not on the printed standard errors. The script calls rlmer without
+      settings, and the notebook now reads the default, 1.345, from the package's source before and
+      after the script's date. The first version of the entry said that 2.28 is the current default,
+      which was wrong and is corrected. The notebook also shows that without its robust weights the
+      model equals ordinary REML (problem 13). The conclusion now calls the result fragile and says
+      that separate fits reverse it (problem 10). The notes now say that the claim is a recomputation
+      from the authors' own trial table (problem 8).
+  - claim: fig2c-hd-higher-alcohol-bonus
+    agrees: true
+    outcome: reproduced
+    reason: 'Only under reading (b). Cell 41: -0.150 (0.070), uncorrected p 0.032, FDR p 0.064. It fails
+      under the correction the Methods state (problem 2).'
+    response: Outcome unchanged and still marked as assumed. The conclusion, notes and summary now say
+      that the finding holds only without the correction (problem 2). The notes now say that the claim
+      is a recomputation from the authors' own trial table (problem 8).
+  - claim: fig2d-iev-no-difference
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 43, joint fit: cue p 0.861 in controls and 0.639 averaged, group p 0.72 for alcohol
+      and 0.997 averaged, interaction p 0.475.'
+    response: Outcome unchanged. The notes now say that the claim is a recomputation from the authors'
+      own trial table (problem 8).
+  - claim: fig3-p3a-three-way-choice
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 45: 0.099 (0.083), p 0.236. None of 47 readings is below 0.05 (smallest p 0.102).'
+    response: Outcome unchanged. The amplitudes changed with a new blink rule, chosen on what is left
+      of the blinks. The new value is 0.112 (p .179), and no reading of 47, nor of 360 that cross ties
+      and denominators with the EEG readings, is below .05 (problem 9). The conclusion now says that
+      this is not strong evidence against the finding (problem 5). Added are the blinks before and after
+      removal with the authors' list beside them (problem 6), FCz under the bad-channel rule with another
+      reference, which flags it in one participant (problem 7), and the waveforms of the three trials.
+  - claim: fig3-hd-p3a-alcohol-exploration
+    agrees: true
+    outcome: not_reproduced
+    reason: 'Cell 45: contrasts 0.071 (p 0.231) and -0.035 (p 0.558). No reading is positive with p
+      < 0.05.'
+    response: Outcome unchanged. The new values are 0.078 (p .193) and -0.023 (p .690). In the added
+      crossing two of 360 readings give a positive contrast between groups with p .032, under a combination
+      the authors' code does not use, and the text says so. The conclusion now says that this is not
+      strong evidence against the finding (problem 5). The claims file allows both contrasts, so problem
+      15 needs no change there.
+  - claim: p3b-not-related-to-choice
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 49: -0.082 (0.091), p 0.367. Five of 47 readings are significant, all with the -500
+      ms baseline, insertion trial as "pre" and inserted cue.'
+    response: Outcome unchanged. The new value is -0.080 (p .386). The added crossing gives 31 of 360
+      readings below .05, all with the same baseline, pre-insertion trial and cue type as the five.
+  - claim: fig4-bonus-p3a-stronger-alcohol
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: averaged 0.078 (0.033), p 0.017; hazardous-drinker reference 0.118. It is significant
+      in 8 of 17 "before" readings and 0 of 16 "insertion" readings.'
+    response: Outcome unchanged. The new value is 0.080 (p .013). The conclusion now says that the result
+      is conditional on the inserted cue type and gives the chosen type's p-values (problem 4). The
+      code's lines that sort by the inserted type are printed, and the correlation with the authors'
+      amplitudes is shown for every reading. It is highest for the inserted type and the trial before
+      the insertion and does not separate the baselines. The difference between text and code is added
+      as a finding.
+  - claim: fig4-bonus-p3a-hd-only
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 51: hazardous drinkers 0.118, FDR p 0.022; controls 0.038, p 0.407. It has the same
+      dependence on readings.'
+    response: Outcome unchanged. The new values are 0.125 (FDR p .014) and 0.034 (p .437). The dependence
+      on readings is stated with the new counts, 11 of 17 and 0 of 16.
+  - claim: fig4-iev-p3a-three-way
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Borderline. Cell 53: -0.318 (0.093), p 0.001, just outside the -0.309 limit. The within-group
+      contrast, -0.190 (FDR p 0.009), is within tolerance. Six of 34 readings meet the full criterion
+      (problem 3).'
+    response: Outcome unchanged. The new value is -0.322, still just outside the limit, and seven of
+      34 readings meet the criterion in full. The conclusion now says that the outlier rule decides,
+      and that no removal, which the authors' code ends up with, gives full reproduction (problem 3).
+      The main reading keeps the removal because the Methods state it.
+  - claim: fig5-iev-p3b-three-way
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 55: 0.239 (0.101), p 0.020; contrast 0.189 (0.058), FDR p 0.002. Both are within tolerance.
+      15 of 34 readings pass, none with the insertion trial as "pre".'
+    response: Outcome unchanged. The new values are 0.240 (p .021) and 0.187 (FDR p .002), and 14 of
+      34 readings pass. On problem 14, the claims file follows the paper's own words, so it does not
+      misread the paper, and no question is asked. The record already lists the difference from the
+      authors' table as a finding.
+  - claim: fig5-bonus-p3b-no-relation
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 57: no P3b term is below 0.05 in the main reading (three-way p 0.063). Four of 34
+      readings have a significant term, but no slope within hazardous drinkers is significant in any.'
+    response: Outcome unchanged. The new three-way p is .076, and the count of four readings is the
+      same.
+  - claim: figs1-response-time-insertion
+    agrees: true
+    outcome: reproduced
+    reason: 'Cell 61: the insertion trial is longest in all four cells (778 to 838 ms).'
+    response: No change.
