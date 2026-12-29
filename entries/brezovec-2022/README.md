@@ -9,8 +9,8 @@ This entry tests 54 claims of [Brezovec et al.](https://doi.org/10.1016/j.cub.20
 
 Checks made on the data: the counts, rates and ranges of every series used, whether two flies share a recording, whether imaging and behavior share a clock in each half of each recording, the z-scoring of the registered movie, and the imaging plane of each registered voxel, recovered from the activity.
 
-Problems found: no slice times and no map from the registered movie to the raw one, no voxel size for the registered movie, wrong units on the FicTrac series, no atlas or mean brain in the files, and neither the direction of a turn nor the side of the brain documented (the registered movie is a mirror image of the raw stack). Outcomes that depend on the side of the brain use the paper's pairing of turn and side, and the notebook shows the other one.
+Problems found: no slice times and no map from the registered movie to the raw one, no voxel size for the registered movie, wrong units on the FicTrac series, no atlas or mean brain in the files, and neither the direction of a turn nor the side of the brain documented (the registered movie is a mirror image of the raw stack). Outcomes that depend on the side of the brain assume that the side with low x is ipsilateral to positive dRotLabZ. The paper points both ways on this, and the notebook also runs the other pairing. One claim (`figs3d-acceleration-same-pattern`) depends only on which sign is a right turn.
 
-The notebook needs about 30 minutes, 4 CPUs and 13 GB of memory, and a fast connection.
+The notebook needs about 40 minutes, 4 CPUs and 13 GB of memory, and a fast connection.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.

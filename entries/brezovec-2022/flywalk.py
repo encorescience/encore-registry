@@ -283,6 +283,7 @@ class Pass:
         ix = {z: np.flatnonzero(s.mask[:, :, z].ravel()) for z in zs}
         B = {z: np.empty((s.n, len(ix[z])), 'f2') for z in zs}
         px = np.flatnonzero(s.mask[:, :, zs].any(2).ravel()); proj = np.zeros((len(s.F), len(px), s.dim), 'f4'); locks = [threading.Lock() for _ in s.F]
+        wait, nxt = {}, {(z, i): 0 for z in zs for i in range(len(s.F))}      # chunks are added in order of time, whatever order they arrive in, so that rounding and the clusters repeat
         p3 = {z: np.zeros((len(s.F), s.k3[:, :, z].sum(), s.dim), 'f4') for z in zs} if s.k3 is not None else {}
         k3 = {z: s.k3[:, :, z].ravel()[px] for z in p3}
         def one(k):
@@ -291,8 +292,11 @@ class Pass:
             B[z][r] = a[:, ix[z]]
             q = a[:, px].T @ s.R[r]
             with locks[i]:
-                proj[i] += q / len(zs)
-                if z in p3: p3[z][i] += q[k3[z]]
+                wait[z, i, t] = q
+                while (z, i, nxt[z, i]) in wait:
+                    q = wait.pop((z, i, nxt[z, i])); nxt[z, i] += 54
+                    proj[i] += q / len(zs)
+                    if z in p3: p3[z][i] += q[k3[z]]
         with threadpool_limits(1):
             list(s.cpu.map(one, list(fut)))
         return ix, B, px, proj, p3

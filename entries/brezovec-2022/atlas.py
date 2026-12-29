@@ -22,7 +22,7 @@ class Ranges(io.RawIOBase):
     """A file over HTTP ranges, with read-ahead when it is read in order."""
     def __init__(s, url, block=1 << 20, ahead=1, keep=64, resolve=False):
         r = requests.get(url, headers={'Range': 'bytes=0-0'}, timeout=60)
-        s.L = int(r.headers['Content-Range'].split('/')[1]); s.u = r.url if resolve else url
+        s.L = int(r.headers['Content-Range'].split('/')[1]); s.u = r.url if resolve else url; s.src = url if resolve else None
         s.bs, s.ah, s.keep, s.p, s.last = block, ahead, keep, 0, None
         s.c, s.ex = collections.OrderedDict(), ThreadPoolExecutor(max(1, ahead))
     def readable(s): return True
@@ -35,6 +35,9 @@ class Ranges(io.RawIOBase):
             try:
                 r = requests.get(s.u, headers={'Range': f'bytes={i*s.bs}-{min(s.L, (i+1)*s.bs)-1}'}, timeout=60)
                 if r.status_code == 206: return r.content
+                if s.src and r.status_code in (401, 403):            # a signed link that ran out (figshare's last 10 s): ask for a new one
+                    r = requests.get(s.src, headers={'Range': 'bytes=0-0'}, timeout=60)
+                    if r.status_code == 206: s.u = r.url; continue
             except requests.RequestException: pass
             time.sleep(4)                                   # Zenodo allows 133 requests a minute
         raise IOError(f'{s.u} block {i}')
