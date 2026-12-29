@@ -854,6 +854,18 @@ findings:
     R = 0.28. Question for the authors: can the face distance matrix be deposited with the dandiset?'
   notebook: reproduce_jernigan_2026.ipynb
   output: facial-pattern-space
+- kind: other
+  about: data
+  severity: minor
+  found: on_prompt
+  notebook: earlier_findings.ipynb
+  output: finding-head-only-faces
+  statement: Four stimulus set 1 files (EXP2_4_7, EXP2_4_9, EXP2_4_10 and EXP2_4_11; wasps 9, 13, 2 and 14) hold the 30
+    faces shown without a body, 16 presentations each, where the Methods say they were included for one wasp cell. Their
+    stimulus category face_only also holds a head silhouette (face_sil) in all four files and, in EXP2_4_10 and EXP2_4_11,
+    five stimuli shown on a body (sil_face_pattern), which the category name does not say.
+  versions:
+  - 0.261027.1550
 verifications:
 - date: '2026-12-28'
   kind: agent
@@ -1446,3 +1458,140 @@ verifications:
       cell-bins where all three categories are defined. The verifier also reports that the claim leaves out the
       paper''s statement on single units; it calls this a gap and not a misreading, so the claims file is left as
       it is.'
+reconciliation:
+  earlier: jernigan-2026-01
+  date: '2026-12-29'
+  blind: true
+  findings:
+  - finding: 1
+    status: still_present
+    now: 2
+    note: Finding 2 reports the same units tables, with spike times only, 8072 sorted units against 1616, no visually
+      responsive mark and no channel, depth or neuropil per unit, which blocks the claims on sets 3 and 4.
+  - finding: 2
+    status: still_present
+    now: 1
+    note: Finding 1 reports the same ids, 0 to n-1 in each file and not the paper's unit numbers, so that sets 1 and 2
+      are linked only by published selectivity indices. With its own link rule the blind attempt finds 1061 of the 1105
+      table units, where the earlier one found 1031.
+  - finding: 3
+    status: still_present
+    now: 3
+    note: Finding 3 reports the same file and values, 2463 of the 2464 onsets of EXP2_4_18 at 4489.76 s and one at 4488.56
+      s, the end of the recording.
+  - finding: 4
+    status: fixed
+    note: Never in the file, and not a fix by its owners, as both attempts read the same version. In earlier_findings.ipynb
+      the spikes of EXP3_0_Pfus_11 run to 5054.5 s over all units, past the last onset at 5026.3 s, and all 499 trials
+      after 4328.9 s have spikes; the earlier attempt took the last 1000 values of an array stored unit after unit (wasp.py,
+      session_summary), which end with the last unit's train at 4328.9 s.
+  - finding: 5
+    status: still_present
+    now: 4
+    note: Finding 4 reports the same four set 4 files (wasps 29 to 32), whose stimulus table is described as stimulus
+      set 3.
+  - finding: 6
+    status: still_present
+    now: 7
+    note: Finding 7 reports the same names in all 17 set 1 files, face_659_side_edit on the scrambles of face_649_side_edit,
+      and confirms by colour counts that they are that face's scrambles.
+  - finding: 7
+    status: still_present
+    now: 16
+    note: Checked in earlier_findings.ipynb, EXP2_4_7, EXP2_4_9, EXP2_4_10 and EXP2_4_11 hold the 30 head-only faces and
+      their face_only category holds other stimuli too. The stimuli on a body are in EXP2_4_10 and EXP2_4_11 only. The
+      blind attempt gives the four recordings in its notes on figs4-body-context-population and not as a finding.
+  - finding: 8
+    status: still_present
+    now: 9
+    note: Finding 9 reports the same about Table S2, whose face coefficients of variation match the dandiset and whose
+      body coefficients do not and lie at the level of shuffled body labels (median 0.387 in the table, 0.431 shuffled,
+      0.822 with the dandiset's labels).
+  - finding: 9
+    status: still_present
+    now: 15
+    note: Finding 15 reports that the facial pattern distances (Data S5) and the patternize settings are not available,
+      and asks for the distance matrix.
+  - finding: 10
+    status: still_present
+    now: 10
+    note: Finding 10 reports that the hand-chosen peak windows are not published and asks for them, with the unit lists
+      of sets 3 and 4.
+  outcomes:
+  - claim: data-s1-unit-link
+    earlier: reproduced
+    cause: label
+    note: Both attempts find that the table's unit numbers are not the dandiset's ids and that matching by selectivity
+      indices works (1031 of 1105 units found earlier, with front wasp SI within 0.05 for 99.3% and 99.6% of them in sets
+      1 and 2; 1061 here, where that agreement is the acceptance rule). The earlier attempt judged the criterion on that
+      match, and this one on the link the criterion names, by date and unit number, where 80.0% and 74.9% are found and
+      41.4% and 24.0% of those agree.
+    supports: partially_reproduced
+    confidence: high
+  - claim: methods-unit-counts
+    earlier: blocked
+    cause: label
+    note: The counts are the same in both (17, 3, 7 and 4 wasps; 785 set 1 table units in the dandiset's sessions and
+      311 set 2 units; no unit selection for sets 3 and 4). The earlier attempt blocked the claim because the set 3, set
+      4 and total unit counts cannot be made, and this one judged the counts that can.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig2g-localization-set1
+    earlier: partially_reproduced
+    cause: reading
+    choice: When is a unit of the preprint table taken as found in the dandiset, given that no identifier links them;
+      the earlier attempt asked that the indices other than front wasp and the side views all agree within 0.05, this
+      one that the front wasp SI of the best match over all indices agree within 0.05.
+    note: The counts are 42, 30 and 11 in the earlier attempt and 45, 33 and 11 here, against lower limits of 42.3, 31.5
+      and 9.9. The difference is three wasp 3 units (14Mar2022_281, _394 and _412), whose front wasp SI agrees within
+      0.013 but which differ by 0.063, 0.143 and 0.073 on another index and so failed the earlier rule. This attempt's
+      own check doubts 394 and 412 by their face coefficients of variation, and accepting only 281 would give 31 in the
+      lateral protocerebrum, just below the limit, so the outcome rests on single doubtful links.
+    confidence: high
+  - claim: wasp-cell-count
+    earlier: blocked
+    cause: label
+    note: Neither attempt can count sets 3 and 4 or the total. The earlier attempt blocked the whole claim for that, and
+      this one judged the set 1 count alone. The set 1 counts also differ, 30 against 33 (lower limit 31.5), by the three
+      links described under fig2g-localization-set1, so with the earlier link no part would hold.
+    confidence: medium
+  - claim: figs5-tip-of-shank
+    earlier: not_reproduced
+    cause: reading
+    choice: Which end of the depth column in the preprint tables is the shank tip; the earlier attempt judged with depth
+      0 as the tip, as the claims file reads it, and this one with the largest depth as the tip.
+    note: The counts by depth are close (set 1, four equal bins, 3, 8, 1 and 27 earlier and 2, 9, 2 and 32 here; set 2,
+      table bins, 2, 7, 21 and 5 against 3, 9, 21 and 5). With the tip at depth 0 the claim fails in both sets in both
+      attempts; with the tip at large depth set 1 holds in four equal bins, also in the earlier numbers, and set 2 fails.
+      The mushroom body units lie at small depths (median 150 um in the central tract, central brain 600 um), which supports
+      the second orientation, and set 1 holds only because of wasp 3.
+    supports: partially_reproduced
+    confidence: high
+  - claim: scramble-coselective-also-silhouette
+    earlier: reproduced
+    cause: label
+    note: Both find no exception, in 12 set 1 wasp cells and 22 set 2 units with scramble SI above 0.33 earlier and in
+      12 and 25 here. The earlier attempt judged that on sets 1 and 2, and this one blocked the claim because the two
+      claims it depends on are blocked, which is the protocol's rule (author, a claim that depends on a blocked claim
+      is blocked).
+    supports: blocked
+    confidence: high
+  - claim: figs6b-scramble-lateral
+    earlier: not_reproduced
+    cause: label
+    note: The numbers are nearly the same, 23 of 37 scramble selective units in the lateral protocerebrum (62.2%) earlier
+      and 23 of 36 (63.9%) here, both outside 67.5 to 82.5%, and 8.5% against 11.0% and 8.2% against 11.7% of its units,
+      with 1 and 2 shape selective units there. Both read within 10% as relative. The earlier attempt gave not reproduced
+      because the similar proportion fails, and this one partially reproduced because the part on shapes holds.
+    supports: partially_reproduced
+    confidence: high
+  - claim: scramble-mantel-null
+    earlier: reproduced
+    cause: label
+    note: Both find no correlation with the scramble responses (R = 0.075, p = 0.22 earlier; R -0.030 to 0.083, p >= 0.20
+      here) and none with the front wasp responses either. The earlier attempt judged the absence alone, as the criterion
+      and the protocol's rule for claims of absence do, and this one lowered the outcome because there is no correlation
+      that could disappear, although it kept mb-mantel-null as reproduced in the same situation. The two facial pattern
+      spaces differ and do not matter here.
+    supports: reproduced
+    confidence: high

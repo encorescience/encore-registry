@@ -68,5 +68,7 @@ the paper when units are chosen by their silhouette index, not their front wasp 
 
 - `reproduce_jernigan_2026.ipynb`: the analysis. It takes about nine minutes, most of it streaming the
   stimulus tables and spike times of the 20 set 1 and set 2 files, and needs about 8 GB of memory.
+- `earlier_findings.ipynb`: the findings of the earlier attempt, jernigan-2026-01, that this attempt did not report,
+  checked by the reconcile step; no outcome rests on it. It takes up to two minutes.
 - `wasp.py`: streaming the files, binning spikes, selectivity indices under the claims file's readings,
   and the link to the preprint's per-unit tables. Other notebooks on this dandiset can import it.
