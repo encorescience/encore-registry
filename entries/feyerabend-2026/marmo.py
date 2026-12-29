@@ -108,16 +108,16 @@ def _txt(d):
     return v.decode(errors="replace").strip() if isinstance(v, bytes) else str(v).strip()
 
 
-def extract_all(assets, workers=4):
+def extract_all(assets, workers=4, keep_close=False):
     """process_url over every file, in parallel. Each file is held in memory only while it is reduced."""
     import multiprocessing as mp
     with mp.get_context("fork").Pool(workers, maxtasksperchild=40) as p:
-        out = p.map(_job, list(zip(assets.path, assets.url)), chunksize=2)
+        out = p.map(_job, [(p_, u, keep_close) for p_, u in zip(assets.path, assets.url)], chunksize=2)
     return out
 
 
 def _job(a):
-    r = process_url(a[1])
+    r = process_url(a[1], a[2])
     r["path"] = a[0]
     return r
 
@@ -151,8 +151,9 @@ def _ff(x):
 
 # ---------------------------------------------------------------- spikes (indices are 1-based, as in MATLAB)
 
-def _spikes(v, on, off, sr):
-    """processSpikes.m, int4APs.m, estimatePeak.m and getSpikeParameter.m. v in mV."""
+def _spikes(v, on, off, sr, keep_close=False):
+    """processSpikes.m, int4APs.m, estimatePeak.m and getSpikeParameter.m. v in mV. keep_close leaves out one rule of
+    int4APs.m, the removal of events under 1 ms after the one before (to show what the rule changes)."""
     dt = 1000 / sr
     seg = v[on - 1: off + round(sr * 0.005)]
     ev = np.flatnonzero(seg >= -15) + on                       # PS.thresholdV
@@ -168,6 +169,8 @@ def _spikes(v, on, off, sr):
         return None
     a0 = np.array([r[0] for r in runs])
     close = np.r_[False, np.diff(a0) < 1 / dt]                 # PS.minISI: events under 1 ms after the one before
+    if keep_close:
+        close[:] = False
     runs, a0 = [r for r, c in zip(runs, close) if not c], a0[~close]
     cut = round(np.mean(np.diff(a0)) * .25) if len(a0) > 1 else None
     pk = []
@@ -280,8 +283,8 @@ def _sub(v, on, off, sr, amp):
                 sagRat=(hd - base) / (ss - base), tau=tau, tau66=tau66, gof=gof)
 
 
-def process_url(url, spike_times=True):
-    """Stream one file and reduce it to its metadata, one row per sweep, and its spikes."""
+def process_url(url, keep_close=False):
+    """Stream one file and reduce it to its metadata, one row per sweep, and its spikes (keep_close: see _spikes)."""
     f = open_nwb(url)
     g = f["general/intracellular_ephys"]
     tab = g["intracellular_recordings"]
@@ -351,7 +354,7 @@ def process_url(url, spike_times=True):
             mid = np.median(x[on + cnt // 4: on + 3 * cnt // 4])
             nz = np.flatnonzero(np.abs(x[on - 200: on + 200] - np.median(x[on - 200: on - 100])) > abs(mid) / 2)
             row.update(stim_mid=mid, stim_on=(nz[0] - 200 if len(nz) and mid else np.nan))
-        sp = _spikes(v, on, off, sr) if amps[r] > 0 else None
+        sp = _spikes(v, on, off, sr, keep_close) if amps[r] > 0 else None
         if sp is not None:
             row["nsp"], row["n_close"] = len(sp["ti"]), sp["n_close"][0]
             spikes[r] = sp
@@ -764,17 +767,20 @@ SAME = dict(RinHD=.5, RinSS=.5, sagRat=.015, Rheo=.5, widTP_LP=.021, tau=.3, Vre
             AdaIdx=5e-4)
 
 
-def match_cells(P, d):
+def match_cells(P, d, neighbours=True):
     """Match the paper's cells to the dataset's by the number of features that agree (of 18), as a
     one-to-one assignment. The paper's rows run subject by subject, so in a second pass a candidate gets
     2 points for being of the subject of the nearest clearly matched row above or below. Returns the
-    dataset row, the score without those points, and the best score of any other cell."""
+    dataset row, the score without those points, and the best score of any other cell. With neighbours=False
+    the match stops after the first pass and rests on feature values alone."""
     A = np.zeros((len(P), len(d)))
     for c, t in SAME.items():
         A += abs(P[c].to_numpy(float)[:, None] - d[c].to_numpy(float)[None]) <= t
     i, j = optimize.linear_sum_assignment(-A)
     B = A.copy()
     B[i, j] = -1
+    if not neighbours:
+        return j, A[i, j].astype(int), B.max(1).astype(int)
     sure = np.flatnonzero(A[i, j] - B.max(1) >= 5)
     sub = d.subject_id.to_numpy()
     C = A.copy()

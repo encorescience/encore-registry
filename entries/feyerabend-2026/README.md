@@ -25,7 +25,7 @@ interneurons and NFSI other interneurons.
 | LPFC FSI have wider action potentials | Reproduced |
 | NFSI action potential width does not differ | Reproduced |
 | EXC dendritic length falls with input resistance | Reproduced |
-| EXC dendritic surface rises with action potential width and capacitance | Partially reproduced |
+| EXC dendritic surface rises with action potential width and capacitance | Partially reproduced (on an assumption) |
 | Mixed model of EXC action potential width | Reproduced (on an assumption) |
 | FSI input resistance and action potential width correlate | Reproduced |
 | In NFSI they do not | Reproduced |
@@ -60,7 +60,9 @@ each matched cell, area, amplifier, dendritic type and age against the paper's. 
 the removal of spikes under 1 ms apart and the limit on the holding current.
 
 Where the paper's supplement and its code define a feature differently (the hero sweep, the time constant, the fast trough), both are run. The mixed model of
-AP width is reproduced with the code's time constant and not with the supplement's.
+AP width is reproduced with the code's time constant and not with the supplement's. The adaptation claim and the claim on its correlation with the burst index
+rest on different measures of adaptation. The label match is weak for 7 cells, and the claims are repeated without them: of those on
+the matched labels, only the claim on the order of the burst indices would then have another outcome (reproduced). The classification was not repeated without them.
 
 - `reproduce_feyerabend_2026.ipynb`: the analysis. It takes about 30 minutes, most of it for the classification.
 - `marmo.py`: streaming the files, the quality control and features of the paper's code, the match to the Source Data, the
