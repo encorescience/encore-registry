@@ -613,6 +613,21 @@ def group_maps(clusters: list, seed: int, template: np.ndarray | None = None) ->
     return dict(each=each, SC=means[0], SD=means[1], grand=grand, fits=fits)
 
 
+def _group(job):
+    clusters, seed, template = job
+    return group_maps(clusters, seed, template)
+
+
+def seeded_groups(records, reading, montage, seeds, template) -> list[dict]:
+    """The group maps of four classes under each of several seeds: the same as `cluster_all` and
+    `group_maps` one seed at a time, with the work of all seeds shared between the processes."""
+    n = len(records)
+    jobs = ((r["readings"][reading][montage]["maps"], 4, [s, i, 4]) for s in seeds for i, r in enumerate(records))
+    with ProcessPoolExecutor(WORKERS, initializer=_limit) as pool:
+        clusters = list(pool.map(_cluster, jobs, chunksize=4))
+        return list(pool.map(_group, [(clusters[n * j:n * j + n], s, template) for j, s in enumerate(seeds)]))
+
+
 def parameters(records, reading, montage, group: dict, maps: str, template=None) -> dict[str, np.ndarray]:
     """Microstate parameters, participants x (SC, SD) x classes, under a reading of P5: maps is
     "grand", "condition", "own" (each recording's, in the grand mean's order) or "template"."""
