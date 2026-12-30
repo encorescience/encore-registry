@@ -13,7 +13,7 @@ audiobook recordings of Brodbeck et al. (2022), read from
 | Variance explained by the full model (2.9%, r = 0.25) | Partially reproduced |
 | The first phoneme needs no predictors of its own | Reproduced |
 | Phoneme surprisal improves the model in single words | Reproduced |
-| The surprisal effect lies in the superior temporal gyrus | Reproduced |
+| The surprisal effect lies in the superior temporal gyrus | Partially reproduced |
 | Cohort entropy does not improve the model in single words | Reproduced |
 | Surprisal explains more than entropy in single words | Reproduced |
 | The outcomes do not depend on the exclusions | Blocked: data missing |
@@ -44,14 +44,21 @@ the differences from the paper's method.
 
 Checks made: the recordings of all participants were compared with each other for copies; predictors
 moved by 60 s explain almost nothing; the fast boosting was compared with a plain transcription of
-Eelbrain's algorithm; tests that draw random numbers were repeated under five seeds; the details the
+Eelbrain's algorithm, on simulated and recorded data; the map test was run on data without an effect;
+the timing of the audiobook against the responses was checked in every listener; tests that draw random numbers were repeated under five seeds; the details the
 paper leaves open were run in each reading. The attempt record, with the reasons and the differences
 from the paper's method, is [`attempts/gaston-2023-01.yaml`](../../attempts/gaston-2023-01.yaml).
 
-- `single_words.ipynb`: behaviour, maps, regions of interest and response functions for the single
-  words. It takes about 35 minutes.
-- `continuous_speech.ipynb`: the audiobook, and its comparison with the single words. It takes about
-  47 minutes.
+The paper fits its models on the l1 error at every source. For computing time the maps and the deciding
+values here use the squared error, and the l1 error is used beside it at a coarser grid of sources, in
+the region of interest and for the response to surprisal. The maps were not run on the l1 error.
+
+- `region_of_interest.ipynb`: effect sizes, hemispheres and ratios in the region of interest, for the
+  single words and the audiobook. It takes about 45 minutes.
+- `single_words.ipynb`: behaviour, maps and response functions for the single words. It takes about 58
+  minutes.
+- `continuous_speech.ipynb`: the predictors, timing and maps of the audiobook. It takes about 30 minutes
+  (an estimate).
 - `meg.py`: reads KIT recordings in FIF from OpenNeuro as a stream, cleans them (temporal signal space
   separation, filter, ICA) and builds the source space and inverse operator on the FreeSurfer average
   brain.
@@ -60,4 +67,4 @@ from the paper's method, is [`attempts/gaston-2023-01.yaml`](../../attempts/gast
   cluster-free (TFCE) permutation tests on the cortical surface.
 - `analysis.py`: the paper's models and region of interest measures, built on the other three.
 
-Both notebooks need about 8 GB of memory and four processor cores.
+The notebooks need about 8 GB of memory and four processor cores.

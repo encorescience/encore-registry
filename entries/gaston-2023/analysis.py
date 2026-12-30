@@ -1,7 +1,8 @@
 """The analysis of one participant, and the tests over participants, for the notebooks of this entry.
 
 `prepare_words` and `prepare_audiobook` take a recording from the archive to a source operator and cleaned sensor data
-(run in worker processes); `fit_words` and `fit_audiobook` fit the models (Methods, mTRF analysis).
+(run in worker processes). The models (Methods, mTRF analysis) are fitted by `fit_words` and `fit_audiobook` (maps, squared
+error), `fit_response` (the TRF of surprisal, l1 error), and `words_roi` and `audiobook_roi` (region of interest, both errors).
 """
 import json
 import multiprocessing
@@ -35,7 +36,8 @@ def seed_of(claim, k=0):
 
 
 def _sensor(raw, noise_path, dataset, ica=None, exclude=()):
-    """Filtered data and empty-room noise at 100 Hz with artifact components removed, as arrays with their info."""
+    """Filtered data and empty-room noise at 100 Hz with artifact components removed, as arrays with their info: before
+    and after the removal, and after it with temporal signal space separation applied to the noise too (a check)."""
     data = meg.at_100hz(raw, 20)
     noise = meg.read_fif(noise_path, dataset)
     keep = [c for c in data.ch_names if c in noise.ch_names]
@@ -43,15 +45,29 @@ def _sensor(raw, noise_path, dataset, ica=None, exclude=()):
         keep = [c for c in ica.ch_names if c in keep]
         if len(keep) < len(ica.ch_names):
             keep = [c for c in data.ch_names if c in noise.ch_names]
-    noise.pick(keep).filter(1, 40)
-    noise = meg.at_100hz(noise, 20)
+    noise.pick(keep)
     data = data.pick(keep)
-    noise = mne.io.RawArray(noise.get_data(), data.info)
-    out = [(data.copy(), noise.copy())]
+    info = data.info.copy()
+    with info._unlock():
+        info["sfreq"], info["proc_history"] = noise.info["sfreq"], []
+    separated = mne.preprocessing.maxwell_filter(mne.io.RawArray(noise.get_data(), info), st_duration=10.0,
+                                                 st_correlation=0.9, st_only=True, ignore_ref=True)
+    noise, separated = (mne.io.RawArray(meg.at_100hz(r.filter(1, 40), 20).get_data(), data.info)
+                        for r in (noise, separated))
+    before = (data.copy(), noise.copy())
     if ica is not None and len(exclude):
-        for r in (data, noise):
+        for r in (data, noise, separated):
             remove(r, ica, exclude)
-    return out + [(data, noise)]
+    return before, (data, noise), separated
+
+
+def _noise_check(T, info, fwd, K, separated, x):
+    """Correlation of the source time courses with those from noise that also had temporal signal space separation, over
+    100 s: median over all sources, and lowest in the region of interest."""
+    a, b = K @ x[:, 2000:12000], T.operator(info, fwd, separated) @ x[:, 2000:12000]
+    a, b = (v - v.mean(1, keepdims=True) for v in (a, b))
+    r = (a * b).sum(1) / np.sqrt((a ** 2).sum(1) * (b ** 2).sum(1))
+    return float(np.median(r)), float(r[T.rois["stg+hg"]].min())
 
 
 def remove(raw, ica, exclude):
@@ -82,7 +98,9 @@ def prepare_words(s):
     f = meg.ica_features(ica, raw100)
     ex = meg.artifact_components(f)
     room = json.loads(meg.read_text(base + "_meg.json"))["AssociatedEmptyRoom"]
-    with_all, cleaned = _sensor(raw, room, meg.WORDS, ica, ex)
+    with_all, cleaned, separated = _sensor(raw, room, meg.WORDS, ica, ex)
+    S = ica.get_sources(raw100, start=6000, stop=8000).get_data()[ex]      # 20 s, one minute into the recording
+    pos = np.array([c["loc"][:3] for c in ica.info["chs"]])
     trans = mne.read_trans(meg.temporary(f"derivatives/mne/sub-{s}/meg/sub-{s}_trans.fif", meg.WORDS, TMP,
                                          f"{s}-trans.fif"))
     scale = meg.scaling(f"derivatives/freesurfer/sub-{s}/MRI scaling parameters.cfg")
@@ -95,6 +113,8 @@ def prepare_words(s):
            "trace": with_all[0]._data[0, a:a + 60000].astype(np.float32)}
     for name, (d, e) in (("ica", cleaned), ("no ica", with_all)):
         out[name] = (T.operator(d.info, fwd, e), d.get_data(start=a, stop=a + n).astype(np.float32))
+    out["noise"] = _noise_check(T, cleaned[0].info, fwd, *out["ica"][:1], separated, out["ica"][1])
+    out["components"] = dict(maps=ica.get_components()[:, ex], pos=pos, course=S)
     return out
 
 
@@ -111,16 +131,18 @@ def prepare_audiobook(s):
                                                    f"{s}-ica.fif"))
     ex = [int(i) for i in ica.exclude]
     room = json.loads(meg.read_text(base + "_meg.json", A))["AssociatedEmptyRoom"]
-    _, cleaned = _sensor(raw, room, A, ica, ex)
+    _, cleaned, separated = _sensor(raw, room, A, ica, ex)
     del raw
     trans = mne.read_trans(meg.temporary(f"derivatives/mne/sub-{s}/meg/sub-{s}_trans.fif", A, TMP, f"{s}-trans.fif"))
     cfg = [k for k in meg.files(A) if k.startswith(f"derivatives/freesurfer/sub-{s}/") and k.endswith(".cfg")][0]
     scale = meg.scaling(cfg, A)
-    K = T.operator(cleaned[0].info, T.forward(cleaned[0].info, scale, trans), cleaned[1])
+    fwd = T.forward(cleaned[0].info, scale, trans)
+    K = T.operator(cleaned[0].info, fwd, cleaned[1])
+    x = cleaned[0].get_data().astype(np.float32)
     names = [str(x).removesuffix(".0") for x in on.stimulus]
     return {"subject": s, "segments": names, "onsets": on.onset.values, "flat": flat, "excluded": ex, "scale": scale,
             "n_channels": len(cleaned[0].ch_names), "shared": len(set(ica.ch_names) & set(cleaned[0].ch_names)),
-            "K": K, "data": cleaned[0].get_data().astype(np.float32), "room": room,
+            "K": K, "data": x, "room": room, "noise": _noise_check(T, cleaned[0].info, fwd, K, separated, x),
             "trace": cleaned[0]._data[0, 1000:61000].astype(np.float32)}
 
 
@@ -162,41 +184,137 @@ def without(rows, *drop):
     return [r for r in rows if r not in drop]
 
 
-def fit_words(p, X, T, exact_only=False):
-    """All models of one participant. Keys: (reading, model, solver)."""
+FULL = LINEAR + [W, P, S, H]
+READINGS = {"main": FULL, "power": POWER + [W, P, S, H], "stress": LINEAR + [W, P, S_STRESS, H_STRESS]}   # D3, D4
+MODELS = (("full", ()), ("-S", (S, S_STRESS)), ("-H", (H, H_STRESS)))
+
+
+def fit_words(p, X, unsaturated, T):
+    """Models of one participant at all sources, squared error. Keys: (reading, model, solver). In the region of interest
+    only: the models with separate predictors for short and long words (both errors), and, on the squared error, edge
+    detection without saturation (predictors `unsaturated`) and the data without ICA."""
     roi = np.flatnonzero(T.rois["stg+hg"])
-    D = trf.Design([X[:20]] if exact_only else [X], 5)
+    coarse = roi[T.coarse[roi]]
+    D = trf.Design([X], 5)
     K, x = p["ica"]
-    Y, scale = D.place(K[roi] if exact_only else K, [x])
-    F = trf.Fit(D, Y, np.arange(len(roi)) if exact_only else roi)
-    full = LINEAR + [W, P, S, H]
+    Y, scale = D.place(K, [x])
+    F = trf.Fit(D, Y, coarse)
     out = {}
-    for name, rows in (("full", full), ("-S", without(full, S)), ("-H", without(full, H))):
-        out["main", name, "l1"] = F.model(rows, "l1", keep_h=[S] if name == "full" else ())
-        out["main", name, "l1"]["steps"] = float(np.mean(F.steps))
-    if exact_only:
-        return out
-    readings = {"main": full, "power": POWER + [W, P, S, H], "stress": LINEAR + [W, P, S_STRESS, H_STRESS]}
-    for r, rows in readings.items():
-        for name, drop in (("full", ()), ("-S", (S, S_STRESS)), ("-H", (H, H_STRESS))):
+    for r, rows in READINGS.items():
+        for name, drop in MODELS:
             out[r, name, "l2"] = F.model(without(rows, *drop), keep_h=[S] if (r, name) == ("main", "full") else ())
-    out["main", "first", "l2"] = F.model(LINEAR + [W, P] + FIRST)
-    for k, extra in SYLL.items():
-        rows = LINEAR + [W, P] + extra
-        out["syll " + k, "full", "l2"] = F.model(rows, sources=roi)
-        for name, d in zip(("-S mono", "-S multi", "-H mono", "-H multi"), extra):
-            out["syll " + k, name, "l2"] = F.model(without(rows, d), sources=roi)
     out["main", "full", "l2"]["scale"] = scale
+    out["main", "first", "l2"] = F.model(LINEAR + [W, P] + FIRST)
+    names = ("full", "-S mono", "-S multi", "-H mono", "-H multi")
+    for k, extra in SYLL.items():
+        models = [without(LINEAR + [W, P] + extra, d) for d in [None] + extra]
+        for name, rows in zip(names, models):
+            out["syll " + k, name, "l2"] = F.model(rows, sources=roi) | {"src": roi}
+        if k == "a":
+            for name, o in zip(names, F.models_l1(models)):
+                out["syll a", name, "l1"] = o | {"src": coarse}
     del F, Y
     # the clock of the stimuli against that of the recording: the same model with the predictors moved by 60 s
     D = trf.Design([np.roll(X[:20], 6000, 1)], 5)
-    out["moved", "full", "l2"] = trf.Fit(D, D.place(K[roi], [x])[0]).model(full)
+    out["moved", "full", "l2"] = trf.Fit(D, D.place(K[roi], [x])[0]).model(FULL)
+    for r, x20, (K, x) in (("C = 0", unsaturated, p["ica"]), ("no ica", X[:20], p["no ica"])):
+        D = trf.Design([x20], 5)
+        F = trf.Fit(D, D.place(K[roi], [x])[0])
+        for name, drop in MODELS:
+            out[r, name, "l2"] = F.model(without(FULL, *drop)) | {"src": roi}
+    return out
+
+
+def fit_response(p, X, T, sources):
+    """The full model on the l1 error at the given sources, with the TRF of surprisal."""
     D = trf.Design([X[:20]], 5)
-    K, x = p["no ica"]
-    Y, _ = D.place(K[roi], [x])
-    F = trf.Fit(D, Y)
-    for name, rows in (("full", full), ("-S", without(full, S)), ("-H", without(full, H))):
-        out["no ica", name, "l2"] = F.model(rows)
+    K, x = p["ica"]
+    Y, scale = D.place(K[sources], [x])
+    return trf.Fit(D, Y, np.arange(len(sources)), l2=False).model(FULL, "l1", keep_h=[S]) | {"src": sources, "scale": scale}
+
+
+def _roi_models(xs, n_parts, K, ys, T, l1):
+    """The models of each reading (D3, D4) in the region of interest: squared error at all its sources, and for
+    the readings `l1` also the l1 error, at the sources of the coarser grid."""
+    roi = np.flatnonzero(T.rois["stg+hg"])
+    coarse = np.flatnonzero(T.coarse[roi])
+    out = {}
+    for keys, use in ((("main", "stress"), LINEAR + [W, P, S, H, S_STRESS, H_STRESS]), (("power",), POWER + [W, P, S, H])):
+        D = trf.Design([x[use] for x in xs], n_parts)
+        F = trf.Fit(D, D.place(K[roi], ys)[0], coarse if "main" in keys else ())
+        for r in keys:
+            models = [[use.index(i) for i in without(READINGS[r], *drop)] for _, drop in MODELS]
+            for (name, _), rows in zip(MODELS, models):
+                out[r, name, "l2"] = F.model(rows) | {"src": roi}
+            if r in l1:
+                for (name, _), o in zip(MODELS, F.models_l1(models)):
+                    out[r, name, "l1"] = o | {"src": roi[coarse]}
+    return out
+
+
+def words_roi(p, X, T):
+    """Models of one participant in the region of interest."""
+    K, x = p["ica"]
+    return _roi_models([X[:38]], 5, K, [x], T, ("main", "stress"))
+
+
+def segment(p, k, n, extra=0):
+    """The recording from the start trigger of a segment, for n samples and some more."""
+    a = int(round(p["onsets"][p["segments"].index(k)] * 100))
+    return p["data"][:, a:a + n + extra]
+
+
+def fit_audiobook(p, X, T):
+    """Models of one listener at all sources, squared error, all segments with four partitions."""
+    D = trf.Design([X[k] for k in p["segments"]], 4)
+    F = trf.Fit(D, D.place(p["K"], [segment(p, k, X[k].shape[1]) for k in p["segments"]])[0])
+    roi = np.flatnonzero(T.rois["stg+hg"])
+    out = {}
+    for r, rows in READINGS.items():
+        for name, drop in MODELS:       # stress kept: region of interest only
+            out["all", r, name, "l2"] = (F.model(without(rows, *drop), sources=roi) | {"src": roi} if r == "stress"
+                                         else F.model(without(rows, *drop)))
+    return out
+
+
+def audiobook_roi(p, X, T):
+    """Models of one listener in the region of interest: all segments with four partitions, and segments 5 and 6 with
+    five."""
+    out = {}
+    for part, names, n_parts in (("all", p["segments"], 4), ("matched", ["5", "6"], 5)):
+        o = _roi_models([X[k] for k in names], n_parts, p["K"], [segment(p, k, X[k].shape[1]) for k in names], T, ("main",))
+        out.update({(part,) + k: v for k, v in o.items()})
+    return out
+
+
+def segment_shifts(p, X, T, test=("5", "6", "7"), window=3000):
+    """Where in time the responses to a segment fit the speech best. The full model is fitted on the other segments (region
+    of interest, squared error), its prediction for each 30 s of the tested segments is compared with the recording moved by
+    -600 to 1980 ms. Returns for each segment the best shift (ms), its correlation and the correlation without a shift."""
+    src = np.flatnonzero(T.rois["stg+hg"])
+    src = src[T.coarse[src]]
+    train = [k for k in p["segments"] if k not in test]
+    D = trf.Design([X[k][:20] for k in train], 4)
+    Y, _ = D.place(p["K"][src], [segment(p, k, X[k].shape[1]) for k in train])
+    h = trf.basis(trf.Fit(D, Y).model(FULL, keep_h=FULL)["h"])
+    out = {}
+    for k in test:
+        x = (X[k][:20] - D.mean[:, None]) / D.scale[:, None]
+        q = sum(h[:, i, j][:, None] * np.roll(x[i], trf.LAG0 + j) for i in range(20) for j in range(trf.N_LAGS))
+        y = p["K"][src] @ segment(p, k, x.shape[1], 300)
+        rows = []
+        for a in range(0, x.shape[1] - window // 2, window):
+            b = min(a + window, x.shape[1])
+            shifts = np.arange(-60 if a else 0, 200, 2)
+            u = q[:, a:b] - q[:, a:b].mean(1, keepdims=True)
+            r = []
+            for d in shifts:
+                v = y[:, a + d:b + d]
+                v = v - v.mean(1, keepdims=True)
+                r.append(((u * v).sum(1) / np.sqrt((u ** 2).sum(1) * (v ** 2).sum(1))).mean())
+            r = np.array(r)
+            rows.append((int(10 * shifts[r.argmax()]), float(r.max()), float(r[shifts == 0][0])))
+        out[k] = rows
     return out
 
 
@@ -231,34 +349,6 @@ def audiobook_stimuli(freq, cmu, workers=3):
     return dict(X=X, info=info, grids=grids, coh=coh, coh_s=coh_s)
 
 
-def fit_audiobook(p, X, T):
-    """Models of one listener: all segments with four partitions, and segments 5 and 6 with five."""
-    roi = np.flatnonzero(T.rois["stg+hg"])
-    K, x = p["K"], p["data"]
-    out = {}
-    full = LINEAR + [W, P, S, H]
-    models = (("full", ()), ("-S", (S, S_STRESS)), ("-H", (H, H_STRESS)))
-    readings = {"main": full, "power": POWER + [W, P, S, H], "stress": LINEAR + [W, P, S_STRESS, H_STRESS]}
-    for part, names, n_parts in (("all", p["segments"], 4), ("matched", ["5", "6"], 5)):
-        xs, ys = [], []
-        for k in names:
-            a = int(round(p["onsets"][p["segments"].index(k)] * 100))
-            xs.append(X[k])
-            ys.append(x[:, a:a + X[k].shape[1]])
-        D = trf.Design(xs, n_parts)
-        Y, _ = D.place(K if part == "all" else K[roi], ys)
-        F = trf.Fit(D, Y, roi if part == "all" else np.arange(len(roi)))
-        for name, drop in models:
-            out[part, "main", name, "l1"] = F.model(without(full, *drop), "l1")
-            out[part, "main", name, "l1"]["steps"] = float(np.mean(F.steps))
-            for r, rows in readings.items():
-                # stress kept: region of interest only
-                out[part, r, name, "l2"] = F.model(without(rows, *drop),
-                                                   sources=roi if (part, r) == ("all", "stress") else None)
-        del F, Y
-    return out
-
-
 # --- over participants ----------------------------------------------------------------------------------------
 
 METRICS = {"det_l1": "l1 norm", "det_l2": "squares"}      # D5 (a), (b)
@@ -271,12 +361,14 @@ def gain(results, model, key="main", solver="l2", metric="det_l1", part=None):
                      for r in results.values()])
 
 
-def roi_values(results, T, model, key="main", solver="l1", metric="det_l1", label="stg", part=None, hemi=None):
-    """The gain averaged over the region of interest, per hemisphere and then over the two (or in one hemisphere)."""
+def roi_values(results, T, model, key="main", solver="l1", metric="det_l1", label="stg", part=None, hemi=None,
+               coarse=False):
+    """The gain averaged over the region of interest, per hemisphere and then over the two (or in one hemisphere). The l1
+    fits are at the sources of the coarser grid; `coarse` limits the others to the same sources."""
     g = gain(results, model, key, solver, metric, part)
-    inside, hem = T.rois[label], T.hemi
-    if g.shape[1] == T.rois["stg+hg"].sum():      # fitted in the larger region only
-        inside, hem = inside[T.rois["stg+hg"]], hem[T.rois["stg+hg"]]
+    k = (part,) if part else ()
+    src = next(iter(results.values()))[k + (key, "full", solver)].get("src", np.arange(len(T.used)))
+    inside, hem = T.rois[label][src] & (T.coarse[src] | (not coarse)), T.hemi[src]
     both = [g[:, inside & (hem == h)].mean(1) for h in (0, 1)]
     return both[hemi] if hemi is not None else (both[0] + both[1]) / 2
 

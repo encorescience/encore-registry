@@ -165,7 +165,8 @@ def edge_detector(g, c):
     return out.clip(0)
 
 
-# D4: (a) amplitude as the filterbank returns it; (b) raised to 0.6. Edge detector with C = 30.
+# D4: (a) amplitude as the filterbank returns it; (b) raised to 0.6. Edge detector with C = 30, and for the single words
+# also C = 0 (no saturation), the default of the toolbox, on (a).
 SCALES = {"linear": 1.0, "power": 0.6}
 
 
@@ -181,6 +182,7 @@ def _word_acoustics(args):
         s = g ** e
         out[k] = (s.reshape(8, 32, -1).sum(1).astype(np.float32),
                   edge_detector(s, 30).reshape(8, 32, -1).sum(1).astype(np.float32))
+    out["unsaturated"] = (out["linear"][0], edge_detector(g, 0).reshape(8, 32, -1).sum(1).astype(np.float32))
     return word, out
 
 

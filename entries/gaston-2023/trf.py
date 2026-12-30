@@ -8,12 +8,14 @@ test partition and one validation partition at a time.
 
 Two solvers follow the same steps and differ in the error they minimise:
 
-- `boost_l1`, the l1 error of the paper. The change of the error with each possible step is kept up to date from the
-  samples whose residual changes sign, where Eelbrain computes it again over all samples. The second-order part of the
-  change is estimated from the density of the residual at 0 to rank the steps, and the `N_EXACT` best steps are then
-  compared by their exact error, so the chosen step can differ from Eelbrain's only between near ties.
-- `boost_l2`, the squared error, from the covariance matrices of the predictors and the response. It is some hundred times
-  faster and is a substitution for the paper's l1 error (a deviation).
+- `boost_l1` (`_paths`), the l1 error of the paper. Every step is the one with the lowest exact training error, as in
+  Eelbrain. The change of the error with a step is -|d g|, where g is the correlation of the predictor with the sign of
+  the residual, plus terms >= 0 from the samples whose residual the step carries across 0. Steps whose lower bound (the
+  first part, plus the terms of the samples nearest 0) is not below the best step found are left out; the others are
+  computed in full. Models that differ in a few predictors take the same path until one of them chooses a predictor that
+  another lacks, so they are fitted together and the common part is computed once. Neither changes a result.
+- `_l2`, the squared error, from the covariance matrices of the predictors and the response. It is far faster and is a
+  substitution for the paper's l1 error (a deviation).
 
 `reference_boost` is a plain transcription of Eelbrain's loop, to check both.
 """
@@ -24,7 +26,9 @@ from scipy.signal import get_window
 LAG0, LAG1 = -10, 100  # samples at 100 Hz: -100 to 1000 ms, end excluded (Methods, mTRF analysis)
 N_LAGS = LAG1 - LAG0
 DELTA = 0.005          # default of Eelbrain 0.34 and of TRF-Tools (claims file, TRF)
-N_EXACT = 6            # candidates compared by exact error in boost_l1 (numerical choice)
+NEAR, EVERY = np.float32(0.04), 4   # samples used for the lower bound in the l1 solver, and steps between their updates
+                       # (they change the speed, not the result)
+BIG = np.float32(1e30)  # in place of infinity, which the compiler may assume away under fastmath
 PAD = N_LAGS + 10      # samples between segments, longer than the longest lag
 
 
@@ -103,8 +107,8 @@ def _l2(G, Gv, c, cv, ev0, n_x, n_l, delta, h):
     g, gv = c.copy(), cv.copy()
     active = np.ones(n_x, np.bool_)
     h[:] = 0
-    ev, prev_ev = ev0, np.inf
-    best = np.inf
+    ev, prev_ev = ev0, np.float64(BIG)
+    best = np.float64(BIG)
     improved = False
     last_j, last_d = -1, 0.0
     n_active = n_x
@@ -126,7 +130,7 @@ def _l2(G, Gv, c, cv, ev0, n_x, n_l, delta, h):
             last_j, last_d = -1, 0.0
             if n_active == 0:
                 break
-        bj, bv = -1, np.inf
+        bj, bv = -1, np.float64(BIG)
         for p in range(n_x):
             if active[p]:
                 m, mj = np.float32(-1.0), 0
@@ -161,58 +165,45 @@ def _l2_all(G, Gv, C, Cv, Ev, n_x, n_l, delta, H, ok):
 
 
 @njit(fastmath=True)
-def _abs_sum(r, a, b):
-    s = np.float32(0)
-    for i in range(a, b):
-        s += abs(r[i])
-    return s
-
-
-@njit(fastmath=True)
-def _exact_change(r, x, train, lag, d):
-    out = 0.0
-    for k in range(train.shape[0]):
-        a, b = train[k]
-        s = np.float32(0)
-        rr, xx = r[a:b], x[a - lag:b - lag]
-        for i in range(rr.shape[0]):
-            s += abs(rr[i] - d * xx[i]) - abs(rr[i])
-        out += s
-    return out
-
-
-@njit(fastmath=True)
-def _step(r, x, xr, train, val, lag, d, g, n_x, n_l, lag0):
+def _step(r, x, xr, train, val, lag, d, g, n_x, n_l, lag0, at, sg):
     """Add d * x[t - lag] to the prediction; update the residual and the sign correlations. Returns the change of the
-    validation error."""
-    T = xr.shape[1]
-    xx = x
+    validation error. `at` and `sg` are space for the samples whose residual changes sign."""
+    T, m = xr.shape[1], 0
     for k in range(train.shape[0]):
         a, b = train[k]
         for i0 in range(a, b, 64):
             i1 = min(i0 + 64, b)
-            rb, xb = r[i0:i1], xx[i0 - lag:i1 - lag]
-            c = np.float32(0)
+            rb, xb = r[i0:i1], x[i0 - lag:i1 - lag]
+            c = np.int32(0)
             for i in range(rb.shape[0]):
-                new = rb[i] - d * xb[i]
-                c += np.float32(1) if rb[i] * new < 0 else np.float32(0)
+                c += np.int32(rb[i] * (rb[i] - d * xb[i]) < 0)
             if c > 0:
                 for i in range(rb.shape[0]):
                     new = rb[i] - d * xb[i]
-                    if rb[i] * new < 0:
-                        sg = np.float32(2.0) if new > 0 else np.float32(-2.0)
-                        # xr holds the predictors reversed in time: x[p, t - l] = xr[p, T - 1 - t + l]
-                        o = T - 1 - (i0 + i) + lag0
-                        for p in range(n_x):
-                            gp, xp = g[p], xr[p, o:o + n_l]
-                            for l in range(n_l):
-                                gp[l] += sg * xp[l]
+                    # xr holds the predictors reversed in time: x[p, t - l] = xr[p, T - 1 - t + l]
+                    at[m] = T - 1 - (i0 + i) + lag0
+                    sg[m] = np.float32(2) if new > 0 else np.float32(-2)
+                    m += rb[i] * new < 0
             for i in range(rb.shape[0]):
                 rb[i] -= d * xb[i]
+    for p in range(n_x):
+        gp, xp, q = g[p], xr[p], 0
+        while q + 4 <= m:
+            s0, s1, s2, s3 = sg[q], sg[q + 1], sg[q + 2], sg[q + 3]
+            x0, x1 = xp[at[q]:at[q] + n_l], xp[at[q + 1]:at[q + 1] + n_l]
+            x2, x3 = xp[at[q + 2]:at[q + 2] + n_l], xp[at[q + 3]:at[q + 3] + n_l]
+            for l in range(n_l):
+                gp[l] += s0 * x0[l] + s1 * x1[l] + s2 * x2[l] + s3 * x3[l]
+            q += 4
+        while q < m:
+            s0, x0 = sg[q], xp[at[q]:at[q] + n_l]
+            for l in range(n_l):
+                gp[l] += s0 * x0[l]
+            q += 1
     out = 0.0
     for k in range(val.shape[0]):
         a, b = val[k]
-        rb, xb = r[a:b], xx[a - lag:b - lag]
+        rb, xb = r[a:b], x[a - lag:b - lag]
         s = np.float32(0)
         for i in range(rb.shape[0]):
             new = rb[i] - d * xb[i]
@@ -223,87 +214,230 @@ def _step(r, x, xr, train, val, lag, d, g, n_x, n_l, lag0):
 
 
 @njit(fastmath=True)
-def _l1(y, x, xr, train, val, g, S, n_l, lag0, delta, n_exact, h):
-    n_x = x.shape[0]
-    r = y.copy()
+def _change(r, x, train, lag, d, base, limit):
+    """Exact change of the training error with a step, or a value >= limit once it is known not to be below limit."""
+    out = base
+    for k in range(train.shape[0]):
+        a, b = train[k]
+        for i0 in range(a, b, 4096):
+            i1 = min(i0 + 4096, b)
+            rr, xx = r[i0:i1], x[i0 - lag:i1 - lag]
+            s = np.float32(0)
+            for i in range(rr.shape[0]):
+                q = d * xx[i]
+                s += abs(rr[i] - q) - abs(rr[i]) + (q if rr[i] > 0 else -q)
+            out += s
+            if out >= limit:
+                return out
+    return out
+
+
+@njit(fastmath=True)
+def _bound(rn, x, near, n, lag, d, base, limit):
+    """Lower bound of the change, from the samples `near` 0 (residuals rn)."""
+    out = base
+    for i0 in range(0, n, 128):
+        s = np.float32(0)
+        for i in range(i0, min(i0 + 128, n)):
+            q, v = d * x[near[i] - lag], rn[i]
+            s += max(np.float32(0), (q if v > 0 else -q) - abs(v))
+        out += 2 * s
+        if out >= limit:
+            return out
+    return out
+
+
+@njit(fastmath=True)
+def _best(r, rn, x, g, corr, use, train, near, n_near, n_l, lag0, delta, be):
+    """Best step over the predictors `use`, if below `be`."""
+    bp, bl = -1, -1
+    fd = np.float32(delta)
+    m, mp, ml = BIG, -1, 0
+    for p in range(x.shape[0]):
+        if use[p]:
+            gp, cp, mm = g[p], corr[p], BIG
+            for l in range(n_l):
+                mm = min(mm, cp[l] - fd * abs(gp[l]))
+            if mm < m:
+                m, mp = mm, p
+    if mp < 0:
+        return be, bp, bl
+    for l in range(n_l):
+        if corr[mp, l] - fd * abs(g[mp, l]) <= m:
+            ml = l
+    for first in (True, False):
+        for p in range(x.shape[0]):
+            if not use[p] or (first and p != mp):
+                continue
+            gp, mm = g[p], np.float32(0)
+            for l in range(n_l):
+                mm = max(mm, abs(gp[l]))
+            if -delta * mm >= be:
+                continue
+            for l in range(n_l):
+                if first and l != ml:
+                    continue
+                base = -delta * float(abs(gp[l]))
+                if base < be and (first or p != mp or l != ml):
+                    d = fd if gp[l] > 0 else -fd
+                    v = _bound(rn, x[p], near, n_near, l + lag0, d, base, be)
+                    if v < be:
+                        v = _change(r, x[p], train, l + lag0, d, base, be)
+                    corr[p, l] = v - base
+                    if v < be:
+                        be, bp, bl = v, p, l
+    return be, bp, bl
+
+
+@njit(fastmath=True)
+def _paths(y, x, xr, train, val, g0, n_l, lag0, delta, allow, H, ok, steps):
+    """Fit the models `allow` (models x predictors) of one response. A state (residual, correlations, kernel) belongs to
+    all models that have made the same steps so far, and is copied where their next steps differ."""
+    n_m, n_x = allow.shape
+    n_t = y.shape[0]
+    R, G, C = np.empty((n_m, n_t), np.float32), np.empty((n_m, n_x, n_l), np.float32), np.zeros((n_m, n_x, n_l), np.float32)
+    HH, active = np.zeros((n_m, n_x, n_l), np.float32), np.ones((n_m, n_x), np.bool_)
+    F = np.empty((n_m, 3))                      # validation error, the one before, the best
+    I = np.zeros((n_m, 6), np.int64)            # iteration, improved, last predictor, lag, sign; steps
+    member = np.zeros((n_m, n_m), np.bool_)
+    todo = np.zeros((n_m, 3), np.int64)         # a step chosen before the state was copied: predictor, lag, waiting
+    todo_v = np.zeros(n_m)
+    n_train = 0
+    for k in range(train.shape[0]):
+        n_train += train[k, 1] - train[k, 0]
+    at, sg = np.empty(n_train + 64, np.int64), np.empty(n_train + 64, np.float32)
+    near, far, rn = np.empty(n_train + 64, np.int64), np.empty(n_train + 64, np.int64), np.empty(n_train + 64, np.float32)
+    R[0], G[0] = y, g0
     ev = 0.0
     for k in range(val.shape[0]):
-        ev += _abs_sum(r, val[k, 0], val[k, 1])
-    # density of the residual at 0, for the second-order part of the change
-    n_near, n_tot = 0, 0
-    for k in range(train.shape[0]):
-        for i in range(train[k, 0], train[k, 1]):
-            n_near += abs(r[i]) < 0.2
-        n_tot += train[k, 1] - train[k, 0]
-    p0 = n_near / n_tot / 0.4
-    active = np.ones(n_x, np.bool_)
-    h[:] = 0
-    prev_ev, best = np.inf, np.inf
-    improved = False
-    lp, ll, ld = -1, -1, np.float32(0)
-    n_active = n_x
-    n_steps = 0
-    cand_v = np.empty(n_exact)
-    cand_p = np.empty(n_exact, np.int64)
-    cand_l = np.empty(n_exact, np.int64)
-    for it in range(100000):
-        if ev < best:
-            best = ev
-            improved = it > 0
-        elif it >= 2 and ev > prev_ev:
-            _step(r, x[lp], xr, train, val, ll + lag0, -ld, g, n_x, n_l, lag0)
-            h[lp, ll] -= ld
-            ev = prev_ev
-            active[lp] = False
-            n_active -= 1
-            lp, ll, ld = -1, -1, np.float32(0)
-            if n_active == 0:
+        s = np.float32(0)
+        for i in range(val[k, 0], val[k, 1]):
+            s += abs(y[i])
+        ev += s
+    F[0, 0], F[0, 1], F[0, 2] = ev, np.float64(BIG), np.float64(BIG)
+    I[0, 2] = -1
+    member[0] = True
+    top = 1
+    common, use = np.empty(n_x, np.bool_), np.empty(n_x, np.bool_)
+    cv, cp, cl = np.empty(n_m), np.empty(n_m, np.int64), np.empty(n_m, np.int64)
+    rv, rl = np.empty(n_x), np.empty(n_x, np.int64)
+    while top > 0:
+        c = top - 1
+        r, g, corr, h, act = R[c], G[c], C[c], HH[c], active[c]
+        age = EVERY
+        n_near = 0
+        while True:
+            if not todo[c, 2]:
+                it = I[c, 0]
+                if F[c, 0] < F[c, 2]:
+                    F[c, 2] = F[c, 0]
+                    I[c, 1] = it > 0
+                elif it >= 2 and F[c, 0] > F[c, 1]:
+                    p, l, ld = I[c, 2], I[c, 3], np.float32(delta * I[c, 4])
+                    _step(r, x[p], xr, train, val, l + lag0, -ld, g, n_x, n_l, lag0, at, sg)
+                    h[p, l] -= ld
+                    F[c, 0] = F[c, 1]
+                    act[p] = False
+                    I[c, 2] = -1
+                if age >= EVERY:
+                    n_near = 0
+                    for k in range(train.shape[0]):
+                        for i in range(train[k, 0], train[k, 1]):
+                            far[n_near] = i
+                            n_near += abs(r[i]) < NEAR
+                    age = 0
+                    lo, hi = 0, 0           # the closest first, since they contribute most
+                    for i in range(n_near):
+                        near[lo] = far[i]
+                        lo += abs(r[far[i]]) < NEAR / 4
+                    hi = lo
+                    for i in range(n_near):
+                        near[hi] = far[i]
+                        hi += abs(r[far[i]]) >= NEAR / 4
+                age += 1
+                for i in range(n_near):
+                    rn[i] = r[near[i]]
+                for p in range(n_x):
+                    a, o = True, False
+                    for m in range(n_m):
+                        if member[c, m]:
+                            a = a and allow[m, p]
+                            o = o or allow[m, p]
+                    common[p], use[p] = a and act[p], o and not a and act[p]
+                be, bp, bl = _best(r, rn, x, g, corr, common, train, near, n_near, n_l, lag0, delta, np.float64(BIG))
+                for p in range(n_x):
+                    rv[p] = np.float64(BIG)
+                    if use[p]:
+                        common[:] = False
+                        common[p] = True
+                        rv[p], _, rl[p] = _best(r, rn, x, g, corr, common, train, near, n_near, n_l, lag0, delta, be)
+                        if rl[p] < 0:
+                            rv[p] = np.float64(BIG)
+                # the choice of each model that shares this state
+                fp, fl, fv = -2, -2, 0.0
+                split = False
+                for m in range(n_m):
+                    if member[c, m]:
+                        v, p, l = be, bp, bl
+                        for q in range(n_x):
+                            if use[q] and allow[m, q] and rv[q] < v:
+                                v, p, l = rv[q], q, rl[q]
+                        if p >= 0:
+                            sign = 1 if g[p, l] > 0 else -1
+                            if v > 0 or (p == I[c, 2] and l == I[c, 3] and sign == -I[c, 4]):
+                                p, l = -1, -1
+                        cv[m], cp[m], cl[m] = v, p, l
+                        if fp == -2:
+                            fp, fl, fv = p, l, v
+                        elif p != fp or l != fl:
+                            split = True
+                if split:
+                    left = True
+                    while left:         # one copy for each different choice; the last one stays in place
+                        left = False
+                        fp = -2
+                        for m in range(n_m):
+                            if member[c, m]:
+                                if fp == -2:
+                                    fp, fl, fv = cp[m], cl[m], cv[m]
+                                elif cp[m] != fp or cl[m] != fl:
+                                    left = True
+                        if left:
+                            # `c` keeps the others; the copy goes above it
+                            t = top
+                            R[t], G[t], C[t], HH[t], active[t], F[t], I[t] = r, g, corr, h, act, F[c], I[c]
+                            for m in range(n_m):
+                                member[t, m] = member[c, m] and cp[m] == fp and cl[m] == fl
+                                if member[t, m]:
+                                    member[c, m] = False
+                            todo[t, 0], todo[t, 1], todo[t, 2] = fp, fl, 1
+                            top += 1
+                    todo[c, 0], todo[c, 1], todo[c, 2] = fp, fl, 1
+                    break
+            else:
+                fp, fl = todo[c, 0], todo[c, 1]
+                todo[c, 2] = 0
+            if fp < 0:
+                for m in range(n_m):
+                    if member[c, m]:
+                        ok[m], steps[m] = I[c, 1], I[c, 5]
+                        H[m] = h
+                top -= 1
                 break
-        cand_v[:] = np.inf
-        worst = np.inf
-        for p in range(n_x):
-            if active[p]:
-                pen = 2 * p0 * delta * delta * S[p]
-                gp = g[p]
-                m = np.float32(0)
-                for l in range(n_l):
-                    m = max(m, abs(gp[l]))
-                if -delta * m + pen >= worst:
-                    continue
-                for l in range(n_l):
-                    v = -delta * abs(gp[l]) + pen
-                    if v < worst:
-                        k = n_exact - 1
-                        while k > 0 and cand_v[k - 1] > v:
-                            cand_v[k], cand_p[k], cand_l[k] = cand_v[k - 1], cand_p[k - 1], cand_l[k - 1]
-                            k -= 1
-                        cand_v[k], cand_p[k], cand_l[k] = v, p, l
-                        worst = cand_v[n_exact - 1]
-        be, bp, bl, bd = np.inf, -1, -1, np.float32(0)
-        for k in range(n_exact):
-            if cand_v[k] == np.inf:
-                break
-            p, l = cand_p[k], cand_l[k]
-            d = np.float32(delta if g[p, l] > 0 else -delta)
-            v = _exact_change(r, x[p], train, l + lag0, d)
-            if v < be:
-                be, bp, bl, bd = v, p, l, d
-        if be > 0 or bp < 0:
-            break
-        if bp == lp and bl == ll and bd == -ld:
-            break
-        prev_ev = ev
-        ev += _step(r, x[bp], xr, train, val, bl + lag0, bd, g, n_x, n_l, lag0)
-        h[bp, bl] += bd
-        lp, ll, ld = bp, bl, bd
-        n_steps += 1
-    return improved, n_steps
+            sign = 1 if g[fp, fl] > 0 else -1
+            d = np.float32(delta * sign)
+            F[c, 1] = F[c, 0]
+            F[c, 0] += _step(r, x[fp], xr, train, val, fl + lag0, d, g, n_x, n_l, lag0, at, sg)
+            h[fp, fl] += d
+            I[c, 0] += 1
+            I[c, 2], I[c, 3], I[c, 4] = fp, fl, sign
+            I[c, 5] += 1
 
 
 @njit(parallel=True, fastmath=True)
-def _l1_all(Y, x, xr, train, val, C, S, n_l, lag0, delta, n_exact, H, ok, steps):
+def _paths_all(Y, x, xr, train, val, C, n_l, lag0, delta, allow, H, ok, steps):
     for s in prange(Y.shape[0]):
-        ok[s], steps[s] = _l1(Y[s], x, xr, train, val, C[s], S, n_l, lag0, delta, n_exact, H[s])
+        _paths(Y[s], x, xr, train, val, C[s], n_l, lag0, delta, allow, H[s], ok[s], steps[s])
 
 
 def reference_boost(y, x, train, val, delta=DELTA, error="l1"):
@@ -384,9 +518,9 @@ def _evaluate(H, Y, x, ranges, n_l, lag0, out):
 
 class Fit:
     """Cross-validated models of many responses, for one participant. Matrices are prepared once for all predictor rows
-    of the design; `exact` lists the responses for which the l1 solver is prepared."""
+    of the design; `exact` lists the responses for which the l1 solver is prepared, `l2` says whether the other is."""
 
-    def __init__(self, design, Y, exact=()):
+    def __init__(self, design, Y, exact=(), l2=True):
         self.d, self.Y = design, Y
         self.exact = np.asarray(exact, int)
         rows = np.arange(len(design.x))
@@ -394,52 +528,71 @@ class Fit:
         for p in range(design.n_parts):
             idx, L = design.lagged(p, rows)
             y = Y[:, idx]
-            self.G.append(L.T @ L)
-            self.C.append(y @ L)
-            self.E.append((y ** 2).sum(1, dtype=np.float64))
+            if l2:
+                self.G.append(L.T @ L)
+                self.C.append(y @ L)
+                self.E.append((y ** 2).sum(1, dtype=np.float64))
             if len(self.exact):
                 self.A.append(np.sign(y[self.exact]) @ L)
-        self.S = [np.array([sum((design.x[r, a:b].astype(float) ** 2).sum() for a, b in part) for r in rows])
-                  for part in design.parts]
 
     def model(self, rows, solver="l2", sources=None, keep_h=()):
         """Fit the model with the given predictor rows. Returns the proportion of the l1 norm and of the squares
         explained and the correlation, in held-out data over all partitions, and the mean TRF of the rows `keep_h`."""
-        d, rows = self.d, np.asarray(rows)
         if solver == "l1":
-            src = self.exact
-        else:
-            src = np.arange(len(self.Y)) if sources is None else np.asarray(sources)
+            return self.models_l1([rows], [keep_h])[0]
+        d, rows = self.d, np.asarray(rows)
+        src = np.arange(len(self.Y)) if sources is None else np.asarray(sources)
         cols = (rows[:, None] * N_LAGS + np.arange(N_LAGS)).ravel()
         n_x, n_src = len(rows), len(src)
-        x = np.ascontiguousarray(d.x[rows])
-        Y = self.Y if n_src == len(self.Y) else self.Y[src]
-        if solver == "l2":
-            G = [g[np.ix_(cols, cols)] for g in self.G]
-            C = [c[np.ix_(src, cols)] for c in self.C]
-            Gsum, Csum = sum(G), sum(C)
-        else:
-            xr = np.ascontiguousarray(x[:, ::-1])
-            A = [np.ascontiguousarray(a[:, cols]) for a in self.A]
+        G = [g[np.ix_(cols, cols)] for g in self.G]
+        C = [c[np.ix_(src, cols)] for c in self.C]
+        Gsum, Csum = sum(G), sum(C)
         H = np.zeros((d.n_parts, n_src, n_x * N_LAGS), np.float32)
         count = np.zeros((d.n_parts, n_src))
-        self.steps = []
         for t, v, tr in splits(d.n_parts):
-            ok, steps = np.zeros(n_src, bool), np.zeros(n_src, np.int64)
-            if solver == "l2":
-                h = np.empty((n_src, n_x * N_LAGS), np.float32)
-                _l2_all(Gsum - G[t] - G[v], G[v], Csum - C[t] - C[v], C[v], self.E[v][src], n_x, N_LAGS, DELTA, h, ok)
-            else:
-                h = np.empty((n_src, n_x, N_LAGS), np.float32)
-                train = np.array([s for p in tr for s in d.parts[p]], np.int64)
-                c = np.ascontiguousarray(sum(A[p] for p in tr).reshape(n_src, n_x, N_LAGS), np.float32)
-                _l1_all(Y, x, xr, train, np.array(d.parts[v], np.int64), c, sum(self.S[p][rows] for p in tr), N_LAGS,
-                        LAG0, DELTA, N_EXACT, h, ok, steps)
-                h = h.reshape(n_src, -1)
-                self.steps.append(steps)
+            ok, h = np.zeros(n_src, bool), np.empty((n_src, n_x * N_LAGS), np.float32)
+            _l2_all(Gsum - G[t] - G[v], G[v], Csum - C[t] - C[v], C[v], self.E[v][src], n_x, N_LAGS, DELTA, h, ok)
             H[t] += np.where(ok[:, None], h, 0)
             count[t] += ok
-        H /= np.maximum(count, 1)[:, :, None]      # mean over the validation partitions whose fit did not fail
+        return self._result(H, count, src, rows, keep_h)
+
+    def models_l1(self, models, keep_h=None):
+        """Fit several models (lists of predictor rows) on the l1 error, for the responses `exact`."""
+        d, src = self.d, self.exact
+        rows = np.array(sorted(set().union(*models)))
+        allow = np.array([np.isin(rows, m) for m in models])
+        cols = (rows[:, None] * N_LAGS + np.arange(N_LAGS)).ravel()
+        n_m, n_x, n_src = len(models), len(rows), len(src)
+        x = np.ascontiguousarray(d.x[rows])
+        xr = np.ascontiguousarray(x[:, ::-1])
+        Y = self.Y if n_src == len(self.Y) else self.Y[src]
+        A = [a[:, cols] for a in self.A]
+        H = np.zeros((d.n_parts, n_src, n_m, n_x * N_LAGS), np.float32)
+        count = np.zeros((d.n_parts, n_src, n_m))
+        self.steps = []
+        for t, v, tr in splits(d.n_parts):
+            h, ok = np.empty((n_src, n_m, n_x, N_LAGS), np.float32), np.zeros((n_src, n_m), bool)
+            steps = np.zeros((n_src, n_m), np.int64)
+            train = np.array([s for p in tr for s in d.parts[p]], np.int64)
+            c = np.ascontiguousarray(sum(A[p] for p in tr).reshape(n_src, n_x, N_LAGS), np.float32)
+            _paths_all(Y, x, xr, train, np.array(d.parts[v], np.int64), c, N_LAGS, LAG0, DELTA, allow, h, ok, steps)
+            H[t] += np.where(ok[:, :, None], h.reshape(n_src, n_m, -1), 0)
+            count[t] += ok
+            self.steps.append(steps)
+        out = []
+        for i, m in enumerate(models):
+            pick = [list(rows).index(q) for q in m]
+            h = H[:, :, i].reshape(d.n_parts, n_src, n_x, N_LAGS)[:, :, pick].reshape(d.n_parts, n_src, -1)
+            r = self._result(h, count[:, :, i], src, np.asarray(m), keep_h[i] if keep_h else ())
+            r["steps"] = float(np.mean([s[:, i] for s in self.steps]))
+            out.append(r)
+        return out
+
+    def _result(self, H, count, src, rows, keep_h):
+        d, n_src, n_x = self.d, len(src), len(rows)
+        H = np.ascontiguousarray(H / np.maximum(count, 1)[:, :, None], np.float32)   # mean over the validation
+        x = np.ascontiguousarray(d.x[rows])                                          # partitions whose fit did not fail
+        Y = self.Y if n_src == len(self.Y) else self.Y[src]
         a, n = np.zeros((n_src, 8)), 0
         for t in range(d.n_parts):
             _evaluate(H[t], Y, x, np.array(d.parts[t], np.int64), N_LAGS, LAG0, a)

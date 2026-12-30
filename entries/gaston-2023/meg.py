@@ -238,6 +238,9 @@ class Template:
         self.region = names[self.used].astype(str)
         self.hemi = self.hemi_all[self.used]
         self.temporal = np.isin(self.region, TEMPORAL)
+        # the sources that also belong to the next coarser grid (ico-3, the first 642 vertices of each hemisphere),
+        # about a quarter of them, evenly spread
+        self.coarse = np.concatenate(self.verts)[self.used] < 642
         self.auditory = np.isin(self.region, ("superiortemporal", "transversetemporal"))
         self.rois = {"stg": self._posterior(("superiortemporal",)),
                      "stg+hg": self._posterior(("superiortemporal", "transversetemporal"))}
@@ -294,7 +297,9 @@ class Template:
     def operator(self, info, fwd, noise):
         """Minimum norm operator (used sources x channels): "Orientation of the source dipoles was fixed perpendicular
         to the white matter surface ... regularized minimum norm estimator (lambda = 1/6)", signed currents. `noise` is
-        the empty-room recording, processed like the data. Depth weighting 0.8 is the default of the software."""
+        the empty-room recording, filtered and cleaned of the artifact components like the data, but without temporal
+        signal space separation (`analysis._sensor` compares the two). Depth weighting 0.8 is the default of
+        MNE-Python and Eelbrain; the paper does not give it (an assumption)."""
         cov = mne.compute_raw_covariance(noise, method="empirical")
         inv = mne.minimum_norm.make_inverse_operator(info, fwd, cov, loose=0.0, fixed=True, depth=0.8, use_cps=False,
                                                      rank=mne.compute_rank(cov, info=info))
