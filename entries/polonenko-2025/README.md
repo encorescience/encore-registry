@@ -39,9 +39,17 @@ The behavioral thresholds are not in the dataset and are read from the paper's c
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-The four partial outcomes all concern latency, because the paper's Methods and its deposited code pick wave V
-differently. The code's picking gives the paper's latencies, once one pick (participant 6, -6 dB) is moved to
-an earlier peak. The attempt record, with the reasons, the assumptions and the questions for the authors, is
+The four partial outcomes all concern latency. Three of them (the means, the rise in every participant, the
+effect of SNR) come from the paper's Methods and its deposited code picking wave V differently. The code's
+picking gives the paper's mean latencies once one pick (participant 6, -6 dB) is moved to an earlier peak, a
+change that is this attempt's choice and that the paper does not report. With that picking 22 of 25 participants
+have a rising latency, where the paper says all 25. The fourth, on the two inner conditions, misses the paper's
+latency value under every picking.
+
+Some reproduced outcomes have limits. The three on recording time (Figure 5A) rest on the code's extrapolation
+from 30 min; with responses from growing numbers of trials none of them would hold. The three on Figure 6 show
+that no correlation is detected, not that there is none. That waves I and III are present in most participants
+could not be tested. The attempt record, with the reasons, the assumptions and the questions for the authors, is
 [`attempts/polonenko-2025-01.yaml`](../../attempts/polonenko-2025-01.yaml).
 
 Checks made on the data: participant counts and ages; trials and minutes per condition and story; condition
@@ -50,5 +58,6 @@ pulse times against the EEG, with another trial's pulses as the reference; dupli
 of snapshot 1.0.1 against those of 1.0.0, which the paper cites.
 
 - `reproduce_polonenko_2025.ipynb`: the analysis. It streams 16 GB of EEG and takes about five minutes.
+  Under "Values for checking" it prints the 100 amplitudes and latencies and stores the responses.
 - `peaky.py`: loading, deconvolution, wave V picking, waveform SNR, mixed models and behavioral thresholds.
   Other notebooks on this dataset can import it.
