@@ -32,7 +32,7 @@ Tests the findings of [Kim et al. (2022)](https://doi.org/10.1016/j.bioelechem.2
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Checks made on the data: the two channels of each image against each other, repeated images, the electrode spacing against the assumed pixel size, the computed field against the paper's value, each file's description against its name, dishes per condition, and the pulse timing in the strobe recordings. The attempt record, with the reasons, the differences from the paper's method and the problems found in the data, is [`attempts/kim-2022-03.yaml`](../../attempts/kim-2022-03.yaml).
+Checks made on the data: the two channels of each image against each other, repeated images, the electrode spacing against the assumed pixel size, the computed field against the paper's value, each monolayer file's description against its name, dishes per condition, and the pulse timing in the strobe recordings. The attempt record, with the reasons, the differences from the paper's method and the problems found in the data, is [`attempts/kim-2022-03.yaml`](../../attempts/kim-2022-03.yaml).
 
 - `reproduce_kim_2022.ipynb`: the analysis. Most of its time is streaming the images.
 - `pulses.py`: streaming, field model, monolayer and strobe measures, fits and tests. Other notebooks on these datasets can import it.
