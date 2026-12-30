@@ -1,0 +1,837 @@
+schema_version: 3
+id: roumi-2023-01
+datasets:
+- archive: openneuro
+  id: ds004483
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds004483.v1.0.0
+  relation: primary
+- archive: openneuro
+  id: ds004482
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds004482.v1.0.0
+  relation: primary
+paper: doi:10.7554/elife.84376
+date: 2026-12-30
+entry: roumi-2023
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52745211669
+inputs:
+- what: Behaviour of the 23 fMRI participants (events tables of the deviant detection task), deposited
+    by the paper's authors and cited by the paper. The paper should also be listed on this dataset.
+  source: OPENNEURO:ds004482 version 1.0.0, doi:10.18112/openneuro.ds004482.v1.0.0
+- what: The author's MEG scripts, read for the bad channels, the regressors, the folds of the decoder
+    and the settings of the tests. The bad channels used are those marked in the recordings, which were
+    compared with the code's lists.
+  source: https://github.com/Fosca/Binary_Sequences at commit 9528a5a749f707861aff91eedc3fe9f05c806ca3
+- what: The ideal observer the author's code calls for transition-based surprise, read and written again
+    in abseq.py.
+  source: https://github.com/florentmeyniel/TransitionProbModel at commit d468cf673c86f8fc60024dc592d72337ea31e4d7
+- what: Definitions of the complexity metrics (entropy, Lempel-Ziv, subsymmetries, chunk and change complexity).
+  source: Planton et al. (2021), doi:10.1371/journal.pcbi.1008598
+- what: The formula of change complexity, written again in behaviour.py.
+  source: https://github.com/cran/acss at commit a4567bebbaa10b3b9b176b10c4f0ad0c78e02e53
+outcomes:
+- claim: fig6a-gfp-habituation
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6a-gfp-habituation
+  notes: 'Positive cluster 116 to 176 ms, p = 0.0046 (paper 108 to 208 ms). Mean correlation at 108 to
+    208 ms 0.313, above 0 in 16 of 19 participants. Seeds +0 to +4000: p 0.0029 to 0.0046, edges 112 or
+    116 to 176 ms. With a 0.1 Hz high-pass 112 to 180 ms, p = 0.0015. Without the runs whose labels were
+    restored 116 to 176 ms, p = 0.0061.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
+    and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
+    other runs lack (assumption). Their test trials are not used.
+- claim: fig6a-gfp-standard-no-effect
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6a-gfp-standard-no-effect
+  notes: No cluster with p below 0.05 under any of the five seeds or with a 0.1 Hz high-pass; smallest
+    p 0.59. Mean correlation at 108 to 208 ms 0.024 (habituation 0.313).
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6a-gfp-deviant
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6a-gfp-deviant
+  notes: 'Negative clusters 104 to 328 and 360 to 600 ms, p = 0.0002 each (paper 116 to 300 and 312 to
+    560 ms). Mean correlation at 108 to 208 ms -0.427, negative in all 19 participants. Seeds +0 to +4000:
+    both windows covered, largest p 0.0007.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6b-regression-habituation
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6b-regression-habituation
+  notes: 'Negative cluster 80 to 208 ms, p = 0.0010, and positive 96 to 172 ms, p = 0.027. Seeds +0 to
+    +4000: both signs each time, negative p 0.0008 to 0.0016, positive p 0.023 to 0.047.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
+    and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
+    other runs lack (assumption). Their test trials are not used.
+- claim: fig6b-regression-standard
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6b-regression-standard
+  seed_sensitive: true
+  notes: 'Positive cluster 92 to 196 ms, p = 0.010, and negative 100 to 180 ms, p = 0.023. Seeds +0 to
+    +4000: both; none; negative only (p = 0.045); both; positive only (p = 0.012). The outcome depends
+    on the random start of the ICA, which changes the components taken out.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6b-regression-deviant
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6b-regression-deviant
+  seed_sensitive: true
+  notes: 'Negative cluster 80 to 600 ms, p = 0.0002, and positive 248 to 600 ms, p = 0.0098. Seeds +0
+    to +4000: the negative cluster each time (p at most 0.0004); the positive one under +0 and +3000 (p
+    = 0.039) only.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6b-opposite-sign-deviants
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6b-opposite-sign-deviants
+  seed_sensitive: true
+  notes: 'Reading (b), correlation of the t-maps over 102 magnetometers, deviant with habituation -0.879
+    and with standard -0.735. Reading (a), the pairs of clusters that share most sensors have mean t of
+    -2.36 and 1.67 (habituation, 28 sensors) and 1.43 and -2.14 (standard, 35 sensors). Seeds +0 to +4000:
+    opposite for both except under +1000, where standard trials have no cluster.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - Reading (a) is decided on the pair of clusters that shares most sensors, as the claims file does not
+    say which cluster of each type Figure 6B shows. All pairs are printed.
+- claim: fig6b-sources-temporal-precentral
+  outcome: blocked
+  blocked_by: data_missing
+  notes: Source reconstruction needs each MEG participant's T1 image. ds004483 has files in meg folders
+    only, and ds004482 holds the images of other participants. The sensor-level clusters are tested in
+    fig6b-regression-habituation, -standard and -deviant.
+- claim: fig6s1-gfp-deviant-minus-standard
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s1-gfp-deviant-minus-standard
+  notes: (a) all matched standards, negative 100 to 508 ms (p = 0.0002) and 572 to 600 ms (p = 0.025);
+    (b) equal numbers, negative 104 to 260 and 320 to 512 ms (p = 0.0002 each). They overlap the figure's
+    three windows under (a) and the first two under (b). All five seeds agree.
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s1-regression-deviant-minus-standard
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s1-regression-deviant-minus-standard
+  notes: '(a) three clusters, negative 80 to 324 (p = 0.0006) and 332 to 600 ms (p = 0.0008), positive
+    100 to 280 ms (p = 0.012); (b) the same three (p = 0.0004, 0.0008 and 0.011). They overlap the figure''s
+    120 to 352 ms. Seeds +0 to +4000: at least two clusters each time.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s2-complexity-controlled-habituation
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s2-complexity-controlled-habituation
+  notes: 'Negative cluster 108 to 212 ms, p = 0.0054. The best positive cluster has p = 0.14. Seeds +0
+    to +4000: the negative cluster only, p 0.0044 to 0.0078.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s2-complexity-controlled-standard
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s2-complexity-controlled-standard
+  seed_sensitive: true
+  notes: 'Negative cluster 108 to 204 ms, p = 0.017, and positive 108 to 176 ms, p = 0.048, at the threshold.
+    Seeds +0 to +4000: both; none; negative only (p = 0.031); none; positive only (p = 0.034). With a
+    0.1 Hz high-pass the negative cluster only. In a run made while preparing, not in the notebook, numpy
+    2.5.5 in place of 2.6.0 changed the rejection threshold of sub-07 and gave the positive cluster p
+    = 0.076, so this outcome also depends on rounding.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s2-complexity-controlled-deviant
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s2-complexity-controlled-deviant
+  seed_sensitive: true
+  notes: 'Negative cluster 112 to 600 ms, p = 0.0002, and positive 140 to 600 ms, p = 0.0046. Seeds +0
+    to +4000: the negative cluster each time (p at most 0.0022), the positive one under the claim''s seed
+    only.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s3-complexity-on-residuals
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s3-complexity-on-residuals
+  seed_sensitive: true
+  notes: 'Both signs for deviants (112 to 600 and 140 to 600 ms, p = 0.0002 and 0.0058) and standard sounds
+    (108 to 204 and 108 to 176 ms, p = 0.018 and 0.049); the negative one only for habituation (108 to
+    216 ms, p = 0.0052). All overlap the figure''s windows. Seeds +0 to +4000: partial, not, partial,
+    not, not reproduced. Under the four other seeds no trial type has both signs.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig6s4-transition-regressor-latencies
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6s4-transition-regressor-latencies
+  measured:
+  - 76
+  - 164
+  - 116
+  seed_sensitive: true
+  notes: 'Measured values are the habituation peaks of reading (b), the largest absolute coefficient over
+    sensors, 76 and 164 ms for repetition or alternation and 116 ms for surprise; standard sounds have
+    80, 168 and 108 ms. Under (a), root mean square, 84, 164 and 108 ms (habituation) and 92, 172 and
+    112 ms (standard), so the early peak on standard sounds is out of tolerance. The curves have many
+    small local maxima, 15 for habituation, so the test of the early peak is lenient. Seeds +0 to +4000:
+    reproduced, partial, then reproduced three times.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+- claim: fig7a-decoding-by-sequence
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig7a-decoding-by-sequence
+  seed_sensitive: true
+  notes: 'Smallest cluster p by sequence, Repeat 0.0007, Alternate 0.0002, Pairs 0.0005, Quadruplets 0.0002,
+    Pairs&Alt.1 0.0073, Shrinking 1, Complex 0.22. Seeds +0 to +4000: 7, 7, 6, 6 and 7 of 7 sequences
+    agree, Pairs&Alt.1 being lost twice. The 0.1 Hz high-pass, the code''s choice of standards, and accuracy
+    in place of the projection all give 7 of 7.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - sub-03 has no usable test trials for Pairs&Alt.1, whose only run lost its labels.
+- claim: fig7a-early-peak-simple-sequences
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig7a-early-peak-simple-sequences
+  measured:
+  - 152
+  - 160
+  seed_sensitive: true
+  notes: 'Peaks at 152 ms (Repeat) and 160 ms (Alternate), amplitudes 0.81 and 0.84 against 0.55, 0.53,
+    0.32, 0.07 and -0.02. Maxima of the other decoded sequences at 168, 208 and 500 ms, and first clusters
+    from 116 ms against 72 ms. Seeds +0 to +4000: Repeat 152, 152, 152, 160, 160 ms; Alternate 160, 160,
+    160, 160, 168 ms. The last one is out of tolerance, so not reproduced under that seed.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig7a-decoding-correlates-with-complexity
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig7a-decoding-correlates-with-complexity
+  notes: 'Negative cluster 84 to 544 ms, p = 0.0002 (paper 90 to 580 ms). Mean correlation -0.426, negative
+    in 18 of 19 participants. Seeds +0 to +4000: p at most 0.0005, starts 80 to 96 ms, ends 508 to 552
+    ms.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig7b-habituation-projection
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig7b-habituation-projection
+  notes: 'Positive clusters 80 to 184 ms (p = 0.0002) and 348 to 428 ms (p = 0.022). Seeds +0 to +4000:
+    both windows covered each time, second cluster p 0.0010 to 0.022.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+  - Labels of habituation sounds missing from the events tables were restored from the order of the sounds,
+    and the sequence of the six runs without a table was inferred as the one of the 14 that the participant's
+    other runs lack (assumption). Their test trials are not used.
+- claim: fig7b-delay-with-complexity
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig7b-delay-with-complexity
+  seed_sensitive: true
+  notes: '(b) half-way times 116, 124, 152, 152, 152, 168 and 172 ms, r = 0.75, p = 0.052; (a) first zero
+    crossing r = 0.31, p = 0.50. Seeds +0 to +4000: best r 0.75, 0.80, 0.64, 0.87 and 0.90, with p 0.052,
+    0.030, 0.125, 0.010 and 0.006, so reproduced under three. In runs made while preparing, not in the
+    notebook, small changes to the rejection threshold gave p = 0.033 and 0.059 under the claim''s seed.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+  - The early maximum of reading (b) is sought before the next sound (0 to 250 ms), and the following
+    minimum in the rest of the window.
+- claim: fig8a-individual-deviants
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-individual-deviants
+  notes: 'Of the 20 cells of the simpler sequences 0, 0, 3 and 3 are significant under the four readings,
+    and of the 8 of Shrinking and Complex 0, 0, 1 and 1 (the paper has 20 and 2). Seeds +0 to +4000: at
+    most 3, 7, 3, 5 and 7 of 20. The deviants do evoke the response. With a baseline in the 100 ms before
+    each deviant, not the paper''s, 15 of 20 and 1 of 8 are significant (12 to 17 and 1 to 3 over the
+    seeds), so slow drift since the baseline before the sequence hides them. The two-tailed test gives
+    3 of 20, a 0.1 Hz high-pass 3 of 20.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig8a-alternate-two-peaks
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-alternate-two-peaks
+  notes: Cleaned epochs, positions 9, 12, 14, 15, first peak 0.83, 0.86, 0.57 and 0.52 at 174 to 204 ms,
+    second 0.76, 0.82, 0.46 and 0.40 at 412 to 448 ms. Not cleaned, 3 of 4 positions. In Repeat the second
+    is 0.28, 0.07, -0.12 and -0.26. All five seeds have 4 of 4. No test is made, as the paper gives none.
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+  - The criterion does not say which of the readings of fig8a-individual-deviants decides; the best of
+    the four does, and all are printed.
+- claim: fig8a-chunk-number-violations
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-chunk-number-violations
+  notes: 'Pairs has position 14 significant (p = 0.021) and Quadruplets none. Seeds +0 to +4000: at most
+    1, 2, 0, 2 and 2 of the eight positions. With a baseline just before the deviant, positions 10, 11,
+    14 of Pairs and 9, 12 of Quadruplets are significant, which would be partial.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig8a-pairsalt-nested-context
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-pairsalt-nested-context
+  seed_sensitive: true
+  notes: 'Position 10 is significant in cleaned epochs (p = 0.031), and 11, 14 and 15 are not. Seeds +0
+    to +4000: not, partially, not, fully and partially reproduced under the best reading of each. With
+    a baseline just before the deviant p = 0.003, 0.080, 0.190 and 0.003.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig8a-habituation-deviant-like
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-habituation-deviant-like
+  notes: 'Cleaned epochs, centre, reading (a), habituation minus standard 0.138, p = 0.030; correlation
+    with complexity -0.033 (p = 0.73) for habituation and -0.053 (p = 0.54) for standard. Reading (b)
+    0.177 (p = 0.008), 0.007 and -0.016. Not cleaned, no part holds. Seeds +0 to +4000: at most 1, 1,
+    0, 0 and 1 of the three parts.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig8b-gat-by-sequence
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8b-gat-by-sequence
+  seed_sensitive: true
+  notes: 'Smallest cluster p 0.0024, 0.0002, 0.0012, 0.0007, 0.0122 for the five simpler sequences, 0.80
+    for Shrinking and 0.74 for Complex. Seeds +0 to +4000: 7, 7, 6, 6 and 7 of 7 agree, Quadruplets being
+    lost once and Pairs&Alt.1 once.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+- claim: fig8b-gat-repeat-alternate-shape
+  outcome: partially_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8b-gat-repeat-alternate-shape
+  measured: 184
+  seed_sensitive: true
+  notes: 'The accuracy of Repeat is largest at 184 ms of training and 144 ms of testing time (the measured
+    value is the training time, the one out of tolerance). 416 significant cells of Repeat are more than
+    250 ms apart. Alternate has a local maximum in all four quadrants, near (172, 168), (192, 392), (384,
+    156) and (364, 396) ms. Seeds +0 to +4000: training time 184, 192, 188, 200 and 164 ms, so all three
+    parts hold under the last.'
+  deviations:
+  - Eye and heart components of the ICA are chosen by mne's automatic detection (at most one ECG and two
+    EOG). The authors also confirmed them by eye (Methods, Data cleaning), which cannot be repeated.
+  - The rejection threshold minimises autoreject's global criterion over 101 quantiles of the epochs'
+    peak-to-peak amplitudes, comparing means and medians at every fourth sample, in place of autoreject's
+    Bayesian search. 15.7% of the sounds are lost where the paper lost 4.6%. Epochs are not repaired;
+    the repair variant the claims file names was not run.
+  - The folds of the decoder take their seeds from fig7a-decoding-by-sequence, as all decoding claims
+    share one decoder.
+  - A local maximum is the highest cell within 48 ms on both axes, half the smoothing window. Smaller
+    neighbourhoods give the same four quadrants.
+- claim: behav-detection-above-chance
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:behav-detection-above-chance
+  measured: 0.556
+  assumed: true
+  notes: Reading (b), lowest mean d' 0.556 at position 12 of Complex, smallest t(22) = 2.92, p = 0.0079,
+    all as printed. All 40 cells are above 0 under every reading; the other readings have a minimum of
+    0.78 to 1.15.
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: fig2a-dprime-complexity
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig2a-dprime-complexity
+  measured:
+  - 0.952
+  - -0.0923
+  - 3.386
+  assumed: true
+  notes: Reading (b), R squared 0.952, F(1, 8) = 159.4, mixed-model slope -0.0923 (se 0.0066) and intercept
+    3.386 (se 0.172), as printed. Negative slope in all 23 participants. The other readings have both
+    slopes negative and miss the slope or the intercept.
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: fig2a-rt-complexity
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig2a-rt-complexity
+  measured:
+  - 0.846
+  - 17.39
+  - 475.4
+  notes: R squared 0.846, mixed-model slope 17.39 ms (se 1.65), intercept 475.4 ms (se 38.6), as printed.
+    Positive slope in all 23 participants.
+- claim: behav-false-alarms
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:behav-false-alarms
+  measured:
+  - 0.0375
+  - 1.57
+  assumed: true
+  notes: Reading (b), a count per sequence, F(1, 8) = 2.18, p = 0.18 on group means, mixed-model slope
+    0.0375 (se 0.0171, p = 0.028) and intercept 1.570 (se 0.390), as printed. 475 presses, of which 128
+    are a second press within 2.5 s of the same deviant. Counting only presses in trials without a deviant,
+    the group p is 0.042 (count) and 0.050 (percentage).
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: behav-surprise-and-complexity
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:behav-surprise-and-complexity
+  notes: Response time, adding surprise chi2(1) = 12.3, p = 0.0005; d', chi2(1) from 4.3 to 7.8, p from
+    0.005 to 0.038 over the readings. Complexity stays significant with its sign in all (d' p below 1e-24,
+    response time p below 1e-11).
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: behav-quadratic-term
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:behav-quadratic-term
+  notes: p of the quadratic term, d' 0.51 to 0.83, d' with surprise 0.11 to 0.59, response time 0.0093,
+    response time with surprise 0.23. All four agree with the paper under every reading.
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: fig2b-lot-best-model
+  outcome: reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig2b-lot-best-model
+  measured:
+  - 590.8
+  - 587.9
+  - 623.7
+  - 3031.2
+  - 3038.1
+  assumed: true
+  notes: LoT with surprise has the lowest AIC for response time under every reading and for d' under maximum
+    likelihood. Under restricted likelihood, which gives the paper's values (response time 3031.2 and
+    3038.1; d' 587.9 for LoT), d' is best fitted by LoT without surprise (587.9 against 590.8). Measured
+    values are for reading (b), no decay, restricted likelihood. The paper's 582.9 and 610.8 for d' with
+    surprise come from fits to 227 of the 230 cells (see fig2b-surprise-improves-fit).
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+  - The complexity metrics are computed from their definitions in Planton et al. (2021), and change complexity
+    after the R package acss.
+- claim: fig2b-surprise-improves-fit
+  outcome: not_reproduced
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig2b-surprise-improves-fit
+  measured:
+  - 3.72
+  - 18.47
+  assumed: true
+  notes: Response time, all six gains positive, mean 18.47 (no decay, restricted likelihood; paper 18.49).
+    d', at most four of six positive, means 3.7 to 12.3 over the readings (paper 18.54). With surprise
+    averaged over detected deviants only, three cells have no value. Comparing the models with surprise
+    on those 227 cells with the models without it on all 230 gives a mean gain of 18.48 and the paper's
+    582.9 for LoT with surprise. On the same 227 cells the gain is 3.77, positive for two of six metrics.
+    Measured values are for reading (b), no decay, restricted likelihood.
+  deviations:
+  - 'Assumed: a false alarm is every press in the sequence''s trials that is not the first press 200 to
+    2500 ms after a deviant, set against the 24 test trials without a deviant. The paper gives the interval
+    and the rate on no-violation trials (Methods, Behavioral data analysis; Results, paragraph 1) and
+    not which presses are counted. This reading returns the printed statistics to the last digit; the
+    three others are shown.'
+- claim: fig2c-bracketing-lot
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The questionnaire responses are in neither dataset. The file lists of ds004483 and ds004482 were
+    searched, and the columns of the behavioural tables (cell finding-no-questionnaires). The paper's
+    supplementary files hold the LoT expressions and fMRI peaks only.
+- claim: behav-bracketing-surprise
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The questionnaire responses are in neither dataset (see fig2c-bracketing-lot).
+- claim: fig3a-habituation-positive-network
+  outcome: blocked
+  blocked_by: too_large
+  notes: The fMRI participants' images are in ds004482 (115 recordings, 54.6 GB). Timed on one recording
+    in the notebook (cell blocked-fmri), download, decompression, smoothing and five resamplings per volume
+    take at least 2.8 min on one core, 5.4 h for all and 1.3 h on 4 cores, before any model is fitted,
+    over the limit of one hour per notebook. The method also needs SPM12 and FSL's TOPUP (Methods), which
+    a locked Python environment cannot install. Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: table1-habituation-negative-network
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3s1-standard-trials-network
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig4-deviant-negative-network
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig4-detected-deviants
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3a-roi-habituation-linear
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3a-roi-habituation-quadratic
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3a-roi-deviant-linear
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: roi-deviant-quadratic
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: roi-detected-deviants
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3b-time-course
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig3b-ips-chunk-number
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig5a-overlap-math
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig5b-language-rois
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
+    of interest of the two papers cited for them would also be needed as an outside input.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig5b-math-rois-habituation
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
+    of interest of the two papers cited for them would also be needed as an outside input.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig5b-math-rois-quadratic
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
+    of interest of the two papers cited for them would also be needed as an outside input.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+- claim: fig5b-math-rois-deviants
+  outcome: blocked
+  blocked_by: too_large
+  notes: Rests on the fMRI images of ds004482, which could not be processed within the time limit (see
+    fig3a-habituation-positive-network for the timing). Nothing was computed from the images. The regions
+    of interest of the two papers cited for them would also be needed as an outside input.
+  notebook: reproduce_roumi_2023.ipynb
+  output: blocked-fmri
+findings:
+- kind: metadata_error
+  statement: The onsets in all 257 events tables of ds004483 are wrong. In 176 tables every onset is the
+    same number. In the tables that keep distinct onsets, sounds that are 250 ms apart in the trigger
+    channel are about 62 ms apart, a quarter of the true spacing, with a wrong start. The row labels are
+    right in order, so the tables can be repaired from the trigger channel STI008.
+  severity: major
+  datasets:
+  - openneuro-ds004483
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-event-onsets
+- kind: data_missing
+  statement: Six first runs of ds004483 (sub-04, 05, 10, 15, 16 and 17) have no events table, and twelve
+    tables have fewer rows than the 736 sounds of their run (sub-03 run 1 has 11). The position of the
+    deviants of the missing trials cannot be recovered from the recordings.
+  severity: major
+  datasets:
+  - openneuro-ds004483
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-events-missing
+- kind: data_missing
+  statement: ds004483 has no T1-weighted images. The paper acquired one per MEG participant and used it
+    for source reconstruction, which cannot be repeated without them.
+  severity: major
+  datasets:
+  - openneuro-ds004483
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-no-anatomy
+- kind: data_missing
+  statement: The answers to the bracketing questionnaire, which the paper reports for the participants
+    of both experiments, are in neither dataset.
+  severity: major
+  datasets:
+  - openneuro-ds004483
+  - openneuro-ds004482
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-no-questionnaires
+- kind: metadata_error
+  statement: participants.tsv of ds004483 lists 14 of the 19 participants. sub-01 to sub-05 are missing.
+  severity: minor
+  datasets:
+  - openneuro-ds004483
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-participants
+- kind: metadata_insufficient
+  statement: The headers and channels.tsv of all 263 recordings of ds004483 give a high-pass of 0.03 Hz,
+    where the paper's Methods give a hardware high-pass filter at 0.1 Hz. Which one was used in the recording
+    is not stated in the dataset.
+  severity: minor
+  datasets:
+  - openneuro-ds004483
+  notebook: reproduce_roumi_2023.ipynb
+  output: finding-high-pass
+- kind: other
+  statement: The AIC values of the models of d' with surprise (582.9 for LoT, 610.8 for change complexity)
+    and their mean gain of 18.54 are obtained when these models are fitted to the 227 participant and
+    sequence cells with a detected deviant, and the models without surprise to all 230. AIC values of
+    fits to different data cannot be compared. On the same cells the mean gain is about 4 and surprise
+    lowers the AIC for two of the six metrics. The likelihood ratio tests on equal data still favour surprise.
+    Were the models compared on the same cells?
+  about: paper
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig2b-surprise-improves-fit
+- kind: methods_unavailable
+  statement: Question for the authors. The paper does not say which presses count as false alarms for
+    d'. Its values are returned when every press that is not the first one in the 200 to 2500 ms after
+    a deviant is counted, in all trials of the sequence, a second press after a detected deviant included,
+    over the 24 trials without a deviant. Is this what was done?
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:behav-false-alarms
+- kind: methods_unavailable
+  statement: Question for the authors. With the baseline of 200 ms before the sequence, slow drift hides
+    the responses to single deviants in Figure 8A, which appear with a baseline just before each deviant.
+    Were the recordings high-pass filtered before the projections on whole sequences, and at what frequency?
+    The author's code calls a filtering step before the Maxwell filter whose function and cut-offs are
+    not in the repository.
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig8a-individual-deviants
+- kind: methods_unavailable
+  statement: Question for the authors. Which ICA components were removed for each participant is not published.
+    The clusters of the regressions on standard and deviant sounds depend on them here. Can the lists,
+    or the cleaned epochs, be shared?
+  notebook: reproduce_roumi_2023.ipynb
+  output: claim:fig6b-regression-standard
