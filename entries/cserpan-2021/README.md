@@ -16,11 +16,11 @@ oscillations (HFOs).
 | No correlation with seizure frequency | Reproduced |
 | Linear model: CSWS and age | Reproduced (assumption) |
 | Linear model: not seizure frequency or ripple band activity | Reproduced |
-| 10-min reliability, median 100%, 15 of 26 patients at 100% | Partially reproduced (assumption) |
-| 10-min reliability does not differ with age | Not reproduced (assumption, depends on the seed) |
-| Reliability increases with the rate | Reproduced |
+| 10-min reliability, median 100%, 15 of 26 patients at 100% | Reproduced (assumption) |
+| 10-min reliability does not differ with age | Reproduced (assumption) |
+| Reliability increases with the rate | Reproduced (assumption) |
 | 5-min reliability is higher in younger children | Reproduced (assumption, depends on the seed) |
-| 5-min reliability is lower than 10-min reliability | Reproduced |
+| 5-min reliability is lower than 10-min reliability | Reproduced (assumption) |
 | Median frequency, duration and amplitude | Reproduced (assumption) |
 | Frequency decreases with age | Reproduced (assumption) |
 | Duration and amplitude do not change with age | Reproduced |
@@ -29,14 +29,15 @@ oscillations (HFOs).
 | Ripple band activity decreases with age | Reproduced |
 | Signal-to-noise ratio decreases with ripple band activity | Reproduced (assumption) |
 
-A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and
-the differences from the paper's method. The two claims on the 10-min reliability that are not fully
-reproduced give the paper's own numbers when an odd last 5-min interval is dropped. The claims file
-does not let that variant decide, and a reader has been asked about it.
+Most of the assumptions are about which intervals to use. The dataset has 227, the paper 211, and nothing
+marks the difference. The rates and HFO measures use the intervals of Table 1, and the reliability all of
+them. The notebook shows both everywhere.
 
-The assumption is about which intervals to use. The dataset has 227, the paper 211, and nothing marks the
-difference. The rates and HFO measures use the intervals of Table 1, and the reliability all of them. The
-notebook shows both everywhere.
+The two claims on the 10-min reliability rest on another choice, that an odd last 5-min interval is dropped
+when 10-min intervals are formed. A reader amended the claims file to let this decide
+([`questions/cserpan-2021.yaml`](../../questions/cserpan-2021.yaml)). With the interval kept they would be
+partially reproduced and not reproduced. The comparison of 5-min with 10-min reliability rests on pooling
+the random products over a patient's pairs.
 
 Checks made, which found no problem: ages and sexes against Table 1, the units, index base and filter
 (the stored event amplitudes are recovered from the EEG), the runs against the raw recordings in all 30

@@ -16,6 +16,10 @@ Where the parameters come from
   file names, crest spacing and fmax_FR alone, are computed too.
 * Duration: indDuration / 2000 Hz. Amplitude: Amplpp. The notebook shows both against Table 1.
 * Reliability: +Reproducibility/getTestReTest.m of the detector, as the claims file describes it.
+* An odd last 5-min interval is dropped when 10-min intervals are formed, the reading the claims file
+  says the paper best supports: "10-min data intervals" (Results, Reliability of HFO detection,
+  paragraph 2) and "event numbers in fix length interval" (comments of getTestReTest.m). An assumption;
+  drop_odd=False keeps it.
 * Quartiles: MATLAB's prctile (numpy's "hazen"). Rank tests: MATLAB's ranksum and signrank.
 """
 import concurrent.futures as cf
@@ -302,10 +306,10 @@ def ols(y, columns):
 
 
 # ---------------------------------------------------------------- reliability
-def join_intervals(m, drop_odd=False):
-    """Consecutive 5-min intervals joined two by two; an odd last one is kept unless `drop_odd`.
+def join_intervals(m, drop_odd=True):
+    """Consecutive 5-min intervals joined two by two; an odd last one is left out if `drop_odd`.
 
-    The kept odd interval has half the duration; the scale of a vector does not matter below."""
+    A kept odd interval has half the duration; the scale of a vector does not matter below."""
     v = np.asarray(m, float)
     k = len(v) // 2
     out = [v[2 * i] + v[2 * i + 1] for i in range(k)]
@@ -337,7 +341,7 @@ def reliability(v, rng, n_products=2500, percentile=97.5):
     return 100 * float((actual >= pooled - tol).mean()), 100 * float((actual >= each - tol).mean()), len(pairs)
 
 
-def reliability_table(accepted, runs_of, montage, minutes, seed, drop_odd=False):
+def reliability_table(accepted, runs_of, montage, minutes, seed, drop_odd=True):
     """Reliability per patient for 5-min or 10-min intervals under both poolings."""
     rng = np.random.default_rng(seed)
     rows = {}

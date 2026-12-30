@@ -190,23 +190,24 @@ outcomes:
   - The clinical variables are not in the dataset and come from Table 1.
   - Ordinary least squares in place of SPSS automatic linear modelling.
 - claim: fig2a-reliability-10min
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:fig2a-reliability-10min
   measured:
-  - 93.33
+  - 100.0
   - 50.0
-  - 50.0
+  - 57.69
   assumed: true
-  notes: 'All runs, pooled products, 26 patients, median 93.3%, iqr 50.0, 13 of 26 at 100% (50.0%, out
-    of tolerance). Per pair, 100%, 33.3 (out), 57.7%. No combination has all three with all runs. With
-    Table 1''s intervals both poolings do (100, 50, 53.8% and 100, 50, 61.5%). Over five seeds, all runs
-    and pooled, the median is 93.3, the iqr 50.0 to 57.1 and the share 50.0. The variant the criterion
-    sets aside, dropping an odd last interval, gives 100%, 50 and 15 of 26 under all five seeds with all
-    runs and pooled products, and Table 1''s value for 24 of 26 patients. The claims file rejects it from
-    Table 1''s interval counts, which the deposited runs do not share. This is asked of a reader (questions/cserpan-2021.yaml).
-    Questions for the paper''s authors: which intervals entered the reliability, whether an odd last one
-    was dropped, and whether the percentile was pooled.'
+  notes: 'Changed by a reader''s answer (questions/cserpan-2021.yaml). The amended criterion lets dropping
+    an odd last 5-min interval decide the claim, where it had been a variant only. Before, with the interval
+    kept, the outcome was partially reproduced (93.3%, 50.0, 13 of 26). Now, all runs, odd interval dropped,
+    pooled products, 26 patients, median 100%, iqr 50.0, 15 of 26 at 100% (57.7%), the same under all
+    five seeds. The patients with a defined value are then exactly the 26 with one in Table 1, and 24
+    of them have Table 1''s value (not patients 22 and 26). The percentile per pair gives 100%, 40.0 (out)
+    and 57.7%. With the interval kept no combination has all three with all runs. With Table 1''s intervals
+    the interval has to be kept for all three to hold (100, 50, 53.8% pooled and 100, 50, 61.5% per pair);
+    dropped, the iqr is 36.7 or less. Questions for the paper''s authors: which intervals entered the
+    reliability, whether an odd last one was dropped, and whether the percentile was pooled.'
   deviations:
   - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
     26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
@@ -214,19 +215,24 @@ outcomes:
     in Table 1) and not of Table 1's intervals (24).
   - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
     example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
-  - An odd last 5-min interval is kept as a 10-min segment, as the criterion says.
+  - Assumption. An odd last 5-min interval is dropped when 10-min intervals are formed, the reading the
+    claims file says the paper best supports. The paper speaks of "10-min data intervals" (Results, Reliability
+    of HFO detection, paragraph 2), and the comments of getTestReTest.m describe its input as "event numbers
+    in fix length interval". The paper does not state it. With it kept and all deposited runs the claim
+    would be partially reproduced.
 - claim: fig2b-reliability-10min-age
-  outcome: not_reproduced
+  outcome: reproduced
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:fig2b-reliability-10min-age
   assumed: true
-  seed_sensitive: true
-  notes: With the readings adopted in fig2a (all runs, pooled, odd interval kept) younger 100% (iqr 17),
-    older 67% (iqr 92), P = 0.045. Under five seeds P is 0.045, 0.039, 0.045, 0.039 and 0.058, so the
-    fifth would be reproduced. Per pair P = 0.198, and with Table 1's intervals P = 0.123 (pooled) and
-    0.394 (per pair), all reproduced. With an odd last interval dropped the paper's values come out, younger
-    100% (17), older 80% (92), P = 0.208 under the claim's seed and all four others. The outcome follows
-    from keeping the odd interval, which is asked of a reader, and is not evidence against the paper.
+  notes: 'Changed by a reader''s answer (questions/cserpan-2021.yaml). The amended criterion judges the
+    claim with an odd last 5-min interval dropped. Before, with it kept, P was 0.045 and the outcome was
+    not reproduced and seed sensitive. Now younger 100% (iqr 17), older 80% (92), P = 0.208, the paper''s
+    values, and P is 0.208 under all five seeds. The percentile per pair gives P = 0.240, and Table 1''s
+    intervals 0.590 (pooled) and 1.000 (per pair). With the odd interval kept, all runs and pooled products,
+    P is 0.045, 0.039, 0.045, 0.039 and 0.058 over the seeds, so the outcome rests on dropping it. Kept,
+    the percentile per pair gives 0.198 and Table 1''s intervals 0.123 and 0.394. Question for the paper''s
+    authors: whether an odd last interval was dropped.'
   deviations:
   - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
     26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
@@ -234,18 +240,33 @@ outcomes:
     in Table 1) and not of Table 1's intervals (24).
   - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
     example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
-  - An odd last 5-min interval is kept, as in fig2a-reliability-10min.
+  - Assumption. An odd last 5-min interval is dropped when 10-min intervals are formed, the reading the
+    claims file says the paper best supports. The paper speaks of "10-min data intervals" (Results, Reliability
+    of HFO detection, paragraph 2), and the comments of getTestReTest.m describe its input as "event numbers
+    in fix length interval". The paper does not state it. With it kept the claim would not be reproduced
+    (P = 0.045).
 - claim: fig2c-reliability-rate
   outcome: reproduced
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:fig2c-reliability-rate
-  measured: 0.743
-  notes: r = 0.743, P = 1.4e-05, n = 26 (all runs, pooled, rate of the busiest channel); 0.743 to 0.753
-    over five seeds. Per pair 0.746, with Table 1's intervals 0.708 and 0.710, all within tolerance. All
-    channels added gives 0.677 with all runs. With an odd last interval dropped r = 0.725.
+  measured: 0.725
+  assumed: true
+  notes: 'Re-run because it uses the readings of fig2a-reliability-10min, which a reader''s answer changed
+    (questions/cserpan-2021.yaml). The odd last interval is now dropped. The outcome is the same, r was
+    0.743 and is 0.725, and it now rests on the runs used. All runs, pooled, rate of the busiest channel,
+    r = 0.725, P = 2.8e-05, n = 26, the same under all five seeds. Per pair 0.712; all channels added
+    0.664. With Table 1''s intervals and the odd one dropped r = 0.634 (pooled, n = 24) and 0.526 (per
+    pair), positive with P below 0.01 and out of tolerance, which would be partially reproduced. With
+    the odd interval kept r is 0.743 with all runs and 0.708 with Table 1''s. Question for the paper''s
+    authors: which intervals entered the reliability.'
   deviations:
-  - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
-    the same outcome.
+  - Assumption. The reliability uses all 227 deposited runs, not Table 1's 211 intervals. The paper has
+    26 patients with enough data for 10-min intervals (Results, Reliability of HFO detection, paragraph
+    2), which is true of the deposited runs (26 with 20 min or more, the same patients as have a value
+    in Table 1) and not of Table 1's intervals (24). With Table 1's intervals the outcome would differ
+    (see the notes).
+  - An odd last 5-min interval is dropped, as in fig2a-reliability-10min. With it kept the outcome is
+    the same.
   - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
     example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
   - The patient's rate is that of the channel with the most HFOs, reading (a). The accepted events in
@@ -280,15 +301,24 @@ outcomes:
   notebook: reproduce_cserpan_2021.ipynb
   output: claim:reliability-5min-worse-than-10min
   measured: 9
-  notes: All runs, pooled, lower with 5 min in 16 of 26 patients, higher in 1, signed rank P = 0.0036,
-    and 9 patients at 100%. Over five seeds P is 0.0031 to 0.0036 and the count 9 or 10. Per pair under
-    the claim's seed the count is 8 (P = 0.0025). With Table 1's intervals P = 0.0045 to 0.0187 and the
-    count 9 to 11.
+  assumed: true
+  notes: 'Re-run because it uses the 10-min readings of fig2a-reliability-10min, which a reader''s answer
+    changed (questions/cserpan-2021.yaml). The odd last interval is now dropped. The outcome is the same;
+    P was 0.0036 and is 0.0039. All runs, pooled, lower with 5 min in 15 of 26 patients, higher in 2,
+    signed rank P = 0.0039, and 9 patients at 100%. Over five seeds P is 0.0039 and the count 9 or 10.
+    With the 5-min percentile per pair, the reading that meets reliability-5min-age, the count is 8 under
+    the claim''s seed, out of tolerance, which would be partially reproduced (P = 0.0038 with 10-min per
+    pair, 0.0062 with 10-min pooled); it is 9 under the four other seeds. This was so before the answer
+    too and is now marked as an assumption. With Table 1''s intervals P = 0.0061 (pooled) and the count
+    is 10. Question for the paper''s authors: whether the percentile was pooled.'
   deviations:
   - The reliability uses all 227 deposited runs, as in fig2a-reliability-10min; Table 1's intervals give
     the same outcome.
-  - The 97.5th percentile is taken over the random products of all pairs of a patient, as in the usage
-    example at the top of the authors' getTestReTest.m; the percentile for each pair is shown beside it.
+  - An odd last 5-min interval is dropped when 10-min intervals are formed, as in fig2a-reliability-10min.
+    With it kept the outcome is the same.
+  - Assumption. The 97.5th percentile is taken over the random products of all pairs of a patient, for
+    both interval lengths, as in the usage example at the top of the authors' getTestReTest.m. The percentile
+    for each pair is shown beside it and gives a count of 8 under the claim's seed.
   - The paper gives no n for the test; the 26 patients with a 10-min value are used, as the criterion
     says.
 - claim: hfo-characteristics-medians
@@ -435,7 +465,7 @@ findings:
     subjects have more runs than Table 1 has intervals (sub-03, 06, 08, 14, 22, 24, 26, 27, 28, 29, 30),
     and nothing marks the ones the paper left out. The largest difference is sub-22, with 11 runs against
     5; its runs 1 and 2 have a ripple band RMS of 13.73 and 5.31 uV on Fp1-F3 where the others have 1.33
-    to 1.77. Ten of the paper's findings change outcome with the runs used.
+    to 1.77. Nine of the paper's findings change outcome with the runs used.
 - kind: metadata_insufficient
   about: data
   severity: major
