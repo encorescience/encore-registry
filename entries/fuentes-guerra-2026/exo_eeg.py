@@ -21,6 +21,10 @@ Assumptions, because the authors chose by eye and the lists are not deposited (c
   over the trials the ICA was fitted on. There is no EOG channel.
 - Rejected trials: see `reject`; one threshold for all participants, set so that the mean number of trials left is the
   770 the Methods report for the cue epochs, and 727 for the probe epochs.
+- The first rejection of trials, before the ICA, is by eye in get_2. PRE_Z drops only gross outliers there, and the
+  notebook also shows a stricter one (4).
+- sub-28: get_1 lists Fp1, C2 and FT9 as noisy but its code replaces FT9 alone, and so does `INTERPOLATE`. Fp1 is part of
+  the blink proxy, so the notebook also names the participants in whom a proxy from Fp2 alone would remove other components.
 - Picard fits the likelihood that runica (infomax) climbs, with the same nonlinearity, to a stricter tolerance.
 """
 import json
@@ -172,12 +176,12 @@ def ica(x, components=50):
     return unmix, np.linalg.pinv(unmix)
 
 
-def eye_components(x, unmix, names, threshold=EYE_R):
+def eye_components(x, unmix, names, threshold=EYE_R, blink=("Fp1", "Fp2")):
     """Correlation of each component with the blink and horizontal eye movement proxies, and those over threshold."""
     at = {n: i for i, n in enumerate(names)}
     flat = bandpass(x, 1, 10).transpose(1, 0, 2).reshape(63, -1).astype(np.float64)
     source = unmix @ flat
-    proxies = np.stack([(flat[at["Fp1"]] + flat[at["Fp2"]]) / 2, flat[at["F7"]] - flat[at["F8"]]])
+    proxies = np.stack([flat[[at[b] for b in blink]].mean(0), flat[at["F7"]] - flat[at["F8"]]])
     r = np.abs(np.corrcoef(np.vstack([source, proxies]))[:-2, -2:])
     return r, np.flatnonzero((r >= threshold).any(1))
 
@@ -268,8 +272,10 @@ MAP = (0.07, 0.58)            # 128 to 520 ms with the 50 ms the moving mean nee
 PRE_Z = 6.0                   # first rejection, before the ICA (by eye in get_2): only gross outliers
 
 
-def process(files, sub, eye=(EYE_R, 0.3, 0.7)):
-    """One recording: cleaned epochs reduced to what the claims use, and each trial's outlyingness in the three bands."""
+def process(files, sub, eye=(EYE_R, 0.3, 0.7), pre_z=(PRE_Z, 4.0)):
+    """One recording: cleaned epochs reduced to what the claims use, and each trial's outlyingness in the three bands.
+    The first of `eye` and of `pre_z` is the main reading. The others give the variants "eye0.3", "eye0.7" (components
+    at another threshold) and "pre4.0" (ICA after a stricter first rejection of trials)."""
     names, table = channel_names(files, sub), events(files, sub)
     cue, probe = table[table.code % 10 == 2], table[table.code % 10 == 3]
     raw = read_raw(files, sub)
@@ -278,31 +284,40 @@ def process(files, sub, eye=(EYE_R, 0.3, 0.7)):
     x, times = epochs(raw, cue["sample"].to_numpy(), CUE_WINDOW, names, sub)
     y, ptimes = epochs(raw, probe["sample"].to_numpy(), PROBE_WINDOW, names, sub)
     del raw
-    first = outlyingness(x) < PRE_Z
-    unmix, mix = ica(x[first])
-    r, parts = eye_components(x[first], unmix, names, eye[0])
-    info |= {"ica_trials": int(first.sum()), "r_blink": float(r[:, 0].max()), "r_horizontal": float(r[:, 1].max()),
-             "removed": parts.tolist(), "removed_n": len(parts),
-             "removed_other": [int((r >= e).any(1).sum()) for e in eye[1:]]}
     single = np.flatnonzero(cue.code.to_numpy() < 90)
     post = [names.index(c) for c in POSTERIOR]
     inside = (times >= KEEP[0] - 1e-9) & (times <= KEEP[1] + 1e-9)
     mapped = (times >= MAP[0] - 1e-9) & (times <= MAP[1] + 1e-9)
     finish = lambda z: baseline(lowpass(z), times)
+    spread = lambda z: np.stack([outlyingness(z), outlyingness(bandpass(z, 4, 7)), outlyingness(bandpass(z, 8, 30))], 1)
     out = {"info": info, "cue_code": cue.code.to_numpy() - 2, "probe_code": probe.code.to_numpy() - 3, "names": names,
            "times": times[inside], "map_times": times[mapped], "probe_times": ptimes}
-    lap = laplacian(names)
-    out["laplacian"] = finish(remove(np.einsum("ij,njt->nit", lap, x[single], optimize=True), unmix, mix, parts))[..., mapped]
-    for e in eye[1:]:
-        out[f"posterior_eye{e}"] = finish(remove(x[single], unmix, mix, np.flatnonzero((r >= e).any(1)))[:, post])[..., inside]
-    x = remove(x, unmix, mix, parts)
-    out["out_cue"] = np.stack([outlyingness(x), outlyingness(bandpass(x, 4, 7)), outlyingness(bandpass(x, 8, 30))], 1)
-    clean = finish(x[single])
-    out["posterior"], out["scalp"] = clean[:, post][..., inside], clean[..., mapped]
-    del x, clean
-    y = remove(y, unmix, mix, parts)
-    out["out_probe"] = np.stack([outlyingness(y), outlyingness(bandpass(y, 4, 7)), outlyingness(bandpass(y, 8, 30))], 1)
-    out["probe"] = baseline(lowpass(y[:, post].mean(1)), ptimes)
+    size = outlyingness(x)
+    for z in pre_z:
+        first = size < z
+        unmix, mix = ica(x[first])
+        r, parts = eye_components(x[first], unmix, names, eye[0])
+        chosen = {"" if z == pre_z[0] else f"pre{z}": parts}
+        if z == pre_z[0]:
+            fp2 = eye_components(x[first], unmix, names, eye[0], blink=("Fp2",))[1]
+            info |= {"ica_trials": int(first.sum()), "r_blink": float(r[:, 0].max()), "r_horizontal": float(r[:, 1].max()),
+                     "removed": parts.tolist(), "removed_n": len(parts),
+                     "removed_other": [int((r >= e).any(1).sum()) for e in eye[1:]], "removed_fp2": fp2.tolist()}
+            chosen |= {f"eye{e}": np.flatnonzero((r >= e).any(1)) for e in eye[1:]}
+            lap = laplacian(names)
+            out["laplacian"] = finish(remove(np.einsum("ij,njt->nit", lap, x[single], optimize=True), unmix, mix, parts))[..., mapped]
+        else:
+            info |= {f"ica_trials_pre{z}": int(first.sum()), f"removed_n_pre{z}": len(parts)}
+        for name, these in chosen.items():
+            tail = "_" + name if name else ""
+            clean, probes = remove(x, unmix, mix, these), remove(y, unmix, mix, these)
+            if not name.startswith("eye"):                   # the variants of the eye threshold keep the main trials
+                out["out_cue" + tail], out["out_probe" + tail] = spread(clean), spread(probes)
+            clean = finish(clean[single])
+            out["posterior" + tail] = clean[:, post][..., inside]
+            if not name.startswith("pre"):
+                out["scalp" + tail] = clean[..., mapped]
+            out["probe" + tail] = baseline(lowpass(probes[:, post].mean(1)), ptimes)
     return out
 
 
@@ -397,8 +412,9 @@ def draw(person, keep, rng):
     return balanced(groups, rng)
 
 
-def decoding_curves(people, keep, seed, data="posterior", by_side=False, rate=FS):
-    """Participants by time, and the times: animacy decoding of the cued item, in units of distance."""
+def decoding_curves(people, keep, seed, data="posterior", by_side=False, rate=FS, span=None):
+    """Participants by time, and the times: animacy decoding of the cued item, in units of distance. `span` limits the
+    decoding to some times (s); each time is decoded by itself, so the values are those of the whole."""
     rng = np.random.default_rng(seed)
     rows = []
     for person, k in zip(people, keep):
@@ -406,13 +422,16 @@ def decoding_curves(people, keep, seed, data="posterior", by_side=False, rate=FS
         if rate != FS:                                       # get_6 resamples to 128 Hz
             x = signal.resample_poly(x, 64, 125, axis=-1, padtype="line")
             times = times[0] + np.arange(x.shape[-1]) / rate
+        if span:
+            use = (times >= span[0] - 1e-9) & (times <= span[1] + 1e-9)
+            x, times = x[..., use], times[use]
         chosen = draw(person, k, rng)
         parts = [chosen[person["right"][chosen] == r] for r in (0, 1)] if by_side else [chosen]
         rows.append(np.mean([decode(x[p].astype(np.float64), person["animate"][p]) for p in parts], 0))
     return np.array(rows), times
 
 
-def searchlight(people, keep, seed, data="scalp", by_side_balance=True):
+def searchlight(people, keep, seed, data="scalp", by_side_balance=True, rate=FS):
     """Participants by electrodes by time, with the neighbour list of get_6_cr_topography."""
     rng = np.random.default_rng(seed)
     out = []
@@ -423,6 +442,8 @@ def searchlight(people, keep, seed, data="scalp", by_side_balance=True):
         else:
             chosen = balanced([np.flatnonzero(k & (person["animate"] == a)) for a in (1, 0)], rng)
         x, y = person[data][chosen].astype(np.float64), person["animate"][chosen]
+        if rate != FS:
+            x = signal.resample_poly(x, 64, 125, axis=-1, padtype="line")
         if data == "laplacian":                              # the 1e-6 on the diagonal is meant for microvolts
             x = x / x.std()
         rows = []

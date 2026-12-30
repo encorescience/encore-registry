@@ -14,11 +14,16 @@ Where the choices come from:
   dispersion parameter (Laplace approximation, nAGQ = 1), because R cannot be installed in the
   registry's locked Python environment. In it the penalty on the random effects is not divided by the
   dispersion, a property of lme4. `penalty="laplace"` divides it, which is the usual Laplace likelihood.
+- The mixed models were compared, while preparing, with the authors' fitted ones (the R workspace `glmms` in the same OSF
+  project, SHA-256 a69d91e60156...): on the authors' trials `glmm_logit` gives lme4's BIC to two decimals.
 - `fit_hddm` writes out the model of HDDMRegressor in HDDM 1.0.1 (its source was read: hddm_info.py,
   hddm_regression.py, pdf.pxi, wfpt.pyx), because HDDM and PyMC 2 have no installable wheels. Same
   likelihood (Navarro and Fuss series, error 1e-4, outlier density 0.1), same priors, cueing
   coefficients at group level only (HDDM's default group_only_regressors=True), same starting values
-  (find_starting_values) and same sampler (kabuki's SliceStep and its widths).
+  (find_starting_values) and same sampler (kabuki's SliceStep and its widths). HDDM 1.0.1 itself, built by hand outside
+  the locked environment, gave the same coefficients and DICs to within Monte Carlo error.
+- That sampler updates one parameter at a time and stays in the mode where it starts. `pilots` adds joint moves between
+  the modes, so that the chains converge (R-hat below 1.05, which the criterion asks for) on the same posterior.
 """
 import hashlib
 import io
@@ -37,8 +42,11 @@ OSF_SHA256 = "b6384a153453edc835a0ab6cb46427ad44246e1bad8f543c7dfb75adf783aa6b"
 KEPT = [1, 4, 5, 6, 7, 8, 10, 12, 13, 14, 17, 20, 21, 22, 23, 24, 26, 27, 28, 30, 31, 32, 33, 34, 35]
 
 
-def load_behaviour():
-    """All trials of all participants, in the order of the experiment. `sub` and `block` come from the file name."""
+def load_behaviour(practice=False):
+    """All trials of all participants, in the order of the experiment. `sub` and `block` come from the file name.
+    `practice=True` adds the practice files, which the archive holds for participants 31 to 35 alone, as block 0. The
+    authors' R script reads every file of the folder whose name starts with one of the letters of "Subject", so they are
+    in its models; the Methods describe the practice as separate from the task, so they are left out by default."""
     with urllib.request.urlopen(OSF_URL) as response:
         raw = response.read()
     assert hashlib.sha256(raw).hexdigest() == OSF_SHA256, "behavioral_data.zip is not the pinned version"
@@ -46,25 +54,25 @@ def load_behaviour():
     tables = []
     for name in archive.namelist():
         base = name.split("/")[-1]
-        if name.startswith("__MACOSX") or "_Run" not in base:
+        if name.startswith("__MACOSX") or not base.endswith(".csv") or ("practice" in base and not practice):
             continue
         # latin-1: one file holds a Spanish keyboard's n with tilde in that encoding
         table = pd.read_csv(io.BytesIO(archive.read(name)), encoding="latin-1")
         table["sub"] = int(base.split("_")[0].removeprefix("Subject"))
-        table["block"] = int(base.split("_")[1].removeprefix("Run"))
+        table["block"] = 0 if "practice" in base else int(base.split("_")[1].removeprefix("Run"))
         tables.append(table)
     trials = pd.concat(tables).sort_values(["sub", "block", "trial"], kind="stable").reset_index(drop=True)
     trials["position"] = trials.groupby("sub").cumcount()      # 0 to 803, the order of the triggers
     trials["rt_ms"] = trials.response_RT * 1000
-    # responseAcc is 0 or 1 except for one trial of participant 27 that holds 11, read as a mistyped 1: the response
-    # is the one scored correct in that participant's other trials (behaviour.ipynb shows it, with the other readings)
-    trials["correct"] = trials.responseAcc.isin([1, 11]).astype(int)
+    # responseAcc is 0 or 1 except for one trial of participant 27 that holds 11. The authors' script keeps trials with
+    # `acc == 1` for the response times, and their saved models of accuracy leave the trial out, so it is missing here
+    trials["correct"] = trials.responseAcc.where(trials.responseAcc.isin([0, 1])).astype(float)
     return trials
 
 
 def analysed(trials):
-    """Regular congruent (cueing 0) and incongruent (1) trials of the 25 participants kept."""
-    return trials[trials["sub"].isin(KEPT) & (trials.catch == 0) & (trials.cueing < 2)].copy()
+    """Regular congruent (cueing 0) and incongruent (1) trials of the 25 participants kept, with a valid accuracy."""
+    return trials[trials["sub"].isin(KEPT) & (trials.catch == 0) & (trials.cueing < 2) & trials.correct.notna()].copy()
 
 
 def cueing_means(frame, column):
@@ -227,6 +235,39 @@ def glmm_logit(correct, congruent, subject, cueing=True, random_intercept=True):
     return out
 
 
+def glmm_logit_crossed(correct, congruent, subject, trial):
+    """correct ~ cueing + (1 | subject) + (1 | trial), binomial with logit link, Laplace approximation."""
+    y = np.asarray(correct, float)
+    x = np.where(congruent, 1.0, -1.0)
+    s, t = (np.unique(g, return_inverse=True)[1] for g in (subject, trial))
+    ns, n = s.max() + 1, len(y)
+    q = ns + t.max() + 1
+    z = sparse.csr_matrix((np.ones(2 * n), (np.tile(np.arange(n), 2), np.concatenate([s, ns + t]))))
+    state = {"u": np.zeros(q)}
+
+    def minus2(par):
+        scale = np.concatenate([np.full(ns, abs(par[2])), np.full(q - ns, abs(par[3]))])
+        zl = z @ sparse.diags(scale)
+        u = state["u"]
+        for _ in range(100):
+            eta = par[0] + par[1] * x + zl @ u
+            p = special.expit(eta)
+            grad = zl.T @ (y - p) - u
+            h = (zl.T @ zl.multiply((p * (1 - p))[:, None])).toarray()
+            h[np.diag_indices(q)] += 1
+            chol = linalg.cholesky(h, lower=True, check_finite=False)
+            if np.abs(grad).max() < 1e-9:
+                break
+            u = u + linalg.cho_solve((chol, True), grad, check_finite=False)
+        state["u"] = u
+        return -2 * (y * eta - np.logaddexp(0, eta)).sum() + u @ u + 2 * np.log(np.diag(chol)).sum()
+
+    fit = optimize.minimize(minus2, [2.3, 0.05, 0.7, 0.2], method="Nelder-Mead", options={"xatol": 1e-5, "fatol": 1e-6, "maxiter": 2000})
+    cov = 2 * np.linalg.inv(_hessian(minus2, fit.x, np.full(4, 2e-3)))
+    chi2 = fit.x[1] ** 2 / cov[1, 1]
+    return {"BIC": fit.fun + 4 * math.log(n), "chi2": chi2, "p": stats.chi2.sf(chi2, 1), "n": n}
+
+
 # --- drift diffusion model -----------------------------------------------------------------------
 
 @nb.njit(cache=False, error_model="numpy", inline="always")
@@ -378,8 +419,55 @@ def _slice(which, s, value, width, rt, upper, inc, start, a, v, t, group, bv, bt
             left = new
 
 
+# The next two functions are not part of HDDM. They let the chains move between the modes of the same posterior.
+
+@nb.njit(cache=False, error_model="numpy")
+def _mixture_logq(p, means, chols, dof=5.0):
+    """Log density, up to a constant, of an equal mixture of multivariate t distributions of (log a, v, log t)."""
+    values = np.empty(len(means))
+    y = np.empty(3)
+    for m in range(len(means)):
+        quad = 0.0; logdet = 0.0
+        for i in range(3):
+            r = p[i] - means[m, i]
+            for j in range(i):
+                r -= chols[m, i, j] * y[j]
+            y[i] = r / chols[m, i, i]
+            quad += y[i] ** 2
+            logdet += math.log(chols[m, i, i])
+        values[m] = -logdet - 0.5 * (dof + 3) * math.log(1 + quad / dof)
+    best = values.max()
+    return best + math.log(np.exp(values - best).sum())
+
+
+@nb.njit(cache=False, error_model="numpy", nogil=True)
+def _jump_subjects(rt, upper, inc, start, a, v, t, group, bv, bt, means, chols, dof=5.0):
+    """One Metropolis-Hastings step per participant on (a, v, t) together, from a fixed proposal that covers the modes."""
+    old = np.empty(3); new = np.empty(3); z = np.empty(3)
+    for s in range(len(start) - 1):
+        old[0] = math.log(a[s]); old[1] = v[s]; old[2] = math.log(t[s])
+        m = np.random.randint(0, means.shape[1])
+        for i in range(3):
+            z[i] = np.random.standard_normal()
+        spread = math.sqrt(dof / np.random.chisquare(dof))
+        for i in range(3):
+            new[i] = means[s, m, i]
+            for j in range(i + 1):
+                new[i] += chols[s, m, i, j] * z[j] * spread
+        if new[0] > 4 or new[2] > 1:
+            continue
+        ratio = _mixture_logq(old, means[s], chols[s]) - _mixture_logq(new, means[s], chols[s])
+        for sign, x in ((1.0, new), (-1.0, old)):
+            aa, tt = math.exp(x[0]), math.exp(x[2])
+            ratio += sign * (_one(rt, upper, inc, start[s], start[s + 1], aa, tt, x[1], bv, bt)
+                             + _lgamma_pdf(aa, group[0], group[1]) + _lgamma_pdf(tt, group[4], group[5])
+                             - 0.5 * ((x[1] - group[2]) / group[3]) ** 2 + x[0] + x[2])       # with the Jacobian of the logs
+        if math.log(np.random.random()) < ratio:
+            a[s] = math.exp(new[0]); v[s] = new[1]; t[s] = math.exp(new[2])
+
+
 @nb.njit(cache=False, nogil=True)
-def _sample(rt, upper, inc, start, use_v, use_t, n_samples, burn, thin, seed, subj0, group0):
+def _sample(rt, upper, inc, start, use_v, use_t, n_samples, burn, thin, seed, subj0, group0, means, chols):
     np.random.seed(seed)
     ns = len(start) - 1
     a = subj0[0].copy(); v = subj0[1].copy(); t = subj0[2].copy()
@@ -399,11 +487,17 @@ def _sample(rt, upper, inc, start, use_v, use_t, n_samples, burn, thin, seed, su
                 group[2] = (2 / 9 + v.sum() / group[3] ** 2) / precision + np.random.standard_normal() / math.sqrt(precision)
             else:
                 group[j] = _slice(3 + j, 0, group[j], group_width[j], rt, upper, inc, start, a, v, t, group, bv, bt, base, x)
+        jumps = means.shape[1] > 0                           # only with `pilots`: joint moves, single ones every 4th time
         for s in range(ns):
+            if jumps and it % 4:
+                continue
             a[s] = _slice(0, s, a[s], wa, rt, upper, inc, start, a, v, t, group, bv, bt, base, x)
             _fill(rt, inc, start[s], start[s + 1], a[s], t[s], bt, base, x)
             v[s] = _slice(1, s, v[s], wv, rt, upper, inc, start, a, v, t, group, bv, bt, base, x)
             t[s] = _slice(2, s, t[s], wt, rt, upper, inc, start, a, v, t, group, bv, bt, base, x)
+        if jumps:
+            for _ in range(3):
+                _jump_subjects(rt, upper, inc, start, a, v, t, group, bv, bt, means, chols)
         if use_v:
             for s in range(ns):
                 _fill(rt, inc, start[s], start[s + 1], a[s], t[s], bt, base, x)
@@ -468,10 +562,18 @@ def ddm_arrays(frame):
     return (frame.response_RT.to_numpy(float), (frame.correct == 1).to_numpy(), (frame.cueing == 1).to_numpy(float), start)
 
 
-def fit_hddm(arrays, drift, ndt, seeds, samples=10_000, burn=1_000, thin=2, pool=None, from_high=False):
-    """One chain per seed. Returns the traces and the DIC of each chain and of all chains together."""
+def fit_hddm(arrays, drift, ndt, seeds, samples=10_000, burn=1_000, thin=2, pool=None, from_high=False, pilots=None):
+    """One chain per seed. Returns the traces and the DIC of each chain and of all chains together. With `pilots`, earlier
+    fits of the same model that sat in different modes, each iteration also proposes joint moves of each participant's
+    (a, v, t) from a mixture fitted to them. The posterior stays the same, and the chains can move between its modes."""
     subj0, group0 = starting_values(arrays, from_high)
-    job = lambda seed: _sample(*arrays, drift, ndt, samples, burn, thin, int(seed) % 2 ** 32, subj0, group0)
+    ns = subj0.shape[1]
+    means, chols = np.zeros((ns, 0, 3)), np.zeros((ns, 0, 3, 3))
+    if pilots:
+        logs = [np.stack([np.log(p[:, 0]), p[:, 1], np.log(p[:, 2])], -1) for p in (f["subjects"].reshape(-1, 3, ns) for f in pilots)]
+        means = np.stack([q.mean(0) for q in logs], 1)
+        chols = np.array([[np.linalg.cholesky(1.3 * np.cov(q[:, s].T) + 1e-8 * np.eye(3)) for q in logs] for s in range(ns)])
+    job = lambda seed: _sample(*arrays, drift, ndt, samples, burn, thin, int(seed) % 2 ** 32, subj0, group0, means, chols)
     chains = list(pool.map(job, seeds)) if pool else [job(s) for s in seeds]
     names = ["a", "a_std", "v", "v_std", "t", "t_std", "b_v", "b_t", "deviance"]
 
@@ -494,7 +596,7 @@ def fit_hddm(arrays, drift, ndt, seeds, samples=10_000, burn=1_000, thin=2, pool
     w = subj.var(1, ddof=1).mean(0); b = n * subj.mean(1).var(0, ddof=1)
     rhat_subj = np.sqrt(((n - 1) / n * w + b / n) / w)
     return {"traces": {k: traces[:, :, i] for i, k in enumerate(names)}, "subjects": subj, "start": subj0, "dic": per_chain, "dic_pooled": pooled,
-            "rhat": {names[i]: rhat[i] for i in used}, "rhat_max": float(max(np.nanmax(rhat[used]), rhat_subj.max()))}
+            "rhat": {names[i]: rhat[i] for i in used}, "rhat_subjects": rhat_subj, "rhat_max": float(max(np.nanmax(rhat[used]), rhat_subj.max()))}
 
 
 def hdi(values, mass=0.95):
