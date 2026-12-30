@@ -18,6 +18,9 @@ claims/robinson-2025.yaml, which cite both.
   replacement to the size of the smaller one; the test set is left as it is (run_decoding.m, M2).
 * Bayes factor. R BayesFactor ttestBF, rscale 0.707, complement of the null interval against the point
   null (bayesfactor_R_wrapper.m, returnindex 2, M3), computed here by quadrature.
+* Bad channels, checked only. Kurtosis beyond 5 SD over the 63 recorded channels (Methods, EEG recording and
+  preprocessing; run_preprocessing.m, pop_rejchan with 'norm' on). The mean and SD are taken without the lowest and
+  highest tenth of the channels, which is how EEGLAB normalizes there; the code does not say it.
 * Onset. First of 10 consecutive time points with BF > 10 (Methods, Statistical testing; M4).
 """
 import io
@@ -27,6 +30,7 @@ import urllib.request
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 
+import h5py
 import numba as nb
 import numpy as np
 import pandas as pd
@@ -86,6 +90,39 @@ def read_file(files, name):
     b = fetch(files[name]["urls"][0])
     assert len(b) == files[name]["size"], name
     return b
+
+
+class Remote(io.RawIOBase):
+    """A file of the snapshot read by byte ranges, for h5py."""
+    def __init__(self, entry, block=2 ** 16):
+        self.url, self.size, self.pos, self.block, self.got = entry["urls"][0], entry["size"], 0, block, {}
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, offset, whence=0):
+        self.pos = (0, self.pos, self.size)[whence] + offset
+        return self.pos
+
+    def readinto(self, out):
+        n = min(len(out), self.size - self.pos)
+        if n <= 0:
+            return 0
+        first, last = self.pos // self.block, (self.pos + n - 1) // self.block
+        for k in range(first, last + 1):
+            if k not in self.got:
+                stop = min((k + 1) * self.block, self.size) - 1
+                self.got[k] = fetch(self.url, headers={"Range": f"bytes={k * self.block}-{stop}"})
+        o = self.pos - first * self.block
+        out[:n] = b"".join(self.got[k] for k in range(first, last + 1))[o:o + n]
+        self.pos += n
+        return n
 
 
 def read_events(files, sub, ext="tsv"):
@@ -296,7 +333,7 @@ def decode(X, y, fold, seed, pairs=PAIRS):
     """Pairwise cross-validated LDA: correct test predictions (pairs x time) and test trials per pair."""
     u, f = np.unique(fold, return_inverse=True)
     X = X - X.mean(0, dtype=np.float64)
-    X = (X / X.std()).astype(np.float32)          # shift and overall scale do not change an LDA prediction
+    X = np.ascontiguousarray(X / X.std(), np.float32)   # shift and overall scale do not change an LDA prediction
     return _decode(X, y.astype(np.int64), f.astype(np.int64), len(u), pairs, int(seed) % 4294967296)
 
 
@@ -394,6 +431,7 @@ def participant(files, sub, loaded, op, rngs, seeds):
            "even": np.zeros(sh + (630, 900), np.uint8), "even_n": np.zeros(sh + (630,), np.uint8),
            "all": np.zeros(sh + (630, 900), np.uint8), "all_n": np.zeros(sh + (630,), np.uint8),
            "large": np.zeros((nd,) + sh + (900,)), "frontal": np.zeros((nd,) + sh + (900,)),
+           "large_all": np.zeros(sh + (900,)), "frontal_all": np.zeros(sh + (900,)),
            "search": np.zeros((nd, 2, 2, len(names), len(MAP_TIMES)))}
     for r in READINGS:
         out["half_" + r] = np.zeros((nd,) + sh + (2, 630, 900), np.uint8)
@@ -427,6 +465,9 @@ def participant(files, sub, loaded, op, rngs, seeds):
                         k = keep[cl][d]
                         c, n = decode(X[k][:, [pos[q] for q in CLUSTERS[cl][hi]]], y[k], seq[k], seeds[cl][d])
                         out[cl][d, ci, vi, hi] = (c / n[:, None]).mean(0)
+                for cl in ("large", "frontal"):          # variant, all 96 repeats of each word
+                    c, n = decode(X[:, [pos[q] for q in CLUSTERS[cl][hi]]], y, seq, seeds[cl][0])
+                    out[cl + "_all"][ci, vi, hi] = (c / n[:, None]).mean(0)
                 c, n = decode(Xm[even], y[even], seq[even], seeds["full"][0])
                 out["even"][ci, vi, hi], out["even_n"][ci, vi, hi] = c, n
                 for r in READINGS:          # the code's choice, all 96 repeats of each word
@@ -450,20 +491,63 @@ SEED_CLAIM = {"full": ("fig2a-single-left-hemisphere", 0), "even": ("fig2a-singl
               "search": ("figs2-searchlight-contralateral", 0)}
 
 
-def load_and_check(files, sub):
-    """Deposited continuous data of one participant, compared with the raw recording over 40 s. Both are
-    taken relative to Cz, the recording reference, so the average reference drops out."""
+def kurtosis_rule(raw, limit=5):
+    """Channels whose kurtosis lies more than `limit` SD from the mean, both taken without the extreme tenths."""
+    k = np.empty(raw.shape[1])
+    for c in range(raw.shape[1]):
+        v = raw[:, c].astype(float)
+        v -= v.mean()
+        v *= v
+        k[c] = (v * v).mean() / v.mean() ** 2 - 3
+    cut = round(0.1 * len(k))
+    q = np.sort(k)[max(cut, 1) - 1:len(k) - cut]
+    return np.flatnonzero(np.abs(k - q.mean()) / q.std(ddof=1) > limit)
+
+
+CSD_CHECK = [(ch, t) for ch in ("O1", "P7", "PO8", "P6") for t in (100, 200)]
+
+
+def compare_csd(files, sub, cont, onsets, names, op):
+    """This module's CSD epochs against the authors' epoched CSD file, for all trials at the channels and times of
+    CSD_CHECK. Returns the channel labels' agreement, the lowest correlation and the largest difference over the SD."""
+    with h5py.File(Remote(files[f"derivatives/cosmomvpa/sub-{sub:02d}_task-rsvp_cosmomvpa_CSD.mat"]), "r") as f:
+        fdim = f["ds/a/fdim/values"]
+        labels = ["".join(map(chr, np.ravel(f[k][()]))) for k in np.ravel(f[fdim[0, 0]][()])]
+        rr, dd = [], []
+        for ch, t in CSD_CHECK:
+            theirs = f["ds/samples"][labels.index(ch) + len(labels) * (t + 100)]        # channels vary fastest
+            mine = op[names.index(ch)] @ cont[:, onsets - 1 + t].astype(float)
+            rr.append(np.corrcoef(theirs, mine)[0, 1])
+            dd.append(np.abs(theirs - mine).max() / theirs.std())
+    return labels == names, min(rr), max(dd)
+
+
+def load_and_check(files, sub, op):
+    """Deposited continuous data of one participant with its checks: 40 s near the start, the middle and the end
+    compared with the raw recording (both relative to Cz, the recording reference, so the average reference drops
+    out), the kurtosis rule on the whole raw recording, and the CSD epochs against the authors' file."""
     loaded = read_continuous(files, sub)
-    s0, k = 100_000, slice(40_000, 80_000)
-    r = eeglab_filters(raw_segment(files, sub, s0, s0 + 120_000))[:, k]
-    z = loaded[0][:, s0 + k.start:s0 + k.stop].astype(float)
-    z = z[:63] - z[63]
-    rr = np.array([np.corrcoef(a, b)[0, 1] for a, b in zip(r, z)])
-    bad = [loaded[1][i] for i in np.flatnonzero(rr < 0.999)]
-    good = rr >= 0.999
-    return loaded, dict(sub=sub, samples=loaded[0].shape[1], srate=loaded[4], sd_uV=float(np.median(z.std(1))),
-                        max_diff_uV=float(np.median(np.abs(r - z).max(1)[good])), min_r=float(rr[good].min()),
-                        interpolated=bad)
+    cont, names, _, onsets, srate = loaded
+    raw = np.frombuffer(read_file(files, f"sub-{sub:02d}/eeg/sub-{sub:02d}_task-rsvp_eeg.eeg"), "<f4").reshape(-1, 63)
+    assert len(raw) == cont.shape[1]
+    k, rr, dd, sd = slice(40_000, 80_000), [], [], []
+    for share in (0.05, 0.5, 0.9):
+        s0 = int(share * (len(raw) - 120_000))
+        r = eeglab_filters(raw[s0:s0 + 120_000].T.astype(float) * RAW_SCALE)[:, k]
+        z = cont[:, s0 + k.start:s0 + k.stop].astype(float)
+        z = z[:63] - z[63]
+        rr.append([np.corrcoef(a, b)[0, 1] for a, b in zip(r, z)])
+        dd.append(np.abs(r - z).max(1))
+        sd.append(z.std(1))
+    rr, dd = np.array(rr), np.array(dd)
+    differs = (rr < 0.999).any(0)
+    rule = [names[i] for i in kurtosis_rule(raw)]
+    bad = [names[i] for i in np.flatnonzero(differs)]
+    same, r_csd, d_csd = compare_csd(files, sub, cont, onsets, names, op)
+    return loaded, dict(sub=sub, samples=cont.shape[1], srate=srate, sd_uV=float(np.median(sd)),
+                        max_diff_uV=float(np.median(dd[:, ~differs])), min_r=float(rr[:, ~differs].min()),
+                        interpolated=bad, kurtosis_rule_agrees=rule == bad, csd_labels_agree=same,
+                        csd_min_r=r_csd, csd_max_diff_sd=d_csd)
 
 
 def run_all(files, subjects=SUBJECTS, log=print):
@@ -473,17 +557,22 @@ def run_all(files, subjects=SUBJECTS, log=print):
     seeds = {k: [claim_seed(c, e + 1000 * d) for d in range(DRAWS)] for k, (c, e) in SEED_CLAIM.items()}
     rngs = {k: [np.random.default_rng(s) for s in v] for k, v in seeds.items()}
     rngs["even"] = rngs["even"][0]
-    op, _ = csd_matrix(files)
+    op, montage = csd_matrix(files)
     parts, checks, t0 = [], [], time.time()
+    threads = nb.get_num_threads()
+    nb.set_num_threads(max(1, threads - 1))     # one core stays free for the loader; the results do not depend on it
     with ThreadPoolExecutor(1) as ex:
-        nxt = ex.submit(load_and_check, files, subjects[0])
+        nxt = ex.submit(load_and_check, files, subjects[0], op)
         for i, sub in enumerate(subjects):
             loaded, chk = nxt.result()
-            nxt = ex.submit(load_and_check, files, subjects[i + 1]) if i + 1 < len(subjects) else None
+            assert loaded[1] == montage, "channel order differs from the CSD montage"
+            chk["montage_agrees"] = loaded[1] == montage
+            nxt = ex.submit(load_and_check, files, subjects[i + 1], op) if i + 1 < len(subjects) else None
             parts.append(participant(files, sub, loaded, op, rngs, seeds))
             checks.append(chk)
             del loaded
             log(f"sub-{sub:02d} done, {time.time() - t0:.0f} s")
+    nb.set_num_threads(threads)
     D = {k: np.stack([p[k] for p in parts]) for k in parts[0] if k not in ("names", "xyz")}
     D["names"], D["xyz"] = parts[0]["names"], parts[0]["xyz"]
     return D, pd.DataFrame(checks)
@@ -532,10 +621,7 @@ def behavioural_rdm(frames):
 
 
 # ---------------------------------------------------------------- check of the deposited data against the raw
-def raw_segment(files, sub, start, stop, nchan=63, scale=0.0488281):
-    f = files[f"sub-{sub:02d}/eeg/sub-{sub:02d}_task-rsvp_eeg.eeg"]
-    b = fetch(f["urls"][0], headers={"Range": f"bytes={start * nchan * 4}-{stop * nchan * 4 - 1}"})
-    return np.frombuffer(b, "<f4").reshape(-1, nchan).T.astype(float) * scale
+RAW_SCALE = 0.0488281                       # uV per unit, from the .vhdr files
 
 
 def eeglab_filters(x, fs=1000):
@@ -701,8 +787,9 @@ def delay_difference(cross, scope):
 
 def commonality(Y, x1, x2, perm, nperm, rng):
     """Unique and common variance (R2) of two predictors for each column of Y (pairs x series), averaged over the
-    last axis when Y is pairs x time x participants. Returns observed (3 x time: unique 1, unique 2, common)
-    and the maximum over permutations. perm 'labels' permutes the stimuli of the RDM, 'cells' its 630 cells."""
+    last axis when Y is pairs x time x participants. Returns observed (3 x time: unique 1, unique 2, common),
+    the maximum over permutations and their mean, which is the R2 expected from noise. perm 'labels' permutes the
+    stimuli of the RDM, 'cells' its 630 cells."""
     Y = Y.reshape(630, 900, -1).astype(np.float64)
     Y = Y - Y.mean(0)
     Y /= np.sqrt((Y ** 2).sum(0))
@@ -727,4 +814,4 @@ def commonality(Y, x1, x2, perm, nperm, rng):
         both = (a * a + b * b - 2 * rho * a * b) / (1 - rho ** 2)
         est += np.stack([both - b * b, both - a * a, a * a + b * b - both])
     est /= Y.shape[2]
-    return est[:, 0], est[:, 1:].max(1)
+    return est[:, 0], est[:, 1:].max(1), est[:, 1:].mean(1)

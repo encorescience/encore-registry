@@ -58,9 +58,11 @@ Tests the findings of [Robinson et al. (2025)](https://doi.org/10.1126/sciadv.ad
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the paper's method.
 
-Checks made on the data, all passed: the counts of participants, sequences and repeats per stimulus match the paper; event times match the stimulus clock within 1 ms; the 20 recordings are distinct; the authors' preprocessed files match the raw recordings on every channel that was not interpolated; decoding is at chance before stimulus onset and above it from 100 to 300 ms.
+Checks made on the data, all passed: the counts of participants, sequences and repeats per stimulus match the paper; event times match the stimulus clock within 1 ms; the 20 recordings are distinct; the authors' preprocessed files match the raw recordings on every channel that was not interpolated; the interpolated channels are those the paper's kurtosis rule picks; the current source density epochs match the authors' own; decoding is at chance before stimulus onset and above it from 100 to 300 ms.
+
+Two choices matter most. The Methods analyze 48 randomly drawn repeats of each word and the code all 96. The entry follows the Methods, but all 96 match the paper's Table 1 more closely, and 16 outcomes change with the draw. For four of them (`fig4-interference-after-150ms`, `table1-dual-peak-times`, `table1-onsets-contra-before-ipsi`, `figs7s8-faces-words-right-numerically-stronger`) most other draws give a different outcome from the one recorded. The Methods and the code also split the data into halves differently. The Methods' halves decide, and the two claims not reproduced depend on that.
 
 The triplet judgments of Figures 7 and 8 come from the paper's GitHub repository. The attempt record, with the reasons and the differences from the paper's method, is [`attempts/robinson-2025-01.yaml`](../../attempts/robinson-2025-01.yaml).
 
-- `reproduce_robinson_2025.ipynb`: the analysis. It takes about 45 minutes, most of it decoding, and streams about 13 GB.
+- `reproduce_robinson_2025.ipynb`: the analysis. It takes about 45 minutes, most of it decoding, and streams about 24 GB.
 - `hemifield.py`: reading the snapshot, the CSD transform, pairwise and searchlight decoding, Bayes factors, correlations across hemispheres and the commonality analysis. Other notebooks on this dataset can import it.
