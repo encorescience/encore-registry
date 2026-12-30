@@ -414,7 +414,8 @@ def draw(person, keep, rng):
 
 def decoding_curves(people, keep, seed, data="posterior", by_side=False, rate=FS, span=None):
     """Participants by time, and the times: animacy decoding of the cued item, in units of distance. `span` limits the
-    decoding to some times (s); each time is decoded by itself, so the values are those of the whole."""
+    decoding to some times (s); each time is decoded by itself, so the values are those of the whole. `by_side=True`
+    decodes left-cue and right-cue trials apart and averages them; `(0,)` or `(1,)` gives one side of the same draw."""
     rng = np.random.default_rng(seed)
     rows = []
     for person, k in zip(people, keep):
@@ -426,7 +427,8 @@ def decoding_curves(people, keep, seed, data="posterior", by_side=False, rate=FS
             use = (times >= span[0] - 1e-9) & (times <= span[1] + 1e-9)
             x, times = x[..., use], times[use]
         chosen = draw(person, k, rng)
-        parts = [chosen[person["right"][chosen] == r] for r in (0, 1)] if by_side else [chosen]
+        sides = (0, 1) if by_side is True else by_side       # the sides decoded apart and averaged, 0 left and 1 right
+        parts = [chosen[person["right"][chosen] == r] for r in sides] if sides else [chosen]
         rows.append(np.mean([decode(x[p].astype(np.float64), person["animate"][p]) for p in parts], 0))
     return np.array(rows), times
 

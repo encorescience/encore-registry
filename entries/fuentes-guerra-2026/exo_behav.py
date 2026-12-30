@@ -15,7 +15,8 @@ Where the choices come from:
   registry's locked Python environment. In it the penalty on the random effects is not divided by the
   dispersion, a property of lme4. `penalty="laplace"` divides it, which is the usual Laplace likelihood.
 - The mixed models were compared, while preparing, with the authors' fitted ones (the R workspace `glmms` in the same OSF
-  project, SHA-256 a69d91e60156...): on the authors' trials `glmm_logit` gives lme4's BIC to two decimals.
+  project, SHA-256 a69d91e60156...): on the authors' trials `glmm_logit` gives lme4's BIC to two
+  decimals. That comparison, and the one with HDDM below, were made outside the notebook, whose outputs do not show them.
 - `fit_hddm` writes out the model of HDDMRegressor in HDDM 1.0.1 (its source was read: hddm_info.py,
   hddm_regression.py, pdf.pxi, wfpt.pyx), because HDDM and PyMC 2 have no installable wheels. Same
   likelihood (Navarro and Fuss series, error 1e-4, outlier density 0.1), same priors, cueing

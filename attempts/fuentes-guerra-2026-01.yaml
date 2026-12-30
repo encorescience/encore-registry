@@ -33,8 +33,7 @@ inputs:
   source: https://osf.io/e3gxj (the paper's OSF project, scripts dated 2025-12-11 to 2026-03-04)
 - what: The authors' fitted mixed models (R workspace glmms, SHA-256
     a69d91e6015622130bf52d65e618a9aded890207e5bea3666b4b43534e357f16), read outside the notebooks while preparing the
-    revision, to find which trials the paper's models hold and to compare the entry's code with lme4. No number in the
-    outcomes comes from it.
+    revision, to find which trials the paper's models hold and to compare the entry's code with lme4. No output of the notebooks shows that comparison, and no number in the outcomes comes from it.
   source: https://osf.io/e3gxj (the paper's OSF project, ANALYSES_SCRIPTS/BEHAVIORAL/GLMMs)
 - what: Definition of the drift diffusion model (likelihood, priors, starting values, slice sampler, DIC), written
     out in exo_behav.py from the source of HDDM 1.0.1 and kabuki 0.6.5, which cannot be installed here.
@@ -63,12 +62,11 @@ outcomes:
     Mixed model chi-square 23.09, p = 1.5e-06 (paper 31.21). With the usual Laplace likelihood in place of lme4's objective
     71.95, and with RTs of 200 to 1200 ms only 23.06 and an effect of -37.84 ms. With the practice trials of participants
     31 to 35, which the authors' script reads, 677.87 ms (SD 99.1), 715.28 ms (SD 98.4) and -37.41 ms (SE 4.28) on 12,720
-    correct trials, the paper's means, SDs and SE, with a chi-square of about 22 and an AIC of 162797.3 (paper 162799.36).
+    correct trials, the paper's means, SDs and SE, with an AIC of 162797.3 and a BIC of 162864.3, each 2.1 below the paper's. The chi-square is still about 22 there, so the gap to the paper's 31.21 is unexplained. The paper gives no number of trials.
   deviations:
   - The mixed model is this entry's own code for the objective of lme4's glmer, as R cannot be installed in the
     locked environment.
-  - The practice trials that the authors' script includes are left out and shown as a variant. The Methods describe
-    the practice as separate ("Before the main task, participants completed a practice block") and do not say it was analysed.
+  - The practice trials that the authors' script includes are left out and shown as a variant. The Methods describe the practice as separate and without cues ("Before the main task, participants completed a practice block of 18 trials (16 regular, 2 catch) without retro-cues") and do not say it was analysed. A trial without a cue can be neither congruent nor incongruent, though the files label each one so.
 - claim: fig2cd-accuracy-no-cueing-effect
   outcome: reproduced
   notebook: behaviour.ipynb
@@ -82,8 +80,7 @@ outcomes:
     trials at the deadline 0.161. A paired t test over participants, not the paper's test, gives p = 0.007.
   deviations:
   - One trial (participant 27, run 1, trial 95) has the value 11 in responseAcc and is left out, as in the authors'
-    models (their R script keeps `acc == 1` for response times, and their saved models of accuracy hold one trial fewer
-    for this participant). Read as 1 it gives p = 0.057 and as 0 p = 0.061.
+    models (their R script keeps `acc == 1` for response times, and their saved models of accuracy, read outside the notebook, hold one trial fewer for this participant). Read as 1 it gives p = 0.057 and as 0 p = 0.061.
   - The practice trials that the authors' script includes are left out and shown as a variant, as for the response times.
   - The mixed model is this entry's own code (Laplace approximation), as R cannot be installed in the locked
     environment.
@@ -94,7 +91,7 @@ outcomes:
   measured: 0.0514
   notes: With the random intercept kept in the null model (reading a) BF10 is 0.051, which favours the null model but is
     strong evidence by convention (below 1/10), not moderate. With no random effect in the null model (reading b) it is
-    2.0e119. With the practice trials, on which the paper's other numbers for accuracy are recovered, it is 0.024, the
+    2.0e119. With the practice trials, on which the paper's BIC and p-value for accuracy are recovered, it is 0.024, the
     value that the paper's own chi-square of 2.12 with 14,000 trials gives. 0.28 would need about 106 observations. For
     the paper's authors, which models, BICs and number of observations gave 0.28?
   deviations:
@@ -106,22 +103,20 @@ outcomes:
   output: claim:fig2ef-drift-rate
   measured: [-0.337, 0.337]
   notes: Drift rate is lower on incongruent trials by 0.337 (95% HDI of the coefficient -0.386 to -0.283, posterior SD
-    0.027), inside both tolerances and 0.004 from the bound of the narrower one (0.341). Under the four more seeds it is
-    0.336, 0.337, 0.337 and 0.338, the same outcome. This is from chains that can move between the two modes of the
+    0.027), inside both tolerances and 0.004 from the bound of the narrower one (0.341). Under the four more seeds it is 0.338, 0.338, 0.337 and 0.338, the same outcome. This is from chains that can move between the two modes of the
     posterior, with no R-hat above 1.05, as the criterion asks. HDDM's own sampler, with 10,000 samples, gives 0.345, just
     outside 0.313 plus or minus 0.028, with R-hat up to 1.11 and participants 8, 24 and 26 mostly in the other mode. On those chains
-    the outcome would be partially reproduced, as it was before the first verification. With trials at the 1.2 s deadline
-    kept the effect is 0.337 (R-hat up to 1.45, 1.01 or less for the coefficient) and with the practice trials 0.319. In
+    the outcome would be partially reproduced, as it was before the first verification. With trials at the 1.2 s deadline kept the effect is 0.340, on the bound of the narrower tolerance (0.341), and with the practice trials 0.320, with no R-hat above 1.02 in either. In
     15 of 25 participants the posterior sits at very high thresholds, with the errors left to the 5% outlier term. When
     cueing may also change nondecision time (model 1) the effect on drift is -0.004 (HDI -0.071 to 0.068) and nondecision
     time carries the difference.
   deviations:
   - HDDM cannot be installed in the locked environment, so its model and sampler are written out in Python (exo_behav.py)
-    from the source of version 1.0.1. Short runs of HDDM 1.0.1 itself, made outside the notebook while preparing, agreed.
+    from the source of version 1.0.1. Short runs of HDDM 1.0.1 itself, made outside the notebook while preparing, agreed; no output of the notebook shows this.
   - The main result adds joint moves of each participant's threshold, drift and nondecision time to HDDM's sampler, with
     the same model, priors and data, because HDDM's sampler does not reach the R-hat the criterion asks for. It uses 6,000
     samples per chain, 1,000 of them burn-in, in place of 10,000 and 1,000.
-  - The four more seeds use chains of 1,500 samples, 500 of them burn-in, with R-hat up to 1.28 for some participants' parameters.
+  - The four more seeds use chains of 1,500 samples, 300 of them burn-in, with R-hat up to 1.13, and the other selections of trials chains of 2,500 samples, 300 of them burn-in.
   - Trials at or past 1.2 s are left out, as in hddm_model_creation.py, which the Methods do not mention.
 - claim: table1-hddm-model-selection
   outcome: partially_reproduced
@@ -130,17 +125,16 @@ outcomes:
   measured: [-5163.2, -4907.1, -5161.1]
   notes: DIC of the last chain for models 1, 2 and 3, as the script writes it (paper -4078.3, -3806.8, -4079.8); over all
     chains -5161.1, -4907.6 and -5162.9. Model 2 is closest to zero, above the others by 256.1 and 254.1 (paper 271.5 and
-    272.9), and by 239 to 257 under the four more seeds, but every value is outside the tolerance. By the usual rule and the
+    272.9), and by 251 to 260 under the four more seeds, but every value is outside the tolerance. By the usual rule and the
     authors' script (lowest DIC) model 1 or model 3 is selected, depending on the chain, and never model 2. The DIC depends
     on the mode the chains sit in, being -4783 for model 2 with HDDM's sampler and -3339 from high thresholds, with the same
-    order. With trials at the deadline kept the order changes and model 2 has the lowest DIC over all chains (-1288, against -1169
-    and -1137), but it has not converged there (R-hat up to 1.45). In model 1 the effect on drift is -0.004 (HDI -0.071 to
+    order. The order also holds with trials at the deadline kept (over all chains -1132, -898 and -1131) and with the practice trials (-4689, -4438 and -4690), with no R-hat above 1.02 for any of the three models. No selection of trials brings all three values within the tolerance, and the gap of about 1,100 to the paper's is unexplained. In model 1 the effect on drift is -0.004 (HDI -0.071 to
     0.068) and that on nondecision time 39 ms (HDI 34 to 44), so the conclusion that cueing acts on drift rests on choosing
     the model with the highest DIC.
   deviations:
   - HDDM's model, sampler and DIC are written out in Python, and the main result adds moves between modes, as for fig2ef-drift-rate.
   - The main fits use 6,000 samples per chain, and HDDM's own sampler 3,000 for models 1 and 3, in place of 10,000.
-  - The four more seeds use chains of 1,500 samples, 500 of them burn-in.
+  - The four more seeds use chains of 1,500 samples, 300 of them burn-in, and the other selections of trials 2,500, 300 of them burn-in.
 - claim: fig3a-animacy-decoding
   outcome: partially_reproduced
   assumed: true
@@ -171,8 +165,7 @@ outcomes:
   assumed: true
   notebook: eeg.ipynb
   output: claim:fig3a-preprobe-decoding
-  notes: Mean from 0 to 250 ms above zero without significance, t(24) = 1.896, p = 0.0701 smoothed and 1.754, p = 0.0922
-    unsmoothed (paper 2.174, 0.0398). Smoothed p under the five seeds is 0.070, 0.124, 0.088, 0.100 and 0.082. No trial rejection gives
+  notes: Mean from 0 to 250 ms above zero without significance, t(24) = 1.896, p = 0.0701 smoothed and 1.754, p = 0.0922 unsmoothed (paper 2.174, 0.0398). Smoothed p under the five seeds is 0.070, 0.124, 0.088, 0.100 and 0.082. No trial rejection gives
     0.051 and thresholds of 6.5, 10 and 15 give 0.053, 0.101 and 0.054, but a stricter first rejection before the ICA gives
     0.027. Over 100 balanced draws 39% are significant (62% without trial rejection), and curves averaged over the draws give
     0.046 smoothed and 0.058 unsmoothed. The direction is the paper's and the result is borderline, so it is not evidence that
@@ -188,8 +181,7 @@ outcomes:
   notes: Three significant clusters in place of one, 88 to 504 ms (p = 0.0004), 636 to 836 ms (0.0076) and 912 to 1,000 ms (0.0275);
     the first is given as measured. The strongest cluster under the four more seeds is 644 to 808, 80 to 524, 616 to 800 and 68
     to 512 ms, partial each time, as under every other reading and choice of components and with a test up to 1,500 ms. Over
-    100 balanced draws none is inside both tolerances, and curves averaged over them give 204 to 500 ms as the strongest cluster. Decoding within each side holds,
-    so the side of the cue does not explain it. Open for the authors, besides the components and trials removed, is the window of the
+    100 balanced draws none is inside both tolerances, and curves averaged over them give 204 to 500 ms as the strongest cluster. Decoding within the two sides, averaged, is above chance, which the side of the cue cannot produce. Each side alone, which the claim does not test, has significant clusters at different times, 256 to 532 and 592 to 844 ms for left-cue and 88 to 280 and 908 to 1,000 ms for right-cue trials. The mean over 200 to 1,000 ms is above zero for left-cue trials (p = 0.014) and not significantly for right-cue trials (p = 0.09). Open for the authors, besides the components and trials removed, is the window of the
     cluster test, which the paper does not state.
   deviations: *eegdev
 - claim: suppl-preprobe-decoding-by-cue-side
@@ -201,7 +193,7 @@ outcomes:
   notes: t(24) = 2.260, p = 0.0331 smoothed and 2.170, p = 0.0402 unsmoothed (paper 2.464, 0.0211). The outcome depends on which
     trials are drawn for balancing. Smoothed p under the five seeds is 0.033, 0.085, 0.018, 0.068 and 0.008 (mean x 100 of 0.299,
     0.265, 0.391, 0.279 and 0.392), significant under three. Over 100 draws 79% are significant, and curves averaged over them give
-    0.031. Other choices of components give 0.035 to 0.050. No trial rejection gives 0.013 and 128 Hz 0.033. The question for
+    0.031. A higher eye threshold (0.7) and a stricter first rejection give 0.035 and 0.040. The lower eye threshold (0.3) lands on the boundary, 0.05002 smoothed, and gives 0.062 unsmoothed. The right-cue trials alone give 0.024 and the left-cue trials alone 0.198. No trial rejection gives 0.013 and 128 Hz 0.033. The question for
     the authors is that of fig3a-animacy-decoding.
   deviations: *eegdev
 - claim: fig3b-searchlight-posterior
@@ -209,12 +201,22 @@ outcomes:
   assumed: true
   notebook: eeg.ipynb
   output: claim:fig3b-searchlight-posterior
-  notes: Mean over 128 to 520 ms (x 1000) of 1.595 at the 15 posterior channels and 0.486 at the other 48 (paired t(24) = 2.24,
-    p = 0.034), and the five highest electrodes (P8, O1, PO3, PO8, P6) are posterior. Both parts hold under the five
+  notes: Mean over 128 to 520 ms (x 1000) of 1.595 at the 15 posterior channels and 0.486 at the other 48 (paired t(24) = 2.24, p = 0.034), and the five highest electrodes (P8, O1, PO3, PO8, P6) are posterior. Both parts hold under the five
     seeds (posterior 1.468 to 1.745, other 0.486 to 0.580), to 504 ms, without trial rejection, at 128 Hz, at other
     thresholds for eye components (difference not significant at 0.3, p = 0.086) and with the code's choices (Laplacian, no balance over side), where the difference is not significant (p = 0.235). Open for the
     authors is what "predominantly" was judged on, as the paper gives no measure or test.
-  deviations: *eegdev
+  deviations:
+  - Eye components are assumed to be those whose time course (1 to 10 Hz) correlates at 0.5 or more with a blink or a
+    horizontal eye movement proxy from the frontal channels. The authors chose them by eye and give no list; 0.3 and 0.7 are shown as variants.
+  - The first rejection of trials before the components are computed, also by eye, is assumed to drop gross outliers alone
+    (robust z above 6). A stricter one (4) is shown as a variant.
+  - Rejected trials are assumed to be those whose variance, unfiltered or at 4 to 7 or 8 to 30 Hz, is most extreme for the
+    participant, with one threshold set to leave the paper's mean numbers of trials (770 for the cue, 727 for the
+    probe). The authors chose them by eye and give no list.
+  - Independent components are computed with Picard, which maximises the likelihood of infomax, in place of runica.
+  - The paper gives no measure and no test of "predominantly posterior". The two parts of the criterion, a larger mean at the
+    15 posterior channels than at the other 48 and at least three of the five highest electrodes among the 15, are the
+    claims file's choices, so the outcome rests on them as an assumption.
 - claim: fig4b-early-congruency-erp
   outcome: reproduced
   assumed: true
@@ -252,7 +254,7 @@ findings:
   output: finding-trigger-codes
   statement: The trigger codes 11 to 126 in the events files have no key. The README and the sidecars do not say which are
     encoding, cue, probe or catch trials, congruent, incongruent or neutral, or left or right. The key is only in the scripts of
-    the paper's OSF project (e3gxj). Code 255, three times per recording, is explained nowhere.
+    the paper's OSF project (e3gxj). Code 255, three times in each of the 25 recordings, is explained nowhere. The only word on the design is in the sidecars' TaskDescription, "Exogenous attention task (neutral LAT blocked)", which maps no code.
 - kind: data_missing
   severity: major
   notebook: eeg.ipynb
@@ -275,8 +277,7 @@ findings:
     interval is about 1,532 ms. The Methods give 250 to 350 ms and 1,500 ms.
 - kind: methods_unavailable
   statement: Which independent components and which trials were removed is not deposited, and both were chosen by eye. Could the
-    authors share the lists? The start of the decoding cluster (128 to 236 ms) depends on the rule used in their place, and
-    the preprobe test comes close to 0.05 under some rules.
+    authors share the lists? The start of the decoding cluster (124 to 236 ms) depends on the rule used in their place, and so does the preprobe test (p from 0.027 to 0.101).
 - kind: methods_unavailable
   statement: Three details of the EEG analysis are not given. What measure is behind "predominantly" posterior in the searchlight, over which window
     was the cluster test of the supplementary figure run, and what does the width of 3 passed to the smoothing function of
@@ -290,9 +291,9 @@ findings:
     nondecision time only. In this attempt the model with both effects gives no effect on drift (-0.004, HDI -0.071 to 0.068) and
     one of 39 ms on nondecision time.
 - kind: code_mismatch
-  statement: The paper's mixed models include practice trials that the paper does not mention. The R script reads every file whose name
+  statement: The paper's mixed models include practice trials, although the Methods say the practice block was "without retro-cues" and do not say that it was analysed. Without a cue a trial can be neither congruent nor incongruent, but the practice files label every trial as one or the other. The R script reads every file whose name
     starts with a letter of "Subject", and the archive holds practice files for participants 31 to 35 alone (196 regular trials,
-    125 correct). With them the paper's 12,720 correct trials, means, SDs and SEs are recovered, and without them there are 12,595. The BIC given for accuracy (8995.41) is that of
+    125 correct). With them there are 12,720 correct trials and the paper's means, SDs and SEs are recovered, and without them there are 12,595. The paper gives no number of trials, but its AIC and BIC for response times imply 12,708 to 12,736. The BIC given for accuracy (8995.41) is that of
     a model with a random intercept for trials too, where the text describes one for participants alone (8993.95). Without the practice
     trials the test on accuracy gives p = 0.058 in place of 0.145. Was the practice meant to be analysed, and was it in the table given to HDDM?
 - kind: other
@@ -366,26 +367,21 @@ verifications:
     reason: b = -0.344, HDI -0.401 to -0.291, which excludes zero in the right direction. It is within 0.051 of
       -0.315, but 0.344 misses 0.313 +/- 0.028 by 0.003. (Problem 1) The drift models do not converge. The criterion
       asks for R-hat below 1.05, and the largest values are 1.27, 1.16 and 1.35. The cueing coefficient itself is
-      stable. (Problem 2) The drift outcome turns on the 1.2 s cut-off. (Problem 7) Model 1 undercuts the paper's
+      stable. (Problem 2) The drift outcome turns on the 1.2 s cut-off, which comes from the code; the Methods do not mention it. Keeping those trials gives b = -0.330, which is within both tolerances and would count as reproduced. (C3) Whether the drift outcome holds with the 1.2 s trials kept needs the full 10,000-sample run for all three models, with R-hat for each parameter. (Problem 7) Model 1 undercuts the paper's
       interpretation and should be reported next to the drift claim.
     response: The outcome was changed to reproduced. To meet the criterion's R-hat, moves between the modes of the
-      posterior were added to the sampler. The converged chains (no R-hat above 1.05) give 0.337, inside both
-      tolerances, under five seeds. HDDM's own sampler is still shown and gives 0.345, for which the verifier's
-      outcome would hold, so the outcome depends on the sampler and is close to the bound. With converged chains the
-      1.2 s cut-off no longer decides it (0.337 with those trials kept). R-hat is printed for every parameter, and the
+      posterior were added to the sampler. The converged chains (no R-hat above 1.05) give 0.337, inside both tolerances. Shorter chains under four more seeds gave 0.336 to 0.338, with R-hat up to 1.28 for some participants' parameters. HDDM's own sampler is still shown and gives 0.345, for which the verifier's
+      outcome would hold, so the outcome depends on the sampler and is close to the bound. With the 1.2 s trials kept the effect was 0.337, in chains that had not converged (R-hat up to 1.45), so that point stayed open until round 2. R-hat is printed for every parameter, and the
       result of model 1 is stated with the drift claim.
   - claim: table1-hddm-model-selection
     agrees: true
     outcome: partially_reproduced
     reason: Model 2 is above both others by 228 to 280, so rule (a) picks it. No DIC is within 10%. Rule (b) picks
       model 1 on the last chain and model 3 on all chains. (Problem 1) The DIC depends on the mode, about -4786
-      normally and about -3358 when started from high thresholds, so the comparison with Table 1 is weak. (C3) Whether
-      the outcome holds with the 1.2 s trials kept needs the full run for all three models, with R-hat for each
-      parameter.
+      normally and about -3358 when started from high thresholds, so the comparison with Table 1 is weak.
     response: The DICs now come from chains that move between the modes, with R-hat of every parameter, and are
       given for both kinds of chain. All three models were fitted with the 1.2 s trials kept, with 2,500 samples per
-      chain and not 10,000. The order then changes, but model 2 does not converge (R-hat up to 1.45), so this is
-      reported as unsettled.
+      chain and not 10,000. The order then changed, but none of the three had converged (R-hat up to 1.15, 1.45 and 1.39), so this was reported as unsettled.
   - claim: fig3a-animacy-decoding
     agrees: true
     outcome: partially_reproduced
@@ -393,7 +389,7 @@ verifications:
       12.8. All five seeds are partial. (Problem 5) With no rejection it becomes reproduced (136 to 520 ms), and a
       threshold of 6.5 does the same. The rule is reasonable, and the paper describes rejection, so I keep the main
       reading. (Problem 6) The first rejection before the ICA was never varied.
-    response: Added 100 balanced draws (48% inside both tolerances, 128 to 504 ms on averaged curves) and a stricter
+    response: Added 100 balanced draws (about half inside both tolerances, 128 to 504 ms on averaged curves) and a stricter
       first rejection (124 to 508 ms). A run with no first rejection was left out of the notebook, as its ICA is too
       slow. The outcome stays that of the claim's seed, and the notes say how much it depends on the draw.
   - claim: fig3a-preprobe-decoding
@@ -440,3 +436,107 @@ verifications:
     reason: The negative cluster runs 544 to 768 ms, p about 0.007. Both bounds are within tolerance. Same
       dependence on trial rejection.
     response: As for the early cluster.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebooks)
+  reviewed: Round 2. The full executed notebooks, the two helper modules, the README, the claims file, the attempt record and
+    the paper's text. The verifier did not download data or re-run anything. It agreed with all 13 outcomes, one of them
+    changed from its round 1, and found no misreading of the paper in the claims file, so no question is asked of a reader. No finding is
+    rated critical, and it would not raise any to it. It found the ratings of findings 1 to 4 right. It listed sentences of the
+    notebooks, the README and this record that the outputs did not support, and notes that held values of an earlier run. The sentences were corrected. The notes hold the values of the last run. That run gave again the EEG values the notes had held, which differ from those of the run the verifier read by no more than a few units in the last digit, or one draw in 100. The EEG numbers are therefore not identical from run to run, and no outcome moves with them. In
+    round 1 of this record, two of its reasons were corrected as it asked, and two of the replies. For finding 1, the
+    cell now prints code 255 in all recordings and where the word "neutral" occurs. In the reasons below, B is
+    behaviour.ipynb and E is eeg.ipynb, with cells numbered from 0. No outcome changed and none is proposed to change. After the last run one sentence of eeg.ipynb was edited (the largest p over the five seeds is given as 0.12, in place of 0.125) and the run times in the README and entry.yaml were updated; no code changed. Its report is
+    transcripts/fuentes-guerra-2026/verifier-2-report.md.
+  results:
+  - claim: behaviour-eeg-link
+    agrees: true
+    outcome: reproduced
+    reason: 804 trials in all 25; lowest agreement 0.995 (E[9]).
+    response: No change.
+  - claim: fig2ab-rt-cueing-effect
+    agrees: true
+    outcome: reproduced
+    reason: 676.8, 714.9 and -38.10 ms; chi-square = 23.09 (B[6], B[7]). No output shows that the paper's 31.21 comes from
+      lme4's estimate of the standard error. With the practice trials chi-square is still 22.43, so the gap is unexplained. The RT
+      BIC with them is 162,864.3 against 162,866.42, and the paper reports no trial number. The paper says the practice
+      block was "without retro-cues", which is the strongest reason to leave these trials out.
+    response: The gap in chi-square is now called unexplained. The text says which of the paper's values the practice trials recover
+      and that the trial number is inferred. The passage "without retro-cues" is quoted in the notebook, the README, the
+      deviation and finding 9, and the data check prints the cueing labels that the practice files carry all the same.
+  - claim: fig2cd-accuracy-no-cueing-effect
+    agrees: true
+    outcome: reproduced
+    reason: Fragile. p = 0.0575; all values within tolerance (B[10]).
+    response: No change of outcome. The reason for leaving out the practice trials was added, as for the response times.
+  - claim: accuracy-bayes-factor
+    agrees: true
+    outcome: partially_reproduced
+    reason: 0.0514 under (a), 2.0e119 under (b) (B[13]).
+    response: No change.
+  - claim: fig2ef-drift-rate
+    agrees: true
+    outcome: reproduced
+    reason: Changed from round 1. HDDM's own sampler reaches an R-hat of 1.11 (B[16]). The new chains print a largest value of 1.05
+      with none above 1.05 (B[18]). The added joint moves leave the posterior unchanged. The result, -0.3368, is within both
+      tolerances, by 0.004 for the narrower one. The sampler was changed after the first outcome was known, and the record says
+      so and gives the other result (0.345, partial). The outcome depends on the sampler. The chains with the 1.2 s trials kept are not converged (R-hat 1.45), and
+      of the five seeds only the claim's has no R-hat above 1.05.
+    response: The two sentences of the round 1 reply were corrected. The variants were run again with joint moves fitted to their own trials, in two stages. The
+      largest R-hat is now 1.02 on the other selections of trials and 1.13 under the four more seeds. With the 1.2 s trials kept
+      the effect is 0.340, inside the narrower tolerance by 0.001, so that selection sits on the bound, and the notes say so.
+  - claim: table1-hddm-model-selection
+    agrees: true
+    outcome: partially_reproduced
+    reason: Model 2 is highest by 254 to 256; no DIC within 10% (B[23]). The order of the DICs reverses when the 1.2 s trials are kept,
+      in fits that did not converge, models 1 and 3 included (R-hat 1.15 and 1.39). The gap of about 1,100 from the paper's DICs is
+      unexplained. With the practice trials only model 2 was fitted, so the model comparison is not shown.
+    response: All three models were fitted again with the 1.2 s trials kept, and with the practice trials, in chains whose largest R-hat is 1.02.
+      Model 2 is then closest to zero in both (-1132, -898 and -1131, and -4689, -4438 and -4690). The reversed order came from the chains that had not
+      converged, and the text that reported it was replaced. The gap to the paper's DICs is stated as unexplained.
+  - claim: fig3a-animacy-decoding
+    agrees: true
+    outcome: partially_reproduced
+    reason: Close. 168 to 520 ms; all five seeds partial (E[19]). The outcome is that of the claim's seed. Curves averaged over 100
+      draws would give reproduced (128 to 504 ms), and this should stay visible beside the outcome. `seed_sensitive` also fits this claim (47% of draws reproduce it).
+    response: The result over the draws now stands beside the outcome in the README and the summary. `seed_sensitive` is not set, because
+      the protocol defines it as an outcome that is not the same under all five seeds, and here all five are partial. The notes give the share of draws.
+  - claim: fig3a-preprobe-decoding
+    agrees: true
+    outcome: not_reproduced
+    reason: Borderline. p = 0.0703; all five seeds above 0.05 (E[25]). The outcome is that of the claim's seed. Curves averaged over 100 draws would
+      give reproduced (p = 0.046 smoothed, though 0.058 unsmoothed), and this should stay visible beside the outcome. `seed_sensitive` also fits this
+      claim (39% significant).
+    response: As for fig3a-animacy-decoding. All five seeds give not reproduced, so `seed_sensitive` is not set. The range of p over the seeds was
+      corrected, and finding 5 now gives the full range over the rejection rules, 0.027 included.
+  - claim: suppl-decoding-by-cue-side
+    agrees: true
+    outcome: partially_reproduced
+    reason: Three clusters; none of 100 draws within both tolerances (E[28]). Only the average of the two sides is tested. No output
+      shows either side alone, so "Decoding within each side holds" is not supported.
+    response: Each side alone was added, under the five seeds. Both sides have significant clusters, at different times, and
+      the mean over 200 to 1,000 ms is significant for left-cue trials only. The sentences now say this, and that the claim tests the average.
+  - claim: suppl-preprobe-decoding-by-cue-side
+    agrees: true
+    outcome: reproduced
+    reason: Seed-dependent. p = 0.0332; 79% of 100 draws significant (E[31]). "Other components give p of 0.035 to 0.050" is true of the smoothed
+      curves only. Unsmoothed, the 0.3 eye threshold gives p = 0.062. The smoothed 0.0500 sits on the boundary and cannot be judged as printed.
+    response: The sentence now gives both curves and says that the 0.3 threshold lands on the boundary. The p-values are printed with one more digit
+      (0.05002 smoothed).
+  - claim: fig3b-searchlight-posterior
+    agrees: true
+    outcome: reproduced
+    reason: Both parts hold in every run (E[34]). The claim also rests on the claims file's own measure of "predominantly posterior". The claims file asks
+      for that gap to be recorded as a deviation, and it appears only as a question in the notes.
+    response: Added to the deviations of this claim, and stated in the conclusion, the summary and the README.
+  - claim: fig4b-early-congruency-erp
+    agrees: true
+    outcome: reproduced
+    reason: 136 to 276 ms, p = 0.0165 (E[38]). Both ERP claims need the most extreme trials removed. They hold at thresholds from 5 to 15 and
+      fail at 30 and above.
+    response: No change. The notes and the conclusion say so.
+  - claim: fig4b-late-congruency-erp
+    agrees: true
+    outcome: reproduced
+    reason: 544 to 768 ms, p = 0.0070 (E[41]). It needs the most extreme trials removed, as the early cluster does.
+    response: No change. The last run prints 0.0069 for this p-value, as the notes have it, and the run the verifier read printed 0.0070.
