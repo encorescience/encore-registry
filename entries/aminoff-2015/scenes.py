@@ -394,6 +394,14 @@ class Registration:
                                   whichtoinvert=[False, True, False], interpolator="nearestNeighbor")
         return np.rint(a.numpy()).astype(np.int16)
 
+    def coordinates(self, tpl):
+        """MNI coordinates (mm, right and anterior and up positive) of every voxel of the mean EPI."""
+        import ants
+        g = np.indices(tpl.shape).reshape(3, -1)
+        xyz = (tpl.affine[:3, :3] @ g + tpl.affine[:3, 3:]).reshape((3,) + tpl.shape)
+        return np.stack([ants.apply_transforms(self.E, to_ants(v, tpl.affine), [self.rig, self.aff, self.inv],
+                                               whichtoinvert=[False, True, False], interpolator="linear").numpy() for v in xyz])
+
     def to_mni(self, vol):
         """A volume of the EPI grid in the template's grid."""
         import ants
@@ -464,26 +472,31 @@ def process(sub, F, atlases, seed_list=None, methods=("rwls", "ols")):
         series[r] = Y[-1]
         bl = blocks(read_events(F, *([sub] + list(r))))
         end = len(y) * TR
-        seen.append([(bl[bl.kind == k].onset + 16 <= end).any() for k in CONDITIONS])
+        seen.append([(bl[bl.kind == k].onset + 16 <= end).sum() for k in CONDITIONS])
         D.append(design(bl, list(CONDITIONS), out["params"][r], len(y)))
         del raw[r]
-    seen = np.array(seen, float)
+    whole = np.array(seen, float)          # whole blocks of each condition, runs x conditions
+    seen = (whole > 0).astype(float)
     # a condition's beta is the mean over the runs that hold a whole block of it
-    avg = np.concatenate([np.diag(s / seen.sum(0)) for s in seen], 1)
+    avg = {"": np.concatenate([np.diag(s / seen.sum(0)) for s in seen], 1)}
+    if not (whole == whole[0]).all():      # sub-01, whose run 1 is cut off: two other ways to weigh its runs
+        avg[" by blocks"] = np.concatenate([np.diag(s / whole.sum(0)) for s in whole], 1)
+        avg[" run 2"] = np.concatenate([np.zeros((9, 9)), np.eye(9)], 1)
     lengths = [len(y) for y in Y]
     Y, X = np.concatenate(Y), stack(D)
     drop = np.r_[seen.ravel() == 0, np.zeros(X.shape[1] - 18, bool)]
     X[:, drop & (np.abs(X).sum(0) == 0)] = 0
     mask = np.zeros(ref.size, bool)
     mask[np.flatnonzero(inside)[ok]] = True
-    out.update(seen=seen, mask=mask.reshape(ref.shape), exp={})
+    out.update(seen=seen, whole=whole, mask=mask.reshape(ref.shape), exp={})
     for meth in methods:
         f = fit_glm(Y, X, lengths, meth)
-        C = np.zeros((9, X.shape[1]))
-        C[:, :18] = avg
         full = lambda v: _fill(v, inside, ref.shape)
-        out["exp"][meth] = dict(beta=np.stack([full(b) for b in C @ f["beta"]]), df=f["df"], rho=f["rho"], w=f["w"],
-                                t={k: full(tstat(f, c @ C)) for k, c in CONTRASTS.items()})
+        for how, a in avg.items():
+            C = np.zeros((9, X.shape[1]))
+            C[:, :18] = a
+            out["exp"][meth + how] = dict(beta=np.stack([full(b) for b in C @ f["beta"]]), df=f["df"], rho=f["rho"], w=f["w"],
+                                          t={k: full(tstat(f, c @ C)) for k, c in CONTRASTS.items()})
         del f
     out["base"] = _fill(Y.mean(0), inside, ref.shape)
     del Y
@@ -526,6 +539,7 @@ def process(sub, F, atlases, seed_list=None, methods=("rwls", "ols")):
             out.update(d)
             out["mni_ols"] = {c: mni("ols", c) for c in d["mni"]}
             out["mni_t1"], out["brain"] = reg.t1().astype(np.float32), reg.labels(atlases["brain"])
+            out["xyz"] = reg.coordinates(atlases["T1"])
         else:
             out.setdefault("other", []).append(d)
     # mean series of two anatomical regions, for the check of the clock
@@ -576,18 +590,21 @@ def ladder(o):
            [(f"p {p}", stats.t.isf(p, df)) for p in (0.001, 0.01, 0.05)] + [("none", -np.inf)]
 
 
-def rois(o, atlas="HO", o1="b", o2="a", strict=None, least=LEAST):
+def rois(o, atlas="HO", o1="b", o2="a", strict=None, least=LEAST, front=None):
     """The six regions of one participant: name -> (mask or None, threshold used).
 
     o1 "a": FWE p < .01 only. "b": the first threshold of the ladder that leaves at least `least` voxels.
     o2 "a": significant voxels inside the anatomical mask. "b": the contiguous cluster that holds the region's peak, without
-    voxels of the other regions' masks. No voxel is in two regions in either."""
+    voxels of the other regions' masks. No voxel is in two regions in either. `front`: the PPA keeps only voxels in front of
+    this MNI y (mm), because the lingual label reaches the occipital pole."""
     t, lab = o["loc"]["t"], near(o[atlas], o["vox"])
     ok = o["mask"] & o["loc"]["mask"]
     steps = ladder(o) if strict is None else [(f"p {strict}", stats.t.isf(strict, o["loc"]["df"]))]
     if o1 == "a":
         steps = steps[:1]
     masks = {f"{h} {r}": np.isin(lab, REGIONS[atlas][r][k]) & ok for r in ("PPA", "RSC", "OPA") for k, h in enumerate(("LH", "RH"))}
+    if front is not None:
+        masks = {n: m & (o["xyz"][1] > front) if "PPA" in n else m for n, m in masks.items()}
     taken, out = np.zeros(t.shape, bool), {}
     for n in ROIS:
         out[n] = (None, None)
@@ -604,24 +621,33 @@ def rois(o, atlas="HO", o1="b", o2="a", strict=None, least=LEAST):
     return out
 
 
-def subregions(o, atlas="HO", o1="section", o8="b", o6="a", least=LEAST, strict=None):
-    """The five sections of the PPA per hemisphere, anterior to posterior (M7): list of masks, or None, and the threshold.
+def subregions(o, atlas="HO", o1="section", o8="b", o6="a", least=LEAST, strict=None, whole=False, complete=False, front=None):
+    """The five sections of the PPA per hemisphere, anterior to posterior (M7): their masks and thresholds, None for a section
+    left out.
 
     Four sections of equal length along y of the labelled parahippocampal cortex, and the significant voxels behind it: o8
     "a", those contiguous with the significant voxels of the parahippocampal cortex; "b", those inside the PPA region of M4
     (the lingual label). o1 "a": FWE p < .01 only. "b": one threshold per participant and hemisphere, the first of the ladder
     that leaves `least` voxels in every section. "section" (the main choice): the same rule applied to
-    each section by itself, so that a section keeps FWE p < .01 where it has voxels at that level. o6 "b" also
-    asks for scenes above baseline (p < .05) in the experimental runs."""
+    each section by itself, so that a section keeps FWE p < .01 where it has voxels at that level. The loosest threshold is
+    p < .05, as M7 asks for voxels that are significant in the localizer, and a section without `least` voxels at it is left
+    out for that participant. `whole` takes the whole labelled section there, without a functional mask (the main rule of
+    this attempt before its first verification). `complete` keeps only participants with all five sections. o6 "b" also asks
+    for scenes above baseline (p < .05, uncorrected, one-sided: an assumption) in the experimental runs."""
     t, raw, ok = o["loc"]["t"], o[atlas], o["mask"] & o["loc"]["mask"]
     lab = near(raw, o["vox"])
+    if front is not None:      # as in rois()
+        ok = ok & (o["xyz"][1] > front)
     if o6 == "b":
         ok = ok & (o["exp"]["rwls"]["t"]["scenes"] > stats.t.isf(0.05, o["exp"]["rwls"]["df"]))
     g = np.indices(t.shape).reshape(3, -1)
+    blank = ([None] * 5, [None] * 5)
     x, y = (o["aff"][:3, :3] @ g + o["aff"][:3, 3:])[:2].reshape((2,) + t.shape)
     steps = ladder(o) if strict is None else [(f"p {strict}", stats.t.isf(strict, o["loc"]["df"]))]
     if o1 == "a":
         steps = steps[:1]
+    if not whole:
+        steps = [x for x in steps if x[0] != "none"]
     out = {}
     for k, h in enumerate(("LH", "RH")):
         lo, hi = y[np.isin(raw, PHC[atlas][k])].min() - 1, y[np.isin(raw, PHC[atlas][k])].max() + 1
@@ -640,16 +666,13 @@ def subregions(o, atlas="HO", o1="section", o8="b", o6="a", least=LEAST, strict=
             return secs + [lingual & sig & (y <= lo)]
 
         allsec = [(step, sections(u)) for step, u in steps]
-        out[h] = (None, None)
-        if o1 == "section":
-            pick = [next(((s[i], step) for step, s in allsec if s[i].sum() >= least), None) for i in range(5)]
-            if all(pick):
-                out[h] = ([p[0] for p in pick], "/".join(p[1] for p in pick))
+        out[h] = blank
+        if o1 == "b":
+            out[h] = next(((secs, [step] * 5) for step, secs in allsec if min(s.sum() for s in secs) >= least), blank)
         else:
-            for step, secs in allsec:
-                if min(s.sum() for s in secs) >= least:
-                    out[h] = (secs, step)
-                    break
+            pick = [next(((s[i], step) for step, s in allsec if s[i].sum() >= least), (None, None)) for i in range(5)]
+            if not complete or all(q[0] is not None for q in pick):
+                out[h] = tuple(map(list, zip(*pick)))
     return out
 
 
@@ -659,8 +682,23 @@ def subregions(o, atlas="HO", o1="section", o8="b", o6="a", least=LEAST, strict=
 def rm_anova(d):
     """One-way repeated measures ANOVA, rows participants: F, df1, df2, p (no sphericity correction, M5).
 
-    On differences between two conditions this is the interaction of the 2 x k design."""
+    On differences between two conditions this is the interaction of the 2 x k design. Empty cells (NaN) are allowed: the
+    columns are then tested after the participants in the additive least-squares model, which is the same F and the same
+    degrees of freedom when no cell is empty. A participant with one cell adds nothing and is left out."""
     d = np.asarray(d, float)
+    ok = np.isfinite(d)
+    if not ok.all():
+        d = d[ok.sum(1) > 1]
+        ok = np.isfinite(d)
+        n, k = d.shape
+        if n < 3 or (ok.sum(0) < 2).any():
+            return np.nan, k - 1, np.nan, np.nan
+        i, j = np.nonzero(ok)
+        A, B = np.eye(n)[i], np.eye(k)[j]
+        rss = lambda X: ((d[ok] - X @ np.linalg.lstsq(X, d[ok], rcond=None)[0]) ** 2).sum()
+        full, df2 = rss(np.c_[A, B]), len(i) - n - k + 1
+        F = (rss(A) - full) / (k - 1) / (full / df2)
+        return F, k - 1, df2, stats.f.sf(F, k - 1, df2)
     n, k = d.shape
     ss = n * ((d.mean(0) - d.mean()) ** 2).sum()
     e = d - d.mean(0) - d.mean(1, keepdims=True) + d.mean()
@@ -669,17 +707,24 @@ def rm_anova(d):
 
 
 def linear(d):
-    """Linear contrast over the columns, tested over participants: mean slope per step, F(1, n-1), p, slopes."""
+    """Linear contrast over the columns, tested over participants: mean slope per step, F(1, n-1), p, slopes.
+
+    With empty cells a participant's slope is fitted to the columns there are, and is NaN with fewer than three."""
     d = np.asarray(d, float)
-    w = np.arange(d.shape[1]) - (d.shape[1] - 1) / 2
-    s = d @ w / (w @ w)
-    t = stats.ttest_1samp(s, 0)
-    return s.mean(), t.statistic ** 2, t.pvalue, s
+    x, s = np.arange(d.shape[1]), np.full(len(d), np.nan)
+    for i, r in enumerate(d):
+        ok = np.isfinite(r)
+        if ok.sum() >= min(3, d.shape[1]):
+            s[i] = np.polyfit(x[ok], r[ok], 1)[0]
+    if np.isfinite(s).sum() < 3:
+        return np.nan, np.nan, np.nan, s
+    t = stats.ttest_1samp(s[np.isfinite(s)], 0)
+    return np.nanmean(s), t.statistic ** 2, t.pvalue, s
 
 
 def pattern(o, m, a, b, method="rwls"):
     """Fisher-transformed correlation over the voxels of m of the t-maps of two contrasts (M6)."""
-    t = o["exp"][method]["t"]
+    t = o["exp"].get(method, o["exp"]["rwls"])["t"]     # only sub-01 has the methods "rwls by blocks" and "rwls run 2"
     return np.arctanh(np.corrcoef(t[a][m], t[b][m])[0, 1])
 
 
@@ -760,7 +805,7 @@ FOUR = ["SPID", "SP", "ID", "NA"]
 
 def average(o, m, method="rwls", scale="raw", conds=FOUR):
     """Mean beta over the voxels of m per condition (M5); scale "psc": percent of the region's mean signal (O4 b)."""
-    b = np.array([o["exp"][method]["beta"][NAMES.index(c)][m].mean() for c in conds])
+    b = np.array([o["exp"].get(method, o["exp"]["rwls"])["beta"][NAMES.index(c)][m].mean() for c in conds])
     return b if scale == "raw" else 100 * b / o["base"][m].mean()
 
 
@@ -769,16 +814,26 @@ ROI_VARIANTS = {  # name -> arguments of rois(), GLM, beta scale, left-out parti
     "peak cluster (O2 b)": (dict(o2="b"), "rwls", "raw", ()), "FWE .01, cluster": (dict(o1="a", o2="b"), "rwls", "raw", ()),
     "percent signal (O4 b)": ({}, "rwls", "psc", ()), "p < .001 for all": (dict(strict=0.001), "rwls", "raw", ()),
     "FreeSurfer labels": (dict(atlas="FS"), "rwls", "raw", ()), "ordinary LS": ({}, "ols", "raw", ()),
-    "without sub-01": ({}, "rwls", "raw", ("sub-01",)),
+    "PPA before y = -75 mm": (dict(front=-75), "rwls", "raw", ()), "without sub-01": ({}, "rwls", "raw", ("sub-01",)),
+    "sub-01, run 2 only": ({}, "rwls run 2", "raw", ()), "sub-01, by blocks": ({}, "rwls by blocks", "raw", ()),
 }
 SUB_VARIANTS = {
-    "main": ({}, "rwls", "raw", ()), "FWE .01 only (O1 a)": (dict(o1="a"), "rwls", "raw", ()),
+    "main": ({}, "rwls", "raw", ()), "complete cases": (dict(complete=True), "rwls", "raw", ()),
+    "whole section if empty": (dict(whole=True), "rwls", "raw", ()),
+    "FWE .01 only (O1 a)": (dict(o1="a"), "rwls", "raw", ()), "FWE .01, 4 voxels": (dict(o1="a", least=4), "rwls", "raw", ()),
     "one threshold per side": (dict(o1="b"), "rwls", "raw", ()), "p < .05 for all": (dict(strict=0.05), "rwls", "raw", ()),
     "5 voxels enough": (dict(least=5), "rwls", "raw", ()), "contiguous 5th (O8 a)": (dict(o8="a"), "rwls", "raw", ()),
     "scenes > baseline (O6 b)": (dict(o6="b"), "rwls", "raw", ()), "percent signal (O4 b)": ({}, "rwls", "psc", ()),
-    "FreeSurfer labels (O7)": (dict(atlas="FS"), "rwls", "raw", ()), "ordinary LS": ({}, "ols", "raw", ()),
-    "without sub-01": ({}, "rwls", "raw", ("sub-01",)),
+    "FreeSurfer labels (O7)": (dict(atlas="FS"), "rwls", "raw", ()),
+    "FreeSurfer, whole": (dict(atlas="FS", whole=True), "rwls", "raw", ()), "ordinary LS": ({}, "ols", "raw", ()),
+    "PPA before y = -75 mm": (dict(front=-75), "rwls", "raw", ()), "without sub-01": ({}, "rwls", "raw", ("sub-01",)),
+    "sub-01, run 2 only": ({}, "rwls run 2", "raw", ()), "sub-01, by blocks": ({}, "rwls by blocks", "raw", ()),
 }
+# Every combination of the readings, for the counts of outcomes. O4 (beta scale) cannot change a correlation of t-values.
+ROI_CROSSED = {(a, b, c, d): (dict({"strict": 0.001} if a == "p .001" else {"o1": a}, o2=b, atlas=c), "rwls", d, ())
+               for a in ("a", "b", "p .001") for b in "ab" for c in ("HO", "FS") for d in ("raw", "psc")}
+SUB_CROSSED = {(a, b, c, d, e): (dict({"strict": 0.05} if a == "p .05" else {"o1": a}, o6=b, atlas=c, o8=d), "rwls", e, ())
+               for a in ("section", "b", "p .05") for b in "ab" for c in ("HO", "FS") for d in "ab" for e in ("raw", "psc")}
 
 
 def roi_table(P, kw, method, scale, out):
@@ -800,19 +855,21 @@ def roi_table(P, kw, method, scale, out):
 
 def sub_table(P, kw, method, scale, out):
     """Per hemisphere, anterior to posterior: SP-NA and ID-NA betas, their pattern correlations with scenes against objects
-    and scrambled, voxel counts, and the correlations over sections added up from either end."""
+    and scrambled, voxel counts, and the correlations over sections added up from either end. NaN for a section left out."""
     T = {h: dict(avg=[], z=[], n=[], cum=[], sub=[]) for h in ("LH", "RH")}
     for o in P:
         if o["sub"] in out:
             continue
         for h, (secs, _) in subregions(o, **kw).items():
-            if secs is None:
+            if all(m is None for m in secs):
                 continue
-            f = lambda m: [pattern(o, m, "scenes-objscr", a, method) for a in ("SP-NA", "ID-NA")]
-            b = np.array([average(o, m, method, scale) for m in secs])
+            two = [np.nan, np.nan]
+            f = lambda m: two if m is None else [pattern(o, m, "scenes-objscr", a, method) for a in ("SP-NA", "ID-NA")]
+            b = np.array([[np.nan] * 4 if m is None else average(o, m, method, scale) for m in secs])
+            join = lambda ms: np.any([m for m in ms if m is not None], 0) if any(m is not None for m in ms) else None
             T[h]["avg"].append(np.c_[b[:, 1] - b[:, 3], b[:, 2] - b[:, 3]])
             T[h]["z"].append([f(m) for m in secs])
-            T[h]["n"].append([int(m.sum()) for m in secs])
-            T[h]["cum"].append([[f(np.any(secs[: k + 1], 0)) for k in range(5)], [f(np.any(secs[4 - k:], 0)) for k in range(5)]])
+            T[h]["n"].append([np.nan if m is None else int(m.sum()) for m in secs])
+            T[h]["cum"].append([[f(join(secs[: k + 1])) for k in range(5)], [f(join(secs[4 - k:])) for k in range(5)]])
             T[h]["sub"].append(o["sub"])
     return {h: {k: np.array(v) for k, v in d.items()} for h, d in T.items()}
