@@ -4,7 +4,7 @@
 Analyses of Geometric Invariance; Supplement A; the paper's 00_get_orth_model_rdms.py as the claims file reports it).
 
 THE FONT IS A STAND-IN. The paper's Arial Light (Arial-Lgt.ttf) is in the authors' GIN repository, which refused
-every request from the machines of both author runs (HTTP 403), and is not free. The main stand-in is Arimo, an open font
+every request in the first two author runs (HTTP 403), and is not free. The fourth notebook uses it (authors_repo.py). The main stand-in is Arimo, an open font
 drawn to Arial's metrics, made lighter along its own weight axis: each outline point is moved from the regular weight by
 0.73 of the step from bold to regular, continued in the same direction (`lighten`). The amount makes the mean ink per
 letter equal to that in the paper's Supplementary Figure 8 (letter size, pixel sums at 250 pixels, read from the figure
@@ -111,12 +111,35 @@ def draw(name, px):
     return out
 
 
+def draw_file(data, px):
+    """The 30 letters of a font file as it is, drawn as in `draw`. Used for the paper's own Arial Light."""
+    f = ImageFont.truetype(io.BytesIO(data), px)
+    out = []
+    for ch in LETTERS:
+        l, t, r, b = f.getbbox(ch)
+        im = Image.new("L", (r - l + 8, b - t + 8), 0)
+        ImageDraw.Draw(im).text((4 - l, 4 - t), ch, 255, font=f)
+        out.append(crop(np.asarray(im) / 255.0))
+    return out
+
+
 # ---------------------------------------------------------------- Jaccard
 def peak_shift(a, b):
     """Offset of b's corner in a's frame at the peak of the 2-D cross-correlation."""
     c = fftconvolve(a, b[::-1, ::-1])
     y, x = np.unravel_index(np.argmax(np.round(c, 6)), c.shape)
     return y - b.shape[0] + 1, x - b.shape[1] + 1
+
+
+def peak_shift_code(a, b):
+    """As peak_shift, with the rule of the paper's code for peaks of equal height (scold/arr_sim.py, translate_ov: values
+    rounded to 5 decimals, the peak nearest to the position in which the two images are centred on each other). It matters
+    for letters with a straight stroke, such as l, whose peak is flat. `peak_shift` takes the first of them."""
+    c = np.round(fftconvolve(a, b[::-1, ::-1]), 5)
+    y, x = np.where(c == c.max())
+    dy, dx = y - b.shape[0] + 1, x - b.shape[1] + 1
+    k = np.argmin(np.hypot(dy - (a.shape[0] - b.shape[0]) / 2, dx - (a.shape[1] - b.shape[1]) / 2))
+    return int(dy[k]), int(dx[k])
 
 
 def jaccard_at(a, b, dy, dx):
@@ -281,12 +304,12 @@ def gromov(a, b):
                                             tol_rel=1e-6, tol_abs=1e-6)
 
 
-def wasserstein_blocks(a, b, k):
+def wasserstein_blocks(a, b, k, align=peak_shift):
     """M: Wasserstein distance of a pair drawn and aligned at full size, with the mass of each k x k block of pixels put at
     the block's centre before the exact transport is solved. In pixels of the full size. No mass moves more than
     0.71 (k - 1) pixels when the blocks are formed, so the result is within twice that of the distance at full size; the
     notebook ica_and_distance_checks.ipynb compares it with the exact solution."""
-    dy, dx = peak_shift(a, b)
+    dy, dx = align(a, b)
     if k == 1:
         return wasserstein_images(a, b, dy, dx)
     oy, ox = min(dy, 0), min(dx, 0)
@@ -343,6 +366,26 @@ def planned_rdms(name, k=2, px=250):
     the ink of the letters."""
     a = draw(name, px)
     return _pool(_planned, [(a[i], a[j], k) for i, j in PAIRS]).T, np.array([x.sum() for x in a])
+
+
+def _planned_code(x):
+    a, b, k = x
+    return jaccard_at(a, b, *peak_shift_code(a, b)), wasserstein_blocks(a, b, k, peak_shift_code)
+
+
+def planned_images(a, k=2):
+    """As planned_rdms, for letters already drawn, with the code's rule for peaks of equal height (peak_shift_code)."""
+    return _pool(_planned_code, [(a[i], a[j], k) for i, j in PAIRS]).T, np.array([x.sum() for x in a])
+
+
+def _optimised(x):
+    a, b, small = x
+    return [jaccard_variant(a, b, v) for v in VARIANTS] + [wasserstein_variant(a, b, v, small)[0] for v in VARIANTS]
+
+
+def variants_images(a, small):
+    """The eight variants of each measure (columns J and W of VARIANT_COLUMNS), for letters already drawn at 75 and 30 pixels."""
+    return _pool(_optimised, [(a[i], a[j], (small[i], small[j])) for i, j in PAIRS])
 
 
 def wasserstein_at(name, px, pairs, k=1):
