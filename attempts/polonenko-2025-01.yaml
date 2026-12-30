@@ -1,0 +1,514 @@
+schema_version: 3
+id: polonenko-2025-01
+datasets:
+- archive: openneuro
+  id: ds005408
+  version: 1.0.1
+  doi: 10.18112/openneuro.ds005408.v1.0.1
+  relation: primary
+paper: doi:10.1523/eneuro.0561-24.2025
+date: '2026-12-30'
+entry: polonenko-2025
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52688705271
+inputs:
+- what: Behavioral files of the speech reception threshold task (data_beh_crm), from the paper's code
+    repository. Its analysis scripts were read for the processing details that the claims file cites.
+  source: https://github.com/polonenkolab/peaky_snr at commit 0973db8833a380bb4ee626446bdc406e1cb03210
+outcomes:
+- claim: fig2-peaky-thresholds-same
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig2-peaky-thresholds-same
+  measured:
+  - 1.409
+  - 1.567
+  notes: Mean thresholds 1.409 dB (unaltered) and 1.567 dB (peaky), SEM 0.269 and 0.297; difference 0.158
+    dB, paired t(24) = -0.75, p = 0.46. Over the four choices of file for participants 1 and 2, p is 0.44
+    to 0.55. With participant 2's second file (-2.74 and -2.85 dB, against 1.79 and 2.40 in the first)
+    the means are 1.228 and 1.357 dB, closer to the paper's.
+  deviations:
+  - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
+    The first is taken, as the criterion says.
+- claim: fig3-clear-abr-all-conditions
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig3-clear-abr-all-conditions
+  measured:
+  - 7.3
+  - 7.4
+  - 7.5
+  - 7.5
+  notes: Largest peak of the grand average at 7.3, 7.4, 7.5 and 7.5 ms (clean to -6 dB). All 25 waveform
+    SNRs are above 0 dB in every condition; the lowest are 9.5, 8.1, 9.4 and 5.4 dB. With the pulse times
+    of another trial 2 or 3 of 25 also pass 0 dB. Open for the authors, how was an ABR judged clear? The
+    paper gives no rule; 0 dB is its threshold for a complete recording.
+  deviations:
+  - Assumed that clear means a waveform SNR above 0 dB in every participant, the one threshold the paper
+    sets for a complete recording (Results, Responses are quick to record across stimulus SNR conditions),
+    as the criterion proposes.
+- claim: fig3-waves-i-and-iii-visible
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig3-waves-i-and-iii-visible
+  notes: Clean grand average, wave I a maximum at 3.1 ms (0.25 nV, 8.0 nV above the lowest point of the
+    1.5 ms after it; prestimulus SD 1.9 nV), wave III a shoulder at 5.8 ms (24.9 nV), wave V 70.0 nV.
+    Both are found in the other three conditions too. The statement's most participants is not confirmed;
+    24 and 18 of 25 have a local maximum in the two windows in the clean condition, but 20 and 24 of 25
+    do for another trial's pulses.
+  deviations:
+  - The paper gives no rule for a wave being present in a participant, so only the grand average decides,
+    as the criterion says.
+- claim: fig3-wave-iii-amplitude-not-latency
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig3-wave-iii-amplitude-not-latency
+  notes: Wave III at 5.8, 5.7, 5.9 and 5.7 ms. Its voltage is 24.8, 13.4, 10.7 and 5.2 nV (fall 79%),
+    and above the lowest point before it 32.6, 19.4, 14.0 and 11.3 nV (fall 65%); wave V voltage falls
+    69%. Latency change from clean to -6 dB -0.1 ms for wave III and +0.2 ms for wave V, a difference
+    of one sample in size. Open for the authors, how were wave III's amplitude and latency compared across
+    conditions?
+  deviations:
+  - Assumed that the impression from Figure 3 can be judged with the criterion's two amplitude measures,
+    since the paper gives none; both agree.
+- claim: fig4a-amplitude-means
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-amplitude-means
+  measured:
+  - 0.144
+  - 0.103
+  - 0.079
+  - 0.049
+  notes: Means under B2 0.144, 0.103, 0.079 and 0.049 uV, all within tolerance. Under B1 0.120, 0.085,
+    0.064 and 0.039 uV, none within tolerance. The code's picking (B3) gives 0.146, 0.104, 0.080 and 0.050
+    uV. With another trial's pulses B2 gives 0.008 to 0.018 uV.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies. The outcome
+    is by B2; measured gives B2, as B1 does not match.
+  - For participant 19 the -3 dB condition has 179 trials and one -6 dB trial is cut short by the end
+    of a file; it is kept, as the code keeps it.
+- claim: fig4a-amplitude-falls-every-participant
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-amplitude-falls-every-participant
+  notes: 25 of 25 participants have a negative slope and 25 of 25 fall at each step, under B1 and B2.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: fig4a-amplitude-snr-effect
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-amplitude-snr-effect
+  measured:
+  - 0.1576
+  - -0.0454
+  notes: SNR p is 1.6e-16 to 4.3e-16 over the four readings (F 404 to 447). B2 intercept 0.1576 ± 0.0078
+    uV and slope -0.0454 ± 0.0023 uV per doubling, within tolerance; B1 0.1314 and -0.0390, outside. The
+    code's picking with C1 gives F = 373, intercept 0.1592 and slope -0.0458.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4a-amplitude-gender-effect
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-amplitude-gender-effect
+  measured:
+  - -0.0308
+  - 0.0102
+  notes: Gender p 0.006 to 0.008 and interaction p 0.004 to 0.006 over the four readings. Male change
+    of intercept -0.0377 ± 0.0129 uV and of slope 0.0121 ± 0.0039 under B2 C1 (B1, -0.0308 and 0.0102),
+    all within tolerance. As a variant, a type I ANOVA gives p for the main effect of 0.014 and 0.015
+    (C1) and 0.100 and 0.093 (C2).
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies. Both match,
+    so measured gives B1.
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4a-oldest-have-small-responses
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-oldest-have-small-responses
+  notes: Participants 2, 1 and 7 (37, 37 and 35 years; next oldest 28) are all among the four smallest
+    under both conditions of ranking and both B1 and B2.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+  - The ranking condition is not stated; the clean amplitude and the mean of four are both run.
+- claim: fig4a-two-thirds-reduction
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4a-two-thirds-reduction
+  measured: 0.68
+  notes: 0.680 and 0.677 under B1 and 0.661 and 0.659 under B2, from the ratio of means and the mean of
+    ratios.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: fig4b-slope-proportional-to-clean-amplitude
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4b-slope-proportional-to-clean-amplitude
+  notes: r between clean amplitude and slope is -0.950 to -0.986 over the six readings (p below 1e-12).
+    The clean amplitude is one of the points the slope is fitted to, so part of the relation is built
+    in; against a line through the three masked conditions only, r = -0.883 (B2). The normalized slope
+    is not related to the clean amplitude (r = -0.09, p = 0.67). Open for the authors, how was highly
+    related assessed?
+  deviations:
+  - Assumed that the relation is judged with Pearson's r, the paper's tool for relations across participants
+    (Methods, ABR analysis); the paper names no test.
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4b-normalized-amplitude-snr-effect
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4b-normalized-amplitude-snr-effect
+  measured:
+  - 0.999
+  - -0.288
+  notes: SNR p below 1e-19 under all four readings. B2 intercept 0.999 ± 0.022 and slope -0.288 ± 0.010
+    (F = 1105 with C1), within tolerance; B1 1.004 and -0.298, slope outside. C2 fits are singular (no
+    variance of slopes). With the clean condition included B2 gives 1.000 and -0.288.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4b-normalized-amplitude-no-gender-effect
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4b-normalized-amplitude-no-gender-effect
+  notes: B1 with C1, gender F = 0.31, p = 0.58; interaction F = 1.35, p = 0.26. Male change of intercept
+    -0.024 ± 0.042 and of slope 0.022 ± 0.019. The other readings give p of 0.20 to 0.96.
+  deviations:
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4c-latency-means
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4c-latency-means
+  measured:
+  - 7.348
+  - 7.416
+  - 7.452
+  - 7.664
+  notes: Means 7.348, 7.416, 7.452 and 7.664 ms rise at each step, but the first three are 0.22 to 0.25
+    ms below the paper's. The picking explains it. The deposited code (150 to 500 Hz bandpass for picking,
+    7 to 10.8 ms, 1500 Hz edge, 0.8 ms delay) gives 7.604, 7.640, 7.684 and 7.852 ms, and 7.732 ms at
+    -6 dB when participant 6 is picked before 9.5 ms; these are the paper's four values. By the Methods
+    participant 6 is picked at 10.9 ms at -6 dB, on the later of two nearly equal peaks (14.9 and 15.6
+    nV), against 7.5 to 7.6 ms in the other conditions. With the 0.8 ms delay all means are 0.1 ms longer
+    and the outcome is the same.
+  deviations:
+  - A tube delay of 0.9 ms is applied to the raw triggers (Methods, Recording). The dataset's events.tsv
+    and the code use 0.8 ms, shown as a variant.
+  - The picks were not inspected or changed by hand. The paper says both authors inspected them and reports
+    no change.
+- claim: fig4c-latency-rises-every-participant
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4c-latency-rises-every-participant
+  notes: 24 of 25 slopes are positive; participant 20 is at 7.2 ms in all four conditions, a slope of
+    zero. With the code's picking 22 of 25 are positive.
+  deviations:
+  - A slope of zero is counted as not positive.
+- claim: fig4c-latency-snr-effect
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4c-latency-snr-effect
+  measured:
+  - 7.176
+  - 0.151
+  notes: SNR p = 0.034 (C1, F = 5.10) and 0.037 (C2). Intercept 7.176 ± 0.084 ms and slope 0.151 ± 0.063
+    ms per doubling, both outside tolerance. The slope is inflated by participant 6's pick at -6 dB; with
+    it moved to the earlier peak the Methods give 7.219 and 0.075 ± 0.010, and the code's picking 7.463
+    and 0.058 ± 0.012 with F = 32.3, close to the paper. With the code's picking and no change SNR has
+    p = 0.075. A 0.8 ms delay moves the intercept to 7.276 ms.
+  deviations:
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+  - A tube delay of 0.9 ms is applied to the raw triggers (Methods, Recording). The dataset's events.tsv
+    and the code use 0.8 ms, shown as a variant.
+- claim: fig4c-latency-longer-in-males
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4c-latency-longer-in-males
+  measured: 0.383
+  notes: Males 0.383 ± 0.140 ms later, p = 0.012 (C1) and 0.013 (C2). With participant 6 repicked 0.340
+    ms, p = 0.021. As a variant, a type I ANOVA gives p = 0.073 and 0.064.
+  deviations:
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig4c-latency-slope-no-gender-difference
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig4c-latency-slope-no-gender-difference
+  notes: Interaction F = 0.39, p = 0.54 (C2, p = 0.55). Male change of slope -0.065 ± 0.105 ms per doubling;
+    with participant 6 repicked 0.010 ± 0.017, p = 0.56.
+  deviations:
+  - The mixed models are a Python implementation of the definitions of lme4 and lmerTest (REML, Satterthwaite
+    degrees of freedom), as these are R packages; for balanced data its tests equal ordinary tests on
+    each participant's own line, which the notebook checks. The paper's R script is not public, so correlated
+    (C1) and uncorrelated (C2) random terms are both run.
+- claim: fig5a-fast-recording-clean-to-minus3
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig5a-fast-recording-clean-to-minus3
+  measured: 3.0
+  notes: 90% of recordings by 2.77, 3.10 and 2.99 min (clean, 0, -3 dB), slowest 3.10, taken together
+    3.00; within tolerance under all three readings. All by 3.35, 4.64 and 3.44 min. In ABRs from growing
+    numbers of trials 90% first reach 0 dB by 3.5, 3.5 and 4.0 min and all by 8.0, 7.5 and 7.5 min, so
+    all under 5 min holds for the extrapolation only.
+  deviations:
+  - Times are extrapolated from the waveform SNR after 30 min, as the plotting code does (derive_cdf);
+    the paper's text does not say so.
+  - One number is printed for three conditions; three readings are run and all match. Measured is the
+    value for the three taken together, as the first reading has three values.
+- claim: fig5a-recording-time-minus6
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig5a-recording-time-minus6
+  measured:
+  - 7.78
+  - 8.66
+  notes: 90% by 7.78 min and all by 8.66 min. In ABRs from growing numbers of trials 7.0 and 11.5 min.
+  deviations:
+  - Times are extrapolated from the waveform SNR after 30 min, as the plotting code does (derive_cdf);
+    the paper's text does not say so.
+- claim: fig5a-median-under-2-min
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig5a-median-under-2-min
+  notes: Medians 0.82, 0.72, 1.11 and 1.90 min. In ABRs from growing numbers of trials 1.0, 1.5, 2.0 and
+    3.0 min.
+  deviations:
+  - Times are extrapolated from the waveform SNR after 30 min, as the plotting code does (derive_cdf);
+    the paper's text does not say so.
+- claim: fig5b-waveform-snr
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig5b-waveform-snr
+  measured:
+  - 15.83
+  - 15.48
+  - 14.75
+  - 11.81
+  - 4.01
+  notes: Means 15.83, 15.48, 14.75 and 11.81 dB, difference 4.01 dB. Range over participants 5.4 to 22.1
+    dB. Averaging one response per story in place of one per talker slot gives 14.49, 14.48, 14.14 and
+    11.81 dB and a difference of 2.68.
+  deviations:
+  - The noise span (-480 to -20 ms, 57 segments) is from the code, as the Methods do not give it.
+- claim: extreme-snrs-amplitude-slope
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:extreme-snrs-amplitude-slope
+  measured: 99.6
+  notes: 99.6% under B1 and B2. The extremes carry most of the weight in the slope over four conditions
+    (-0.425 and 0.380, against -0.079 and 0.124), so a high value is expected.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: extreme-snrs-latency-slope
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:extreme-snrs-latency-slope
+  measured: 99.9
+  notes: 99.9%. It is raised by participant 6's outlying slope; repicked, 95.7%, and 97.0% with the code's
+    picking.
+- claim: inner-snrs-predict-poorly
+  outcome: partially_reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:inner-snrs-predict-poorly
+  measured:
+  - 37.8
+  - 5.3
+  notes: Amplitude 37.8% (B1) and 35.1% (B2), within tolerance. Latency 5.3%, outside 7.2 to 8.8%. The
+    extremes explain 99.6% and 99.9%. With other picking the latency value is 4.4 to 12.4%.
+  deviations:
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: fig6a-amplitude-slope-no-correlation
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig6a-amplitude-slope-no-correlation
+  notes: r = 0.024, p = 0.91 (95% interval -0.37 to 0.41). B2 r = 0.034; the model's slopes r = 0.020
+    and 0.023. With participant 2's second behavioral file r = -0.063 (B1) and -0.085 (code's picking);
+    the paper has -0.09.
+  deviations:
+  - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
+    The first is taken, as the criterion says.
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: fig6b-normalized-slope-no-correlation
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig6b-normalized-slope-no-correlation
+  notes: r = -0.064, p = 0.76 for the slope (95% interval -0.45 to 0.34). The intercept, which the code
+    correlates, gives r = 0.056, p = 0.79. With participant 2's second file and the code's picking the
+    slope gives 0.095 and the intercept 0.124; the paper has 0.13.
+  deviations:
+  - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
+    The first is taken, as the criterion says.
+  - The amplitude is read two ways, as the paper does not say which (Methods, ABR analysis; the code exports
+    both). B1 is from the 500 Hz low-passed waveform, B2 from the ABR at the same latencies.
+- claim: fig6c-latency-slope-no-correlation
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:fig6c-latency-slope-no-correlation
+  notes: r = 0.002, p = 0.99 (95% interval -0.39 to 0.40). With participant 6 repicked r = -0.24, p =
+    0.25. The paper has r = 0.15.
+  deviations:
+  - Participants 1 and 2 have two usable behavioral files each and the paper does not say which it used.
+    The first is taken, as the criterion says.
+- claim: behavior-participant-link
+  outcome: reproduced
+  notebook: reproduce_polonenko_2025.ipynb
+  output: claim:behavior-participant-link
+  notes: 25 of 25 participant numbers have a usable behavioral file and 24 of 25 have one from the day
+    of their EEG, 0.70 to 3.04 h before it. With the numbers shifted by 1 to 24 positions 0 to 4 agree.
+    Participant 3's behavioral file (2021-06-23) is two days after the EEG (2021-06-21). Files are matched
+    by number, and no participant details are in them, so the link rests on the dates.
+  deviations:
+  - Written by the author of this attempt after the dates had been listed, as the claims file had no link
+    claim.
+findings:
+- kind: data_missing
+  severity: major
+  statement: The behavioral speech reception thresholds of Figures 2 and 6 are not in the dataset, though
+    the paper says all experimental data are there. The raw files are in the paper's code repository (polonenkolab/peaky_snr,
+    data_beh_crm).
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-behavior-not-deposited
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: data_missing
+  severity: minor
+  statement: Participant 19 has 179 trials at -3 dB where the others have 180, and the last trial of the
+    first file (-6 dB) is cut after 5.5 s by the end of the recording. Neither is noted in the dataset
+    or the paper; the first is in a comment in the code.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-sub19-trials
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: other
+  about: data
+  severity: minor
+  statement: In participant 23, 10 of 780 start-to-end trigger intervals are outside 99801 to 99804 samples,
+    one of them 40 samples (4 ms) short, and the first file has extra New Segment markers after its last
+    start trigger. The dataset does not mention an interruption.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-sub23-triggers
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_insufficient
+  severity: minor
+  statement: From participant 7 on, 360 of the 720 speech trials were played with inverted polarity. The
+    last trial trigger records it, but events.tsv has no column for it and the README does not mention
+    it; the only hint is EEG_version in participants.tsv.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-polarity-not-in-events
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: metadata_error
+  severity: minor
+  statement: The onsets in events.tsv are 8 samples (0.8 ms) after the raw start triggers, where the paper
+    states a tube delay of 0.9 ms. The README says that they are corrected but not by how much.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-tube-delay
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: other
+  about: data
+  severity: minor
+  statement: Participants 11 and 18 have identical hearing thresholds at all ten ear and frequency combinations,
+    as do participants 2 and 25. For 11 and 18, whose values vary across frequencies, a copying error
+    is possible; the files cannot settle it. Their EEG recordings are different.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-same-audiogram
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: other
+  about: data
+  severity: minor
+  statement: The paper counts 20 of 25 participants aged 19 to 25; participants.tsv has 19. The range,
+    mean and SD agree with the paper.
+  notebook: reproduce_polonenko_2025.ipynb
+  output: finding-ages
+  versions:
+  - 1.0.0
+  - 1.0.1
+- kind: code_mismatch
+  statement: The Methods and the deposited plotting code pick wave V differently. The Methods low-pass
+    at 500 Hz, search 6.8 to 11.5 ms, filter ABRs at 150 to 2000 Hz and correct 0.9 ms; the code uses
+    a 150 to 500 Hz bandpass, 7 to 10.8 ms, 150 to 1500 Hz and 0.8 ms. The paper's latencies are the code's
+    (7.60, 7.64 and 7.68 ms for the first three conditions), where the Methods give 7.35, 7.42 and 7.45
+    ms. With the code's picking 22 of 25 participants have a positive latency slope, where the paper says
+    all 25.
+- kind: methods_unavailable
+  statement: Question for the authors. Was participant 6's wave V pick at -6 dB moved by hand from about
+    10.7 ms to about 7.7 ms? The code picks the later of two peaks, which gives a mean of 7.85 ms; with
+    the earlier one the mean is 7.73 ms, the paper's value. The Methods say that both authors inspected
+    the picks and report no change.
+- kind: methods_unavailable
+  statement: Questions for the authors. Which amplitude did the paper's models use, that of the ABR (amp
+    in the code's export) or of the low-passed waveform (amp_lp)? The printed values match the first.
+    And what was the lmer formula (correlated or uncorrelated random intercept and slope) and the type
+    of ANOVA? The R script is not in the repository.
+- kind: methods_unavailable
+  statement: Questions for the authors on three findings stated without a rule or test. How was an ABR
+    judged clear, and waves I and III present in most participants? How were wave III's amplitude and
+    latency compared across conditions? How was the relation between clean amplitude and slope assessed?
+    This attempt assumed a waveform SNR above 0 dB, two simple measures on the grand average, and Pearson's
+    r.
+- kind: selection_undocumented
+  about: paper
+  statement: The behavioral data hold two complete files for each of participants 1 and 2, and neither
+    the paper nor the repository says which was used. For participant 2 they differ by about 5 dB (peaky
+    2.40 and -2.85 dB). The paper's means and SEMs are closer to those with participant 2's second file.
+- kind: code_mismatch
+  statement: For Figure 6B the plotting code correlates the intercept of the normalized fit with the thresholds
+    (v_amp_norm_coeffs[:, 1]), where the text says the slope. Neither correlation is significant here.
+- kind: paper_inconsistency
+  statement: The partial eta squared printed for gender in the normalized model (9 x 10^-14 and 7 x 10^-14)
+    does not fit the printed F values, which give about 9 x 10^-4 and 8 x 10^-3. The printed error of
+    the threshold difference (0.18 ± 0.02 dB) does not fit t(24) = -0.92. The paper says that thresholds
+    were tested before the EEG; participant 3's behavioral file is from two days after it.
