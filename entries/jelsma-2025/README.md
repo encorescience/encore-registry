@@ -34,8 +34,16 @@ the diffusion and anatomical images are not in the dataset. "Reproduced" therefo
 paper's statistics follow from the authors' networks, not that the tractography was repeated.
 
 The effective networks hold the evoked responses a rater kept in a visual check that the Methods do
-not mention. On all the responses the detector finds, the degrees correlate in 6 of 13 patients and
-the effective degree no longer predicts the structural degree (0.050, p = 0.19).
+not mention. Nine claims depend on that check. On all the responses the detector finds, they are not
+met in full:
+
+- the median density of the effective networks is 0.363 and the median Jaccard index 0.208, both
+  outside tolerance;
+- example patient 5 no longer has the more balanced ratio of the two;
+- the degrees correlate in 6 of 13 patients, betweenness in two after correction, and node proximity
+  with the effective degree in all 13;
+- the effective degree no longer predicts the structural degree (0.050, p = 0.19), nor in the eleven
+  patients (0.067, p = 0.19), and the marginal R2 is 0.034, just outside its tolerance.
 
 Checks made: electrode and onset zone counts against the paper's Table 1; the inclusion rule and
 coordinates against the electrode and channel tables; the effective networks against the deposited
@@ -48,6 +56,7 @@ duplicated recordings (none).
 The attempt record, with the differences from the paper's method and the problems found, is
 [`attempts/jelsma-2025-01.yaml`](../../attempts/jelsma-2025-01.yaml).
 
-- `reproduce_jelsma_2025.ipynb`: the analysis. It takes about five minutes.
+- `reproduce_jelsma_2025.ipynb`: the analysis. It takes about eight minutes, most of it
+  reading the recordings for the detector.
 - `streef.py`: loading of the snapshot's files, networks and recordings, the network measures, the
   Jaccard test, the detector of evoked responses and the random-intercept model. Other notebooks on this dataset can import it.

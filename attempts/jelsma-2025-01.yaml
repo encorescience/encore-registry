@@ -31,13 +31,14 @@ outcomes:
   notes: Medians over patients (reading a) 0.200 structural and 0.240 effective, both within tolerance.
     Means (reading b) 0.192 and 0.276, the effective one outside. Structural is the less dense in 10
     of 13 patients (not in 1, 3 and 4). Divided by N squared, the medians are 0.198 and 0.235. Networks
-    from the detector without the visual check have a median density of 0.363.
+    from the detector without the visual check have a median density of 0.363, outside tolerance.
     The outcome holds only if the paper's densities are medians. With the Methods' baseline and reference the median effective density is 0.235, or 0.271 (outside tolerance) with the CCEPs only that version finds kept.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
   - The paper does not say whether its densities are medians or means. Both are shown; the claim is
     met with medians only.
+  - The effective networks hold the CCEPs a rater kept, as in the deposited files and the code; the Methods name only the detector. The detector alone is shown as a variant.
 - claim: ji-median
   outcome: reproduced
   notebook: reproduce_jelsma_2025.ipynb
@@ -48,23 +49,24 @@ outcomes:
   - 0.2841
   notes: Median 0.252. Quartiles 0.213 and 0.284 (R type 7) or 0.207 and 0.288 (MATLAB prctile), within
     tolerance under both. Range 0.168 to 0.383. From the detector without the visual check the median
-    would be 0.208.
+    would be 0.208, outside tolerance (lower limit 0.225).
     With the Methods' baseline and reference it is 0.250 or 0.229, within tolerance.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
   - The quartile definition is not given; both readings of the criterion match.
+  - The effective networks hold the CCEPs a rater kept, as in the deposited files and the code; the Methods name only the detector. The detector alone is shown as a variant.
 - claim: fig4a-ji-above-chance
   outcome: reproduced
   notebook: reproduce_jelsma_2025.ipynb
   output: claim:fig4a-ji-above-chance
   notes: The index is above its expectation in all 13 patients (smallest ratio 1.31), adjusted p < 0.0001
     in each. The package's sum is 0 in every patient, as no configuration it covers is as extreme; over
-    all configurations the largest adjusted p is 1.3e-20, and 1.5e-10 with each pair of electrodes counted
+    all configurations the largest adjusted p is about 2e-18 or less, and 1.5e-10 with each pair of electrodes counted
     once. Median expected index 0.103 (0.072 to 0.163, or 0.070 to 0.171), beside the abstract's 0.1
     (0.07 to 0.17). The test takes connections as independent, which connections sharing an electrode
     are not.
-    A printed 0 means below the package's truncation of 1e-5; at most 2e-18 is left out of the sum over all configurations. Chance is random placement at equal density and does not take distance or degree into account.
+    A printed 0 means below the package's truncation of 1e-5; the sum over all configurations is at most 1.3e-20, and up to about 2e-18 is left out of it. Chance is random placement at equal density and does not take distance or degree into account.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
@@ -97,9 +99,11 @@ outcomes:
   - 0.2135
   notes: Patient 5 has an index of 0.365 with 240 structural-only and 259 effective-only connections
     (log ratio -0.03). Patient 4 has 0.213 with 346 and 203 (0.23).
+    On every detected CCEP, without the visual check, the indices are 0.384 and 0.208, but the ratios are -0.17 and 0.13, so patient 5 is no longer the closer to zero.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
+  - The effective networks hold the CCEPs a rater kept, as in the deposited files and the code; the Methods name only the detector. The detector alone is shown as a variant.
 - claim: fig6-degree-correlation
   outcome: reproduced
   notebook: reproduce_jelsma_2025.ipynb
@@ -124,7 +128,7 @@ outcomes:
   - 3
   notes: p < 0.05 in patients 1, 2, 3 and 5; 1, 2 and 5 remain after correction. The correlation of
     patient 1 is negative (-0.25), those of 2 and 5 are 0.39.
-    On every detected CCEP the counts are four and two; with the Methods' baseline and reference five and three, or three and two with its new CCEPs kept.
+    On every detected CCEP the counts are four and two, so the second differs from the paper; with the Methods' baseline and reference five and three, or three and two with its new CCEPs kept.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
@@ -187,6 +191,7 @@ outcomes:
   notes: Marginal 0.036 and conditional 0.421 by the variance ratio (fixed effects 6.1, between patients
     64.7, residual 97.4), both within tolerance. By another definition, the squared correlation of the
     degree with the prediction, the conditional value is 0.42 but the marginal one 0.006, outside tolerance.
+    On every detected CCEP, without the visual check, the marginal value by the variance ratio is 0.034, just outside its tolerance of 0.005.
     Question for the paper's authors, which function or formula gave the marginal and conditional R2
     (Results, Network topology, paragraph 2)? Neither the Methods nor the code says.
   deviations:
@@ -199,6 +204,7 @@ outcomes:
   - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
     say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
     applies nonzeros, which would drop it); shown as a variant, same outcome.
+  - The effective networks hold the CCEPs a rater kept, as in the deposited files and the code; the Methods name only the detector. The detector alone is shown as a variant.
 - claim: fig7a-soz-vea-not-predictors
   outcome: reproduced
   notebook: reproduce_jelsma_2025.ipynb
@@ -207,6 +213,7 @@ outcomes:
     = 0.96) and the SOZ second (-0.94 connections, 95% CI -3.13 to 1.24, t = -0.85, p = 0.40), the paper's
     order. Neither t-value crosses the line of 1.65 drawn in Figure 7. The interval for the SOZ is wide,
     as the paper says of its sample.
+    With the distance to itself counted in node proximity the order is the same (VEA p = 0.95, SOZ p = 0.40).
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
@@ -222,6 +229,7 @@ outcomes:
   notes: ECD 0.144 (t = 2.52, p = 0.012) and NP -0.133 (t = -3.07, p = 0.0023) in 675 electrodes of
     eleven patients. The elimination ends in this model.
     On every detected CCEP, without the visual check, ECD is 0.067 with p = 0.19.
+    With the distance to itself counted in node proximity ECD is 0.144 (p = 0.011) and NP -0.133 (p = 0.0024).
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
@@ -255,20 +263,21 @@ outcomes:
   measured: 12
   notes: Twelve significant negative correlations, none in patient 6. All coefficients are within 0.005
     of those printed in Figure S2.
-    On every detected CCEP all 13 are significant and negative.
+    On every detected CCEP all 13 are significant and negative, one more than the paper.
   deviations:
   - The 13 patients are the family for the Benjamini-Hochberg correction, from the code; its rule without
     the step-up gives the same counts.
   - Node proximity is the median distance to the other electrodes, as the Methods and the criterion
     say. The authors' table counts the zero distance of each electrode to itself too (calculate_topology.m
     applies nonzeros, which would drop it); shown as a variant, same outcome.
+  - The effective networks hold the CCEPs a rater kept, as in the deposited files and the code; the Methods name only the detector. The detector alone is shown as a variant.
 - claim: figs3-vea-distribution
   outcome: reproduced
   notebook: reproduce_jelsma_2025.ipynb
   output: claim:figs3-vea-distribution
   notes: 690 of 857 areas (81%) are 48 to 64 mm3; by patient 59% (patient 9) to 98% (patient 3). Twelve
     areas are above 64 mm3 (up to 73) and are not in that count.
-    Counts by bin and SOZ agree with every bar of Figure S3, read as overlaid, once the axes of patients 4 and 6 end at 50 and 25 and not at the printed 60 and 30.
+    Counts by bin and SOZ agree with every visible bar of Figure S3 in all four bins, read as overlaid, once the axes of patients 4 and 6 end at 50 and 25 and not at the printed 60 and 30.
   deviations:
   - Uses the authors' deposited structural networks as they are; the images needed to rebuild them are
     not in the dataset.
@@ -315,16 +324,18 @@ outcomes:
 findings:
 - kind: data_missing
   statement: The diffusion MRI, T1 MRI and CT images the structural networks were made from are not
-    in the dataset, so those networks cannot be checked or rebuilt. Each coordsystem.json names a T1w
-    image under IntendedFor that is not there.
+    in the dataset, so those networks cannot be checked or rebuilt. Each of the 13 coordsystem.json files names
+    a T1w image under IntendedFor that is not there.
   severity: major
   notebook: reproduce_jelsma_2025.ipynb
   output: finding-no-images
 - kind: metadata_error
   statement: Every electrode of patients 9 and 13 is marked soz = no in electrodes.tsv, though the paper
-    says their seizure onset zone could not be determined. Nothing in the dataset says so, and an analysis
-    of onset zone electrodes would take these 263 electrodes as outside it.
-  severity: major
+    says their seizure onset zone could not be determined. The README, the column's description and
+    the other text files do not say so. The one hint is in an events table of patient 9, where two seizures
+    have "diffuse" as the electrodes at onset; patient 13 has none. An analysis of onset zone electrodes
+    would take these 263 electrodes as outside it.
+  severity: critical
   notebook: reproduce_jelsma_2025.ipynb
   output: finding-soz-undetermined
 - kind: metadata_error
@@ -398,7 +409,7 @@ findings:
     s, and every signal with less variance than the common average, filled up to 10%. The deposited CCEPs
     are those of the code. The version of the Methods finds 96.5% of them.
   notebook: reproduce_jelsma_2025.ipynb
-  output: variants-effective-networks
+  output: detector-rerun
 - kind: code_mismatch
   statement: The Methods average ten pulses per stimulated pair. The code averages the first ones up to
     the median of the run, 12 in patient 7. In 15 pairs of patients 6 and 7 the averaged pulses were given
@@ -410,6 +421,13 @@ findings:
     bars agree with the deposited volumes only if they end at 50 and 25.
   notebook: reproduce_jelsma_2025.ipynb
   output: claim:figs3-vea-distribution
+- kind: metadata_error
+  statement: The T1w image named under IntendedFor in coordsystem.json is another patient's in seven patients
+    (3, 4, 5, 7, 8, 9, 10), such as sub-STREEF10 in the file of sub-STREEF09. The numbers are those that
+    dataName gives in the same patients' N1sChecked.mat files. The images are not in the dataset.
+  severity: minor
+  notebook: reproduce_jelsma_2025.ipynb
+  output: finding-intendedfor
 verifications:
 - date: '2026-12-30'
   kind: agent
@@ -516,3 +534,114 @@ verifications:
     outcome: reproduced
     reason: "Both readings hold: 8/11 patients, and 92/134 SOZ nodes (69%) (cell 64). The criterion is the registry's own, as the paper gives no measure."
     response: "No change."
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'The full executed notebook with its conclusions and summary, the helper module, the attempt record and the claims file, after the first revision. Its report is transcripts/jelsma-2025/verifier-2-report.md. It agreed with all 20 outcomes, found the one assumption reasonable and found no misreading in the claims file that changes a test. No outcome changed and none is proposed. Points not tied to one claim were answered as follows. Finding 1 rested on the first coordsystem.json alone; the cell now checks all 13, none of whose images is in the dataset, and seven of them name another patient, which is a new finding (17). Finding 14 named the wrong cell; it now names the one that runs the detector again. The README gave five minutes; it now says eight. The summary named two results that depend on the visual check; it and the README now name nine claims, the eight the verifier listed and fig7b-model-r2. Not done, as in round 1: the tractography, the contact volumes and the visual ratings cannot be checked from the dataset, the 15 averages that mix two currents were not tested for their effect, and the per-patient values of Figures 4, 6 and 7A were not compared.'
+  results:
+  - claim: network-density
+    agrees: true
+    outcome: reproduced
+    reason: '0.2004 / 0.2400; mean effective density 0.276 is outside tolerance (cell 26). Agrees for medians only. Without the visual check the median effective density is 0.363, outside tolerance.'
+    response: 'The conclusion and notes now say that 0.363 is outside tolerance, and the last section, summary and README name this claim among those that depend on the visual check.'
+  - claim: ji-median
+    agrees: true
+    outcome: reproduced
+    reason: '0.2521; quartiles within tolerance under both definitions (29). Cell 30 and the note give 0.208 for the detector alone without saying it is outside tolerance (lower limit 0.225).'
+    response: 'The conclusion and the notes now say so, and the last section, summary and README name the claim among those that depend on the visual check.'
+  - claim: fig4a-ji-above-chance
+    agrees: true
+    outcome: reproduced
+    reason: '13/13 (32). In cell 33, "Over all configurations the largest p is 1.3e-20, with at most 2e-18 left out of the sum", the part left out can be about 100 times larger than the p-value given. The output supports only "about 2e-18 or less", and the note repeats this. The each-pair-once value, 1.5e-10, is sound.'
+    response: 'Corrected in the conclusion and the notes to about 2e-18 or less. The cell now prints the largest adjusted p with what is left out counted as extreme (2e-18, and 1.5e-10 with each pair once).'
+  - claim: fig4b-seeg-more-effective
+    agrees: true
+    outcome: reproduced
+    reason: '8/8; patient 8 marginal at -0.034 (35).'
+    response: 'No change.'
+  - claim: fig4b-ecog-ratio-varies
+    agrees: true
+    outcome: reproduced
+    reason: '3 positive, 2 negative (38).'
+    response: 'No change.'
+  - claim: fig5-example-patients
+    agrees: true
+    outcome: reproduced
+    reason: '0.365 / 0.213; ratios -0.033 / 0.232 (41). With the detector alone the ratios are -0.17 (patient 5) and 0.13 (patient 4), and patient 5 is no longer the closer to zero. This change is stated nowhere; the response says only "Computed again … Outcome unchanged".'
+    response: 'The conclusion, the notes, the last section, the summary and the README now state it.'
+  - claim: fig6-degree-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '9; without 1, 4, 10, 12 (46). With the detector alone 6 patients, below the partial range.'
+    response: 'The last section now applies the criterion of each claim to each network, which shows this one as not met on the detector alone. The summary and README name it.'
+  - claim: figs5-betweenness-correlation
+    agrees: true
+    outcome: reproduced
+    reason: '4, then 3 (49). With the detector alone 4, then 2; the second count differs.'
+    response: 'The conclusion and notes now say that the second count differs, and the summary and README name the claim among those that depend on the visual check.'
+  - claim: fig7-icc
+    agrees: true
+    outcome: reproduced
+    reason: '0.3724 (66).'
+    response: 'No change.'
+  - claim: fig7b-ecd-predicts-scd
+    agrees: true
+    outcome: reproduced
+    reason: '0.125, p = 0.0055 (69). With the detector alone 0.050, p = 0.19, not significant.'
+    response: 'Already stated; the claim is now in the list of those that depend on the visual check.'
+  - claim: fig7b-np-predicts-scd
+    agrees: true
+    outcome: reproduced
+    reason: '-0.133, p = 0.00055 (72).'
+    response: 'No change.'
+  - claim: fig7b-model-r2
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees on the assumption. 0.0362 / 0.4211 (75). The assumption is stated in the notes, the deviations and cell 76. It is reasonable, as the variance ratio is the usual definition and matches both printed values. The alternative gives a marginal value of 0.0055, outside tolerance.'
+    response: 'No change to the assumption. Applying the criteria to the detector alone showed that this claim depends on the visual check too (marginal 0.034, outside its tolerance of 0.005), which the report does not list; the conclusion and notes now say so.'
+  - claim: fig7a-soz-vea-not-predictors
+    agrees: true
+    outcome: reproduced
+    reason: 'VEA removed first, then SOZ (78). Node proximity with the self-distance is called "shown as a variant, same outcome", but cell 78 runs the elimination only with NP. No coefficient, p-value or removal order is shown. Print them or drop the phrase.'
+    response: 'Printed. The elimination with the self-distance removes VEA (p = 0.95) and then the SOZ (p = 0.40), so the phrase stands.'
+  - claim: fig7a-final-model-eleven-patients
+    agrees: true
+    outcome: reproduced
+    reason: '0.144, p = 0.012; -0.133, p = 0.0023 (81). Cell 81 fits only NP, so the self-distance variant is not shown. With the detector alone ECD is 0.067, p = 0.19, not significant.'
+    response: 'The model with the self-distance is now printed (0.144, p = 0.011; -0.133, p = 0.0024). The claim is in the list of those that depend on the visual check.'
+  - claim: figs1-np-structural-degree
+    agrees: true
+    outcome: reproduced
+    reason: '10 negative, 1 positive (52).'
+    response: 'No change.'
+  - claim: figs2-np-effective-degree
+    agrees: true
+    outcome: reproduced
+    reason: '12 negative (55). With the detector alone 13 negative; the count differs.'
+    response: 'The conclusion and notes now state it, and the claim is in the list of those that depend on the visual check.'
+  - claim: figs3-vea-distribution
+    agrees: true
+    outcome: reproduced
+    reason: '690/857 (58). The counts are said to agree with "every bar of Figure S3", but cell 58 compares only the 32-48 and 48-64 bins. I compared the lower bins with the figure by eye and they agree, so the sentence is true but not fully shown.'
+    response: 'The cell now compares all four bins. All 13 patients agree once the axes of patients 4 and 6 are changed, 11 without that.'
+  - claim: figs4-vea-structural-degree
+    agrees: true
+    outcome: reproduced
+    reason: '11 uncorrelated; 2 and 9 have opposite signs (61).'
+    response: 'No change.'
+  - claim: soz-share-of-nodes
+    agrees: true
+    outcome: reproduced
+    reason: 'Agrees with 9 and 13 at zero. 18.0%; both quartile definitions pass (85).'
+    response: 'No change.'
+  - claim: soz-low-node-proximity
+    agrees: true
+    outcome: reproduced
+    reason: '8/11 and 92/134 (88).'
+    response: 'No change.'
+  findings:
+  - finding: 2
+    agrees: false
+    severity: critical
+    reason: 'Rated major in the record reviewed; critical, not major. Cell 16 shows all 121 and 142 electrodes marked "no", with a column description that gives no warning. Table 1 of the paper lists both patients as "ND". The label is therefore wrong. An analysis that takes it as given would put 263 electrodes of unknown status in the non-SOZ group. This rating depends on the statement that nothing in the dataset says so, which the notebook should show. A user might notice that these two patients have no SOZ electrodes, but that looks like a valid value, not an error.'
+    response: 'Changed to critical. The cell now searches the README and the other text files on the dataset and on these two patients. No description says that the zone was not determined, but "nothing in the dataset says so" was too strong for patient 9: an events table gives "diffuse" as the electrodes at onset of two seizures, without a link to the soz column. For patient 13 nothing was found. The statement now says this. The rating was kept at critical because the label itself carries no warning in either patient and patient 13 has no hint at all. The verifier had not seen the events table.'
