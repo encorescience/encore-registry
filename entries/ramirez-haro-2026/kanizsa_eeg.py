@@ -12,7 +12,7 @@ claims/ramirez-haro-2026.yaml, which cites the paper (doi:10.1167/jov.26.8.4) an
 - Decoding (D): Methods, "EEG decoding analyses", and functions.py. Linear discriminant analysis with equal
   priors at each sample, leaving one sequence out, balanced accuracy averaged over folds.
   The pooled covariance is solved directly, which gives the same classifier as scikit-learn's default (SVD)
-  solver; `lda_check` compares the two. The average reference makes the 64 channels sum to zero, so one
+  solver; `compare_routines` compares the two in three subjects. The average reference makes the 64 channels sum to zero, so one
   channel is dropped before solving; LDA does not change under an invertible linear map of the remaining 63.
 - Smoothing (S): centered rolling mean of 10 samples, min_periods 1, from the paper's notebook.
 - Bayes factors (B): Methods, "Statistical analysis", and statistics.R. Cauchy prior of width 0.707,
@@ -22,6 +22,8 @@ Recordings are read into memory from the snapshot's pinned addresses, one at a t
 to disk.
 """
 import io
+import json
+import re
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 
@@ -40,6 +42,28 @@ RSCALE = np.sqrt(2) / 2  # "medium" in the BayesFactor package, 0.707 in the Met
 CHANCE = {"alignment": 1 / 2, "category": 1 / 2, "object": 1 / 30}
 WORKERS = 4
 mne.set_log_level("ERROR")
+
+
+CODE = ("https://raw.githubusercontent.com/Almudena607/illusory-occlusion/"
+        "6749109915937bd66b5042d21cb221cf0eed0e22/")
+
+
+def code_source(path):
+    """The authors' code at the commit the claims file cites, as (place, line) pairs; for a notebook, its cells and printed text."""
+    text = get(CODE + path).decode("utf-8")
+    if not path.endswith(".ipynb"):
+        return [(f"line {i}", line) for i, line in enumerate(text.splitlines(), 1)]
+    out = []
+    for i, cell in enumerate(json.loads(text)["cells"]):
+        out += [(f"cell {i}", line) for line in "".join(cell["source"]).splitlines()]
+        for output in cell.get("outputs", []):
+            out += [(f"cell {i}, output", line) for line in "".join(output.get("text", [])).splitlines()]
+    return out
+
+
+def code_lines(source, pattern, where=""):
+    """The lines of `source` that match `pattern`, in places that match `where`."""
+    return [(place, line.strip()) for place, line in source if re.search(pattern, line) and re.search(where, place)]
 
 
 def list_files():
@@ -257,7 +281,9 @@ def _bf(t, n, intervals):
         u = np.linspace(np.arctan(max(low, -15)), np.arctan(min(high, 15)), 1501)
         d = np.tan(u)
         weight = stats.cauchy.pdf(d, scale=RSCALE) * (1 + d ** 2)
-        like = np.nan_to_num(stats.nct.pdf(t[:, None], n - 1, d[None] * np.sqrt(n)))
+        with ThreadPoolExecutor(WORKERS) as pool:  # in parts, for speed; each t is computed on its own
+            like = np.concatenate(list(pool.map(lambda part: np.nan_to_num(stats.nct.pdf(part[:, None], n - 1, d[None] * np.sqrt(n))),
+                                                np.array_split(t, WORKERS))))
         total += integrate.simpson(like * weight, x=u, axis=1)
         mass += stats.cauchy.cdf(high, scale=RSCALE) - stats.cauchy.cdf(low, scale=RSCALE)
     return total / mass / stats.t.pdf(t, n - 1)
@@ -304,6 +330,12 @@ def usable_subjects(files):
     return [s for s in subs if bdf_name(s) in files and events_name(s) in files]
 
 
+def complete_sequences(ev, samples):
+    """The events of the sequences whose every epoch lies inside a recording of this many samples."""
+    cut = ev.onsetsample + LAST >= samples
+    return ev[~ev.sequencenumber.isin(ev.sequencenumber[cut])]
+
+
 def decode_subject(ev, raw):
     """All decoding time courses of one subject, and the numbers used to check its recording.
 
@@ -314,8 +346,7 @@ def decode_subject(ev, raw):
     "position" control and serves here to check that the events and the EEG share a clock.
     """
     eeg, status, head = raw
-    cut = ev.onsetsample + LAST >= eeg.shape[1]
-    all_events, ev = len(ev), ev[~ev.sequencenumber.isin(ev.sequencenumber[cut])]
+    all_events, ev = len(ev), complete_sequences(ev, eeg.shape[1])
     onsets = ev.onsetsample.to_numpy()
     at, value = trigger_onsets(status)
     stim = at[value == 40708]  # the stimulus-onset code of run_preprocess
@@ -344,14 +375,14 @@ def decode_subject(ev, raw):
     return acc, info, times, x
 
 
-def decode_all(files, subjects, check=None, log=print):
+def decode_all(files, subjects, check=(), log=print):
     """Decode every subject, one recording at a time while the next one loads.
 
-    Returns {key: subject by time array}, a table of checks, the times in ms, and, for the subject `check`, the
-    comparison of the fast routines with MNE and scikit-learn.
+    Returns {key: subject by time array}, a table of checks, the times in ms, and, for the subjects in
+    `check`, the comparison of the fast routines with MNE and scikit-learn.
     """
     import time
-    accs, infos, compared = [], [], None
+    accs, infos, compared = [], [], []
     with ThreadPoolExecutor(1) as ahead:
         nxt = ahead.submit(load_bdf, files, subjects[0])
         for i, sub in enumerate(subjects):
@@ -361,35 +392,47 @@ def decode_all(files, subjects, check=None, log=print):
                 nxt = ahead.submit(load_bdf, files, subjects[i + 1])
             ev = load_events(files, sub)
             acc, info, times, x = decode_subject(ev, raw)
-            if sub == check:
-                compared = compare_routines(ev, raw, x, acc)
+            if sub in check:
+                compared.append(compare_routines(ev, raw, x, acc).assign(subject=sub))
             accs.append(acc)
             infos.append({"subject": sub, **info})
             del raw, x
             log(f"{sub} {time.time() - began:.0f} s", end="; ", flush=True)
     return ({k: np.stack([a[k] for a in accs]) for k in accs[0]}, pd.DataFrame(infos).set_index("subject"),
-            times * 1000, compared)
+            times * 1000, pd.concat(compared) if compared else None)
 
 
 def compare_routines(ev, raw, x, acc):
-    """Largest differences between this module's preprocessing and decoding and MNE's and scikit-learn's."""
+    """Largest differences between this module's preprocessing and decoding and MNE's and scikit-learn's.
+
+    Three channels at every sample and trial, and five decoding analyses at eight samples from -50 to 750 ms.
+    """
     eeg, _, head = raw
-    own = x[:, 47]
-    direct = mne_check(eeg, head["gain"][0], ev.onsetsample.to_numpy(), 47)
-    out = [("epochs of channel 48, uV, against MNE", float(np.abs(own - direct).max()), float(direct.std()))]
-    shown = (ev.istarget == 0).to_numpy()
-    mask = shown & (ev.partial & ev.aligned).to_numpy()
-    samples = [150, 250, 400, 600]
-    for label, key, m in (("aligned", "all", shown), ("category", "aligned", mask), ("object", "aligned", mask)):
+    ev = complete_sequences(ev, eeg.shape[1])
+    out = []
+    for ch in (0, 31, 47):
+        direct = mne_check(eeg, head["gain"][ch], ev.onsetsample.to_numpy(), ch)
+        out.append((f"epochs of channel {ch + 1}, uV, against MNE", float(np.abs(x[:, ch] - direct).max()), float(direct.std())))
+    shown, partial, aligned = (ev.istarget == 0).to_numpy(), ev.partial.to_numpy(), ev.aligned.to_numpy()
+    samples = [50, 150, 200, 250, 330, 400, 600, 850]
+    for label, key, m in (("aligned", "all", shown), ("category", "aligned", shown & partial & aligned),
+                          ("category", "misaligned", shown & partial & ~aligned), ("object", "aligned", shown & partial & aligned),
+                          ("object", "misaligned", shown & partial & ~aligned)):
         sk = lda_check(x[m], ev[label].to_numpy()[m], ev.sequencenumber.to_numpy()[m], samples)
-        out.append((f"accuracy, {label}, 4 samples, against scikit-learn",
+        out.append((f"accuracy, {label}, {key}, 8 samples, against scikit-learn",
                     float(np.abs(sk - acc[label, key, "sequences"][samples]).max()), float(sk.mean())))
     return pd.DataFrame(out, columns=["what", "largest difference", "SD or mean of the values"])
 
 
-def se(acc):
-    """(S). Standard error over participants, with the standard deviation numpy gives by default, as in the paper's notebook."""
-    return acc.std(0) / np.sqrt(len(acc))
+def se(acc, ddof=0):
+    """(S). Standard error over participants. The default is the standard deviation numpy gives by default, as in the
+    paper's notebook (np.nanstd); ddof=1 gives the sample standard deviation, a variant."""
+    return acc.std(0, ddof=ddof) / np.sqrt(len(acc))
+
+
+def curve_runs(acc, chance, ms, ddof=0):
+    """Runs of at least 9 samples from 0 to 800 ms where the group mean minus its standard error is above chance."""
+    return runs(acc.mean(0) - se(acc, ddof) > chance, ms)
 
 
 def above_chance(acc, chance, ms):
@@ -398,4 +441,4 @@ def above_chance(acc, chance, ms):
     T1 and T2 are Bayes factors above 2 and above 6; curve is the group mean minus its standard error above chance.
     """
     bf = bf_chance(acc, chance)
-    return {"T1": runs(bf > 2, ms), "T2": runs(bf > 6, ms), "curve": runs(acc.mean(0) - se(acc) > chance, ms)}
+    return {"T1": runs(bf > 2, ms), "T2": runs(bf > 6, ms), "curve": curve_runs(acc, chance, ms)}
