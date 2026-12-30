@@ -46,6 +46,7 @@ import pandas as pd
 from scipy import fft as sfft
 from scipy import integrate, stats
 from scipy.io import loadmat
+from scipy.signal import butter, sosfiltfilt
 from scipy.special import eval_legendre
 
 DATASET_ID = "ds007609"
@@ -71,6 +72,10 @@ MIN_CYCLES = 3
 PHASE_S = 60.0
 WINDOWS = {"B1": (6.0, 54.0), "B2": (12.0, 60.0), "full": (0.0, 60.0), "B1+18ms": (6.018, 54.018)}
 BACKGROUNDS = ["whole", "phases", "condition", "phase"]   # E1, E1 cut to the four phases, E2, E2
+# Further single fits for one trace, asked for by the verifier: over which samples log power is averaged
+# before the fit, or (last) power averaged before its logarithm. Seconds are relative to each beep.
+SINGLE_FITS = ["whole recording (E1)", "first beep to the end", "first beep to 60 s after the last", "four phases, 60 s (E1')",
+               "four windows, 6 to 54 s", "four windows, 0 to 48 s", "whole recording, fit up to 25 Hz", "whole recording, log of mean power"]
 CONDITIONS = ["EO", "EC", "EO", "EC"]                      # order of the phases (Methods; events.tsv)
 BIN_S = 0.1                      # time bins kept for the reliability analysis (Pepisode and log10 power)
 
@@ -197,6 +202,25 @@ def band_index(freqs: np.ndarray, band: tuple) -> np.ndarray:
     return np.flatnonzero((freqs >= band[0] - 1e-9) & (freqs <= band[1] + 1e-9))
 
 
+def single_fits(power: np.ndarray, logp: np.ndarray, onsets: np.ndarray) -> np.ndarray:
+    """Pepisode [variant, frequency, phase] on grid A1 with shoulders B1, for each background of SINGLE_FITS."""
+    f, n = GRID_A1, logp.shape[1]
+    first, last = int(onsets[0]), int(onsets[3] + PHASE_S * FS)
+    parts = lambda a, b: np.concatenate([logp[:, int(o + a * FS):min(int(o + b * FS), n)] for o in onsets], 1).mean(1)
+    whole, low = logp.mean(1), f < 25.5
+    slope, intercept = np.polyfit(np.log10(f[low]), whole[low], 1)
+    fits = [background(whole, f), background(logp[:, first:].mean(1), f), background(logp[:, first:last].mean(1), f),
+            background(parts(0, 60), f), background(parts(6, 54), f), background(parts(0, 48), f),
+            10 ** (intercept + slope * np.log10(f)), background(np.log10(power.mean(1)), f)]
+    chi = stats.chi2.ppf(PERCENTILE, 2) / 2
+    out = np.empty((len(fits), len(f), 4))
+    for v, fit in enumerate(fits):
+        for i in range(len(f)):
+            hits = detect(power[i], fit[i] * chi, MIN_CYCLES * FS / f[i])
+            out[v, i] = [hits[int(o + 6 * FS):int(o + 54 * FS)].mean() for o in onsets]
+    return out
+
+
 def measure_subject(x: np.ndarray, onsets: np.ndarray, keep_bins: bool = False) -> dict:
     """Every reading of Pepisode and power for one trace.
 
@@ -218,22 +242,23 @@ def measure_subject(x: np.ndarray, onsets: np.ndarray, keep_bins: bool = False) 
              "phases": np.repeat(per_phase.mean(1)[:, None], 4, 1),
              "condition": condition[:, [0, 1, 0, 1]], "phase": per_phase}
     bins = {}
-    if keep_bins:
-        width = int(BIN_S * FS)
-        nb = int(PHASE_S / BIN_S)
-        bins = {"pep": np.full((2, 4, nb), np.nan), "power": np.full((2, 4, nb), np.nan)}
-        a1 = FREQS[GRIDS["A1"]]
-        members = {int(i): b for b, band in enumerate((THETA, ALPHA)) for i in band_index(a1, band)}
-        sizes = [len(band_index(a1, band)) for band in (THETA, ALPHA)]
-        for key in bins:
-            bins[key][:] = 0
+    width, nb = int(BIN_S * FS), int(PHASE_S / BIN_S)
+    if keep_bins:         # band means in time bins: Pepisode for every grid and background, power for grid A1
+        bins = {"pep": np.zeros((len(GRIDS), len(BACKGROUNDS), 2, 4, nb)), "power": np.zeros((2, 4, nb))}
+
+    def in_bins(trace, o):
+        seg = trace[o:o + nb * width].astype(float)
+        return np.pad(seg, (0, nb * width - len(seg)), constant_values=np.nan).reshape(nb, width).mean(1)
+
     for w, slices in enumerate(windows):
         for p, s in enumerate(slices):
             pw[:, w, p, 0] = power[:, s].mean(1)
             pw[:, w, p, 1] = logp[:, s].mean(1)
-    for grid in GRIDS.values():
+    for g, grid in enumerate(GRIDS.values()):
         index = np.arange(len(FREQS))[grid]
         f = FREQS[grid]
+        groups = [band_index(f, band) for band in (THETA, ALPHA)]
+        members = {int(k): (band, len(group)) for band, group in enumerate(groups) for k in group}
         for b, name in enumerate(BACKGROUNDS):
             fits = np.stack([background(means[name][grid, p], f) for p in range(4)], 1)
             for k, i in enumerate(index):
@@ -245,14 +270,13 @@ def measure_subject(x: np.ndarray, onsets: np.ndarray, keep_bins: bool = False) 
                     hits = done[level]
                     for w in range(len(WINDOWS)):
                         pep[i, b, w, p] = hits[windows[w][p]].mean()
-                    if keep_bins and name == "whole" and grid is GRIDS["A1"] and k in members:
-                        band = members[k]
-                        o = int(onsets[p])
-                        for key, trace in (("pep", hits), ("power", logp[i])):
-                            seg = trace[o:o + nb * width].astype(float)
-                            seg = np.pad(seg, (0, nb * width - len(seg)), constant_values=np.nan)
-                            bins[key][band, p] += seg.reshape(nb, width).mean(1) / sizes[band]
-    return {"pep": pep, "power": pw, "bins": bins}
+                    if keep_bins and k in members:
+                        band, size = members[k]
+                        bins["pep"][g, b, band, p] += in_bins(hits, int(onsets[p])) / size
+                        if g == 0 and b == 0:
+                            bins["power"][band, p] += in_bins(logp[i], int(onsets[p])) / size
+    fits = single_fits(power[GRIDS["A1"]], logp[GRIDS["A1"]], onsets) if keep_bins else None
+    return {"pep": pep, "power": pw, "bins": bins, "single_fits": fits}
 
 
 def load_subject(subject: str) -> dict:
@@ -265,23 +289,28 @@ def load_subject(subject: str) -> dict:
     vertex = data[:, [at[v] for v in VERTEX]].astype(float).mean(1)
     facts = {"samples": len(data), "finite": bool(np.isfinite(data[::50]).all()),
              "sd_uv": {e: float(t.std()) for e, t in traces.items()},
+             "sd_above_1hz": {e: float(sosfiltfilt(butter(4, 1, "highpass", fs=FS, output="sos"), traces[e] - traces[e].mean()).std()) for e in ("Fz", "Pz")},
              "spline_residual": spline_residuals(h, data), **raw_check(subject, h, data)}
     del data
     onsets = h["beeps"] - 1       # EEGLAB latencies count from 1
-    result = {"subject": subject, "header": h, **facts, "pep": {}, "power": {}, "bins": {}}
+    result = {"subject": subject, "header": h, **facts, "pep": {}, "power": {}, "bins": {}, "single_fits": {}}
     for ref in ("F1", "F2", "H2"):
         pep, power = [], []
         for e in ELECTRODES:
             if ref == "H2" and e not in nearest:       # same sensor as in F1
                 pep.append(result["pep"]["F1"][ELECTRODES.index(e)])
                 power.append(result["power"]["F1"][ELECTRODES.index(e)])
+                if e in ("Fz", "Pz"):
+                    result["bins"][ref, e] = result["bins"]["F1", e]
                 continue
             x = {"F1": traces[e], "F2": traces[e] - vertex, "H2": nearest.get(e)}[ref]
-            m = measure_subject(x - x.mean(), onsets, keep_bins=ref == "F1" and e in ("Fz", "Pz"))
+            m = measure_subject(x - x.mean(), onsets, keep_bins=e in ("Fz", "Pz"))
             pep.append(m["pep"])
             power.append(m["power"])
             if m["bins"]:
-                result["bins"][e] = m["bins"]
+                result["bins"][ref, e] = m["bins"]
+            if ref == "F1" and m["bins"]:
+                result["single_fits"][e] = m["single_fits"]
         result["pep"][ref] = np.stack(pep)
         result["power"][ref] = np.stack(power)
     return result
@@ -291,7 +320,6 @@ def raw_check(subject: str, h: dict, clean: np.ndarray) -> dict:
     """Does the cleaned file hold the same recording as the raw one? Correlation of the two at 8 to 13 Hz
     in every sensor kept for the ICA, both referenced to the mean of those sensors, over the 100 s
     after the first beep of each file; the median over sensors, and the same with the cleaned data shifted by 5 s."""
-    from scipy.signal import butter, sosfiltfilt
     sos = butter(4, [8, 13], "bandpass", fs=FS, output="sos")
     keep = h["ica_channel_index"] - 1
     raw_beeps = header(subject, "raw")["beeps"]       # each file by its own beeps: five cleaned files start later
@@ -350,6 +378,7 @@ READINGS = {
     "B2 shoulders at start": {"window": "B2"},
     "C2 power over 60 s": {"power_window": "C2"},
     "D1' log before averaging": {"scale": "D1'"},
+    "D1'' log of each phase mean": {"scale": "D1''"},
     "D2 power untransformed": {"scale": "D2"},
     "E1' fit over the 4 phases": {"background": "phases"},
     "E2 fit per condition": {"background": "condition"},
@@ -360,7 +389,8 @@ READINGS = {
 }
 # The power reading adopted (notebook, "Which power reading"): C2, the whole 60 s, as the legend of Figure 3
 # says for power; and D1', the logarithm taken before averaging over time, frequencies and phases.
-# Assumption, identified from printed coefficients that no claim tests.
+# Assumption, identified by its fit to printed coefficients of the same regressions the claims test. D1'' averages
+# over time first, then takes the logarithm at each frequency and phase, then averages those.
 ADOPTED = {"power_window": "C2", "scale": "D1'"}
 POWER_ADOPTED = {
     "ADOPTED (A1 C2 D1' F1)": ADOPTED,
@@ -381,7 +411,8 @@ def spectra(data: list[dict], measure: str, **reading) -> np.ndarray:
         w, b = names.index(r["window"]), BACKGROUNDS.index(r["background"])
         return np.stack([d["pep"][r["ref"]][:, g, b, w, :] for d in data])
     w = names.index("full" if r["power_window"] == "C2" else r["window"])
-    return np.stack([d["power"][r["ref"]][:, g, w, :, 1 if r["scale"] == "D1'" else 0] for d in data])
+    values = np.stack([d["power"][r["ref"]][:, g, w, :, 1 if r["scale"] == "D1'" else 0] for d in data])
+    return np.log10(values) if r["scale"] == "D1''" else values
 
 
 def band_table(data: list[dict], measure: str, **reading) -> pd.DataFrame:
@@ -399,6 +430,21 @@ def band_table(data: list[dict], measure: str, **reading) -> pd.DataFrame:
                     v = np.log10(v)
                 columns[f"{electrode} {name} {c}"] = v
     return pd.DataFrame(columns, index=[d["subject"] for d in data])
+
+
+def single_fit_tables(data: list[dict]) -> dict[str, pd.DataFrame]:
+    """Band Pepisode at Fz and Pz under each background of SINGLE_FITS."""
+    out = {}
+    for v, name in enumerate(SINGLE_FITS):
+        columns = {}
+        for e in ("Fz", "Pz"):
+            x = np.stack([d["single_fits"][e][v] for d in data])
+            for label, band in (("theta", THETA), ("alpha", ALPHA)):
+                values = x[:, band_index(GRID_A1, band)].mean(1)
+                for c, phases in (("EO", [0, 2]), ("EC", [1, 3])):
+                    columns[f"{e} {label} {c}"] = values[:, phases].mean(1)
+        out[name] = pd.DataFrame(columns, index=[d["subject"] for d in data])
+    return out
 
 
 def predictors(*electrodes: str) -> list[str]:
@@ -482,11 +528,15 @@ SEGMENT_BINS = 10       # 1 s segments for draw (i). Assumption: the paper gives
 PERCENTAGES = np.arange(10, 101, 10)
 
 
-def binned(data: list[dict], measure: str) -> np.ndarray:
+def binned(data: list[dict], measure: str, **reading) -> np.ndarray:
     """Band values in 0.1 s bins: participant, (Fz, Pz), (theta, alpha), phase, bin. Pepisode over the 48 s
-    left by shoulders B1; log10 power over the 60 s (Figure 3 legend)."""
-    x = np.stack([np.stack([d["bins"][e][measure] for e in ("Fz", "Pz")]) for d in data])
-    return x[..., 60:540] if measure == "pep" else x
+    left by the shoulders, under any reading of details A, B, E, F and H; log10 power over the 60 s (Figure 3 legend)."""
+    r = {**BASE, **reading}
+    if measure == "power":
+        return np.stack([np.stack([d["bins"][r["ref"], e]["power"] for e in ("Fz", "Pz")]) for d in data])
+    g, b = list(GRIDS).index(r["grid"]), BACKGROUNDS.index(r["background"])
+    start, stop = (int(round(t / BIN_S)) for t in WINDOWS[r["window"]])
+    return np.stack([np.stack([d["bins"][r["ref"], e]["pep"][g, b] for e in ("Fz", "Pz")]) for d in data])[..., start:stop]
 
 
 def batched_betas(X: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -497,16 +547,16 @@ def batched_betas(X: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def reliability(x: np.ndarray, y: np.ndarray, rng: np.random.Generator, draw: str = "segments",
-                resample: bool = False, n_boot: int = 100) -> dict:
+                resample: bool = False, n_boot: int = 100, segment_bins: int = SEGMENT_BINS) -> dict:
     """Betas [percentage, draw, predictor] for the models of Fz, Pz and both.
 
-    draw: 'segments', 1 s segments drawn with replacement from each phase, or 'block', one contiguous
-    stretch of each phase. resample: participants drawn with replacement too. Every participant and phase
+    draw: 'segments', segments of segment_bins bins (1 s unless stated) drawn with replacement from each
+    phase, or 'block', one contiguous stretch of each phase. resample: participants drawn with replacement too. Every participant and phase
     has its own draw, shared by the electrodes and bands. Predictors in the order of `predictors`.
     """
     n, _, _, phases, bins = x.shape
     out = {"Fz": [], "Pz": [], "Fz+Pz": []}
-    segs = x.reshape(n, 2, 2, phases, bins // SEGMENT_BINS, SEGMENT_BINS).mean(-1)
+    segs = x.reshape(n, 2, 2, phases, bins // segment_bins, segment_bins).mean(-1)
     total = np.concatenate([np.zeros((n, 2, 2, phases, 1)), np.cumsum(x, -1)], -1)
     who = np.arange(n)[None, :, None]
     ph = np.arange(phases)[None, None, :]

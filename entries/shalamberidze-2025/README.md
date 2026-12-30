@@ -40,13 +40,21 @@ of 51 participants, raw and cleaned, with their anxiety questionnaire scores.
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
-Most outcomes rest on assumptions about details the paper leaves open. The notebook shows every reading. For
-power, the reading adopted is the one that gives the printed coefficients that no claim tests. For the asymmetry of
-oscillations it is the plain difference, not the log ratio of the Methods.
+Most outcomes rest on assumptions about details the paper leaves open. The notebook shows every reading.
+
+- For power, the reading adopted is the one that gives the printed coefficients that no claim tests. Under the first
+  reading of the claims file seven claims would come out weaker.
+- For the asymmetry of oscillations it is the plain difference, not the log ratio of the Methods. With the log ratio the
+  two correlations of Table 5 are near zero.
+- The theta results rest on one participant, sub-1033. Without this participant theta with eyes open at Fz is not
+  significant in any model.
+- Pz was interpolated from other sensors in 38 of the 46 participants with BIS.
+- The plateau of Figure 3 meets its criterion, but so do shuffled BIS scores.
 
 Checks made: sampling rate, length and beeps of every file; `events.tsv` against the beeps in the headers; raw
 against cleaned recordings; alpha with eyes closed against open; recordings deposited twice; the scores against the
-paper's means and ranges; the six sensors against their positions; which sensors were interpolated.
+paper's means and ranges; the six sensors against their positions; which sensors were interpolated; the models with each participant, and
+the recordings of large amplitude, left out.
 
 - `reproduce_shalamberidze_2025.ipynb`: the analysis. Most of its time goes to streaming 15 GB of recordings.
 - `restbosc.py`: loading the files, BOSC (Pepisode and wavelet power), the regressions and the JZS inclusion Bayes
