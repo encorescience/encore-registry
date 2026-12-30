@@ -1,0 +1,824 @@
+# Attempt to reproduce Jacobsen et al. (2022) on OPENNEURO:ds003039, snapshot 1.0.2.
+schema_version: 3
+id: jacobsen-2022-mobile-01
+datasets:
+  - archive: openneuro
+    id: ds003039
+    version: 1.0.2
+    doi: 10.18112/openneuro.ds003039.v1.0.2
+    relation: primary
+paper: doi:10.3389/fspor.2022.945341
+date: '2026-12-30'
+entry: jacobsen-2022-mobile
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52644332446
+inputs:
+  - what: Difficulty ratings of the 19 participants (naj_surface_difficulty.jasp), used for terrain-difficulty-rating;
+      stride times and their variability per participant (sub-all_strideTime.jasp, sub-all_strideTimeVar.jasp),
+      used only for comparison; and the source model's inversion kernel (BS_kernel.mat).
+    source: https://github.com/NadineJac/gaitEEG_task_terrain, tag v1.0.1, commit ac695c5
+  - what: The default cortex surface with the Desikan-Killiany atlas and its lobes (tess_cortex_pial_low.mat),
+      used for the three source claims.
+    source: https://github.com/brainstorm-tools/brainstorm3 at commit c7a8356442d100f2986785a2685c1de263cd7f78
+  - what: An earlier snapshot of the same dataset, for the variants with 19 different people (its sub-07,
+      sub-08, sub-13 and sub-26) and to trace the findings. No outcome rests on it.
+    source: doi:10.18112/openneuro.ds003039.v1.0.0
+outcomes:
+  - claim: terrain-difficulty-rating
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:terrain-difficulty-rating
+    measured:
+      - 2
+      - 1
+      - 171
+    notes: The medians are 2 on uneven and 1 on even terrain. The differences deviate from normality (p
+      = 0.0108), and the Wilcoxon test gives T = 171, p = 0.00015 and R = 1.00, as printed; 18 of 19 participants
+      rated the lawn as harder and one rated both alike.
+    deviations:
+      - The ratings are read from the data of the authors' JASP file, as ds003039 holds none. The test
+        is computed here.
+  - claim: stride-time-terrain
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-time-terrain
+    measured:
+      - 0.83
+      - -2.14
+    notes: Partial eta squared is 0.830 (paper 0.85) and d is -2.140 (paper -2.32), both within tolerance,
+      with F(1, 15) = 73.25. All 16 participants have longer strides on uneven terrain. The paper's 19
+      folders give F = 101.83 with the time limits alone, close to the 102.15 of the authors' file. In
+      19 different people the effect is as clear and somewhat smaller (0.786 and -1.865), and d is then
+      outside the tolerance.
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: stride-time-task
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-time-task
+    measured:
+      - 0.532
+      - -1.033
+    notes: Strides are longer in the dual task (F(1, 15) = 17.07, p = 0.00089, 14 of 16 participants),
+      but the effect is smaller than stated; partial eta squared 0.532 and d = -1.033, against 0.601 and
+      -1.194 in the authors' file, outside the tolerance. With the paper's 19 folders the values are 0.599
+      and -1.190, so the difference comes from the recordings counted twice. With 19 different people
+      they are 0.440 and -0.862.
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: stride-time-no-interaction
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-time-no-interaction
+    notes: The interaction is not significant (F(1, 15) = 1.46, p = 0.25), nor in any other sample or
+      with the time limits alone (p from 0.13 to 0.29).
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: stride-variability-terrain
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-variability-terrain
+    measured:
+      - 0.374
+      - -0.749
+    notes: Variability is higher on uneven terrain (F(1, 15) = 8.97, p = 0.0091, 12 of 16 participants),
+      but the effect is smaller than stated; partial eta squared 0.374 and d = -0.749, against 0.474 and
+      -0.924 in the authors' file, outside the tolerance. The effect is significant in every sample. Even
+      the paper's 19 folders with the time limits alone give less than the authors' file (0.402 and -0.799),
+      as a few long or short strides weigh heavily in this measure.
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: stride-variability-no-task-effect
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-variability-no-task-effect
+    notes: The task has no significant effect (F(1, 15) = 2.03, p = 0.17). This rests on a small margin;
+      variability is lower in the dual task in every sample, and with 19 different people and the time
+      limits alone the test gives p = 0.048.
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: stride-variability-no-interaction
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:stride-variability-no-interaction
+    notes: The interaction is not significant (F(1, 15) = 0.09, p = 0.77), nor in any other sample (smallest
+      p 0.16).
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - Strides are kept by the order and time limits of the Methods, where the released code applies
+        only the time limits. Both are shown.
+  - claim: gait-detection-accuracy
+    outcome: blocked
+    blocked_by: data_missing
+    notes: Needs motion capture recorded together with the shoe sensors. ds003039 (1.0.0 to 1.0.2) holds
+      neither, and the paper's OSF record (doi:10.17605/OSF.IO/A8QCM) holds only the files that ran the
+      experiment. The paper names no other deposit. The head accelerometer in the EEG files confirms that
+      17 of 19 recordings share the clock of their gait events within about 6% of a stride, which is far
+      coarser than 2 ms.
+  - claim: gait-cycles-detected
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gait-cycles-detected
+    measured:
+      - 211.2
+      - 227.6
+      - 236.5
+      - 191.6
+      - 189.2
+    notes: Counting every interval between right heel strikes, reading (a), gives 211.2 cycles over all
+      conditions and 227.6, 236.5, 191.6 and 189.2 for ST even, DT even, ST uneven and DT uneven. The
+      paper has 209, 227, 235, 189 and 188. Reading (b) is within tolerance too (204.6; 219.1, 235.1,
+      185.2, 178.8). With the four restored recordings the ranges are exactly those of the paper (202
+      to 281, 206 to 285, 160 to 291 and 160 to 234), and the 19 folders of 1.0.2 do not reach the lowest
+      counts. This suggests that the paper counted these cycles in the 19 different people, unlike its
+      stride times.
+    deviations:
+      - Sample. 16 distinct recordings of 1.0.2 in place of the paper's 19 folders, of which three are
+        repeats. The three samples (16 distinct, 19 with the lost recordings from 1.0.0, the paper's 19
+        folders) are all shown.
+      - The gait events of sub-019 are complete, so this recording is counted although its EEG is not.
+  - claim: eeg-preprocessing-yield
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:eeg-preprocessing-yield
+    measured:
+      - 4.3
+      - 56.5
+      - 204.6
+      - 219.5
+      - 236.3
+      - 184.8
+      - 177.8
+    notes: Six of the seven means are within tolerance. The mean number of components kept is 56.5 (paper
+      58), and 204.6 cycles are kept (paper 193), with 219.5, 236.3, 184.8 and 177.8 per condition (211,
+      225, 171, 166). More channels are removed, 4.3 on average (1 to 9) against 2. The five seeds give
+      means of 4.0 to 4.6, so the random draw does not explain it. The number may differ because the RANSAC
+      step was rewritten here. Fz goes in many recordings, Cz in none.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: gpm-cz-pattern-all-conditions
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-cz-pattern-all-conditions
+    notes: In all four conditions the theta and alpha GPMs at Cz are positive in double support and negative
+      in single support, and the beta GPM is the reverse. This holds in every variant and under all five
+      seeds. The group effects are small (beta in double support -0.07 to -0.19 dB), and 11, 12 and 12
+      of 15 participants show the sign of theta, alpha and beta. Theta peaks slightly later than alpha
+      (point 15 against 12), as the paper says.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: gpm-terrain-effect
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-terrain-effect
+    notes: One cluster is significant, p = 0.008, at 20 to 28 Hz and 4 to 16% of the gait cycle. All five
+      seeds agree (p from 0.007 to 0.023), and so does the code's test with pairs of both tasks (p = 0.002).
+      The result depends on the gait events of two recordings. With their clocks corrected, no cluster
+      is significant in the 15 recordings (smallest p 0.087). With 19 people and corrected clocks one
+      is (p = 0.013), but at 6 to 14 Hz and 22 to 45%. So a terrain effect is found with the deposited
+      events, and its place in beta is not robust. Question for the paper's authors. Were the gait events
+      used in the analysis on the clocks of 1.0.2 in sub-011 and sub-017, and did the printed cluster
+      come from the 19 participant means or from the 38 pairs of the code?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Cluster statistic, thresholds, tail and 4000 permutations are the defaults of the toolboxes the
+        released code calls, as the claims file lists them. The permutations are random sign flips.
+  - claim: gpm-terrain-cluster
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-terrain-cluster
+    measured: 1.313
+    notes: The cluster lies at a mean of 24.1 Hz and 9.5% of the cycle. Its mean GPM is -0.046 dB on even
+      and -0.397 dB on uneven terrain, and d is 1.313 (paper 1.22, tolerance 1.098 to 1.342), with 13
+      of 15 participants in the same direction. The placement and signs hold under all five seeds, but
+      d is above the tolerance under three of them (1.39, 1.43 and 1.395), so the outcome depends on the
+      seed. With corrected gait clocks the beta cluster is not significant. d under the five seeds is
+      1.313, 1.296, 1.39, 1.43 and 1.395.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Cluster statistic, thresholds, tail and 4000 permutations are the defaults of the toolboxes the
+        released code calls, as the claims file lists them. The permutations are random sign flips.
+    seed_sensitive: true
+  - claim: gpm-no-task-effect
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-no-task-effect
+    notes: No cluster is significant (smallest p 0.15), under all five seeds (0.111 to 0.219). The absence
+      is not firm. A cluster at 18 to 26 Hz and about 70 to 80% of the cycle recurs in most variants,
+      and it is significant with the released code's settings (p = 0.02), on the paper's 19 folders (p
+      = 0.049) and with both together (p = 0.017). The authors' own settings on their own folders therefore
+      find a task effect here, where the paper reports none; with 19 different people they do too (p =
+      0.039). Question for the paper's authors. Did the released code, on the published snapshot, find
+      the task cluster that it finds here?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Cluster statistic, thresholds, tail and 4000 permutations are the defaults of the toolboxes the
+        released code calls, as the claims file lists them. The permutations are random sign flips.
+  - claim: gpm-no-interaction
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-no-interaction
+    notes: The test as written finds no significant cluster (smallest p 0.262; 0.262 to 0.338 under five
+      seeds). The usual interaction finds none either (p = 0.206). With 19 different people the test as
+      written is significant (p = 0.019, 14 to 20 Hz), as it is on the paper's 19 folders (p = 0.049).
+      As the claims file explains, this contrast is the difference between DT even and ST uneven, so a
+      significant result there is no interaction.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Cluster statistic, thresholds, tail and 4000 permutations are the defaults of the toolboxes the
+        released code calls, as the claims file lists them. The permutations are random sign flips.
+  - claim: gpm-modulation-greater-uneven
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-modulation-greater-uneven
+    notes: Both bands are modulated more on uneven terrain, under both readings. The mean absolute GPM
+      rises from 0.408 to 0.463 dB in alpha and from 0.280 to 0.310 dB in beta; the range of the group
+      mean rises from 0.90 to 1.04 and from 0.44 to 0.62 dB. All variants and seeds agree. The rise is
+      descriptive, as in the paper; 10 of 15 participants show it in each band, and the printed Wilcoxon
+      tests over participants are not significant in these two bands (p = 0.229 and 0.135). In theta the
+      rise is clearer (0.331 to 0.447 dB, p = 0.003).
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: terrain-cluster-topography
+    outcome: not_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:terrain-cluster-topography
+    notes: The largest absolute difference is at I1, at the back of the neck (-0.39 dB), and Cz comes
+      second (+0.35 dB), under all five seeds. The map does have a focus at the vertex; Cz has the largest
+      positive difference (less power on uneven terrain), with C1, C2 and FC1 next to it. The difference
+      at I1 has the opposite sign, which fits muscle activity left over the neck. With 19 people and the
+      deposited events, or the paper's 19 folders, Cz comes first. So the miss is narrow and depends on
+      the sample.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: terrain-cluster-sources
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:terrain-cluster-sources
+    notes: The largest activity is in the left lingual gyrus, as the paper says. The mean over the sensorimotor
+      regions is below that of the whole cortex (ratio 0.935), under all five seeds (0.834 to 0.935).
+      On the paper's 19 folders both parts hold (ratio 1.099, peak in the right lingual gyrus). The comparison
+      with the whole cortex is an assumption, as the paper gives no measure for activity at sensorimotor
+      areas. The kernel and atlas come from outside the dataset. The paper publishes no source values,
+      so the outputs do not show whether a difference comes from them or from the EEG. Question for the
+      paper's authors. On what measure was activity at central sensorimotor areas judged?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - The kernel is the authors' own (BS_kernel.mat). The regions are the Desikan-Killiany atlas of
+        Brainstorm's default cortex at commit c7a8356, with its lobe grouping, as the paper names no atlas.
+      - Assumed, as the claims file does, that activity at sensorimotor areas means a mean above that
+        of the whole cortex. The paper gives no measure.
+    assumed: true
+  - claim: footprint-features-decrease
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:footprint-features-decrease
+    notes: All five features fall; B from 0.85 to 0.00, C from 1.73 to 1.24, D from 1.55 to 1.22, E from
+      0.97 to 0.71 and F from 2.60 to 0.36. B and F fall in all 15 participants, C in 14, D in 12 and
+      E in 12. Every variant and seed agrees. B falls to zero by construction, as the first spectral component,
+      which carries what all frequencies share, is removed.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: footprint-distance
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:footprint-distance
+    measured: 2.112
+    notes: The distance differs from zero (T = 120, p = 6e-05), but its median is 2.112 (range 1.24 to
+      7.20), below the paper's 2.94 and its tolerance (2.646). No variant reaches it (2.11 to 2.30). Any
+      set of distances that are not all zero passes this test, so the median is what the claim turns on.
+      It depends mostly on feature F, a ratio with a small denominator; without F it is 1.105.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: ersp-cz-power-decreases
+    outcome: not_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:ersp-cz-power-decreases
+    notes: Only two of the six values are below 0 dB; 50 Hz without attenuation (-0.51) and 18 to 32 Hz
+      with it (-0.82). Power in the alpha band is above standing in both versions (+0.88 and +0.53). With
+      the released code's settings the average contains rejected strides as zeros, which lowers every
+      value; four of six are then below 0, and five of six on the paper's 19 folders, where only alpha
+      with attenuation stays above (+0.03). So the decreases in the paper come in part from that average.
+      The dip at 50 Hz with attenuation appears only without the zapline step. The two spectra correlate
+      at 0.804 and part above 25 Hz. Question for the paper's authors. Do the published spectra come from
+      the average that holds rejected strides as zeros?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: ersp-double-support-broadband-reduced
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:ersp-double-support-broadband-reduced
+    notes: The broadband power at Cz in double support falls from 2.02 to 0.43 dB, and its excess over
+      single support from 0.84 to 0.08 dB, in all 15 participants.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: ersp-beta-topography
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:ersp-beta-topography
+    notes: Three of the four parts hold. Without attenuation, lateral channels are above standing (3.26
+      dB) and neck channels are higher (4.40) than the other lateral ones (2.88); with attenuation the
+      lateral mean is -0.058 dB. The lowest power is at Cz (-0.91 dB), not at a parietal channel, though
+      CPz (-0.85) and P3 (-0.80) follow closely. Without the zapline step the lowest channels are parietal,
+      as in the paper, but the lateral mean stays just above 0 (0.068). All four parts hold in one variant,
+      19 different people with the released code's settings.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: ersp-beta-sources
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:ersp-beta-sources
+    notes: Activity falls from 133 to 25 in the temporal and from 158 to 35 in the occipital lobe (arbitrary
+      units). With attenuation the limbic (cingulate) regions are highest (43) and the parietal lobe is
+      not (28). Without the zapline step the parietal lobe is highest (45) and the claim's rule is met,
+      on 15 recordings and on the paper's 19 folders. The paper gives no measure for the parietal part,
+      so its rule is an assumption. The kernel and atlas come from outside the dataset. The paper publishes
+      no source values, so the outputs do not show whether a difference comes from them or from the EEG.
+      Question for the paper's authors. On what measure was parietal activity judged to persist?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - The kernel is the authors' own (BS_kernel.mat). The regions are the Desikan-Killiany atlas of
+        Brainstorm's default cortex at commit c7a8356, with its lobe grouping, as the paper names no atlas.
+      - Assumed, as the claims file does, that parietal activity persists when the parietal lobe has the
+        highest mean with attenuation. The paper shows this for illustration and gives no measure.
+    assumed: true
+  - claim: gpm-cz-artifact-attenuation-pattern
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-cz-artifact-attenuation-pattern
+    notes: Without attenuation all three bands are higher in double support (+0.48, +0.47 and +0.87 dB)
+      and lower in single support. With attenuation 18 to 40 Hz turns around (-0.12 in double, +0.05 in
+      single support), while 4 to 16 and 42 to 60 Hz keep their direction. Every variant and seed agrees.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+  - claim: gpm-cz-spectra-high-frequency-reduction
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-cz-spectra-high-frequency-reduction
+    notes: Attenuation lowers the absolute GPM by 0.435 dB above 30 Hz and by 0.069 dB below. The lower
+      reduction is 15.9% of the upper one and 16.9% of the value without attenuation, so neither reading
+      meets the 10% that the criterion assumes for negligible. The five seeds give 15.9 to 17.7% and 16.9
+      to 17.5%. The contrast between the two ranges is as the paper describes; the paper gives no limit
+      for negligible. Question for the paper's authors. Which reduction counts as negligible?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Assumed, as the claims file does, that negligible means under 10%, of the reduction above 30 Hz
+        or of the value without attenuation. The paper gives no limit.
+    assumed: true
+  - claim: gpm-beta-topography
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-beta-topography
+    notes: The neck GPM falls from 1.39 to 0.36 dB and stays above the median channel (0.232). Outside
+      the listed neck channels the largest modulation is at Oz (0.34 dB), in every condition, and the
+      frontocentral channels FC1 (0.31), Cz and C1 (0.30) follow. Oz lies between the neck channels O1
+      and O2, so what is left there may be neck muscle too; the authors' list, which the criterion uses,
+      leaves it out. Question for the paper's authors. What does not fully diminished mean, and were Oz
+      and other posterior midline channels counted as neck?
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - Assumed, as the claims file does, that not fully diminished means that the neck mean stays above
+        the median channel. The paper gives no measure.
+    assumed: true
+  - claim: gpm-beta-sources
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-beta-sources
+    notes: Without attenuation the beta modulation is highest in the occipital lobe (82, arbitrary units),
+      and attenuation reduces it to 19. Every variant and seed agrees. The kernel and atlas come from
+      outside the dataset. The paper publishes no source values, so the outputs do not show whether a
+      difference comes from them or from the EEG.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The stored gait events are used as they are, as the criterion asks, although those of sub-011
+        and sub-017 are not on the EEG's clock. A variant corrects them.
+      - Channel rejection draws random subsets of channels. Its seed is that of gpm-cz-pattern-all-conditions,
+        shared by the EEG claims; permutations and k-means use the claim's own seed. Each seed was also
+        run with 1000, 2000, 3000 and 4000 added.
+      - The kernel is the authors' own (BS_kernel.mat). The regions are the Desikan-Killiany atlas of
+        Brainstorm's default cortex at commit c7a8356, with its lobe grouping, as the paper names no atlas.
+  - claim: supp-pipeline-comparison
+    outcome: partially_reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:supp-pipeline-comparison
+    measured:
+      - 0.97
+      - 1.97
+      - 1.41
+      - 0.83
+      - 2.6
+      - 0.0
+      - 1.36
+      - 1.26
+      - 0.7
+      - 0.36
+    notes: Pipeline E changes the footprint most under both readings; distances of 2.53 for E, 2.32 for
+      D, 2.14 for C, 0.93 for A and 0.55 for B. Only 4 of the 10 expected values are within tolerance.
+      With the released code's settings on the paper's 19 folders, all five values without attenuation
+      match the printed table (0.98, 1.92, 1.56, 1.00, 1.83), and 7 of 10 in total, while 19 different
+      people match 3 of the 5, so the printed values seem to rest on those settings and on the recordings
+      counted twice. The order depends on the random clustering; under one of five seeds D comes before
+      E (3.15), which would be not reproduced. Question for the paper's authors. How do the five features
+      combine into the decrease that ranks the pipelines? The order (distance) under the five seeds of
+      the clustering is E first with D at 2.32, 2.39, 3.15, 2.39 and 2.33 against 2.53 for E; the ten
+      values do not depend on it.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The clustering of pipelines C and D reduces each measure to at most 10 principal components, a
+        choice the supplement does not state, and fits dipoles in a spherical head on a 6 mm grid. Only
+        the clustering is repeated under five seeds here.
+    seed_sensitive: true
+  - claim: supp-dipolar-clustering-similar
+    outcome: reproduced
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:supp-dipolar-clustering-similar
+    notes: The best cluster has 13 components from 11 participants, a mean residual variance of 5% and
+      lies 22.1 mm from the region of interest (paper 14 from 12, 7.1%, 19.4 mm). Its GPM at 24 to 32
+      Hz is above 0 in both windows, +0.071 and +0.006 dB. The second is close to zero, and 7 and 9 of
+      the 13 components are above 0. Four of five seeds agree; one gives -0.031 dB in the first window.
+      The increase is as visible at Cz in the main analysis (+0.175 and +0.152 dB), where the supplement
+      says it is not. Question for the paper's authors. How many principal components did each clustering
+      measure keep, and how was similar judged? The two windows under the five seeds are 0.071 and 0.006,
+      0.1 and 0.031, -0.031 and 0.044, 0.076 and 0.029, 0.081 and 0.01 dB.
+    deviations:
+      - Sample. 15 distinct recordings of 1.0.2 with whole EEG in place of the paper's 19 folders, of
+        which three are repeats and one (sub-019) is cut short. Variants use 19 different people, with
+        four recordings from 1.0.0, and the paper's 19 folders.
+      - EEG processing in Python. ICA by extended Infomax (Picard) for AMICA, the ONNX copy of the IClabel
+        network with standard 10-05 positions, and rewritten channel rejection, ASR and zapline steps
+        (chunks of 150 s, no adaptive limit). The Methods' tools are MATLAB toolboxes.
+      - Strides are resampled to 100 points by linear interpolation (Methods, linearly resampled), and
+        the wavelets run on the continuous data of each condition.
+      - The clustering of pipelines C and D reduces each measure to at most 10 principal components, a
+        choice the supplement does not state, and fits dipoles in a spherical head on a 6 mm grid. Only
+        the clustering is repeated under five seeds here.
+    seed_sensitive: true
+findings:
+  - kind: metadata_error
+    severity: critical
+    statement: Three recordings are deposited twice under different subjects, with different entries in
+      participants.tsv. The EEG binaries of sub-005 and sub-007, of sub-006 and sub-008, and of sub-009
+      and sub-013 are identical, so 1.0.2 holds 16 people, not 19. Snapshot 1.0.0 has 16 distinct recordings,
+      and the three that were replaced seem to be its sub-07, sub-08 and sub-13, which have the gender
+      and age that participants.tsv of 1.0.2 gives for sub-005, sub-006 and sub-009.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-duplicate-recordings
+    versions:
+      - 1.0.2
+  - kind: metadata_error
+    severity: critical
+    statement: The gait events of two recordings are not on the clock of the EEG. The head acceleration
+      in the EEG file, cut at the right heel strikes, does not repeat from stride to stride as in the
+      other 17. In sub-011 the events are late by 0.60 s at the first stride and 0.92 s at the last. In
+      sub-017 they are late by 4.73 s at the first and 1.13 s at the last, a drift of 0.36%. Moved by
+      these amounts, the events fit as well as in the other recordings. sub-011 is sub-17 of 1.0.0 with
+      the same heel strikes; sub-017 is new in 1.0.2. The correction removes the significant beta cluster
+      of the terrain effect in the 15 distinct recordings.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-gait-event-clock
+    versions:
+      - 1.0.0
+      - 1.0.1
+      - 1.0.2
+  - kind: format_error
+    severity: major
+    statement: The EEG binary of sub-019 is cut short. It has 108569620 bytes, which is 810 s of the stated
+      3554.7 s and not a whole number of samples, and it ends before the first walk. The whole file is
+      in 1.0.0 as sub-26, with the same events.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-truncated-recording
+    versions:
+      - 1.0.2
+  - kind: metadata_error
+    severity: major
+    statement: The EEG binary of sub-018 has 73 channels, while channels.tsv and eeg.json describe 67.
+      Read as described, the samples are scrambled. Its gait events are named IC_Right, IC_Left, TO_Right
+      and TO_Left, which events.json does not describe, where all other recordings have RightHS, LeftHS,
+      RightTO and LeftTO.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-sub-018-description
+    versions:
+      - 1.0.2
+  - kind: other
+    about: data
+    severity: major
+    statement: Many strides of the recording stored as sub-006 and sub-008 lack a gait event or have them
+      out of order. In sub-008 only 49, 93, 80 and 32% of the strides of ST even, DT even, ST uneven and
+      DT uneven have the four events in order, and in sub-006, which holds other gait events for the same
+      EEG, 45, 85, 100 and 2%. In the other recordings it is 85% or more.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-gait-event-order
+    versions:
+      - 1.0.2
+  - kind: data_missing
+    severity: minor
+    statement: The difficulty ratings and the signals of the two shoe accelerometers, from which the gait
+      events were detected, are not in the dataset. The ratings are in the authors' code repository; the
+      shoe signals were not found, so the gait detection cannot be repeated or checked.
+  - kind: metadata_insufficient
+    severity: minor
+    statement: The trial_type column of events.tsv, whose levels events.json documents, is empty (n/a)
+      in all recordings. The event names are in the column value.
+  - kind: other
+    about: paper
+    statement: The paper's 19 participants include three recordings counted twice. The stride times in
+      the authors' JASP file are identical for sub-005 and sub-007 and for sub-009 and sub-013, and nearly
+      so for sub-006 and sub-008, as in the published snapshot. The printed effect sizes of stride time
+      are matched only with the repeats. With the released code's settings, the printed group footprint
+      without artifact attenuation is matched in all five features with them, and in three with 19 different
+      people. The ranges of detected gait cycles fit 19 different people instead.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: finding-paper-counts-duplicates
+  - kind: paper_inconsistency
+    statement: The printed F values for the terrain effects are misprints or do not agree with the authors'
+      statistics output. Stride time has F(1.18) = 102.15.21 where the output gives 102.145, and stride
+      time variability has 4.68 where it gives 16.205. The printed d of variability is -0.95 and the output's
+      -0.924.
+  - kind: code_mismatch
+    statement: The released time-frequency code (gait_ersp.m) averages rejected strides as rows of zeros,
+      so that each map is lowered by a constant that depends on how many strides were rejected. This changes
+      the sign of power changes from standing. Without artifact attenuation, power at Cz over 18 to 32
+      Hz is 0.53 dB above standing with the Methods' settings and 0.24 dB below it with the code's, which
+      also differ in the amplitude limits. The Results describe it as a decrease. The gait-phase related
+      modulations are not affected.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:ersp-cz-power-decreases
+  - kind: code_mismatch
+    statement: The released code differs from the Methods in further ways. The output of the zapline step
+      is not used, the amplitude limits are 300 and 600 microvolts with 1 s around each stride where the
+      Methods give 350, the check of the event order compares a list with itself, the lower time limit
+      of 0.5 s is compared with samples, and the ICA is fitted after a 2 Hz high-pass.
+  - kind: code_mismatch
+    statement: The cluster tests of the released code enter the two levels of the other factor as separate
+      units, 38 pairs where the Methods average to 19. Its interaction test reduces to DT even against
+      ST uneven, which is not the interaction of the design. With the code's settings the task effect
+      that the paper reports as absent is significant here, at 18 to 26 Hz late in the gait cycle.
+    notebook: reproduce_jacobsen_2022_mobile.ipynb
+    output: claim:gpm-no-task-effect
+  - kind: methods_unavailable
+    statement: The paper gives no measure for a negligible reduction below 30 Hz (Results, EEG data quality),
+      activity at sensorimotor areas (Results, Gait-phase related power modulations), persisting parietal
+      activity, or neck activity that is not fully diminished. Which measures did the authors use?
+  - kind: methods_unavailable
+    statement: The supplement does not say how the five footprint features combine into the decrease that
+      ranks the pipelines, how many principal components each clustering measure kept, or how similar
+      results of pipelines D and E were judged. What was used?
