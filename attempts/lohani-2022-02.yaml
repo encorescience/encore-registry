@@ -182,17 +182,20 @@ outcomes:
   - -0.102
   - 0.102
   notes: Low face -0.102%, high face 0.102%, both within tolerance; high above low in every mouse; state p
-    = 0.044. High against low has LSD p = 0.065 and paired t-test p = 0.076. With the LSD, 2 of 12 combinations
-    of puffs, last quiet period and averaging with 4 mice and 9 of 12 with 3 mice (without grabAM07 11262019)
-    give reproduced; the others give partially reproduced. The two with 4 mice keep the quiet period after
-    the last run. With the paired t-test all 24 give partially reproduced. Question for the paper's authors,
-    in the findings. Was the quiet period after the last run left out, as Supplemental Table 1 implies, and
-    how were epochs averaged? That the post hoc test in the criterion is not the paper's is asked of a reader.
+    = 0.044. High against low has LSD p = 0.065 and paired t-test p = 0.076. Without grabAM07 11262019, and
+    with nothing else changed, the LSD gives p = 0.048 with 3 mice and the outcome would be reproduced (paired
+    t-test 0.070, partially reproduced). With the LSD, 2 of 12 combinations of puffs, last quiet period and
+    averaging with 4 mice and 9 of 12 with 3 mice (without grabAM07 11262019) give reproduced; the others give
+    partially reproduced. The two with 4 mice keep the quiet period after the last run. With the paired t-test
+    all 24 give partially reproduced. Question for the paper's authors, in the findings. Was the quiet period
+    after the last run left out, as Supplemental Table 1 implies, and how were epochs averaged? That the post
+    hoc test in the criterion is not the paper's is asked of a reader.
   deviations:
   - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
   - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no air-puff
     table. The draft read here has the table, and the paper's Supplemental Table 1 counts the session (27.90
-    s of matched epochs, 30 locomotion onsets, as found here). Assumed, with the choices below.
+    s of matched epochs, 30 locomotion onsets, as found here). Assumed, with the choices below; without it
+    the outcome would be reproduced under the main reading (LSD p = 0.048).
   - Assumed. The quiet period after the last run is left out of the sustained states. The published getSustainedStates.m
     keeps it, but only without it do the epochs match the paper's Supplemental Table 1 in number and duration
     in all 10 sessions. Keeping it is shown as a variant.
@@ -385,10 +388,10 @@ outcomes:
   output: claim:fig5-coupling-up-with-face
   notes: 2 of 23 parcels increase (MOs, MOp) and none decreases; the criterion asks for 12. Over the five seeds
     2 to 6 (2, 6, 6, 6, 2), always partially reproduced; 14 parcels have uncorrected p < 0.05, all increases.
-    With the last quiet period kept, 10 parcels. Without grabAM07 11262019 and with the last quiet period kept,
-    10 to 12 parcels, and with all puffs removed as well 12 under the claim's seed, which would be reproduced.
-    With 4 mice, all puffs removed and the last quiet period left out, none under the claim's seed, which would
-    be not reproduced.
+    With the last quiet period kept, 10 parcels under the claim's seed and three others, and 6 under the seed
+    plus 3000. Without grabAM07 11262019 and with the last quiet period kept, 10 to 12 parcels, and with all
+    puffs removed as well 12 under the claim's seed, which would be reproduced. With 4 mice, all puffs removed
+    and the last quiet period left out, none under the claim's seed, which would be not reproduced.
   deviations:
   - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
   - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no air-puff
@@ -439,8 +442,11 @@ outcomes:
     p = 0.007; pixel-wise against spatial p = 0.037 (paper 0.048). The spatial dip is the smallest in 4 of
     4 mice for both. With the code's measure, the minimum of the trial mean, ACh agrees (p = 0.005) and calcium
     does not (p = 0.193, 3 of 4 mice). The rebuilt control equals the stored one to about 1e-6 once smoothed.
-    Question for the paper's authors, in the findings. Which measure was used, and how was the pixel-wise regression
-    done? That the claims file has no criterion is raised with a reader.
+    The claim says the better removal is shown in GFP and mCherry control mice, which the paper's Supplemental
+    Table 2 supports only in part. With 3 mice, pixel-wise against spatial has p = 0.107 for GFP after gratings,
+    the mCherry ANOVA has p = 0.059, and only GFP after air puffs is significant (p = 0.015). This is asked
+    of a reader. Question for the paper's authors, in the findings. Which measure was used, and how was the
+    pixel-wise regression done? That the claims file has no criterion is raised with a reader.
   deviations:
   - The claims file gives no criterion. Assumed the paper's own test (Methods, Validation of hemodynamics correction,
     "protected paired t-tests following repeated measures ANOVA"; Supplemental Table 2, Fig. S3h and S3k),
@@ -513,15 +519,17 @@ findings:
     for high against low face with an LSD that pools the error, where it reports 0.020. On the 4 mice here
     the two also differ, with 0.590 for the LSD and 0.009 for the paired t-test.
   notebook: reproduce_lohani_2022.ipynb
-  output: claim:fig3c-calcium-sustained
+  output: finding-post-hoc-test
 - kind: code_mismatch
   statement: The Methods give a 100th order fir1 filter for the baseline of dF/F; the published preprocessing
     uses a filter length of 1000 (Meso1P_MasterScript.m, line 27). The files' dF/F starts at raw frame 499,
-    which fits the longer filter. A ΔF/F rebuilt with fir1(1000, 0.001) equals the files' control to about
-    1e-6. The published code (detrend_all_pixels.m) also subtracts each pixel's minimum before dividing by
-    the baseline, which the Methods do not say and the files' ΔF/F does not show.
+    which fits the longer filter. A control ΔF/F rebuilt with fir1(1000, 0.001) equals the files' control to
+    about 1e-6, and one rebuilt with fir1(100, 0.001) differs from it by 0.002, about half of the signal's
+    SD. The published code (detrend_all_pixels.m) also subtracts each pixel's minimum before dividing by the
+    baseline, which the Methods do not say. The files' ΔF/F does not show it, as about half of the control's
+    values are below 0.
   notebook: reproduce_lohani_2022.ipynb
-  output: claim:s3-hemodynamic-correction
+  output: finding-filter-length
 - kind: methods_unavailable
   statement: Questions for the authors on the sustained states. Was the quiet period after the last run left
     out, as Supplemental Table 1 implies? Were epochs averaged per epoch and session, or were the frames of
@@ -734,3 +742,168 @@ verifications:
       are rebuilt from the raw movies and compared with the files' spatial correction by the paper's test.
       The result agrees with the paper in the ACh3.0 mice; the control mice remain missing. The lack of a criterion
       is raised in questions/lohani-2022.yaml.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. The full executed notebook after the round-1 revision, with its conclusions and summary,
+    the helper module meso.py, the README, the claims file, this record and the paper's text and supplement.
+    The verifier did not re-run the notebook or any helper. Its report is transcripts/lohani-2022/verifier-2-report.md.
+    It agreed with all 26 outcomes and found the assumptions stated and reasonable. No finding is rated critical
+    and it would not raise any to it, so the round has no findings to record. It found the severities given
+    to findings 1, 2, 3, 4 and 9 reasonable. It said that the cells named by findings 6 and 7 do not show all
+    they state. In reply, finding 6 now names the cell on the post hoc test, which prints all three p-values,
+    and finding 7 names a new cell that rebuilds the control with both filter lengths and shows the values
+    below 0. It also said that the claims file's statement that grabAM07 11262019 has no air-puff table is
+    out of date, which is now asked of a reader. It noted that round 1 has agrees false with outcome blocked
+    for s3-hemodynamic-correction, and that the reason there makes its objection clear; that entry is left
+    as it was given. The cell numbers are those of the notebook it reviewed. Six cells were added after cell
+    106, so only the summary (cell 107, now 113) moved.
+  results:
+  - claim: allen-parcel-link
+    agrees: true
+    outcome: partially_reproduced
+    reason: 31 of 32 movies match; L-VISp is largest in 2 of 4 mice and a left visual parcel in 4 of 4 (cells
+      8, 10). Relaxing the mask rule was done after the failure was seen. The notebook and the record say so,
+      and give the strict outcome. The README should say so.
+    response: The README now says that the rule was relaxed after the failure was seen, and gives the strict
+      outcome. The README and the header no longer say that this claim is shown without grabAM07 11262019;
+      its tests do not depend on that session.
+  - claim: fig2a-r2-differs-across-areas
+    agrees: true
+    outcome: reproduced
+    reason: p = 1.9e-6 and 4.4e-6 (cell 18).
+    response: No change.
+  - claim: fig2b-ap-gradient-inverted
+    agrees: true
+    outcome: reproduced
+    reason: rho -0.716 and +0.575 (cell 21).
+    response: No change.
+  - claim: fig2c-face-best-predictor-ach
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 mice, p = 0.018 (cell 24).
+    response: No change.
+  - claim: fig2c-face-best-predictor-calcium
+    agrees: true
+    outcome: reproduced
+    reason: 4 of 4 mice, one by 0.0001 (cell 27).
+    response: No change.
+  - claim: s7-face-onset-transients
+    agrees: true
+    outcome: partially_reproduced
+    reason: Calcium 0.918 is above tolerance (cell 32).
+    response: No change of outcome. The onset counts are now printed beside the paper's Supplemental Table
+      1, and agree in all 10 sessions.
+  - claim: s7-locomotion-onset-transients
+    agrees: true
+    outcome: partially_reproduced
+    reason: ACh p = 0.068; calcium 1.961 is above tolerance (cell 35).
+    response: No change of outcome. The onset counts are now printed beside the paper's Supplemental Table
+      1, and agree in all 10 sessions.
+  - claim: s7-ach-transients-same-across-states
+    agrees: true
+    outcome: reproduced
+    reason: Weak test, p = 0.868 (cell 39).
+    response: No change.
+  - claim: s7-calcium-transients-largest-at-locomotion
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 4 mice, p = 0.084 (cell 42).
+    response: No change.
+  - claim: s7-ap-gradient-transients
+    agrees: true
+    outcome: reproduced
+    reason: ACh p = 0.003 and 3.5e-5; calcium p = 0.98 and 0.66 (cell 45). The claims file says the paper does
+      not state which onsets. Supplemental Table 2 gives both.
+    response: No change. The question to a reader was added after round 1.
+  - claim: fig3c-ach-sustained-face
+    agrees: true
+    outcome: partially_reproduced
+    reason: LSD p = 0.065, paired t p = 0.076 (cell 54). The main reading without grabAM07 11262019 gives LSD
+      p = 0.048 and "reproduced". The record's notes and deviations for that claim, and cell 55, should also
+      say this directly.
+    response: The conclusion, the summary, the README, the notes and the deviation now say it. The summary
+      counted three outcomes that would differ without the session and now counts four.
+  - claim: fig3c-ach-locomotion-no-further-increase
+    agrees: true
+    outcome: reproduced
+    reason: Weak test, LSD p = 0.367, and at least 0.140 in all 24 variants (cell 57).
+    response: No change.
+  - claim: fig3c-calcium-sustained
+    agrees: true
+    outcome: not_reproduced
+    reason: The order fails in grabAM07, 0.046 against 0.125 (cell 60).
+    response: No change.
+  - claim: s7-ap-gradient-sustained
+    agrees: true
+    outcome: partially_reproduced
+    reason: ACh p = 8.6e-6; calcium p = 0.063 (cell 63).
+    response: No change.
+  - claim: fig3d-ach-frontal-above-visual
+    agrees: true
+    outcome: partially_reproduced
+    reason: 4 of 4 mice, p = 0.061 (cell 66).
+    response: No change.
+  - claim: fig4a-ach-correlations-up-with-face
+    agrees: true
+    outcome: not_reproduced
+    reason: Undecided, 0 of 253 pairs (cell 71). Maps are printed, but not compared with Supplemental Table
+      3, and this is disclosed.
+    response: No change. Supplemental Table 3 is still not available here.
+  - claim: fig4a-ach-correlations-down-with-locomotion
+    agrees: true
+    outcome: reproduced
+    reason: 158 pairs, 62% (cell 74).
+    response: No change.
+  - claim: fig4b-calcium-correlations-up-with-face
+    agrees: true
+    outcome: reproduced
+    reason: 104 pairs, 41% (cell 77).
+    response: No change.
+  - claim: fig4b-calcium-correlations-down-posterior
+    agrees: true
+    outcome: reproduced
+    reason: 38% of posterior against 5% of other pairs (cell 80).
+    response: No change.
+  - claim: fig5-coupling-up-with-face
+    agrees: true
+    outcome: partially_reproduced
+    reason: 2 to 6 of 23 parcels (cell 84). "With the last quiet period kept it is 10" holds for the claim's
+      seed and three others. Seed +3000 gives 6.
+    response: The conclusion and the notes now give both numbers.
+  - claim: fig5-coupling-down-frontal-with-locomotion
+    agrees: true
+    outcome: not_reproduced
+    reason: No parcel passes; MOs corrected p = 0.51 (cell 87).
+    response: No change.
+  - claim: s3-hemodynamic-correction
+    agrees: true
+    outcome: partially_reproduced
+    reason: ACh p = 0.0048, calcium p = 0.037, 4 of 4 mice each (cell 92). The outcome could not exceed partial
+      anyway, because the control mice are missing. There is no criterion. The statement also says better removal
+      is "shown in GFP and mCherry control mice"; in the control mice, only the GFP air-puff comparison is
+      significant (p = 0.015). The record does not mention this. Cell 91 says "only at an offset of 499 frames",
+      but cell 90 tests only one frame earlier and one later.
+    response: The paper's values for the control mice are now printed, and the conclusion and the notes give
+      them. The wording of the statement is asked in questions/lohani-2022.yaml. The rebuilt control is now
+      compared at 20 offsets on either side of 499, and the text says what was tested.
+  - claim: fig3b-ecog-desynchronization
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No such objects, sessions or mice (cell 97).
+    response: No change.
+  - claim: fig3e-scopolamine-motor-not-visual
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No such objects, sessions or mice (cell 97).
+    response: No change.
+  - claim: s2-ach-sensor-validation
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No such objects, sessions or mice (cell 97).
+    response: No change.
+  - claim: s8-cholinergic-axons
+    agrees: true
+    outcome: blocked
+    reason: data_missing. No such objects, sessions or mice (cell 97).
+    response: No change.

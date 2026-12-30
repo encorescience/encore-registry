@@ -821,7 +821,7 @@ def visual_corrections(url: str, pool, seed_: int, patch: int = 9, every: int = 
     smooth = _smooth(control)
     at = 9500
     kept = f[STORED["Control"]][at:at + 190][:, ty, tx]
-    mine = {lag: smooth[at + lag:at + 190 + lag] for lag in (-1, 0, 1)}
+    mine = {lag: smooth[at + lag:at + 190 + lag] for lag in range(-20, 21)}
     out = {"maps": maps, "pixels": len(inside),
            "control": {lag: float(np.median(np.abs(x - kept).max(0))) for lag, x in mine.items()}, "control SD": float(np.median(kept.std(0)))}
     for g in ("ACh", "Calcium"):
