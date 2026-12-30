@@ -42,8 +42,9 @@
 #    rejected (Methods, Pre-processing, whose sentence lacks its verb). The code settles the rest
 #    (utils.reject_epochs): epochs of -2.5 to 2 s around fixation onset, linearly detrended; a
 #    channel that exceeds the threshold on more epochs than a quarter of those kept is marked bad,
-#    and the threshold is estimated again. Catch trials are left out (code 08, "~df.response_trial"; the
-#    text does not say).
+#    and the threshold is estimated again without it. That mark is not saved (code 04 stores only the
+#    kept trials), so code 08 still classifies the contact; leaving it out is a variant. Catch trials
+#    are left out (code 08, "~df.response_trial"; the text does not say).
 # M3 Spectrograms. Morlet wavelets, 1 to 250 Hz, with the voltage filtered 0.1 to 40 Hz added as one
 #    more row (Methods, Electrode localization). From the code: 50 frequencies (1 to 10 Hz in steps
 #    of 1, then 40 log-spaced from 11 to 250 Hz), MNE's default of 7 cycles, power, and each trial
@@ -53,13 +54,16 @@
 #    onset for Arabic and dots. For spoken and beeps it is the end of the sound (Results,
 #    Classification of auditory representation formats, paragraph 1, "the end of the audio
 #    presentation at 0 s"; the code moves the event "Cue" by the sound's duration and keeps the
-#    onset as "Cue Start", with the durations listed in 00_ieeg_preprocessing.py). Variants: the
-#    final code's window of -0.25 to 0.75 s, and onset as time zero for the auditory formats.
+#    onset as "Cue Start", with the durations listed in 00_ieeg_preprocessing.py). The code before
+#    cf10e1d has the -1 to 1 s window (params.py at 7bc383f), and code 09 still draws its maps on
+#    2001 samples from -1 to 1 s. Variants: the final code's window of -0.25 to 0.75 s, and onset as
+#    time zero for the auditory formats.
 # M5 Inter-trial window. "Inter-trial interval spectrograms of the same duration" (Methods,
 #    Classification). OPEN: how 2 s are obtained. Readings: (a) -0.51 to -0.01 s before fixation
 #    onset, mirrored in time and repeated to 2 s; the Figure 2B legend's 1990 ms after the last
-#    trial fits this start (1000 + 1500 - 510 ms), the code uses this period, and utils.compute_psd
-#    repeats it four times in this way; (b) the unrepeated 2 s that end 0.01 s before fixation
+#    trial fits this start (1000 + 1500 - 510 ms), the code uses this period, and utils.compute_tfr
+#    before cf10e1d (at 7bc383f, with the -1 to 1 s window) repeats it four times in this way, as
+#    utils.compute_psd still does; (b) the unrepeated 2 s that end 0.01 s before fixation
 #    onset. The paper best supports (a). The code's variant mirrors the period once, for its 1 s
 #    window.
 # M6 Classifier. Six-fold cross-validation; PCA fitted on the training spectrograms; the first 50
@@ -80,6 +84,7 @@
 #    Readings: (a) each wmparc label by itself, as the maps are drawn, where an area has a property
 #    when at least one of its labels has it; (b) the mean over all significant contacts in the area,
 #    cortical and white matter labels pooled, against every other parcel pooled in the same way.
+#    The paper best supports (a), as Figures 4A to 8A colour single parcels.
 #    OPEN: what "highest" and "robust" mean, as the paper gives no test between regions. "Highest"
 #    is taken as ranking first, and "robust" as having a value above the median value of all
 #    regions; the ranks and contact counts are reported.
@@ -87,28 +92,39 @@
 #    superiorfrontal, rostral and caudal middlefrontal, the three pars, lateral and medial
 #    orbitofrontal, precentral, paracentral and frontalpole; parietal is superiorparietal,
 #    inferiorparietal, supramarginal and precuneus (without postcentral, as Results on Arabic
-#    numerals say "posterior to the postcentral gyrus"); temporal is superior, middle and inferior
+#    numerals say "posterior to the postcentral gyrus"; for the other claims on the parietal lobe the
+#    text does not say, so the lobe with postcentral, as in the standard grouping, is a second
+#    reading there); temporal is superior, middle and inferior
 #    temporal, bankssts, fusiform, transversetemporal, entorhinal, temporalpole, parahippocampal.
 # M9 All formats together. OPEN: what is mapped in Figure 4. Readings: (a) each contact's lowest
 #    accuracy over the four formats (code 09, "min"; Figure 4 legend, "significant for all number
 #    representation formats"); (b) its accuracy when all number trials are classified together
-#    (code 08, "all"; the figure's title, "all number trials"). The code includes the unreported
+#    (code 08, "all"; the figure's title, "all number trials"). The paper best supports (a), as
+#    the Results also speak of "classifications that were significant across number representation
+#    formats". The code includes the unreported
 #    written format in both; the four reported formats are the main result and the code's five are
-#    a variant.
+#    a variant. The threshold of M7 (40 observations) is kept for (b), as code 09 does.
 # M10 Best contacts. The three contacts with the highest accuracy (code 09). Where accuracies tie, any
 #    choice among the tied contacts counts, and the tie is reported.
 # M11 Feature images. SVM coefficients times principal components, summed (Figure 2C legend), from
 #    the last fold, which is the one code 08 stores. OPEN: which points count as significant.
-#    The Methods name a one-sample cluster permutation test on the coefficient matrices with a
-#    threshold at 99% of a t-distribution, but not what the samples are. Readings: (a) points
-#    where the image exceeds 0.025 in absolute value (code 09, feature maps); (b) points in the
-#    clusters of the code's permutation test between stimulus and inter-trial spectrograms (code
-#    08, 1024 permutations; the red contours of code 09), at alpha 0.01 as in the Methods; (c) the
-#    Methods' test with the six folds' images as samples, noting that six samples allow only 64
-#    sign flips. An increase is a positive image value and a decrease a negative one. The paper
+#    The Methods name a one-sample cluster permutation test on the coefficient matrices, with a
+#    threshold at 99% of a t-distribution and clusters above 99% of the permuted ones, but not what
+#    the samples are. Readings: (a) that test on the trial-by-trial differences between stimulus and
+#    inter-trial spectrograms, as in the authors' earlier code (PCA_SVM_classifier_old.py at cb58c09:
+#    mne permutation_cluster_1samp_test, 1024 permutations, threshold t.ppf(0.99, n - 1) with n the
+#    patient's kept trials, clusters at p <= 0.01), whose clusters are then laid over the image; (b)
+#    the clusters of code 08's permutation test between the two sets of spectrograms
+#    (permutation_cluster_test, 1024 permutations, MNE's default threshold; the red contours of code
+#    09), at alpha 0.01 as in the Methods (the final code has 0.05, a variant); (c) points where the
+#    image exceeds 0.025 in absolute value (code 09, feature maps of Figure 9). The paper best
+#    supports (a), the test the Methods describe; the legends of Figures 5 to 9 and the authors'
+#    response to reviewers (s001.docx, on Figure 9) also speak of clusters, not of a cut on the
+#    image. An increase is a positive image value and a decrease a negative one, in all
+#    readings. The voltage row belongs to no band and is left out of band measures. The paper
 #    gives no band limits except gamma above 30 Hz (abstract). Standard limits are used: theta 4-8,
 #    alpha 8-13, beta 13-30 (low beta 13-20), gamma above 30; high-frequency broadband 70-150 Hz,
-#    as in code 04_hga_brain_plot.py.
+#    close to code 04_hga_brain_plot.py (5 Hz bands from 70 to 155 Hz, without 115 to 125).
 # A band is said to "increase" ("decrease") in a contact when more than half of its significant points
 # are positive (negative) in the stated window, a rule the paper does not give.
 # Unless a criterion says otherwise, every reading named OPEN above is run where it applies; the
@@ -152,11 +168,12 @@ claims:
     (Arabic), 30.4% (beeps), 37.5% (spoken) and 13.3% (dots), the printed counts over 2,567.
     Reproduced when all four formats match under one of these; partially reproduced when two or
     three match, or when fewer match but each auditory format has more significant contacts than
-    each visual format; not reproduced otherwise. The two readings of M5 are both run. The
+    each visual format; not reproduced otherwise. The total is reported beside its expected value
+    and does not decide the outcome. The two readings of M5 are both run. The
     code's window and 20 components (M4, M6) are shown as variants.
 - id: fig3-accuracy-above-chance
   statement: For every number format, the distribution of classification accuracy across contacts
-    differs from chance (it lies above 0.5).
+    differs from chance.
   source: Figure 3 legend
   quote: One sample t-tests comparing the difference between the test distribution and chance resulted
     in p<0.001 for all comparisons.
@@ -169,7 +186,7 @@ claims:
   criterion: For each of the four formats, a one-sample t-test of all contacts' accuracies (M1 to M6)
     against 0.5, as in code 09. Reproduced when p < 0.001 with a mean above 0.5 for all four;
     partially reproduced for two or three; not reproduced otherwise. The legend does not state the
-    direction; "above" is read from the red significant contacts lying above the threshold.
+    direction; "above" is read from Results, SVM classifier accuracy ("successfully classified").
 - id: results-all-four-formats-74
   statement: 74 contacts were significant for all four number formats.
   source: Results, SVM classifier accuracy, paragraph 1
@@ -194,8 +211,9 @@ claims:
   depends_on:
   - fig3-significant-contact-counts
   criterion: Region values by M8 on the accuracies of M9, both readings of each. Reproduced when the left
-    lingual cortex and a left parietal region (or, in M8 reading b, the left parietal lobe) take
-    the first two ranks; partially reproduced when both are above the median value of all regions;
+    lingual cortex and at least one left parietal region (or, in M8 reading b, the left parietal
+    lobe) rank above every region that is neither. The text says "regions", so several left parietal
+    labels may lead. Partially reproduced when both are above the median value of all regions;
     not reproduced otherwise.
 - id: fig4a-parietal-bilateral-left-inferior
   statement: Across number formats, both parietal lobes were engaged, with robust engagement of the left
@@ -422,7 +440,8 @@ claims:
   criterion: Mean dots accuracy of right against left parietal contacts (lobes by M8). The paper reports
     no test. Readings are (a) the mean over significant contacts, as the maps show, and (b) the
     mean over all parietal contacts, as "channels" allows. Reproduced when the right mean is lower
-    under both; when they differ, (a) is adopted as an assumption. Contact and patient counts per
+    under both, not reproduced when it is lower under neither; when they differ, (a) is adopted as
+    an assumption. Contact and patient counts per
     side are reported.
 - id: fig8b-dots-top-three-contacts
   statement: The three contacts with the highest accuracy for dots were in and around the superior
@@ -461,7 +480,7 @@ claims:
   criterion: Per format, over its significant contacts, the number of contacts in which each
     time-frequency point is significant (M11), divided by the map's largest value as in code 09.
     "Well represented" has no threshold in the paper; it is read as a mean map value over 4 to 30 Hz
-    above the mean over all other frequencies. Reproduced when this holds in all four formats;
+    above the mean over all other frequencies (without the voltage row). Reproduced when this holds in all four formats;
     partially reproduced in two or three; not reproduced otherwise.
 - id: fig9-auditory-high-frequency-increases
   statement: Spoken numbers and beeps showed significant high-frequency broadband clusters, with more
@@ -529,3 +548,45 @@ claims:
     not reproduced otherwise. The maps hold only contacts already above the threshold, so the test
     turns on whether these bands have significant points at all, and this is to be said with the
     outcome. The paper runs no classifier on these bands alone.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the response to reviewers and the linked code at ccbf710 with its
+    history. The published figures were not available, so what only they show is unchecked.
+  - Opening comment, M2, the bad-channel mark was given without saying that code 04 does not save it and
+    code 08 still classifies the contact; added.
+  - Opening comment, M4 and M5, the code before cf10e1d has the -1 to 1 s window and repeats the
+    inter-trial period four times for the spectrograms; cited as support for the main readings.
+  - Opening comment, M8, leaving postcentral out of the parietal lobe rests on a sentence about Arabic
+    numerals only; the standard grouping with it is now a second reading for the other claims.
+  - Opening comment, M9, the threshold for all trials pooled was not given; code 09 keeps the one for 40
+    observations.
+  - Opening comment, M11, the Methods' one-sample test was read as a test on six fold images, which is in
+    no source and cannot reach alpha 0.01 with 64 sign flips. Replaced by the one-sample test of the
+    authors' earlier code, on trial-by-trial differences with the t threshold the Methods give.
+  - Opening comment, M8 and M9, no reading was named as the best supported; the single parcels of the
+    maps, and the lowest accuracy over the formats, are now named, from the legends and the Results.
+  - Opening comment, M11, no reading was named as the best supported, so the outcome could not be settled
+    when they differ; the Methods' test is now named. The final code's alpha of 0.05 is given as a
+    variant.
+  - Opening comment, M11, the high-frequency band was said to be as in code 04, which spans 70 to 155 Hz
+    with a gap; corrected. The voltage row is excluded from band measures.
+  - fig3-significant-contact-counts, the total has an expected value but no role in the criterion; now
+    said to be reported only.
+  - fig3-accuracy-above-chance, the statement added a direction the legend does not give; removed. The
+    criterion cited the red bars of a figure that was not seen; it now cites the Results.
+  - fig4a-left-parietal-lingual-highest, the text says left parietal "regions", so requiring the first two
+    ranks failed a result with two parietal labels on top; now no other region may rank above them.
+  - fig8a-dots-right-parietal-lower, no outcome was given for a right mean that is not lower; added.
+  - fig9-theta-to-beta-well-represented, the voltage row is left out of the other frequencies.
+  - Not settled, the abstract says the bilateral parietal lobes had the highest accuracy across formats,
+    while the Results name left parietal regions and the left lingual cortex. No claim is made from the
+    abstract; the ranks of both lobes are reported under fig4a-parietal-bilateral-left-inferior.
+  - Not settled, the text gives two totals of contacts (2,482 and 2,567), and both readings stay.
+  - Not settled, the paper defines neither "robust", "highest" for areas of several parcels, "well
+    represented", nor the frequency bands; the rules used are the reader's and are named as such.
+  - Not settled, the final code (20 components, -0.25 to 0.75 s, five formats) differs from the Methods (50
+    components, -1 to 1 s, four formats), and nothing says which made the published figures.
