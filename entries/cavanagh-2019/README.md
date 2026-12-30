@@ -76,7 +76,8 @@ only the outcome of fig3a-frn-anxiety-null changes: it would fail with runica.
 
 The attempt record is [`attempts/cavanagh-2019-01.yaml`](../../attempts/cavanagh-2019-01.yaml).
 
-- `reproduce_cavanagh_2019.ipynb`: the analysis, about 30 minutes on 4 CPUs (an hour or more on a slower machine), most of it the ICA of 122
-  recordings, streamed from the archive.
+- `reproduce_cavanagh_2019.ipynb`: the analysis, between 40 and 75 minutes on 4 CPUs depending on the machine, most of it
+  the ICA of 122 recordings, streamed from the archive. OpenBLAS and NumPy are held to AVX2 instructions, because
+  the ICA amplifies rounding that otherwise differs between processors.
 - `pst.py`: loading, trial tables, the learning model, the EEG preprocessing with its variants, and the
   statistics. Other notebooks on this dataset can import it.
