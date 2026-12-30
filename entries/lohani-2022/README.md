@@ -56,5 +56,8 @@ shifted; recordings deposited twice; onset counts, epoch numbers and epoch durat
 Supplemental Table 1; the R2 values against those published with the paper's code; and the control ΔF/F
 rebuilt from the raw movie against the stored one, which also fixes the frame offset between them and the length of the baseline filter.
 
+`earlier_findings.ipynb` was added by the reconcile step after this attempt was verified. It checks the findings of the
+earlier attempt `lohani-2022-01` that this one did not report on the draft; no outcome rests on it.
+
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/lohani-2022-02.yaml`](../../attempts/lohani-2022-02.yaml).

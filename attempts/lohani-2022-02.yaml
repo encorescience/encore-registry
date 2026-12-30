@@ -556,6 +556,14 @@ findings:
     the 395 nm signal smoothed in time before the regression, as the control in the files is?
   notebook: reproduce_lohani_2022.ipynb
   output: claim:s3-hemodynamic-correction
+- kind: metadata_insufficient
+  severity: minor
+  found: on_prompt
+  statement: The six files with visual stimuli give the position of the gratings on the screen and the monitor's
+    distance (20 cm), but not on which side of the mouse the monitor stood, so the hemisphere expected to respond
+    cannot be read from the files.
+  notebook: earlier_findings.ipynb
+  output: earlier-finding-10
 verifications:
 - date: '2026-12-30'
   kind: agent
@@ -907,3 +915,115 @@ verifications:
     outcome: blocked
     reason: data_missing. No such objects, sessions or mice (cell 97).
     response: No change.
+reconciliation:
+  earlier: lohani-2022-01
+  date: '2026-12-30'
+  blind: true
+  findings:
+  - finding: 1
+    status: fixed
+    note: Checked in earlier_findings.ipynb. In all 16 sessions the ΔF/F movies carry the times of their LED pulses from
+      pulse 499 on, 49.9 s after pulse 0 for ACh, and calcium and wheel speed align best within 1.6 s under them.
+  - finding: 2
+    status: fixed
+    note: Checked in earlier_findings.ipynb. In all 16 sessions the face, pupil, eye and video times equal the camera
+      pulses, 100 ms apart and always increasing, and face movement and wheel speed align best within 2.1 s.
+  - finding: 3
+    status: fixed
+    note: Checked in earlier_findings.ipynb. The series, now DfOverFLSSCCalcium, is linked to the jRCaMP1b imaging plane
+      and has the times of calcium frame i + 150 in all 16 sessions; in the four sessions compared its values are the
+      calcium ΔF/F averaged over the masks as stored.
+  - finding: 4
+    status: fixed
+    note: Checked in earlier_findings.ipynb. The descriptions in all 16 files name the hemodynamic correction, the registration
+      to the Allen framework and the rotation by 180 degrees, and the 56 Allen parcels are in the files with their names.
+      The functional parcellation is described as one the paper does not analyse.
+  - finding: 5
+    status: fixed
+    note: Checked in earlier_findings.ipynb. In all six visual sessions stimulus_size is 20, the duration of 2 s has a column
+      of its own, and the screen coordinates are the four edges of a square.
+  - finding: 6
+    status: fixed
+    note: Checked in earlier_findings.ipynb. grabAM07 11262019 now has an Airpuff table with 9 puffs, all with a locomotion
+      onset from 2 s before to 5 s after.
+  - finding: 7
+    status: fixed
+    note: Checked in earlier_findings.ipynb. The tables now hold 56 puffs, and the column without_locomotion marks 29 of
+      them, the number the earlier version held, with a description that says the lab's code uses only these.
+  - finding: 8
+    status: fixed
+    note: Checked in earlier_findings.ipynb. The units are m/s and pixels^2 in all 16 files, and the description of WheelSpeed
+      says that the speed is signed and that negative values are backward turns.
+  - finding: 9
+    status: partly_fixed
+    now: 3
+    note: Both report the same 263 pixels in right AUD of the calcium ΔF/F of grabAM08 11232019-spont. They were zero in
+      every frame and are now NaN, which the description gives as the mark of pixels without data, but the data are still
+      absent and the files do not mention the patch.
+  - finding: 10
+    status: still_present
+    now: 11
+    note: Checked in earlier_findings.ipynb. The texts of the six visual files give the screen coordinates and a distance
+      of 20 cm, and none says on which side of the mouse the monitor stood. The blind attempt did not report it.
+  - finding: 11
+    status: still_present
+    now: 2
+    note: Both report 4 of the 6 mice and no ECoG, drug, control mouse or ChAT-GCaMP6s data. The earlier attempt counts five
+      findings that cannot be tested; this one counts four, and tested a fifth, s3-hemodynamic-correction, in the ACh3.0
+      mice only.
+  outcomes:
+  - claim: fig3c-ach-sustained-face
+    earlier: reproduced
+    cause: reading
+    choice: Whether the quiet period after the last run counts towards the sustained states. The earlier attempt kept it,
+      as the published getSustainedStates.m does, and this one left it out, as the epoch durations in the paper's Supplemental
+      Table 1 imply.
+    note: The LSD p for high against low face is 0.027 earlier (3 mice) and 0.065 now (4 mice). Recomputed on the draft,
+      adding the session grabAM07 11262019 alone gives 0.042 and leaving out the last quiet period alone gives 0.048, so
+      only the two together change the outcome. This attempt had the session and reproduced in its first round, and changed
+      when it left out the period.
+    supports: partially_reproduced
+    confidence: medium
+  - claim: fig3c-calcium-sustained
+    earlier: partially_reproduced
+    cause: dataset_changed
+    note: The version the earlier attempt read has no Airpuff table for grabAM07 11262019, so the session was left out, as
+      the claims file says; the draft has the table and this attempt used the session. It gives grabAM07 its only matched
+      epoch, where calcium is 0.046% in locomotion against 0.125% in high face, so the order no longer holds in every mouse.
+      On the draft without that session, and with the last quiet period kept, the earlier means come back (-0.002, 0.164
+      and 1.106%).
+    confidence: high
+  - claim: fig3d-ach-frontal-above-visual
+    earlier: reproduced
+    cause: dataset_changed
+    note: The same session, usable since the draft has its Airpuff table, adds grabAM07 with a small difference (0.037 against
+      0.017%), and p goes from 0.049 with 3 mice to 0.061 with 4. On the draft p is 0.034 and 0.049 without the session
+      and 0.061 and 0.071 with it (last quiet period left out and kept), so the session decides.
+    supports: partially_reproduced
+    confidence: high
+  - claim: fig4a-ach-correlations-up-with-face
+    earlier: reproduced
+    cause: dataset_changed
+    note: The earlier attempt found 64 of 253 pairs up with 3 mice and this one 0 with 4. The added mouse, grabAM07, enters
+      through grabAM07 11262019, left out earlier for its missing Airpuff table, with one epoch per state in which correlations
+      fall (-0.447 in Fisher z). On the draft without that session 60 or 67 pairs rise (last quiet period left out or kept),
+      and with it none under either. With 100,000 permutations 10 to 12 pairs pass with 4 mice, so the data do not settle
+      the claim.
+    confidence: high
+  - claim: s3-hemodynamic-correction
+    earlier: blocked
+    cause: data_used
+    note: The earlier attempt blocked the claim as data_missing for the control mice, and its notes say that the ACh3.0
+      part could be recomputed from the raw movies but was not. This attempt rebuilt the uncorrected and pixel-wise corrected
+      signals from the raw movies of all six visual sessions, recovering the atlas transforms by matching pixels, and found
+      the spatial dip smaller than the pixel-wise one (p = 0.005 for ACh, 0.037 for calcium). The claims file gives no criterion.
+    supports: partially_reproduced
+    confidence: medium
+  protocol: The earlier attempt was made under pilot-7 and this one under pilot-20. docs/pilot-notes.md has headings for
+    pilot-8, 9, 10, 12, 13 and 14 and none after that, so later changes are read from docs/protocol.md. pilot-8 added quotes
+    and statistics to the claims file, whose criteria both attempts applied. pilot-9 and pilot-10 require the full text
+    and send questions about the claims file to a reader; this attempt asked five. pilot-12 made it blind and moved the comparison
+    here. pilot-13 (an hour a notebook) and pilot-14 (records filed by paper) changed no outcome. The present protocol also
+    has open choices recorded as assumptions (`assumed`), results repeated under five seeds, findings rated by severity
+    (pilot-18) and tied to a cell (pilot-19), and no passed checks among them (pilot-20). No outcome differs because of a
+    protocol rule.
