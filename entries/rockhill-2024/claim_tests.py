@@ -112,6 +112,8 @@ class Results:
     # --- M11
     def points(self, i, fmt, v):
         """(significant, positive) masks, 51 x 501, of one contact."""
+        if v.onset and fmt in ("spoken", "beeps"):
+            fmt += ", sound onset"
         it = self.c[i]["items"].get((v.seed, v.m5, fmt))
         if it is None or it[v.m11] is None:
             return None
@@ -120,7 +122,7 @@ class Results:
 
     def feature_maps(self, fmt, v):
         """Figure 9: contacts in which a point is significant, those where it is positive, summed accuracy."""
-        key = (fmt, v.seed, v.m5, v.m11)
+        key = (fmt, v.seed, v.m5, v.m11, v.onset)
         if key not in self.maps:
             s = self.score(fmt, v)
             m = np.zeros((3, 51, len(TIMES)))

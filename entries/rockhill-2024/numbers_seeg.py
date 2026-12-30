@@ -5,7 +5,8 @@ paper's Methods or its code (github.com/alexrockhill/numbers at ccbf710). In thi
 - channels, average reference, 1000 Hz: M1. Trials, rejection epochs of -2.5 to 2 s, linear detrend, the
   rule for channels that cause many rejections: M2 (utils.reject_epochs).
 - 50 Morlet frequencies with 7 cycles, the 0.1 to 40 Hz voltage row, median and standard deviation over -2.5 to 2 s: M3.
-- stimulus and inter-trial windows: M4, M5. Sound durations: 00_ieeg_preprocessing.py, BEEP_DURATIONS, SOUND_DURATIONS.
+- stimulus and inter-trial windows: M4, M5. Time zero of a sound is its end (M4; Results, Classification of auditory
+  representation formats, paragraph 1; confirmed in questions/rockhill-2024.yaml), its onset a variant. Sound durations: 00_ieeg_preprocessing.py, BEEP_DURATIONS, SOUND_DURATIONS.
 - six shuffled folds, 50 whitened components, linear SVC with C = 1: M6. Threshold 27/40: M7. Labels: M8.
 - images and cluster tests: M11, with MNE's cluster definition (4-neighbour lattice, positive and negative apart, the
   cluster's sum of t compared with the largest absolute sum of each permutation, the observed data counted as one).
@@ -617,7 +618,14 @@ def _contact(i):
         res["variants"]["final code", name] = classify(G, y, 20, _rng(SEEDS[0], sub, i, f))
         if name in ("spoken", "beeps"):
             G, y = gram(sp["iti_a"][m], sp["stim_onset"][m])
-            res["variants"]["sound onset as time zero", name] = classify(G, y, 50, _rng(SEEDS[0], sub, i, f))
+            out = classify(G, y, 50, _rng(SEEDS[0], sub, i, f), image=True)
+            res["variants"]["sound onset as time zero", name] = out[0]
+            if out[0] > THRESH:                     # the variant's clusters: M5 (a), M11 (a) and (c), the claim's own seed
+                a, b = sp["iti_a"][m], sp["stim_onset"][m]
+                im = (out[1].astype("float32") @ np.concatenate([a, b]).reshape(len(y), -1)).reshape(a.shape[1:])
+                res["items"][0, "a", name + ", sound onset"] = dict(
+                    positive=np.packbits(im > 0), a=np.packbits(one_sample_clusters(b - a, thr, [PERM_SEEDS[0]])[0]),
+                    b=None, b05=None, c=np.packbits(np.abs(im) > 0.025), image=None)
     hg = np.flatnonzero((FREQS >= 70) & (FREQS <= 150)) + 1
     h = sp["stim_onset"][:, hg].mean(1)
     aud, vis = ok & np.isin(fmt, ["spoken", "beeps"]), ok & np.isin(fmt, ["arabic", "dots", "written"])

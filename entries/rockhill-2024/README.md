@@ -45,7 +45,9 @@ fixation is the stimulus, and in sub-84 events and behaviour are one trial out o
 `numbers_seeg.py` makes the corrections, and the notebook shows each problem in a cell of its own.
 
 Many outcomes rest on details the paper leaves open, and several change with the reading. The
-notebook shows each reading. The attempt record, with the reasons and the differences from the
+notebook shows each reading. Time zero of the sounds is their end, as the paper's Results and
+code have it; a reader confirmed this ([`questions/rockhill-2024.yaml`](../../questions/rockhill-2024.yaml)),
+and the sounds' onset is shown as a variant. The attempt record, with the reasons and the differences from the
 paper's method, is [`attempts/rockhill-2024-01.yaml`](../../attempts/rockhill-2024-01.yaml).
 
 Checks made on the data: recordings deposited twice (none), length of each recording against its
