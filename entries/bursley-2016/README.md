@@ -28,9 +28,15 @@ Two subjects, sub-07 and sub-11, have identical image files. The recording follo
 so sub-11's images are missing and the image analyses use 34 recordings. The paper used SPM8 in MATLAB;
 here its steps are re-implemented from its source, with ANTs for coregistration and normalization.
 
+Three things to know before using the outcomes. The encoding map result (two of four clusters) depends on
+counting any local maximum as a peak and on the normalization. The null results of the pattern analyses are
+weak evidence of absence, as slow signal change leaves the classifier little power. The two results on
+encoding activity depend on which mean is removed from the encoding volumes and on whether the first 4 are
+dropped, which the paper does not say; for left DLPFC the readings give all three outcomes.
+
 Checks made that passed: block counts, order and timing against the paper; every recording fits its own
 subject's task order better than the other one; the blocks and the images share a clock; the normalized
-images overlap the template; the realignment finds a known displacement; the classifier separates
+images overlap the template, shown for the three with the lowest correlation; the realignment finds a known displacement; the classifier separates
 encoding from vocabulary blocks.
 
 The attempt record, with the reasons and the differences from the paper's method, is

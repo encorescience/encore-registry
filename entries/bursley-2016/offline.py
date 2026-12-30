@@ -218,7 +218,8 @@ GRID_AFFINE = np.array([[3, 0, 0, -78], [0, 3, 0, -112], [0, 0, 3, -50], [0, 0, 
 
 
 def normalize(mean_epi, epi_affine, t1, t1_affine, template, template_affine):
-    """Positions (mm, scanner space of the first volume) of every voxel of the MNI grid, and the template-space T1."""
+    """Positions (mm, scanner space of the first volume) of every voxel of the MNI grid, the template-space T1, its
+    correlation with the template, and the positions under the affine part of the normalization alone (a comparison)."""
     import ants
     epi = to_ants(mean_epi, epi_affine)
     anat = to_ants(t1, t1_affine)
@@ -231,11 +232,12 @@ def normalize(mean_epi, epi_affine, t1, t1_affine, template, template_affine):
         to_t1 = register(tmpl, corrected, "syn", folder)
         in_t1 = move_points(GRID_XYZ, to_t1)
         in_epi = move_points(in_t1, to_epi)
+        affine_only = move_points(move_points(GRID_XYZ, to_t1[1:]), to_epi)
         warped = ants.apply_transforms(tmpl, corrected, to_t1).numpy()
     corr = np.corrcoef(warped[template > template.mean()], template[template > template.mean()])[0, 1]
     a = np.linalg.inv(t1_affine)
     anat_mni = ndimage.map_coordinates(np.asarray(t1, np.float32), (a[:3, :3] @ in_t1.T + a[:3, 3:]), order=1)
-    return in_epi, anat_mni.reshape(SHAPE), corr
+    return in_epi, anat_mni.reshape(SHAPE), corr, affine_only
 
 
 def resample(data, affine, mats, points):
@@ -434,8 +436,10 @@ def group(cons, k_min=20, alpha=0.05):
 
 
 def local_maxima(t, u):
+    """Voxels above u that no neighbour exceeds, among 18 neighbours as in SPM8 (spm_max.m, src/spm_get_lm.c)."""
     v = np.where(np.isfinite(t), t, -np.inf).reshape(SHAPE)
-    return np.flatnonzero(((ndimage.maximum_filter(v, footprint=np.ones((3, 3, 3))) == v) & (v > u)).ravel())
+    near = ndimage.generate_binary_structure(3, 2)
+    return np.flatnonzero(((ndimage.maximum_filter(v, footprint=near) == v) & (v > u)).ravel())
 
 
 def match(g, peaks=PEAKS, dist=RADIUS):
@@ -525,12 +529,13 @@ FOLDS = {"two": [((0, 0), (1, 1)), ((1, 1), (0, 0))],
 
 def discriminate(D, I, centering, cost):
     """D, I: the two blocks (44 x voxels) of the distractor-condition and the independent vocabulary task. Returns, for
-    both fold schemes, d' from pooled counts and d' averaged over folds, and the accuracy."""
+    both fold schemes, d' from pooled counts and d' averaged over folds, the accuracy, and for each fold the number of
+    the 44 distractor-condition and of the 44 independent test volumes classified as the distractor condition."""
     D, I = [d.astype(np.float64) for d in D], [i.astype(np.float64) for i in I]
     y = np.r_[np.ones(44), np.zeros(44)]
     if centering == "block":                                     # w = 0: no information, d' = 0 (see no_solution)
         assert no_solution(np.vstack([center(D[0]), center(I[0])]), y) < 1e-6
-        return {name: dict(pooled=0.0, mean=0.0, acc=0.5) for name in FOLDS}
+        return {name: dict(pooled=0.0, mean=0.0, acc=0.5, counts=None) for name in FOLDS}
     if centering == "all":
         a = center(np.vstack(D + I))
         D, I = [a[:44], a[44:88]], [a[88:132], a[132:]]
@@ -550,20 +555,25 @@ def discriminate(D, I, centering, cost):
             H, F = H + h, F + f
             ds.append(rates_to_dprime(h, 44, f, 44))
         n = 44 * len(folds)
-        res[name] = dict(pooled=rates_to_dprime(H, n, F, n), mean=np.mean(ds), acc=(H + n - F) / (2 * n))
+        res[name] = dict(pooled=rates_to_dprime(H, n, F, n), mean=np.mean(ds), acc=(H + n - F) / (2 * n),
+                         counts=[tuple(int(c) for c in done[f]) for f in folds])
     return res
 
 
-def classify_encoding(D, I, E, centering, cost, train, own_mean):
+ENC_MEANS = {"joint": "own, over the encoding blocks together", "block": "own, each block", "training": "training data's"}
+
+
+def classify_encoding(D, I, E, centering, cost, train, mean):
     """Proportion of encoding volumes classified as the distractor-condition vocabulary task: blocks x volumes, averaged
     over the classifiers. E: encoding blocks (volumes x voxels). `train`: "all" four blocks, or the training "folds"
-    (first blocks, second blocks). `own_mean`: encoding volumes centered on their own block's voxel means, or on the
-    training data's. Centering by block has no classifier (see no_solution) and is not accepted."""
-    assert centering in ("all", "set")
+    (first blocks, second blocks). `mean`: the voxel means removed from the encoding volumes (ENC_MEANS): their own, over
+    all the blocks of E together or over each block, or those of the training data. Centering the vocabulary volumes by
+    block has no classifier (see no_solution) and is not accepted."""
+    assert centering in ("all", "set") and mean in ENC_MEANS
     D, I = [d.astype(np.float64) for d in D], [i.astype(np.float64) for i in I]
     E = [e.astype(np.float64) for e in E]
     sets = [([0, 1], [0, 1])] if train == "all" else [([0], [0]), ([1], [1])]
-    whole = np.vstack(D + I).mean(0)
+    whole, joint = np.vstack(D + I).mean(0), np.vstack(E).mean(0)
     out = []
     for a, b in sets:
         X = [D[i] for i in a] + [I[i] for i in b]
@@ -574,11 +584,20 @@ def classify_encoding(D, I, E, centering, cost, train, own_mean):
         m = svm(X @ X.T, y, cost)
         p = []
         for e in E:
-            z = e - (e.mean(0) if own_mean else mu)
+            z = e - {"joint": joint, "block": e.mean(0), "training": mu}[mean]
             z = z - z.mean(1, keepdims=True)
             p.append(m.predict(z @ X.T))
         out.append(p)
     return np.mean(out, axis=0)
+
+
+def detrend(Y):
+    """Y (volumes x voxels) less a straight line per voxel over the run, the mean kept. A variant: the paper describes no
+    such step. SPM8's 128 s high-pass is not used here, as it leaves the 120 s blocks close to centered on their own
+    means, where the SVM has no solution to converge to (see no_solution)."""
+    Y = Y.astype(np.float64)
+    x = np.linspace(-1, 1, NVOL)[:, None]
+    return Y - x @ (x.T @ (Y - Y.mean(0))) / (x ** 2).sum()
 
 
 def signed_rank(x, mu=0.0):
@@ -598,17 +617,23 @@ def signed_rank(x, mu=0.0):
 def pattern_readings(job):
     """Every reading of both pattern analyses for one recording. `rois`: {name: grid voxels}. Returns
     `disc`: rows (roi, centering, cost, folds, how d' is taken, d');
+    `counts`: per roi, for each of the two folds of the adopted reading, the distractor-condition and the independent
+    test volumes (of 44 each) classified as the distractor condition;
     `pairs`: d' of each of the four pairings of training blocks (centering over all blocks, C = 1);
-    `enc`: {(roi, centering, cost, training set, own mean, volumes dropped): encoding blocks x volumes}, the two blocks of the
-    distractor-task condition first, then that of the immediate-recall condition;
+    `enc`: {(roi, centering, cost, training set, encoding mean, volumes dropped, encoding blocks): blocks x volumes}, the
+    two blocks of the distractor-task condition first, then, with 3 blocks, that of the immediate-recall condition;
+    `late`: the same for centering over all 48 volumes of the two blocks, the first 4 dropped only afterwards;
+    `copy`: {(roi, encoding mean): proportion} when the distractor-condition vocabulary blocks themselves are given in
+    place of the encoding blocks, which shows what each way of centering can detect;
+    `flat`: {roi: (d', blocks x volumes)} for the adopted readings after `detrend`;
     `control`: d' for the encoding against the vocabulary blocks of the distractor-task condition, same classifier."""
     series, voxels, ev, rois = job
-    disc, pairs, enc, control = [], {}, {}, {}
+    disc, counts, pairs, enc, late, copy, flat, control = [], {}, {}, {}, {}, {}, {}, {}
     for roi, ix in rois.items():
         Y = series[:, np.searchsorted(voxels, ix)]
         Y = Y[:, np.isfinite(Y).all(0)]
 
-        def blocks(condition, drop):
+        def blocks(condition, drop, Y=Y):
             return [Y[v[drop:]] for v in block_volumes(ev, condition)]
         D, I = blocks("vocabulary distractor", 4), blocks("vocabulary independent", 4)
         E = blocks("encoding distractor", 0) + blocks("encoding immediate", 0)
@@ -616,12 +641,22 @@ def pattern_readings(job):
             for cost, C in COSTS.items():
                 r = discriminate(D, I, cen, C)
                 disc += [(roi, cen, cost, f, how, r[f][how]) for f in FOLDS for how in ("pooled", "mean")]
+                if cen == "all" and cost == "C=1":
+                    counts[roi] = r["two"]["counts"]
                 if cen != "block":
                     for train in ("all", "folds"):
-                        for own in (True, False):
+                        for mean in ENC_MEANS:
                             for drop in (4, 0):               # dropped before centering, as for the vocabulary blocks
-                                enc[roi, cen, cost, train, own, drop] = classify_encoding(
-                                    D, I, [e[drop:] for e in E], cen, C, train, own)
+                                for n in (2, 3):
+                                    enc[roi, cen, cost, train, mean, drop, n] = classify_encoding(
+                                        D, I, [e[drop:] for e in E[:n]], cen, C, train, mean)
+        for mean in ENC_MEANS:
+            late[roi, mean] = classify_encoding(D, I, E[:2], "all", 1.0, "all", mean)[:, 4:]
+            copy[roi, mean] = classify_encoding(D, I, D, "all", 1.0, "all", mean).mean()
+        Z = detrend(Y)
+        d, i = blocks("vocabulary distractor", 4, Z), blocks("vocabulary independent", 4, Z)
+        flat[roi] = (discriminate(d, i, "all", 1.0)["two"]["pooled"],
+                     classify_encoding(d, i, blocks("encoding distractor", 4, Z), "all", 1.0, "all", "joint"))
         a = center(np.vstack(D + I).astype(np.float64))
         d, i = [a[:44], a[44:88]], [a[88:132], a[132:]]
         y = np.r_[np.ones(44), np.zeros(44)]
@@ -630,7 +665,7 @@ def pattern_readings(job):
             pr = svm(A @ A.T, y, 1.0).predict(B @ A.T)
             pairs[roi, g, h] = rates_to_dprime(pr[:44].sum(), 44, pr[44:].sum(), 44)
         control[roi] = discriminate([e[4:] for e in E[:2]], D, "all", 1.0)["two"]["pooled"]
-    return dict(disc=disc, pairs=pairs, enc=enc, control=control)
+    return dict(disc=disc, counts=counts, pairs=pairs, enc=enc, late=late, copy=copy, flat=flat, control=control)
 
 
 # ---------------------------------------------------------------- one subject
@@ -655,15 +690,19 @@ def process(job):
     t1_ = time.time()
     first = np.array([ndimage.affine_transform(data[..., v].astype(np.float32), *_inv_vox(aff, mats[v]), order=1)
                       for v in range(0, NVOL, 8)]).mean(0)
-    points, anat_mni, corr = normalize(first, aff, np.asarray(anat.dataobj, dtype=np.float32), anat.affine,
-                                       template, template_affine)
+    points, anat_mni, corr, affine_only = normalize(first, aff, np.asarray(anat.dataobj, dtype=np.float32), anat.affine,
+                                                    template, template_affine)
     t2 = time.time()
+    Y = smooth(resample(data, aff, mats, affine_only))
+    X, names = design(events["own"], par)
+    con_affine = first_level(Y, X, names, {k: CONTRASTS[k] for k in ["encoding > baseline"]})[0]["encoding > baseline"]
+    del Y
     Y = resample(data, aff, mats, points)
     del data
     series = Y[:, voxels].copy()
     mean_mni = Y.mean(0).reshape(SHAPE)
     Y = smooth(Y)
-    out = dict(sub=sub, motion=par, series=series, anat=anat_mni.astype(np.float32), epi=mean_mni, corr=corr)
+    out = dict(sub=sub, motion=par, series=series, anat=anat_mni.astype(np.float32), epi=mean_mni, corr=corr, con_affine=con_affine)
     out["timing"] = timing_check(Y, orders)
     for label, ev in events.items():
         for screens in (True, False):
