@@ -326,16 +326,22 @@ def measure(img):
                 bb=bb, aa=aa, foot=foot)
 
 
-def yp_uptake(roi, foot, background="lower"):
+def footprints_apart(foot):
+    """YO-PRO-1 of the more stained footprint over that of the other."""
+    return foot[:, 1].max() / foot[:, 1].min()
+
+
+def yp_uptake(roi, foot, background):
     """YP = YP_ROI x MB_0 / MB_ROI - YP_0 (Methods 2.5).
 
     MB_0 and YP_0 are "measured within the electrodes' footprints", which the paper takes as cells
-    "not exposed to the electric field". The paper does not say how the two footprints are combined.
-    Assumption: the footprint with the lower YO-PRO-1 is used, because in the dishes given
-    microsecond pulses the left footprint is itself stained far above the unexposed monolayer. The
-    mean of both (background="mean") is the variant. Within a footprint the median of the 200 um
-    ROI tiled in it is used, so that a piece of debris does not set it, and a footprint whose
-    MemBrite is over twice the median of the dish's ROI is dropped."""
+    "not exposed to the electric field" that show the spontaneous uptake. It does not say how the
+    two footprints are combined. background="mean" is the mean of both, as the plural suggests.
+    background="lower" is the footprint with the lower YO-PRO-1. The notebook assumes the mean for
+    nanosecond pulses and the lower for microsecond pulses, where one footprint is itself stained
+    far above the unexposed monolayer, and shows each rule for every dish as variants. Within a
+    footprint the median of the 200 um ROI tiled in it is used, so that a piece of debris does not
+    set it, and a footprint whose MemBrite is over twice the median of the dish's ROI is dropped."""
     f = foot[foot[:, 0] < 2 * np.median(roi[:, 0])]  # drops a footprint covered by debris
     f = f.mean(0) if background == "mean" else f[np.argmin(f[:, 1])]
     return roi[:, 1] * f[0] / roi[:, 0] - f[1]
@@ -399,15 +405,19 @@ def segment_cells(mean_image, min_area=1000, max_area=6500, level=0.45):
     return lab
 
 
-POLES = {"rim30": (8, 30), "rim45": (8, 45), "thin30": (4, 30)}  # depth in pixels, half angle
+POLES = {"rim30": (8, 30), "rim45": (8, 45), "thin30": (4, 30),  # depth in pixels, half angle
+         "circle3": (3, None)}  # radius in pixels
 
 
 def cell_masks(lab, pole):
     """For each cell: all its pixels, and its pole regions towards the top and bottom of the image.
 
     A pole is the part of the cell within `depth` pixels of its edge (0.27 um per pixel) and within
-    `angle` degrees of the field axis, seen from the cell's centre. The size of the regions is not
-    in the paper."""
+    `angle` degrees of the field axis, seen from the cell's centre, or ("circle3") a circle of
+    `depth` pixels in radius that touches the edge where the axis through the centre crosses it.
+    The size of the regions is not in the paper, so all of them are the attempt's own readings. The
+    circle comes from a web search's summary of the methods paper that Methods 2.6 cites (ref. 44,
+    doi:10.1016/j.bioelechem.2021.107929), whose text could not be opened, so it is unconfirmed."""
     from scipy.ndimage import distance_transform_edt
 
     depth, angle = POLES[pole]
@@ -417,6 +427,11 @@ def cell_masks(lab, pole):
         r, c = np.nonzero(m)
         rim = m & (distance_transform_edt(m) <= depth)
         y, x = np.mgrid[:m.shape[0], :m.shape[1]]
+        if angle is None:
+            on_axis = np.flatnonzero(m[:, int(round(c.mean()))])
+            out.append((m, *(m & (np.hypot(y - q, x - c.mean()) <= depth)
+                             for q in (on_axis[0] + depth, on_axis[-1] - depth))))
+            continue
         a = np.degrees(np.arctan2(np.abs(x - c.mean()), y - r.mean()))
         out.append((m, rim & (a > 180 - angle), rim & (a < angle)))
     return out
