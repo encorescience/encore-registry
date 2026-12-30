@@ -1,0 +1,61 @@
+# Questions from attempt lohani-2022-02 (author revisions after verifier rounds 1 and 2, 2026-12-30) about the claims
+# file claims/lohani-2022.yaml. Each is on a point the verifier reported. The attempt applied the criteria as written.
+dataset: dandi:001172
+paper: doi:10.1038/s41593-022-01202-6
+questions:
+- claim: fig3c-ach-sustained-face
+  asked: '2026-12-30'
+  question: The criterion uses Fisher's LSD on the state means with the ANOVA's pooled state-by-mouse error.
+    The paper's post hoc tests appear to be paired t-tests after a significant ANOVA (protected paired t-tests).
+    Should the criterion use the paired t-test? The same question applies to fig3c-ach-locomotion-no-further-increase
+    and fig3c-calcium-sustained, which use the same test.
+  passage: Methods, Validation of hemodynamics correction, "using protected paired t-tests following repeated
+    measures ANOVA"; the paper's code at commit c337686, SustainedStatesAmplitudes.m, lines 212 to 222, which
+    run ttest on the per-mouse means; Supplemental Table 2, Fig 3c, F(2,10) = 9.251 with low against high p
+    = 0.020 for jRCaMP1b.
+  why: The paper's calcium means and F give p = 0.249 for low against high face with a pooled LSD, not the
+    0.020 it reports, so the pooled test cannot be the one used. In the attempt, 11 of 24 readings of the ACh
+    claim give reproduced with the LSD and none with the paired t-test. Under the main reading the outcomes
+    of the three claims are the same with both tests.
+- claim: s7-ap-gradient-transients
+  asked: '2026-12-30'
+  question: The criterion says "The paper does not say which onsets". Supplemental Table 2 reports the gradient
+    for both onset types. Should the criterion require the ACh gradient at both, and give the paper's values?
+  passage: Supplemental Table 2, Fig. S7c, after FM onset, Ach3.0 rs = -0.660, p < 0.001, jRCaMP1b rs = 0.010,
+    p = 0.962; after locomotion onset, Ach3.0 rs = -0.768, p < 0.001, jRCaMP1b rs = 0.029, p = 0.895.
+  why: The criterion counts the claim as reproduced when ACh has a gradient at only one of the two onsets,
+    which is weaker than what the paper reports. In the attempt the gradient holds at both, so its outcome
+    would not change.
+- claim: s3-hemodynamic-correction
+  asked: '2026-12-30'
+  question: The claim has no criterion. Its statement covers GFP and mCherry control mice and ACh3.0 mice,
+    and the paper reports a separate test for each. Should it have a criterion, or be split, so that the ACh3.0
+    part, which the dandiset can test, is judged on its own?
+  passage: Supplemental Table 2, Fig. S3h (Ach 3.0, F(2,10) = 54.423, p < 0.001; pixelwise against spatial
+    p = 0.001) and Fig. S3k (jRCaMP1b, F(2,10) = 6.776, p = 0.014; pixelwise against spatial p = 0.048), n
+    = 6 mice; Methods, Validation of hemodynamics correction.
+  why: The attempt judged the ACh3.0 part by the paper's own test and recorded partially reproduced, because
+    the control mice are not in the files. With a claim of its own the ACh3.0 part would be reproduced under
+    the Methods' measure.
+- claim: s3-hemodynamic-correction
+  asked: '2026-12-30'
+  question: The statement says that the better removal is "shown in GFP and mCherry control mice". Supplemental
+    Table 2 does not show it for the visual response of either signal in these mice. Should the statement say in
+    which mice and for which signals the paper's tests support it?
+  passage: Supplemental Table 2, Fig. S3d (GFP after gratings, pixelwise against spatial p = 0.107), Fig. S3e (mCherry
+    after gratings, F(2,4) = 6.270, p = 0.059, no post hoc tests) and Fig. S3n (GFP after air puffs, pixelwise against
+    spatial p = 0.015), n = 3 mice each; Results, Dual-color mesoscopic ACh and calcium imaging, paragraph 1, "This
+    method outperformed conventional pixel-wise regression".
+  why: Reported by the verifier in round 2. An attempt with the control mice would test a statement that the paper's
+    own tests support only for GFP after air puffs. The control mice are not in the dandiset, so the outcome here would
+    not change.
+- claim: fig3c-ach-sustained-face
+  asked: '2026-12-30'
+  question: The method choices at the head of the claims file leave out the session grabAM07 11262019, because it has
+    no air-puff table. The paper analysed this session, and the draft of the dandiset now has the table. Should
+    the session be part of the set for every claim?
+  passage: Supplemental Table 1, "Total duration(s) of sustained epochs", mouse 3, session 3, 27.90 s, and 1 epoch, which
+    are the values found in this session; its transient tables give it 30 locomotion and 4 high face epochs.
+  why: Reported by the verifier in round 2. The attempt includes the session as an assumption. Without it four outcomes
+    would differ. fig3c-ach-sustained-face, fig3d-ach-frontal-above-visual and fig4a-ach-correlations-up-with-face would
+    be reproduced, and fig3c-calcium-sustained partially reproduced.
