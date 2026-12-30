@@ -6,7 +6,7 @@ of 40 participants who watched emotional film clips, clicked when they felt an e
 
 | Claim | Outcome |
 |---|---|
-| 235 trials with an emotional click, 40 participants | Partially reproduced: 264 trials, 40 participants |
+| 235 trials with an emotional click, 40 participants | Reproduced, on an assumption: 237 to 255 trials and 37 participants once the ECG of any three participants is left out (264 and 40 before) |
 | The stimulus adds no variance to the linear models | Blocked: data missing |
 | ECG power and right parietooccipital alpha power | Blocked: data missing |
 | ECG power by familiarity on EEG power (Figure 4, four region and band pairs, and their summary) | Blocked: data missing |
@@ -19,14 +19,19 @@ reasoning and the differences from the paper's method.
 Why most claims are blocked. 31 of the 40 signal files (`.fdt`) hold less than their headers describe, in every
 snapshot, and six participants have no ratings. A click segment and ratings are both present for 85 trials of 24
 participants; the paper has 235 of 40. With the paper's own effect sizes, those trials would give a significant result
-21% to 46% of the time. The rule that blocks a claim below 50% was fixed before any EEG power was modelled. The
-paper's preprocessing and models are run on what is left, and shown without deciding an outcome.
+21% to 46% of the time. The paper's preprocessing and models are run on what is left, and shown without deciding an
+outcome. Those numbers are fragile: the ICA cleaning changes with its starting point, and the residuals of the linear
+models are far from normal.
+
+The assumption. The paper deleted "three ECG recordings" without saying whether they were participants or single segments.
+They are taken as three participants. If they were three segments, 261 trials would be left, just outside the tolerance.
 
 Checks made. Click times agree between the events and ratings files (median difference 9 ms). The short files hold the
 start of each recording with the channels in order. The occipital response to the rating screens shows that events and
-signals share a clock for the recordings as a group. No recording is deposited twice. Age and sex match the paper.
+signals share a clock for the recordings as a group. All clicks fall within the 60 s clips.
+No recording is deposited twice. Age and sex match the paper.
 
-- `reproduce_mishra_2022.ipynb`: the analysis, about 20 minutes, most of it the two rounds of ICA.
+- `reproduce_mishra_2022.ipynb`: the analysis, about 45 minutes, most of it the two rounds of ICA.
 - `dens.py`: listing and streaming the files, the trial table, the preprocessing, the band powers, and linear (REML,
   Kenward-Roger) and logistic (Laplace, Wald) mixed models. Its docstring says where each parameter comes from.
 

@@ -18,15 +18,20 @@ claims/mishra-2022.yaml, which cites the paper.
   reference 47) is not in the dataset:
   MANUAL_PP and MANUAL_FRACTION stand for the manual rejection of electrodes and samples "with very
   high amplitude"; BLINK_P is the ICLabel eye probability at which a first-pass component is
-  called an eye blink; KURTOSIS_Z is the automatic channel rejection, set to the default of
-  EEGLAB's pop_rejchan (kurtosis, 5 standard deviations), the files being EEGLAB's; MIN_KEPT_S is
+  called an eye blink; KURTOSIS_Z is the automatic channel rejection, set to what EEGLAB's
+  pop_rejchan window offers (kurtosis, normalized, 5 standard deviations), the files being EEGLAB's.
+  As in its rejkurt.m, the mean and SD come from the channels left after the lowest and highest
+  tenth are trimmed; MIN_KEPT_S is
   the least of a click segment that must be left; ECG_FLAT_UV stands for the visual inspection of
   the ECG. The average reference is taken after the manual rejection, so that a detached electrode
   does not enter it.
 - Standard choices that cannot be expected to change a result (O5): zero-phase filtering, inclusive
   lower and exclusive upper band edges, no taper, PAD_S of signal on each side of a segment while
   filtering. ICA is extended infomax (as EEGLAB's runica) solved with picard and started from the
-  identity matrix, so no random number is drawn.
+  identity matrix, so no random number is drawn. The solution still depends on rounding: with about
+  120 components on 67 to 200 s of data it changes with the processor's linear algebra. The notebook
+  therefore fixes the OpenBLAS kernel (OPENBLAS_CORETYPE=Haswell) before numpy loads, and repeats
+  the ICA of some participants from a random start (job["start"]) to show how much the powers move.
 - ELECTRODES_1010 gives the HydroCel net's equivalents of the 10-10 names in Methods 2.7; the
   notebook checks them against the electrode positions in the files' headers.
 """
@@ -185,10 +190,20 @@ def _filtered(url: str, held: int, start: int, stop: int) -> np.ndarray:
     return sosfiltfilt(sos, x - x.mean(0), axis=0)[start - a:stop - a].T
 
 
-def _fit_ica(raw, rank):
+def trimmed_z(k: np.ndarray) -> np.ndarray:
+    """Normalized as EEGLAB's rejkurt.m does with normalize = 2: the mean and SD of the values left
+    after the lowest and highest tenth are trimmed."""
+    n, tenth = len(k), int(np.floor(len(k) * 0.1 + 0.5))
+    kept = np.sort(k)[max(tenth, 1) - 1:n - tenth]
+    return (k - kept.mean()) / kept.std(ddof=1)
+
+
+def _fit_ica(raw, rank, start=None):
+    """start: None for the identity matrix, or a seed for a random orthogonal starting matrix."""
     from mne.preprocessing import ICA
+    w = np.eye(rank) if start is None else np.linalg.qr(np.random.default_rng(start).normal(size=(rank, rank)))[0]
     ica = ICA(n_components=rank, method="picard", max_iter=500,
-              fit_params={"extended": True, "ortho": False, "w_init": np.eye(rank)})
+              fit_params={"extended": True, "ortho": False, "w_init": w})
     ica.fit(raw, verbose="error")
     return ica
 
@@ -220,10 +235,12 @@ def _powers(x, names, spans, bads_interpolated=None):
 def preprocess(job: dict) -> dict:
     """Clean one participant's baseline and click segments and measure their power.
 
-    job: subject, url, held (samples in the file), base (sample of the baseline marker), clicks."""
+    job: subject, url, held (samples in the file), base (sample of the baseline marker), clicks, and
+    optionally start (seed of a random start of both ICAs; then only the main reading of O4 is run)."""
     import mne
     from threadpoolctl import threadpool_limits
     warnings.filterwarnings("ignore")
+    start = job.get("start")
     mne.set_log_level("ERROR")
     started = time.time()
     with threadpool_limits(1):
@@ -256,6 +273,7 @@ def preprocess(job: dict) -> dict:
         if not clicks_ok.any():
             return result
         x = x - x.mean(0)                                            # average reference, Cz included
+        result["manual_names"] = [f"E{i + 1}" for i in np.flatnonzero(bad)]
         montage = mne.channels.make_standard_montage("GSN-HydroCel-129")
         montage.rename_channels({"Cz": "E129"})
 
@@ -266,30 +284,34 @@ def preprocess(job: dict) -> dict:
 
         raw = as_raw(x, names)
         rank = np.linalg.matrix_rank(np.cov(raw.get_data() * 1e6), tol=1e-6)
-        ica = _fit_ica(raw, int(min(rank, len(names) - 1)))
+        ica = _fit_ica(raw, int(min(rank, len(names) - 1)), start)
+        info["iterations_1"] = int(ica.n_iter_)
         p1 = _probabilities(raw, ica)
         blinks = np.flatnonzero(p1[:, 2] > BLINK_P)
         info["blink_components"] = len(blinks)
         cleaned = ica.apply(raw.copy(), exclude=list(blinks)).get_data() * 1e6
         k = stats.kurtosis(cleaned, axis=1)
-        z = (k - k.mean()) / k.std()
-        auto = np.abs(z) > KURTOSIS_Z
+        auto = np.abs(trimmed_z(k)) > KURTOSIS_Z
+        result["auto_names"] = names[auto].tolist()
+        info["electrodes_auto_untrimmed"] = int((np.abs((k - k.mean()) / k.std()) > KURTOSIS_Z).sum())
         info["electrodes_auto"] = int(auto.sum())
         click_spans = []
         for i in range(len(clicks_ok)):
             idx = np.flatnonzero(owner == i + 1)
             click_spans.append((idx[0], idx[-1] + 1) if clicks_ok[i] else (0, 0))
         good_spans = [s for s, ok in zip(click_spans, clicks_ok) if ok]
-        for rejection, drop in (("kurtosis", auto), ("manual only", np.zeros_like(auto))):
+        result["before"] = {key: v for key, v in _powers(x, names, good_spans).items() if key[2] == "power then mean"}
+        for rejection, drop in (("kurtosis", auto), ("manual only", np.zeros_like(auto)))[:1 if start is not None else 2]:
             if rejection == "manual only" and not auto.any():        # nothing was rejected: the same run
                 for key in list(result["power"]):
                     result["power"][("manual only", *key[1:])] = result["power"][key]
-                for what in ("brain_components", "components"):
+                for what in ("brain_components", "components", "iterations_2"):
                     info[f"{what} manual only"] = info[f"{what} kurtosis"]
                 continue
             raw2 = as_raw(cleaned[~drop], names[~drop])
             rank2 = np.linalg.matrix_rank(np.cov(raw2.get_data() * 1e6), tol=1e-6)
-            ica2 = _fit_ica(raw2, int(min(rank2, (~drop).sum() - 1)))
+            ica2 = _fit_ica(raw2, int(min(rank2, (~drop).sum() - 1)), start)
+            info[f"iterations_2 {rejection}"] = int(ica2.n_iter_)
             p2 = _probabilities(raw2, ica2)
             brain = p2[:, 0] > BRAIN_P
             info[f"brain_components {rejection}"] = int(brain.sum())
@@ -335,6 +357,22 @@ def preprocess_all(work: list[dict], processes: int = 4) -> list[dict]:
     with ProcessPoolExecutor(processes) as pool:
         done = dict(zip(order, pool.map(preprocess, [work[i] for i in order])))
     return [done[i] for i in range(len(work))]
+
+
+def segment_check(person: dict, trials: pd.DataFrame) -> list[dict]:
+    """For every click segment of an emotional trial that is in the file, rated or not: the SD of the
+    filtered ECG, and what the stand-in for the manual rejection finds in the EEG."""
+    out = []
+    t = trials[(trials.subject == person["subject"]) & trials.emotional & (trials.n_held > 0)]
+    for r in t.itertuples():
+        for c in r.clicks_held:
+            a = int(round(c)) - 1 + SEGMENT_S[0] * FS
+            x = _filtered(person["fdt_url"], person["samples_held"], a, a + (SEGMENT_S[1] - SEGMENT_S[0]) * FS)
+            high = np.ptp(x[:129].reshape(129, -1, FS), axis=2) > MANUAL_PP
+            keep = high.mean(1) <= MANUAL_FRACTION
+            out.append({"subject": r.subject, "stimulus": r.stimulus, "rated": r.rated, "ecg_sd": x[ECG].std(),
+                        "seconds_kept": int((high[keep].mean(0) <= MANUAL_FRACTION).sum())})
+    return out
 
 
 SCREENS = ("vlnc", "arsl", "dmns", "lkng", "fmrt", "relv")
@@ -400,6 +438,7 @@ def lmm(y, x, names, groups: list) -> dict:
             theta = trial
     _, beta, s2, v = parts(theta)
     vi = np.linalg.inv(v * s2)
+    residual = s2 * vi @ (y - x @ beta) * scale          # given the random intercepts
     phi = np.linalg.inv(x.T @ vi @ x)
     proj = vi - vi @ x @ phi @ x.T @ vi
     g = [np.eye(n), *zz]
@@ -418,7 +457,8 @@ def lmm(y, x, names, groups: list) -> dict:
         out[name] = {"b": beta[c] * scale / size[c], "se": np.sqrt(adjusted[c, c]) * scale / size[c],
                      "F": f, "ddf": ddf, "p": stats.f.sf(f, 1, ddf)}
     return {"coef": out, "sd": theta * np.sqrt(s2) * scale, "theta": theta, "residual_sd": np.sqrt(s2) * scale,
-            "n": n, "groups": [len(np.unique(np.asarray(gr))) for gr in groups]}
+            "n": n, "residual": residual,
+            "groups": [len(np.unique(np.asarray(gr))) for gr in groups]}
 
 
 def glmm(y, x, names, group) -> dict:
@@ -477,13 +517,15 @@ SCALES = ["raw", "power standardized", "all standardized"]
 MAIN = (("kurtosis", "left out", "power then mean"), "flat segments left out")
 
 
-def observations(cleaned: list[dict], trials: pd.DataFrame, eeg=MAIN[0], ecg=MAIN[1]) -> pd.DataFrame:
+def observations(cleaned: list[dict], trials: pd.DataFrame, eeg=MAIN[0], ecg=MAIN[1], without=None) -> pd.DataFrame:
     """One row per participant and stimulus: the mean EEG power of each region and band and the mean
-    ECG midF power over the trial's clicks, with its ratings."""
+    ECG midF power over the trial's clicks, with its ratings. without: a (subject, click number) left out as well."""
     rows = []
     for c in cleaned:
         flat = c["ecg_sd"] < ECG_FLAT_UV
-        if not c["power"] or (ecg == ECG_READINGS[1] and flat.any()):
+        if without is not None and without[0] == c["info"]["subject"]:
+            flat = flat | (np.arange(len(flat)) == without[1])
+        if not c["power"] or (ecg == ECG_READINGS[1] and (c["ecg_sd"] < ECG_FLAT_UV).any()):
             continue
         ok = c["clicks_ok"]
         position = np.cumsum(ok) - 1

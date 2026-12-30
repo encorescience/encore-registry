@@ -22,331 +22,491 @@ provenance:
     url: https://github.com/encorescience/encore-registry/actions/runs/52703324693
 outcomes:
 - claim: trials-with-clicks
-  outcome: partially_reproduced
+  outcome: reproduced
   notebook: reproduce_mishra_2022.ipynb
   output: claim:trials-with-clicks
   measured:
-  - 264
-  - 40
-  notes: Under reading (a), all emotional trials with a click, the events files hold 264 trials from 40
-    participants (3 to 9 per participant). The participants match; the trials are 12% above 235
-    and just over the accepted 258.5. Reading (b), trials left after artefact rejection and the
-    ECG deletions, cannot be counted, as 31 of 40 signal files are incomplete and neither the
-    rejection sheet nor the three deleted ECG recordings are given. Its bounds are shown.
-    Leaving out any three participants' ECG gives 237 to 255 trials and 37 participants, inside
-    both tolerances, with room for artefact rejection to remove 25 to 43 more; leaving out three
-    trials gives 261. So 235 is compatible with the data, but the paper also counts all 40
-    participants, which the first option does not. Trials with ratings are 226 from 34
-    participants; participants with an EEG file in snapshot 1.0.3, which the paper cites, give
-    254 trials from 38.
+  - 244
+  - 37
+  notes: Changed from partially_reproduced after round 1. Reading (a), all emotional trials with a click, fails.
+    The events files hold 264 trials from 40 participants (3 to 9 each), 12% above 235 and just over the accepted
+    258.5. Reading (b), trials left after artefact rejection and the ECG deletions, matches when the three deleted
+    ECG recordings are those of three participants. All 9880 choices of three leave 237 to 255 trials (median 244,
+    given as the measured value) of 37 participants, inside both tolerances. This is a range, not a count, as the
+    paper does not name the recordings. It holds while artefact rejection removes no more than 25 further trials
+    (25 to 43, depending on the three). The stand-in for it removes none of the 114 trials of 30 participants whose
+    signals are in the files (95% upper bound 2.6%, about 6 of 244), but most files hold only the start of a recording.
+    If three single trials were deleted instead, 261 are left, which fails unless at least three more are rejected.
+    The 37 participants are within the tolerance but are not the 40 the paper reports. Open for the authors, whether
+    the three ECG recordings (Methods 2.5.2) were participants or segments, and how 40 subjects (Methods 2.8) remain.
+    Variants. Trials with ratings are 226 from 34 participants; participants with an EEG file in snapshot 1.0.3,
+    which the paper cites, give 254 trials from 38.
   deviations:
-  - Snapshot 1.0.6 is used, not the 1.0.3 the paper cites. The events and ratings files are
-    identical in the two.
-  - A click counts for a video when it falls between that video's start and the next video's start
-    in the events file. The paper does not say how clicks were assigned; the ratings files list
-    the same clicks, apart from one of sub-mit108.
-  - Reading (b) is bounded, not counted.
+  - Snapshot 1.0.6 is used, not the 1.0.3 the paper cites. The events and ratings files are identical in the two.
+  - A click counts for a video when it falls between that video's start and the next video's start in the events
+    file. The paper does not say how clicks were assigned; the ratings files list the same clicks, apart from one
+    of sub-mit108.
+  - Assumed that "Three ECG recordings were deleted based on the visual inspection" (Methods 2.5.2) means the recordings
+    of three participants. The dataset has one ECG recording per participant, and the same section calls the parts
+    cut around clicks segments. The other reading, three trials, is shown.
+  - The three recordings are not named, so every choice of three participants is counted and the range is given.
+    Of the recordings that can be seen, only that of sub-mit123 has a failed ECG.
+  - The rejection sheet is not in the dataset. A stand-in (500 microvolts peak to peak within 1 s, at least 4 s
+    of a segment left) shows how many trials artefact rejection removes where the signals are present.
+  assumed: true
 - claim: stimulus-variance-zero
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:stimulus-variance-zero
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The claim has no test of its own in the paper, and rests on the same models. In what
-    is left the stimulus variance is zero in 1 of the 4 models of Figure 4 and in 11 of 30
-    models, and small in the other three of Figure 4 (stimulus SD 0.012 to 0.153 against
-    residual SD 0.111 to 0.852). With a true stimulus SD of 0.3 residual SDs this design gives a
-    zero estimate in 27% of simulated data sets under the claim's seed (20% to 38% over the five
-    seeds), so an estimate of zero would say little.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    In what is left the stimulus variance is zero in 3 of the 4 models of Figure 4 and in 17 of all 30 in the main
+    reading, and in 2 to 4 of the four and 16 to 23 of the 30 over the 16 readings of O2 to O4. By the criterion
+    alone this would be a partial match in the main reading and a full one in the four readings where all four models
+    give zero. It says little. With a true stimulus SD of 0.3 residual SDs this design gives a zero estimate in
+    27% of simulated data sets under the claim's seed (20% to 38% over the five seeds).
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: ecg-main-effect-right-po-alpha
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:ecg-main-effect-right-po-alpha
-  notes: Blocked under a rule fixed before any EEG power was modelled. A claim that rests on the paper's
-    235 observations is blocked when the trials left would detect the paper's own effect less
-    than half of the time. A click segment and ratings are both present for 85 trials of 24
-    participants (84 once flat ECG segments are left out), as 31 of 40 .fdt files are incomplete
-    and six participants have no ratings. The power for the paper's effect (F = 4.91) is 0.27.
-    In what is left the ECG coefficient is not significant under any reading (smallest p 0.196).
-    In the main reading with power standardized it is 0.441 with the interaction, 0.073 with
-    familiarity only and 0.088 alone, positive where the paper's is negative.
+  notes: Blocked because 150 of the paper's 235 observations and 16 of its 40 participants cannot be formed. A click
+    segment and ratings are both present for 85 trials of 24 participants (84 after flat ECG segments are left out),
+    as 31 of 40 .fdt files are incomplete and six participants have no ratings. The power for the paper's effect
+    (F = 4.91) would be 0.27. In what is left the ECG coefficient is not significant under any reading (smallest
+    p 0.509). In the main reading with power standardized it is 0.175 with the interaction, -0.044 with familiarity
+    only and -0.028 alone. It is the least stable result to who is included. Without sub-mit003 it is 0.367 with
+    p = 0.043 (with familiarity only), positive where the paper's is negative, and 21 of 253 sets that leave out
+    sub-mit123 and two others give p < 0.05, all positive.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig4a-left-pf-gamma-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig4a-left-pf-gamma-interaction
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.21. In what is left the interaction is 0.139
-    with power standardized (F = 1.74, p = 0.192), the paper's sign, and p is 0.192 to 0.964
-    over all readings.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.21. In what is left the interaction is -0.019 with power standardized
+    (F = 0.07, p = 0.789), where the paper's is positive, and p is 0.206 to 0.940 over all readings. The ECG slope
+    at familiarity 5 is -0.276.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig4b-right-fc-lower-beta-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig4b-right-fc-lower-beta-interaction
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.22. In what is left the interaction is -0.026
-    with power standardized (F = 0.76, p = 0.388), the paper's sign under every reading, with p
-    0.388 to 0.463. The ECG slope at familiarity 5 is 0.107, where the paper's is negative.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.22. In what is left the interaction is -0.014 with power standardized
+    (F = 0.02, p = 0.886), the paper's sign under every reading, with p 0.518 to 0.961. The ECG slope at familiarity
+    5 is -0.127, negative as in the paper.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig4d-left-po-lower-beta-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig4d-left-po-lower-beta-interaction
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.26. In what is left the interaction is -0.011
-    with power standardized (F = 0.41, p = 0.525), the paper's sign, and p is 0.502 to 1.000
-    over all readings.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.26. In what is left the interaction is 0.006 with power standardized
+    (F = 0.02, p = 0.901), where the paper's is negative, and p is 0.708 to 0.998 over all readings.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig4c-right-po-alpha-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig4c-right-po-alpha-interaction
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.31. In what is left the interaction is -0.094
-    with power standardized (F = 1.74, p = 0.192), the paper's sign under every reading, with p
-    0.192 to 0.253.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.31. In what is left the interaction is -0.055 with power standardized
+    (F = 0.66, p = 0.418), the paper's sign under every reading, with p 0.330 to 0.600.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig4-coupling-stronger-with-familiarity
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig4-coupling-stronger-with-familiarity
-  notes: Depends on four blocked claims. In the 84 observations left, no pair in the main reading has a
-    larger ECG slope at high than at low familiarity, and at most two of the four do under any
-    reading. None of the interactions is significant there.
+  notes: Depends on four blocked claims. In the 84 observations left, the ECG slope is larger in size at high than
+    at low familiarity in three of the four pairs at familiarity 5 against 1, and in all four at one SD above against
+    below the mean, in the main reading. By the criterion alone that would be a match. It is weak evidence, as the
+    number of pairs runs from 0 to 4 over the 16 readings, none of the four interactions is significant, and two
+    do not have the paper's sign.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: arousal-right-pf-gamma-three-way
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:arousal-right-pf-gamma-three-way
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect (z = 3.078) is 0.46, and only 22 of the 84
-    observations are of low arousal, for a model with eight coefficients. In what is left the
-    coefficient is 0.17 with power standardized (SE 0.46, p = 0.710), the paper's sign under
-    every reading, with p 0.314 to 0.710.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect (z = 3.078) would be 0.46, and only 22 of the 84 observations are of low arousal,
+    for a model with eight coefficients. In what is left the coefficient is 0.162 with power standardized (SE 0.433,
+    p = 0.707), the paper's sign under every reading, with p 0.224 to 0.954.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig5-arousal-pattern-by-familiarity
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig5-arousal-pattern-by-familiarity
-  notes: Depends on a blocked claim. In the 84 observations left, part 1 of the criterion holds together
-    with another part in 45 of 64 combinations of readings, part 3 in none, and all six parts in
-    none.
+  notes: Depends on a blocked claim. In the 84 observations left, part 1 of the criterion holds together with another
+    part in 52 of 64 combinations of readings, which by the criterion alone would be a partial match. Part 3 holds
+    in none, and all six parts in none.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: fig6-arousal-right-fc-lower-beta-by-familiarity
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:fig6-arousal-right-fc-lower-beta-by-familiarity
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.23. In what is left the EEG by familiarity
-    coefficient, with power standardized, is -0.059 (p = 0.808) in the full model and 0.064 (p =
-    0.748) in the smaller one, and it is not significant under any reading.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.23. In what is left the EEG by familiarity coefficient, with power
+    standardized, is -0.004 (p = 0.988) in the full model and -0.044 (p = 0.824) in the smaller one, where the paper's
+    is positive, and it is not significant under any reading (smallest p 0.319).
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: arousal-left-fc-alpha
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:arousal-left-fc-alpha
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.24. In what is left the coefficient, with power
-    standardized, is 0.33 in the full model, 0.26 without interactions and 0.22 alone (p =
-    0.745, 0.428 and 0.492), the paper's sign under every reading and never significant.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.24. In what is left the coefficient, with power standardized, is
+    -0.108 in the full model, 0.048 without interactions and 0.049 alone (p = 0.893, 0.859 and 0.864), and never
+    significant (smallest p 0.327).
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: arousal-left-po-lower-beta
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:arousal-left-po-lower-beta
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. The power for the paper's effect is 0.24. In what is left the coefficient, with power
-    standardized, is 1.12 in the full model (p = 0.458), -0.17 without interactions (p = 0.455)
-    and -0.24 alone (p = 0.314). The last two have the opposite sign to the paper's. None is
-    significant under any reading.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    The power for the paper's effect would be 0.24. In what is left the coefficient, with power standardized, is
+    0.554 in the full model (p = 0.501), -0.225 without interactions (p = 0.347) and -0.331 alone (p = 0.177). The
+    last two have the opposite sign to the paper's. None is significant under any reading (smallest p 0.065, for
+    a negative coefficient).
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: arousal-left-po-no-familiarity-interaction
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:arousal-left-po-no-familiarity-interaction
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. A claim of absence. An effect as large as the paper's prefrontal one (z = 3.078) would
-    be found 46% of the time, so finding none would not support the claim. In what is left
-    neither the EEG by familiarity term (p = 0.334) nor the three-way term (p = 0.641) is
-    significant for lower beta, with power standardized. Of the other bands, shown as variants,
-    gamma has an EEG by familiarity term with p = 0.033.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    A claim of absence. An effect as large as the paper's prefrontal one (z = 3.078) would be found 46% of the time,
+    so finding none is weak support. In what is left neither the EEG by familiarity term (b = -0.214, p = 0.548)
+    nor the three-way term (b = -0.319, p = 0.440) is significant for lower beta, with power standardized, nor under
+    any of the 16 readings (smallest p 0.078 and 0.334). By the criterion alone this would be a match. The other
+    bands, shown as variants, have no significant term either.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 - claim: arousal-po-no-three-way
   outcome: blocked
   blocked_by: data_missing
   notebook: reproduce_mishra_2022.ipynb
   output: claim:arousal-po-no-three-way
-  notes: Blocked under the rule given for ecg-main-effect-right-po-alpha, with 84 of 235 observations
-    left. A claim of absence, with the same power as arousal-left-po-no-familiarity-interaction.
-    In what is left one of the ten tests is significant, theta in right PO (b = -0.85, p =
-    0.042; 0.041 to 0.117 over the readings). By the criterion alone that would count against
-    the claim. With ten uncorrected tests on about a third of the observations it is weak
-    evidence, and the outcome is not based on it.
+  notes: Blocked for the same missing data as ecg-main-effect-right-po-alpha, with 84 of 235 observations left.
+    A claim of absence, with the same power as arousal-left-po-no-familiarity-interaction. In what is left none
+    of the ten tests is significant in the main reading (smallest p 0.194), which by the criterion alone would be
+    a match. Theta in right PO (b = -0.586, p = 0.293 in the main reading) has p 0.040 to 0.316 over the 16 readings,
+    so at least one of them would by the criterion alone count against the claim. In the version round 1 reviewed,
+    before the kurtosis rule was corrected, that test had p = 0.042 in the main reading. It is one of ten uncorrected
+    tests on about a third of the observations, and the outcome is not based on it.
   deviations:
-  - The paper's analysis was run on the 84 observations left, for information only, with the
-    stand-ins listed in the methods_unavailable findings and in dens.py; it does not decide the
-    outcome.
+  - The paper's analysis was run on the 84 observations left, for information only, with the stand-ins listed in
+    the methods_unavailable findings and in dens.py; it does not decide the outcome. The ICA cleaning is unstable
+    on these short signals. Started elsewhere, it moves the powers of six participants by 9% to 96% at the median.
 findings:
 - kind: data_missing
-  statement: 31 of the 40 signal files (.fdt) hold fewer samples than their .set headers and sidecars
-    describe. Seven hold under 3% of the recording (sub-mit054, 067, 072, 111, 113, 114, 116),
-    and overall half of the bytes are there. The files stop part of the way through; what they
-    hold is the start of the recording, with the channels in order. Of 264 emotional trials with
-    a click, 114 have a whole click segment in the files. The files have the same checksums in
-    every snapshot that has them, so the full recordings have to be uploaded again.
+  statement: 31 of the 40 signal files (.fdt) hold fewer samples than their .set headers and sidecars describe.
+    Seven hold under 3% of the recording (sub-mit054, 067, 072, 111, 113, 114, 116), and overall half of the bytes
+    are there. The files stop part of the way through; what they hold is the start of the recording, with the channels
+    in order. Of 264 emotional trials with a click, 114 have a whole click segment in the files. The files have
+    the same checksums in every snapshot that has them, so the full recordings have to be uploaded again.
   severity: major
   notebook: reproduce_mishra_2022.ipynb
   output: finding-truncated-signals
   versions:
-  - '1.0.0'
-  - '1.0.1'
-  - '1.0.2'
-  - '1.0.3'
-  - '1.0.4'
-  - '1.0.5'
-  - '1.0.6'
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  - 1.0.5
+  - 1.0.6
 - kind: data_missing
-  statement: Six participants (sub-mit074, 079, 080, 104, 106 and 107) have no ratings file, so the arousal
-    and familiarity ratings of their 36 emotional trials with a click are not available.
+  statement: Six participants (sub-mit074, 079, 080, 104, 106 and 107) have no ratings file, so the arousal and
+    familiarity ratings of their 36 emotional trials with a click are not available.
   severity: major
   notebook: reproduce_mishra_2022.ipynb
   output: finding-no-ratings
   versions:
-  - '1.0.0'
-  - '1.0.1'
-  - '1.0.2'
-  - '1.0.3'
-  - '1.0.4'
-  - '1.0.5'
-  - '1.0.6'
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  - 1.0.5
+  - 1.0.6
 - kind: data_missing
-  statement: Snapshots 1.0.0 to 1.0.3 have no EEG recording for sub-mit081 and sub-mit108. The paper cites
-    1.0.3. Snapshot 1.0.4 added the two (that of sub-mit081 is incomplete).
+  statement: Snapshots 1.0.0 to 1.0.3 have no EEG recording for sub-mit081 and sub-mit108. The paper cites 1.0.3.
+    Snapshot 1.0.4 added the two (that of sub-mit081 is incomplete).
   severity: major
   notebook: reproduce_mishra_2022.ipynb
   output: finding-versions
   versions:
-  - '1.0.0'
-  - '1.0.1'
-  - '1.0.2'
-  - '1.0.3'
-  fixed_in: '1.0.4'
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  fixed_in: 1.0.4
 - kind: data_missing
-  statement: The README describes a stimuli directory, a feedback sheet (participant_details.xlsx) and a code
-    directory with the preprocessing script, and the paper says its manual rejection sheet is in
-    the dataset (Methods 2.5.1, reference 47). None of them is in any snapshot, so the paper's
-    preprocessing cannot be repeated as it was done.
+  statement: The README describes a stimuli directory, a feedback sheet (participant_details.xlsx) and a code directory
+    with the preprocessing script, and the paper says its manual rejection sheet is in the dataset (Methods 2.5.1,
+    reference 47). None of them is in any snapshot, so the paper's preprocessing cannot be repeated as it was done.
   severity: major
   notebook: reproduce_mishra_2022.ipynb
   output: finding-described-files-missing
   versions:
-  - '1.0.0'
-  - '1.0.1'
-  - '1.0.2'
-  - '1.0.3'
-  - '1.0.4'
-  - '1.0.5'
-  - '1.0.6'
+  - 1.0.0
+  - 1.0.1
+  - 1.0.2
+  - 1.0.3
+  - 1.0.4
+  - 1.0.5
+  - 1.0.6
 - kind: metadata_error
-  statement: The onset column of the events files is in samples at 250 Hz, not in seconds as BIDS requires,
-    and no events sidecar says so. The baseline lasts 19998 units for 80 s, and click times
-    match the ratings files only when onsets are divided by 250.
+  statement: The onset column of the events files is in samples at 250 Hz, not in seconds as BIDS requires, and
+    no events sidecar says so. The baseline lasts 19998 units for 80 s, and click times match the ratings files
+    only when onsets are divided by 250.
   severity: minor
   notebook: reproduce_mishra_2022.ipynb
   output: finding-onset-in-samples
 - kind: metadata_error
-  statement: The tables do not match the recordings in small ways. participants.tsv has 55 rows for 40
-    participants with data, with 14 people who have no folder and sub-mit081 twice, and codes
-    sex as M and F where its description says m and f. Five events files have seven or eight
-    emotional videos in place of nine. The ratings of two videos are missing for sub-mit072, one
-    click of sub-mit108 is in the ratings file only, and the five clicks of one trial of
-    sub-mit072 are 2.04 s later in the ratings file.
+  statement: The tables do not match the recordings in small ways. participants.tsv has 55 rows for 40 participants
+    with data, with 14 people who have no folder and sub-mit081 twice, and codes sex as M and F where its description
+    says m and f. Five events files have seven or eight emotional videos in place of nine. The ratings of two videos
+    are missing for sub-mit072, one click of sub-mit108 is in the ratings file only, and the five clicks of one
+    trial of sub-mit072 are 2.04 s later in the ratings file.
   severity: minor
   notebook: reproduce_mishra_2022.ipynb
   output: finding-tables
 - kind: other
   about: data
-  statement: The dataset holds 264 emotional trials with a click from the 40 participants, where the paper
-    reports 235 observations from 40 subjects. The paper does not say which trials were left
-    out.
+  statement: The dataset holds 264 emotional trials with a click from the 40 participants, where the paper reports
+    235 observations from 40 subjects. The paper does not say which trials were left out. Leaving out the ECG of
+    any three participants gives 237 to 255 trials, but 37 participants.
   severity: minor
   notebook: reproduce_mishra_2022.ipynb
   output: claim:trials-with-clicks
 - kind: methods_unavailable
-  statement: Questions for the authors on the observations. Which 235 trials were analysed, and were trials
-    left out in preprocessing? Which three ECG recordings were deleted, and were they whole
-    participants or single segments? If participants, how do 40 subjects remain? (Methods 2.5.2
-    and 2.8.)
+  statement: Questions for the authors on the observations. Which 235 trials were analysed, and were trials left
+    out in preprocessing? Which three ECG recordings were deleted, and were they whole participants or single segments?
+    If participants, how do 40 subjects remain? (Methods 2.5.2 and 2.8.)
 - kind: methods_unavailable
-  statement: Questions for the authors on the EEG cleaning (Methods 2.5.1). Which electrodes and samples were
-    removed by hand? How was a first-pass component called an eye blink? Which method and
-    threshold did the automatic channel rejection use, and were removed channels interpolated?
-    For the exploratory run this attempt assumed 500 microvolts peak to peak in more than 20% of
-    1 s windows, an ICLabel eye probability above 0.8, and EEGLAB's default (kurtosis, 5
-    standard deviations), and ran removed electrodes left out and interpolated.
+  statement: Questions for the authors on the EEG cleaning (Methods 2.5.1). Which electrodes and samples were removed
+    by hand? How was a first-pass component called an eye blink? Which method and threshold did the automatic channel
+    rejection use, and were removed channels interpolated? For the exploratory run this attempt assumed 500 microvolts
+    peak to peak in more than 20% of 1 s windows, an ICLabel eye probability above 0.8, and what EEGLAB's window
+    offers (kurtosis, normalized after trimming, 5 standard deviations), and ran removed electrodes left out and
+    interpolated.
 - kind: methods_unavailable
-  statement: Questions for the authors on the models (Methods 2.7 and 2.8, Results). Were power and
-    familiarity standardized? Methods 2.8 say coefficients are unstandardized, while the legends
-    of Figures 4 to 6 show standardized power. What are the units of power? Was power averaged
-    over the electrodes of a region, or taken from their mean signal? Which fixed effects are in
-    the models behind the ECG main effect, the left frontocentral alpha result and the left
-    parietooccipital lower beta result?
+  statement: Questions for the authors on the models (Methods 2.7 and 2.8, Results). Were power and familiarity
+    standardized? Methods 2.8 say coefficients are unstandardized, while the legends of Figures 4 to 6 show standardized
+    power. What are the units of power? Was power averaged over the electrodes of a region, or taken from their
+    mean signal? Which fixed effects are in the models behind the ECG main effect, the left frontocentral alpha
+    result and the left parietooccipital lower beta result?
 - kind: paper_inconsistency
-  statement: F(1, 162.41) = 3.58 and F(1, 231.07) = 3.82 (Results 3.2) correspond to p of about 0.060 and
-    0.052, not the printed 0.043 and 0.045. None of the odds printed in Results 3.3 equals the
-    exponential of its coefficient, and two are below 1 with a positive coefficient. Methods 2.8
-    name REML for the logistic models, which lme4 does not offer for them. These are noted in
-    the header of the claims file.
+  statement: F(1, 162.41) = 3.58 and F(1, 231.07) = 3.82 (Results 3.2) correspond to p of about 0.060 and 0.052,
+    not the printed 0.043 and 0.045. None of the odds printed in Results 3.3 equals the exponential of its coefficient,
+    and two are below 1 with a positive coefficient. Methods 2.8 name REML for the logistic models, which lme4 does
+    not offer for them. These are noted in the header of the claims file.
+- kind: metadata_insufficient
+  statement: The events and ratings files name the emotional clips by number, and nothing in the dataset links the
+    numbers to the films or target emotions of Table A1 of the paper. There are 18 numbers, 15 shown 15 to 30 times
+    and three (6, 23 and 28) shown three or four times.
+  severity: minor
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-stimulus-labels
+- kind: other
+  about: data
+  statement: The ECG and EMG of sub-mit123 are lost from about 1012 s. They are 0 at the times sampled up to the
+    end of the recording at 1325 s, apart from slight activity at 1035 s, while the EEG goes on. Two of this participant's
+    eleven click segments have no ECG. Nothing in the dataset notes it.
+  severity: minor
+  notebook: reproduce_mishra_2022.ipynb
+  output: finding-flat-ecg
+- kind: paper_inconsistency
+  statement: Methods 2.2 say each participant saw nine clips from a set of 15 listed in Table A1, but Table A1 lists
+    16. The events files have 15 clips shown often and three shown rarely.
+verifications:
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 1. The first executed notebook with the conclusion cells and the summary removed, the helper module
+    dens.py and the claims file, with the paper's full text. The verifier tested band_power, lmm and glmm on synthetic
+    data and queried the OpenNeuro API for the file lists of snapshots 1.0.3 and 1.0.6. It did not run the preprocessing
+    or download data files. Its report is transcripts/mishra-2022/verifier-1-report.md. Points that belong to no
+    single claim, and the reply to each. (5) The kurtosis rule was not EEGLAB's calculation; it now trims as rejkurt.m
+    does, which raises the automatic rejections from 23 to 167 and changes every number on EEG power. (6) O3 was
+    not run in the stated form; sub-mit123 with every pair of other participants, and the two flat segments with
+    every third segment, are added. (7) ICA quality; the iterations, the sample size per component, the band power
+    before and after cleaning, the rejected electrodes and a second run of six participants from a random start
+    are shown, and the text says the cleaning is unstable. (8) Residual and influence checks are added. (9) Every
+    test is shown without the four participants whose clock was not shown on its own (63 observations); none is
+    significant. (11) No question was put to a reader; the claims file's header repeats Methods 2.2, and the 15
+    against 16 clips is the paper's own inconsistency, now a finding. (C) Clicks of the six participants without
+    ratings fall 4.8 to 59.6 s after video onset, all within the clip. Found in the revision and not by the verifier.
+    The conclusions of the first version did not match the executed copy that was reviewed, because the ICA solution
+    depends on the processor's linear algebra. The notebook now fixes the OpenBLAS kernel, and three full runs on
+    one machine gave the same output.
+  results:
+  - claim: trials-with-clicks
+    agrees: false
+    outcome: reproduced
+    reason: 'Reproduced (weakly, reading b only). Reading (a) fails: 264 trials against an accepted 211.5 to 258.5,
+      with 40 participants. Under reading (b) with O3(a), leaving out any three participants gives 237 to 255 trials
+      and 37 participants, all within tolerance (cell 15). This is a bound, not a count. It assumes artefact rejection
+      removes no more than 25 to 43 further trials. The stand-in rejection removed none of the 174 clicks it could
+      be run on (cell 19). (Problem 1) Any "reproduced" must be stated as resting on O3(a) and on limited artefact
+      rejection. The 37 participants also sit awkwardly with the paper''s "40 subjects", although they are within
+      tolerance.'
+    response: Outcome changed from partially_reproduced to reproduced, with assumed true. The criterion asks for
+      a match under one reading, and under O3 (a) every choice of three participants matches, so the count does
+      not depend on which three. The assumption and the other reading (261 trials) are stated. The notebook now
+      counts all 9880 choices and runs the stand-in rejection on all 114 trials whose signals are present, rated
+      or not. It removes none.
+  - claim: stimulus-variance-zero
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). On 84 observations the variance is zero in 1 of 4 Figure 4 models and 13 of
+      30 overall (cell 22). Taken at face value this would be not_reproduced. (Problem 4) The check uses only the
+      main reading, although the criterion says O2, O3 and O4 apply. (Problem 10) Cell 22 reports 17 stimuli; the
+      paper's text says 15, and its Table A1 lists 16.
+    response: All 16 readings are now run (zero in 2 to 4 of the four models and 16 to 23 of the 30). With the corrected
+      channel rejection the main reading gives 3 of 4 and 17 of 30, so the result at face value is now a partial
+      match, and the notebook says so. A table of the clips by label is added. Fifteen are common and three rare,
+      and the numbers have no key to Table A1, so a match to it is not possible. Both are recorded as findings.
+  - claim: ecg-main-effect-right-po-alpha
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). 85 of 235 observations from 24 of 40 participants, power 0.27. No reading meets
+      the criterion; smallest p is 0.262. (Problem 2) The power threshold of 0.5 is the author's own, not from the
+      claims file. Losing 64% of observations and 16 of 40 participants justifies blocking without this rule. "Fixed
+      before any EEG power was modelled" cannot be verified from the notebook.
+    response: The rule is dropped here and for every other claim, with the statement on when it was fixed. The claims
+      are blocked for the missing observations and participants, and power is shown as context. The channel rejection
+      now trims as EEGLAB does (problem 5), and the smallest p is 0.509.
+  - claim: fig4a-left-pf-gamma-interaction
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing). Power 0.21. Main reading b = 0.139 (power standardized), p = 0.19. (Problem
+      2) The power rule would block fig4a and fig4b even with all 235 observations: power 0.473 and 0.498.'
+    response: The rule is dropped. With the corrected channel rejection the main reading gives b = -0.019, p = 0.789.
+  - claim: fig4b-right-fc-lower-beta-interaction
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.22. The sign matches, but p is at least 0.30, and the slope at familiarity
+      5 is positive in the main reading.
+    response: With the corrected channel rejection the sign still matches in every reading, p is at least 0.518,
+      and the slope at familiarity 5 is negative in the main reading.
+  - claim: fig4c-right-po-alpha-interaction
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.31. The sign matches, but p is at least 0.23.
+    response: Numbers updated for the corrected channel rejection. The sign matches in every reading and p is at
+      least 0.330.
+  - claim: fig4d-left-po-lower-beta-interaction
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.26. The coefficient is about 0; p is at least 0.71. (Problem 8) In left
+      PO, subject SD is about 1.3 and residual SD 0.1 to 0.4, which suggests that a few participants dominate.
+    response: Numbers updated (b = 0.006, p at least 0.708). Residual checks and leave-one-out runs are added for
+      the four models of Figure 4. Three participants hold up to 82% of the sum of squares, and the residuals are
+      far from normal. No omission makes an interaction significant.
+  - claim: fig4-coupling-stronger-with-familiarity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Rests on the four models above. At most 1 of 4 pairs holds in any reading (cell
+      34).
+    response: This changed with the corrected channel rejection. In the main reading three pairs hold under (a)
+      and four under (b), and 0 to 4 over the 16 readings. The notebook states that the criterion alone would count
+      this as a match, and why it is weak evidence. The claim stays blocked.
+  - claim: arousal-right-pf-gamma-three-way
+    agrees: true
+    outcome: blocked
+    reason: 'Blocked (data_missing). Power 0.46, close to the 0.5 cut-off. b is positive in all readings; p is at
+      least 0.22. (Problem 2) The three-way claim misses by little: about 96 observations would pass.'
+    response: The cut-off is dropped. b is still positive in all readings and p is at least 0.224.
+  - claim: fig5-arousal-pattern-by-familiarity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Rests on the previous model. All six parts hold in 0 of 64 combinations.
+    response: Still 0 of 64. The notebook now says that part 1 with another part holds in 52 of 64, which the criterion
+      alone would call a partial match.
+  - claim: fig6-arousal-right-fc-lower-beta-by-familiarity
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.23. The main reading has the opposite sign, p = 0.46 for (a) and 0.58
+      for (b).
+    response: Numbers updated for the corrected channel rejection. The sign is still opposite in the main reading,
+      p = 0.988 for (a) and 0.824 for (b).
+  - claim: arousal-left-fc-alpha
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.24. No reading is significant; smallest p is 0.195.
+    response: Numbers updated for the corrected channel rejection. The smallest p is 0.327.
+  - claim: arousal-left-po-lower-beta
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Power 0.24. No reading is significant, and the sign is mostly negative.
+    response: Numbers updated for the corrected channel rejection. No reading is significant (smallest p 0.065,
+      for a negative coefficient).
+  - claim: arousal-left-po-no-familiarity-interaction
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Both terms are non-significant (smallest p 0.078 and 0.311). At this power,
+      that is weak evidence of absence.
+    response: The conclusion now says so, and that the criterion alone would count it as a match. The smallest p
+      are now 0.078 and 0.334.
+  - claim: arousal-po-no-three-way
+    agrees: true
+    outcome: blocked
+    reason: Blocked (data_missing). Right PO theta has p = 0.042, so the criterion's literal result is not_reproduced.
+      That is one of ten uncorrected tests, and its p runs from 0.023 to 0.087 across readings. (Problem 3) Low
+      power weakens a null result, but it does not by itself set aside a significant one. The right PO theta result
+      should be stated openly beside the blocked status.
+    response: The text now makes that distinction. With the corrected channel rejection theta has p = 0.293 in the
+      main reading and 0.040 to 0.316 over the readings, so the literal result is a match in the main reading and
+      a failure in at least one other. The conclusion and the notes state both, and the earlier p = 0.042. Leave-one-out
+      and restarted-ICA runs of this test are added; none gives p < 0.05.
