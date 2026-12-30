@@ -1,0 +1,847 @@
+# Claims for Aminoff & Tarr (2015), "Associative Processing Is Inherent in Scene Perception",
+# PLOS ONE, doi:10.1371/journal.pone.0128840, on OpenNeuro dataset ds000149.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC4467091, JATS XML flattened to
+# text), with the main text, figure legends and Methods, and S1 Supporting Methods (PDF: excluded
+# participants, data selection, Tables S2 and S3, Figure S2). Not supplied: the images of Figures 1
+# to 3, S1 Fig (right hemisphere gradient, JPG), S1 Table (list of overlapping clusters, JPG) and the
+# reference list. The findings they show are stated in the Results, from which the claims are
+# written; no value was read from those figures.
+# Code: the paper links no analysis code. It names SPM8, MarsBaR, CARET, a robust weighted least
+# squares (rWLS) method and Psychophysics Toolbox, which are general tools. So no open detail is
+# settled by code.
+# Seen of the dataset: no data and no listing of its files. The registry's record of the match
+# between paper and dataset (papers/match/openneuro-ds000149.yaml) was read. It says that the file
+# list shows fifteen subjects with two experimental runs and one localizer run each, and that runs 3
+# to 6 and the learning tests are not evident. No criterion was changed for that.
+#
+# Data the paper used (Methods; S1 Supporting Methods).
+# - 26 people took part; 15 were analysed (12 female, one left-handed, 18 to 33 years, mean 24). Eleven
+#   were excluded for movement, dozing, a cyst or an irregular activity map.
+# - Training outside the scanner: 480 trials, 4 triples of shapes x 4 conditions x 30 repetitions.
+#   Conditions: SPID (same shapes, same positions), ID (same shapes, random positions), SP (random
+#   shapes, same positions), NA (random shapes, random positions).
+# - Explicit test after training: each SP, ID and SPID triple is shown and the participant chooses the
+#   type of repeated association (identities, positions, both; chance 33%). The same test was
+#   repeated after scanning in participants 6 to 26 only, ten of whom are among the 15.
+# - Six experimental runs (224 volumes, TR 2 s, 2 x 2 x 3 mm voxels), 18 blocks of 16 s per run (2 per
+#   condition), 10 s fixation between blocks, 12 s fixation at each end. Nine conditions: SPID, SP,
+#   ID, NA, three scene categories (hallways, roads, intersections), weak contextual objects,
+#   phase-scrambled images. Task: press when the fixation cross turns red, twice per block. Only
+#   runs 1 and 2 are analysed, except in Figure S2 and Tables S2 and S3.
+# - One scene localizer run (152 volumes): 6 scene and 6 object blocks of 16 s, 8 s fixation blocks,
+#   one-back task.
+# - One T1-weighted MPRAGE image (1 mm).
+#
+# Shared methods, cited in the criteria by letter. All are from Methods, fMRI analysis, unless noted.
+# M1 Preprocessing: SPM8; realignment of all images to the mean image; anatomical image coregistered
+#    to the functional images. ROI analyses use native space and no smoothing. The whole brain group
+#    analysis uses MNI normalization and 4 mm FWHM smoothing. The localizer is smoothed at 6 mm FWHM.
+# M2 GLM: canonical haemodynamic response, 16 s blocks, 128 s high-pass filter, six realignment
+#    parameters as nuisance regressors, rWLS estimation. Association design: the nine conditions,
+#    runs 1 and 2. Localizer design: scenes and objects.
+# M3 Group maps: contrast images tested against zero with a voxel-wise one-sample t-test (random
+#    effects), FDR q < .05, minimum cluster size k = 10.
+# M4 ROIs: per participant and hemisphere, PPA, RSC and OPA from scenes versus objects in the
+#    localizer, "typically" at FWE p < .01, with no voxel in two ROIs. Regions as the Introduction
+#    describes them: PPA, parahippocampal cortex and lingual region; RSC, retrosplenial cortex and
+#    portions of the posterior cingulate and precuneus; OPA, lateral occipital, at the transverse
+#    occipital sulcus.
+# M5 Average signal: beta values averaged over all voxels of the ROI (MarsBaR), per condition,
+#    then paired t-tests and repeated measures ANOVAs. The reported degrees of freedom, such as
+#    F(3,42), are uncorrected, so no sphericity correction is applied.
+# M6 Pattern analysis: unthresholded t-values of two contrasts, correlated across the voxels of an ROI
+#    per participant; r-values Fisher transformed; then t-tests and repeated measures ANOVAs.
+# M7 PPA subregions: the parahippocampal cortex (PHC) labelled anatomically in each participant and cut
+#    in four sections of equal length along y, each masked by the voxels significant for scenes
+#    versus objects in the localizer; the scene-selective voxels posterior to the PHC border,
+#    in the lingual gyrus, form the fifth and most posterior section.
+#
+# Details the paper leaves open, with the readings its text allows. The notebook runs each reading that
+# can change an outcome.
+# O1 ROI threshold. "Typically" FWE p < .01 implies exceptions that are not listed. Readings: (a) FWE
+#    p < .01 for everyone, a participant without an ROI left out of it; (b) FWE p < .01, and a looser
+#    threshold only for a participant whose ROI is empty at that level. The reported degrees of
+#    freedom (14 in every ROI) show that all 15 participants had all six ROIs, which favours (b). The
+#    looser level is not given.
+# O2 ROI borders. How significant voxels were assigned to PPA, RSC and OPA is not stated. Readings: (a)
+#    all significant voxels inside an anatomical mask of the region; (b) the contiguous cluster
+#    that holds the region's peak, cut where it would run into another ROI.
+# O3 FDR in the group maps. Readings: (a) voxel-wise FDR; (b) the topological (peak) FDR that SPM8 also
+#    offers. "FDR correction of q < .05, minimum cluster size k = 10" reads most directly as (a).
+# O4 Beta scale. Readings: (a) raw beta values, as the Methods say; (b) betas as percent signal
+#    change, which MarsBaR can give.
+# O5 Sidedness of the paired comparisons and correlations is not stated. The p-values printed for the
+#    pattern t-tests are the two-sided ones for their t(14), and those for the learning correlations
+#    are close to the two-sided ones for 15 participants, so two-sided is used throughout. SPM group
+#    maps are one-sided t contrasts by construction.
+# O6 Mask of the PPA subregions. The Methods mask with scenes versus objects in the localizer. The
+#    Results say that scenes versus baseline captured the scene-related activity before the PHC was
+#    mapped, and call the localizer contrast "scenes versus objects/scrambled", although the localizer
+#    had no scrambled condition. Main reading (a) the Methods; variant (b) voxels that must also be
+#    active for scenes versus baseline.
+# O7 PHC labelling cites references 49 and 50, whose entries are not in the supplied text. Readings: (a)
+#    the procedure of those references, which were not read here; (b) another anatomical label of the
+#    parahippocampal cortex in each participant's own anatomy, such as an automatic one.
+# O8 Extent of the fifth, lingual section is not given. Readings: (a) all localizer voxels contiguous
+#    with the PPA and posterior to the PHC border; (b) those inside the PPA ROI of M4.
+# Standard choices, which the paper implies: a contrast of several conditions weights each side's
+# conditions equally (three scene categories against objects and scrambled; SPID, SP and ID against
+# NA); baseline is the unmodelled fixation; "r" is Pearson's correlation; "Fisher corrected" is the
+# r-to-z transform.
+#
+# Printed p-values. Recomputed from the printed F and t, many of the paper's "p <" bounds are the exact
+# p-value rounded, and some lie just below it (F(1,14) = 4.38 gives .0551, printed as p < .055; F(1,13)
+# = 5.01 gives .043, printed as p < .04). They are recorded as printed, and the criteria use .05.
+#
+# Quotes. Four claims (tables2-, tables3- and the two figs2-) quote the S1 Supporting Methods PDF. The
+# quote checker finds them only when the text extracted from that PDF is given as a second file.
+#
+# F, t and r statistics are recorded under `statistics`. F values are not targets: the criteria judge the
+# test's result. Where a criterion counts regions for "partially reproduced", the count is this
+# file's rule for grading and not a method of the paper.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0128840
+claims:
+- id: behav-association-learning
+  statement: After the implicit training, participants identified the type of learned association
+    above chance in the explicit test (58% on average, chance 33%).
+  source: Results, paragraph 1
+  quote: Participants successfully learned these associations as confirmed by the explicit test post
+    training (chance = 33%, average performance 58%
+  statistics:
+  - test: t-test against chance
+    statistic: t(14) = 4.13
+    p: 0.001
+    p_relation: "<"
+    n: 15 participants
+  expected:
+    quantity: mean performance in the explicit test after training
+    value: 58
+    tolerance: 5.8
+    unit: percent correct
+  criterion: Per participant, the percentage correct in the test given after training and before
+    scanning (Methods, Testing), over the SP, ID and SPID triples, tested against 33% with a
+    one-sample t-test (df 14 in the Results). How the three conditions are pooled is not stated. The
+    readings are (a) the mean over all test trials and (b) the mean of the three condition means.
+    Reproduced when the mean is within tolerance and above chance at p < .05, two-sided, under
+    either reading; partially reproduced when only the test holds.
+- id: fig2a-overlap-scene-regions
+  statement: Whole brain activity for associative shapes (SPID against NA) overlaps activity for
+    scenes (scenes against objects and scrambled) in the PPA and OPA of both hemispheres and in the
+    right RSC, with only a minimal overlap in the left RSC.
+  source: Results, fMRI Whole brain results, paragraph 1; Figure 2A; S1 Table
+  quote: this overlap was observed bilaterally within the PPA and the OPA; within the RSC this overlap
+    was observed in the right hemisphere (RH), with a minimal region in the left hemisphere (LH)
+  criterion: Group maps of SPID > NA and of scenes > objects and scrambled, from runs 1 and 2, by M1,
+    M2 and M3 (Methods, fMRI analysis; threshold also in the S1 Table legend). The overlap is the set
+    of voxels significant in both maps. Reproduced when overlapping voxels are found in left
+    and right PPA, left and right OPA and right RSC; partially reproduced when they are found in at
+    least three of these five. The left RSC overlap is reported in voxels beside the right and is not
+    decisive, as "minimal" has no number. Open are the FDR variant (O3), how a location is named PPA,
+    RSC or OPA in the group map, with readings (a) anatomical regions as in M4 and (b) the group map
+    of the localizer contrast in those regions, and whether k = 10 applies to (a) each map or (b)
+    also to the overlap clusters, as the S1 Table legend can be read.
+- id: fig2a-overlap-other-regions
+  statement: Activity for associative shapes and for scenes also overlaps in the fusiform gyrus,
+    the inferior temporal gyrus, early visual regions in the calcarine sulcus, and the cerebellum.
+  source: Results, fMRI Whole brain results, paragraph 1; S1 Table
+  quote: we also observed overlap within fusiform gyrus, inferior temporal gyrus, early visual regions
+    in the calcarine sulcus, and the cerebellum
+  criterion: The same maps and overlap as fig2a-overlap-scene-regions (M1, M2, M3), with the same
+    open details (O3, and the reading of k = 10). Reproduced when overlapping voxels are found in all
+    four regions; partially reproduced for two or three. The hemisphere is not stated in the text, so
+    either hemisphere counts. The atlas used to name regions is not given; a standard
+    anatomical atlas in MNI space is used and named.
+- id: scenes-more-extensive
+  statement: Activity related to scenes (scenes against objects and scrambled) is far more spatially
+    extensive than activity related to associative shapes (SPID against NA).
+  source: Results, fMRI Whole brain results, paragraph 2; Figure 2A
+  quote: the activity related to scene processing was far more spatially extensive
+  criterion: The number of significant voxels in each of the two group maps (M1, M2, M3), runs 1 and
+    2. Reproduced when the scene map has more significant voxels than the SPID map under both
+    readings of the FDR (O3). The paper gives no number for "far more", so the ratio is reported and
+    not judged. The contrast named "scenes/objects" in this sentence is read as the scenes against
+    objects and scrambled contrast of Figure 2A.
+- id: spid-unique-regions
+  statement: Several regions are active for SPID against NA and not for scenes, namely lateral
+    prefrontal cortex, lateral occipital cortex, insula, dorsal anterior cingulate and right superior
+    parietal cortex.
+  source: Results, fMRI Whole brain results, paragraph 2
+  quote: several brain regions were uniquely related to the SPID/NA contrast, including the lateral
+    prefrontal cortex, lateral occipital cortex, insula, dorsal anterior cingulate, and right hemisphere
+    superior parietal cortex
+  criterion: The two group maps of fig2a-overlap-scene-regions (M1, M2, M3; O3 open). "Uniquely" can be
+    read as (a) voxels significant for SPID > NA and not significant for scenes > objects and
+    scrambled lie in the region, or (b) the region has significant voxels for SPID > NA and none for
+    the scene contrast. Reproduced when all five regions meet one reading; partially reproduced for
+    three or four. The hemisphere is stated for the parietal region only, so either counts for the
+    others. The atlas is not given; a standard one is used and named.
+- id: fig2b-association-main-effect
+  statement: Average activity differs across the four shape conditions (SPID, SP, ID, NA) in left
+    PPA, right RSC, and left and right OPA; the effect is only marginal in right PPA and left RSC.
+  source: Results, fMRI ROI analysis average signal, paragraph 1; Figure 2B
+  quote: A main effect of Association was significant in the LH PPA ... RH RSC ... and both the LH and
+    RH OPA ... A main effect was found to be marginally significant in the RH PPA ... and the LH RSC
+  statistics:
+  - about: LH PPA
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 5.13
+    p: 0.004
+    p_relation: "<"
+    n: 15 participants
+  - about: RH RSC
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 6.0
+    p: 0.002
+    p_relation: "<"
+    n: 15 participants
+  - about: LH OPA
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 3.58
+    p: 0.021
+    p_relation: "<"
+    n: 15 participants
+  - about: RH OPA
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 3.33
+    p: 0.03
+    p_relation: "<"
+    n: 15 participants
+  - about: RH PPA (marginal; the text prints "2,16")
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 2.16
+    p: 0.11
+    p_relation: "<"
+    n: 15 participants
+  - about: LH RSC (marginal)
+    test: repeated measures ANOVA, main effect of Association
+    statistic: F(3,42) = 1.95
+    p: 0.14
+    p_relation: "<"
+    n: 15 participants
+  criterion: Mean beta per condition and ROI, runs 1 and 2 (M1, M2, M4, M5), in a one-way repeated
+    measures ANOVA over SPID, SP, ID and NA for each ROI. Reproduced when the effect has p < .05 in
+    left PPA, right RSC, left OPA and right OPA; partially reproduced for two or three of them. Right
+    PPA and left RSC are reported and not decisive, as the paper calls p < .11 and p < .14 marginal.
+    Open are O1, O2 and O4.
+- id: fig2b-sp-above-na
+  statement: Average activity is higher for spatial associations (SP) than for no association (NA) in
+    all six scene-selective ROIs.
+  source: Results, fMRI ROI analysis average signal, paragraph 1; Figure 2B
+  quote: SP versus NA was significant in all six ROIs
+  statistics:
+  - about: SP against NA, each of the six ROIs
+    test: planned comparison (paired t-test)
+    p: 0.04
+    p_relation: "<"
+    n: 15 participants
+  criterion: Paired t-test, two-sided, of mean beta for SP against NA in each ROI (M1, M2, M4, M5; the
+    Methods name paired t-tests). Reproduced when SP > NA with p < .05 in all six ROIs; partially
+    reproduced for three to five. Open are O1, O2, O4 and O5.
+- id: fig2b-spid-above-na
+  statement: Average activity is higher for joint spatial and identity associations (SPID) than for
+    no association (NA) in every scene-selective ROI except the left RSC.
+  source: Results, fMRI ROI analysis average signal, paragraph 1; Figure 2B
+  quote: SPID versus NA was significant in all ROIs ... except for the LH RSC
+  statistics:
+  - about: SPID against NA, each ROI except LH RSC
+    test: planned comparison (paired t-test)
+    p: 0.02
+    p_relation: "<"
+    n: 15 participants
+  criterion: As fig2b-sp-above-na, for SPID against NA. Reproduced when SPID > NA with p < .05 in left
+    and right PPA, right RSC, and left and right OPA, and p >= .05 in left RSC; partially reproduced
+    when it is significant in at least three of the five, or in all six. Open are O1, O2, O4 and O5.
+- id: fig2b-id-not-above-na
+  statement: Average activity for identity associations (ID) is not significantly different from no
+    association (NA) in any scene-selective ROI, although it is numerically higher in all.
+  source: Results, fMRI ROI analysis average signal, paragraph 1; Figure 2B
+  quote: Activity in the ID versus NA was always numerically higher, however this comparison did not reach
+    significance in any of the planned comparisons
+  statistics:
+  - about: ID against NA, each of the six ROIs
+    test: planned comparison (paired t-test)
+    p: 0.12
+    p_relation: ">"
+    n: 15 participants
+  criterion: A claim of absence with a direction, judged on the paper's test, a paired t-test
+    (two-sided, threshold .05) of mean beta for ID against NA in each ROI (M1, M2, M4, M5). Reproduced
+    when p >= .05 in all six ROIs and the mean of ID minus NA is above zero in all six; partially
+    reproduced when no ROI is significant and the difference is negative in some; not reproduced when
+    any ROI is significant. The main result uses FWE p < .01 (M4) and raw betas; other choices under
+    O1, O2 and O4 are variants. The size of each difference is reported.
+- id: fig2b-no-roi-prefers-na
+  statement: In no ROI does the no-association condition give more activity than an associative
+    condition.
+  source: Figure 2B legend
+  quote: Bar graphs show the activity that was greater the control NA condition; negative values would
+    indicate that NA > associative conditions, which was not found
+  criterion: The group mean of each of SPID, SP and ID minus NA in each of the six ROIs (M1, M2, M4,
+    M5), 18 differences. Reproduced when none is negative; partially reproduced when some are negative
+    and none of those is significant (paired t-test, two-sided, p < .05). Open are O1, O2 and O4.
+- id: rsc-learning-correlation
+  statement: Participants who learned the SPID associations better show a larger SPID against NA
+    difference in both the left and the right RSC.
+  source: Results, fMRI ROI analysis average signal, paragraph 2
+  quote: In both the LH and RH RSC there was a significant correlation between how well participants
+    learned SPID associations and the SPID/NA neural contrast
+  statistics:
+  - about: LH RSC
+    test: correlation
+    statistic: r(15) = .55
+    p: 0.03
+    p_relation: "<"
+    n: 15 participants
+  - about: RH RSC
+    test: correlation
+    statistic: r(15) = .57
+    p: 0.02
+    p_relation: "<"
+    n: 15 participants
+  expected:
+  - quantity: r, SPID learning against SPID minus NA, LH RSC
+    value: 0.55
+    tolerance: 0.055
+  - quantity: r, SPID learning against SPID minus NA, RH RSC
+    value: 0.57
+    tolerance: 0.057
+  criterion: Pearson correlation over participants of SPID performance with the SPID minus NA mean beta
+    (M1, M2, M4, M5). Performance is the mean of the test and the re-test for the participants who
+    took both, and the single test for the others (Methods, Re-testing). Reproduced when both
+    correlations are positive with p < .05, two-sided, and within tolerance; partially reproduced when
+    both are positive and significant outside the tolerance, or when one of the two holds. "r (15)" is
+    read as 15 participants. Open are O1, O2 and O4.
+- id: opa-learning-negative-correlation
+  statement: Participants who learned the SP associations better show a smaller SP against NA
+    difference in both the left and the right OPA.
+  source: Results, fMRI ROI analysis average signal, paragraph 2
+  quote: there was a negative correlation between how well participants learned SP associations and the
+    SP/NA neural contrast in both the LH and RH OPA
+  statistics:
+  - about: LH OPA
+    test: correlation
+    statistic: r(15) = -.61
+    p: 0.02
+    p_relation: "<"
+    n: 15 participants
+  - about: RH OPA
+    test: correlation
+    statistic: r(15) = -.62
+    p: 0.015
+    p_relation: "<"
+    n: 15 participants
+  expected:
+  - quantity: r, SP learning against SP minus NA, LH OPA
+    value: -0.61
+    tolerance: 0.061
+  - quantity: r, SP learning against SP minus NA, RH OPA
+    value: -0.62
+    tolerance: 0.062
+  criterion: As rsc-learning-correlation, for SP performance and the SP minus NA mean beta in the OPA.
+    Reproduced when both correlations are negative with p < .05, two-sided, and within tolerance;
+    partially reproduced when both are negative and significant outside the tolerance, or when one of
+    the two holds. Open are O1, O2 and O4.
+- id: rh-ppa-learning-one-participant
+  statement: In the right PPA, SP learning also correlates negatively with the SP against NA
+    difference, but the correlation depends on one participant and is not significant without them.
+  source: Results, fMRI ROI analysis average signal, paragraph 2
+  quote: and in the RH PPA ... however, one participant seemed to be driving this effect, and when removed,
+    the correlation was no longer significant
+  statistics:
+  - about: RH PPA, all participants
+    test: correlation
+    statistic: r(15) = -.55
+    p: 0.03
+    p_relation: "<"
+    n: 15 participants
+  expected:
+    quantity: r, SP learning against SP minus NA, RH PPA, all participants
+    value: -0.55
+    tolerance: 0.055
+  criterion: As opa-learning-negative-correlation, in the right PPA. The participant is not identified and
+    the rule for finding them is not given. The readings are (a) the participant whose removal
+    brings r closest to zero and (b) the participant with the largest influence on the fit (Cook's
+    distance). Reproduced when r is within tolerance with p < .05 for all participants and p >= .05
+    after the removal; partially reproduced when both tests come out so with r outside the tolerance.
+    Open are O1, O2 and O4.
+- id: group-effect-rsc-opa
+  statement: Participants who learned all three associations above chance (N = 6) differ from the
+    others (N = 9) in average activity in the left RSC, marginally in the right RSC, and the
+    difference between the groups depends on the condition in the left OPA.
+  source: Results, fMRI ROI analysis average signal, paragraph 3
+  quote: there was a significant effect of Group in the LH RSC ... and a marginal effect in the RH RSC ...
+    There was also a Group x Association interaction for the LH OPA
+  statistics:
+  - about: main effect of Group, LH RSC
+    test: ANOVA, Group x Association
+    statistic: F(1,13) = 5.01
+    p: 0.04
+    p_relation: "<"
+    n: 6 and 9 participants
+  - about: main effect of Group, RH RSC (marginal)
+    test: ANOVA, Group x Association
+    statistic: F(1,13) = 3.97
+    p: 0.07
+    p_relation: "<"
+    n: 6 and 9 participants
+  - about: Group x Association interaction, LH OPA
+    test: ANOVA, Group x Association
+    statistic: F(3,39) = 3.25
+    p: 0.03
+    p_relation: "<"
+    n: 6 and 9 participants
+  criterion: Mixed ANOVA per ROI on mean betas (M1, M2, M4, M5), Group between participants and
+    Association (SPID, SP, ID, NA) within, as the degrees of freedom F(1,13) and F(3,39) imply. The
+    first group is those with above chance learning in each condition. The rule for above
+    chance in one participant is not given. The readings are (a) more than 33% correct in each of SP,
+    ID and SPID and (b) above 33% by a binomial test in each. The performance measure is also open,
+    with readings (a) the mean of test and re-test where both exist, as for the correlations
+    (Methods, Re-testing) and (b) the first test alone. A reading that gives groups of 6 and 9
+    is the one the paper supports. Reproduced when the Group effect in left RSC and the interaction in
+    left OPA both have p < .05; partially reproduced for one of them. The direction of the
+    Group effect is not stated and is reported, as is the marginal right RSC effect. Open are O1, O2
+    and O4.
+- id: fig2b-above-chance-group
+  statement: In the six participants who learned all associations above chance, activity differs
+    across conditions in the right RSC, left OPA and left RSC, and identity associations (ID) differ
+    from NA in both the left and the right RSC, while SP against NA is not significant in the left OPA.
+  source: Results, fMRI ROI analysis average signal, paragraph 3; Figure 2B, bottom
+  quote: in the LH RSC, an analysis of the above-chance group now reveals a significant effect of
+    Association ... there was no significant effect of SP versus NA in the LH OPA, and both the LH and
+    RH RSC showed significant effects for the ID versus NA
+  statistics:
+  - about: main effect of Association, RH RSC
+    test: ANOVA
+    statistic: F(3,15) = 9.4
+    p: 0.001
+    p_relation: "<"
+    n: 6 participants
+  - about: main effect of Association, LH OPA
+    test: ANOVA
+    statistic: F(3,15) = 3.69
+    p: 0.04
+    p_relation: "<"
+    n: 6 participants
+  - about: main effect of Association, LH RSC
+    test: ANOVA
+    statistic: F(3,15) = 3.37
+    p: 0.05
+    p_relation: "<"
+    n: 6 participants
+  - about: ID against NA, LH RSC
+    test: planned comparison (paired t-test)
+    p: 0.05
+    p_relation: "<"
+    n: 6 participants
+  - about: ID against NA, RH RSC
+    test: planned comparison (paired t-test)
+    p: 0.001
+    p_relation: "<"
+    n: 6 participants
+  criterion: The group is chosen as in group-effect-rsc-opa, with the same open readings. One-way
+    repeated measures ANOVA over SPID, SP, ID and NA (four levels, as F(3,15) implies) and
+    paired t-tests, two-sided, on mean betas (M1, M2, M4, M5). Reproduced when the effect of
+    Association has p < .05 in right RSC, left OPA and left RSC, ID differs from NA with p < .05 in
+    both RSCs, and SP against NA has p >= .05 in left OPA; partially reproduced when at least three
+    of these six hold. The direction of ID against NA is not stated in the sentence; Figure 2B's
+    legend says no associative condition was below NA, so ID > NA is expected and the sign is
+    reported. Open are O1, O2 and O4.
+- id: pattern-association-scene-correlation
+  statement: Across voxels, the pattern of activity for associations (SPID, SP and ID against NA) is
+    positively correlated with the pattern for scenes (scenes against baseline) in all
+    scene-selective ROIs, only marginally so in the left RSC.
+  source: Results, fMRI ROI analysis distributed pattern, paragraph 1
+  quote: t -tests demonstrated that these correlations were significant in all scene-selective ROIs except
+    for the LH RSC, where the correlation was only marginally significant
+  statistics:
+  - about: LH PPA, mean r = .17
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 3.05
+    p: 0.009
+    p_relation: "<"
+    n: 15 participants
+  - about: RH PPA, mean r = .15
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 3.06
+    p: 0.008
+    p_relation: "<"
+    n: 15 participants
+  - about: LH RSC, mean r = .08 (marginal)
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 1.88
+    p: 0.08
+    p_relation: "<"
+    n: 15 participants
+  - about: RH RSC, mean r = .15
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 4.29
+    p: 0.001
+    p_relation: "<"
+    n: 15 participants
+  - about: LH OPA, mean r = .23
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 7.38
+    p: 0.000003
+    p_relation: "<"
+    n: 15 participants
+  - about: RH OPA, mean r = .16
+    test: t-test against zero on Fisher-transformed r
+    statistic: t(14) = 2.24
+    p: 0.04
+    p_relation: "<"
+    n: 15 participants
+  expected:
+  - quantity: mean r, LH PPA
+    value: 0.17
+    tolerance: 0.12
+  - quantity: mean r, RH PPA
+    value: 0.15
+    tolerance: 0.105
+  - quantity: mean r, LH RSC
+    value: 0.08
+    tolerance: 0.091
+  - quantity: mean r, RH RSC
+    value: 0.15
+    tolerance: 0.075
+  - quantity: mean r, LH OPA
+    value: 0.23
+    tolerance: 0.067
+  - quantity: mean r, RH OPA
+    value: 0.16
+    tolerance: 0.153
+  criterion: Per participant and ROI, the correlation across voxels of the unthresholded t-values of
+    scenes against baseline and of SPID, SP and ID collapsed against NA (Results, same paragraph; M1,
+    M2, M4, M6), runs 1 and 2, then a t-test of the Fisher-transformed values against zero, two-sided.
+    The tolerances are half the 95% interval that the paper's mean r and t imply (2.145 x r / t).
+    Reproduced when the correlation is positive with p < .05 in the five ROIs other than left RSC and
+    all six means are within tolerance; partially reproduced when it is positive and significant in at
+    least three of the five. Left RSC is not decisive for the test, as the paper calls it marginal.
+    The mean r can be (a) the mean of the r-values or (b) the back-transformed mean of the
+    transformed values. Open are O1 and O2.
+- id: pattern-scenes-over-objects
+  statement: The association patterns resemble the pattern for scenes more than the pattern for weak
+    contextual objects in left and right PPA, right RSC and right OPA, marginally in left OPA, and not
+    in left RSC.
+  source: Results, fMRI ROI analysis distributed pattern, paragraph 2
+  quote: These correlations were used in a 2 x 3 ANOVA (2 stimulus types x 3 types of associations) that
+    revealed significant effects of stimulus type in four of the six ROIs ... this effect was over and
+    above that elicited by object processing
+  statistics:
+  - about: LH PPA
+    test: 2 x 3 repeated measures ANOVA, effect of stimulus type
+    statistic: F(1,14) = 4.38
+    p: 0.055
+    p_relation: "<"
+    n: 15 participants
+  - about: RH PPA
+    test: 2 x 3 repeated measures ANOVA, effect of stimulus type
+    statistic: F(1,14) = 8.88
+    p: 0.01
+    p_relation: "<"
+    n: 15 participants
+  - about: RH RSC
+    test: 2 x 3 repeated measures ANOVA, effect of stimulus type
+    statistic: F(1,14) = 8.21
+    p: 0.01
+    p_relation: "<"
+    n: 15 participants
+  - about: RH OPA
+    test: 2 x 3 repeated measures ANOVA, effect of stimulus type
+    statistic: F(1,14) = 5.29
+    p: 0.04
+    p_relation: "<"
+    n: 15 participants
+  - about: LH OPA (marginal)
+    test: 2 x 3 repeated measures ANOVA, effect of stimulus type
+    statistic: F(1,14) = 3.69
+    p: 0.08
+    p_relation: "<"
+    n: 15 participants
+  criterion: Per participant and ROI, the voxel-wise correlations (M1, M2, M4, M6) of each of scenes
+    against baseline and objects against baseline with each of SPID, SP and ID against NA, Fisher
+    transformed, in a 2 x 3 repeated measures ANOVA (Results, same paragraph). The paper counts left PPA
+    as significant with p printed as < .055, which F(1,14) = 4.38 gives as .0551, so the threshold there
+    is a p-value that rounds to .055 or less (p < .0555) and .05 elsewhere. Reproduced when
+    the effect of stimulus type, with scenes above objects, is significant in left PPA, right PPA,
+    right RSC and right OPA and not significant in left RSC (F(1,14) = 1.46, n.s. in the paper);
+    partially reproduced when it is significant in that direction in at least two of the four. Left
+    OPA is reported and not decisive. Whether the object patterns correlate with the association
+    patterns at all is reported. Open are O1 and O2.
+- id: lh-ppa-average-gradient
+  statement: Within the left PPA, average activity shifts from a preference for identity associations
+    (ID against NA) in anterior subregions to a preference for spatial associations (SP against NA)
+    in posterior subregions.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 2
+  quote: anterior subregions showed the largest differences in the ID versus NA contrast relative to the
+    SP versus NA contrast, while posterior subregions showed the largest differences in the SP versus NA
+    contrast relative to the ID versus NA contrast. In the LH PPA this was significant
+  statistics:
+  - about: Association x Subregion interaction, LH PPA
+    test: repeated measures ANOVA
+    statistic: F(4,56) = 5.85
+    p: 0.001
+    p_relation: "<"
+    n: 15 participants
+  - about: linear interaction contrast, LH PPA
+    test: repeated measures ANOVA, linear contrast
+    statistic: F(1,14) = 8.05
+    p: 0.01
+    p_relation: "<"
+    n: 15 participants
+  criterion: Mean beta of SP minus NA and of ID minus NA in each of the five left PPA subregions (M1, M2,
+    M5, M7), runs 1 and 2, in a 2 (Association) x 5 (Subregion) repeated measures ANOVA with the linear
+    contrast of the interaction over subregions. Reproduced when the interaction and the linear
+    contrast both have p < .05 and SP minus ID rises from anterior to posterior; partially
+    reproduced when only one of the two tests holds in that direction. F(1,14) = 8.05 gives p = .013,
+    slightly above the printed bound of .01; the threshold used here is .05. Open are O1, O4, O6, O7
+    and O8.
+- id: rh-ppa-average-no-gradient
+  statement: The Association by Subregion interaction in average activity is not observed in the
+    right PPA.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 2
+  quote: However, the same Association by Subregion interaction was not observed in the RH PPA
+  criterion: A claim of absence, judged on the test of lh-ppa-average-gradient applied to the right PPA
+    (M1, M2, M5, M7), at p < .05. The paper gives no statistic for it. Reproduced when the 2 x 5
+    interaction has p >= .05; not reproduced when it has p < .05. The linear contrast is reported beside
+    it, with the size of the effect. The main result uses the Methods as written (M7, FWE p < .01);
+    choices under O1, O4, O6, O7 and O8 are variants.
+- id: fig3a-lh-pattern-gradient
+  statement: Within the left PPA, the pattern for spatial associations resembles the pattern for
+    scenes most in posterior subregions, and the pattern for identity associations resembles it most
+    in anterior subregions, as a linear gradient.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 3; Figure 3A
+  quote: In LH PPA the interaction within an omnibus ANOVA ... was significant ... as well as the critical
+    linear x linear trend analysis
+  statistics:
+  - about: Subregion x Association interaction, LH PPA
+    test: repeated measures ANOVA
+    statistic: F(4,56) = 2.69
+    p: 0.04
+    p_relation: "<"
+    n: 15 participants
+  - about: linear x linear trend, LH PPA
+    test: repeated measures ANOVA, linear contrast
+    statistic: F(1,14) = 7.57
+    p: 0.016
+    p_relation: "<"
+    n: 15 participants
+  criterion: Per participant and left PPA subregion (M7), the correlation across voxels of the
+    unthresholded t-values of scenes against objects and scrambled with those of SP against NA and of ID
+    against NA (Results, same paragraph; Figure 3 legend; M1, M2, M6), Fisher transformed, in a 5
+    (Subregion) x 2 (Association) repeated measures ANOVA with the linear x linear trend. Reproduced when
+    the interaction and the trend both have p < .05 and the SP minus ID correlation rises from anterior
+    to posterior; partially reproduced when only one of the two holds in that direction. The scenes
+    contrast comes from the experimental runs, as the localizer has no scrambled images. Open are O1,
+    O6, O7 and O8.
+- id: s1fig-rh-pattern-no-interaction
+  statement: In the right PPA there is no interaction between subregion and association type in the
+    similarity of association patterns to scene patterns.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 3; S1 Fig
+  quote: Consistent with our analysis of average activity within these subregions, this interaction was
+    not observed in the RH PPA
+  criterion: A claim of absence, judged on the analysis of fig3a-lh-pattern-gradient applied to the
+    right PPA. The paper reports F(1,14) = 1.22, n.s., whose degrees of freedom are those of the linear
+    x linear trend, so the trend decides. Reproduced when the trend has p >= .05; not reproduced
+    when it has p < .05. The omnibus interaction, F(4,56), and the effect size are reported beside
+    it. The main result uses the Methods as written (M7, FWE p < .01); choices under O1, O6, O7 and O8
+    are variants.
+- id: s1fig-rh-spatial-gradient
+  statement: In the right PPA the correlation between spatial associations and scenes is strongest
+    in posterior subregions and falls progressively toward anterior subregions.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 3; S1 Fig
+  quote: within the right hemisphere, the correlation between spatial associations and real-world scenes
+    did exhibit the predicted pattern whereby the strongest correlation was observed in posterior
+    subregions of PPA, with a progressively lower correlation being observed moving in a posterior to
+    anterior direction
+  criterion: The mean over participants of the correlation of SP against NA with scenes against objects and
+    scrambled, in each of the five right PPA subregions, computed as in fig3a-lh-pattern-gradient. The
+    paper describes the pattern and reports no test. Reproduced when the mean correlation is
+    highest in the most posterior subregion and falls at every step to the most anterior; partially
+    reproduced when it is higher in the most posterior than in the most anterior subregion and
+    the slope over subregions is negative toward anterior, without falling at every step. A linear
+    trend test is reported and not decisive. Open are O1, O6, O7 and O8.
+- id: fig3b-cumulative-extent
+  statement: When the left PPA is analysed cumulatively from either end, the bias toward spatial or
+    identity associations is strongest at the extreme ends and is masked when the whole PPA is taken.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 4; Figure 3B
+  quote: the most extreme ends of the PPA show the strongest biases towards capturing the similarity of
+    either spatial associations and scenes, or identity associations and scenes; whereas if the whole PPA
+    were to be surveyed, these differences would be masked
+  criterion: The correlations of fig3a-lh-pattern-gradient computed over the most posterior left PPA
+    subregion, then with each next subregion added until the whole PPA is included, and the same
+    from the most anterior subregion (Results, same paragraph; Figure 3 legend). The bias is the group
+    mean of the SP correlation minus the ID correlation. No test is reported. Reproduced when the bias is
+    positive and largest for the most posterior subregion alone, negative and lowest for the most
+    anterior subregion alone, and smaller in size for the whole PPA than for either end; partially
+    reproduced when the two ends have these signs and only one of them is the extreme of its
+    series. Open are O1, O6, O7 and O8.
+- id: fig3a-gradient-within-halves
+  statement: The gradient is continuous, so that within the posterior PPA alone the preference for
+    spatial associations is strongest at its most posterior part, and within the anterior PPA alone the
+    preference for identity associations is strongest at its most anterior part.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 4
+  quote: even considering only the posterior PPA, we observe a gradient in which the strongest preference
+    for spatial associations is found in the most posterior portions of the posterior PPA. Similarly,
+    considering only the anterior PPA, we observe a gradient in which the strongest preference for
+    identity associations is found in the most anterior portions of the anterior PPA
+  criterion: The preference is the group mean of the SP minus ID correlation with scenes per left PPA
+    subregion, from fig3a-lh-pattern-gradient. How the PPA is divided into posterior and
+    anterior is not stated, nor is a test. The readings are (a) the two most posterior and the two most
+    anterior of the five subregions, and (b) three and three, with the middle one in both. Reproduced
+    when, under one reading, the SP preference is largest in the most posterior subregion of
+    the posterior part and the ID preference is largest in the most anterior subregion of the
+    anterior part; partially reproduced when one of the two holds. The hemisphere is read as the left,
+    which Figure 3 shows. Open are O1, O6, O7 and O8.
+- id: gradient-individual-participants
+  statement: The posterior to anterior gradient is reliable in individual participants and is not a
+    product of group averaging.
+  source: Results, Anterior to posterior processing in the PPA, paragraph 4
+  quote: an examination of these results on an individual participant basis reveals that this pattern
+    remains highly reliable and, therefore, does not appear to be a by-product of group averaging across
+    slightly offset discrete functional subregions
+  criterion: The paper gives no measure, count or test for this. The readings its text allows are, per
+    participant in the left PPA, (a) the linear x linear contrast of fig3a-lh-pattern-gradient has
+    the sign of the group's gradient, and (b) the SP minus ID correlation is higher in the most
+    posterior than in the most anterior subregion. "Highly reliable" has no number. Reproduced when,
+    under one reading, more participants show the gradient than chance predicts (one-sided sign test
+    against one half, p < .05, which is 12 of 15); this test is this file's rule, not the
+    paper's. The count under both readings is reported. Open are O1, O6, O7 and O8.
+- id: ppa-subregion-voxel-counts
+  statement: The five PPA subregions hold 127 voxels on average in the left and 141 in the right
+    hemisphere, and the counts differ across subregions, with more voxels in the middle ones.
+  source: Methods, fMRI analysis, Region of interest (ROI) analyses
+  quote: Average number of voxels across the subregions was 127 in the LH, and 141 in the RH. There were
+    significant differences in the number of voxels across the subregions ... These differences, however,
+    arise from middle subregions containing more voxels than the end subregions
+  statistics:
+  - about: number of voxels across subregions, LH
+    test: repeated measures ANOVA
+    statistic: F(4,56) = 8.89
+    p: 0.000012
+    p_relation: "<"
+    n: 15 participants
+  - about: number of voxels across subregions, RH (the text prints "19,85")
+    test: repeated measures ANOVA
+    statistic: F(4,56) = 19.85
+    p: 0.0000001
+    p_relation: "<"
+    n: 15 participants
+  - about: most anterior against most posterior subregion, LH
+    test: planned comparison
+    p: 0.55
+    p_relation: ">"
+    n: 15 participants
+  - about: most anterior against most posterior subregion, RH (anterior larger)
+    test: planned comparison
+    p: 0.05
+    p_relation: "<"
+    n: 15 participants
+  expected:
+  - quantity: mean voxels per subregion, LH
+    value: 127
+    tolerance: 12.7
+    unit: voxels
+  - quantity: mean voxels per subregion, RH
+    value: 141
+    tolerance: 14.1
+    unit: voxels
+  criterion: Voxel counts of the subregions of M7 per participant, averaged over subregions and
+    participants, and a one-way repeated measures ANOVA over the five subregions per hemisphere. The
+    voxel grid counted is not stated. The readings are (a) the functional voxels of 2 x 2 x 3 mm and (b)
+    the voxels of a resampled ROI grid, as MarsBaR can use. Reproduced when both means are within
+    tolerance under one reading, and the count differs across subregions with p < .05 in both
+    hemispheres with the middle subregions larger than the ends; partially reproduced when only the
+    means or only the tests hold. The comparisons of the two end subregions are reported. Open are O1,
+    O6, O7 and O8.
+- id: tables2-missed-trials-runs-1-2
+  statement: In runs 1 and 2 every participant missed fewer than 10% of the fixation task trials (0
+    to 3 missed, 0.66 and 0.866 on average), and these were the only runs in which that was so.
+  source: S1 Supporting Methods, Data selection; Table S2
+  quote: these runs were the only ones in which all the participants performed at high levels, missing
+    less than 10% of the task trials
+  expected:
+  - quantity: mean missed trials, run 1
+    value: 0.66
+    tolerance: 0.29
+    unit: trials
+  - quantity: mean missed trials, run 2
+    value: 0.866
+    tolerance: 0.29
+    unit: trials
+  criterion: Per participant and run, the number of changes of the fixation cross to red with no button
+    press, of 36 per run (Methods, two per block, 18 blocks). The tolerances are the standard errors
+    from Table S2 (standard deviations 1.11 and 1.12, 15 participants). Reproduced when both means are
+    within tolerance, no participant misses more than 3 trials in runs 1 and 2, and at least one
+    participant misses 10% or more in each of runs 3 to 6; partially reproduced when only the runs 1
+    and 2 part holds. The time allowed for a press is not stated. The readings are (a) a press
+    before the next change of colour or the end of the block and (b) a press within 2 s, the trial
+    length.
+- id: tables3-movement-runs
+  statement: Head movement was small in runs 1 and 2 (maximum cumulative translation 0.58 and 0.92
+    mm, rotation 0.51 and 0.89 degrees on average) and grew over the six runs (2.11 mm and 1.41 degrees
+    in run 6).
+  source: S1 Supporting Methods, Data selection; Table S3
+  quote: the cumulative movement across Runs 1 and 2 was relatively small for all participants, whereas
+    across all six runs, some participants showed unsatisfactory levels of movement
+  expected:
+  - quantity: mean maximum cumulative translation, run 1
+    value: 0.58
+    tolerance: 0.07
+    unit: mm
+  - quantity: mean maximum cumulative rotation, run 1
+    value: 0.51
+    tolerance: 0.072
+    unit: degrees
+  - quantity: mean maximum cumulative translation, run 2
+    value: 0.92
+    tolerance: 0.065
+    unit: mm
+  - quantity: mean maximum cumulative rotation, run 2
+    value: 0.89
+    tolerance: 0.106
+    unit: degrees
+  - quantity: mean maximum cumulative translation, run 6
+    value: 2.11
+    tolerance: 0.24
+    unit: mm
+  - quantity: mean maximum cumulative rotation, run 6
+    value: 1.41
+    tolerance: 0.116
+    unit: degrees
+  criterion: From the SPM realignment parameters (M1), averaged over the 15 participants. The tolerances
+    are the standard errors from the standard deviations of Table S3. "Maximum cumulative movement" is
+    not defined. The readings are the largest value over axes and volumes of the run of (a) the
+    absolute displacement from the first volume of run 1 and (b) the range of the
+    parameter from the start of run 1 to the end of the run. Reproduced when all six values are within
+    tolerance under one reading; partially reproduced when the run 1 and 2 values are, or when
+    the mean translation grows from run 1 to run 6 with values outside the tolerance.
+- id: figs2-adaptation-decrease
+  statement: From runs 1 and 2 to runs 5 and 6, the activity difference decreases both for
+    associations (SPID, SP and ID against NA) and for scenes (scenes against objects and scrambled) in
+    the scene-selective ROIs.
+  source: S1 Supporting Methods, Data selection, last paragraph; Figure S2
+  quote: in both the associative processing contrast (the average of SPID, SP, and ID versus NA) and the
+    scene processing contrast (Scenes versus Objects and Scrambled) the magnitude of the effect decreased
+  criterion: Mean beta contrast per ROI for runs 1 and 2, 3 and 4, and 5 and 6 (M1, M2, M4, M5; Figure S2
+    and its legend). No test of the decrease is reported. Reproduced when the group mean of runs 1
+    and 2 minus runs 5 and 6 is positive for both contrasts in all six ROIs, as the bottom panel of
+    Figure S2 shows; partially reproduced for at least four ROIs in both contrasts. A paired t-test is
+    reported and not decisive. Whether the six runs were modelled (a) in one GLM or (b) as pairs of runs
+    in separate GLMs is not stated. Open too are O1, O2 and O4.
+- id: figs2-adaptation-lh-opa
+  statement: The decrease over runs does not differ between associations and scenes, except in the
+    left OPA, where it is larger for associations.
+  source: S1 Supporting Methods, Data selection, last paragraph; Figure S2, bottom
+  quote: The reduction was not significantly different between these contrasts, except in the LH OPA where
+    the reduction was more pronounced in the associative processing condition
+  criterion: Per participant and ROI, the decrease (runs 1 and 2 minus runs 5 and 6) of each contrast, as in
+    figs2-adaptation-decrease, compared between the two contrasts. The supplement does not name the
+    test; the Methods name paired t-tests and repeated measures ANOVAs for ROI comparisons, and for
+    two contrasts and one difference these give the same p-value. The threshold .05 is the one used
+    elsewhere in the paper. Reproduced when the decrease is larger for associations in left OPA with
+    p < .05 and p >= .05 in the other five ROIs; partially reproduced when left OPA is significant in
+    that direction and another ROI is too; not reproduced otherwise. The main result uses FWE
+    p < .01 (M4) and raw betas; choices under O1, O2 and O4 are variants.
