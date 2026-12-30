@@ -24,7 +24,8 @@
 # unknown; 4 with CSWS (patients 1, 3, 4 and 5 of Table 1). Table 1 prints, per patient, age, sex,
 # classification, aetiology, seizures per month, number of data intervals, HFO events, HFO/min, HFO
 # frequency, duration, amplitude, SNR, ripple band activity (RBA), channel with the highest rate and
-# 10-min reliability. The paper says that the raw EEG and the HFO markings are both in ds003555.
+# 10-min reliability. The paper says that the raw EEG and the HFO markings are both in ds003555, and
+# cites version 1.0.1 of it (Data and code availability).
 #
 # SHARED METHODS, referred to by name in the criteria.
 #
@@ -37,8 +38,9 @@
 # RSpecScalpPara.mat. Left open: that file's filter is designed for 2000 Hz and the EEG is at 1024
 # Hz, and neither source says whether the signal was resampled or the filter redesigned. The code
 # computes a Stage II mask but does not apply it for scalp, and rejects overlap with any event whose
-# electrode names mix left and right, not only homologous channels; the Methods come first and the
-# code's choices are variants.
+# electrode names mix left and right, not only homologous channels, marking one event of each such
+# group; the Methods come first and the code's choices are variants. The code's amplitude limit is 20
+# uV on the largest absolute value of the filtered event, about 40 uV peak to peak.
 #
 # HFO rate. Events divided by the total duration of the patient's data intervals (Methods, HFO
 # characterization; the HFO/min column of Table 1 equals HFO events divided by 5 min times the
@@ -71,14 +73,16 @@
 # as 0, pairs with an interval without HFOs are undefined and left out, and the 5000 permutations
 # make 2500 products per pair. Left open: whether the percentile is taken (a) over the products of
 # all pairs of the patient pooled, as in the code's usage example, or (b) for each pair separately,
-# as reference 28 can be read. Left open: how 10-min intervals are formed. Readings: (a) consecutive
-# 5-min intervals joined two by two, an odd last one kept as a segment of its own, which gives the
-# numbers of pairs that the percentages in Table 1 imply (43% for 13 intervals is 9 of 21 pairs, 17%
-# for 7 intervals is 1 of 6); (b) the same with the odd last interval dropped. Left open: which 26
-# patients have a 10-min value. The text says recordings longer than 20 min, but by Table 1 only 24
-# patients have four or more intervals, and patients 14 and 27 have a value with three. Readings:
-# (a) the 26 patients with a value in Table 1; (b) all patients longer than 20 min for whom the
-# measure is defined.
+# as reference 28 can be read. How 10-min intervals are formed is not written, but Table 1 settles it:
+# consecutive 5-min intervals joined two by two, an odd last one kept as a segment of its own. This
+# gives the numbers of pairs that its percentages need (43% for 13 intervals is 9 of 21 pairs, 17% for
+# 7 intervals is 1 of 6). With the odd last interval dropped, 7 intervals give 3 pairs, which cannot
+# give 17%, 50% or 83% (patients 29, 28 and 26), and 3 intervals give no pair, though patients 14 and
+# 27 have a value; that is a variant only. Left open: which 26 patients have a 10-min value. The text
+# says a recording duration >20 min, but by Table 1 only 19 patients have more than 20 min and 24 have
+# 20 min or more; the 26 with a value are these 24 and patients 14 and 27, with 15 min. Readings: (a)
+# the 26 patients with a value in Table 1; (b) the 24 with 20 min or more; (c) the 19 with more than
+# 20 min, as written. In each, patients for whom the measure is undefined are left out.
 #
 # Statistics. Two-sided Wilcoxon rank sum and signed rank tests and Spearman correlations in MATLAB
 # 2020a, significance at P < 0.05, medians and interquartile ranges (Methods, Statistics). The paper
@@ -187,7 +191,7 @@ claims:
     medians and interquartile ranges are reported beside the paper's.
 - id: rate-csws-highest
   statement: Patients with continuous spike-and-wave during sleep (CSWS) have the highest HFO
-    rates, with a median of 6.1 HFO/min.
+    rates, with a median of 6.1 HFO/min, regardless of aetiology.
   source: Results, HFO rates are higher in younger children, paragraph 2; Figure 1A
   quote: Patients with CSWS presented the highest HFO rates (6.1 HFO/min, iqr 4.7), regardless of
     aetiology.
@@ -317,8 +321,10 @@ claims:
     the readings adopted there, at P < 0.05 (Methods, Statistics). Reproduced when neither
     coefficient is significant, partially reproduced when one is, not reproduced when both are.
     The coefficients and intervals are reported either way. The base of the logarithm is not
-    given; it scales the seizure frequency coefficient without changing its P value, so both
-    base 10 and the natural logarithm are shown.
+    given; it scales the seizure frequency coefficient without changing its P value. Least
+    squares on the values printed in Table 1 gives the coefficient and interval of Table 2
+    with base 10 (0.3, -0.1 to 0.7) and not with the natural logarithm (0.1, 0.0 to 0.3), so
+    base 10 is compared with the paper and the natural logarithm is shown beside it.
 - id: fig2a-reliability-10min
   statement: With 10-min data intervals the test-retest reliability of the HFO rates has a median
     of 100% (iqr 50%), and reaches 100% in 15 of 26 patients (58%).
@@ -341,11 +347,12 @@ claims:
   criterion: Reliability per patient is the percentage of pairs of 10-min intervals whose
     normalized scalar product of HFO rates over channels is not below the 97.5th percentile of
     the products after permuting the channels (5000 permutations), from getTestReTest.m and the
-    Methods of reference 28, which the Discussion cites for the analysis. Left open, with the
-    readings given in the header, are the pooling of the random products (all pairs of a
-    patient, or each pair), the forming of 10-min intervals (an odd last 5-min interval kept,
-    or dropped) and the 26 patients (those with a value in Table 1, or all longer than 20 min).
-    Reproduced when the three values are within tolerance under one combination of readings.
+    Methods of reference 28, which the Discussion cites for the analysis. The 10-min intervals
+    are consecutive 5-min intervals joined two by two with an odd last one kept, as the
+    percentages of Table 1 need (header); dropping it is shown as a variant and does not
+    decide. Left open, with the readings given in the header, are the pooling of the random
+    products (all pairs of a patient, or each pair) and the patients (the 26 with a value in
+    Table 1, the 24 with 20 min or more, or the 19 with more than 20 min). Reproduced when the three values are within tolerance under one combination of readings.
     Partially reproduced when only the median is. Table 1 itself has 16 of 26 patients at 100%,
     which is also within tolerance.
 - id: fig2b-reliability-10min-age
@@ -603,3 +610,34 @@ claims:
     those with more than 3 HFOs, which the printed coefficient and P value fit (n = 29), or (b)
     all 30. Reproduced when the coefficient is within tolerance with P < 0.05 under one
     combination. Partially reproduced when it is negative with P < 0.05 but out of tolerance.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, with Table 1 recomputed and the detector code read at the commit
+    named in the header. Every quote, statistic and expected value is the paper's; none was changed.
+  - Opening comment, the dataset version the paper cites (1.0.1) was missing; added, as the
+    author pins the version from this file.
+  - Opening comment, HFOs, added that the code marks one event of each left and right group, and
+    that its amplitude limit of 20 uV is on the absolute value, which agrees with 40 uV peak to peak.
+  - Opening comment and fig2a-reliability-10min, dropping an odd last 5-min interval was a reading
+    that could decide the claim, but Table 1 rules it out (17%, 50% and 83% cannot come from 3
+    pairs, and patients 14 and 27 would have no pair); now a variant only.
+  - Opening comment and fig2a-reliability-10min, "longer than 20 min" was equated with four or more
+    intervals, which is 20 min or more (24 patients); more than 20 min, as written, is 19 patients.
+    The two are now separate readings beside the 26 with a value in Table 1.
+  - rate-csws-highest, the statement left out "regardless of aetiology", which the quoted sentence
+    says and the criterion already handles; added.
+  - table2-seizure-frequency-rba, the base of the logarithm was left fully open; the values of Table
+    1 give the printed coefficient and interval with base 10 only, so base 10 is now the one compared.
+  - Not settled, how one HFO rate per patient is formed from the channels. The medians printed in the
+    text follow from the HFO/min column of Table 1, but the paper does not say whether its HFO events
+    are those of one channel or of all; both readings stay.
+  - Not settled, the pooling of the random products in the reliability, the formula of the HFO
+    frequency, the windows of the ripple band activity, the settings of the SPSS procedure and which
+    patients had a hemispherotomy. Each is named in the file with its readings.
+  - Not settled, Table 1 has 16 of 26 patients at 100% reliability and a median of 100% in older
+    children, where the text has 15 and 80%. The expected values stay those of the text.
+  - Not checked, the figures themselves, as there is no PDF; only their legends were read.
