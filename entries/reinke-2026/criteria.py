@@ -9,7 +9,7 @@ with what is measured.
 import numpy as np
 import pandas as pd
 
-from segregation import (AGG, PAT4, PAT8, binom18, chi_gof, chi_ind, count_table, holm, patterns,
+from segregation import (AGG, PAT4, PAT8, binom18, chi_gof, chi_ind, count_table, exact_gof, holm, patterns,
                          six_label, stdres, typical, within)
 
 EXPECTED = {
@@ -398,7 +398,7 @@ def omnibus_absent(m):
     def f(D, rng):
         k = p4(D)[m(D)].value_counts().reindex(PAT4, fill_value=0)
         x2, p = chi_gof(k.values, rng)
-        return (R if p >= 0.05 else N), [], f"counts {k.to_dict()} X2={x2:.2f} p={p:.4f}"
+        return (R if p >= 0.05 else N), [], f"counts {k.to_dict()} X2={x2:.2f} p={p:.4f} (exact {exact_gof(k):.4f})"
     return f
 
 
@@ -407,7 +407,7 @@ CRITERIA["table2-left-no-pattern-difference"] = omnibus_absent(lambda D: D.g3 ==
 
 
 def within_text(k, x2, p, pp):
-    return f"counts {k.to_dict()} X2={x2:.2f} p={p:.4f}; p_adj " + ", ".join(f"{a}/{b} {q:.3f}" for (a, b), q in pp.items())
+    return f"counts {k.to_dict()} X2={x2:.2f} p={p:.4f} (exact {exact_gof(k):.4f}); p_adj " + ", ".join(f"{a}/{b} {q:.3f}" for (a, b), q in pp.items())
 
 
 def pattern_test(m, need, forbid_rest):
@@ -538,7 +538,7 @@ def _(D, rng):
         k = s[grp(D, a, b)].value_counts().reindex(PAT4, fill_value=0)
         x2, p = chi_gof(k.values, rng)
         ps.append(p)
-        out.append(f"{a}{b} {list(k)} X2={x2:.2f} p={p:.3f}")
+        out.append(f"{a}{b} {list(k)} X2={x2:.2f} p={p:.3f} (exact {exact_gof(k):.3f})")
     return (R if min(ps) >= 0.05 else N), [], "; ".join(out)
 
 

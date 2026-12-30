@@ -8,17 +8,19 @@ segregation from the raw EEG of [OPENNEURO:ds007172](https://openneuro.org/datas
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the
 differences from the paper's method.
 
-Of 56 tested findings, 31 are reproduced, 19 partially and 6 not. All 56 are reproduced from the authors' own
-amplitudes with the paper's group sizes.
+Of 56 tested findings, 35 are reproduced, 16 partially and 5 not. All 56 are reproduced from the authors' own
+amplitudes. The paper does not say in which handedness group a score of exactly 60 or -60 belongs. The groups here have
+its printed sizes (40 right, 31 mixed, 27 left). The first run of this attempt counted those scores as mixed, which gave
+31, 19 and 6, and a reader's answer (`questions/reinke-2026.yaml`) changed the rule.
 
-| Claim | Outcome | With the paper's group sizes | On the authors' amplitudes |
+| Claim | Outcome | With scores of 60 and -60 mixed (first run) | On the authors' amplitudes |
 |---|---|---|---|
 | task-compliance | blocked, data missing | | |
 | fig1-typical-most-common | reproduced | same | reproduced |
 | fig1-no-group-difference | reproduced | reproduced | reproduced |
 | fig1-emotional-faces-female-residuals | not reproduced | not reproduced | reproduced |
 | fig1-faces-mixed-male-residual | reproduced | reproduced | reproduced |
-| fig1-words-no-residual | not reproduced | reproduced | reproduced |
+| fig1-words-no-residual | reproduced | not reproduced | reproduced |
 | fig1-words-typical-two-groups | partially reproduced | partially reproduced | reproduced |
 | fig1-no-other-group-above-chance | reproduced | reproduced | reproduced |
 | disc-atypical-majority-groups | partially reproduced | partially reproduced | reproduced |
@@ -36,7 +38,7 @@ amplitudes with the paper's group sizes.
 | table1-right-rtfs-rarer | reproduced | same | reproduced |
 | fig4-three-handedness-no-difference | reproduced | reproduced | reproduced |
 | fig4-tfs-share-three-handedness | partially reproduced | partially reproduced | reproduced |
-| fig4-rtfs-least-common | partially reproduced | reproduced | reproduced |
+| fig4-rtfs-least-common | reproduced | partially reproduced | reproduced |
 | table2-left-no-pattern-difference | reproduced | reproduced | reproduced |
 | table2-right-rtfs-rarer | reproduced | reproduced | reproduced |
 | table2-mixed-tfs-over-rtfs | partially reproduced | partially reproduced | reproduced |
@@ -49,8 +51,8 @@ amplitudes with the paper's group sizes.
 | fig6-females-handedness-difference | not reproduced | not reproduced | reproduced |
 | fig6-mixed-females-tfs | partially reproduced | partially reproduced | reproduced |
 | fig6-males-tfs-by-handedness | reproduced | reproduced | reproduced |
-| fig6-males-2rfs-most-common | partially reproduced | reproduced | reproduced |
-| table4-right-males-tfs-over-rtfs | partially reproduced | not reproduced | reproduced |
+| fig6-males-2rfs-most-common | reproduced | partially reproduced | reproduced |
+| table4-right-males-tfs-over-rtfs | not reproduced | partially reproduced | reproduced |
 | table4-mixed-females-tfs-over-rtfs | reproduced | reproduced | reproduced |
 | table4-other-groups-no-pattern-difference | reproduced | reproduced | reproduced |
 | fig7-males-2rfs-left-crowding | partially reproduced | partially reproduced | reproduced |
@@ -59,11 +61,11 @@ amplitudes with the paper's group sizes.
 | fig7-males-eight-patterns-no-difference | reproduced | reproduced | reproduced |
 | fig7-females-eight-patterns-difference | not reproduced | not reproduced | reproduced |
 | fig7-females-eight-patterns-residuals | partially reproduced | partially reproduced | reproduced |
-| supa-p1-right-handers-right | partially reproduced | reproduced | reproduced |
+| supa-p1-right-handers-right | reproduced | partially reproduced | reproduced |
 | supa-p1-mixed-females-emotional-faces | not reproduced | not reproduced | reproduced |
 | supa-p1-pattern-distribution | partially reproduced | same | reproduced |
 | supa-p1-handedness-no-difference | reproduced | reproduced | reproduced |
-| supa-p1-males-all-right | not reproduced | partially reproduced | reproduced |
+| supa-p1-males-all-right | partially reproduced | not reproduced | reproduced |
 | supb-p2p-words-no-lateralization | reproduced | reproduced | reproduced |
 | supb-p2p-pattern-distribution | partially reproduced | same | reproduced |
 | supb-mean-faces-reversal | reproduced | reproduced | reproduced |

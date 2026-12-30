@@ -20,6 +20,10 @@ the paragraphs of the shared method in claims/reinke-2026.yaml.
   with every epoch of more than four bad channels rejected. ASSUMPTION: "pipeline" is the main reading,
   because the claims file asks for "that pipeline's automatic peak-to-peak rejection" and the paper
   reports more than 100 valid epochs for everybody, which only this reading gives (the notebook shows it).
+- Handedness groups: [H]. The paper gives the cut-offs (above 60, between, below -60) and not the group of a
+  score of exactly 60 or -60. The groups are the ones with the paper's printed sizes (Methods, Participants:
+  40 right, 31 mixed and 27 left, by sex 18 and 22, 21 and 10, 14 and 13), which are those with 60 counted as
+  right and -60 as left. The notebook forms them and shows both readings.
 - P1 90 to 130 ms, N1/N170 130 to 220 ms, electrodes O1/P3/P7 and O2/P4/P8: paper, Data preparation.
 - ICA fitted on every second sample: a standard choice for speed on data low-passed at 40 Hz.
 """
@@ -322,6 +326,22 @@ def chi_gof(k, rng, B=10000):
     x2 = ((k - e) ** 2 / e).sum()
     xs = ((rng.multinomial(int(k.sum()), np.ones(len(k)) / len(k), B) - e) ** 2 / e).sum(1)
     return x2, (1 + (xs >= x2 * (1 - 1e-9)).sum()) / (B + 1)
+
+
+def exact_gof(k):
+    """Exact p of the same statistic, over every way to share n people among the patterns. [W] asks for it
+    beside a simulated p close to 0.05; it decides no outcome."""
+    k = np.asarray(k, int)
+    n, m = int(k.sum()), len(k)
+    if n == 0:
+        return 1.0
+    g = np.stack(np.meshgrid(*[np.arange(n + 1)] * (m - 1), indexing="ij"), -1).reshape(-1, m - 1)
+    g = g[g.sum(1) <= n]
+    g = np.c_[g, n - g.sum(1)]
+    lf = np.r_[0, np.cumsum(np.log(np.arange(1, n + 1)))]
+    p = np.exp(lf[n] - lf[g].sum(1) - n * np.log(m))
+    s = (g ** 2).sum(1)  # the statistic rises with the sum of squares
+    return float(p[s >= (k ** 2).sum()].sum())
 
 
 def within(k4, rng):
