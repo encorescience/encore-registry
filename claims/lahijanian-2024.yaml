@@ -22,6 +22,9 @@
 # file names, counts and sizes (35 subjects, one EEGLAB recording and one events file each). No
 # file of the dataset was opened. No criterion rests on that listing.
 #
+# Version. The paper cites version 1.0.0 of the dataset (Data availability,
+# doi:10.18112/openneuro.ds005048.v1.0.0).
+#
 # Data the paper used. Thirty-five volunteers (17 females, 54 to 89 years) with memory
 # complaints; P6 and P13 excluded, leaving 33 (Methods, Participants), which fits the t(32) of
 # every paired test. Supplementary Table 1 gives code, MMSE, gender, age and dementia state.
@@ -67,7 +70,8 @@
 #    (a) the values the page gives where it gives one, ASR burst criterion 20 SD and dipoles
 #    kept when inside the brain with residual variance below 15%, and EEGLAB defaults for the
 #    rest; (b) M2 without the ICA-based rejection of sources, since the text does not say
-#    whether rejected sources were subtracted from the channel data. If the deposited recordings
+#    outright that rejected sources were subtracted from the channel data. Its words "rejecting
+#    bad dipoles (sources) for further cleaning the data" favour (a). If the deposited recordings
 #    prove to be already preprocessed, they are used as deposited and no step is repeated,
 #    except the final normalisation if it is absent.
 # O2 PSD estimator. Not given. Figure 1c shows ES up to about 8.7, and a z-score of one sample
@@ -86,6 +90,11 @@
 #    of order 2 (a fourth-order bandpass) or (b) a bandpass of total order 2, each applied (i)
 #    once forward or (ii) forward and backward. The text's "near-linear phase response" favours
 #    (i). All four are run; (a)(i) is the main one.
+#    The passband can also be read in two ways. The Methods give "a bandwidth of 0.5 Hz (on both
+#    sides)", read in M6 as (w1) 0.5 Hz on each side, 39.5 to 40.5 Hz; the Results (Entrainment-
+#    induced synchronization, paragraph 2) and the Figure 2c legend give bins of 0.5 Hz width,
+#    which allows (w2) 0.25 Hz on each side, 39.75 to 40.25 Hz. (w1) is the main one, as the
+#    Methods come first; (w2) is run with (a)(i).
 # O5 Rest intervals and trials counted. (a) Every silence between two trials; (b) also the 20 s
 #    after the last trial, when recorded. Figure 4a shows six stimulus and five rest cycles,
 #    which favours (a). All trials of each participant's session are used for Figures 1 to 3.
@@ -115,14 +124,17 @@
 # Points where the paper disagrees with itself. The last paragraph of the Introduction says
 # entrainment "significantly increases the amount of synchrony between all sites of the three
 # sets"; the Results and Figure 2b find no significant increase for F2F, and the claims follow
-# the Results. Diagnoses (Supplementary Table 1) are the paper's own; if the dataset lacks them
+# the Results. The same paragraph says the quality of entrainment correlates with synchronization
+# "within each set"; the Results find no significant correlation for F2F, and the claims follow
+# them. Diagnoses (Supplementary Table 1) are the paper's own; if the dataset lacks them
 # they are joined by participant code from that table.
 schema_version: 2
 paper: doi:10.1038/s41598-024-63727-z
 claims:
 - id: fig1a-psd-peak-40hz
-  statement: The power spectrum averaged over participants, channels and trials has a peak at 40 Hz
-    during the stimulus, showing the population's response to it, and none at rest.
+  statement: Power at 40 Hz rises significantly during the stimulus, where the spectrum averaged over
+    participants, channels and trials has a peak at 40 Hz that shows the population's response. The
+    rest spectrum drawn in Figure 1a has no such peak.
   source: Figure 1a; Results, Variability in entrainment response, paragraph 1
   quote: Notably, there is a significant increase in power at the frequency of the entraining
     stimulus during the stimulus interval, which indicates the population's response to the
@@ -130,7 +142,7 @@ claims:
   criterion: PSD per participant averaged over all 19 channels and trials (Figure 1a legend), for
     stimulus and rest (M1 to M3, O1, O2). The text calls the increase significant but reports no
     test for it. Judged here by the paper's test for stimulus against rest (M8), a paired t-test
-    over participants of log power at the 40 Hz sample. Reproduced when it is higher in the
+    over participants of power in dB (the scale of Figure 1a) at the 40 Hz sample. Reproduced when it is higher in the
     stimulus at p < 0.05 and, in the mean spectrum between 38 and 42 Hz, 40 Hz is the maximum
     in the stimulus and not at rest. Partially reproduced when only one of the two parts holds.
 - id: fig1b-topography
@@ -177,7 +189,8 @@ claims:
 - id: fig1c-es-variability
   statement: Participants differ in how strongly they respond to the stimulus; not all show
     notable entrainment.
-  source: Results, Variability in entrainment response, paragraph 3; Figure 1c
+  source: Results, Variability in entrainment response, paragraph 3 (range of responses) and
+    paragraph 1 (not all brains show notable entrainment); Figure 1c
   quote: the distribution of the ES during the stimulus interval demonstrates that not all
     participants exhibit equally strong responses to the stimulus, resulting in a range of response
     powers
@@ -251,7 +264,7 @@ claims:
     p: 0.2016
     n: 33 participants
   criterion: A claim of absence, judged on the paper's paired t-test over participants at 0.05 (M8),
-    on PLV computed as in fig2b-f2p-increase for the F2F pairs, with filter reading (a)(i) of O4 and
+    on PLV computed as in fig2b-f2p-increase for the F2F pairs, with filter reading (a)(i), (w1) of O4 and
     rest reading (a) of O5. Reproduced when p is 0.05 or more, not reproduced when p < 0.05. The mean
     difference with its 95% confidence interval is given either way, and the other readings are
     shown as variants.
@@ -355,7 +368,7 @@ claims:
     n: 33 participants
   criterion: A claim of absence, judged on the paper's test, the Pearson correlation over
     participants at 0.05 (M8), with ER and PLV as in fig2d-er-f2p-correlation for the F2F pairs and
-    reading (a) of O2, O3 and O5 and (a)(i) of O4. Reproduced when p is 0.05 or more, not reproduced
+    reading (a) of O2, O3 and O5 and (a)(i), (w1) of O4. Reproduced when p is 0.05 or more, not reproduced
     when p < 0.05. The r obtained is reported beside 0.247, and the other readings are shown as
     variants.
 - id: fig3-sources-overlap-dmn
@@ -373,7 +386,9 @@ claims:
     density and anatomy follow O10. The paper judges the overlap by eye, so the rule is this file's.
     Reproduced when the mean density in the six named regions together, and the mean density inside
     the DMN map, are each higher than in the rest of the cortex; partially reproduced when only one
-    of them is. The density of each named region is reported. The outside data are the EEGLAB head
+    of them is. The density of each named region is reported. In the published map one of the two
+    strongest maxima is deep, near the midline and frontal (z of -10 to 10 mm), and the text does not
+    name it. The outside data are the EEGLAB head
     template, the AAL atlas and a DMN map; the paper names only the first.
 - id: fig3-majority-parietal
   statement: Most of the entrained sources lie in parietal regions when the left and right sides are
@@ -466,7 +481,7 @@ claims:
     when the curve falls below the initial value after the stimulus ends; the return is the first
     time after its lowest point that the curve reaches the initial value again. Reproduced when both
     sets undershoot and both times are within tolerance under one reading; partially reproduced when
-    both undershoot but one or both times are not.
+    both undershoot but one or both times are not; not reproduced when either set does not undershoot.
 - id: fig4b-p2p-faster
   statement: Phase locking changes faster among P2P sites than among F2P sites when the stimulus
     starts or stops.
@@ -480,38 +495,34 @@ claims:
     Reproduced when, under the reading adopted in each, the time to maximum and the time to return are
     both shorter for P2P than for F2P; partially reproduced when one is.
 - id: fig4b-f2f-separates-ad
-  statement: Among F2F sites, 40 Hz phase locking separates the AD group from the Normal and MCI groups
-    more than it separates those two from each other.
+  statement: The F2F sites show the most separation in 40 Hz phase locking between the AD group and the
+    other two groups (MCI and Normal).
   source: Results, Connectivity over time, paragraph 4; Figure 4b, right, upper panel
   quote: The F2F sites demonstrate the most amount of separation between the AD group and the other two
     groups (MCI and Normal)
-  statistics:
-  - about: AD against Normal and AD against MCI, at the time samples marked in the figure
-    test: Wilcoxon rank-sum test at each time sample
-    p: 0.05
-    p_relation: "<"
-    n: 17 AD, 10 Normal and 6 MCI participants (counted from Supplementary Table 1)
   criterion: Onset-locked F2F time course per participant (M7, O4, O6, O7), groups by O8, Wilcoxon
     rank-sum test at each time sample from -8 to 50 s for each pair of groups, p < 0.05 uncorrected
-    (M8; Figure 4 legend). Separation is read as the number of significant samples, the only measure
-    the figure offers. Reproduced when Normal against AD and MCI against AD each have more significant
-    samples than Normal against MCI; partially reproduced when one does. The counts are also given
+    (M8; Figure 4 legend). Groups are 17 AD, 10 Normal and 6 MCI under O8 (a). Separation is read as
+    the number of significant samples, the measure the figure offers. "The most" can be read (a)
+    within the set, Normal against AD and MCI against AD each having more significant samples than
+    Normal against MCI, or (b) between sets, the significant samples of those two AD pairs added
+    together being more in F2F than in F2P and than in P2P. Under each reading, reproduced when both
+    comparisons hold and partially reproduced when one does. Both are run; if they differ, (a) is
+    adopted as an assumption. By eye the published figure satisfies both. The counts are also given
     for the 0 to 40 s stimulus alone.
 - id: fig4b-f2p-p2p-separate-mci
-  statement: Among F2P and P2P sites, 40 Hz phase locking separates the MCI group from the AD and
-    Normal groups more than it separates those two from each other.
+  statement: The F2P and P2P sites show the most separation in 40 Hz phase locking between the MCI group
+    and the other two groups (AD and Normal).
   source: Results, Connectivity over time, paragraph 4; Figure 4b, right, middle and lower panels
   quote: The F2P and P2P sites display the most amount of separation between the MCI group and the other
     two groups (AD and Normal)
-  statistics:
-  - about: MCI against AD and MCI against Normal, at the time samples marked in the figure
-    test: Wilcoxon rank-sum test at each time sample
-    p: 0.05
-    p_relation: "<"
-    n: 17 AD, 10 Normal and 6 MCI participants (counted from Supplementary Table 1)
-  criterion: As fig4b-f2f-separates-ad, for F2P and P2P. Reproduced when, in both sets, MCI against AD
-    and MCI against Normal each have more significant samples than Normal against AD; partially
-    reproduced when this holds in one set, or when in both sets only one of the two pairs does.
+  criterion: Test, counts and the two readings as in fig4b-f2f-separates-ad, for F2P and P2P. Reading
+    (a), within each set. Reproduced when, in both sets, MCI against AD and MCI against Normal each
+    have more significant samples than Normal against AD; partially reproduced when this holds in one
+    set, or when in both sets only one of the two pairs does. Reading (b), between sets. Reproduced
+    when the significant samples of the two MCI pairs added together are more in F2P than in F2F and
+    more in P2P than in F2F; partially reproduced when one of these holds. If the readings differ, (a)
+    is adopted as an assumption. By eye the published figure satisfies both.
 - id: fig4b-group-order
   statement: Phase locking is lower in AD than in the Normal and MCI groups, and higher in MCI than in
     Normal, especially among F2P and P2P sites.
@@ -525,3 +536,45 @@ claims:
     and MCI is above Normal in F2P and P2P; partially reproduced when that order (AD below Normal
     below MCI) holds in F2P or P2P but not all parts hold. Rank-sum tests (M8) of the pairs are
     reported.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement and the images of Figures 1 to 4 on the publisher's
+    site. The two p-values the checker does not find (3.2280e-10 in fig2b-rest-f2p-highest and
+    2.6000e-04 in fig2d-er-p2p-correlation) are in the text, printed with trailing zeros. No change.
+  - Header, dataset version. The paper cites version 1.0.0 (Data availability) and the file did not
+    say so; added.
+  - Header, O1. The Methods reject sources "for further cleaning the data", which favours subtracting
+    them; the file called the text silent. The readings are unchanged and (a) is now named as favoured.
+  - Header, O4. The Methods give 0.5 Hz "on both sides", the Results and the Figure 2c legend a bin
+    width of 0.5 Hz. The passband was treated as fixed; the narrower one is now a named reading, and
+    the Methods' stays the main one. fig2b-f2f-no-increase and fig2d-er-f2f-no-correlation name the
+    main one.
+  - Header, disagreements. Added that the Introduction claims a correlation within each set while the
+    Results find none for F2F.
+  - fig1a-psd-peak-40hz, statement. It left out the increase from rest that the quote states, and gave
+    the absence of a peak at rest as if the text said it; that part is now marked as read from the
+    figure. The criterion's log power is now tied to the dB scale of Figure 1a.
+  - fig1c-es-variability, source. "Not all show notable entrainment" is in paragraph 1, which was not
+    cited; added.
+  - fig3-sources-overlap-dmn, criterion. Added that a main maximum of the published map lies in a deep
+    frontal place the text does not name.
+  - fig4b-offset-decay, criterion. A missing undershoot had no stated outcome; now not reproduced.
+  - fig4b-f2f-separates-ad and fig4b-f2p-p2p-separate-mci, statistics removed. "p < 0.05" is the
+    threshold that marks time samples, which the criterion counts; the paper reports no p-value for
+    the finding itself. The group sizes moved to the criterion.
+  - fig4b-f2f-separates-ad and fig4b-f2p-p2p-separate-mci, statement and criterion. The statements
+    fixed one reading of "the most amount of separation" (within a set). The paper's words also allow
+    a comparison between sets; the statements now keep its wording and the criteria run both.
+  - Not settled, O1. The values credited to Makoto's pipeline page were not checked again; the page is
+    a living document and the paper gives no parameter.
+  - Not settled, O9 and O10. The paper gives no rule for the most responsive ICs, no atlas and no DMN
+    map, so both fig3 claims rest on choices of this file, marked as such.
+  - Not settled, the thresholds marked as this file's rule (fig1c-es-variability, fig2c-only-40hz,
+    fig2c-rest-f2p-all-bins, fig4a-f2p-highest-throughout) and the slope test of
+    fig4a-no-cumulative-effect. The paper judges these by eye and offers nothing to replace them.
+  - Not settled, fig4b-onset-latency. The published F2P curve has its highest value late in the
+    stimulus, not near 5 s, so the stated time holds only for a first maximum or plateau.
