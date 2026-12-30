@@ -19,8 +19,12 @@ left out.
 | P3 window: interaction, five cells, absence in Campus and Ignore, decrease, counting, deviants in Lab and Field, standards (7) | Reproduced | Same |
 | Counted and ignored deviants do not differ in Campus (P3 window) | Reproduced | Not reproduced: they differ |
 | Midline topography of Table S1 | Reproduced | Same |
-| Gait: faster and more variable steps in Campus, no interaction (3) | Reproduced | Same |
-| No effect of the task on gait | Reproduced with the authors' outlier rule; partial under two of eight readings | Partial: steps are 5.8 ms longer in Count |
+| Gait: faster steps in Campus | Reproduced | Same under the first reading; under four of eight the difference is larger than the tolerance allows |
+| Gait: more variable steps in Campus, no interaction (2) | Reproduced | Same |
+| No effect of the task on gait | Reproduced with the authors' outlier rule; partial under two of eight readings | Partial under all eight readings: steps are 5.8 ms longer in Count under the first |
+
+The gait entries use the first reading, that of the authors' code, unless they say otherwise. With the affected participants left out,
+the absence of a task effect on gait holds under the first reading, and five of the eight would give a partial result.
 
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the reasoning and the differences from the
 paper's method.
@@ -28,9 +32,9 @@ paper's method.
 Problems found in the dataset, each shown in a cell tagged `finding-...`:
 
 - environment labels that do not match the accelerometer (sub-08, 20, 25, 26, 31, 32, 41);
-- tone markers of sub-30 that are not from its recording;
+- tone markers of sub-30 that are not from its recording, and deposited averages of it that are nearly flat;
 - responses about 150 ms late in sub-01 to sub-04;
-- the wrong order of environments in `participants.tsv` for eight participants;
+- the wrong order of environments in `participants.tsv` for eight participants (the event labels show the error in three of them);
 - a log of sub-07 from another session than its EEG;
 - some missing files and format problems.
 
