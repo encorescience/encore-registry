@@ -1,8 +1,8 @@
 """The authors' repository of Taylor et al. (2025), read at the commit the claims file cites.
 
 https://gin.g-node.org/JackEdTaylor/lettersim-ot-rsa, commit cb102ba93b93bb3aa8ae1e5c411bbb7ff503814a (the paper's link). The
-server refused every request (HTTP 403) in the first two author runs of this attempt and answered in the third, so it is
-asked several times, and `load` returns None when it refuses: the sections that need it then say that they were not run.
+server refused every request (HTTP 403) in the first two author runs of this attempt, answered in the third, and refused
+again when the entry was executed for the third round of verification, so it is asked several times, and `load` returns None when it refuses: the sections that need it then say that they were not run.
 The archive of the commit is one file of 49 MB; it is read in memory.
 
 What is used, and for what:

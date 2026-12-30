@@ -4,7 +4,7 @@ Letter frequency: SUBTLEX-DE raw counts (Brysbaert et al. 2011), from the copy i
 github.com/JackEdTaylor/orthoPE at a fixed commit. Lower-case letters only, each occurrence weighted by the word's count.
 
 Assumption, phonemes: the paper's epitran mapping files and letter-name transcriptions are in the GIN repository that
-refused access in the first two author runs; the fourth notebook uses the authors' RDMs instead (authors_repo.py). The transcriptions below are standard German ones. While preparing, each was compared with the 24 PanPhon
+refused access in the first two author runs; the fourth notebook uses the authors' RDMs when the server answers (authors_repo.py). The transcriptions below are standard German ones. While preparing, each was compared with the 24 PanPhon
 features per letter drawn in Supplementary Figure 8, and where German allows more than one the one nearest to the figure was taken
 (for example schwa for e, z for s, the vocalised r). The features come from the PanPhon library, as in the paper.
 """

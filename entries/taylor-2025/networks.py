@@ -1,7 +1,7 @@
 """Layer activations of the two ImageNet-trained networks of Taylor et al. (2025), Supplement G: ResNet-50 1.5
 (torchvision's IMAGENET1K_V2 weights) and CORnet-Z (the weights at the address the supplement gives). The four networks the
 authors trained on letters are not public outside their GIN repository's RDMs, which refused access in the first two author runs
-(authors_repo.py reads them for the fourth notebook).
+(authors_repo.py reads them for the fourth notebook when the server answers).
 
 As in Supplement G: each letter at the centre of a 224 x 224 image, equal colour channels, normalised with the ImageNet mean
 and standard deviation (a letter taller than the image is cut at both ends, as centred drawing would do); activations of the 16 residual blocks and of V1, V2, V4 and IT; 1 minus Pearson correlation. The

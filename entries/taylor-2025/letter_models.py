@@ -4,7 +4,7 @@
 Analyses of Geometric Invariance; Supplement A; the paper's 00_get_orth_model_rdms.py as the claims file reports it).
 
 THE FONT IS A STAND-IN. The paper's Arial Light (Arial-Lgt.ttf) is in the authors' GIN repository, which refused
-every request in the first two author runs (HTTP 403), and is not free. The fourth notebook uses it (authors_repo.py). The main stand-in is Arimo, an open font
+every request in the first two author runs (HTTP 403), and is not free. The fourth notebook uses it when the server answers (authors_repo.py). The main stand-in is Arimo, an open font
 drawn to Arial's metrics, made lighter along its own weight axis: each outline point is moved from the regular weight by
 0.73 of the step from bold to regular, continued in the same direction (`lighten`). The amount makes the mean ink per
 letter equal to that in the paper's Supplementary Figure 8 (letter size, pixel sums at 250 pixels, read from the figure
