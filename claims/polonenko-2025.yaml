@@ -1,0 +1,750 @@
+# Claims for Polonenko & Maddox (2025), eNeuro 12(4), ENEURO.0561-24.2025.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the paper as served by PubMed Central (PMC11974362, open access JATS, flattened to
+# paper/10.1523-eneuro.0561-24.2025.txt), with main text, Methods, all figure legends, the reviewers'
+# synthesis and the authors' response. The extended data are four figures (3-1 to 3-4). Their legends
+# are in the text and their images were not supplied; no claim's value rests on them. No PDF was
+# supplied, so no figure was seen and no value below is read off a figure.
+#
+# Code read: github.com/polonenkolab/peaky_snr at commit
+# 0973db8833a380bb4ee626446bdc406e1cb03210. It holds the stimulus, experiment and analysis scripts and
+# the raw behavioral files (data_beh_crm, not opened). It does not hold the script of the linear
+# mixed models (a comment says they were run with lmer in R), its output, the picked peaks or the
+# derived responses. Files used below: analysis_peaky_snr_eeg_regressors.py (preprocessing, ABRs),
+# analysis_peaky_snr_plotting.py (peak picking, waveform SNR, slopes, correlations, figures; called
+# "the plotting code"), analysis_peaky_snr_crm.py (behavior), convert_eeg_bids.py (layout of the
+# deposit). The dataset's files were not looked at.
+#
+# Data the paper used. 25 participants (19 to 37 years, mean 23.4, SD 5.5; 16 female, 9 male), normal
+# hearing. EEG at 10 kHz, two bipolar channels (FCz to each earlobe). Peaky speech from five
+# audiobooks with five male narrators (Alice, Peter Pan, Pinocchio, Time Machine, Wizard of Oz),
+# in 10 s trials in random order, played diotically with each talker at 65 dB SPL. Four conditions of
+# 30 min (180 trials) each: clean (1 talker), 0 dB (2), -3 dB (3) and -6 dB (5). Also needed: the
+# times of the glottal pulses in every stimulus file (the regressors), start and end triggers, which
+# stories played in each trial, and each participant's gender and age. The code also processes 10 min
+# of click trials, which the paper never mentions. By a comment in the code one participant lacks one
+# trial at -3 dB. Behavior: speech reception thresholds for unaltered and peaky speech, 6 tracks each,
+# for the same 25 participants. The paper says all experimental data are on OpenNeuro; the code that
+# made the deposit writes EEG, stimuli and participant information only, and the code repository's
+# README says that the repository contains the behavioral data.
+#
+# METHODS COMMON TO THE CLAIMS. Criteria refer to these by letter.
+# A. ABR derivation (Methods, Preprocessing and ABR TRF calculation). Raw EEG filtered at 1 to 2000 Hz
+#    with first-order causal IIR filters, then causal IIR notches at odd multiples of 60 Hz. Epochs
+#    from 1 s before stimulus start to 1 s after its end. Frequency-domain deconvolution with the
+#    glottal pulse train as regressor, each trial weighted by the inverse of its EEG variance, the two
+#    channels averaged, one response per condition averaged over talkers. Pulse times corrected for
+#    clock drift from the start and end triggers. The ABR is then bandpass filtered at 150 to 2000 Hz
+#    (causal, first-order, IIR).
+#    From the regressors script, where the Methods are silent: Butterworth filters; notches at 60, 180
+#    ... 1740 Hz, 5 Hz wide, second-order; the EEG's DC bin set to zero; the triggers 9.98 s apart;
+#    weights are the inverse variance of each trial and channel over the sum across trials; the
+#    numerator is the weighted sum over trials and the denominator the mean over trials of the
+#    regressor's power; within a condition the talkers of a trial fill 1, 2, 3 or 5 slots in story
+#    order, one response is derived per slot from all 180 trials, and the slots are averaged. Deriving
+#    one response per story and averaging the five is a variant.
+#    Tubing delay: the Methods correct 0.9 ms; the code computes 11 inches over 343 m/s, rounded to
+#    0.8 ms. The Methods are the main result, the code a variant. It moves all latencies alike by 0.1
+#    ms. If the deposit's event times are already corrected, no second correction is made.
+# B. Wave V (Methods, ABR analysis). The ABR of A is low-pass filtered at 500 Hz with a zero-phase
+#    filter; the peak is the maximum and the trough the minimum from 6.8 to 11.5 ms; latency is the
+#    time of the peak; amplitude is peak minus trough. Both authors inspected all picks; the paper
+#    reports no changed pick. The Methods give no filter order; the plotting code uses first order,
+#    run forward and backward. OPEN: whether the peak and trough voltages are read from the low-passed
+#    waveform or from the ABR before that filter. Readings:
+#      (B1) from the low-passed waveform, as the order of the Methods suggests;
+#      (B2) from the 150 to 2000 Hz ABR at the latencies picked on the low-passed one, as the plotting
+#           code does (its v_amp, the measure in its figures).
+#    The code exports both for the mixed models (columns amp and amp_lp) and does not say which the
+#    paper's models used.
+#    Latency is the same under both. The two would give different amplitudes.
+#    Variant, not a reading: the plotting code as deposited differs from the Methods in its numbers. It
+#    picks from 7 to 10.8 ms, picks on a 150 to 500 Hz zero-phase bandpass, and filters the ABRs at 150
+#    to 1500 Hz, with the comment "2000 for paper so far". (An older block, commented out, has the
+#    Methods' 6.8 to 11.5 ms and no low-pass filter.) Show this variant (B3) for every wave V claim.
+# C. Mixed models (Methods, ABR analysis; Results). Linear mixed-effects model with fixed effects of
+#    SNR, taken as log2 of the number of talkers (0, 1, 1.585, 2.322), gender and their interaction,
+#    and a random intercept and slope per participant; an ANOVA on that model gives the F tests, with 1
+#    and 23 degrees of freedom. The printed changes "for males" make female the reference level, so the
+#    printed intercept and slope are those of female participants, the intercept is at one talker
+#    (clean), and the gender main effect is the difference in the clean condition. OPEN, since the R
+#    script is not in the repository: the type of ANOVA, the method for the degrees of freedom, and
+#    whether random intercept and slope are correlated. Readings: (C1) lmer's plain form, value ~ x *
+#    gender + (1 + x | participant), REML, with lmerTest's default ANOVA (type III, Satterthwaite);
+#    (C2) the same with uncorrelated intercept and slope, (1 + x || participant). C1 is the one the
+#    paper best supports: a comment names lmer, and the defaults give the printed degrees of freedom
+#    when the fit is not singular. A type I or II ANOVA is shown as a variant.
+#    A participant's coefficient (Methods, "each participant's change") is the fixed slope, plus the
+#    male change of slope for male participants, plus the participant's random slope. In R, coef() keeps
+#    the male change in a column of its own, and its slope column alone leaves it out. That column alone
+#    is a variant.
+#
+# How readings combine. A claim resting on a printed number is reproduced when it matches under any
+# combination of the readings named (docs/protocol.md, Reader, step 3). A claim resting on a test takes
+# the outcome that all readings give; if they differ, the author adopts B1 or B2 and C1 or C2 as an
+# assumption. A claim of absence is judged with B1 and C1, the plainest form of the paper's test, and
+# the other results are shown. The paper states no alpha; 0.05 is used where a criterion needs one,
+# as the paper calls p = 0.013 significant and 0.37 not.
+#
+# Tolerances. The standard error where the paper prints one, otherwise 10% of the value. The mean wave V
+# latencies have 0.1 ms: 10% would be 0.76 ms, six times the whole effect, while 0.1 ms is one sample
+# at 10 kHz, the smallest difference the authors say they could detect in one participant (Author
+# Response, comment 3), and the size of the tubing delay difference in A.
+#
+# Notes on the text that bear on the claims.
+# - The printed "difference of 0.18 +/- 0.02 dB" between thresholds does not fit t(24) = -0.92 if 0.02 is
+#   its standard error (that would give t of about 9). 0.02 is the difference of the two SEMs.
+# - The partial eta squared printed for gender in the normalized model (9 x 10^-14 and 7 x 10^-14)
+#   does not fit F = 0.02 and 0.18 with 23 degrees of freedom, which give about 9 x 10^-4 and
+#   8 x 10^-3. Those of the other models fit their F values.
+# - The plotting code's normalized slope for Figure 6B (v_amp_norm_coeffs[:, 1]) is the intercept of
+#   numpy.polyfit, not the slope. The printed r = 0.13 may be that of the intercept. See
+#   fig6b-normalized-slope-no-correlation.
+# - The Results say that males showed a shallower decrease in amplitude "with increasing SNR". The
+#   amplitude decreases with decreasing SNR (same paragraph, and the signs of the estimates), so this
+#   is read as a slip.
+# - The Methods say that wave V latency, amplitude and normalized amplitude, and not only their slopes,
+#   were tested against the CRM thresholds, and the legend of Figure 6 says that no wave V parameter
+#   correlated. The paper prints no r or p for these and does not say in which condition they were
+#   taken, and Figure 6 plots the slopes only, so only the slopes are claimed.
+# - Not claimed: the talkers' pulse rates and f0 (Figure 1B, a description of the stimuli, numbers only
+#   in the figure); the responses per story and to the auditory nerve model regressor (Extended Data
+#   Figures 3-1, 3-3 and 3-4), about which the text states no finding; the one-talker line of Figure
+#   5B, which is the all-talker line minus 10 log10 of the number of talkers and not a measurement.
+schema_version: 2
+paper: doi:10.1523/eneuro.0561-24.2025
+claims:
+- id: fig2-peaky-thresholds-same
+  statement: Speech reception thresholds in speech maskers do not differ significantly between
+    unaltered speech (1.20 ± 0.31 dB, mean ± SEM) and peaky speech (1.38 ± 0.33 dB).
+  source: Results, Speech-in-noise thresholds are the same for unaltered and peaky speech, paragraph 1;
+    Figure 2
+  quote: The mean ± SEM thresholds were 1.20 ± 0.31 and 1.38 ± 0.33 dB for unaltered and peaky speech,
+    respectively. This difference of 0.18 ± 0.02 dB was not significant (paired t test; t (24) =
+    −0.92; p = 0.37)
+  statistics:
+  - test: paired t test
+    statistic: t(24) = -0.92
+    p: 0.37
+    n: 25 participants
+  data: elsewhere
+  where: GitHub polonenkolab/peaky_snr, commit 0973db8833a380bb4ee626446bdc406e1cb03210, folder
+    data_beh_crm (the paper itself says all experimental data are in OpenNeuro ds005408)
+  expected:
+  - quantity: mean threshold, unaltered speech
+    value: 1.20
+    tolerance: 0.31
+    unit: dB TMR
+  - quantity: mean threshold, peaky speech
+    value: 1.38
+    tolerance: 0.33
+    unit: dB TMR
+  criterion: Per track, the threshold is the mean of the last eight reversals (Methods, Behavioral
+    task; the first three are skipped in analysis_peaky_snr_crm.py). Per participant and stimulus
+    type, the mean over the six blocks; the code takes the last six track pairs of the file, those
+    before being training. Where a participant has several files the code opens the first that its
+    file listing returns; a file with fewer than six pairs cannot be used. A claim of absence, judged
+    on the paper's test, a paired t test of unaltered against peaky over the 25 participants,
+    two-sided as in the plotting code (scipy ttest_rel). Reproduced when p is 0.05 or more and both
+    means are within tolerance; partially reproduced when p is 0.05 or more and a mean is outside; not
+    reproduced when p < 0.05. The difference is reported either way.
+- id: fig3-clear-abr-all-conditions
+  statement: Clear ABRs are present in all four SNR conditions, with wave V the prominent peak of the
+    grand average at about 7.5 ms.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 1; Figure 3
+  quote: Clear ABRs were present for all SNR conditions ( Fig. 3 ) ... Wave V is the prominent peak at
+    ∼7.5 ms
+  expected:
+  - quantity: latency of the largest peak of the grand average ABR, each condition
+    value: 7.5
+    tolerance: 0.75
+    unit: ms
+  criterion: ABRs by A, averaged over the 25 participants per condition (Figure 3 legend). The paper
+    gives no rule for "clear". The one threshold it sets for a complete recording is a waveform SNR of
+    0 dB (Results, Responses are quick to record across stimulus SNR conditions), measured as in
+    fig5b-waveform-snr, and that is used here, for each participant, as the Discussion calls wave V a
+    large and distinct peak in each participant's response (Effects of speech masking on subcortical
+    continuous speech encoding, paragraph 2). The outcome rests on an assumption, the use of this
+    threshold for "clear". Reproduced when, in every condition, the
+    maximum of the grand average from 0 to 16 ms (the span after onset that the plotting code draws)
+    is within tolerance of 7.5 ms and every participant's waveform SNR exceeds 0 dB. Partially
+    reproduced when the peak holds in every condition and some waveforms do not reach 0 dB.
+- id: fig3-waves-i-and-iii-visible
+  statement: The earlier waves I (about 3.5 ms) and III (about 5.5 ms) are visible in the grand averages
+    and present in most participants, but are less distinct than wave V.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 1; Figure 3; Discussion,
+    Effects of speech masking on subcortical continuous speech encoding, paragraph 2
+  quote: Even though early ABR Waves I and III were present in most participants (visible at ∼3.5 and
+    5.5 ms in Fig. 3 ), they were less distinct than Wave V
+  criterion: Judged on the grand average ABRs (A), as the paper points to Figure 3. The Discussion
+    puts the same waves at about 3 and 6 ms, wave III as a bump on the rise to wave V. The windows are
+    the ranges these numbers span widened by 10%, 2.7 to 3.9 ms for wave I and 5.0 to 6.6 ms for
+    wave III. A wave is present when the window holds a local maximum, or, for wave III, a shoulder (a
+    local minimum of the slope on the rise). Reproduced when both waves are present in the clean
+    grand average and both are lower than wave V there; partially reproduced when one is. OPEN, how
+    the authors decided that a wave was present in a participant; the paper gives no rule. The plotting
+    code has a section meant "to see how often early waves are there", which keeps the wavelet
+    coefficients that exceed those of responses to shuffled regressors (p of 0.05 or less) and plots the
+    result, but it counts nothing and has no rule for a wave. The number of
+    participants with a local maximum in each window is reported, and does not decide the claim, since
+    noise also makes maxima. The other three conditions are reported.
+- id: fig3-wave-iii-amplitude-not-latency
+  statement: In the grand averages wave III seems to fall in amplitude with masking as wave V does,
+    without much change in latency.
+  source: Discussion, Effects of speech masking on subcortical continuous speech encoding, paragraph
+    2; Figure 3
+  quote: Wave III, which is generated by the cochlear nucleus ( Burkard et al., 2006 p.5), seems to
+    show a similar amplitude change as Wave V without much change in latency
+  depends_on:
+  - fig3-waves-i-and-iii-visible
+  criterion: An impression from Figure 3, with no measure or test in the paper. On the four grand average
+    ABRs (A), wave III is found in the window of fig3-waves-i-and-iii-visible (its local maximum, or
+    the shoulder where there is none). OPEN, how its amplitude is measured. Readings are (a) the
+    voltage at that point; (b) that voltage minus the lowest point before it, back to the wave I
+    window. Reproduced when, under both, the amplitude falls at each step from clean to -6 dB and the
+    latency change from clean to -6 dB is smaller than that of wave V on the same grand averages.
+    Partially reproduced when only the amplitude or only the latency part holds. The fall from clean to
+    -6 dB is reported as a percentage for both waves. The outcome rests on an assumption, as the paper
+    fixes no measure.
+- id: fig4a-amplitude-means
+  statement: Mean wave V amplitude falls with decreasing SNR, from 0.15 µV for clean speech to 0.10, 0.08
+    and 0.05 µV at 0, −3 and −6 dB.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 2; Figure 4A
+  quote: The mean amplitude for the clean speech was 0.15 μV, shrinking to 0.10, 0.08, and 0.05 μV for
+    the 0, −3, and −6 dB SNR conditions, respectively
+  expected:
+  - quantity: mean wave V amplitude, clean
+    value: 0.15
+    tolerance: 0.015
+    unit: µV
+  - quantity: mean wave V amplitude, 0 dB
+    value: 0.10
+    tolerance: 0.01
+    unit: µV
+  - quantity: mean wave V amplitude, -3 dB
+    value: 0.08
+    tolerance: 0.008
+    unit: µV
+  - quantity: mean wave V amplitude, -6 dB
+    value: 0.05
+    tolerance: 0.005
+    unit: µV
+  criterion: Methods A and B; the mean over the 25 participants per condition (Figure 4 legend).
+    Reproduced when all four means are within tolerance under one reading of B (B1 or B2). Partially
+    reproduced when that fails but the means fall at each step under both.
+- id: fig4a-amplitude-falls-every-participant
+  statement: Wave V amplitude falls with decreasing SNR in every one of the 25 participants.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 2; Figure 4A
+  quote: There was a pronounced and consistent reduction of Wave V amplitude with decreasing SNR for
+    every participant
+  criterion: Methods A and B. The paper does not say what counts as a reduction in one participant.
+    Readings are (a) a negative slope of a line fitted by least squares to the four amplitudes
+    against log2 of the number of talkers, the rule the paper states for latency ("when fit with a
+    line") and fits in the plotting code; (b) an amplitude that falls at each of the three steps.
+    Reproduced when all 25 participants meet one reading, under B1 or B2. Partially reproduced when 23
+    or 24 do (at least 90%). The count under each reading is reported.
+- id: fig4a-amplitude-snr-effect
+  statement: SNR has a strong, significant effect on wave V amplitude, which falls by 0.046 ± 0.002 µV for
+    each doubling of the number of talkers from 0.159 ± 0.008 µV for one talker (estimates ± SEM of
+    the mixed model).
+  source: Results, ABRs change systematically with worsening SNR, paragraph 2; Figure 4A
+  quote: shows a strong, significant effect of SNR [ F (1,23) = 371.5; p = 1 × 10 −15 ; η p 2 = 0.94;
+    estimated intercept ± SEM, 0.159 ± 0.008 µV; estimated slope ± SEM, −0.046 ± 0.002 µV/log 2 (#
+    talkers)]
+  statistics:
+  - test: ANOVA following a linear mixed-effect model, effect of SNR
+    statistic: F(1,23) = 371.5, partial eta squared = 0.94
+    p: 1.0e-15
+    n: 25 participants, 4 conditions
+  expected:
+  - quantity: model intercept (one talker, female participants)
+    value: 0.159
+    tolerance: 0.008
+    unit: µV
+  - quantity: model slope (female participants)
+    value: -0.046
+    tolerance: 0.002
+    unit: µV per log2(number of talkers)
+  criterion: Methods A, B and C on the 100 amplitudes. Reproduced when the SNR effect has p < 0.05 under
+    all readings and the intercept and slope are within tolerance under one. Partially reproduced when
+    the test holds with a negative slope and an estimate is outside tolerance.
+- id: fig4a-amplitude-gender-effect
+  statement: Male participants have smaller wave V amplitudes than female participants in the clean
+    condition (by 0.037 ± 0.014 µV) and a shallower fall with masking (slope change 0.012 ± 0.004 µV
+    per doubling of talkers).
+  source: Results, ABRs change systematically with worsening SNR, paragraph 2
+  quote: as well as gender (main effect, F (1,23) = 7.2; p = 0.013; η p 2 = 0.24; estimated intercept ±
+    SEM change for males, −0.037 ± 0.014; interaction, F (1,23) = 8.1; p = 0.009; η p 2 = 0.26;
+    estimated slope ± SEM change for males, 0.012 ± 0.004). Overall, the Wave V amplitudes for males
+    were smaller in the clean condition and showed a shallower decrease in amplitude
+  statistics:
+  - about: main effect of gender
+    test: ANOVA following a linear mixed-effect model
+    statistic: F(1,23) = 7.2, partial eta squared = 0.24
+    p: 0.013
+    n: 16 female and 9 male participants
+  - about: interaction of gender and SNR
+    test: ANOVA following a linear mixed-effect model
+    statistic: F(1,23) = 8.1, partial eta squared = 0.26
+    p: 0.009
+    n: 16 female and 9 male participants
+  expected:
+  - quantity: change of intercept for males
+    value: -0.037
+    tolerance: 0.014
+    unit: µV
+  - quantity: change of slope for males
+    value: 0.012
+    tolerance: 0.004
+    unit: µV per log2(number of talkers)
+  criterion: The model of fig4a-amplitude-snr-effect (A, B, C). Reproduced when the main effect and the
+    interaction both have p < 0.05 under all readings and both estimates are within tolerance under
+    one. Partially reproduced when only one effect is significant in the stated direction, or both are
+    and an estimate is outside tolerance.
+- id: fig4a-oldest-have-small-responses
+  statement: The three oldest participants had three of the four smallest wave V responses of the group.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 2
+  quote: The three oldest participants had three of the four smallest responses of the group, which is
+    consistent with a possible age effect
+  criterion: Methods A and B, with each participant's age. The paper does not say which condition ranks
+    the responses. Readings are (a) the clean amplitude, which the plotting code draws against age;
+    (b) the mean amplitude over the four conditions. Reproduced when the three oldest are all among the
+    four smallest under one reading, with B1 or B2. Partially reproduced when two of them are. The
+    paper describes three participants in their late 30s, the next oldest being 28, so the three are
+    not in doubt if the ages are given. The paper makes no test and says an age effect needs its own
+    study.
+- id: fig4a-two-thirds-reduction
+  statement: Wave V amplitude is reduced by about two thirds between the clean and the −6 dB conditions.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 3
+  quote: given the substantial two-thirds reduction in wave V amplitude between them
+  depends_on:
+  - fig4a-amplitude-means
+  expected:
+  - quantity: fractional reduction of wave V amplitude, clean to -6 dB
+    value: 0.667
+    tolerance: 0.067
+  criterion: Methods A and B. Readings are (a) one minus the ratio of the two mean amplitudes, as the
+    printed means give (0.05 over 0.15); (b) one minus the mean over participants of the amplitude at
+    -6 dB normalized to the clean one, as in Figure 4B. Reproduced when the value is within tolerance
+    under one reading, with B1 or B2.
+- id: fig4b-slope-proportional-to-clean-amplitude
+  statement: Wave V amplitude in the clean condition and its change with SNR are highly related;
+    participants with larger responses have proportionally steeper slopes.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 3
+  quote: Closer examination of the data revealed that Wave V amplitude in the clean condition and its
+    change with SNR were highly related ... people with larger responses had proportionally steeper
+    slopes
+  criterion: The paper reports no measure or test for this relation, so it is judged with the paper's own
+    tool for relating two values across participants, Pearson's r (Methods, ABR analysis), between
+    each participant's clean amplitude and amplitude slope (A, B). Readings of the slope are (a) the
+    participant's coefficient from the mixed model C (Methods, ABR analysis); (b) the slope of a line
+    fitted to the participant's four amplitudes against log2 of the number of talkers (Results,
+    Exploratory analyses; plotting code). Reproduced when r is negative with p < 0.05 under all
+    readings. The size of r is reported, as the paper gives none for "highly". The clean amplitude also
+    enters the slope, so part of the relation is built in; the notes say so. The outcome rests on an
+    assumption, the choice of test.
+- id: fig4b-normalized-amplitude-snr-effect
+  statement: Wave V amplitude normalized to each participant's clean amplitude falls strongly and
+    proportionally with SNR, by 0.286 ± 0.010 for each doubling of the number of talkers from an
+    intercept of 0.997 ± 0.022.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 3; Figure 4B
+  quote: These normalized Wave V amplitudes showed a strong proportional change with SNR [ F (1,23) =
+    1,115.1; p < 2 × 10 −16 ; η p 2 = 0.98; estimated intercept ± SEM, 0.997 ± 0.022 AU; estimated
+    slope ± SEM, −0.286 ± 0.010 AU/log 2 (# talkers)]
+  statistics:
+  - test: ANOVA following a linear mixed-effect model, effect of SNR on normalized amplitude
+    statistic: F(1,23) = 1,115.1, partial eta squared = 0.98
+    p: 2.0e-16
+    p_relation: "<"
+    n: 25 participants, 3 conditions (clean left out)
+  expected:
+  - quantity: model intercept, normalized amplitude (female participants)
+    value: 0.997
+    tolerance: 0.022
+  - quantity: model slope, normalized amplitude (female participants)
+    value: -0.286
+    tolerance: 0.010
+    unit: per log2(number of talkers)
+  criterion: Methods A and B; each amplitude divided by the same participant's clean amplitude; model C
+    on the 0, -3 and -6 dB conditions only, since the paper leaves the clean condition out for a
+    violation of homoscedasticity. Reproduced when the SNR effect has p < 0.05 under all readings and
+    intercept and slope are within tolerance under one. Partially reproduced when the test holds with a
+    negative slope and an estimate is outside tolerance. The model with the clean condition included,
+    for which the paper gives an intercept of 0.999 and a slope of -0.287, is shown as a variant.
+- id: fig4b-normalized-amplitude-no-gender-effect
+  statement: Once amplitude is normalized to the clean condition, gender no longer has an effect, neither
+    on the size nor on the slope with SNR.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 3; Figure 4B
+  quote: but gender no longer had an effect (main effect, F (1,23) = 0.02; p = 0.886; η p 2 = 9 × 10 −14
+    ; interaction with SNR, F (1,23) = 0.18; p = 0.674; η p 2 = 7 × 10 −14 )
+  statistics:
+  - about: main effect of gender
+    test: ANOVA following a linear mixed-effect model
+    statistic: F(1,23) = 0.02, partial eta squared = 9 x 10^-14
+    p: 0.886
+    n: 16 female and 9 male participants
+  - about: interaction of gender and SNR
+    test: ANOVA following a linear mixed-effect model
+    statistic: F(1,23) = 0.18, partial eta squared = 7 x 10^-14
+    p: 0.674
+    n: 16 female and 9 male participants
+  depends_on:
+  - fig4b-normalized-amplitude-snr-effect
+  criterion: A claim of absence, judged on the paper's test, the ANOVA of the model of
+    fig4b-normalized-amplitude-snr-effect (three conditions, B1, C1). Reproduced when the main effect
+    of gender and its interaction with SNR both have p of 0.05 or more, not reproduced when either is
+    below. The two estimates for males with their standard errors are reported either way, as are the
+    results under B2 and C2.
+- id: fig4c-latency-means
+  statement: Mean wave V latency rises with worsening SNR, from 7.60 ms for clean speech to 7.64, 7.68
+    and 7.73 ms at 0, −3 and −6 dB.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 4; Figure 4C
+  quote: The mean latency for clean speech was 7.60 ms, increasing to 7.64, 7.68, and 7.73 ms for 0, −3,
+    and −6 dB SNR
+  expected:
+  - quantity: mean wave V latency, clean
+    value: 7.60
+    tolerance: 0.1
+    unit: ms
+  - quantity: mean wave V latency, 0 dB
+    value: 7.64
+    tolerance: 0.1
+    unit: ms
+  - quantity: mean wave V latency, -3 dB
+    value: 7.68
+    tolerance: 0.1
+    unit: ms
+  - quantity: mean wave V latency, -6 dB
+    value: 7.73
+    tolerance: 0.1
+    unit: ms
+  criterion: Methods A and B; the mean over the 25 participants per condition. The tolerance is one
+    sample at 10 kHz (top of this file). As it is close to the whole effect (0.13 ms), the order counts
+    too. Reproduced when all four means are within tolerance and rise at each step. Partially
+    reproduced when they rise at each step and one or more is outside tolerance, or are all within
+    tolerance and the mean at -6 dB exceeds the clean one without a rise at every step. The 0.8 ms
+    tubing correction of the code (A) is shown as a variant.
+- id: fig4c-latency-rises-every-participant
+  statement: All 25 participants show an overall increase in wave V latency with worsening SNR when fitted
+    with a line.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 4; Figure 4C
+  quote: all 25 participants showed an overall increase in latency when fit with a line
+  criterion: Methods A and B. Per participant, a line fitted by least squares to the four latencies
+    against log2 of the number of talkers, as in the plotting code (numpy.polyfit). Reproduced when all
+    25 slopes are positive, partially reproduced when 23 or 24 are (at least 90%). The number positive
+    is reported.
+- id: fig4c-latency-snr-effect
+  statement: SNR has a significant effect on wave V latency, which rises by 0.061 ± 0.011 ms for each
+    doubling of the number of talkers from 7.458 ± 0.083 ms for one talker (estimates ± SEM of the
+    mixed model).
+  source: Results, ABRs change systematically with worsening SNR, paragraph 4; Figure 4C
+  quote: shows a significant effect of SNR on Wave V latency [ F (1,23) = 33.84; p = 6 × 10 −6 ; η p 2 =
+    0.60; estimated intercept ± SEM, 7.458 ± 0.083 ms; estimated slope ± SEM, 0.061 ± 0.011 ms/log 2
+    (# talkers)]
+  statistics:
+  - test: ANOVA following a linear mixed-effect model, effect of SNR
+    statistic: F(1,23) = 33.84, partial eta squared = 0.60
+    p: 6.0e-06
+    n: 25 participants, 4 conditions
+  expected:
+  - quantity: model intercept (one talker, female participants)
+    value: 7.458
+    tolerance: 0.083
+    unit: ms
+  - quantity: model slope (female participants)
+    value: 0.061
+    tolerance: 0.011
+    unit: ms per log2(number of talkers)
+  criterion: Methods A, B and C on the 100 latencies. Reproduced when the SNR effect has p < 0.05 under C1
+    and C2 and the intercept and slope are within tolerance under one. Partially reproduced when the
+    test holds with a positive slope and an estimate is outside tolerance. The 0.8 ms tubing correction
+    of the code, which moves the intercept by 0.1 ms, is shown as a variant.
+- id: fig4c-latency-longer-in-males
+  statement: Male participants have longer wave V latencies than female participants, by 0.375 ± 0.138 ms.
+  source: Results, ABRs change systematically with worsening SNR, paragraph 4
+  quote: and longer latencies for males ( F (1,23) = 7.37; p = 0.012; η p 2 = 0.24; estimated intercept ±
+    SEM change for males, 0.375 ± 0.138 ms)
+  statistics:
+  - test: ANOVA following a linear mixed-effect model, main effect of gender
+    statistic: F(1,23) = 7.37, partial eta squared = 0.24
+    p: 0.012
+    n: 16 female and 9 male participants
+  expected:
+  - quantity: change of intercept for males
+    value: 0.375
+    tolerance: 0.138
+    unit: ms
+  criterion: The model of fig4c-latency-snr-effect (A, B, C). Reproduced when the main effect of gender has
+    p < 0.05 under C1 and C2 and the estimate is within tolerance under one. Partially reproduced when
+    the test holds with longer latencies in males and the estimate is outside tolerance.
+- id: fig4c-latency-slope-no-gender-difference
+  statement: The change of wave V latency with SNR does not differ between male and female participants (no
+    interaction between gender and SNR).
+  source: Results, ABRs change systematically with worsening SNR, paragraph 4
+  quote: but no interaction between gender and SNR [ F (1,23) = 0.21; p = 0.648; η p 2 = 9 × 10 −3 ;
+    estimated change in slope ± SEM for males, −0.009 ± 0.019
+  statistics:
+  - test: ANOVA following a linear mixed-effect model, interaction of gender and SNR
+    statistic: F(1,23) = 0.21, partial eta squared = 9 x 10^-3
+    p: 0.648
+    n: 16 female and 9 male participants
+  criterion: A claim of absence, judged on the paper's test, the ANOVA of the model of
+    fig4c-latency-snr-effect (C1). Reproduced when the interaction has p of 0.05 or more, not
+    reproduced when it is below. The change in slope for males and its standard error (the paper has
+    -0.009 ± 0.019 ms per doubling) are reported either way, as is the result under C2.
+- id: fig5a-fast-recording-clean-to-minus3
+  statement: In the clean, 0 dB and −3 dB conditions, 90% of recordings reach a waveform SNR of 0 dB in
+    about 3 min, and all of them in under 5 min.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 1; Figure
+    5A
+  quote: For clean and 0 and −3 dB conditions, 90% of recordings took ∼3 min, and all were under 5 min
+  depends_on:
+  - fig5b-waveform-snr
+  expected:
+  - quantity: time by which 90% of recordings reach 0 dB, clean, 0 and -3 dB conditions
+    value: 3
+    tolerance: 0.3
+    unit: min
+  criterion: Waveform SNR as in fig5b-waveform-snr. The Methods do not say how the time to reach 0 dB is
+    found, and the Results call it "the point in the acquisition at which the response waveform reaches an
+    SNR of 0 dB". The plotting code (derive_cdf) settles it by extrapolation from the full 30 min, the
+    SNR in dB growing as 10 log10 of time, so that the time is 30 min divided by the linear waveform
+    SNR. That is the measure. Deriving the ABR from growing numbers of trials is shown as a variant.
+    The 90% time is the first at which at least 90% of the 25 participants (23) have reached 0 dB. One
+    number is printed for three conditions; the readings are (a) it holds for each of them; (b) it is
+    the slowest of the three; (c) it is that of the 75 recordings of the three conditions taken
+    together (the first time at which 68 have reached 0 dB). Reproduced when the 90% time is within tolerance under one reading and
+    the longest time is under 5 min in all three. Partially reproduced when only one of these holds.
+- id: fig5a-recording-time-minus6
+  statement: In the −6 dB condition, 90% of recordings reach a waveform SNR of 0 dB within 8 min and all of
+    them within 9 min.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 1; Figure
+    5A
+  quote: For the −6 dB condition, 90 and 100% of recordings were completed in 8 and 9 min, respectively
+  depends_on:
+  - fig5b-waveform-snr
+  expected:
+  - quantity: time by which 90% of recordings reach 0 dB, -6 dB condition
+    value: 8
+    tolerance: 0.8
+    unit: min
+  - quantity: time by which all recordings reach 0 dB, -6 dB condition
+    value: 9
+    tolerance: 0.9
+    unit: min
+  criterion: Times as in fig5a-fast-recording-clean-to-minus3, by the plotting code's extrapolation from
+    the full recording. Reproduced when both times are within tolerance. Partially reproduced when they
+    are not but all recordings reach 0 dB in under 10 min, as the Discussion (Practicality for
+    clinical measurement, paragraph 2) puts it.
+- id: fig5a-median-under-2-min
+  statement: The median time to reach a waveform SNR of 0 dB is under 2 min in all four SNR conditions.
+  source: Discussion, Practicality for clinical measurement, paragraph 2; Figure 5A
+  quote: The median time to reach criterion was under 2 min for all SNR conditions
+  depends_on:
+  - fig5b-waveform-snr
+  criterion: Times as in fig5a-fast-recording-clean-to-minus3, by the plotting code's extrapolation from
+    the full recording; the median over the 25 participants per condition. Reproduced when all four
+    medians are under 2 min, partially reproduced when three are.
+- id: fig5b-waveform-snr
+  statement: After 30 min of recording per condition the mean waveform SNR is 15.8, 15.5, 14.7 and 11.8 dB
+    for the clean, 0, −3 and −6 dB conditions, a difference of 4 dB between the extremes.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraphs 2 and 3;
+    Figure 5B, dark line
+  quote: The average SNRs were 15.8, 15.5, 14.7, and 11.8 for the clean through −6 dB conditions after the
+    entire recording time of 30 min each ... The SNR difference of 4 dB between the two extreme
+    conditions (clean and −6 dB) is smaller than might be expected
+  expected:
+  - quantity: mean waveform SNR, clean
+    value: 15.8
+    tolerance: 1.58
+    unit: dB
+  - quantity: mean waveform SNR, 0 dB
+    value: 15.5
+    tolerance: 1.55
+    unit: dB
+  - quantity: mean waveform SNR, -3 dB
+    value: 14.7
+    tolerance: 1.47
+    unit: dB
+  - quantity: mean waveform SNR, -6 dB
+    value: 11.8
+    tolerance: 1.18
+    unit: dB
+  - quantity: mean waveform SNR, clean minus -6 dB
+    value: 4
+    tolerance: 0.4
+    unit: dB
+  criterion: ABRs by A, all talkers averaged. Signal plus noise variance from 4 to 12 ms; noise variance
+    as the mean of the variances of adjacent 8 ms segments of the prestimulus period; SNR is 10 log10
+    of their difference over the noise variance (Methods, ABR analysis). The Methods do not give the
+    extent of the prestimulus period; the plotting code (derive_cdf) uses 57 segments from -480 to -20
+    ms, and that is followed. It also computes the SNR on the bandpass filtered ABR, sets values below
+    -10 dB to -10, and averages the dB values over participants. Reproduced when all five values are
+    within tolerance. Partially reproduced when they are not but the clean condition has the highest
+    and the -6 dB condition the lowest mean. The code's 1500 Hz filter edge (B3) is a variant.
+- id: extreme-snrs-amplitude-slope
+  statement: The slope of wave V amplitude with SNR can be found from the clean and −6 dB conditions alone;
+    these slopes explain 99.7% of the variance of those from all four conditions.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 4
+  quote: For Wave V amplitude, the variance explained between the full and reduced datasets was 99.7% ...
+    indicating that the intermediate SNRs offer essentially no additional information
+  expected:
+  - quantity: squared correlation of amplitude slopes, clean and -6 dB against all four conditions
+    value: 99.7
+    tolerance: 9.97
+    unit: "%"
+  criterion: Methods A and B. Per participant, a line with slope and intercept fitted to the four points
+    and to the clean and -6 dB points only; the squared correlation of the two sets of slopes over the
+    25 participants (Methods, Determining minimum necessary experimental conditions). The x values are
+    log2 of the number of talkers, as in the plotting code. Reproduced when the value is within
+    tolerance under B1 or B2.
+- id: extreme-snrs-latency-slope
+  statement: The slope of wave V latency with SNR can be found from the clean and −6 dB conditions alone;
+    these slopes explain 97% of the variance of those from all four conditions.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 4
+  quote: For latency it was 97%. Both of these are strikingly high, indicating that the intermediate SNRs
+    offer essentially no additional information
+  expected:
+  - quantity: squared correlation of latency slopes, clean and -6 dB against all four conditions
+    value: 97
+    tolerance: 9.7
+    unit: "%"
+  criterion: As extreme-snrs-amplitude-slope, with wave V latency (A, B).
+- id: inner-snrs-predict-poorly
+  statement: Slopes from the two inner conditions alone (0 and −3 dB) explain only 36% (amplitude) and 8%
+    (latency) of the variance of those from all four conditions, so the high values for the extreme
+    conditions do not come from the shared data points.
+  source: Results, Responses are quick to record across stimulus SNR conditions, paragraph 4
+  quote: When we follow the same procedure but keep only the inner SNRs instead of the extremes, the
+    variance explained by the reduced model is only 36 and 8% for Wave V amplitude and latency,
+    respectively
+  depends_on:
+  - extreme-snrs-amplitude-slope
+  - extreme-snrs-latency-slope
+  expected:
+  - quantity: squared correlation of amplitude slopes, 0 and -3 dB against all four conditions
+    value: 36
+    tolerance: 3.6
+    unit: "%"
+  - quantity: squared correlation of latency slopes, 0 and -3 dB against all four conditions
+    value: 8
+    tolerance: 0.8
+    unit: "%"
+  criterion: As extreme-snrs-amplitude-slope, with the 0 and -3 dB points as the reduced dataset, for
+    amplitude and for latency. Reproduced when both values are within tolerance, the amplitude under B1
+    or B2. Partially reproduced when a value is outside tolerance but, for both amplitude and latency,
+    the inner conditions explain less than half of the variance and less than the extreme ones do.
+- id: fig6a-amplitude-slope-no-correlation
+  statement: The change of wave V amplitude with SNR, in microvolts, is not significantly correlated with
+    the speech reception threshold across participants (r = −0.09).
+  source: Results, Exploratory analyses find no correlation between ABR and behavioral speech-in-noise
+    thresholds, paragraph 1; Figure 6A
+  quote: The correlation between Wave V amplitude change (computed as the slope term of a first-order fit
+    of each subject’s data) and speech reception threshold was not significant when expressed in
+    microvolts ( r = −0.09; p = 0.65)
+  statistics:
+  - test: Pearson's r
+    statistic: r = -0.09
+    p: 0.65
+    n: 25 participants
+  data: with_inputs
+  depends_on:
+  - fig2-peaky-thresholds-same
+  - behavior-participant-link
+  criterion: Thresholds for peaky speech (Methods, ABR analysis), measured as in
+    fig2-peaky-thresholds-same, from the behavioral files named there. They are needed per participant,
+    so they must carry the same participant numbers as the EEG; if that cannot be shown, the claim
+    cannot be tested. Slopes from A and B. The Methods take each participant's slope from the mixed
+    model; the Results take it from a first-order fit to the participant's data, and so does the
+    plotting code for Figure 6 (numpy.polyfit against log2 of the number of talkers). A claim of
+    absence, judged on the test as the Results describe it for the printed value, the first-order fit
+    with Pearson's r, with B1. Reproduced when p is 0.05 or more, not reproduced when it is below. r is
+    reported either way, with the results for B2 and for the mixed model's slopes beside it.
+- id: fig6b-normalized-slope-no-correlation
+  statement: The change of normalized wave V amplitude with SNR is not significantly correlated with the
+    speech reception threshold across participants (r = 0.13).
+  source: Results, Exploratory analyses find no correlation between ABR and behavioral speech-in-noise
+    thresholds, paragraph 1; Figure 6B
+  quote: or when normalized to each subject’s clean Wave V amplitude ( r = 0.13; p = 0.52)
+  statistics:
+  - test: Pearson's r
+    statistic: r = 0.13
+    p: 0.52
+    n: 25 participants
+  data: with_inputs
+  depends_on:
+  - fig2-peaky-thresholds-same
+  - behavior-participant-link
+  criterion: As fig6a-amplitude-slope-no-correlation, with amplitudes divided by the participant's clean
+    amplitude and the slope of the first-order fit to all four conditions, as in the plotting code.
+    A claim of absence, reproduced when Pearson's r has p of 0.05 or more, not reproduced when it is
+    below. The code correlates the second coefficient of numpy.polyfit, which is the intercept and not
+    the slope, while the text says slope. The text is the test; the correlation with the intercept is
+    shown as a variant, to see which of the two gives the printed r.
+- id: fig6c-latency-slope-no-correlation
+  statement: The change of wave V latency with SNR is not significantly correlated with the speech
+    reception threshold across participants (r = 0.15).
+  source: Results, Exploratory analyses find no correlation between ABR and behavioral speech-in-noise
+    thresholds, paragraph 1; Figure 6C
+  quote: The correlation between Wave V latency change and speech reception threshold was also not
+    significant ( r = 0.15; p = 0.47)
+  statistics:
+  - test: Pearson's r
+    statistic: r = 0.15
+    p: 0.47
+    n: 25 participants
+  data: with_inputs
+  depends_on:
+  - fig2-peaky-thresholds-same
+  - behavior-participant-link
+  criterion: As fig6a-amplitude-slope-no-correlation, with the slope of the first-order fit to wave V
+    latency. A claim of absence, reproduced when Pearson's r has p of 0.05 or more, not reproduced when
+    it is below. r is reported either way.
+- id: behavior-participant-link
+  kind: link
+  statement: The behavioral files in the paper's code repository and the EEG recordings in the dataset
+    carry the same participant numbers for the same people.
+  source: Registry check, written by the attempt's author. Results, Exploratory analyses find no
+    correlation between ABR and behavioral speech-in-noise thresholds, paragraph 1 (thresholds were
+    tested before the ABR experiment)
+  data: with_inputs
+  criterion: Records are matched by participant number (file names peaky_snr_crm_NNN in data_beh_crm,
+    sub-NN in the dataset), the only identifier both have. What both describe is the time of recording,
+    in the name of each behavioral file and in the first marker of each EEG file. Reproduced when each
+    of the 25 numbers has a usable behavioral file (six track pairs) and at least 90% of the
+    participants have one from the day of their EEG. Partially reproduced when at least half do. The
+    same share with the behavioral numbers shifted by 1 to 24 is given as the chance level.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the linked code at the commit named (the plotting, regressors and
+    behavior scripts in full or in the parts used, the others by search). Statements, sources, quotes,
+    statistics and expected values agree with the paper. No figure image was supplied, so none was seen.
+  - Opening comment, B, added that the plotting code exports both amplitudes (amp and amp_lp) for the
+    mixed models, which bears on readings B1 and B2 and was not said.
+  - Opening comment, C, added what a participant's coefficient is for a male participant, since the
+    Methods take each participant's change from the model and the slope column of coef() leaves out the
+    male change. It bears on fig4b-slope-proportional-to-clean-amplitude and the variants of Figure 6.
+  - Opening comment, notes, added the slip "with increasing SNR" in the Results, and the untabulated
+    correlations of wave V latency and amplitude with the thresholds, which the file passed over.
+  - fig3-clear-abr-all-conditions, the use of 0 dB waveform SNR for "clear" is not the paper's, and the
+    criterion did not say that the outcome rests on it; now marked as an assumption. The passage of the
+    Discussion that supports judging each participant is cited.
+  - fig3-waves-i-and-iii-visible, the criterion did not mention the wavelet section of the plotting
+    code, the only place that addresses how often early waves are present; added, with what it lacks.
+  - fig5a-fast-recording-clean-to-minus3, "90% of recordings" for three conditions can also mean the
+    recordings of the three taken together; added as reading (c).
+  - extreme-snrs-amplitude-slope, tolerance 10 changed to 9.97, 10% of the value as the file states.
+  - Not settled, which amplitude (B1 or B2) and which picking window and filter edge gave the printed
+    values; the Methods and the deposited code differ. Both readings and the variant B3 stay.
+  - Not settled, the ANOVA type, degrees of freedom method and random-effect correlation of the mixed
+    models; the R script is not in the repository.
+  - Not settled, whether the printed r of Figure 6B is that of the slope or of the intercept; the code
+    takes the intercept, the text says slope.
+  - Not settled, how the authors judged waves I and III present in a participant, and how they compared
+    wave III across conditions; the criteria of those two claims rest on choices named there.
