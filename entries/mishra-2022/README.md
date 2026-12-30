@@ -16,15 +16,18 @@ of 40 participants who watched emotional film clips, clicked when they felt an e
 A failure to reproduce here may be a failure of this attempt, not of the paper: see the
 reasoning and the differences from the paper's method.
 
-Why most claims are blocked. 31 of the 40 signal files (`.fdt`) hold less than their headers describe, in every
-snapshot, and six participants have no ratings. A click segment and ratings are both present for 85 trials of 24
+Why most claims are blocked. 31 of the 40 signal files (`.fdt`) hold less than their headers describe (the
+files are the same in every snapshot that has them; 1.0.0 to 1.0.3 lack two recordings, so 30 of 38 there), and six participants have no ratings. A click segment and ratings are both present for 85 trials of 24
 participants; the paper has 235 of 40. With the paper's own effect sizes, those trials would give a significant result
 21% to 46% of the time. The paper's preprocessing and models are run on what is left, and shown without deciding an
-outcome. Those numbers are fragile: the ICA cleaning changes with its starting point, and the residuals of the linear
+outcome. The preprocessing uses stand-ins where the paper gives no rule: an amplitude limit for its manual rejection of
+electrodes and samples, an ICLabel eye probability for blink components, and EEGLAB's default kurtosis rule for its automatic
+channel rejection. Those numbers are fragile: the ICA cleaning changes with its starting point, and the residuals of the linear
 models are far from normal.
 
 The assumption. The paper deleted "three ECG recordings" without saying whether they were participants or single segments.
-They are taken as three participants. If they were three segments, 261 trials would be left, just outside the tolerance.
+They are taken as three participants. If they were three trials, 261 would be left, and if three click segments, 261 to 264, as a trial can have several clicks.
+Both are outside the tolerance.
 
 Checks made. Click times agree between the events and ratings files (median difference 9 ms). The short files hold the
 start of each recording with the channels in order. The occipital response to the rating screens shows that events and
