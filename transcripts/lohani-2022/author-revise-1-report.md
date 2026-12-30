@@ -1,32 +1,28 @@
-I've answered every point in the round-1 report. The entry was re-run three times with `python tools/entry.py all entries/001172-lohani-2022`, and the last run passed in 12.1 minutes. The last two runs gave identical numbers. Nothing is committed.
+I've revised attempt `lohani-2022-02` after verification round 1, and two outcomes changed. The full run passes with 0 errors (1,147 s), and the attempt record is valid against the schema. Nothing is committed.
 
-**Outcome change (1 of 26)**
-- **fig2c-face-best-predictor-calcium: reproduced → partially_reproduced.** The verifier noted that the wheel predictor was signed speed, while the paper says "locomotion speed". I made |speed| the main predictor and kept the signed series as a variant.
-  - With |speed|, wheel speed beats face PC1 in grabAM06 (0.147 vs 0.142), so face is best in 3 of 4 mice. Its unique contribution is largest in 3 of 4 mice (Friedman p = 0.105).
-  - With signed speed the claim would still be reproduced. The record lists this dependence as a deviation.
-  - The change lowers the outcome. No other outcome moved: the ACh claim and fig2a/fig2b hold under both predictors.
+**Outcomes that changed**
+- **`fig3c-ach-sustained-face`: reproduced → partially reproduced.** The verifier was right that the epochs match the paper's Supplemental Table 1 only when the quiet period after the last run is left out. That is now the main analysis for every sustained-state claim. High against low face has p = 0.065 with the criterion's test and 0.076 with the paired t-test the paper's code runs.
+- **`s3-hemodynamic-correction`: blocked → partially reproduced.** I rebuilt the uncorrected signals from the raw movies.
+  - The spatial correction leaves a smaller dip after gratings than the pixel-wise one, for ACh (p = 0.005) and calcium (p = 0.037), as in the paper.
+  - The calcium result depends on the measure: it holds with the one in the Methods, but not with the one in the code (p = 0.193).
+  - The GFP and mCherry control mice are not in the files, so the claim can hold only in part.
 
-The verifier agreed with all 26 outcomes as they stood. The new tally is 12 reproduced, 8 partially reproduced, 1 not reproduced and 5 blocked.
+The tally is now 10 reproduced, 9 partially reproduced, 3 not reproduced and 4 blocked. The verifier agreed with the other 24 outcomes, and there is no remaining disagreement on the 21 it judged.
 
-**Outputs added**
-- **Mask check on the 4 visual-stimulus sessions:** all 8 movies agree at 1.0. The 263 always-zero pixels in one calcium movie all lie in the right AUD parcel, which the left-hemisphere analyses don't use.
-- **Hemodynamic check (one session, first 2000 frames, slow drift removed):** raw blue and violet correlate at r = 0.576, while the archived blue and violet ΔF/F correlate at 0.070. The archived blue follows raw blue (0.825) but not raw violet (0.032). This fits a correction having been applied, but doesn't show which one.
-- **Null for the transient peaks:** the same peak at random times during quiescence, 200 draws. Every mouse's transient is above the null's 95th percentile.
-- **Variant keeping the last quiescent period for face onsets:** the code's `extractFacePupilTStamps.m` drops it. Keeping it gives ACh 0.728 and calcium 0.871, still outside tolerance.
-- **Robustness without grabAM06**, plus per-mouse epoch durations by state. Every direction holds in both remaining mice, but fig3c-ACh (p = 0.207) and fig3d (p = 0.247) lose significance. The conclusions now say those p-values rest on grabAM06.
-- **Exact Friedman p-values:** 0.0046 and 0.042.
-- **Visual-stimulus screen coordinates:** identical in every session. The files don't say where the monitor stood, which is recorded as a finding.
-- **grabAM08 calcium-wheel lag of −13 frames:** described in the notebook but not explained. That session's frame timing is fixed independently from the raw movie.
-
-**Corrections**
-- Predictors are now scaled using only the training folds (the leakage the verifier flagged). This moves fig2 numbers only in the third decimal.
-- The s7-ach conclusion said "two mice each way"; the output shows three negative and one positive.
-- The conclusions for the two absence results now say they carry little weight.
-- I added findings on signed WheelSpeed, the zeroed pixels and the missing monitor position. The README, header, runtime (13 min) and data size (about 110 GB, measured) are updated.
-- `verifications` round 1 is recorded for all 26 claims, with the verifier's reasons and my responses.
+**Added or corrected**
+- **Checks it asked for:**
+  - comparison with the published Figure 2 values
+  - results leaving out each mouse in turn
+  - maps of the significant pairs
+  - the affected wheel epochs, which touch no result
+  - the raw-to-ΔF/F frame offset, now confirmed to the frame
+- **Conclusions reworded:**
+  - ACh correlations rising with face movement are "undecided by these data", though the outcome stays not reproduced.
+  - The parcel-link claim says its mask rule was relaxed after the failure was seen, and that a strict reading is not reproduced.
+  - The large calcium p-value is no longer read as "no effect of face movement".
+- **Findings:** I updated five and added two at the end. One is that the stored control signal is smoothed over 5 frames, which is not documented. The other is a set of questions for the authors about Figure S3.
+- **Questions for a reader:** `questions/lohani-2022.yaml` is new and has three: the post hoc test, the onsets behind the transient gradient, and the missing criterion for the hemodynamic claim.
 
 **Not done**
-- **Native-space hemodynamic regression for s3:** the registration transforms are not in the files, so it would mean reimplementing the spatial regression on about 50 GB per session. s3 stays blocked, and the notes now give that reason for its ACh3.0 part.
-- **Fidelity of the ridgeMML port:** can't be checked because the paper's regression code is not public.
-- **Paper text:** I didn't download any, so `paper/` is empty.
-- **Untracked files:** dotfiles, `.idea`, `scripts` and similar are in the working tree. I didn't create them and left them alone.
+- The significant pairs are not compared with Supplemental Table 3. Its download sits behind a bot-check page, which I did not work around.
+- The hemodynamic test does not cover behaviour-related signals, because the paper shows those only as example traces for ACh3.0 mice.
