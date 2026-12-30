@@ -12,7 +12,7 @@ code"), used where this paper is silent, as the claims file says.
   create_filter.m has "Order=6; ... [z,p,k] = butter(Order,Ws); [sos,g] = zp2sos(z,p,k);" and
   FilterDataNewGeneralized.m "M1=filtfilt(sos,g,double(M1));", so the code uses sections, not the transfer
   function, and a filter of 12 poles applied twice. The paper says "6th order"; butter(3, band), which has
-  6 poles, is run in filter_checks.ipynb.
+  6 poles, is run in filter_checks.ipynb. The Yule-Walker estimator is run in lpc_estimator.ipynb.
 - Class subspaces, distances and index: L, equations 2 to 6 of the paper, read as the text has them.
 - Folds are stratified by class: V. How participants are dealt to folds is a standard choice.
 - Spearman partial correlation given age, two-sided p from t with N - 3 degrees of freedom: R.
@@ -20,7 +20,7 @@ code"), used where this paper is silent, as the claims file says.
 Rounding. LPC of order 7 to 10 in a narrow band is close to rounding precision, so for some combinations of
 the search the last digit matters. The compiled code is therefore made for one instruction set (AVX2 with
 FMA) on every x86-64 processor, which gives the same numbers on each, and the coefficients are centred before
-the fold means are taken. The notebook shows what a change in the last digit does.
+the fold means are taken. lpc_estimator.ipynb shows what a change in the last digit does under each seed.
 """
 import concurrent.futures as cf
 import io
@@ -594,6 +594,76 @@ def regression(index, score, degree):
     ll = -n / 2 * (np.log(2 * np.pi * rss / n) + 1)
     return dict(R2=1 - rss / tss, F=F, p=float(stats.f.sf(F, degree, df)), ll=ll, aic=-2 * ll + 2 * (degree + 2),
                 rmse=np.sqrt(rss / df))
+
+
+# ---------------------------------------------------------------- the claims that rest on the search
+NAMED = ("P8", "PO7", "CP1", "CP2", "P6", "O2", "P4", "F4")   # the paper's eight electrodes
+BROAD, LOWF = ("P6", "CP1", "CP2", "P8"), ("PO7", "O2", "P4", "F4")
+
+
+def _in(x, target):
+    return bool(abs(x - target) <= .1 * target + 1e-12)       # every tolerance used here is 10%
+
+
+def _grade(full, part):
+    return "reproduced" if full else "partially_reproduced" if part else "not_reproduced"
+
+
+def chosen(rho, names, bands=BANDS):
+    """best() with electrode names and band edges, strongest electrode first"""
+    t = best(rho)
+    t["chan"] = range(len(names)); t["name"] = list(names)
+    t["lo"] = [bands[b][0] for b in t.band]; t["hi"] = [bands[b][1] for b in t.band]
+    return t.sort_values("rho", ascending=False, kind="stable").reset_index(drop=True)
+
+
+def evaluate(R, P, names, fold, rng, rounds=100):
+    """The whole search for one split, then the numbers and outcomes of nine claims that rest on it, by the
+    criteria of the claims file (reading V-a), as the main notebook applies them one by one. Used for variants
+    and for the rounding test. rng() returns the generator of the k-fold rounds. One row for H-a, one for H-b."""
+    score, age, low, pdg = P.MOCA.to_numpy(float), P.AGE.to_numpy(float), P.impaired.to_numpy(), P.pd.to_numpy()
+    rows, tables = [], []
+    for h, rho in zip(("H-a", "H-b"), search(R, score, age, low, fold)):
+        t = chosen(rho, names); q = t.set_index("name"); top = t.head(8); As = coefficients(R, top); g = rng()
+        idx = [geo_mean(loocv(As, top, low)), geo_mean(kfold_rounds(As, top, low, 5, rounds, g)),
+               geo_mean(kfold_rounds(As, top, low, 10, rounds, g))]
+
+        def stat(m):
+            out = []
+            for i in idx:
+                v = i[:, m]; r = len(v); v = v.ravel(); s, a, w = np.tile(score[m], r), np.tile(age[m], r), np.tile(low[m], r)
+                c, p = partial_spearman(v, s, [a]); l1, l2 = regression(v, s, 1), regression(v, s, 2)
+                out.append(dict(rho=c, p=p, **detection(v, w), R2lin=l1["R2"], plin=l1["p"], R2quad=l2["R2"], pquad=l2["p"], LR=2 * (l2["ll"] - l1["ll"])))
+            return pd.Series(out[0]), pd.DataFrame(out).mean()          # leave-one-out, and the mean of the three schemes
+
+        (al, am), (pl, pm), (cl, cm) = stat(np.ones(len(P), bool)), stat(pdg), stat(~pdg)
+        named = int((q.rho[list(NAMED)] > .369).sum()); shared = len(set(top.name) & set(NAMED))
+        side = int(sum(q.hi[c] > 20 for c in BROAD) + sum(q.hi[c] <= 20 for c in LOWF))
+        I = loocv(coefficients(R, t), t, low)[:, 0]; cum = np.exp(np.cumsum(np.log(I), 0) / np.arange(1, len(t) + 1)[:, None])
+        c = pd.DataFrame([dict(rho=partial_spearman(x, score, [age])[0], auc=auc(x, low), acc=detection(x, low)["acc"]) for x in cum])
+        gain = c.iloc[10:].max() / c.iloc[9] - 1
+        ranksum = stats.mannwhitneyu(idx[0][0][low], idx[0][0][~low]).pvalue
+        lower = np.median(idx[0][0][low]) < np.median(idx[0][0][~low])
+        d = [_in(am.auc, .9), _in(am.acc, 80.44), _in(am.sens, 79.52), _in(am.spec, 81.14)]
+        e = [_in(m[k], x) for m, w in ((pm, (.9, 78.9, 82.62, 74.7)), (cm, (.85, 83.59, 64.55, 89.11))) for k, x in zip(("auc", "acc", "sens", "spec"), w)]
+        pattern = cm.acc > am.acc and cm.spec > am.spec and cm.auc < am.auc and cm.sens < am.sens
+        sig = max(al.plin, al.pquad) < .001; pq = stats.chi2.sf(al.LR, 1)
+        rows.append({
+            "H": h, "named_above_0369": named, "in_top8": shared, "median_rho": t.rho.median(), "eighth_rho": t.rho[7], "on_their_side": side,
+            "loocv_rho": al.rho, "mean_rho": am.rho, "PD_rho": pm.rho, "control_rho": cm.rho, "R2lin": am.R2lin, "R2quad": am.R2quad, "p_quad": pq,
+            "auc": am.auc, "acc": am.acc, "sens": am.sens, "spec": am.spec, "rho_gain%": 100 * gain.rho, "top8": " ".join(top.name),
+            "fig2c-single-electrode-leapd": _grade(named == 8 and shared >= 4, named >= 4),
+            "fig2d-frequency-ranges": _grade(side == 8, side >= 6),
+            "table2-leapd-moca": _grade(_in(am.rho, .68) and _in(al.rho, .7) and al.p < .001, al.rho > .37 and al.p < .001),
+            "table2-moca-pd-and-controls": _grade(_in(pm.rho, .66) and _in(cm.rho, .46) and max(pl.p, cl.p) < .001 and cm.rho < pm.rho,
+                                                  min(pm.rho, cm.rho, pl.rho, cl.rho) > 0 and max(pl.p, cl.p) < .05 and cm.rho < pm.rho),
+            "table2-regression-fit": _grade(_in(am.R2lin, .39) and _in(am.R2quad, .46) and sig and pl.R2lin > cl.R2lin and pl.R2quad > cl.R2quad, sig),
+            "results-quadratic-better": _grade(pq < .001, pq < .05),
+            "table2-detection-all": _grade(all(d) and ranksum < .001 and lower, all(d[:2]) and ranksum < .001),
+            "table2-detection-pd-and-controls": _grade(all(e), pattern),
+            "fig3e-number-of-electrodes": _grade((gain <= .1).all() and (c.iloc[9] > c.iloc[0]).all(), False)})
+        tables.append(t)
+    return rows, tables
 
 
 # ---------------------------------------------------------------- whole-dataset passes

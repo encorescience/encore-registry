@@ -91,7 +91,8 @@ outcomes:
   output: claim:fig2a-delta-power
   measured: 0.244
   notes: At P2, the strongest electrode, rho = 0.244 (p = 0.0028) under S-a and 0.249 (p = 0.0023) under
-    S-b. With each electrode's mean removed before the energy normalization, 0.232 and 0.221.
+    S-b. With each electrode's mean removed before the energy normalization, 0.232 (S-a) and 0.221 (S-b).
+    The last is below the tolerance (0.225), so that variant is only partially reproduced.
 - claim: fig2a-theta-power
   outcome: not_reproduced
   notebook: reproduce_anjum_2024.ipynb
@@ -127,11 +128,13 @@ outcomes:
     best eight (H-a); H-b gives 6 or 7 and 3 to 5. Every seed and reading gives this outcome. The search
     takes the best of 18,270 combinations per electrode, so most of the size of these values comes from
     the search. Sixty searches on shuffled scores give a median electrode rho of 0.31 to 0.35 and an eighth
-    best of 0.34 to 0.38. The true scores give 0.356 and 0.392, above all sixty (p = 0.016), so single
-    electrodes do carry some relation with MoCA. In filter_checks.ipynb, with butter(3, band) in place
-    of butter(6, band), all eight named electrodes reach 0.369 (F4 0.420) under the claim's seed and H-a;
-    their rank among all 60 was not tested, so whether the outcome would change is not known. With Yule-Walker
-    LPC six do. Without sub-087 seven do.
+    best of 0.34 to 0.38. The true scores give 0.356 and 0.392, above all sixty (p = 0.016, the smallest
+    that sixty shuffles can give), so single electrodes do seem to carry some relation with MoCA. In filter_checks.ipynb,
+    with butter(3, band) in place of butter(6, band), all eight named electrodes reach 0.369 (F4 0.420)
+    under the claim's seed and H-a; their rank among all 60 was not tested, so whether the outcome would
+    change is not known. With Yule-Walker LPC on all 60 electrodes (lpc_estimator.ipynb) six do, two of
+    them are among the best eight, and the outcome is the same under all five seeds (H-a). Without sub-087
+    seven do.
   deviations:
   - The 10-fold split of the paper is not known, so five random splits are shown.
   - '"6th order" is read as in the group''s 2020 code, butter(6, band), which has 12 poles, as the claims
@@ -149,7 +152,9 @@ outcomes:
     nearly the same rho (P6 0.384 above and 0.392 below, CP2 0.380 and 0.369, F4 0.319 and 0.326), so
     the band chosen there is mostly noise. In filter_checks.ipynb, under the claim's seed and H-a, 6 electrodes
     are on their side with bands down to 2 Hz wide, 5 with butter(3, band) and 3 with Yule-Walker LPC,
-    so the claim would not be reproduced with the last two.
+    so the claim would not be reproduced with the last two. Under H-b and the same seed butter(3, band)
+    puts 7 on their side, which would be partially reproduced. With Yule-Walker 2 or 3 are on their side
+    under every seed (H-a).
   deviations:
   - Rests on an assumption about the parameter search. The Methods word the cost function as Spearman's
     rho, and LEAPD performance as the age-adjusted rho. The claims file marks the age-adjusted one (H-a)
@@ -160,14 +165,15 @@ outcomes:
   output: claim:fig2e-spectral-differences
   notes: In the group means (dB) the LPC peak between 7 and 13 Hz is at 9.55 Hz in impaired and 10.75
     Hz in normal participants, and the raw density of normal participants is higher at all 19 frequencies
-    from 13 to 29 Hz. Means of linear values and either scale of the LPC spectrum give the same. The beta
-    peak is at 21.80 Hz (impaired) and 21.55 Hz (normal). Within PD both parts hold. Within controls,
-    with 11 impaired, the LPC peak shifts the same way (10.70 to 11.35 Hz) but the raw density is higher
-    at only 5 of 19 frequencies (10 with linear means), so the part of the statement about participants
-    without PD is only partly borne out.
+    from 13 to 29 Hz. Either scale of the LPC spectrum gives the same peaks. Means of linear values give
+    other peaks, 8.35 to 8.40 Hz in impaired and 10.00 to 10.15 Hz in normal participants, in the same
+    order and with the same outcome. The beta peak is at 21.80 Hz (impaired) and 21.55 Hz (normal). Within
+    PD both parts hold. Within controls, with 11 impaired, the LPC peak shifts the same way (10.70 to
+    11.35 Hz) but the raw density is higher at only 5 of 19 frequencies (10 with linear means), so the
+    part of the statement about participants without PD is only partly borne out.
   deviations:
   - Group means are taken over dB values, as the axis of Figure 2e is in dB; means of linear values are
-    shown and agree.
+    shown and give the same outcome with the peaks at other frequencies.
 - claim: fig2f-theta-alpha-frequency
   outcome: partially_reproduced
   notebook: reproduce_anjum_2024.ipynb
@@ -200,15 +206,23 @@ outcomes:
     variants, 0.604 with the paper's electrodes and bands, 0.674 with the mean of odds of the 2020 code,
     0.638 without sub-087. On the paper's eight electrodes with their own search (filter_checks.ipynb),
     0.650 with the main setting, 0.641 with bands down to 2 Hz, 0.672 with butter(3, band) and 0.597 with
-    Yule-Walker LPC. The correlation is not evidence that the combined index measures cognition, because
-    electrodes, bands, K and n are chosen on the participants that test them. When the scores are shuffled
-    and the search is repeated on the shuffled scores, the same procedure gives LOOCV rho of 0.60 to 0.75
-    (60 shuffles, mean 0.666), so the true value is no better than chance once the search is counted (p
-    = 0.61). When the search is repeated inside each of ten outer folds, the held-out rho is 0.233, 0.217
-    and 0.203 over three outer splits (p = 0.004 to 0.013) and the AUC 0.61 to 0.63. Both are this attempt's
-    checks, not the paper's analysis, and the paper's own answer to them, the 32 out-of-sample participants,
-    is not in the dataset. Question for the authors. What do the search and the index give when scores
-    are shuffled before the search?
+    Yule-Walker LPC, which misses the tolerance for LOOCV (from 0.63), as do all five seeds with it (0.554
+    to 0.601). With Yule-Walker on all 60 electrodes and the best eight of them (lpc_estimator.ipynb)
+    the mean is 0.623 and LOOCV 0.638 under the claim's seed, within tolerance (from 0.612 and 0.63).
+    Over the five seeds they are 0.611 to 0.631 and 0.629 to 0.644, and the seeds plus 2000 and plus 4000
+    would be partially reproduced. The claims file calls Yule-Walker the usual meaning of LPC and has
+    Burg's method decide, after the 2020 code. butter(3, band) was not run on all 60 electrodes. The correlation
+    is not evidence that the combined index measures cognition, because electrodes, bands, K and n are
+    chosen on the participants that test them. When the scores are shuffled and the search is repeated
+    on the shuffled scores, the same procedure gives LOOCV rho of 0.60 to 0.75 (60 shuffles, mean 0.666),
+    so the true value is no better than chance once the search is counted (p = 0.61). When the search
+    is repeated inside each of ten outer folds, the held-out rho is 0.233, 0.217 and 0.203 over three
+    outer splits and the AUC 0.61 to 0.63. The p-values of these rho (0.004 to 0.013) come from the t
+    formula, not from shuffles, and the three splits share the same participants, so they are a hint of
+    a weaker relation and not a test. Both are this attempt's checks, not the paper's analysis, and the
+    paper's own answer to them, the 32 out-of-sample participants, is not in the dataset. Questions for
+    the authors. What do the search and the index give when scores are shuffled before the search? What
+    was the LPC estimator, Burg's or Yule-Walker?
   deviations:
   - The filter form, Burg's estimator, the 1 Hz steps and the smallest band width come from the group's
     2020 code, as the claims file says.
@@ -224,7 +238,9 @@ outcomes:
     see table2-leapd-moca for what the same procedure gives on shuffled scores. Beta power at P4 involves
     no fitted parameters, so the two are not compared on equal terms. With shuffled scores and the search
     repeated, LEAPD exceeds beta power by 0.42 to 0.74 in rho, more than the 0.33 of the true scores in
-    all 60 shuffles, so the advantage is no evidence for LEAPD.
+    all 60 shuffles. That comparison is not a fair test, since shuffling also removes the real correlation
+    of beta power. With beta power kept at 0.324 the null difference is 0.27 to 0.43 and p = 0.61. The
+    LEAPD correlation itself is no better than its null, so the advantage is no evidence for LEAPD.
   deviations:
   - One is taken from the sample size for the age covariate in Steiger's z, a standard choice.
 - claim: table2-moca-pd-and-controls
@@ -243,7 +259,9 @@ outcomes:
     (partially reproduced). H-b gives partially reproduced under four seeds and reproduced under the seed
     plus 3000. All LOOCV correlations have p < 0.01. The electrodes and parameters are chosen on the participants
     that test them, as in the paper; see table2-leapd-moca for what the same procedure gives on shuffled
-    scores.
+    scores. With Yule-Walker LPC (lpc_estimator.ipynb) the means are 0.573 in PD and 0.465 in controls
+    under the claim's seed, which would be partially reproduced, and controls are not lower under the
+    four other seeds (H-a).
   deviations:
   - Rests on an assumption about the parameter search. The Methods word the cost function as Spearman's
     rho, and LEAPD performance as the age-adjusted rho. The claims file marks the age-adjusted one (H-a)
@@ -299,7 +317,9 @@ outcomes:
   notes: Likelihood ratio 14.3, p = 0.00015. Over the five seeds (H-a) p is 0.00015, 0.00002, 0.0001,
     0.00101 and 0.0000006; the seed plus 3000 misses 0.001 by a little and would be partially reproduced.
     H-b gives p = 0.0005 under the claim's seed. With the search repeated on 60 shuffles of the scores
-    the likelihood ratio is 21.5 on average, so the curve is a product of the procedure too.
+    the likelihood ratio is 21.5 on average, so the curve is a product of the procedure too. With Yule-Walker
+    LPC (lpc_estimator.ipynb) p is just above 0.001 under the claim's seed and the claim would be partially
+    reproduced.
 - claim: results-no-pd-effect
   outcome: reproduced
   notebook: reproduce_anjum_2024.ipynb
@@ -366,12 +386,15 @@ outcomes:
   notes: Mean of the three schemes, AUC 0.847, accuracy 76.95%, sensitivity 85.65%, specificity 70.41%
     (tolerance from 73.03%); rank-sum p = 6e-13, impaired lower. Over the five seeds (H-a) AUC is 0.835
     to 0.863, accuracy 72.5 to 78.0%, sensitivity 85.6 to 93.5% and specificity 61.5 to 70.4%, the same
-    outcome each time, as is H-b. With the mean of odds of the 2020 code all four are within tolerance
-    (0.862, 79.6%, 76.6%, 81.9%). With the search repeated on 60 shuffles of the scores the LOOCV AUC
-    is 0.80 to 0.91 (mean 0.844) and accuracy 73.2% on average, against 0.845 and 77.9% on the true scores
-    (p = 0.49 and 0.07). With the search inside each of ten outer folds the AUC is 0.61 to 0.63 and accuracy
-    53.0 to 58.4% over three outer splits, where calling everyone normal gives 57.0% (table2-leapd-moca).
-    The detection is therefore not evidence that the index measures cognition.
+    outcome each time, as is H-b. Under the seed plus 1000 accuracy is only 0.1 point above its bound
+    (72.50 against 72.40), so the agreement of the seeds is fragile there. Four changes in the last digit
+    of the coefficients under each of the five seeds (lpc_estimator.ipynb) leave every outcome as it is,
+    with accuracy at 72.50 under that seed. With the mean of odds of the 2020 code all four are within
+    tolerance (0.862, 79.6%, 76.6%, 81.9%). With the search repeated on 60 shuffles of the scores the
+    LOOCV AUC is 0.80 to 0.91 (mean 0.844) and accuracy 73.2% on average, against 0.845 and 77.9% on the
+    true scores (p = 0.49 and 0.07). With the search inside each of ten outer folds the AUC is 0.61 to
+    0.63 and accuracy 53.0 to 58.4% over three outer splits, where calling everyone normal gives 57.0%
+    (table2-leapd-moca). The detection is therefore not evidence that the index measures cognition.
 - claim: fig3c-spectral-auc
   outcome: reproduced
   notebook: reproduce_anjum_2024.ipynb
@@ -509,15 +532,16 @@ findings:
   notebook: reproduce_anjum_2024.ipynb
   output: finding-channel-metadata
   statement: All channels.tsv files give type and units as n/a, including the channels that are not EEG
-    (Resp in 29 recordings, X, Y and Z in sub-068). Amplitudes are of a size that fits microvolts.
+    (Resp in 29 recordings, X, Y and Z in sub-068). Amplitudes are of a size that fits microvolts (a median
+    channel standard deviation of 41.6 in sub-001, and of 22.8 over participants).
 - kind: metadata_error
   about: data
   severity: minor
   notebook: reproduce_anjum_2024.ipynb
   output: finding-channel-metadata
-  statement: The JSON files give AFz as the ground, but AFz is a recorded channel in all 149 recordings.
-    The electrode coordinates are stated in mm and lie on a unit sphere. The README says EEG was recorded
-    for two minutes; the recordings last 2.0 to 5.7 minutes.
+  statement: The JSON files of all 149 recordings give AFz as the ground, but AFz is a recorded channel
+    in all 149 recordings. The electrode coordinates of all recordings are stated in mm and lie on a unit
+    sphere. The README says EEG was recorded for two minutes; the recordings last 2.0 to 5.7 minutes.
 - kind: metadata_insufficient
   about: data
   severity: minor
@@ -539,10 +563,10 @@ findings:
     the claims file found none in the GitHub account named). Questions for the authors. Was the correlation
     maximized in the parameter search adjusted for age? What were the split of the 10-fold round, the
     LPC order and the subspace dimension of each electrode, the step and the narrowest width of the bands
-    and the LPC estimator? Is the "6th order" filter butter(6, band), with 12 poles, or butter(3, band),
-    with 6, and was it applied as second-order sections or as a transfer function, which is unstable in
-    SciPy for 53 of the 406 bands? The bands chosen, the order of PD and controls, and the gain beyond
-    10 electrodes change with them here.
+    and the LPC estimator (Burg's or Yule-Walker)? Is the "6th order" filter butter(6, band), with 12
+    poles, or butter(3, band), with 6, and was it applied as second-order sections or as a transfer function,
+    which is unstable in SciPy for 53 of the 406 bands? The bands chosen, the order of PD and controls,
+    and the gain beyond 10 electrodes change with them here.
 - kind: other
   about: paper
   notebook: reproduce_anjum_2024.ipynb
@@ -570,7 +594,9 @@ verifications:
   reviewed: The first executed notebook with the conclusion cells and the summary removed, the helper
     module and the claims file, with the paper's full text. The verifier tested the helper functions on
     synthetic inputs and looked at the archive's file list for the blocked claims. It did not run the
-    notebook again or download any EEG. Its report is transcripts/anjum-2024/verifier-1-report.md.
+    notebook again or download any EEG. Its report is transcripts/anjum-2024/verifier-1-report.md. Cell
+    numbers in the reasons are those of that first notebook. Its cells 15, 17 and 49 are now 19, 22 and
+    69.
   results:
   - claim: methods-impairment-counts
     agrees: true
@@ -581,8 +607,8 @@ verifications:
     response: No change to the claim. On problem 5, the data check now names the pair (sub-121 and sub-133)
       and shows that the correlation is line noise. It is -0.03 from 1 to 45 Hz and -0.78 from 55 to 65
       Hz, and 90% of the power of sub-121 at Cz lies in 55 to 65 Hz. All pairs are also compared at every
-      lag. The highest correlation is 0.13, where 30 s copied from one recording into another would give
-      0.17.
+      lag. The highest correlation is 0.13, where 30 s copied from one recording into another gave 0.17
+      in the one pair tried (round 2 tries more).
   - claim: table1-moca-lower-in-pd
     agrees: true
     outcome: reproduced
@@ -598,9 +624,10 @@ verifications:
     outcome: partially_reproduced
     reason: P4 is the top electrode. S-a gives 0.324, just below the 0.333 bound, with p = 6e-5. S-b gives
       0.366, which would be reproduced. (Problem 2) The reading labelled best supported for spectra (S-a)
-      decides two outcomes against the evidence. S-b would make both reproduced. The preset rule should
-      stand, since switching now would be choosing by outcome. The conclusion should say that the paper
-      probably used S-b.
+      decides two outcomes against the evidence. S-b would make both reproduced. The claims file also
+      takes its Welch settings from display_psdB.m but not the normalization that, by its own account,
+      the function calls. The preset rule should stand, since switching now would be choosing by outcome.
+      The conclusion should say that the paper probably used S-b.
     response: Outcome kept, as the verifier advises. The conclusion, the summary, the README and the notes
       now say that the paper probably used S-b and that the claim is reproduced with it.
   - claim: fig2a-alpha-power
@@ -623,8 +650,10 @@ verifications:
     outcome: not_reproduced
     reason: At F5, S-a gives -0.154, p = 0.062. S-b gives -0.170, p = 0.039, which would be reproduced.
       (Problem 2) The reading labelled best supported for spectra (S-a) decides two outcomes against the
-      evidence. S-b would make both reproduced. The preset rule should stand, since switching now would
-      be choosing by outcome. The conclusion should say that the paper probably used S-b.
+      evidence. S-b would make both reproduced. The claims file also takes its Welch settings from display_psdB.m
+      but not the normalization that, by its own account, the function calls. The preset rule should stand,
+      since switching now would be choosing by outcome. The conclusion should say that the paper probably
+      used S-b.
     response: Outcome kept, as the verifier advises. The conclusion, the summary, the README and the notes
       now say that the paper probably used S-b and that the claim is reproduced with it.
   - claim: fig2b-alpha-theta-ratio
@@ -688,12 +717,12 @@ verifications:
       (Problem 1) The reproduced LEAPD-MoCA correlation is no better than chance once the search is counted.
       Repeating the whole search on shuffled scores gives a combined LOOCV rho of 0.60 to 0.72 (mean 0.662)
       and an AUC of 0.81 to 0.88 (mean 0.836). Putting the search inside outer folds gives rho 0.22, AUC
-      0.62 and accuracy 53.7%. This follows the paper's procedure, so the criterion outcomes stand. They
-      must not be read as evidence that LEAPD indexes cognition. The same applies to every claim built
-      on the combined index, including its advantage over beta power and the detection claims. The null
-      uses 10 shuffles and the nested estimate one split. That is enough for the direction, not for a
-      precise p. (Problem 7, does not affect a conclusion) The p-values in the "mean" rows, and those
-      pooled over 100 rounds, have no inferential meaning.
+      0.62 and accuracy 53.7%, below the 57% from calling everyone normal. This follows the paper's procedure,
+      so the criterion outcomes stand. They must not be read as evidence that LEAPD indexes cognition.
+      The same applies to every claim built on the combined index, including its advantage over beta power
+      and the detection claims. The null uses 10 shuffles and the nested estimate one split. That is enough
+      for the direction, not for a precise p. (Problem 7, does not affect a conclusion) The p-values in
+      the "mean" rows, and those pooled over 100 rounds, have no inferential meaning.
     response: Outcome kept. The null now has 60 full searches and gives a p for each measure (rho 0.61,
       AUC 0.49), and the nested estimate has three outer splits (rho 0.20 to 0.23). The verifier asked
       for at least 100 shuffles; 60 is what fits in a notebook of under an hour. The conclusion, the summary
@@ -706,9 +735,10 @@ verifications:
       LEAPD-MoCA correlation is no better than chance once the search is counted. Repeating the whole
       search on shuffled scores gives a combined LOOCV rho of 0.60 to 0.72 (mean 0.662) and an AUC of
       0.81 to 0.88 (mean 0.836). Putting the search inside outer folds gives rho 0.22, AUC 0.62 and accuracy
-      53.7%. This follows the paper's procedure, so the criterion outcomes stand. They must not be read
-      as evidence that LEAPD indexes cognition. The same applies to every claim built on the combined
-      index, including its advantage over beta power and the detection claims.
+      53.7%, below the 57% from calling everyone normal. This follows the paper's procedure, so the criterion
+      outcomes stand. They must not be read as evidence that LEAPD indexes cognition. The same applies
+      to every claim built on the combined index, including its advantage over beta power and the detection
+      claims.
     response: Outcome kept. The advantage over beta power is now computed for each shuffle too. It is
       larger than the true one in all 60, and the conclusion says that it is no evidence for LEAPD.
   - claim: table2-moca-pd-and-controls
@@ -730,9 +760,9 @@ verifications:
   - claim: supptable2-shuffled-moca
     agrees: true
     outcome: reproduced
-    reason: Median p 0.52; every setting is at least 0.39. (Problem 1) The paper's randomization test
-      keeps the parameters fixed, so it cannot detect this. "Reproduced" on the shuffled claims does not
-      rule out overfitting.
+    reason: Median p 0.52; every setting is at least 0.39. (Problem 1) The reproduced LEAPD-MoCA correlation
+      is no better than chance once the search is counted. The paper's randomization test keeps the parameters
+      fixed, so it cannot detect this. "Reproduced" on the shuffled claims does not rule out overfitting.
     response: No change of outcome. The conclusion and the summary say that this control does not cover
       the choice of the parameters.
   - claim: table2-out-of-sample-moca
@@ -761,8 +791,9 @@ verifications:
   - claim: supptable2-shuffled-regression
     agrees: true
     outcome: reproduced
-    reason: Median p 0.44 and 0.41. (Problem 1) The paper's randomization test keeps the parameters fixed,
-      so it cannot detect this. "Reproduced" on the shuffled claims does not rule out overfitting.
+    reason: Median p 0.44 and 0.41. (Problem 1) The reproduced LEAPD-MoCA correlation is no better than
+      chance once the search is counted. The paper's randomization test keeps the parameters fixed, so
+      it cannot detect this. "Reproduced" on the shuffled claims does not rule out overfitting.
     response: No change.
   - claim: results-out-of-sample-regression
     agrees: true
@@ -796,28 +827,25 @@ verifications:
       below 73.03. (Problem 1) The reproduced LEAPD-MoCA correlation is no better than chance once the
       search is counted. Repeating the whole search on shuffled scores gives a combined LOOCV rho of 0.60
       to 0.72 (mean 0.662) and an AUC of 0.81 to 0.88 (mean 0.836). Putting the search inside outer folds
-      gives rho 0.22, AUC 0.62 and accuracy 53.7%. This follows the paper's procedure, so the criterion
-      outcomes stand. They must not be read as evidence that LEAPD indexes cognition. The same applies
-      to every claim built on the combined index, including its advantage over beta power and the detection
-      claims.
+      gives rho 0.22, AUC 0.62 and accuracy 53.7%, below the 57% from calling everyone normal. This follows
+      the paper's procedure, so the criterion outcomes stand. They must not be read as evidence that LEAPD
+      indexes cognition. The same applies to every claim built on the combined index, including its advantage
+      over beta power and the detection claims.
     response: Outcome kept. The search-matched null is shown for the AUC (p = 0.49) and accuracy (p =
-      0.07), and the nested results for three splits, and the conclusion states them. Found while revising.
-      The kept copy of the first round's run gave an accuracy of 70.6% under the seed plus 1000, which
-      is not reproduced, where the record said that every seed agrees. The likely cause is rounding, since
-      the highest LPC orders work close to its limit and the compiled code depended on the processor.
-      The code is now the same on every x86-64 processor, a new cell shows what a change in the last digit
-      does, and two full runs of the revised entry agree in every result. All five seeds give this outcome
-      in both.
+      0.07), and the nested results for three splits, and the conclusion states them. The code is now
+      the same on every x86-64 processor, because the highest LPC orders work close to rounding precision,
+      and a new cell shows what a change in the last digit does. All five seeds give this outcome. (Shortened
+      in round 2, which found that a comparison of runs described here was not shown in any output.)
   - claim: fig3c-spectral-auc
     agrees: true
     outcome: reproduced
     reason: 0.680 and 0.605 (0.634 under S-b), both below 0.845. (Problem 1) The reproduced LEAPD-MoCA
       correlation is no better than chance once the search is counted. Repeating the whole search on shuffled
       scores gives a combined LOOCV rho of 0.60 to 0.72 (mean 0.662) and an AUC of 0.81 to 0.88 (mean
-      0.836). Putting the search inside outer folds gives rho 0.22, AUC 0.62 and accuracy 53.7%. This
-      follows the paper's procedure, so the criterion outcomes stand. They must not be read as evidence
-      that LEAPD indexes cognition. The same applies to every claim built on the combined index, including
-      its advantage over beta power and the detection claims.
+      0.836). Putting the search inside outer folds gives rho 0.22, AUC 0.62 and accuracy 53.7%, below
+      the 57% from calling everyone normal. This follows the paper's procedure, so the criterion outcomes
+      stand. They must not be read as evidence that LEAPD indexes cognition. The same applies to every
+      claim built on the combined index, including its advantage over beta power and the detection claims.
     response: Outcome kept. The conclusion now says that the parameters of LEAPD were chosen on the same
       participants.
   - claim: table2-detection-pd-and-controls
@@ -832,8 +860,9 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: Median p 0.46, accuracy 49.5% and AUC 0.506, against the paper's 50.34% and 0.49. (Problem
-      1) The paper's randomization test keeps the parameters fixed, so it cannot detect this. "Reproduced"
-      on the shuffled claims does not rule out overfitting.
+      1) The reproduced LEAPD-MoCA correlation is no better than chance once the search is counted. The
+      paper's randomization test keeps the parameters fixed, so it cannot detect this. "Reproduced" on
+      the shuffled claims does not rule out overfitting.
     response: No change of outcome.
   - claim: suppfig3-balanced-groups
     agrees: true
@@ -862,4 +891,273 @@ verifications:
     agrees: true
     outcome: reproduced
     reason: The lowest median p at any length is 0.38 (rho) and 0.40 (classes).
+    response: No change.
+- date: '2026-12-30'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: Round 2. Both executed notebooks in full after the first revision, with their conclusions
+    and summary, the helper module, the claims file, the attempt record, the README and the paper's text.
+    The verifier did not run anything again or download EEG. It queried OpenNeuro's metadata for the datasets
+    named in the blocked notes. It found no misreading of the paper that changes an outcome, and the round-1
+    points resolved. No finding is rated critical, and it would not raise any to critical, so there is
+    no list of findings for this round. On the finding about the ground and the coordinates it noted that
+    the cell read sub-001 only; the cell now reads all 149 recordings, and prints the durations and an
+    amplitude. Its report is transcripts/anjum-2024/verifier-2-report.md.
+  results:
+  - claim: methods-impairment-counts
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 3) The README says "no sign of a recording
+      deposited twice, in whole or in part". Cell 5 tests one planted 30 s copy in one pair (0.173, against
+      an observed maximum of 0.13). Shorter copies could be missed. Cell 6 states the 30 s limit. The
+      README should too.
+    response: No change to the claim. Copies of 10 to 60 s are now planted in 149 pairs. The correlation
+      finds 60 s in all of them, 30 s in 84% and 10 s in none, so the 30 s limit of cell 6 was too favourable
+      and is corrected. A new check looks for runs of 16 identical successive sample differences at Cz
+      and finds none shared by two recordings, which rules out exact copies there but not altered ones.
+      The README states these limits.
+  - claim: table1-moca-lower-in-pd
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: table1-nih-lower-in-pd
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: fig2a-beta-power
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumption S-a is acceptable only because it was fixed beforehand.
+      The outputs favour S-b (cells 27, 30, 33, 36, 39, 89), and the entry says so.
+    response: No change. The assumption and the result under S-b stay as they were stated.
+  - claim: fig2a-alpha-power
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig2a-gamma-power
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig2a-delta-power
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 6) The note gives 0.221 for S-b with the mean
+      removed, but not that this variant is only partially reproduced (cell 36).
+    response: The note and the conclusion now say so.
+  - claim: fig2a-theta-power
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes. The assumption S-a is acceptable only because it was fixed beforehand.
+      The outputs favour S-b (cells 27, 30, 33, 36, 39, 89), and the entry says so.
+    response: No change. The assumption and the result under S-b stay as they were stated.
+  - claim: fig2b-alpha-theta-ratio
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig2c-single-electrode-leapd
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. What remains. butter(3) was not run on all 60 electrodes. It
+      lifts all eight named electrodes above 0.369, so fig2c-single-electrode-leapd could change. The
+      record says this. The single-electrode p of 0.016 is the smallest that 60 shuffles can give.
+    response: Outcome kept. The conclusion and the note say that 0.016 is the smallest possible p. butter(3,
+      band) was still not run on all 60 electrodes. It needs about half an hour more of encoding, which
+      did not fit this run beside the Yule-Walker search, and the claims file has butter(6, band) decide.
+      The README and the summary now state this limit. Yule-Walker LPC was run on all 60 (lpc_estimator.ipynb)
+      and gives the same outcome.
+  - claim: fig2d-frequency-ranges
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. The assumption H-a is defensible but debatable. The Methods
+      twice word the maximized quantity as "Spearman's rho correlation" without age. The Summary now gives
+      both arguments. (Section 2, item 2) "fig2d-frequency-ranges would therefore not be reproduced with
+      butter(3)" holds for H-a. Under H-b at the first seed, butter(3) over 4 Hz puts 7 electrodes on
+      their side, which is partially reproduced (cell 7). The record's note states the H-a limit correctly.
+    response: Outcome kept. The conclusion of filter_checks.ipynb now limits the sentence to H-a and gives
+      the H-b result, and so does the note.
+  - claim: fig2e-spectral-differences
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 5) "Means of linear values and either scale
+      of the LPC spectrum give the same". The outcome is the same. The peaks are not, 8.35 to 8.40 and
+      10.00 to 10.15 Hz with linear means, against 9.55 and 10.75 Hz (cell 51).
+    response: The note, the deviation and the conclusion now give the peaks of the linear means.
+  - claim: fig2f-theta-alpha-frequency
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig2f-beta-amplitude
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: table2-leapd-moca
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 1) "The size of the correlations does not depend
+      on these choices" is contradicted for Yule-Walker. Its LOOCV rho under H-a is 0.554 to 0.601, against
+      0.621 to 0.707 with the main setting. The first-seed value, 0.597, is below the LOOCV tolerance
+      (0.63), and the record prints it without saying so. The claims file calls Yule-Walker "the usual
+      meaning of LPC", so this should be said. It was not run on all 60 electrodes, so the effect on table2-leapd-moca
+      is unknown. The nested p-values come from a standard t formula, not a shuffled null, and the three
+      splits reuse the same participants. "Do point to a real relation" is fair as a hint, not as a test.
+    response: Outcome kept. The sentence is corrected in filter_checks.ipynb and in the summary, and the
+      note says that 0.597 misses the tolerance. A new notebook, lpc_estimator.ipynb, runs Yule-Walker
+      on all 60 electrodes. The mean is 0.623 and LOOCV 0.638 under the claim's seed, within tolerance,
+      and two of the four other seeds fall just short. The nested rho is now called a hint, with the reasons
+      the verifier gives.
+  - claim: results-leapd-stronger-than-beta
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 7) The sentence on 60 shuffles is correct (cell
+      63). Shuffling also removes beta power's real correlation, which widens the null difference, so
+      p = 1.00 is not a fair test of the difference. The conclusion still stands, because the LEAPD rho
+      itself is no better than its null.
+    response: The cell now also gives the comparison with beta power kept at its true correlation (p =
+      0.61), and the conclusion and the note say why the first one is not fair.
+  - claim: table2-moca-pd-and-controls
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes. The assumption H-a is defensible but debatable. The Methods
+      twice word the maximized quantity as "Spearman's rho correlation" without age. The Summary now gives
+      both arguments.
+    response: Outcome kept, resting on H-a. The note adds the result with Yule-Walker LPC, which would
+      be partially reproduced under the claim's seed.
+  - claim: results-moca-relation-with-confounds
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified.
+    response: No change.
+  - claim: supptable2-shuffled-moca
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. On my round-1 reason, "it cannot detect this" no longer has
+      anything for "this" to refer to. It meant overfitting from the parameter search.
+    response: The sentence that came before it is restored in the round-1 reason. No change to the claim.
+  - claim: table2-out-of-sample-moca
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: table2-regression-fit
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: results-quadratic-better
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change of outcome. The note adds the result with Yule-Walker LPC, which would be partially
+      reproduced under the claim's seed.
+  - claim: results-no-pd-effect
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: supptable2-shuffled-regression
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. On my round-1 reason, "it cannot detect this" no longer has
+      anything for "this" to refer to. It meant overfitting from the parameter search.
+    response: The sentence that came before it is restored in the round-1 reason. No change to the claim.
+  - claim: results-out-of-sample-regression
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: suppfig1-nih-spectral-power
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: table2-nih-leapd
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: table2-nih-pd-and-controls
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: supptable2-shuffled-nih
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: table2-detection-all
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes. (Section 2, item 4) The statement that two runs of the first-round
+      code gave different numbers at the second seed is not shown in any output. The record's "two full
+      runs of the revised entry agree in every result" is also not shown. What remains. The last-digit
+      test covers one perturbation at the first seed. At the second seed this claim passes on accuracy
+      by only 0.1 point (72.50 against a bound of 72.40, cell 86). "All seeds agree" is therefore fragile
+      at that seed. The deciding seed is not affected.
+    response: Outcome kept. Both statements are removed. lpc_estimator.ipynb now changes the last digit
+      four times under each of the five seeds. None of the 180 outcomes moves, and accuracy under the
+      second seed stays at 72.50. The conclusion and the note say that the margin there is 0.1 point.
+  - claim: fig3c-spectral-auc
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: table2-detection-pd-and-controls
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: supptable2-shuffled-detection
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes. On my round-1 reason, "it cannot detect this" no longer has
+      anything for "this" to refer to. It meant overfitting from the parameter search.
+    response: The sentence that came before it is restored in the round-1 reason. No change to the claim.
+  - claim: suppfig3-balanced-groups
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: table2-out-of-sample-detection
+    agrees: true
+    outcome: blocked
+    reason: I agree with all 38 outcomes. All nine blocked claims are justified. ds008875 has only participant_id
+      and group in participants.tsv. ds007020 says it holds no clinical data beyond mortality. ds008768
+      refuses access. I did not check the deleted lab link.
+    response: No change.
+  - claim: fig3e-number-of-electrodes
+    agrees: true
+    outcome: not_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: fig3e-truncation
+    agrees: true
+    outcome: partially_reproduced
+    reason: I agree with all 38 outcomes.
+    response: No change.
+  - claim: results-truncation-shuffled
+    agrees: true
+    outcome: reproduced
+    reason: I agree with all 38 outcomes.
     response: No change.
