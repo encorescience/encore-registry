@@ -93,7 +93,7 @@ claims:
     Table S3, fourth column
   quote: In comparison to the execution of the simple hand action, there was a significant increase in
     the concentration changes of HbO during the execution of the complex hand action at three ROIs in
-    the right hemisphere
+    the right hemisphere ... pars opercularis IFG and PMv
   statistics:
   - about: execution complex against execution simple, right IFG/PMv, 2 to 8 s
     test: paired t test
@@ -207,7 +207,7 @@ claims:
   source: Results, Brain response showed lateralization during the observation task, paragraph 1;
     Figure 5a, right column; Table S3, third column
   quote: Compared to the control condition, HbO changes were significantly higher during observation of
-    complex hand actions at three ROIs in the right hemisphere
+    complex hand actions at three ROIs in the right hemisphere ... pars opercularis IFG/PMv
   statistics:
   - about: observation complex against visual control, right IFG/PMv, 7 to 10 s
     test: paired t test
@@ -294,8 +294,9 @@ claims:
   criterion: A claim of absence, judged on the paper's test. Common method M1 to M9 on observation
     simple against visual control, all twelve regions, with readings R1 to R7. The paper gives no time
     window for this contrast. The readings are (a) 7 to 10 s, its window for observation complex
-    against visual control, taken as the base, and (b) 6 to 12 s, its window for observation complex
-    against simple. Reproduced when no region has a corrected p below 0.05, not reproduced when any
+    against visual control, taken as the base, (b) 6 to 12 s, its window for observation complex
+    against simple, and (c) 7 to 11 s, its window for observation simple against baseline (supplement,
+    legend of the channel-wise observation simple figure). Reproduced when no region has a corrected p below 0.05, not reproduced when any
     does. The mean differences are given either way.
 - id: fig6a-obs-complexity-right-ifg-pmv
   statement: In the right pars opercularis IFG/PMv, HbO is higher during observation of the complex
@@ -390,9 +391,10 @@ claims:
     earlier time point, around 4 s after stimulus onset, during the execution task
   expected:
   - quantity: Time of the group average HbO maximum, observation complex, right IPL/supramarginal gyrus
-      (midpoint of the reported 8 to 12 s; the bounds are widened by 10% in the criterion)
-    value: 10
-    tolerance: 3.2
+      (the paper reports 8 to 12 s; value and tolerance are the centre and half-width of that range
+      with each bound widened by 10%, 7.2 to 13.2 s)
+    value: 10.2
+    tolerance: 3
     unit: s
   - quantity: Time of the group average HbO maximum, execution complex, right IPL/supramarginal gyrus
       (tolerance of half a second, as the paper says around 4 s, to the whole second)
@@ -507,10 +509,13 @@ claims:
   source: Discussion, limitations paragraph
   quote: Thus, we also performed all the analysis excluding the two left-handed subjects. We did not
     find any change in the results presented in this work
-  criterion: The region tests of Table S3 (common method M1 to M9, readings R1 to R7) repeated without
-    the two left-handed participants. The paper does not say what counts as a change; it is read here as
-    a region and contrast moving across the corrected threshold of 0.05. Reproduced when the 36 tests
-    (three contrasts, twelve regions) fall on the same side of the threshold with and without them, not
+  criterion: The paper repeated "all the analysis". The tests of the main text are repeated here without
+    the two left-handed participants, namely the 36 region tests of Table S3 (three contrasts, twelve
+    regions; common method M1 to M9, readings R1 to R7), the twelve of obs-simple-control-none (its base
+    window) and the two peak-time tests of hbo-peaks-earlier-in-execution and
+    hbr-peak-time-no-difference (their base readings). The paper does not say what counts as a change;
+    it is read here as a test moving across the threshold of 0.05 (corrected for the region tests).
+    Reproduced when all 50 tests fall on the same side of the threshold with and without them, not
     reproduced when any moves, and those that move are listed with both p values. The paper counts 19
     right-handed among 21. Handedness must be known for each participant.
 - id: figs2-obs-simple-against-baseline
@@ -610,7 +615,9 @@ claims:
     averaged from 2 to 6 s against its mean from -2 to 0 s, paired t test, FDR corrected (figure
     legend), over the channels of one hemisphere (Methods, "to each hemisphere"). Reproduced when each of
     the two regions (channels from Table S2) has at least one channel with corrected p below 0.05 and HbO
-    above baseline. Partially reproduced when one does. The figure also marks channels 1, 6, 14, 15, 16
+    above baseline. Partially reproduced when one does. Channel 18, the only channel of right IFG/PMv
+    marked, is printed as 0.05, so the paper's own result there sits at the threshold; its p is to be
+    reported to three decimals. The figure also marks channels 1, 6, 14, 15, 16
     and 43, in no region, and channel 26 (right IPL/supramarginal gyrus, printed 0.05), which the
     legend lists as significant before correction only; all significant channels are to be listed.
 - id: figs6-control-against-baseline-none
@@ -626,3 +633,37 @@ claims:
     hemisphere"). The legend gives the 7 to 11 s window for "observation simple condition", read here as
     a slip for the control condition the figure shows. Reproduced when no channel has a corrected p
     below 0.05, not reproduced when any does. The mean changes are given either way.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the supplement PDF, Figures 1 and 3 to 8 on the publisher's site, and
+    the four HOMER functions at the commits named in the opening comment. Figures 9 to 11 were not
+    viewed. The 20 p-values the checker does not find are printed in Table S3 or over the channels of
+    the supplementary figures, which have no text file; each was confirmed there by reading.
+  - fig4a-exec-right-ifg-pmv and fig5a-obs-control-right-ifg-pmv, quote. Each stopped before the region
+    the claim is about; the words naming IFG/PMv were added.
+  - obs-simple-control-none, criterion. Added the reading 7 to 11 s, which the supplement gives for
+    observation simple against baseline; the claim named only the windows of the other two contrasts.
+  - fig7-group-hbo-peak-times, expected. 10 with tolerance 3.2 allowed 6.8 to 13.2 s, while the criterion
+    (8 to 12 s, each bound widened by 10%) allows 7.2 to 13.2 s. Now 10.2 with tolerance 3, the same
+    range.
+  - right-handed-only-unchanged, criterion. The Discussion says all the analysis was repeated, but only
+    the 36 tests of Table S3 were. Added the observation simple against control tests and the two
+    peak-time tests.
+  - figs5-exec-complex-against-baseline, criterion. Added that the only marked channel of right IFG/PMv
+    is printed as 0.05, at the threshold the criterion applies.
+  - Not settled, right IPL/supramarginal gyrus (R7). Table S2 lists five channels and the icons of
+    Figures 4 to 7 mark six; the position of the sixth fits channel 14 in Figure 1b. Both readings stay.
+  - Not settled, hbo-peaks-earlier-in-execution and hbr-peak-time-no-difference. The paper names neither
+    the region, the conditions nor the search interval of the peak times, nor what the spread after
+    each mean is. The readings stay as named.
+  - Not settled, fig8-11-image-peak-windows. The paper read the maps by eye. In Figure 8 (left
+    hemisphere, HbO, execution complex) frontal vertices stay at the top of the colour scale from 3 to
+    15 s, so the map does not show by itself a peak within 3 to 9 s, and the readings of the peak are the
+    registry's.
+  - Not settled, fig6c-obs-complexity-right-ipl-marginal. The paper does not define marginal
+    significance; the band 0.045 to 0.055 comes from the printed value of about 0.05.
+  - Not settled, the settings passed to the HOMER functions (R2 to R6), which no linked code gives.
