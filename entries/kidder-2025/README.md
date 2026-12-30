@@ -53,7 +53,13 @@ For two claims on temporal generalization (aspect ratio in intact stimuli, anima
 "not reproduced" means that a 10% cut-off set by the registry is missed. The authors' own deposited accuracies
 miss it too. The claims on Figure 5 are judged over the ways of building the linear model that the authors'
 deposited files support. The absence of category in silhouettes fails with the four categories the paper
-describes, and comes closer with the three classes of the deposited category matrix.
+describes, and comes closer with the three classes of the deposited category matrix, so the difference
+probably comes in large part from the model matrix. The partial result for aspect ratio as the first best model
+rests on the authors' deposited coding of the images of median aspect ratio, which the claim's criterion does not
+list. With the coding it lists, the outcome would be not reproduced.
+
+Times "after stimulus offset" in the table are the paper's, counted from 200 ms after onset. In these data each
+image was on for 100 ms, and 200 ms is the onset of the next image.
 
 Checks made on the data: trial counts, triggers against the events files, the clocks of the log and the
 recording, the aspect ratio classes against the images, duplicate recordings, and the authors' deposited
@@ -64,7 +70,8 @@ used to find how the linear model of Figure 5 was set up. The checks passed, apa
 The claims on Figure 5 also use the stimulus images, which are on OSF (node c9wqt) and not in the dataset.
 The searchlight uses the sensor positions of FieldTrip's biosemi64 layout.
 
-- `reproduce_kidder_2025.ipynb`: the analysis. It streams 16 GB of recordings and takes about 50 minutes on
-  four CPUs, with up to 12 GB of memory.
+- `reproduce_kidder_2025.ipynb`: the analysis. It streams 16 GB of recordings and takes 40 to 50 minutes on
+  four CPUs. Its last code cell prints the time and the peak memory, about 1 GB for the notebook and up to 3 GB for
+  each of four worker processes.
 - `objspace.py`: loading of the recordings and events, the classifiers, the Bayes factors and the model
   matrices. Other notebooks on this dataset can import it.
