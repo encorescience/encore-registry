@@ -1,0 +1,290 @@
+schema_version: 3
+id: bursley-2016-01
+datasets:
+- archive: openneuro
+  id: ds000168
+  version: 1.0.0
+  doi: 10.18112/openneuro.ds000168.v1.0.0
+  relation: primary
+paper: doi:10.1371/journal.pone.0127522
+date: 2026-12-30
+entry: bursley-2016
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52822666136
+inputs:
+- what: The T1 template canonical/avg152T1.nii of SPM8, as the target of the normalization (the Methods
+    normalize to MNI space with SPM8 and its ICBM space template). The SPM8 source at the same commit
+    was read for its defaults and algorithms.
+  source: https://github.com/spm/spm8 at commit 29d67c03ecd49bac7daca905c734aacc15dadc78
+- what: Left and right hippocampus masks, Harvard-Oxford subcortical atlas at the 25% threshold in MNI
+    space (tpl-MNI152NLin6Asym_atlas-HOSPA_seg-th25_res-2_dseg.nii.gz, MD5
+    548ff520a41f3350a53932a03910cf13), for hippocampus-no-discrimination, whose criterion asks for a
+    standard atlas.
+  source: https://github.com/templateflow/tpl-MNI152NLin6Asym at commit 318c81a96ed68654e4f07f369866060b538daedd
+outcomes:
+- claim: fig2-distractor-improves-recall
+  outcome: reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig2-distractor-improves-recall
+  measured:
+  - 8.73
+  - 7.94
+  - 2.142
+  notes: Over 35 subjects, 8.73 (sd 1.75) against 7.94 (sd 1.88), difference 0.79 (95% interval 0.04 to
+    1.53), t(34) = 2.142, p = 0.039 (the paper prints 0.040). By task order the difference is 0.17 in
+    order A (15 subjects, p = 0.762) and 1.25 in order B (20 subjects, p = 0.018). A two-sided
+    signed-rank test gives p = 0.056. Without sub-07 or without sub-11, who share one set of images
+    but not their scores, p = 0.047 and 0.032.
+- claim: vocabulary-accuracy-no-difference
+  outcome: reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:vocabulary-accuracy-no-difference
+  measured:
+  - 7.41
+  - 7.16
+  notes: 7.41 against 7.16 of 15, difference 0.26 (95% interval -0.46 to 0.97), t(34) = 0.729,
+    p = 0.471, as printed. The printed standard deviations (2.54 and 2.68) are those over all 70
+    task occurrences; over the 35 subject means they are 2.29 and 2.21. Without sub-42, who scored 0 on
+    all four tasks, p = 0.471.
+- claim: vocabulary-rt-no-difference
+  outcome: blocked
+  blocked_by: data_missing
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-no-reaction-times
+  notes: The dataset holds no reaction times. The events files have onset, duration and task for whole
+    blocks, the scans files seven accuracy scores, and participants.tsv sex and age. The paper and its
+    data statement name no other place for them.
+- claim: fig3-encoding-clusters
+  outcome: partially_reproduced
+  assumed: true
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig3-encoding-clusters
+  notes: Two of four clusters are found under both readings of the model. With the screens modelled (2a,
+    adopted) the threshold is t(33) = 5.47. Left DLPFC has a peak of t = 8.45 at (-51, 8, 28), 9.0 mm from
+    Table 1, and PrC one of t = 7.51 at (-24, -73, 40), 10.8 mm away. Left middle frontal and right
+    precentral gyrus reach 4.05 and 4.22 within 15 mm. With the screens in the baseline (2b) the same two
+    are found (8.02 and 6.52). The PrC peak is a local maximum of a cluster of 4,933 voxels whose
+    highest peak (t = 19.8) is in occipital cortex. By each cluster's highest peak alone 0 of 4 are found
+    under (2a) and 1 under (2b), which would be not reproduced. With the duplicated recording left in,
+    (2a) finds 1 and (2b) 2. Other clusters are in medial frontal, right inferior frontal and left
+    orbital frontal cortex and near the thalamus. Question for the authors, was the contrast of
+    Table 1 encoding against fixation, given that it lists no visual cortex?
+  deviations:
+  - SPM8 needs MATLAB and was not run. Realignment, smoothing, the first-level model and the random field
+    threshold are re-implemented from its source; coregistration and normalization use ANTs (rigid, then
+    affine and SyN to SPM8's avg152T1) in place of unified segmentation.
+  - 34 recordings, where the paper has 35, as the images of sub-11 are a copy of those of sub-07.
+  - Reading (1a), both functional runs, could not be run, as the second run is not in the dataset; (1b) is
+    used.
+  - Assumed, the instruction, bonus and trivia screens have regressors, as the Methods leave "fixation as
+    an implicit baseline" (Univariate Functional Localizer). Both readings give the same outcome.
+  - Assumed, a peak of a cluster is any local maximum in it, as the criterion says "a peak". The outcome
+    depends on it.
+  - The deposited runs appear to have been realigned already, so the six motion regressors hold only what
+    is left (at most 0.085 mm).
+- claim: table1-encoding-peaks
+  outcome: not_reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:table1-encoding-peaks
+  notes: Under (2a) one of eight values is within tolerance, the PrC peak (7.51 against 7.59). Left DLPFC
+    has t = 8.45 against 6.45 and 391 voxels against 37, PrC 4,933 voxels against 116, and left middle
+    frontal and right precentral gyrus have no cluster. Under (2b) none is within tolerance (PrC 6.52
+    and 3,324 voxels, left DLPFC 8.02 and 204 voxels). At the Table 1 coordinates themselves t is 1.12,
+    1.81, 7.71 and 3.07 under (2a).
+  deviations:
+  - As for fig3-encoding-clusters (SPM8 re-implemented, ANTs normalization, 34 recordings, one run). Peak
+    height and cluster size depend on the normalization and the threshold more than the presence of a
+    cluster does.
+- claim: fig4-dlpfc-discriminates-vocabulary-tasks
+  outcome: not_reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-dlpfc-discriminates-vocabulary-tasks
+  notes: Mean d' 0.177 (s.e. 0.222), Z = 0.45, p = 0.325, n = 34 under the adopted reading (paper Z = 1.99,
+    p = 0.023, mean d' about 0.30). No reading gives p < 0.05; the lowest is 0.313. Centering by block
+    leaves no information for a linear classifier (d' = 0), four folds give d' of -1.3 to -1.8 because the
+    crossed pairings confound task with time in the run, and C = 1 and a hard margin give identical
+    results. With the duplicated recording left in p = 0.262, at the peak found here p = 0.461, by a
+    rank-sum test p = 0.594. The same classifier separates encoding from vocabulary blocks in this region
+    (d' 0.41, p = 0.003). Questions for the authors, over which volumes were patterns centered, which
+    blocks trained each fold, and were slow signal changes removed?
+  deviations:
+  - Preprocessing as for fig3-encoding-clusters, without smoothing; 34 recordings.
+  - Centering over all four blocks, two folds, pooled counts and C = 1 are shown as the main reading,
+    chosen before any pattern result was seen, from the Methods (patterns are centered "prior to
+    classification separately for each ROI"; training on "one block of each type" and testing on "the
+    remaining blocks"). Every reading gives the same outcome.
+  - Rates of 0 or 1 are moved by half a count, a standard choice.
+- claim: fig4-prc-discriminates-vocabulary-tasks
+  outcome: not_reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-prc-discriminates-vocabulary-tasks
+  notes: Mean d' 0.194 (s.e. 0.170), Z = 1.40, p = 0.081, n = 34 under the adopted reading (paper Z = 2.50,
+    p = 0.006, mean d' about 0.43), the same direction and weaker. No reading of the criterion gives
+    p < 0.05. With the duplicated recording left in p = 0.055. One variant passes, a sphere at the peak
+    found here, (-24, -73, 40), with d' 0.223 and p = 0.031. Order A alone gives p = 0.017, order B 0.395.
+  deviations:
+  - As for fig4-dlpfc-discriminates-vocabulary-tasks. Every reading gives the same outcome.
+- claim: fig4-mfg-marginal-discrimination
+  outcome: not_reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-mfg-marginal-discrimination
+  notes: Mean d' 0.049 (s.e. 0.169), Z = 0.34, p = 0.368, n = 34 (paper Z = 1.53, p = 0.063, mean d' about
+    0.15). The lowest p of any reading is 0.270, so none falls between 0.05 and 0.10.
+  deviations:
+  - As for fig4-dlpfc-discriminates-vocabulary-tasks. Every reading gives the same outcome.
+- claim: fig4-precentral-no-discrimination
+  outcome: reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-precentral-no-discrimination
+  notes: Mean d' -0.119 (s.e. 0.120), Z = -1.68, p = 0.954, n = 34; the paper's figure shows about -0.21. No
+    reading gives p < 0.05.
+  deviations:
+  - As for fig4-dlpfc-discriminates-vocabulary-tasks. Every reading gives the same outcome.
+- claim: hippocampus-no-discrimination
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:hippocampus-no-discrimination
+  notes: Left mean d' -0.133, Z = -0.50, p = 0.690; right -0.284, Z = -0.94, p = 0.827; n = 34. No reading
+    gives p < 0.05 on either side. The analysis does not find the effect in left DLPFC or PrC either,
+    so the absence is weak evidence about the hippocampus. Question for the authors, which atlas or
+    segmentation defined the ROIs?
+  deviations:
+  - As for fig4-dlpfc-discriminates-vocabulary-tasks.
+  - Assumed, the ROIs are atlas masks, the reading the criterion says decides; the Harvard-Oxford atlas at
+    25% is the choice made here (205 and 202 voxels). The paper says only "anatomically defined". The
+    variant with each subject's segmented hippocampus was not run.
+- claim: fig4-dlpfc-encoding-classified-as-distractor
+  outcome: not_reproduced
+  assumed: true
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-dlpfc-encoding-classified-as-distractor
+  measured: 52.84
+  notes: Under the adopted reading 52.84% (s.e. 1.49), Z = 1.61, p = 0.054, n = 34. The mean is within
+    tolerance of 52.0% and the test is just over 0.05. The readings disagree. With the encoding volumes
+    centered on their own means p is 0.054 to 0.469; with the training data's means removed the percentage
+    is 64 to 77% with p < 0.001, which would be a partial reproduction. All three encoding blocks give
+    52.5%, p = 0.024; the duplicated recording left in gives p = 0.075. The left hippocampus, which does not
+    discriminate the tasks, gives 52.5%, p = 0.005, so the effect is not specific to left DLPFC.
+    Questions for the authors, which blocks trained this classifier, were the first encoding volumes
+    dropped, and which mean was removed from the encoding volumes?
+  deviations:
+  - Preprocessing and recordings as for fig4-dlpfc-discriminates-vocabulary-tasks.
+  - Assumed, chosen before any pattern result was seen, training on all four vocabulary blocks ("We trained
+    the pattern classifier on the distractor-condition and independent vocabulary task activity",
+    Results), the first 4 encoding volumes dropped (the hemodynamic lag of the Methods applies to
+    encoding too), and encoding volumes centered on their own means (Methods, "centered around their
+    means"). The standard error in Figure 4, about 1 point, is close to that of this reading (1.5) and
+    not to that of the training data's means (3.0).
+  - A first version of the code centered the encoding volumes before dropping the first 4. That gives p
+    below 0.05 and is shown in the notebook as a sensitivity check. The order was corrected because the Methods
+    exclude the volumes first and center the resulting patterns.
+- claim: fig4-prc-encoding-not-above-chance
+  outcome: reproduced
+  assumed: true
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:fig4-prc-encoding-not-above-chance
+  notes: Under the adopted reading 48.93% (s.e. 1.55), Z = -1.28, p = 0.899, n = 34 (paper about 50.5%).
+    Every reading with the encoding volumes' own means gives p of 0.36 or more; with the training data's
+    means removed the percentage is 60 to 66% with p of 0.005 or less, which would not reproduce the
+    claim.
+  deviations:
+  - Assumed, the reading of fig4-dlpfc-encoding-classified-as-distractor, for the same reasons.
+- claim: no-temporal-proximity-effect
+  outcome: not_reproduced
+  notebook: reproduce_bursley_2016.ipynb
+  output: claim:no-temporal-proximity-effect
+  notes: With one point per volume r = 0.83 over 44 volumes under the adopted reading (one-tailed
+    p = 1.3e-12), and 0.83 to 0.93 under every reading of the classifier, where the paper has r(33) = -0.31.
+    The percentage rises from 33% in volumes 5 to 8 to about 60% from volume 21 on, in both task orders
+    (r 0.84 and 0.71). Any 35 consecutive volumes give r of 0.65 to 0.88. Reading (b), the mean of
+    per-recording correlations, gives 0.27, p = 0.057 on 33 degrees of freedom, positive in 27 of 34. The
+    volumes are not independent, so the p-values of reading (a) are too small. Slow signal change or the
+    response to block onset could produce the rise as well as temporal proximity. Question for the
+    authors, which 35 points does the correlation rest on?
+  deviations:
+  - The classifier is that of fig4-dlpfc-encoding-classified-as-distractor. Every reading of it gives the same
+    outcome under reading (a), which decides.
+  - 44 or 48 volumes, where the paper's 33 degrees of freedom mean 35 points.
+findings:
+- kind: other
+  about: data
+  severity: critical
+  statement: sub-07 and sub-11 have the same T1 image and the same BOLD run, byte for byte, while their
+    sex, task order and scores differ. The recording follows sub-07's task order (variance explained by the
+    task blocks 0.078 against 0.050 for sub-11's; every other recording fits its own order better), so the
+    files under sub-11 are a copy and sub-11's own images are missing. An analysis that takes the files as
+    given counts one person twice and models sub-11 with the wrong blocks.
+  versions:
+  - "00001"
+  - 1.0.0
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-duplicate-recording
+- kind: data_missing
+  severity: major
+  statement: The dataset has no reaction times and no single-trial responses. The events files give whole
+    blocks and the scans files totals per task, so the paper's reaction time result cannot be tested.
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-no-reaction-times
+- kind: metadata_insufficient
+  severity: major
+  statement: The BOLD runs appear to have been realigned before deposit, and neither the README nor the
+    sidecars say so. The largest shift from the first volume is 0.085 mm over 22 minutes in all 34 distinct
+    recordings (median 0.033 mm), and the header description reads FSL5.0. The original motion estimates
+    are not given, so motion cannot be modelled or used to exclude subjects as in the paper.
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-already-realigned
+- kind: data_missing
+  severity: minor
+  statement: Each subject has one functional run (task OP). The paper describes a second 528-volume run
+    of a "fast mapping" task in the same session, whose results it does not report. The dataset does not
+    mention that it is left out.
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-no-reaction-times
+- kind: other
+  about: data
+  severity: minor
+  statement: sub-42 has 0 correct on all four vocabulary tasks (60 four-choice items, for which guessing
+    has a probability of 3e-8), while the recall scores are ordinary. The zeros may stand for responses that
+    were not made or not recorded. The paper's means include them.
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-zero-vocabulary-scores
+- kind: metadata_error
+  severity: minor
+  statement: The filename column of every scans.tsv names func/sub-XX_task_OP.nii.gz, which does not exist;
+    the file is func/sub-XX_task-OP_bold.nii.gz.
+  notebook: reproduce_bursley_2016.ipynb
+  output: finding-scans-filename
+- kind: metadata_insufficient
+  severity: minor
+  statement: The events files call the distractor-condition and the independent vocabulary blocks alike
+    (vocabulary) and have no sidecar. The condition has to be read from the order of blocks. They also give the
+    trivia block 70 s, where the paper says 60 s.
+  notebook: reproduce_bursley_2016.ipynb
+  output: sanity
+- kind: methods_unavailable
+  statement: The paper does not say enough to repeat its pattern analyses, and links no code. Questions for
+    the authors. Over which volumes were the patterns centered (each block, the run, or the training and
+    the testing set)? Which blocks trained the classifier in each fold, and in the encoding analysis? Were
+    the first encoding volumes dropped, and which mean was removed from them? Were slow signal changes
+    removed? Which SVM software and cost were used? How were the hippocampal ROIs defined? The encoding
+    results change with these choices.
+- kind: methods_unavailable
+  statement: Table 1 lists four clusters for encoding against baseline and none in visual cortex, where
+    viewing images against fixation gives the largest activation here (t = 19.8). Question for the authors.
+    Was the contrast encoding against fixation, were instruction, bonus and trivia screens modelled, and did
+    the analysis cover the second run?
+- kind: paper_inconsistency
+  statement: The Methods name a Wilcoxon signed-rank test for the pattern analyses and the Results a
+    rank-sum test. The correlation over the volumes of the encoding period has 33 degrees of freedom,
+    while the period has 48 volumes. The standard deviations printed with the vocabulary means are over 70
+    task occurrences, while the test beside them has 34 degrees of freedom.
