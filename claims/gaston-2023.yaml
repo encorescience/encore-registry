@@ -75,8 +75,10 @@
 #     In both, each word counts once in a cohort with its full frequency (standard choice).
 #   D4, the amplitude scale of the spectrograms. Readings: (a) as the gammatone filterbank returns
 #     them, since this paper states no transform; (b) raised to the power 0.6, as in eLife 2022,
-#     whose predictors were "generated as for the single-word data". The edge detector's saturation
-#     constant is not given here either; the paper cites Brodbeck et al. (2020) for it.
+#     whose predictors were "generated as for the single-word data". Brodbeck et al. (2020,
+#     PLOS Biology 18:e3000883), which this paper cites for the edge detector, also scale by 0.6.
+#     The edge detector's saturation constant is not given here; that cited paper gives C = 30, which is
+#     used. The function in the code defaults to c = 0 (no saturation), a variant.
 #
 # TRF (Methods, mTRF analysis). Per participant and source dipole, boosting by coordinate descent on the
 #   l1 error, 50 ms Hamming basis centred at -100 to 1000 ms (end excluded), y and x centred and
@@ -95,11 +97,12 @@
 # MAPTEST (Methods, mTRF analysis, paragraph 3). Maps of the metric for two models, on fsaverage,
 #   smoothed (Gaussian, SD 5 mm), compared by a mass-univariate related measures t test with TFCE, null
 #   from 10,000 random permutations of the model labels, p from the maximum statistic over the
-#   analysed area. Significant at p <= 0.05 (Methods, paragraph 4).
+#   analysed area. Significant at p <= 0.05 (Methods, mTRF analysis, paragraph 4). TFCE parameters are not
+#   stated; Eelbrain 0.34 has E = 0.5, H = 2 and a step of 0.1, which are used.
 #   D6, the tail. The Methods do not say. Readings: (a) one-tailed, full model better, the only form
 #     the code gives for testing a term's contribution (OmitComparison, tail 1); (b) two-tailed.
 #
-# ROI (Results, paragraph 3; Figure 3 legend). The mean over the posterior two thirds of the superior
+# ROI (Results, paragraph 4; Figure 3 legend). The mean over the posterior two thirds of the superior
 #   temporal gyrus of the explanatory power of a predictor (metric of FULL minus metric of FULL
 #   without it), averaged over the two hemispheres.
 #   D7, the label. Readings: (a) the superior temporal gyrus label of the aparc parcellation alone, as this
@@ -108,7 +111,7 @@
 #     software wraps; standard choice). Whether maps are smoothed before averaging is not stated; the
 #     Methods give smoothing for the map tests only, so unsmoothed is the main result.
 #
-# RATIO (Results, paragraph 3). ROI entropy value divided by ROI surprisal value, for each participant.
+# RATIO (Results, paragraph 4). ROI entropy value divided by ROI surprisal value, for each participant.
 #   Groups compared by a two-sample t test with pooled variance, two-tailed: the printed 28 degrees of
 #   freedom are 18 + 12 - 2, and the printed p-values are two-tailed. The participant common to
 #   both experiments is counted in each.
@@ -346,7 +349,8 @@ claims:
     tolerance: 0.162
   criterion: ROI value of surprisal for each of the 18 participants. The formula for d is not given. It is
     taken as the mean over the standard deviation (n - 1) of the participants' values, the one-sample
-    form for a difference between two models, as a standard choice. Readings D5 and D7. Reproduced when
+    form for a difference between two models. eLife 2022 (Table 1) uses this form for the same kind of
+    value, since its printed d equals its printed t divided by the square root of 12. Readings D5 and D7. Reproduced when
     d is within tolerance under one reading. Partially reproduced when d is outside tolerance and at
     least 0.8, the usual bound for "large", which the paper does not define.
 - id: fig3b-effect-size-entropy-single
@@ -371,12 +375,14 @@ claims:
   statistics:
   - about: smallest p of four comparisons, two of them in single words
     test: t test between hemispheres
+    statistic: t ≤ 1.74
     p: 0.11
   data: with_inputs
   criterion: A claim of absence, judged on the paper's test, a t test at 0.05 between the left and the
     right ROI value. It is taken as paired and two-tailed, since both values come from each
     participant. The printed pair t = 1.74, p = 0.110 fits 11 degrees of freedom two-tailed, that is 12
-    paired values. ROI as in Results, paragraph 4, before averaging hemispheres. Reproduced when neither
+    paired values, so it belongs to continuous speech. For single words the paper gives only the
+    bounds (t at most 1.74, p at least 0.110). ROI as in Results, paragraph 4, before averaging hemispheres. Reproduced when neither
     surprisal nor entropy differs (p > 0.05), not reproduced when either does. Label D7 (a), which is
     the paper's wording, and metric D5 (a) decide, with the others shown.
 - id: fig3-roi-hemispheres-continuous
@@ -388,6 +394,7 @@ claims:
   statistics:
   - about: smallest p of four comparisons, two of them in continuous speech
     test: t test between hemispheres
+    statistic: t ≤ 1.74
     p: 0.11
   data: elsewhere
   where: Dryad doi:10.5061/dryad.nvx0k6dv0
@@ -464,8 +471,8 @@ claims:
     four partitions. Reproduced when both are within tolerance under one combination of readings.
     Partially reproduced when both are at least 0.8 and not both within tolerance.
 - id: fig3b-ratio-single-words
-  statement: In single words, the ratio of the predictive power of entropy to that of surprisal is close to
-    zero on average (mean 0.10, SD 0.59).
+  statement: In single words, the ratio of the predictive power of entropy to that of surprisal is 0.10 on
+    average across participants (SD 0.59).
   source: Results, paragraph 4
   quote: "single words M = 0.10, SD = 0.59"
   data: with_inputs
@@ -507,7 +514,7 @@ claims:
     = 0.13. Partially reproduced when the test holds and the mean is outside. Readings D5 and D7.
 - id: fig4-effect-sizes-matched
   statement: With the continuous-speech data cut to the number of phonemes of the single-word experiment, the
-    effect sizes shrink but stay large (surprisal d = 1.45, entropy d = 1.36).
+    effect sizes for continuous speech are reduced (surprisal d = 1.45, entropy d = 1.36).
   source: Results, paragraph 5; Figure 4
   quote: "this reduction in the amount of data led to a reduction in effect sizes for continuous speech
     (surprisal: d = 1.45; entropy: d = 1.36)"
@@ -661,3 +668,55 @@ claims:
     the left and right time courses of PC1 with the parameters of the one-sample test (Methods, mTRF
     analysis, last paragraph), two-tailed. Reproduced when no time point in 0 to 1000 ms has p <= 0.05. The
     smallest p and its latency are reported against 0.063 at 70 ms. D8 (a) decides, with (b) shown.
+- id: fig5d-dipole-auditory-cortex
+  statement: The average anatomical distribution of the first principal component of the surprisal response is
+    consistent with a current dipole in auditory cortex in both hemispheres.
+  source: Results, last paragraph; Figure 5D
+  quote: The result in both hemispheres is consistent with a current dipole in auditory cortex, whose average
+    direction is indicated by the arrows in Figure 5D .
+  data: with_inputs
+  depends_on:
+  - fig3a-surprisal-improves-model
+  criterion: PC1, the spatial topography of the component with its sign aligned, averaged over the 18
+    participants (Figure 5D legend), with both readings of D8. The paper judges the map by eye and gives no
+    measure. The measure here is the place of the largest absolute value in each hemisphere. Reproduced
+    when it lies in Heschl's gyrus or the superior temporal gyrus (aparc) in both hemispheres, partially
+    reproduced when it does in one. The outcome rests on this measure as an assumption, and the
+    maps are shown with the average current direction. The component is computed only inside TRFROI, so
+    the share of TRFROI that lies in those two labels is reported, as a high share makes the test weak.
+checks:
+- date: 2026-12-29
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text. Details cited to the code were spot-checked in TRF-Tools and Eelbrain at the
+    commits named, in the OSF stimulus and probe tables, and in eLife 2022. The dataset was not looked at.
+  - Opening comment, ROI and RATIO, the source was given as Results paragraph 3; both are in paragraph 4.
+  - Opening comment, D4, the edge detector's saturation constant was left without a value; Brodbeck et al.
+    (2020), which the Methods cite, give C = 30. The code's default (none) is named as a variant, and
+    the exponent 0.6 in that paper is added as support for reading (b).
+  - Opening comment, MAPTEST, the TFCE parameters were not named as open; the defaults of the software the
+    Methods name are added.
+  - fig3b-effect-size-surprisal-single, the form of d was called a standard choice; Table 1 of eLife 2022
+    supports it (d equals t over the square root of 12), now cited.
+  - fig3-roi-hemispheres-single and fig3-roi-hemispheres-continuous, the printed bound on t was missing from
+    the statistics; added. The criterion for single words now says that the printed p fits the
+    continuous-speech data, so only the bounds apply to single words.
+  - fig3b-ratio-single-words, the statement said "close to zero", which the paper does not say; removed.
+  - fig4-effect-sizes-matched, the statement said the effect sizes "stay large", which the paper does not say
+    of the matched data; removed.
+  - fig5d-dipole-auditory-cortex, new claim; the Results state this finding and no claim covered it.
+  - Not settled, results-syllables-surprisal-greater, the printed 28 degrees of freedom do not fit 18
+    participants, while p = 0.027 fits 17. The statistic is recorded as printed.
+  - Not settled, results-syllables-surprisal-greater, the paper counts 453 monosyllabic words and the OSF table
+    436; the definition is open, with two readings.
+  - Not settled, behavior-probe-accuracy-all, the paper does not say how the participant with 13 correct
+    answers enters the mean and SD; two readings are given.
+  - Not settled, D1 and D2, the ICA components removed and the identifiers of the 18 participants are not
+    given by the paper or its code.
+  - Not settled, fig3a-surprisal-in-stg, fig5b-peaks-in-stg and fig5d-dipole-auditory-cortex, the paper judges
+    these maps by eye; the peak location measures are the readers' assumptions.
+  - Not settled, the Figure 3 legend says surprisal improves the fit in almost all participants and entropy
+    only in continuous speech. It gives no count, so it has no claim of its own; the effect size
+    claims cover the same panels.
