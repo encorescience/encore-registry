@@ -31,8 +31,8 @@
 # Method shared by the claims (each criterion names what it adds):
 # - Preprocessing (Methods, EEG acquisition and preprocessing): epochs from -100 to 800 ms, downsampled to
 #   200 Hz (181 points), baseline -100 to 0 ms subtracted, "No additional preprocessing". The code
-#   (step01) also re-references to the mean of the 64 channels, on which the Methods are silent; the code
-#   is followed. The code sets a 0.1 Hz high pass, a 100 Hz low pass and a line noise filter, but its
+#   (step01) also re-references to the mean of the 64 channels, which the Methods do not mention; the code
+#   is followed, as its comments exempt only the filters from what was done for the paper. The code sets a 0.1 Hz high pass, a 100 Hz low pass and a line noise filter, but its
 #   comments say of the high and low pass that the data of the paper were not filtered. The main result
 #   uses no filter; the filtered version is a variant, and so is one without the re-reference.
 # - Decoding (Methods, Classification analysis; step02): per participant, stimulus type and time point, a
@@ -71,8 +71,12 @@
 # temporal generalization paragraph cites Fig. 4B for category in intact stimuli, which the legend puts in
 # panel A, and its sentence on almost no off-diagonal classification names no dimension or stimulus type;
 # (3) the pixel model is said to explain silhouette data best from about 150 ms, and also to have weaker
-# Bayes factors than aspect ratio and not to explain the data better than the dominant dimension. The
-# claims concerned say how each is handled.
+# Bayes factors than aspect ratio and not to explain the data better than the dominant dimension; (4) the
+# temporal generalization section opens by saying that "Off-diagonal classification indicates that
+# information is transiently represented", and in the same sentence that classification in the upper or
+# lower triangle, which is off the diagonal, suggests stability. Every later sentence takes off-diagonal
+# generalization as information held over time, so the claims do too. The claims concerned say how (1) to
+# (3) are handled.
 #
 # The paper reports no p-values, confidence intervals or individual Bayes factor values, so no claim has
 # statistics. It gives no rule for a partial result: the counts and cut-offs that separate reproduced,
@@ -189,8 +193,8 @@ claims:
     silhouette peak is higher, with evidence for a negative intact minus silhouette difference (T1) at one
     or more time points in that period, but a value is outside tolerance.
 - id: fig2a-aspect-difference-period
-  statement: Evidence that aspect ratio decoding differs between intact and silhouette stimuli starts before
-    the first decoding peak, at about 65 ms, and lasts until about 145 ms.
+  statement: Strong evidence that aspect ratio decoding differs between intact and silhouette stimuli starts
+    before the first decoding peak, at about 65 ms, and lasts until about 145 ms.
   source: Results, Decoding analyses, paragraph 3; Figure 2A
   quote: strong evidence for an above-chance difference in decoding strength began before the initial decoding
     peak at ~65 ms until ~145 ms after stimulus onset
@@ -429,8 +433,10 @@ claims:
     differ, both after 0 ms. Reproduced when (i) intact aspect ratio has a smaller share of off-diagonal
     cells with evidence than intact animacy and intact category, and that share is under 10%, and (ii)
     under 5% of cells with both times after 500 ms have evidence. Not reproduced when (i) fails; partially
-    reproduced when only (ii) fails. The 10% and 5% are the registry's. The shares without cells within
-    50 ms of the diagonal are a variant.
+    reproduced when only (ii) fails. The 10%, the 5% and the comparison with animacy and category as a
+    measure of almost none are the registry's. The text does not say whether one or both times are after
+    500 ms; both is used, and the share with either time after 500 ms is reported. The shares without cells
+    within 50 ms of the diagonal are a variant.
 - id: fig4b-aspect-silhouette-stable
   statement: For silhouettes, aspect ratio generalizes over time from about 86 ms and on past stimulus offset;
     the patterns of 86 to 185 ms generalize to as late as 600 ms after stimulus offset.
@@ -465,14 +471,22 @@ claims:
     after stimulus onset through to 35 ms after stimulus offset. Small, but above-chance, generalization also
     occurred between ~300 ms and ~550 ms after stimulus offset. Off-diagonal classification was found
     between the time points of ~200 ms and ~550 ms after onset
+  expected:
+  - quantity: start of above-chance animacy classification in temporal generalization, intact stimuli
+    value: 90
+    tolerance: 9
+    unit: ms
   criterion: Temporal generalization and off-diagonal cells as in fig4a-aspect-intact-transient; evidence by
-    T1 or T2. The text gives periods and not how cells were assigned to them. Four parts are tested. (i) The first off-diagonal cell with
-    evidence has its earlier time within 9 ms of 90 ms. (ii) In the block with both times from 180 to 235 ms,
+    T1 or T2. The text gives periods and not how cells were assigned to them. Four parts are tested. (i) The start is
+    within tolerance of 90 ms. The text says classification began and does not say where in the matrix, so
+    the start is read as (a) the earlier time of the first off-diagonal cell with evidence; (b) the first
+    time from which at least half of the later times up to 200 ms have evidence, as in
+    fig4b-aspect-silhouette-stable; (c) the first time after 0 ms with evidence on the diagonal. (ii) In the block with both times from 180 to 235 ms,
     at least half of the off-diagonal cells have evidence. (iii) In the block with both times from 500 to
     750 ms, some off-diagonal cells have evidence. (iv) Among cells with both times from 200 to 550 ms and
     more than 50 ms apart, some have evidence. For (iii) and (iv), some means more than 5% of the cells. The half, the 5% and the
-    50 ms are the registry's. Reproduced when all four hold under T1 or under T2; partially reproduced when
-    two or three do.
+    50 ms are the registry's. Reproduced when all four hold under T1 or under T2, with one reading of
+    the start; partially reproduced when two or three do.
 - id: fig4a-category-intact-generalizes
   statement: For intact stimuli, category generalizes over time in almost the same pattern as animacy, with
     off-diagonal decoding in several periods during and after the stimulus.
@@ -516,11 +530,14 @@ claims:
   criterion: The share of off-diagonal cells with evidence for above-chance decoding, defined as in
     fig4a-aspect-intact-transient, compared between dimensions; the paper gives no measure of stability, so the
     share is the registry's. Reproduced when, under T1 and T2, aspect ratio has the smallest share for
-    intact stimuli and the largest for silhouettes; partially reproduced when one of the two holds.
+    intact stimuli and the largest for silhouettes; partially reproduced when one of the two holds. That aspect ratio is also the
+    more strongly represented is not part of the outcome, as the paper gives no measure that compares
+    dimensions with different chance levels; the group mean accuracies above chance are reported.
 - id: fig4c-generalization-differs
   statement: For every dimension there is strong evidence that temporal generalization accuracy differs between
     intact and silhouette stimuli.
-  source: Results, Temporal generalization analysis, paragraph 2; Figure 4C
+  source: Results, Temporal generalization analysis, paragraph 2; Figure 4C and Figure 4 legend (strong
+    evidence)
   quote: For all dimensions, evidence for above-chance differences between the temporal generalization accuracies
     in the intact stimuli and the silhouette was observed
   criterion: Per cell, Bayes factors of the per-participant intact minus silhouette accuracy against 0
@@ -560,7 +577,9 @@ claims:
     unit: ms
   criterion: 'RSA as in the Methods (Representational similarity analysis). Neural RDMs come from pairwise
     LDA decoding of the 52 stimuli at each time point, per participant and stimulus type; the cross-validation
-    is not stated and is taken as leave-one-run-out, as in the classification analysis. The 1326 pairs
+    is not stated and is taken as leave-one-run-out, as in the classification analysis. Nor is it stated
+    whether trials were averaged first; readings are (i) single trials, as for the three dimensions; (j) the
+    4 trials of a stimulus in a run averaged, as step02 does for image identity. The 1326 pairs
     below the diagonal are used (step06). Model RDMs are 0 for pairs alike and 1 for pairs that differ. The
     pixel model is the pairwise Jaccard distance between the pixel values of the images, made for each
     stimulus type, and needs the image files, which the paper takes from Yargholi & Op de Beeck (2023). At
@@ -568,7 +587,7 @@ claims:
     Open details, with readings. The median images in the aspect ratio model: (a) a class of their own,
     as the code codes them (step02), with 1326 pairs; (b) left out, as in aspect ratio decoding. Scaling: (c) predictors and
     neural values as they are; (d) both z-scored, which the file names loaded by step10 suggest. The Jaccard
-    distance: (e) as in MATLAB pdist, the share of differing values among pixels not zero in both images; (f)
+    distance: (e) as in MATLAB pdist, the share of differing values among pixels that are nonzero in at least one of the two images; (f)
     between object and background masks, pixel overlap being what the Methods say it measures. Bayes factors
     of the betas against 0: the Methods say two-tailed "without an expected null prior value", read as (g)
     the medium Cauchy prior with no interval left out; (h) with -0.5 to 0.5 left out, as for decoding. A
@@ -638,7 +657,7 @@ claims:
     when more than half of the time points from 140 to 210 ms have evidence.
 - id: fig5b-category-absent-silhouette
   statement: For silhouettes, there is no evidence that the category model explains the neural data at almost
-    any time, except briefly around stimulus offset.
+    any time, except briefly, for about 25 ms, after stimulus offset.
   source: Results, Representational similarity analysis, paragraph 2; Figure 5B
   quote: there was no evidence that the category model explained the neural data for silhouette stimuli at almost
     any point in the trial (briefly for ~25 ms after stimulus offset)
@@ -713,6 +732,23 @@ claims:
     the model has evidence and the higher mean beta of the two; (b) the higher mean beta averaged over 0 to
     800 ms. Reproduced when category leads for intact stimuli and aspect ratio for silhouettes under one
     reading; partially reproduced when one of the two holds.
+- id: fig5-pixel-not-above-dominant
+  statement: The pixel model explains the neural data of both stimulus types, but not better than the dominant
+    dimension, which is category for intact stimuli and aspect ratio for silhouettes.
+  source: Figure 5 legend
+  quote: The pixel model does explain the neural data in both the intact and silhouette stimuli, however, does
+    not explain the data better than the dominant object space dimension
+  data: with_inputs
+  depends_on:
+  - fig5-aspect-first
+  criterion: Linear model and its readings as in fig5-aspect-first. The dominant dimension is the one the same
+    legend names for each stimulus type. The legend gives no measure over the trial, and the Results call
+    the pixel model best for silhouettes from about 150 ms, so the comparison is over the whole trial.
+    Readings are, after 0 ms, (a) more time points at which the model has evidence and the higher mean beta
+    of the two; (b) the higher mean beta averaged over 0 to 800 ms. Reproduced when, under one reading, the
+    pixel model does not exceed the dominant model in either stimulus type and has a positive mean beta with
+    evidence (T1) at one or more time points after 0 ms in both; partially reproduced when this holds for
+    one stimulus type.
 - id: fig5-unique-beyond-pixels
   statement: With the pixel model in the linear model, aspect ratio and category still explain unique parts of the
     neural data, so neither can be reduced to pixel information.
@@ -760,3 +796,37 @@ claims:
     result, as the same outcome for fig5-dominant-model and, under (a), fig5-unique-beyond-pixels, with the
     aspect ratio peak within 9.5 ms of that without animacy. Reproduced when this holds under one reading;
     partially reproduced when only the outcome of fig5-dominant-model is kept.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text under paper/ and the code at commit 604c30b. No figure image was supplied, so
+    nothing was checked against a plot.
+  - Opening comment, the re-reference was said to be a point on which the Methods are silent; they do not
+    mention it but say that no additional preprocessing was done. Reworded, with the reason for following
+    the code.
+  - Opening comment, added that the paper contradicts itself on what off-diagonal classification means
+    (transient or stable), and that the claims take it as stability, as the later sentences do.
+  - fig2a-aspect-difference-period, the paper says strong evidence; the statement now does.
+  - fig4a-aspect-intact-transient, the comparison with animacy and category is now marked as the registry's
+    measure, and the open point of one or both times after 500 ms is named.
+  - fig4a-animacy-intact-generalizes, the reported start of 90 ms was only in the criterion; added under
+    expected. The text says classification began, not off-diagonal classification, so two more readings of
+    the start were added.
+  - fig4-stability-reverses, the criterion did not say that the more strongly represented part of the
+    statement is not tested; it now does.
+  - fig4c-generalization-differs, the words strong evidence come from the Figure 4 legend; source added.
+  - fig5-aspect-first, whether trials were averaged before the pairwise decoding is open and was not named;
+    two readings added, one from step02. The description of the MATLAB Jaccard distance was ambiguous and
+    now says pixels nonzero in at least one image.
+  - fig5b-category-absent-silhouette, the paper puts the exception after stimulus offset, not around it;
+    statement corrected.
+  - fig5-pixel-not-above-dominant, new claim. The Figure 5 legend states this finding and no claim held it.
+  - Not settled, whether the data of the paper were re-referenced. The Methods and the code differ, and the
+    variant without the re-reference is to be shown.
+  - Not settled, what strong evidence means and how onsets, offsets and periods were read. The paper gives
+    no rule, so BF > 10 and the cut-offs marked as the registry's are not the paper's.
+  - Not settled, which dimension and stimulus type the sentence behind fig4b-animacy-category-silhouette-little
+    is about. The reading in the claim follows from its context.
