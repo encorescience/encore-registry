@@ -49,12 +49,16 @@ Most outcomes rest on assumptions about details the paper leaves open. The noteb
 - The theta results rest on one participant, sub-1033. Without this participant theta with eyes open at Fz is not
   significant in any model.
 - Pz was interpolated from other sensors in 38 of the 46 participants with BIS.
+- Four participants with BIS had more than 20% of their ICA components removed, the paper's own limit for exclusion, but its
+  n of 46 includes them. Without them five claims would not be reproduced, among them that the Pz oscillation model is not
+  significant.
 - The plateau of Figure 3 meets its criterion, but so do shuffled BIS scores.
 
 Checks made: sampling rate, length and beeps of every file; `events.tsv` against the beeps in the headers; raw
 against cleaned recordings; alpha with eyes closed against open; recordings deposited twice; the scores against the
-paper's means and ranges; the six sensors against their positions; which sensors were interpolated; the models with each participant, and
-the recordings of large amplitude, left out.
+paper's means and ranges; the six sensors against their positions; which sensors were interpolated; the models with each participant,
+the recordings of large amplitude, and the participants above the paper's limit on components, left out; the files of snapshot
+1.0.0 against those of 1.1.0.
 
 - `reproduce_shalamberidze_2025.ipynb`: the analysis. Most of its time goes to streaming 15 GB of recordings.
 - `restbosc.py`: loading the files, BOSC (Pepisode and wavelet power), the regressions and the JZS inclusion Bayes
