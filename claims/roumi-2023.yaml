@@ -18,12 +18,14 @@
 # for fMRI or behaviour. Below, "code" means this repository.
 #
 # DATA THE PAPER USED. Two experiments on separate groups.
-# MEG (ds004483, "ABSeqMEG"): 19 participants, 306-channel Elekta Neuromag at 1000 Hz, 14 runs, one
+# MEG (ds004483, "ABSeqMEG", version 1.0.0 cited by the paper): 19 participants, 306-channel Elekta
+#   Neuromag at 1000 Hz, 14 runs, one
 #   per sequence and version (starting with A or with B). A run has 46 trials of 16 tones (50 ms,
 #   onsets 250 ms apart, 500 ms between trials): 10 habituation trials, then 36 test trials, 2/3 of
 #   them with one deviant tone. Passive listening. A T1 image per participant.
 #   The code lists 12 runs for sub-03 (13 and 14 unreadable) and 13 for sub-07 (05 skipped).
-# fMRI (ds004482, "ABSeqfMRI"): 23 other participants, 22 in the imaging analyses, 10 sequences, 20
+# fMRI (ds004482, "ABSeqfMRI", version 1.0.0 cited): 23 other participants, 22 in the imaging analyses,
+#   10 sequences, 20
 #   mini-sessions of 10 habituation and 18 test trials (1/3 with a deviant), button press to deviants,
 #   and a localizer for language and mathematics. Claims resting on it are `data: elsewhere`.
 # Sequence (complexity; deviant positions), from Figure 1A:
@@ -39,8 +41,10 @@
 #    average; the bad channels of each run are listed in the code (config.py). ICA fitted on the last
 #    four runs, at most one cardiac and two ocular components removed from all runs. Resampled to
 #    250 Hz.
-#    OPEN: no software filter is mentioned beyond the 0.1 Hz hardware high-pass, and the code's
-#    settings are missing. Read as none beyond the resampling's own low-pass.
+#    OPEN: the Methods mention no software filter beyond the 0.1 Hz hardware high-pass. The code
+#    (cluster_funcs.py) calls a filtering step before the Maxwell filter, but the function and its
+#    cut-offs are not in the repository. Read, after the Methods, as none beyond the resampling's own
+#    low-pass, and any outcome near its threshold is to say that this step is unknown.
 #    OPEN: ICA components were confirmed by eye. Read as the automatic choice, highest correlation with
 #    EOG and ECG, within those maxima.
 # M2 Epochs: one per sound, -50 to 600 ms (code), baseline -50 to 0 ms.
@@ -52,7 +56,8 @@
 #    and trial type (habituation, standard, deviant), all 16 positions (code). The code takes the root of
 #    the sum, which differs by a constant and changes no correlation.
 # M6 Regression: per participant, ordinary least squares at each magnetometer and time point on single
-#    epochs, regressors z-scored within participant plus an intercept, four folds stratified by
+#    epochs, regressors z-scored within participant (code: over the epochs of all
+#    trial types, before one type is selected) plus an intercept, four folds stratified by
 #    sequence and position, unshuffled, coefficients averaged over folds (code). The first sound of a
 #    sequence is left out for habituation and standard (code).
 # M7 Spatiotemporal test: mne permutation_cluster_1samp_test over participants with the magnetometer
@@ -81,7 +86,10 @@
 #    call R-CER8 "lobule VI"; its name and the Results say lobule VIII, and the coordinates decide.
 #
 # LEFT OUT. Figure 7C (contribution of each sensor to decoding, near 165 ms) has no sentence stating a
-# finding. "Partially reproduced" grades are the registry's, as the paper sets none. Cluster edges have
+# finding. Also left out: the Discussion's remark that MEG source reconstruction shows no prefrontal
+# activation (no test or region is given), and the absence of quadratic effects for detected deviants,
+# for the language regions and for deviants in the mathematics regions (secondary nulls). "Partially
+# reproduced" grades are the registry's, as the paper sets none. Cluster edges have
 # no uncertainty in the paper and a cluster test does not establish them, so they are named in the
 # criteria and are not `expected` values. Tolerances are 10% unless the criterion says otherwise.
 schema_version: 2
@@ -279,9 +287,9 @@ claims:
     correlates negatively with complexity.
   source: Results, Neural signatures of complexity at the univariate level, paragraph 3; Figure 6, figure
     supplement 1A
-  quote: The same analyses were performed on the contrast of deviants-matched standards conditions.
-    Matched-standard trials are selected such that they matched the deviants’ ordinal position, which
-    was specific to each sequence.
+  quote: Global field power computed for the deviant / matched standard contrast for each sequence (see
+    color legend). 0 ms indicates sound onset. Significant correlation with sequence complexity is indicated
+    by the shaded areas.
   criterion: 'MEG data prepared as in the opening comment (M1 to M4). Matched standards are sounds of
     test-phase trials without a deviant, at the four deviant positions of the same sequence (Results,
     same paragraph; Figure 1A). GFP is that of the difference of the evoked responses, deviant minus
@@ -293,7 +301,8 @@ claims:
     0 to 600 ms. The published code has no script for this contrast, so whether standards are equalised
     in number with deviants is open. The readings are (a) all matched standards; (b) as many as deviants
     at each position, as in the code''s balance_epochs_violation_positions. Reproduced when a cluster
-    with p < 0.05 and negative correlation is found under either reading. The figure shows three shaded
+    with p < 0.05 and negative correlation is found under either reading. The negative
+    sign is read from the figure, as no sentence states it. The figure shows three shaded
     windows, near 145 to 280, 315 to 500 and 525 to 570 ms (read by eye), and their overlap with what
     is found is reported.'
 - id: fig6s1-regression-deviant-minus-standard
@@ -302,7 +311,8 @@ claims:
   source: Figure 6, figure supplement 1B, legend
   quote: 'Right: spatiotemporal clusters where regression coefficients were significantly different
     from 0. Two clusters were found, the sake of illustration, only one is shown here.'
-  criterion: MEG data prepared as in the opening comment (M1 to M4). Matched standards as for fig6s1-gfp-deviant-minus-standard.
+  criterion: MEG data prepared as in the opening comment (M1 to M4). Matched standards as for
+    fig6s1-gfp-deviant-minus-standard.
     Neither the Methods nor the code says how a contrast enters the regression. The readings are (a)
     per participant, the seven evoked differences (deviant minus matched standard, one per sequence)
     regressed on complexity; (b) each deviant epoch minus the mean of the matched standards of the same
@@ -385,7 +395,8 @@ claims:
     p: 0.0006
     n: 19 MEG participants
   criterion: 'MEG data prepared as in the opening comment (M1 to M4). Deviant sounds only. The regression
-    of M6 with six regressors (Results, same section, paragraph 1; code): intercept, complexity, transition-based
+    of M6 with six regressors (Results, same section, paragraph 1; code): intercept, complexity,
+    transition-based
     surprise and repetition or alternation for the current item, and the same two for the next item.
     Surprise is that of an ideal observer that learns first-order transitions with an exponential decay
     of 100 items (Methods, GFP and linear regressions), run by run, with the pause between trials entered
@@ -437,7 +448,10 @@ claims:
     unit: ms
   criterion: The coefficients of the current item's regressors in the six-regressor model of the fig6s2
     claims, averaged over the 19 participants, for habituation and for standard sounds. How a peak is
-    found is open. The readings are (a) local maxima over 0 to 250 ms of the root mean square over magnetometers
+    found is open. The search stops at 250 ms, the onset of the next sound, since the figure (which
+    runs to 350 ms) shows the response to that sound rising again after it. The figure marks the largest
+    peaks at 176 and 160 ms (repetition or alternation, habituation and standard) and 104 and 112 ms
+    (surprise). The readings are (a) local maxima over 0 to 250 ms of the root mean square over magnetometers
     of the averaged coefficients; (b) local maxima of the largest absolute coefficient over magnetometers.
     Reproduced when, under either reading, repetition or alternation has peaks within both tolerances
     and the largest peak of surprise is within its own, for both trial types. Partially reproduced when
@@ -703,7 +717,9 @@ claims:
   quote: The group-averaged performance in violation detection for each sequence (regardless of deviant
     position) was linearly correlated with LoT complexity, both for response times to correctly detected
     items (RTs) (F(1, 8)=43.87, p<0.0002, R ²=0.85) and for sensitivity ( d ’) (F(1, 8)=159.4, p<0.0001,
-    R ²=0.95)
+    R ²=0.95) ... When including the participants as a random factor in a linear mixed model, we obtained
+    a very similar result for sensitivity (F(1, 206)=192.92, p<0.0001, with estimates of –0.092±0.007
+    for the LoT complexity predictor, and 3.39±0.17 for the intercept)
   statistics:
   - about: group averages
     test: linear regression
@@ -743,7 +759,10 @@ claims:
   statement: Response times to detected deviants rise linearly with LoT complexity, both in group averages
     and in a mixed model (17.4 ms per unit).
   source: Results, Behavior in deviant detection, paragraph 1; Figure 2A, bottom
-  quote: as well as for responses times (F(1, 203)=110.87, p<0.0001, with estimates of 17.4 ms±1.6 for
+  quote: The group-averaged performance in violation detection for each sequence (regardless of deviant
+    position) was linearly correlated with LoT complexity, both for response times to correctly detected
+    items (RTs) (F(1, 8)=43.87, p<0.0002, R ²=0.85) ... as well as for responses times (F(1,
+    203)=110.87, p<0.0001, with estimates of 17.4 ms±1.6 for
     the LoT complexity predictor, and 475.4 ms±38.6 for the intercept)
   statistics:
   - about: group averages
@@ -958,6 +977,29 @@ claims:
     do not decide, as they depend on the fitting method. The text prints AIC 610.8 for response time
     with change complexity alone, which repeats the value for sensitivity and looks like a slip, so
     it is not used.
+- id: fig2b-surprise-improves-fit
+  statement: Whatever the complexity metric, adding transition-based surprise to the model improves the
+    fit, lowering the AIC by 18.54 on average for sensitivity and 18.49 for response time.
+  source: Results, Behavior in deviant detection, paragraph 4; Figure 2B
+  quote: Regardless of the complexity metric, adding the transition-based surprise regressor in the model
+    always resulted in improved goodness of fit (reduction in AIC of 18.54 on average for sensitivity,
+    and 18.49 for RTs).
+  data: elsewhere
+  where: OpenNeuro ds004482 v1.0.0, doi:10.18112/openneuro.ds004482.v1.0.0
+  depends_on:
+  - fig2b-lot-best-model
+  expected:
+  - quantity: mean AIC reduction from adding surprise, d'
+    value: 18.54
+    tolerance: 1.854
+  - quantity: mean AIC reduction from adding surprise, response time
+    value: 18.49
+    tolerance: 1.849
+  criterion: The twelve models per measure of fig2b-lot-best-model, with the same readings. For each of
+    the six metrics the AIC of the model with surprise is subtracted from that of the model without it,
+    and the six differences are averaged. Reproduced when all twelve differences are positive and both
+    means are within tolerance under one combination of readings. Partially reproduced when all twelve
+    are positive and a mean is outside tolerance.
 - id: fig2c-bracketing-lot
   statement: Participants' bracketing of the sequences correlates strongly with the segmentation the
     LoT predicts for nine of the ten sequences, but not for Alternate.
@@ -1060,15 +1102,23 @@ claims:
     responses were deposited; the MEG participants' part would belong to this dataset and the rest to
     OpenNeuro ds004482. Per sequence, the number of brackets, opening and closing, at each of the 17
     intervals (before, between and after the 16 items), averaged over participants (Methods, Behavioral
-    data analysis). The LoT vector counts the brackets of the LoT expression in Supplementary file 1.
-    Reproduced when the nine correlations are within tolerance and that of Alternate has p > 0.05. Partially
+    data analysis). The LoT vector counts the brackets of the LoT expression in Supplementary file 1. For
+    Repeat and Alternate the Methods treat brackets around every single item and one bracket around the
+    whole sequence as equivalent, without saying how. The readings are (a) participants' productions
+    of the first form are recoded as the second before averaging; (b) the LoT vector may take either
+    form.
+    Reproduced when the nine correlations are within tolerance and that of Alternate has p > 0.05,
+    under one reading. Partially
     reproduced when the nine are positive at p < 0.05 with some outside tolerance and Alternate is not
     significant.
 - id: behav-bracketing-surprise
   statement: Transition-based surprise correlates positively with the bracketing of six sequences, but
     not of Pairs&Alt.1 and Pairs&Alt.2, where rare repetitions are not used as boundaries.
   source: Results, Behavioral bracketing task, paragraph 2
-  quote: Crucially, however, no positive correlation was found for sequences Pairs&Alt.1 ( r =–0.48,
+  quote: For other sequences, a positive correlation was found for sequences Quadruplets ( r =0.99, p<0.0001),
+    Pairs ( r =0.88, p<0.0001), Complex ( r =0.79, p<0.0005), Shrinking ( r =0.73, p<0.002), ThreeTwo
+    ( r =0.68, p<0.006), and CenterMirror ( r =0.64, p<0.02). Crucially, however, no positive
+    correlation was found for sequences Pairs&Alt.1 ( r =–0.48,
     p=0.071) and Pairs&Alt.2 ( r =–0.58, p<0.03).
   statistics:
   - about: Quadruplets
@@ -1175,7 +1225,9 @@ claims:
     voxels in the region of a standard atlas (AAL). Habituation regressors. Reproduced when all of these
     regions are found, bilaterally, under one reading; partially reproduced when at least three of the
     five are. The text version of Table 1 has lost the minus signs of its coordinates, so the signs
-    are to be read from the published table.
+    are to be read from the published table. The text's table labels both lobule VIII clusters left, but
+    the first peak (22, 68, 53 without signs) lies by the R-CER8 centre (22 -68 -51), so it is read as
+    right.
 - id: table1-habituation-negative-network
   statement: During habituation, activation falls with complexity in a smaller network that mostly matches
     the default-mode network (medial frontal cortex, left middle cingulate gyrus, left angular gyrus
@@ -1220,13 +1272,15 @@ claims:
     violation, and both are read. Supplementary file 2 gives the peaks with signs, and names the right
     cerebellar cluster lobule VI where the text prints IV; the table is followed. Reproduced when the
     four positive regions are found, the positive network has fewer voxels than in habituation, and
-    medial frontal, middle cingulate, bilateral angular and bilateral putamen clusters are negative.
+    medial frontal, middle cingulate, bilateral angular, bilateral anterior inferior temporal, bilateral
+    putamen, left frontal orbital and left occipital clusters are negative (Results, same paragraph).
     Partially reproduced when the network is smaller and at least half of the regions of each sign are
     found.
 - id: fig4-deviant-negative-network
   statement: Responses to deviants fall with complexity in a large network that includes postcentral
     and supramarginal gyri, intraparietal sulcus, superior and middle temporal gyri, ventral precentral
-    gyrus, insula, supplementary motor area, middle cingulate and cerebellum. A positive effect is found
+    gyrus, insula, supplementary motor area, middle cingulate, cerebellum and right pars triangularis. A
+    positive effect is found
     only in a small medial frontal cluster.
   source: Results, A negative effect of complexity on deviant responses; Figure 4, red; Supplementary
     file 3
@@ -1242,18 +1296,21 @@ claims:
     < 0.05 FDR corrected. The labelling atlas is not named. The readings of a region being found are
     (a) a significant cluster includes a reported peak of the region, (b) a significant cluster has
     voxels in the region of a standard atlas (AAL). Regressors of all deviants, detected or not. Supplementary
-    file 3 gives the peaks. Reproduced when the negative network has more voxels than the positive one
+    file 3 gives the peaks (it does not name the pars
+    triangularis, which the Results do, so for that region only reading (b) applies). Reproduced
+    when the negative network has more voxels than the positive one
     and includes all the regions named in the statement, and the only positive cluster is medial superior
     frontal. Partially reproduced when the negative network is the larger and at least half of its regions
     are found.
 - id: fig4-detected-deviants
   statement: The negative effect of complexity remains when only correctly detected deviants are modelled,
     in superior and middle temporal gyri, supramarginal and postcentral gyri, insula, supplementary
-    motor area and middle cingulate gyrus.
+    motor area and middle cingulate gyrus. A positive effect remains in a medial superior frontal cluster.
   source: Results, A negative effect of complexity on deviant responses; Figure 4, yellow; Supplementary
     file 3
   quote: the negative effect network was a subpart of the network identified in the previous model,
-    and concerned bilateral STG, MTG, SMG/postcentral gyrus, insula, SMA, and middle cingulate gyrus
+    and concerned bilateral STG, MTG, SMG/postcentral gyrus, insula, SMA, and middle cingulate gyrus. A
+    positive effect was still present in a medial SFG cluster
   data: elsewhere
   where: OpenNeuro ds004482 v1.0.0, doi:10.18112/openneuro.ds004482.v1.0.0
   depends_on:
@@ -1265,8 +1322,9 @@ claims:
     (a) a significant cluster includes a reported peak of the region, (b) a significant cluster has
     voxels in the region of a standard atlas (AAL). As fig4-deviant-negative-network, with the alternative
     first-level model that keeps correctly detected deviants only (Methods, General linear model). Reproduced
-    when these regions are found and most of the voxels of the map lie inside that of the model with
-    all deviants. Partially reproduced when at least half of the regions are found.
+    when these regions are found, most of the voxels of the negative map lie inside that of the model with
+    all deviants, and a medial superior frontal cluster is positive. Partially reproduced when at least
+    half of the regions are found.
 - id: fig3a-roi-habituation-linear
   statement: In all nine regions of interest activation during habituation increases linearly with complexity.
   source: Results, ROI analyses of the profile of the complexity effect, paragraph 2; Figure 3A, left
@@ -1584,7 +1642,8 @@ claims:
   depends_on:
   - fig3b-time-course
   criterion: Cross-validated ROI values and time courses of L-IPS and R-IPS, as in fig3b-time-course.
-    The paper reports no test. The measure is read as (a) the habituation ROI values of fig3a-roi-habituation-linear,
+    The paper reports no test. The measure is read as (a) the habituation ROI values of
+    fig3a-roi-habituation-linear,
     (b) the mean time course over the habituation blocks. A mixed model with a random intercept per
     participant and chunk size (1, 2, 4) as predictor follows the paper's form of ROI test. Reproduced
     when, under one reading, the group means are ordered Alternate, Pairs, Quadruplets with a positive
@@ -1814,3 +1873,42 @@ claims:
     visual & auditory > Sentence listening & reading". Deviant betas. Reproduced when these four ROIs,
     and no other of the seven, have a negative slope at corrected p < 0.05. Partially reproduced when
     at least two of the four do.'
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, the three supplementary files, the images of Figures 1, 2, 6, 7 and 8 and
+    of Figure 6, figure supplements 1, 3 and 4, and the code at the commit named in the opening comment.
+  - Opening comment, the dataset versions the paper cites (1.0.0) were missing for ds004483; added for
+    both.
+  - Opening comment, M1, the code calls a filtering step whose function and cut-offs are not in the repository;
+    this was not said and is now named with the open point.
+  - Opening comment, M6, the code z-scores the regressors over all trial types before selecting one; added.
+  - Opening comment, left out, the secondary findings without a claim are now listed with the reason.
+  - fig6s1-gfp-deviant-minus-standard, the quote described the selection of trials and not the finding;
+    replaced by the legend, and the sign is said to be read from the figure.
+  - fig6s4-transition-regressor-latencies, the 250 ms end of the peak search had no reason; given, with
+    the peak times printed in the figure.
+  - fig2a-dprime-complexity and fig2a-rt-complexity, each quote covered one of the two analyses in the
+    statement; extended to both.
+  - fig2b-surprise-improves-fit, added; the paper reports that surprise improves the fit for every metric,
+    with two mean AIC reductions, and no claim held it.
+  - fig2c-bracketing-lot, the criterion left out the equivalence of two bracketings of Repeat and Alternate
+    (Methods, Behavioral data analysis); added, with two readings as the paper does not say how it is applied.
+  - behav-bracketing-surprise, the quote gave only the two exceptions; the six positive correlations are
+    added.
+  - fig3a-habituation-positive-network, the table labels both lobule VIII clusters left; the first is read
+    as right from the coordinates of R-CER8.
+  - fig3s1-standard-trials-network, the criterion left out three of the negative regions the Results list
+    (inferior temporal, left frontal orbital, left occipital); added.
+  - fig4-deviant-negative-network, the right pars triangularis named in the Results was missing; added.
+  - fig4-detected-deviants, the positive medial superior frontal cluster was missing from the statement;
+    added, with its quote and its part of the criterion.
+  - Not settled, the MEG filter settings, the seeds, and the cleaning and window timing of the whole-sequence
+    epochs cannot be found in the paper or the code; they stay open as named.
+  - Not settled, the paper does not say whether the bracketing questionnaires were deposited, so the two
+    bracketing claims may lack data.
+  - Not settled, Table 1 could not be compared with the published version, so its signs and the side of
+    the first lobule VIII cluster rest on the coordinates in the Methods.
