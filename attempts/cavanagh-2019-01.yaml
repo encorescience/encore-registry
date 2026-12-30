@@ -50,8 +50,11 @@ outcomes:
   output: claim:table1-performance-no-group-difference
   notes: None of the six measures differs under either reading of unanswered trials (smallest p = 0.20,
     number of trials). Accuracies are within about one percentage point of Table 1. The mean number of
-    trials is 220 in CTL and 247 in DEP, against 221 and 256 in the paper; the paper does not define this
-    count.
+    trials is 220 in CTL and 247 in DEP, against 221 and 256 in the paper. The paper does not define this
+    count. Counting the stimuli shown (221 and 249) or whole blocks of 60 (222 and 252) comes closer in
+    DEP and still does not give 256, and no count makes the groups differ (smallest p = 0.16). The spreads
+    match the paper's (SD 115 and 109, against 115 and 110). Where the remaining gap comes from could
+    not be found.
   deviations:
   - Unanswered test trials are not addressed by the paper. Both readings of the criterion (left out, or
     counted as not choosing the better stimulus) were run and agree. A response later than the task's
@@ -205,13 +208,13 @@ outcomes:
   measured:
   - 0.227
   - 0.097
-  notes: 'The DEP median is lower (0.097 against 0.227), but the test gives p = 0.052 under the claim''s
-    seed, just above the threshold. The result depends on the seed: p is 0.036, 0.042, 0.068 and 0.017
-    under the four others, so three of five would pass the test, all with medians outside tolerance. With
-    100 starting points, which find a better maximum than the 10-start fits in 6 to 11 participants, p
-    = 0.072. The paper has p = 0.008 and medians 0.26 and 0.11. The paper does not say how its starting
-    points were drawn. Question for the paper''s authors, from what range were the 10 starting points
-    drawn?'
+  notes: 'This is a borderline result. The DEP median is lower (0.097 against 0.227), but the test gives
+    p = 0.052 under the claim''s seed, just above the threshold. The result depends on the seed: p is
+    0.036, 0.042, 0.068 and 0.017 under the four others, so three of five would pass the test, all with
+    medians outside tolerance, which would make the claim partially reproduced. Ten starting points miss
+    the best fit in 6 to 11 participants. With 100 starting points p = 0.072. The paper has p = 0.008
+    and medians 0.26 and 0.11. The paper does not say how its starting points were drawn. Question for
+    the paper''s authors, from what range were the 10 starting points drawn?'
   deviations:
   - The starting points of the fits are not given (Methods, Computational Modeling, names 10 starting
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
@@ -242,12 +245,13 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:erp-amplitudes-no-group-difference
-  notes: Neither the FRN (t = -1.15, p = 0.25) nor the Rew-P (t = -1.28, p = 0.20) differs, and no variant
+  notes: Neither the FRN (t = -1.15, p = 0.25) nor the Rew-P (t = -1.26, p = 0.21) differs, and no variant
     finds a difference (smallest p = 0.056, the Rew-P with only the blink-map component removed). Both
     t are above the paper's bound of 1 in size.
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -257,17 +261,25 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig3a-frn-anxiety-null
-  notes: 'Rho is 0.283 (p = 0.057), positive and not significant, as in the paper (0.23, p = 0.13). It
-    is close to the threshold: with the code''s order of re-referencing and the same component rule it
-    is 0.297 with p = 0.045. No other variant finds an effect.'
+  notes: Rho is 0.283 (p = 0.057), positive and not significant, as in the paper (0.23, p = 0.13). It
+    rests on choices, because it is close to the threshold. It becomes significant with the code's order
+    of re-referencing and the same component rule (0.297, p = 0.045, and 0.294, p = 0.047, without the
+    flat eye channels), and with runica in place of Picard (0.301, p = 0.042, in the checks above). The
+    other component rules give 0.17 to 0.27 and no effect. That Picard may stand in for runica is an assumption
+    here.
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
     variants.
   - ERP baseline -200 to 0 ms, as in the Methods. STEP2_PROCESS.m uses -300 to -200 ms, shown as a variant.
+  - 'Assumed: Picard stands in for the authors'' runica, and the mastoid reference is taken after the
+    ICA, as in the Methods. The result is close to the threshold, and with runica, or with the code''s
+    order of re-referencing, the correlation is significant and the claim would not be reproduced.'
+  assumed: true
 - claim: fig3b-rewp-depression
   outcome: blocked
   blocked_by: data_missing
@@ -287,7 +299,7 @@ outcomes:
     the BDI total. The paper's other deposit (PRED+CT d006, https://bit.ly/2F11Zwv) is a shared folder
     with no version or DOI. A plain request for it from the runner ended in HTTP 401 and it was not pursued,
     as the protocol allows only pinned inputs. The parts on anxiety hold (FRN rho 0.283, p = 0.057; Rew-P
-    rho -0.097, p = 0.52).
+    rho -0.101, p = 0.50).
 - claim: fig3b-rewp-depression-specific
   outcome: blocked
   blocked_by: data_missing
@@ -299,16 +311,18 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:eeg-pe-coupling-no-group-difference
-  notes: 'Neither coupling differs (punishment t = -1.71, p = 0.089; reward t = 1.07, p = 0.29), and no
-    preprocessing variant finds a difference (smallest p = 0.058). The result depends on the seed of the
-    model fits: one of the five gives p = 0.0495 for punishment. The paper''s bound on t is 1.24, which
-    the punishment value exceeds.'
+  notes: 'Neither coupling differs (punishment t = -1.71, p = 0.090; reward t = 1.06, p = 0.29), and no
+    preprocessing variant finds a difference. The smallest p is 0.055, for punishment with only the blink-map
+    component removed, which is close enough to the threshold to cross it with a small numerical change.
+    The result depends on the seed of the model fits: one of the five gives p = 0.0498 for punishment.
+    The paper''s bound on t is 1.24, which the punishment value exceeds.'
   deviations:
   - The starting points of the fits are not given (Methods, Computational Modeling, names 10 starting
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -320,10 +334,10 @@ outcomes:
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig3cd-pe-coupling-robust
   notes: 'Averaged over the windows (reading b), coupling is positive after both outcomes (punishment
-    0.029, t = 2.12, p = 0.036; reward 0.072, t = 6.25). Not every sample of the punishment window is
+    0.029, t = 2.12, p = 0.036; reward 0.072, t = 6.26). Not every sample of the punishment window is
     significant (59%), so reading (a) holds for reward only. The punishment part is weak: under three
-    of the other four seeds its p is 0.059 to 0.086, and it would fail (0.056) with the component at the
-    authors'' listed place removed. With the code''s baseline it is clearer (t = 3.05, p = 0.003). In
+    of the other four seeds its p is 0.059 to 0.086, and it would fail (0.060) with the component at the
+    authors'' listed place removed. With the code''s baseline it is clearer (t = 3.04, p = 0.003). In
     CTL alone there is no punishment coupling (p = 0.50). Question for the paper''s authors, which components
     were removed in each recording, and is the decomposition available?'
   deviations:
@@ -331,7 +345,8 @@ outcomes:
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - 'Assumed: the blink components are those both candidate lists of APPLE_Dep.m name, because the authors
     chose theirs after help from that script (STEP2_PROCESS.m). The outcome differs when only one list,
     or the component at the authors'' listed place, is removed.'
@@ -344,21 +359,23 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig3c-frn-pe-anxiety
-  measured: 0.308
-  notes: 'With the Methods'' baseline of -200 to 0 ms, rho is 0.308 (p = 0.038), positive and significant
+  measured: 0.306
+  notes: 'With the Methods'' baseline of -200 to 0 ms, rho is 0.306 (p = 0.039), positive and significant
     but outside the tolerance around 0.43. With the baseline the authors'' code uses, -300 to -200 ms,
-    it is 0.415 (p = 0.004), within tolerance, which suggests that the published value was computed with
-    the code''s baseline. The Methods'' version is fragile: one of five seeds gives p = 0.051, removing
-    only the blink-map component gives p = 0.10, and the code''s order of re-referencing gives p = 0.053
-    to 0.070. Question for the paper''s authors, which components were removed in each recording, and
-    is the decomposition available? Question for the paper''s authors, was the published value computed
-    with the baseline of the Methods or of the code?'
+    it is 0.413 (p = 0.004), within tolerance, which suggests that the published value was computed with
+    the code''s baseline. The Methods'' version is fragile: one of five seeds gives p = 0.052, removing
+    only the blink-map component gives p = 0.10, only the eye-channel component p = 0.0501, and the code''s
+    order of re-referencing gives p = 0.048 to 0.067. Leaving out the eye rule where the eye channel is
+    flat changes little (0.302, p = 0.041). Question for the paper''s authors, which components were removed
+    in each recording, and is the decomposition available? Question for the paper''s authors, was the
+    published value computed with the baseline of the Methods or of the code?'
   deviations:
   - The starting points of the fits are not given (Methods, Computational Modeling, names 10 starting
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - 'Assumed: the blink components are those both candidate lists of APPLE_Dep.m name, because the authors
     chose theirs after help from that script (STEP2_PROCESS.m). The outcome differs when only one list,
     or the component at the authors'' listed place, is removed.'
@@ -374,21 +391,26 @@ outcomes:
     the BDI total. The paper's other deposit (PRED+CT d006, https://bit.ly/2F11Zwv) is a shared folder
     with no version or DOI. A plain request for it from the runner ended in HTTP 401 and it was not pursued,
     as the protocol allows only pinned inputs. The part on anxiety holds (reward coupling with TAI rho
-    -0.065, p = 0.67).
+    -0.060, p = 0.69).
 - claim: fig3c-frn-pe-anxiety-specific
   outcome: blocked
   blocked_by: data_missing
-  notes: The depression score needs the BDI cognitive and affective subscales, and the dataset has only
-    the BDI total. The paper's other deposit (PRED+CT d006, https://bit.ly/2F11Zwv) is a shared folder
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: partial-and-bdi-total
+  notes: 'The depression score needs the BDI cognitive and affective subscales, and the dataset has only
+    the BDI total. The paper''s other deposit (PRED+CT d006, https://bit.ly/2F11Zwv) is a shared folder
     with no version or DOI. A plain request for it from the runner ended in HTTP 401 and it was not pursued,
-    as the protocol allows only pinned inputs. It depends on claims blocked for the same reason.
+    as the protocol allows only pinned inputs. One of the three comparisons, against reward coupling with
+    anxiety, can be made without the score in the criterion''s variant form: z = 1.54, one-tailed p =
+    0.062 (0.047 to 0.062 over the five seeds), and z = 2.27, p = 0.012 with the code''s baseline. The
+    other two, and the criterion''s main form, need the score.'
 - claim: frn-pe-learning-bias
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:frn-pe-learning-bias
   measured: -0.348
-  notes: Rho is -0.348 (p = 0.018) against -0.35, and -0.334 to -0.367 over the five seeds. Every variant
-    is negative with p < 0.05 (-0.307 to -0.423); some of them fall outside the tolerance. Question for
+  notes: Rho is -0.348 (p = 0.018) against -0.35, and -0.335 to -0.367 over the five seeds. Every variant
+    is negative with p < 0.05 (-0.307 to -0.420); some of them fall outside the tolerance. Question for
     the paper's authors, which components were removed in each recording, and is the decomposition available?
   deviations:
   - Unanswered test trials are not addressed by the paper. Both readings of the criterion (left out, or
@@ -398,7 +420,8 @@ outcomes:
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - 'Assumed: the blink components are those both candidate lists of APPLE_Dep.m name, because the authors
     chose theirs after help from that script (STEP2_PROCESS.m). The outcome differs when only one list,
     or the component at the authors'' listed place, is removed.'
@@ -408,10 +431,11 @@ outcomes:
   outcome: partially_reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:frn-pe-go-not-nogo
-  measured: -0.483
-  notes: The relation comes from worse Go learning (rho -0.483, p = 0.0007) and not from NoGo learning
-    (0.057, p = 0.71), as the paper says, but the Go correlation is stronger than the paper's -0.37 and
-    outside the tolerance. This holds under all five seeds.
+  measured: -0.484
+  notes: The relation comes from worse Go learning (rho -0.484, p = 0.0007) and not from NoGo learning
+    (0.058, p = 0.70), as the paper says, but the Go correlation is stronger than the paper's -0.37 and
+    outside the tolerance. This holds under all five seeds. Only the code's order of re-referencing with
+    the blink-map component alone removed comes within tolerance (-0.363 and -0.374).
   deviations:
   - Unanswered test trials are not addressed by the paper. Both readings of the criterion (left out, or
     counted as not choosing the better stimulus) were run and agree. A response later than the task's
@@ -420,7 +444,8 @@ outcomes:
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -431,11 +456,12 @@ outcomes:
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig4ab-theta-and-delta
   notes: Both readings hold in both groups. Between 200 and 400 ms power peaks at 5.4 Hz after punishment
-    and at 2.3 Hz after reward. Theta power is higher after punishment (CTL 3.18 against 1.02 dB, DEP
+    and at 2.3 Hz after reward. Theta power is higher after punishment (CTL 3.17 against 1.02 dB, DEP
     3.25 against 1.11), and delta power after reward (3.44 against 1.94, and 3.50 against 2.30).
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -447,12 +473,14 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig4c-theta-anxiety
-  notes: One cluster above 500 pixels appears, positive (mean rho 0.38), 2,744 pixels from 2.9 to 11.1
+  notes: One cluster above 500 pixels appears, positive (mean rho 0.38), 2,731 pixels from 2.9 to 11.1
     Hz and 98 to 606 ms. It covers all 808 pixels of the punishment region. Averaged over the region,
-    rho is 0.439 (p = 0.002). The variants agree.
+    rho is 0.439 (p = 0.002). The variants agree; with the component at the authors' listed place removed
+    the cluster covers 665 of the 808 pixels and the average is 0.339 (p = 0.021).
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -470,7 +498,7 @@ outcomes:
     the BDI total. The paper's other deposit (PRED+CT d006, https://bit.ly/2F11Zwv) is a shared folder
     with no version or DOI. A plain request for it from the runner ended in HTTP 401 and it was not pursued,
     as the protocol allows only pinned inputs. With the BDI total no negative cluster above 500 pixels
-    appears, and the region average gives rho -0.177 (p = 0.24).
+    appears, and the region average gives rho -0.173 (p = 0.25).
 - claim: fig4-cross-correlations-null
   outcome: blocked
   blocked_by: data_missing
@@ -487,7 +515,7 @@ outcomes:
   output: claim:fig4e-theta-learning-bias
   measured: -0.356
   notes: Rho is -0.356 (p = 0.015) against -0.38. It holds with the code's frequency bins and with the
-    code's order of re-referencing. With the component at the authors' listed place removed it is -0.312
+    code's order of re-referencing. With the component at the authors' listed place removed it is -0.313
     (p = 0.035), just outside the tolerance. Question for the paper's authors, which components were removed
     in each recording, and is the decomposition available?
   deviations:
@@ -495,7 +523,8 @@ outcomes:
     counted as not choosing the better stimulus) were run and agree. A response later than the task's
     4,000 ms counts as none.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - 'Assumed: the blink components are those both candidate lists of APPLE_Dep.m name, because the authors
     chose theirs after help from that script (STEP2_PROCESS.m). The outcome differs when only one list,
     or the component at the authors'' listed place, is removed.'
@@ -517,7 +546,8 @@ outcomes:
     counted as not choosing the better stimulus) were run and agree. A response later than the task's
     4,000 ms counts as none.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -528,14 +558,15 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:delta-learning-null
-  notes: Reward delta power is unrelated to the bias (rho -0.18), NoGo (0.08) and Go accuracy (-0.22);
-    the smallest p is 0.13, and 0.064 over all variants.
+  notes: Reward delta power is unrelated to the bias (rho -0.19), NoGo (0.08) and Go accuracy (-0.22);
+    the smallest p is 0.14, and 0.069 over all variants.
   deviations:
   - Unanswered test trials are not addressed by the paper. Both readings of the criterion (left out, or
     counted as not choosing the better stimulus) were run and agree. A response later than the task's
     4,000 ms counts as none.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -546,11 +577,12 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:ctl-power-learning-null
-  notes: None of the six correlations in CTL is significant (smallest p = 0.078, delta with Go accuracy),
-    nor in any variant. Power is also unrelated to anxiety in CTL (p = 0.47 and 0.77).
+  notes: None of the six correlations in CTL is significant (smallest p = 0.081, delta with Go accuracy),
+    nor in any variant. Power is also unrelated to anxiety in CTL (p = 0.47 and 0.78).
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -562,11 +594,12 @@ outcomes:
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:sobel-mediation-null
   notes: Computed as the authors' code does, z = 1.61 against 1.65, below 1.96. The usual form of the
-    test, which the code does not use, is not significant either (z = -1.55 for the bias, 0.30 for NoGo
+    test, which the code does not use, is not significant either (z = -1.54 for the bias, 0.30 for NoGo
     accuracy).
   deviations:
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -578,6 +611,8 @@ outcomes:
 - claim: fig5a-ctl-punishment-pe-source
   outcome: blocked
   blocked_by: not_runnable
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: sloreta-download
   notes: The criterion needs the sLORETA package with its own head model and electrode positions. It is
     a stand-alone Windows program that cannot be installed in a locked Python environment, and its page
     (https://www.uzh.ch/keyinst/loreta.htm) did not answer from the runner. No other source method was
@@ -586,16 +621,19 @@ outcomes:
   outcome: reproduced
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:fig5ab-ctl-pe-split-erps
-  notes: High prediction errors give a larger P3 minus N2 (by 2.67 microvolts, t = 3.75, p = 0.0004) and
-    a larger Rew-P (by 2.52 microvolts, t = 5.37, p < 0.0001), under every variant shown and every seed.
-    The difference waves are largest at 362 ms after incorrect and 316 ms after correct feedback. The
-    paper gives no test on the ERPs; the paired t test at FCz is an assumption the criterion states.
+  notes: High prediction errors give a larger P3 minus N2 (by 2.68 microvolts, t = 3.76, p = 0.0003) and
+    a larger Rew-P (by 2.52 microvolts, t = 5.37, p < 0.0001), under every variant, both baselines included,
+    and every seed (largest p = 0.002). The baseline cannot change P3 minus N2, a difference of two samples;
+    with the code's baseline the Rew-P difference is 2.25 microvolts (t = 5.06). The difference waves
+    are largest at 362 ms after incorrect and 316 ms after correct feedback. The paper gives no test on
+    the ERPs; the paired t test at FCz is an assumption the criterion states.
   deviations:
   - The starting points of the fits are not given (Methods, Computational Modeling, names 10 starting
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -607,6 +645,8 @@ outcomes:
 - claim: fig5a-dep-anxiety-source
   outcome: blocked
   blocked_by: not_runnable
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: sloreta-download
   notes: The criterion needs the sLORETA package with its own head model and electrode positions. It is
     a stand-alone Windows program that cannot be installed in a locked Python environment, and its page
     (https://www.uzh.ch/keyinst/loreta.htm) did not answer from the runner. No other source method was
@@ -614,6 +654,8 @@ outcomes:
 - claim: fig5b-ctl-reward-pe-source
   outcome: blocked
   blocked_by: not_runnable
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: sloreta-download
   notes: The criterion needs the sLORETA package with its own head model and electrode positions. It is
     a stand-alone Windows program that cannot be installed in a locked Python environment, and its page
     (https://www.uzh.ch/keyinst/loreta.htm) did not answer from the runner. No other source method was
@@ -661,7 +703,7 @@ outcomes:
   notebook: reproduce_cavanagh_2019.ipynb
   output: claim:power-pe-coupling-weaker
   notes: The coupling of theta power with prediction error has the signs found for FRN-PE coupling and
-    is weaker (TAI 0.128 against 0.308; bias -0.101 against -0.348), under every variant. Neither power
+    is weaker (TAI 0.128 against 0.306; bias -0.101 against -0.348), under every variant. Neither power
     correlation is significant (p = 0.40 and 0.50). The paper gives no values; reading "similar" as the
     same sign is an assumption.
   deviations:
@@ -669,7 +711,8 @@ outcomes:
     points by rmsearch.m). As a choice of this attempt, they are uniform between -4 and 4 for the logit
     of the learning rates and between -1 and 3 for the log of the gain.
   - ICA by Picard, which maximises the same infomax likelihood as the runica of APPLE_Dep.m, on about
-    100,000 samples per recording.
+    100,000 samples per recording. Runica itself, run on the 46 DEP recordings, is shown as a check (cell
+    preprocessing-checks).
   - The paper says only that eye blinks were removed following ICA. The authors' hand-made list belongs
     to a decomposition that is not deposited, so both candidate lists of APPLE_Dep.m were removed (reading
     b of fig3b-rewp-depression), and each list alone and the component at the listed place are shown as
@@ -744,7 +787,7 @@ findings:
   notebook: reproduce_cavanagh_2019.ipynb
   output: finding-code-differs
   statement: The Methods give an ERP baseline of -200 to 0 ms, and STEP2_PROCESS.m uses -300 to -200 ms.
-    The correlation of anxiety with FRN-PE coupling is 0.308 with the first and 0.415 with the second,
+    The correlation of anxiety with FRN-PE coupling is 0.306 with the first and 0.413 with the second,
     against the published 0.43. Question for the authors, which baseline do the published ERP and coupling
     values use?
 - kind: code_mismatch
@@ -765,3 +808,339 @@ findings:
   statement: The text gives a rho of -0.26 for anxiety with Go minus NoGo reaction time, but with faster
     NoGo responses and unchanged Go responses that difference rises with anxiety. STEP3_FIGURES.m subtracts
     Go from NoGo, which gives the printed sign and the direction of the legend of Figure 2B.
+- kind: metadata_insufficient
+  severity: minor
+  versions:
+  - 1.0.0
+  - 1.1.0
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-rank
+  statement: The README says that some files had channels interpolated before they were deposited, without
+    saying which files or channels. 56 of 122 recordings have a rank below the 61 that 62 channels referenced
+    to FCz can have (53 to 60), as interpolated channels would leave them. An ICA asked for as many components
+    as there are channels is then asked for more than the data hold.
+- kind: code_mismatch
+  notebook: reproduce_cavanagh_2019.ipynb
+  output: finding-code-differs
+  statement: The Methods take the mastoid reference after the ICA, and APPLE_Dep.m takes it before epoch
+    rejection and the ICA. The Methods give frequency regions of 4 to 8 and 2 to 3 Hz, and the bins in
+    STEP3_FIGURES.m span 4.27 to 8.07 and 1.78 to 2.87 Hz.
+verifications:
+- date: '2026-12-29'
+  kind: agent
+  by: Independent agent run by CatalystNeuro (same harness, separate context, did not write the notebook)
+  reviewed: 'Round 1. The executed notebook with the conclusion cells and the summary removed, the helper
+    module and the claims file, with the paper. The verifier checked the archive''s file list and metadata
+    and tested helper functions on synthetic inputs; it did not download recordings or re-run the notebook.
+    All 50 outcomes agree with the record. It listed ten problems, none marked as affecting a conclusion,
+    and found no place where the claims file misreads the paper. Fixed in reply beyond single claims:
+    FASTER''s flat polar distance in the bad channel rule, with the straight-line one compared (1); no
+    component removed where the authors'' list has no entry, which concerns only participant 544 (5);
+    the mastoid order and the frequency bins added to the list of places where the code differs from the
+    Methods (7); the rank of every recording beside its number of components, with a check that limits
+    the components to the rank (8); and runica run on the 46 DEP recordings for its question on ICA quality.
+    On the paper''s other deposit, PRED+CT d006, the protocol allows only pinned inputs and that folder
+    has no version or DOI. The RL scripts are in that same folder and could not be compared either.'
+  results:
+  - claim: table1-symptom-scores
+    agrees: true
+    outcome: reproduced
+    reason: All four means match the paper to two decimals. t = 33.32 and 21.49, both p < 0.01 (cell 13).
+    response: No change needed.
+  - claim: table1-sex-differs-age-does-not
+    agrees: true
+    outcome: reproduced
+    reason: Counts match exactly. Chi-square 5.08, p = 0.024; age p = 0.30 (cell 15). Age df is 118, because
+      one CTL age is missing.
+    response: No change needed.
+  - claim: table1-performance-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: None of the six measures is significant under either reading; the smallest p is 0.20 (cell
+      17).
+    response: Added three other counts of the number of trials (stimuli shown, trials with a recorded
+      choice, whole blocks of 60). None gives the paper's 256 in DEP and none makes the groups differ.
+      The conclusion now discusses the gap (point 9).
+  - claim: anxiety-depression-correlated
+    agrees: true
+    outcome: blocked
+    reason: Every test needs the cognitive and affective BDI subscales.
+    response: No change needed.
+  - claim: fig2a-anxiety-learning-bias
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.377 (p = 0.0098) and -0.381 (p = 0.009), both within tolerance (cell 19).
+    response: No change needed.
+  - claim: fig2a-anxiety-nogo-learning
+    agrees: true
+    outcome: reproduced
+    reason: rho = 0.347 (p = 0.018) and 0.339 (p = 0.021) (cell 21).
+    response: No change needed.
+  - claim: fig2a-anxiety-go-learning-null
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.173, p = 0.25, and -0.170, p = 0.26 (cell 23).
+    response: No change needed.
+  - claim: depression-learning-null
+    agrees: true
+    outcome: blocked
+    reason: Every test needs the cognitive and affective BDI subscales.
+    response: No change needed.
+  - claim: learning-bias-specific-to-anxiety
+    agrees: true
+    outcome: blocked
+    reason: Every test needs the cognitive and affective BDI subscales.
+    response: No change needed.
+  - claim: fig2b-anxiety-rt-bias
+    agrees: true
+    outcome: reproduced
+    reason: The criterion needs one reading. Median RT over better choices gives -0.249, p = 0.095, in
+      the right direction. The other readings give two partials and one failure (mean over better choices,
+      p = 0.020) (cell 25).
+    response: No change needed.
+  - claim: fig2b-anxiety-nogo-rt
+    agrees: true
+    outcome: reproduced
+    reason: 'Two readings are within tolerance: -0.350 (p = 0.017) and -0.385 (p = 0.008). The two all-trials
+      readings are partial (cell 27).'
+    response: No change needed.
+  - claim: fig2b-anxiety-go-rt-null
+    agrees: true
+    outcome: reproduced
+    reason: All four readings have p ≥ 0.218 (cell 29).
+    response: No change needed.
+  - claim: depression-rt-null
+    agrees: true
+    outcome: blocked
+    reason: Every test needs the cognitive and affective BDI subscales.
+    response: No change needed.
+  - claim: rt-specific-to-anxiety
+    agrees: true
+    outcome: blocked
+    reason: Every test needs the cognitive and affective BDI subscales.
+    response: No change needed.
+  - claim: ctl-behaviour-null
+    agrees: true
+    outcome: blocked
+    reason: The six TAI correlations are testable and all null (p ≥ 0.39, cell 79). The six depression
+      ones are not testable.
+    response: No change needed.
+  - claim: model-comparison
+    agrees: true
+    outcome: reproduced
+    reason: R² 18.69 and 15.69%, AIC 281.3 and 288.0, LR 8.69, p = 0.0032. All within tolerance for every
+      seed (cell 33).
+    response: No change needed. The number of participants in whom 10 starts miss the best fit is stated
+      under table1-gain-learning-rate (point 2).
+  - claim: table1-gain-learning-rate
+    agrees: true
+    outcome: not_reproduced
+    reason: DEP is lower (0.097 against 0.227), but p = 0.052 under the main seed and 0.072 in the 100-start
+      fit. Three of the six fits reach p < 0.05, so this is borderline. Both medians are outside tolerance
+      (cell 35).
+    response: The conclusion now calls the result borderline and says how many participants the 10 starts
+      miss the best fit in (point 2). Outcome unchanged.
+  - claim: table1-other-parameters-null
+    agrees: true
+    outcome: reproduced
+    reason: Loss p ≥ 0.134 and softmax gain p ≥ 0.220 in every fit (cell 37).
+    response: No change needed.
+  - claim: model-parameters-symptoms-null
+    agrees: true
+    outcome: blocked
+    reason: 'The TAI half is null: absolute rho ≤ 0.107, p ≥ 0.48.'
+    response: No change needed.
+  - claim: erp-amplitudes-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Main p = 0.26 and 0.17, and no variant is significant. Main t values (1.13 and 1.39) exceed
+      the paper's bound of 1, which the criterion only asks to report (cell 46).
+    response: 'The bad channel rule now uses FASTER''s flat polar distance (point 1). It changes the flagged
+      channels in one CTL recording. Re-run: p = 0.25 and 0.21. Outcome unchanged.'
+  - claim: fig3a-frn-anxiety-null
+    agrees: true
+    outcome: reproduced
+    reason: 'Main rho = 0.283, p = 0.0565. Fragile: the code-order variant with both lists gives p = 0.046
+      (cell 48).'
+    response: 'Re-run with FASTER''s distance: rho 0.283, p = 0.057. The added runica check gives 0.301,
+      p = 0.042, so the outcome is now marked as resting on an assumption. Outcome unchanged.'
+  - claim: fig3b-rewp-depression
+    agrees: true
+    outcome: blocked
+    reason: The depression score is one side of every test.
+    response: No change needed.
+  - claim: fig3-other-erp-symptom-null
+    agrees: true
+    outcome: blocked
+    reason: Rew-P with TAI (p = 0.50) and FRN with TAI (p = 0.0565) are testable and null.
+    response: 'Re-run: Rew-P with TAI p = 0.50, FRN with TAI p = 0.057. No change to the outcome.'
+  - claim: fig3b-rewp-depression-specific
+    agrees: true
+    outcome: blocked
+    reason: The depression score is one side of every test.
+    response: No change needed.
+  - claim: eeg-pe-coupling-no-group-difference
+    agrees: true
+    outcome: reproduced
+    reason: Main p = 0.104 and 0.306. FRN-PE t is 1.64 against the paper's bound of 1.24, and the template-only
+      variants give p = 0.032 and 0.045 (cell 50).
+    response: 'Re-run: p = 0.090 and 0.29. In this run the template-only variants give p = 0.055 and 0.089,
+      not below 0.05. The conclusion says that this variant is close enough to the threshold to cross
+      it with a small numerical change. Outcome unchanged.'
+  - claim: fig3cd-pe-coupling-robust
+    agrees: true
+    outcome: reproduced
+    reason: 'Holds only under reading (b): punishment p = 0.031, reward p < 0.0001. Reading (a) fails,
+      with 59% of the punishment samples significant. Three other fits give punishment p = 0.051 to 0.074
+      (cell 52).'
+    response: 'Re-run: punishment p = 0.036. The added runica check gives p = 0.040. Outcome unchanged,
+      still marked assumed and seed-sensitive.'
+  - claim: fig3c-frn-pe-anxiety
+    agrees: true
+    outcome: partially_reproduced
+    reason: 'Main rho = 0.303, p = 0.041: right sign, outside 0.43 ± 0.043. The authors'' component list
+      also gives a partial (0.313). The code''s baseline gives 0.365 to 0.434, but the Methods baseline
+      decides (cell 54).'
+    response: Added a variant that leaves out the eye rule in the 15 recordings with a flat HEOG (0.302,
+      p = 0.041), a variant with at most as many components as the rank (0.310) and a runica check (0.307).
+      The main value is now 0.306, p = 0.039. The conclusion gives the results with only the blink-map
+      or only the eye-channel component removed (point 3). Outcome unchanged.
+  - claim: fig3cd-other-coupling-symptom-null
+    agrees: true
+    outcome: blocked
+    reason: Reward coupling with TAI is testable and null (p = 0.69).
+    response: No change needed.
+  - claim: fig3c-frn-pe-anxiety-specific
+    agrees: true
+    outcome: blocked
+    reason: One of the three comparisons was testable in the criterion's variant form (problem 4).
+    response: Added the comparison and the correlation it needs, under every variant and seed (point 4).
+      It gives z = 1.54, one-tailed p = 0.062. The other two comparisons need the depression score, so
+      the claim stays blocked.
+  - claim: frn-pe-learning-bias
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.350, p = 0.017. Every variant is significant and negative (cell 56).
+    response: 'Re-run: -0.348, p = 0.018. The added checks give -0.348 to -0.360. Outcome unchanged.'
+  - claim: frn-pe-go-not-nogo
+    agrees: true
+    outcome: partially_reproduced
+    reason: Go rho = -0.484 (p = 0.0007) is outside -0.37 ± 0.037. NoGo rho = 0.060, p = 0.69 (cell 58).
+    response: 'Re-run: Go -0.484, NoGo 0.058. The conclusion names the variant that comes within tolerance.
+      Outcome unchanged.'
+  - claim: fig4ab-theta-and-delta
+    agrees: true
+    outcome: reproduced
+    reason: Peaks at 5.42 and 2.26 Hz, and the region contrasts have the right order, in both groups (cell
+      63).
+    response: Re-run with FASTER's distance in the bad channel rule; the numbers are updated and the outcome
+      is unchanged.
+  - claim: fig4c-theta-anxiety
+    agrees: true
+    outcome: reproduced
+    reason: A positive cluster of 2,736 pixels covers all 808 region pixels. Region mean rho = 0.439,
+      p = 0.002 (cell 65).
+    response: 'Re-run: 2,731 pixels, all 808 region pixels covered, region mean 0.439. The conclusion
+      now says that the authors'' list variant covers 665 of the 808.'
+  - claim: fig4d-delta-depression
+    agrees: true
+    outcome: blocked
+    reason: The depression score is one side of every test.
+    response: No change needed.
+  - claim: fig4-cross-correlations-null
+    agrees: true
+    outcome: blocked
+    reason: Reward power with TAI has no cluster above 500 pixels. The depression half is untestable.
+    response: No change needed.
+  - claim: fig4e-theta-learning-bias
+    agrees: true
+    outcome: reproduced
+    reason: rho = -0.355, p = 0.015, within ± 0.038. The authors' list variant is only partial (-0.310)
+      (cell 67).
+    response: 'Re-run: -0.356, p = 0.015. The added checks give -0.355 to -0.362. Outcome unchanged.'
+  - claim: fig4e-theta-nogo-not-go
+    agrees: true
+    outcome: not_reproduced
+    reason: NoGo rho = 0.224, p = 0.13, while Go is significant (-0.327, p = 0.027). That is the reverse
+      of the claim. NoGo is not significant in any variant (cell 69).
+    response: 'Re-run: NoGo 0.226, p = 0.13; Go -0.327, p = 0.026. The added checks agree. Outcome unchanged.'
+  - claim: delta-learning-null
+    agrees: true
+    outcome: reproduced
+    reason: All p ≥ 0.065 across variants; main p ≥ 0.14 (cell 71).
+    response: Re-run with FASTER's distance in the bad channel rule; the numbers are updated and the outcome
+      is unchanged.
+  - claim: ctl-power-learning-null
+    agrees: true
+    outcome: reproduced
+    reason: All p ≥ 0.08 across variants; main p ≥ 0.12 (cell 73).
+    response: Re-run with FASTER's distance in the bad channel rule; the numbers are updated and the outcome
+      is unchanged.
+  - claim: sobel-mediation-null
+    agrees: true
+    outcome: reproduced
+    reason: z = 1.61 by the code's formula (paper 1.65). The usual form is also below 1.96 (cell 75).
+    response: Re-run with FASTER's distance in the bad channel rule; the numbers are updated and the outcome
+      is unchanged.
+  - claim: fig5a-ctl-punishment-pe-source
+    agrees: true
+    outcome: blocked
+    reason: The EEG and TAI needed are in the archive. What is missing is the sLORETA package and head
+      model. Its site (www.uzh.ch/keyinst) also timed out for me.
+    response: Added a cell that shows the failed request for the package's page (point 10). The verifier
+      files the block under other; it stays not_runnable, the protocol's reason for a method whose software
+      cannot be installed in a locked environment.
+  - claim: fig5ab-ctl-pe-split-erps
+    agrees: true
+    outcome: reproduced
+    reason: P3-N2 +2.69 µV (p = 0.0003) and Rew-P +2.50 µV (p < 0.0001), in all variants (cell 60).
+    response: Added the variants with the code's baseline to the table (point 6). The Rew-P split stays
+      significant in all of them (largest p = 0.001).
+  - claim: fig5a-dep-anxiety-source
+    agrees: true
+    outcome: blocked
+    reason: The EEG and TAI needed are in the archive. What is missing is the sLORETA package and head
+      model. Its site (www.uzh.ch/keyinst) also timed out for me.
+    response: Added a cell that shows the failed request for the package's page (point 10). The verifier
+      files the block under other; it stays not_runnable, the protocol's reason for a method whose software
+      cannot be installed in a locked environment.
+  - claim: fig5b-ctl-reward-pe-source
+    agrees: true
+    outcome: blocked
+    reason: The EEG and TAI needed are in the archive. What is missing is the sLORETA package and head
+      model. Its site (www.uzh.ch/keyinst) also timed out for me.
+    response: Added a cell that shows the failed request for the package's page (point 10). The verifier
+      files the block under other; it stays not_runnable, the protocol's reason for a method whose software
+      cannot be installed in a locked environment.
+  - claim: fig5be-dep-depression-source
+    agrees: true
+    outcome: blocked
+    reason: It also needs sLORETA.
+    response: Added a cell that shows the failed request for the sLORETA page (point 10).
+  - claim: fig5cd-quartile-erps
+    agrees: true
+    outcome: blocked
+    reason: Quartiles, topography and residuals all need the score.
+    response: No change needed.
+  - claim: fig5e-topography-over-time
+    agrees: true
+    outcome: blocked
+    reason: Quartiles, topography and residuals all need the score.
+    response: No change needed.
+  - claim: unique-variance-unchanged
+    agrees: true
+    outcome: blocked
+    reason: Quartiles, topography and residuals all need the score.
+    response: No change needed.
+  - claim: unique-variance-exceptions
+    agrees: true
+    outcome: blocked
+    reason: Quartiles, topography and residuals all need the score.
+    response: No change needed.
+  - claim: power-pe-coupling-weaker
+    agrees: true
+    outcome: reproduced
+    reason: TAI 0.130 against 0.303, bias -0.096 against -0.350. Signs match and sizes are smaller, though
+      neither power correlation is significant (cell 77).
+    response: Re-run with FASTER's distance in the bad channel rule; the numbers are updated and the outcome
+      is unchanged.

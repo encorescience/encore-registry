@@ -30,7 +30,8 @@ DELTA = (FREX >= 2) & (FREX <= 3)                  # reward region (Methods)
 THETA_CODE, DELTA_CODE = slice(18, 27), slice(7, 14)     # the code's bins 19:27 and 8:14
 ROI_T = (T >= 200) & (T <= 400)
 BASELINES = {"methods": (-200, 0), "code": (-300, -200)}  # ERP baselines (criterion)
-RULES = ("apple", "eye", "template", "list")
+RULES = ("apple", "eye", "template", "list", "usable")
+FLAT_EYE = 20                                      # microvolts, median range within an epoch
 # Channels the code interpolates by hand (APPLE_Dep.m), by the original participant number
 HAND_BAD = {543: ["FC1"], 548: ["FC1"], 558: ["FC1"], 561: ["F2"], 562: ["FC1", "F2"]}
 NON_EEG = ("CB1", "CB2", "HEOG", "VEOG", "EKG")
@@ -294,14 +295,35 @@ def outliers(v, z=3):
     return np.abs(v - v.mean()) > z * s if s > 0 else np.zeros(len(v), bool)
 
 
+def distances(xyz, ref, kind="polar"):
+    """Distance of every electrode from the reference. "polar" is FASTER's (distancematrix.m): the
+    distance in EEGLAB's flat polar map, whose radius is 0.5 at the equator of the head sphere.
+    "straight" is the straight line in space, which is not FASTER's and is kept for comparison."""
+    if kind == "straight":
+        return np.linalg.norm(xyz - xyz[ref], axis=1)
+    elevation = np.degrees(np.arctan2(xyz[:, 2], np.hypot(xyz[:, 0], xyz[:, 1])))
+    azimuth = np.arctan2(xyz[:, 1], xyz[:, 0])
+    flat = (0.5 - elevation / 180)[:, None] * np.c_[np.cos(azimuth), np.sin(azimuth)]
+    return np.linalg.norm(flat - flat[ref], axis=1)
+
+
 def bad_channels(flat, xyz, ref):
-    """FASTER's variance (with its quadratic correction for the distance from the reference) and
-    Hurst exponent, the two channel measures APPLE_Dep.m uses."""
+    """FASTER's variance (channel_properties.m, with its quadratic correction for the distance from
+    the reference) and Hurst exponent, the two channel measures APPLE_Dep.m uses. Returns the
+    channels flagged with each kind of distance."""
     var = flat.var(1, ddof=1)
-    dist = np.linalg.norm(xyz - xyz[ref], axis=1)
-    fit = np.polyval(np.polyfit(dist, var, 2), dist)
-    h = np.array([hurst(c) for c in flat])
-    return outliers(var - fit) | outliers(h)
+    by_hurst = outliers(np.array([hurst(c) for c in flat]))
+    out = {}
+    for kind in ("polar", "straight"):
+        dist = distances(xyz, ref, kind)
+        out[kind] = by_hurst | outliers(var - np.polyval(np.polyfit(dist, var, 2), dist))
+    return out
+
+
+def rank(flat):
+    """Number of independent channels: eigenvalues of the covariance above 1e-7, EEGLAB's own
+    threshold for the rank of a recording (getrank in pop_runica.m)."""
+    return int((np.linalg.eigvalsh(np.cov(flat[:, ::20].astype(float))) > 1e-7).sum())
 
 
 def bad_epochs(X):
@@ -331,26 +353,70 @@ def spline_weights(xyz, bad):
 ICA_SAMPLES = 100_000
 
 
-def ica(flat, n_comp, tol=1e-3):
+def ica(flat, n_comp, tol=1e-3, runica_seed=None):
     """Infomax ICA after PCA to n_comp dimensions. runica (APPLE_Dep.m) maximises the infomax
     likelihood by stochastic steps; Picard (Ablin et al. 2018) maximises the same likelihood with a
     quasi-Newton method, which is faster. It starts from the identity, as runica does, so nothing
     is random. Fitted on every k-th sample, k the largest that keeps 100,000 samples (instantaneous
     mixing does not depend on the sampling rate); that is about 30 samples per weight, above the 25
     APPLE_Dep.m asks for. Returns unmixing and mixing
-    matrices, components ordered by the variance they explain, as runica orders them."""
+    matrices, components ordered by the variance they explain, as runica orders them. With
+    runica_seed, the same samples are given to runica's own steps instead (runica_steps)."""
     from picard import picard
     Y = flat[:, ::max(1, flat.shape[1] // ICA_SAMPLES)].astype(float)
     Y -= Y.mean(1, keepdims=True)
     val, vec = np.linalg.eigh(Y @ Y.T / Y.shape[1])
     val, vec = val[::-1][:n_comp], vec[:, ::-1][:, :n_comp]
     white = (vec / np.sqrt(val)).T
-    _, W, _, n_iter = picard(white @ Y, ortho=False, extended=False, whiten=False, centering=False,
-                             max_iter=300, tol=tol, w_init=np.eye(n_comp), return_n_iter=True)
+    if runica_seed is None:
+        _, W, _, n_iter = picard(white @ Y, ortho=False, extended=False, whiten=False,
+                                 centering=False, max_iter=300, tol=tol, w_init=np.eye(n_comp),
+                                 return_n_iter=True)
+    else:
+        W, n_iter = runica_steps(white @ Y, np.random.default_rng(runica_seed))
     unmix, mix = W @ white, (vec * np.sqrt(val)) @ np.linalg.inv(W)
     power = (mix ** 2).sum(0) * ((unmix @ Y) ** 2).mean(1)
     order = np.argsort(power)[::-1]
     return unmix[order], mix[:, order], n_iter
+
+
+def runica_steps(Z, rng, max_steps=512):
+    """EEGLAB's runica.m with its default settings (logistic infomax with bias, natural gradient on
+    blocks in random order, learning rate annealed by 0.9 when the direction of the weight change
+    turns by more than 60 degrees), on whitened data (components x samples)."""
+    n, frames = Z.shape
+    Z = np.ascontiguousarray((2 * Z).T, "f4")      # samples x components; runica's sphere is twice the inverse root
+    block = int(np.ceil(min(5 * np.log(frames), 0.3 * frames)))
+    half = np.float32(0.5)
+    lrate, stop = 0.00065 / np.log(n), 1e-6 if n <= 32 else 1e-7
+    W, bias, eye = np.eye(n, dtype="f4"), np.zeros(n, "f4"), block * np.eye(n, dtype="f4")
+    previous, old_delta, old_change, step = W.copy(), None, 0.0, 0
+    while step < max_steps:
+        order, rate = rng.permutation(frames), np.float32(lrate)
+        for k in range(0, frames - block + 1, block):
+            u = Z[order[k:k + block]] @ W.T
+            u += bias
+            y = np.tanh(u * half)                  # minus runica's 1 - 2 / (1 + exp(-u))
+            W += rate * ((eye - y.T @ u) @ W)
+            bias -= rate * y.sum(0)
+        if not np.isfinite(W).all() or np.abs(W).max() > 1e8:          # blow-up: restart slower
+            lrate *= 0.8
+            W, bias = np.eye(n, dtype="f4"), np.zeros(n, "f4")
+            previous, old_delta, old_change, step = W.copy(), None, 0.0, 0
+            continue
+        step += 1
+        delta = (W - previous).ravel().astype(float)
+        previous, change = W.copy(), float(delta @ delta)
+        if step > 2:
+            turn = np.degrees(np.arccos(np.clip(delta @ old_delta / np.sqrt(change * old_change), -1, 1)))
+            if turn > 60:
+                lrate *= 0.9
+                old_delta, old_change = delta, change
+        else:
+            old_delta, old_change = delta, change
+        if step > 2 and change < stop:
+            break
+    return W.astype(float), step
 
 
 def pick(r):
@@ -449,13 +515,19 @@ def fcz_measures(x, correct, pe, tf):
 VARIANTS_TF = (("methods", "apple"), ("methods", "list"), ("code", "apple"))
 
 
-def process(sub, original_id, tr, pe, list_component):
+def process(sub, original_id, tr, pe, list_component, distance="polar", only=None,
+            at_most_rank=False, runica_seed=None):
     """Preprocess one recording and return its FCz measures under every variant.
 
     Order: "methods" takes the mastoid reference after the ICA (Methods), "code" before epoch
     rejection and the ICA (APPLE_Dep.m). RULES: "apple" removes both of the code's candidate lists
     (reading b of the criterion), "eye" and "template" one of them, and "list" the component at the
-    place the authors' hand-made list gives, applied to this decomposition.
+    place the authors' hand-made list gives, applied to this decomposition (none where the list has
+    no entry, as in STEP2_PROCESS.m). "usable" is "apple" without the eye rule where the eye channel
+    is flat. distance is the distance of the bad channel rule (distances), and only=(order, rule)
+    computes one variant. at_most_rank=True caps the number of components at the rank of the data
+    (APPLE_Dep.m subtracts only the channels it interpolates itself, not those interpolated before
+    the files were deposited), and runica_seed fits the ICA by runica_steps.
     pe has one row per set of model fits (fcz_measures).
     """
     ch, raw = load_eeg(sub)
@@ -472,13 +544,17 @@ def process(sub, original_id, tr, pe, list_component):
     info["eye_range"] = {c: float(np.median(np.ptp(raw[ch.index(c)][window], axis=1)))
                          for c in ("HEOG", "VEOG")}
     del raw
+    info["eye_flat"] = info["eye_range"]["HEOG"] < FLAT_EYE
     pos = electrode_positions()
     xyz = np.array([pos[c] for c in names])
     ref, mast = names.index("FCZ"), [names.index("M1"), names.index("M2")]
     scalp = [i for i in range(len(names)) if i not in mast]
 
     X -= X[ref].copy()                                                # reference to FCz
-    bad = bad_channels(X.reshape(len(X), -1).astype(float), xyz, ref)
+    info["rank_before"] = rank(X.reshape(len(X), -1))
+    flagged = bad_channels(X.reshape(len(X), -1).astype(float), xyz, ref)
+    info["flagged"] = {k: [names[i] for i in np.flatnonzero(v)] for k, v in flagged.items()}
+    bad = flagged[distance].copy()
     info["fcz_flagged"] = bool(bad[ref])
     for c in HAND_BAD.get(original_id, []):
         bad[names.index(c)] = True
@@ -487,7 +563,7 @@ def process(sub, original_id, tr, pe, list_component):
         X[bad] = np.tensordot(spline_weights(xyz, bad).astype("f4"), X[~bad], 1)
 
     out = {}
-    for order in ("methods", "code"):
+    for order in ("methods", "code") if only is None else (only[0],):
         if order == "code":
             X = (X - X[mast].mean(0))[scalp]
             pos_x, kept = xyz[scalp], [names[i] for i in scalp]
@@ -498,19 +574,27 @@ def process(sub, original_id, tr, pe, list_component):
         rejected = bad_epochs(X)
         Y, eye_y, t_y, pe_y = X[:, ~rejected], eye[~rejected], tr[~rejected], pe[:, ~rejected]
         flat = Y.reshape(len(Y), -1)
-        unmix, mix, n_iter = ica(flat, n_comp)
+        full = rank(flat)
+        if at_most_rank:
+            n_comp = min(n_comp, full)
+        unmix, mix, n_iter = ica(flat, n_comp, runica_seed=runica_seed)
         act = unmix.astype("f4") @ flat
         by_eye, by_map, r_eye = blink_components(mix, act, eye_y, pos_x)
         chosen = {"eye": by_eye, "template": by_map, "apple": np.union1d(by_eye, by_map),
-                  "list": np.array([int(list_component) - 1])}
+                  "list": np.array([], int) if np.isnan(list_component) else np.array([int(list_component) - 1])}
+        chosen["usable"] = by_map if info["eye_flat"] else chosen["apple"]
         used = t_y.acc.notna().values                   # trials with a recorded choice (criterion)
         correct = t_y.correct.values[used].astype(int)
         info[order] = {"rejected": int(rejected.sum()), "iterations": int(n_iter),
-                       "components": n_comp, "r_eye": float(r_eye.max()),
+                       "components": n_comp, "rank": full, "r_eye": float(r_eye.max()),
                        "trials": [int((correct == c).sum()) for c in (0, 1)],
                        **{k: v.tolist() for k, v in chosen.items()}}
         f = kept.index("FCZ")
-        for rule in RULES:
+        for rule in RULES if only is None else (only[1],):
+            if rule == "usable" and not info["eye_flat"]:
+                out[order, rule] = {k: v for k, v in out[order, "apple"].items()
+                                    if k[0] in ("erp", "pe", "split")}
+                continue
             k = chosen[rule]
 
             def clean(i):
@@ -530,11 +614,13 @@ def hand_list():
 
 
 def _job(args):
-    return args[0], process(*args)
+    args, options = (args[:-1], args[-1]) if isinstance(args[-1], dict) else (args, {})
+    return args[0], process(*args, **options)
 
 
 def process_all(jobs, workers=4, done=None):
-    """process() for every job, the longest recordings first, in `workers` processes."""
+    """process() for every job, the longest recordings first, in `workers` processes. A job is the
+    arguments of process(), with a dictionary of its options last where it has any."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
     jobs = sorted(jobs, key=lambda j: -files()[path(j[0], "eeg.fdt")]["size"])
     out = {}
