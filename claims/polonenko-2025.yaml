@@ -57,6 +57,8 @@
 #      (B1) from the low-passed waveform, as the order of the Methods suggests;
 #      (B2) from the 150 to 2000 Hz ABR at the latencies picked on the low-passed one, as the plotting
 #           code does (its v_amp, the measure in its figures).
+#    The code exports both for the mixed models (columns amp and amp_lp) and does not say which the
+#    paper's models used.
 #    Latency is the same under both. The two would give different amplitudes.
 #    Variant, not a reading: the plotting code as deposited differs from the Methods in its numbers. It
 #    picks from 7 to 10.8 ms, picks on a 150 to 500 Hz zero-phase bandpass, and filters the ABRs at 150
@@ -74,6 +76,10 @@
 #    (C2) the same with uncorrelated intercept and slope, (1 + x || participant). C1 is the one the
 #    paper best supports: a comment names lmer, and the defaults give the printed degrees of freedom
 #    when the fit is not singular. A type I or II ANOVA is shown as a variant.
+#    A participant's coefficient (Methods, "each participant's change") is the fixed slope, plus the
+#    male change of slope for male participants, plus the participant's random slope. In R, coef() keeps
+#    the male change in a column of its own, and its slope column alone leaves it out. That column alone
+#    is a variant.
 #
 # How readings combine. A claim resting on a printed number is reproduced when it matches under any
 # combination of the readings named (docs/protocol.md, Reader, step 3). A claim resting on a test takes
@@ -96,6 +102,13 @@
 # - The plotting code's normalized slope for Figure 6B (v_amp_norm_coeffs[:, 1]) is the intercept of
 #   numpy.polyfit, not the slope. The printed r = 0.13 may be that of the intercept. See
 #   fig6b-normalized-slope-no-correlation.
+# - The Results say that males showed a shallower decrease in amplitude "with increasing SNR". The
+#   amplitude decreases with decreasing SNR (same paragraph, and the signs of the estimates), so this
+#   is read as a slip.
+# - The Methods say that wave V latency, amplitude and normalized amplitude, and not only their slopes,
+#   were tested against the CRM thresholds, and the legend of Figure 6 says that no wave V parameter
+#   correlated. The paper prints no r or p for these and does not say in which condition they were
+#   taken, and Figure 6 plots the slopes only, so only the slopes are claimed.
 # - Not claimed: the talkers' pulse rates and f0 (Figure 1B, a description of the stimuli, numbers only
 #   in the figure); the responses per story and to the auditory nerve model regressor (Extended Data
 #   Figures 3-1, 3-3 and 3-4), about which the text states no finding; the one-talker line of Figure
@@ -151,7 +164,10 @@ claims:
   criterion: ABRs by A, averaged over the 25 participants per condition (Figure 3 legend). The paper
     gives no rule for "clear". The one threshold it sets for a complete recording is a waveform SNR of
     0 dB (Results, Responses are quick to record across stimulus SNR conditions), measured as in
-    fig5b-waveform-snr, and that is used here. Reproduced when, in every condition, the
+    fig5b-waveform-snr, and that is used here, for each participant, as the Discussion calls wave V a
+    large and distinct peak in each participant's response (Effects of speech masking on subcortical
+    continuous speech encoding, paragraph 2). The outcome rests on an assumption, the use of this
+    threshold for "clear". Reproduced when, in every condition, the
     maximum of the grand average from 0 to 16 ms (the span after onset that the plotting code draws)
     is within tolerance of 7.5 ms and every participant's waveform SNR exceeds 0 dB. Partially
     reproduced when the peak holds in every condition and some waveforms do not reach 0 dB.
@@ -168,7 +184,10 @@ claims:
     wave III. A wave is present when the window holds a local maximum, or, for wave III, a shoulder (a
     local minimum of the slope on the rise). Reproduced when both waves are present in the clean
     grand average and both are lower than wave V there; partially reproduced when one is. OPEN, how
-    the authors decided that a wave was present in a participant; the paper gives no rule. The number of
+    the authors decided that a wave was present in a participant; the paper gives no rule. The plotting
+    code has a section meant "to see how often early waves are there", which keeps the wavelet
+    coefficients that exceed those of responses to shuffled regressors (p of 0.05 or less) and plots the
+    result, but it counts nothing and has no rule for a wave. The number of
     participants with a local maximum in each window is reported, and does not decide the claim, since
     noise also makes maxima. The other three conditions are reported.
 - id: fig3-wave-iii-amplitude-not-latency
@@ -495,7 +514,8 @@ claims:
     SNR. That is the measure. Deriving the ABR from growing numbers of trials is shown as a variant.
     The 90% time is the first at which at least 90% of the 25 participants (23) have reached 0 dB. One
     number is printed for three conditions; the readings are (a) it holds for each of them; (b) it is
-    the slowest of the three. Reproduced when the 90% time is within tolerance under one reading and
+    the slowest of the three; (c) it is that of the 75 recordings of the three conditions taken
+    together (the first time at which 68 have reached 0 dB). Reproduced when the 90% time is within tolerance under one reading and
     the longest time is under 5 min in all three. Partially reproduced when only one of these holds.
 - id: fig5a-recording-time-minus6
   statement: In the −6 dB condition, 90% of recordings reach a waveform SNR of 0 dB within 8 min and all of
@@ -573,7 +593,7 @@ claims:
   expected:
   - quantity: squared correlation of amplitude slopes, clean and -6 dB against all four conditions
     value: 99.7
-    tolerance: 10
+    tolerance: 9.97
     unit: "%"
   criterion: Methods A and B. Per participant, a line with slope and intercept fitted to the four points
     and to the clean and -6 dB points only; the squared correlation of the two sets of slopes over the
@@ -679,3 +699,35 @@ claims:
   criterion: As fig6a-amplitude-slope-no-correlation, with the slope of the first-order fit to wave V
     latency. A claim of absence, reproduced when Pearson's r has p of 0.05 or more, not reproduced when
     it is below. r is reported either way.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text and the linked code at the commit named (the plotting, regressors and
+    behavior scripts in full or in the parts used, the others by search). Statements, sources, quotes,
+    statistics and expected values agree with the paper. No figure image was supplied, so none was seen.
+  - Opening comment, B, added that the plotting code exports both amplitudes (amp and amp_lp) for the
+    mixed models, which bears on readings B1 and B2 and was not said.
+  - Opening comment, C, added what a participant's coefficient is for a male participant, since the
+    Methods take each participant's change from the model and the slope column of coef() leaves out the
+    male change. It bears on fig4b-slope-proportional-to-clean-amplitude and the variants of Figure 6.
+  - Opening comment, notes, added the slip "with increasing SNR" in the Results, and the untabulated
+    correlations of wave V latency and amplitude with the thresholds, which the file passed over.
+  - fig3-clear-abr-all-conditions, the use of 0 dB waveform SNR for "clear" is not the paper's, and the
+    criterion did not say that the outcome rests on it; now marked as an assumption. The passage of the
+    Discussion that supports judging each participant is cited.
+  - fig3-waves-i-and-iii-visible, the criterion did not mention the wavelet section of the plotting
+    code, the only place that addresses how often early waves are present; added, with what it lacks.
+  - fig5a-fast-recording-clean-to-minus3, "90% of recordings" for three conditions can also mean the
+    recordings of the three taken together; added as reading (c).
+  - extreme-snrs-amplitude-slope, tolerance 10 changed to 9.97, 10% of the value as the file states.
+  - Not settled, which amplitude (B1 or B2) and which picking window and filter edge gave the printed
+    values; the Methods and the deposited code differ. Both readings and the variant B3 stay.
+  - Not settled, the ANOVA type, degrees of freedom method and random-effect correlation of the mixed
+    models; the R script is not in the repository.
+  - Not settled, whether the printed r of Figure 6B is that of the slope or of the intercept; the code
+    takes the intercept, the text says slope.
+  - Not settled, how the authors judged waves I and III present in a participant, and how they compared
+    wave III across conditions; the criteria of those two claims rest on choices named there.
