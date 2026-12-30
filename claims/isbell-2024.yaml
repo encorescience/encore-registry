@@ -1,0 +1,786 @@
+# Claims for Isbell, Rodas De Leon & Richardson (2024), "Childhood family socioeconomic status is
+# linked to adult brain electrophysiology", PLOS ONE, doi:10.1371/journal.pone.0307406.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# Text read: the version of record as served by PubMed Central (PMC11335154, JATS flattened), main
+# text with Methods and Tables 1 to 3, and the supplement S1 Text (docx: Tables A to C, legends of
+# Figs A to I, Appendix A with the education coding). No PDF was supplied, so the images of Figs 1
+# to 4 were not seen; no claim rests on something visible only there.
+#
+# Code read: OSF project https://osf.io/43h75/ (OSF storage has no commits; script files dated
+# 2024-02-16, read 2026-12-30). It holds the MATLAB scripts of the MMN pipeline (IDEA_MMN_01 to 10)
+# and the P3b pipeline (IDEA_P3b_01 to 10), a README for each, a data dictionary
+# (ChildhoodSESAdultERPs_DataDictionary.csv, dated 2024-07-23), averaged .erp files and the derived
+# analysis table (ChildhoodSESAdultERPs_FinalDataset.csv). The scripts, READMEs and dictionary were
+# read. The .erp files and the derived table were NOT opened, since they are data. The project does
+# not hold the bin descriptor files (SAS_Tone_Binlist.txt, VisualOddball_Bins_AllTrialTypes.txt),
+# the channel list for artifact rejection (sheet "ARchans" of IDEA_BV_channellocations.xlsx), or a
+# script for the regressions, which were run in Jamovi 2.3.28.
+#
+# Data the paper used: 86 adults aged 18 to 30 (University of California Merced, 23 February to 16
+# June 2023), after leaving out 5 who filled in the questionnaire incorrectly and 1 with poor ERP
+# data in both tasks. MMN: 73 participants with a usable passive auditory oddball. P3b: 75 with a
+# usable active visual oddball. 62 have both, 24 have one. EEG: Brain Products actiCHamp Plus, 27
+# scalp electrodes, 2 mastoids, 3 EOG (VEOG below the right eye, HEOG left and right), 500 Hz,
+# online reference Cz, ground FPz.
+#   Auditory task: 350 tones, frequent 80 dB (80%, event S 80) and rare 70 dB (20%, S 70), 100 ms,
+#   interval 450 to 550 ms, starting with 15 frequent tones (S180 in the code). A pilot group of 25
+#   did the original 1000-trial ERP CORE version (S1 Text); they are not the MMN sample.
+#   Visual task: 200 letters A to E, 200 ms, interval 1200 to 1400 ms, 5 blocks, one letter the
+#   target in each block (rare, 20%), button press for target and non-target. Stimulus codes 11:15,
+#   21:25, 31:35, 41:45, 51:55 (code). 10 practice trials come first and are removed (code).
+#   Questionnaire: highest education of up to 4 parents or guardians when the participant was 10,
+#   in years by the scheme of Appendix A (0, 4, 6, 8, 9, 10, 11, 11, 12, 13, 13, 14, 16, 18, 19,
+#   20); subjective family SES at age 10 on a ladder from 1 to 10; age; gender (0 female, 1 male);
+#   own education in years.
+#
+# Which participants. The paper fixes the sample, but the text does not list it. The data
+# dictionary says that the derived table on OSF has, per participant ID, the flags Exclude_MMN,
+# Exclude_P3b and Exclude_finalsample with reasons. The archive describes more participants (127)
+# than the paper analysed, so the criteria name two readings of the sample, in this order:
+#   S1, the paper's own participants, by those flags, when the IDs can be linked to the dataset;
+#   S2, everyone in the dataset who has the task and the SES reports and passes the exclusion rules
+#   the paper states.
+# S1 is the paper's sample and is the one adopted when both can be run and they differ. The derived
+# table also holds the paper's amplitudes; those are not to be used in place of the dataset's EEG.
+#
+# The adopted reading. Where a criterion names several readings of a method the paper leaves open,
+# all are run. The outcome is the one they all give. When they differ, the adopted reading decides,
+# as an assumption (docs/protocol.md, Reader, step 3). It is the one the criterion calls better
+# supported, and S1 for the sample.
+#
+# Scalp channels. The paper counts 27 scalp electrodes and an online reference at Cz. The scripts
+# number 31 recorded channels (26 scalp, 2 mastoids, 3 EOG) before the bipolar ones, so Cz may be
+# one of the 27 and absent from the recordings. "All scalp channels" below means all recorded ones.
+#
+# Inconsistencies in the paper, noted while reading:
+#   - Table 3 prints a standardized beta of .87 for parent education in Step 1 of the P3b model.
+#     With one predictor beta equals the correlation, .26 in Table 2, and B x SD / SD gives .27.
+#     The .87 looks like a misprint and is not used as an expected value.
+#   - The text reports a d' outlier with z below -3.29 that is included in the results, but the
+#     minimum d' of Table 1 (1.89, mean 3.42, SD .70) has z = -2.2.
+#   - The mean age is 21.85 in the text and 21.84 in Table 1.
+#   - Table B gives a positive t (1.14) for participant education and a confidence interval centred
+#     below zero.
+#   - Fig 4 groups of 38, 21 and 6 add to 65 of the 75 participants.
+schema_version: 2
+paper: doi:10.1371/journal.pone.0307406
+claims:
+- id: sample-characteristics
+  statement: The analytic sample was 86 adults with a mean age of 21.84 years, a mean highest
+    childhood parent education of 12.52 years and a mean subjective childhood family SES of 4.89
+    on the 10-step ladder.
+  source: Methods, Participants, paragraph 4; Table 1
+  quote: The final analytical sample consisted of 86 adults between the ages of 18 and 30 years
+  expected:
+  - quantity: participants in the analytic sample
+    value: 86
+    tolerance: 0
+  - quantity: mean age
+    value: 21.84
+    tolerance: 2.18
+    unit: years
+  - quantity: mean highest childhood parent education
+    value: 12.52
+    tolerance: 1.25
+    unit: years
+  - quantity: mean subjective childhood family SES
+    value: 4.89
+    tolerance: 0.49
+    unit: ladder step
+  criterion: Parent education is the highest level of any reported parent or guardian, in years by
+    Appendix A of S1 Text (Methods, Objective childhood family SES). The sample is S1 of the
+    opening comment, the paper's participants by the exclusion flags the OSF data dictionary
+    describes; the count is exact because the paper states it. Reproduced when the 86 are found and
+    the three means are within tolerance (10%). Partially reproduced when the three means are
+    within tolerance but the 86 cannot be identified (reading S2). The SDs (2.74, 4.26, 2.08) are
+    reported for comparison.
+- id: one-task-vs-both-tasks
+  statement: Participants with usable data from one ERP task (n = 24) did not differ from those with
+    both (n = 62) in age, gender, education, childhood parent education or subjective childhood family
+    SES.
+  source: Methods, Participants, paragraph 3; Tables A and B in S1 Text
+  quote: did not differ from participants who had data from both tasks ( n = 62) in terms of age,
+    gender, education level, highest childhood parent educational attainment, and subjective
+    childhood family SES (all p s > .17)
+  statistics:
+  - about: age
+    test: independent samples t-test
+    statistic: t = -1.37
+    p: 0.17
+    ci:
+      level: 0.95
+      low: -2.20
+      high: 0.40
+      unit: years
+    n: 24 participants with one task and 62 with both
+  - about: participant education
+    test: independent samples t-test
+    statistic: t = 1.14
+    p: 0.26
+    ci:
+      level: 0.95
+      low: -1.31
+      high: 0.36
+      unit: years
+    n: 24 participants with one task and 62 with both
+  - about: childhood parent education
+    test: independent samples t-test
+    statistic: t = .81
+    p: 0.42
+    ci:
+      level: 0.95
+      low: -1.20
+      high: 2.87
+      unit: years
+    n: 24 participants with one task and 62 with both
+  - about: childhood subjective family SES
+    test: independent samples t-test
+    statistic: t = .87
+    p: 0.39
+    ci:
+      level: 0.95
+      low: -0.56
+      high: 1.43
+    n: 24 participants with one task and 62 with both
+  depends_on:
+  - sample-characteristics
+  criterion: A claim of absence, judged on the paper's test, an independent samples t-test of one task
+    against both tasks for each of the four variables of Table B, two-sided at p < 0.05, uncorrected.
+    The means, SDs and t of Tables A and B for age fit the equal-variance (Student) form with 84
+    degrees of freedom, so that form is used. Reproduced when none of the four is significant; not
+    reproduced when any is. The paper's p > .17 covers gender too, but no test or value for it is
+    given, so gender is not judged and its proportions are reported. The
+    groups need the paper's lists of usable MMN and P3b data (sample S1 of the opening comment).
+- id: mmn-amplitude
+  statement: The rare minus frequent difference wave in the passive auditory oddball showed an MMN, a
+    mean amplitude of -2.18 uV over the frontocentral cluster at 125 to 225 ms (n = 73).
+  source: Table 1, row MMN mean amplitude; Fig F in S1 Text
+  inferred: The value is only in Table 1 (mean -2.18, SD 1.52, range -5.83 to 1.44, n = 73). No
+    sentence of the Results states it.
+  expected:
+    quantity: mean MMN amplitude, rare minus frequent, frontocentral cluster, 125 to 225 ms
+    value: -2.18
+    tolerance: 0.22
+    unit: uV
+  criterion: >-
+    Processing from the Methods (EEG signal processing and averaging; ERP amplitude and data quality
+    scores), with the OSF scripts IDEA_MMN_02 to 09 where noted.
+    (1) Re-reference to the mean of the two mastoids; bipolar VEOG = right VEOG minus FP2, HEOG =
+    right minus left.
+    (2) Band-pass 0.1 to 40 Hz with the EEGLAB default FIR filter (pop_eegfiltnew, locutoff 0.1,
+    hicutoff 40 in the code). The Methods call these the -6 dB cutoffs, while pop_eegfiltnew takes
+    them as passband edges; the Methods' reading is the main one and the function's is a variant.
+    (3) For ICA only, delete stretches with no event for 6000 ms or longer (3000 ms buffers); find
+    scalp channels (not FP1, FP2) losing more than 10% of data at z of 3.29 or more, and leave them out
+    of the next test; delete data where a 500 ms window (50 ms steps) exceeds the 300 uV peak-to-peak
+    threshold on any remaining scalp channel but FP1 and FP2. The channels left out of this test still
+    enter the ICA.
+    (4) Extended infomax ICA (runica, code). The Methods apply it to all channels except the bipolar
+    eye channels; the code (IDEA_MMN_04, IDEA_P3b_04) also leaves out the two mastoids. The Methods'
+    channels are the main version and the code's a variant. After step 1 the two mastoids are the
+    negative of each other, so the main version needs the ICA rank reduced by one. Weights are moved to
+    the uncleaned data; remove components ICLabel rates eye at least 80% and brain below 5% (variant,
+    the code rounds to whole percents, takes brain at or below 5%, and also removes any with eye at
+    least 95%).
+    (5) Shift stimulus codes 20 ms later, epoch -200 to 800 ms, baseline -200 to 0 ms.
+    (6) Exclude a scalp channel losing more than 10% of trials at +/-200 uV with z of 3.29 or more
+    (counted on frequent trials in IDEA_MMN_08_1). Four auditory participants had one such channel
+    (Methods). The code (IDEA_MMN_08_6) names four, COCOA_033 C3, COCOA_052 C4, COCOA_076 Fz and
+    COCOA_079 FC1, and averages the other 6 channels of the cluster. It calls them SME outliers, so
+    that they are the Methods' four is a reading. When the rule finds other channels, say so and
+    also show the result with the code's four.
+    (7) Reject epochs by a +/-200 uV threshold and a 125 uV moving peak-to-peak window (100 ms steps;
+    width 1000 ms, the whole epoch, from the code) on scalp channels, a 150 uV peak-to-peak window on
+    corrected VEOG (200 ms, 50 ms steps) and a 64 uV step on corrected HEOG (100 ms, 10 ms steps).
+    (8) Average rare and frequent epochs, take rare minus frequent, the mean of Fz, F3, F4, FC1, FC2,
+    C3, C4, and the mean over 125 to 225 ms.
+    Exclude 1 participant for outlying aSME with no visible auditory evoked potential (Methods).
+    Open, readings to run. (a) Which frequent tones are averaged. The bin file is not deposited. The
+    readings are (a1) frequent tones that do not directly follow a rare tone, without the 15 opening
+    tones, and (a2) all frequent tones but the 15 opening ones. Table C reports at most 196 frequent
+    trials; 280 less 15 less about 70 is 195, while (a2) would give up to 265, so (a1) is the better
+    supported. (b) Which scalp channels steps 6 and 7 test, called "channels of interest". The readings
+    are (b1) all scalp channels and (b2) the cluster only. A z of 3.29 cannot occur among fewer
+    than 13 channels, yet the Methods report four channels excluded by it, and a comment in IDEA_P3b_08_2 implies 27
+    channels, so (b1) is the better supported. (c) The sample, S1 or S2 of the opening comment.
+    Standard choice, the ICA random seed, which the paper does not give.
+    Reproduced when the mean is within tolerance (10%) under the adopted reading; partially reproduced when it
+    is outside tolerance but negative and below zero by a one-sample t-test at p < 0.05 (this test is
+    an addition, the paper reports none).
+- id: mmn-condition-amplitudes
+  statement: In the auditory oddball the mean amplitude at 125 to 225 ms over the frontocentral
+    cluster was 0.70 uV for frequent tones and -1.45 uV for rare tones.
+  source: Table C in S1 Text, rows MMN mean amplitude; Fig F in S1 Text
+  inferred: The values are only in Table C of S1 Text. No sentence states them.
+  expected:
+  - quantity: mean amplitude, frequent tones
+    value: 0.70
+    tolerance: 0.15
+    unit: uV
+  - quantity: mean amplitude, rare tones
+    value: -1.45
+    tolerance: 0.20
+    unit: uV
+  depends_on:
+  - mmn-amplitude
+  criterion: Amplitudes, sample and readings as in mmn-amplitude, before subtraction. The tolerances
+    are the standard errors of the means, from Table C's SDs (1.32, 1.69) and n = 73, because 10% of
+    values this near zero is smaller than the paper's own sampling error. Reproduced when both are
+    within tolerance under the adopted reading; partially reproduced when one is, or when neither is but the
+    rare mean is negative and the frequent mean positive.
+- id: p3b-amplitude
+  statement: The rare minus frequent difference wave in the active visual oddball showed a P3b, a mean
+    amplitude of 5.94 uV over Pz, P3 and P4 at 300 to 600 ms (n = 75).
+  source: Table 1, row P3b mean amplitude; Fig H in S1 Text
+  inferred: The value is only in Table 1 (mean 5.94, SD 3.36, range -1.04 to 15.93, n = 75). No
+    sentence of the Results states it.
+  expected:
+    quantity: mean P3b amplitude, rare minus frequent, parietal cluster, 300 to 600 ms
+    value: 5.94
+    tolerance: 0.59
+    unit: uV
+  criterion: >-
+    Processing steps 1 to 5 as in mmn-amplitude (Methods; IDEA_P3b_02 to 07), with the practice trials
+    at the start removed (IDEA_P3b_06_c). No visual channel of interest was excluded (Methods). Reject
+    epochs by the +/-200 uV threshold and the 125 uV moving peak-to-peak window (100 ms steps; width
+    1000 ms from the code) on scalp channels; a 150 uV peak-to-peak window on corrected VEOG (200 ms,
+    50 ms steps); a 64 uV step on corrected HEOG (100 ms, 10 ms steps); a 150 uV peak-to-peak window on
+    uncorrected VEOG from -25 to 225 ms (10 ms steps; width 175 ms from IDEA_P3b_08_2); and a 32 uV step
+    on uncorrected HEOG from -50 to 250 ms (10 ms steps; width 100 ms from the code). Keep only
+    trials with a correct response 200 to 1000 ms after the stimulus (Methods, EEG signal processing,
+    paragraph 5; Data analytic plan). The code assigns trials to bins after the 20 ms shift of the
+    stimulus codes, so response times count from the shifted code. Average correct rare and correct
+    frequent epochs, take rare minus frequent (IDEA_P3b_09, bin 3 minus bin 4), the mean of Pz, P3 and
+    P4, and the mean over 300 to 600 ms. Exclude 2 participants for outlying aSME with no visible
+    visual evoked potential (Methods).
+    Open, readings to run. (a) The scalp channels tested for artifacts, (a1) all scalp channels,
+    better supported as explained in mmn-amplitude, and (a2) Pz, P3 and P4 only. (b) The sample, S1 or
+    S2 of the opening comment. Standard choice, the ICA random seed.
+    Reproduced when the mean is within tolerance (10%) under the adopted reading; partially reproduced when it
+    is outside tolerance but above zero by a one-sample t-test at p < 0.05 (this test is an addition,
+    the paper reports none).
+- id: p3b-condition-amplitudes
+  statement: In the visual oddball the mean amplitude at 300 to 600 ms over the parietal cluster was
+    6.34 uV for frequent and 12.30 uV for rare stimuli.
+  source: Table C in S1 Text, rows P3b mean amplitude; Fig H in S1 Text
+  inferred: The values are only in Table C of S1 Text. No sentence states them.
+  expected:
+  - quantity: mean amplitude, frequent stimuli
+    value: 6.34
+    tolerance: 0.63
+    unit: uV
+  - quantity: mean amplitude, rare stimuli
+    value: 12.30
+    tolerance: 1.23
+    unit: uV
+  depends_on:
+  - p3b-amplitude
+  criterion: Amplitudes, sample and readings as in p3b-amplitude, before subtraction. Reproduced when
+    both are within tolerance (10%) under the adopted reading; partially reproduced when one is, or when
+    neither is but the rare mean exceeds the frequent mean.
+- id: artifact-free-trial-counts
+  statement: After artifact rejection the auditory task kept on average 191.14 frequent and 68.56 rare
+    trials per participant, and the visual task 149.47 frequent and 33.13 rare trials.
+  source: Table C in S1 Text, rows MMN ERP trials and P3b ERP trials
+  inferred: The values are only in Table C of S1 Text. No sentence states them.
+  expected:
+  - quantity: mean accepted frequent trials, auditory
+    value: 191.14
+    tolerance: 19.1
+    unit: trials
+  - quantity: mean accepted rare trials, auditory
+    value: 68.56
+    tolerance: 6.9
+    unit: trials
+  - quantity: mean accepted frequent trials, visual
+    value: 149.47
+    tolerance: 14.9
+    unit: trials
+  - quantity: mean accepted rare trials, visual
+    value: 33.13
+    tolerance: 3.3
+    unit: trials
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: Trials averaged into the condition waveforms of mmn-amplitude and p3b-amplitude, under the
+    same readings (visual trials are the correct ones only). Reproduced when all four means are within
+    tolerance (10%) under the adopted reading; partially reproduced when two or three are.
+- id: erp-data-quality
+  statement: The standardized measurement error of the difference waves averaged 1.16 uV for MMN and
+    1.72 uV for P3b (bSME); by condition it was 0.61 and 1.02 uV for auditory frequent and rare, and
+    0.87 and 1.75 uV for visual frequent and rare (aSME).
+  source: Table 1, rows MMN bSME and P3b bSME; Table C in S1 Text, rows MMN aSME and P3b aSME
+  inferred: The values are only in Table 1 and Table C of S1 Text. No sentence states them.
+  expected:
+  - quantity: mean bSME, MMN difference wave
+    value: 1.16
+    tolerance: 0.12
+    unit: uV
+  - quantity: mean bSME, P3b difference wave
+    value: 1.72
+    tolerance: 0.17
+    unit: uV
+  - quantity: mean aSME, auditory frequent
+    value: 0.61
+    tolerance: 0.06
+    unit: uV
+  - quantity: mean aSME, auditory rare
+    value: 1.02
+    tolerance: 0.10
+    unit: uV
+  - quantity: mean aSME, visual frequent
+    value: 0.87
+    tolerance: 0.09
+    unit: uV
+  - quantity: mean aSME, visual rare
+    value: 1.75
+    tolerance: 0.18
+    unit: uV
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: aSME is the SD of the single-trial mean amplitudes in the measurement window divided by the
+    square root of the number of trials (Methods, reference 70; ERPLAB aSME in IDEA_MMN_08_4 and
+    IDEA_P3b_08_3). bSME is the SD, over bootstrap resamples of each condition's accepted trials, of
+    the difference wave's mean amplitude (IDEA_MMN_08_5, 10000 resamples; IDEA_P3b_8_4 has a test
+    value of 10 and a comment naming 10,000, so 10000 is used). Open, how the cluster score is formed.
+    The readings are (a) the SME of the averaged cluster channel, as IDEA_MMN_08_5 scores channel 36
+    and the data dictionary's "cluster" columns suggest, and (b) the mean of the single-channel SMEs,
+    since IDEA_P3b_8_4 scores only Pz, P3 and P4 separately (a comment there names a cluster channel
+    36). Reading (a) is the better supported. Reproduced when all six are within
+    tolerance (10%) under the adopted reading; partially reproduced when three to five are.
+- id: dprime-performance
+  statement: The mean d' in the visual oddball task was 3.42 (n = 75).
+  source: Table 1, row d'
+  inferred: The value is only in Table 1 (mean 3.42, SD .70, range 1.89 to 5.15, n = 75). No
+    sentence states it or describes the level of performance.
+  expected:
+    quantity: mean d'
+    value: 3.42
+    tolerance: 0.34
+  criterion: d' = Z(hit rate) - Z(false alarm rate) per participant (Methods, Behavioral performance).
+    Hits are correct responses to rare stimuli, false alarms incorrect responses to frequent stimuli
+    (OSF data dictionary, Rare_pracc and Freq_error), without practice trials. Rates of 1 are replaced
+    with 0.995. For rates of 0 the dictionary prints 0.0005, but the maximum d' of Table 1 (5.15) is
+    what 0.995 and 0.005 give, so both 0.005 and 0.0005 are readings, 0.005 the better supported. Also open, (b) a trial with no
+    response, counted as an error or left out, and (c) responses outside 200 to 1000 ms, counted as
+    given or left out as in the ERP analysis. The paper favours neither side of (b) or (c). Reproduced
+    when the mean is within tolerance (10%) under the adopted reading; for (b) and (c) the author states
+    the choice as an assumption when the outcomes differ. The sample is the P3b sample of p3b-amplitude.
+- id: ses-measures-correlated
+  statement: Highest childhood parent education and subjective childhood family SES were positively
+    correlated (r = .41).
+  source: Table 2, row 5, column 4
+  inferred: Only Table 2 reports the correlation. No sentence of the Results states it.
+  statistics:
+  - test: zero-order correlation
+    statistic: r = .41
+    p: 0.05
+    p_relation: "<"
+    n: 86 participants
+  expected:
+    quantity: correlation of parent education with subjective SES
+    value: 0.41
+    tolerance: 0.041
+  depends_on:
+  - sample-characteristics
+  criterion: The paper names a "zero-order correlation" and no coefficient; Pearson's is the standard
+    meaning and agrees with Table 3. Two-sided at p < 0.05 (Table 2 note), over the sample of
+    sample-characteristics. Reproduced when r is within tolerance (10%) and significant for the
+    adopted sample; partially reproduced when it is positive and significant only.
+- id: p3b-parent-education-correlation
+  statement: Higher childhood parent education went with larger (more positive) P3b amplitude in
+    adulthood (r = .26).
+  source: Table 2, row 8, column 4; Fig 2b
+  inferred: The number is only in Table 2 and the scatter plot of Fig 2b. The Results text states the
+    relation for the regression (see p3b-parent-education-step1).
+  statistics:
+  - test: zero-order correlation
+    statistic: r = .26
+    p: 0.05
+    p_relation: "<"
+    n: 75 participants
+  expected:
+    quantity: correlation of parent education with P3b amplitude
+    value: 0.26
+    tolerance: 0.026
+  depends_on:
+  - p3b-amplitude
+  criterion: Pearson correlation (see ses-measures-correlated), two-sided at p < 0.05, of parent
+    education in years with the amplitudes of p3b-amplitude, under each of its readings. Reproduced
+    when r is within tolerance (10%) and significant under the adopted reading; partially reproduced when it is
+    positive and significant only.
+- id: p3b-parent-education-step1
+  statement: Childhood parent education was a significant predictor of adult P3b amplitude; each further
+    year went with a P3b larger by 0.21 uV (p = .02, R2 = .07).
+  source: Results, last paragraph (the second hierarchical regression); Table 3, P3b, Step 1
+  quote: As expected, childhood parent educational attainment was a significant predictor of the P3b
+    amplitude. Higher childhood parent educational attainment was linked to larger (more positive) P3b
+    amplitude.
+  statistics:
+  - test: hierarchical linear regression, Step 1, coefficient of parent education
+    statistic: B = .21, SE B = .09, R2 = .07
+    p: 0.02
+    n: 75 participants
+  expected:
+  - quantity: B, P3b amplitude on parent education
+    value: 0.21
+    tolerance: 0.09
+    unit: uV per year
+  - quantity: R2, Step 1
+    value: 0.07
+    tolerance: 0.007
+  depends_on:
+  - p3b-amplitude
+  criterion: Ordinary least squares regression of the amplitudes of p3b-amplitude on parent education in
+    years (Data analytic plan, Step 1), two-sided test of the coefficient at p < 0.05, under each
+    reading of p3b-amplitude. The tolerance of B is the paper's SE; that of R2 is 10%. The outcome
+    rests on the coefficient. Reproduced when B is positive, within tolerance and significant under the
+    adopted reading; partially reproduced when B is positive and only one of these holds, within tolerance or
+    significant; not reproduced otherwise. R2 is compared and reported but does not decide, since it follows from the
+    same coefficient. Table 3's beta of .87 cannot be right for one predictor (see the opening
+    comment); the beta found is compared with the correlation, .26.
+- id: p3b-parent-education-step2
+  statement: Childhood parent education still predicted P3b amplitude with subjective childhood SES in
+    the model (B = .27, beta = .33, p = .01).
+  source: Table 3, P3b, Step 2
+  inferred: Only Table 3 gives this coefficient. The text says that subjective SES did not add to the
+    model and does not comment on parent education in Step 2.
+  statistics:
+  - test: hierarchical linear regression, Step 2, coefficient of parent education
+    statistic: B = .27, SE B = .10, beta = .33, R2 = .09
+    p: 0.01
+    n: 75 participants
+  expected:
+  - quantity: B, P3b amplitude on parent education, subjective SES in the model
+    value: 0.27
+    tolerance: 0.10
+    unit: uV per year
+  depends_on:
+  - p3b-amplitude
+  criterion: The regression of p3b-parent-education-step1 with subjective childhood family SES added
+    (Data analytic plan, Step 2). Tolerance is the paper's SE. Reproduced when B for parent education
+    is positive, within tolerance and significant at p < 0.05, two-sided; partially reproduced when it
+    is positive and only one of these holds, within tolerance or significant. Beta and R2 are reported for comparison.
+- id: p3b-subjective-ses-null
+  statement: Subjective childhood SES did not predict P3b amplitude once parent education was taken into
+    account, and adding it did not improve the model.
+  source: Results, last paragraph (the second hierarchical regression); Table 3, P3b, Step 2
+  quote: The addition of subjective childhood SES did not significantly contribute to the regression
+    model. Therefore, contrary to our hypothesis, after taking childhood parent educational attainment
+    into account, subjective childhood SES was not linked to P3b amplitude.
+  statistics:
+  - test: hierarchical linear regression, Step 2, coefficient of subjective SES
+    statistic: B = -.26, SE B = .20, beta = -.16
+    p: 0.20
+    n: 75 participants
+  depends_on:
+  - p3b-amplitude
+  criterion: A claim of absence, judged on the paper's test, the two-sided test of the subjective SES
+    coefficient in Step 2 at p < 0.05 (with one predictor added, the F test of the change in R2 is the
+    same test). Reproduced when it is not significant, not reproduced when it is. B, its SE and the
+    change in R2 are reported either way (paper, -.26, .20, and .07 to .09).
+- id: mmn-parent-education-null
+  statement: Childhood parent education was not associated with adult MMN amplitude, alone or with
+    subjective SES in the model.
+  source: Results, paragraph on the first hierarchical regression; Table 3, MMN, Steps 1 and 2; Fig 2a
+  quote: There was no link between childhood parent educational attainment and MMN mean amplitude.
+  statistics:
+  - about: parent education, Step 1
+    test: hierarchical linear regression
+    statistic: B = -.05, SE B = .04, beta = -.13, R2 = .02
+    p: 0.27
+    n: 73 participants
+  - about: parent education, Step 2
+    test: hierarchical linear regression
+    statistic: B = -.07, SE B = .05, beta = -.20, R2 = .03
+    p: 0.13
+    n: 73 participants
+  depends_on:
+  - mmn-amplitude
+  criterion: A claim of absence, judged on the paper's test, ordinary least squares regression of the
+    amplitudes of mmn-amplitude on parent education in years (Step 1) and on parent education and
+    subjective SES (Step 2), two-sided at p < 0.05. Reproduced when the parent education coefficient is
+    significant in neither step, partially reproduced when it is not significant in Step 1 but is in
+    Step 2, not reproduced when it is significant in Step 1. B and its SE are reported either way, with
+    the correlation (paper, r = -.13).
+- id: mmn-subjective-ses-null
+  statement: Subjective childhood SES did not contribute to the model of MMN amplitude.
+  source: Results, paragraph on the first hierarchical regression; Table 3, MMN, Step 2
+  quote: The addition of subjective childhood SES did not significantly contribute to the regression
+    model. Overall, this regression analysis did not reveal any associations between childhood SES and
+    MMN amplitude.
+  statistics:
+  - test: hierarchical linear regression, Step 2, coefficient of subjective SES
+    statistic: B = .11, SE B = .10, beta = .15
+    p: 0.27
+    n: 73 participants
+  depends_on:
+  - mmn-amplitude
+  criterion: A claim of absence, judged on the paper's test, the two-sided test of the subjective SES
+    coefficient in Step 2 of the MMN regression at p < 0.05. Reproduced when it is not significant, not
+    reproduced when it is. B, its SE and the change in R2 are reported either way.
+- id: subjective-ses-erp-zero-order-null
+  statement: Subjective childhood family SES was not correlated with the amplitude of MMN (r = .05) or
+    P3b (r = -.02).
+  source: Discussion, paragraph 1; Table 2, rows 6 and 8, column 5; Fig 3a and 3b
+  quote: Adult reports of subjective family SES during childhood were not related to the magnitude of
+    either P3b or MMN.
+  statistics:
+  - about: subjective SES and MMN amplitude
+    test: zero-order correlation
+    statistic: r = .05
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: subjective SES and P3b amplitude
+    test: zero-order correlation
+    statistic: r = -.02
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of each amplitude
+    with subjective SES, two-sided at p < 0.05 (Table 2 marks p < .05 with a star; these have none).
+    Reproduced when neither is significant, partially reproduced when one is, not reproduced when both
+    are. Both r are reported.
+- id: mmn-p3b-correlation
+  statement: Participants with larger (more negative) MMN also had larger (more positive) P3b (r = -.26).
+  source: Results, paragraph after Table 2; Table 2, row 8, column 6
+  quote: There was a negative correlation between MMN and P3b amplitudes. Taking the opposite polarity of
+    these ERP components into account, participants who had larger (more negative) MMN mean amplitudes
+    also had larger (more positive) P3b mean amplitudes.
+  statistics:
+  - test: zero-order correlation
+    statistic: r = -.26
+    p: 0.05
+    p_relation: "<"
+    n: 62 participants with usable data from both tasks
+  expected:
+    quantity: correlation of MMN with P3b amplitude
+    value: -0.26
+    tolerance: 0.026
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: Pearson correlation, two-sided at p < 0.05, over participants with both amplitudes, under
+    the readings of mmn-amplitude and p3b-amplitude. Reproduced when r is within tolerance (10%) and
+    significant under the adopted reading; partially reproduced when it is negative and significant only.
+- id: mmn-p3b-data-quality-correlation
+  statement: Participants with higher data quality in the auditory task also had higher data quality in
+    the visual task (bSME, r = .31).
+  source: Results, paragraph after Table 2; Table 2, row 9, column 7
+  quote: There was also a positive correlation between MMN data quality and P3b data quality.
+  statistics:
+  - test: zero-order correlation
+    statistic: r = .31
+    p: 0.05
+    p_relation: "<"
+    n: 62 participants with usable data from both tasks
+  expected:
+    quantity: correlation of MMN bSME with P3b bSME
+    value: 0.31
+    tolerance: 0.031
+  depends_on:
+  - erp-data-quality
+  criterion: Pearson correlation, two-sided at p < 0.05, of the two bSME scores of erp-data-quality over
+    participants with both, under its readings. Reproduced when r is within tolerance (10%) and
+    significant under the adopted reading; partially reproduced when it is positive and significant only.
+- id: ses-data-quality-null
+  statement: Neither childhood parent education nor subjective SES was related to ERP data quality.
+  source: Results, paragraph after Table 1; Table 2, rows 7 and 9, columns 4 and 5
+  quote: childhood SES variables (parent education and subjective social status) were not related to ERP
+    data quality
+  statistics:
+  - about: parent education and MMN bSME
+    test: zero-order correlation
+    statistic: r = .05
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: subjective SES and MMN bSME
+    test: zero-order correlation
+    statistic: r = -.04
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: parent education and P3b bSME
+    test: zero-order correlation
+    statistic: r = .03
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  - about: subjective SES and P3b bSME
+    test: zero-order correlation
+    statistic: r = .03
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - erp-data-quality
+  criterion: A claim of absence, judged on the paper's test, four Pearson correlations of the bSME scores
+    of erp-data-quality with the two SES measures, two-sided at p < 0.05, uncorrected. Reproduced when
+    none is significant, partially reproduced when one is, not reproduced when two or more are.
+- id: age-gender-null
+  statement: Participant age and gender were not related to MMN or P3b amplitude.
+  source: Results, paragraph after Table 1; Table 2, rows 6 and 8, columns 1 and 2
+  quote: Participant age and gender were not related to any outcomes of interest.
+  statistics:
+  - about: age and MMN amplitude
+    test: zero-order correlation
+    statistic: r = .03
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: gender and MMN amplitude
+    test: zero-order correlation
+    statistic: r = -.10
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: age and P3b amplitude
+    test: zero-order correlation
+    statistic: r = -.19
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  - about: gender and P3b amplitude
+    test: zero-order correlation
+    statistic: r = .06
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: A claim of absence, judged on the paper's test, Pearson correlations with age and with gender
+    coded 0 female, 1 male (Table 2 note), two-sided at p < 0.05, uncorrected. "Outcomes of interest"
+    is taken as the two dependent variables of the Data analytic plan, MMN and P3b amplitude; d' (paper,
+    r = -.03 and -.17) and the bSME scores are shown as variants. Reproduced when none of the four is
+    significant, partially reproduced when one is, not reproduced when two or more are.
+- id: participant-education-null
+  statement: Participants' own educational attainment was not linked to MMN or P3b amplitude.
+  source: Discussion, paragraph on indirect paths through concurrent SES (second to last); Table 2,
+    rows 6 and 8, column 3
+  quote: there were no links between participant educational attainment and brain functioning to imply
+    potential indirect effects
+  statistics:
+  - about: participant education and MMN amplitude
+    test: zero-order correlation
+    statistic: r = -.01
+    p: 0.05
+    p_relation: ">"
+    n: 73 participants
+  - about: participant education and P3b amplitude
+    test: zero-order correlation
+    statistic: r = -.15
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - mmn-amplitude
+  - p3b-amplitude
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of each amplitude
+    with the participant's own education in years, two-sided at p < 0.05 (Table 2 marks p < .05 with a
+    star; these have none), uncorrected. "Brain functioning" is taken as the two amplitudes. Reproduced
+    when neither is significant, partially reproduced when one is, not reproduced when both are. Both r
+    are reported.
+- id: p3b-dprime-null
+  statement: P3b amplitude was not related to behavioral performance (d') in the visual oddball task.
+  source: Results, paragraph before Figs 2 and 3 (post-hoc exploratory analysis); Table 2, row 10,
+    column 8
+  quote: A post-hoc exploratory data analysis showed no link between P3b mean amplitude and behavioral
+    performance in the visual oddball task.
+  statistics:
+  - test: zero-order correlation
+    statistic: r = -0.01
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - p3b-amplitude
+  - dprime-performance
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of the amplitudes of
+    p3b-amplitude with d' of dprime-performance, two-sided at p < 0.05. Reproduced when it is not
+    significant, not reproduced when it is. r is reported either way.
+- id: ses-dprime-null
+  statement: Neither childhood parent education nor subjective SES was related to d' in the visual
+    oddball task.
+  source: Results, paragraph before Figs 2 and 3 (post-hoc exploratory analysis); Table 2, row 10,
+    columns 4 and 5
+  quote: Childhood SES measures also were not related to behavioral performance in the visual oddball
+    task.
+  statistics:
+  - about: parent education and d'
+    test: zero-order correlation
+    statistic: r = -.11
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  - about: subjective SES and d'
+    test: zero-order correlation
+    statistic: r = .04
+    p: 0.05
+    p_relation: ">"
+    n: 75 participants
+  depends_on:
+  - dprime-performance
+  criterion: A claim of absence, judged on the paper's test, the Pearson correlation of d' of
+    dprime-performance with each SES measure, two-sided at p < 0.05. Reproduced when neither is
+    significant, partially reproduced when one is, not reproduced when both are.
+- id: robust-to-dprime-outlier
+  statement: One participant was an outlier in d' (z below -3.29), and the visual oddball results had the
+    same direction and strength with and without this participant.
+  source: Results, paragraph 1
+  quote: we detected 1 outlier for behavioral performance ( d ' z -score less than -3.29) in the visual
+    oddball task. Therefore, all visual oddball analyses ( d ' and P3b) were conducted with and without
+    this participant. Because the strength and direction of the results were consistent with and without
+    this outlier
+  depends_on:
+  - p3b-parent-education-step1
+  - p3b-subjective-ses-null
+  - dprime-performance
+  - p3b-dprime-null
+  - ses-dprime-null
+  - p3b-parent-education-correlation
+  - mmn-p3b-correlation
+  - subjective-ses-erp-zero-order-null
+  criterion: z-scores of d' over the P3b sample, outliers beyond 3.29 in magnitude (Results, paragraph 1).
+    The paper reran all visual oddball analyses (d' and P3b), so the P3b regressions of Table 3 (Steps 1
+    and 2) and the correlations of Table 2 that the listed claims use (P3b with parent education,
+    subjective SES, MMN and d'; d' with the two SES measures) are run with and without the outlier.
+    The paper gives no measure of "consistent"; the rule here is the reader's. Reproduced when
+    exactly one participant has z below -3.29 under the adopted reading of dprime-performance and, without that
+    participant, the coefficients of parent education (Steps 1 and 2) and subjective SES (Step 2) keep
+    their sign and stay on the same side of p = 0.05, and each correlation stays on the same side of
+    p = 0.05, with its sign when significant (the sign of a correlation near zero means nothing).
+    Partially reproduced when no participant, or more
+    than one, has z below -3.29 but the coefficients and correlations behave so when the participant with the lowest d'
+    is left out. The minimum d' in Table 1 (1.89) has z = -2.2, which does not fit the text, so the z
+    of the lowest d' is reported under every reading.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text, S1 Text, and the OSF scripts, READMEs and data dictionary. The derived table and the .erp files were not opened. All recorded statistics and expected values agree with Tables 1 to 3 and Tables A to C.
+  - one-task-vs-both-tasks, the six interval bounds the checker does not find are in Table B of S1 Text (docx), read there and correct.
+  - one-task-vs-both-tasks, the statement left out gender, which the paper's sentence includes. Added, and the criterion says why it is not judged.
+  - mmn-amplitude step 3, the text did not say which channels the 300 uV rejection tests, and could be read as dropping bad channels from the ICA. The Methods and IDEA_MMN_03_2 test the remaining scalp channels without FP1 and FP2, and the code keeps all of them in the ICA.
+  - mmn-amplitude step 4, the file followed the code (mastoids left out of the ICA) where the Methods say all channels except the bipolar ones. By the protocol the Methods are now the main version and the code a variant. The code's rounding and its 5% bound are also named.
+  - mmn-amplitude step 6, the file equated the Methods' four bad channels with the four in IDEA_MMN_08_6, but that script calls them SME outliers. Now marked as a reading. Added that the code counts loss on frequent trials.
+  - mmn-amplitude and p3b-amplitude, "all 27 scalp channels" is now "all scalp channels", because the scripts number only 26 recorded scalp channels and Cz was the online reference (opening comment).
+  - All criteria that said "under one reading", which let any choice of method succeed. The protocol allows that only for a number that can be read in several ways; for an open method the outcome is the one all readings give, or that of the best supported one. Now "the adopted reading", defined in the opening comment.
+  - erp-data-quality and dprime-performance, the better supported reading is now named (the cluster channel, from the dictionary and IDEA_MMN_08_5; 0.005 for a rate of 0, from the maximum d' of Table 1).
+  - dprime-performance, the statement said performance was "high", which the paper does not say. Removed.
+  - robust-to-dprime-outlier, the paper reran all visual oddball analyses (d' and P3b) and the criterion covered only the regressions. The Table 2 correlations with P3b and d' are added, and the rule for "consistent" is named as the reader's.
+  - Added participant-education-null, a finding stated in the Discussion and shown in Table 2 that had no claim.
+  - Not settled, which frequent tones and which channels were used, since the bin files and the channel sheet are not deposited. The readings stand.
+  - Not settled, how trials without a response or outside 200 to 1000 ms count in d'. The paper favours no reading, so the author has to state the choice as an assumption if they give different outcomes.
+  - Not settled, the d' outlier (z below -3.29) against the Table 1 minimum (z = -2.2), and the beta of .87 in Table 3. Both are inconsistencies of the paper and are noted in the opening comment.
