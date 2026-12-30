@@ -16,7 +16,7 @@ claims/schonberg-2012.yaml, which cite the paper; "FEAT" is the script featlib.t
 - Runs combined by fixed effects; group by FLAME 1 with outlier de-weighting (`group`); clusters at Z > 2.3,
   corrected p < 0.05 by random field theory (paper, fMRI Analysis).
 - Onsets are timed from the first acquired volume: 4 s are taken off after dropping two volumes (reading F5,
-  settled in the notebook by `lag_scan`).
+  settled in the notebook by `lag_scan`). The model "F5 0 s" times them from the first kept volume, as a check.
 """
 import concurrent.futures as cf
 import gzip
@@ -256,7 +256,7 @@ CONTRASTS = {                      # Method F contrasts; each negative is read f
     "cash_avg_F4b": {"cash_avg": 1}, "expl_avg_F4b": {"expl_avg": 1}}      # completed per run in run_contrasts
 MODELS = {                         # one detail changed at a time, as Method F asks
     "main": {}, "F2b": {"motion": True}, "F3b": {"end_duration": "pump"}, "F7b": {"split": True},
-    "deposited": {"fixed": True}}
+    "deposited": {"fixed": True}, "F5 0 s": {"shift": 0.0}}
 
 
 def durations(ev, model):
@@ -282,9 +282,12 @@ def run_contrasts(trials, sub, run):
     return C
 
 
-def design(fsl, ev, trials, sub, run, model, d, nvol, shift=-N_DROP * TR):
-    """Writes EV files and an fsf, and has FSL's feat_model build design.mat and design.con."""
+def design(fsl, ev, trials, sub, run, model, d, nvol, shift=None):
+    """Writes EV files and an fsf, and has FSL's feat_model build design.mat and design.con.
+    Onsets are moved by `shift` seconds, by default the model's own: -4 s but for the model "F5 0 s"."""
     d = Path(d)
+    if shift is None:
+        shift = MODELS[model].get("shift", -N_DROP * TR)
     g = ev[(ev["sub"] == sub) & (ev.run == run)]
     dur = durations(ev, model)
     empty = []
@@ -766,6 +769,31 @@ def region_table(R, subjects, brain, atlas, claim):
                     "region voxels": int(m.sum()), "subjects same sign (region mean)": f"{(v > 0).sum()}/{len(v)}",
                     "subject range": f"{v.min():.1f} to {v.max():.1f}"})
     return pd.DataFrame(out)
+
+
+def uncorrected(res, sign, xyz, heights=(2.3, 2.0, 1.64)):
+    """What lies at a coordinate before any correction for extent: z there, the largest z within 10 mm, and for each
+    height the voxels of the largest cluster (26 neighbours) that reaches within 10 mm of it."""
+    z = (1 if sign == "pos" else -1) * res["z"]
+    m = near(xyz)
+    i, j, k = (90 - xyz[0]) // 2, (xyz[1] + 126) // 2, (xyz[2] + 72) // 2
+    out = {"z at xyz": round(float(z[i, j, k]), 2), "largest z 10 mm": round(float(z[m & res["mask"]].max()), 2)}
+    for t in heights:
+        lab, _ = ndimage.label(z > t, np.ones((3, 3, 3)))
+        n = np.bincount(lab.ravel())
+        out[f"voxels z>{t}"] = int(max((n[c] for c in np.unique(lab[m]) if c), default=0))
+    return out
+
+
+def coverage(subjects, places, brain):
+    """Per participant and place (3D mask): share of its brain-mask voxels with data in all three runs, and the
+    middle EPI volume's mean intensity there over its median in the brain (mean of the runs); low is signal loss."""
+    out = {}
+    for name, m in places.items():
+        v = m[brain]
+        out[name, "share with data"] = [float(s["mask"][v].mean()) for s in subjects]
+        out[name, "EPI signal"] = [float(np.mean([e[v].mean() / np.median(e[s["mask"]]) for e in s["epi"]])) for s in subjects]
+    return pd.DataFrame(out, index=[s["sub"] for s in subjects])
 
 
 def show_map(R, contrast, background, cuts, title):

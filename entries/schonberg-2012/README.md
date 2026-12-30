@@ -43,7 +43,7 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 - `behaviour.ipynb`: the checks of the dataset, the effect of run on behaviour, and the NeuroSynth
   look-up. About two minutes.
 - `imaging.ipynb`: the fMRI analysis from the raw images to the group maps, for every reading of the
-  model. About 45 minutes on four processors.
+  model. About 50 minutes on four processors.
 - `bart.py`: reading the snapshot, FSL 4.1.6, preprocessing, first level, group level, and the
   matching to Table 2. Other notebooks on this dataset can import it.
 - `flame1.py`: the group fit of FSL 4.1.6 (FLAME 1 with outlier de-weighting), compiled with numba.
@@ -51,7 +51,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 Checks made: the counts of trials and cash-outs, age and sex against the paper; the files of every
 snapshot against each other; image sizes; head motion; registration; the clock of the events against
-the images; and the Python fits against the FSL programs.
+the images, by the variance explained and by the response of visual cortex; coverage of the frontal lobe;
+the group result without the two participants who stand out; slow response times; and the Python fits against the FSL programs.
 
 The notebook downloads FSL 4.1.6 from the Debian archive and its templates and atlas from NeuroDebian
 into a temporary directory. FSL's licence allows non-commercial use only.

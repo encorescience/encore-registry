@@ -57,6 +57,26 @@ def rm_anova(M):
     return F, a, b, stats.f.sf(F, a, b)
 
 
+RT_CELLS = {"mean of all": np.mean, "without RT > 5 s": lambda v: v[v <= 5].mean(), "without RT > 3 s": lambda v: v[v <= 3].mean(),
+            "without RT > 2 s": lambda v: v[v <= 2].mean(), "median": np.median, "mean of log RT": lambda v: np.log(v).mean()}
+
+
+def slow_presses(reward, name):
+    """The RUN test on an RT variable with the slowest presses left out of each participant's run average, or with an
+    average that they move less. Checks of this attempt: the paper states no exclusion."""
+    pick = {"pump RT": lambda g: [x for r in g.rts for x in r], "adjusted pump RT": lambda g: [x for r in cash(g).rts for x in r],
+            "cash-out RT": lambda g: list(cash(g).end_rt)}[name]
+    V = {k: np.array(pick(g), float) for k, g in reward.groupby(["sub", "run"])}
+    rows, x = [], np.concatenate(list(V.values()))
+    for label, f in RT_CELLS.items():
+        M = pd.Series({k: f(v) for k, v in V.items()}).unstack()
+        F, a, b, p = rm_anova(M)
+        cut = float(label.split(">")[1].split()[0]) if ">" in label else np.inf
+        rows.append({"variable": name, "run average": label, "presses left out": int((x > cut).sum()), "of": len(x),
+                     "run 1": M[1].mean(), "run 2": M[2].mean(), "run 3": M[3].mean(), "F": F, "df": f"{a},{b}", "p": p})
+    return pd.DataFrame(rows)
+
+
 def random_colours(reward, rng):
     """A made-up colour for every reward trial that the task allows: no more presses than the colour's maximum and no
     more than 12 balloons of a colour in a run. Returns None where a run cannot be filled."""
