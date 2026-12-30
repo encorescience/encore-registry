@@ -15,7 +15,7 @@ file names it as the source that may settle the details it calls open (E1 to E6)
   not deposited, so the rule for them is an assumption (`blinks`).
 - Baselines (E2, E3), PLT trials and the epoch rejection of the second mouse cohort: the code's, quoted
   with their line numbers by `CODE_LINES`, which the notebook prints from the deposited files.
-Nothing here draws random numbers.
+Random numbers are drawn only for the starts of `other_solutions`, from seeds the notebook gives.
 """
 import io
 import json
@@ -83,14 +83,25 @@ def excel(path, sheet):
 # ---------------------------------------------------------------- the deposited code's own words
 # (what it settles, file in code/, line numbers): printed by the notebook from the snapshot's files
 CODE_LINES = [
+    ("Human artifact handling (E1): channels flagged by pop_rejchan or FASTER are interpolated, epochs flagged by FASTER are rejected", "APPLE_UH2.m", [62, 68, 71, 73, 78, 100, 101, 108, 109]),
+    ("Human blinks: the components APPLE_UH2.m proposes, by the vertical EOG and by a frontopolar template", "APPLE_UH2.m", [128, 142, 145, 146, 162, 167, 170, 171]),
+    ("Human blinks: the components removed are read from ICAs.xlsx and ICAs_PRBP.xlsx, which are not deposited", "Step2_Process_UH2.m", [10, 20, 23, 39]),
+    ("", "Step2_Process_UH2_PRBP.m", [10, 20, 23, 32]),
+    ("Human PRBT: first and last 50 epochs, baseline over all epochs", "Step2_Process_UH2_PRBP.m", [40, 41, 79, 80, 87, 91]),
     ("Human baseline window (E2): the epoch is moved to the feedback or the response before the baseline is cut", "Step2_Process_UH2.m", [154, 155, 204, 206, 217, 219]),
     ("Human baseline average (E3): all trials of the task, whatever the condition or the outcome", "Step2_Process_UH2.m", [233, 234, 241, 247]),
     ("Human PLT trials: used only when at least two events follow the stimulus inside the epoch of -2 to 5 s", "Step1_Import_UH2.m", [49]),
     ("", "Step2_Process_UH2.m", [92, 97, 100, 128]),
     ("Human PLT: the 50/50 block is taken out of the conditions (column 8) and stays in the baseline (column 2 is 31)", "Do_PLT_BEH.m", [68, 70]),
     ("Human PLT: minimum number of epochs and sample", "Step3_Aggregate_UH2_PST.m", [85, 87, 93]),
-    ("Human band rows (E4) and wavelets (E5)", "Step3_Aggregate_UH2_PST.m", [162, 163]),
-    ("", "Step2_Process_UH2.m", [166, 167]),
+    ("Human band rows (E4): reward delta, punishment theta, 5C-CPT theta, PRBT alpha", "Step3_Aggregate_UH2_PST.m", [122, 136]),
+    ("", "Step3_Aggregate_UH2_5CCPT.m", [126]),
+    ("", "Step3_Aggregate_UH2_PRBP.m", [120, 121]),
+    ("Mouse band rows (E4): reward delta, punishment theta, 5C-CPT theta, PRBT alpha", "Mouse/UH2_PST_LEC1234.m", [380, 414]),
+    ("", "Mouse/UH2_5CCPT_LEC1234.m", [348]),
+    ("", "Mouse/UH2_PRBP_LEC1234.m", [373, 374]),
+    ("Wavelets (E5)", "Step2_Process_UH2.m", [166, 167]),
+    ("", "Step2_Process_UH2_PRBP.m", [48, 49]),
     ("Human d prime and bias: rates of 1 and 0 replaced by .99 and .01, bias c", "Step3b_UH2_5CCPT_BEH.m", [52, 53, 54, 55]),
     ("Mouse PLT baseline (E2, E3): before the feedback, each condition's own trials", "Mouse/UH2_PST_LEC1234.m", [240, 242]),
     ("Mouse 5C-CPT baseline (E3): that of the first condition, hits in hard, for all four", "Mouse/UH2_5CCPT_LEC1234.m", [111, 167, 169, 172]),
@@ -586,10 +597,11 @@ def bad_epochs(E):
     return (np.abs(_z(np.c_[dev, E.var(1, ddof=1).mean(0), np.ptp(E, axis=1).mean(0)])) > 3).any(1)
 
 
-def _infomax(B, W, single=True, max_iter=1000, tol=1e-5, m=7, lam=.01):
+def _infomax(B, W, single=True, max_iter=1000, tol=1e-5, m=7, lam=.01, seen=None):
     """Picard's infomax (its core_picard with the tanh density, not extended, not orthogonal, the same steps,
     Hessian approximation and stopping rule), with the sums over samples taken over the blocks B, which fit in the
-    processor's cache, and in single precision. It takes a third of the time of picard.picard. (W, converged)."""
+    processor's cache, and in single precision. It takes a third of the time of picard.picard (`solver_check` compares the two). (W, converged).
+    seen: a dict {tolerance: None}, filled with W as it was when each looser tolerance was first met."""
     from picard._core_picard import _l_bfgs_direction, _regularize_hessian
     N, one, eye = len(W), np.ones(len(W)), np.eye(len(W))
     n = sum(b.shape[1] for b in B)
@@ -611,6 +623,9 @@ def _infomax(B, W, single=True, max_iter=1000, tol=1e-5, m=7, lam=.01):
     L, G, H = at(W)
     S, Q, R, old = [], [], [], None
     for _ in range(max_iter):
+        for k in seen or ():
+            if seen[k] is None and np.abs(G).max() < k:
+                seen[k] = W
         if np.abs(G).max() < tol:
             return W, True
         if old is not None:
@@ -636,13 +651,16 @@ def _infomax(B, W, single=True, max_iter=1000, tol=1e-5, m=7, lam=.01):
     return W, np.abs(G).max() < tol
 
 
-def ica(D, n_max=100000, block=2048):
+def ica(D, n_max=100000, block=2048, more=None):
     """Infomax ICA (logistic source model, as runica) solved with Picard's algorithm from the identity, on the
     principal components up to the rank, as pop_runica does. (W, A, converged). Every k-th sample is
     used, k chosen so that 100000 to 200000 remain (the 25 C^2 samples APPLE_UH2.m asks for). There is
     no random draw: runica's data shuffle is replaced by a full-batch solver of the same likelihood. It stops
     when no element of the relative gradient exceeds 1e-5; at 1e-4 the choice of a component near |z| = 3 could
-    still depend on the solver."""
+    still depend on the solver. The likelihood has several maxima, and which one is reached can turn on
+    rounding (`other_solutions`). more: a dict whose keys ask for further solutions, a float for another tolerance
+    and an integer for the seed of another start, the identity plus normal noise of SD 0.01; each is filled
+    with (W, A, converged, loss), and more['main'] with the loss of the main one."""
     X = D[:, ::max(1, D.shape[1] // n_max)].astype(np.float64)
     X = X - X.mean(1, keepdims=True)
     d, U = np.linalg.eigh(X @ X.T / X.shape[1])
@@ -650,10 +668,26 @@ def ica(D, n_max=100000, block=2048):
     K = (U[:, keep] / np.sqrt(d[keep])).T
     Z = K @ X
     cuts = range(0, Z.shape[1], block)
-    W, conv = _infomax([np.ascontiguousarray(Z[:, i:i + block], np.float32) for i in cuts], np.eye(len(K)))
+    seen = {k: None for k in more or () if isinstance(k, float) and k > 1e-5}
+    single = [np.ascontiguousarray(Z[:, i:i + block], np.float32) for i in cuts]
+    W, conv = _infomax(single, np.eye(len(K)), seen=seen)
     if not conv:                                                # single precision stalled: go on in double precision
         W, conv = _infomax([np.ascontiguousarray(Z[:, i:i + block]) for i in cuts], W, single=False)
-    return W @ K, (U[:, keep] * np.sqrt(d[keep])) @ np.linalg.inv(W), bool(conv)
+    full = lambda W, conv: (W @ K, (U[:, keep] * np.sqrt(d[keep])) @ np.linalg.inv(W), bool(conv))
+    if more is not None:
+        loss = lambda W: float(sum(np.logaddexp(Y, -Y).sum() for Y in (W @ Z[:, i:i + block] for i in cuts)) / Z.shape[1] - np.linalg.slogdet(W)[1])
+        for k in list(more):
+            if k in seen:
+                V, c = seen[k], True
+            else:
+                tol = k if isinstance(k, float) else 1e-5
+                V0 = W if isinstance(k, float) else np.eye(len(K)) + .01 * np.random.default_rng(k).standard_normal((len(K), len(K)))
+                V, c = _infomax(single, V0, tol=tol)
+                if not c:
+                    V, c = _infomax([np.ascontiguousarray(Z[:, i:i + block]) for i in cuts], V, single=False, tol=tol)
+            more[k] = full(V, c) + (loss(V),)
+        more["main"] = loss(W)
+    return full(W, conv)
 
 
 def blinks(D, W, A, veog):
@@ -671,11 +705,12 @@ def blinks(D, W, A, veog):
     return pick(r), pick(t), r
 
 
-def clean_epochs(E, uid, chan, both=False, flags=None):
+def clean_epochs(E, uid, chan, both=False, flags=None, more=None):
     """One scalp channel after APPLE_UH2.m. E is 72 x time x trials from `cut`. Returns a dict with the
     channel (time x good trials) under three blink rules: 'veog' (components matching the vertical EOG,
     the main one), 'both' (those and the frontopolar template's) and 'none'. both=True interpolates only
-    the channels flagged by the two methods (E1 b)."""
+    the channels flagged by the two methods (E1 b). more: see `ica`; the channel under the 'veog' rule is added
+    for each further solution, under its key."""
     n, k = E.shape[1:]
     D = E[:64].reshape(64, -1) - E[46].reshape(1, -1)            # reference FCz, for FASTER
     fa, ke = bad_channels(D) if flags is None else flags        # the flags do not depend on E1, so they are reused
@@ -688,7 +723,7 @@ def clean_epochs(E, uid, chan, both=False, flags=None):
     be = bad_epochs(D)
     D = D[:, :, ~be].reshape(64, -1)
     veog = (E[68] - E[69])[:, ~be].reshape(-1)
-    W, A, conv = ica(D)
+    W, A, conv = ica(D, more=more)
     iv, it, r = blinks(D, W.astype(np.float32), A, veog)
     unit = np.eye(64)[chan]
     fpz = [x.upper() for x in locs()["names"]].index("FPZ")
@@ -701,8 +736,14 @@ def clean_epochs(E, uid, chan, both=False, flags=None):
                 fpz=ep(D[fpz]), fpz_after=ep(D[fpz] - back(fpz)), chan=ep(D[chan]), chan_after=ep(D[chan] - back(chan)))
     op = {q: (unit - A[chan, c] @ W[c]).astype(np.float32) for q, c in
           (("veog", iv), ("both", np.union1d(iv, it)), ("none", np.array([], int)))}
+    others = {"main": dict(comps=len(iv), converged=conv, loss=more["main"])} if more is not None else {}
+    for k in [k for k in more or () if k != "main"]:
+        Wk, Ak, ck, lk = more[k]
+        c = blinks(D, Wk.astype(np.float32), Ak, veog)[0]
+        op[k] = (unit - Ak[chan, c] @ Wk[c]).astype(np.float32)
+        others[k] = dict(comps=len(c), converged=ck, loss=lk)
     return dict({q: (v @ D).reshape(n, -1) for q, v in op.items()}, good=~be, op=op, flags=(fa, ke), faster=np.where(fa)[0], kurt=np.where(ke)[0],
-                bad=np.where(bad)[0], ncomp=len(W), removed=iv, template=it, rmax=float(r.max()), converged=conv, diag=diag)
+                bad=np.where(bad)[0], ncomp=len(W), removed=iv, template=it, rmax=float(r.max()), converged=conv, diag=diag, others=others)
 
 
 # ---------------------------------------------------------------- humans: the measures
@@ -874,18 +915,83 @@ def human_eeg(sub, uid, e1b=True, prbt=True):
     return rec, q
 
 
+def solver_check(sub):
+    """_infomax against picard.picard itself on the PRBT recording of one subject, both from the identity to the
+    tolerance of the main analysis. The likelihood has several maxima, so the two need not reach the same one;
+    picard is therefore also started from the solution of _infomax, which it must leave as it is. (samples, losses
+    of the two, iterations picard needs from that solution, largest change it makes to it, seconds of each)."""
+    from picard import picard
+    e = events(sub)
+    tick = e.onset[e.c == 116].values
+    h, first, X, _ = bdf(sub, tick.min() - 4, tick.max() + 4)
+    E, _ = cut(X, h["srate"], first, tick, -2, 2)
+    del X
+    D = E[:64].reshape(64, -1)
+    D = D - D.mean(0)
+    x = D[:, ::max(1, D.shape[1] // 100000)].astype(np.float64)
+    x -= x.mean(1, keepdims=True)
+    d, U = np.linalg.eigh(x @ x.T / x.shape[1])
+    k = d > d.max() * 1e-7
+    Z = (U[:, k] / np.sqrt(d[k])).T @ x
+    t = time.time()
+    W, _ = _infomax([np.ascontiguousarray(Z[:, i:i + 2048], np.float32) for i in range(0, Z.shape[1], 2048)], np.eye(len(Z)))
+    t1 = time.time()
+    kw = dict(ortho=False, extended=False, fun="tanh", whiten=False, centering=False, max_iter=1000, return_n_iter=True)
+    _, R, _, _ = picard(Z, w_init=np.eye(len(Z)), tol=1e-5, **kw)
+    t2 = time.time()
+    _, V, _, n = picard(Z, w_init=W, tol=1e-5, **kw)
+    loss = lambda W: float(np.logaddexp(W @ Z, -W @ Z).sum() / Z.shape[1] - np.linalg.slogdet(W)[1])
+    return Z.shape[1], loss(W), loss(R), int(n), np.abs(V - W).max() / np.abs(W).max(), t1 - t, t2 - t1
+
+
+def other_solutions(sub, uid, keys):
+    """The alpha difference (last minus first 50 epochs, main readings) of one subject with the main component
+    analysis and with each further one that `keys` asks for (see `ica`): a list of records."""
+    e = events(sub)
+    tick = e.onset[e.c == 116].values
+    if len(tick) <= 20:
+        return []
+    h, first, X, _ = bdf(sub, tick.min() - 4, tick.max() + 4)
+    E, _ = cut(X, h["srate"], first, tick, -2, 2)
+    del X
+    r = clean_epochs(E, uid, 29, more=dict.fromkeys(keys))
+    del E
+    fs, idx, out = h["srate"], rows("alpha"), []
+    for name, o in r["others"].items():
+        P = power(r["veog" if name == "main" else name], fs, idx)
+        b = P[:, int(1.5 * fs):3 * fs + 1].mean((1, 2))
+        w = P[:, 2 * fs:2 * fs + int(round(.2 * fs)) + 1]
+        out.append(dict(sub=sub, solution=str(name), good=int(r["good"].sum()), alpha=db(w[:, :, -50:].mean(2), b) - db(w[:, :, :50].mean(2), b), **o))
+    return out
+
+
+def _parallel(f, jobs, procs, hours=1.5):
+    """[f(job)] in `procs` processes, each replaced after four jobs to give its memory back. multiprocessing.Pool and
+    not ProcessPoolExecutor, which can deadlock when it replaces its processes; a stall ends in a TimeoutError."""
+    from multiprocessing import get_context
+    with get_context("spawn").Pool(procs, maxtasksperchild=4) as pool:
+        return pool.map_async(f, jobs, chunksize=1).get(hours * 3600)
+
+
+def _other(a):
+    return other_solutions(*a)
+
+
+def all_solutions(keys, procs=4):
+    """other_solutions for every subject with a PRBT recording, as a data frame."""
+    P = subjects()
+    out = _parallel(_other, [(s, int(u), keys) for s, u in zip(P["sub"], P.uid)], procs)
+    return pd.DataFrame([r for x in out for r in x])
+
+
 def _one(a):
     return human_eeg(*a)
 
 
 def all_humans(procs=4):
     """human_eeg for the 57 subjects, `procs` at a time: (records, quality table) as data frames."""
-    from concurrent.futures import ProcessPoolExecutor
-    from multiprocessing import get_context
     P = subjects()
-    jobs = list(zip(P["sub"], P.uid.astype(int)))
-    with ProcessPoolExecutor(procs, mp_context=get_context("spawn"), max_tasks_per_child=4) as ex:
-        out = list(ex.map(_one, jobs))
+    out = _parallel(_one, list(zip(P["sub"], P.uid.astype(int))), procs)
     q = pd.DataFrame([x[1] for x in out]).merge(P[["sub", "sex"]], on="sub").set_index("sub")
     return pd.DataFrame([r for x in out for r in x[0]]), q
 

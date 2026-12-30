@@ -15,7 +15,7 @@ mice that did the same tasks.
 | Sex had no main effect on posterior alpha power in the progressive ratio task, and did not interact with time, in either species. | Reproduced, on an assumption |
 | In humans, the change in posterior alpha power (last minus first) correlated negatively with the breakpoint. | Not reproduced, on an assumption |
 | In humans, the time spent on the progressive ratio task did not correlate with the breakpoint. | Not reproduced |
-| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Reproduced, on an assumption |
+| In a stepwise regression, seconds on the task did not predict the human alpha difference, while adding the breakpoint significantly improved the model. | Reproduced, on assumptions; partially reproduced is proposed |
 | In mice, alpha power was not related to the number of epochs completed. | Reproduced |
 | Mice with a breakpoint of four had a higher alpha power than mice with a breakpoint of seven, but not significantly so. | Blocked (too few or no units under the paper's rule) |
 | Human accuracy on the probabilistic learning task was greater than chance. | Reproduced |
@@ -53,6 +53,14 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 "On an assumption" marks the claims that rest on a choice the paper leaves open. For the human EEG
 this is which independent components were removed as blinks, as the authors' lists are not deposited.
+The regression also rests on how seconds on the task are counted, here from the first to the last
+event; with the number of 1 s markers it gives a partial result. The claim on mouse 5C-CPT behaviour
+rests on the type of sums of squares, type III, which gives the paper's own F values; with type II two
+more measures change.
+
+The regression lies at p = 0.05. The component analysis has several solutions of nearly the same
+likelihood, and the test passes with some and fails with others, so a change of its outcome to
+partially reproduced is proposed and waits for a further verification.
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/cavanagh-2021-01.yaml`](../../attempts/cavanagh-2021-01.yaml).
 
@@ -63,7 +71,9 @@ recordings where they are most in doubt; the reward rates of the mouse events
 against the design; repeated traces and traces at the amplifier limits in the mouse files.
 
 - `reproduce_cavanagh_2021.ipynb`: the analysis. It takes about 45 minutes, most of it streaming
-  and cleaning the EEG, and about 9 GB of memory.
+  and cleaning the EEG. Its last cell prints the time and the memory used.
+- `regression_solutions.ipynb`: the regression on the breakpoint again, with the component analysis
+  solved from five seeded starts. It takes about 40 minutes.
 - `uh2.py`: reading the snapshot, the events, the mouse files and the EEG, the cleaning of the
   authors' APPLE_UH2.m in Python, wavelet power and the ANOVAs. Other notebooks on this dataset can
   import it.
