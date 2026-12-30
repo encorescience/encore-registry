@@ -1,0 +1,480 @@
+schema_version: 3
+id: lohani-2022-02
+datasets:
+- archive: dandi
+  id: '001172'
+  version: draft
+  modified: '2026-12-04T01:42:09.756976Z'
+  relation: primary
+paper: doi:10.1038/s41593-022-01202-6
+date: '2026-12-30'
+entry: lohani-2022
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52728021761
+inputs:
+- what: The paper's Allen parcel masks and names (parcells_updated121519.mat) and brain mask (brainMask.mat),
+    read by the notebook to name the areas; and the analysis procedures and parameters (states, onsets,
+    cross-correlation, permutation test), ported to Python from its MATLAB code.
+  source: https://github.com/cardin-higley-lab/Lohani_Moberly_et_al_2022 at commit c337686fb3776112f1609ec1a19256d277c930fd
+outcomes:
+- claim: allen-parcel-link
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:allen-parcel-link
+  notes: The code's masks fit the files' pixels under a rotation by 180 degrees only (best other orientation
+    98.18%), and the files' own parcel masks are the same. 31 of 32 movies match brainMask.mat at 100%.
+    The calcium movie of grabAM08 11232019-spont matches at 99.60%, below the criterion's 99.9%, because
+    263 pixels in right auditory cortex have no data. With the pixels of a session's two movies taken
+    together, 16 of 16 sessions match. Left VISp has the largest response to gratings in 2 of 4 mice (grabAM05,
+    grabAM06; second in the other two), a left visual parcel in 4 of 4, and left VISp exceeds right VISp
+    in 4 of 4. If each movie must match alone, the strict outcome is not reproduced. The gap is in the
+    right hemisphere and the dependent claims use the left, so they are tested.
+  deviations:
+  - Assumed that the mask criterion applies to the pixels of a session's blue and green movies together.
+    The criterion can also be read as each movie alone, which fails in one movie by a gap in the data,
+    not by a misplaced mask.
+  - Pixels outside the brain are NaN in the files, so a pixel counts as having data when it is finite
+    and not zero. Activity is judged on 4 sampled blocks of frames per movie.
+  - The first visual session of each mouse decides; the second sessions of grabAM05 and grabAM06 also
+    have left VISp largest.
+  assumed: true
+- claim: fig2a-r2-differs-across-areas
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig2a-r2-differs-across-areas
+  notes: Friedman's test across the 23 left parcels, 4 mice, p = 1.9e-6 for ACh and 4.4e-6 for calcium
+    (without grabAM07 11262019, 1.4e-6 and 6.1e-6). The paper's p < 0.001 holds as well.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Behaviour is interpolated linearly at the imaging frames; the Methods say only zero-lagged behavioural
+    variables.
+- claim: fig2b-ap-gradient-inverted
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig2b-ap-gradient-inverted
+  notes: ACh rho = -0.716, p = 0.00012 (paper -0.871); calcium rho = 0.575, p = 0.0041 (paper 0.574).
+    The ACh gradient is negative in every mouse; the calcium gradient is positive in three and absent
+    in grabAM05 (-0.010). Without grabAM07 11262019, -0.758 and 0.555, both p < 0.01.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: fig2c-face-best-predictor-ach
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig2c-face-best-predictor-ach
+  notes: Single-variable R2, mean over mice, face 0.083, wheel 0.027, pupil 0.009; face highest in 4 of
+    4 mice; Friedman p = 0.018. Unique contributions, face largest in 4 of 4 mice, p = 0.039 under each
+    of the five seeds. Same outcome without grabAM07 11262019. The paper's post hoc signed-rank tests
+    cannot reach p < 0.05 with 4 mice.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: fig2c-face-best-predictor-calcium
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig2c-face-best-predictor-calcium
+  notes: Single-variable R2, mean over mice, face 0.112, wheel 0.090, pupil 0.010; face highest in 4 of
+    4 mice; Friedman p = 0.018. In grabAM07 the margin is 0.0001 (0.0884 and 0.0883). With one R2 over
+    all test frames, which the Methods do not use, wheel is higher in that mouse and the rule gives partially
+    reproduced. Without grabAM07 11262019 the margin there is 0.026. Unique contributions, face largest
+    in 4 of 4 mice, p = 0.039 under each of the five seeds.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: s7-face-onset-transients
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-face-onset-transients
+  measured:
+  - 0.726
+  - 0.918
+  notes: ACh 0.726 +- 0.121% (SEM, 4 mice), p = 0.009, within tolerance. Calcium 0.918 +- 0.133%, p =
+    0.006, above tolerance (0.84). Both are positive in every mouse. 102 face onsets. The same outcome
+    without grabAM07 11262019 and with all puffs removed.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: s7-locomotion-onset-transients
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-locomotion-onset-transients
+  measured:
+  - 0.762
+  - 1.961
+  notes: ACh 0.762 +- 0.272% (SEM, 4 mice), within tolerance, p = 0.068. Calcium 1.961 +- 0.498%, p =
+    0.029, above tolerance (1.61), with grabAM08 at 3.44%. Both are positive in every mouse. 149 locomotion
+    onsets. The same outcome without grabAM07 11262019.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: s7-ach-transients-same-across-states
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-ach-transients-same-across-states
+  notes: Onset type F(1,3) = 0.03, p = 0.868; area p = 7.6e-13. Locomotion minus face +0.037% on average,
+    from -0.285 to +0.625% between mice, so the test could miss a sizeable difference. p is 0.846 to 0.879
+    over the variants.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: s7-calcium-transients-largest-at-locomotion
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-calcium-transients-largest-at-locomotion
+  notes: The locomotion transient exceeds the face transient in every mouse, by 0.447 to 2.245% (mean
+    1.042%). Onset type p = 0.084 (0.072 to 0.084 over the variants); area p = 2.1e-26, as the claim states.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: s7-ap-gradient-transients
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-ap-gradient-transients
+  notes: ACh rho = -0.595 (p = 0.003) at face onset and -0.752 (p = 3.5e-5) at locomotion onset, negative
+    in every mouse. Calcium rho = -0.005 (p = 0.98) and +0.097 (p = 0.66). All variants agree.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+- claim: fig3c-ach-sustained-face
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3c-ach-sustained-face
+  measured:
+  - -0.103
+  - 0.121
+  notes: 'Low face -0.103%, high face 0.121%, both within tolerance; LSD p = 0.042; state p = 0.035; high
+    above low in every mouse. At the edge. Of 24 combinations of session set, puffs, last quiet period
+    and averaging, 11 give reproduced and 13 partially reproduced (LSD p just above 0.05, or high face
+    below 0.10%). Without grabAM07 11262019, -0.129 and 0.158%, p = 0.027, reproduced. A paired t-test
+    gives p = 0.074. Question for the paper''s authors, in the findings: was the quiet period after the
+    last run used, and how were epochs averaged?'
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). Assumed, with the two choices
+    below.
+  - Assumed. Sustained states as in the published getSustainedStates.m, which keeps the quiet period after
+    the last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Assumed. Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  - Assumed. Epochs are averaged per epoch, then session, then mouse, as the criterion says. The code
+    pools the frames of a session (SustainedStatesAmplitudes.m); shown as a variant.
+  - Fisher's LSD uses the ANOVA's state-by-mouse error, as the criterion says. The paper names LSD, but
+    its code runs paired t-tests, which are shown too.
+  assumed: true
+- claim: fig3c-ach-locomotion-no-further-increase
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3c-ach-locomotion-no-further-increase
+  notes: Locomotion against high face LSD p = 0.461, and 0.140 or more in all 24 combinations. Locomotion
+    0.190 +- 0.088%, within the paper's 0.16 +- 0.06. Locomotion minus high face +0.068% on average, from
+    -0.001 to +0.179% between mice.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  - Epochs are averaged per epoch, then session, then mouse, as the criterion says. The code pools the
+    frames of a session (SustainedStatesAmplitudes.m); shown as a variant.
+  - Fisher's LSD uses the ANOVA's state-by-mouse error, as the criterion says. The paper names LSD, but
+    its code runs paired t-tests, which are shown too.
+- claim: fig3c-calcium-sustained
+  outcome: not_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3c-calcium-sustained
+  measured:
+  - 0.006
+  - 0.154
+  - 0.841
+  notes: Low face 0.006%, high face 0.154%, locomotion 0.841%; only high face is within tolerance (locomotion
+    misses by 0.02). State p = 0.024, as the claim states. High exceeds low in every mouse (LSD p = 0.547,
+    paired t-test 0.012). Locomotion exceeds high face on average (LSD p = 0.026) but not in grabAM07,
+    whose one matched epoch gives 0.046 against 0.125%. Without grabAM07 11262019 both orderings hold
+    in all 3 mice and the outcome would be partially reproduced, unless all puffs are removed.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). Assumed; without it the
+    outcome would be partially reproduced.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  - Epochs are averaged per epoch, then session, then mouse, as the criterion says. The code pools the
+    frames of a session (SustainedStatesAmplitudes.m); shown as a variant.
+  - Fisher's LSD uses the ANOVA's state-by-mouse error, as the criterion says. The paper names LSD, but
+    its code runs paired t-tests, which are shown too.
+  assumed: true
+- claim: s7-ap-gradient-sustained
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:s7-ap-gradient-sustained
+  notes: ACh, high minus low face, rho = -0.792, p = 6.9e-6; per mouse -0.743, -0.630, -0.002, -0.923.
+    Calcium, locomotion minus high face, rho = +0.340, p = 0.113. All 24 combinations agree (calcium p
+    0.063 to 0.457).
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  - Epochs are averaged per epoch, then session, then mouse, as the criterion says. The code pools the
+    frames of a session (SustainedStatesAmplitudes.m); shown as a variant.
+- claim: fig3d-ach-frontal-above-visual
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3d-ach-frontal-above-visual
+  notes: 'High-face ACh, frontal-motor against visual, 0.166 and 0.032, 0.341 and 0.092, 0.037 and 0.017,
+    0.427 and 0.108% in the four mice; mean difference 0.181%, p = 0.071 (both hemispheres 0.197%, p =
+    0.063). Without grabAM07 11262019, 3 mice, p = 0.049 and the outcome would be reproduced, unless all
+    puffs are removed (p = 0.161). Question for the paper''s authors, in the findings: were both hemispheres
+    used, as in the code?'
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). Assumed; without it the
+    outcome would be reproduced.
+  - Left hemisphere, as the claims file says. The code averages both (SustainedStatesAmplitudes.m, VisualIdx
+    and MotorIdx); the outcome is the same.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  - Epochs are averaged per epoch, then session, then mouse, as the criterion says. The code pools the
+    frames of a session (SustainedStatesAmplitudes.m); shown as a variant.
+  assumed: true
+- claim: fig4a-ach-correlations-up-with-face
+  outcome: not_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig4a-ach-correlations-up-with-face
+  notes: 0 of 253 pairs increase significantly under each of the five seeds; about 30 have uncorrected
+    p < 0.05, all increases. With 10,000 permutations 16 pairs must reach the smallest possible p before
+    any passes. With 100,000, 8 or 9 pairs pass, all motor-somatosensory, and the criterion's conditions
+    would hold. Correlations rise in three mice (+0.095, +0.314, +0.362 in Fisher z) and fall in grabAM07
+    (-0.447), which has one epoch per state. Without grabAM07 11262019, 66 to 69 pairs increase and none
+    decreases, in 87 to 91% of motor-somatosensory and 13 to 14% of other pairs, and the outcome would
+    be reproduced.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). Assumed; without it the
+    outcome would be reproduced.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  assumed: true
+- claim: fig4a-ach-correlations-down-with-locomotion
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig4a-ach-correlations-down-with-locomotion
+  notes: 165 of 253 pairs (65%) decrease and none increases, in all 6 area groups; 160 to 165 over the
+    five seeds. Correlations fall in three mice and rise in grabAM07 (+0.162, one epoch). Without grabAM07
+    11262019, 242 or 243 pairs.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+- claim: fig4b-calcium-correlations-up-with-face
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig4b-calcium-correlations-up-with-face
+  notes: 85 of 253 pairs (34%) increase and none decreases, in all 6 area groups; 83 to 85 over the five
+    seeds. Correlations rise in three mice and fall in grabAM07 (-0.108, one epoch). Without grabAM07
+    11262019, 157 to 162 pairs.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+- claim: fig4b-calcium-correlations-down-posterior
+  outcome: reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig4b-calcium-correlations-down-posterior
+  notes: 51 pairs decrease and none increases, in 56% of posterior and 7% of other pairs; 38 to 51 pairs
+    over the five seeds. Correlations fall in three mice and rise in grabAM07 (+0.233, one epoch). Without
+    grabAM07 11262019, 97 to 105 pairs.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+- claim: fig5-coupling-up-with-face
+  outcome: partially_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig5-coupling-up-with-face
+  notes: 10 of 23 parcels increase and none decreases; the criterion asks for 12. Over the five seeds
+    6 to 10, always partially reproduced. Without grabAM07 11262019, 10 to 12 parcels, 10 under the claim's
+    seed; with all puffs removed as well, 12 under the claim's seed, and the outcome would be reproduced.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). Assumed, with the choice
+    of air puffs below.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+  assumed: true
+- claim: fig5-coupling-down-frontal-with-locomotion
+  outcome: not_reproduced
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig5-coupling-down-frontal-with-locomotion
+  notes: No parcel decreases significantly under any of the five seeds. The largest decreases are in MOs
+    and PTLp (-0.22 in Fisher z, uncorrected p = 0.051 and 0.026, corrected 1.00). Without grabAM07 11262019
+    also none.
+  deviations:
+  - 4 of the paper's 6 mice, and 10 of the 13 sessions its Supplemental Table 1 lists for these mice.
+  - Includes the air-puff session grabAM07 11262019, which the claims file leaves out because it had no
+    air-puff table. The draft read here has the table, and the paper's Supplemental Table 1 counts the
+    session (27.90 s of matched epochs, 30 locomotion onsets, as found here). The outcome is the same
+    without it.
+  - Sustained states as in the published getSustainedStates.m, which keeps the quiet period after the
+    last run. Supplemental Table 1 fits better without it; shown as a variant.
+  - Air puffs without locomotion are cut out with 10 s on each side, as in the code (timing.airpuffstart);
+    all puffs is a variant.
+- claim: fig3b-ecog-desynchronization
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The files hold no ECoG (cell finding-missing-data). The paper says its full datasets are available
+    from the authors on request; a search of the DANDI Archive found no other dandiset of this paper.
+- claim: fig3e-scopolamine-motor-not-visual
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No scopolamine, mecamylamine or vehicle sessions are in the files (cell finding-missing-data).
+    The paper offers its full data on request only.
+- claim: s3-hemodynamic-correction
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The GFP and mCherry control mice are not in the files. The raw violet, blue and green movies
+    of the ACh3.0 mice are, so the part in ACh3.0 mice could be looked at, but the claims file gives no
+    criterion for it. It was not analysed.
+- claim: s2-ach-sensor-validation
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No slice recordings or basal forebrain stimulation sessions are in the files (cell finding-missing-data).
+- claim: s8-cholinergic-axons
+  outcome: blocked
+  blocked_by: data_missing
+  notes: No ChAT-GCaMP6s mice are in the files (cell finding-missing-data).
+findings:
+- kind: data_missing
+  severity: major
+  statement: Three sessions of these mice that the paper analysed are not in the dandiset, one of grabAM06
+    and two of grabAM08. The paper's Supplemental Table 1 lists 3, 3, 3 and 4 sessions for grabAM05 to
+    grabAM08, and the files hold 3, 2, 3 and 2 spontaneous and air-puff sessions.
+  notebook: reproduce_lohani_2022.ipynb
+  output: finding-missing-sessions
+- kind: data_missing
+  severity: major
+  statement: The dandiset holds 4 of the paper's 6 ACh3.0 and jRCaMP1b mice, and none of the data behind
+    its ECoG, pharmacology, control mouse (GFP, mCherry), sensor validation and cholinergic axon results.
+    Five of the 26 claims cannot be tested for this reason.
+  notebook: reproduce_lohani_2022.ipynb
+  output: finding-missing-data
+- kind: data_missing
+  severity: minor
+  statement: In the calcium dF/F movie of sub-grabAM08, session 11232019-spont, a patch of 263 pixels
+    inside the brain (x 151 to 185, y 223 to 230) is NaN in every frame read, while the ACh movie has
+    data there. It covers 263 of the 401 pixels of right AUD, so the stored R-AUD trace averages the other
+    138. The files do not mention it.
+  notebook: reproduce_lohani_2022.ipynb
+  output: finding-calcium-patch
+- kind: metadata_insufficient
+  severity: minor
+  statement: The sex of all four mice is U, with a note that it is not in the shared data, and the age
+    is the same range for all, P60D/P100D.
+  notebook: reproduce_lohani_2022.ipynb
+  output: finding-subject-metadata
+- kind: code_mismatch
+  statement: The published script for sustained states (getSustainedStates.m) keeps the quiet period after
+    the last run, but the paper's Supplemental Table 1 fits better without it. For grabAM05 11222019-spont
+    the table gives 24.20 s, the script 29.20 s, and the script without that period 24.20 s; for grabAM08
+    11232019-spont 38.20, 39.20 and 38.10 s. The other 8 sessions agree either way.
+  notebook: reproduce_lohani_2022.ipynb
+  output: finding-last-quiet-period
+- kind: code_mismatch
+  statement: The paper names post hoc LSD tests for the sustained states; the published code (SustainedStatesAmplitudes.m,
+    lines 212 to 222) runs paired t-tests. On the 4 mice here the two differ. For calcium, high against
+    low face, LSD gives p = 0.547 and the paired t-test 0.012.
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3c-calcium-sustained
+- kind: code_mismatch
+  statement: The Methods give a 100th order fir1 filter for the baseline of dF/F; the published preprocessing
+    uses a filter length of 1000 (Meso1P_MasterScript.m, line 27). The files' dF/F starts at raw frame
+    499, which fits the longer filter.
+- kind: methods_unavailable
+  statement: Questions for the authors on the sustained states. Was the quiet period after the last run
+    used? Were epochs averaged per epoch and session, or were the frames of a session pooled, as in the
+    code? Were both hemispheres used for Figure 3d, as in the code, when the other averages use the left?
+    Were air puffs with locomotion near them left in the quiet periods, as the code's use of timing.airpuffstart
+    implies? The answers change the ACh result of Figure 3c between reproduced and partially reproduced.
+  notebook: reproduce_lohani_2022.ipynb
+  output: claim:fig3c-ach-sustained-face
