@@ -1,0 +1,598 @@
+# Claims for Liebherr, Corcoran and colleagues (2021), "EEG and behavioral correlates of attentional
+# processing while walking and navigating naturalistic environments", Scientific Reports,
+# doi:10.1038/s41598-021-01772-8, on OpenNeuro ds003620.
+# Written by an agent (model "claude-opus-5-6", Claude Code, runner "GitHub Actions"), 2026-12-30,
+# protocol as stated in docs/protocol.md.
+#
+# TEXT READ. The full text as served by PubMed Central (PMC8595363, open access JATS, flattened),
+# with Methods, tables and figure legends, and the supplement (MOESM1, docx: Figures S1 to S8 and
+# Table S1). The images of Figures 1 to 4 were not supplied (no PDF), so these were read from their
+# legends and the Results. No value below was read off a figure.
+#
+# CODE. The Data availability statement says that raw and preprocessed data "along with all code
+# necessary to reproduce the analysis pipeline" are in OpenNeuro ds003620 (version 1.1.0 cited). The
+# code is inside the dataset, whose files a reader does not open, so it was NOT read. Every
+# detail called open below is open in the paper and supplement. Where the deposited code settles
+# one, that code is the paper's own and comes next after the Methods (protocol, Reader, step 2).
+#
+# DATA THE PAPER USED. 44 recruited, 1 excluded for left-handedness and 2 for missing EEG, leaving
+# 41 (26 female, 15 male, 18 to 39 years, M 23.1, SD 4.8). Within-subject design, task (Count or
+# Ignore the deviant tones) by environment (Lab, seated; Field, walking round a sports field;
+# Campus, wayfinding on a set route), 5 blocks per cell, 30 blocks in all. Auditory oddball with
+# 150 tones per block, 13 to 30% deviants (M 20%), French horn C6 and piano C5 tones assigned at
+# random as standard and deviant, 150 ms tones, 350 ms interstimulus interval. Measured variables:
+# the reported deviant count of each Count block, the number of deviants presented, EEG (32
+# electrodes, 500 Hz, LiveAmp, ground AFz, reference FCz), and the amplifier's 3-axis
+# accelerometer. Final samples: 39 participants for counts and gait, 36 for ERPs.
+#
+# METHODS SHARED BY THE CRITERIA (referred to by letter and number).
+# B1 Behavioural sample (Results, Behavioral data): from the 41, leave out two participants whose
+#    counts were more than double the presented deviants on the majority of blocks; leave out count
+#    estimates more than 3 SD from the sample mean after normalizing by the number of presented
+#    deviants (16 in the paper). 21 participants lack the count of the final block (a median of 14
+#    counts each fits one missing block, not one per environment).
+#    OPEN: "normalized by" can be (a) count divided by presented deviants or (b) count minus
+#    presented deviants; the mean and SD are of all remaining counts pooled ("sample mean").
+# B2 Behavioural model (Data analysis, paragraphs 1, 2 and 4): lmer, count per Count block on number
+#    of presented deviants plus environment, by-participant random intercept, sum-to-zero coding;
+#    Type II Wald chi-square tests (car); post-hoc contrasts by emmeans, Tukey over the three
+#    environment pairs.
+# E1 EEG preprocessing (EEG acquisition and preprocessing): EEGLAB 2019.1, ERPLAB 8.10. Artefactual
+#    triggers removed; downsample to 250 Hz; drop accelerometer channels and non-experimental
+#    segments; restore FCz; re-reference to the mean of TP9 and TP10; high-pass 0.5 Hz (transition 0.5);
+#    pop_clean_artifacts (flatline 5 s, channel correlation 0.80, line noise 4, burst 10);
+#    low-pass 40 Hz (transition 10); extended infomax ICA (binica); subtract ICLabel ocular or
+#    cardiac components above 90%; shift events by -200 ms; epoch -200 to 800 ms; mean-centre each
+#    epoch; reject by moving window peak-to-peak (125 uV, -200 to 600 ms, 100 ms window, 50 ms
+#    step). Mean voltage per trial and channel in prestimulus (-200 to 0 ms), MMN (100 to 250 ms) and
+#    P3 (250 to 500 ms) windows. Removed channels are interpolated for plots only and left out of
+#    the statistics. The paper deposits preprocessed data too; starting from those follows the
+#    paper's pipeline.
+#    OPEN: the trigger editing was manual and has no stated rule; whether the ASR window
+#    criterion was applied (readings: off, or the function's default) is not stated; the ICA seed is
+#    not given (a standard choice, any fixed seed). The preprocessed deposit, if it is after these
+#    steps, settles all three.
+# E2 ERP sample (Results, Event related potentials): the 39 of B1 less three with more than 50% of
+#    epochs rejected, 36 participants. Rejection rates of the 36 were 0 to 38.6% (M 7.2, SD 9.9).
+# E3 ERP models (Data analysis, paragraphs 1, 3 and 5): lmer on single-trial, single-channel mean
+#    voltage, one model per window. Fixed effects stimulus by task by environment, all
+#    interactions, plus scaled mean prestimulus voltage; random intercepts for participant and
+#    channel; by-participant random slopes of environment (MMN model), or of environment and
+#    stimulus (P3 model); sum-to-zero coding. 31 channels (Table 2), which are the 32 electrodes
+#    plus FCz less TP9 and TP10. All standards are used, as no selection is stated and the
+#    4,400,681 observations of Table 2 leave no room for a large one. Type II Wald chi-square tests.
+# E4 ERP contrasts (Data analysis, paragraph 5; Results): emmeans, 84% intervals in plots; pairwise
+#    contrasts Tukey-corrected, interaction contrasts Sidak-corrected; "sequential" interaction
+#    contrasts compare consecutive environments (Lab with Field, Field with Campus).
+#    OPEN (Tukey family): (a) all 12 cells of stimulus by task by environment, 66 pairs; or (b) the
+#    pairs of one factor within each cell of the other two. The printed numbers support (a). From
+#    Table 2 the P3 stimulus difference for Campus and Ignore is 0.16 uV (0.12 to 0.20 with
+#    rounding) with a standard error near 0.06. The printed p of 0.588 needs about 2.15 standard
+#    errors under (a), which fits; under (b) it needs 0.03 uV, which does not.
+#    OPEN (Sidak family): (a) all interaction contrasts of the one emmeans call; or (b) those within
+#    each level of a "by" factor.
+# E5 Grand averages (EEG acquisition and preprocessing, paragraph 3; Figure 3 legend): epochs of
+#    E1 and E2 averaged per participant, then across participants weighted by number of trials
+#    (pop_gaverager); difference wave is deviant minus standard; topographies are the mean
+#    difference in the MMN and P3 windows. These claims are described by eye in the paper; the
+#    numerical rules in their criteria restate the words and have no threshold from the paper.
+# G1 Gait measures (Accelerometry preprocessing): vertical accelerometer axis, low-pass 4 Hz
+#    (transition 2 Hz); four segments (Count and Ignore in Field and Campus), each from 1 s before
+#    the first to 1 s after the last stimulus trigger; heel-strikes by findpeaks, MinPeakDistance
+#    300 ms; peaks dropped when prominence is more than 5 median average deviations below the
+#    segment's median prominence. Per segment, mean step-time (ms) and natural log of step-time
+#    variability (Table 3 legend), 39 participants, 156 values.
+#    OPEN: the variability measure is not named. Readings are the log of (a) the variance or (b) the
+#    SD of step times. The intercept of 7.85 (Table 4) is exp(7.85) = 2566, a plausible variance in
+#    ms2 (SD 51 ms) but not an SD in ms, so (a) is the better supported. The two are proportional
+#    on the log scale and give the same tests.
+#    OPEN: whether long intervals (stops, gaps between blocks) were removed before the mean and
+#    variability. Readings are (a) all intervals kept, as nothing is said of removing any; or (b)
+#    intervals that span a break between blocks left out, as those are not part of a block.
+#    OPEN: the median average deviation can be (a) raw, or (b) scaled by 1.4826.
+# G2 Gait models (Data analysis, paragraphs 1, 4 and 5): lmer on task, environment and their
+#    interaction; by-participant random intercept, plus a random slope of environment for mean
+#    step-time only; Type II Wald chi-square tests.
+#
+# The significance level is 0.05 throughout (notes to Tables 1 to 4). Where a criterion rests on an
+# open detail, each reading is run and the outcome is the one they all give (protocol, step 3).
+#
+# NOT MADE CLAIMS. The Discussion's remarks that counting was done "with a high degree of accuracy"
+# (no threshold) and that Field and Campus ERPs differed "largely" in the Count task and more for P3
+# than MMN (no test; the Results report a P3 change from Field to Campus in both tasks). Main
+# effects and two-way terms of Table 1 are not claims by themselves, as the paper interprets
+# the three-way interactions; they are to be reported beside those claims.
+schema_version: 2
+paper: doi:10.1038/s41598-021-01772-8
+claims:
+- id: fig2-environment-affects-count
+  statement: Environment had a significant effect on deviant count estimates after controlling for
+    the number of deviants presented.
+  source: Results, Behavioral data, paragraph 2; Figure 2
+  quote: Linear mixed-effects modelling revealed a significant effect of Environment (χ 2 (2) =
+    12.08, p = 0.002) after controlling for the number of presented deviants
+  statistics:
+  - test: Type II Wald chi-square test, linear mixed-effects model
+    statistic: χ2(2) = 12.08
+    p: 0.002
+    n: 39 participants, median 14 counts each
+  criterion: Sample as in B1, model as in B2 (opening comment). Reproduced when the Type II Wald test
+    of environment has p < 0.05, not reproduced otherwise. Open is how counts are normalized for
+    the outlier rule (B1, readings a ratio or a difference).
+- id: fig2-campus-count-reduced
+  statement: Count estimates were significantly lower in the Campus condition than in both the Lab
+    and the Field conditions.
+  source: Results, Behavioral data, paragraph 2; Figure 2
+  quote: Post-hoc contrasts revealed that count estimates were significantly reduced during the
+    Campus condition compared to both the Lab ( p adj = 0.005) and Field ( p adj = 0.014)
+    conditions
+  statistics:
+  - about: Campus against Lab
+    test: post-hoc contrast of estimated marginal means
+    p: 0.005
+    corrected: Tukey
+    n: 39 participants
+  - about: Campus against Field
+    test: post-hoc contrast of estimated marginal means
+    p: 0.014
+    corrected: Tukey
+    n: 39 participants
+  criterion: From the model of fig2-environment-affects-count, Tukey-corrected contrasts over the
+    three environment pairs (B2). Reproduced when the Campus estimate is lower than Lab and lower
+    than Field, both at adjusted p < 0.05; partially reproduced when only one of the two holds. Same open
+    detail as in fig2-environment-affects-count.
+  depends_on:
+  - fig2-environment-affects-count
+- id: fig2-lab-field-count-same
+  statement: Count estimates did not differ significantly between the Lab and Field conditions.
+  source: Results, Behavioral data, paragraph 2; Figure 2
+  quote: No significant difference was found between Lab and Field conditions ( p adj = 0.930)
+  statistics:
+  - test: post-hoc contrast of estimated marginal means
+    p: 0.93
+    corrected: Tukey
+    n: 39 participants
+  criterion: A claim of absence, judged on the paper's test, the Tukey-corrected Lab against Field
+    contrast of the model in B2. Reproduced when adjusted p >= 0.05, not reproduced when below. Give
+    the difference in counts and its confidence interval either way.
+  depends_on:
+  - fig2-environment-affects-count
+- id: fig3-lab-mmn-and-p3
+  statement: In the Lab, deviant tones evoked a marked negative-going deflection in the early window
+    (MMN) in both tasks and a strong positive deflection in the first half of the later window (P3)
+    at Fz and Cz.
+  source: Results, Event related potentials, paragraph 2; Figure 3, left column
+  quote: In the Lab condition, both channels revealed a marked negative-going waveform in the early
+    time-window for deviant stimuli, consistent with a MMN component. This effect was evident
+    irrespective of task manipulation ... Conversely, deviants elicited a strong positive deflection
+    in the first half of the later time-window, consistent with a P3 response
+  criterion: Grand averages as in E5, Lab condition, Fz and Cz, each task. Reproduced when, at both
+    electrodes and in both tasks, the deviant minus standard wave has a negative mean over 100 to
+    250 ms and a positive mean over the first half of the P3 window (250 to 375 ms). Partially
+    reproduced when one of the two components meets this in full and the other does not.
+- id: fig3-lab-count-centroparietal
+  statement: In the Lab, the deviant minus standard effect in the MMN window was more pronounced over
+    centro-parietal sensors in the Count task than in the Ignore task, and the P3 effect was
+    strongest over centro-parietal channels in the Count task.
+  source: Results, Event related potentials, paragraph 2; Figure 3, topographies, left column
+  quote: scalp topographies displaying the mean voltage difference between stimuli indicate that the
+    effect was more pronounced over centro-parietal sensors during the Count task ... This effect
+    was also strongest over centro-parietal channels in the Count task
+  criterion: Topographies as in E5, Lab condition. The paper does not list the centro-parietal
+    sensors. The readings are (a) the CP electrodes of the montage (CP1, CP2, CP5, CP6), or (b) these
+    with the central and parietal midline (Cz, Pz). Reproduced when, averaged over the set, the
+    MMN-window difference is more negative and the P3-window difference more positive in Count
+    than in Ignore, and the electrode with the largest P3-window difference in Count is a central,
+    centro-parietal or parietal one. Partially reproduced when this holds for one window only.
+- id: fig3-walking-erps-similar-but-reduced
+  statement: The Field and Campus conditions gave similar waveforms to each other, with a central
+    negative difference wave in the MMN window and a central positivity peaking about 300 ms after
+    onset that was weaker in Campus than in Field; the pattern was like that of the Lab but smaller.
+  source: Results, Event related potentials, paragraphs 3 and 4; Figure 3, middle and right columns
+  quote: rendering a negative difference wave that was most pronounced over central electrode sites.
+    This pattern of activity was again reversed in the P3 time-window, resulting in a centrally
+    distributed positivity that peaked approximately 300 ms post stimulus onset. This effect was
+    less pronounced in the Campus compared to the Field condition ... the qualitative pattern of
+    both the early and late ERP components elicited during the walking conditions was generally
+    similar to those elicited in the Lab condition, but of reduced magnitude
+  expected:
+  - quantity: latency of the peak of the deviant minus standard positivity, Field and Campus
+    value: 300
+    tolerance: 30
+    unit: ms
+  criterion: Grand averages as in E5 for Field and Campus. The paper does not say where or in
+    which task the peak was read; the readings are Cz (a plotted, central electrode) in (a) each
+    task, or (b) the mean of the two tasks. Reproduced when, at Cz, the difference wave has a
+    negative mean in the MMN window and a positive mean in the P3 window for both conditions, both
+    are smaller in magnitude than in the Lab, the P3-window mean is smaller in Campus than in
+    Field, and the peak latency is within tolerance. Partially reproduced when the signs and the
+    reduction from the Lab hold but the Campus against Field order or the latency does not. The
+    electrode with the largest difference in each window is reported.
+- id: fig3-walking-task-differences
+  statement: While walking, the deviant minus standard difference in the MMN window was slightly larger
+    and more frontal in the Ignore task, and that in the P3 window slightly larger over
+    centro-parietal regions in the Count task.
+  source: Results, Event related potentials, paragraph 3; Figure 3
+  quote: Comparing across task manipulations, the difference between deviant and standard waveforms
+    in the MMN time-window was slightly accentuated, and more frontally distributed, in the Ignore
+    task, while the P3 window revealed slight accentuation over centro-parietal regions in the Count
+    task
+  criterion: Topographies as in E5. The paragraph is about Field and Campus, so the readings are (a)
+    each of the two conditions, or (b) their mean. The regions are not listed; frontal is taken as F3, Fz and
+    F4 (the frontal electrodes plotted in Figures S1 to S6), and centro-parietal as in
+    fig3-lab-count-centroparietal. Where the MMN accentuation was read is not said either; the
+    readings are at Fz and Cz (the plotted electrodes) or over the frontal set. Reproduced when the
+    MMN-window difference is more negative in Ignore than in Count there, the frontal minus
+    centro-parietal MMN difference is more negative in Ignore than in Count, and the P3-window
+    difference over the centro-parietal set is more positive in Count. Partially reproduced when
+    only the MMN part or only the P3 part holds.
+- id: table1-mmn-three-way-interaction
+  statement: Mean voltage in the MMN window showed a significant three-way interaction between
+    stimulus, task and environment.
+  source: Results, MMN time-window, paragraph 1; Table 1
+  quote: Type II Wald tests revealed a significant three-way interaction between stimulus, task, and
+    environmental condition for the MMN model (χ 2 (2) = 7.67, p = 0.022
+  statistics:
+  - test: Type II Wald chi-square test, linear mixed-effects model
+    statistic: χ2(2) = 7.67
+    p: 0.022
+    n: 36 participants, 31 channels, 4,400,681 observations
+  criterion: Preprocessing, sample and MMN model as in E1, E2 and E3. Reproduced when the
+    stimulus by task by environment term has p < 0.05, not reproduced otherwise. The other terms of
+    Table 1 and the coefficients of Table 2 are reported beside the paper's. Open details are those
+    of E1.
+- id: fig4-mmn-present-in-every-cell
+  statement: In the MMN window, voltage was significantly more negative for deviants than for standards
+    in every combination of task and environment.
+  source: Results, MMN time-window, paragraph 1; Figure 4, left column
+  quote: mean voltage was significantly more negative for all pairwise contrasts of stimulus type
+    within each factorial combination of Task and Environment (all p adj < 0.001), consistent with
+    the elicitation of the MMN
+  statistics:
+  - about: deviant against standard, each of six task by environment cells
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+    n: 36 participants
+  criterion: Contrasts from the MMN model (E3) as in E4. Reproduced when deviants are more negative
+    than standards at adjusted p < 0.05 in all six cells; partially reproduced when in three to five.
+    Open is the Tukey family (E4, readings a and b).
+  depends_on:
+  - table1-mmn-three-way-interaction
+- id: fig4-mmn-largest-in-lab
+  statement: The difference between deviants and standards in the MMN window was greatest in the Lab
+    and reduced in the Field and Campus conditions.
+  source: Results, MMN time-window, paragraph 1; Figure 4, left column; Table 1, stimulus by environ
+  quote: the magnitude of this difference was greatest in the Lab condition, and reduced in the other
+    two conditions
+  statistics:
+  - about: stimulus by environment interaction
+    test: Type II Wald chi-square test, linear mixed-effects model
+    statistic: χ2(2) = 799.65
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants
+  criterion: From the MMN model (E3). Reproduced when the stimulus by environment term has p < 0.05
+    and, in both tasks, the estimated standard minus deviant difference is larger in Lab than in
+    Field and than in Campus. Partially reproduced when the term is significant but the order
+    holds in one task only.
+  depends_on:
+  - table1-mmn-three-way-interaction
+- id: fig4-mmn-reduction-from-standards
+  statement: The smaller MMN while walking came mainly from responses to standard tones, which were
+    significantly less positive in Field and Campus than in the Lab in both tasks, while deviant
+    responses stayed similar.
+  source: Results, MMN time-window, paragraph 1; Figure 4, left column; Discussion, paragraph 7
+  quote: This diminution was predominantly driven by the modulation of cortical responses to standard
+    stimuli, which were less positive-going in the Field and Campus conditions compared to the
+    corresponding Lab condition, irrespective of task instructions (all p adj < 0.001) ... deviants,
+    by contrast, evoked similar voltage levels irrespective of environmental or task condition
+  statistics:
+  - about: standards, Lab against Field and Lab against Campus, each task
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+    n: 36 participants
+  criterion: Contrasts from the MMN model (E3) as in E4. Reproduced when standards are less positive in
+    Field and in Campus than in Lab at adjusted p < 0.05 in both tasks (four contrasts), and in each
+    of the four the change for standards is larger in magnitude than the matching change for
+    deviants. Partially reproduced when the four contrasts are significant but the comparison with
+    deviants fails, or when two or three of the four contrasts hold. The paper gives no test for
+    the similarity of deviants, so their contrasts are reported and do not decide. Open is the
+    Tukey family (E4, readings a and b).
+  depends_on:
+  - table1-mmn-three-way-interaction
+- id: mmn-counting-effect-differs-from-field
+  statement: Counting increased the deviant to standard difference in the MMN window in the Lab
+    relative to the Field, and in the Campus relative to the Field.
+  source: Results, MMN time-window, paragraph 2
+  quote: sequential interaction contrasts revealed that counting accentuated the difference between
+    standard and deviant responses in the Lab condition relative to the Field condition ( p adj =
+    0.028). A similar effect was noted for the Campus relative to the Field condition, on account of
+    the increased difference between stimulus responses when participants counted deviants ( p adj =
+    0.038)
+  statistics:
+  - about: stimulus by task contrast, Lab against Field
+    test: sequential interaction contrast of estimated marginal means
+    p: 0.028
+    corrected: Sidak
+    n: 36 participants
+  - about: stimulus by task contrast, Campus against Field
+    test: sequential interaction contrast of estimated marginal means
+    p: 0.038
+    corrected: Sidak
+    n: 36 participants
+  criterion: From the MMN model (E3), the contrast (standard minus deviant) in Count minus the same in
+    Ignore, compared between Lab and Field and between Campus and Field, Sidak-corrected (E4) over
+    these two contrasts, the only ones the paper reports for this window. Reproduced when both are
+    positive (Lab above Field, Campus above Field) at adjusted p < 0.05; partially reproduced when
+    one is.
+  depends_on:
+  - table1-mmn-three-way-interaction
+- id: table1-p3-three-way-interaction
+  statement: Mean voltage in the P3 window showed a significant three-way interaction between
+    stimulus, task and environment.
+  source: Results, P3 time-window, paragraph 1; Table 1
+  quote: Type II Wald tests revealed a significant three-way interaction between stimulus, task, and
+    environment for the P3 model (χ 2 (2) = 33.40, p < 0.001
+  statistics:
+  - test: Type II Wald chi-square test, linear mixed-effects model
+    statistic: χ2(2) = 33.40
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants, 31 channels
+  criterion: Preprocessing, sample and P3 model as in E1, E2 and E3. Reproduced when the stimulus
+    by task by environment term has p < 0.05, not reproduced otherwise. The other terms of Table 1
+    and the coefficients of Table 2 are reported beside the paper's. Open details are those of E1.
+- id: fig4-p3-present-in-five-cells
+  statement: In the P3 window, responses to deviants and standards differed significantly in every
+    combination of task and environment other than Ignore in the Campus condition.
+  source: Results, P3 time-window, paragraph 2; Figure 4, right column
+  quote: Pairwise comparisons of the difference in responses to standards and deviants were significant
+    across all factorial combinations of Task and Environment (all p adj < 0.038), with the exception
+    of the Ignore task in the Campus condition
+  statistics:
+  - about: deviant against standard, the five other task by environment cells
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.038
+    p_relation: "<"
+    corrected: Tukey
+    n: 36 participants
+  criterion: Contrasts from the P3 model (E3) as in E4. Reproduced when deviants are more positive than
+    standards at adjusted p < 0.05 in all five cells (Lab and Field in both tasks, Campus in Count);
+    partially reproduced when in three or four. The Campus and Ignore cell is judged in
+    fig4-p3-absent-campus-ignore. Open is the Tukey family (E4, readings a and b).
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: fig4-p3-absent-campus-ignore
+  statement: In the P3 window, responses to deviants and standards did not differ significantly when
+    tones were ignored in the Campus condition.
+  source: Results, P3 time-window, paragraph 2; Figure 4, right column
+  quote: with the exception of the Ignore task in the Campus condition ( p adj = 0.588)
+  statistics:
+  - about: deviant against standard, Ignore task, Campus
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.588
+    corrected: Tukey
+    n: 36 participants
+  criterion: A claim of absence, judged on the paper's test, the Tukey-corrected contrast from the P3
+    model (E3) with the family of all 12 cells (E4, reading a), the one the printed p-value fits.
+    Reproduced when adjusted p >= 0.05, not reproduced when below. Give the difference in uV and its
+    confidence interval either way. The contrast within its own cell (reading b, no correction)
+    is shown as a variant, as Table 2 implies that the absence rests on the correction (about 2.15
+    standard errors, p near 0.03 uncorrected).
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: fig4-p3-decreases-lab-field-campus
+  statement: The deviant to standard difference in the P3 window became progressively smaller from Lab
+    to Field to Campus in both tasks.
+  source: Results, P3 time-window, paragraph 2; Figure 4, right column
+  quote: Sequential interaction contrasts revealed that the difference between stimulus responses
+    became progressively smaller from Lab, to Field, to Campus conditions in both task manipulations
+    (all p adj < 0.001)
+  statistics:
+  - about: stimulus difference, Lab against Field and Field against Campus, each task
+    test: sequential interaction contrast of estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Sidak
+    n: 36 participants
+  criterion: From the P3 model (E3), the deviant minus standard difference compared between Lab and
+    Field and between Field and Campus within each task, Sidak-corrected (E4). Reproduced when
+    all four contrasts show a decrease at adjusted p < 0.05; partially reproduced when two or three
+    do. Open is the Sidak family (E4, readings a, the four contrasts together, and b, two per task).
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: fig4-p3-counting-amplifies
+  statement: Counting increased the deviant to standard difference in the P3 window in each environment.
+  source: Results, P3 time-window, paragraph 2; Figure 4, right column
+  quote: Counting served to increase the difference between stimulus responses (i.e. amplify the
+    magnitude of the P3 effect) in each environmental condition (all p adj < 0.001)
+  statistics:
+  - about: stimulus by task contrast, each environment
+    test: interaction contrast of estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Sidak
+    n: 36 participants
+  criterion: From the P3 model (E3), the deviant minus standard difference in Count minus that in
+    Ignore, within each environment, Sidak-corrected (E4). Reproduced when it is positive at
+    adjusted p < 0.05 in all three; partially reproduced when in two. Open is the Sidak family (E4,
+    readings a, the three contrasts together, and b, one per environment).
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: fig4-p3-counted-deviants-stronger-lab-field
+  statement: Task differences in the P3 window came mainly from deviant tones, which evoked
+    significantly stronger positivities when counted than when ignored in the Lab and the Field.
+  source: Results, P3 time-window, paragraph 3; Figure 4, right column
+  quote: differences between the Count and Ignore tasks in the P3 time-window were primarily driven by
+    modulations of deviant tone processing. Deviant stimuli elicited significantly stronger
+    positivities in both the Lab and Field conditions when being counted as opposed to being ignored
+    (all p adj < 0.001)
+  statistics:
+  - about: deviants, Count against Ignore, Lab and Field
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.001
+    p_relation: "<"
+    corrected: Tukey
+    n: 36 participants
+  criterion: Contrasts from the P3 model (E3) as in E4. Reproduced when deviants are more positive in
+    Count than in Ignore at adjusted p < 0.05 in Lab and in Field, and in both the task difference is
+    larger in magnitude for deviants than for standards. Partially reproduced when the contrast
+    holds in one of the two, or in both without the comparison with standards. Open is the Tukey
+    family (E4, readings a and b).
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: fig4-p3-counted-deviants-same-campus
+  statement: In the Campus condition, counted and ignored deviants did not differ significantly in the
+    P3 window.
+  source: Results, P3 time-window, paragraph 3; Figure 4, right column
+  quote: Counted and ignored deviants did not significantly differ from one another in the Campus
+    condition ( p adj = 0.999)
+  statistics:
+  - about: deviants, Count against Ignore, Campus
+    test: post-hoc pairwise contrast of estimated marginal means
+    p: 0.999
+    corrected: Tukey
+    n: 36 participants
+  criterion: A claim of absence, judged on the paper's test, the Tukey-corrected contrast from the P3
+    model (E3) with the family of all 12 cells (E4, reading a, the one the printed p-values
+    support). Reproduced when adjusted p >= 0.05, not reproduced when below. Give the difference in uV
+    and its confidence interval either way, and the contrast without correction as a variant.
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: p3-standards-less-negative-walking
+  statement: Standard tones evoked less negative potentials in the P3 window in the walking conditions
+    than in the Lab.
+  source: Discussion, paragraph 7; Figure 4, right column
+  quote: Analogously, standard stimuli evoked less-negative potentials in the P3 time-window during the
+    walking conditions compared to the lab
+  criterion: Estimated marginal means of the P3 model (E3). The paper reports no test for this, so it is judged
+    on the estimates. Reproduced when the standard's estimate is less negative in Field and in Campus
+    than in Lab in both tasks (four comparisons); partially reproduced when in two or three. The
+    Tukey-corrected contrasts (E4) are reported and do not decide.
+  depends_on:
+  - table1-p3-three-way-interaction
+- id: tables1-midline-topography
+  statement: Along the midline, the difference between standards and deviants was largest at Cz and
+    smallest at Oz in both the MMN and the P3 windows.
+  source: Supplementary Table S1; Supplementary Figures S7 and S8
+  inferred: Read from the stimulus by channel coefficients of Supplementary Table S1 (added to the
+    stimulus coefficient; Pz is minus the sum of the other three). No sentence of the paper states it;
+    the main text only refers to the supplement for these models.
+  statistics:
+  - about: MMN window, stimulus[S.Standard] by channel Cz, estimate 0.14
+    test: linear mixed-effects model coefficient, Satterthwaite degrees of freedom
+    statistic: t = 9.08
+    p: 0.001
+    p_relation: "<"
+    n: 36 participants, 572,291 observations
+  - about: MMN window, stimulus[S.Standard] by channel Oz, estimate -0.21
+    test: linear mixed-effects model coefficient, Satterthwaite degrees of freedom
+    statistic: t = -12.42
+    p: 0.001
+    p_relation: "<"
+  - about: P3 window, stimulus[S.Standard] by channel Cz, estimate -0.17
+    test: linear mixed-effects model coefficient, Satterthwaite degrees of freedom
+    statistic: t = -13.91
+    p: 0.001
+    p_relation: "<"
+  - about: P3 window, stimulus[S.Standard] by channel Oz, estimate 0.23
+    test: linear mixed-effects model coefficient, Satterthwaite degrees of freedom
+    statistic: t = 17.82
+    p: 0.001
+    p_relation: "<"
+  criterion: Data as in E1 and E2, electrodes Fz, Cz, Pz and Oz. Models as in E3 with channel as a
+    fixed effect in full interaction with stimulus, task and environment, and no random intercept for channel.
+    By-participant random slopes, from the random effects of Table S1, are environment (MMN), and stimulus,
+    environment and channel (P3). Reproduced when, in both windows, the stimulus difference is
+    largest in magnitude at Cz and smallest at Oz, and the stimulus by Cz and stimulus by Oz
+    coefficients have the signs of Table S1 at p < 0.05. Partially reproduced when this holds in one
+    window.
+- id: table3-step-time-faster-campus
+  statement: Mean step-time depended on environment, being 18 ms shorter in the Campus than in the
+    Field condition.
+  source: Results, Gait parameters, paragraph 1; Tables 3 and 4
+  quote: Type II Wald tests revealed a significant main effect of environmental condition on both mean
+    step-time and step-time variability (see Table 3 ). On average, step time was 18 ms faster, and
+    evinced greater variability, in the Campus condition
+  statistics:
+  - test: Type II Wald chi-square test, linear mixed-effects model, main effect of environment
+    statistic: χ2(1) = 16.38
+    p: 0.001
+    p_relation: "<"
+    n: 39 participants, 156 observations
+  expected:
+  - quantity: mean step-time, Field minus Campus (twice the coefficient of 9.00; the tolerance is
+      twice its standard error of 2.22, the paper's own uncertainty)
+    value: 18
+    tolerance: 4.44
+    unit: ms
+  criterion: Measures as in G1, model as in G2. Reproduced when the environment term has p < 0.05 and
+    the Field minus Campus difference is within tolerance; partially reproduced when the term is
+    significant with Campus shorter but the size is outside it. Open are the treatment of long
+    intervals and the scaling of the median average deviation (G1, two readings each).
+- id: table3-step-time-variability-higher-campus
+  statement: Step-time variability depended on environment, being greater in the Campus than in the
+    Field condition.
+  source: Results, Gait parameters, paragraph 1; Tables 3 and 4
+  quote: On average, step time was 18 ms faster, and evinced greater variability, in the Campus
+    condition
+  statistics:
+  - test: Type II Wald chi-square test, linear mixed-effects model, main effect of environment
+    statistic: χ2(1) = 7.25
+    p: 0.007
+    n: 39 participants, 156 observations
+  criterion: Natural log of step-time variability as in G1, model as in G2. Reproduced when the environment term has
+    p < 0.05 with Campus above Field, not reproduced otherwise. Open are the measure of variability
+    (variance or SD, which give the same test), the treatment of long intervals, and the scaling of
+    the median average deviation (G1).
+- id: table3-no-task-effect-on-gait
+  statement: Task instruction (Count or Ignore) had no significant effect on mean step-time or on
+    step-time variability.
+  source: Results, Gait parameters, paragraph 1; Table 3
+  quote: Conversely, there was no significant effect of task instruction on these gait parameters
+  statistics:
+  - about: mean step-time
+    test: Type II Wald chi-square test, linear mixed-effects model, main effect of task
+    statistic: χ2(1) = 0.32
+    p: 0.57
+    n: 39 participants, 156 observations
+  - about: step-time variability
+    test: Type II Wald chi-square test, linear mixed-effects model, main effect of task
+    statistic: χ2(1) = 0.51
+    p: 0.475
+    n: 39 participants, 156 observations
+  criterion: A claim of absence, judged on the paper's test, the Type II Wald test of task in the two
+    models of G2. Reproduced when p >= 0.05 in both, partially reproduced when in one, not
+    reproduced when in neither. Give the Count minus Ignore differences with confidence intervals.
+    Open details as in the two environment claims (G1).
+  depends_on:
+  - table3-step-time-faster-campus
+  - table3-step-time-variability-higher-campus
+- id: table3-no-task-by-environment-on-gait
+  statement: The effect of environment on step-time was not modulated by task instruction, and Table 3
+    shows the same for step-time variability.
+  source: Results, Gait parameters, paragraph 1; Table 3
+  quote: The effect of environmental condition on step-time was not modulated by task instruction
+  statistics:
+  - about: mean step-time
+    test: Type II Wald chi-square test, linear mixed-effects model, task by environment
+    statistic: χ2(1) = 1.61
+    p: 0.205
+    n: 39 participants, 156 observations
+  - about: step-time variability
+    test: Type II Wald chi-square test, linear mixed-effects model, task by environment
+    statistic: χ2(1) = 0.18
+    p: 0.673
+    n: 39 participants, 156 observations
+  criterion: A claim of absence, judged on the paper's test, the Type II Wald test of task by
+    environment in the two models of G2. Reproduced when p >= 0.05 in both, partially reproduced when
+    for mean step-time only, not reproduced when the mean step-time interaction is significant. Give
+    the interaction estimates with confidence intervals. Open details as in the two environment
+    claims (G1).
+  depends_on:
+  - table3-step-time-faster-campus
+  - table3-step-time-variability-higher-campus
