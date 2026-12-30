@@ -239,6 +239,40 @@ def coupling(x, theta, seeds, n_surrogates=200):
 
 # --- spike sorting ------------------------------------------------------------------------------------------------
 
+BAD_SD = 1.0                     # mV; only the channels of TG3 are above it (the notebook's data check)
+STAGES = {}                      # filled by the last sort: what Tridesclous had at each step
+
+
+def _watch(tdc):
+    """Make Tridesclous note in STAGES the noise level of each channel, the number of peaks, and the clusters before and
+    after its automatic cleaning. Nothing it computes is changed."""
+    C = tdc.CatalogueConstructor
+    if hasattr(C, "_watched"):
+        return
+    C._watched = True
+
+    def wrap(name, before, after):
+        run = getattr(C, name)
+
+        def wrapped(self, *a, **k):
+            before(self)
+            r = run(self, *a, **k)
+            after(self)
+            return r
+        setattr(C, name, wrapped)
+
+    def nothing(cc):
+        pass
+
+    def count(cc):
+        return int((np.unique(cc.all_peaks["cluster_label"]) >= 0).sum())
+    wrap("estimate_signals_noise", nothing, lambda cc: STAGES.update(mad=np.array(cc.signals_mads)))
+    wrap("run_signalprocessor", nothing, lambda cc: STAGES.update(peaks=len(cc.all_peaks)))
+    wrap("find_clusters", nothing, lambda cc: STAGES.update(clusters=count(cc)))
+    wrap("trash_low_extremum", lambda cc: STAGES.update(merged=count(cc), amplitude=[
+        float(abs(c["extremum_amplitude"])) for c in cc.clusters if c["cluster_label"] >= 0]), lambda cc: STAGES.update(left=count(cc)))
+
+
 def sort_spikes(raw14, variant="auto", seed=0):
     """(D): Tridesclous through SpikeInterface. Returns a list of spike-time arrays in samples from the start.
 
@@ -247,12 +281,16 @@ def sort_spikes(raw14, variant="auto", seed=0):
               negative peaks (Spike_sorting.ipynb). Everything else is what Tridesclous chooses by itself when
               SpikeInterface runs it, which for more than 4 channels is its "geometrical" peak detector.
     global    the same with "the global peak detection algorithm used in Tridesclous sorter" (Methods). Tridesclous
-              refuses it in the mode it chooses for more than 4 channels, so its "dense" mode and the peak sampler
-              that goes with it are set too, which the paper does not mention.
+              refuses it in its "sparse" mode, which it chooses for more than 4 channels, so it is made to choose its
+              "dense" mode, with everything that it sets for that mode. The paper does not mention the mode.
+    mixed     the global detector and the dense mode, with the features and clustering of the sparse mode.
+    clean     as auto, without the channels whose SD is above 1 mV (only TG3 has any), which the paper does not mention.
+    global clean   as global, without those channels.
     notebook  Spike_sorting.ipynb as run: 14 channels, high-pass at 300 Hz and common reference before the sorter,
               and the sorter's default parameters (threshold 5, since the notebook does not pass its 4).
     The channels are placed 100 um apart in the order of the files (Spike_sorting.ipynb, cell 2). `seed` seeds the
-    sorter's random sampling of peaks and waveforms."""
+    sorter's random sampling of peaks and waveforms. Tridesclous is kept to one process: the processes it would start
+    draw random numbers of their own, and the same seed would not give the same units twice."""
     import contextlib
     import io
     import tempfile
@@ -262,6 +300,8 @@ def sort_spikes(raw14, variant="auto", seed=0):
     import spikeinterface.sorters as ss
     from probeinterface import generate_linear_probe
     x = raw14 if variant == "notebook" else raw14[:, HIPPO]
+    if variant.endswith("clean"):
+        x = x[:, quality(x)["sd"] < BAD_SD]
     rec = si.NumpyRecording([x], FS)
     probe = generate_linear_probe(num_elec=x.shape[1], ypitch=100)
     probe.set_device_channel_indices(np.arange(x.shape[1]))
@@ -272,11 +312,14 @@ def sort_spikes(raw14, variant="auto", seed=0):
         for a in range(0, len(x), 60 * FS):
             y[a:a + 60 * FS] = rec.get_traces(start_frame=a, end_frame=min(a + 60 * FS, len(x)))
         rec = si.NumpyRecording([y], FS).set_probe(probe)
-        params = {}
+        params = {"nested_params": {"n_jobs": 1}}
     else:
         params = dict(freq_min=300., freq_max=4900., detect_sign=-1, detect_threshold=4, common_ref_removal=True)
-        if variant == "global":
-            params["nested_params"] = {"mode": "dense", "peak_detector": {"method": "global", "engine": "numpy"},
+        params["nested_params"] = {"n_jobs": 1}
+        if variant.startswith("global"):
+            params["nested_params"] = {"n_jobs": 1, "peak_detector": {"method": "global", "engine": "numpy"}}
+        if variant == "mixed":
+            params["nested_params"] = {"n_jobs": 1, "mode": "dense", "peak_detector": {"method": "global", "engine": "numpy"},
                                        "peak_sampler": {"mode": "rand", "nb_max": 20000}}
     # Template matching goes through the recording in order, spike by spike, and is by far the slowest step. Only spikes
     # before 960 s are used (VRD.ipynb, truncate()), so it stops there. The templates are made as without this.
@@ -284,14 +327,23 @@ def sort_spikes(raw14, variant="auto", seed=0):
     if not hasattr(tdc.Peeler, "run_all"):
         tdc.Peeler.run_all = tdc.Peeler.run
         tdc.Peeler.run = lambda self, duration=None, **kw: self.run_all(duration=T1 / FS, **kw)
+    _watch(tdc)
+    STAGES.clear()
+    from tridesclous import autoparams
+    limit = autoparams.limit_dense_sparse            # 4 channels: up to this number Tridesclous chooses the dense mode
+    if variant.startswith("global"):
+        autoparams.limit_dense_sparse = x.shape[1]
     np.random.seed(seed % 2 ** 32)
     said = io.StringIO()
-    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(said):
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(said), \
+            contextlib.redirect_stderr(io.StringIO()):
         try:
             sorting = ss.run_sorter("tridesclous", rec, output_folder=os.path.join(tmp, "s"), n_jobs=1,
                                     remove_existing_folder=True, verbose=False, **params)
         except Exception as e:
-            raise RuntimeError(said.getvalue()[-3000:]) from e
+            raise RuntimeError(said.getvalue().strip()[-3000:] or f"{type(e).__name__}: {e}") from e
+        finally:
+            autoparams.limit_dense_sparse = limit
         return [np.array(sorting.get_unit_spike_train(u)) for u in sorting.unit_ids]
 
 
@@ -303,6 +355,38 @@ def keep_units(units):
     """Spikes after 60 s and before 960 s, in seconds, of the units with more than 600 and fewer than 360000 of them."""
     cut = [u[(u > T0) & (u < T1)] / FS for u in units]
     return [u for u in cut if MIN_SPIKES < len(u) < MAX_SPIKES]
+
+
+def high_band(raw14):
+    """The 11 hippocampal channels as the sorter sees them (uV): 300 to 4900 Hz, less the median over channels."""
+    y = np.empty((len(raw14), len(HIPPO)), np.float32)
+    sos = signal.butter(3, [300, 4900], "bandpass", fs=FS, output="sos")
+    for i, c in enumerate(HIPPO):
+        y[:, i] = signal.sosfilt(sos, raw14[:, c] * (1000 * MV_PER_BIT))
+    for a in range(0, len(y), 60 * FS):
+        y[a:a + 60 * FS] -= np.median(y[a:a + 60 * FS], axis=1)[:, None]
+    return y
+
+
+def describe_units(y, units):
+    """For each unit that passes the limits: its spikes from 60 to 960 s, mean rate, lowest and highest rate over the nine
+    100 s pieces, share of intervals under 2 ms (none are possible for one neuron), and, from the mean waveform of up to
+    1000 spikes evenly spread, the channel (0 to 10) with the deepest trough for its noise (1.4826 MAD), the depth (uV), the
+    depth over that noise, and the time from trough to the peak after it (ms). `y` is from high_band."""
+    noise = 1.4826 * np.median(np.abs(y[::50]), axis=0)
+    out = []
+    for u in units or []:
+        cut = np.sort(u[(u > T0) & (u < T1)]).astype(int)
+        if not MIN_SPIKES < len(cut) < MAX_SPIKES:
+            continue
+        pick = cut[np.linspace(0, len(cut) - 1, min(1000, len(cut))).astype(int)]
+        w = np.mean([y[t - 15:t + 25] for t in pick], axis=0)               # -1.5 to 2.5 ms
+        t, c = np.unravel_index(np.argmin(w / noise), w.shape)
+        rate = np.histogram(cut, np.linspace(T0, T1, 10))[0] / 100
+        out.append({"spikes": len(cut), "Hz": len(cut) / 900, "min Hz": rate.min(), "max Hz": rate.max(),
+                    "ISI < 2 ms (%)": 100 * np.mean(np.diff(cut) < 0.002 * FS), "channel": int(c), "trough (uV)": w[t, c],
+                    "trough / noise": -w[t, c] / noise[c], "trough to peak (ms)": 1000 * np.argmax(w[t:, c]) / FS})
+    return out
 
 
 # --- one session --------------------------------------------------------------------------------------------------
@@ -326,11 +410,15 @@ def quality(raw):
     """Share of samples at the limits of the converter, share of seconds in which a channel is flat (under 1 uV SD) or
     at a limit, and the SD of each channel (mV)."""
     n = len(raw) // FS
-    sec = raw[: n * FS].reshape(n, FS, raw.shape[1])
-    limit = (sec >= 32766) | (sec <= -32767)
-    flat = sec.astype(np.float32).std(1) * MV_PER_BIT < 0.001
-    return {"at_limit": limit.mean((0, 1)), "bad_seconds": (flat | (limit.mean(1) > 0.01)).mean(0),
-            "sd": sec.astype(np.float32).std((0, 1)) * MV_PER_BIT}
+    out = {"at_limit": [], "bad_seconds": [], "sd": []}
+    for c in range(raw.shape[1]):                    # one channel at a time, to keep memory low
+        sec = raw[: n * FS, c].reshape(n, FS)
+        limit = (sec >= 32766) | (sec <= -32767)
+        sec = sec.astype(float)
+        out["at_limit"].append(limit.mean())
+        out["bad_seconds"].append(((sec.std(1) * MV_PER_BIT < 0.001) | (limit.mean(1) > 0.01)).mean())
+        out["sd"].append(sec.std() * MV_PER_BIT)
+    return {k: np.array(v) for k, v in out.items()}
 
 
 def process(job):
@@ -339,49 +427,70 @@ def process(job):
     s, opt = job
     warnings.filterwarnings("ignore")
     raw = read_recording(s["url"])
-    out = {"session": s["session"], "units": {}, "failed": {}}
+    out = {"session": s["session"], "units": {}, "failed": {}, "stages": {}, "described": {}}
     if opt.get("lfp"):
         out.update(seconds=len(raw) / FS, quality=quality(raw), first=raw[:2000, 0].copy(),
                    **lfp_measures(raw, opt["mi_seeds"]))
+        with np.errstate(all="ignore"):              # the filter of preprocessing.m as written there, on one channel
+            out["transfer_function_max"] = np.abs(lfp(raw[:, :1], sos=False)).max()
     for key in opt.get("sorts", []):
         try:
             out["units"][key] = sort_spikes(raw, *key)
         except RuntimeError as e:
             out["units"][key], out["failed"][key] = None, str(e).strip().splitlines()[-1]
+        out["stages"][key] = dict(STAGES)
+    if "lfp" in opt or opt.get("describe"):
+        y = high_band(raw)
+        n = len(y) // (30 * FS)
+        out["high_sd"] = np.array([y[i * 30 * FS:(i + 1) * 30 * FS].std(0) for i in range(n)])     # per 30 s and channel, uV
+        out["described"] = {k: describe_units(y, u) for k, u in out["units"].items()}
     return out
 
 
-NOISY = ("TG2_D2",)              # a noisy stretch from about 370 s gives some 5000 detections/s: minutes for each sort
+NOISY = ("TG2_D2",)              # noise from about 370 s on gives some 5000 detections/s: minutes for each sort
+
+
+def _alone(job):
+    """process() in a process of its own, so that the memory of a sort is given back when it ends. If the process dies,
+    for example for lack of memory, it is tried once more."""
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+    for attempt in range(2):
+        try:
+            with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as ex:
+                return ex.submit(process, job).result()
+        except BrokenProcessPool:
+            if attempt:
+                raise
 
 
 def run_all(S, mi_seeds, sort_seeds, workers=4):
-    """Every measure of every session, each recording read as few times as the time limit allows. The first sorting
-    seed is used for the three variants of the sorter, the others for "auto" alone. The two sessions the paper left out
-    get the low-frequency measures only. TG2_D2 is sorted once with "auto" and once with "notebook", as each sort of it
-    takes some ten minutes: under the other seeds its first sort is used again, and "global" is not run on it."""
-    from concurrent.futures import ProcessPoolExecutor
-    first = [("auto", sort_seeds[0]), ("notebook", sort_seeds[0]), ("global", sort_seeds[0])]
-    more = [("auto", k) for k in sort_seeds[1:]]
+    """Every measure of every session, each recording read as few times as the time limit allows. "auto" and "global" are
+    run under all sorting seeds and the other variants under the first; "clean" only where a channel is above 1 mV SD
+    (TG3). The two sessions the paper left out get the low-frequency measures only. A sort of TG2_D2 takes many minutes,
+    so each of its sorts is a job of its own."""
+    from concurrent.futures import ThreadPoolExecutor
+    first = [(v, sort_seeds[0]) for v in ("auto", "notebook", "global", "mixed")]
+    more = [(v, k) for k in sort_seeds[1:] for v in ("auto", "global")]
     slow, fast, short = [], [], []
     for s in S:
         lf = {"lfp": True, "mi_seeds": mi_seeds}
         if s["session"] in EXCLUDED:
             short.append((s, lf))
         elif s["session"] in NOISY:
-            slow += [(s, {"sorts": [k]}) for k in first[:2]]
+            slow += [(s, {"sorts": [k], "describe": True}) for k in first + more]
             short.append((s, lf))
         else:
-            fast += [(s, {"sorts": more}), (s, {**lf, "sorts": first})]
-    out = {s["session"]: {"units": {}, "failed": {}} for s in S}
-    with ProcessPoolExecutor(workers) as ex:
-        for r in ex.map(process, slow + fast + short):
+            clean = [(v, sort_seeds[0]) for v in ("clean", "global clean")] if s["rat"] == "TG3" else []
+            fast += [(s, {"sorts": more}), (s, {**lf, "sorts": first + clean})]
+    out = {s["session"]: {"units": {}, "failed": {}, "stages": {}, "described": {}} for s in S}
+    with ThreadPoolExecutor(workers) as ex:
+        for r in ex.map(_alone, slow + fast + short):
             o = out[r["session"]]
-            o["units"].update(r.pop("units"))
-            o["failed"].update(r.pop("failed"))
+            for key in ("units", "failed", "stages", "described"):
+                o[key].update(r.pop(key))
             o.update(r)
-    for name in NOISY:
-        if name in out:
-            out[name]["units"].update({k: out[name]["units"][first[0]] for k in more})
     return out
 
 

@@ -40,17 +40,20 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 reasoning and the differences from the paper's method.
 
 The low-frequency findings hold, with some means outside the paper's SEM. The claims from `methods-unit-counts` down rest on a
-new spike sorting whose settings the paper does not give. It keeps 24 units, where the paper has 47, and many of those outcomes change
-with the seed of the sorter. They also use a PCA fitted to each genotype apart, which gives high accuracy even when genotypes are
-dealt at random (shown in the notebook). The reasons and the differences from the paper's method are in
+new spike sorting whose settings the paper does not give, and are weak evidence, those marked reproduced included. It keeps 24 units,
+where the paper has 47, and nine of those 12 outcomes change with the seed of the sorter. Two of the 24 units are probably noise, and carry
+much of the van Rossum results. The peak detector that the Methods name leaves too few units to test the claims under three of five
+seeds, so the one the sorter chooses is used. The claims on accuracy also use a PCA fitted to each genotype apart, which gives high accuracy
+even when genotypes are dealt at random. All of this is shown in the notebook. The reasons and the differences from the paper's method are in
 [`attempts/moradi-2023-01.yaml`](../../attempts/moradi-2023-01.yaml).
 
 Checks made on the data: signals, sampling rate, units and converter limits of all 20 recordings; the link between the
 dataset's subjects and the paper's rats, through the durations in Table S1 (18 of 18 agree); genotypes; recordings deposited
-twice (none); the SD of every channel; `channels.tsv` against the EDF headers; the recording dates.
+twice (none); the SD of every channel; `channels.tsv` against the EDF headers; the recording dates; noise that
+starts within a recording (TG2_D2, from about 360 s). Each session also has a video, which is not read.
 
 - `reproduce_moradi_2023.ipynb`: the analysis. Most of its time goes to streaming the recordings and sorting spikes, with four
-  processes.
+  recordings at a time.
 - `tgf344.py`: reading the recordings, band power, theta-gamma coupling, spike sorting, spike-train distances and classifiers.
   Other notebooks on this dataset can import it.
 
