@@ -31,6 +31,9 @@
 #   ID, NA, three scene categories (hallways, roads, intersections), weak contextual objects,
 #   phase-scrambled images. Task: press when the fixation cross turns red, twice per block. Only
 #   runs 1 and 2 are analysed, except in Figure S2 and Tables S2 and S3.
+#   The printed timings disagree. With 10 s fixation blocks a run lasts 482 s, the Methods give 7 min
+#   32 s (452 s), and 224 volumes last 448 s, which 8 s fixation blocks would fill exactly. Block
+#   onsets are therefore to be taken from the dataset and not built from the printed 10 s.
 # - One scene localizer run (152 volumes): 6 scene and 6 object blocks of 16 s, 8 s fixation blocks,
 #   one-back task.
 # - One T1-weighted MPRAGE image (1 mm).
@@ -51,7 +54,8 @@
 #    occipital sulcus.
 # M5 Average signal: beta values averaged over all voxels of the ROI (MarsBaR), per condition,
 #    then paired t-tests and repeated measures ANOVAs. The reported degrees of freedom, such as
-#    F(3,42), are uncorrected, so no sphericity correction is applied.
+#    F(3,42), are uncorrected, and the printed p-values are the ones these give (F(3,42) = 5.13 gives
+#    .0041, printed as p < .004), so no sphericity correction is applied.
 # M6 Pattern analysis: unthresholded t-values of two contrasts, correlated across the voxels of an ROI
 #    per participant; r-values Fisher transformed; then t-tests and repeated measures ANOVAs.
 # M7 PPA subregions: the parahippocampal cortex (PHC) labelled anatomically in each participant and cut
@@ -94,7 +98,8 @@
 #
 # Printed p-values. Recomputed from the printed F and t, many of the paper's "p <" bounds are the exact
 # p-value rounded, and some lie just below it (F(1,14) = 4.38 gives .0551, printed as p < .055; F(1,13)
-# = 5.01 gives .043, printed as p < .04). They are recorded as printed, and the criteria use .05.
+# = 5.01 gives .043, printed as p < .04). They are recorded as printed, and the criteria use .05, except
+# for the left PPA in pattern-scenes-over-objects, as explained there.
 #
 # Quotes. Four claims (tables2-, tables3- and the two figs2-) quote the S1 Supporting Methods PDF. The
 # quote checker finds them only when the text extracted from that PDF is given as a second file.
@@ -696,8 +701,8 @@ claims:
     anterior part; partially reproduced when one of the two holds. The hemisphere is read as the left,
     which Figure 3 shows. Open are O1, O6, O7 and O8.
 - id: gradient-individual-participants
-  statement: The posterior to anterior gradient is reliable in individual participants and is not a
-    product of group averaging.
+  statement: The posterior to anterior gradient remains highly reliable in individual participants and
+    so does not appear to be a by-product of group averaging.
   source: Results, Anterior to posterior processing in the PPA, paragraph 4
   quote: an examination of these results on an individual participant basis reveals that this pattern
     remains highly reliable and, therefore, does not appear to be a by-product of group averaging across
@@ -845,3 +850,18 @@ claims:
     p < .05 and p >= .05 in the other five ROIs; partially reproduced when left OPA is significant in
     that direction and another ROI is too; not reproduced otherwise. The main result uses FWE
     p < .01 (M4) and raw betas; choices under O1, O2 and O4 are variants.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: claude-opus-5-6
+  ready: true
+  changes:
+  - Header, experimental runs. Added that the printed timings disagree (10 s fixation blocks give 482 s, the Methods say 452 s, 224 volumes last 448 s), because block onsets built from the printed 10 s would be wrong.
+  - Header, M5. The reason for applying no sphericity correction now also cites the printed p-values, which match the uncorrected degrees of freedom when recomputed. Degrees of freedom alone do not show this.
+  - Header, printed p-values. It said the criteria use .05 throughout, but pattern-scenes-over-objects uses .0555 for the left PPA, so the exception is now named.
+  - gradient-individual-participants. The statement said the gradient "is not a product of group averaging". The paper says it "does not appear to be a by-product", so the statement now says that.
+  - No change to the four supplement quotes (tables2-, tables3- and the two figs2-). The checker does not find them in the main text. They were read in the S1 Supporting Methods PDF, and the checker finds them in a transcription of those passages made by hand for this check, as no PDF text extractor was available.
+  - Not settled. The ROI threshold used where FWE p < .01 was not, the ROI borders, the FDR variant, the PHC labelling procedure and the extent of the lingual section are not in the paper (O1, O2, O3, O7, O8). The readings are listed in the header.
+  - Not settled. The rule for above chance learning in one participant, and the number of test trials, are not given (group-effect-rsc-opa, fig2b-above-chance-group). Only a rule that gives groups of 6 and 9 fits the paper.
+  - Not settled. The paper gives no test or number for gradient-individual-participants, fig3b-cumulative-extent, fig3a-gradient-within-halves and s1fig-rh-spatial-gradient. Their criteria are this file's rules for the pattern described, and each says that no test is given.
+  - Not settled. The images of Figures 1 to 3, S1 Fig and S1 Table were not supplied, so the claims from them were checked against the text and legends only.
