@@ -43,7 +43,8 @@ A failure to reproduce here may be a failure of this attempt, not of the paper: 
 
 The paper does not give its artifact thresholds, the subjects it left out, the channel numbers of
 the files, or how responses were normalized in detail, and one
-stimulus of sub-010 has a time that is most likely mistyped (36 s for 360 s). Each is an assumption here, and the notebook shows the
+stimulus of sub-010 has a time that is most likely mistyped (36 s for 360 s). The files also mark eight stimuli -1 without saying
+what that means; the BA 10 analysis drops them and the S1 analysis does not. Each is an assumption here, and the notebook shows the
 results under the other readings. The attempt record, with the reasons and the differences from the paper's
 method, is [`attempts/peng-2018-01.yaml`](../../attempts/peng-2018-01.yaml).
 
@@ -52,6 +53,6 @@ and intensity range; recordings deposited twice (none); the visit key and subjec
 paper's Table 1; and the timing of the group responses, which is consistent with a shared clock but does not
 prove it for each recording.
 
-- `reproduce_peng_2018.ipynb`: the analysis. It takes about 3 minutes.
+- `reproduce_peng_2018.ipynb`: the analysis. It takes between 4 and 5 minutes.
 - `nirs_morphine.py`: reading the files, the pre-processing, HRF and GLM, and the group maps. Other
   notebooks on this dataset can import it.

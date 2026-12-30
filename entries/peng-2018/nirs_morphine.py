@@ -31,6 +31,9 @@ Assumptions (not in the paper):
 - The adopted exclusion reading "T95": STDEVthresh 95 over all 66 measurements. On a grid of 40 to 150 in
   steps of 5 it gives the smallest cell by cell difference from the paper's Table 1. The S1 claims use
   "head50", the reading closest to Supplementary Table 1 on the same grid. No response enters either rule.
+- The stimuli the files mark -1 are dropped under "T95", "T1", "T80" and "c". "head50", "head60" and "head70"
+  ignore the marks, which fits Supplementary Table 1 better by one stimulus (31 against 32 at 50). This keeps
+  one marked stimulus in the S1 analysis. "head50m", "head60m" and "head70m" use the marks, as variants.
 - ONSET_FIX. One stimulus stored at 36 s is taken to have been given at 360 s. The Methods (Experimental
   Design) give each stimulus 5 s and then 25 s of rest, which 36 s breaks, and all other recordings have
   stimuli at 30, 60, ..., 360 s. The stored time and leaving the stimulus out are variants.
@@ -95,6 +98,9 @@ READINGS = {
     "head70": (70.0, "head", False),
     "head60": (60.0, "head", False),
     "head50": (50.0, "head", False),  # HOMER default, any of the 66 measurements; adopted for S1
+    "head70m": (70.0, "head", True),  # variants: the same three with the stimuli marked -1 dropped
+    "head60m": (60.0, "head", True),
+    "head50m": (50.0, "head", True),
 }
 SWEEP = range(40, 155, 5)
 EDGES = {"T95": ("pad", "trim"), "head50": ("pad", "trim")}  # readings whose GLM is also run with other edges
