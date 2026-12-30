@@ -1,0 +1,850 @@
+schema_version: 3
+id: stephan-otto-2017-01
+datasets:
+- archive: openneuro
+  id: ds000203
+  version: '00001'
+  doi: 10.18112/openneuro.ds000203.v00001
+  relation: primary
+paper: doi:10.1371/journal.pone.0169551
+date: '2026-12-30'
+entry: stephan-otto-2017
+provenance:
+  kind: agent
+  accountable:
+    name: CatalystNeuro
+  agent:
+    harness: Claude Code
+    model: claude-opus-5-6
+    protocol: pilot-20
+  runner:
+    platform: GitHub Actions
+    url: https://github.com/encorescience/encore-registry/actions/runs/52821951747
+inputs:
+- what: SPM8 EPI template (templates/EPI.nii) and grey matter prior (apriori/grey.nii), and the SPM8
+    source that the port follows.
+  source: https://github.com/spm/spm8 at commit 29d67c03ecd49bac7daca905c734aacc15dadc78
+- what: SPM source of the old normalisation (toolbox/OldNorm), which the port follows.
+  source: https://github.com/spm/spm12 at commit 03ac9473cad402407b6472228377c0167fdc54b8
+- what: SRI24 atlas images and SRI24/TZO labels (a public mirror; the atlas home on NITRC could not
+    be read by a script).
+  source: https://github.com/muschellij2/sri24 at commit 1910b84536976ba5c72498ac19a6ebca40d8d943
+- what: AAL labels in MNI space (aal_for_SPM12), for the MNI reading of O2.
+  source: https://www.gin.cnrs.fr/wp-content/uploads/aal_for_SPM12.tar.gz (no version given; sha256
+    1a2817b2745ceae8e92f97a82b8a8390965d8b636dd890348de7c908da18975b)
+outcomes:
+- claim: recall-scores
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:recall-scores
+  measured:
+  - 25.38
+  - 9.54
+  notes: Participants remembered 25.38 of 45 pictures as pictures (sd 7.4) and 9.54 of 45 words as pictures
+    (sd 6.7), as the paper says. In the 24 participants assumed to have usable recall images the means
+    are 25.08 and 9.50.
+- claim: rt-false-memories-longer
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:rt-false-memories-longer
+  measured:
+  - 1860
+  - 1576
+  notes: False memories took 1860 ms and correct memories of pictures 1576 ms, t(25) = 4.43, two-sided
+    p = 0.00017. The printed p < .0001 fits a one-sided test (8.3e-05). The 26 include sub-13, who had
+    no false memory and whose value is that of the correct rejections. Without sub-13, t(24) = 4.61.
+  deviations:
+  - Only the mean reading of O7 was run (participants.tsv gives one average per answer type); no trial
+    response times are in the files.
+  - The value of sub-13 for false memories, who had none, is kept as the paper's t(25) implies; the
+    test without it is a variant.
+- claim: imagery-subgroups
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:imagery-subgroups
+  measured:
+  - 7
+  - 9
+  - 2.86
+  - 0.67
+  - 9.62
+  notes: The flag gives 7 high (mean 2.86) and 9 low participants (mean 0.67), t(14) = 9.62. One of
+    the high participants has a sum of 2, which the paper's rule allows (a rating of 2 on one item),
+    but the items are not in the files.
+  deviations:
+  - The two imagery items are not in the files; the subgroup flag VisScore_high of participants.tsv
+    is used.
+- claim: imagery-correlates-with-proneness
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:imagery-correlates-with-proneness
+  measured:
+  - 0.426
+  - 0.454
+  notes: Over all 26 participants, r = 0.43 with the sum of the auditory items and 0.45 with the non-verbal
+    ones, and rho = 0.45 with delusion proneness, all with two-sided p of 0.030 or less. The verbal
+    score alone does not correlate (r = 0.129, p = 0.530). The paper's p < .025 fits the non-verbal
+    score (0.021) and not the sum (0.030). Measured values are those of the first matching reading (all
+    26, sum).
+- claim: imagery-lower-than-norm
+  outcome: blocked
+  blocked_by: data_missing
+  notes: The comparison needs the scores of the 210 participants of the validation study, which the
+    paper cites as a personal communication (Sara Siddi) and which are not in the dataset. The study's
+    own mean, 1.77 over 26 participants, matches the paper and does not settle the claim.
+- claim: table1-pictures-over-words
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-pictures-over-words
+  notes: 'All four regions are found under the deciding readings, with cluster FWE p of 3.39e-06 or
+    less, and with trial-number weights. Seven of the eight readings give all four; the eighth gives
+    three. The mean contrast at the left and right fusiform peaks is above zero in all 25 participants.
+    The result depends on the clock: with the event times as given, no reading finds all four regions.
+    Question for the authors: were events modelled as impulses or with a duration of 3.5 s? The Methods
+    give none.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table1-words-over-pictures
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-words-over-pictures
+  notes: 'Under the deciding readings the cluster at the printed peaks has 70 voxels and FWE p = 0.367
+    (paper: 265 voxels, p = 0.002). The outcome rests on the event duration. With events of 3.5 s a
+    cluster of 430 voxels (p = 0.000388) covers both printed peaks, and both regions are found in three
+    of four readings, one in the fourth. The effect itself is there at the supramarginal peak under
+    both durations (T = 4.11 and 5.92, tested without a search). Question for the authors: were events
+    modelled as impulses or with a duration of 3.5 s? The Methods give none.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table1-encoding-pictures-loc
+  outcome: partially_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-encoding-pictures-loc
+  notes: 'Under the deciding readings the left cluster has 118 voxels and FWE p = 0.107, so it does
+    not pass. A right cluster is present (93 voxels, p = 0.203), which counts under reading (a) of "bilateral",
+    as in Table 1, and not under (b). With events of 3.5 s the left cluster has 246 voxels and p = 0.00902,
+    the right 99 voxels and p = 0.209, close to the paper''s 203 (0.006) and 101 (0.107), and the claim
+    would be reproduced under (a). Question for the authors: were events modelled as impulses or with
+    a duration of 3.5 s? The Methods give none.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - The lateral occipital complex is judged by O4 (b) alone, as the claims file says.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table1-encoding-words-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-encoding-words-none
+  notes: No cluster passes under any reading, clock or choice of left-out run (16 of 16). The largest
+    under the deciding readings has 16 voxels, peak T = 3.75 and FWE p = 0.976. The test has 24 participants,
+    not 25, as sub-13 has no false memory trial.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - Contrasts with false memories (WP) have one participant fewer than the paper's, as sub-13 has no
+    false memory trial.
+- claim: table1-encoding-words-over-pictures
+  outcome: partially_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-encoding-words-over-pictures
+  notes: 'Two of the four clusters are found under the deciding readings: the precuneus (275 voxels,
+    p = 0.00171) and the right temporal and parietal cluster (282 voxels, p = 0.00147). The anterior
+    cingulate cluster (p = 0.559) and the left middle temporal one do not pass. With events of 3.5 s
+    all four are found under both templates and both rules of O4. The left angular cluster, which does
+    not decide, has p = 0.189 here and 0.099 in the paper. Question for the authors: were events modelled
+    as impulses or with a duration of 3.5 s? The Methods give none.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table1-false-memory-none-over-ww
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-false-memory-none-over-ww
+  notes: No cluster passes under any reading, clock or choice of left-out run (16 of 16). The largest
+    under the deciding readings has 29 voxels, peak T = 4.61 and FWE p = 0.885. The test has 24 participants.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - Contrasts with false memories (WP) have one participant fewer than the paper's, as sub-13 has no
+    false memory trial.
+- claim: table1-false-memory-over-pp
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table1-false-memory-over-pp
+  notes: 'Under the deciding readings the cluster at the supramarginal peak has 53 voxels and FWE p
+    = 0.586 (paper: 184 voxels, p = 0.010). With events of 3.5 s and the SRI24 template a cluster of
+    241 voxels (p = 0.0128) covers both printed peaks, but not with the MNI template. At the two peaks
+    the contrast is positive without a search under both durations (T of 3.18 or more). The test has
+    24 participants, as sub-13 has no false memory trial. Question for the authors: were events modelled
+    as impulses or with a duration of 3.5 s? The Methods give none.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - Contrasts with false memories (WP) have one participant fewer than the paper's, as sub-13 has no
+    false memory trial.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table2-imagery-correct-none
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table2-imagery-correct-none
+  notes: 'One cluster passes for PP > PW under the deciding readings: 284 voxels, FWE p = 0.00582, with
+    its peak at (15, -10, -16) in the right parahippocampal gyrus. WW > WP and WW > PP give none. The
+    outcome rests on two readings. With the non-verbal auditory score, or with events of 3.5 s, no cluster
+    passes in any contrast (16 of 24 readings). With 7 and 8 participants and a model that leaves 9
+    degrees of freedom, such a result is fragile. Question for the authors: were events modelled as
+    impulses or with a duration of 3.5 s? The Methods give none. Question for the authors: which score
+    is "auditory hallucination proneness" (Methods name two, non-verbal and verbal)?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+  assumed: true
+- claim: table2-imagery-wp-ww
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table2-imagery-wp-ww
+  notes: 'None of the three regions is found under the deciding readings; the cluster at the left amygdala
+    has 10 voxels and FWE p = 0.932. No reading gives more than one of three. The nearest is events
+    of 3.5 s with the non-verbal score: a cluster of 172 voxels (p = 0.000877) beside the left amygdala,
+    and one of 43 voxels at the right amygdala that does not pass (p = 0.231). The regional means at
+    the three printed peaks go in the paper''s direction under every setting shown. Question for the
+    authors: were events modelled as impulses or with a duration of 3.5 s? The Methods give none. Question
+    for the authors: which score is "auditory hallucination proneness" (Methods name two, non-verbal
+    and verbal)?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+  assumed: true
+- claim: table2-imagery-wp-pp
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table2-imagery-wp-pp
+  notes: 'None of the four regions is found under the deciding readings. The best readings, with the
+    non-verbal score, give two of four, and with the sum or the verbal score none is found. With the
+    other candidate left out (sub-20), no reading finds any region. The regional means at the four printed
+    peaks go in the paper''s direction under events of 3.5 s (T of 2.50 or more), and less clearly under
+    the deciding readings (T from 1.07 to 3.33). Question for the authors: were events modelled as impulses
+    or with a duration of 3.5 s? The Methods give none. Question for the authors: which score is "auditory
+    hallucination proneness" (Methods name two, non-verbal and verbal)? Question for the authors: which
+    runs were left out for machine errors?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+  assumed: true
+- claim: encoding-hallucination-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:encoding-hallucination-none
+  notes: No cluster passes in either contrast under any reading, clock or choice of left-out run (32
+    of 32). The largest under the deciding readings has 15 voxels and FWE p = 0.999. The subgroups have
+    8 and 8 participants, as in the paper. A test this small can miss real effects.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+- claim: encoding-delusion-none
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:encoding-delusion-none
+  notes: 'One cluster passes for WP > PP under the deciding readings: 198 voxels, FWE p = 0.0304, with
+    its peak at (-24, -49, 50) in the left postcentral gyrus. WP > WW gives none. This is fragile. At
+    a voxel threshold of T = 3.1 in place of 3.0 the cluster breaks up and none passes (97 voxels, p
+    = 0.21). 22 of 24 readings give no cluster, among them all with the non-verbal score and all with
+    events of 3.5 s; the two that do use the impulse model, the SRI24 template and the sum. With sub-20
+    left out, or the event times as given, none passes under any reading. The subgroups have 11 and
+    9 participants, as in the paper. Question for the authors: were events modelled as impulses or with
+    a duration of 3.5 s? The Methods give none. Question for the authors: which score is "auditory hallucination
+    proneness" (Methods name two, non-verbal and verbal)?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods say only that "data from the encoding task for one participant
+    (from the low imagery subgroup) were disregarded, as were data from the recall task for two other
+    participants". The paper's subgroup sizes leave sub-20 or sub-23 at encoding; sub-23 is assumed,
+    as its map is unlike the others'. The other is the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+  assumed: true
+- claim: table3-recall-pp-pw
+  outcome: partially_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table3-recall-pp-pw
+  notes: 'One of five clusters is found under the deciding readings, the right caudate (55 voxels, FWE
+    p = 0.0495, paper 94 voxels, p = 0.007). The left caudate (42 voxels, p = 0.0913) and the calcarine
+    and lingual cluster (31 voxels, p = 0.159) are present and do not pass. This is fragile: the right
+    caudate only just passes, with sub-24 left out in place of sub-21 none is found under the same readings,
+    and with the event times as given none is found under any. At all six printed peaks the contrast
+    is positive without a search (one-sided p of 0.027 or less). Question for the authors: were events
+    modelled as impulses or with a duration of 3.5 s? The Methods give none. Question for the authors:
+    which runs were left out for machine errors?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  assumed: true
+- claim: table3-recall-pp-ww
+  outcome: partially_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table3-recall-pp-ww
+  notes: 'The left caudate (163 voxels, FWE p = 0.000504) and right caudate (87 voxels, p = 0.00854)
+    are found, and the calcarine and lingual cluster is not: no voxel within 8 mm of its peak passes
+    T = 4.0. All eight readings give a partial result, with either choice of left-out run. With the
+    event times as given nothing is found.'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+- claim: table3-recall-ww-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table3-recall-ww-none
+  notes: No cluster passes in either contrast under any reading, clock or choice of left-out run (16
+    of 16). The largest under the deciding readings has 21 voxels and FWE p = 0.947 (WW > PP). The reverse
+    of that contrast is table3-recall-pp-ww. WW > WP has 23 participants, as sub-13 has no false memory
+    trial.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - Contrasts with false memories (WP) have one participant fewer than the paper's, as sub-13 has no
+    false memory trial.
+- claim: table3-recall-false-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table3-recall-false-none
+  notes: No cluster passes in either contrast under any reading, clock or choice of left-out run (16
+    of 16). The largest under the deciding readings has 102 voxels, peak T = 5.03 and FWE p = 0.311
+    (WP > WW). The tests have 23 participants, not 24, as sub-13 has no false memory trial.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - Contrasts with false memories (WP) have one participant fewer than the paper's, as sub-13 has no
+    false memory trial.
+- claim: table4-imagery-pp-ww
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table4-imagery-pp-ww
+  notes: Neither gyrus is found under any of the 48 readings. Under the deciding readings no voxel within
+    8 mm of the printed peak passes T = 3.8. The mean contrast at that peak goes in the paper's direction
+    (T = 1.78, one-sided p = 0.053; 3.51 with events of 3.5 s and the non-verbal score).
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+- claim: table4-imagery-correct-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table4-imagery-correct-none
+  notes: No cluster passes in any of the three contrasts under any reading, clock or choice of left-out
+    run (96 of 96). The largest under the deciding readings has 37 voxels and FWE p = 0.947. In the
+    reverse direction, which the paper does not mention, WW > WP has clusters that pass (the one with
+    the lowest p has 205 voxels, p = 0.0263).
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+- claim: table4-imagery-wp-ww
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table4-imagery-wp-ww
+  notes: 'None of the five regions is found under the deciding readings. The outcome rests on the event
+    duration and the auditory score together. With events of 3.5 s and the non-verbal score, all five
+    are found under O4 (b) with both templates and both variance readings, and three to five under O4
+    (a); the three clusters have 310 (p = 4.73e-05), 233 (p = 0.000374) and 96 voxels (p = 0.0301),
+    where the paper has 197, 199 and 141. With the sum or the verbal score no reading finds any. The
+    response time regressions below point to the non-verbal score as the one the paper used. Question
+    for the authors: were events modelled as impulses or with a duration of 3.5 s? The Methods give
+    none. Question for the authors: which score is "auditory hallucination proneness" (Methods name
+    two, non-verbal and verbal)?'
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: where the readings differ, the (a) readings of O1 to O5
+    decide. The Methods call the model "event-related" and give no event duration, so impulses (SPM''s
+    usual form) decide over 3.5 s.'
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+  assumed: true
+- claim: table4-imagery-wp-pp
+  outcome: not_reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table4-imagery-wp-pp
+  notes: Neither region is found under any of the 48 readings, with either clock or choice of left-out
+    run. The mean contrast at the two printed peaks is positive and small under the deciding readings
+    (T = 1.01 and 1.04), and larger with events of 3.5 s and the non-verbal score (T = 2.99 and 2.33).
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+- claim: recall-hallucination-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:recall-hallucination-none
+  notes: No cluster passes in either contrast under any reading, clock or choice of left-out run (32
+    of 32). The largest under the deciding readings has 29 voxels and FWE p = 0.997. The subgroups have
+    7 and 7 participants, as in the paper. A test this small can miss real effects.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+- claim: recall-delusion-none
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:recall-delusion-none
+  notes: No cluster passes in either contrast under any of the 24 readings. The largest under the deciding
+    readings has 103 voxels and FWE p = 0.292 (WP > PP). Nor does any pass with the other clock or left-out
+    run (96 of 96). The subgroups have 10 and 9 participants, as in the paper.
+  deviations:
+  - 'SPM8 is replaced by a Python port of its steps (spmlike.py, after the SPM source at the commits
+    listed in inputs): realignment, old normalisation, smoothing, first-level model, group t-tests and
+    random-field cluster p-values. Affine registration starts from fixed positions in place of SPM''s
+    random jitter.'
+  - The Methods say the series were "transformed into SRI24 space [23], with a standard EPI template
+    as deformation target". No EPI template in SRI24 space could be read openly, so SPM8's EPI template
+    was warped to SRI24 by matching grey matter maps. The MNI reading of O2 uses SPM8's template as
+    it is.
+  - Event times are used 4 s earlier than the files give them, and five more volumes are dropped, since
+    the images fit the events best at that shift (finding-event-clock). This settles O6 from the files.
+    The times as given are shown as a variant.
+  - Assumption, the runs left out. The Methods name "the recall task for two other participants" without
+    saying who. The paper's subgroup sizes leave few pairs; sub-02 (run cut short) and sub-21 are assumed,
+    with sub-02 and sub-24 as the variant.
+  - 'Assumption, as the claims file sets it: the sum of the verbal and non-verbal scores is "auditory
+    hallucination proneness". Table 5 and the correlation of .45 fit the non-verbal score; see questions/stephan-otto-2017.yaml.'
+- claim: scores-not-associated-with-imagery
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:scores-not-associated-with-imagery
+  notes: The subgroup coefficient has p of 0.38 or more for all four scores with the sum of the auditory
+    items, and 0.22 or more with either score alone, so there is no trend at 0.10. The coefficients
+    are 2 to 5 trials in size, in 16 participants.
+- claim: table5-imagery-slower-false-memories
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table5-imagery-slower-false-memories
+  measured:
+  - 2224
+  - 1596
+  - 0.83
+  - 0.64
+  notes: 'With the non-verbal auditory score the regression gives the paper''s numbers: marginal means
+    of 2224 and 1596 ms, beta 0.83, R2 0.64 and F = 3.5, with p = 0.010 for the subgroup. With the sum
+    or the verbal score the subgroup effect is significant (p = 0.020 and 0.015) and three of the four
+    values are within tolerance; beta is 0.67 and 0.69. The unadjusted means are 1983 and 1783 ms. Measured
+    values are those of the non-verbal score, the only reading of O5 with all four values within tolerance.'
+  deviations:
+  - Only the averages of participants.tsv are available for response times, so the median reading of
+    O7 was not run.
+- claim: table5-other-response-times
+  outcome: reproduced
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: claim:table5-other-response-times
+  notes: The subgroup coefficient has p of 0.35 or more for PP, PW and WW with the sum, and 0.118 or
+    more with the other scores. With the non-verbal score all 24 coefficients and R2 values of Table
+    5 are matched to within 0.01; with the sum the largest difference is 0.30 and with the verbal score
+    0.81. So the paper's "auditory hallucination proneness" is the non-verbal score, at least in Table
+    5.
+  deviations:
+  - Only the averages of participants.tsv are available for response times, so the median reading of
+    O7 was not run.
+findings:
+- kind: metadata_error
+  about: data
+  statement: The event times and the images do not share a clock. The contrast of pictures against words
+    in the back of the brain is strongest with the event times 4 s earlier than events.tsv gives them
+    (mean T 6.52, against 3.32 as given), and the best shift is -5 to -3 s in 24 of 26 participants
+    (not in sub-14 and sub-21). At recall, a weaker contrast peaks at -3 s for the group and does not
+    settle single participants. This fits two volumes missing before the first stored one, which nothing
+    in the files says.
+  severity: critical
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-event-clock
+- kind: data_missing
+  about: data
+  statement: The recall run of sub-02 has 242 volumes (484 s) and its events run to 522 s, so 7 of 90
+    trials start after the last volume. The other runs have 267 or 265 volumes. The paper has 270 collected
+    and the first seven discarded; the files do not say which volumes were removed.
+  severity: major
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-stored-volumes
+- kind: selection_undocumented
+  about: data
+  statement: The paper left out one encoding run and two recall runs for machine errors. The dataset
+    has all 52 runs and does not mark the three. The paper's subgroup sizes narrow them to sub-20 or
+    sub-23 at encoding and, with sub-02, to sub-21 or sub-24 at recall.
+  severity: major
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-excluded-runs
+- kind: data_missing
+  about: data
+  statement: The event files hold onset, duration and event_type only. Trial response times at recall,
+    the answers at encoding (vegetable or other) and the stimulus names are missing, and no file describes
+    the labels. Only the average response time per answer type is given, in participants.tsv.
+  severity: major
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-trial-responses
+- kind: metadata_error
+  about: data
+  statement: sub-13 has no false memory (FalseAlarms 0) but a false memory response time in participants.tsv
+    (TRfalseAlarm 1328), equal to TRcorrectRej. sub-08 and sub-21 also have the same average for two
+    answer types.
+  severity: minor
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-no-false-alarms
+- kind: other
+  about: data
+  statement: Trials start 5.84 s apart on average (5.40 to 8.01 s) in every run. The paper gives a mean
+    of 6.68 s and a range of 5.5 to 9 s.
+  severity: minor
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-trial-interval
+- kind: metadata_error
+  about: data
+  statement: The bold sidecar gives EchoTime 0.40 s, where the paper has 40 ms. It gives a multiband
+    factor of 4 (under a misspelled key, MultibandAccellerationFactor) and 26 different slice times
+    for 26 slices, which contradict each other.
+  severity: minor
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-bold-sidecar
+- kind: other
+  about: data
+  statement: The recall run of sub-11 has steps of about 4% in the whole-head signal (near volumes 3,
+    29, 137 and 159 of 265). Nothing in the files mentions them.
+  severity: minor
+  notebook: reproduce_stephan_otto_2017.ipynb
+  output: finding-signal-step
+- kind: methods_unavailable
+  about: paper
+  statement: The Methods call the first-level model event-related and give no event duration. Impulses
+    and events of 3.5 s give different outcomes for most encoding findings of Table 1 and for table4-imagery-wp-ww.
+    Which was used?
+- kind: methods_unavailable
+  about: paper
+  statement: The Methods name two auditory scores, non-verbal and verbal, and the analyses use one "auditory
+    hallucination proneness score" without saying which. Table 5 is matched to within 0.01 with the
+    non-verbal score only. Was it also the covariate in the fMRI tests of Tables 2 and 4?
+- kind: methods_unavailable
+  about: paper
+  statement: The paper does not say which participant's encoding run and which two recall runs were
+    left out for machine errors. Were they sub-23, and sub-02 and sub-21?
+- kind: methods_unavailable
+  about: paper
+  statement: The images were "transformed into SRI24 space, with a standard EPI template as deformation
+    target". Which template was it, and how was SRI24 space reached? The voxel size of the normalised
+    images is also not given.
+- kind: methods_unavailable
+  about: paper
+  statement: Do the 270 volumes include the seven discarded ones, and do the event times count from
+    the first volume collected, or from a later one? The dataset has 265 or 267 volumes per run.
+- kind: paper_inconsistency
+  about: paper
+  statement: 90 trials at a mean interval of 6.68 s take about 600 s, and 270 volumes at 2 s take 540
+    s.
+- kind: paper_inconsistency
+  about: paper
+  statement: One participant (sub-13) has no false memory trial, so contrasts with false memories can
+    have at most 24 participants at encoding and 23 at recall. Tables 1 and 3 give 25 and 24. The t(25)
+    for response times also needs a false memory response time from all 26.
+- kind: paper_inconsistency
+  about: paper
+  statement: In Table 1, the left medial superior frontal peak is at SRI24 (-6, 23, 32) and MNI (6,
+    33, 27). One affine transform fits the printed pairs to a median of 0.7 mm and misses this one by
+    10.5 mm, which suggests a wrong sign or number.
