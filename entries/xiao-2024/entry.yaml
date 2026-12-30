@@ -1,21 +1,33 @@
 schema_version: 1
 name: xiao-2024
 type: reproduction
-title: Gaze-specific responses in macaque visual cortex during free viewing (Xiao et al. 2024)
-description: Tests the findings of Xiao, Sharma, Kreiman and Livingstone (2024) on dandiset 000628,
-  which holds spike rasters, fixations and presentations of 679 free-viewing sessions in 13 macaques.
-  It checks the scale of the data and the viewing behaviour, the selection of visually selective
-  neurons by return-fixation self-consistency, the gaze specificity of their responses over time and
-  across areas, its spatial precision, and trial-level self-consistency over presentations. Unit regions, eye-tracker lags and per-unit latencies come
-  from the tables of the paper's code. The face-neuron, latency and model analyses are not run.
+title: Free viewing and gaze-specific responses in macaque visual cortex (Xiao et al. 2024)
+description: Tests the claims of Xiao, Sharma, Kreiman and Livingstone (2024) on dandiset 000628,
+  which holds spike rasters, eye movements and image presentations of 679 sessions in 13 macaques. It
+  measures return-fixation self-consistency, response latencies, face selectivity across fixations and
+  the control with matched saccades on all sessions. The claims that need features of a large vision
+  transformer are blocked, as computing them is too large for the machine used; one of them is tried on one
+  session per area.
 license: Apache-2.0
 python: "3.13"
 notebooks:
-- path: reproduce_xiao_2024.ipynb
-  title: Reproducing Xiao et al. (2024) from dandiset 000628
-  runtime_minutes: 45
+- path: 01_claims.ipynb
+  title: The claims of Xiao et al. (2024) on all sessions of dandiset 000628
+  runtime_minutes: 50
+- path: 02_seeds.ipynb
+  title: How much the seed and the time step matter, on every fifteenth session
+  runtime_minutes: 19
+- path: 03_models.ipynb
+  title: A reduced test of the image models on one session per area
+  runtime_minutes: 21
+- path: earlier_findings.ipynb
+  title: Earlier findings of xiao-2024-01, checked again (Xiao et al. 2024)
+  runtime_minutes: 3
 helpers:
-- xiao2024.py
+- freeview.py
+- passes.py
+- population.py
+- vit.py
 related:
 - id: dandi:000628/0.240501.1912
   relation: uses_data
