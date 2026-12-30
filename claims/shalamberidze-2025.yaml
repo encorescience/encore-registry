@@ -30,12 +30,16 @@
 # proportion of time in detected episodes. Theta is 4 to 8 Hz and alpha 9 to 14 Hz, bounds
 # included; a band's value is the average over the sampled frequencies in it. Phases are locked to
 # the beep, 1 to 60,000 ms, minus 12,000 ms of shoulders, leaving 48,000 ms. Each participant has
-# one value per band, electrode and condition, over the condition's two phases.
+# one value per band, electrode and condition; the 46 participants and residual df of the models
+# imply this. That it is the mean of the condition's two phases is inferred, as the paper does not
+# say how they are combined.
 #
 # SHARED REGRESSION, cited as "the shared regression" (Methods, Statistical analysis; Tables 1, 2
 # and 4). Ordinary multiple linear regression of BIS score on all named predictors entered together,
-# 46 participants, two-sided tests at alpha 0.05, no correction for multiple comparisons. "Beta" is
-# the standardised coefficient, as in the tables and Figure 3's legend.
+# 46 participants, tests at alpha 0.05. The paper does not say "two-sided", but its printed p-values
+# are those of two-sided tests, and it names no correction for multiple comparisons. "Beta" is the
+# standardised coefficient; Figure 3's legend calls it so, and the tables print "beta" for values
+# that differ from the unstandardised ones in the text.
 #
 # DETAILS THE PAPER LEAVES OPEN, with the readings its text allows. Each is varied in turn from the
 # reading listed first, which is the one the text best supports. Claims cite them by letter.
@@ -53,6 +57,8 @@
 #    0.062 (alpha) times the SD of BIS, thus below about 1.3 for any BIS scores in the 7 to 49
 #    range, and nearly equal in the two bands, which suits log power. The base of the logarithm
 #    does not change a standardised beta. This is an inference, not a statement of the paper.
+#    Under D1 the logarithm may be taken after averaging over the band and the two phases, which
+#    comes first because the Methods describe averaging power, or before it.
 # E. Background fit. (E1) one fit per participant and electrode over the continuous recording, as
 #    "run on the continuous resting-state EEG recording" suggests; or (E2) one per condition or
 #    phase. The text does not say.
@@ -60,7 +66,10 @@
 #    (F1) a common average reference, since "initially" implies a change; or (F2) Cz.
 # G. ICA components were chosen by eye with ICLabel as an aid. No rule replaces that. Readings are
 #    (G1) the authors' own cleaned data, if deposited; or (G2) removal of the components ICLabel
-#    calls eye, muscle or heart with probability above 80%, the one rule the text prints.
+#    calls eye, muscle or heart with probability above 80%, the one rule the text prints. The same
+#    choice bears on who is left out (more than 20% bad electrodes or components). The paper does not
+#    list the 17 excluded, so the participants are those the dataset marks as used, if it does, or
+#    those who pass the 20% rule, with the number compared with 51 and 46.
 # H. Not given at all: filters, treatment of bad electrodes, and which net sensors stand for Fz, Pz,
 #    F3, F4, F7 and F8. The net maker's published 10-20 equivalents are the standard choice for the
 #    last; what is done for the first two is to be recorded as an assumption.
@@ -78,6 +87,8 @@
 # - The abstract and Discussion say parietal alpha power but not oscillations predicted BIS. In the
 #   Results alpha EO is a significant predictor in both Pz models; only the oscillation model as a
 #   whole misses significance.
+# - Table 1 gives Fz alpha EC oscillations an inclusion Bayes factor of 3.22, above the paper's
+#   threshold of 3, though its t test is only p < 0.1. The text does not remark on it.
 # - The Results say all questionnaires correlate with alpha EO at Fz and Pz; Table 3 has TIPI at Pz
 #   as p < 0.1 only.
 # - J-FFFS against F8-F7 asymmetry is p = 0.01 in the text and 0.006 in Table 5. Table 5 writes the
@@ -355,22 +366,24 @@ claims:
     (a) a beta binomial (1,1) model prior or (b) a uniform one, both offered by JASP. Open details
     A to H also apply.
 - id: pz-less-variance-than-fz
-  statement: Models with activity at Pz explain less of the variance in BIS than models with activity
-    at Fz.
+  statement: Power at Pz explains less of the variance in BIS scores than theta and alpha power or
+    oscillations at Fz.
   source: Discussion, paragraph 1; note of Table 1
   quote: resting-state parietal midline alpha power, but not oscillations, explained less variance in
     BIS scores (with inconclusive Bayes factors) than the frontal midline theta and alpha power and
     oscillations
   criterion: >-
     The variance explained is the adjusted R2 of the four-predictor models, as in the note of Table 1
-    (Fz oscillations 26%, Fz power 21%, Pz oscillations 12%, Pz power 14%). The paper reports no test
-    of the difference. Reproduced when both Pz models have a lower adjusted R2 than both Fz models;
-    partially reproduced when Pz is lower than Fz within one measure (oscillations or power) but not
-    in every pair. Values come from the four models named in depends_on, with their open details.
+    (Fz oscillations 26%, Fz power 21%, Pz power 14%). The sentence speaks of parietal alpha power,
+    but the paper gives variance explained only for whole models, so the Pz power model stands for it.
+    The paper reports no test of the difference. Reproduced when the Pz power model has a lower
+    adjusted R2 than both Fz models; partially reproduced when it is lower than only one of them. The
+    Pz oscillation model (12% in the note) is reported beside them and does not decide, because the
+    sentence sets oscillations at Pz apart. Values come from the models named in depends_on, with
+    their open details.
   depends_on:
   - fz-osc-model
   - fz-power-model
-  - pz-osc-model-not-significant
   - pz-power-model
 - id: combined-osc-model
   statement: Theta and alpha oscillations at Fz and Pz entered together, eight predictors,
@@ -522,7 +535,10 @@ claims:
     For each percentage of the recording from 10 to 100, 100 bootstrapped linear regressions of BIS on
     the predictors of the Fz and Pz models, for oscillations and for power, with the mean standardised
     beta and its 95% interval (Results, Reliability analysis; Figure 3 legend, which gives a total of
-    48 s for oscillations and 60 s for power). Steps of 10% are a standard choice. The paper gives no
+    48 s for oscillations and 60 s for power). The text does not say if Fz and Pz were entered
+    together; the readings are separate four-predictor models, which the four panels (A and C
+    oscillations, B and D power) suggest and which come first, or the eight-predictor models. Steps
+    of 10% are a standard choice. The paper gives no
     measure of the plateau, so these are readings built from what Figure 3 plots; a predictor has
     levelled off when (a) its mean beta at every percentage from the start point up lies inside the
     95% interval at 100%, or (b) its mean beta at 100% lies inside the 95% interval at every
@@ -689,6 +705,7 @@ claims:
     quotient is ln(right) minus ln(left) of the band average (Methods, Oscillation analysis).
     Reproduced when the F test and all four coefficient t tests have p of 0.05 or more; not reproduced
     when any has p < 0.05. R2 and the betas are reported beside Table 4 (-0.2, 0.18, -0.3, 0.06).
+    The Discussion calls F8-F7 EO "a weak trend" (Table 4, t = -1.77, marked p < 0.1).
     Open detail I. The quotient has no value when a participant has no alpha episodes at an
     electrode, and the note of Table 4 speaks of the left electrode "subtracted from" the right. The
     readings are (I1) the difference of logarithms, with the number of undefined values reported, and
@@ -776,3 +793,36 @@ claims:
     written, with the three F8-F7 eyes-open ones shown as a variant. Reproduced when none has
     p < 0.05; not reproduced when any does. All r values are reported. Open details as for that
     claim.
+checks:
+- date: 2026-12-30
+  kind: agent
+  model: "claude-opus-5-6"
+  ready: true
+  changes:
+  - Read against the full text only; no PDF or figure was available, so Figures 2 to 6 are checked by
+    their legends and the Results.
+  - pz-less-variance-than-fz, the statement and criterion covered all Pz models, but the quoted sentence
+    is about parietal power and sets oscillations apart; narrowed to the Pz power model, with the Pz
+    oscillation model reported only and dropped from depends_on.
+  - fig3-reliability-plateau, whether Fz and Pz were entered together in the bootstrapped regressions
+    is open and was not named; added, with readings.
+  - asymmetry-osc-model-not-significant, added that the Discussion calls F8-F7 eyes open a weak trend.
+  - Opening comment, shared measures, the averaging of a condition's two phases was given as the
+    paper's; now marked as inferred.
+  - Opening comment, shared regression, two-sided tests and the absence of a correction were given as
+    stated in the Methods, and the tables as calling beta standardised; now marked as inferred from
+    the printed values.
+  - Opening comment, detail D, the order of averaging and logarithm was not named; added.
+  - Opening comment, detail G, which participants were excluded is open and was not named; added.
+  - Opening comment, inconsistencies, added the Bayes factor of 3.22 for eyes-closed alpha at Fz, which is
+    above the paper's threshold while its t test is not significant.
+  - Not settled, the Discussion says power and oscillations differ significantly between eyes open and
+    eyes closed, but the paper prints no test or value, so there is still no claim of it.
+  - Not settled, the power scale (D), reference (F), filters and electrode mapping (H) are not in the
+    paper; outcomes that depend on them rest on an assumption.
+  - Not settled, fig3-reliability-plateau, the paper gives no measure of a plateau and does not say how
+    segments were drawn, so the decision rules are readings and not the paper's own.
+  - Not settled, pz-alpha-eo-bayes-inconclusive and combined-theta-fz-bayes have no statistics entry,
+    because the schema takes only p-values and intervals there; their Bayes factors are in expected.
+  - Not settled, the Bayesian claims, the paper names no priors; the JASP defaults in the criteria are
+    not from the paper.
