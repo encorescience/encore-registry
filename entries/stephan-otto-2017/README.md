@@ -47,6 +47,12 @@ other details. The notebook shows every reading, and several outcomes rest on th
 file lets decide. With events of 3.5 s and the non-verbal auditory score, the main recall finding
 (table4-imagery-wp-ww) would be reproduced in full under one of the two rules for matching regions.
 
+The attempt asked a reader whether the non-verbal score should decide, since only that score matches
+Table 5 to within 0.01. The reader kept the claims file as it is: the paper does not say which score
+it used, so the sum decides. No outcome changed. With only the score changed to the non-verbal one,
+table2-imagery-correct-none and encoding-delusion-none would be reproduced, and table2-imagery-wp-pp
+and table4-imagery-wp-ww partially reproduced.
+
 The event times are used 4 s earlier than the files give them, since the images respond at that
 shift. The files do not say which runs the paper left out, so they are inferred. Both choices are
 also run the other way.
@@ -58,7 +64,7 @@ events against the images; atlas labels and template warp against the printed co
 The attempt record, with the reasons and the differences from the paper's method, is
 [`attempts/stephan-otto-2017-01.yaml`](../../attempts/stephan-otto-2017-01.yaml).
 
-- `reproduce_stephan_otto_2017.ipynb`: the analysis. It takes about 16 minutes on 4 CPUs, most of it
+- `reproduce_stephan_otto_2017.ipynb`: the analysis. It takes 10 to 16 minutes on 4 CPUs, most of it
   realigning and normalising the 52 runs.
 - `falsememory.py`: loading the dataset and the templates, the event clock check, and the
   first-level analysis.
